@@ -1,7 +1,38 @@
 /** Types generated from the OctaP OpenAPI document. */
+export type ApiCredentialEnvironment = 'LIVE' | 'SANDBOX';
+
+export type AuditActorType = 'CREDENTIAL' | 'SYSTEM' | 'USER';
+
+export type BalanceReconciliationStatus = 'MATCH' | 'MISMATCH' | 'PENDING' | 'UNAVAILABLE';
+
+export type CampaignStatus = 'ACTIVE' | 'ARCHIVED' | 'DRAFT' | 'ENDED' | 'PAUSED';
+
+export type CampaignsGetResponse = CampaignDto;
+
+export interface CampaignsListParams {
+  live?: 'false' | 'true';
+}
+
+export type CampaignsListResponse = Array<CampaignDto>;
+
+export interface ConsoleAnalyticsSummaryParams {
+  from?: string;
+  to?: string;
+}
+
+export interface ConsoleAnalyticsSummaryResponse {
+  from: string;
+  to: string;
+  circulation: ProgramCirculation;
+  engagement: ProgramEngagement;
+  vouchers: VoucherPerformance;
+  dailyTrend: Array<ProgramAnalyticsDay>;
+}
+
 export interface ConsoleApiCredentialsIssueInput {
   name: string;
   scope?: 'read' | 'write';
+  environment?: 'LIVE' | 'SANDBOX';
 }
 
 export interface ConsoleApiCredentialsIssueResponse {
@@ -11,6 +42,7 @@ export interface ConsoleApiCredentialsIssueResponse {
   keyPrefix: string;
   scopes: Array<string>;
   status: string;
+  environment: ApiCredentialEnvironment;
   createdAt: string;
   lastUsedAt: null | string;
 }
@@ -32,6 +64,91 @@ export interface ConsoleAssistantMessageInput {
   history?: Array<AssistantTurn>;
 }
 
+export interface ConsoleAuditLogListParams {
+  limit?: number;
+  cursor?: string;
+  from?: string;
+  to?: string;
+  actorType?: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+  actorId?: string;
+  action?: string;
+  targetType?: string;
+  targetId?: string;
+}
+
+export interface ConsoleAuditLogListResponse {
+  items: Array<AuditLogEntry>;
+  nextCursor: null | string;
+}
+
+export interface ConsoleCampaignsActivateVouchersInput {
+  seen?: Array<VoucherSeen>;
+}
+
+export interface ConsoleCampaignsActivateVouchersResponse {
+  campaign: CampaignDto;
+  vouchers: Array<VoucherBatchActionResult>;
+}
+
+export type ConsoleCampaignsActivateResponse = CampaignDto;
+
+export interface ConsoleCampaignsArchiveVouchersResponse {
+  campaign: CampaignDto;
+  vouchers: Array<VoucherBatchActionResult>;
+}
+
+export type ConsoleCampaignsArchiveResponse = CampaignDto;
+
+export interface ConsoleCampaignsCreateInput {
+  name: string;
+  description?: null | string;
+  startsAt: string;
+  endsAt: string;
+  multiplierBps?: number | null;
+}
+
+export type ConsoleCampaignsCreateResponse = CampaignDto;
+
+export interface ConsoleCampaignsDetailResponse {
+  vouchers: Array<VoucherDto>;
+  id: string;
+  organizationId: string;
+  name: string;
+  description: null | string;
+  status: CampaignStatus;
+  startsAt: string;
+  endsAt: string;
+  multiplierBps: null | number;
+  earnBoostLive: boolean;
+  createdByUserId: null | string;
+  approvedByUserId: null | string;
+  approvedAt: null | string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ConsoleCampaignsEndResponse = CampaignDto;
+
+export interface ConsoleCampaignsListParams {
+  includeArchived?: 'false' | 'true';
+}
+
+export type ConsoleCampaignsListResponse = Array<CampaignDto>;
+
+export interface ConsoleCampaignsPauseVouchersResponse {
+  campaign: CampaignDto;
+  vouchers: Array<VoucherBatchActionResult>;
+}
+
+export type ConsoleCampaignsPauseResponse = CampaignDto;
+
+export interface ConsoleCampaignsResumeVouchersResponse {
+  campaign: CampaignDto;
+  vouchers: Array<VoucherBatchActionResult>;
+}
+
+export type ConsoleCampaignsResumeResponse = CampaignDto;
+
 export interface ConsoleChangeRequestsProposeInput {
   requestType: GovernanceRequestType;
   reason: string;
@@ -39,6 +156,7 @@ export interface ConsoleChangeRequestsProposeInput {
     name?: string;
     targetUserId?: string;
     amount?: number;
+    earnBps?: number;
   } & IdentityChangePayload;
 }
 
@@ -57,11 +175,59 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'REINSTATE'
     | 'SUSPEND'
     | 'TRANSFER_OWNERSHIP'
+    | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
     | 'UPDATE_PROFILE';
   payload: unknown;
   reason: null | string;
   reviewedAt: string | null;
+}
+
+export interface ConsoleEvidenceBundleResponse {
+  format: string;
+  manifest: EvidenceManifest;
+  manifestHash: string;
+  seal: EvidenceSealReference;
+  ledger: Array<EvidenceLedgerFact>;
+  audit: Array<EvidenceAuditFact>;
+}
+
+export interface ConsoleEvidenceDetailResponse {
+  manifestHash: string;
+  previousManifestHash: null | string;
+  seal: EvidenceSealReference | null;
+  archive: {
+    status: EvidenceArchiveStatus;
+    walrusBlobId: null | string;
+    archivedAt: null | string;
+  };
+  id: string;
+  periodStart: string;
+  periodEnd: string;
+  ledgerCount: number;
+  auditCount: number;
+  status: EvidencePeriodStatus;
+  archiveStatus: EvidenceArchiveStatus;
+}
+
+export interface ConsoleEvidenceListParams {
+  limit?: number;
+  cursor?: string;
+}
+
+export interface ConsoleEvidenceListResponse {
+  sealedThrough: null | string;
+  periodCount: number;
+  items: Array<EvidencePeriodSummary>;
+  nextCursor: null | string;
+}
+
+export interface ConsoleEvidenceVerificationResponse {
+  periodId: string;
+  sealedManifest: EvidenceManifest;
+  recomputedManifest: EvidenceManifest;
+  seal: EvidenceSealReference | null;
+  computedAt: string;
 }
 
 export interface ConsoleIdentityLoginInput {
@@ -115,6 +281,42 @@ export interface ConsoleIssuanceBudgetReadResponse {
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
   observedAt: string;
+}
+
+export interface ConsoleLedgerProgramResponse {
+  programId: string;
+  status: string;
+  programControlId: string;
+  earnBps: number;
+  expiryMs: number;
+  provisionedAt: string;
+  policyStatus: 'MATCH' | 'MISMATCH' | 'UNAVAILABLE';
+  policy: ProgramPolicyEvidence | null;
+}
+
+export interface ConsoleLedgerReconciliationResponse {
+  organizationEndUserId: string;
+  status: BalanceReconciliationStatus;
+  creditAccountId: null | string;
+  recordedBalance: number;
+  ledgerBalance: null | number;
+  difference: null | number;
+  checkedAt: string;
+}
+
+export interface ConsoleLedgerTransactionsParams {
+  limit?: string;
+  cursor?: string;
+  type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
+  status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+  memberId?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface ConsoleLedgerTransactionsResponse {
+  items: Array<LoyaltyTransactionDto>;
+  nextCursor: null | string;
 }
 
 export interface ConsoleMcpTokenTokenResponse {
@@ -270,6 +472,117 @@ export interface ConsoleRefundPolicyPublishInput {
 
 export type ConsoleRefundPolicyPublishResponse = VoucherRefundPolicyDto;
 
+export interface ConsoleRequestLogsDetailResponse {
+  errorBody: unknown;
+  requestId: string;
+  method: string;
+  route: string;
+  path: string;
+  statusCode: number;
+  latencyMs: number;
+  category: RequestLogCategory;
+  errorCode: null | string;
+  errorMessage: null | string;
+  credential: RequestLogCredentialRef;
+  userAgent: null | string;
+  createdAt: string;
+}
+
+export interface ConsoleRequestLogsErrorsParams {
+  from?: string;
+  to?: string;
+  credentialId?: string;
+  category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+  method?: string;
+  status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+  route?: string;
+}
+
+export type ConsoleRequestLogsErrorsResponse = Array<RequestLogErrorGroup>;
+
+export interface ConsoleRequestLogsListParams {
+  page?: number;
+  limit?: number;
+  from?: string;
+  to?: string;
+  credentialId?: string;
+  category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+  method?: string;
+  status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+  route?: string;
+}
+
+export interface ConsoleRequestLogsListResponse {
+  items: Array<RequestLogEntry>;
+  page: number;
+  limit: number;
+  total: number;
+}
+
+export interface ConsoleRequestLogsSummaryParams {
+  from?: string;
+  to?: string;
+  credentialId?: string;
+  category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+  method?: string;
+  status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+  route?: string;
+}
+
+export interface ConsoleRequestLogsSummaryResponse {
+  from: string;
+  to: string;
+  totals: RequestLogStats;
+  byCategory: Array<
+    RequestLogStats & {
+      category: RequestLogCategory;
+    }
+  >;
+  byRoute: Array<
+    RequestLogStats & {
+      method: string;
+      route: string;
+    }
+  >;
+  byCredential: Array<
+    RequestLogStats & {
+      credential: RequestLogCredentialRef;
+    }
+  >;
+}
+
+export interface ConsoleRequestLogsTailParams {
+  cursor?: string;
+  status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+  credentialId?: string;
+  category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+  method?: string;
+  route?: string;
+}
+
+export interface ConsoleRequestLogsTailResponse {
+  items: Array<RequestLogEntry>;
+  cursor: string;
+}
+
+export interface ConsoleRequestLogsTimeseriesParams {
+  interval?: '15m' | '1d' | '1h' | '1m' | '5m';
+  from?: string;
+  to?: string;
+  credentialId?: string;
+  category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+  method?: string;
+  status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+  route?: string;
+}
+
+export interface ConsoleRequestLogsTimeseriesResponse {
+  from: string;
+  to: string;
+  interval: RequestLogInterval;
+  buckets: Array<RequestLogBucket>;
+}
+
 export interface ConsoleRewardsApproveInput {
   approvalRequestId: string;
 }
@@ -282,6 +595,7 @@ export interface ConsoleRewardsCreateInput {
   code: string;
   metadata?: Record_string_unknown;
   title: string;
+  campaignId?: string;
   description?: string;
   discountType?: 'FIXED_AMOUNT' | 'FREE_ITEM' | 'PERCENTAGE';
   discountValue?: string;
@@ -310,6 +624,7 @@ export type ConsoleRewardsSubmitResponse = VoucherDto;
 
 export interface ConsoleRewardsUpdateInput {
   code?: string;
+  metadata?: Record_string_unknown;
   title?: string;
   description?: string;
   pointsCost?: number;
@@ -321,7 +636,6 @@ export interface ConsoleRewardsUpdateInput {
   startsAt?: null | string;
   expiresAt?: null | string;
   validForDays?: null | number;
-  metadata?: Record_string_unknown;
   status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
   expectedUpdatedAt?: string;
 }
@@ -348,6 +662,7 @@ export interface ConsoleVoucherBatchesCreateInput {
   name?: string;
   items: Array<VoucherBatchItem>;
   dryRun?: boolean;
+  campaignId?: string;
 }
 
 export interface ConsoleVoucherBatchesCreateResponse {
@@ -448,15 +763,29 @@ export interface ConsoleWebhooksRotateSecretResponse {
   updatedAt: string;
 }
 
+export interface ConsoleWebhooksSendTestEventInput {
+  message: string;
+}
+
+export interface ConsoleWebhooksSendTestEventResponse {
+  endpointId: string;
+  eventType: string;
+  status: string;
+  eventId: string;
+  deliveryId: string;
+}
+
 export interface CreditsEarnInput {
   organizationEndUserId: string;
   purchaseAmount: number;
   idempotencyKey: string;
   receiptReference?: string;
   metadata?: Record_string_unknown;
+  campaignId?: string;
 }
 
 export interface CreditsEarnResponse {
+  isSandbox?: boolean;
   transactionId: string;
   organizationEndUserId: string;
   purchaseAmount: null | number;
@@ -473,6 +802,7 @@ export interface CreditsFinalizePosRedemptionInput {
 }
 
 export interface CreditsFinalizePosRedemptionResponse {
+  isSandbox?: boolean;
   transactionId: string;
   organizationEndUserId: string;
   pointsRedeemed: number;
@@ -486,6 +816,7 @@ export interface CreditsGetBalanceParams {
 }
 
 export interface CreditsGetBalanceResponse {
+  isSandbox?: boolean;
   organizationEndUserId: string;
   confirmedBalance: number;
   pendingEarn: number;
@@ -495,6 +826,7 @@ export interface CreditsGetBalanceResponse {
   asOfCheckpoint: null | string;
   observedAt: string;
   stale: boolean;
+  creditAccountId: null | string;
 }
 
 export interface CreditsGetBudgetResponse {
@@ -508,9 +840,47 @@ export interface CreditsGetBudgetResponse {
   observedAt: string;
 }
 
+export interface CreditsGetOrganizationTransactionsParams {
+  limit?: string;
+  cursor?: string;
+  type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
+  status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+  memberId?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface CreditsGetOrganizationTransactionsResponse {
+  items: Array<LoyaltyTransactionDto>;
+  nextCursor: null | string;
+}
+
+export interface CreditsGetProgramResponse {
+  programId: string;
+  status: string;
+  programControlId: string;
+  earnBps: number;
+  expiryMs: number;
+  provisionedAt: string;
+  policyStatus: 'MATCH' | 'MISMATCH' | 'UNAVAILABLE';
+  policy: ProgramPolicyEvidence | null;
+}
+
+export interface CreditsGetReconciliationResponse {
+  organizationEndUserId: string;
+  status: BalanceReconciliationStatus;
+  creditAccountId: null | string;
+  recordedBalance: number;
+  ledgerBalance: null | number;
+  difference: null | number;
+  checkedAt: string;
+}
+
 export interface CreditsGetTransactionsParams {
   limit?: string;
   cursor?: string;
+  from?: string;
+  to?: string;
 }
 
 export interface CreditsGetTransactionsResponse {
@@ -528,6 +898,7 @@ export interface CreditsReservePosRedemptionInput {
 }
 
 export interface CreditsReservePosRedemptionResponse {
+  isSandbox?: boolean;
   transactionId: string;
   digest: null | string;
   transactionBytes: null | string;
@@ -546,7 +917,6 @@ export interface CreditsReverseTransactionResponse {
   organizationEndUserId: string;
   pointsAmount: number;
   newBalance: number;
-  balanceWentNegative: boolean;
   idempotencyKey: string;
 }
 
@@ -561,12 +931,17 @@ export interface CustomerVerificationVerifyResponse {
   active: boolean;
 }
 
+export type EvidenceArchiveStatus = 'ARCHIVED' | 'DISABLED' | 'PENDING' | 'SKIPPED';
+
+export type EvidencePeriodStatus = 'SEALED' | 'SEALING';
+
 export type GovernanceRequestType =
   | 'BUDGET_TOP_UP'
   | 'DEACTIVATE'
   | 'REINSTATE'
   | 'SUSPEND'
   | 'TRANSFER_OWNERSHIP'
+  | 'UPDATE_EARN_RATE'
   | 'UPDATE_IDENTITY'
   | 'UPDATE_PROFILE';
 
@@ -768,6 +1143,8 @@ export interface MembersPatchResponse {
 export interface MembersTransactionsParams {
   limit?: number;
   cursor?: string;
+  from?: string;
+  to?: string;
 }
 
 export interface MembersTransactionsResponse {
@@ -819,6 +1196,7 @@ export interface PlatformChangeRequestsListResponse {
         | 'REINSTATE'
         | 'SUSPEND'
         | 'TRANSFER_OWNERSHIP'
+        | 'UPDATE_EARN_RATE'
         | 'UPDATE_IDENTITY'
         | 'UPDATE_PROFILE';
       status: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
@@ -842,6 +1220,7 @@ export interface PlatformChangeRequestsProposeInput {
     name?: string;
     targetUserId?: string;
     amount?: number;
+    earnBps?: number;
   } & IdentityChangePayload;
 }
 
@@ -860,6 +1239,7 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'REINSTATE'
     | 'SUSPEND'
     | 'TRANSFER_OWNERSHIP'
+    | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
     | 'UPDATE_PROFILE';
   payload: unknown;
@@ -1030,6 +1410,11 @@ export interface PlatformOrganizationsProvisionResponse {
 
 export type Record_string_unknown = Record<string, unknown>;
 
+export type RequestLogCategory =
+  'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+
+export type RequestLogInterval = '15m' | '1d' | '1h' | '1m' | '5m';
+
 export interface RewardsClaimVoucherInput {
   organizationEndUserId: string;
   idempotencyKey: string;
@@ -1066,6 +1451,7 @@ export interface RewardsCreateVoucherInput {
   validForDays?: null | number;
   metadata?: Record_string_unknown;
   status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
+  campaignId?: string;
 }
 
 export type RewardsCreateVoucherResponse = VoucherDto;
@@ -1158,6 +1544,7 @@ export interface RewardsPrepareVoucherUseResponse {
 
 export interface RewardsUpdateVoucherInput {
   code?: string;
+  metadata?: Record_string_unknown;
   title?: string;
   description?: string;
   pointsCost?: number;
@@ -1169,7 +1556,6 @@ export interface RewardsUpdateVoucherInput {
   startsAt?: null | string;
   expiresAt?: null | string;
   validForDays?: null | number;
-  metadata?: Record_string_unknown;
   status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
 }
 
@@ -1200,6 +1586,7 @@ export interface VoucherBatchesCreateInput {
   name?: string;
   items: Array<VoucherBatchItem>;
   dryRun?: boolean;
+  campaignId?: string;
 }
 
 export interface VoucherBatchesCreateResponse {
@@ -1318,9 +1705,69 @@ export interface WorkerLag {
   indexer: Array<IndexerLag>;
 }
 
+export interface ProgramAnalyticsDay {
+  start: string;
+  earned: number;
+  redeemed: number;
+}
+
+export interface ProgramCirculation {
+  earned: number;
+  redeemed: number;
+  reversed: number;
+  net: number;
+}
+
+export interface ProgramEngagement {
+  activeMembers: number;
+  enrolledMembers: number;
+}
+
+export interface VoucherPerformance {
+  claimed: number;
+  redeemed: number;
+  expiredUnused: number;
+}
+
 export interface AssistantTurn {
   role: 'assistant' | 'user';
   text: string;
+}
+
+export interface AuditActorRef {
+  type: AuditActorType;
+  id: null | string;
+  label: null | string;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  occurredAt: string;
+  actor: AuditActorRef;
+  action: string;
+  target: {
+    type: string;
+    id: null | string;
+  };
+  requestId: null | string;
+  changes: Record_string_unknown | null;
+}
+
+export interface CampaignDto {
+  id: string;
+  organizationId: string;
+  name: string;
+  description: null | string;
+  status: CampaignStatus;
+  startsAt: string;
+  endsAt: string;
+  multiplierBps: null | number;
+  earnBoostLive: boolean;
+  createdByUserId: null | string;
+  approvedByUserId: null | string;
+  approvedAt: null | string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ConsoleCredential {
@@ -1329,8 +1776,66 @@ export interface ConsoleCredential {
   keyPrefix: string;
   scopes: Array<string>;
   status: string;
+  environment: ApiCredentialEnvironment;
   createdAt: string;
   lastUsedAt: null | string;
+}
+
+export interface EvidenceAuditFact {
+  id: string;
+  occurredAt: string;
+  actorType: string;
+  actorId: null | string;
+  action: string;
+  targetType: string;
+  targetId: null | string;
+  requestId: null | string;
+  changes: Record_string_unknown | null;
+}
+
+export interface EvidenceLedgerFact {
+  id: string;
+  type: string;
+  pointsAmount: number;
+  purchaseAmount: null | number;
+  memberId: string;
+  receiptReference: null | string;
+  reversesTransactionId: null | string;
+  digest: string;
+  confirmedAt: string;
+}
+
+export interface EvidenceManifest {
+  format: string;
+  organizationId: string;
+  periodStart: string;
+  periodEnd: string;
+  ledger: EvidenceSection;
+  audit: EvidenceSection;
+  previousManifestHash: null | string;
+}
+
+export interface EvidencePeriodSummary {
+  id: string;
+  periodStart: string;
+  periodEnd: string;
+  ledgerCount: number;
+  auditCount: number;
+  status: EvidencePeriodStatus;
+  archiveStatus: EvidenceArchiveStatus;
+}
+
+export interface EvidenceSealReference {
+  network: string;
+  packageId: string;
+  sealObjectId: string;
+  transactionDigest: string;
+  sealedAt: string;
+}
+
+export interface EvidenceSection {
+  count: number;
+  sha256: string;
 }
 
 export interface IdentityChangePayload {
@@ -1342,6 +1847,7 @@ export interface IdentityChangePayload {
 }
 
 export interface CreditBalanceSnapshot {
+  isSandbox?: boolean;
   organizationEndUserId: string;
   confirmedBalance: number;
   pendingEarn: number;
@@ -1351,6 +1857,7 @@ export interface CreditBalanceSnapshot {
   asOfCheckpoint: null | string;
   observedAt: string;
   stale: boolean;
+  creditAccountId: null | string;
 }
 
 export interface IssuanceBudgetShard {
@@ -1366,12 +1873,14 @@ export interface IssuanceBudgetTopUp {
 }
 
 export interface LoyaltyTransactionDto {
+  isSandbox?: boolean;
   id: string;
   organizationId: string;
   organizationEndUserId: string;
   createdByMembershipId?: null | string;
   blockchainTransactionId?: null | string;
   blockchainDigest?: null | string;
+  confirmedAt?: null | string;
   transactionType: LoyaltyTxType;
   pointsAmount: null | number;
   purchaseAmount?: null | number;
@@ -1382,6 +1891,72 @@ export interface LoyaltyTransactionDto {
   metadata?: Record_string_unknown | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ProgramPolicyEvidence {
+  policyVersionId: string;
+  version: number;
+  earnBps: number;
+  expiryMs: number;
+  publishedDigest: null | string;
+  publishedAt: null | string;
+}
+
+export interface LatencyPercentiles {
+  p50: null | number;
+  p95: null | number;
+  p99: null | number;
+}
+
+export interface RequestLogBucket {
+  start: string;
+  requests: number;
+  succeeded: number;
+  clientErrors: number;
+  serverErrors: number;
+  p95LatencyMs: null | number;
+}
+
+export interface RequestLogCredentialRef {
+  id: string;
+  name: string;
+  keyPrefix: string;
+}
+
+export interface RequestLogEntry {
+  requestId: string;
+  method: string;
+  route: string;
+  path: string;
+  statusCode: number;
+  latencyMs: number;
+  category: RequestLogCategory;
+  errorCode: null | string;
+  errorMessage: null | string;
+  credential: RequestLogCredentialRef;
+  userAgent: null | string;
+  createdAt: string;
+}
+
+export interface RequestLogErrorGroup {
+  method: string;
+  route: string;
+  statusCode: number;
+  errorCode: null | string;
+  errorMessage: null | string;
+  count: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  lastRequestId: string;
+}
+
+export interface RequestLogStats {
+  requests: number;
+  succeeded: number;
+  clientErrors: number;
+  serverErrors: number;
+  errorRate: number;
+  latencyMs: LatencyPercentiles;
 }
 
 export type VoucherActorRef = {
@@ -1444,6 +2019,7 @@ export interface VoucherBatchItem {
   code: string;
   metadata?: Record_string_unknown;
   title: string;
+  campaignId?: string;
   description?: string;
   pointsCost?: number;
   discountType?: 'FIXED_AMOUNT' | 'FREE_ITEM' | 'PERCENTAGE';
@@ -1528,6 +2104,7 @@ export interface VoucherDto {
   metadata?: Record_string_unknown | null;
   approval?: VoucherApprovalDto | null;
   batchId?: null | string;
+  campaignId?: null | string;
   createdBy: VoucherActorRef;
   activatedBy: VoucherActorRef;
   activatedAt: null | string;
