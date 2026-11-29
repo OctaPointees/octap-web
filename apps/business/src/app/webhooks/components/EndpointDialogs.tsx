@@ -4,7 +4,13 @@ import { Button, ConfirmDialog, Modal } from '@octap/shared/components';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { CopySecret } from '@/app/api-keys/components/CreateKeyDialog';
 import { checkUrl } from '../domain/webhooks';
-import { useRegisterEndpoint, useRotateSecret, type WebhookEndpoint } from '../hooks/useWebhooks';
+import {
+  TEST_MESSAGE_MAX_LENGTH,
+  useRegisterEndpoint,
+  useRotateSecret,
+  useSendTestEvent,
+  type WebhookEndpoint,
+} from '../hooks/useWebhooks';
 
 /** The signing secret, shown once, with a box to tick before the dialog may close. */
 function SecretReveal({
@@ -36,11 +42,11 @@ function SecretReveal({
           checked={stored}
           onChange={(event) => onStoredChange(event.target.checked)}
         />
-        I’ve stored this secret somewhere safe
+        I've stored this secret somewhere safe
       </label>
       {warned && !stored && (
         <p role="alert" className="text-sm text-error">
-          Store the secret before closing. It can’t be shown again.
+          Store the secret before closing. It can't be shown again.
         </p>
       )}
     </div>
@@ -230,6 +236,77 @@ export function RotateSecretDialog({
         onStoredChange={setStored}
         warned={warned}
       />
+    </Modal>
+  );
+}
+
+const DEFAULT_TEST_MESSAGE = 'Test event from the OctaP console.';
+
+/**
+ * Sends a test event with a message the receiver gets in the event's data. Stays open on failure
+ * (for example Core's 10-second limit per endpoint), so the message can be sent again.
+ */
+export function SendTestDialog({
+  endpoint,
+  onClose,
+}: {
+  endpoint: WebhookEndpoint | null;
+  onClose: () => void;
+}) {
+  const send = useSendTestEvent();
+  const formId = useId();
+  const [message, setMessage] = useState(DEFAULT_TEST_MESSAGE);
+  const trimmed = message.trim();
+
+  return (
+    <Modal
+      open={!!endpoint}
+      onOpenChange={(next) => !next && !send.isPending && onClose()}
+      onExited={() => setMessage(DEFAULT_TEST_MESSAGE)}
+      title="Send a test event"
+      description="OctaP signs it like a real event and tries it once. Nothing happens in your organization."
+      size="sm"
+      footer={
+        <>
+          <Button className="btn-ghost" disabled={send.isPending} onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form={formId}
+            className="btn-primary"
+            disabled={!trimmed}
+            loading={send.isPending}
+          >
+            Send test
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (endpoint && trimmed && !send.isPending)
+            send.mutate({ id: endpoint.id, message: trimmed }, { onSuccess: onClose });
+        }}
+      >
+        {endpoint && <code className="font-mono text-sm break-all opacity-70">{endpoint.url}</code>}
+        <label className="flex flex-col gap-1 text-sm">
+          Message
+          <textarea
+            className="textarea w-full"
+            rows={3}
+            maxLength={TEST_MESSAGE_MAX_LENGTH}
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+          />
+          <span className="self-end text-xs opacity-60 tabular-nums">
+            {message.length} / {TEST_MESSAGE_MAX_LENGTH}
+          </span>
+        </label>
+      </form>
     </Modal>
   );
 }
