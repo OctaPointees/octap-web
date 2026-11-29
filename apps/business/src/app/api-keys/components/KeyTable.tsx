@@ -8,9 +8,11 @@ import {
   canManageKey,
   hasWriteAccess,
   isActiveKey,
+  isSandboxKey,
   isStaleKey,
   STALE_KEY_DAYS,
 } from '../domain/keys';
+import { SandboxBadge } from './SandboxBadge';
 
 const column = createColumnHelper<ConsoleCredential>();
 
@@ -39,7 +41,10 @@ export function KeyTable({
         size: 340,
         cell: ({ row }) => (
           <span className="block min-w-0">
-            <span className="block truncate font-medium">{row.original.name}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="truncate font-medium">{row.original.name}</span>
+              {isSandboxKey(row.original) && <SandboxBadge />}
+            </span>
             <span className="block truncate font-mono text-xs opacity-60">
               {row.original.keyPrefix}••••
             </span>
@@ -103,7 +108,7 @@ export function KeyTable({
             return (
               <span
                 className="flex justify-end pr-2 opacity-50"
-                title="Only the Owner can manage a key with write access"
+                title="Only the Owner can manage a live key with write access"
               >
                 <LockSimple size={16} aria-label="Only the Owner can manage this key" />
               </span>

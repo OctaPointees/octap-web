@@ -21,7 +21,7 @@ export function RevokeKeyDialog({
     <ConfirmDialog
       open={!!apiKey}
       title={`Revoke “${shown?.name ?? 'this key'}”?`}
-      description="Anything using this key stops working on its next request. You can’t undo this."
+      description="Anything using this key stops working on its next request. You can't undo this."
       confirmLabel="Revoke key"
       tone="error"
       loading={revoke.isPending}

@@ -11,6 +11,7 @@ import { RenameKeyDialog } from './components/RenameKeyDialog';
 import { RevokeKeyDialog } from './components/RevokeKeyDialog';
 import { isActiveKey } from './domain/keys';
 import { useApiKeys } from './hooks/useApiKeys';
+import { Loader } from '@/components/shared/Loader';
 
 type View = 'active' | 'revoked';
 
@@ -57,14 +58,7 @@ export default function ApiKeysPage() {
       {keys.error ? (
         <ErrorState error={keys.error} onRetry={() => void keys.refetch()} />
       ) : !keys.data ? (
-        <div
-          className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-4"
-          aria-busy
-        >
-          {Array.from({ length: 3 }, (_, row) => (
-            <div key={row} className="skeleton h-12 w-full" />
-          ))}
-        </div>
+        <Loader variant="loading2" size="lg" block className="min-h-64" />
       ) : !keys.data.length ? (
         <Card className="animate-reveal">
           <EmptyState
