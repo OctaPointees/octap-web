@@ -8,7 +8,6 @@ import {
   EmptyState,
   ErrorState,
   PageHeader,
-  Skeleton,
   StatCard,
   UsageBar,
 } from '@/components/shared/Display';
@@ -33,6 +32,8 @@ import { BUSINESS_PARTS, sizing } from '../grid';
 import { ArrangeableParts, ArrangeControls, type DashboardPart } from './ArrangeableParts';
 import { AttentionCard } from './AttentionCard';
 import { MemberInsights } from './MemberInsights';
+import { ActivityPart, FlowPart, NetCandlesPart } from './PointsActivity';
+import { Loader } from '@/components/shared/Loader';
 
 /** The points left to issue, with how much of the budget is used. */
 function BudgetCard() {
@@ -46,7 +47,7 @@ function BudgetCard() {
         <Coins size={18} />
       </div>
       {budget.isPending ? (
-        <Skeleton className="h-8 w-28" />
+        <Loader size="md" label="Loading budget" />
       ) : data ? (
         <>
           <div className="text-2xl font-bold tracking-tight tabular-nums">
@@ -182,7 +183,7 @@ export function BusinessDashboard() {
   const rewardsFallback = rewards.error ? (
     <ErrorState error={rewards.error} onRetry={() => void rewards.refetch()} />
   ) : !summary ? (
-    <Skeleton className="h-40 w-full" />
+    <Loader label="Loading vouchers" block className="min-h-40" />
   ) : null;
 
   const parts: DashboardPart[] = [
@@ -196,19 +197,19 @@ export function BusinessDashboard() {
           <StatCard
             label="Live vouchers"
             icon={Lightning}
-            value={summary ? fmtNumber(summary.stages.live) : <Skeleton className="h-8 w-16" />}
+            value={summary ? fmtNumber(summary.stages.live) : <Loader size="sm" />}
             hint={summary && `${fmtNumber(summary.stages.scheduled)} scheduled`}
           />
           <StatCard
             label="Vouchers claimed"
             icon={Ticket}
-            value={summary ? fmtNumber(summary.claimed) : <Skeleton className="h-8 w-16" />}
+            value={summary ? fmtNumber(summary.claimed) : <Loader size="sm" />}
             hint="Across all vouchers"
           />
           <StatCard
             label="Drafts"
             icon={NotePencil}
-            value={summary ? fmtNumber(summary.drafts) : <Skeleton className="h-8 w-16" />}
+            value={summary ? fmtNumber(summary.drafts) : <Loader size="sm" />}
             hint={summary && `${fmtNumber(summary.stages.pending_approval)} awaiting approval`}
           />
         </div>
@@ -328,6 +329,26 @@ export function BusinessDashboard() {
             ))}
         </Card>
       ),
+    },
+    // Points activity. Each is its own part, so it can be hidden or shown from Arrange. All three
+    // share one request for the organization's daily totals.
+    {
+      id: 'activity',
+      title: 'Recent activity',
+      ...sizing(BUSINESS_PARTS.activity),
+      node: <ActivityPart />,
+    },
+    {
+      id: 'flow',
+      title: 'Earned and redeemed',
+      ...sizing(BUSINESS_PARTS.flow),
+      node: <FlowPart />,
+    },
+    {
+      id: 'candles',
+      title: 'Net points',
+      ...sizing(BUSINESS_PARTS.candles),
+      node: <NetCandlesPart />,
     },
   ];
   const layout = useDashboardLayout('business', parts);

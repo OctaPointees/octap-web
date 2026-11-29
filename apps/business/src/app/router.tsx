@@ -16,6 +16,7 @@ import RewardsPage from './rewards';
 import ImportHistoryPage from './rewards/batches/ImportHistory';
 import BatchDetailPage from './rewards/batches/BatchDetail';
 import MembersPage from './members';
+import TransactionsPage from './transactions';
 import ApiKeysPage from './api-keys';
 import WebhooksPage from './webhooks';
 import TeamPage from './team';
@@ -34,6 +35,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'vouchers/imports', element: <ImportHistoryPage /> },
       { path: 'vouchers/imports/:batchId', element: <BatchDetailPage /> },
       { path: 'members', element: <MembersPage /> },
+      { path: 'transactions', element: <TransactionsPage /> },
       { path: 'api-keys', element: <ApiKeysPage /> },
       { path: 'webhooks', element: <WebhooksPage /> },
       { path: 'team', element: <TeamPage /> },
