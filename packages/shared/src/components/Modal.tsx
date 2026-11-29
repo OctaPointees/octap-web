@@ -97,7 +97,15 @@ export function SidePanel({
   children,
   footer,
   className,
-}: Omit<ModalProps, 'size' | 'onExited'> & { className?: string }) {
+  footerClassName,
+  headerActions,
+}: Omit<ModalProps, 'size' | 'onExited'> & {
+  className?: string;
+  /** Buttons beside the close button, such as a toggle for a wider panel. */
+  headerActions?: ReactNode;
+  /** Added to the footer bar, such as `border-t-0` for a footer that should flow into the body. */
+  footerClassName?: string;
+}) {
   return (
     <Dialog.Root open={open} onOpenChange={(o) => onOpenChange(o)}>
       <Dialog.Portal>
@@ -112,19 +120,27 @@ export function SidePanel({
                 </Dialog.Description>
               )}
             </div>
-            <Button
-              className="btn-ghost btn-sm btn-square min-w-0"
-              aria-label="Close"
-              onClick={() => onOpenChange(false)}
-            >
-              <X size={18} />
-            </Button>
+            <div className="flex shrink-0 items-center gap-1">
+              {headerActions}
+              <Button
+                className="btn-ghost btn-sm btn-square min-w-0"
+                aria-label="Close"
+                onClick={() => onOpenChange(false)}
+              >
+                <X size={18} />
+              </Button>
+            </div>
           </div>
           <div data-panel-body className="flex-1 overflow-y-auto px-6 py-3">
             {children}
           </div>
           {footer && (
-            <div className="flex justify-end gap-2 border-t border-base-300 px-6 py-3">
+            <div
+              className={cn(
+                'flex justify-end gap-2 border-t border-base-300 px-6 py-3',
+                footerClassName,
+              )}
+            >
               {footer}
             </div>
           )}

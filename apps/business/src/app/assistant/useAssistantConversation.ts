@@ -26,11 +26,14 @@ export interface AssistantConversation extends Conversation {
   streaming: boolean;
   /**
    * Starts a turn: returns the `history` to send with `message` (Core keeps none), then shows the
-   * question and an empty answer to fill with `appendAnswer`.
+   * question and an empty answer to fill with `appendAnswer`. With `from`, the turns from that
+   * index on are dropped first, to ask an earlier question again.
    */
-  ask(message: string): AssistantTurn[];
+  ask(message: string, from?: number): AssistantTurn[];
   /** Adds text to the answer being streamed. */
   appendAnswer(text: string): void;
+  /** Records a tool call in the answer being streamed; `failed` marks it failed or refused. */
+  recordTool(name: string, failed: boolean): void;
   /** The answer ended, with text or without (a limit or a refusal). */
   finish(): void;
   /** "New conversation". */
@@ -71,13 +74,16 @@ export function useAssistantConversation(): AssistantConversation {
   );
 
   const ask = useCallback(
-    (message: string) => {
-      const history = historyFor(current.turns, message);
+    (message: string, from?: number) => {
+      // Rewinding asks again from an earlier question: everything from it on is replaced.
+      const kept = from === undefined ? current.turns : current.turns.slice(0, from);
+      const history = historyFor(kept, message);
+      const now = Date.now();
       update(
         (turns) => [
-          ...turns,
-          { role: 'user', text: message.trim() },
-          { role: 'assistant', text: '' },
+          ...(from === undefined ? turns : turns.slice(0, from)),
+          { role: 'user', text: message.trim(), at: now },
+          { role: 'assistant', text: '', tools: [], startedAt: now },
         ],
         true,
       );
@@ -91,12 +97,36 @@ export function useAssistantConversation(): AssistantConversation {
       update((turns) => {
         const last = turns.at(-1);
         if (last?.role !== 'assistant') return [...turns, { role: 'assistant', text }];
-        return [...turns.slice(0, -1), { role: 'assistant', text: last.text + text }];
+        return [...turns.slice(0, -1), { ...last, text: last.text + text }];
       }, true),
     [update],
   );
 
-  const finish = useCallback(() => update((turns) => turns, false), [update]);
+  /** Records a tool the answer started reading with, or marks the latest call of it failed. */
+  const recordTool = useCallback(
+    (name: string, failed: boolean) =>
+      update((turns) => {
+        const last = turns.at(-1);
+        if (last?.role !== 'assistant') return turns;
+        const tools = [...(last.tools ?? [])];
+        const index = tools.findLastIndex((tool) => tool.name === name && !tool.failed);
+        if (failed && index !== -1) tools[index] = { name, failed: true };
+        else tools.push({ name, failed });
+        return [...turns.slice(0, -1), { ...last, tools }];
+      }, true),
+    [update],
+  );
+
+  /** The answer ended: how long it took is kept with it. */
+  const finish = useCallback(
+    () =>
+      update((turns) => {
+        const last = turns.at(-1);
+        if (last?.role !== 'assistant' || last.startedAt === undefined) return turns;
+        return [...turns.slice(0, -1), { ...last, durationMs: Date.now() - last.startedAt }];
+      }, false),
+    [update],
+  );
 
   const reset = useCallback(() => {
     clearConversation(sessionStore(), current.key);
@@ -110,9 +140,19 @@ export function useAssistantConversation(): AssistantConversation {
       streaming: current.streaming,
       ask,
       appendAnswer,
+      recordTool,
       finish,
       reset,
     }),
-    [current.turns, current.interrupted, current.streaming, ask, appendAnswer, finish, reset],
+    [
+      current.turns,
+      current.interrupted,
+      current.streaming,
+      ask,
+      appendAnswer,
+      recordTool,
+      finish,
+      reset,
+    ],
   );
 }
