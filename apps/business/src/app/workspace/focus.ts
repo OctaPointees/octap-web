@@ -13,20 +13,29 @@ export type Focus = 'business' | 'developer';
 export const FOCUSES: Record<Focus, { label: string; description: string; icon: Icon }> = {
   business: {
     label: 'Business',
-    description: 'Vouchers, members, transactions, team and settings',
+    description: 'Insights, vouchers, members, transactions, team and settings',
     icon: Storefront,
   },
   developer: {
     label: 'Developer',
-    description: 'API keys, webhooks, members, transactions, vouchers and settings',
+    description: 'Insights, API keys, webhooks, members, transactions, vouchers and settings',
     icon: Code,
   },
 };
 
 /** The pages each focus lists, in sidebar order. An empty string is the dashboard. */
 export const FOCUS_PAGES: Record<Focus, Array<OrganizationPage | ''>> = {
-  business: ['', 'vouchers', 'members', 'transactions', 'team', 'settings'],
-  developer: ['', 'api-keys', 'webhooks', 'members', 'transactions', 'vouchers', 'settings'],
+  business: ['', 'insights', 'vouchers', 'members', 'transactions', 'team', 'settings'],
+  developer: [
+    '',
+    'insights',
+    'api-keys',
+    'webhooks',
+    'members',
+    'transactions',
+    'vouchers',
+    'settings',
+  ],
 };
 
 // The choice is kept per browser. Storage can be unavailable (private mode, blocked site data),

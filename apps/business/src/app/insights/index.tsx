@@ -1,0 +1,417 @@
+import { useState, type ReactNode } from 'react';
+import {
+  ChartLineUp,
+  CheckCircle,
+  Coins,
+  Info,
+  Ticket,
+  UsersThree,
+  Warning,
+  type Icon,
+} from 'phosphor-react';
+import { FlowChart } from '@octap/shared/components/charts';
+import { Button } from '@octap/shared/components';
+import { Segmented } from '@/components/shared/Controls';
+import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
+import { Loader } from '@/components/shared/Loader';
+import { isNoProgram, useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
+import { cn } from '@/utils/cn';
+import { fmtNumber } from '@/utils/format';
+import {
+  customPeriod,
+  DEFAULT_PRESET,
+  hasActivity,
+  PERIOD_PRESETS,
+  presetPeriod,
+  share,
+  WATCH,
+  whatToWatch,
+  type Period,
+  type PeriodPreset,
+  type ProgramSummary,
+} from './domain/insights';
+import { useProgramInsights } from './hooks/useProgramInsights';
+
+const dayLabel = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+const fullDay = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+/** "12%", or a dash when there is nothing to compare with. */
+const percent = (value: number | null) => (value === null ? '-' : `${value}%`);
+
+/** One figure: its value, a short note under it, and a one-line explanation of what it means. */
+function Figure({
+  label,
+  value,
+  note,
+  explanation,
+  tone,
+}: {
+  label: string;
+  value: string;
+  note?: string;
+  explanation: string;
+  tone?: 'good' | 'warning';
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <dt className="text-sm opacity-70">{label}</dt>
+      <dd
+        className={cn('text-2xl font-bold tracking-tight tabular-nums', {
+          'text-success': tone === 'good',
+          'text-warning': tone === 'warning',
+        })}
+      >
+        {value}
+      </dd>
+      {note && <dd className="text-xs tabular-nums opacity-70">{note}</dd>}
+      <dd className="mt-1 text-xs opacity-55">{explanation}</dd>
+    </div>
+  );
+}
+
+/** A card of figures under one question, such as "Are points being used?". */
+function Group({
+  icon: GroupIcon,
+  title,
+  question,
+  children,
+}: {
+  icon: Icon;
+  title: string;
+  question: string;
+  children: ReactNode;
+}) {
+  return (
+    <Card
+      title={
+        <span className="flex items-center gap-2">
+          <GroupIcon size={18} aria-hidden />
+          {title}
+        </span>
+      }
+    >
+      <p className="-mt-2 mb-4 text-sm opacity-60">{question}</p>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5">{children}</dl>
+    </Card>
+  );
+}
+
+/** The period: quick choices, or two dates. */
+function PeriodPicker({
+  preset,
+  onPreset,
+  onCustom,
+}: {
+  preset: PeriodPreset | 'custom';
+  onPreset: (preset: PeriodPreset) => void;
+  onCustom: (period: Period) => void;
+}) {
+  // Read once when the picker mounts, not on every render.
+  const [today] = useState(() => isoDay(Date.now()));
+  const [custom, setCustom] = useState(preset === 'custom');
+  const [first, setFirst] = useState(() => isoDay(Date.now() - 29 * 86_400_000));
+  const [last, setLast] = useState(today);
+  const checked = customPeriod(first, last);
+
+  return (
+    // Never wider than the screen: on a phone the choices scroll sideways.
+    <div className="flex max-w-full flex-col items-end gap-2">
+      <Segmented
+        className="max-w-full overflow-x-auto"
+        value={custom ? 'custom' : preset}
+        onValueChange={(value) => {
+          if (value === 'custom') return setCustom(true);
+          setCustom(false);
+          onPreset(value as PeriodPreset);
+        }}
+        options={[
+          ...PERIOD_PRESETS.map(({ value, label }) => ({ value, label })),
+          { value: 'custom', label: 'Custom' },
+        ]}
+      />
+      {custom && (
+        <form
+          className="flex flex-wrap items-end justify-end gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (checked.period) onCustom(checked.period);
+          }}
+        >
+          <label className="flex flex-col gap-1 text-xs">
+            From
+            <input
+              type="date"
+              className="input input-sm w-40"
+              value={first}
+              max={last}
+              onChange={(event) => setFirst(event.target.value)}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-xs">
+            To
+            <input
+              type="date"
+              className="input input-sm w-40"
+              value={last}
+              min={first}
+              max={today}
+              onChange={(event) => setLast(event.target.value)}
+            />
+          </label>
+          <Button type="submit" className="btn-primary btn-sm" disabled={!checked.period}>
+            Apply
+          </Button>
+          {checked.error && (
+            <p role="alert" className="w-full text-right text-xs text-error">
+              {checked.error}
+            </p>
+          )}
+        </form>
+      )}
+    </div>
+  );
+}
+
+/** The figures, the trend and what to watch, for a period with activity. */
+function Insights({ summary }: { summary: ProgramSummary }) {
+  const { circulation, engagement, vouchers } = summary;
+  const reversalShare = share(circulation.reversed, circulation.earned);
+  const redeemedShare = share(circulation.redeemed, circulation.earned);
+  const activeShare = share(engagement.activeMembers, engagement.enrolledMembers);
+  const watch = whatToWatch(summary);
+  const trend = summary.dailyTrend.map((day) => ({
+    label: dayLabel.format(Date.parse(day.start)),
+    detail: fullDay.format(Date.parse(day.start)),
+    inflow: day.earned,
+    outflow: day.redeemed,
+  }));
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Group icon={Coins} title="Points" question="Are points being used, or only handed out?">
+          <Figure
+            label="Earned"
+            value={fmtNumber(circulation.earned)}
+            explanation="Points members received for purchases."
+          />
+          <Figure
+            label="Redeemed"
+            value={fmtNumber(circulation.redeemed)}
+            note={redeemedShare === null ? undefined : `${redeemedShare}% of points earned`}
+            explanation="Points members spent. Proof the points are worth something to them."
+          />
+          <Figure
+            label="Net change"
+            value={`${circulation.net > 0 ? '+' : ''}${fmtNumber(circulation.net)}`}
+            explanation="How much members' unspent points grew. Always rising means points pile up unused."
+          />
+          <Figure
+            label="Reversed"
+            value={fmtNumber(circulation.reversed)}
+            note={reversalShare === null ? undefined : `${reversalShare}% of points earned`}
+            tone={
+              reversalShare !== null && reversalShare >= WATCH.reversalPercent
+                ? 'warning'
+                : undefined
+            }
+            explanation="Points undone to correct a mistake. A high share points to issuing problems."
+          />
+        </Group>
+
+        <Group
+          icon={UsersThree}
+          title="Members"
+          question="Are members active, or did they only sign up?"
+        >
+          <Figure
+            label="Active"
+            value={fmtNumber(engagement.activeMembers)}
+            note={activeShare === null ? undefined : `${activeShare}% of everyone enrolled`}
+            explanation="Members who earned or redeemed at least once in this period."
+          />
+          <Figure
+            label="Enrolled"
+            value={fmtNumber(engagement.enrolledMembers)}
+            explanation="Everyone who ever joined, whatever the period. A wide gap to Active means sign-ups aren't using it."
+          />
+        </Group>
+
+        <Group
+          icon={Ticket}
+          title="Vouchers"
+          question="Are vouchers redeemed, or claimed and forgotten?"
+        >
+          <Figure
+            label="Claimed"
+            value={fmtNumber(vouchers.claimed)}
+            explanation="Vouchers members took, with points or for free."
+          />
+          <Figure
+            label="Redeemed"
+            value={fmtNumber(vouchers.redeemed)}
+            note={percent(share(vouchers.redeemed, vouchers.claimed)) + ' of claimed'}
+            tone="good"
+            explanation="Vouchers used at your shop. The only proof a voucher did its job."
+          />
+          <Figure
+            label="Expired unused"
+            value={fmtNumber(vouchers.expiredUnused)}
+            note={percent(share(vouchers.expiredUnused, vouchers.claimed)) + ' of claimed'}
+            tone={vouchers.expiredUnused > 0 ? 'warning' : undefined}
+            explanation="Claimed vouchers that ran out before use: lost value for members, wasted budget for you."
+          />
+        </Group>
+      </div>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Card title="Earned and redeemed per day" className="xl:col-span-2">
+          <p className="-mt-2 mb-3 text-xs opacity-60">
+            Earned above the line, redeemed below it, the net as a line. Days run midnight to
+            midnight UTC.
+          </p>
+          <FlowChart
+            data={trend}
+            label="Points earned and redeemed per day"
+            inflowLabel="Earned"
+            outflowLabel="Redeemed"
+            height={240}
+            emptyMessage="No points moved in this period."
+          />
+        </Card>
+
+        <Card title="What to watch">
+          {watch.length ? (
+            <ul className="flex flex-col gap-3">
+              {watch.map((item) => (
+                <li key={item.text} className="flex items-start gap-2 text-sm">
+                  {item.tone === 'warning' ? (
+                    <Warning
+                      size={18}
+                      weight="fill"
+                      className="mt-0.5 shrink-0 text-warning"
+                      aria-hidden
+                    />
+                  ) : (
+                    <Info
+                      size={18}
+                      weight="fill"
+                      className="mt-0.5 shrink-0 text-info"
+                      aria-hidden
+                    />
+                  )}
+                  <span>{item.text}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="flex items-start gap-2 text-sm">
+              <CheckCircle
+                size={18}
+                weight="fill"
+                className="mt-0.5 shrink-0 text-success"
+                aria-hidden
+              />
+              Nothing stands out in this period.
+            </p>
+          )}
+          <p className="mt-4 text-xs opacity-55">
+            Rules of thumb, not targets: each only flags something worth a look.
+          </p>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Program insights (OCT-351): whether the loyalty program is working, for the Owner and Business
+ * Developers alike. Every figure comes from one Core summary for the chosen period and counts
+ * confirmed activity only.
+ */
+export default function InsightsPage() {
+  const [preset, setPreset] = useState<PeriodPreset | 'custom'>(DEFAULT_PRESET);
+  const [period, setPeriod] = useState<Period>(() => presetPeriod(DEFAULT_PRESET));
+  const insights = useProgramInsights(period);
+  const budget = useIssuanceBudget();
+  const noProgram = isNoProgram(budget.error);
+  const summary = insights.data;
+
+  return (
+    <>
+      <PageHeader
+        title="Insights"
+        description={
+          summary && !noProgram
+            ? `Is your loyalty program working? Confirmed activity from ${fullDay.format(Date.parse(summary.from))} to ${fullDay.format(Date.parse(summary.to) - 1)}.`
+            : 'Is your loyalty program working? Confirmed activity only.'
+        }
+        actions={
+          !noProgram && (
+            <PeriodPicker
+              preset={preset}
+              onPreset={(next) => {
+                setPreset(next);
+                setPeriod(presetPeriod(next));
+              }}
+              onCustom={(next) => {
+                setPreset('custom');
+                setPeriod(next);
+              }}
+            />
+          )
+        }
+      />
+
+      {noProgram ? (
+        <Card>
+          <EmptyState
+            icon={ChartLineUp}
+            title="No loyalty program yet"
+            description="Insights appear once OctaP has set up your program and members start earning points."
+          />
+        </Card>
+      ) : insights.error ? (
+        <ErrorState error={insights.error} onRetry={() => void insights.refetch()} />
+      ) : !summary ? (
+        <Loader
+          variant="loading2"
+          size="lg"
+          showLabel
+          label="Loading insights"
+          block
+          className="min-h-64"
+        />
+      ) : (
+        <div
+          className={cn('animate-reveal transition-opacity', {
+            'opacity-60': insights.isPlaceholderData,
+          })}
+          aria-busy={insights.isFetching}
+        >
+          {hasActivity(summary) ? (
+            <Insights summary={summary} />
+          ) : (
+            <Card>
+              <EmptyState
+                icon={ChartLineUp}
+                title="No activity in this period"
+                description="No points moved, no member was active and no voucher was claimed. Try a longer period, or check back once members start earning."
+              />
+            </Card>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

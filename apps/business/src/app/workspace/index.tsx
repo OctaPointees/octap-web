@@ -1,6 +1,7 @@
 import { useAuth } from '@octap/shared/authentication';
 import {
   ArrowsLeftRight,
+  ChartLineUp,
   Gear,
   Key,
   Layout,
@@ -17,6 +18,7 @@ import repeatAnimation from 'react-useanimations/lib/repeat';
 import settingsAnimation from 'react-useanimations/lib/settings';
 import shareAnimation from 'react-useanimations/lib/share';
 import tagAnimation from 'react-useanimations/lib/tag';
+import trendingUpAnimation from 'react-useanimations/lib/trendingUp';
 import userCheckAnimation from 'react-useanimations/lib/userCheck';
 import usersAnimation from 'react-useanimations/lib/users';
 import PortalLayout from '@/components/layout/PortalLayout';
@@ -34,6 +36,7 @@ import { WorkspaceStatusBar } from './WorkspaceStatusBar';
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
 const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animation: Animation }> = {
   '': { label: 'Dashboard', icon: Layout, animation: layoutAnimation },
+  insights: { label: 'Insights', icon: ChartLineUp, animation: trendingUpAnimation },
   vouchers: { label: 'Vouchers', icon: Ticket, animation: tagAnimation },
   members: { label: 'Members', icon: UsersThree, animation: usersAnimation },
   transactions: { label: 'Transactions', icon: ArrowsLeftRight, animation: repeatAnimation },
