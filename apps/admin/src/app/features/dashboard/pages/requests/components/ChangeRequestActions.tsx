@@ -5,6 +5,7 @@ import { Check, DotsThree, Info, Minus, X } from 'phosphor-react';
 import { useAuth } from '@octap/shared/authentication';
 
 import type { ChangeRequest } from '../types';
+import { isProgramRequestType, programTerms } from '../program';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 
@@ -119,6 +120,28 @@ export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
         }
       >
         <div aria-busy={reviewMutation.isPending}>
+          {isProgramRequestType(request.requestType) && (
+            // What the Owner proposes, in plain words: approving queues it on the blockchain.
+            <div className="mt-4 rounded-box border border-base-300 p-3 text-sm">
+              <dl className="flex flex-col gap-1.5">
+                {programTerms(request.requestType, request.payload).map((term) => (
+                  <div key={term.label} className="flex justify-between gap-4">
+                    <dt className="opacity-70">{term.label}</dt>
+                    <dd className="text-right font-medium">{term.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {request.reason && (
+                <p className="mt-2 border-t border-base-300 pt-2 text-xs opacity-75">
+                  Owner&apos;s reason: &ldquo;{request.reason}&rdquo;
+                </p>
+              )}
+              <p className="mt-2 text-xs opacity-60">
+                Approving queues it on the blockchain. A failure there is reported back to the
+                Owner.
+              </p>
+            </div>
+          )}
           <div className="mt-4 flex w-full flex-col gap-2">
             <span className="font-medium">Request action</span>
 
