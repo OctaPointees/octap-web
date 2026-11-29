@@ -135,11 +135,20 @@ export function TextInput({
 
 /* ------------------------------------------------------------------ Copying */
 
-export function CopyButton({ value, label }: { value: string; label?: string }) {
+export function CopyButton({
+  value,
+  label,
+  size = 'xs',
+}: {
+  value: string;
+  label?: string;
+  /** `sm` for rows where the button is the main action, such as the member panel's IDs. */
+  size?: 'xs' | 'sm';
+}) {
   const [copied, setCopied] = useState(false);
   return (
     <Button
-      className="btn-ghost btn-xs min-w-0"
+      className={cn('btn-ghost min-w-0', size === 'sm' ? 'btn-sm btn-square text-lg' : 'btn-xs')}
       onClick={(e) => {
         e.stopPropagation();
         navigator.clipboard?.writeText(value);
