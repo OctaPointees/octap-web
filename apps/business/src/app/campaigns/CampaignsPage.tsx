@@ -5,7 +5,7 @@ import { Button } from '@octap/shared/components';
 import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
-import { cn } from '@/utils/cn';
+import { Segmented } from '@/components/shared/Controls';
 import { CampaignBadge, CreateCampaignDialog } from './components/CampaignParts';
 import {
   CAMPAIGN_VIEWS,
@@ -50,19 +50,16 @@ export default function CampaignsPage() {
           </Button>
         }
       />
-      <div role="radiogroup" aria-label="Status" className="mb-4 flex flex-wrap gap-1.5">
-        {FILTERS.map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={filter === value}
-            onClick={() => setFilter(value)}
-            className={cn('btn btn-xs', filter === value ? 'btn-primary' : 'btn-ghost')}
-          >
-            {value === 'all' ? 'All open' : CAMPAIGN_VIEWS[value].label}
-          </button>
-        ))}
+      {/* Scrolls sideways on a phone rather than wrapping, so the indicator stays on one row. */}
+      <div className="mb-4 max-w-full overflow-x-auto">
+        <Segmented
+          value={filter}
+          onValueChange={setFilter}
+          options={FILTERS.map((value) => ({
+            value,
+            label: value === 'all' ? 'All open' : CAMPAIGN_VIEWS[value].label,
+          }))}
+        />
       </div>
 
       {list.error ? (

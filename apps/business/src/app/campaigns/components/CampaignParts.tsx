@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Field } from '@base-ui/react/field';
 import { Button, Modal } from '@octap/shared/components';
-import { FormField, TextInput } from '@/components/shared/Controls';
+import { FormField, Segmented, TextInput } from '@/components/shared/Controls';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
 import { cn } from '@/utils/cn';
 import {
@@ -57,7 +57,9 @@ export function CreateCampaignDialog({
   const [description, setDescription] = useState('');
   const [startsAt, setStartsAt] = useState(() => localInput(1));
   const [endsAt, setEndsAt] = useState(() => localInput(8));
-  const [boost, setBoost] = useState('');
+  // What the campaign is for. A boosting one can hold vouchers too; a grouping one boosts nothing.
+  const [kind, setKind] = useState<'group' | 'boost'>('group');
+  const [boost, setBoost] = useState('2');
   const [error, setError] = useState('');
 
   const reset = () => {
@@ -65,7 +67,8 @@ export function CreateCampaignDialog({
     setDescription('');
     setStartsAt(localInput(1));
     setEndsAt(localInput(8));
-    setBoost('');
+    setKind('group');
+    setBoost('2');
     setError('');
     create.reset();
   };
@@ -75,7 +78,7 @@ export function CreateCampaignDialog({
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const bps = boostFromText(boost);
+    const bps = kind === 'boost' ? boostFromText(boost) : null;
     const start = new Date(startsAt);
     const end = new Date(endsAt);
     if (!name.trim()) return setError('Give the campaign a name.');
@@ -83,10 +86,8 @@ export function CreateCampaignDialog({
       return setError('Pick when it starts and ends.');
     if (end <= start) return setError('It must end after it starts.');
     if (end.getTime() <= Date.now()) return setError('It must end in the future.');
-    if (bps === undefined)
-      return setError(
-        `Enter a boost above 1x and up to ${CAMPAIGN_LIMITS.maxBoost}x, or leave it empty.`,
-      );
+    if (!bps && kind === 'boost')
+      return setError(`Enter a boost above 1x and up to ${CAMPAIGN_LIMITS.maxBoost}x.`);
     setError('');
     create.mutate(
       {
@@ -157,22 +158,41 @@ export function CreateCampaignDialog({
             />
           </FormField>
         </div>
-        <FormField
-          label="Earn boost (optional)"
-          hint={
-            bps
-              ? `Members earn ${boostLabel(bps)} the usual points during the campaign, within your budget.`
-              : 'Leave empty for a campaign that only groups vouchers. Up to 10x.'
-          }
-        >
-          <TextInput
-            inputMode="decimal"
-            value={boost}
-            placeholder="For example: 2"
-            invalid={bps === undefined}
-            onChange={(event) => setBoost(event.target.value)}
+        <div className="flex flex-col gap-2">
+          <span className="text-sm font-medium">What it does</span>
+          <Segmented
+            size="md"
+            value={kind}
+            onValueChange={setKind}
+            options={[
+              { value: 'group', label: 'Group vouchers' },
+              { value: 'boost', label: 'Boost points' },
+            ]}
           />
-        </FormField>
+          <p className="text-xs opacity-60">
+            {kind === 'group'
+              ? 'Puts vouchers together for the campaign. Members earn the usual points.'
+              : 'Members earn more points during the campaign, within your budget. It can hold vouchers too.'}
+          </p>
+        </div>
+        {kind === 'boost' && (
+          <FormField
+            label="Points multiplier"
+            hint={
+              bps
+                ? `Members earn ${boostLabel(bps)} the usual points. Above 1x, up to ${CAMPAIGN_LIMITS.maxBoost}x.`
+                : `Above 1x, up to ${CAMPAIGN_LIMITS.maxBoost}x, such as 2 or 1.5.`
+            }
+          >
+            <TextInput
+              inputMode="decimal"
+              value={boost}
+              placeholder="2"
+              invalid={!bps}
+              onChange={(event) => setBoost(event.target.value)}
+            />
+          </FormField>
+        )}
         {(error || create.error) && (
           <p role="alert" className="alert alert-error alert-soft text-sm">
             {error || campaignMessage(create.error)}
