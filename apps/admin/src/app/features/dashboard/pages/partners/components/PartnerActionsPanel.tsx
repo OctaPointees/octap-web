@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { ArchiveBox, Info, PauseCircle, PencilSimple } from 'phosphor-react';
+import { ArchiveBox, Info, PauseCircle, PencilSimple, PlayCircle } from 'phosphor-react';
 
 import { Field } from '@/components/shared/Field';
 import { useAuth } from '@octap/shared/authentication';
 import { Button, Modal, useExitValue } from '@octap/shared/components';
 
-type PartnerAction = 'EDIT' | 'SUSPEND' | 'ARCHIVE';
+type PartnerAction = 'EDIT' | 'SUSPEND' | 'REINSTATE' | 'ARCHIVE';
 
 interface ActionForm {
   action: PartnerAction;
@@ -19,6 +19,7 @@ interface ActionForm {
 const ACTION_LABELS: Record<PartnerAction, string> = {
   EDIT: 'Edit Organization',
   SUSPEND: 'Suspend Organization',
+  REINSTATE: 'Reinstate Organization',
   ARCHIVE: 'Archive Organization',
 };
 
@@ -50,9 +51,9 @@ export function PartnerActionsPanel() {
       const requestType =
         form.action === 'EDIT'
           ? 'UPDATE_PROFILE'
-          : form.action === 'SUSPEND'
-            ? 'SUSPEND'
-            : 'DEACTIVATE';
+          : form.action === 'ARCHIVE'
+            ? 'DEACTIVATE'
+            : form.action;
       const response = await client.platform.propose({
         organizationId: id,
         body: {
@@ -128,6 +129,16 @@ export function PartnerActionsPanel() {
             >
               Suspend Organization
             </Button>
+            {/* A suspended organization comes back the same way it left: a reviewed request. */}
+            <Button
+              type="button"
+              icon={PlayCircle}
+              className="text-success disabled:hidden"
+              disabled={organizationQuery.data?.status !== 'SUSPENDED'}
+              onClick={() => openAction('REINSTATE')}
+            >
+              Reinstate Organization
+            </Button>
             <Button
               type="button"
               icon={ArchiveBox}
@@ -167,7 +178,9 @@ export function PartnerActionsPanel() {
                     ? 'btn-error'
                     : action === 'SUSPEND'
                       ? 'btn-warning'
-                      : 'btn-primary'
+                      : action === 'REINSTATE'
+                        ? 'btn-success'
+                        : 'btn-primary'
                 }
                 disabled={!canSubmit || isPending}
                 onClick={() =>

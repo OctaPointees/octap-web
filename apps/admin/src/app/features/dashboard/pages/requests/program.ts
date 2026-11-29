@@ -43,3 +43,23 @@ export const programSummary = (type: string, payload: unknown) =>
   programTerms(type, payload)
     .map(({ label, value }) => `${label}: ${value.split(' (')[0].split(',')[0]}`)
     .join('; ');
+
+/**
+ * What each proposed term is today, by the label `programTerms` gives it, so a reviewer sees now
+ * against requested. Terms with nothing to compare (a first set-up) are left out.
+ */
+export function currentTerms(
+  program: { earnBps: number; expiryDays: number; initialBudget: number } | null,
+  budget: { remaining: number; capacity: number } | null,
+): Record<string, string> {
+  const now: Record<string, string> = {};
+  if (program) {
+    now['Earn rate'] = now['New earn rate'] = percentFromBps(program.earnBps);
+    now['Points last'] = `${points.format(program.expiryDays)} days`;
+    now['Budget'] = `${points.format(program.initialBudget)} points`;
+  }
+  if (budget)
+    now['Add to budget'] =
+      `${points.format(budget.remaining)} left of ${points.format(budget.capacity)}`;
+  return now;
+}
