@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { stubUnmockedCore } from './core';
 
 /**
  * Reloading the portal: the Google ID token is never stored, so a reload asks Google for a
@@ -33,6 +34,7 @@ async function setUp(page: Page) {
   const google = { signedIn: true };
   const events: string[] = [];
   let logins = 0;
+  await stubUnmockedCore(page);
   await page.exposeFunction('gisEvent', (event: string) => events.push(event));
   await page.route('https://accounts.google.com/gsi/client', (route) =>
     route.fulfill({
@@ -91,7 +93,8 @@ async function signInToApiKeys(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await page.getByRole('button', { name: 'Open Coffee shop' }).click();
-  await expect(page).toHaveURL(/\/developer$/);
+  // A Developer starts on the Developer menu, which lists API keys.
+  await expect(page).toHaveURL(/\/organizations\/coffee$/);
   await page.getByRole('link', { name: 'API keys', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'API keys' })).toBeVisible();
 }
@@ -109,7 +112,7 @@ test('a reload signs in silently and stays on the same page and organization', a
   expect(logins()).toBe(1);
 
   await page.reload();
-  await expect(page).toHaveURL(/\/developer\/api-keys$/);
+  await expect(page).toHaveURL(/\/organizations\/coffee\/api-keys$/);
   await expect(page.getByRole('heading', { name: 'API keys' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Switch organization/ })).toContainText(
     'Coffee shop',

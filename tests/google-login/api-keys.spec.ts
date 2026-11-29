@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
+import { stubUnmockedCore, startOnMenu } from './core';
 
 /** The API keys page against a stand-in for Core's console credential routes. */
 
@@ -38,6 +39,9 @@ async function openApiKeys(
     organizations: [{ organizationId: ORG, name: 'Coffee shop', slug: 'coffee', persona }],
     expiresAt: new Date(Date.now() + 3600_000).toISOString(),
   };
+  await stubUnmockedCore(page);
+  // API keys are in the Developer menu.
+  await startOnMenu(page, 'developer');
   await page.route('https://accounts.google.com/gsi/client', (route) =>
     route.fulfill({
       contentType: 'application/javascript',
@@ -104,11 +108,9 @@ async function openApiKeys(
   );
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue with Google' }).click();
-  await expect(page).toHaveURL(persona === 'BUSINESS_OWNER' ? /\/merchant$/ : /\/developer$/);
-  if (persona === 'BUSINESS_OWNER')
-    await page.getByRole('link', { name: 'API credentials' }).click();
-  else await page.getByRole('link', { name: 'API keys', exact: true }).click();
-  await expect(page).toHaveURL(/\/developer\/api-keys$/);
+  await expect(page).toHaveURL(/\/organizations\/coffee$/);
+  await page.getByRole('link', { name: 'API keys', exact: true }).click();
+  await expect(page).toHaveURL(/\/organizations\/coffee\/api-keys$/);
   await expect(page.getByRole('heading', { name: 'API keys' })).toBeVisible();
 }
 
@@ -122,22 +124,30 @@ test('an Owner creates a write key and sees its secret once', async ({ page }) =
   expect(calls.filter((call) => call.method() === 'GET' && !call.failure())).toHaveLength(1);
 
   await page.getByRole('button', { name: 'Create key' }).first().click();
-  await page.getByLabel('Key name').fill('  Production backend  ');
-  await page.getByLabel('Access scope').selectOption('write');
-  await page.getByRole('dialog').getByRole('button', { name: 'Create key' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Key name').fill('  Production backend  ');
+  await dialog.getByRole('radio', { name: /Read and write/ }).check();
+  await dialog.getByRole('button', { name: 'Create key' }).click();
 
   await expect(page.getByText('oct_live_SECRET')).toBeVisible();
   expect(calls.find((call) => call.method() === 'POST')?.postDataJSON()).toEqual({
     name: 'Production backend',
     scope: 'write',
+    environment: 'LIVE',
   });
-  await page.getByRole('button', { name: 'I’ve saved it' }).click();
+  // The secret stays until the user says it is stored.
+  await expect(dialog.getByRole('button', { name: 'Done' })).toBeDisabled();
+  await dialog.getByRole('checkbox', { name: /stored this key somewhere safe/ }).check();
+  await dialog.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByText('oct_live_SECRET')).toHaveCount(0);
-  await expect(page.getByRole('row', { name: /Production backend/ })).toContainText('write');
+  await expect(page.getByRole('row', { name: /Production backend/ })).toContainText(
+    'Read and write',
+  );
 
-  // The next key starts from read-only again.
+  // The next key starts from live and read-only again.
   await page.getByRole('button', { name: 'Create key' }).first().click();
-  await expect(page.getByLabel('Access scope')).toHaveValue('read');
+  await expect(dialog.getByRole('radio', { name: /^Live/ })).toBeChecked();
+  await expect(dialog.getByRole('radio', { name: /Read only/ })).toBeChecked();
 });
 
 test('a key can be renamed and revoked', async ({ page }) => {
@@ -153,7 +163,10 @@ test('a key can be renamed and revoked', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Revoke Front counter' }).click();
   await page.getByRole('button', { name: 'Revoke key' }).click();
-  await expect(page.getByRole('row', { name: /Front counter/ })).toContainText('Revoked');
+  // A revoked key leaves the active list and is kept, with no actions, under Revoked.
+  await expect(page.getByRole('row', { name: /Front counter/ })).toHaveCount(0);
+  await page.getByRole('tab', { name: /Revoked/ }).click();
+  await expect(page.getByRole('row', { name: /Front counter/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Revoke Front counter' })).toHaveCount(0);
 });
 
@@ -169,16 +182,22 @@ test('a Business Developer can only create read keys and cannot manage write key
   await expect(page.getByRole('button', { name: 'Revoke Owner key' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Revoke Dev key' })).toBeVisible();
 
+  // A live key can only be read-only for a Developer; a sandbox key may have write access.
   await page.getByRole('button', { name: 'Create key' }).first().click();
-  await expect(page.getByLabel('Access scope').locator('option')).toHaveText(['Read only']);
-  await expect(page.getByText('Only an owner can create a key with write access.')).toBeVisible();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('radio', { name: /Read and write/ })).toBeDisabled();
+  await expect(
+    dialog.getByText('Only the Owner can create a live key with write access.', { exact: false }),
+  ).toBeVisible();
+  await dialog.getByRole('radio', { name: /^Sandbox/ }).check();
+  await expect(dialog.getByRole('radio', { name: /Read and write/ })).toBeEnabled();
 });
 
 test('scopes sent as a string and missing dates still render', async ({ page }) => {
   const store = [credential({ scopes: 'read write', createdAt: undefined, lastUsedAt: undefined })];
   await openApiKeys(page, 'BUSINESS_OWNER', store);
   const row = page.getByRole('row', { name: /POS terminal/ });
-  await expect(row).toContainText('write');
+  await expect(row).toContainText('Read and write');
   await expect(row).toContainText('Unknown');
   await expect(row).not.toContainText('Invalid');
 });
