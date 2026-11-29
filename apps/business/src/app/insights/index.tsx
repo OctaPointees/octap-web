@@ -343,45 +343,39 @@ export default function InsightsPage() {
   const [preset, setPreset] = useState<PeriodPreset | 'custom'>(DEFAULT_PRESET);
   const [period, setPeriod] = useState<Period>(() => presetPeriod(DEFAULT_PRESET));
   const insights = useProgramInsights(period);
+  // Core's summary answers whatever the program's state, with zeros when nothing happened. The
+  // budget read answers 404 when there is no *active* program: none yet, a paused one, or one
+  // without a budget. So it only explains an empty period, and never hides figures that exist.
   const budget = useIssuanceBudget();
-  const noProgram = isNoProgram(budget.error);
+  const inactive = isNoProgram(budget.error);
   const summary = insights.data;
+  const active = summary ? hasActivity(summary) : false;
 
   return (
     <>
       <PageHeader
         title="Insights"
         description={
-          summary && !noProgram
+          summary
             ? `Is your loyalty program working? Confirmed activity from ${fullDay.format(Date.parse(summary.from))} to ${fullDay.format(Date.parse(summary.to) - 1)}.`
             : 'Is your loyalty program working? Confirmed activity only.'
         }
         actions={
-          !noProgram && (
-            <PeriodPicker
-              preset={preset}
-              onPreset={(next) => {
-                setPreset(next);
-                setPeriod(presetPeriod(next));
-              }}
-              onCustom={(next) => {
-                setPreset('custom');
-                setPeriod(next);
-              }}
-            />
-          )
+          <PeriodPicker
+            preset={preset}
+            onPreset={(next) => {
+              setPreset(next);
+              setPeriod(presetPeriod(next));
+            }}
+            onCustom={(next) => {
+              setPreset('custom');
+              setPeriod(next);
+            }}
+          />
         }
       />
 
-      {noProgram ? (
-        <Card>
-          <EmptyState
-            icon={ChartLineUp}
-            title="No loyalty program yet"
-            description="Insights appear once OctaP has set up your program and members start earning points."
-          />
-        </Card>
-      ) : insights.error ? (
+      {insights.error ? (
         <ErrorState error={insights.error} onRetry={() => void insights.refetch()} />
       ) : !summary ? (
         <Loader
@@ -399,15 +393,36 @@ export default function InsightsPage() {
           })}
           aria-busy={insights.isFetching}
         >
-          {hasActivity(summary) ? (
-            <Insights summary={summary} />
+          {active ? (
+            <>
+              {inactive && (
+                <p role="status" className="alert alert-info alert-soft mb-4 text-sm">
+                  <Info size={18} aria-hidden />
+                  Your program isn't active right now, so members can't earn new points. The figures
+                  below are its history.
+                </p>
+              )}
+              <Insights summary={summary} />
+            </>
+          ) : budget.isPending ? (
+            // An empty period: wait for the program's state to say why, so the message doesn't
+            // change under the reader.
+            <Loader variant="loading2" size="lg" block className="min-h-64" />
           ) : (
             <Card>
-              <EmptyState
-                icon={ChartLineUp}
-                title="No activity in this period"
-                description="No points moved, no member was active and no voucher was claimed. Try a longer period, or check back once members start earning."
-              />
+              {inactive ? (
+                <EmptyState
+                  icon={ChartLineUp}
+                  title="No active loyalty program"
+                  description="Insights appear once your program is active and members start earning points. If it was paused, pick a period when it was running to see its history."
+                />
+              ) : (
+                <EmptyState
+                  icon={ChartLineUp}
+                  title="No activity in this period"
+                  description="No points moved, no member was active and no voucher was claimed. Try a longer period, or check back once members start earning."
+                />
+              )}
             </Card>
           )}
         </div>
