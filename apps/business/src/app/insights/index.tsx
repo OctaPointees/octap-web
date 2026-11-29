@@ -124,8 +124,9 @@ function PeriodPicker({
   const checked = customPeriod(first, last);
 
   return (
-    // Never wider than the screen: on a phone the choices scroll sideways.
-    <div className="flex max-w-full flex-col items-end gap-2">
+    // A row of its own under the heading: the quick choices, then, for Custom, the two dates
+    // opening to their right. On a narrow screen the dates wrap onto the next line.
+    <div className="mb-4 flex max-w-full flex-wrap items-center gap-x-3 gap-y-2">
       <Segmented
         className="max-w-full overflow-x-auto"
         value={custom ? 'custom' : preset}
@@ -141,38 +142,35 @@ function PeriodPicker({
       />
       {custom && (
         <form
-          className="flex flex-wrap items-end justify-end gap-2"
+          className="animate-reveal flex flex-wrap items-center gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             if (checked.period) onCustom(checked.period);
           }}
         >
-          <label className="flex flex-col gap-1 text-xs">
-            From
-            <input
-              type="date"
-              className="input input-sm w-40"
-              value={first}
-              max={last}
-              onChange={(event) => setFirst(event.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-xs">
-            To
-            <input
-              type="date"
-              className="input input-sm w-40"
-              value={last}
-              min={first}
-              max={today}
-              onChange={(event) => setLast(event.target.value)}
-            />
-          </label>
+          <input
+            type="date"
+            aria-label="From"
+            className="input input-sm w-40"
+            value={first}
+            max={last}
+            onChange={(event) => setFirst(event.target.value)}
+          />
+          <span className="text-sm opacity-60">to</span>
+          <input
+            type="date"
+            aria-label="To"
+            className="input input-sm w-40"
+            value={last}
+            min={first}
+            max={today}
+            onChange={(event) => setLast(event.target.value)}
+          />
           <Button type="submit" className="btn-primary btn-sm" disabled={!checked.period}>
             Apply
           </Button>
           {checked.error && (
-            <p role="alert" className="w-full text-right text-xs text-error">
+            <p role="alert" className="text-xs text-error">
               {checked.error}
             </p>
           )}
@@ -360,19 +358,18 @@ export default function InsightsPage() {
             ? `Is your loyalty program working? Confirmed activity from ${fullDay.format(Date.parse(summary.from))} to ${fullDay.format(Date.parse(summary.to) - 1)}.`
             : 'Is your loyalty program working? Confirmed activity only.'
         }
-        actions={
-          <PeriodPicker
-            preset={preset}
-            onPreset={(next) => {
-              setPreset(next);
-              setPeriod(presetPeriod(next));
-            }}
-            onCustom={(next) => {
-              setPreset('custom');
-              setPeriod(next);
-            }}
-          />
-        }
+      />
+
+      <PeriodPicker
+        preset={preset}
+        onPreset={(next) => {
+          setPreset(next);
+          setPeriod(presetPeriod(next));
+        }}
+        onCustom={(next) => {
+          setPreset('custom');
+          setPeriod(next);
+        }}
       />
 
       {insights.error ? (
