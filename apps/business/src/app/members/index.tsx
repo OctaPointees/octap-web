@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CaretRight, MagnifyingGlass } from 'phosphor-react';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
+import { ExportButton } from '@/app/exports/ExportControls';
 import { cn } from '@/utils/cn';
 import { fmtDate } from '@/utils/format';
 import { MemberPanel } from './components/MemberPanel';
@@ -110,6 +111,7 @@ export default function MembersPage() {
       <PageHeader
         title="Members"
         description="Customers enrolled in this organization's loyalty program. Staff are on the Team page."
+        actions={<ExportButton dataset="members" />}
       />
 
       <form

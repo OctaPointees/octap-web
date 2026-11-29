@@ -123,6 +123,8 @@ const groupRules = [
   [/^(Credits|Rewards|Webhooks)/, null],
   // MCP OAuth (`/oauth/*`, `/.well-known/*`): an MCP host signs in through these, not the portals.
   [/^McpOAuth/, null],
+  // CSV download links (`/v1/exports/:token/:file`): the browser opens the link itself, no client call.
+  [/^PublicExports/, null],
   [/^Health/, 'health'],
   [/^OrganizationResolution/, 'organizations'],
   [/^(IdentityController|CustomerVerificationController)/, 'identity'],
