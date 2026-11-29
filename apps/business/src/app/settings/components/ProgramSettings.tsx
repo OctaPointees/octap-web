@@ -316,6 +316,10 @@ function Terms({
           hint="Before any top-up. The live figure is on the dashboard."
         />
       </dl>
+      <p className="mt-4 text-xs opacity-60">
+        The budget is split into parts so many purchases can earn at once. So an earn can be refused
+        shortly before the whole budget runs out. Top up when the low-budget warning appears.
+      </p>
       {owner && !settingUp && (
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
           <Button

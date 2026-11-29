@@ -8,6 +8,7 @@ import {
   pointsForPurchase,
   proposalPayload,
   requestState,
+  setupStage,
   requestSummary,
   wholeNumber,
   type ChangeRequest,
@@ -139,5 +140,23 @@ describe('program request states (OCT-348)', () => {
     assert.equal(isOpen(request({ status: 'APPROVED', command: command('SUBMITTED') })), false);
     assert.equal(isOpen(request({ status: 'APPROVED', command: command('FAILED') })), false);
     assert.equal(isOpen(request({ status: 'REJECTED' })), false);
+  });
+});
+
+describe('program setup stage (OCT-348)', () => {
+  it('follows the set-up from no rules to live', () => {
+    assert.equal(setupStage(null, []), 'none');
+    assert.equal(setupStage(null, [request()]), 'review');
+    assert.equal(
+      setupStage(null, [request({ status: 'APPROVED', command: command('PROCESSING') })]),
+      'applying',
+    );
+    assert.equal(
+      setupStage(null, [request({ status: 'APPROVED', command: command('UNKNOWN') })]),
+      'checking',
+    );
+    assert.equal(setupStage(null, [request({ status: 'REJECTED' })]), 'none');
+    assert.equal(setupStage({ status: 'PROVISIONING' }, []), 'applying');
+    assert.equal(setupStage({ status: 'ACTIVE' }, undefined), 'live');
   });
 });

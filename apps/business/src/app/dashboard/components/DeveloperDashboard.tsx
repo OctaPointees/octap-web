@@ -1,12 +1,4 @@
-import {
-  CheckCircle,
-  Circle,
-  Clock,
-  Key,
-  LockSimple,
-  PencilSimpleLine,
-  ShareNetwork,
-} from 'phosphor-react';
+import { CheckCircle, Clock, Key, PencilSimpleLine, ShareNetwork } from 'phosphor-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Card, ErrorState, PageHeader, StatCard, StatusBadge } from '@/components/shared/Display';
@@ -33,39 +25,9 @@ import { useDashboardLayout } from '../hooks/useDashboardLayout';
 import { DEVELOPER_PARTS, sizing } from '../grid';
 import { ArrangeableParts, ArrangeControls, type DashboardPart } from './ArrangeableParts';
 import { AttentionCard } from './AttentionCard';
+import { SetupChecklist } from './SetupChecklist';
+import { Step, type StepState } from './SetupStep';
 import { Loader } from '@/components/shared/Loader';
-
-type StepState = 'done' | 'todo' | 'unknown';
-
-/** One step of the integration checklist. */
-function Step({
-  state,
-  title,
-  detail,
-  action,
-}: {
-  state: StepState;
-  title: string;
-  detail: string;
-  action?: ReactNode;
-}) {
-  const StepIcon = state === 'done' ? CheckCircle : state === 'unknown' ? LockSimple : Circle;
-  return (
-    <li className="flex items-start gap-3">
-      <StepIcon
-        size={20}
-        weight={state === 'done' ? 'fill' : 'regular'}
-        className={cn('mt-0.5 shrink-0', state === 'done' ? 'text-success' : 'opacity-40')}
-        aria-label={state === 'done' ? 'Done' : state === 'unknown' ? 'Not available' : 'To do'}
-      />
-      <div className="min-w-0 flex-1">
-        <p className={cn('font-medium', state === 'done' && 'opacity-60')}>{title}</p>
-        <p className="text-sm opacity-60">{detail}</p>
-      </div>
-      {state === 'todo' && action}
-    </li>
-  );
-}
 
 /** Whether the integration is set up, how keys are used, and how webhooks are delivering. */
 export function DeveloperDashboard() {
@@ -121,7 +83,7 @@ export function DeveloperDashboard() {
       state: budgetState,
       title: 'Points budget funded',
       detail: isNoProgram(budget.error)
-        ? 'OctaP sets this up when your program is provisioned.'
+        ? 'The Owner sets the points rules in Settings, and OctaP reviews them.'
         : budgetState === 'unknown'
           ? 'The budget could not be read right now.'
           : 'Earning points draws from this budget.',
@@ -362,6 +324,7 @@ export function DeveloperDashboard() {
 
       <div className="flex flex-col gap-4">
         {/* Always first: it only shows when something needs someone. */}
+        <SetupChecklist />
         <AttentionCard items={attention} />
         {keys.error && <ErrorState error={keys.error} onRetry={() => void keys.refetch()} />}
         <ArrangeableParts parts={parts} layout={layout} arranging={arranging} />

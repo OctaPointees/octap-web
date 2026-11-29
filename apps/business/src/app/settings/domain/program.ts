@@ -181,3 +181,35 @@ export function isOpen(request: ChangeRequest): boolean {
   if (request.status !== 'APPROVED' || !request.command) return false;
   return ['PENDING', 'PROCESSING', 'UNKNOWN'].includes(request.command.status);
 }
+
+/** Where the organization's program is, from the Owner's first request to live. */
+export type SetupStage = 'none' | 'review' | 'applying' | 'checking' | 'live';
+
+/**
+ * The program's stage from its terms (null without one) and the program requests, newest first. A
+ * program that exists but isn't active yet is still being set up on the blockchain.
+ */
+export function setupStage(
+  program: { status: string } | null | undefined,
+  requests: ChangeRequest[] | undefined,
+): SetupStage {
+  if (program?.status === 'ACTIVE') return 'live';
+  if (program) return 'applying';
+  const setup = requests?.find((request) => request.requestType === 'PROVISION_PROGRAM');
+  if (!setup || !isOpen(setup)) return 'none';
+  if (setup.status === 'PENDING') return 'review';
+  return setup.command?.status === 'UNKNOWN' ? 'checking' : 'applying';
+}
+
+/** The organization's state in one line, as the dashboard shows it. */
+export const SETUP_LINES: Record<SetupStage, string> = {
+  none: 'Approved. Points rules not set yet',
+  review: 'Approved. Points rules waiting for OctaP review',
+  applying: 'Approved. Points rules being set up',
+  checking: 'Approved. Points rules being checked by OctaP',
+  live: 'Live',
+};
+
+/** Why OctaP reviews points rules, said once. */
+export const REVIEW_REASON =
+  "OctaP reviews your points rules before they go live, because they're published on a public ledger and can't be undone.";
