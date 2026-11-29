@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router';
 import type { VoucherBatchActionResult, VoucherSeen } from '@octap/internal-sdk';
 import { Button, ConfirmDialog, notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { ErrorState, LoadingBlock, PageHeader } from '@/components/shared/Display';
+import { ErrorState, PageHeader } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
@@ -22,6 +22,7 @@ import { RewardPanel, type RewardPanelMode } from '../components/RewardPanel';
 import { useBatch, useBatchAction, type BatchAction } from '../hooks/useBatches';
 import { usePeople } from '../hooks/usePeople';
 import { useRewardPermissions } from '../hooks/useRewards';
+import { Loader } from '@/components/shared/Loader';
 
 const plural = (n: number, word: string) => `${fmtNumber(n)} ${word}${n === 1 ? '' : 's'}`;
 /** The verb that agrees with `n`: `verb(1, 'is', 'are')` is "is". */
@@ -89,7 +90,7 @@ export default function BatchDetailPage() {
     return (
       <>
         <BackLink />
-        <LoadingBlock rows={3} />
+        <Loader variant="loading2" size="lg" block className="min-h-64" />
       </>
     );
 

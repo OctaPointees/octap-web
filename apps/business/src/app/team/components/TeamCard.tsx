@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Loader } from '@/components/shared/Loader';
 
 /** A titled card on the team page, with a count beside the title. */
 export function TeamCard({
@@ -24,21 +25,9 @@ export function TeamCard({
   );
 }
 
-/** Placeholder rows while a list loads. */
-export function TeamCardSkeleton({ rows = 2 }: { rows?: number }) {
-  return (
-    <div className="flex flex-col gap-3 px-5 py-4" aria-busy>
-      {Array.from({ length: rows }, (_, row) => (
-        <div key={row} className="flex items-center gap-4">
-          <div className="skeleton size-9 shrink-0 rounded-full" />
-          <div className="flex flex-1 flex-col gap-2">
-            <div className="skeleton h-3 w-40" />
-            <div className="skeleton h-3 w-56" />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+/** Shown in a team card while its list loads. */
+export function TeamCardLoader({ label }: { label: string }) {
+  return <Loader label={label} block className="min-h-24" />;
 }
 
 /** A list that failed to load, with a retry. */
