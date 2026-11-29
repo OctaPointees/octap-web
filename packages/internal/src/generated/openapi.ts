@@ -149,6 +149,27 @@ export interface ConsoleCampaignsResumeVouchersResponse {
 
 export type ConsoleCampaignsResumeResponse = CampaignDto;
 
+export interface ConsoleChangeRequestsListParams {
+  limit?: number;
+  cursor?: string;
+  status?: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
+  requestType?:
+    | 'BUDGET_TOP_UP'
+    | 'DEACTIVATE'
+    | 'PROVISION_PROGRAM'
+    | 'REINSTATE'
+    | 'SUSPEND'
+    | 'TRANSFER_OWNERSHIP'
+    | 'UPDATE_EARN_RATE'
+    | 'UPDATE_IDENTITY'
+    | 'UPDATE_PROFILE';
+}
+
+export interface ConsoleChangeRequestsListResponse {
+  items: Array<ConsoleChangeRequest>;
+  nextCursor: null | string;
+}
+
 export interface ConsoleChangeRequestsProposeInput {
   requestType: GovernanceRequestType;
   reason: string;
@@ -157,6 +178,8 @@ export interface ConsoleChangeRequestsProposeInput {
     targetUserId?: string;
     amount?: number;
     earnBps?: number;
+    expiryDays?: number;
+    totalBudget?: number;
   } & IdentityChangePayload;
 }
 
@@ -172,6 +195,7 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'BUDGET_TOP_UP'
     | 'CREATE_ORGANIZATION'
     | 'DEACTIVATE'
+    | 'PROVISION_PROGRAM'
     | 'REINSTATE'
     | 'SUSPEND'
     | 'TRANSFER_OWNERSHIP'
@@ -392,6 +416,7 @@ export interface ConsoleOrganizationsInviteResponse {
 export interface ConsoleOrganizationsOrganizationResponse {
   status: 'ACTIVE' | 'ARCHIVED' | 'PENDING_APPROVAL' | 'SUSPENDED';
   persona: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
+  program: ProgramTerms | null;
   nationalIdLast4?: string;
   id: string;
   name: string;
@@ -935,9 +960,12 @@ export type EvidenceArchiveStatus = 'ARCHIVED' | 'DISABLED' | 'PENDING' | 'SKIPP
 
 export type EvidencePeriodStatus = 'SEALED' | 'SEALING';
 
+export type GovernanceRequestStatus = 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
+
 export type GovernanceRequestType =
   | 'BUDGET_TOP_UP'
   | 'DEACTIVATE'
+  | 'PROVISION_PROGRAM'
   | 'REINSTATE'
   | 'SUSPEND'
   | 'TRANSFER_OWNERSHIP'
@@ -1193,6 +1221,7 @@ export interface PlatformChangeRequestsListResponse {
         | 'BUDGET_TOP_UP'
         | 'CREATE_ORGANIZATION'
         | 'DEACTIVATE'
+        | 'PROVISION_PROGRAM'
         | 'REINSTATE'
         | 'SUSPEND'
         | 'TRANSFER_OWNERSHIP'
@@ -1221,6 +1250,8 @@ export interface PlatformChangeRequestsProposeInput {
     targetUserId?: string;
     amount?: number;
     earnBps?: number;
+    expiryDays?: number;
+    totalBudget?: number;
   } & IdentityChangePayload;
 }
 
@@ -1236,6 +1267,7 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'BUDGET_TOP_UP'
     | 'CREATE_ORGANIZATION'
     | 'DEACTIVATE'
+    | 'PROVISION_PROGRAM'
     | 'REINSTATE'
     | 'SUSPEND'
     | 'TRANSFER_OWNERSHIP'
@@ -1272,6 +1304,172 @@ export interface PlatformIssuanceBudgetReadResponse {
   recentTopUps: Array<IssuanceBudgetTopUp>;
   observedAt: string;
 }
+
+export interface PlatformObservabilityOrganizationAuditLogParams {
+  limit?: number;
+  cursor?: string;
+  from?: string;
+  to?: string;
+  actorType?: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+  actorId?: string;
+  action?: string;
+  targetType?: string;
+  targetId?: string;
+}
+
+export interface PlatformObservabilityOrganizationAuditLogResponse {
+  items: Array<AuditLogEntry>;
+  nextCursor: null | string;
+}
+
+export interface PlatformObservabilityOrganizationFiguresParams {
+  page?: number;
+  limit?: number;
+  sort?: 'activeMembers' | 'earned' | 'enrolledMembers' | 'name' | 'redeemed';
+  from?: string;
+  to?: string;
+}
+
+export interface PlatformObservabilityOrganizationFiguresResponse {
+  from: string;
+  to: string;
+  items: Array<PlatformOrganizationAnalytics>;
+  page: number;
+  limit: number;
+  total: number;
+}
+
+export interface PlatformObservabilityOrganizationSummaryParams {
+  from?: string;
+  to?: string;
+}
+
+export interface PlatformObservabilityOrganizationSummaryResponse {
+  from: string;
+  to: string;
+  circulation: ProgramCirculation;
+  engagement: ProgramEngagement;
+  vouchers: VoucherPerformance;
+  dailyTrend: Array<ProgramAnalyticsDay>;
+}
+
+export interface PlatformObservabilityPlatformSummaryParams {
+  from?: string;
+  to?: string;
+}
+
+export interface PlatformObservabilityPlatformSummaryResponse {
+  activeOrganizations: number;
+  from: string;
+  to: string;
+  circulation: ProgramCirculation;
+  engagement: ProgramEngagement;
+  vouchers: VoucherPerformance;
+  dailyTrend: Array<ProgramAnalyticsDay>;
+}
+
+export interface PlatformObservabilityRequestLogErrorsParams {
+  organizationId?: string;
+  from?: string;
+  to?: string;
+  credentialId?: string;
+  category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+  method?: string;
+  status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+  route?: string;
+}
+
+export type PlatformObservabilityRequestLogErrorsResponse = Array<PlatformRequestLogErrorGroup>;
+
+export interface PlatformObservabilityRequestLogListParams {
+  organizationId?: string;
+  page?: number;
+  limit?: number;
+  from?: string;
+  to?: string;
+  credentialId?: string;
+  category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+  method?: string;
+  status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+  route?: string;
+}
+
+export interface PlatformObservabilityRequestLogListResponse {
+  items: Array<PlatformRequestLogEntry>;
+  page: number;
+  limit: number;
+  total: number;
+}
+
+export interface PlatformObservabilityRequestLogSummaryParams {
+  organizationId?: string;
+  from?: string;
+  to?: string;
+  credentialId?: string;
+  category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+  method?: string;
+  status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+  route?: string;
+}
+
+export interface PlatformObservabilityRequestLogSummaryResponse {
+  byCredential: Array<
+    RequestLogStats & {
+      credential: RequestLogCredentialRef;
+    } & PlatformOrganizationRef
+  >;
+  byOrganization: Array<RequestLogStats & PlatformOrganizationRef>;
+  from: string;
+  to: string;
+  totals: RequestLogStats;
+  byCategory: Array<
+    RequestLogStats & {
+      category: RequestLogCategory;
+    }
+  >;
+  byRoute: Array<
+    RequestLogStats & {
+      method: string;
+      route: string;
+    }
+  >;
+}
+
+export interface PlatformObservabilityRequestLogTailParams {
+  organizationId?: string;
+  cursor?: string;
+  status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+  credentialId?: string;
+  category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+  method?: string;
+  route?: string;
+}
+
+export interface PlatformObservabilityRequestLogTailResponse {
+  items: Array<PlatformRequestLogEntry>;
+  cursor: string;
+}
+
+export interface PlatformObservabilityRequestLogTimeseriesParams {
+  organizationId?: string;
+  interval?: '15m' | '1d' | '1h' | '1m' | '5m';
+  from?: string;
+  to?: string;
+  credentialId?: string;
+  category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+  method?: string;
+  status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+  route?: string;
+}
+
+export interface PlatformObservabilityRequestLogTimeseriesResponse {
+  from: string;
+  to: string;
+  interval: RequestLogInterval;
+  buckets: Array<RequestLogBucket>;
+}
+
+export type PlatformObservabilityRequestLogResponse = RequestLogDetail & PlatformOrganizationRef;
 
 export interface PlatformOrganizationOwnersBootstrapInput {
   systemUserId: string;
@@ -1342,15 +1540,16 @@ export interface PlatformOrganizationsDetailResponse {
   id: string;
   name: string;
   slug: string;
-  status: 'ACTIVE' | 'ARCHIVED' | 'PENDING_APPROVAL' | 'SUSPENDED';
   organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  representativeName: null | string;
   legalName: null | string;
   taxId: null | string;
-  representativeName: null | string;
   logoUrl: null | string;
+  status: 'ACTIVE' | 'ARCHIVED' | 'PENDING_APPROVAL' | 'SUSPENDED';
   createdAt: string;
-  programStatus: null | string;
   programControlId: null | string;
+  programStatus: null | string;
+  program: ProgramTerms | null;
 }
 
 export interface PlatformOrganizationsListParams {
@@ -1372,15 +1571,16 @@ export interface PlatformOrganizationsListResponse {
     id: string;
     name: string;
     slug: string;
-    status: 'ACTIVE' | 'ARCHIVED' | 'PENDING_APPROVAL' | 'SUSPENDED';
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+    representativeName: null | string;
     legalName: null | string;
     taxId: null | string;
-    representativeName: null | string;
     logoUrl: null | string;
+    status: 'ACTIVE' | 'ARCHIVED' | 'PENDING_APPROVAL' | 'SUSPENDED';
     createdAt: string;
-    programStatus: null | string;
     programControlId: null | string;
+    programStatus: null | string;
+    program: ProgramTerms | null;
   }>;
   nextCursor: null | string;
 }
@@ -1394,19 +1594,6 @@ export type PlatformOrganizationsOwnersResponse = Array<{
   email: string;
   fullName: string;
 }>;
-
-export interface PlatformOrganizationsProvisionInput {
-  earnBps: number;
-  expiryDays: number;
-  totalBudget: number;
-  shardCount: number;
-  idempotencyKey: string;
-}
-
-export interface PlatformOrganizationsProvisionResponse {
-  operationId: string;
-  status: string;
-}
 
 export type Record_string_unknown = Record<string, unknown>;
 
@@ -1838,6 +2025,36 @@ export interface EvidenceSection {
   sha256: string;
 }
 
+export interface ChangeRequestCommand {
+  operationId: string;
+  status: 'FAILED' | 'PENDING' | 'PROCESSING' | 'SUBMITTED' | 'UNKNOWN';
+  errorMessage: null | string;
+  updatedAt: string;
+}
+
+export interface ConsoleChangeRequest {
+  id: string;
+  requestType:
+    | 'BUDGET_TOP_UP'
+    | 'CREATE_ORGANIZATION'
+    | 'DEACTIVATE'
+    | 'PROVISION_PROGRAM'
+    | 'REINSTATE'
+    | 'SUSPEND'
+    | 'TRANSFER_OWNERSHIP'
+    | 'UPDATE_EARN_RATE'
+    | 'UPDATE_IDENTITY'
+    | 'UPDATE_PROFILE';
+  status: GovernanceRequestStatus;
+  payload: unknown;
+  requestedById: string;
+  requestReason: null | string;
+  reviewReason: null | string;
+  reviewedAt: null | string;
+  createdAt: string;
+  command: ChangeRequestCommand | null;
+}
+
 export interface IdentityChangePayload {
   organizationType?: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
   legalName?: string;
@@ -1902,6 +2119,34 @@ export interface ProgramPolicyEvidence {
   publishedAt: null | string;
 }
 
+export interface ProgramTerms {
+  status: string;
+  earnBps: number;
+  expiryDays: number;
+  initialBudget: number;
+  policyVersion: number;
+}
+
+export interface PlatformOrganizationAnalytics {
+  organizationId: string;
+  name: string;
+  slug: string;
+  status: string;
+  earned: number;
+  redeemed: number;
+  activeMembers: number;
+  enrolledMembers: number;
+}
+
+export interface PlatformOrganizationRef {
+  organizationId: string;
+  organizationName: string;
+}
+
+export type PlatformRequestLogEntry = RequestLogEntry & PlatformOrganizationRef;
+
+export type PlatformRequestLogErrorGroup = RequestLogErrorGroup & PlatformOrganizationRef;
+
 export interface LatencyPercentiles {
   p50: null | number;
   p95: null | number;
@@ -1921,6 +2166,22 @@ export interface RequestLogCredentialRef {
   id: string;
   name: string;
   keyPrefix: string;
+}
+
+export interface RequestLogDetail {
+  errorBody: unknown;
+  requestId: string;
+  method: string;
+  route: string;
+  path: string;
+  statusCode: number;
+  latencyMs: number;
+  category: RequestLogCategory;
+  errorCode: null | string;
+  errorMessage: null | string;
+  credential: RequestLogCredentialRef;
+  userAgent: null | string;
+  createdAt: string;
 }
 
 export interface RequestLogEntry {
