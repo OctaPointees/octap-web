@@ -374,7 +374,7 @@ export default function InsightsPage() {
 
       {insights.error ? (
         <ErrorState error={insights.error} onRetry={() => void insights.refetch()} />
-      ) : !summary ? (
+      ) : !summary || insights.isPlaceholderData ? (
         <Loader
           variant="loading2"
           size="lg"
@@ -384,12 +384,7 @@ export default function InsightsPage() {
           className="min-h-64"
         />
       ) : (
-        <div
-          className={cn('animate-reveal transition-opacity', {
-            'opacity-60': insights.isPlaceholderData,
-          })}
-          aria-busy={insights.isFetching}
-        >
+        <div className="animate-reveal">
           {active ? (
             <>
               {inactive && (

@@ -5,7 +5,6 @@ import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { ChainRef } from '@/components/shared/Controls';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
-import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { ActivityHeatmap } from './components/ActivityHeatmap';
 import {
@@ -232,7 +231,7 @@ export default function TransactionsPage() {
 
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
-      ) : !rows ? (
+      ) : !rows || list.isPlaceholderData ? (
         <Loader
           variant="loading2"
           size="lg"
@@ -242,13 +241,7 @@ export default function TransactionsPage() {
           label="Fetching the latest transactions for you"
         />
       ) : (
-        <div
-          className={cn(
-            'animate-reveal transition-opacity',
-            list.isPlaceholderData && 'opacity-60',
-          )}
-          aria-busy={list.isFetching}
-        >
+        <div className="animate-reveal">
           <Table
             data={rows}
             columns={columns}

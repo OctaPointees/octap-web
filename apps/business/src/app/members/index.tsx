@@ -5,7 +5,6 @@ import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
-import { cn } from '@/utils/cn';
 import { fmtDate } from '@/utils/format';
 import { MemberPanel } from './components/MemberPanel';
 import { initials } from './components/initials';
@@ -207,7 +206,7 @@ export default function MembersPage() {
 
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
-      ) : !rows ? (
+      ) : !rows || list.isPlaceholderData ? (
         <Loader
           variant="loading2"
           size="lg"
@@ -217,13 +216,7 @@ export default function MembersPage() {
           label="Fetching members latest info"
         />
       ) : (
-        <div
-          className={cn(
-            'animate-reveal transition-opacity',
-            list.isPlaceholderData && 'opacity-60',
-          )}
-          aria-busy={list.isFetching}
-        >
+        <div className="animate-reveal">
           <Table
             data={rows}
             columns={columns}
