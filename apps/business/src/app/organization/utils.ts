@@ -5,6 +5,7 @@ import type { OrganizationType } from '@octap/internal-sdk';
 export type OrganizationPage =
   | 'insights'
   | 'vouchers'
+  | 'campaigns'
   | 'members'
   | 'transactions'
   | 'api-keys'

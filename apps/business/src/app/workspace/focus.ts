@@ -13,19 +13,29 @@ export type Focus = 'business' | 'developer';
 export const FOCUSES: Record<Focus, { label: string; description: string; icon: Icon }> = {
   business: {
     label: 'Business',
-    description: 'Insights, vouchers, members, transactions, team and settings',
+    description: 'Insights, vouchers, campaigns, members, transactions, team and settings',
     icon: Storefront,
   },
   developer: {
     label: 'Developer',
-    description: 'Insights, API keys, webhooks, members, transactions, vouchers and settings',
+    description:
+      'Insights, API keys, webhooks, members, transactions, vouchers, campaigns and settings',
     icon: Code,
   },
 };
 
 /** The pages each focus lists, in sidebar order. An empty string is the dashboard. */
 export const FOCUS_PAGES: Record<Focus, Array<OrganizationPage | ''>> = {
-  business: ['', 'insights', 'vouchers', 'members', 'transactions', 'team', 'settings'],
+  business: [
+    '',
+    'insights',
+    'vouchers',
+    'campaigns',
+    'members',
+    'transactions',
+    'team',
+    'settings',
+  ],
   developer: [
     '',
     'insights',
@@ -34,6 +44,7 @@ export const FOCUS_PAGES: Record<Focus, Array<OrganizationPage | ''>> = {
     'members',
     'transactions',
     'vouchers',
+    'campaigns',
     'settings',
   ],
 };

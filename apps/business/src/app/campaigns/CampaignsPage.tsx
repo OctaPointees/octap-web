@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Megaphone, Plus } from 'phosphor-react';
+import { Megaphone, Plus } from 'phosphor-react';
 import { Link, useNavigate } from 'react-router';
 import { Button } from '@octap/shared/components';
 import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
@@ -41,9 +41,6 @@ export default function CampaignsPage() {
 
   return (
     <>
-      <Link to=".." relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
-        <ArrowLeft /> Vouchers
-      </Link>
       <PageHeader
         title="Campaigns"
         description="Time-boxed promotions: boost the points members earn, group vouchers, or both."
