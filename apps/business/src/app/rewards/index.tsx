@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ClockCounterClockwise,
+  Megaphone,
   FileArrowUp,
   Funnel,
   Plus,
@@ -271,6 +272,9 @@ export default function RewardsPage() {
         description="What members can claim with their points. Drafts stay private until they are activated."
         actions={
           <>
+            <Link to="campaigns" className="btn btn-ghost btn-sm">
+              <Megaphone size={16} className="mr-1.5" /> Campaigns
+            </Link>
             <Link to="imports" className="btn btn-ghost btn-sm">
               <ClockCounterClockwise size={16} className="mr-1.5" /> Import history
             </Link>
