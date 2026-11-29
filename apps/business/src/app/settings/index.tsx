@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Info } from 'phosphor-react';
 import { PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { ProgramSettings } from './components/ProgramSettings';
 import { RefundPolicySection } from './components/RefundPolicyForm';
 import {
   OrganizationGeneralForm,
@@ -46,7 +47,7 @@ export default function SettingsPage() {
         title="Organization settings"
         description={
           owner
-            ? "Your organization's name, legal identity, voucher approval and refund rules."
+            ? "Your organization's name, loyalty program, legal identity, voucher approval and refund rules."
             : "Your organization's name and the legal identity OctaP holds for it."
         }
       />
@@ -62,6 +63,12 @@ export default function SettingsPage() {
           description="How the organization appears in OctaP. The name saves straight away."
         >
           <OrganizationGeneralForm key={key} organization={organization} readOnly={readOnly} />
+        </SettingsSection>
+        <SettingsSection
+          title="Loyalty program"
+          description="How members earn points, how long points last and how many OctaP can issue. A System Admin approves every change."
+        >
+          <ProgramSettings organization={organization} owner={owner} />
         </SettingsSection>
         <SettingsSection
           title="Legal identity"

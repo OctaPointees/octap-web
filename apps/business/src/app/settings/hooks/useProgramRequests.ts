@@ -1,0 +1,62 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { unwrap, useAuth } from '@octap/shared/authentication';
+import { notify } from '@octap/shared/components';
+import { dashboardKeys } from '@/app/dashboard/hooks/useDashboardData';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { organizationKeys } from '@/app/organization/utils';
+import { isOpen, isProgramRequest, type ProgramRequestType } from '../domain/program';
+
+/** How often the list reloads while a request is in review or being applied. */
+const POLL_MS = 15_000;
+
+export const programRequestKeys = {
+  list: (organizationId: string) =>
+    ['console', 'organization', organizationId, 'change-requests'] as const,
+};
+
+/**
+ * The organization's program requests (set-up, earn rate, top-ups), newest first: the latest 100
+ * change requests from Core, in one page, keeping the program ones. While any is still open it
+ * reloads by itself, and when one closes it reloads the organization and the budget too, so terms
+ * a request just applied show at once, here and in Insights.
+ */
+export function useProgramRequests() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const cache = useQueryClient();
+  return useQuery({
+    queryKey: programRequestKeys.list(organizationId),
+    queryFn: async () => {
+      const page = await unwrap(api.console.listChangeRequests({ organizationId, limit: 100 }));
+      const requests = page.items.filter(isProgramRequest);
+      // One that was open last time and isn't now has just been applied (or not): the terms and the
+      // budget may have changed, and Insights reads the budget to tell whether the program is live.
+      const before = cache.getQueryData<typeof requests>(programRequestKeys.list(organizationId));
+      const closed = before
+        ?.filter(isOpen)
+        .some((open) => requests.some((now) => now.id === open.id && !isOpen(now)));
+      if (closed) {
+        void cache.invalidateQueries({ queryKey: organizationKeys.detail(organizationId) });
+        void cache.invalidateQueries({ queryKey: dashboardKeys.budget(organizationId) });
+      }
+      return requests;
+    },
+    refetchInterval: (query) => (query.state.data?.some(isOpen) ? POLL_MS : false),
+  });
+}
+
+/** The Owner proposes a program change; a System Admin reviews it. */
+export function useProposeProgramChange() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  return useMutation({
+    meta: { invalidates: [programRequestKeys.list(organizationId)] },
+    mutationFn: (input: {
+      requestType: ProgramRequestType;
+      reason: string;
+      payload: { earnBps?: number; expiryDays?: number; totalBudget?: number; amount?: number };
+    }) => unwrap(api.console.propose({ organizationId, body: input })),
+    onSuccess: () => notify.success('Sent to a System Admin for review'),
+    onError: (cause) => notify.error(cause, 'Could not send the request'),
+  });
+}
