@@ -1,0 +1,121 @@
+import type { ConsoleAnalyticsSummaryResponse } from '@octap/internal-sdk';
+
+/**
+ * Program insights (OCT-351): the period the figures cover, the figures derived from Core's
+ * analytics summary, and what is worth a second look. Plain functions with no React, so
+ * `node --test` can check them.
+ */
+
+export type ProgramSummary = ConsoleAnalyticsSummaryResponse;
+
+const DAY_MS = 86_400_000;
+/** Core refuses a longer window. */
+export const MAX_DAYS = 366;
+
+export const PERIOD_PRESETS = [
+  { value: '7d', label: '7 days', days: 7 },
+  { value: '30d', label: '30 days', days: 30 },
+  { value: '90d', label: '90 days', days: 90 },
+  { value: '365d', label: '1 year', days: 365 },
+] as const;
+
+export type PeriodPreset = (typeof PERIOD_PRESETS)[number]['value'];
+export const DEFAULT_PRESET: PeriodPreset = '30d';
+
+/** A window as Core takes it: `from` included, `to` excluded, both ISO timestamps. */
+export interface Period {
+  from: string;
+  to: string;
+}
+
+/** The last `days` days up to `now`. */
+export function presetPeriod(preset: PeriodPreset, now = Date.now()): Period {
+  const { days } = PERIOD_PRESETS.find((option) => option.value === preset)!;
+  return { from: new Date(now - days * DAY_MS).toISOString(), to: new Date(now).toISOString() };
+}
+
+/**
+ * A period from two calendar dates (`YYYY-MM-DD`, as a date input gives them), both included:
+ * midnight UTC on the first to midnight UTC after the last, as Core counts days. Says why when the
+ * dates can't make a window Core accepts.
+ */
+export function customPeriod(
+  first: string,
+  last: string,
+): { period: Period; error: null } | { period: null; error: string } {
+  const from = Date.parse(`${first}T00:00:00Z`);
+  const to = Date.parse(`${last}T00:00:00Z`) + DAY_MS;
+  if (Number.isNaN(from) || Number.isNaN(to)) return { period: null, error: 'Pick both dates.' };
+  if (to <= from)
+    return { period: null, error: 'The start date must be on or before the end date.' };
+  if (to - from > MAX_DAYS * DAY_MS)
+    return { period: null, error: `Pick at most ${MAX_DAYS} days.` };
+  return {
+    period: { from: new Date(from).toISOString(), to: new Date(to).toISOString() },
+    error: null,
+  };
+}
+
+/** A share as a whole percent, or null when there is nothing to divide by. */
+export function share(part: number, whole: number): number | null {
+  return whole > 0 ? Math.round((part / whole) * 100) : null;
+}
+
+/** No points moved, no member was active and no voucher was claimed: nothing to judge yet. */
+export function hasActivity({ circulation, engagement, vouchers }: ProgramSummary): boolean {
+  return (
+    circulation.earned + circulation.redeemed + circulation.reversed > 0 ||
+    engagement.activeMembers > 0 ||
+    vouchers.claimed + vouchers.redeemed + vouchers.expiredUnused > 0
+  );
+}
+
+export interface Watch {
+  tone: 'warning' | 'info';
+  text: string;
+}
+
+/**
+ * Thresholds for "What to watch". Rough rules of thumb, not targets: each only flags something
+ * worth a look.
+ */
+export const WATCH = {
+  /** Reversals above this share of points earned suggest points are issued by mistake. */
+  reversalPercent: 5,
+  /** Redeeming less than this share of what was earned means points pile up unused. */
+  redeemedPercent: 20,
+  /** Fewer active members than this share of everyone enrolled means sign-ups aren't using it. */
+  activePercent: 25,
+  /** More claimed vouchers than this share expiring unused means they aren't doing their job. */
+  expiredPercent: 30,
+};
+
+/** What stands out in a period, most serious first. Empty when nothing does. */
+export function whatToWatch({ circulation, engagement, vouchers }: ProgramSummary): Watch[] {
+  const watch: Watch[] = [];
+  const reversed = share(circulation.reversed, circulation.earned);
+  if (reversed !== null && reversed >= WATCH.reversalPercent)
+    watch.push({
+      tone: 'warning',
+      text: `Reversals are ${reversed}% of points earned. Check how points are being issued.`,
+    });
+  const expired = share(vouchers.expiredUnused, vouchers.claimed);
+  if (expired !== null && expired >= WATCH.expiredPercent)
+    watch.push({
+      tone: 'warning',
+      text: `${expired}% of claimed vouchers expired unused. Longer validity or reminders may help.`,
+    });
+  const redeemed = share(circulation.redeemed, circulation.earned);
+  if (redeemed !== null && redeemed < WATCH.redeemedPercent)
+    watch.push({
+      tone: 'info',
+      text: `Only ${redeemed}% of points earned were redeemed. Points are piling up rather than being used.`,
+    });
+  const active = share(engagement.activeMembers, engagement.enrolledMembers);
+  if (active !== null && active < WATCH.activePercent)
+    watch.push({
+      tone: 'info',
+      text: `Only ${active}% of enrolled members were active. Sign-ups aren't turning into use.`,
+    });
+  return watch;
+}

@@ -4,7 +4,7 @@ import { Button, ConfirmDialog, useExitValue, useRowFlash } from '@octap/shared/
 import { StatusBadge } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import { useDeveloperAccess, type TeamMember } from '../hooks/useTeam';
-import { TeamCard, TeamCardMessage, TeamCardSkeleton } from './TeamCard';
+import { TeamCard, TeamCardMessage, TeamCardLoader } from './TeamCard';
 
 const initials = (name: string) =>
   name
@@ -41,7 +41,7 @@ export function MembersCard({
   return (
     <TeamCard title="Members" count={members?.length}>
       {loading ? (
-        <TeamCardSkeleton />
+        <TeamCardLoader label="Loading team" />
       ) : error ? (
         <TeamCardMessage error={error} onRetry={onRetry} />
       ) : (

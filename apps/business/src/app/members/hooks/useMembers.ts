@@ -1,10 +1,4 @@
-import {
-  keepPreviousData,
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   MembersDetailResponse,
   MembersListResponse,
@@ -71,23 +65,24 @@ export function useMember(memberId: string | null) {
   });
 }
 
-/** A member's points history, newest first, a page at a time. */
-export function useMemberTransactions(memberId: string | null) {
+/** How many of a member's latest transactions the balance chart draws from: Core's largest page. */
+export const HISTORY_LIMIT = 100;
+
+/**
+ * A member's latest transactions, newest first, for the balance chart, in one request.
+ * `truncated` says older ones were left out.
+ */
+export function useMemberHistory(memberId: string | null) {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
-  return useInfiniteQuery({
+  return useQuery({
     queryKey: memberKeys.transactions(organizationId, memberId ?? ''),
-    queryFn: ({ pageParam }) =>
-      unwrap(
-        api.console.transactions({
-          organizationId,
-          memberId: memberId!,
-          limit: 10,
-          cursor: pageParam || undefined,
-        }),
-      ),
-    initialPageParam: '',
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
+    queryFn: async () => {
+      const page = await unwrap(
+        api.console.transactions({ organizationId, memberId: memberId!, limit: HISTORY_LIMIT }),
+      );
+      return { items: page.items, truncated: !!page.nextCursor };
+    },
     enabled: !!memberId,
   });
 }

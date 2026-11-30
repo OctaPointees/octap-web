@@ -8,6 +8,7 @@ import { RequestsPage } from './pages/requests';
 import { AuditPages } from './pages/audit';
 import { IndexPages } from './pages/index/index';
 import { PartnersPages } from './pages/partners';
+import { StatusBar } from '@/components/layout/StatusBar';
 
 export default function AdminDashboard() {
   const { pathname } = useLocation();
@@ -43,6 +44,8 @@ export default function AdminDashboard() {
           <Route path="/*" element={<NotFoundTemplate />} />
         </Routes>
       </div>
+
+      <StatusBar />
     </div>
   );
 }

@@ -3,11 +3,23 @@ import type { OrganizationType } from '@octap/internal-sdk';
 
 /** The organization's pages, one per feature, under `/organizations/:slug`. */
 export type OrganizationPage =
-  'vouchers' | 'members' | 'api-keys' | 'webhooks' | 'team' | 'settings';
+  | 'insights'
+  | 'vouchers'
+  | 'campaigns'
+  | 'members'
+  | 'transactions'
+  | 'api-keys'
+  | 'webhooks'
+  | 'team'
+  | 'settings';
 
 /** `/organizations/:slug`, the dashboard, or one of its feature pages. */
 export const organizationPath = (slug: string, page?: OrganizationPage) =>
   ['/organizations', slug, page].filter(Boolean).join('/');
+
+/** The settings section where the Owner sets and changes the loyalty program's points rules. */
+export const programSettingsPath = (slug: string) =>
+  `${organizationPath(slug, 'settings')}#loyalty-program`;
 
 /** The dashboard of an organization the user belongs to. */
 export const dashboardPath = (org: { slug: string }) => organizationPath(org.slug);

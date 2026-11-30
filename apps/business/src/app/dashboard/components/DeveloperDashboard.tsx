@@ -1,23 +1,9 @@
-import {
-  CheckCircle,
-  Circle,
-  Clock,
-  Key,
-  LockSimple,
-  PencilSimpleLine,
-  ShareNetwork,
-} from 'phosphor-react';
+import { CheckCircle, Clock, Key, PencilSimpleLine, ShareNetwork } from 'phosphor-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import {
-  Card,
-  ErrorState,
-  PageHeader,
-  Skeleton,
-  StatCard,
-  StatusBadge,
-} from '@/components/shared/Display';
-import { isStaleKey, STALE_KEY_DAYS } from '@/app/api-keys/domain/keys';
+import { Card, ErrorState, PageHeader, StatCard, StatusBadge } from '@/components/shared/Display';
+import { SandboxBadge } from '@/app/api-keys/components/SandboxBadge';
+import { isSandboxKey, isStaleKey, STALE_KEY_DAYS } from '@/app/api-keys/domain/keys';
 import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
@@ -39,38 +25,9 @@ import { useDashboardLayout } from '../hooks/useDashboardLayout';
 import { DEVELOPER_PARTS, sizing } from '../grid';
 import { ArrangeableParts, ArrangeControls, type DashboardPart } from './ArrangeableParts';
 import { AttentionCard } from './AttentionCard';
-
-type StepState = 'done' | 'todo' | 'unknown';
-
-/** One step of the integration checklist. */
-function Step({
-  state,
-  title,
-  detail,
-  action,
-}: {
-  state: StepState;
-  title: string;
-  detail: string;
-  action?: ReactNode;
-}) {
-  const StepIcon = state === 'done' ? CheckCircle : state === 'unknown' ? LockSimple : Circle;
-  return (
-    <li className="flex items-start gap-3">
-      <StepIcon
-        size={20}
-        weight={state === 'done' ? 'fill' : 'regular'}
-        className={cn('mt-0.5 shrink-0', state === 'done' ? 'text-success' : 'opacity-40')}
-        aria-label={state === 'done' ? 'Done' : state === 'unknown' ? 'Not available' : 'To do'}
-      />
-      <div className="min-w-0 flex-1">
-        <p className={cn('font-medium', state === 'done' && 'opacity-60')}>{title}</p>
-        <p className="text-sm opacity-60">{detail}</p>
-      </div>
-      {state === 'todo' && action}
-    </li>
-  );
-}
+import { SetupChecklist } from './SetupChecklist';
+import { Step, type StepState } from './SetupStep';
+import { Loader } from '@/components/shared/Loader';
 
 /** Whether the integration is set up, how keys are used, and how webhooks are delivering. */
 export function DeveloperDashboard() {
@@ -95,9 +52,9 @@ export function DeveloperDashboard() {
   const delivery = deliveries.data ? summarizeDeliveries(deliveries.data) : undefined;
   const activeEndpoints = endpoints.data?.filter((endpoint) => endpoint.status === 'ACTIVE').length;
   const webhooksPath = organizationPath(slug, 'webhooks');
-  const loadingValue = <Skeleton className="h-8 w-16" />;
+  const loadingValue = <Loader size="sm" />;
   // Hold the checklist until its answers are in, so no step briefly reads as not done.
-  const checking = keys.isPending || budget.isPending || (owner && endpoints.isPending);
+  const checking = keys.isPending || budget.isPending || endpoints.isPending;
 
   const budgetState: StepState = budget.data
     ? budget.data.remaining > 0
@@ -126,18 +83,18 @@ export function DeveloperDashboard() {
       state: budgetState,
       title: 'Points budget funded',
       detail: isNoProgram(budget.error)
-        ? 'OctaP sets this up when your program is provisioned.'
+        ? 'The Owner sets the points rules in Settings, and OctaP reviews them.'
         : budgetState === 'unknown'
           ? 'The budget could not be read right now.'
           : 'Earning points draws from this budget.',
     },
     {
-      state: !owner ? 'unknown' : activeEndpoints ? 'done' : endpoints.data ? 'todo' : 'unknown',
+      state: activeEndpoints ? 'done' : endpoints.data ? 'todo' : 'unknown',
       title: 'Add a webhook endpoint',
       detail: owner
         ? 'Get notified on your server when points and vouchers change.'
-        : 'Only the organization’s Owner can see webhooks.',
-      action: (
+        : 'Get notified on your server when points and vouchers change. The Owner adds endpoints.',
+      action: owner && (
         <Link className="btn btn-primary btn-sm" to={webhooksPath}>
           Add endpoint
         </Link>
@@ -173,7 +130,7 @@ export function DeveloperDashboard() {
             hint={keySummary?.latest?.name ?? (keySummary && 'No key has been used yet')}
           />
           <StatCard
-            label="Write-access keys"
+            label="Live write keys"
             icon={PencilSimpleLine}
             value={keySummary ? fmtNumber(keySummary.write) : loadingValue}
             hint="Keep these on your server"
@@ -182,16 +139,14 @@ export function DeveloperDashboard() {
             label="Webhook delivery"
             icon={ShareNetwork}
             value={
-              !owner
-                ? 'Owner only'
-                : deliveries.isPending
-                  ? loadingValue
-                  : delivery?.rate != null
-                    ? `${delivery.rate}%`
-                    : 'No data'
+              deliveries.isPending
+                ? loadingValue
+                : delivery?.rate != null
+                  ? `${delivery.rate}%`
+                  : 'No data'
             }
             hint={
-              owner && delivery?.settled
+              delivery?.settled
                 ? `${fmtNumber(delivery.delivered)} of ${fmtNumber(delivery.settled)} recent`
                 : undefined
             }
@@ -215,7 +170,7 @@ export function DeveloperDashboard() {
           }
         >
           {checking ? (
-            <Skeleton className="h-48 w-full" />
+            <Loader label="Checking setup" block className="min-h-48" />
           ) : (
             <>
               <progress
@@ -251,13 +206,16 @@ export function DeveloperDashboard() {
           }
         >
           {keys.isPending ? (
-            <Skeleton className="h-24 w-full" />
+            <Loader block className="min-h-24" />
           ) : keySummary?.active.length ? (
             <ul className="flex flex-col gap-3">
               {keySummary.active.slice(0, 5).map((key) => (
                 <li key={key.id} className="flex items-center gap-3 text-sm">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{key.name}</p>
+                    <p className="flex min-w-0 items-center gap-2">
+                      <span className="truncate font-medium">{key.name}</span>
+                      {isSandboxKey(key) && <SandboxBadge />}
+                    </p>
                     <p className="truncate font-mono text-xs opacity-55">{key.keyPrefix}••••</p>
                   </div>
                   {isStaleKey(key) && (
@@ -288,19 +246,12 @@ export function DeveloperDashboard() {
         <Card
           title="Webhook health"
           actions={
-            owner && (
-              <Link className="link text-sm font-normal" to={webhooksPath}>
-                Manage webhooks
-              </Link>
-            )
+            <Link className="link text-sm font-normal" to={webhooksPath}>
+              {owner ? 'Manage webhooks' : 'View webhooks'}
+            </Link>
           }
         >
-          {!owner ? (
-            <p className="flex items-center gap-2 text-sm opacity-65">
-              <LockSimple size={16} className="shrink-0" aria-hidden />
-              You can’t view this section. Only the organization’s Owner can see webhooks.
-            </p>
-          ) : endpoints.error || deliveries.error ? (
+          {endpoints.error || deliveries.error ? (
             <ErrorState
               error={endpoints.error ?? deliveries.error}
               onRetry={() => {
@@ -309,7 +260,7 @@ export function DeveloperDashboard() {
               }}
             />
           ) : endpoints.isPending || deliveries.isPending ? (
-            <Skeleton className="h-24 w-full" />
+            <Loader block className="min-h-24" />
           ) : !endpoints.data?.length ? (
             <p className="text-sm opacity-60">No webhook endpoints have been added yet.</p>
           ) : (
@@ -373,6 +324,7 @@ export function DeveloperDashboard() {
 
       <div className="flex flex-col gap-4">
         {/* Always first: it only shows when something needs someone. */}
+        <SetupChecklist />
         <AttentionCard items={attention} />
         {keys.error && <ErrorState error={keys.error} onRetry={() => void keys.refetch()} />}
         <ArrangeableParts parts={parts} layout={layout} arranging={arranging} />

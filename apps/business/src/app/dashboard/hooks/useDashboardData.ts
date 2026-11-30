@@ -60,17 +60,15 @@ export function useMemberStats() {
 }
 
 /**
- * Webhook endpoints and the latest deliveries. Core lets only the Owner read them, so nothing is
- * requested for anyone else. A delivery carries its event's payload, which the dashboard doesn't
+ * Webhook endpoints and the latest deliveries, which the Owner and Developers can read. A delivery carries its event's payload, which the dashboard doesn't
  * need, so it is dropped before it reaches the cache.
  */
 export function useWebhookHealth() {
   const { api } = useAuth();
-  const { organizationId, owner } = useOrganization();
+  const { organizationId } = useOrganization();
   const endpoints = useQuery({
     queryKey: webhookKeys.endpoints(organizationId),
     queryFn: () => unwrap(api.console.listEndpoints({ organizationId })),
-    enabled: owner,
   });
   const deliveries = useQuery({
     queryKey: webhookKeys.deliveries(organizationId),
@@ -84,7 +82,6 @@ export function useWebhookHealth() {
         lastError: delivery.lastError,
         updatedAt: delivery.updatedAt,
       })),
-    enabled: owner,
   });
   return { endpoints, deliveries };
 }

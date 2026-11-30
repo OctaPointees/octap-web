@@ -20,6 +20,7 @@ import { useAuth } from '@octap/shared/authentication';
 
 import { ChangeRequestActions } from './components/ChangeRequestActions';
 import type { ChangeRequest, ChangeRequestStatus } from './types';
+import { isProgramRequestType, programSummary } from './program';
 import { cn } from '@octap/shared/utils';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ColumnMenu } from '@/components/shared/ColumnMenu';
@@ -142,6 +143,11 @@ export function RequestsPage() {
               {row.original.requestType.toLowerCase().replaceAll('_', ' ')}
               <span className="opacity-65 text-xs"> [{row.original.requestType}]</span>
             </div>
+            {isProgramRequestType(row.original.requestType) && (
+              <div className="text-xs font-medium">
+                {programSummary(row.original.requestType, row.original.payload)}
+              </div>
+            )}
             <div className="text-xs text-base-content/60">ID: {row.original.id}</div>
             {row.original.organizationId ? (
               <Link

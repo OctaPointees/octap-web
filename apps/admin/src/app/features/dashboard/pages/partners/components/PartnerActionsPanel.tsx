@@ -1,18 +1,14 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArchiveBox, PauseCircle, PencilSimple } from 'phosphor-react';
+import { Link } from 'react-router';
+import { ArchiveBox, Info, PauseCircle, PencilSimple, PlayCircle } from 'phosphor-react';
 
 import { Field } from '@/components/shared/Field';
 import { useAuth } from '@octap/shared/authentication';
 import { Button, Modal, useExitValue } from '@octap/shared/components';
 
-/**
- * A System Admin's own actions on an organization, each a governance request. Setting up the loyalty
- * program is not one of them: its terms are the merchant's, so the Owner proposes them
- * (`PROVISION_PROGRAM`) and a System Admin approves or rejects that request in the change-request queue.
- */
-type PartnerAction = 'EDIT' | 'SUSPEND' | 'ARCHIVE';
+type PartnerAction = 'EDIT' | 'SUSPEND' | 'REINSTATE' | 'ARCHIVE';
 
 interface ActionForm {
   action: PartnerAction;
@@ -23,6 +19,7 @@ interface ActionForm {
 const ACTION_LABELS: Record<PartnerAction, string> = {
   EDIT: 'Edit Organization',
   SUSPEND: 'Suspend Organization',
+  REINSTATE: 'Reinstate Organization',
   ARCHIVE: 'Archive Organization',
 };
 
@@ -50,12 +47,13 @@ export function PartnerActionsPanel() {
   const actionMutation = useMutation({
     mutationFn: async (form: ActionForm) => {
       if (!id) throw new Error('Organization ID is missing');
+
       const requestType =
         form.action === 'EDIT'
           ? 'UPDATE_PROFILE'
-          : form.action === 'SUSPEND'
-            ? 'SUSPEND'
-            : 'DEACTIVATE';
+          : form.action === 'ARCHIVE'
+            ? 'DEACTIVATE'
+            : form.action;
       const response = await client.platform.propose({
         organizationId: id,
         body: {
@@ -112,6 +110,16 @@ export function PartnerActionsPanel() {
             <Button type="button" icon={PencilSimple} onClick={() => openAction('EDIT')}>
               Edit Organization
             </Button>
+            <p className="flex items-start gap-2 p-2 text-xs opacity-70">
+              <Info size={16} className="mt-px shrink-0" aria-hidden />
+              <span>
+                The Owner proposes the loyalty program&apos;s terms. Review them in{' '}
+                <Link className="link" to="/requests">
+                  Change Requests
+                </Link>
+                .
+              </span>
+            </p>
             <Button
               type="button"
               icon={PauseCircle}
@@ -121,6 +129,16 @@ export function PartnerActionsPanel() {
             >
               Suspend Organization
             </Button>
+            {/* A suspended organization comes back the same way it left: a reviewed request. */}
+            <Button
+              type="button"
+              icon={PlayCircle}
+              className="text-success disabled:hidden"
+              disabled={organizationQuery.data?.status !== 'SUSPENDED'}
+              onClick={() => openAction('REINSTATE')}
+            >
+              Reinstate Organization
+            </Button>
             <Button
               type="button"
               icon={ArchiveBox}
@@ -129,10 +147,6 @@ export function PartnerActionsPanel() {
             >
               Archive Organization
             </Button>
-            <p className="p-2 text-xs opacity-65">
-              The loyalty program is set up when the Owner requests it; approve it in Change
-              Requests.
-            </p>
           </div>
         )}
       </section>
@@ -146,8 +160,8 @@ export function PartnerActionsPanel() {
           action && (
             <>
               {'Confirm this action for '}
-              <strong>{organizationQuery.data?.name ?? 'this organization'}</strong>. A reason is
-              required for the governance request.
+              <strong>{organizationQuery.data?.name ?? 'this organization'}</strong>.
+              {' A reason is required for the governance request.'}
             </>
           )
         }
@@ -164,10 +178,18 @@ export function PartnerActionsPanel() {
                     ? 'btn-error'
                     : action === 'SUSPEND'
                       ? 'btn-warning'
-                      : 'btn-primary'
+                      : action === 'REINSTATE'
+                        ? 'btn-success'
+                        : 'btn-primary'
                 }
                 disabled={!canSubmit || isPending}
-                onClick={() => actionMutation.mutate({ action, reason, name })}
+                onClick={() =>
+                  actionMutation.mutate({
+                    action: action,
+                    reason,
+                    name,
+                  })
+                }
                 loading={isPending}
               >
                 Confirm {ACTION_LABELS[action].replace(' Organization', '').toLowerCase()}
@@ -190,17 +212,19 @@ export function PartnerActionsPanel() {
               </div>
             )}
 
-            <label className="mt-4 flex w-full flex-col gap-2">
-              <span className="font-medium">Reason</span>
-              <textarea
-                className="textarea textarea-bordered min-h-24 w-full"
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                disabled={isPending}
-                maxLength={1000}
-                placeholder="Enter the reason for this request"
-              />
-            </label>
+            {
+              <label className="mt-4 flex w-full flex-col gap-2">
+                <span className="font-medium">Reason</span>
+                <textarea
+                  className="textarea textarea-bordered min-h-24 w-full"
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value)}
+                  disabled={isPending}
+                  maxLength={1000}
+                  placeholder="Enter the reason for this request"
+                />
+              </label>
+            }
 
             {actionMutation.isError && (
               <div className="alert alert-error mt-4" role="alert">

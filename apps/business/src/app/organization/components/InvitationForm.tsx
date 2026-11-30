@@ -20,7 +20,7 @@ const CAN_DO: { icon: Icon; text: string }[] = [
 type Problem = { title: string; detail: string; next: 'switch' | 'leave' };
 
 const INVALID: Problem = {
-  title: 'This invitation link isn’t valid',
+  title: "This invitation link isn't valid",
   detail: 'Check that you opened the full link, or ask the Owner to send a new one.',
   next: 'leave',
 };
@@ -91,11 +91,11 @@ export function InvitationForm({ token }: { token: string }) {
       <div className="flex flex-col gap-4 p-6">
         <div className="mb-2">
           <h1 className="text-2xl font-bold tracking-tight">
-            {problem?.title ?? 'You’re invited'}
+            {problem?.title ?? "You're invited"}
           </h1>
           <p className="mt-1 text-sm opacity-70" role={problem ? 'alert' : undefined}>
             {problem?.detail ??
-              'Join an organization on OctaP as a Developer. You’ll see which one as soon as you accept.'}
+              "Join an organization on OctaP as a Developer. You'll see which one as soon as you accept."}
           </p>
         </div>
 
@@ -139,7 +139,7 @@ export function InvitationForm({ token }: { token: string }) {
         {failed && (
           <p role="alert" className="flex items-start gap-2 text-sm text-error">
             <WarningCircle size={18} weight="fill" className="mt-px shrink-0" aria-hidden />
-            Couldn’t accept the invitation. Check your connection and try again.
+            Couldn't accept the invitation. Check your connection and try again.
           </p>
         )}
 
@@ -162,7 +162,7 @@ export function InvitationForm({ token }: { token: string }) {
                   onSuccess: (organization) => {
                     notify.success(
                       'Invitation accepted',
-                      organization ? `You’ve joined ${organization.name}.` : undefined,
+                      organization ? `You've joined ${organization.name}.` : undefined,
                     );
                     // Replaced, so going back can't return to a used invitation.
                     navigate(organization ? dashboardPath(organization) : '/organizations', {

@@ -459,6 +459,43 @@ export interface ConsoleLedgerTransactionsResponse {
   nextCursor: null | string;
 }
 
+export interface ConsoleLicenseReadResponse {
+  organizationId: string;
+  license: LicenseDto | null;
+  usage: LicenseUsage | null;
+}
+
+export type ConsoleLicenseOrdersCancelResponse = LicenseOrderDto;
+
+export type ConsoleLicenseOrdersGetResponse = LicenseOrderDto;
+
+export type ConsoleLicenseOrdersListResponse = Array<LicenseOrderDto>;
+
+export interface ConsoleLicenseOrdersPlaceInput {
+  planId: string;
+  termMonths: number;
+}
+
+export interface ConsoleLicenseOrdersPlaceResponse {
+  id: string;
+  organizationId: string;
+  planId: string;
+  tier: LicenseTier;
+  planName: string;
+  termMonths: number;
+  amountVnd: number;
+  paymentCode: string;
+  state: LicenseOrderState;
+  qrUrl: string;
+  bankAccount: string;
+  bankCode: string;
+  expiresAt: string;
+  paidAt: null | string;
+  createdAt: string;
+}
+
+export type ConsoleLicensePlansListResponse = Array<LicensePlanDto>;
+
 export interface ConsoleMcpConfirmationsPrepareInput {
   method: 'DELETE' | 'PATCH' | 'POST' | 'PUT';
   path: string;
@@ -1211,6 +1248,20 @@ export type Iterable_Iterable_string_length_number = Record<string, unknown>;
 
 export type Iterable_string = Record<string, unknown>;
 
+export interface LicenseReadResponse {
+  organizationId: string;
+  license: LicenseDto | null;
+  usage: LicenseUsage | null;
+}
+
+export type LicenseOrderState = 'CANCELED' | 'EXPIRED' | 'PAID' | 'PENDING';
+
+export type LicenseSource = 'ADMIN' | 'MIGRATION' | 'PURCHASE' | 'TRIAL';
+
+export type LicenseState = 'ACTIVE' | 'EXPIRED' | 'GRACE';
+
+export type LicenseTier = 'ENTERPRISE' | 'GROWTH' | 'STARTER' | 'TRIAL';
+
 export type LoyaltyTxStatus = 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
 
 export type LoyaltyTxType = 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
@@ -1374,6 +1425,12 @@ export interface OrganizationResolutionResolveResponse {
 
 export type OrganizationType = 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
 
+export type PaymentTransferAction = 'IGNORE' | 'PAY' | 'REFUND';
+
+export type PaymentTransferSource = 'RECONCILE' | 'WEBHOOK';
+
+export type PaymentTransferStatus = 'IGNORED' | 'MATCHED' | 'RECEIVED' | 'REFUNDED' | 'UNMATCHED';
+
 export interface PlatformChangeRequestsApproveInput {
   reason: string;
 }
@@ -1486,6 +1543,33 @@ export interface PlatformIssuanceBudgetReadResponse {
   recentTopUps: Array<IssuanceBudgetTopUp>;
   observedAt: string;
 }
+
+export interface PlatformLicensePlansCreateInput {
+  tier: LicenseTier;
+  name: string;
+  monthlyPriceVnd: number;
+  termMonthsAllowed?: Array<number>;
+  durationDays?: null | number;
+  entitlements: LicenseEntitlements;
+  purchasable?: boolean;
+  active?: boolean;
+}
+
+export type PlatformLicensePlansCreateResponse = LicensePlanDto;
+
+export type PlatformLicensePlansListResponse = Array<LicensePlanDto>;
+
+export interface PlatformLicensePlansUpdateInput {
+  name?: string;
+  monthlyPriceVnd?: number;
+  termMonthsAllowed?: Array<number>;
+  durationDays?: null | number;
+  entitlements?: LicenseEntitlements;
+  purchasable?: boolean;
+  active?: boolean;
+}
+
+export type PlatformLicensePlansUpdateResponse = LicensePlanDto;
 
 export interface PlatformObservabilityOrganizationAuditLogParams {
   limit?: number;
@@ -1653,6 +1737,23 @@ export interface PlatformObservabilityRequestLogTimeseriesResponse {
 
 export type PlatformObservabilityRequestLogResponse = RequestLogDetail & PlatformOrganizationRef;
 
+export interface PlatformOrganizationLicenseReadResponse {
+  organizationId: string;
+  license: LicenseDto | null;
+  usage: LicenseUsage | null;
+}
+
+export interface PlatformOrganizationLicenseRenewInput {
+  planId: string;
+  months: number;
+}
+
+export interface PlatformOrganizationLicenseRenewResponse {
+  organizationId: string;
+  license: LicenseDto | null;
+  usage: LicenseUsage | null;
+}
+
 export interface PlatformOrganizationOwnersBootstrapInput {
   systemUserId: string;
 }
@@ -1776,6 +1877,132 @@ export type PlatformOrganizationsOwnersResponse = Array<{
   email: string;
   fullName: string;
 }>;
+
+export interface PlatformPaymentTransfersGetResponse {
+  raw: Record_string_unknown;
+  actions: Array<PaymentTransferActionDto>;
+  id: string;
+  source: PaymentTransferSource;
+  sepayId: null | number;
+  sepayTransactionId: null | string;
+  gateway: string;
+  accountNumber: string;
+  transferType: 'in' | 'out';
+  amountVnd: number;
+  code: null | string;
+  content: string;
+  referenceCode: null | string;
+  transactionAt: string;
+  status: PaymentTransferStatus;
+  reason: null | string;
+  organizationId: null | string;
+  orderId: null | string;
+  overpaidVnd: number;
+  refundedVnd: number;
+  receivedAt: string;
+  processedAt: null | string;
+}
+
+export interface PlatformPaymentTransfersIgnoreInput {
+  reason: string;
+}
+
+export interface PlatformPaymentTransfersIgnoreResponse {
+  raw: Record_string_unknown;
+  actions: Array<PaymentTransferActionDto>;
+  id: string;
+  source: PaymentTransferSource;
+  sepayId: null | number;
+  sepayTransactionId: null | string;
+  gateway: string;
+  accountNumber: string;
+  transferType: 'in' | 'out';
+  amountVnd: number;
+  code: null | string;
+  content: string;
+  referenceCode: null | string;
+  transactionAt: string;
+  status: PaymentTransferStatus;
+  reason: null | string;
+  organizationId: null | string;
+  orderId: null | string;
+  overpaidVnd: number;
+  refundedVnd: number;
+  receivedAt: string;
+  processedAt: null | string;
+}
+
+export interface PlatformPaymentTransfersListParams {
+  status?: 'ALL' | 'IGNORED' | 'MATCHED' | 'RECEIVED' | 'REFUNDED' | 'UNMATCHED';
+  cursor?: string;
+  limit?: number;
+}
+
+export interface PlatformPaymentTransfersListResponse {
+  items: Array<PaymentTransferDto>;
+  nextCursor: null | string;
+}
+
+export interface PlatformPaymentTransfersPayInput {
+  orderId?: string;
+  reason: string;
+}
+
+export interface PlatformPaymentTransfersPayResponse {
+  raw: Record_string_unknown;
+  actions: Array<PaymentTransferActionDto>;
+  id: string;
+  source: PaymentTransferSource;
+  sepayId: null | number;
+  sepayTransactionId: null | string;
+  gateway: string;
+  accountNumber: string;
+  transferType: 'in' | 'out';
+  amountVnd: number;
+  code: null | string;
+  content: string;
+  referenceCode: null | string;
+  transactionAt: string;
+  status: PaymentTransferStatus;
+  reason: null | string;
+  organizationId: null | string;
+  orderId: null | string;
+  overpaidVnd: number;
+  refundedVnd: number;
+  receivedAt: string;
+  processedAt: null | string;
+}
+
+export interface PlatformPaymentTransfersRefundInput {
+  amountVnd: number;
+  reason: string;
+  bankReference?: string;
+}
+
+export interface PlatformPaymentTransfersRefundResponse {
+  raw: Record_string_unknown;
+  actions: Array<PaymentTransferActionDto>;
+  id: string;
+  source: PaymentTransferSource;
+  sepayId: null | number;
+  sepayTransactionId: null | string;
+  gateway: string;
+  accountNumber: string;
+  transferType: 'in' | 'out';
+  amountVnd: number;
+  code: null | string;
+  content: string;
+  referenceCode: null | string;
+  transactionAt: string;
+  status: PaymentTransferStatus;
+  reason: null | string;
+  organizationId: null | string;
+  orderId: null | string;
+  overpaidVnd: number;
+  refundedVnd: number;
+  receivedAt: string;
+  processedAt: null | string;
+}
 
 export type ProgramSignalCode =
   | 'BUDGET_LOW'
@@ -1937,6 +2164,12 @@ export interface RewardsUpdateVoucherInput {
 }
 
 export type RewardsUpdateVoucherResponse = VoucherDto;
+
+export type SepayWebhookReceiveInput = unknown;
+
+export interface SepayWebhookReceiveResponse {
+  success: boolean;
+}
 
 export type SystemRole = 'SYSTEM_ADMIN' | 'SYSTEM_USER';
 
@@ -2290,6 +2523,111 @@ export interface IdentityChangePayload {
   taxId?: string;
   representativeName?: string;
   nationalId?: string;
+}
+
+export interface LicenseDto {
+  id: string;
+  organizationId: string;
+  planId: string;
+  tier: LicenseTier;
+  planName: string;
+  entitlements: LicenseEntitlements;
+  source: LicenseSource;
+  startsAt: string;
+  endsAt: string;
+  graceEndsAt: string;
+  state: LicenseState;
+  daysLeft: number;
+}
+
+export interface LicenseEntitlements {
+  features: Array<LicenseFeature>;
+  limits: LicenseLimits;
+}
+
+export type LicenseFeature =
+  'assistant' | 'mcp' | 'sandbox' | 'voucher.approval' | 'voucher.batches' | 'webhooks';
+
+export interface LicenseLimits {
+  transactionsMonthly: null | number;
+  members: null | number;
+  apiKeys: null | number;
+  teamMembers: null | number;
+}
+
+export interface LicenseOrderDto {
+  id: string;
+  organizationId: string;
+  planId: string;
+  tier: LicenseTier;
+  planName: string;
+  termMonths: number;
+  amountVnd: number;
+  paymentCode: string;
+  state: LicenseOrderState;
+  qrUrl: string;
+  bankAccount: string;
+  bankCode: string;
+  expiresAt: string;
+  paidAt: null | string;
+  createdAt: string;
+}
+
+export interface LicensePlanDto {
+  id: string;
+  tier: LicenseTier;
+  name: string;
+  monthlyPriceVnd: number;
+  termMonthsAllowed: Array<number>;
+  durationDays: null | number;
+  entitlements: LicenseEntitlements;
+  purchasable: boolean;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LicenseUsage {
+  periodStart: string;
+  periodEnd: string;
+  transactionsMonthly: number;
+  members: number;
+  apiKeys: number;
+  teamMembers: number;
+}
+
+export interface PaymentTransferActionDto {
+  id: string;
+  action: PaymentTransferAction;
+  reason: string;
+  amountVnd: null | number;
+  orderId: null | string;
+  bankReference: null | string;
+  actorId: null | string;
+  createdAt: string;
+}
+
+export interface PaymentTransferDto {
+  id: string;
+  source: PaymentTransferSource;
+  sepayId: null | number;
+  sepayTransactionId: null | string;
+  gateway: string;
+  accountNumber: string;
+  transferType: 'in' | 'out';
+  amountVnd: number;
+  code: null | string;
+  content: string;
+  referenceCode: null | string;
+  transactionAt: string;
+  status: PaymentTransferStatus;
+  reason: null | string;
+  organizationId: null | string;
+  orderId: null | string;
+  overpaidVnd: number;
+  refundedVnd: number;
+  receivedAt: string;
+  processedAt: null | string;
 }
 
 export interface CreditBalanceSnapshot {

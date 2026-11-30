@@ -1,17 +1,67 @@
 import { useMemo, useState } from 'react';
-import { CaretRight, MagnifyingGlass } from 'phosphor-react';
+import { Link } from 'react-router';
+import { CaretRight, Info, MagnifyingGlass, X } from 'phosphor-react';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { ExportButton } from '@/app/exports/ExportControls';
-import { cn } from '@/utils/cn';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { organizationPath } from '@/app/organization/utils';
 import { fmtDate } from '@/utils/format';
 import { MemberPanel } from './components/MemberPanel';
 import { initials } from './components/initials';
 import { PAGE_SIZE, useMemberList, type MemberFilters, type MemberRow } from './hooks/useMembers';
+import { Loader } from '@/components/shared/Loader';
 
 const column = createColumnHelper<MemberRow>();
 
 const noFilters: MemberFilters = { q: '', externalMemberId: '' };
+
+/** Remembered per browser; storage can be unavailable, so then it only stays closed this visit. */
+const teamNoteKey = 'octap.business.membersTeamNoteDismissed';
+const teamNoteDismissed = () => {
+  try {
+    return localStorage.getItem(teamNoteKey) === 'true';
+  } catch {
+    return false;
+  }
+};
+
+/** Points staff to the Team page, since this page lists customers only. Can be dismissed. */
+function TeamPageNote() {
+  const { slug } = useOrganization();
+  const [dismissed, setDismissed] = useState(teamNoteDismissed);
+  if (dismissed) return null;
+  const dismiss = () => {
+    setDismissed(true);
+    try {
+      localStorage.setItem(teamNoteKey, 'true');
+    } catch {
+      /* Closed for this visit only. */
+    }
+  };
+
+  return (
+    <div role="status" className="alert alert-info alert-soft mb-4 text-sm">
+      <Info size={18} aria-hidden />
+      <span>
+        Looking for your staff? They're on the{' '}
+        <Link className="link" to={organizationPath(slug, 'team')}>
+          Team page
+        </Link>
+        .
+      </span>
+      <button
+        type="button"
+        className="btn btn-ghost btn-xs btn-square"
+        aria-label="Dismiss"
+        title="Dismiss"
+        onClick={dismiss}
+      >
+        <X size={14} aria-hidden />
+      </button>
+    </div>
+  );
+}
 
 /**
  * The organization's loyalty members. Search and external ID go to Core, which pages the list;
@@ -110,9 +160,10 @@ export default function MembersPage() {
     <>
       <PageHeader
         title="Members"
-        description="Customers enrolled in this organization's loyalty program. Staff are on the Team page."
+        description="Customers enrolled in this organization's loyalty program"
         actions={<ExportButton dataset="members" />}
       />
+      <TeamPageNote />
 
       <form
         className="flex flex-wrap items-end gap-3"
@@ -157,23 +208,17 @@ export default function MembersPage() {
 
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
-      ) : !rows ? (
-        <div
-          className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-4"
-          aria-busy
-        >
-          {Array.from({ length: 6 }, (_, row) => (
-            <div key={row} className="skeleton h-10 w-full" />
-          ))}
-        </div>
+      ) : !rows || list.isPlaceholderData ? (
+        <Loader
+          variant="loading2"
+          size="lg"
+          block
+          className="min-h-64"
+          showLabel
+          label="Fetching members latest info"
+        />
       ) : (
-        <div
-          className={cn(
-            'animate-reveal transition-opacity',
-            list.isPlaceholderData && 'opacity-60',
-          )}
-          aria-busy={list.isFetching}
-        >
+        <div className="animate-reveal">
           <Table
             data={rows}
             columns={columns}

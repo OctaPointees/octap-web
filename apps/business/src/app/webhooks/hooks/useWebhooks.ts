@@ -27,14 +27,13 @@ export const webhookKeys = {
 /** How often the delivery list reloads while some delivery is still being retried. */
 const RETRY_POLL_MS = 15_000;
 
-/** The organization's webhook endpoints. Core lets only the Owner read them. */
+/** The organization's webhook endpoints. The Owner and Developers can read them. */
 export function useWebhookEndpoints() {
   const { api } = useAuth();
-  const { organizationId, owner } = useOrganization();
+  const { organizationId } = useOrganization();
   return useQuery({
     queryKey: webhookKeys.endpoints(organizationId),
     queryFn: () => unwrap(api.console.listEndpoints({ organizationId })),
-    enabled: owner,
   });
 }
 
@@ -44,11 +43,10 @@ export function useWebhookEndpoints() {
  */
 export function useWebhookDeliveries() {
   const { api } = useAuth();
-  const { organizationId, owner } = useOrganization();
+  const { organizationId } = useOrganization();
   return useQuery({
     queryKey: webhookKeys.fullDeliveries(organizationId),
     queryFn: () => unwrap(api.console.listDeliveries({ organizationId })),
-    enabled: owner,
     refetchInterval: (query) =>
       query.state.data?.some((delivery) => delivery.status === 'PENDING') ? RETRY_POLL_MS : false,
   });
@@ -130,6 +128,27 @@ export function useSetEndpointActive() {
       notify.success(endpoint.status === 'ACTIVE' ? 'Endpoint turned on' : 'Endpoint turned off');
     },
     onError: (cause) => notify.error(cause, 'Could not change the endpoint'),
+  });
+}
+
+/** Core's limit on a test event's message. */
+export const TEST_MESSAGE_MAX_LENGTH = 500;
+
+/**
+ * Sends a `webhook.test` event carrying the sender's message to one endpoint, signed like a real
+ * one but tried only once. Core allows one per endpoint every 10 seconds and answers 429 with its
+ * own explanation otherwise, so the portal adds no cooldown of its own. Core queues it, so the
+ * delivery list is reloaded to show it as pending; it then reloads by itself until it settles.
+ */
+export function useSendTestEvent() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  return useMutation({
+    meta: { invalidates: [webhookKeys.deliveries(organizationId)] },
+    mutationFn: ({ id, message }: { id: string; message: string }) =>
+      unwrap(api.console.sendTestEvent({ organizationId, id, body: { message } })),
+    onSuccess: () => notify.success('Test event sent. Its delivery shows below.'),
+    onError: (cause) => notify.error(cause, 'Could not send the test event'),
   });
 }
 

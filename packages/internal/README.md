@@ -2,7 +2,7 @@
 
 Browser TypeScript client for the OctaP Core API. Endpoint methods and DTO types are generated from `docs/openapi.json`, which is a copy of `docs/openapi.json` in `octap-core`.
 
-It covers the Core routes a signed-in console user can call from the browser (71 of Core's 107 operations). Merchant routes that need an API key (credits, rewards, webhooks, customer verification) are left out; they belong to `@octap/sdk`, which runs server-side with credentials. So is the MCP OAuth sign-in (`/oauth/*`, `/.well-known/*`), which an MCP host calls, not a portal. The portals reach it through `useAuth().api` from `@octap/shared/authentication`, which builds one client per session. `packages/services` wraps the API credential routes on top of that client.
+It covers the Core routes a signed-in console user can call from the browser (106 of Core's 142 operations). Merchant routes that need an API key (credits, rewards, webhooks, customer verification) are left out; they belong to `@octap/sdk`, which runs server-side with credentials. So is the MCP OAuth sign-in (`/oauth/*`, `/.well-known/*`), which an MCP host calls, not a portal. The portals reach it through `useAuth().api` from `@octap/shared/authentication`, which builds one client per session. `packages/services` wraps the API credential routes on top of that client.
 
 ## Installation
 
@@ -63,7 +63,8 @@ npm run lint -w @octap/internal-sdk
 When Core's routes change, copy its spec in and regenerate (the generator is a Node script, so it runs on macOS, Linux and Windows):
 
 ```sh
-npm run generate -w @octap/internal-sdk -- --spec ../octap-core/docs/openapi.json
+node packages/internal/scripts/generate-sdk.mjs --spec ../octap-core/docs/openapi.json
+npx prettier --write packages/internal/src/generated
 ```
 
 Without `--spec` it regenerates from the committed `docs/openapi.json`. Commit the spec and `src/generated` together. CI regenerates and fails if `src/generated` doesn't match the committed spec.

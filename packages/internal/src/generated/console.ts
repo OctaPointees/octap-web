@@ -74,6 +74,62 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/license. */
+  readLicense(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleLicenseReadResponse>> {
+    return this.request<OpenApi.ConsoleLicenseReadResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/license`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/license/orders. */
+  place(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleLicenseOrdersPlaceInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleLicenseOrdersPlaceResponse>> {
+    return this.request<OpenApi.ConsoleLicenseOrdersPlaceResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/license/orders`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/license/orders. */
+  listLicenseOrders(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleLicenseOrdersListResponse>> {
+    return this.request<OpenApi.ConsoleLicenseOrdersListResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/license/orders`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/license/orders/{orderId}. */
+  get(input: {
+    organizationId: string;
+    orderId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleLicenseOrdersGetResponse>> {
+    return this.request<OpenApi.ConsoleLicenseOrdersGetResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/license/orders/${encodeURIComponent(input.orderId)}`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/license/orders/{orderId}/cancel. */
+  cancel(input: {
+    organizationId: string;
+    orderId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleLicenseOrdersCancelResponse>> {
+    return this.request<OpenApi.ConsoleLicenseOrdersCancelResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/license/orders/${encodeURIComponent(input.orderId)}/cancel`,
+    });
+  }
+  /** Sends a GET request to /v1/console/license-plans. */
+  listLicensePlans(): Promise<OctapResponse<OpenApi.ConsoleLicensePlansListResponse>> {
+    return this.request<OpenApi.ConsoleLicensePlansListResponse>({
+      method: 'get',
+      url: `/v1/console/license-plans`,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/budget. */
   readIssuanceBudget(input: {
     organizationId: string;

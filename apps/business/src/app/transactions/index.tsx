@@ -1,0 +1,301 @@
+import { useMemo, useState } from 'react';
+import { CaretRight } from 'phosphor-react';
+import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
+import { Button, createColumnHelper, Table } from '@octap/shared/components';
+import { ChainRef } from '@/components/shared/Controls';
+import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
+import { MemberPanel } from '@/app/members/components/MemberPanel';
+import { fmtDateTime, fmtNumber } from '@/utils/format';
+import { ActivityHeatmap } from './components/ActivityHeatmap';
+import {
+  ALL_TIME,
+  RANGE_PRESETS,
+  rangeDayLabel,
+  TX_LABEL,
+  TX_STATUSES,
+  TX_STATUS_LABEL,
+  TX_TYPES,
+  type RangePreset,
+} from './domain/transactions';
+import {
+  PAGE_SIZE,
+  useMemberNames,
+  useTransactions,
+  type Transaction,
+  type TransactionFilters,
+} from './hooks/useTransactions';
+import { Loader } from '@/components/shared/Loader';
+
+const column = createColumnHelper<Transaction>();
+
+const noFilters: TransactionFilters = { type: '', status: '', range: ALL_TIME };
+
+/** Actual points once known; an unconfirmed earn shows its estimate. */
+function Points({ tx }: { tx: Transaction }) {
+  if (tx.pointsAmount !== null) return <>{fmtNumber(tx.pointsAmount)}</>;
+  if (tx.estimatedPoints != null)
+    return (
+      <span title="Estimated until the chain confirms it">~{fmtNumber(tx.estimatedPoints)}</span>
+    );
+  return <span className="opacity-50">Unknown</span>;
+}
+
+/**
+ * Every points transaction in the organization, newest first. Type and status go to Core, which
+ * pages the list. Opening a row shows that member in a side panel.
+ */
+export default function TransactionsPage() {
+  const [filters, setFilters] = useState<TransactionFilters>(noFilters);
+  const [cursors, setCursors] = useState<string[]>(['']);
+  const [trigger, setTrigger] = useState<'previous' | 'next' | null>(null);
+  // The panel keeps the last member while it slides away; `panelOpen` alone closes it.
+  const [memberId, setMemberId] = useState<string | null>(null);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const list = useTransactions(filters, cursors.at(-1)!);
+  const rows = list.data?.items;
+  const names = useMemberNames(rows?.map((tx) => tx.organizationEndUserId) ?? []);
+  const pickedDay = 'day' in filters.range ? filters.range.day : null;
+  const filtered =
+    !!(filters.type || filters.status || pickedDay !== null) ||
+    ('preset' in filters.range && filters.range.preset !== 'all');
+  const loadingBy = (control: 'previous' | 'next') =>
+    list.isFetching && list.isPlaceholderData && trigger === control;
+
+  const openMember = (id: string) => {
+    setMemberId(id);
+    setPanelOpen(true);
+  };
+  const filter = (next: TransactionFilters) => {
+    setTrigger(null);
+    setFilters(next);
+    setCursors(['']);
+  };
+
+  const columns = useMemo(
+    () => [
+      column.accessor((tx) => TX_LABEL[tx.transactionType] ?? tx.transactionType, {
+        id: 'type',
+        header: 'Type',
+        size: 160,
+        cell: ({ row, getValue }) => (
+          <span className="flex items-center gap-2">
+            <span className="font-medium">{getValue()}</span>
+            {row.original.isSandbox && (
+              <span className="badge badge-soft badge-info badge-sm">Sandbox</span>
+            )}
+          </span>
+        ),
+      }),
+      column.accessor((tx) => names.get(tx.organizationEndUserId) ?? tx.organizationEndUserId, {
+        id: 'member',
+        header: 'Member',
+        size: 260,
+        cell: ({ row }) => {
+          const name = names.get(row.original.organizationEndUserId);
+          return name ? (
+            <span className="block truncate">{name}</span>
+          ) : (
+            <span className="block truncate font-mono text-xs opacity-60">
+              {row.original.organizationEndUserId}
+            </span>
+          );
+        },
+      }),
+      column.accessor((tx) => tx.pointsAmount ?? tx.estimatedPoints ?? 0, {
+        id: 'points',
+        header: 'Points',
+        size: 120,
+        cell: ({ row }) => (
+          <span className="block text-right font-mono tabular-nums">
+            <Points tx={row.original} />
+          </span>
+        ),
+      }),
+      column.accessor('status', {
+        header: 'Status',
+        size: 130,
+        cell: ({ getValue }) => <StatusBadge status={getValue().toLowerCase()} />,
+      }),
+      column.accessor((tx) => Date.parse(tx.createdAt), {
+        id: 'created',
+        header: 'Date',
+        size: 180,
+        cell: ({ row }) => <span className="text-sm">{fmtDateTime(row.original.createdAt)}</span>,
+      }),
+      column.display({
+        id: 'chain',
+        header: 'On-chain',
+        size: 200,
+        enableSorting: false,
+        cell: ({ row }) =>
+          row.original.blockchainDigest ? (
+            <ChainRef value={row.original.blockchainDigest} />
+          ) : (
+            <span className="text-sm opacity-50">Not yet</span>
+          ),
+      }),
+      column.display({
+        id: 'open',
+        size: 48,
+        enableSorting: false,
+        cell: () => (
+          <span className="flex justify-end pr-2 opacity-50">
+            <CaretRight size={16} aria-hidden />
+          </span>
+        ),
+      }),
+    ],
+    [names],
+  );
+
+  return (
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
+        <PageHeader
+          title="Transactions"
+          description="Every time members earn, redeem or lose points, newest first."
+        />
+
+        <ActivityHeatmap
+          selectedDay={pickedDay}
+          // Picking the selected day again goes back to all time.
+          onSelectDay={(day) =>
+            filter({ ...filters, range: day === pickedDay ? ALL_TIME : { day } })
+          }
+          className="mt-4"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1 text-sm">
+          Type
+          <select
+            className="select w-48"
+            value={filters.type}
+            onChange={(event) =>
+              filter({ ...filters, type: event.target.value as LoyaltyTxType | '' })
+            }
+          >
+            <option value="">All types</option>
+            {TX_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {TX_LABEL[type]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          Status
+          <select
+            className="select w-48"
+            value={filters.status}
+            onChange={(event) =>
+              filter({ ...filters, status: event.target.value as LoyaltyTxStatus | '' })
+            }
+          >
+            <option value="">All statuses</option>
+            {TX_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {TX_STATUS_LABEL[status]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          Range
+          <select
+            className="select w-48"
+            value={
+              pickedDay !== null ? 'day' : 'preset' in filters.range ? filters.range.preset : 'all'
+            }
+            onChange={(event) =>
+              event.target.value !== 'day' &&
+              filter({ ...filters, range: { preset: event.target.value as RangePreset } })
+            }
+          >
+            {RANGE_PRESETS.map((preset) => (
+              <option key={preset.value} value={preset.value}>
+                {preset.label}
+              </option>
+            ))}
+            {/* A day picked on the activity heatmap. */}
+            {pickedDay !== null && <option value="day">{rangeDayLabel.format(pickedDay)}</option>}
+          </select>
+        </label>
+        {filtered && (
+          <button type="button" className="btn btn-ghost" onClick={() => filter(noFilters)}>
+            Clear
+          </button>
+        )}
+      </div>
+
+      {list.error ? (
+        <ErrorState error={list.error} onRetry={() => void list.refetch()} />
+      ) : !rows || list.isPlaceholderData ? (
+        <Loader
+          variant="loading2"
+          size="lg"
+          block
+          className="min-h-64"
+          showLabel
+          label="Fetching the latest transactions for you"
+        />
+      ) : (
+        <div className="animate-reveal">
+          <Table
+            data={rows}
+            columns={columns}
+            emptyMessage={
+              filtered ? 'No transactions match these filters.' : 'No points activity yet.'
+            }
+            rowProps={(tx) => ({
+              tabIndex: 0,
+              className: 'cursor-pointer hover:bg-primary/5 focus-visible:outline-primary',
+              onClick: () => openMember(tx.organizationEndUserId),
+              onKeyDown: (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  openMember(tx.organizationEndUserId);
+                }
+              },
+            })}
+          />
+        </div>
+      )}
+
+      {rows && (cursors.length > 1 || list.data?.nextCursor) && (
+        <nav aria-label="Transaction pages" className="flex items-center justify-between gap-3">
+          <span className="text-sm opacity-60">
+            Page {cursors.length}, {PAGE_SIZE} per page
+          </span>
+          <div className="flex gap-2">
+            <Button
+              className="btn-sm"
+              disabled={cursors.length === 1 || list.isFetching}
+              loading={loadingBy('previous')}
+              onClick={() => {
+                setTrigger('previous');
+                setCursors((stack) => stack.slice(0, -1));
+              }}
+            >
+              Previous
+            </Button>
+            <Button
+              className="btn-sm"
+              disabled={!list.data?.nextCursor || list.isFetching}
+              loading={loadingBy('next')}
+              onClick={() => {
+                setTrigger('next');
+                setCursors((stack) => [...stack, list.data!.nextCursor!]);
+              }}
+            >
+              Next
+            </Button>
+          </div>
+        </nav>
+      )}
+
+      <MemberPanel open={panelOpen} memberId={memberId} onClose={() => setPanelOpen(false)} />
+    </>
+  );
+}

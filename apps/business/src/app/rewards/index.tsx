@@ -43,6 +43,7 @@ import {
 } from './components/RewardDialogs';
 import { RewardPanel, type RewardPanelMode } from './components/RewardPanel';
 import { RejectedBanner } from './components/RejectionNotice';
+import { Loader } from '@/components/shared/Loader';
 
 type View = 'cards' | 'table';
 const viewKey = 'octap.business.rewardsView';
@@ -183,8 +184,21 @@ export default function RewardsPage() {
             stage === 'pending_approval' ? people.actor(row.original.approval?.submittedBy) : null;
           return (
             <span className="flex min-w-0 flex-col items-start gap-0.5">
-              <span className={cn('badge badge-soft badge-sm', STAGES[stage].tone)}>
-                {stage === 'publishing' && <span className="loading loading-spinner loading-xs" />}
+              <span
+                className={cn(
+                  'flex items-center gap-2 text-sm font-medium whitespace-nowrap',
+                  STAGES[stage].text,
+                )}
+              >
+                {stage === 'publishing' ? (
+                  // Still working, so the dot turns into a spinner.
+                  <span className="loading loading-spinner size-2.5" aria-hidden />
+                ) : (
+                  <span
+                    aria-hidden
+                    className={cn('size-2 shrink-0 rounded-full', STAGES[stage].dot)}
+                  />
+                )}
                 {STAGES[stage].label}
               </span>
               {submitter && (
@@ -324,11 +338,7 @@ export default function RewardsPage() {
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : !rewards ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-busy>
-          {Array.from({ length: 6 }, (_, card) => (
-            <div key={card} className="skeleton h-52 rounded-box" />
-          ))}
-        </div>
+        <Loader variant="loading2" size="lg" label="Loading vouchers" block className="min-h-64" />
       ) : rewards.length === 0 ? (
         filtered ? (
           <EmptyState

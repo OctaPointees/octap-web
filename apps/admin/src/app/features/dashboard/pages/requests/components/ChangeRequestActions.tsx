@@ -1,12 +1,77 @@
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, DotsThree, Info, Minus, X } from 'phosphor-react';
 
 import { useAuth } from '@octap/shared/authentication';
 
 import type { ChangeRequest } from '../types';
+import { currentTerms, isProgramRequestType, programTerms } from '../program';
+import { usePartnerBudget } from '../../partners/usePartnerBudget';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
+
+/**
+ * The Owner's proposed terms against what the organization has now, with its budget, so the System
+ * Admin reviews a change rather than a bare number.
+ */
+function ProgramReview({ request }: { request: ChangeRequest }) {
+  const { api: client } = useAuth();
+  const organizationId = request.organizationId ?? '';
+  const organization = useQuery({
+    queryKey: ['partners', 'organization', organizationId],
+    queryFn: async () => {
+      const result = await client.platform.detailOrganizations({ id: organizationId });
+      if (result.error) throw result.error;
+      return result.data;
+    },
+    enabled: Boolean(organizationId),
+    staleTime: 60_000,
+  });
+  const program = organization.data?.program ?? null;
+  const budget = usePartnerBudget(organizationId, program?.status === 'ACTIVE');
+  const now = currentTerms(program, budget.data ?? null);
+  const terms = programTerms(request.requestType, request.payload);
+  const compare = terms.some((term) => now[term.label]);
+
+  return (
+    <div className="mt-4 rounded-box border border-base-300 p-3 text-sm">
+      <table className="w-full">
+        {compare && (
+          <thead>
+            <tr className="text-left text-xs opacity-60">
+              <th className="pb-1 font-normal">Term</th>
+              <th className="pb-1 font-normal">Now</th>
+              <th className="pb-1 text-right font-normal">Requested</th>
+            </tr>
+          </thead>
+        )}
+        <tbody>
+          {terms.map((term) => (
+            <tr key={term.label}>
+              <th scope="row" className="py-0.5 pr-3 text-left font-normal opacity-70">
+                {term.label}
+              </th>
+              {compare && (
+                <td className="py-0.5 pr-3 tabular-nums opacity-70">{now[term.label] ?? '-'}</td>
+              )}
+              <td className="py-0.5 text-right font-medium">{term.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {!program && request.requestType === 'PROVISION_PROGRAM' && (
+        <p className="mt-2 text-xs opacity-60">The organization has no program yet.</p>
+      )}
+      <p className="mt-2 border-t border-base-300 pt-2 text-xs opacity-75">
+        Proposed by {request.requesterEmail}
+        {request.reason && <>: &ldquo;{request.reason}&rdquo;</>}
+      </p>
+      <p className="mt-2 text-xs opacity-60">
+        Approving queues it on the blockchain. A failure there is reported back to the Owner.
+      </p>
+    </div>
+  );
+}
 
 export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
   const { api: client } = useAuth();
@@ -42,6 +107,9 @@ export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
           ? [
               queryClient.invalidateQueries({
                 queryKey: ['partners', 'organization', request.organizationId],
+              }),
+              queryClient.invalidateQueries({
+                queryKey: ['partners', 'budget', request.organizationId],
               }),
             ]
           : []),
@@ -119,6 +187,7 @@ export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
         }
       >
         <div aria-busy={reviewMutation.isPending}>
+          {isProgramRequestType(request.requestType) && <ProgramReview request={request} />}
           <div className="mt-4 flex w-full flex-col gap-2">
             <span className="font-medium">Request action</span>
 

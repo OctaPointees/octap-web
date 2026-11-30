@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { LockSimple, Plus, ShareNetwork } from 'phosphor-react';
+import { Plus, ShareNetwork } from 'phosphor-react';
 import { Button, ConfirmDialog, useRowFlash } from '@octap/shared/components';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { DeliveryList } from './components/DeliveryList';
-import { AddEndpointDialog, RotateSecretDialog } from './components/EndpointDialogs';
+import {
+  AddEndpointDialog,
+  RotateSecretDialog,
+  SendTestDialog,
+} from './components/EndpointDialogs';
 import { EndpointList } from './components/EndpointList';
 import { DELIVERY_HEADERS, EVENT_TYPES } from './domain/webhooks';
 import {
@@ -13,6 +17,7 @@ import {
   useWebhookEndpoints,
   type WebhookEndpoint,
 } from './hooks/useWebhooks';
+import { Loader } from '@/components/shared/Loader';
 
 /** How to receive events: the headers on every request and the events OctaP sends. */
 function ReceivingGuide() {
@@ -58,7 +63,8 @@ function ReceivingGuide() {
 
 /**
  * Where OctaP sends events about the organization's points and vouchers, and how sending them went.
- * Core lets only the Owner see or change webhooks, so anyone else gets a short explanation.
+ * The Owner and Developers can see webhooks, send a test event and resend a failed delivery; only
+ * the Owner adds endpoints, issues secrets and turns endpoints off or on.
  */
 export default function WebhooksPage() {
   const { owner } = useOrganization();
@@ -70,29 +76,13 @@ export default function WebhooksPage() {
   const [rotating, setRotating] = useState<WebhookEndpoint | null>(null);
   const [turningOff, setTurningOff] = useState<WebhookEndpoint | null>(null);
   const busyId = setActive.isPending ? setActive.variables.id : null;
+  const [testing, setTesting] = useState<WebhookEndpoint | null>(null);
 
   const toggle = (endpoint: WebhookEndpoint) => {
     // Turning off stops events, so it asks first. Turning on needs no second look.
     if (endpoint.status === 'ACTIVE') setTurningOff(endpoint);
     else setActive.mutate({ id: endpoint.id, active: true });
   };
-
-  if (!owner)
-    return (
-      <>
-        <PageHeader
-          title="Webhooks"
-          description="Where OctaP sends events about your points and vouchers."
-        />
-        <Card>
-          <EmptyState
-            icon={LockSimple}
-            title="Only the Owner can manage webhooks"
-            description="Ask your organization's Owner to add an endpoint or check deliveries."
-          />
-        </Card>
-      </>
-    );
 
   const error = endpoints.error ?? deliveries.error;
   return (
@@ -101,12 +91,14 @@ export default function WebhooksPage() {
         title="Webhooks"
         description="Where OctaP sends events about your points and vouchers, and how sending them went."
         actions={
-          <Button className="btn-primary" onClick={() => setAdding(true)}>
-            <span className="flex items-center gap-2">
-              <Plus size={16} aria-hidden />
-              Add endpoint
-            </span>
-          </Button>
+          owner && (
+            <Button className="btn-primary" onClick={() => setAdding(true)}>
+              <span className="flex items-center gap-2">
+                <Plus size={16} aria-hidden />
+                Add endpoint
+              </span>
+            </Button>
+          )
         }
       />
 
@@ -119,25 +111,24 @@ export default function WebhooksPage() {
           }}
         />
       ) : !endpoints.data || !deliveries.data ? (
-        <div
-          className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-4"
-          aria-busy
-        >
-          {Array.from({ length: 3 }, (_, row) => (
-            <div key={row} className="skeleton h-12 w-full" />
-          ))}
-        </div>
+        <Loader variant="loading2" size="lg" block className="min-h-64" />
       ) : !endpoints.data.length ? (
         <div className="animate-reveal flex flex-col gap-4">
           <Card>
             <EmptyState
               icon={ShareNetwork}
               title="No endpoints yet"
-              description="Add a URL on your server, and OctaP tells it when members earn, spend or claim."
+              description={
+                owner
+                  ? 'Add a URL on your server, and OctaP tells it when members earn, spend or claim.'
+                  : "Ask your organization's Owner to add a URL on your server. OctaP then tells it when members earn, spend or claim."
+              }
               action={
-                <Button className="btn-primary btn-sm" onClick={() => setAdding(true)}>
-                  Add endpoint
-                </Button>
+                owner && (
+                  <Button className="btn-primary btn-sm" onClick={() => setAdding(true)}>
+                    Add endpoint
+                  </Button>
+                )
               }
             />
           </Card>
@@ -148,8 +139,10 @@ export default function WebhooksPage() {
           <EndpointList
             endpoints={endpoints.data}
             deliveries={deliveries.data}
+            owner={owner}
             busyId={busyId}
             isHighlighted={isFlashing}
+            onTest={setTesting}
             onRotate={setRotating}
             onToggle={toggle}
           />
@@ -160,6 +153,7 @@ export default function WebhooksPage() {
 
       <AddEndpointDialog open={adding} onAdded={flashRow} onClose={() => setAdding(false)} />
       <RotateSecretDialog endpoint={rotating} onClose={() => setRotating(null)} />
+      <SendTestDialog endpoint={testing} onClose={() => setTesting(null)} />
       <ConfirmDialog
         open={!!turningOff}
         onOpenChange={(open) => !open && setTurningOff(null)}

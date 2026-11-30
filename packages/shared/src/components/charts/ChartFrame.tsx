@@ -24,20 +24,21 @@ export function ChartFrame({
   onRetry,
   emptyMessage = 'No data to show yet.',
   height = DEFAULT_HEIGHT,
+  placeholder = <div className="skeleton size-full rounded-box" />,
   children,
 }: ChartFrameProps) {
-  const placeholder = <div className="skeleton size-full rounded-box" />;
   const ready = !error && !loading && rows.length > 0;
 
   return (
-    <div className="w-full min-w-0">
-      <div className="w-full" style={{ height }}>
+    // With `fill`, it takes its parent's height, so the parent needs one (a flex item, say).
+    <div className={height === 'fill' ? 'h-full w-full min-w-0' : 'w-full min-w-0'}>
+      <div className="w-full" style={{ height: height === 'fill' ? '100%' : height }}>
         {error ? (
           <div
             role="alert"
             className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm"
           >
-            <p className="opacity-70">Couldn’t load this chart.</p>
+            <p className="opacity-70">Couldn't load this chart.</p>
             {onRetry && (
               <Button className="btn-ghost btn-xs min-w-0" loading={retrying} onClick={onRetry}>
                 Try again
