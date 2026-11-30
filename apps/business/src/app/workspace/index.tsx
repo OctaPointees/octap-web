@@ -5,6 +5,7 @@ import {
   Gear,
   Key,
   Layout,
+  Megaphone,
   ShareNetwork,
   Ticket,
   UsersFour,
@@ -12,6 +13,7 @@ import {
   type Icon,
 } from 'phosphor-react';
 import type { Animation } from 'react-useanimations';
+import flagAnimation from 'react-useanimations/lib/flag';
 import keyAnimation from 'react-useanimations/lib/key';
 import layoutAnimation from 'react-useanimations/lib/layout';
 import repeatAnimation from 'react-useanimations/lib/repeat';
@@ -38,6 +40,7 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
   '': { label: 'Dashboard', icon: Layout, animation: layoutAnimation },
   insights: { label: 'Insights', icon: ChartLineUp, animation: trendingUpAnimation },
   vouchers: { label: 'Vouchers', icon: Ticket, animation: tagAnimation },
+  campaigns: { label: 'Campaigns', icon: Megaphone, animation: flagAnimation },
   members: { label: 'Members', icon: UsersThree, animation: usersAnimation },
   transactions: { label: 'Transactions', icon: ArrowsLeftRight, animation: repeatAnimation },
   'api-keys': { label: 'API keys', icon: Key, animation: keyAnimation },

@@ -28,6 +28,7 @@ import { describeBenefit, describePoints, describeValidity } from '../domain/des
 import { toRewardInput, type RewardDraft, type RewardInput } from '../domain/draft';
 import { coreMessage } from '../domain/errors';
 import { buildXlsxTemplate } from '../domain/xlsxTemplate';
+import { CampaignSelect } from '@/app/campaigns/components/CampaignParts';
 import { useBatches, useImportBatch, type ImportResponse } from '../hooks/useBatches';
 import { useRewards } from '../hooks/useRewards';
 
@@ -107,10 +108,13 @@ function downloadXlsxTemplate() {
  */
 export function ImportDialog({
   open,
+  campaignId: presetCampaign,
   onClose,
   onOpenBatch,
 }: {
   open: boolean;
+  /** A campaign to put the vouchers in, already picked (OCT-350), when opened from one. */
+  campaignId?: string;
   onClose: () => void;
   onOpenBatch: (batchId: string) => void;
 }) {
@@ -118,6 +122,7 @@ export function ImportDialog({
   const [file, setFile] = useState<{ name: string; size: number; rows: FileRow[] } | null>(null);
   const [fileError, setFileError] = useState('');
   const [dragging, setDragging] = useState(false);
+  const [campaignId, setCampaignId] = useState(presetCampaign ?? '');
   const check = useImportBatch();
   const create = useImportBatch();
   const running = check.isPending || create.isPending;
@@ -129,6 +134,7 @@ export function ImportDialog({
     name: file ? file.name.trim().slice(0, MAX_BATCH_NAME_LENGTH) : undefined,
     items: clean.map((row) => row.input!),
     dryRun,
+    ...(campaignId ? { campaignId } : {}),
   });
 
   const rows: ReviewRow[] = [
@@ -235,7 +241,10 @@ export function ImportDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !next && close()}
-      onExited={reset}
+      onExited={() => {
+        reset();
+        setCampaignId(presetCampaign ?? '');
+      }}
       title="Import vouchers"
       description={
         file && step !== 'upload'
@@ -254,6 +263,7 @@ export function ImportDialog({
         )}
         {step === 'upload' && (
           <>
+            <CampaignSelect value={campaignId} onChange={setCampaignId} disabled={running} />
             <label
               onDragEnter={(event) => {
                 event.preventDefault();
