@@ -1,7 +1,7 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog';
 import { Dialog } from '@base-ui/react/dialog';
 import { X } from 'phosphor-react';
-import type { ReactNode } from 'react';
+import { useEffect, useId, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { Button } from './Button';
 import { cn } from '../utils';
 
@@ -81,13 +81,53 @@ export function Modal({
   );
 }
 
+/**
+ * `translate-x-(--panel-shift)` moves a panel left while others are stacked on it (see
+ * `useStackDepth`); the slide in and out overrides it while it plays.
+ */
 const panel =
-  'fixed inset-y-0 right-0 z-50 flex h-dvh w-full flex-col bg-base-100 shadow-2xl outline-none transition-transform duration-(--motion-slow) ease-drawer data-ending-style:duration-(--motion-base) data-starting-style:translate-x-full data-ending-style:translate-x-full';
+  'fixed inset-y-0 right-0 z-50 flex h-dvh w-full flex-col bg-base-100 shadow-2xl outline-none translate-x-(--panel-shift) transition-transform duration-(--motion-slow) ease-drawer data-ending-style:duration-(--motion-base) data-starting-style:translate-x-full data-ending-style:translate-x-full';
+
+/** How far each panel above moves the one under it to the left. */
+const STACK_SHIFT_REM = 2;
+
+/**
+ * The side panels open right now, oldest first. Kept outside React so panels that aren't nested in
+ * each other's tree (a member opened from the assistant, say) still know about each other.
+ */
+let openPanels: string[] = [];
+const stackListeners = new Set<() => void>();
+const subscribeStack = (listener: () => void) => {
+  stackListeners.add(listener);
+  return () => stackListeners.delete(listener);
+};
+const readStack = () => openPanels;
+const setStack = (next: string[]) => {
+  openPanels = next;
+  stackListeners.forEach((listener) => listener());
+};
+
+/**
+ * How many side panels are open on top of this one: 0 for the top one. It joins the stack when it
+ * opens and leaves as it starts to close, so the ones under it slide back as it slides away.
+ */
+function useStackDepth(open: boolean) {
+  const id = useId();
+  useEffect(() => {
+    if (!open) return;
+    setStack([...openPanels, id]);
+    return () => setStack(openPanels.filter((panelId) => panelId !== id));
+  }, [open, id]);
+  const stack = useSyncExternalStore(subscribeStack, readStack, readStack);
+  const index = stack.indexOf(id);
+  return index < 0 ? 0 : stack.length - 1 - index;
+}
 
 /**
  * A dialog that slides in from the right and takes the full height, for forms too large for a
  * centered modal. The header and footer stay put; only the body scrolls, and only when the
- * screen is too small for it.
+ * screen is too small for it. Opened over another side panel, it moves that one 2rem to the
+ * left, so its edge shows behind the new one; a third moves each one under it further.
  */
 export function SidePanel({
   open,
@@ -106,11 +146,15 @@ export function SidePanel({
   /** Added to the footer bar, such as `border-t-0` for a footer that should flow into the body. */
   footerClassName?: string;
 }) {
+  const depth = useStackDepth(open);
   return (
     <Dialog.Root open={open} onOpenChange={(o) => onOpenChange(o)}>
       <Dialog.Portal>
         <Dialog.Backdrop className={backdrop} />
-        <Dialog.Popup className={cn(panel, 'max-w-5xl', className)}>
+        <Dialog.Popup
+          className={cn(panel, 'max-w-5xl', className)}
+          style={{ '--panel-shift': `${-STACK_SHIFT_REM * depth}rem` } as CSSProperties}
+        >
           <div className="flex items-start justify-between gap-4 border-b border-base-300 px-6 py-4">
             <div>
               <Dialog.Title className="text-lg font-bold">{title}</Dialog.Title>
