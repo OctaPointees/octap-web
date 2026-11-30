@@ -28,6 +28,11 @@ type Props = {
   /** Above the pages, such as a menu switch. Told whether the panel is a rail. */
   header?: (retracted: boolean) => React.ReactNode;
   footer?: React.ReactNode;
+  /**
+   * Retracts the panel while set, for pages that need the room. The toggle still opens it, for as
+   * long as that page is open; the user's own choice comes back after.
+   */
+  autoRetract?: boolean;
 } & React.ComponentProps<'aside'>;
 
 /**
@@ -135,10 +140,20 @@ function useActiveLine(pathname: string, pages: string) {
   return { nav, line };
 }
 
-export default function SidePanel({ options, header, footer, className }: Props) {
+export default function SidePanel({
+  options,
+  header,
+  footer,
+  autoRetract = false,
+  className,
+}: Props) {
   const pages = options.filter((opt) => !opt.external);
   const external = options.filter((opt) => opt.external);
-  const [retracted, setRetracted] = useState(savedRetracted);
+  const [chosen, setChosen] = useState(savedRetracted);
+  // Opened on a page that retracts it. Forgotten on leaving, so coming back retracts it again.
+  const [peeking, setPeeking] = useState(false);
+  if (peeking && !autoRetract) setPeeking(false);
+  const retracted = autoRetract ? !peeking : chosen;
   const { pathname } = useLocation();
   // The line follows the page, and the menu too: another menu can list the same page elsewhere.
   const { nav: navRef, line: lineRef } = useActiveLine(
@@ -146,9 +161,13 @@ export default function SidePanel({ options, header, footer, className }: Props)
     pages.map((page) => page.path).join('|'),
   );
   const toggle = () => {
-    setRetracted(!retracted);
+    if (autoRetract) {
+      setPeeking(!peeking);
+      return;
+    }
+    setChosen(!chosen);
     try {
-      localStorage.setItem(retractedKey, String(!retracted));
+      localStorage.setItem(retractedKey, String(!chosen));
     } catch {
       /* Storage can be unavailable (private mode, blocked site data). */
     }

@@ -23,6 +23,8 @@ type Props = {
   useResults: (q: string) => { data?: SearchResult[]; isFetching: boolean };
   actions?: ReactNode;
   subtitle: string;
+  /** A last breadcrumb segment, after the page, such as the chat that is open. */
+  crumb?: ReactNode;
 };
 
 function useDebounced<T>(value: T, ms = 250) {
@@ -52,6 +54,7 @@ export default function MainToolbar({
   useResults,
   actions,
   subtitle,
+  crumb,
 }: Props) {
   const organization = useCurrentOrganization();
   const navigate = useNavigate();
@@ -131,7 +134,7 @@ export default function MainToolbar({
         </Link>
         <Slash />
         <OrganizationMenu label={subtitle} />
-        <FocusBreadcrumb nav={nav} />
+        <FocusBreadcrumb nav={nav} crumb={crumb} />
       </nav>
 
       {/* Phones get pages from the menu button instead: the bar has no room for search. */}
@@ -214,10 +217,11 @@ export default function MainToolbar({
 }
 
 /**
- * The focus and page segments, shown only inside an organization. Below `md` the page segment
- * hides (the menu button lists pages); below `sm` the focus hides too.
+ * The focus and page segments, and the page's own segment if it has one, shown only inside an
+ * organization. Below `md` the page segments hide (the menu button lists pages); below `sm` the
+ * focus hides too.
  */
-function FocusBreadcrumb({ nav }: { nav: NavOption[] }) {
+function FocusBreadcrumb({ nav, crumb }: { nav: NavOption[]; crumb?: ReactNode }) {
   if (!useCurrentOrganization()) return null;
   return (
     <>
@@ -229,6 +233,12 @@ function FocusBreadcrumb({ nav }: { nav: NavOption[] }) {
       <span className="flex min-w-0 shrink max-md:hidden">
         <PageMenu pages={nav} />
       </span>
+      {crumb && (
+        <>
+          <Slash className="max-md:hidden" />
+          <span className="flex min-w-0 shrink max-md:hidden">{crumb}</span>
+        </>
+      )}
     </>
   );
 }

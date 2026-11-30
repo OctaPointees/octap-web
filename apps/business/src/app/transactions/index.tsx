@@ -4,6 +4,7 @@ import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { ChainRef } from '@/components/shared/Controls';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
+import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { ActivityHeatmap } from './components/ActivityHeatmap';
@@ -27,6 +28,17 @@ import {
 import { Loader } from '@/components/shared/Loader';
 
 const column = createColumnHelper<Transaction>();
+
+/** The filters in words, for the assistant. */
+function describeFilters({ type, status, range }: TransactionFilters): string {
+  return [
+    type ? `Type ${TX_LABEL[type]}` : 'All types',
+    status ? `status ${TX_STATUS_LABEL[status]}` : 'all statuses',
+    'day' in range
+      ? `on ${new Date(range.day).toISOString().slice(0, 10)} (UTC)`
+      : RANGE_PRESETS.find(({ value }) => value === range.preset)?.label.toLowerCase(),
+  ].join(', ');
+}
 
 const noFilters: TransactionFilters = { type: '', status: '', range: ALL_TIME };
 
@@ -52,6 +64,7 @@ export default function TransactionsPage() {
   const [memberId, setMemberId] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const list = useTransactions(filters, cursors.at(-1)!);
+  useTellAssistant(describeFilters(filters));
   const rows = list.data?.items;
   const names = useMemberNames(rows?.map((tx) => tx.organizationEndUserId) ?? []);
   const pickedDay = 'day' in filters.range ? filters.range.day : null;

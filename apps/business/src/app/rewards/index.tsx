@@ -13,6 +13,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '@octap/shared/authentication';
 import { Button, createColumnHelper, notify, Table, useRowFlash } from '@octap/shared/components';
 import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
+import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { cn } from '@/utils/cn';
 import { fmtDate } from '@/utils/format';
 import { batchTitle } from './domain/batches';
@@ -144,7 +145,9 @@ export default function RewardsPage() {
   };
 
   const rewards = list.data?.filter((reward) => matchesFilters(reward, filters));
-  const filtered = filterChips(filters).length > 0;
+  const chips = filterChips(filters);
+  const filtered = chips.length > 0;
+  useTellAssistant(chips.map(({ label }) => label).join(', ') || null);
 
   const columns = useMemo(
     () => [

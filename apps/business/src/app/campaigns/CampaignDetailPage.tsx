@@ -3,6 +3,7 @@ import { ArrowLeft, Code, FileArrowUp, Pause, Play, Plus } from 'phosphor-react'
 import { Link, useNavigate, useParams } from 'react-router';
 import type { VoucherBatchActionResult, VoucherSeen } from '@octap/internal-sdk';
 import { Button, ConfirmDialog, notify } from '@octap/shared/components';
+import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
 import { RewardPanel, type RewardPanelMode } from '@/app/rewards/components/RewardPanel';
@@ -59,6 +60,8 @@ export default function CampaignDetailPage() {
   const now = useNow(30_000);
   const permissionsOf = useRewardPermissions();
   const detail = useCampaign(campaignId);
+  // The id only: a name is text someone wrote, and this goes in as the user's own words.
+  useTellAssistant(detail.data ? `Campaign with id ${detail.data.id}` : null, detail.data?.name);
   const transition = useCampaignTransition(campaignId);
   const run = useCampaignVoucherAction(campaignId);
   const [confirming, setConfirming] = useState<CampaignTransition | null>(null);

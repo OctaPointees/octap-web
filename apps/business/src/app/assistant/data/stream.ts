@@ -1,3 +1,4 @@
+import type { OpenPage } from '../domain/openPage';
 import type { AssistantTurn } from './conversation';
 
 /**
@@ -10,9 +11,11 @@ export type AssistantStreamEvent =
   /** The next piece of the answer. */
   | { type: 'text'; text: string }
   /** The assistant started reading data with this tool, such as `find_member`. */
-  | { type: 'tool'; name: string }
+  | { type: 'tool'; name: string; id?: string }
   /** That tool failed or was refused, for example because the user's access changed. */
-  | { type: 'tool_error'; name: string }
+  | { type: 'tool_error'; name: string; id?: string }
+  /** The tool call with this id returned. */
+  | { type: 'tool_done'; name: string; id: string }
   /** The model declined to answer. */
   | { type: 'refusal'; category: string | null }
   /** The turn ended. `reason` says why the answer may be incomplete. */
@@ -66,6 +69,8 @@ export async function streamAssistant({
   apiBaseUrl,
   token,
   organizationId,
+  chatId,
+  page,
   message,
   history,
   signal,
@@ -74,6 +79,9 @@ export async function streamAssistant({
   apiBaseUrl: string;
   token: string | null;
   organizationId: string;
+  /** Lets Core keep what its tools returned for a short while, for follow-ups in this chat. */
+  chatId?: string;
+  page?: OpenPage;
   message: string;
   history: AssistantTurn[];
   signal: AbortSignal;
@@ -89,7 +97,7 @@ export async function streamAssistant({
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       // The user's time zone, so the assistant knows what 'today' and 'last week' mean for them.
-      body: JSON.stringify({ message, history, timeZone: browserTimeZone() }),
+      body: JSON.stringify({ message, history, chatId, page, timeZone: browserTimeZone() }),
       signal,
     },
   );
@@ -122,10 +130,18 @@ export async function streamAssistant({
         .map((line) => line.slice(5).trimStart())
         .join('\n');
       if (!data) continue;
+      let event: AssistantStreamEvent;
       try {
-        onEvent(JSON.parse(data) as AssistantStreamEvent);
+        event = JSON.parse(data) as AssistantStreamEvent;
       } catch {
-        /* A malformed event is skipped rather than ending the answer. */
+        // A malformed event is skipped rather than ending the answer.
+        continue;
+      }
+      try {
+        onEvent(event);
+      } catch (error) {
+        // Ours to fix: one event we couldn't show doesn't end the answer, but it isn't hidden either.
+        console.error('Could not handle an assistant event', event.type, error);
       }
     }
   }

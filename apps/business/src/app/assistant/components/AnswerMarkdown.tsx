@@ -2,8 +2,9 @@ import { useMemo, type ComponentProps, type ElementType } from 'react';
 import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/utils/cn';
-import { AnswerBlock } from './blocks';
-import { isBlockLanguage } from './blockTypes';
+import { AnswerBlock } from '@/components/assistant/AnswerBlock';
+import { CodeBlock } from '@/components/assistant/CodeBlock';
+import { isBlockLanguage } from '@/components/assistant/readers';
 
 /**
  * An element for react-markdown with our classes added. react-markdown also passes the syntax-tree
@@ -57,15 +58,15 @@ type CodeNode = {
   children?: { value?: string }[];
 };
 
-/** A fenced block's language and text, read from the `code` element inside `pre`. */
+/** A block's language, empty without one, and text, read from the `code` element inside `pre`. */
 function fencedBlock(pre: unknown): { language: string; source: string } | null {
   const code = (pre as { children?: CodeNode[] } | undefined)?.children?.[0];
   if (code?.tagName !== 'code') return null;
   const classes = Array.isArray(code.properties?.className) ? code.properties.className : [];
-  const language = classes
-    .find((name): name is string => typeof name === 'string' && name.startsWith('language-'))
-    ?.slice('language-'.length);
-  if (!language) return null;
+  const language =
+    classes
+      .find((name): name is string => typeof name === 'string' && name.startsWith('language-'))
+      ?.slice('language-'.length) ?? '';
   return { language, source: (code.children ?? []).map((child) => child.value ?? '').join('') };
 }
 
@@ -74,8 +75,8 @@ const Pre = styled('pre', 'my-2 overflow-x-auto rounded-field bg-base-300 p-3 te
 /**
  * An assistant answer, written by the model in Markdown (GitHub style, for its tables). Rendered as
  * React elements, never as raw HTML: HTML in an answer shows as text, so nothing the model writes
- * can run in the page. Fenced blocks tagged `octap-…` are drawn as stats, charts or tables
- * (`blocks.tsx`); `streaming` says the answer is still arriving, so a half-written block waits.
+ * can run in the page. Fenced blocks tagged `octap-…` are drawn as stats, charts and
+ * so on (`components/assistant`); `streaming` says the answer is still arriving, so a half-written block waits.
  */
 export function AnswerMarkdown({ text, streaming = false }: { text: string; streaming?: boolean }) {
   const components = useMemo<Components>(
@@ -83,8 +84,9 @@ export function AnswerMarkdown({ text, streaming = false }: { text: string; stre
       ...COMPONENTS,
       pre: function AnswerPre(props) {
         const block = fencedBlock(props.node);
-        const code = <Pre {...props} />;
-        return block && isBlockLanguage(block.language) ? (
+        if (!block) return <Pre {...props} />;
+        const code = <CodeBlock code={block.source} language={block.language} />;
+        return isBlockLanguage(block.language) ? (
           <AnswerBlock
             language={block.language}
             source={block.source}

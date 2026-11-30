@@ -28,6 +28,7 @@ export const FOCUSES: Record<Focus, { label: string; description: string; icon: 
 export const FOCUS_PAGES: Record<Focus, Array<OrganizationPage | ''>> = {
   business: [
     '',
+    'chat',
     'insights',
     'vouchers',
     'campaigns',
@@ -38,6 +39,7 @@ export const FOCUS_PAGES: Record<Focus, Array<OrganizationPage | ''>> = {
   ],
   developer: [
     '',
+    'chat',
     'insights',
     'api-keys',
     'webhooks',

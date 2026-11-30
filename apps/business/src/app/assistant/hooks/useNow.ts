@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { formatDistanceToNow } from 'date-fns';
 
 /**
  * The current time, moved on every 30 seconds, so "2 minutes ago" stays right while the panel is
@@ -14,9 +13,4 @@ export function useNow(live: boolean) {
     return () => window.clearInterval(timer);
   }, [live]);
   return now;
-}
-
-/** "just now" under a minute, then "2 minutes ago" and so on. */
-export function timeAgo(at: number, now: number) {
-  return now - at < 60_000 ? 'just now' : formatDistanceToNow(at, { addSuffix: true });
 }

@@ -3,6 +3,7 @@ import type { OrganizationType } from '@octap/internal-sdk';
 
 /** The organization's pages, one per feature, under `/organizations/:slug`. */
 export type OrganizationPage =
+  | 'chat'
   | 'insights'
   | 'vouchers'
   | 'campaigns'
@@ -16,6 +17,10 @@ export type OrganizationPage =
 /** `/organizations/:slug`, the dashboard, or one of its feature pages. */
 export const organizationPath = (slug: string, page?: OrganizationPage) =>
   ['/organizations', slug, page].filter(Boolean).join('/');
+
+/** One of the assistant's chats, or a new one. */
+export const chatPath = (slug: string, chatId?: string | null) =>
+  [organizationPath(slug, 'chat'), chatId].filter(Boolean).join('/');
 
 /** The settings section where the Owner sets and changes the loyalty program's points rules. */
 export const programSettingsPath = (slug: string) =>

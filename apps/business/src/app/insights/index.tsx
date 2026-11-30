@@ -14,6 +14,7 @@ import { Button } from '@octap/shared/components';
 import { Segmented } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
+import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { isNoProgram, useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
@@ -341,6 +342,10 @@ export default function InsightsPage() {
   const [preset, setPreset] = useState<PeriodPreset | 'custom'>(DEFAULT_PRESET);
   const [period, setPeriod] = useState<Period>(() => presetPeriod(DEFAULT_PRESET));
   const insights = useProgramInsights(period);
+  useTellAssistant(
+    `Period from ${period.from} to ${period.to}`,
+    `${fullDay.format(Date.parse(period.from))} to ${fullDay.format(Date.parse(period.to) - 1)}`,
+  );
   // Core's summary answers whatever the program's state, with zeros when nothing happened. The
   // budget read answers 404 when there is no *active* program: none yet, a paused one, or one
   // without a budget. So it only explains an empty period, and never hides figures that exist.

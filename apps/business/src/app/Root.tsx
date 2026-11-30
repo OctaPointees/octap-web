@@ -1,12 +1,12 @@
 import { Outlet } from 'react-router';
 import { AuthProvider, ResumeGate } from '@octap/shared/authentication';
 import { queryClient } from '../queries/client';
-import { clearAllConversations } from './assistant/conversation';
+import { clearAllChats } from './assistant/data/conversation';
 
-/** The assistant's conversations of this tab (OCT-309) go with the signed-out user. */
+/** The assistant's chats and drafts in this browser (OCT-309) go with the signed-out user. */
 function clearAssistant() {
   try {
-    clearAllConversations(window.sessionStorage);
+    clearAllChats(window.localStorage);
   } catch {
     /* Storage unavailable: nothing was kept. */
   }
@@ -21,8 +21,8 @@ export default function BusinessRoot() {
       apiBaseUrl={import.meta.env.VITE_CORE_API_URL ?? ''}
       onSessionEnd={(reason) => {
         queryClient.clear();
-        // An expired sign-in is usually the same person signing in again, who keeps the conversation;
-        // it is keyed by user, so another account would not see it anyway.
+        // An expired sign-in is usually the same person signing in again, who keeps their chats;
+        // those are keyed by user, so another account would not see them anyway.
         if (reason === 'sign-out') clearAssistant();
       }}
     >
