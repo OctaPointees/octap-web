@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 /**
  * What pages pass to a chart. These types never mention a chart library, so a chart can change
  * library without any page changing.
@@ -11,8 +13,10 @@ export interface ChartStateProps {
   retrying?: boolean;
   onRetry?: () => void;
   emptyMessage?: string;
-  /** Height of the plot in pixels. */
-  height?: number;
+  /** Shown while loading, in place of the default skeleton. */
+  placeholder?: ReactNode;
+  /** Height of the plot in pixels, or `fill` to take the height of its parent. */
+  height?: number | 'fill';
 }
 
 /** One period in a count chart. */
@@ -29,5 +33,85 @@ export interface CountChartProps extends ChartStateProps {
   data: CountPoint[];
   /** What is being counted, such as "New members". */
   label: string;
+  formatValue?: (value: number) => string;
+}
+
+/** One reading in a line chart. */
+export interface LinePoint {
+  /** Short text for the axis, such as "Nov 15". */
+  label: string;
+  value: number;
+  /** Longer text for the tooltip, such as "Nov 15, 14:02, earned 120". Defaults to `label`. */
+  detail?: string;
+}
+
+export interface LineChartProps extends ChartStateProps {
+  /** Oldest first. */
+  data: LinePoint[];
+  /** What the line measures, such as "Balance". */
+  label: string;
+  formatValue?: (value: number) => string;
+}
+
+/** One period in a candlestick chart. */
+export interface CandlePoint {
+  /** Short text for the axis, such as "Nov 15". */
+  label: string;
+  /** The value when the period began, and when it ended. */
+  open: number;
+  close: number;
+  /** The highest and lowest the value reached in the period. */
+  high: number;
+  low: number;
+  /** Longer text for the tooltip heading, such as "15 Nov 2026". Defaults to `label`. */
+  detail?: string;
+}
+
+export interface CandleChartProps extends ChartStateProps {
+  /** Oldest period first. */
+  data: CandlePoint[];
+  /** What is measured, such as "Balance". */
+  label: string;
+  formatValue?: (value: number) => string;
+}
+
+/** One period in a flow chart: what came in and what went out. */
+export interface FlowPoint {
+  /** Short text for the axis, such as "Nov 15". */
+  label: string;
+  /** Both as positive numbers; the chart draws `outflow` below the axis. */
+  inflow: number;
+  outflow: number;
+  /** Longer text for the tooltip heading, such as "15 Nov 2026". Defaults to `label`. */
+  detail?: string;
+}
+
+export interface FlowChartProps extends ChartStateProps {
+  /** Oldest period first. */
+  data: FlowPoint[];
+  /** What the chart shows, such as "Points earned and redeemed". */
+  label: string;
+  /** Names for each side and the difference, such as "Earned", "Redeemed" and "Net". */
+  inflowLabel: string;
+  outflowLabel: string;
+  netLabel?: string;
+  formatValue?: (value: number) => string;
+}
+
+/** One slice of a donut chart. */
+export interface SharePoint {
+  label: string;
+  value: number;
+  /** A CSS color, such as `var(--color-success)`. */
+  color: string;
+}
+
+export interface DonutChartProps extends ChartStateProps {
+  /** The slices, in the order they go round from the top. */
+  data: SharePoint[];
+  /** What the chart shows, such as "Points by outcome". */
+  label: string;
+  /** Written in the hole: the total, with this caption under it, such as "points". */
+  totalCaption?: string;
   formatValue?: (value: number) => string;
 }

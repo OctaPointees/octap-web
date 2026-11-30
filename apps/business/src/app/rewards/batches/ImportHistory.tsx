@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { ArrowLeft, FileArrowUp, Stack } from 'phosphor-react';
 import { Link, useNavigate } from 'react-router';
 import { Button } from '@octap/shared/components';
-import { EmptyState, ErrorState, LoadingBlock, PageHeader } from '@/components/shared/Display';
+import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { batchProgress, batchTitle, describeProgress } from '../domain/batches';
 import { ImportDialog } from '../components/ImportDialog';
 import { useBatches } from '../hooks/useBatches';
 import { usePeople } from '../hooks/usePeople';
+import { Loader } from '@/components/shared/Loader';
 
 /** Every import batch of the organization (OCT-304), newest first, with how far each one is live. */
 export default function ImportHistoryPage() {
@@ -43,7 +44,7 @@ export default function ImportHistoryPage() {
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : !list.data ? (
-        <LoadingBlock rows={2} />
+        <Loader variant="loading2" size="lg" block className="min-h-64" />
       ) : list.data.length === 0 ? (
         <EmptyState
           icon={Stack}

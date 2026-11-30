@@ -71,31 +71,31 @@
   --color-primary: #d6338a;
   --color-primary-content: #ffffff;
 
-  --color-secondary: #9db4e0;
-  --color-secondary-content: #0d1626;
+  --color-secondary: #8ea5d6;
+  --color-secondary-content: #0f1624;
 
-  --color-accent: #8b80ff;
-  --color-accent-content: #0f0c2e;
+  --color-accent: #958cf5;
+  --color-accent-content: #120f2b;
 
-  --color-neutral: #e9e5ee;
-  --color-neutral-content: #1a1523;
+  --color-neutral: #342f3d;
+  --color-neutral-content: #f2eff7;
 
-  --color-info: #60a5fa;
-  --color-info-content: #0b1a33;
+  --color-info: #64a6f7;
+  --color-info-content: #0c1a2e;
 
-  --color-success: #4ade80;
-  --color-success-content: #052e14;
+  --color-success: #52d684;
+  --color-success-content: #072914;
 
-  --color-warning: #fbbf24;
-  --color-warning-content: #2a1a02;
+  --color-warning: #f5bc38;
+  --color-warning-content: #291a03;
 
-  --color-error: #f87171;
-  --color-error-content: #2b0707;
+  --color-error: #f27474;
+  --color-error-content: #2b0909;
 
-  --color-base-100: #1c1824;
-  --color-base-200: #141119;
-  --color-base-300: #2e2838;
-  --color-base-content: #ece8f2;
+  --color-base-100: #221e2b;
+  --color-base-200: #2a2534;
+  --color-base-300: #363042;
+  --color-base-content: #edeaf2;
 
-  --color-base-shadow: #00000066;
+  --color-base-shadow: #120f1780;
 }

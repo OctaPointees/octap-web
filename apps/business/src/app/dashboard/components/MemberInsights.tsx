@@ -1,12 +1,13 @@
 import { Info, Users } from 'phosphor-react';
 import { Link } from 'react-router';
 import { CountChart } from '@octap/shared/components/charts';
-import { Card, EmptyState, ErrorState, Skeleton } from '@/components/shared/Display';
+import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
 import { fmtNumber } from '@/utils/format';
 import type { MemberStats } from '../domain/insights';
 import { MEMBER_SAMPLE, useMemberStats } from '../hooks/useDashboardData';
+import { Loader } from '@/components/shared/Loader';
 
 /** A whole percent that never rounds a few members away to 0%, or up to 100%. */
 function share(part: number, whole: number) {
@@ -37,6 +38,7 @@ function JoinsChart({ weeks, capped }: Pick<MemberStats, 'weeks' | 'capped'>) {
         </p>
       </figcaption>
       <CountChart
+        placeholder={<Loader label="Loading chart" block className="h-full min-h-0" />}
         label={capped ? 'New members in sample' : 'New members'}
         formatValue={fmtNumber}
         data={weeks.map((week) => ({
@@ -137,7 +139,7 @@ export function MemberInsights() {
       {stats.error ? (
         <ErrorState error={stats.error} onRetry={() => void stats.refetch()} />
       ) : !stats.data ? (
-        <Skeleton className="h-80 w-full" />
+        <Loader label="Loading members" block className="min-h-80" />
       ) : stats.data.counted === 0 ? (
         <EmptyState
           icon={Users}

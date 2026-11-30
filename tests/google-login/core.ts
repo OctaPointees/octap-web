@@ -1,0 +1,29 @@
+import type { Page } from '@playwright/test';
+
+/**
+ * Answers every Core request a test doesn't mock with an empty 404, instead of letting it reach a
+ * real Core. A real Core answers the fixture's fake Google token with 401, and a 401 signs the
+ * portal out, so a page that loads something the test doesn't care about (the dashboard's budget or
+ * activity, say) would end the test's session. Call it first: Playwright tries the routes added
+ * last first, so the test's own mocks still win.
+ */
+export async function stubUnmockedCore(page: Page) {
+  await page.route(
+    (url) => url.pathname.startsWith('/v1/'),
+    (route) => route.fulfill({ status: 404, json: { message: 'Not mocked in this test' } }),
+  );
+}
+
+/** The sidebar menu the portal shows first, remembered per browser. */
+export type Focus = 'business' | 'developer';
+
+/** Opens the portal with the sidebar on `focus`, so its pages are one click away. */
+export async function startOnMenu(page: Page, focus: Focus) {
+  await page.addInitScript((value) => {
+    try {
+      localStorage.setItem('octap.business.focus', value);
+    } catch {
+      /* The portal falls back to its default. */
+    }
+  }, focus);
+}

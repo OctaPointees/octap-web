@@ -1,12 +1,19 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowSquareOut, CaretDoubleLeft, CaretDoubleRight, type Icon } from 'phosphor-react';
+import type { Icon } from 'phosphor-react';
 import { NavLink, useLocation } from 'react-router';
+import UseAnimations, { type Animation } from 'react-useanimations';
+import chevronsLeft from 'react-useanimations/lib/chevronsLeft';
+import chevronsRight from 'react-useanimations/lib/chevronsRight';
+import externalLink from 'react-useanimations/lib/externalLink';
 import { cn } from '../../utils/cn';
 
 export type NavOption = {
   label: string;
   path: string;
+  /** Used wherever the option shows outside the side panel (toolbar menus, breadcrumb). */
   icon: Icon;
+  /** The side panel's animated icon, played when the row is hovered or focused. */
+  animation?: Animation;
   /** Count badge, e.g. items awaiting review. */
   badge?: number;
   end?: boolean;
@@ -34,6 +41,38 @@ const row = (retracted: boolean) =>
     'btn btn-block h-12 justify-between rounded-none px-5 max-lg:justify-center max-lg:px-0 font-medium',
     retracted && 'justify-center px-0',
   );
+/** The bottom rows (other apps, the toggle) replay their icon once on hover or focus. */
+const HOVER = 'hover-replay';
+
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * A page's icon. It plays once when its page becomes active (remounting on the change starts it
+ * from the first frame), and stays still otherwise, including under reduced motion.
+ */
+function ActiveIcon({
+  animation,
+  active,
+  className,
+}: {
+  animation: Animation;
+  active: boolean;
+  className: string;
+}) {
+  return (
+    <UseAnimations
+      key={String(active)}
+      animation={animation}
+      interaction="loop"
+      loop={false}
+      autoplay={active && !reducedMotion()}
+      size="1.75em"
+      aria-hidden
+      className={className}
+    />
+  );
+}
+
 /** Hidden whenever the panel is a rail. */
 const railHidden = (retracted: boolean) => cn('max-lg:hidden', retracted && 'hidden');
 
@@ -139,6 +178,10 @@ export default function SidePanel({ options, header, footer, className }: Props)
           <NavLink key={opt.path} to={opt.path} end={opt.end} title={opt.label}>
             {({ isActive: pathActive }) => {
               const isActive = opt.active ? opt.active(opt.path) : pathActive;
+              const iconClass = cn(
+                'shrink-0 transition-transform duration-(--motion-base) ease-enter',
+                { '-translate-x-1': isActive },
+              );
 
               return (
                 <span
@@ -164,14 +207,15 @@ export default function SidePanel({ options, header, footer, className }: Props)
                       </span>
                     )}
                   </span>
-                  <opt.icon
-                    size="1.90em"
-                    weight={isActive ? 'fill' : 'regular'}
-                    className={cn(
-                      'shrink-0 transition-transform duration-(--motion-base) ease-enter',
-                      { '-translate-x-1': isActive },
-                    )}
-                  />
+                  {opt.animation ? (
+                    <ActiveIcon animation={opt.animation} active={isActive} className={iconClass} />
+                  ) : (
+                    <opt.icon
+                      size="1.90em"
+                      weight={isActive ? 'fill' : 'regular'}
+                      className={iconClass}
+                    />
+                  )}
                 </span>
               );
             }}
@@ -191,45 +235,77 @@ export default function SidePanel({ options, header, footer, className }: Props)
       {external.length > 0 && (
         <nav aria-label="Other apps" className="flex flex-col border-t border-base-300">
           {external.map((opt) => (
-            <a
+            <UseAnimations
               key={opt.path}
-              href={opt.path}
-              title={opt.label}
-              className={cn(
-                row(retracted),
-                'btn-ghost border-none text-sm text-base-content/70 hover:bg-base-200 hover:text-base-content',
+              animation={externalLink}
+              interaction={HOVER}
+              render={(eventProps, animationProps) => (
+                <a
+                  {...eventProps}
+                  href={opt.path}
+                  title={opt.label}
+                  className={cn(
+                    row(retracted),
+                    'btn-ghost border-none text-sm text-base-content/70 hover:bg-base-200 hover:text-base-content',
+                  )}
+                >
+                  <span className="flex min-w-0 items-center gap-2">
+                    {opt.animation ? (
+                      <UseAnimations
+                        animation={opt.animation}
+                        interaction={HOVER}
+                        size="1.2em"
+                        aria-hidden
+                        className={cn('shrink-0', railHidden(retracted))}
+                      />
+                    ) : (
+                      <opt.icon size="1.2em" className={cn('shrink-0', railHidden(retracted))} />
+                    )}
+                    <span className={label(retracted)}>{opt.label}</span>
+                  </span>
+                  <span
+                    {...animationProps}
+                    aria-hidden
+                    className="shrink-0"
+                    style={{ ...animationProps.style, width: '1.2em', height: '1.2em' }}
+                  />
+                </a>
               )}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <opt.icon size="1.2em" className={cn('shrink-0', railHidden(retracted))} />
-                <span className={label(retracted)}>{opt.label}</span>
-              </span>
-              <ArrowSquareOut size="1.2em" className="shrink-0" aria-hidden />
-            </a>
+            />
           ))}
         </nav>
       )}
 
       {/* Below lg the panel is always a rail, so the toggle only shows on larger screens. */}
-      <button
-        type="button"
-        onClick={toggle}
-        aria-expanded={!retracted}
-        title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
-        className={cn(
-          row(retracted),
-          'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-sm text-base-content/70 hover:bg-base-200 hover:text-base-content max-lg:hidden',
+      <UseAnimations
+        // Remounts on toggle, so the new chevrons start from their first frame.
+        key={String(retracted)}
+        animation={retracted ? chevronsRight : chevronsLeft}
+        interaction={HOVER}
+        render={(eventProps, animationProps) => (
+          <button
+            {...eventProps}
+            type="button"
+            onClick={toggle}
+            aria-expanded={!retracted}
+            title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+            className={cn(
+              row(retracted),
+              'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-sm text-base-content/70 hover:bg-base-200 hover:text-base-content max-lg:hidden',
+            )}
+          >
+            <span className={label(retracted)}>
+              {retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+            </span>
+            <span
+              {...animationProps}
+              aria-hidden
+              className="shrink-0"
+              style={{ ...animationProps.style, width: '1.2em', height: '1.2em' }}
+            />
+          </button>
         )}
-      >
-        <span className={label(retracted)}>
-          {retracted ? 'Expand sidebar' : 'Collapse sidebar'}
-        </span>
-        {retracted ? (
-          <CaretDoubleRight size="1.2em" className="shrink-0" aria-hidden />
-        ) : (
-          <CaretDoubleLeft size="1.2em" className="shrink-0" aria-hidden />
-        )}
-      </button>
+      />
     </aside>
   );
 }

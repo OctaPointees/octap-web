@@ -16,7 +16,13 @@ export const EVENT_TYPES: { type: string; meaning: string }[] = [
   { type: 'voucher.publish.failed', meaning: 'A voucher could not be published on-chain' },
   { type: 'voucher.paused', meaning: 'A voucher was paused' },
   { type: 'voucher.archived', meaning: 'An imported draft was archived' },
+  { type: 'voucher.expired', meaning: "A voucher's claim window closed" },
+  { type: 'voucher.member_expired', meaning: "A member's voucher passed its use-by date unused" },
   { type: 'budget.low', meaning: 'The points budget is running low' },
+  {
+    type: 'webhook.test',
+    meaning: 'A test sent from this page, with its message. Nothing happened.',
+  },
 ];
 
 /** How many times Core tries a delivery before giving up on it (`DEAD_LETTER`). */

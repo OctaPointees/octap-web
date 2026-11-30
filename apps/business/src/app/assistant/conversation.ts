@@ -9,9 +9,23 @@
  * kept across a reload.
  */
 
+/** One tool the assistant read data with while answering, such as `find_member`. */
+export interface AssistantToolUse {
+  name: string;
+  /** The tool failed or was refused. */
+  failed: boolean;
+}
+
 export interface AssistantTurn {
   role: 'user' | 'assistant';
   text: string;
+  /** An answer's tool calls, in order. Shown in the panel only; never sent to Core. */
+  tools?: AssistantToolUse[];
+  /** When a question was sent (epoch ms). */
+  at?: number;
+  /** When the answer was asked for (epoch ms), and how long it took once it ended. */
+  startedAt?: number;
+  durationMs?: number;
 }
 
 export interface Conversation {
@@ -109,7 +123,10 @@ export function clearAllConversations(storage: ConversationStorage | null): void
  * end so the request stays within Core's limits.
  */
 export function historyFor(turns: AssistantTurn[], message: string): AssistantTurn[] {
-  let history = turns.filter((turn) => turn.text.trim().length > 0);
+  // Core takes the role and text only; tool calls and timings stay in the panel.
+  let history = turns
+    .filter((turn) => turn.text.trim().length > 0)
+    .map(({ role, text }) => ({ role, text }));
   const size = (list: AssistantTurn[]) =>
     list.reduce((sum, turn) => sum + turn.text.length, message.trim().length);
   while (
@@ -127,12 +144,30 @@ function parse(raw: string | null): Stored | null {
   try {
     const value = JSON.parse(raw) as Partial<Stored>;
     if (value?.v !== VERSION || !Array.isArray(value.turns)) return null;
-    const turns = value.turns.filter(
-      (turn): turn is AssistantTurn =>
-        !!turn &&
-        (turn.role === 'user' || turn.role === 'assistant') &&
-        typeof turn.text === 'string',
-    );
+    const turns = value.turns
+      .filter(
+        (turn): turn is AssistantTurn =>
+          !!turn &&
+          (turn.role === 'user' || turn.role === 'assistant') &&
+          typeof turn.text === 'string',
+      )
+      .map((turn): AssistantTurn => {
+        const tools = Array.isArray(turn.tools)
+          ? turn.tools.filter(
+              (tool): tool is AssistantToolUse =>
+                !!tool && typeof tool.name === 'string' && typeof tool.failed === 'boolean',
+            )
+          : undefined;
+        const time = (ms: unknown) => (typeof ms === 'number' && ms >= 0 ? ms : undefined);
+        return {
+          role: turn.role,
+          text: turn.text,
+          ...(tools?.length ? { tools } : {}),
+          ...(time(turn.at) !== undefined ? { at: turn.at } : {}),
+          ...(time(turn.startedAt) !== undefined ? { startedAt: turn.startedAt } : {}),
+          ...(time(turn.durationMs) !== undefined ? { durationMs: turn.durationMs } : {}),
+        };
+      });
     return { v: VERSION, turns, streaming: value.streaming === true };
   } catch {
     return null;

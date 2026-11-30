@@ -1,5 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createApiCredentialsApi, type ConsoleCredential } from '@octap/services';
+import {
+  createApiCredentialsApi,
+  type ApiCredentialEnvironment,
+  type ConsoleCredential,
+} from '@octap/services';
 import { useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -28,8 +32,11 @@ export function useCreateApiKey() {
   return useMutation({
     meta: { invalidates: [apiKeyKeys.list(organizationId)] },
     gcTime: 0,
-    mutationFn: (input: { name: string; scope: 'read' | 'write' }) =>
-      createApiCredentialsApi(api).issue(organizationId, input),
+    mutationFn: (input: {
+      name: string;
+      scope: 'read' | 'write';
+      environment: ApiCredentialEnvironment;
+    }) => createApiCredentialsApi(api).issue(organizationId, input),
     onError: (cause) => notify.error(cause, 'Could not create the key'),
   });
 }

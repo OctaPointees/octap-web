@@ -3,5 +3,21 @@
  * `@octap/shared/components/charts`, not the main components index, so pages without charts never
  * load a chart library. Each library's code stays in its own folder here, such as `recharts/`.
  */
+export { CandleChart } from './CandleChart';
 export { CountChart } from './CountChart';
-export type { ChartStateProps, CountChartProps, CountPoint } from './types';
+export { DonutChart } from './DonutChart';
+export { FlowChart } from './FlowChart';
+export { LineChart } from './LineChart';
+export type {
+  CandleChartProps,
+  CandlePoint,
+  ChartStateProps,
+  CountChartProps,
+  CountPoint,
+  DonutChartProps,
+  FlowChartProps,
+  FlowPoint,
+  LineChartProps,
+  LinePoint,
+  SharePoint,
+} from './types';

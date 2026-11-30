@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router';
 import { dashboardPath } from '../utils';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import type { ConsoleOrganizationsApplicationsResponse } from '@octap/internal-sdk';
+import { Loader } from '@/components/shared/Loader';
 
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
 
@@ -37,11 +38,7 @@ export function OrganizationRequestList() {
       </h2>
 
       {requests.isPending ? (
-        <div className="flex flex-col gap-2" aria-busy>
-          {[0, 1, 2].map((row) => (
-            <div key={row} className="skeleton h-16 w-full rounded-box" />
-          ))}
-        </div>
+        <Loader label="Loading your requests" block />
       ) : requests.isError ? (
         <div role="alert" className="flex flex-col items-start gap-2 text-sm">
           <p className="opacity-80">Your requests could not be loaded.</p>
