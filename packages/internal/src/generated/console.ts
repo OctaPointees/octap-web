@@ -46,6 +46,34 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/change-requests. */
+  listChangeRequests(input: {
+    organizationId: string;
+    limit?: number;
+    cursor?: string;
+    status?: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
+    requestType?:
+      | 'BUDGET_TOP_UP'
+      | 'DEACTIVATE'
+      | 'PROVISION_PROGRAM'
+      | 'REINSTATE'
+      | 'SUSPEND'
+      | 'TRANSFER_OWNERSHIP'
+      | 'UPDATE_EARN_RATE'
+      | 'UPDATE_IDENTITY'
+      | 'UPDATE_PROFILE';
+  }): Promise<OctapResponse<OpenApi.ConsoleChangeRequestsListResponse>> {
+    return this.request<OpenApi.ConsoleChangeRequestsListResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/change-requests`,
+      params: {
+        limit: input.limit,
+        cursor: input.cursor,
+        status: input.status,
+        requestType: input.requestType,
+      },
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/members. */
   listMembers(input: {
     organizationId: string;

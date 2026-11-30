@@ -12,7 +12,7 @@ import {
   UsageBar,
 } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { organizationPath } from '@/app/organization/utils';
+import { organizationPath, programSettingsPath } from '@/app/organization/utils';
 import { fromReward, type Reward } from '@/app/rewards/domain/draft';
 import { KINDS } from '@/app/rewards/domain/kinds';
 import { rejectedFor } from '@/app/rewards/domain/stage';
@@ -31,12 +31,14 @@ import { useDashboardLayout } from '../hooks/useDashboardLayout';
 import { BUSINESS_PARTS, sizing } from '../grid';
 import { ArrangeableParts, ArrangeControls, type DashboardPart } from './ArrangeableParts';
 import { AttentionCard } from './AttentionCard';
+import { SetupChecklist } from './SetupChecklist';
 import { MemberInsights } from './MemberInsights';
 import { ActivityPart, FlowPart, NetCandlesPart } from './PointsActivity';
 import { Loader } from '@/components/shared/Loader';
 
 /** The points left to issue, with how much of the budget is used. */
 function BudgetCard() {
+  const { owner, slug } = useOrganization();
   const budget = useIssuanceBudget();
   const data = budget.data;
 
@@ -55,11 +57,16 @@ function BudgetCard() {
           </div>
           <UsageBar value={data.capacity - data.remaining} max={data.capacity} className="w-full" />
           <div className="text-xs opacity-60">left of {fmtNumber(data.capacity)}</div>
+          {owner && (
+            <Link className="link mt-auto w-fit text-xs" to={programSettingsPath(slug)}>
+              Request more budget
+            </Link>
+          )}
         </>
       ) : isNoProgram(budget.error) ? (
         <>
           <div className="text-2xl font-bold tracking-tight">Not set up</div>
-          <div className="text-xs opacity-60">OctaP sets this up with your program.</div>
+          <div className="text-xs opacity-60">It comes with your points rules.</div>
         </>
       ) : (
         <>
@@ -366,6 +373,7 @@ export function BusinessDashboard() {
 
       <div className="flex flex-col gap-4">
         {/* Always first: it only shows when something needs someone. */}
+        <SetupChecklist />
         <AttentionCard items={attention} />
         <ArrangeableParts parts={parts} layout={layout} arranging={arranging} />
       </div>

@@ -1,0 +1,162 @@
+import { strict as assert } from 'node:assert';
+import { describe, it } from 'node:test';
+import {
+  bpsFromPercent,
+  canResend,
+  isOpen,
+  percentFromBps,
+  pointsForPurchase,
+  proposalPayload,
+  requestState,
+  setupStage,
+  requestSummary,
+  wholeNumber,
+  type ChangeRequest,
+} from '../src/app/settings/domain/program.ts';
+
+/** A change request in review, changed by `parts`. */
+function request(parts: Partial<ChangeRequest> = {}): ChangeRequest {
+  return {
+    id: 'r1',
+    requestType: 'PROVISION_PROGRAM',
+    status: 'PENDING',
+    payload: { earnBps: 500, expiryDays: 365, totalBudget: 1_000_000 },
+    requestedById: 'u1',
+    requestReason: 'Launch',
+    reviewReason: null,
+    reviewedAt: null,
+    createdAt: '2026-11-29T00:00:00.000Z',
+    command: null,
+    ...parts,
+  };
+}
+
+const command = (status: NonNullable<ChangeRequest['command']>['status']) => ({
+  operationId: 'op1',
+  status,
+  errorMessage: null,
+  updatedAt: '2026-11-29T00:00:00.000Z',
+});
+
+describe('program terms (OCT-348)', () => {
+  it('turns a typed percent into basis points, and refuses what Core would', () => {
+    assert.equal(bpsFromPercent('5'), 500);
+    assert.equal(bpsFromPercent('1.25'), 125);
+    assert.equal(bpsFromPercent('0'), 0);
+    assert.equal(bpsFromPercent('100'), 10_000);
+    assert.equal(bpsFromPercent('100.01'), null);
+    assert.equal(bpsFromPercent('1.255'), null);
+    assert.equal(bpsFromPercent('-1'), null);
+    assert.equal(bpsFromPercent('five'), null);
+  });
+
+  it('shows basis points as a percent and computes points like the chain', () => {
+    assert.equal(percentFromBps(500), '5%');
+    assert.equal(percentFromBps(125), '1.25%');
+    assert.equal(pointsForPurchase(100_000, 500), 5_000);
+    assert.equal(pointsForPurchase(999, 125), 12); // rounded down
+  });
+
+  it('reads whole numbers with thousands commas, within limits', () => {
+    assert.equal(wholeNumber('1,000,000'), 1_000_000);
+    assert.equal(wholeNumber('0'), null);
+    assert.equal(wholeNumber('3651', 1, 3650), null);
+    assert.equal(wholeNumber('1.5'), null);
+  });
+
+  it('describes what a request asks for', () => {
+    assert.equal(
+      requestSummary('PROVISION_PROGRAM', {
+        earnBps: 500,
+        expiryDays: 365,
+        totalBudget: 1_000_000,
+      }),
+      '5% earn rate, points last 365 days, 1,000,000 point budget',
+    );
+    assert.equal(requestSummary('UPDATE_EARN_RATE', { earnBps: 250 }), 'New 2.5% earn rate');
+    assert.equal(requestSummary('BUDGET_TOP_UP', { amount: 50_000 }), 'Add 50,000 points');
+  });
+});
+
+describe('program request states (OCT-348)', () => {
+  it('follows a request from review to the chain', () => {
+    assert.equal(requestState(request()).label, 'Waiting for review');
+    assert.equal(requestState(request({ status: 'REJECTED' })).tone, 'problem');
+    assert.equal(
+      requestState(request({ status: 'APPROVED', command: command('PROCESSING') })).label,
+      'Being applied',
+    );
+    assert.equal(
+      requestState(request({ status: 'APPROVED', command: command('SUBMITTED') })).label,
+      'Applied',
+    );
+  });
+
+  it("says a failed one can be asked again, and an unknown one can't yet", () => {
+    assert.match(
+      requestState(request({ status: 'APPROVED', command: command('FAILED') })).detail ?? '',
+      /request it again/,
+    );
+    assert.match(
+      requestState(request({ status: 'APPROVED', command: command('UNKNOWN') })).detail ?? '',
+      /don't request it again/,
+    );
+  });
+
+  it('lets only the latest failed request of its type be sent again', () => {
+    const failed = request({ status: 'APPROVED', command: command('FAILED') });
+    assert.equal(canResend(failed, [failed], null), true);
+    assert.equal(canResend(failed, [failed], 'ACTIVE'), false); // a program exists now
+    assert.equal(canResend(failed, [request({ id: 'r2' }), failed], null), false); // a newer one
+    const topUp = { ...failed, requestType: 'BUDGET_TOP_UP', payload: { amount: 1 } };
+    assert.equal(canResend(topUp, [topUp], 'ACTIVE'), true);
+    const unknown = request({ status: 'APPROVED', command: command('UNKNOWN') });
+    assert.equal(canResend(unknown, [unknown], null), false);
+  });
+
+  it('sends a request again with only the fields Core takes', () => {
+    assert.deepEqual(
+      proposalPayload('UPDATE_EARN_RATE', {
+        earnBps: 750,
+        expectedPolicyVersion: 2,
+        previousEarnBps: 500,
+      }),
+      { earnBps: 750 },
+    );
+    assert.deepEqual(
+      proposalPayload('PROVISION_PROGRAM', {
+        earnBps: 500,
+        expiryDays: 365,
+        totalBudget: 10,
+        extra: 1,
+      }),
+      { earnBps: 500, expiryDays: 365, totalBudget: 10 },
+    );
+  });
+
+  it('keeps a request open while it is in review, being applied or being checked', () => {
+    assert.equal(isOpen(request()), true);
+    assert.equal(isOpen(request({ status: 'APPROVED', command: command('UNKNOWN') })), true);
+    assert.equal(isOpen(request({ status: 'APPROVED', command: command('SUBMITTED') })), false);
+    assert.equal(isOpen(request({ status: 'APPROVED', command: command('FAILED') })), false);
+    assert.equal(isOpen(request({ status: 'REJECTED' })), false);
+  });
+});
+
+describe('program setup stage (OCT-348)', () => {
+  it('follows the set-up from no rules to live', () => {
+    assert.equal(setupStage(null, []), 'none');
+    assert.equal(setupStage(null, [request()]), 'review');
+    assert.equal(
+      setupStage(null, [request({ status: 'APPROVED', command: command('PROCESSING') })]),
+      'applying',
+    );
+    assert.equal(
+      setupStage(null, [request({ status: 'APPROVED', command: command('UNKNOWN') })]),
+      'checking',
+    );
+    assert.equal(setupStage(null, [request({ status: 'REJECTED' })]), 'none');
+    assert.equal(setupStage({ status: 'PROVISIONING' }, []), 'applying');
+    assert.equal(setupStage({ status: 'ACTIVE' }, undefined), 'live');
+  });
+});

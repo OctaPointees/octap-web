@@ -64,17 +64,6 @@ export class PlatformApi extends ApiGroup {
       },
     });
   }
-  /** Sends a POST request to /v1/platform/organizations/{id}/provision. */
-  provisionOrganizations(input: {
-    id: string;
-    body: OpenApi.PlatformOrganizationsProvisionInput;
-  }): Promise<OctapResponse<OpenApi.PlatformOrganizationsProvisionResponse>> {
-    return this.request<OpenApi.PlatformOrganizationsProvisionResponse>({
-      method: 'post',
-      url: `/v1/platform/organizations/${encodeURIComponent(input.id)}/provision`,
-      data: input.body,
-    });
-  }
   /** Sends a GET request to /v1/platform/organizations/{organizationId}/budget. */
   readIssuanceBudget(input: {
     organizationId: string;
@@ -133,6 +122,227 @@ export class PlatformApi extends ApiGroup {
       method: 'post',
       url: `/v1/platform/change-requests/${encodeURIComponent(input.id)}/reject`,
       data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/platform/analytics/summary. */
+  platformSummary(input: {
+    from?: string;
+    to?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityPlatformSummaryResponse>> {
+    return this.request<OpenApi.PlatformObservabilityPlatformSummaryResponse>({
+      method: 'get',
+      url: `/v1/platform/analytics/summary`,
+      params: {
+        from: input.from,
+        to: input.to,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/analytics/organizations. */
+  organizationFigures(input: {
+    page?: number;
+    limit?: number;
+    sort?: 'activeMembers' | 'earned' | 'enrolledMembers' | 'name' | 'redeemed';
+    from?: string;
+    to?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityOrganizationFiguresResponse>> {
+    return this.request<OpenApi.PlatformObservabilityOrganizationFiguresResponse>({
+      method: 'get',
+      url: `/v1/platform/analytics/organizations`,
+      params: {
+        page: input.page,
+        limit: input.limit,
+        sort: input.sort,
+        from: input.from,
+        to: input.to,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/analytics/summary. */
+  organizationSummary(input: {
+    organizationId: string;
+    from?: string;
+    to?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityOrganizationSummaryResponse>> {
+    return this.request<OpenApi.PlatformObservabilityOrganizationSummaryResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/analytics/summary`,
+      params: {
+        from: input.from,
+        to: input.to,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/audit-log. */
+  organizationAuditLog(input: {
+    organizationId: string;
+    limit?: number;
+    cursor?: string;
+    from?: string;
+    to?: string;
+    actorType?: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+    actorId?: string;
+    action?: string;
+    targetType?: string;
+    targetId?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityOrganizationAuditLogResponse>> {
+    return this.request<OpenApi.PlatformObservabilityOrganizationAuditLogResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/audit-log`,
+      params: {
+        limit: input.limit,
+        cursor: input.cursor,
+        from: input.from,
+        to: input.to,
+        actorType: input.actorType,
+        actorId: input.actorId,
+        action: input.action,
+        targetType: input.targetType,
+        targetId: input.targetId,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/request-logs. */
+  requestLogList(input: {
+    organizationId?: string;
+    page?: number;
+    limit?: number;
+    from?: string;
+    to?: string;
+    credentialId?: string;
+    category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+    method?: string;
+    status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+    route?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityRequestLogListResponse>> {
+    return this.request<OpenApi.PlatformObservabilityRequestLogListResponse>({
+      method: 'get',
+      url: `/v1/platform/request-logs`,
+      params: {
+        organizationId: input.organizationId,
+        page: input.page,
+        limit: input.limit,
+        from: input.from,
+        to: input.to,
+        credentialId: input.credentialId,
+        category: input.category,
+        method: input.method,
+        status: input.status,
+        route: input.route,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/request-logs/summary. */
+  requestLogSummary(input: {
+    organizationId?: string;
+    from?: string;
+    to?: string;
+    credentialId?: string;
+    category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+    method?: string;
+    status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+    route?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityRequestLogSummaryResponse>> {
+    return this.request<OpenApi.PlatformObservabilityRequestLogSummaryResponse>({
+      method: 'get',
+      url: `/v1/platform/request-logs/summary`,
+      params: {
+        organizationId: input.organizationId,
+        from: input.from,
+        to: input.to,
+        credentialId: input.credentialId,
+        category: input.category,
+        method: input.method,
+        status: input.status,
+        route: input.route,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/request-logs/timeseries. */
+  requestLogTimeseries(input: {
+    organizationId?: string;
+    interval?: '15m' | '1d' | '1h' | '1m' | '5m';
+    from?: string;
+    to?: string;
+    credentialId?: string;
+    category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+    method?: string;
+    status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+    route?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityRequestLogTimeseriesResponse>> {
+    return this.request<OpenApi.PlatformObservabilityRequestLogTimeseriesResponse>({
+      method: 'get',
+      url: `/v1/platform/request-logs/timeseries`,
+      params: {
+        organizationId: input.organizationId,
+        interval: input.interval,
+        from: input.from,
+        to: input.to,
+        credentialId: input.credentialId,
+        category: input.category,
+        method: input.method,
+        status: input.status,
+        route: input.route,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/request-logs/errors. */
+  requestLogErrors(input: {
+    organizationId?: string;
+    from?: string;
+    to?: string;
+    credentialId?: string;
+    category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+    method?: string;
+    status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+    route?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityRequestLogErrorsResponse>> {
+    return this.request<OpenApi.PlatformObservabilityRequestLogErrorsResponse>({
+      method: 'get',
+      url: `/v1/platform/request-logs/errors`,
+      params: {
+        organizationId: input.organizationId,
+        from: input.from,
+        to: input.to,
+        credentialId: input.credentialId,
+        category: input.category,
+        method: input.method,
+        status: input.status,
+        route: input.route,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/request-logs/tail. */
+  requestLogTail(input: {
+    organizationId?: string;
+    cursor?: string;
+    status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
+    credentialId?: string;
+    category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
+    method?: string;
+    route?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityRequestLogTailResponse>> {
+    return this.request<OpenApi.PlatformObservabilityRequestLogTailResponse>({
+      method: 'get',
+      url: `/v1/platform/request-logs/tail`,
+      params: {
+        organizationId: input.organizationId,
+        cursor: input.cursor,
+        status: input.status,
+        credentialId: input.credentialId,
+        category: input.category,
+        method: input.method,
+        route: input.route,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/request-logs/{requestId}. */
+  requestLog(input: {
+    requestId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityRequestLogResponse>> {
+    return this.request<OpenApi.PlatformObservabilityRequestLogResponse>({
+      method: 'get',
+      url: `/v1/platform/request-logs/${encodeURIComponent(input.requestId)}`,
     });
   }
   /** Sends a GET request to /v1/platform/organization-requests. */
