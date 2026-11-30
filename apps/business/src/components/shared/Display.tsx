@@ -25,7 +25,10 @@ export function PageHeader({
         <h1 className="text-3xl font-bold tracking-tight capitalize">{title}</h1>
         {description && <p className="mt-1 max-w-4xl text-sm opacity-65">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        // Never wider than the page, so wide actions wrap or scroll on a phone.
+        <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">{actions}</div>
+      )}
     </div>
   );
 }
