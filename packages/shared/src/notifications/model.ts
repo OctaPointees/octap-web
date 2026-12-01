@@ -3,202 +3,21 @@
  * says, which category it belongs to, and how a list is grouped by day. Core (OCT-30) decides
  * what notifies, for whom and how urgently; this file only puts it into words.
  *
- * Plain functions with no React and no imports, so `node --test` can check them.
+ * Plain functions with no React and no relative imports, so `node --test` can check them.
  */
+import {
+  NOTIFICATION_GROUP_WINDOW_MINUTES,
+  NOTIFICATION_UNREAD_CAP,
+  notificationRuleOf,
+  type GovernanceRequestType,
+  type Notification,
+  type NotificationSeverity,
+  type OpenItem,
+  type OpenItemKind,
+} from '@octap/contracts';
 
-/* ------------------------------------------------------- From Core
- *
- * Copied from Core's `@octap/contracts` (`ts-sdks/packages/contracts/src/notifications.ts`,
- * OCT-30): what the web needs that the OpenAPI spec doesn't carry. Keep in step with it, as
- * `live/events.ts` and `assistant/stream.ts` do, and swap for the package once a release has it.
- * `NOTIFICATION_RULES` is trimmed to what a client uses: whether a type notifies (Core decides for
- * whom and how urgently), how it groups, and which open items it may change.
- */
+export type { Notification, NotificationSeverity, OpenItem, OpenItemKind };
 
-/** How urgent a notification is, most urgent first. */
-export type NotificationSeverity = 'ACTION' | 'WARNING' | 'INFO';
-
-/** What an open item is waiting for. */
-export type OpenItemKind =
-  // Console
-  | 'voucherApproval'
-  | 'voucherPublishFailed'
-  | 'licenseRenewal'
-  | 'paymentUnderpaid'
-  // Platform
-  | 'organizationApplication'
-  | 'changeRequest'
-  | 'paymentTransfer';
-
-export type GovernanceRequestType =
-  | 'UPDATE_PROFILE'
-  | 'TRANSFER_OWNERSHIP'
-  | 'DEACTIVATE'
-  | 'BUDGET_TOP_UP'
-  | 'SUSPEND'
-  | 'REINSTATE'
-  | 'UPDATE_IDENTITY'
-  | 'UPDATE_EARN_RATE'
-  | 'PROVISION_PROGRAM';
-
-/** How long a grouped notification's bucket lasts, aligned to the clock (14:00, 14:15, …). */
-export const NOTIFICATION_GROUP_WINDOW_MINUTES = 15;
-
-/** The unread count stops counting here. */
-export const NOTIFICATION_UNREAD_CAP = 100;
-
-/** Whether and how an event type notifies, as far as a client needs to know. */
-export interface NotificationRule {
-  /** It may notify in the organization's console. */
-  console?: true;
-  /** It may notify in the platform portal. */
-  platform?: true;
-  /** Events with the same value of this payload field, in one bucket, show as one notification. */
-  groupBy?: string;
-  /** Open items this event may have changed: refetch them when it arrives. */
-  resolves?: readonly OpenItemKind[];
-}
-
-/** Every organization event type's rule, or `null` when it never notifies. */
-export const NOTIFICATION_RULES: Record<string, NotificationRule | null> = {
-  'credits.earned': null,
-  'credits.earn.confirmed': null,
-  'credits.earn.failed': { console: true, groupBy: 'failureCode' },
-  'credits.redemption.confirmed': null,
-  'credits.reversed': null,
-  'voucher.granted': null,
-  'voucher.redeemed': null,
-  'voucher.created': null,
-  'voucher.submitted': { console: true, resolves: ['voucherApproval'] },
-  'voucher.returned': { console: true, resolves: ['voucherApproval'] },
-  'voucher.activated': { console: true, resolves: ['voucherApproval', 'voucherPublishFailed'] },
-  'voucher.publish.failed': { console: true, platform: true, resolves: ['voucherPublishFailed'] },
-  'voucher.paused': null,
-  'voucher.archived': { resolves: ['voucherPublishFailed'] },
-  'voucher.expired': { console: true },
-  'voucher.member_expired': null,
-  'budget.low': { console: true },
-  'license.usage_threshold': { console: true },
-  'license.expiry_notice': { console: true, platform: true, resolves: ['licenseRenewal'] },
-  'budget.topped_up': { console: true },
-  'budget.top_up.failed': { console: true, platform: true },
-  'program.provisioned': { console: true, platform: true },
-  'program.provision.failed': { console: true, platform: true },
-  'program.earn_rate.changed': { console: true },
-  'program.earn_rate.failed': { console: true, platform: true },
-  'license.activated': {
-    console: true,
-    platform: true,
-    resolves: ['licenseRenewal', 'paymentUnderpaid'],
-  },
-  'license.renewed': {
-    console: true,
-    platform: true,
-    resolves: ['licenseRenewal', 'paymentUnderpaid'],
-  },
-  'license.upgraded': {
-    console: true,
-    platform: true,
-    resolves: ['licenseRenewal', 'paymentUnderpaid'],
-  },
-  'license.payment_needs_attention': {
-    console: true,
-    platform: true,
-    resolves: ['paymentUnderpaid'],
-  },
-  'webhook.test': null,
-  'organization.change_request.decided': { console: true },
-};
-
-/** The rule for `type`, or `null` for a type this build does not know or that never notifies. */
-export function notificationRuleOf(type: string): NotificationRule | null {
-  return Object.hasOwn(NOTIFICATION_RULES, type) ? NOTIFICATION_RULES[type] : null;
-}
-
-/**
- * One notification in a feed: one event, or a group of events of the same kind in one bucket. `id`
- * and `data` are the latest event's; `sequence` is its sequence and the feed's cursor.
- */
-export interface Notification {
-  id: string;
-  sequence: number;
-  type: string;
-  severity: NotificationSeverity;
-  organizationId: string;
-  /** How many events it stands for: 1, or more for a group. */
-  count: number;
-  firstAt: string;
-  lastAt: string;
-  /** The latest event's payload, as its webhook carries it. */
-  data: Record<string, unknown>;
-  unread: boolean;
-}
-
-/** An open item, by what it is waiting for. */
-export type OpenItem =
-  | {
-      kind: 'voucherApproval';
-      id: string;
-      organizationId: string;
-      createdAt: string;
-      voucherId: string;
-      voucherCode: string;
-      voucherTitle: string;
-    }
-  | {
-      kind: 'voucherPublishFailed';
-      id: string;
-      organizationId: string;
-      createdAt: string;
-      voucherCode: string;
-      voucherTitle: string;
-    }
-  | {
-      kind: 'licenseRenewal';
-      id: string;
-      organizationId: string;
-      createdAt: string;
-      state: 'GRACE' | 'EXPIRED';
-      tier: 'TRIAL' | 'STARTER' | 'GROWTH' | 'ENTERPRISE';
-      planName: string;
-      endsAt: string;
-      graceEndsAt: string;
-    }
-  | {
-      kind: 'paymentUnderpaid';
-      id: string;
-      organizationId: string;
-      createdAt: string;
-      paymentCode: string;
-      expectedVnd: number;
-      receivedVnd: number;
-      orderExpiresAt: string;
-    }
-  | {
-      kind: 'organizationApplication';
-      id: string;
-      organizationId: string;
-      createdAt: string;
-      organizationName: string;
-    }
-  | {
-      kind: 'changeRequest';
-      id: string;
-      organizationId: string;
-      createdAt: string;
-      requestType: GovernanceRequestType;
-    }
-  | {
-      kind: 'paymentTransfer';
-      id: string;
-      /** `null`: the transfer named no organization. */
-      organizationId: string | null;
-      createdAt: string;
-      status: 'UNMATCHED' | 'MATCHED';
-      reason: string | null;
-      amountVnd: number;
-      owedRefundVnd: number;
-    };
 /* ------------------------------------------------------------- Categories */
 
 export type NotificationCategory = 'vouchers' | 'credits' | 'billing' | 'program' | 'requests';
