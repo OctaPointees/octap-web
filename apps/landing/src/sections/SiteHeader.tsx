@@ -3,7 +3,7 @@ import { BUSINESS_URL } from '../config';
 
 const links = [
   ['Features', '#features'],
-  ['Who it’s for', '#who'],
+  ["Who it's for", '#who'],
   ['How it works', '#how'],
   ['Partners', '#partners'],
   ['Developers', '#developers'],

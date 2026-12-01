@@ -66,7 +66,14 @@ export function useImportBatch() {
   const { organizationId } = useOrganization();
   return useMutation({
     // A dry run changes nothing; a real import adds drafts to the catalog and a batch to the list.
-    meta: { invalidates: [rewardKeys.list(organizationId), batchKeys.all(organizationId)] },
+    // A campaign's page lists the vouchers an import put in it (the key is `campaignKeys.all`).
+    meta: {
+      invalidates: [
+        rewardKeys.list(organizationId),
+        batchKeys.all(organizationId),
+        ['console', 'organization', organizationId, 'campaigns'],
+      ],
+    },
     mutationFn: async (body: ConsoleVoucherBatchesCreateInput) =>
       (await unwrap(api.console.createVoucherBatches({ organizationId, body }))) as ImportResponse,
   });

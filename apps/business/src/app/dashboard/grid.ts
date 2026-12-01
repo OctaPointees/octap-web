@@ -37,6 +37,9 @@ export const BUSINESS_PARTS = {
   top: { w: 2, h: 6, minH: 3 },
   pipeline: { w: 2, h: 6, minH: 3 },
   closing: { w: 1, h: 6 },
+  activity: { w: 3, h: 5, minW: 2, minH: 3 },
+  flow: { w: 2, h: 5, minW: 2, minH: 4 },
+  candles: { w: 5, h: 5, minW: 2, minH: 4 },
 } satisfies Record<string, PartSizeSetting>;
 
 /** The Developer dashboard, in its default order. */

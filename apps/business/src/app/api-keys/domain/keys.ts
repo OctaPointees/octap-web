@@ -12,9 +12,15 @@ export const isStaleKey = (key: ConsoleCredential, now = Date.now()) =>
 
 export const hasWriteAccess = (key: ConsoleCredential) => key.scopes.includes('write');
 
+/** A sandbox key works against a separate test ledger and can't change anything real. */
+export const isSandboxKey = (key: ConsoleCredential) => key.environment === 'SANDBOX';
+
 export const accessLabel = (key: ConsoleCredential) =>
   hasWriteAccess(key) ? 'Read and write' : 'Read only';
 
-/** Core lets the Owner manage every key, and a Developer only keys limited to read access. */
+/**
+ * Core lets the Owner manage every key, and a Developer sandbox keys and live keys limited to read
+ * access.
+ */
 export const canManageKey = (key: ConsoleCredential, owner: boolean) =>
-  owner || key.scopes.every((scope) => scope === 'read');
+  owner || isSandboxKey(key) || key.scopes.every((scope) => scope === 'read');

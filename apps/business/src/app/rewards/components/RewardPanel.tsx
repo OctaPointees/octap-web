@@ -27,12 +27,13 @@ import { coreErrors } from '../domain/errors';
 import { hasDiscountType, KIND_ORDER, KINDS, MAX_VALID_FOR_DAYS } from '../domain/kinds';
 import { isLocked } from '../domain/stage';
 import { useSaveReward, type RewardReport } from '../hooks/useRewards';
+import { CampaignSelect } from '@/app/campaigns/components/CampaignParts';
 import { ApprovalNotice, RejectionNotice } from './RejectionNotice';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 
 /** What the panel is for: a new reward (maybe from a copy), editing a draft, or viewing one. */
 export type RewardPanelMode =
-  | { type: 'create'; from?: RewardDraft }
+  | { type: 'create'; from?: RewardDraft; campaignId?: string }
   | { type: 'edit'; reward: Reward }
   | { type: 'view'; reward: Reward };
 
@@ -136,6 +137,10 @@ export function RewardPanel({
     !!reward || (mode.type === 'create' && !!mode.from),
   );
   const [localErrors, setLocalErrors] = useState<DraftErrors>({});
+  // The campaign a new voucher joins (OCT-350). It can only join when created.
+  const [campaignId, setCampaignId] = useState(
+    mode.type === 'create' ? (mode.campaignId ?? '') : '',
+  );
   const save = useSaveReward(mode.type === 'edit' ? reward : undefined, onSaved);
 
   // A new session (another reward, or New reward again): start the form from it.
@@ -148,6 +153,7 @@ export function RewardPanel({
     setPendingTemplate(null);
     setCodeTouched(!!reward || (mode.type === 'create' && !!mode.from));
     setLocalErrors({});
+    setCampaignId(mode.type === 'create' ? (mode.campaignId ?? '') : '');
   }
   const close = () => {
     save.reset();
@@ -243,7 +249,10 @@ export function RewardPanel({
           const { input: body, errors: found } = toRewardInput(draft);
           setLocalErrors(found);
           save.reset();
-          if (body) save.mutate(body, { onSuccess: close });
+          if (body)
+            save.mutate(mode.type === 'create' && campaignId ? { ...body, campaignId } : body, {
+              onSuccess: close,
+            });
         }}
       >
         <fieldset disabled={readOnly} className="contents">
@@ -285,6 +294,12 @@ export function RewardPanel({
             <p role="alert" className="alert alert-error alert-soft mt-4 text-sm">
               {errors.form}
             </p>
+          )}
+
+          {mode.type === 'create' && (
+            <div className="pt-4">
+              <CampaignSelect value={campaignId} onChange={setCampaignId} />
+            </div>
           )}
 
           {mode.type === 'create' && !mode.from && (

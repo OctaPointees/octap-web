@@ -5,7 +5,7 @@ import { Button, ConfirmDialog, useExitValue } from '@octap/shared/components';
 import { StatusBadge } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import { useRevokeInvitation, type Invitation } from '../hooks/useTeam';
-import { TeamCard, TeamCardMessage, TeamCardSkeleton } from './TeamCard';
+import { TeamCard, TeamCardMessage, TeamCardLoader } from './TeamCard';
 
 /** Pending invitations up front, with revoke; accepted, revoked and expired ones folded away. */
 export function InvitationsCard({
@@ -31,7 +31,7 @@ export function InvitationsCard({
   return (
     <TeamCard title="Pending invitations" count={invitations ? pending.length : undefined}>
       {loading ? (
-        <TeamCardSkeleton rows={1} />
+        <TeamCardLoader label="Loading invitations" />
       ) : error ? (
         <TeamCardMessage error={error} onRetry={onRetry} />
       ) : (

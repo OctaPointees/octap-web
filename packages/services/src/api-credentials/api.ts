@@ -2,6 +2,7 @@ import type { OctapClient } from '@octap/internal-sdk';
 import { unwrap } from '@octap/shared/authentication';
 import {
   normalizeCredential,
+  type ApiCredentialEnvironment,
   type ConsoleCredential,
   type IssuedConsoleCredential,
   type RawConsoleCredential,
@@ -16,7 +17,7 @@ export function createApiCredentialsApi(api: OctapClient) {
       ).map(normalizeCredential),
     issue: async (
       organizationId: string,
-      input: { name: string; scope?: 'read' | 'write' },
+      input: { name: string; scope?: 'read' | 'write'; environment?: ApiCredentialEnvironment },
     ): Promise<IssuedConsoleCredential> => {
       const issued = (await unwrap(
         api.console.issue({ organizationId, body: input }),

@@ -1,27 +1,34 @@
-import { useState, type ReactNode } from 'react';
-import { Button, SidePanel } from '@octap/shared/components';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
+import { LineChart } from '@octap/shared/components/charts';
+import {
+  Barcode,
+  BracketsCurly,
+  Eye,
+  IdentificationBadge,
+  PencilSimple,
+  User,
+  Wallet,
+  type Icon,
+} from 'phosphor-react';
+import { Button, ConfirmDialog, Modal, SidePanel } from '@octap/shared/components';
 import { CopyButton } from '@/components/shared/Controls';
 import { StatusBadge } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { cn } from '@/utils/cn';
-import { fmtDate, fmtDateTime, fmtNumber } from '@/utils/format';
+import { fmtDate, fmtNumber } from '@/utils/format';
 import {
   useMember,
-  useMemberTransactions,
+  HISTORY_LIMIT,
+  useMemberHistory,
   useMemberVouchers,
   useUpdateMember,
   type Member,
 } from '../hooks/useMembers';
+import { organizationPath } from '@/app/organization/utils';
+import { balanceHistory } from '../domain/balanceHistory';
 import { initials } from './initials';
-
-const TX_LABEL: Record<string, string> = {
-  EARN: 'Earned',
-  REDEEM: 'Redeemed',
-  ADJUSTMENT: 'Adjusted',
-  EXPIRY: 'Expired',
-  REVERSAL: 'Reversed',
-  TRANSFER: 'Transferred',
-};
+import { Loader } from '@/components/shared/Loader';
 
 /** A titled block in the panel. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -30,16 +37,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
       <h3 className="text-sm font-semibold">{title}</h3>
       {children}
     </section>
-  );
-}
-
-/** A label and its value, one row of a details list. */
-function Detail({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-4 text-sm">
-      <dt className="opacity-60">{label}</dt>
-      <dd className="flex min-w-0 items-center gap-1 text-right">{children}</dd>
-    </div>
   );
 }
 
@@ -55,7 +52,6 @@ export function MemberPanel({
   onClose: () => void;
 }) {
   const member = useMember(memberId);
-  const name = member.data?.displayName ?? member.data?.email ?? 'Member';
 
   return (
     <SidePanel
@@ -65,26 +61,24 @@ export function MemberPanel({
       className="max-w-none md:w-6/10"
       title={
         <span className="flex items-center gap-3">
-          <span
-            aria-hidden
-            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
-          >
-            {initials(name)}
-          </span>
-          {member.data ? name : 'Loading member…'}
+          <User size={24} aria-hidden />
+          Member details
         </span>
       }
-      description={member.data && (member.data.email ?? member.data.phoneNumber ?? undefined)}
     >
       {member.error ? (
         <p role="alert" className="py-5 text-sm text-error">
           {member.error.message}
         </p>
       ) : !member.data ? (
-        <div className="flex flex-col gap-3 py-5" aria-busy>
-          <div className="skeleton h-20 w-full" />
-          <div className="skeleton h-32 w-full" />
-        </div>
+        <Loader
+          variant="loading2"
+          size="lg"
+          showLabel
+          label="Loading member details"
+          block
+          className="min-h-64"
+        />
       ) : (
         <MemberDetails key={member.data.id} member={member.data} />
       )}
@@ -92,59 +86,333 @@ export function MemberPanel({
   );
 }
 
-function MemberDetails({ member }: { member: Member }) {
-  const { owner } = useOrganization();
-  const { balance } = member;
+/** One row of the member's details: an icon, its name, then the value and its actions. */
+function Row({
+  icon: RowIcon,
+  label,
+  children,
+}: {
+  icon: Icon;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-h-14 items-center gap-3 border-b border-base-300 px-6 py-2 text-sm">
+      <RowIcon size={22} className="shrink-0 opacity-70" aria-hidden />
+      <dt className="w-36 shrink-0 font-medium">{label}</dt>
+      <dd className="flex min-w-0 flex-1 items-center justify-end gap-1">{children}</dd>
+    </div>
+  );
+}
+
+/** A value in a row, or muted text when there is none. */
+function RowValue({ value, emptyText }: { value: string | null; emptyText: string }) {
+  return value ? (
+    <span className="truncate font-mono text-xs opacity-80" title={value}>
+      {value}
+    </span>
+  ) : (
+    <span className="opacity-50">{emptyText}</span>
+  );
+}
+
+/** An icon button at the end of a row, the same size as the copy button. */
+function RowAction({
+  icon: ActionIcon,
+  label,
+  onClick,
+}: {
+  icon: Icon;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <Button
+      className="btn-ghost btn-sm btn-square min-w-0 text-lg"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      <ActionIcon aria-hidden />
+    </Button>
+  );
+}
+
+type MemberStatus = 'ACTIVE' | 'BLOCKED';
+
+/**
+ * The member's status. The Owner changes it here: activating saves at once, blocking asks first,
+ * since a blocked member can't earn or redeem. Anyone else sees the badge.
+ */
+function StatusControl({ member, owner }: { member: Member; owner: boolean }) {
+  const update = useUpdateMember(member);
+  const [confirmBlock, setConfirmBlock] = useState(false);
+  if (!owner) return <StatusBadge status={member.status.toLowerCase()} />;
+
+  const change = (status: MemberStatus) => {
+    if (status === member.status) return;
+    if (status === 'BLOCKED') setConfirmBlock(true);
+    else update.mutate({ status });
+  };
 
   return (
     <>
-      <Section title="Points">
-        <div className="grid grid-cols-3 gap-3">
-          {[
-            ['Available', balance.confirmedBalance],
-            ['Pending earn', balance.pendingEarn],
-            ['Pending redemption', balance.pendingRedemption],
-          ].map(([label, value]) => (
-            <div key={label} className="rounded-box border border-base-300 p-3">
-              <p className="text-xs opacity-60">{label}</p>
-              <p className="text-xl font-semibold tabular-nums">{fmtNumber(value as number)}</p>
-            </div>
-          ))}
-        </div>
-        <p className="text-xs opacity-60">
-          {fmtNumber(balance.lifetimeEarned)} earned and {fmtNumber(balance.lifetimeRedeemed)}{' '}
-          redeemed in total. {balance.stale && 'Pending transactions may still change the balance.'}
-        </p>
-      </Section>
+      <select
+        aria-label="Member status"
+        className={cn('select select-xs w-auto min-w-25 rounded-full font-medium', {
+          'select-success': member.status === 'ACTIVE',
+          'select-error': member.status === 'BLOCKED',
+        })}
+        value={member.status}
+        disabled={update.isPending}
+        onChange={(event) => change(event.target.value as MemberStatus)}
+      >
+        <option value="ACTIVE">Active</option>
+        <option value="BLOCKED">Blocked</option>
+      </select>
+      <ConfirmDialog
+        open={confirmBlock}
+        onOpenChange={setConfirmBlock}
+        title="Block this member?"
+        description="They can't earn or redeem points until you make them active again. Their balance is kept."
+        confirmLabel="Block member"
+        tone="error"
+        loading={update.isPending}
+        onConfirm={() =>
+          update.mutate({ status: 'BLOCKED' }, { onSuccess: () => setConfirmBlock(false) })
+        }
+      />
+    </>
+  );
+}
 
-      <Section title="Profile">
-        <dl className="flex flex-col gap-2">
-          <Detail label="Status">
-            <StatusBadge status={member.status.toLowerCase()} />
-          </Detail>
-          <Detail label="Joined">{fmtDate(member.joinedAt)}</Detail>
-          <Detail label="External ID">
-            {member.externalMemberId ? (
-              <span className="truncate font-mono">{member.externalMemberId}</span>
+/** The member's ID in the business's own POS or CRM. The Owner edits it in place. */
+function ExternalIdRow({ member, owner }: { member: Member; owner: boolean }) {
+  const update = useUpdateMember(member);
+  const [draft, setDraft] = useState<string | null>(null);
+  const current = member.externalMemberId;
+  const save = () => {
+    const next = draft?.trim() || null;
+    if (next === current) return setDraft(null);
+    update.mutate({ externalMemberId: next }, { onSuccess: () => setDraft(null) });
+  };
+
+  return (
+    <Row icon={Barcode} label="External ID">
+      {draft !== null ? (
+        <form
+          className="flex min-w-0 flex-1 items-center justify-end gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            save();
+          }}
+        >
+          <input
+            autoFocus
+            aria-label="External ID"
+            className="input input-sm w-full max-w-72 font-mono"
+            value={draft}
+            maxLength={160}
+            placeholder="Your POS or CRM ID"
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => event.key === 'Escape' && setDraft(null)}
+          />
+          <Button type="submit" className="btn-primary btn-sm" loading={update.isPending}>
+            Save
+          </Button>
+          <Button
+            className="btn-ghost btn-sm"
+            disabled={update.isPending}
+            onClick={() => setDraft(null)}
+          >
+            Cancel
+          </Button>
+        </form>
+      ) : (
+        <>
+          <RowValue value={current} emptyText="Not linked" />
+          {current && <CopyButton value={current} size="sm" />}
+          {owner &&
+            (current ? (
+              <RowAction
+                icon={PencilSimple}
+                label="Edit external ID"
+                onClick={() => setDraft(current)}
+              />
             ) : (
-              <span className="opacity-50">Not linked</span>
-            )}
-          </Detail>
-          <Detail label="Member ID">
-            <span className="truncate font-mono text-xs opacity-70">{member.id}</span>
-            <CopyButton value={member.id} />
-          </Detail>
-        </dl>
-      </Section>
-
-      {owner && (
-        <Section title="Manage">
-          <MemberEditForm member={member} />
-        </Section>
+              <Button className="btn-ghost btn-sm" onClick={() => setDraft('')}>
+                Link
+              </Button>
+            ))}
+        </>
       )}
+    </Row>
+  );
+}
+
+const formatMetadata = (metadata: unknown) => JSON.stringify(metadata ?? {}, null, 2);
+
+/** The member's metadata, a JSON object. Opens in a dialog: editable by the Owner, read-only otherwise. */
+function MetadataRow({ member, owner }: { member: Member; owner: boolean }) {
+  const update = useUpdateMember(member);
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const keys =
+    member.metadata && typeof member.metadata === 'object'
+      ? Object.keys(member.metadata).length
+      : 0;
+  const show = () => {
+    setText(formatMetadata(member.metadata));
+    setError('');
+    setOpen(true);
+  };
+  const save = () => {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return setError('Metadata must be valid JSON.');
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
+      return setError('Metadata must be a JSON object, like {"tier": "gold"}.');
+    update.mutate(
+      { metadata: parsed as Record<string, unknown> },
+      { onSuccess: () => setOpen(false) },
+    );
+  };
+
+  return (
+    <Row icon={BracketsCurly} label="Metadata">
+      <span className={cn(!keys && 'opacity-50')}>
+        {keys ? `${fmtNumber(keys)} ${keys === 1 ? 'field' : 'fields'}` : 'None'}
+      </span>
+      <RowAction
+        icon={owner ? PencilSimple : Eye}
+        label={owner ? 'Edit metadata' : 'View metadata'}
+        onClick={show}
+      />
+      <Modal
+        open={open}
+        onOpenChange={setOpen}
+        title="Member metadata"
+        description="Extra fields your systems keep on this member, as a JSON object."
+        footer={
+          owner ? (
+            <>
+              <Button
+                className="btn-ghost"
+                disabled={update.isPending}
+                onClick={() => setOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                className="btn-primary"
+                disabled={text === formatMetadata(member.metadata)}
+                loading={update.isPending}
+                onClick={save}
+              >
+                Save
+              </Button>
+            </>
+          ) : (
+            <Button className="btn-primary" onClick={() => setOpen(false)}>
+              Close
+            </Button>
+          )
+        }
+      >
+        <textarea
+          aria-label="Member metadata"
+          className={cn('textarea w-full font-mono text-xs', error && 'textarea-error')}
+          rows={12}
+          readOnly={!owner}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+        {error && (
+          <p role="alert" className="mt-2 text-sm text-error">
+            {error}
+          </p>
+        )}
+      </Modal>
+    </Row>
+  );
+}
+
+/** One balance figure. The first is the headline, so it is larger. */
+function Stat({ label, value, lead = false }: { label: string; value: number; lead?: boolean }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1 px-5 first:pl-0">
+      <p className="text-xs opacity-60">{label}</p>
+      <p className={cn('font-bold tracking-tight tabular-nums', lead ? 'text-3xl' : 'text-2xl')}>
+        {fmtNumber(value)}
+      </p>
+    </div>
+  );
+}
+
+function MemberDetails({ member }: { member: Member }) {
+  const { owner } = useOrganization();
+  const { balance } = member;
+  const name = member.displayName ?? member.email ?? 'Unnamed member';
+  const contact = member.displayName ? (member.email ?? member.phoneNumber) : member.phoneNumber;
+
+  return (
+    <>
+      {/* Bleeds to the panel's edges, so its dividers run the full width like the rows below. */}
+      <section className="-mx-6 -mt-3 flex flex-wrap items-center gap-x-10 gap-y-6 border-b border-base-300 px-6 py-6">
+        <div className="flex min-w-0 flex-1 basis-72 items-center gap-5">
+          <span
+            aria-hidden
+            className="flex size-24 shrink-0 items-center justify-center rounded-box border-2 border-base-300 bg-primary/5 text-2xl font-semibold text-primary"
+          >
+            {initials(name)}
+          </span>
+          <div className="flex min-w-0 flex-col items-start gap-1.5">
+            <h3 className="max-w-full truncate text-xl font-bold" title={name}>
+              {name}
+            </h3>
+            {contact && <p className="max-w-full truncate text-sm opacity-70">{contact}</p>}
+            <div className="flex flex-wrap items-center gap-2">
+              <StatusControl member={member} owner={owner} />
+              <span className="text-xs opacity-60">Joined {fmtDate(member.joinedAt)}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Wraps onto its own line below the profile when the panel is too narrow for both. */}
+        <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-3 divide-x-2 divide-base-300">
+            <Stat label="Points available" value={balance.confirmedBalance} lead />
+            <Stat label="Pending earn" value={balance.pendingEarn} />
+            <Stat label="Pending redemption" value={balance.pendingRedemption} />
+          </div>
+          <p className="text-xs opacity-60">
+            {fmtNumber(balance.lifetimeEarned)} earned and {fmtNumber(balance.lifetimeRedeemed)}{' '}
+            redeemed in total.{' '}
+            {balance.stale && 'Pending transactions may still change the balance.'}
+          </p>
+        </div>
+      </section>
+
+      <dl className="-mx-6">
+        <Row icon={IdentificationBadge} label="Member ID">
+          <RowValue value={member.id} emptyText="" />
+          <CopyButton value={member.id} size="sm" />
+        </Row>
+        <ExternalIdRow member={member} owner={owner} />
+        {/* Core sends the member's on-chain credit account, not their wallet address. */}
+        <Row icon={Wallet} label="On-chain account">
+          <RowValue value={balance.creditAccountId} emptyText="Not created yet" />
+          {balance.creditAccountId && <CopyButton value={balance.creditAccountId} size="sm" />}
+        </Row>
+        <MetadataRow member={member} owner={owner} />
+      </dl>
 
       <Section title="Points history">
-        <Transactions memberId={member.id} />
+        <BalanceHistory member={member} />
       </Section>
 
       <Section title="Vouchers">
@@ -154,125 +422,41 @@ function MemberDetails({ member }: { member: Member }) {
   );
 }
 
-/** The Owner's edits: status, external ID, and metadata as JSON (folded away). */
-function MemberEditForm({ member }: { member: Member }) {
-  const update = useUpdateMember(member);
-  const [status, setStatus] = useState(member.status as 'ACTIVE' | 'BLOCKED');
-  const [externalId, setExternalId] = useState(member.externalMemberId ?? '');
-  const [metadata, setMetadata] = useState(JSON.stringify(member.metadata ?? {}, null, 2));
-  const [error, setError] = useState('');
-  const dirty =
-    status !== member.status ||
-    externalId.trim() !== (member.externalMemberId ?? '') ||
-    metadata !== JSON.stringify(member.metadata ?? {}, null, 2);
-
-  return (
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        let parsed: Record<string, unknown>;
-        try {
-          parsed = JSON.parse(metadata) as Record<string, unknown>;
-        } catch {
-          return setError('Metadata must be valid JSON.');
-        }
-        setError('');
-        update.mutate({ status, externalMemberId: externalId.trim() || null, metadata: parsed });
-      }}
-    >
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          Status
-          <select
-            className="select w-full font-normal"
-            value={status}
-            onChange={(event) => setStatus(event.target.value as 'ACTIVE' | 'BLOCKED')}
-          >
-            <option value="ACTIVE">Active</option>
-            <option value="BLOCKED">Blocked</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          External ID
-          <input
-            className="input w-full font-mono font-normal"
-            value={externalId}
-            maxLength={160}
-            placeholder="Your POS or CRM ID"
-            onChange={(event) => setExternalId(event.target.value)}
-          />
-        </label>
-      </div>
-      <details className="group">
-        <summary className="cursor-pointer text-sm opacity-70 hover:opacity-100">Metadata</summary>
-        <textarea
-          aria-label="Member metadata"
-          className={cn('textarea mt-2 w-full font-mono text-xs', error && 'textarea-error')}
-          rows={5}
-          value={metadata}
-          onChange={(event) => setMetadata(event.target.value)}
-        />
-      </details>
-      <div className="flex items-center justify-end gap-2">
-        {error && (
-          <p role="alert" className="mr-auto text-sm text-error">
-            {error}
-          </p>
-        )}
-        <Button
-          type="submit"
-          className="btn-primary btn-sm"
-          disabled={!dirty}
-          loading={update.isPending}
-          successKey={update.isSuccess ? update.submittedAt : null}
-        >
-          Save
-        </Button>
-      </div>
-    </form>
-  );
-}
-
-/** The member's points history, newest first, ten at a time. */
-function Transactions({ memberId }: { memberId: string }) {
-  const history = useMemberTransactions(memberId);
-  const items = history.data?.pages.flatMap((page) => page.items) ?? [];
-
-  if (history.isPending) return <div className="skeleton h-16 w-full" aria-busy />;
-  if (history.error)
-    return (
-      <p role="alert" className="text-sm text-error">
-        {history.error.message}
-      </p>
-    );
-  if (!items.length) return <p className="text-sm opacity-60">No points activity yet.</p>;
+/**
+ * The member's balance over time, from their latest transactions. The full list is on the
+ * Transactions page, behind "Show more".
+ */
+function BalanceHistory({ member }: { member: Member }) {
+  const history = useMemberHistory(member.id);
+  const { slug } = useOrganization();
+  const balance = member.balance.confirmedBalance;
+  const items = history.data?.items;
+  const line = useMemo(() => (items ? balanceHistory(items, balance) : []), [items, balance]);
+  const state = {
+    label: 'Balance',
+    height: 200,
+    loading: history.isPending,
+    error: history.error,
+    retrying: history.isFetching,
+    onRetry: () => void history.refetch(),
+    emptyMessage: 'No points activity yet.',
+    placeholder: (
+      <Loader variant="loading2" label="Loading points history" block className="h-full min-h-0" />
+    ),
+  };
 
   return (
     <>
-      <ul className="divide-y divide-base-300 rounded-box border border-base-300">
-        {items.map((tx) => (
-          <li key={tx.id} className="flex items-center gap-3 px-3 py-2 text-sm">
-            <div className="min-w-0 flex-1">
-              <p className="font-medium">{TX_LABEL[tx.transactionType] ?? tx.transactionType}</p>
-              <p className="text-xs opacity-60">{fmtDateTime(tx.createdAt)}</p>
-            </div>
-            <StatusBadge status={tx.status.toLowerCase()} />
-            <span className="w-20 text-right font-mono tabular-nums">
-              {tx.pointsAmount === null ? '?' : fmtNumber(tx.pointsAmount)}
-            </span>
-          </li>
-        ))}
-      </ul>
-      {history.hasNextPage && (
-        <Button
-          className="btn-ghost btn-sm self-center"
-          loading={history.isFetchingNextPage}
-          onClick={() => void history.fetchNextPage()}
-        >
-          Load more
-        </Button>
-      )}
+      <LineChart data={line} {...state} />
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-xs opacity-60">
+          {history.data?.truncated &&
+            `Drawn from the latest ${fmtNumber(HISTORY_LIMIT)} transactions.`}
+        </p>
+        <Link className="btn btn-ghost btn-sm" to={organizationPath(slug, 'transactions')}>
+          Show more
+        </Link>
+      </div>
     </>
   );
 }
@@ -281,7 +465,8 @@ function Transactions({ memberId }: { memberId: string }) {
 function Vouchers({ memberId }: { memberId: string }) {
   const vouchers = useMemberVouchers(memberId);
 
-  if (vouchers.isPending) return <div className="skeleton h-12 w-full" aria-busy />;
+  if (vouchers.isPending)
+    return <Loader variant="loading2" label="Loading vouchers" block className="min-h-16" />;
   if (vouchers.error)
     return (
       <p role="alert" className="text-sm text-error">

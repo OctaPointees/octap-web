@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Info, Warning } from 'phosphor-react';
 import type { VoucherRefundPolicyDto } from '@octap/internal-sdk';
 import { FormField, Segmented, Switch, TextInput } from '@/components/shared/Controls';
-import { ErrorState, LoadingBlock } from '@/components/shared/Display';
+import { ErrorState } from '@/components/shared/Display';
 import {
   MAX_REFUND_WINDOW_DAYS,
   refundRuleChanges,
@@ -16,11 +16,12 @@ import { usePublishRefundPolicy, useRefundPolicy } from '../hooks/useRefundPolic
 import { PublishRefundPolicyDialog } from './PublishRefundPolicyDialog';
 import { RefundPolicyHistory } from './RefundPolicyHistory';
 import { SettingsForm } from './SettingsForms';
+import { Loader } from '@/components/shared/Loader';
 
 /** The Owner's refund policy: the current rules and every version published before them. */
 export function RefundPolicySection() {
   const policy = useRefundPolicy();
-  if (policy.isPending) return <LoadingBlock rows={4} />;
+  if (policy.isPending) return <Loader label="Loading refund policy" block className="min-h-48" />;
   if (policy.isError) return <ErrorState error={policy.error} onRetry={() => policy.refetch()} />;
   return (
     <div className="flex flex-col gap-4">

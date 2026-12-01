@@ -1,14 +1,28 @@
 import { useAuth } from '@octap/shared/authentication';
 import {
+  ArrowsLeftRight,
+  ChartLineUp,
   Gear,
   Key,
   Layout,
+  Megaphone,
   ShareNetwork,
   Ticket,
   UsersFour,
   UsersThree,
   type Icon,
 } from 'phosphor-react';
+import type { Animation } from 'react-useanimations';
+import flagAnimation from 'react-useanimations/lib/flag';
+import keyAnimation from 'react-useanimations/lib/key';
+import layoutAnimation from 'react-useanimations/lib/layout';
+import repeatAnimation from 'react-useanimations/lib/repeat';
+import settingsAnimation from 'react-useanimations/lib/settings';
+import shareAnimation from 'react-useanimations/lib/share';
+import tagAnimation from 'react-useanimations/lib/tag';
+import trendingUpAnimation from 'react-useanimations/lib/trendingUp';
+import userCheckAnimation from 'react-useanimations/lib/userCheck';
+import usersAnimation from 'react-useanimations/lib/users';
 import PortalLayout from '@/components/layout/PortalLayout';
 import type { NavOption } from '@/components/layout/SidePanel';
 import { platformAdminLinks } from '@/components/layout/nav';
@@ -16,18 +30,23 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath, type OrganizationPage } from '@/app/organization/utils';
 import { useRewardsNeedingMe } from '@/app/rewards/hooks/useRewards';
 import { useLiveUpdates } from '@/app/live/useLiveUpdates';
+import { AssistantPanel } from '@/app/assistant/AssistantPanel';
 import { FOCUS_PAGES, useFocus } from './focus';
 import { FocusToggle } from './FocusToggle';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
 
-const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon }> = {
-  '': { label: 'Dashboard', icon: Layout },
-  vouchers: { label: 'Vouchers', icon: Ticket },
-  members: { label: 'Members', icon: UsersThree },
-  'api-keys': { label: 'API keys', icon: Key },
-  webhooks: { label: 'Webhooks', icon: ShareNetwork },
-  team: { label: 'Team', icon: UsersFour },
-  settings: { label: 'Settings', icon: Gear },
+/** Phosphor icons for the toolbar menus; animated ones for the side panel. */
+const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animation: Animation }> = {
+  '': { label: 'Dashboard', icon: Layout, animation: layoutAnimation },
+  insights: { label: 'Insights', icon: ChartLineUp, animation: trendingUpAnimation },
+  vouchers: { label: 'Vouchers', icon: Ticket, animation: tagAnimation },
+  campaigns: { label: 'Campaigns', icon: Megaphone, animation: flagAnimation },
+  members: { label: 'Members', icon: UsersThree, animation: usersAnimation },
+  transactions: { label: 'Transactions', icon: ArrowsLeftRight, animation: repeatAnimation },
+  'api-keys': { label: 'API keys', icon: Key, animation: keyAnimation },
+  webhooks: { label: 'Webhooks', icon: ShareNetwork, animation: shareAnimation },
+  team: { label: 'Team', icon: UsersFour, animation: userCheckAnimation },
+  settings: { label: 'Settings', icon: Gear, animation: settingsAnimation },
 };
 
 // Core has no member search yet.
@@ -54,13 +73,17 @@ export default function WorkspaceLayout() {
   }));
 
   return (
-    <PortalLayout
-      subtitle={membership.name}
-      nav={[...nav, ...platformAdminLinks(identity)]}
-      sideHeader={(retracted) => <FocusToggle compact={retracted} />}
-      useSearch={noSearch}
-      searchPlaceholder="Search pages…"
-      statusBar={<WorkspaceStatusBar />}
-    />
+    <>
+      <PortalLayout
+        subtitle={membership.name}
+        nav={[...nav, ...platformAdminLinks(identity)]}
+        sideHeader={(retracted) => <FocusToggle compact={retracted} />}
+        useSearch={noSearch}
+        searchPlaceholder="Search pages…"
+        statusBar={<WorkspaceStatusBar />}
+      />
+      {/* Here, not in a page, so moving between pages keeps the conversation going. */}
+      <AssistantPanel />
+    </>
   );
 }

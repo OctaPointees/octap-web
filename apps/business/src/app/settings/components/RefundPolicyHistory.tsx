@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { CaretDown } from 'phosphor-react';
 import type { VoucherRefundPolicyDto } from '@octap/internal-sdk';
 import { Button } from '@octap/shared/components';
-import { ErrorState, LoadingBlock } from '@/components/shared/Display';
+import { ErrorState } from '@/components/shared/Display';
 import { useTeam, type TeamMember } from '@/app/team/hooks/useTeam';
 import { cn } from '@/utils/cn';
 import { fmtDateTime } from '@/utils/format';
 import { DEFAULT_REFUND_RULES, refundRuleChanges } from '../domain/refundPolicy';
 import { useRefundPolicyHistory } from '../hooks/useRefundPolicy';
+import { Loader } from '@/components/shared/Loader';
 
 /** Who published a version. Actor IDs outlive the people and keys they point at. */
 function publishedBy(entry: VoucherRefundPolicyDto, staff: TeamMember[] | undefined) {
@@ -46,7 +47,7 @@ function HistoryEntries() {
 
   return (
     <div className="border-t border-base-300 p-5">
-      {history.isPending && <LoadingBlock rows={3} />}
+      {history.isPending && <Loader label="Loading versions" block />}
       {history.isError && <ErrorState error={history.error} onRetry={() => history.refetch()} />}
       {history.isSuccess && entries.length === 0 && (
         <p className="text-sm opacity-70">

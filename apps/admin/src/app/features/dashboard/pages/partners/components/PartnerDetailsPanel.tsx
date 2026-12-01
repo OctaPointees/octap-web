@@ -17,6 +17,7 @@ import type { OctapClient, PlatformOrganizationsDetailResponse } from '@octap/in
 import { cn } from '@octap/shared/utils';
 
 import { Button, Modal, Table } from '@octap/shared/components';
+import { PartnerProgramPanel } from './PartnerProgramPanel';
 import { useAuth } from '@octap/shared/authentication';
 
 function displayValue(value: string | null | undefined) {
@@ -91,7 +92,7 @@ export function PartnerDetailsPanel() {
         <PartnerBasicInfo org={organization} />
       </div>
 
-      <PartnerProvisioningInfo org={organization} />
+      <PartnerProgramPanel org={organization} />
       <OrganizationRequestsTable organizationId={organization.id} />
     </div>
   );
@@ -383,33 +384,8 @@ function PartnerBasicInfo({ org }: PropsWithOrg) {
           label="Created at"
           value={format(new Date(org.createdAt), 'dd/MM/yyyy - hh:mm:ss aa')}
         />
-        <Detail label="Program status" value={org.programStatus} />
         <Detail label="Program control ID" value={org.programControlId} />
       </dl>
-    </section>
-  );
-}
-
-function PartnerProvisioningInfo({ org }: PropsWithOrg) {
-  const { provisioning: p } = org;
-
-  return (
-    <section className="rounded-box border border-base-300 bg-base-100 p-5 flex-2">
-      <h2 className="mb-4 text-lg font-semibold">Provisioning</h2>
-      {p ? (
-        <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-          <Detail label="Status" value={p.status} />
-          <Detail label="Tenant ID" value={p.tenantId} />
-          <Detail label="Operation ID" value={p.operationId} />
-          <Detail
-            label="Last updated"
-            value={format(new Date(p.updatedAt), 'dd/MM/yyyy - hh:mm:ss aa')}
-          />
-          <Detail label="Error" value={p.errorMessage} />
-        </dl>
-      ) : (
-        <p className="text-sm text-base-content/60">Provisioning information is unavailable.</p>
-      )}
     </section>
   );
 }

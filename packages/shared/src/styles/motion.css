@@ -35,6 +35,30 @@
       background-color: color-mix(in oklab, var(--color-primary) 16%, transparent);
     }
   }
+
+  /*
+   * One square of a loading grid, timed like useAnimations' Loading V2: it grows in (333ms),
+   * holds (267ms) and shrinks away (333ms), each easing in and out. Squares share one loop and
+   * start 100ms apart per diagonal (`animation-delay`). The loop is sized for the 16 by 4 activity
+   * heatmap: its last diagonal (18 steps in, 1800ms) finishes at 2733ms, when the wave restarts.
+   */
+  --animate-pixel-wave: pixel-wave 2733ms cubic-bezier(0.333, 0, 0.667, 1) infinite both;
+
+  @keyframes pixel-wave {
+    0% {
+      scale: 0;
+    }
+    12.2% {
+      scale: 1;
+    }
+    22% {
+      scale: 1;
+    }
+    34.1%,
+    100% {
+      scale: 0;
+    }
+  }
 }
 
 :root {

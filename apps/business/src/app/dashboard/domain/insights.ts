@@ -96,7 +96,7 @@ export function rewardAttention(
       tone: 'error',
       title: `Your voucher “${reward.title}” was rejected`,
       detail: reward.approval?.reason
-        ? `Owner’s reason: ${reward.approval.reason}`
+        ? `Owner's reason: ${reward.approval.reason}`
         : 'The Owner gave no reason. Change it and submit it again.',
       rewards: true,
       rewardId: reward.id,
@@ -113,8 +113,8 @@ export function rewardAttention(
     items.push({
       id: 'approval',
       tone: 'warning',
-      title: `${rewardCount(stages.pending_approval)} awaiting ${owner ? 'your' : 'the Owner’s'} approval`,
-      detail: 'Members can’t claim a voucher until it’s approved.',
+      title: `${rewardCount(stages.pending_approval)} awaiting ${owner ? 'your' : "the Owner's"} approval`,
+      detail: "Members can't claim a voucher until it's approved.",
       rewards: true,
     });
   if (stages.sold_out)
@@ -132,7 +132,7 @@ export function rewardAttention(
       id: 'closing',
       tone: 'info',
       title: `${rewardCount(closingSoon.length)} closing within ${CLOSING_SOON_DAYS} days`,
-      detail: 'Claims end on the closing date and it can’t be extended once published.',
+      detail: "Claims end on the closing date and it can't be extended once published.",
       rewards: true,
     });
   return items;
@@ -165,7 +165,9 @@ export function summarizeKeys(keys: ConsoleCredential[]) {
   return {
     active,
     latest: byUse[0]?.lastUsedAt ? byUse[0] : undefined,
-    write: active.filter((key) => key.scopes.includes('write')).length,
+    /** Live keys that can move real points. Sandbox write keys can't change anything real. */
+    write: active.filter((key) => key.environment === 'LIVE' && key.scopes.includes('write'))
+      .length,
   };
 }
 

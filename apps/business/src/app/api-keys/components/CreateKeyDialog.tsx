@@ -1,5 +1,15 @@
 import { useId, useState } from 'react';
-import { Check, Copy, Eye, PencilSimpleLine, Warning, type Icon } from 'phosphor-react';
+import {
+  Check,
+  Copy,
+  Eye,
+  Flask,
+  Globe,
+  PencilSimpleLine,
+  Warning,
+  type Icon,
+} from 'phosphor-react';
+import type { ApiCredentialEnvironment } from '@octap/services';
 import { Button, Modal, notify } from '@octap/shared/components';
 import { TextInput } from '@/components/shared/Controls';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -8,7 +18,29 @@ import { useCreateApiKey } from '../hooks/useApiKeys';
 
 type Scope = 'read' | 'write';
 
-const ACCESS: { value: Scope; label: string; hint: string; icon: Icon }[] = [
+interface Option<Value> {
+  value: Value;
+  label: string;
+  hint: string;
+  icon: Icon;
+}
+
+const ENVIRONMENTS: Option<ApiCredentialEnvironment>[] = [
+  {
+    value: 'LIVE',
+    label: 'Live',
+    hint: 'Earns and redeems real points for your members.',
+    icon: Globe,
+  },
+  {
+    value: 'SANDBOX',
+    label: 'Sandbox',
+    hint: 'For testing. Uses a separate test ledger and never touches real points.',
+    icon: Flask,
+  },
+];
+
+const ACCESS: Option<Scope>[] = [
   {
     value: 'read',
     label: 'Read only',
@@ -22,6 +54,50 @@ const ACCESS: { value: Scope; label: string; hint: string; icon: Icon }[] = [
     icon: PencilSimpleLine,
   },
 ];
+
+/** One choice in a group of radio cards. */
+function OptionCard<Value extends string>({
+  name,
+  option: { value, label, hint, icon: OptionIcon },
+  selected,
+  locked = false,
+  lockedHint,
+  onSelect,
+}: {
+  name: string;
+  option: Option<Value>;
+  selected: boolean;
+  locked?: boolean;
+  lockedHint?: string;
+  onSelect: (value: Value) => void;
+}) {
+  return (
+    <label
+      className={cn('flex gap-3 rounded-field border p-3 transition-colors', {
+        'border-primary bg-primary/10': selected,
+        'border-base-300': !selected,
+        'cursor-pointer hover:border-base-content/30': !selected && !locked,
+        'cursor-not-allowed opacity-50': locked,
+      })}
+    >
+      <input
+        type="radio"
+        name={name}
+        className="radio radio-primary radio-sm mt-0.5"
+        checked={selected}
+        disabled={locked}
+        onChange={() => onSelect(value)}
+      />
+      <span className="min-w-0">
+        <span className="flex items-center gap-1.5 text-sm font-medium">
+          <OptionIcon size={14} aria-hidden />
+          {label}
+        </span>
+        <span className="mt-0.5 block text-xs opacity-65">{locked ? lockedHint : hint}</span>
+      </span>
+    </label>
+  );
+}
 
 /** Says "Copied" only once the clipboard has really taken the secret. */
 export function CopySecret({ value, noun = 'key' }: { value: string; noun?: string }) {
@@ -64,10 +140,18 @@ export function CreateKeyDialog({
   const create = useCreateApiKey();
   const formId = useId();
   const [name, setName] = useState('');
+  const [environment, setEnvironment] = useState<ApiCredentialEnvironment>('LIVE');
   const [scope, setScope] = useState<Scope>('read');
   const [stored, setStored] = useState(false);
   const [warned, setWarned] = useState(false);
   const issued = create.data;
+  // Core keeps live write keys for the Owner; anyone may create a sandbox write key.
+  const writeLocked = !owner && environment === 'LIVE';
+
+  const chooseEnvironment = (next: ApiCredentialEnvironment) => {
+    setEnvironment(next);
+    if (!owner && next === 'LIVE') setScope('read');
+  };
 
   const finish = () => {
     if (issued) onCreated(issued.id);
@@ -86,6 +170,7 @@ export function CreateKeyDialog({
       onOpenChange={(next) => !next && requestClose()}
       onExited={() => {
         setName('');
+        setEnvironment('LIVE');
         setScope('read');
         setStored(false);
         setWarned(false);
@@ -95,7 +180,7 @@ export function CreateKeyDialog({
       description={
         issued
           ? `“${issued.name}” is ready. This is the only time the full key is shown.`
-          : 'Name it after where it will run, and give it only the access it needs.'
+          : "Name it after where it will run, and give it only the access it needs. The environment can't be changed later."
       }
       footer={
         issued ? (
@@ -132,6 +217,13 @@ export function CreateKeyDialog({
             <Warning size={16} className="mt-0.5 shrink-0" aria-hidden />
             Keep it on your server. Never put it in a browser or mobile app.
           </p>
+          {issued.environment === 'SANDBOX' && (
+            <p className="flex items-start gap-2 text-sm opacity-75">
+              <Flask size={16} className="mt-0.5 shrink-0" aria-hidden />
+              This is a sandbox key. Its points live on a separate test ledger, so nothing it does
+              reaches your members, the chain or your webhooks.
+            </p>
+          )}
           <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
             <input
               type="checkbox"
@@ -139,11 +231,11 @@ export function CreateKeyDialog({
               checked={stored}
               onChange={(event) => setStored(event.target.checked)}
             />
-            I’ve stored this key somewhere safe
+            I've stored this key somewhere safe
           </label>
           {warned && !stored && (
             <p role="alert" className="text-sm text-error">
-              Store the key before closing. It can’t be shown again.
+              Store the key before closing. It can't be shown again.
             </p>
           )}
         </div>
@@ -153,7 +245,8 @@ export function CreateKeyDialog({
           className="flex flex-col gap-5"
           onSubmit={(event) => {
             event.preventDefault();
-            if (name.trim() && !create.isPending) create.mutate({ name: name.trim(), scope });
+            if (name.trim() && !create.isPending)
+              create.mutate({ name: name.trim(), scope, environment });
           }}
         >
           <label className="flex flex-col gap-1 text-sm">
@@ -161,47 +254,42 @@ export function CreateKeyDialog({
             <TextInput
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="e.g. Production backend"
+              placeholder={
+                environment === 'SANDBOX' ? 'e.g. Local development' : 'e.g. Production backend'
+              }
               maxLength={100}
             />
           </label>
 
           <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1 text-sm">Environment</legend>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {ENVIRONMENTS.map((option) => (
+                <OptionCard
+                  key={option.value}
+                  name={`${formId}-environment`}
+                  option={option}
+                  selected={environment === option.value}
+                  onSelect={chooseEnvironment}
+                />
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset className="flex flex-col gap-2">
             <legend className="mb-1 text-sm">Access</legend>
             <div className="grid gap-2 sm:grid-cols-2">
-              {ACCESS.map(({ value, label, hint, icon: AccessIcon }) => {
-                const locked = value === 'write' && !owner;
-                const selected = scope === value;
-                return (
-                  <label
-                    key={value}
-                    className={cn('flex gap-3 rounded-field border p-3 transition-colors', {
-                      'border-primary bg-primary/10': selected,
-                      'border-base-300': !selected,
-                      'cursor-pointer hover:border-base-content/30': !selected && !locked,
-                      'cursor-not-allowed opacity-50': locked,
-                    })}
-                  >
-                    <input
-                      type="radio"
-                      name={`${formId}-access`}
-                      className="radio radio-primary radio-sm mt-0.5"
-                      checked={selected}
-                      disabled={locked}
-                      onChange={() => setScope(value)}
-                    />
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1.5 text-sm font-medium">
-                        <AccessIcon size={14} aria-hidden />
-                        {label}
-                      </span>
-                      <span className="mt-0.5 block text-xs opacity-65">
-                        {locked ? 'Only the Owner can create a key with write access.' : hint}
-                      </span>
-                    </span>
-                  </label>
-                );
-              })}
+              {ACCESS.map((option) => (
+                <OptionCard
+                  key={option.value}
+                  name={`${formId}-access`}
+                  option={option}
+                  selected={scope === option.value}
+                  locked={option.value === 'write' && writeLocked}
+                  lockedHint="Only the Owner can create a live key with write access. Sandbox keys can have it."
+                  onSelect={setScope}
+                />
+              ))}
             </div>
           </fieldset>
         </form>

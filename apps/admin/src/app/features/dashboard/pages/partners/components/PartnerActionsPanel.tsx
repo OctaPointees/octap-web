@@ -1,28 +1,25 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArchiveBox, PauseCircle, PencilSimple, RocketLaunch } from 'phosphor-react';
+import { Link } from 'react-router';
+import { ArchiveBox, Info, PauseCircle, PencilSimple, PlayCircle } from 'phosphor-react';
 
 import { Field } from '@/components/shared/Field';
 import { useAuth } from '@octap/shared/authentication';
 import { Button, Modal, useExitValue } from '@octap/shared/components';
 
-type PartnerAction = 'EDIT' | 'PROVISION' | 'SUSPEND' | 'ARCHIVE';
+type PartnerAction = 'EDIT' | 'SUSPEND' | 'REINSTATE' | 'ARCHIVE';
 
 interface ActionForm {
   action: PartnerAction;
   reason: string;
   name: string;
-  earnBps: string;
-  expiryDays: string;
-  totalBudget: string;
-  shardCount: string;
 }
 
 const ACTION_LABELS: Record<PartnerAction, string> = {
   EDIT: 'Edit Organization',
-  PROVISION: 'Provision Organization',
   SUSPEND: 'Suspend Organization',
+  REINSTATE: 'Reinstate Organization',
   ARCHIVE: 'Archive Organization',
 };
 
@@ -34,10 +31,6 @@ export function PartnerActionsPanel() {
   const action = useExitValue(activeAction);
   const [reason, setReason] = useState('');
   const [name, setName] = useState('');
-  const [earnBps, setEarnBps] = useState('');
-  const [expiryDays, setExpiryDays] = useState('');
-  const [totalBudget, setTotalBudget] = useState('');
-  const [shardCount, setShardCount] = useState('');
 
   const organizationQuery = useQuery({
     queryKey: ['partners', 'organization', id],
@@ -55,27 +48,12 @@ export function PartnerActionsPanel() {
     mutationFn: async (form: ActionForm) => {
       if (!id) throw new Error('Organization ID is missing');
 
-      if (form.action === 'PROVISION') {
-        const response = await client.platform.provisionOrganizations({
-          id,
-          body: {
-            earnBps: Number(form.earnBps),
-            expiryDays: Number(form.expiryDays),
-            totalBudget: Number(form.totalBudget),
-            shardCount: Number(form.shardCount),
-            idempotencyKey: crypto.randomUUID(),
-          },
-        });
-        if (response.error) throw response.error;
-        return response.data;
-      }
-
       const requestType =
         form.action === 'EDIT'
           ? 'UPDATE_PROFILE'
-          : form.action === 'SUSPEND'
-            ? 'SUSPEND'
-            : 'DEACTIVATE';
+          : form.action === 'ARCHIVE'
+            ? 'DEACTIVATE'
+            : form.action;
       const response = await client.platform.propose({
         organizationId: id,
         body: {
@@ -102,10 +80,6 @@ export function PartnerActionsPanel() {
     setActiveAction(null);
     setReason('');
     setName('');
-    setEarnBps('');
-    setExpiryDays('');
-    setTotalBudget('');
-    setShardCount('');
     actionMutation.reset();
   };
 
@@ -113,33 +87,11 @@ export function PartnerActionsPanel() {
     actionMutation.reset();
     setReason('');
     setName(organizationQuery.data?.name ?? '');
-    setEarnBps('');
-    setExpiryDays('');
-    setTotalBudget('');
-    setShardCount('');
     setActiveAction(action);
   };
 
-  const provisionInputsValid =
-    earnBps !== '' &&
-    Number.isInteger(Number(earnBps)) &&
-    Number(earnBps) >= 0 &&
-    Number(earnBps) <= 10_000 &&
-    expiryDays !== '' &&
-    Number.isInteger(Number(expiryDays)) &&
-    Number(expiryDays) > 0 &&
-    totalBudget !== '' &&
-    Number.isFinite(Number(totalBudget)) &&
-    Number(totalBudget) > 0 &&
-    shardCount !== '' &&
-    Number.isInteger(Number(shardCount)) &&
-    Number(shardCount) > 0;
   const canSubmit =
-    activeAction === 'PROVISION'
-      ? provisionInputsValid
-      : activeAction === 'EDIT'
-        ? Boolean(name.trim() && reason.trim())
-        : Boolean(reason.trim());
+    activeAction === 'EDIT' ? Boolean(name.trim() && reason.trim()) : Boolean(reason.trim());
   const isPending = actionMutation.isPending;
 
   if (!organizationQuery.data) {
@@ -158,14 +110,16 @@ export function PartnerActionsPanel() {
             <Button type="button" icon={PencilSimple} onClick={() => openAction('EDIT')}>
               Edit Organization
             </Button>
-            <Button
-              type="button"
-              icon={RocketLaunch}
-              className="text-primary"
-              onClick={() => openAction('PROVISION')}
-            >
-              Provision Organization
-            </Button>
+            <p className="flex items-start gap-2 p-2 text-xs opacity-70">
+              <Info size={16} className="mt-px shrink-0" aria-hidden />
+              <span>
+                The Owner proposes the loyalty program&apos;s terms. Review them in{' '}
+                <Link className="link" to="/requests">
+                  Change Requests
+                </Link>
+                .
+              </span>
+            </p>
             <Button
               type="button"
               icon={PauseCircle}
@@ -174,6 +128,16 @@ export function PartnerActionsPanel() {
               onClick={() => openAction('SUSPEND')}
             >
               Suspend Organization
+            </Button>
+            {/* A suspended organization comes back the same way it left: a reviewed request. */}
+            <Button
+              type="button"
+              icon={PlayCircle}
+              className="text-success disabled:hidden"
+              disabled={organizationQuery.data?.status !== 'SUSPENDED'}
+              onClick={() => openAction('REINSTATE')}
+            >
+              Reinstate Organization
             </Button>
             <Button
               type="button"
@@ -197,7 +161,7 @@ export function PartnerActionsPanel() {
             <>
               {'Confirm this action for '}
               <strong>{organizationQuery.data?.name ?? 'this organization'}</strong>.
-              {action !== 'PROVISION' && ' A reason is required for the governance request.'}
+              {' A reason is required for the governance request.'}
             </>
           )
         }
@@ -214,7 +178,9 @@ export function PartnerActionsPanel() {
                     ? 'btn-error'
                     : action === 'SUSPEND'
                       ? 'btn-warning'
-                      : 'btn-primary'
+                      : action === 'REINSTATE'
+                        ? 'btn-success'
+                        : 'btn-primary'
                 }
                 disabled={!canSubmit || isPending}
                 onClick={() =>
@@ -222,10 +188,6 @@ export function PartnerActionsPanel() {
                     action: action,
                     reason,
                     name,
-                    earnBps,
-                    expiryDays,
-                    totalBudget,
-                    shardCount,
                   })
                 }
                 loading={isPending}
@@ -250,49 +212,7 @@ export function PartnerActionsPanel() {
               </div>
             )}
 
-            {action === 'PROVISION' ? (
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <Field
-                  label="Earn rate (basis points)"
-                  control={[earnBps, setEarnBps]}
-                  type="number"
-                  min={0}
-                  max={10_000}
-                  step={1}
-                  disabled={isPending}
-                  placeholder="0–10,000 bps"
-                />
-                <Field
-                  label="Expiry (days)"
-                  control={[expiryDays, setExpiryDays]}
-                  type="number"
-                  min={1}
-                  step={1}
-                  disabled={isPending}
-                  placeholder="1 or more days"
-                />
-                <Field
-                  label="Total budget"
-                  control={[totalBudget, setTotalBudget]}
-                  type="number"
-                  min="0.01"
-                  step="any"
-                  disabled={isPending}
-                  placeholder="Greater than 0"
-                />
-                <Field
-                  label="Shard count"
-                  control={[shardCount, setShardCount]}
-                  type="number"
-                  min={1}
-                  step={1}
-                  disabled={isPending}
-                  placeholder="1 or more"
-                />
-              </div>
-            ) : null}
-
-            {action !== 'PROVISION' && (
+            {
               <label className="mt-4 flex w-full flex-col gap-2">
                 <span className="font-medium">Reason</span>
                 <textarea
@@ -304,7 +224,7 @@ export function PartnerActionsPanel() {
                   placeholder="Enter the reason for this request"
                 />
               </label>
-            )}
+            }
 
             {actionMutation.isError && (
               <div className="alert alert-error mt-4" role="alert">

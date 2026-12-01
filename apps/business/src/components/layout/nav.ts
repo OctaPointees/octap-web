@@ -1,5 +1,6 @@
 import type { ConsoleIdentity } from '@octap/shared/authentication';
 import { ShieldStar } from 'phosphor-react';
+import shieldAnimation from 'react-useanimations/lib/shield';
 import type { NavOption } from './SidePanel';
 
 export const ADMIN_PORTAL_URL =
@@ -14,6 +15,7 @@ export function platformAdminLinks(identity?: ConsoleIdentity): NavOption[] {
           label: 'Platform administration',
           path: ADMIN_PORTAL_URL,
           icon: ShieldStar,
+          animation: shieldAnimation,
           external: true,
         },
       ]

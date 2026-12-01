@@ -19,19 +19,53 @@ export type Stage =
   | 'expired'
   | 'archived';
 
-export const STAGES: Record<Stage, { label: string; tone: string }> = {
-  draft: { label: 'Draft', tone: 'badge-ghost' },
-  rejected: { label: 'Rejected', tone: 'badge-error' },
-  failed: { label: 'Publish failed', tone: 'badge-error' },
-  pending_approval: { label: 'Awaiting approval', tone: 'badge-warning' },
-  publishing: { label: 'Publishing', tone: 'badge-info' },
-  scheduled: { label: 'Scheduled', tone: 'badge-info' },
-  live: { label: 'Live', tone: 'badge-success' },
-  paused: { label: 'Paused', tone: 'badge-warning' },
-  claims_closed: { label: 'Claims closed', tone: 'badge-neutral' },
-  sold_out: { label: 'Sold out', tone: 'badge-neutral' },
-  expired: { label: 'Expired', tone: 'badge-neutral' },
-  archived: { label: 'Archived', tone: 'badge-neutral' },
+/**
+ * Each stage's name and colors: `tone` for a badge (cards, imports), `text` and `dot` for the
+ * table's status, colored text after a dot. Written out in full so Tailwind finds every class.
+ */
+export const STAGES: Record<Stage, { label: string; tone: string; text: string; dot: string }> = {
+  draft: {
+    label: 'Draft',
+    tone: 'badge-ghost',
+    text: 'text-base-content/60',
+    dot: 'bg-base-content/40',
+  },
+  rejected: { label: 'Rejected', tone: 'badge-error', text: 'text-error', dot: 'bg-error' },
+  failed: { label: 'Publish failed', tone: 'badge-error', text: 'text-error', dot: 'bg-error' },
+  pending_approval: {
+    label: 'Awaiting approval',
+    tone: 'badge-warning',
+    text: 'text-warning',
+    dot: 'bg-warning',
+  },
+  publishing: { label: 'Publishing', tone: 'badge-info', text: 'text-info', dot: 'bg-info' },
+  scheduled: { label: 'Scheduled', tone: 'badge-info', text: 'text-info', dot: 'bg-info' },
+  live: { label: 'Live', tone: 'badge-success', text: 'text-success', dot: 'bg-success' },
+  paused: { label: 'Paused', tone: 'badge-warning', text: 'text-warning', dot: 'bg-warning' },
+  claims_closed: {
+    label: 'Claims closed',
+    tone: 'badge-neutral',
+    text: 'text-base-content/60',
+    dot: 'bg-base-content/40',
+  },
+  sold_out: {
+    label: 'Sold out',
+    tone: 'badge-neutral',
+    text: 'text-base-content/60',
+    dot: 'bg-base-content/40',
+  },
+  expired: {
+    label: 'Expired',
+    tone: 'badge-neutral',
+    text: 'text-base-content/60',
+    dot: 'bg-base-content/40',
+  },
+  archived: {
+    label: 'Archived',
+    tone: 'badge-neutral',
+    text: 'text-base-content/60',
+    dot: 'bg-base-content/40',
+  },
 };
 
 export function stageOf(reward: Reward, now = Date.now()): Stage {
