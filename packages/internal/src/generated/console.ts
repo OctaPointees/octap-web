@@ -1121,7 +1121,7 @@ export class ConsoleApi extends ApiGroup {
   /** Sends a GET request to /v1/console/organizations/{organizationId}/analytics/member-segments. */
   memberSegment(input: {
     organizationId: string;
-    segment: MemberSegment;
+    segment: OpenApi.MemberSegment;
     from?: string;
     to?: string;
     page?: string;
