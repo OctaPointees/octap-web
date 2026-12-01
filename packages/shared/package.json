@@ -18,7 +18,6 @@
     "./*": "./src/*/index.ts"
   },
   "dependencies": {
-    "@octap/contracts": "^0.3.0",
     "@octap/internal-sdk": "*",
     "@tanstack/react-table": "^8.21.3",
     "clsx": "^2.1.1",
