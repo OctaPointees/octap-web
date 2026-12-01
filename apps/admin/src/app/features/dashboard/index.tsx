@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router';
 
-import { HardDrive, Layout, ListChecks, Ticket, Users } from 'phosphor-react';
+import { Bell, HardDrive, Layout, ListChecks, Ticket, Users } from 'phosphor-react';
 
 import { NotFoundTemplate } from '@/components/pages/NotFoundTemplate';
 import { TopBarNavigation } from '@/components/layout/TopBarNavigation';
@@ -8,10 +8,14 @@ import { RequestsPage } from './pages/requests';
 import { AuditPages } from './pages/audit';
 import { IndexPages } from './pages/index/index';
 import { PartnersPages } from './pages/partners';
+import { NotificationsPage } from './pages/notifications';
+import { usePlatformNotificationSummary } from './pages/notifications/hooks';
 import { StatusBar } from '@/components/layout/StatusBar';
 
 export default function AdminDashboard() {
   const { pathname } = useLocation();
+  // Polled here, so the bell in the bar stays current on every page.
+  const notifications = usePlatformNotificationSummary();
 
   const nav = [
     { label: 'Dashboard', path: '/dashboard', icon: Layout, end: true },
@@ -19,6 +23,13 @@ export default function AdminDashboard() {
     { label: 'Partners', path: '/partners', icon: Users },
     { label: 'Vouchers', path: '/vouchers', icon: Ticket },
     { label: 'System Audit', path: '/audit', icon: HardDrive },
+    {
+      label: 'Notifications',
+      path: '/notifications',
+      icon: Bell,
+      badge: notifications.data?.openItems.total,
+      dot: (notifications.data?.unread ?? 0) > 0,
+    },
   ];
 
   return (
@@ -37,6 +48,7 @@ export default function AdminDashboard() {
           <Route path="/requests/*" element={<RequestsPage />} />
           <Route path="/audit/*" element={<AuditPages />} />
           <Route path="/partners/*" element={<PartnersPages />} />
+          <Route path="/notifications" element={<NotificationsPage />} />
 
           <Route path="/dashboard" element={<IndexPages />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
