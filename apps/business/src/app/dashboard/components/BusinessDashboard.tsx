@@ -30,6 +30,7 @@ import { isNoProgram, useIssuanceBudget } from '../hooks/useDashboardData';
 import { useDashboardLayout } from '../hooks/useDashboardLayout';
 import { BUSINESS_PARTS, sizing } from '../grid';
 import { ArrangeableParts, ArrangeControls, type DashboardPart } from './ArrangeableParts';
+import { ExportMenu } from '@/app/exports/ExportControls';
 import { AttentionCard } from './AttentionCard';
 import { SetupChecklist } from './SetupChecklist';
 import { MemberInsights } from './MemberInsights';
@@ -367,7 +368,14 @@ export function BusinessDashboard() {
         title="Dashboard"
         description="What needs attention in your loyalty program, and how your members and vouchers are doing."
         actions={
-          <ArrangeControls arranging={arranging} onArrangingChange={setArranging} layout={layout} />
+          <>
+            <ExportMenu />
+            <ArrangeControls
+              arranging={arranging}
+              onArrangingChange={setArranging}
+              layout={layout}
+            />
+          </>
         }
       />
 
