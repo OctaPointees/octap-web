@@ -3,6 +3,7 @@ import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import { useAuth } from '@octap/shared/authentication';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { useNotificationLive } from '@/app/notifications/hooks/useNotificationLive';
 import { readStreamEvent, staleKeys, STREAM_CONTROL } from './events';
 import { setLiveStatus, useLiveRetryRequest, type PauseReason } from './liveStatus';
 
@@ -39,6 +40,8 @@ export function useLiveUpdates() {
   const signedInUntil = identity?.expiresAt;
   const { organizationId } = useOrganization();
   const cache = useQueryClient();
+  // Toasts and the bell (OCT-395). The same function on every render, so it doesn't reopen the stream.
+  const onNotification = useNotificationLive(organizationId);
   // "Try now" in the status bar: reopens the stream at once.
   const retryRequest = useLiveRetryRequest();
   // The last event seen, kept across reopens so Core replays what came in between. Only for the
@@ -108,7 +111,10 @@ export function useLiveUpdates() {
             throw new StopStream('noAccess');
           }
           const event = readStreamEvent(message.data);
-          if (event) markStale(staleKeys(organizationId, event.subject));
+          if (event) {
+            markStale(staleKeys(organizationId, event.subject));
+            void onNotification(event);
+          }
         },
         onclose() {
           // Core closed the stream without saying why: reconnect and resume.
@@ -138,5 +144,14 @@ export function useLiveUpdates() {
       document.removeEventListener('visibilitychange', onVisibility);
       setLiveStatus('off');
     };
-  }, [apiBaseUrl, getAccessToken, refresh, organizationId, cache, signedInUntil, retryRequest]);
+  }, [
+    apiBaseUrl,
+    getAccessToken,
+    refresh,
+    organizationId,
+    cache,
+    signedInUntil,
+    retryRequest,
+    onNotification,
+  ]);
 }

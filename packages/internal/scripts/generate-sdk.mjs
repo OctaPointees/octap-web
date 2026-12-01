@@ -219,7 +219,12 @@ for (const [rawPath, pathItem] of Object.entries(spec.paths ?? {})) {
     const headerLines = [];
     let path = rawPath;
     for (const parameter of parameters) {
-      const propertyType = convertSchemaType(parameter.schema);
+      // A named schema lives in `openapi.ts`, so it needs the namespace here.
+      const parameterRef = getRefName(parameter.schema);
+      const propertyType =
+        parameterRef === null
+          ? convertSchemaType(parameter.schema)
+          : `OpenApi.${getTypeName(parameterRef)}`;
       const tsName =
         parameter.in === 'header' ? headerPropertyName(parameter.name) : parameter.name;
       properties.push(`  ${tsName}${parameter.required ? '' : '?'}: ${propertyType};`);

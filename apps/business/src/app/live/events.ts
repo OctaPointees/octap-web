@@ -4,6 +4,7 @@ import { memberKeys } from '@/app/members/hooks/useMembers';
 import { batchKeys } from '@/app/rewards/hooks/useBatches';
 import { rewardKeys } from '@/app/rewards/hooks/useRewards';
 import { webhookKeys } from '@/app/webhooks/hooks/useWebhooks';
+import { programRequestKeys } from '@/app/settings/hooks/useProgramRequests';
 
 /**
  * What changed, as Core's console event stream reports it (`@octap/contracts`,
@@ -14,7 +15,11 @@ export type EventSubject =
   | { kind: 'voucher'; id: string; batchId: string | null }
   | { kind: 'voucherOwnership'; id: string; voucherId: string; memberId: string }
   | { kind: 'loyaltyTransaction'; id: string; memberId: string }
-  | { kind: 'issuanceBudget' };
+  | { kind: 'issuanceBudget' }
+  | { kind: 'license' }
+  | { kind: 'program' }
+  | { kind: 'webhookEndpoint'; id: string }
+  | { kind: 'changeRequest'; id: string };
 
 /** One message of the stream: SSE `event` is `type`, SSE `id` is `sequence`, `data` is this. */
 export interface OrganizationStreamEvent {
@@ -35,14 +40,25 @@ export const STREAM_CONTROL = {
   accessRevoked: 'stream.access_revoked',
 } as const;
 
+/** The subjects this app reloads screens for; a newer Core's other subjects are ignored. */
+const SUBJECT_KINDS: string[] = [
+  'voucher',
+  'voucherOwnership',
+  'loyaltyTransaction',
+  'issuanceBudget',
+  'license',
+  'program',
+  'webhookEndpoint',
+  'changeRequest',
+];
+
 /** Reads a stream message's data, or `null` if it isn't one this app understands. */
 export function readStreamEvent(data: string): OrganizationStreamEvent | null {
   try {
     const event = JSON.parse(data) as Partial<OrganizationStreamEvent>;
     const kind = event.subject?.kind;
     if (typeof event.id !== 'string' || typeof event.type !== 'string' || !kind) return null;
-    if (!['voucher', 'voucherOwnership', 'loyaltyTransaction', 'issuanceBudget'].includes(kind))
-      return null;
+    if (!SUBJECT_KINDS.includes(kind)) return null;
     return event as OrganizationStreamEvent;
   } catch {
     return null;
@@ -86,5 +102,19 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
       ];
     case 'issuanceBudget':
       return [dashboardKeys.budget(organizationId), deliveries];
+    case 'program':
+      // Program set-up, earn rate and top-ups: the budget and the program's requests.
+      return [
+        dashboardKeys.budget(organizationId),
+        programRequestKeys.list(organizationId),
+        deliveries,
+      ];
+    case 'changeRequest':
+      return [programRequestKeys.list(organizationId), deliveries];
+    case 'webhookEndpoint':
+      return [webhookKeys.endpoints(organizationId), deliveries];
+    case 'license':
+      // No license screen yet; its notifications reload through the bell.
+      return [deliveries];
   }
 }

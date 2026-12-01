@@ -15,6 +15,8 @@ export const notify = {
     toastManager.add({ title, description, type: 'success' }),
   info: (title: string, description?: string) =>
     toastManager.add({ title, description, type: 'info' }),
+  warning: (title: string, description?: string) =>
+    toastManager.add({ title, description, type: 'warning' }),
   error: (error: unknown, title = 'Something went wrong') => {
     const status = statusOf(error);
     return toastManager.add({

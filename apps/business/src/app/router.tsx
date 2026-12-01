@@ -17,6 +17,7 @@ import ImportHistoryPage from './rewards/batches/ImportHistory';
 import BatchDetailPage from './rewards/batches/BatchDetail';
 import CampaignsPage from './campaigns/CampaignsPage';
 import CampaignDetailPage from './campaigns/CampaignDetailPage';
+import NotificationsPage from './notifications/NotificationsPage';
 import MembersPage from './members';
 import TransactionsPage from './transactions';
 import InsightsPage from './insights';
@@ -46,6 +47,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'webhooks', element: <WebhooksPage /> },
       { path: 'team', element: <TeamPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'notifications', element: <NotificationsPage /> },
     ],
   },
   // The Vouchers page used to be called Rewards.
