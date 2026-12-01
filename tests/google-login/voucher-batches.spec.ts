@@ -177,6 +177,11 @@ async function openVouchers(
   // Anything this spec doesn't care about answers empty; the routes below take precedence.
   await page.route('**/v1/**', (route) => route.fulfill({ json: [] }));
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
+  // Every page reads the notification bell, and Settings the sign-in origins: never empty lists.
+  await page.route('**/notifications/summary', (route) =>
+    route.fulfill({ json: { unread: 0, openItems: { total: 0, byKind: {} } } }),
+  );
+  await page.route('**/sign-in-origins', (route) => route.fulfill({ json: { origins: [] } }));
   await page.route('**/v1/console/me', (route) => route.fulfill({ json: identity }));
   await page.route(`**/v1/console/organizations/${ORG}`, (route) =>
     route.fulfill({
