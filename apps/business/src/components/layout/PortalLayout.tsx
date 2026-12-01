@@ -15,6 +15,13 @@ type Props = {
   sideFooter?: ReactNode;
   /** Full-width pages such as the organization picker: no side panel, centered content. */
   hideSidebar?: boolean;
+  /**
+   * A page that fills the window and scrolls inside itself, such as the chat. The sidebar shrinks to
+   * its rail while it is open, and goes back to how it was after.
+   */
+  immersive?: boolean;
+  /** A last breadcrumb segment, after the page. */
+  crumb?: ReactNode;
   /** The bar along the bottom of the window. */
   statusBar: ReactNode;
   /** In the top bar, before the account menu (the notification bell). */
@@ -29,6 +36,8 @@ export default function PortalLayout({
   sideHeader,
   sideFooter,
   hideSidebar = false,
+  immersive = false,
+  crumb,
   statusBar,
   toolbarActions,
 }: Props) {
@@ -43,6 +52,7 @@ export default function PortalLayout({
           useResults={useSearch}
           subtitle={subtitle}
           placeholder={searchPlaceholder}
+          crumb={crumb}
           actions={
             <>
               {toolbarActions}
@@ -58,14 +68,24 @@ export default function PortalLayout({
             options={nav}
             header={sideHeader}
             footer={sideFooter}
+            autoRetract={immersive}
             className="sticky top-(--size-main-toolbar) h-[calc(100dvh-var(--size-main-toolbar)-var(--size-status-bar))]"
           />
         )}
 
-        <main className={cn('min-w-0 flex-1 p-4 bg-pattern-top-glow', !hideSidebar && 'md:pl-6')}>
+        <main
+          className={cn('min-w-0 flex-1 bg-pattern-top-glow', {
+            'p-4': !immersive,
+            'md:pl-6': !immersive && !hideSidebar,
+            'h-[calc(100dvh-var(--size-main-toolbar)-var(--size-status-bar))]': immersive,
+          })}
+        >
           <div
             key={feature}
-            className="animate-page-in flex max-w-(--size-article) flex-col gap-4 mx-auto"
+            className={cn('animate-page-in', {
+              'mx-auto flex max-w-(--size-article) flex-col gap-4': !immersive,
+              'h-full': immersive,
+            })}
           >
             <Outlet />
           </div>

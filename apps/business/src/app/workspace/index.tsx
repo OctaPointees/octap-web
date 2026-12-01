@@ -1,7 +1,9 @@
+import { useMatch } from 'react-router';
 import { useAuth } from '@octap/shared/authentication';
 import {
   ArrowsLeftRight,
   ChartLineUp,
+  ChatCircleDots,
   Gear,
   Key,
   Layout,
@@ -16,6 +18,7 @@ import type { Animation } from 'react-useanimations';
 import flagAnimation from 'react-useanimations/lib/flag';
 import keyAnimation from 'react-useanimations/lib/key';
 import layoutAnimation from 'react-useanimations/lib/layout';
+import messageAnimation from 'react-useanimations/lib/messageCircle';
 import repeatAnimation from 'react-useanimations/lib/repeat';
 import settingsAnimation from 'react-useanimations/lib/settings';
 import shareAnimation from 'react-useanimations/lib/share';
@@ -30,7 +33,9 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath, type OrganizationPage } from '@/app/organization/utils';
 import { useRewardsNeedingMe } from '@/app/rewards/hooks/useRewards';
 import { useLiveUpdates } from '@/app/live/useLiveUpdates';
-import { AssistantPanel } from '@/app/assistant/AssistantPanel';
+import { AssistantBubble } from '@/app/assistant/components/AssistantBubble';
+import { AssistantProvider } from '@/app/assistant/context/AssistantProvider';
+import { ChatCrumb } from '@/app/assistant/components/ChatMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { FOCUS_PAGES, useFocus } from './focus';
 import { FocusToggle } from './FocusToggle';
@@ -39,6 +44,7 @@ import { WorkspaceStatusBar } from './WorkspaceStatusBar';
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
 const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animation: Animation }> = {
   '': { label: 'Dashboard', icon: Layout, animation: layoutAnimation },
+  chat: { label: 'Assistant', icon: ChatCircleDots, animation: messageAnimation },
   insights: { label: 'Insights', icon: ChartLineUp, animation: trendingUpAnimation },
   vouchers: { label: 'Vouchers', icon: Ticket, animation: tagAnimation },
   campaigns: { label: 'Campaigns', icon: Megaphone, animation: flagAnimation },
@@ -62,6 +68,8 @@ export default function WorkspaceLayout() {
   const { identity } = useAuth();
   const { slug, membership } = useOrganization();
   const focus = useFocus();
+  // The assistant's page, with or without a chat open.
+  const chat = useMatch('/organizations/:slug/chat/:chatId?');
   useLiveUpdates();
   const vouchersWaiting = useRewardsNeedingMe();
   const badges: Partial<Record<OrganizationPage, number>> = { vouchers: vouchersWaiting };
@@ -74,18 +82,21 @@ export default function WorkspaceLayout() {
   }));
 
   return (
-    <>
+    // Here, not in a page, so moving between pages keeps an answer coming.
+    <AssistantProvider>
       <PortalLayout
         subtitle={membership.name}
         nav={[...nav, ...platformAdminLinks(identity)]}
         sideHeader={(retracted) => <FocusToggle compact={retracted} />}
         useSearch={noSearch}
         searchPlaceholder="Search pages…"
+        immersive={!!chat}
+        crumb={chat && <ChatCrumb chatId={chat.params.chatId ?? null} />}
         statusBar={<WorkspaceStatusBar />}
         toolbarActions={<NotificationBell />}
       />
-      {/* Here, not in a page, so moving between pages keeps the conversation going. */}
-      <AssistantPanel />
-    </>
+      {/* The chat page is the assistant, so the bubble stays away there. */}
+      {!chat && <AssistantBubble />}
+    </AssistantProvider>
   );
 }

@@ -156,7 +156,7 @@ export function ActivityHeatmap({
   return (
     // No card around it: it sits on the page background like the heading beside it. Never wider
     // than its column: on a phone the 16 columns scroll sideways inside it.
-    <div className={cn('flex w-fit max-w-full flex-col gap-3 overflow-x-auto', className)}>
+    <div className={cn('flex w-fit max-w-full flex-col gap-3 overflow-x-auto p-2', className)}>
       {activity.error ? (
         <div className="flex h-24 w-96 max-w-full flex-col items-center justify-center gap-2 text-sm">
           <p className="opacity-70">Couldn’t load recent activity.</p>

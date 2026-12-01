@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
+import { cn } from '../../utils';
 import { Button } from '../Button';
 import type { ChartStateProps } from './types';
 
@@ -31,7 +32,9 @@ export function ChartFrame({
 
   return (
     // With `fill`, it takes its parent's height, so the parent needs one (a flex item, say).
-    <div className={height === 'fill' ? 'h-full w-full min-w-0' : 'w-full min-w-0'}>
+    // `relative` holds the hidden table below: it is positioned, so without it the table would escape
+    // a scrolling ancestor and make the whole page scroll.
+    <div className={cn('relative w-full min-w-0', { 'h-full': height === 'fill' })}>
       <div className="w-full" style={{ height: height === 'fill' ? '100%' : height }}>
         {error ? (
           <div

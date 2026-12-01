@@ -98,6 +98,27 @@ export interface FlowChartProps extends ChartStateProps {
   formatValue?: (value: number) => string;
 }
 
+/** One label in a series chart, with a value for each series, in their order. */
+export interface SeriesPoint {
+  /** Short text for the axis, such as "Nov 15". */
+  label: string;
+  values: number[];
+}
+
+export interface SeriesChartProps extends ChartStateProps {
+  data: SeriesPoint[];
+  /** Up to three, all in the same unit. */
+  series: {
+    name: string;
+    type: 'bar' | 'line';
+    /** Its place among all the series, which sets its color, when some are left out. */
+    slot?: number;
+  }[];
+  /** What the chart shows, such as "Points earned and redeemed". */
+  label: string;
+  formatValue?: (value: number) => string;
+}
+
 /** One slice of a donut chart. */
 export interface SharePoint {
   label: string;

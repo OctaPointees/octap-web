@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Slider } from '@base-ui/react/slider';
 import { CaretDown, Funnel, X } from 'phosphor-react';
-import { Button } from '@octap/shared/components';
+import { Button, DateField } from '@octap/shared/components';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
 import {
@@ -188,26 +188,24 @@ function FilterPanel({
           <div className="flex flex-col gap-2">
             <span className="text-sm font-medium">Claims close between</span>
             <div className="grid gap-2 sm:grid-cols-2">
-              <label className="flex flex-col gap-1 text-xs">
-                <span className="opacity-60">From</span>
-                <input
-                  type="date"
-                  className="input input-sm w-full"
-                  value={filters.closesFrom ?? ''}
-                  max={filters.closesTo ?? undefined}
-                  onChange={(event) => set({ closesFrom: event.target.value || null })}
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-xs">
-                <span className="opacity-60">To</span>
-                <input
-                  type="date"
-                  className="input input-sm w-full"
-                  value={filters.closesTo ?? ''}
-                  min={filters.closesFrom ?? undefined}
-                  onChange={(event) => set({ closesTo: event.target.value || null })}
-                />
-              </label>
+              <DateField
+                label="From"
+                labelClassName="text-xs font-normal opacity-60"
+                size="sm"
+                clearable
+                value={filters.closesFrom ?? ''}
+                max={filters.closesTo ?? undefined}
+                onValueChange={(day) => set({ closesFrom: day || null })}
+              />
+              <DateField
+                label="To"
+                labelClassName="text-xs font-normal opacity-60"
+                size="sm"
+                clearable
+                value={filters.closesTo ?? ''}
+                min={filters.closesFrom ?? undefined}
+                onValueChange={(day) => set({ closesTo: day || null })}
+              />
             </div>
             <p className="text-xs opacity-50">Vouchers with no closing date are left out.</p>
           </div>
@@ -323,14 +321,18 @@ export function FilterBar({
   }, []);
 
   // Closes on Escape. Where it floats over the list, a press outside closes it too, like a menu;
-  // on big screens it is part of the page, so the list below stays usable while it is open.
+  // on big screens it is part of the page, so the list below stays usable while it is open. A
+  // date's calendar is rendered outside the panel but belongs to it: pressing in the calendar keeps
+  // the panel open, and Escape closes only the calendar.
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false);
+    const onKey = (event: KeyboardEvent) =>
+      event.key === 'Escape' && !document.querySelector('[data-date-popup]') && setOpen(false);
     const onPress = (event: PointerEvent) =>
       !window.matchMedia(INLINE_FROM).matches &&
       wrap.current &&
       !wrap.current.contains(event.target as Node) &&
+      !(event.target as Element).closest('[data-date-popup]') &&
       setOpen(false);
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPress);

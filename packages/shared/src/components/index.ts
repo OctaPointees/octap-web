@@ -1,5 +1,6 @@
 export { notify, toastManager, ToasterProvider } from './toast';
 export { Button } from './Button';
+export { DateField } from './DateField';
 export { ConfirmDialog, Modal, SidePanel } from './Modal';
 export { useExitValue } from './useExitValue';
 export { useFlash, useRowFlash } from './useFlash';

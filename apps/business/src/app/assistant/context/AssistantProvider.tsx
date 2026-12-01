@@ -1,0 +1,178 @@
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useAuth } from '@octap/shared/authentication';
+import { MemberPanel } from '@/app/members/components/MemberPanel';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { OpenMemberContext } from '@/components/assistant/contexts';
+import { ChatStore } from '../data/chatStore';
+import { chatScope } from '../data/conversation';
+import { toolLabel } from '../domain/labels';
+import {
+  AssistantRequestError,
+  assistantErrorMessage,
+  streamAssistant,
+  type AssistantStopReason,
+} from '../data/stream';
+import { AssistantContext, type Assistant, type SendOptions } from './AssistantContext';
+
+/** Why an answer may be incomplete, shown above the input. A complete answer needs no note. */
+const STOP_NOTES: Record<Exclude<AssistantStopReason, 'complete'>, string> = {
+  tool_limit: 'This needed more lookups than one answer allows. Try a narrower question.',
+  length: 'The answer was cut off at its length limit.',
+  refused: 'The assistant declined to answer that.',
+};
+
+/** `localStorage`, or `null` where the browser refuses it. */
+function localStore(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Runs `work` while this tab alone holds the chat, so two tabs never answer in the same one and
+ * overwrite each other. False when another tab holds it. The browser lets go if the tab closes;
+ * without Web Locks (plain HTTP) there is nothing to hold and it just runs.
+ */
+async function holdingChat(name: string, work: () => Promise<void>): Promise<boolean> {
+  if (!navigator.locks) {
+    await work();
+    return true;
+  }
+  return navigator.locks.request(name, { ifAvailable: true }, async (lock) => {
+    if (!lock) return false;
+    await work();
+    return true;
+  });
+}
+
+/**
+ * The organization's assistant chats (OCT-309), for the chat page and the bubble alike. Answers
+ * stream from Core (OCT-308), which reads the organization with the user's own access. Mounted in
+ * the organization's layout, so moving between pages and chats doesn't cut an answer off.
+ */
+export function AssistantProvider({ children }: { children: ReactNode }) {
+  const { apiBaseUrl, getAccessToken, identity, refresh } = useAuth();
+  const { organizationId } = useOrganization();
+  // The layout remounts for another organization, and signing in as someone else goes through the
+  // sign-in page, so one store serves the whole mount.
+  const [store] = useState(
+    () => new ChatStore(localStore(), chatScope(identity?.user.id ?? 'signed-out', organizationId)),
+  );
+  // A member opened from an answer. The id stays while the panel slides away, like on Members.
+  const [memberId, setMemberId] = useState<string | null>(null);
+  const [memberOpen, setMemberOpen] = useState(false);
+
+  const openMember = useCallback((id: string) => {
+    setMemberId(id);
+    setMemberOpen(true);
+  }, []);
+
+  const send = useCallback(
+    (chatId: string | null, text: string, { from, fromDraft, page }: SendOptions = {}) => {
+      const message = text.trim();
+      if (!message || (chatId !== null && !store.chat(chatId))) return null;
+      const id = chatId ?? store.create(message);
+      const controller = store.startRun(id);
+      if (!controller) return null;
+      if (fromDraft) store.setDraft(chatId, '');
+
+      const answer = async () => {
+        const history = store.ask(id, message, from);
+        try {
+          await streamAssistant({
+            apiBaseUrl,
+            token: getAccessToken(),
+            organizationId,
+            chatId: id,
+            page,
+            message,
+            history,
+            signal: controller.signal,
+            onEvent: (event) => {
+              switch (event.type) {
+                case 'text':
+                  store.appendAnswer(id, event.text);
+                  break;
+                case 'tool':
+                  store.startTool(
+                    id,
+                    event.name,
+                    event.id,
+                    `Reading data (${toolLabel(event.name)})`,
+                  );
+                  break;
+                case 'tool_done':
+                  store.endTool(id, event.name, event.id, false);
+                  break;
+                case 'tool_error':
+                  store.endTool(id, event.name, event.id, true);
+                  store.patch(id, { activity: `Couldn't read ${toolLabel(event.name)}` });
+                  break;
+                case 'refusal':
+                  store.patch(id, { note: STOP_NOTES.refused });
+                  break;
+                case 'done':
+                  if (event.reason !== 'complete')
+                    store.patch(id, { note: STOP_NOTES[event.reason] });
+                  break;
+                case 'error':
+                  store.patch(id, { error: event.message });
+                  break;
+              }
+            },
+          });
+        } catch (cause) {
+          if (controller.signal.aborted) store.patch(id, { note: 'Stopped.' });
+          else {
+            store.patch(id, { error: assistantErrorMessage(cause) });
+            // Asking who is signed in ends an expired session as expired. Signing out here would
+            // count as the user's own sign-out, which clears their chats.
+            if (cause instanceof AssistantRequestError && cause.status === 401)
+              refresh().catch(() => {});
+          }
+        } finally {
+          // Before the chat is let go, so another tab starts from the finished answer.
+          store.endRun(id, true);
+        }
+      };
+
+      // Not asked after all: the message goes back to the box it came from.
+      const refuse = (error: string) => {
+        store.endRun(id, false);
+        store.patch(id, { error });
+        if (fromDraft && !store.draft(id)) store.setDraft(id, text);
+      };
+      holdingChat(`${store.scope}${id}`, answer).then(
+        (held) => {
+          if (!held) refuse('This chat is being answered in another tab.');
+        },
+        (cause) => refuse(assistantErrorMessage(cause)),
+      );
+      return id;
+    },
+    [store, apiBaseUrl, getAccessToken, organizationId, refresh],
+  );
+
+  const value = useMemo<Assistant>(() => ({ store, send }), [store, send]);
+
+  // Leaving the organization (or the app) stops the answers in progress.
+  useEffect(() => store.open(), [store]);
+
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea === localStore()) store.handleStorage(event.key);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [store]);
+
+  return (
+    <AssistantContext.Provider value={value}>
+      <OpenMemberContext.Provider value={openMember}>{children}</OpenMemberContext.Provider>
+      {/* Opens over the bubble's box or the chat page, which stay as they are underneath. */}
+      <MemberPanel open={memberOpen} memberId={memberId} onClose={() => setMemberOpen(false)} />
+    </AssistantContext.Provider>
+  );
+}

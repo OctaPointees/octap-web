@@ -4,13 +4,14 @@ import {
   ArrowsClockwise,
   Check,
   Copy,
+  GitFork,
   Info,
   Warning,
   WarningCircle,
 } from 'phosphor-react';
 import { notify } from '@octap/shared/components';
 import { cn } from '@/utils/cn';
-import { timeAgo } from './time';
+import { timeAgo } from '../domain/timeAgo';
 
 const fullTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -93,8 +94,8 @@ export function UserMessage({
 }
 
 /**
- * Under a finished answer: when it was asked for, then copy it (as Markdown, which pastes well into documents and chats) and
- * regenerate it, which asks its question again in its place.
+ * Under a finished answer: when it was asked for, then copy it (as Markdown, which pastes well into documents and chats),
+ * regenerate it, which asks its question again in its place, and fork the chat up to here.
  */
 export function AnswerActions({
   text,
@@ -102,6 +103,8 @@ export function AnswerActions({
   now,
   canRegenerate,
   onRegenerate,
+  canFork,
+  onFork,
 }: {
   text: string;
   /** When the answer was asked for; shown first, like the time under a question. */
@@ -109,6 +112,8 @@ export function AnswerActions({
   now: number;
   canRegenerate: boolean;
   onRegenerate: () => void;
+  canFork: boolean;
+  onFork: () => void;
 }) {
   return (
     <div className="mt-1 -ml-1.5 flex items-center gap-0.5 text-xs opacity-60 transition-opacity duration-(--motion-fast) focus-within:opacity-100 hover:opacity-100">
@@ -123,6 +128,16 @@ export function AnswerActions({
         onClick={onRegenerate}
       >
         <ArrowsClockwise aria-hidden />
+      </button>
+      <button
+        type="button"
+        className={iconButton}
+        aria-label="Fork the chat from here"
+        title="Fork from here"
+        disabled={!canFork}
+        onClick={onFork}
+      >
+        <GitFork aria-hidden />
       </button>
     </div>
   );

@@ -20,6 +20,7 @@ import CampaignDetailPage from './campaigns/CampaignDetailPage';
 import NotificationsPage from './notifications/NotificationsPage';
 import MembersPage from './members';
 import TransactionsPage from './transactions';
+import ChatPage from './assistant';
 import InsightsPage from './insights';
 import ApiKeysPage from './api-keys';
 import WebhooksPage from './webhooks';
@@ -35,6 +36,7 @@ const organizationRoutes: RouteObject[] = [
     element: <WorkspaceLayout />,
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: 'chat/:chatId?', element: <ChatPage /> },
       { path: 'vouchers', element: <RewardsPage /> },
       { path: 'vouchers/imports', element: <ImportHistoryPage /> },
       { path: 'vouchers/imports/:batchId', element: <BatchDetailPage /> },

@@ -8,6 +8,7 @@ export { CountChart } from './CountChart';
 export { DonutChart } from './DonutChart';
 export { FlowChart } from './FlowChart';
 export { LineChart } from './LineChart';
+export { SeriesChart } from './SeriesChart';
 export type {
   CandleChartProps,
   CandlePoint,
@@ -19,5 +20,7 @@ export type {
   FlowPoint,
   LineChartProps,
   LinePoint,
+  SeriesChartProps,
+  SeriesPoint,
   SharePoint,
 } from './types';

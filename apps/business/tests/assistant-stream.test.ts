@@ -5,7 +5,7 @@ import {
   assistantErrorMessage,
   streamAssistant,
   type AssistantStreamEvent,
-} from '../src/app/assistant/stream.ts';
+} from '../src/app/assistant/data/stream.ts';
 
 /** A response whose body arrives in these chunks, as a network would split it. */
 function streamOf(chunks: string[], init: ResponseInit = {}) {

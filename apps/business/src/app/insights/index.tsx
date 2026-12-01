@@ -10,10 +10,11 @@ import {
   type Icon,
 } from 'phosphor-react';
 import { FlowChart } from '@octap/shared/components/charts';
-import { Button } from '@octap/shared/components';
+import { Button, DateField } from '@octap/shared/components';
 import { Segmented } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
+import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { isNoProgram, useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
@@ -148,23 +149,25 @@ function PeriodPicker({
             if (checked.period) onCustom(checked.period);
           }}
         >
-          <input
-            type="date"
-            aria-label="From"
-            className="input input-sm w-40"
+          <DateField
+            label="From"
+            labelClassName="sr-only"
+            size="sm"
+            className="w-40"
             value={first}
             max={last}
-            onChange={(event) => setFirst(event.target.value)}
+            onValueChange={setFirst}
           />
           <span className="text-sm opacity-60">to</span>
-          <input
-            type="date"
-            aria-label="To"
-            className="input input-sm w-40"
+          <DateField
+            label="To"
+            labelClassName="sr-only"
+            size="sm"
+            className="w-40"
             value={last}
             min={first}
             max={today}
-            onChange={(event) => setLast(event.target.value)}
+            onValueChange={setLast}
           />
           <Button type="submit" className="btn-primary btn-sm" disabled={!checked.period}>
             Apply
@@ -341,6 +344,10 @@ export default function InsightsPage() {
   const [preset, setPreset] = useState<PeriodPreset | 'custom'>(DEFAULT_PRESET);
   const [period, setPeriod] = useState<Period>(() => presetPeriod(DEFAULT_PRESET));
   const insights = useProgramInsights(period);
+  useTellAssistant(
+    `Period from ${period.from} to ${period.to}`,
+    `${fullDay.format(Date.parse(period.from))} to ${fullDay.format(Date.parse(period.to) - 1)}`,
+  );
   // Core's summary answers whatever the program's state, with zeros when nothing happened. The
   // budget read answers 404 when there is no *active* program: none yet, a paused one, or one
   // without a budget. So it only explains an empty period, and never hides figures that exist.

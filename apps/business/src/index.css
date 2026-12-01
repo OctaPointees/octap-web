@@ -3,7 +3,7 @@
 @import '@octap/shared/styles/index.css';
 
 @theme {
-  --font-sans: 'Manrope', 'Host Grotesk', 'Google Sans';
+  --font-sans: 'Host Grotesk', 'Manrope', 'Google Sans';
   --font-mono: 'Space Mono';
 }
 
