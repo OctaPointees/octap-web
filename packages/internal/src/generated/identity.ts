@@ -8,44 +8,29 @@ export class IdentityApi extends ApiGroup {
   constructor(http: HttpClient) {
     super(http);
   }
-  /** Sends a POST request to /v1/identity/google-login. */
-  googleLogin(
-    input: OpenApi.IdentityGoogleLoginInput,
-  ): Promise<OctapResponse<OpenApi.IdentityGoogleLoginResponse>> {
-    return this.request<OpenApi.IdentityGoogleLoginResponse>({
-      method: 'post',
-      url: `/v1/identity/google-login`,
-      data: input,
-    });
-  }
-  /** Sends a POST request to /v1/identity/organizations/{organizationId}/enroll. */
-  enroll(input: {
+  /** Sends a GET request to /v1/identity/sign-in. */
+  page(input: {
     organizationId: string;
-    body: OpenApi.IdentityEnrollInput;
-  }): Promise<OctapResponse<OpenApi.IdentityEnrollResponse>> {
-    return this.request<OpenApi.IdentityEnrollResponse>({
-      method: 'post',
-      url: `/v1/identity/organizations/${encodeURIComponent(input.organizationId)}/enroll`,
-      data: input.body,
+    origin: string;
+    ephemeralPublicKey: string;
+  }): Promise<OctapResponse<OpenApi.IdentityPageResponse>> {
+    return this.request<OpenApi.IdentityPageResponse>({
+      method: 'get',
+      url: `/v1/identity/sign-in`,
+      params: {
+        organizationId: input.organizationId,
+        origin: input.origin,
+        ephemeralPublicKey: input.ephemeralPublicKey,
+      },
     });
   }
-  /** Sends a POST request to /v1/identity/zklogin/nonce. */
-  createNonce(
-    input: OpenApi.IdentityCreateNonceInput,
-  ): Promise<OctapResponse<OpenApi.IdentityCreateNonceResponse>> {
-    return this.request<OpenApi.IdentityCreateNonceResponse>({
+  /** Sends a POST request to /v1/identity/sign-in/complete. */
+  complete(
+    input: OpenApi.IdentityCompleteInput,
+  ): Promise<OctapResponse<OpenApi.IdentityCompleteResponse>> {
+    return this.request<OpenApi.IdentityCompleteResponse>({
       method: 'post',
-      url: `/v1/identity/zklogin/nonce`,
-      data: input,
-    });
-  }
-  /** Sends a POST request to /v1/identity/zklogin/proof. */
-  createProof(
-    input: OpenApi.IdentityCreateProofInput,
-  ): Promise<OctapResponse<OpenApi.IdentityCreateProofResponse>> {
-    return this.request<OpenApi.IdentityCreateProofResponse>({
-      method: 'post',
-      url: `/v1/identity/zklogin/proof`,
+      url: `/v1/identity/sign-in/complete`,
       data: input,
     });
   }
