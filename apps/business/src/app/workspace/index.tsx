@@ -31,6 +31,7 @@ import { organizationPath, type OrganizationPage } from '@/app/organization/util
 import { useRewardsNeedingMe } from '@/app/rewards/hooks/useRewards';
 import { useLiveUpdates } from '@/app/live/useLiveUpdates';
 import { AssistantPanel } from '@/app/assistant/AssistantPanel';
+import { NotificationBell } from '@/components/layout/NotificationBell';
 import { FOCUS_PAGES, useFocus } from './focus';
 import { FocusToggle } from './FocusToggle';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
@@ -81,6 +82,7 @@ export default function WorkspaceLayout() {
         useSearch={noSearch}
         searchPlaceholder="Search pages…"
         statusBar={<WorkspaceStatusBar />}
+        toolbarActions={<NotificationBell />}
       />
       {/* Here, not in a page, so moving between pages keeps the conversation going. */}
       <AssistantPanel />
