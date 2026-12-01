@@ -19,6 +19,8 @@ export type NavOption = {
   icon: Icon;
   /** Count badge, e.g. items awaiting review. */
   badge?: number;
+  /** A dot on the icon, such as unread notifications. */
+  dot?: boolean;
   end?: boolean;
 };
 
@@ -40,15 +42,28 @@ export function TopBarNavigation(props: Props) {
           const Icon = opt.icon ?? Square;
 
           return (
-            <NavLink to={opt.path} className="flex-1 h-full max-w-60">
+            <NavLink key={opt.path} to={opt.path} className="flex-1 h-full max-w-60">
               {({ isActive }) => (
                 <span
                   className={cn(NAV_CLSS.nav, {
                     'btn-primary btn-active': isActive,
                   })}
                 >
-                  <Icon size="2em" weight={isActive ? 'fill' : 'bold'} />
+                  <span className="relative inline-flex">
+                    <Icon size="2em" weight={isActive ? 'fill' : 'bold'} />
+                    {opt.dot && (
+                      <span
+                        aria-hidden
+                        className="absolute top-0 left-0 size-2.5 rounded-full bg-primary ring-2 ring-base-100"
+                      />
+                    )}
+                  </span>
                   <span className="flex-1">{opt.label}</span>
+                  {!!opt.badge && (
+                    <span className="badge badge-error badge-sm">
+                      {opt.badge > 99 ? '99+' : opt.badge}
+                    </span>
+                  )}
                 </span>
               )}
             </NavLink>
