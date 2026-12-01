@@ -43,6 +43,30 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/platform/licenses. */
+  listLicenses(input: {
+    state?: 'ACTIVE' | 'EXPIRED' | 'GRACE' | 'NONE';
+    tier?: 'ENTERPRISE' | 'GROWTH' | 'STARTER' | 'TRIAL';
+    expiresWithinDays?: number;
+    minUsagePercent?: number;
+    sort?: 'daysLeft' | 'usage';
+    limit?: number;
+    offset?: number;
+  }): Promise<OctapResponse<OpenApi.PlatformLicensesListResponse>> {
+    return this.request<OpenApi.PlatformLicensesListResponse>({
+      method: 'get',
+      url: `/v1/platform/licenses`,
+      params: {
+        state: input.state,
+        tier: input.tier,
+        expiresWithinDays: input.expiresWithinDays,
+        minUsagePercent: input.minUsagePercent,
+        sort: input.sort,
+        limit: input.limit,
+        offset: input.offset,
+      },
+    });
+  }
   /** Sends a GET request to /v1/platform/organizations/{organizationId}/license. */
   readOrganizationLicense(input: {
     organizationId: string;
@@ -61,6 +85,15 @@ export class PlatformApi extends ApiGroup {
       method: 'post',
       url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/license`,
       data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/license/history. */
+  history(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformOrganizationLicenseHistoryResponse>> {
+    return this.request<OpenApi.PlatformOrganizationLicenseHistoryResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/license/history`,
     });
   }
   /** Sends a GET request to /v1/platform/payment-transfers. */
@@ -422,10 +455,10 @@ export class PlatformApi extends ApiGroup {
   requestLogTail(input: {
     organizationId?: string;
     cursor?: string;
+    method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
     credentialId?: string;
     category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
-    method?: string;
     route?: string;
   }): Promise<OctapResponse<OpenApi.PlatformObservabilityRequestLogTailResponse>> {
     return this.request<OpenApi.PlatformObservabilityRequestLogTailResponse>({
@@ -434,10 +467,10 @@ export class PlatformApi extends ApiGroup {
       params: {
         organizationId: input.organizationId,
         cursor: input.cursor,
+        method: input.method,
         status: input.status,
         credentialId: input.credentialId,
         category: input.category,
-        method: input.method,
         route: input.route,
       },
     });

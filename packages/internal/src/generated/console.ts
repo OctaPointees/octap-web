@@ -960,10 +960,10 @@ export class ConsoleApi extends ApiGroup {
   tail(input: {
     organizationId: string;
     cursor?: string;
+    method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
     credentialId?: string;
     category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
-    method?: string;
     route?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleRequestLogsTailResponse>> {
     return this.request<OpenApi.ConsoleRequestLogsTailResponse>({
@@ -971,10 +971,10 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/request-logs/tail`,
       params: {
         cursor: input.cursor,
+        method: input.method,
         status: input.status,
         credentialId: input.credentialId,
         category: input.category,
-        method: input.method,
         route: input.route,
       },
     });
@@ -1261,6 +1261,26 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOrganizationsSettingsResponse>({
       method: 'patch',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/settings`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/sign-in-origins. */
+  signInOrigins(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsSignInOriginsResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsSignInOriginsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sign-in-origins`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/sign-in-origins. */
+  setSignInOrigins(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleOrganizationsSetSignInOriginsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsSetSignInOriginsResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsSetSignInOriginsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sign-in-origins`,
       data: input.body,
     });
   }

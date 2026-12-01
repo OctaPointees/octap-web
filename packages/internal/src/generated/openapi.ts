@@ -730,6 +730,14 @@ export interface ConsoleOrganizationsRevokeResponse {
   revoked: boolean;
 }
 
+export interface ConsoleOrganizationsSetSignInOriginsInput {
+  origins: Array<string>;
+}
+
+export interface ConsoleOrganizationsSetSignInOriginsResponse {
+  origins: Array<string>;
+}
+
 export interface ConsoleOrganizationsSettingsInput {
   voucherApprovalRequired?: boolean;
   timeZone?: string;
@@ -738,6 +746,10 @@ export interface ConsoleOrganizationsSettingsInput {
 
 export interface ConsoleOrganizationsSettingsResponse {
   updated: boolean;
+}
+
+export interface ConsoleOrganizationsSignInOriginsResponse {
+  origins: Array<string>;
 }
 
 export interface ConsoleOrganizationsStaffAccessInput {
@@ -868,10 +880,10 @@ export interface ConsoleRequestLogsSummaryResponse {
 
 export interface ConsoleRequestLogsTailParams {
   cursor?: string;
+  method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
   credentialId?: string;
   category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
-  method?: string;
   route?: string;
 }
 
@@ -1278,56 +1290,32 @@ export interface HealthCheckResponse {
 
 export type HealthStatus = 'degraded' | 'down' | 'ok';
 
-export interface IdentityCreateNonceInput {
+export interface IdentityCompleteInput {
+  requestId: string;
+  credential: string;
+}
+
+export interface IdentityCompleteResponse {
+  customerToken: string;
+  user: {
+    endUserId: string;
+    memberId: string;
+    suiAddress: string;
+  };
+  signer: {
+    proof: ZkLoginProofInputs;
+    maxEpoch: number;
+    expiresAt: number;
+  };
+}
+
+export interface IdentityPageParams {
+  organizationId: string;
+  origin: string;
   ephemeralPublicKey: string;
-  additionalEpochs?: number;
 }
 
-export interface IdentityCreateNonceResponse {
-  nonce: string;
-  randomness: string;
-  epoch: number;
-  maxEpoch: number;
-  estimatedExpiration: number;
-}
-
-export interface IdentityCreateProofInput {
-  idToken: string;
-  ephemeralPublicKey: string;
-  randomness: string;
-  maxEpoch: number;
-}
-
-export interface IdentityCreateProofResponse {
-  proofPoints: a_Iterable_string_length_number_b_Iterable_Iterable_string_length_number_length_number_c_Iterable_string_length_number;
-  issBase64Details: value_string_indexMod4_number;
-  headerBase64: string;
-  addressSeed: string;
-}
-
-export interface IdentityEnrollInput {
-  idToken: string;
-}
-
-export interface IdentityEnrollResponse {
-  organizationEndUserId: string;
-  endUserId: string;
-  isNewEnrollment: boolean;
-}
-
-export interface IdentityGoogleLoginInput {
-  idToken: string;
-}
-
-export interface IdentityGoogleLoginResponse {
-  endUserId: string;
-  suiAddress: string;
-  isNewUser: boolean;
-}
-
-export type Iterable_Iterable_string_length_number = Record<string, unknown>;
-
-export type Iterable_string = Record<string, unknown>;
+export type IdentityPageResponse = string;
 
 export interface LicenseReadResponse {
   organizationId: string;
@@ -1511,6 +1499,7 @@ export type OrganizationEventType =
   | 'credits.reversed'
   | 'license.activated'
   | 'license.expiry_notice'
+  | 'license.limit_refused'
   | 'license.payment_needs_attention'
   | 'license.renewed'
   | 'license.upgraded'
@@ -1689,6 +1678,25 @@ export interface PlatformLicensePlansUpdateInput {
 
 export type PlatformLicensePlansUpdateResponse = LicensePlanDto;
 
+export type PlatformLicenseState = 'ACTIVE' | 'EXPIRED' | 'GRACE' | 'NONE';
+
+export interface PlatformLicensesListParams {
+  state?: 'ACTIVE' | 'EXPIRED' | 'GRACE' | 'NONE';
+  tier?: 'ENTERPRISE' | 'GROWTH' | 'STARTER' | 'TRIAL';
+  expiresWithinDays?: number;
+  minUsagePercent?: number;
+  sort?: 'daysLeft' | 'usage';
+  limit?: number;
+  offset?: number;
+}
+
+export interface PlatformLicensesListResponse {
+  items: Array<PlatformLicenseListItem>;
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 export interface PlatformNotificationsListParams {
   organizationId?: string;
   severity?: 'ACTION' | 'INFO' | 'WARNING';
@@ -1863,10 +1871,10 @@ export interface PlatformObservabilityRequestLogSummaryResponse {
 export interface PlatformObservabilityRequestLogTailParams {
   organizationId?: string;
   cursor?: string;
+  method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
   credentialId?: string;
   category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
-  method?: string;
   route?: string;
 }
 
@@ -1895,6 +1903,11 @@ export interface PlatformObservabilityRequestLogTimeseriesResponse {
 }
 
 export type PlatformObservabilityRequestLogResponse = RequestLogDetail & PlatformOrganizationRef;
+
+export interface PlatformOrganizationLicenseHistoryResponse {
+  organizationId: string;
+  licenses: Array<LicenseHistoryEntry>;
+}
 
 export interface PlatformOrganizationLicenseReadResponse {
   organizationId: string;
@@ -2691,6 +2704,20 @@ export interface IdentityChangePayload {
   nationalId?: string;
 }
 
+export interface ZkLoginProofInputs {
+  proofPoints: {
+    a: Array<string>;
+    b: Array<Array<string>>;
+    c: Array<string>;
+  };
+  issBase64Details: {
+    value: string;
+    indexMod4: number;
+  };
+  headerBase64: string;
+  addressSeed: string;
+}
+
 export interface LicenseDto {
   id: string;
   organizationId: string;
@@ -2713,6 +2740,36 @@ export interface LicenseEntitlements {
 
 export type LicenseFeature =
   'assistant' | 'mcp' | 'sandbox' | 'voucher.approval' | 'voucher.batches' | 'webhooks';
+
+export interface LicenseHistoryEntry {
+  id: string;
+  planId: string;
+  tier: LicenseTier;
+  planName: string;
+  source: LicenseSource;
+  entitlements: LicenseEntitlements;
+  startsAt: string;
+  endsAt: string;
+  state: LicenseState;
+  replacedByLicenseId: null | string;
+  months: Array<LicenseHistoryMonth>;
+}
+
+export interface LicenseHistoryMonth {
+  periodStart: string;
+  periodEnd: string;
+  transactions: number;
+  warned80At: null | string;
+  warned100At: null | string;
+  refused: LicenseRefusalCounts;
+  lastRefusedAt: null | string;
+}
+
+export interface LicenseLimitUsage {
+  used: number;
+  allowed: null | number;
+  percent: null | number;
+}
 
 export interface LicenseLimits {
   transactionsMonthly: null | number;
@@ -2751,6 +2808,11 @@ export interface LicensePlanDto {
   active: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface LicenseRefusalCounts {
+  transactions: number;
+  resources: number;
 }
 
 export interface LicenseUsage {
@@ -2794,6 +2856,37 @@ export interface PaymentTransferDto {
   refundedVnd: number;
   receivedAt: string;
   processedAt: null | string;
+}
+
+export interface PlatformLicenseListItem {
+  organizationId: string;
+  organizationName: string;
+  license: PlatformLicenseSummary | null;
+  state: PlatformLicenseState;
+  periodStart: null | string;
+  periodEnd: null | string;
+  usage: PlatformLicenseUsage;
+  usagePercent: null | number;
+  refusedThisMonth: LicenseRefusalCounts;
+}
+
+export interface PlatformLicenseSummary {
+  id: string;
+  planId: string;
+  tier: LicenseTier;
+  planName: string;
+  source: LicenseSource;
+  startsAt: string;
+  endsAt: string;
+  graceEndsAt: string;
+  daysLeft: number;
+}
+
+export interface PlatformLicenseUsage {
+  transactionsMonthly: LicenseLimitUsage;
+  members: LicenseLimitUsage;
+  apiKeys: LicenseLimitUsage;
+  teamMembers: LicenseLimitUsage;
 }
 
 export interface CreditBalanceSnapshot {
@@ -3304,23 +3397,6 @@ export interface VoucherRefundPolicySnapshot {
   allowRedeemed: boolean;
   restockUnused: boolean;
   refundWindowDays: null | number;
-}
-
-export interface a_Iterable_string_length_number_b_Iterable_Iterable_string_length_number_length_number_c_Iterable_string_length_number {
-  a: Iterable_string & {
-    length: number;
-  };
-  b: Iterable_Iterable_string_length_number & {
-    length: number;
-  };
-  c: Iterable_string & {
-    length: number;
-  };
-}
-
-export interface value_string_indexMod4_number {
-  value: string;
-  indexMod4: number;
 }
 
 export interface ErrorResponse {

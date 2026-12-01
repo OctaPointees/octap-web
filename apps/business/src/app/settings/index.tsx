@@ -10,6 +10,7 @@ import {
   OrganizationIdentityForm,
   VoucherApprovalForm,
 } from './components/SettingsForms';
+import { SignInOriginsSection } from './components/SignInOriginsForm';
 
 /** One settings topic: its title and explanation on the left, its card on the right. */
 function SettingsSection({
@@ -40,12 +41,25 @@ function SettingsSection({
 
 /**
  * The organization's settings. Every member can read them; only the Owner can change them, as
- * Core allows, so anyone else gets the same sections read-only.
+ * Core allows, so a Business Developer gets the same sections read-only. The exception is the
+ * sign-in origins, which both can change.
  */
 export default function SettingsPage() {
-  const { organization, owner, revision } = useOrganization();
-  // A save reloads the organization; the forms start again from what Core now has.
-  const key = `${organization.id}-${revision}`;
+  const { organization, owner } = useOrganization();
+  // Each form starts again only when what it shows changes in Core, so saving one form (which
+  // reloads the organization) never drops what someone is typing in another.
+  const keys = {
+    general: `${organization.id}-${organization.name}`,
+    identity: [
+      organization.id,
+      organization.organizationType,
+      organization.legalName,
+      organization.taxId,
+      organization.representativeName,
+      organization.nationalIdLast4,
+    ].join('-'),
+    approval: `${organization.id}-${organization.voucherApprovalRequired}`,
+  };
   const readOnly = !owner;
   // A link to a section, such as #loyalty-program, lands on it once the page is drawn.
   const { hash } = useLocation();
@@ -59,14 +73,15 @@ export default function SettingsPage() {
         title="Organization settings"
         description={
           owner
-            ? "Your organization's name, loyalty program, legal identity, voucher approval and refund rules."
-            : "Your organization's name and the legal identity OctaP holds for it."
+            ? "Your organization's name, loyalty program, legal identity, voucher approval, sign-in origins and refund rules."
+            : "Your organization's name, the legal identity OctaP holds for it, and the sites customers sign in from."
         }
       />
       {readOnly && (
         <p role="note" className="mb-6 flex items-start gap-2 text-sm opacity-75">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          You can view these settings. Only the organization's Owner can change them.
+          You can change the sign-in origins. Only the organization's Owner can change the other
+          settings.
         </p>
       )}
       <div className="flex flex-col gap-10">
@@ -74,7 +89,11 @@ export default function SettingsPage() {
           title="General"
           description="How the organization appears in OctaP. The name saves straight away."
         >
-          <OrganizationGeneralForm key={key} organization={organization} readOnly={readOnly} />
+          <OrganizationGeneralForm
+            key={keys.general}
+            organization={organization}
+            readOnly={readOnly}
+          />
         </SettingsSection>
         <SettingsSection
           id="loyalty-program"
@@ -87,13 +106,28 @@ export default function SettingsPage() {
           title="Legal identity"
           description="Who the organization is legally. A System Admin approves every change."
         >
-          <OrganizationIdentityForm key={key} organization={organization} readOnly={readOnly} />
+          <OrganizationIdentityForm
+            key={keys.identity}
+            organization={organization}
+            readOnly={readOnly}
+          />
         </SettingsSection>
         <SettingsSection
           title="Voucher approval"
           description="Whether vouchers a Developer creates wait for the Owner before members can claim them. Owners always activate their own."
         >
-          <VoucherApprovalForm key={key} organization={organization} readOnly={readOnly} />
+          <VoucherApprovalForm
+            key={keys.approval}
+            organization={organization}
+            readOnly={readOnly}
+          />
+        </SettingsSection>
+        <SettingsSection
+          id="sign-in-origins"
+          title="Sign-in origins"
+          description="The sites where your customers can sign in with OctaP, such as your online store."
+        >
+          <SignInOriginsSection />
         </SettingsSection>
         {/* Core answers 403 to anyone else, reads included, so it has no read-only view. */}
         {owner && (
