@@ -1,6 +1,18 @@
 /** Types generated from the OctaP OpenAPI document. */
 export type ApiCredentialEnvironment = 'LIVE' | 'SANDBOX';
 
+export type AssistantPageName =
+  | 'api-keys'
+  | 'campaigns'
+  | 'dashboard'
+  | 'insights'
+  | 'members'
+  | 'settings'
+  | 'team'
+  | 'transactions'
+  | 'vouchers'
+  | 'webhooks';
+
 export type AuditActorType = 'CREDENTIAL' | 'SYSTEM' | 'USER';
 
 export type BalanceReconciliationStatus = 'MATCH' | 'MISMATCH' | 'PENDING' | 'UNAVAILABLE';
@@ -15,6 +27,101 @@ export interface CampaignsListParams {
 
 export type CampaignsListResponse = Array<CampaignDto>;
 
+export interface ConsoleAnalyticsCampaignsParams {
+  from?: string;
+  to?: string;
+}
+
+export interface ConsoleAnalyticsCampaignsResponse {
+  from: string;
+  to: string;
+  items: Array<CampaignPerformanceRow>;
+}
+
+export interface ConsoleAnalyticsMemberActivityParams {
+  from?: string;
+  to?: string;
+}
+
+export interface ConsoleAnalyticsMemberActivityResponse {
+  memberId: string;
+  from: string;
+  to: string;
+  points: ProgramCirculation;
+  lifetime: ProgramCirculation;
+  transactions: {
+    earns: number;
+    redemptions: number;
+  };
+  firstActivityAt: null | string;
+  lastActivityAt: null | string;
+  vouchers: {
+    held: number;
+    usedInWindow: number;
+  };
+}
+
+export interface ConsoleAnalyticsMemberSegmentParams {
+  segment: MemberSegment;
+  from?: string;
+  to?: string;
+  page?: string;
+  limit?: string;
+}
+
+export interface ConsoleAnalyticsMemberSegmentResponse {
+  from: string;
+  to: string;
+  segment: MemberSegment;
+  items: Array<InsightMember>;
+  page: number;
+  limit: number;
+  total: number;
+}
+
+export type ConsoleAnalyticsMembersParams = Record<string, unknown>;
+
+export type ConsoleAnalyticsMembersResponse = MemberSegments;
+
+export interface ConsoleAnalyticsProgramInsightsParams {
+  from?: string;
+  to?: string;
+}
+
+export interface ConsoleAnalyticsProgramInsightsResponse {
+  from: string;
+  to: string;
+  previous: {
+    from: string;
+    to: string;
+  };
+  circulation: {
+    current: ProgramCirculation;
+    previous: ProgramCirculation;
+  };
+  activeMembers: {
+    current: number;
+    previous: number;
+  };
+  vouchers: {
+    current: VoucherPerformance;
+    previous: VoucherPerformance;
+  };
+  budget: {
+    remaining: number;
+    capacity: number;
+    earnedPerDay: number;
+    daysLeft: null | number;
+  } | null;
+  expiringSoon: {
+    days: number;
+    vouchers: number;
+  };
+  segments: MemberSegments;
+  topVouchers: Array<VoucherPerformanceRow>;
+  signals: Array<ProgramSignal>;
+}
+
 export interface ConsoleAnalyticsSummaryParams {
   from?: string;
   to?: string;
@@ -27,6 +134,33 @@ export interface ConsoleAnalyticsSummaryResponse {
   engagement: ProgramEngagement;
   vouchers: VoucherPerformance;
   dailyTrend: Array<ProgramAnalyticsDay>;
+}
+
+export interface ConsoleAnalyticsTopMembersParams {
+  metric?: 'balance' | 'earned' | 'redeemed' | 'transactions';
+  from?: string;
+  to?: string;
+  limit?: string;
+}
+
+export interface ConsoleAnalyticsTopMembersResponse {
+  from: string;
+  to: string;
+  metric: TopMembersMetric;
+  items: Array<TopMember>;
+}
+
+export interface ConsoleAnalyticsVouchersParams {
+  campaignId?: string;
+  limit?: number;
+  from?: string;
+  to?: string;
+}
+
+export interface ConsoleAnalyticsVouchersResponse {
+  from: string;
+  to: string;
+  items: Array<VoucherPerformanceRow>;
 }
 
 export interface ConsoleApiCredentialsIssueInput {
@@ -62,6 +196,9 @@ export interface ConsoleApiCredentialsRevokeResponse {
 export interface ConsoleAssistantMessageInput {
   message: string;
   history?: Array<AssistantTurn>;
+  timeZone?: string;
+  chatId?: string;
+  page?: AssistantPage;
 }
 
 export interface ConsoleAuditLogListParams {
@@ -254,6 +391,32 @@ export interface ConsoleEvidenceVerificationResponse {
   computedAt: string;
 }
 
+export interface ConsoleExportsCreateExportLinkInput {
+  dataset: ExportDataset;
+  from?: string;
+  to?: string;
+  type?: string;
+  status?: string;
+  memberId?: string;
+  action?: string;
+}
+
+export interface ConsoleExportsCreateExportLinkResponse {
+  dataset: ExportDataset;
+  url: string;
+  expiresAt: string;
+  rows: number;
+}
+
+export interface ConsoleExportsDownloadExportParams {
+  from?: string;
+  to?: string;
+  type?: string;
+  status?: string;
+  memberId?: string;
+  action?: string;
+}
+
 export interface ConsoleIdentityLoginInput {
   idToken: string;
 }
@@ -343,6 +506,84 @@ export interface ConsoleLedgerTransactionsResponse {
   nextCursor: null | string;
 }
 
+export interface ConsoleLicenseReadResponse {
+  organizationId: string;
+  license: LicenseDto | null;
+  usage: LicenseUsage | null;
+}
+
+export type ConsoleLicenseOrdersCancelResponse = LicenseOrderDto;
+
+export type ConsoleLicenseOrdersGetResponse = LicenseOrderDto;
+
+export type ConsoleLicenseOrdersListResponse = Array<LicenseOrderDto>;
+
+export interface ConsoleLicenseOrdersPlaceInput {
+  planId: string;
+  termMonths: number;
+}
+
+export interface ConsoleLicenseOrdersPlaceResponse {
+  id: string;
+  organizationId: string;
+  planId: string;
+  tier: LicenseTier;
+  planName: string;
+  termMonths: number;
+  amountVnd: number;
+  paymentCode: string;
+  state: LicenseOrderState;
+  qrUrl: string;
+  bankAccount: string;
+  bankCode: string;
+  expiresAt: string;
+  paidAt: null | string;
+  createdAt: string;
+}
+
+export type ConsoleLicensePlansListResponse = Array<LicensePlanDto>;
+
+export interface ConsoleMcpConfirmationsPrepareInput {
+  method: 'DELETE' | 'PATCH' | 'POST' | 'PUT';
+  path: string;
+  body?: Record_string_unknown;
+  summary: string;
+}
+
+export interface ConsoleMcpConfirmationsPrepareResponse {
+  confirmationId: string;
+  method: 'DELETE' | 'PATCH' | 'POST' | 'PUT';
+  path: string;
+  body: Record_string_unknown;
+  summary: string;
+  expiresAt: string;
+}
+
+export interface ConsoleMcpConfirmationsReadResponse {
+  confirmationId: string;
+  method: 'DELETE' | 'PATCH' | 'POST' | 'PUT';
+  path: string;
+  body: Record_string_unknown;
+  summary: string;
+  expiresAt: string;
+}
+
+export interface ConsoleMcpConnectionsListParams {
+  organizationId?: string;
+}
+
+export interface ConsoleMcpConnectionsListResponse {
+  items: Array<McpConnection>;
+}
+
+export interface ConsoleMcpConnectionsSignOutAllResponse {
+  signedOut: number;
+}
+
+export interface ConsoleMcpConnectionsSignOutResponse {
+  signedOut: number;
+}
+
 export interface ConsoleMcpTokenTokenResponse {
   active: boolean;
   clientId: string;
@@ -352,6 +593,51 @@ export interface ConsoleMcpTokenTokenResponse {
   persona: OrganizationPersona;
   resource: string;
   expiresAt: number;
+}
+
+export interface ConsoleMcpToolCallsListParams {
+  limit?: number;
+  cursor?: string;
+  from?: string;
+  to?: string;
+  userId?: string;
+  tool?: string;
+  outcome?: 'DENIED' | 'ERROR' | 'SUCCESS';
+}
+
+export interface ConsoleMcpToolCallsListResponse {
+  items: Array<McpToolCallEntry>;
+  nextCursor: null | string;
+}
+
+export interface ConsoleNotificationsListParams {
+  beforeSequence?: number;
+  limit?: number;
+  earlier?: boolean;
+}
+
+export interface ConsoleNotificationsListResponse {
+  items: Array<Notification>;
+  nextBeforeSequence: null | number;
+  hasEarlier: boolean;
+}
+
+export interface ConsoleNotificationsMarkReadInput {
+  upToSequence: number;
+}
+
+export interface ConsoleNotificationsMarkReadResponse {
+  lastReadSequence: number;
+}
+
+export interface ConsoleNotificationsOpenItemsResponse {
+  items: Array<OpenItem>;
+}
+
+export interface ConsoleNotificationsSummaryResponse {
+  unread: number;
+  openItems: OpenItemCounts;
+  lastReadSequence: number;
 }
 
 export interface ConsoleOrganizationsAcceptResponse {
@@ -427,6 +713,8 @@ export interface ConsoleOrganizationsOrganizationResponse {
   representativeName: null | string;
   logoUrl: null | string;
   voucherApprovalRequired: boolean;
+  timeZone: string;
+  currency: string;
 }
 
 export interface ConsoleOrganizationsProfileInput {
@@ -443,7 +731,9 @@ export interface ConsoleOrganizationsRevokeResponse {
 }
 
 export interface ConsoleOrganizationsSettingsInput {
-  voucherApprovalRequired: boolean;
+  voucherApprovalRequired?: boolean;
+  timeZone?: string;
+  currency?: string;
 }
 
 export interface ConsoleOrganizationsSettingsResponse {
@@ -960,6 +1250,13 @@ export type EvidenceArchiveStatus = 'ARCHIVED' | 'DISABLED' | 'PENDING' | 'SKIPP
 
 export type EvidencePeriodStatus = 'SEALED' | 'SEALING';
 
+export type Exclude = 'EXPIRED' | 'GRACE';
+
+export type ExportDataset =
+  'audit-log' | 'members' | 'program-report' | 'transactions' | 'vouchers';
+
+export type Extract = 'MATCHED' | 'UNMATCHED';
+
 export type GovernanceRequestStatus = 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
 
 export type GovernanceRequestType =
@@ -1032,6 +1329,20 @@ export type Iterable_Iterable_string_length_number = Record<string, unknown>;
 
 export type Iterable_string = Record<string, unknown>;
 
+export interface LicenseReadResponse {
+  organizationId: string;
+  license: LicenseDto | null;
+  usage: LicenseUsage | null;
+}
+
+export type LicenseOrderState = 'CANCELED' | 'EXPIRED' | 'PAID' | 'PENDING';
+
+export type LicenseSource = 'ADMIN' | 'MIGRATION' | 'PURCHASE' | 'TRIAL';
+
+export type LicenseState = 'ACTIVE' | 'EXPIRED' | 'GRACE';
+
+export type LicenseTier = 'ENTERPRISE' | 'GROWTH' | 'STARTER' | 'TRIAL';
+
 export type LoyaltyTxStatus = 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
 
 export type LoyaltyTxType = 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
@@ -1052,6 +1363,7 @@ export type McpOAuthAuthorizeResponse = string;
 export interface McpOAuthGoogleInput {
   requestId?: string;
   credential?: string;
+  allowWrite?: boolean;
 }
 
 export type McpOAuthGoogleResponse =
@@ -1122,6 +1434,10 @@ export interface McpOAuthTokenResponse {
   scope: string;
 }
 
+export type McpToolCallOutcome = 'DENIED' | 'ERROR' | 'SUCCESS';
+
+export type MemberSegment = 'inactive' | 'never_redeemed' | 'new';
+
 export interface MembersDetailResponse {
   balance: CreditBalanceSnapshot;
   joinedAt: string;
@@ -1182,6 +1498,41 @@ export interface MembersTransactionsResponse {
 
 export type MembersVouchersResponse = Array<VoucherOwnershipDto>;
 
+export type NotificationSeverity = 'ACTION' | 'INFO' | 'WARNING';
+
+export type OrganizationEventType =
+  | 'budget.low'
+  | 'budget.top_up.failed'
+  | 'budget.topped_up'
+  | 'credits.earn.confirmed'
+  | 'credits.earn.failed'
+  | 'credits.earned'
+  | 'credits.redemption.confirmed'
+  | 'credits.reversed'
+  | 'license.activated'
+  | 'license.expiry_notice'
+  | 'license.payment_needs_attention'
+  | 'license.renewed'
+  | 'license.upgraded'
+  | 'license.usage_threshold'
+  | 'organization.change_request.decided'
+  | 'program.earn_rate.changed'
+  | 'program.earn_rate.failed'
+  | 'program.provision.failed'
+  | 'program.provisioned'
+  | 'voucher.activated'
+  | 'voucher.archived'
+  | 'voucher.created'
+  | 'voucher.expired'
+  | 'voucher.granted'
+  | 'voucher.member_expired'
+  | 'voucher.paused'
+  | 'voucher.publish.failed'
+  | 'voucher.redeemed'
+  | 'voucher.returned'
+  | 'voucher.submitted'
+  | 'webhook.test';
+
 export type OrganizationPersona = 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
 
 export interface OrganizationResolutionResolveResponse {
@@ -1191,6 +1542,12 @@ export interface OrganizationResolutionResolveResponse {
 }
 
 export type OrganizationType = 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
+
+export type PaymentTransferAction = 'IGNORE' | 'PAY' | 'REFUND';
+
+export type PaymentTransferSource = 'RECONCILE' | 'WEBHOOK';
+
+export type PaymentTransferStatus = 'IGNORED' | 'MATCHED' | 'RECEIVED' | 'REFUNDED' | 'UNMATCHED';
 
 export interface PlatformChangeRequestsApproveInput {
   reason: string;
@@ -1303,6 +1660,74 @@ export interface PlatformIssuanceBudgetReadResponse {
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
   observedAt: string;
+}
+
+export interface PlatformLicensePlansCreateInput {
+  tier: LicenseTier;
+  name: string;
+  monthlyPriceVnd: number;
+  termMonthsAllowed?: Array<number>;
+  durationDays?: null | number;
+  entitlements: LicenseEntitlements;
+  purchasable?: boolean;
+  active?: boolean;
+}
+
+export type PlatformLicensePlansCreateResponse = LicensePlanDto;
+
+export type PlatformLicensePlansListResponse = Array<LicensePlanDto>;
+
+export interface PlatformLicensePlansUpdateInput {
+  name?: string;
+  monthlyPriceVnd?: number;
+  termMonthsAllowed?: Array<number>;
+  durationDays?: null | number;
+  entitlements?: LicenseEntitlements;
+  purchasable?: boolean;
+  active?: boolean;
+}
+
+export type PlatformLicensePlansUpdateResponse = LicensePlanDto;
+
+export interface PlatformNotificationsListParams {
+  organizationId?: string;
+  severity?: 'ACTION' | 'INFO' | 'WARNING';
+  beforeSequence?: number;
+  limit?: number;
+  earlier?: boolean;
+}
+
+export interface PlatformNotificationsListResponse {
+  items: Array<Notification>;
+  nextBeforeSequence: null | number;
+  hasEarlier: boolean;
+}
+
+export interface PlatformNotificationsMarkReadInput {
+  upToSequence: number;
+}
+
+export interface PlatformNotificationsMarkReadResponse {
+  lastReadSequence: number;
+}
+
+export interface PlatformNotificationsOpenItemsParams {
+  organizationId?: string;
+}
+
+export interface PlatformNotificationsOpenItemsResponse {
+  groups: Array<PlatformOpenItemGroup>;
+}
+
+export interface PlatformNotificationsSummaryResponse {
+  organizations: Array<{
+    organizationId: null | string;
+    organizationName: null | string;
+    openItems: number;
+  }>;
+  unread: number;
+  openItems: OpenItemCounts;
+  lastReadSequence: number;
 }
 
 export interface PlatformObservabilityOrganizationAuditLogParams {
@@ -1471,6 +1896,23 @@ export interface PlatformObservabilityRequestLogTimeseriesResponse {
 
 export type PlatformObservabilityRequestLogResponse = RequestLogDetail & PlatformOrganizationRef;
 
+export interface PlatformOrganizationLicenseReadResponse {
+  organizationId: string;
+  license: LicenseDto | null;
+  usage: LicenseUsage | null;
+}
+
+export interface PlatformOrganizationLicenseRenewInput {
+  planId: string;
+  months: number;
+}
+
+export interface PlatformOrganizationLicenseRenewResponse {
+  organizationId: string;
+  license: LicenseDto | null;
+  usage: LicenseUsage | null;
+}
+
 export interface PlatformOrganizationOwnersBootstrapInput {
   systemUserId: string;
 }
@@ -1594,6 +2036,140 @@ export type PlatformOrganizationsOwnersResponse = Array<{
   email: string;
   fullName: string;
 }>;
+
+export interface PlatformPaymentTransfersGetResponse {
+  raw: Record_string_unknown;
+  actions: Array<PaymentTransferActionDto>;
+  id: string;
+  source: PaymentTransferSource;
+  sepayId: null | number;
+  sepayTransactionId: null | string;
+  gateway: string;
+  accountNumber: string;
+  transferType: 'in' | 'out';
+  amountVnd: number;
+  code: null | string;
+  content: string;
+  referenceCode: null | string;
+  transactionAt: string;
+  status: PaymentTransferStatus;
+  reason: null | string;
+  organizationId: null | string;
+  orderId: null | string;
+  overpaidVnd: number;
+  refundedVnd: number;
+  receivedAt: string;
+  processedAt: null | string;
+}
+
+export interface PlatformPaymentTransfersIgnoreInput {
+  reason: string;
+}
+
+export interface PlatformPaymentTransfersIgnoreResponse {
+  raw: Record_string_unknown;
+  actions: Array<PaymentTransferActionDto>;
+  id: string;
+  source: PaymentTransferSource;
+  sepayId: null | number;
+  sepayTransactionId: null | string;
+  gateway: string;
+  accountNumber: string;
+  transferType: 'in' | 'out';
+  amountVnd: number;
+  code: null | string;
+  content: string;
+  referenceCode: null | string;
+  transactionAt: string;
+  status: PaymentTransferStatus;
+  reason: null | string;
+  organizationId: null | string;
+  orderId: null | string;
+  overpaidVnd: number;
+  refundedVnd: number;
+  receivedAt: string;
+  processedAt: null | string;
+}
+
+export interface PlatformPaymentTransfersListParams {
+  status?: 'ALL' | 'IGNORED' | 'MATCHED' | 'RECEIVED' | 'REFUNDED' | 'UNMATCHED';
+  cursor?: string;
+  limit?: number;
+}
+
+export interface PlatformPaymentTransfersListResponse {
+  items: Array<PaymentTransferDto>;
+  nextCursor: null | string;
+}
+
+export interface PlatformPaymentTransfersPayInput {
+  orderId?: string;
+  reason: string;
+}
+
+export interface PlatformPaymentTransfersPayResponse {
+  raw: Record_string_unknown;
+  actions: Array<PaymentTransferActionDto>;
+  id: string;
+  source: PaymentTransferSource;
+  sepayId: null | number;
+  sepayTransactionId: null | string;
+  gateway: string;
+  accountNumber: string;
+  transferType: 'in' | 'out';
+  amountVnd: number;
+  code: null | string;
+  content: string;
+  referenceCode: null | string;
+  transactionAt: string;
+  status: PaymentTransferStatus;
+  reason: null | string;
+  organizationId: null | string;
+  orderId: null | string;
+  overpaidVnd: number;
+  refundedVnd: number;
+  receivedAt: string;
+  processedAt: null | string;
+}
+
+export interface PlatformPaymentTransfersRefundInput {
+  amountVnd: number;
+  reason: string;
+  bankReference?: string;
+}
+
+export interface PlatformPaymentTransfersRefundResponse {
+  raw: Record_string_unknown;
+  actions: Array<PaymentTransferActionDto>;
+  id: string;
+  source: PaymentTransferSource;
+  sepayId: null | number;
+  sepayTransactionId: null | string;
+  gateway: string;
+  accountNumber: string;
+  transferType: 'in' | 'out';
+  amountVnd: number;
+  code: null | string;
+  content: string;
+  referenceCode: null | string;
+  transactionAt: string;
+  status: PaymentTransferStatus;
+  reason: null | string;
+  organizationId: null | string;
+  orderId: null | string;
+  overpaidVnd: number;
+  refundedVnd: number;
+  receivedAt: string;
+  processedAt: null | string;
+}
+
+export type ProgramSignalCode =
+  | 'BUDGET_LOW'
+  | 'EARN_DOWN'
+  | 'EARN_UP'
+  | 'MEMBERS_LAPSING'
+  | 'REVERSALS_HIGH'
+  | 'VOUCHERS_EXPIRING';
 
 export type Record_string_unknown = Record<string, unknown>;
 
@@ -1748,7 +2324,15 @@ export interface RewardsUpdateVoucherInput {
 
 export type RewardsUpdateVoucherResponse = VoucherDto;
 
+export type SepayWebhookReceiveInput = unknown;
+
+export interface SepayWebhookReceiveResponse {
+  success: boolean;
+}
+
 export type SystemRole = 'SYSTEM_ADMIN' | 'SYSTEM_USER';
+
+export type TopMembersMetric = 'balance' | 'earned' | 'redeemed' | 'transactions';
 
 export type VoucherApprovalStatus = 'APPROVED' | 'PENDING' | 'REJECTED' | 'WITHDRAWN';
 
@@ -1892,6 +2476,29 @@ export interface WorkerLag {
   indexer: Array<IndexerLag>;
 }
 
+export interface CampaignPerformanceRow {
+  campaignId: string;
+  name: string;
+  status: string;
+  startsAt: string;
+  endsAt: string;
+  boostedEarns: number;
+  boostedPoints: number;
+  vouchersClaimed: number;
+  vouchersRedeemed: number;
+}
+
+export interface MemberSegments {
+  asOf: string;
+  active: number;
+  lapsing: number;
+  dormant: number;
+  neverTransacted: number;
+  enrolled: number;
+  activeDays: number;
+  dormantDays: number;
+}
+
 export interface ProgramAnalyticsDay {
   start: string;
   earned: number;
@@ -1910,10 +2517,31 @@ export interface ProgramEngagement {
   enrolledMembers: number;
 }
 
+export interface ProgramSignal {
+  code: ProgramSignalCode;
+  value: number;
+}
+
 export interface VoucherPerformance {
   claimed: number;
   redeemed: number;
   expiredUnused: number;
+}
+
+export interface VoucherPerformanceRow {
+  voucherId: string;
+  code: string;
+  title: string;
+  status: string;
+  campaignId: null | string;
+  claimed: number;
+  redeemed: number;
+  expiredUnused: number;
+}
+
+export interface AssistantPage {
+  name: AssistantPageName;
+  showing?: string;
 }
 
 export interface AssistantTurn {
@@ -2063,6 +2691,111 @@ export interface IdentityChangePayload {
   nationalId?: string;
 }
 
+export interface LicenseDto {
+  id: string;
+  organizationId: string;
+  planId: string;
+  tier: LicenseTier;
+  planName: string;
+  entitlements: LicenseEntitlements;
+  source: LicenseSource;
+  startsAt: string;
+  endsAt: string;
+  graceEndsAt: string;
+  state: LicenseState;
+  daysLeft: number;
+}
+
+export interface LicenseEntitlements {
+  features: Array<LicenseFeature>;
+  limits: LicenseLimits;
+}
+
+export type LicenseFeature =
+  'assistant' | 'mcp' | 'sandbox' | 'voucher.approval' | 'voucher.batches' | 'webhooks';
+
+export interface LicenseLimits {
+  transactionsMonthly: null | number;
+  members: null | number;
+  apiKeys: null | number;
+  teamMembers: null | number;
+}
+
+export interface LicenseOrderDto {
+  id: string;
+  organizationId: string;
+  planId: string;
+  tier: LicenseTier;
+  planName: string;
+  termMonths: number;
+  amountVnd: number;
+  paymentCode: string;
+  state: LicenseOrderState;
+  qrUrl: string;
+  bankAccount: string;
+  bankCode: string;
+  expiresAt: string;
+  paidAt: null | string;
+  createdAt: string;
+}
+
+export interface LicensePlanDto {
+  id: string;
+  tier: LicenseTier;
+  name: string;
+  monthlyPriceVnd: number;
+  termMonthsAllowed: Array<number>;
+  durationDays: null | number;
+  entitlements: LicenseEntitlements;
+  purchasable: boolean;
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LicenseUsage {
+  periodStart: string;
+  periodEnd: string;
+  transactionsMonthly: number;
+  members: number;
+  apiKeys: number;
+  teamMembers: number;
+}
+
+export interface PaymentTransferActionDto {
+  id: string;
+  action: PaymentTransferAction;
+  reason: string;
+  amountVnd: null | number;
+  orderId: null | string;
+  bankReference: null | string;
+  actorId: null | string;
+  createdAt: string;
+}
+
+export interface PaymentTransferDto {
+  id: string;
+  source: PaymentTransferSource;
+  sepayId: null | number;
+  sepayTransactionId: null | string;
+  gateway: string;
+  accountNumber: string;
+  transferType: 'in' | 'out';
+  amountVnd: number;
+  code: null | string;
+  content: string;
+  referenceCode: null | string;
+  transactionAt: string;
+  status: PaymentTransferStatus;
+  reason: null | string;
+  organizationId: null | string;
+  orderId: null | string;
+  overpaidVnd: number;
+  refundedVnd: number;
+  receivedAt: string;
+  processedAt: null | string;
+}
+
 export interface CreditBalanceSnapshot {
   isSandbox?: boolean;
   organizationEndUserId: string;
@@ -2117,6 +2850,160 @@ export interface ProgramPolicyEvidence {
   expiryMs: number;
   publishedDigest: null | string;
   publishedAt: null | string;
+}
+
+export interface McpConnection {
+  id: string;
+  clientName: string;
+  organization: {
+    id: string;
+    name: string;
+  };
+  persona: OrganizationPersona;
+  canMakeChanges: boolean;
+  signedInAt: string;
+  expiresAt: string;
+}
+
+export interface McpToolCallEntry {
+  callId: string;
+  occurredAt: string;
+  user: {
+    id: string;
+    label: null | string;
+  };
+  clientId: string;
+  persona: OrganizationPersona;
+  tool: string;
+  outcome: McpToolCallOutcome;
+  httpStatus: number;
+  requestId: null | string;
+  durationMs: number;
+  write: {
+    targetType: null | string;
+    targetId: null | string;
+    confirmationId: null | string;
+    idempotencyKey: null | string;
+  } | null;
+}
+
+export interface InsightMember {
+  memberId: string;
+  name: null | string;
+  externalMemberId: null | string;
+  status: string;
+  balance: number;
+  joinedAt: string;
+}
+
+export interface TopMember {
+  earned: number;
+  redeemed: number;
+  transactions: number;
+  memberId: string;
+  name: null | string;
+  externalMemberId: null | string;
+  status: string;
+  balance: number;
+  joinedAt: string;
+}
+
+export interface Notification {
+  id: string;
+  sequence: number;
+  type: OrganizationEventType;
+  severity: NotificationSeverity;
+  organizationId: string;
+  count: number;
+  firstAt: string;
+  lastAt: string;
+  data: Record_string_unknown;
+  unread: boolean;
+}
+
+export type OpenItem =
+  | {
+      kind: string;
+      id: string;
+      organizationId: string;
+      createdAt: string;
+      voucherId: string;
+      voucherCode: string;
+      voucherTitle: string;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: string;
+      createdAt: string;
+      voucherCode: string;
+      voucherTitle: string;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: string;
+      createdAt: string;
+      state: Exclude;
+      tier: LicenseTier;
+      planName: string;
+      endsAt: string;
+      graceEndsAt: string;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: string;
+      createdAt: string;
+      paymentCode: string;
+      expectedVnd: number;
+      receivedVnd: number;
+      orderExpiresAt: string;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: string;
+      createdAt: string;
+      organizationName: string;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: string;
+      createdAt: string;
+      requestType: GovernanceRequestType;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: null | string;
+      createdAt: string;
+      status: Extract;
+      reason: null | string;
+      amountVnd: number;
+      owedRefundVnd: number;
+    };
+
+export interface OpenItemCounts {
+  total: number;
+  byKind: OpenItemCountsByKind;
+}
+
+export interface OpenItemCountsByKind {
+  voucherApproval?: number;
+  voucherPublishFailed?: number;
+  licenseRenewal?: number;
+  paymentUnderpaid?: number;
+  organizationApplication?: number;
+  changeRequest?: number;
+  paymentTransfer?: number;
+}
+
+export interface PlatformOpenItemGroup {
+  organizationId: null | string;
+  organizationName: null | string;
+  items: Array<OpenItem>;
 }
 
 export interface ProgramTerms {

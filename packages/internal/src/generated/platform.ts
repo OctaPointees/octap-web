@@ -15,6 +15,112 @@ export class PlatformApi extends ApiGroup {
       url: `/v1/platform/health`,
     });
   }
+  /** Sends a GET request to /v1/platform/license-plans. */
+  listLicensePlans(): Promise<OctapResponse<OpenApi.PlatformLicensePlansListResponse>> {
+    return this.request<OpenApi.PlatformLicensePlansListResponse>({
+      method: 'get',
+      url: `/v1/platform/license-plans`,
+    });
+  }
+  /** Sends a POST request to /v1/platform/license-plans. */
+  createLicensePlans(
+    input: OpenApi.PlatformLicensePlansCreateInput,
+  ): Promise<OctapResponse<OpenApi.LicensePlanDto>> {
+    return this.request<OpenApi.LicensePlanDto>({
+      method: 'post',
+      url: `/v1/platform/license-plans`,
+      data: input,
+    });
+  }
+  /** Sends a PATCH request to /v1/platform/license-plans/{id}. */
+  updateLicensePlans(input: {
+    id: string;
+    body: OpenApi.PlatformLicensePlansUpdateInput;
+  }): Promise<OctapResponse<OpenApi.LicensePlanDto>> {
+    return this.request<OpenApi.LicensePlanDto>({
+      method: 'patch',
+      url: `/v1/platform/license-plans/${encodeURIComponent(input.id)}`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/license. */
+  readOrganizationLicense(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformOrganizationLicenseReadResponse>> {
+    return this.request<OpenApi.PlatformOrganizationLicenseReadResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/license`,
+    });
+  }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/license. */
+  renew(input: {
+    organizationId: string;
+    body: OpenApi.PlatformOrganizationLicenseRenewInput;
+  }): Promise<OctapResponse<OpenApi.PlatformOrganizationLicenseRenewResponse>> {
+    return this.request<OpenApi.PlatformOrganizationLicenseRenewResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/license`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/platform/payment-transfers. */
+  listPaymentTransfers(input: {
+    status?: 'ALL' | 'IGNORED' | 'MATCHED' | 'RECEIVED' | 'REFUNDED' | 'UNMATCHED';
+    cursor?: string;
+    limit?: number;
+  }): Promise<OctapResponse<OpenApi.PlatformPaymentTransfersListResponse>> {
+    return this.request<OpenApi.PlatformPaymentTransfersListResponse>({
+      method: 'get',
+      url: `/v1/platform/payment-transfers`,
+      params: {
+        status: input.status,
+        cursor: input.cursor,
+        limit: input.limit,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/payment-transfers/{transferId}. */
+  get(input: {
+    transferId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformPaymentTransfersGetResponse>> {
+    return this.request<OpenApi.PlatformPaymentTransfersGetResponse>({
+      method: 'get',
+      url: `/v1/platform/payment-transfers/${encodeURIComponent(input.transferId)}`,
+    });
+  }
+  /** Sends a POST request to /v1/platform/payment-transfers/{transferId}/pay. */
+  pay(input: {
+    transferId: string;
+    body: OpenApi.PlatformPaymentTransfersPayInput;
+  }): Promise<OctapResponse<OpenApi.PlatformPaymentTransfersPayResponse>> {
+    return this.request<OpenApi.PlatformPaymentTransfersPayResponse>({
+      method: 'post',
+      url: `/v1/platform/payment-transfers/${encodeURIComponent(input.transferId)}/pay`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/platform/payment-transfers/{transferId}/refund. */
+  refund(input: {
+    transferId: string;
+    body: OpenApi.PlatformPaymentTransfersRefundInput;
+  }): Promise<OctapResponse<OpenApi.PlatformPaymentTransfersRefundResponse>> {
+    return this.request<OpenApi.PlatformPaymentTransfersRefundResponse>({
+      method: 'post',
+      url: `/v1/platform/payment-transfers/${encodeURIComponent(input.transferId)}/refund`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/platform/payment-transfers/{transferId}/ignore. */
+  ignore(input: {
+    transferId: string;
+    body: OpenApi.PlatformPaymentTransfersIgnoreInput;
+  }): Promise<OctapResponse<OpenApi.PlatformPaymentTransfersIgnoreResponse>> {
+    return this.request<OpenApi.PlatformPaymentTransfersIgnoreResponse>({
+      method: 'post',
+      url: `/v1/platform/payment-transfers/${encodeURIComponent(input.transferId)}/ignore`,
+      data: input.body,
+    });
+  }
   /** Sends a GET request to /v1/platform/organizations. */
   listOrganizations(input: {
     limit?: number;
@@ -343,6 +449,55 @@ export class PlatformApi extends ApiGroup {
     return this.request<OpenApi.PlatformObservabilityRequestLogResponse>({
       method: 'get',
       url: `/v1/platform/request-logs/${encodeURIComponent(input.requestId)}`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/notifications/summary. */
+  summary(): Promise<OctapResponse<OpenApi.PlatformNotificationsSummaryResponse>> {
+    return this.request<OpenApi.PlatformNotificationsSummaryResponse>({
+      method: 'get',
+      url: `/v1/platform/notifications/summary`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/notifications/open-items. */
+  openItems(input: {
+    organizationId?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformNotificationsOpenItemsResponse>> {
+    return this.request<OpenApi.PlatformNotificationsOpenItemsResponse>({
+      method: 'get',
+      url: `/v1/platform/notifications/open-items`,
+      params: {
+        organizationId: input.organizationId,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/notifications. */
+  listNotifications(input: {
+    organizationId?: string;
+    severity?: 'ACTION' | 'INFO' | 'WARNING';
+    beforeSequence?: number;
+    limit?: number;
+    earlier?: boolean;
+  }): Promise<OctapResponse<OpenApi.PlatformNotificationsListResponse>> {
+    return this.request<OpenApi.PlatformNotificationsListResponse>({
+      method: 'get',
+      url: `/v1/platform/notifications`,
+      params: {
+        organizationId: input.organizationId,
+        severity: input.severity,
+        beforeSequence: input.beforeSequence,
+        limit: input.limit,
+        earlier: input.earlier,
+      },
+    });
+  }
+  /** Sends a POST request to /v1/platform/notifications/read. */
+  markRead(
+    input: OpenApi.PlatformNotificationsMarkReadInput,
+  ): Promise<OctapResponse<OpenApi.PlatformNotificationsMarkReadResponse>> {
+    return this.request<OpenApi.PlatformNotificationsMarkReadResponse>({
+      method: 'post',
+      url: `/v1/platform/notifications/read`,
+      data: input,
     });
   }
   /** Sends a GET request to /v1/platform/organization-requests. */
