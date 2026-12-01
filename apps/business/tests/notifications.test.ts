@@ -1,0 +1,237 @@
+import { strict as assert } from 'node:assert';
+import { describe, it } from 'node:test';
+import {
+  badgeCount,
+  bellLabel,
+  categoriesFor,
+  categoryOf,
+  dayGroupOf,
+  groupByDay,
+  liveEffectOf,
+  openItemTitle,
+  shortAgo,
+  titleOf,
+  toastKeyOf,
+  visibleNotifications,
+  type Notification,
+} from '../../../packages/shared/src/notifications/model.ts';
+
+const notification = (
+  type: string,
+  data: Record<string, unknown> = {},
+  extra: Partial<Notification> = {},
+) =>
+  ({
+    id: 'n1',
+    sequence: 1,
+    type,
+    severity: 'INFO',
+    organizationId: 'org',
+    count: 1,
+    firstAt: '2026-12-01T10:00:00Z',
+    lastAt: '2026-12-01T10:00:00Z',
+    data,
+    unread: true,
+    ...extra,
+  }) as Notification;
+
+describe('titleOf', () => {
+  it('puts each notifying type into words from its payload', () => {
+    const cases: [string, Record<string, unknown>, string][] = [
+      ['voucher.submitted', { title: 'Summer10' }, '"Summer10" is waiting for your approval'],
+      [
+        'voucher.returned',
+        { title: 'Summer10', outcome: 'REJECTED', reason: 'Too generous' },
+        '"Summer10" was returned: Too generous',
+      ],
+      ['voucher.returned', { title: 'S', outcome: 'WITHDRAWN' }, '"S" was withdrawn from approval'],
+      ['voucher.publish.failed', { title: 'Summer10' }, '"Summer10" couldn\'t be published'],
+      ['voucher.activated', { title: 'Spring5' }, '"Spring5" is live'],
+      ['voucher.expired', { title: 'Spring5' }, '"Spring5" has expired'],
+      ['credits.earn.failed', { failureCode: 'BUDGET_EXHAUSTED' }, 'Earn failed: budget exhausted'],
+      ['credits.earn.failed', { failureCode: 'REJECTED' }, 'Earn failed: rejected'],
+      ['budget.low', { threshold: 80 }, 'Issuance budget 80% used'],
+      ['license.usage_threshold', { threshold: 100 }, "100% of this month's transactions used"],
+      [
+        'license.expiry_notice',
+        { planName: 'Growth', stage: 'DAYS_7', daysLeft: 7 },
+        'Growth ends in 7 days',
+      ],
+      [
+        'license.expiry_notice',
+        { planName: 'Growth', stage: 'DAYS_1', daysLeft: 1 },
+        'Growth ends in 1 day',
+      ],
+      [
+        'license.expiry_notice',
+        { planName: 'Growth', stage: 'GRACE' },
+        'Growth is in its grace period',
+      ],
+      ['license.expiry_notice', { planName: 'Growth', stage: 'EXPIRED' }, 'Growth has expired'],
+      [
+        'license.payment_needs_attention',
+        { paymentCode: 'OCT123', reason: 'UNDERPAID', expectedVnd: 500000, receivedVnd: 200000 },
+        'Transfer for OCT123 is 300,000 VND short',
+      ],
+      [
+        'license.payment_needs_attention',
+        { paymentCode: 'OCT123', reason: 'ORDER_EXPIRED' },
+        "Transfer for OCT123 needs OctaP's review",
+      ],
+      ['license.renewed', { planName: 'Growth' }, 'Growth license renewed'],
+      ['program.provisioned', {}, 'Your loyalty program is live'],
+      ['program.provision.failed', { reason: 'chain busy' }, 'Program set-up failed: chain busy'],
+      ['budget.topped_up', { amount: 50000 }, 'Budget topped up by 50,000 points'],
+      ['program.earn_rate.changed', { earnBps: 250 }, 'Earn rate is now 2.5%'],
+      [
+        'organization.change_request.decided',
+        { requestType: 'UPDATE_EARN_RATE', outcome: 'APPROVED' },
+        'Earn rate change request approved',
+      ],
+      [
+        'organization.change_request.decided',
+        { requestType: 'BUDGET_TOP_UP', outcome: 'REJECTED', reason: 'No payment' },
+        'Budget top-up request rejected: No payment',
+      ],
+    ];
+    for (const [type, data, expected] of cases)
+      assert.equal(titleOf(notification(type, data)), expected, type);
+  });
+
+  it('skips a type a newer Core sends that this build does not know', () => {
+    assert.equal(titleOf(notification('voucher.teleported')), null);
+    assert.equal(categoryOf('voucher.teleported'), 'vouchers');
+    assert.deepEqual(visibleNotifications([notification('something.new')]), []);
+  });
+});
+
+describe('filters', () => {
+  const items = [
+    notification('voucher.activated', { title: 'A' }),
+    notification('budget.low', { threshold: 80 }, { severity: 'WARNING' }),
+    notification('credits.earn.failed', { failureCode: 'REJECTED' }, { severity: 'WARNING' }),
+  ];
+
+  it('narrows by severity and by category', () => {
+    assert.deepEqual(
+      visibleNotifications(items, { severities: ['WARNING'], categories: [] }).map((n) => n.type),
+      ['budget.low', 'credits.earn.failed'],
+    );
+    assert.deepEqual(
+      visibleNotifications(items, { severities: ['WARNING'], categories: ['credits'] }).map(
+        (n) => n.type,
+      ),
+      ['credits.earn.failed'],
+    );
+  });
+
+  it('offers a Business Developer no billing, program or request categories', () => {
+    assert.deepEqual(
+      categoriesFor('developer').map((c) => c.value),
+      ['vouchers', 'credits'],
+    );
+    assert.equal(categoriesFor('owner').length, 5);
+    assert.equal(categoriesFor('platform').length, 5);
+  });
+});
+
+describe('day groups and times', () => {
+  const now = new Date(2026, 11, 3, 9, 0); // Thursday 3 December, 09:00 local
+
+  it('puts a moment under Today, Yesterday, This week or Older, across midnight', () => {
+    assert.equal(dayGroupOf(new Date(2026, 11, 3, 0, 0).toISOString(), now), 'Today');
+    assert.equal(dayGroupOf(new Date(2026, 11, 2, 23, 59).toISOString(), now), 'Yesterday');
+    assert.equal(dayGroupOf(new Date(2026, 10, 27, 12, 0).toISOString(), now), 'This week');
+    assert.equal(dayGroupOf(new Date(2026, 10, 26, 12, 0).toISOString(), now), 'Older');
+  });
+
+  it('keeps a newest-first list in order under its headings', () => {
+    const at = (d: number, h: number) => ({ lastAt: new Date(2026, 11, d, h).toISOString() });
+    const groups = groupByDay([at(3, 8), at(3, 1), at(2, 20), at(1, 9), at(1, 8)], now);
+    assert.deepEqual(
+      groups.map((g) => [g.label, g.items.length]),
+      [
+        ['Today', 2],
+        ['Yesterday', 1],
+        ['This week', 2],
+      ],
+    );
+  });
+
+  it('says how long ago in a few characters', () => {
+    const t = now.getTime();
+    assert.equal(shortAgo(new Date(t - 30_000).toISOString(), t), 'just now');
+    assert.equal(shortAgo(new Date(t - 2 * 60_000).toISOString(), t), '2m');
+    assert.equal(shortAgo(new Date(t - 3 * 3_600_000).toISOString(), t), '3h');
+    assert.equal(shortAgo(new Date(t - 2 * 86_400_000).toISOString(), t), '2d');
+  });
+});
+
+describe('the bell', () => {
+  it('shows "99+" past 99', () => {
+    assert.equal(badgeCount(3), '3');
+    assert.equal(badgeCount(99), '99');
+    assert.equal(badgeCount(100), '99+');
+  });
+
+  it('names unread and open items for a screen reader', () => {
+    assert.equal(bellLabel(0, 0), 'Notifications');
+    assert.equal(bellLabel(4, 2), 'Notifications, 4 unread, 2 need action');
+    assert.equal(bellLabel(100, 0), 'Notifications, 99+ unread');
+  });
+});
+
+describe('live events', () => {
+  it('follows NOTIFICATION_RULES: what notifies and what it resolves', () => {
+    assert.deepEqual(liveEffectOf('voucher.activated'), {
+      notifies: true,
+      resolves: ['voucherApproval', 'voucherPublishFailed'],
+    });
+    assert.deepEqual(liveEffectOf('voucher.archived'), {
+      notifies: false,
+      resolves: ['voucherPublishFailed'],
+    });
+    assert.equal(liveEffectOf('credits.earned'), null);
+    assert.equal(liveEffectOf('something.new'), null);
+  });
+
+  it('toasts a grouped type once per 15-minute bucket, and others every time', () => {
+    const a = toastKeyOf('credits.earn.failed', '2026-12-01T10:01:00Z');
+    assert.equal(a, toastKeyOf('credits.earn.failed', '2026-12-01T10:14:59Z'));
+    assert.notEqual(a, toastKeyOf('credits.earn.failed', '2026-12-01T10:15:00Z'));
+    assert.equal(toastKeyOf('voucher.activated', '2026-12-01T10:01:00Z'), null);
+  });
+});
+
+describe('openItemTitle', () => {
+  it('says what each open item is waiting for', () => {
+    const base = { id: 'x', organizationId: 'org', createdAt: '2026-12-01T10:00:00Z' };
+    assert.equal(
+      openItemTitle({
+        ...base,
+        kind: 'paymentUnderpaid',
+        paymentCode: 'OCT9',
+        expectedVnd: 1_000_000,
+        receivedVnd: 400_000,
+        orderExpiresAt: '2026-12-08T10:00:00Z',
+      }),
+      'Transfer for OCT9 is 600,000 VND short',
+    );
+    assert.equal(
+      openItemTitle({ ...base, kind: 'changeRequest', requestType: 'PROVISION_PROGRAM' }),
+      'Program set-up request is waiting for review',
+    );
+    assert.equal(
+      openItemTitle({
+        ...base,
+        organizationId: null,
+        kind: 'paymentTransfer',
+        status: 'UNMATCHED',
+        reason: 'NO_CODE',
+        amountVnd: 250_000,
+        owedRefundVnd: 0,
+      }),
+      'Transfer of 250,000 VND matches no order: NO_CODE',
+    );
+  });
+});

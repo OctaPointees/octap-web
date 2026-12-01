@@ -24,6 +24,8 @@ type Props = {
   crumb?: ReactNode;
   /** The bar along the bottom of the window. */
   statusBar: ReactNode;
+  /** In the top bar, before the account menu (the notification bell). */
+  toolbarActions?: ReactNode;
 };
 
 export default function PortalLayout({
@@ -37,6 +39,7 @@ export default function PortalLayout({
   immersive = false,
   crumb,
   statusBar,
+  toolbarActions,
 }: Props) {
   // `/organizations/:slug/<feature>`: a new feature fades in, its own sub-pages don't.
   const feature = useLocation().pathname.split('/').slice(0, 4).join('/');
@@ -50,7 +53,12 @@ export default function PortalLayout({
           subtitle={subtitle}
           placeholder={searchPlaceholder}
           crumb={crumb}
-          actions={<AccountMenu />}
+          actions={
+            <>
+              {toolbarActions}
+              <AccountMenu />
+            </>
+          }
         />
       </header>
 

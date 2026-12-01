@@ -36,6 +36,7 @@ import { useLiveUpdates } from '@/app/live/useLiveUpdates';
 import { AssistantBubble } from '@/app/assistant/components/AssistantBubble';
 import { AssistantProvider } from '@/app/assistant/context/AssistantProvider';
 import { ChatCrumb } from '@/app/assistant/components/ChatMenu';
+import { NotificationBell } from '@/components/layout/NotificationBell';
 import { FOCUS_PAGES, useFocus } from './focus';
 import { FocusToggle } from './FocusToggle';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
@@ -92,6 +93,7 @@ export default function WorkspaceLayout() {
         immersive={!!chat}
         crumb={chat && <ChatCrumb chatId={chat.params.chatId ?? null} />}
         statusBar={<WorkspaceStatusBar />}
+        toolbarActions={<NotificationBell />}
       />
       {/* The chat page is the assistant, so the bubble stays away there. */}
       {!chat && <AssistantBubble />}

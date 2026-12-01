@@ -14,6 +14,7 @@ import { useAuth } from '@octap/shared/authentication';
 import { Button, createColumnHelper, notify, Table, useRowFlash } from '@octap/shared/components';
 import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
+import { ExportButton } from '@/app/exports/ExportControls';
 import { cn } from '@/utils/cn';
 import { fmtDate } from '@/utils/format';
 import { batchTitle } from './domain/batches';
@@ -277,6 +278,7 @@ export default function RewardsPage() {
             <Link to="imports" className="btn btn-ghost btn-sm">
               <ClockCounterClockwise size={16} className="mr-1.5" /> Import history
             </Link>
+            <ExportButton dataset="vouchers" label="Export claims" />
             <Button className="btn-ghost btn-sm" onClick={() => setImporting(true)}>
               <FileArrowUp size={16} className="mr-1.5" /> Import CSV
             </Button>

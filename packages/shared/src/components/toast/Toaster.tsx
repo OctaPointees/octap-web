@@ -7,6 +7,7 @@ const TONE: Record<string, { icon: typeof Info; className: string }> = {
   success: { icon: CheckCircle, className: 'text-success' },
   error: { icon: WarningCircle, className: 'text-error' },
   info: { icon: Info, className: 'text-info' },
+  warning: { icon: WarningCircle, className: 'text-warning' },
 };
 
 function ToastList() {

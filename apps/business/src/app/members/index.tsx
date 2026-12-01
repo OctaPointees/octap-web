@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { CaretRight, Info, MagnifyingGlass, X } from 'phosphor-react';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
+import { ExportButton } from '@/app/exports/ExportControls';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
 import { fmtDate } from '@/utils/format';
@@ -160,6 +161,7 @@ export default function MembersPage() {
       <PageHeader
         title="Members"
         description="Customers enrolled in this organization's loyalty program"
+        actions={<ExportButton dataset="members" />}
       />
       <TeamPageNote />
 
