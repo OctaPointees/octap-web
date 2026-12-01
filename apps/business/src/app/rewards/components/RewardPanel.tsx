@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Field } from '@base-ui/react/field';
 import { LockSimple, PencilSimple } from 'phosphor-react';
-import { Button, ConfirmDialog, SidePanel } from '@octap/shared/components';
+import { Button, ConfirmDialog, DateField, SidePanel } from '@octap/shared/components';
 import { describeRefundRules } from '@/app/settings/domain/refundPolicy';
 import { cn } from '@/utils/cn';
 import {
@@ -171,6 +171,12 @@ export function RewardPanel({
     value: String(draft[key]),
     error: errors[key],
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => set(key, event.target.value as never),
+  });
+  const date = (key: 'startsOn' | 'closesOn') => ({
+    value: draft[key],
+    error: errors[key],
+    disabled: readOnly,
+    onValueChange: (day: string) => set(key, day),
   });
   const applyTemplate = (template: Partial<RewardDraft>) => {
     const next = { ...emptyDraft(), ...template, pointsCost: draft.pointsCost };
@@ -446,8 +452,8 @@ export function RewardPanel({
               {...input('pointsCost')}
             />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Input label="Claims open on" optional type="date" {...input('startsOn')} />
-              <Input label="Claims close on" optional type="date" {...input('closesOn')} />
+              <DateField label="Claims open on" optional clearable {...date('startsOn')} />
+              <DateField label="Claims close on" optional clearable {...date('closesOn')} />
             </div>
             <div className="flex flex-col gap-2">
               <span className="text-sm font-medium">Vouchers can be used</span>

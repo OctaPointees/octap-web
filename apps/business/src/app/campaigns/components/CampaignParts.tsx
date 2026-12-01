@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Field } from '@base-ui/react/field';
-import { Button, Modal } from '@octap/shared/components';
+import { Button, DateField, Modal } from '@octap/shared/components';
 import { FormField, Segmented, TextInput } from '@/components/shared/Controls';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
 import { cn } from '@/utils/cn';
@@ -31,7 +31,7 @@ export function CampaignBadge({
   );
 }
 
-/** `<input type="datetime-local">` takes local time without a zone: this is now plus `days`. */
+/** The date fields take local time without a zone: this is now plus `days`. */
 const localInput = (days: number) => {
   const at = new Date(Date.now() + days * 86_400_000);
   at.setSeconds(0, 0);
@@ -143,20 +143,14 @@ export function CreateCampaignDialog({
           />
         </Field.Root>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Starts">
-            <TextInput
-              type="datetime-local"
-              value={startsAt}
-              onChange={(event) => setStartsAt(event.target.value)}
-            />
-          </FormField>
-          <FormField label="Ends" hint="It ends by itself at this time.">
-            <TextInput
-              type="datetime-local"
-              value={endsAt}
-              onChange={(event) => setEndsAt(event.target.value)}
-            />
-          </FormField>
+          <DateField label="Starts" withTime value={startsAt} onValueChange={setStartsAt} />
+          <DateField
+            label="Ends"
+            hint="It ends by itself at this time."
+            withTime
+            value={endsAt}
+            onValueChange={setEndsAt}
+          />
         </div>
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">What it does</span>

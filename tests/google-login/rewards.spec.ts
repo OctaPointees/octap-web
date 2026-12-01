@@ -124,7 +124,14 @@ test('an Owner saves a draft built from a template, with ISO dates and benefit t
   await page.getByRole('button', { name: 'Buy 1 get 1', exact: true }).click();
   await page.getByLabel('Item').fill('Milk tea');
   await page.getByLabel('Points to claim').fill('600');
-  await page.getByLabel('Claims close on').fill('2027-12-31');
+  // Typed in any format; text that isn't a date goes back to the last one.
+  const closesOn = page.getByLabel('Claims close on');
+  await closesOn.fill('31/12/2027');
+  await closesOn.press('Enter');
+  await expect(closesOn).toHaveValue('31 Dec 2027');
+  await closesOn.fill('not a date');
+  await closesOn.press('Enter');
+  await expect(closesOn).toHaveValue('31 Dec 2027');
   await expect(page.getByLabel('Summary')).toContainText('Buy 1 get 1 free: Milk tea');
   await page.getByRole('button', { name: 'Save as draft' }).click();
 

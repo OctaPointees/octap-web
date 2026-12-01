@@ -10,7 +10,7 @@ import {
   type Icon,
 } from 'phosphor-react';
 import { FlowChart } from '@octap/shared/components/charts';
-import { Button } from '@octap/shared/components';
+import { Button, DateField } from '@octap/shared/components';
 import { Segmented } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
@@ -149,23 +149,25 @@ function PeriodPicker({
             if (checked.period) onCustom(checked.period);
           }}
         >
-          <input
-            type="date"
-            aria-label="From"
-            className="input input-sm w-40"
+          <DateField
+            label="From"
+            labelClassName="sr-only"
+            size="sm"
+            className="w-40"
             value={first}
             max={last}
-            onChange={(event) => setFirst(event.target.value)}
+            onValueChange={setFirst}
           />
           <span className="text-sm opacity-60">to</span>
-          <input
-            type="date"
-            aria-label="To"
-            className="input input-sm w-40"
+          <DateField
+            label="To"
+            labelClassName="sr-only"
+            size="sm"
+            className="w-40"
             value={last}
             min={first}
             max={today}
-            onChange={(event) => setLast(event.target.value)}
+            onValueChange={setLast}
           />
           <Button type="submit" className="btn-primary btn-sm" disabled={!checked.period}>
             Apply

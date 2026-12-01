@@ -13,13 +13,6 @@ function formatDuration(ms: number) {
   return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 }
 
-/** "00m 24s", so a list of them lines up. */
-function formatLookup(ms: number) {
-  const seconds = Math.round(ms / 1000);
-  const pad = (value: number) => String(value).padStart(2, '0');
-  return `${pad(Math.floor(seconds / 60))}m ${pad(seconds % 60)}s`;
-}
-
 /** Core told us about this lookup's start but not its end yet. Without an id it never will. */
 const isRunning = (tool: AssistantToolUse, streaming: boolean) =>
   streaming && !tool.failed && tool.id !== undefined && tool.durationMs === undefined;
@@ -133,7 +126,7 @@ function LookupTime({ tool, now }: LookupTimeProps) {
       title={`Started ${fullTime.format(tool.at)}`}
       className="opacity-60"
     >
-      {duration === undefined ? started : `${formatLookup(duration)}`}
+      {duration === undefined ? started : formatDuration(duration)}
     </time>
   );
 }

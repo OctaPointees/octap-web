@@ -199,6 +199,9 @@ export function PartnerDataTable() {
   return (
     <div className="flex-1 w-auto">
       <Table
+        initialState={{
+          sorting: [{ id: 'createdAt', desc: true }],
+        }}
         className="h-full overflow-y-scroll"
         data={items}
         columns={columns.filter((column) => !hiddenColumns.has(column.name))}
