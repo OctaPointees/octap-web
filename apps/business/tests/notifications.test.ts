@@ -125,13 +125,13 @@ describe('filters', () => {
     );
   });
 
-  it('offers a Business Developer no billing, program or request categories', () => {
+  it('offers a Business Developer no billing, program or request categories, but announcements', () => {
     assert.deepEqual(
       categoriesFor('developer').map((c) => c.value),
-      ['vouchers', 'credits'],
+      ['vouchers', 'credits', 'announcements'],
     );
-    assert.equal(categoriesFor('owner').length, 5);
-    assert.equal(categoriesFor('platform').length, 5);
+    assert.equal(categoriesFor('owner').length, 6);
+    assert.equal(categoriesFor('platform').length, 6);
   });
 });
 

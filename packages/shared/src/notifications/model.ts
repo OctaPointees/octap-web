@@ -20,7 +20,8 @@ export type { Notification, NotificationSeverity, OpenItem, OpenItemKind };
 
 /* ------------------------------------------------------------- Categories */
 
-export type NotificationCategory = 'vouchers' | 'credits' | 'billing' | 'program' | 'requests';
+export type NotificationCategory =
+  'vouchers' | 'credits' | 'billing' | 'program' | 'requests' | 'announcements';
 
 export const CATEGORIES: { value: NotificationCategory; label: string }[] = [
   { value: 'vouchers', label: 'Vouchers' },
@@ -28,6 +29,7 @@ export const CATEGORIES: { value: NotificationCategory; label: string }[] = [
   { value: 'billing', label: 'Billing' },
   { value: 'program', label: 'Program' },
   { value: 'requests', label: 'Requests' },
+  { value: 'announcements', label: 'Announcements' },
 ];
 
 /**
@@ -36,7 +38,7 @@ export const CATEGORIES: { value: NotificationCategory; label: string }[] = [
  */
 export function categoriesFor(viewer: 'owner' | 'developer' | 'platform') {
   return viewer === 'developer'
-    ? CATEGORIES.filter((c) => c.value === 'vouchers' || c.value === 'credits')
+    ? CATEGORIES.filter((c) => ['vouchers', 'credits', 'announcements'].includes(c.value))
     : CATEGORIES;
 }
 
@@ -47,6 +49,7 @@ export function categoryOf(type: string): NotificationCategory | null {
   if (type.startsWith('license.')) return 'billing';
   if (type.startsWith('program.') || type.startsWith('budget.')) return 'program';
   if (type === 'organization.change_request.decided') return 'requests';
+  if (type === 'platform.announcement') return 'announcements';
   return null;
 }
 
@@ -112,7 +115,8 @@ export const requestLabel = (type: unknown) =>
  */
 export function titleOf(notification: Pick<Notification, 'type' | 'data'>): string | null {
   const data = notification.data;
-  switch (notification.type) {
+  // As text: `platform.announcement` isn't in the published contracts' event types yet (see LOCAL_RULES).
+  switch (notification.type as string) {
     case 'voucher.submitted':
       return `${quoted(data.title)} is waiting for your approval`;
     case 'voucher.returned':
@@ -164,6 +168,8 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
       return `Earn rate is now ${number(data.earnBps) / 100}%`;
     case 'program.earn_rate.failed':
       return withReason('Earn rate change failed', data.reason);
+    case 'platform.announcement':
+      return text(data.title) || 'Announcement from OctaP';
     case 'organization.change_request.decided':
       return data.outcome === 'REJECTED'
         ? withReason(`${requestLabel(data.requestType)} request rejected`, data.reason)
@@ -254,12 +260,25 @@ export function shortAgo(iso: string, now = Date.now()) {
 /* ------------------------------------------------------------------ Live */
 
 /**
+ * Rules for event types Core sends that the published `@octap/contracts` doesn't have yet: the same
+ * as Core's `NOTIFICATION_RULES` entry, trimmed to what the console uses. Remove an entry once a
+ * release carries it.
+ */
+const LOCAL_RULES: Record<string, { console: true; groupBy?: string; resolves?: OpenItemKind[] }> =
+  {
+    // OCT-396: a System Admin's announcement, for every member.
+    'platform.announcement': { console: true },
+  };
+
+const ruleOf = (type: string) => notificationRuleOf(type) ?? LOCAL_RULES[type] ?? null;
+
+/**
  * What a live event means for the console, from `NOTIFICATION_RULES`: whether it may notify (Core
  * still decides whether this person gets it) and which open items it may have changed. `null` for
  * a type this build doesn't know.
  */
 export function liveEffectOf(type: string) {
-  const rule = notificationRuleOf(type);
+  const rule = ruleOf(type);
   if (!rule) return null;
   return { notifies: Boolean(rule.console), resolves: rule.resolves ?? [] };
 }
@@ -269,7 +288,7 @@ export function liveEffectOf(type: string) {
  * so a burst shows one toast; any other type toasts every time (`null`).
  */
 export function toastKeyOf(type: string, occurredAt: string): string | null {
-  const rule = notificationRuleOf(type);
+  const rule = ruleOf(type);
   if (!rule?.groupBy) return null;
   const bucket = Math.floor(
     new Date(occurredAt).getTime() / (NOTIFICATION_GROUP_WINDOW_MINUTES * 60_000),
@@ -286,3 +305,88 @@ export const bellLabel = (unread: number, openItems: number) =>
   ]
     .filter(Boolean)
     .join(', ');
+
+/* --------------------------------------------------------- Announcements */
+
+/** What an announcement notification (OCT-396) says in full, or `null` for any other type. */
+export function announcementOf(notification: Pick<Notification, 'type' | 'data'>) {
+  if ((notification.type as string) !== 'platform.announcement') return null;
+  const data = notification.data;
+  const link = text(data.link);
+  return {
+    title: text(data.title) || 'Announcement from OctaP',
+    body: text(data.body) || null,
+    // Core only accepts https links; checked again here so nothing else becomes a link.
+    link: /^https:\/\//i.test(link) ? link : null,
+  };
+}
+
+/** Core's limits for an announcement (OCT-396). */
+export const ANNOUNCEMENT_LIMITS = { title: 120, body: 1000, organizations: 500 } as const;
+
+export interface AnnouncementDraft {
+  title: string;
+  body: string;
+  link: string;
+  severity: 'INFO' | 'WARNING';
+  /** `'ALL'`: every active organization. */
+  target: 'ALL' | string[];
+}
+
+/** What's wrong with a draft, by field, before it's sent. Empty when it can go. */
+export function announcementProblems(draft: AnnouncementDraft) {
+  const problems: Partial<Record<'title' | 'body' | 'link' | 'target', string>> = {};
+  const title = draft.title.trim();
+  if (!title) problems.title = 'Give it a title';
+  else if (title.length > ANNOUNCEMENT_LIMITS.title)
+    problems.title = `At most ${ANNOUNCEMENT_LIMITS.title} characters`;
+  if (draft.body.trim().length > ANNOUNCEMENT_LIMITS.body)
+    problems.body = `At most ${ANNOUNCEMENT_LIMITS.body} characters`;
+  const link = draft.link.trim();
+  if (link) {
+    let url: URL | null = null;
+    try {
+      url = new URL(link);
+    } catch {
+      url = null;
+    }
+    if (!url || url.protocol !== 'https:') problems.link = 'Use a full https:// link';
+  }
+  if (draft.target !== 'ALL') {
+    if (!draft.target.length) problems.target = 'Pick at least one organization, or send to all';
+    else if (draft.target.length > ANNOUNCEMENT_LIMITS.organizations)
+      problems.target = `At most ${ANNOUNCEMENT_LIMITS.organizations}; send to all organizations instead`;
+  }
+  return problems;
+}
+
+/** The body Core takes for a draft (`POST /v1/platform/announcements`). */
+export function announcementRequest(draft: AnnouncementDraft) {
+  return {
+    title: draft.title.trim(),
+    body: draft.body.trim() || null,
+    link: draft.link.trim() || null,
+    severity: draft.severity,
+    ...(draft.target === 'ALL' ? { allOrganizations: true } : { organizationIds: draft.target }),
+  };
+}
+
+/** A console row for a draft, as members will see it: for the form's preview. */
+export function announcementPreview(draft: AnnouncementDraft, now: string): Notification {
+  return {
+    id: 'preview',
+    sequence: 0,
+    type: 'platform.announcement' as Notification['type'],
+    severity: draft.severity,
+    organizationId: 'preview',
+    count: 1,
+    firstAt: now,
+    lastAt: now,
+    data: {
+      title: draft.title.trim(),
+      body: draft.body.trim() || null,
+      link: draft.link.trim() || null,
+    },
+    unread: true,
+  };
+}

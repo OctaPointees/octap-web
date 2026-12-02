@@ -1,18 +1,22 @@
 import { Tabs } from '@base-ui/react/tabs';
 import {
+  ArrowSquareOut,
   Bell,
   ClipboardText,
   Coins,
   CreditCard,
   Gift,
+  Megaphone,
   Ticket,
   Tray,
   type Icon,
 } from 'phosphor-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { Modal, useExitValue } from '../components';
 import { cn } from '../utils';
 import {
+  announcementOf,
   badgeCount,
   categoryOf,
   groupByDay,
@@ -34,6 +38,7 @@ const CATEGORY_ICONS: Record<NotificationCategory, Icon> = {
   billing: CreditCard,
   program: Gift,
   requests: ClipboardText,
+  announcements: Megaphone,
 };
 
 const SEVERITY_BADGE: Record<NotificationSeverity, string> = {
@@ -198,10 +203,14 @@ export function NotificationFilters({
 const checkRow =
   'flex cursor-pointer items-center gap-2 rounded-field px-3 py-1.5 text-sm hover:bg-base-300/50';
 
-/** The feed under day headings. Rows link to the screen they are about, when there is one. */
+/**
+ * The feed under day headings. Rows link to the screen they are about, when there is one; a row
+ * with no screen opens in place with `onOpen` (an announcement's body), when given.
+ */
 export function NotificationList({
   items,
   hrefOf,
+  onOpen,
   describe,
   now,
 }: {
@@ -209,6 +218,7 @@ export function NotificationList({
   /** From `useNow`, so relative times move on. */
   now: number;
   hrefOf: (notification: Notification) => string | null;
+  onOpen?: (notification: Notification) => void;
   /** A line under the title, such as the organization on the platform. */
   describe?: (notification: Notification) => ReactNode;
 }) {
@@ -219,7 +229,13 @@ export function NotificationList({
       </h3>
       <ul className="divide-y divide-base-300">
         {group.items.map((n) => (
-          <NotificationRow key={n.id} notification={n} href={hrefOf(n)} now={now}>
+          <NotificationRow
+            key={n.id}
+            notification={n}
+            href={hrefOf(n)}
+            onOpen={onOpen && (() => onOpen(n))}
+            now={now}
+          >
             {describe?.(n)}
           </NotificationRow>
         ))}
@@ -231,11 +247,13 @@ export function NotificationList({
 function NotificationRow({
   notification: n,
   href,
+  onOpen,
   now,
   children,
 }: {
   notification: Notification;
   href: string | null;
+  onOpen?: () => void;
   now: number;
   children?: ReactNode;
 }) {
@@ -277,6 +295,15 @@ function NotificationRow({
           {n.unread && <span className="sr-only">Unread: </span>}
           {body}
         </Link>
+      ) : onOpen ? (
+        <button
+          type="button"
+          onClick={onOpen}
+          className={cn(row, 'w-full cursor-pointer text-left hover:bg-base-200')}
+        >
+          {n.unread && <span className="sr-only">Unread: </span>}
+          {body}
+        </button>
       ) : (
         <div className={row}>{body}</div>
       )}
@@ -333,5 +360,44 @@ export function NotificationsEmpty({ children }: { children: ReactNode }) {
       <Tray size={28} className="opacity-50" />
       {children}
     </div>
+  );
+}
+
+/** An announcement from OctaP (OCT-396) in full: its body, and its link as a button. */
+export function AnnouncementPanel({
+  notification,
+  onClose,
+}: {
+  notification: Notification | null;
+  onClose: () => void;
+}) {
+  const shown = useExitValue(notification);
+  const announcement = shown ? announcementOf(shown) : null;
+  return (
+    <Modal
+      open={!!notification && !!announcement}
+      onOpenChange={(open) => !open && onClose()}
+      title={announcement?.title ?? 'Announcement'}
+      description={shown && `From OctaP · ${new Date(shown.lastAt).toLocaleString('en-GB')}`}
+      size="sm"
+      footer={
+        announcement?.link && (
+          <a
+            href={announcement.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary btn-sm"
+          >
+            Open link <ArrowSquareOut size={14} aria-hidden />
+          </a>
+        )
+      }
+    >
+      {announcement?.body ? (
+        <p className="text-sm whitespace-pre-line">{announcement.body}</p>
+      ) : (
+        <p className="text-sm text-base-content/60">No more details.</p>
+      )}
+    </Modal>
   );
 }
