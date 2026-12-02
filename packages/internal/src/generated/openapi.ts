@@ -1,4 +1,6 @@
 /** Types generated from the OctaP OpenAPI document. */
+export type AnnouncementSeverity = 'INFO' | 'WARNING';
+
 export type ApiCredentialEnvironment = 'LIVE' | 'SANDBOX';
 
 export type AssistantPageName =
@@ -1505,6 +1507,7 @@ export type OrganizationEventType =
   | 'license.upgraded'
   | 'license.usage_threshold'
   | 'organization.change_request.decided'
+  | 'platform.announcement'
   | 'program.earn_rate.changed'
   | 'program.earn_rate.failed'
   | 'program.provision.failed'
@@ -1537,6 +1540,40 @@ export type PaymentTransferAction = 'IGNORE' | 'PAY' | 'REFUND';
 export type PaymentTransferSource = 'RECONCILE' | 'WEBHOOK';
 
 export type PaymentTransferStatus = 'IGNORED' | 'MATCHED' | 'RECEIVED' | 'REFUNDED' | 'UNMATCHED';
+
+export interface PlatformAnnouncementsListParams {
+  cursor?: string;
+  limit?: number;
+}
+
+export interface PlatformAnnouncementsListResponse {
+  items: Array<Announcement>;
+  nextCursor: null | string;
+}
+
+export interface PlatformAnnouncementsSendAnnouncementInput {
+  title: string;
+  body?: null | string;
+  link?: null | string;
+  severity?: 'INFO' | 'WARNING';
+  organizationIds?: Array<string>;
+  allOrganizations?: boolean;
+}
+
+export interface PlatformAnnouncementsSendAnnouncementResponse {
+  id: string;
+  title: string;
+  body: null | string;
+  link: null | string;
+  severity: AnnouncementSeverity;
+  allOrganizations: boolean;
+  targetCount: number;
+  sentBy: {
+    id: string;
+    name: null | string;
+  };
+  sentAt: string;
+}
 
 export interface PlatformChangeRequestsApproveInput {
   reason: string;
@@ -2550,6 +2587,21 @@ export interface VoucherPerformanceRow {
   claimed: number;
   redeemed: number;
   expiredUnused: number;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: null | string;
+  link: null | string;
+  severity: AnnouncementSeverity;
+  allOrganizations: boolean;
+  targetCount: number;
+  sentBy: {
+    id: string;
+    name: null | string;
+  };
+  sentAt: string;
 }
 
 export interface AssistantPage {
