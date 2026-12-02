@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   INVALID_SLUG_MESSAGE,
   normalizeSlug,
+  requestedSlugOf,
   slugBlocksContinue,
   slugFromName,
   slugHint,
@@ -62,6 +63,28 @@ describe('slugHint', () => {
     assert.equal(hint.tone, 'unknown');
     assert.match((hint as { message: string }).message, /Too many checks/);
     assert.ok(!slugBlocksContinue(hint));
+  });
+});
+
+describe('renaming from Settings', () => {
+  it('refuses the slug the organization already has, without asking Core', () => {
+    assert.deepEqual(slugHint('my-shop', undefined, { current: 'my-shop' }), {
+      tone: 'error',
+      message: 'This is already the slug',
+    });
+  });
+
+  it('reads the slug a pending UPDATE_SLUG request asks for', () => {
+    const request = (patch: object) => ({
+      requestType: 'UPDATE_SLUG',
+      status: 'PENDING',
+      payload: { slug: 'new-shop', previousSlug: 'my-shop' },
+      ...patch,
+    });
+    assert.equal(requestedSlugOf(request({})), 'new-shop');
+    assert.equal(requestedSlugOf(request({ status: 'APPROVED' })), null);
+    assert.equal(requestedSlugOf(request({ requestType: 'UPDATE_PROFILE' })), null);
+    assert.equal(requestedSlugOf(request({ payload: null })), null);
   });
 });
 

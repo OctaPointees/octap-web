@@ -1,4 +1,4 @@
-import { Check, CheckCircle, WarningCircle } from 'phosphor-react';
+import { Check } from 'phosphor-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -17,8 +17,8 @@ import {
   slugHint,
   slugSuggestions,
   SLUG_MAX_LENGTH,
-  type SlugHint,
 } from '../slug';
+import { SlugHintLine } from './SlugHintLine';
 import { Button } from '@octap/shared/components';
 
 const initialDetails = (fullName: string) => ({
@@ -485,36 +485,6 @@ function TypeCard({
         </ul>
       </div>
     </button>
-  );
-}
-
-/** Under the slug field: whether Core said it is free, and why not. Read out as it changes. */
-function SlugHintLine({ id, hint }: { id: string; hint: SlugHint }) {
-  return (
-    <span id={id} role="status" className="min-h-5 text-xs font-normal">
-      {hint.tone === 'checking' && (
-        <span className="flex items-center gap-1.5 opacity-65">
-          <span className="loading loading-spinner loading-xs" aria-hidden /> Checking…
-        </span>
-      )}
-      {hint.tone === 'ok' && (
-        <span className="flex items-center gap-1.5 text-success">
-          <CheckCircle size={14} weight="fill" aria-hidden />
-          <span>
-            <code className="font-mono">{hint.slug}</code> is available
-          </span>
-        </span>
-      )}
-      {hint.tone === 'error' && (
-        <span className="flex items-center gap-1.5 text-error">
-          <WarningCircle size={14} weight="fill" aria-hidden /> {hint.message}
-        </span>
-      )}
-      {hint.tone === 'unknown' && <span className="text-warning">{hint.message}</span>}
-      {hint.tone === 'idle' && (
-        <span className="opacity-65">Lowercase letters, numbers and hyphens.</span>
-      )}
-    </span>
   );
 }
 

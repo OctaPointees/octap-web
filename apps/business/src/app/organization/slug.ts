@@ -65,10 +65,19 @@ const REASONS: Record<NonNullable<SlugCheck['reason']>, string> = {
 export function slugHint(
   slug: string,
   check: SlugCheck | undefined,
-  { failed = false, rateLimited = false } = {},
+  {
+    failed = false,
+    rateLimited = false,
+    current,
+  }: {
+    failed?: boolean;
+    rateLimited?: boolean;
+    /** The organization's slug, when renaming. */ current?: string;
+  } = {},
 ): SlugHint {
   if (!slug) return { tone: 'idle' };
   if (!slugLooksValid(slug)) return { tone: 'error', message: INVALID_SLUG_MESSAGE };
+  if (slug === current) return { tone: 'error', message: 'This is already the slug' };
   if (failed)
     return {
       tone: 'unknown',
@@ -87,3 +96,17 @@ export const slugSuggestions = (slug: string, check: SlugCheck | undefined) =>
 
 /** Whether the form may go on to the review with this hint. */
 export const slugBlocksContinue = (hint: SlugHint) => hint.tone === 'error';
+
+/**
+ * The slug a pending `UPDATE_SLUG` change request asks for, from its payload, or `null` when the
+ * request isn't one or carries no slug.
+ */
+export function requestedSlugOf(request: {
+  requestType: string;
+  status: string;
+  payload: unknown;
+}) {
+  if (request.requestType !== 'UPDATE_SLUG' || request.status !== 'PENDING') return null;
+  const slug = (request.payload as { slug?: unknown } | null)?.slug;
+  return typeof slug === 'string' ? slug : null;
+}
