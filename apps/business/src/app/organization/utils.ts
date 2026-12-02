@@ -12,7 +12,8 @@ export type OrganizationPage =
   | 'api-keys'
   | 'webhooks'
   | 'team'
-  | 'settings';
+  | 'settings'
+  | 'mcp-apps';
 
 /** `/organizations/:slug`, the dashboard, or one of its feature pages. */
 export const organizationPath = (slug: string, page?: OrganizationPage) =>

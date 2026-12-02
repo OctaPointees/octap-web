@@ -8,6 +8,7 @@ import {
   Key,
   Layout,
   Megaphone,
+  PlugsConnected,
   ShareNetwork,
   Ticket,
   UsersFour,
@@ -54,6 +55,8 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
   webhooks: { label: 'Webhooks', icon: ShareNetwork, animation: shareAnimation },
   team: { label: 'Team', icon: UsersFour, animation: userCheckAnimation },
   settings: { label: 'Settings', icon: Gear, animation: settingsAnimation },
+  // Reached from the account menu, not the sidebar: the connections are the user's own.
+  'mcp-apps': { label: 'Connected MCP apps', icon: PlugsConnected, animation: shareAnimation },
 };
 
 // Core has no member search yet.
