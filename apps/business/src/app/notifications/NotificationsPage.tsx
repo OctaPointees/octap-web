@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Checks } from 'phosphor-react';
 import { useSearchParams } from 'react-router';
 import {
+  AnnouncementPanel,
+  announcementOf,
   categoriesFor,
   NO_FILTER,
   NotificationFilters,
@@ -10,6 +12,7 @@ import {
   NotificationsLayout,
   OpenItemList,
   visibleNotifications,
+  type Notification,
   type NotificationFilter,
   useNow,
   type NotificationsTab,
@@ -127,6 +130,9 @@ function Inbox({ filter, slug, now }: { filter: NotificationFilter; slug: string
   const [showEarlier, setShowEarlier] = useState(false);
   const earlier = useNotificationFeed(true, showEarlier);
   const { mutate: markRead } = useMarkNotificationsRead();
+  // An announcement has no screen of its own: its row opens it here.
+  const [opened, setOpened] = useState<Notification | null>(null);
+  const onOpen = (n: Notification) => announcementOf(n) && setOpened(n);
 
   const newest = feed.data?.pages[0]?.items[0]?.sequence;
   const lastRead = summary.data?.lastReadSequence;
@@ -155,7 +161,7 @@ function Inbox({ filter, slug, now }: { filter: NotificationFilter; slug: string
   return (
     <>
       {items.length ? (
-        <NotificationList items={items} hrefOf={hrefOf} now={now} />
+        <NotificationList items={items} hrefOf={hrefOf} onOpen={onOpen} now={now} />
       ) : (
         <NotificationsEmpty>
           {filtered
@@ -181,7 +187,7 @@ function Inbox({ filter, slug, now }: { filter: NotificationFilter; slug: string
               ) : earlier.isError ? (
                 <ErrorState error={earlier.error} onRetry={() => void earlier.refetch()} />
               ) : earlierItems.length ? (
-                <NotificationList items={earlierItems} hrefOf={hrefOf} now={now} />
+                <NotificationList items={earlierItems} hrefOf={hrefOf} onOpen={onOpen} now={now} />
               ) : (
                 <NotificationsEmpty>
                   No earlier notifications match these filters.
@@ -207,6 +213,7 @@ function Inbox({ filter, slug, now }: { filter: NotificationFilter; slug: string
           )}
         </>
       )}
+      <AnnouncementPanel notification={opened} onClose={() => setOpened(null)} />
     </>
   );
 }

@@ -533,6 +533,30 @@ export class PlatformApi extends ApiGroup {
       data: input,
     });
   }
+  /** Sends a POST request to /v1/platform/announcements. */
+  sendAnnouncement(
+    input: OpenApi.PlatformAnnouncementsSendAnnouncementInput,
+  ): Promise<OctapResponse<OpenApi.PlatformAnnouncementsSendAnnouncementResponse>> {
+    return this.request<OpenApi.PlatformAnnouncementsSendAnnouncementResponse>({
+      method: 'post',
+      url: `/v1/platform/announcements`,
+      data: input,
+    });
+  }
+  /** Sends a GET request to /v1/platform/announcements. */
+  listAnnouncements(input: {
+    cursor?: string;
+    limit?: number;
+  }): Promise<OctapResponse<OpenApi.PlatformAnnouncementsListResponse>> {
+    return this.request<OpenApi.PlatformAnnouncementsListResponse>({
+      method: 'get',
+      url: `/v1/platform/announcements`,
+      params: {
+        cursor: input.cursor,
+        limit: input.limit,
+      },
+    });
+  }
   /** Sends a GET request to /v1/platform/organization-requests. */
   listOrganizationRequests(): Promise<
     OctapResponse<OpenApi.PlatformOrganizationRequestsListResponse>
