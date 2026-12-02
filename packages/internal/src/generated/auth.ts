@@ -18,4 +18,11 @@ export class AuthApi extends ApiGroup {
       data: input,
     });
   }
+  /** Sends a GET request to /v1/export-jobs/{token}. */
+  downloadLinkedExportJob(input: { token: string }): Promise<OctapResponse<unknown>> {
+    return this.request<unknown>({
+      method: 'get',
+      url: `/v1/export-jobs/${encodeURIComponent(input.token)}`,
+    });
+  }
 }

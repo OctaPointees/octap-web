@@ -4,6 +4,7 @@ import {
   ArrowsLeftRight,
   ChartLineUp,
   ChatCircleDots,
+  FileCsv,
   Gear,
   Key,
   Layout,
@@ -57,6 +58,8 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
   settings: { label: 'Settings', icon: Gear, animation: settingsAnimation },
   // Reached from the account menu, not the sidebar: the connections are the user's own.
   'mcp-apps': { label: 'Connected MCP apps', icon: PlugsConnected, animation: shareAnimation },
+  // Reached from the export menus: large files prepared in the background (OCT-403).
+  exports: { label: 'Exports', icon: FileCsv, animation: layoutAnimation },
 };
 
 // Core has no member search yet.

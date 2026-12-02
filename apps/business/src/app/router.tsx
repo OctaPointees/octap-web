@@ -27,6 +27,7 @@ import WebhooksPage from './webhooks';
 import TeamPage from './team';
 import SettingsPage from './settings';
 import McpAppsPage from './mcp-apps';
+import ExportsPage from './exports';
 
 /**
  * Pages of one organization, under `/organizations/:slug`, one per feature. Who may do what on a
@@ -52,6 +53,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'settings', element: <SettingsPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'mcp-apps', element: <McpAppsPage /> },
+      { path: 'exports', element: <ExportsPage /> },
     ],
   },
   // The Vouchers page used to be called Rewards.
