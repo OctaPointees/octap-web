@@ -130,6 +130,20 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/license-plans`,
     });
   }
+  /** Sends a GET request to /v1/console/organization-slugs/check. */
+  checkSlug(input: {
+    slug?: string;
+    name?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationSlugsCheckSlugResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationSlugsCheckSlugResponse>({
+      method: 'get',
+      url: `/v1/console/organization-slugs/check`,
+      params: {
+        slug: input.slug,
+        name: input.name,
+      },
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/budget. */
   readIssuanceBudget(input: {
     organizationId: string;
@@ -1300,6 +1314,17 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOrganizationsProfileResponse>({
       method: 'patch',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/profile`,
+      data: input.body,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/slug. */
+  changeSlug(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleOrganizationsChangeSlugInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsChangeSlugResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsChangeSlugResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/slug`,
       data: input.body,
     });
   }

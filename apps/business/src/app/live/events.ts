@@ -19,7 +19,8 @@ export type EventSubject =
   | { kind: 'license' }
   | { kind: 'program' }
   | { kind: 'webhookEndpoint'; id: string }
-  | { kind: 'changeRequest'; id: string };
+  | { kind: 'changeRequest'; id: string }
+  | { kind: 'announcement'; id: string };
 
 /** One message of the stream: SSE `event` is `type`, SSE `id` is `sequence`, `data` is this. */
 export interface OrganizationStreamEvent {
@@ -50,6 +51,7 @@ const SUBJECT_KINDS: string[] = [
   'program',
   'webhookEndpoint',
   'changeRequest',
+  'announcement',
 ];
 
 /** Reads a stream message's data, or `null` if it isn't one this app understands. */
@@ -116,5 +118,8 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
     case 'license':
       // No license screen yet; its notifications reload through the bell.
       return [deliveries];
+    case 'announcement':
+      // OCT-396: in-app only, never a webhook, and nothing but the notifications shows it.
+      return [];
   }
 }

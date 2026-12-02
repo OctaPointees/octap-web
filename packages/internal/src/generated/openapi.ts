@@ -1,4 +1,6 @@
 /** Types generated from the OctaP OpenAPI document. */
+export type AnnouncementSeverity = 'INFO' | 'WARNING';
+
 export type ApiCredentialEnvironment = 'LIVE' | 'SANDBOX';
 
 export type AssistantPageName =
@@ -681,6 +683,18 @@ export interface ConsoleNotificationsSummaryResponse {
   lastReadSequence: number;
 }
 
+export interface ConsoleOrganizationSlugsCheckSlugParams {
+  slug?: string;
+  name?: string;
+}
+
+export interface ConsoleOrganizationSlugsCheckSlugResponse {
+  slug: null | string;
+  available: boolean;
+  reason: 'INVALID' | 'RESERVED' | 'TAKEN' | null;
+  suggestions: Array<string>;
+}
+
 export interface ConsoleOrganizationsAcceptResponse {
   organizationId: string;
 }
@@ -716,6 +730,16 @@ export interface ConsoleOrganizationsApplyInput {
 
 export interface ConsoleOrganizationsApplyResponse {
   id: string;
+}
+
+export interface ConsoleOrganizationsChangeSlugInput {
+  slug: string;
+}
+
+export interface ConsoleOrganizationsChangeSlugResponse {
+  slug: string;
+  previousSlug: string;
+  redirectUntil: string;
 }
 
 export type ConsoleOrganizationsInvitationsResponse = Array<{
@@ -1548,6 +1572,7 @@ export type OrganizationEventType =
   | 'license.upgraded'
   | 'license.usage_threshold'
   | 'organization.change_request.decided'
+  | 'platform.announcement'
   | 'program.earn_rate.changed'
   | 'program.earn_rate.failed'
   | 'program.provision.failed'
@@ -1571,6 +1596,7 @@ export interface OrganizationResolutionResolveResponse {
   organizationId: string;
   name: string;
   slug: string;
+  redirectTo?: string;
 }
 
 export type OrganizationType = 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
@@ -1580,6 +1606,40 @@ export type PaymentTransferAction = 'IGNORE' | 'PAY' | 'REFUND';
 export type PaymentTransferSource = 'RECONCILE' | 'WEBHOOK';
 
 export type PaymentTransferStatus = 'IGNORED' | 'MATCHED' | 'RECEIVED' | 'REFUNDED' | 'UNMATCHED';
+
+export interface PlatformAnnouncementsListParams {
+  cursor?: string;
+  limit?: number;
+}
+
+export interface PlatformAnnouncementsListResponse {
+  items: Array<Announcement>;
+  nextCursor: null | string;
+}
+
+export interface PlatformAnnouncementsSendAnnouncementInput {
+  title: string;
+  body?: null | string;
+  link?: null | string;
+  severity?: 'INFO' | 'WARNING';
+  organizationIds?: Array<string>;
+  allOrganizations?: boolean;
+}
+
+export interface PlatformAnnouncementsSendAnnouncementResponse {
+  id: string;
+  title: string;
+  body: null | string;
+  link: null | string;
+  severity: AnnouncementSeverity;
+  allOrganizations: boolean;
+  targetCount: number;
+  sentBy: {
+    id: string;
+    name: null | string;
+  };
+  sentAt: string;
+}
 
 export interface PlatformChangeRequestsApproveInput {
   reason: string;
@@ -2595,6 +2655,21 @@ export interface VoucherPerformanceRow {
   claimed: number;
   redeemed: number;
   expiredUnused: number;
+}
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: null | string;
+  link: null | string;
+  severity: AnnouncementSeverity;
+  allOrganizations: boolean;
+  targetCount: number;
+  sentBy: {
+    id: string;
+    name: null | string;
+  };
+  sentAt: string;
 }
 
 export interface AssistantPage {

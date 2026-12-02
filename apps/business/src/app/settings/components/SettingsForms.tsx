@@ -12,6 +12,7 @@ import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
 import { StatusBadge } from '@/components/shared/Display';
 import { useOrganizationAction } from '@/app/organization/hooks/useOrganizationAction';
 import { formFields, organizationTypeLabel } from '@/app/organization/utils';
+import { SlugChangeDialog } from './SlugChangeDialog';
 
 /** A settings card: fields in the body, Cancel and Save in a footer (none when read-only). */
 export function SettingsForm({
@@ -125,15 +126,42 @@ export function OrganizationGeneralForm({
         />
       </FormField>
       <div className="grid gap-5 sm:grid-cols-2">
-        <ReadOnlyField label="Slug">
-          <code className="truncate font-mono">{organization.slug}</code>
-          <CopyButton value={organization.slug} />
-        </ReadOnlyField>
+        <SlugField organization={organization} canChange={!readOnly} />
         <ReadOnlyField label="Status">
           <StatusBadge status={organization.status.toLowerCase()} />
         </ReadOnlyField>
       </div>
     </SettingsForm>
+  );
+}
+
+/** The slug, read-only. An Owner can change it from here (OCT-404), applied at once. */
+function SlugField({
+  organization,
+  canChange,
+}: {
+  organization: ConsoleOrganization;
+  canChange: boolean;
+}) {
+  const [changing, setChanging] = useState(false);
+  return (
+    <ReadOnlyField label="Slug">
+      <code className="truncate font-mono">{organization.slug}</code>
+      <CopyButton value={organization.slug} />
+      {canChange && (
+        <>
+          <button type="button" className="btn btn-ghost btn-xs" onClick={() => setChanging(true)}>
+            Change slug
+          </button>
+          <SlugChangeDialog
+            open={changing}
+            onClose={() => setChanging(false)}
+            organizationId={organization.id}
+            currentSlug={organization.slug}
+          />
+        </>
+      )}
+    </ReadOnlyField>
   );
 }
 
