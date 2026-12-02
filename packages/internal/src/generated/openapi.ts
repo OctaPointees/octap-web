@@ -642,6 +642,18 @@ export interface ConsoleNotificationsSummaryResponse {
   lastReadSequence: number;
 }
 
+export interface ConsoleOrganizationSlugsCheckSlugParams {
+  slug?: string;
+  name?: string;
+}
+
+export interface ConsoleOrganizationSlugsCheckSlugResponse {
+  slug: null | string;
+  available: boolean;
+  reason: 'INVALID' | 'RESERVED' | 'TAKEN' | null;
+  suggestions: Array<string>;
+}
+
 export interface ConsoleOrganizationsAcceptResponse {
   organizationId: string;
 }
@@ -677,6 +689,16 @@ export interface ConsoleOrganizationsApplyInput {
 
 export interface ConsoleOrganizationsApplyResponse {
   id: string;
+}
+
+export interface ConsoleOrganizationsChangeSlugInput {
+  slug: string;
+}
+
+export interface ConsoleOrganizationsChangeSlugResponse {
+  slug: string;
+  previousSlug: string;
+  redirectUntil: string;
 }
 
 export type ConsoleOrganizationsInvitationsResponse = Array<{
@@ -1531,6 +1553,7 @@ export interface OrganizationResolutionResolveResponse {
   organizationId: string;
   name: string;
   slug: string;
+  redirectTo?: string;
 }
 
 export type OrganizationType = 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
