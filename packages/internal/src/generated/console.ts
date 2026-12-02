@@ -130,6 +130,20 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/license-plans`,
     });
   }
+  /** Sends a GET request to /v1/console/organization-slugs/check. */
+  checkSlug(input: {
+    slug?: string;
+    name?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationSlugsCheckSlugResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationSlugsCheckSlugResponse>({
+      method: 'get',
+      url: `/v1/console/organization-slugs/check`,
+      params: {
+        slug: input.slug,
+        name: input.name,
+      },
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/budget. */
   readIssuanceBudget(input: {
     organizationId: string;
@@ -165,7 +179,8 @@ export class ConsoleApi extends ApiGroup {
       | 'TRANSFER_OWNERSHIP'
       | 'UPDATE_EARN_RATE'
       | 'UPDATE_IDENTITY'
-      | 'UPDATE_PROFILE';
+      | 'UPDATE_PROFILE'
+      | 'UPDATE_SLUG';
   }): Promise<OctapResponse<OpenApi.ConsoleChangeRequestsListResponse>> {
     return this.request<OpenApi.ConsoleChangeRequestsListResponse>({
       method: 'get',

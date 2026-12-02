@@ -1,4 +1,4 @@
-import { Check } from 'phosphor-react';
+import { Check, CheckCircle, WarningCircle } from 'phosphor-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
@@ -9,6 +9,16 @@ import { useOrganizationAction } from '../hooks/useOrganizationAction';
 import type { OrganizationType } from '@octap/internal-sdk';
 import { unwrap } from '@octap/shared/authentication';
 import { organizationTypeLabel } from '../utils';
+import { useSlugCheck } from '../hooks/useSlugCheck';
+import {
+  normalizeSlug,
+  slugBlocksContinue,
+  slugFromName,
+  slugHint,
+  slugSuggestions,
+  SLUG_MAX_LENGTH,
+  type SlugHint,
+} from '../slug';
 import { Button } from '@octap/shared/components';
 
 const initialDetails = (fullName: string) => ({
@@ -43,22 +53,41 @@ export function OrganizationSetup() {
   const [type, setType] = useState<OrganizationType>();
   const [step, setStep] = useState<StepIndex>(0);
   const [details, setDetails] = useState(() => initialDetails(identity?.user.fullName ?? ''));
+  // The slug follows the name until the person types one of their own.
+  const [slugEdited, setSlugEdited] = useState(false);
+  const slug = normalizeSlug(details.slug);
+  const { check, failed, rateLimited } = useSlugCheck(slug, details.name);
+  const hint = slugHint(slug, check, { failed, rateLimited });
+  const suggestions = slugSuggestions(slug, check);
   if (!identity) return null;
   const set = (key: keyof typeof details, value: string) =>
     setDetails((current) => ({ ...current, [key]: value }));
+  function setName(name: string) {
+    setDetails((current) => ({
+      ...current,
+      name,
+      ...(slugEdited ? {} : { slug: slugFromName(name) }),
+    }));
+  }
+  function setSlug(value: string, edited = true) {
+    set('slug', value);
+    setSlugEdited(edited && value !== '');
+  }
   function select(value: OrganizationType) {
     setType(value);
     if (value === 'COMPANY') set('nationalId', '');
   }
   function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (slugBlocksContinue(hint)) return;
+    set('slug', slug);
     setStep(2);
   }
   function submit() {
     if (!type) return;
     const input = {
       name: details.name.trim(),
-      slug: details.slug.trim(),
+      slug,
       organizationType: type,
       ...(type === 'COMPANY'
         ? { legalName: details.legalName.trim(), taxId: details.taxId.trim() }
@@ -82,7 +111,7 @@ export function OrganizationSetup() {
 
   const summaries: Record<StepIndex, ReactNode> = {
     0: type ? organizationTypeLabel(type) : null,
-    1: details.name ? `${details.name.trim()} (${details.slug.trim()})` : null,
+    1: details.name ? `${details.name.trim()} (${slug})` : null,
     2: null,
   };
 
@@ -150,21 +179,45 @@ export function OrganizationSetup() {
                         minLength={2}
                         maxLength={160}
                         value={details.name}
-                        onChange={(event) => set('name', event.target.value)}
+                        onChange={(event) => setName(event.target.value)}
                       />
                     </label>
                     <label className={field}>
                       Organization slug
                       <input
-                        className={input}
+                        className={cn(
+                          input,
+                          hint.tone === 'error' && 'input-error',
+                          hint.tone === 'ok' && 'input-success',
+                        )}
                         name="slug"
                         required
-                        pattern="[a-z0-9][a-z0-9-]{1,46}[a-z0-9]"
+                        maxLength={SLUG_MAX_LENGTH + 10}
+                        autoComplete="off"
+                        spellCheck={false}
                         placeholder="your-business"
+                        aria-describedby="organization-slug-hint"
+                        aria-invalid={hint.tone === 'error' || undefined}
                         value={details.slug}
-                        onChange={(event) => set('slug', event.target.value)}
+                        onChange={(event) => setSlug(event.target.value)}
                       />
+                      <SlugHintLine id="organization-slug-hint" hint={hint} />
                     </label>
+                    {suggestions.length > 0 && (
+                      <div className="-mt-2 flex flex-wrap items-center gap-2 text-sm">
+                        <span className="opacity-65">Available:</span>
+                        {suggestions.map((suggestion) => (
+                          <button
+                            key={suggestion}
+                            type="button"
+                            className="btn btn-outline btn-xs font-mono"
+                            onClick={() => setSlug(suggestion)}
+                          >
+                            {suggestion}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     {type === 'COMPANY' ? (
                       <>
                         <label className={field}>
@@ -235,7 +288,7 @@ export function OrganizationSetup() {
                     >
                       Back
                     </button>
-                    <button className="btn btn-primary" disabled={busy}>
+                    <button className="btn btn-primary" disabled={busy || slugBlocksContinue(hint)}>
                       Continue
                     </button>
                   </Actions>
@@ -432,6 +485,36 @@ function TypeCard({
         </ul>
       </div>
     </button>
+  );
+}
+
+/** Under the slug field: whether Core said it is free, and why not. Read out as it changes. */
+function SlugHintLine({ id, hint }: { id: string; hint: SlugHint }) {
+  return (
+    <span id={id} role="status" className="min-h-5 text-xs font-normal">
+      {hint.tone === 'checking' && (
+        <span className="flex items-center gap-1.5 opacity-65">
+          <span className="loading loading-spinner loading-xs" aria-hidden /> Checking…
+        </span>
+      )}
+      {hint.tone === 'ok' && (
+        <span className="flex items-center gap-1.5 text-success">
+          <CheckCircle size={14} weight="fill" aria-hidden />
+          <span>
+            <code className="font-mono">{hint.slug}</code> is available
+          </span>
+        </span>
+      )}
+      {hint.tone === 'error' && (
+        <span className="flex items-center gap-1.5 text-error">
+          <WarningCircle size={14} weight="fill" aria-hidden /> {hint.message}
+        </span>
+      )}
+      {hint.tone === 'unknown' && <span className="text-warning">{hint.message}</span>}
+      {hint.tone === 'idle' && (
+        <span className="opacity-65">Lowercase letters, numbers and hyphens.</span>
+      )}
+    </span>
   );
 }
 
