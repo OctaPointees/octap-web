@@ -1,22 +1,27 @@
 import { useState } from 'react';
 import { Info } from 'phosphor-react';
+import { useNavigate } from 'react-router';
+import { unwrap } from '@octap/shared/authentication';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 import { SlugHintLine } from '@/app/organization/components/SlugHintLine';
+import { useOrganizationAction } from '@/app/organization/hooks/useOrganizationAction';
 import { useSlugCheck } from '@/app/organization/hooks/useSlugCheck';
 import {
   normalizeSlug,
   slugBlocksContinue,
   slugHint,
+  SLUG_CHANGES_PER_WINDOW,
+  SLUG_CHANGE_WINDOW_DAYS,
   SLUG_MAX_LENGTH,
+  SLUG_REDIRECT_DAYS,
 } from '@/app/organization/slug';
-import { useRequestSlugChange } from '../hooks/useSlugChange';
-
-const REASON_MAX = 1000;
+import { organizationPath } from '@/app/organization/utils';
 
 /**
- * An Owner asks for a new slug (OCT-404). OctaP reviews it as an `UPDATE_SLUG` change request; once
- * approved, the old slug keeps redirecting to the new one for 90 days (OCT-367).
+ * An Owner changes the slug (OCT-404), applied at once with no review (OCT-367). The console's
+ * addresses carry the slug, so afterwards the page moves to the new one. The old slug keeps
+ * redirecting for 90 days.
  */
 export function SlugChangeDialog({
   open,
@@ -30,45 +35,46 @@ export function SlugChangeDialog({
   currentSlug: string;
 }) {
   const [value, setValue] = useState('');
-  const [reason, setReason] = useState('');
-  const [tried, setTried] = useState(false);
   const slug = normalizeSlug(value);
   const { check, failed, rateLimited } = useSlugCheck(open ? slug : '', '');
   const hint = slugHint(slug, check, { failed, rateLimited, current: currentSlug });
-  const send = useRequestSlugChange(organizationId);
-  const reasonMissing = !reason.trim();
+  const { run, busy } = useOrganizationAction();
+  const navigate = useNavigate();
+  const blocked = !slug || slugBlocksContinue(hint);
 
   const close = () => {
     setValue('');
-    setReason('');
-    setTried(false);
     onClose();
   };
   const submit = () => {
-    setTried(true);
-    if (!slug || slugBlocksContinue(hint) || reasonMissing) return;
-    send.mutate({ slug, reason: reason.trim() }, { onSuccess: close });
+    if (blocked || busy) return;
+    run(
+      async (api) => {
+        await unwrap(api.console.changeSlug({ organizationId, body: { slug } }));
+      },
+      `Slug changed to ${slug}`,
+      // `run` has read the identity again, so the new slug is known: move this page to it.
+      () => {
+        close();
+        navigate(organizationPath(slug, 'settings'), { replace: true });
+      },
+    );
   };
 
   return (
     <Modal
       open={open}
-      onOpenChange={(next) => !next && close()}
+      onOpenChange={(next) => !next && !busy && close()}
       title="Change slug"
       description={`Now: ${currentSlug}`}
       size="sm"
       footer={
         <>
-          <Button className="btn-ghost" onClick={close}>
+          <Button className="btn-ghost" disabled={busy} onClick={close}>
             Cancel
           </Button>
-          <Button
-            className="btn-primary"
-            loading={send.isPending}
-            disabled={!slug || slugBlocksContinue(hint)}
-            onClick={submit}
-          >
-            Send for review
+          <Button className="btn-primary" loading={busy} disabled={blocked} onClick={submit}>
+            Change slug
           </Button>
         </>
       }
@@ -90,33 +96,19 @@ export function SlugChangeDialog({
             aria-describedby="slug-change-hint"
             aria-invalid={hint.tone === 'error' || undefined}
             value={value}
+            disabled={busy}
             onChange={(event) => setValue(event.target.value)}
             onKeyDown={(event) => event.key === 'Enter' && submit()}
           />
           <SlugHintLine id="slug-change-hint" hint={hint} />
         </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Reason
-          <textarea
-            className={cn(
-              'textarea block min-h-20 w-full font-normal',
-              tried && reasonMissing && 'textarea-error',
-            )}
-            maxLength={REASON_MAX}
-            placeholder="Why the organization needs a new address"
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-          />
-          {tried && reasonMissing && (
-            <span className="text-xs font-normal text-error">
-              Add a reason so OctaP can review the change.
-            </span>
-          )}
-        </label>
         <p className="flex items-start gap-2 text-sm opacity-70">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          OctaP reviews the change. Once approved, links with the old slug keep working for 90 days,
-          then it can be taken by others.
+          <span>
+            The change applies at once. Links with <code className="font-mono">{currentSlug}</code>{' '}
+            keep working for {SLUG_REDIRECT_DAYS} days. The slug can change{' '}
+            {SLUG_CHANGES_PER_WINDOW} times in {SLUG_CHANGE_WINDOW_DAYS} days.
+          </span>
         </p>
       </div>
     </Modal>

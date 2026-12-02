@@ -12,7 +12,6 @@ import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
 import { StatusBadge } from '@/components/shared/Display';
 import { useOrganizationAction } from '@/app/organization/hooks/useOrganizationAction';
 import { formFields, organizationTypeLabel } from '@/app/organization/utils';
-import { usePendingSlugChange } from '../hooks/useSlugChange';
 import { SlugChangeDialog } from './SlugChangeDialog';
 
 /** A settings card: fields in the body, Cancel and Save in a footer (none when read-only). */
@@ -136,10 +135,7 @@ export function OrganizationGeneralForm({
   );
 }
 
-/**
- * The slug, read-only. An Owner can ask OctaP for a new one (OCT-404); while that request waits,
- * it shows in place of the button.
- */
+/** The slug, read-only. An Owner can change it from here (OCT-404), applied at once. */
 function SlugField({
   organization,
   canChange,
@@ -148,33 +144,22 @@ function SlugField({
   canChange: boolean;
 }) {
   const [changing, setChanging] = useState(false);
-  const pending = usePendingSlugChange(organization.id, canChange);
   return (
     <ReadOnlyField label="Slug">
       <code className="truncate font-mono">{organization.slug}</code>
       <CopyButton value={organization.slug} />
-      {canChange &&
-        (pending.data ? (
-          <span className="badge badge-soft badge-warning badge-sm whitespace-nowrap">
-            Change to <code className="font-mono">{pending.data}</code> waiting for review
-          </span>
-        ) : (
-          <button
-            type="button"
-            className="btn btn-ghost btn-xs"
-            disabled={pending.isPending}
-            onClick={() => setChanging(true)}
-          >
+      {canChange && (
+        <>
+          <button type="button" className="btn btn-ghost btn-xs" onClick={() => setChanging(true)}>
             Change slug
           </button>
-        ))}
-      {canChange && (
-        <SlugChangeDialog
-          open={changing}
-          onClose={() => setChanging(false)}
-          organizationId={organization.id}
-          currentSlug={organization.slug}
-        />
+          <SlugChangeDialog
+            open={changing}
+            onClose={() => setChanging(false)}
+            organizationId={organization.id}
+            currentSlug={organization.slug}
+          />
+        </>
       )}
     </ReadOnlyField>
   );

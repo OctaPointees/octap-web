@@ -179,8 +179,7 @@ export class ConsoleApi extends ApiGroup {
       | 'TRANSFER_OWNERSHIP'
       | 'UPDATE_EARN_RATE'
       | 'UPDATE_IDENTITY'
-      | 'UPDATE_PROFILE'
-      | 'UPDATE_SLUG';
+      | 'UPDATE_PROFILE';
   }): Promise<OctapResponse<OpenApi.ConsoleChangeRequestsListResponse>> {
     return this.request<OpenApi.ConsoleChangeRequestsListResponse>({
       method: 'get',
@@ -1265,6 +1264,17 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOrganizationsProfileResponse>({
       method: 'patch',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/profile`,
+      data: input.body,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/slug. */
+  changeSlug(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleOrganizationsChangeSlugInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsChangeSlugResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsChangeSlugResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/slug`,
       data: input.body,
     });
   }

@@ -6,6 +6,11 @@
 
 export const SLUG_MIN_LENGTH = 3;
 export const SLUG_MAX_LENGTH = 48;
+/** How often an Owner may change the slug, as Core allows (OCT-367). */
+export const SLUG_CHANGES_PER_WINDOW = 3;
+export const SLUG_CHANGE_WINDOW_DAYS = 30;
+/** How long an old slug keeps redirecting to the new one. */
+export const SLUG_REDIRECT_DAYS = 90;
 
 const FORMAT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -96,17 +101,3 @@ export const slugSuggestions = (slug: string, check: SlugCheck | undefined) =>
 
 /** Whether the form may go on to the review with this hint. */
 export const slugBlocksContinue = (hint: SlugHint) => hint.tone === 'error';
-
-/**
- * The slug a pending `UPDATE_SLUG` change request asks for, from its payload, or `null` when the
- * request isn't one or carries no slug.
- */
-export function requestedSlugOf(request: {
-  requestType: string;
-  status: string;
-  payload: unknown;
-}) {
-  if (request.requestType !== 'UPDATE_SLUG' || request.status !== 'PENDING') return null;
-  const slug = (request.payload as { slug?: unknown } | null)?.slug;
-  return typeof slug === 'string' ? slug : null;
-}

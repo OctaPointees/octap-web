@@ -299,8 +299,7 @@ export interface ConsoleChangeRequestsListParams {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
-    | 'UPDATE_PROFILE'
-    | 'UPDATE_SLUG';
+    | 'UPDATE_PROFILE';
 }
 
 export interface ConsoleChangeRequestsListResponse {
@@ -318,7 +317,6 @@ export interface ConsoleChangeRequestsProposeInput {
     earnBps?: number;
     expiryDays?: number;
     totalBudget?: number;
-    slug?: string;
   } & IdentityChangePayload;
 }
 
@@ -340,8 +338,7 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
-    | 'UPDATE_PROFILE'
-    | 'UPDATE_SLUG';
+    | 'UPDATE_PROFILE';
   payload: unknown;
   reason: null | string;
   reviewedAt: string | null;
@@ -690,6 +687,16 @@ export interface ConsoleOrganizationsApplyInput {
 
 export interface ConsoleOrganizationsApplyResponse {
   id: string;
+}
+
+export interface ConsoleOrganizationsChangeSlugInput {
+  slug: string;
+}
+
+export interface ConsoleOrganizationsChangeSlugResponse {
+  slug: string;
+  previousSlug: string;
+  redirectUntil: string;
 }
 
 export type ConsoleOrganizationsInvitationsResponse = Array<{
@@ -1295,8 +1302,7 @@ export type GovernanceRequestType =
   | 'TRANSFER_OWNERSHIP'
   | 'UPDATE_EARN_RATE'
   | 'UPDATE_IDENTITY'
-  | 'UPDATE_PROFILE'
-  | 'UPDATE_SLUG';
+  | 'UPDATE_PROFILE';
 
 export interface HealthCheckResponse {
   status: HealthStatus;
@@ -1590,8 +1596,7 @@ export interface PlatformChangeRequestsListResponse {
         | 'TRANSFER_OWNERSHIP'
         | 'UPDATE_EARN_RATE'
         | 'UPDATE_IDENTITY'
-        | 'UPDATE_PROFILE'
-        | 'UPDATE_SLUG';
+        | 'UPDATE_PROFILE';
       status: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
       payload: unknown;
       reason: null | string;
@@ -1616,7 +1621,6 @@ export interface PlatformChangeRequestsProposeInput {
     earnBps?: number;
     expiryDays?: number;
     totalBudget?: number;
-    slug?: string;
   } & IdentityChangePayload;
 }
 
@@ -1638,8 +1642,7 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
-    | 'UPDATE_PROFILE'
-    | 'UPDATE_SLUG';
+    | 'UPDATE_PROFILE';
   payload: unknown;
   reason: null | string;
   reviewedAt: string | null;
@@ -2705,8 +2708,7 @@ export interface ConsoleChangeRequest {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
-    | 'UPDATE_PROFILE'
-    | 'UPDATE_SLUG';
+    | 'UPDATE_PROFILE';
   status: GovernanceRequestStatus;
   payload: unknown;
   requestedById: string;
