@@ -1213,6 +1213,56 @@ export class ConsoleApi extends ApiGroup {
       },
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/export-jobs. */
+  startExportJob(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleExportJobsStartExportJobInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleExportJobsStartExportJobResponse>> {
+    return this.request<OpenApi.ConsoleExportJobsStartExportJobResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/export-jobs`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/export-jobs. */
+  listExportJobs(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleExportJobsListExportJobsResponse>> {
+    return this.request<OpenApi.ConsoleExportJobsListExportJobsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/export-jobs`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/export-jobs/{jobId}. */
+  getExportJob(input: {
+    organizationId: string;
+    jobId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleExportJobsGetExportJobResponse>> {
+    return this.request<OpenApi.ConsoleExportJobsGetExportJobResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/export-jobs/${encodeURIComponent(input.jobId)}`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/export-jobs/{jobId}/download. */
+  downloadExportJob(input: {
+    organizationId: string;
+    jobId: string;
+  }): Promise<OctapResponse<unknown>> {
+    return this.request<unknown>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/export-jobs/${encodeURIComponent(input.jobId)}/download`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/export-jobs/{jobId}/link. */
+  createExportJobLink(input: {
+    organizationId: string;
+    jobId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleExportJobsCreateExportJobLinkResponse>> {
+    return this.request<OpenApi.ConsoleExportJobsCreateExportJobLinkResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/export-jobs/${encodeURIComponent(input.jobId)}/link`,
+    });
+  }
   /** Sends a POST request to /v1/console/auth/google. */
   login(
     input: OpenApi.ConsoleIdentityLoginInput,

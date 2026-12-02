@@ -13,7 +13,8 @@ export type OrganizationPage =
   | 'webhooks'
   | 'team'
   | 'settings'
-  | 'mcp-apps';
+  | 'mcp-apps'
+  | 'exports';
 
 /** `/organizations/:slug`, the dashboard, or one of its feature pages. */
 export const organizationPath = (slug: string, page?: OrganizationPage) =>

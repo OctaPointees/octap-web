@@ -1,15 +1,10 @@
-import { DownloadSimple } from 'phosphor-react';
+import { DownloadSimple, FileCsv } from 'phosphor-react';
+import { Link } from 'react-router';
 import { Button } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { organizationPath } from '@/app/organization/utils';
+import { DATASET_LABELS } from './domain/jobs';
 import { OWNER_ONLY, useExport, type ExportDataset } from './useExport';
-
-const LABELS: Record<ExportDataset, string> = {
-  transactions: 'Transactions',
-  members: 'Members',
-  vouchers: 'Voucher claims',
-  'program-report': 'Daily program report',
-  'audit-log': 'Audit log',
-};
 
 /** One dataset's export, for the page that lists it. Hidden from a Developer for Owner-only data. */
 export function ExportButton({ dataset, label }: { dataset: ExportDataset; label?: string }) {
@@ -29,9 +24,9 @@ export function ExportButton({ dataset, label }: { dataset: ExportDataset; label
 
 /** Every dataset the signed-in persona may export, in one menu (the dashboard). */
 export function ExportMenu() {
-  const { owner } = useOrganization();
+  const { owner, slug } = useOrganization();
   const exporting = useExport();
-  const datasets = (Object.keys(LABELS) as ExportDataset[]).filter(
+  const datasets = (Object.keys(DATASET_LABELS) as ExportDataset[]).filter(
     (dataset) => owner || !OWNER_ONLY.has(dataset),
   );
   return (
@@ -50,10 +45,15 @@ export function ExportMenu() {
                 exporting.mutate(dataset);
               }}
             >
-              {LABELS[dataset]}
+              {DATASET_LABELS[dataset]}
             </button>
           </li>
         ))}
+        <li className="mt-1 border-t border-base-300 pt-1">
+          <Link to={organizationPath(slug, 'exports')}>
+            <FileCsv size={16} aria-hidden /> Large exports
+          </Link>
+        </li>
       </ul>
     </details>
   );

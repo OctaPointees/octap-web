@@ -393,6 +393,47 @@ export interface ConsoleEvidenceVerificationResponse {
   computedAt: string;
 }
 
+export interface ConsoleExportJobsCreateExportJobLinkResponse {
+  jobId: string;
+  url: string;
+  expiresAt: string;
+}
+
+export type ConsoleExportJobsGetExportJobResponse = ExportJob;
+
+export interface ConsoleExportJobsListExportJobsResponse {
+  items: Array<ExportJob>;
+}
+
+export interface ConsoleExportJobsStartExportJobInput {
+  dataset: ExportDataset;
+  from?: string;
+  to?: string;
+  type?: string;
+  status?: string;
+  memberId?: string;
+  action?: string;
+}
+
+export interface ConsoleExportJobsStartExportJobResponse {
+  id: string;
+  dataset: ExportDataset;
+  filters: Record_string_string;
+  status: ExportJobStatus;
+  rows: number;
+  sizeBytes: null | number;
+  sha256: null | string;
+  filename: string;
+  error: null | string;
+  requestedBy: {
+    id: string;
+    name: null | string;
+  } | null;
+  createdAt: string;
+  finishedAt: null | string;
+  expiresAt: null | string;
+}
+
 export interface ConsoleExportsCreateExportLinkInput {
   dataset: ExportDataset;
   from?: string;
@@ -1290,6 +1331,8 @@ export type Exclude = 'EXPIRED' | 'GRACE';
 
 export type ExportDataset =
   'audit-log' | 'members' | 'program-report' | 'transactions' | 'vouchers';
+
+export type ExportJobStatus = 'EXPIRED' | 'FAILED' | 'QUEUED' | 'READY' | 'RUNNING';
 
 export type Extract = 'MATCHED' | 'UNMATCHED';
 
@@ -2244,6 +2287,8 @@ export type ProgramSignalCode =
   | 'REVERSALS_HIGH'
   | 'VOUCHERS_EXPIRING';
 
+export type Record_string_string = Record<string, unknown>;
+
 export type Record_string_unknown = Record<string, unknown>;
 
 export type RequestLogCategory =
@@ -2739,6 +2784,25 @@ export interface EvidenceSealReference {
 export interface EvidenceSection {
   count: number;
   sha256: string;
+}
+
+export interface ExportJob {
+  id: string;
+  dataset: ExportDataset;
+  filters: Record_string_string;
+  status: ExportJobStatus;
+  rows: number;
+  sizeBytes: null | number;
+  sha256: null | string;
+  filename: string;
+  error: null | string;
+  requestedBy: {
+    id: string;
+    name: null | string;
+  } | null;
+  createdAt: string;
+  finishedAt: null | string;
+  expiresAt: null | string;
 }
 
 export interface ChangeRequestCommand {
