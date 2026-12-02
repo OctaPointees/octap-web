@@ -19,6 +19,7 @@ import {
   type OpenItem,
 } from '@octap/shared/notifications';
 import { cn } from '@octap/shared/utils';
+import { AnnouncementsSection } from './announcements/AnnouncementsSection';
 import {
   useMarkPlatformNotificationsRead,
   usePlatformNotificationFeed,
@@ -175,6 +176,7 @@ export function NotificationsPage() {
           <NotificationsEmpty>Nothing is waiting for a System Admin.</NotificationsEmpty>
         )}
       </NotificationsLayout>
+      <AnnouncementsSection />
     </div>
   );
 }

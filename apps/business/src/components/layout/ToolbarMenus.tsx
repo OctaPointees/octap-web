@@ -7,6 +7,7 @@ import {
   Check,
   ListBullets,
   Moon,
+  PlugsConnected,
   PlusCircle,
   SignOut,
 } from 'phosphor-react';
@@ -14,7 +15,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { notify, useTheme } from '@octap/shared/components';
 import { useCurrentOrganization } from '@/app/organization/hooks/useOrganization';
-import { dashboardPath } from '@/app/organization/utils';
+import { dashboardPath, organizationPath } from '@/app/organization/utils';
 import { FOCUSES, useFocus, useSwitchFocus, type Focus } from '@/app/workspace/focus';
 import { cn } from '../../utils/cn';
 import { item, popup, segment, separator } from './menuStyles';
@@ -28,6 +29,7 @@ export function AccountMenu() {
   const auth = useAuth();
   const theme = useTheme();
   const organization = useCurrentOrganization();
+  const navigate = useNavigate();
   const [refreshing, setRefreshing] = useState(false);
   const user = auth.identity?.user;
   if (!user) return null;
@@ -103,6 +105,14 @@ export function AccountMenu() {
                 className="toggle toggle-xs toggle-primary pointer-events-none"
               />
             </Menu.CheckboxItem>
+            {organization && (
+              <Menu.Item
+                className={item}
+                onClick={() => navigate(organizationPath(organization.slug, 'mcp-apps'))}
+              >
+                <PlugsConnected size={16} /> Connected MCP apps
+              </Menu.Item>
+            )}
             <Menu.Item className={item} disabled={refreshing} onClick={refresh}>
               <ArrowClockwise size={16} /> Refresh access
             </Menu.Item>
