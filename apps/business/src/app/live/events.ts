@@ -1,4 +1,5 @@
 import type { QueryKey } from '@tanstack/react-query';
+import { licenseKeys } from '@/app/billing/hooks/useLicense';
 import { dashboardKeys } from '@/app/dashboard/hooks/useDashboardData';
 import { memberKeys } from '@/app/members/hooks/useMembers';
 import { batchKeys } from '@/app/rewards/hooks/useBatches';
@@ -116,8 +117,8 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
     case 'webhookEndpoint':
       return [webhookKeys.endpoints(organizationId), deliveries];
     case 'license':
-      // No license screen yet; its notifications reload through the bell.
-      return [deliveries];
+      // The license, its usage and the Owner's orders: a payment matched, a renewal, a warning.
+      return [licenseKeys.all(organizationId), deliveries];
     case 'announcement':
       // OCT-396: in-app only, never a webhook, and nothing but the notifications shows it.
       return [];

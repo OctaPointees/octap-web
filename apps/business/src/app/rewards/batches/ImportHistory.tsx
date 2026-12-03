@@ -9,6 +9,8 @@ import { ImportDialog } from '../components/ImportDialog';
 import { useBatches } from '../hooks/useBatches';
 import { usePeople } from '../hooks/usePeople';
 import { Loader } from '@/components/shared/Loader';
+import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
+import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 
 /** Every import batch of the organization (OCT-304), newest first, with how far each one is live. */
 export default function ImportHistoryPage() {
@@ -16,6 +18,7 @@ export default function ImportHistoryPage() {
   const people = usePeople();
   const [showArchived, setShowArchived] = useState(false);
   const [importing, setImporting] = useState(false);
+  const batchesIncluded = useLicenseFeature('voucher.batches');
   const list = useBatches(showArchived);
 
   return (
@@ -27,9 +30,15 @@ export default function ImportHistoryPage() {
         title="Import history"
         description="Each CSV import is one batch of drafts. Open one to check it, then activate it at once."
         actions={
-          <Button className="btn-primary btn-sm" onClick={() => setImporting(true)}>
-            <FileArrowUp size={16} className="mr-1.5" /> Import CSV
-          </Button>
+          batchesIncluded ? (
+            <Button className="btn-primary btn-sm" onClick={() => setImporting(true)}>
+              <FileArrowUp size={16} className="mr-1.5" /> Import CSV
+            </Button>
+          ) : (
+            <PlanLockedButton feature="voucher.batches" className="btn-sm">
+              Import CSV
+            </PlanLockedButton>
+          )
         }
       />
       <label className="mb-3 flex w-fit items-center gap-2 text-sm">

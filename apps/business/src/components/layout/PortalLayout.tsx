@@ -26,6 +26,8 @@ type Props = {
   statusBar: ReactNode;
   /** In the top bar, before the account menu (the notification bell). */
   toolbarActions?: ReactNode;
+  /** A notice above every page, such as the license ending. Left out of immersive pages. */
+  banner?: ReactNode;
 };
 
 export default function PortalLayout({
@@ -40,6 +42,7 @@ export default function PortalLayout({
   crumb,
   statusBar,
   toolbarActions,
+  banner,
 }: Props) {
   // `/organizations/:slug/<feature>`: a new feature fades in, its own sub-pages don't.
   const feature = useLocation().pathname.split('/').slice(0, 4).join('/');
@@ -87,6 +90,7 @@ export default function PortalLayout({
               'h-full': immersive,
             })}
           >
+            {!immersive && banner}
             <Outlet />
           </div>
         </main>

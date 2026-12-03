@@ -4,6 +4,7 @@ import {
   ArrowsLeftRight,
   ChartLineUp,
   ChatCircleDots,
+  CreditCard,
   FileCsv,
   Gear,
   Key,
@@ -17,6 +18,7 @@ import {
   type Icon,
 } from 'phosphor-react';
 import type { Animation } from 'react-useanimations';
+import creditCardAnimation from 'react-useanimations/lib/creditCard';
 import flagAnimation from 'react-useanimations/lib/flag';
 import keyAnimation from 'react-useanimations/lib/key';
 import layoutAnimation from 'react-useanimations/lib/layout';
@@ -39,6 +41,7 @@ import { AssistantBubble } from '@/app/assistant/components/AssistantBubble';
 import { AssistantProvider } from '@/app/assistant/context/AssistantProvider';
 import { ChatCrumb } from '@/app/assistant/components/ChatMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
+import { LicenseBanner } from '@/app/billing/components/LicenseBanner';
 import { FOCUS_PAGES, useFocus } from './focus';
 import { FocusToggle } from './FocusToggle';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
@@ -56,6 +59,7 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
   webhooks: { label: 'Webhooks', icon: ShareNetwork, animation: shareAnimation },
   team: { label: 'Team', icon: UsersFour, animation: userCheckAnimation },
   settings: { label: 'Settings', icon: Gear, animation: settingsAnimation },
+  billing: { label: 'Plan & Billing', icon: CreditCard, animation: creditCardAnimation },
   // Reached from the account menu, not the sidebar: the connections are the user's own.
   'mcp-apps': { label: 'Connected MCP apps', icon: PlugsConnected, animation: shareAnimation },
   // Reached from the export menus: large files prepared in the background (OCT-403).
@@ -100,6 +104,7 @@ export default function WorkspaceLayout() {
         crumb={chat && <ChatCrumb chatId={chat.params.chatId ?? null} />}
         statusBar={<WorkspaceStatusBar />}
         toolbarActions={<NotificationBell />}
+        banner={<LicenseBanner />}
       />
       {/* The chat page is the assistant, so the bubble stays away there. */}
       {!chat && <AssistantBubble />}

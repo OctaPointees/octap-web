@@ -45,6 +45,8 @@ import {
 import { RewardPanel, type RewardPanelMode } from './components/RewardPanel';
 import { RejectedBanner } from './components/RejectionNotice';
 import { Loader } from '@/components/shared/Loader';
+import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
+import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 
 type View = 'cards' | 'table';
 const viewKey = 'octap.business.rewardsView';
@@ -87,6 +89,7 @@ export default function RewardsPage() {
   const [confirming, setConfirming] = useState<RewardConfirmRequest | null>(null);
   const [editingAvailability, setEditingAvailability] = useState<Reward | null>(null);
   const [importing, setImporting] = useState(false);
+  const batchesIncluded = useLicenseFeature('voucher.batches');
   const navigate = useNavigate();
   // Open imports with drafts left, for the banner that leads back to them.
   const batches = useBatches();
@@ -279,9 +282,15 @@ export default function RewardsPage() {
               <ClockCounterClockwise size={16} className="mr-1.5" /> Import history
             </Link>
             <ExportButton dataset="vouchers" label="Export claims" />
-            <Button className="btn-ghost btn-sm" onClick={() => setImporting(true)}>
-              <FileArrowUp size={16} className="mr-1.5" /> Import CSV
-            </Button>
+            {batchesIncluded ? (
+              <Button className="btn-ghost btn-sm" onClick={() => setImporting(true)}>
+                <FileArrowUp size={16} className="mr-1.5" /> Import CSV
+              </Button>
+            ) : (
+              <PlanLockedButton feature="voucher.batches" className="btn-ghost btn-sm">
+                Import CSV
+              </PlanLockedButton>
+            )}
             <Button className="btn-primary btn-sm" onClick={() => setPanel({ type: 'create' })}>
               <Plus size={16} className="mr-1.5" /> New voucher
             </Button>

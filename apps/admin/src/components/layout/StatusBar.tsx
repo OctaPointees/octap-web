@@ -237,12 +237,20 @@ function Details({ state, health }: { state: SystemState; health: Health }) {
  * report, checked every 30 seconds. The bar tints when something is slow or down; opening it
  * lists each dependency, how far the workers are behind and when it was checked.
  */
-export function StatusBar() {
+export function StatusBar({
+  signedOut = false,
+}: {
+  /** Before sign-in: reads Core's public `/health`, which has the checks but no worker lag. */
+  signedOut?: boolean;
+}) {
   const { api } = useAuth();
   const online = useOnline();
   const health = useQuery({
-    queryKey: ['platform', 'health'],
-    queryFn: () => unwrap(api.platform.report()),
+    queryKey: signedOut ? ['health'] : ['platform', 'health'],
+    queryFn: async (): Promise<PlatformHealthReportResponse> =>
+      signedOut
+        ? { ...(await unwrap(api.health.check())), workerLag: null }
+        : unwrap(api.platform.report()),
     refetchInterval: 30_000,
   });
   const state = stateOf(health, online);

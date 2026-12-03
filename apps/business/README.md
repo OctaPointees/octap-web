@@ -12,7 +12,7 @@ npm ci
 npm run dev:business
 ```
 
-Open http://localhost:5173. Copy this app's `.env.example` to `.env.local`, configure the
+Open http://localhost:4000. Copy this app's `.env.example` to `.env.local`, configure the
 public Google client ID and Core target, authorize the browser origin in Google, and
 start Core with its migrations applied. See
 [the portal guide](../../docs/google-login.md) for full configuration.

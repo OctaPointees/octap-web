@@ -28,6 +28,8 @@ import TeamPage from './team';
 import SettingsPage from './settings';
 import McpAppsPage from './mcp-apps';
 import ExportsPage from './exports';
+import BillingPage from './billing';
+import CheckoutPage from './billing/CheckoutPage';
 
 /**
  * Pages of one organization, under `/organizations/:slug`, one per feature. Who may do what on a
@@ -51,11 +53,14 @@ const organizationRoutes: RouteObject[] = [
       { path: 'webhooks', element: <WebhooksPage /> },
       { path: 'team', element: <TeamPage /> },
       { path: 'settings', element: <SettingsPage /> },
+      { path: 'billing', element: <BillingPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'mcp-apps', element: <McpAppsPage /> },
       { path: 'exports', element: <ExportsPage /> },
     ],
   },
+  // Buying a plan is a page of its own, with its own bar instead of the sidebar and top bar.
+  { path: 'billing/checkout', element: <CheckoutPage /> },
   // The Vouchers page used to be called Rewards.
   { path: 'rewards', element: <Navigate to="../vouchers" relative="path" replace /> },
   // Pages used to be split into a Business and a Developer panel.
