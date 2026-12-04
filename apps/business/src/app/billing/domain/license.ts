@@ -121,6 +121,7 @@ export const FEATURES: LicenseFeature[] = [
   'mcp',
   'assistant',
   'sandbox',
+  'membership.levels',
 ];
 
 export const FEATURE_LABELS: Record<LicenseFeature, string> = {
@@ -130,6 +131,7 @@ export const FEATURE_LABELS: Record<LicenseFeature, string> = {
   mcp: 'MCP apps',
   assistant: 'Assistant',
   sandbox: 'Sandbox keys',
+  'membership.levels': 'Membership levels',
 };
 
 /**

@@ -5,7 +5,7 @@ An npm-workspaces monorepo using React, TypeScript, Vite/Next.js and Tailwind CS
 | App                            | Path                   | Default development URL | Current behavior                                                |
 | ------------------------------ | ---------------------- | ----------------------- | --------------------------------------------------------------- |
 | Landing page                   | `apps/landing`         | http://localhost:3000   | Marketing site                                                  |
-| Business / Developer dashboard | `apps/business`        | http://localhost:5173   | Google login and Core organization/access workflows             |
+| Business / Developer dashboard | `apps/business`        | http://localhost:4000   | Google login and Core organization/access workflows             |
 | System Admin dashboard         | `apps/admin`           | http://localhost:5000   | Google login and Core organization request review               |
 | Customer partner portal        | `apps/partner-website` | http://localhost:4001   | Separate customer identity, points and voucher demo             |
 | Shared modules                 | `packages/shared`      | ?                       | Theme, utilities, portal authentication and reusable components |
@@ -43,9 +43,9 @@ npm run dev:partner-website
 
 `npm run dev` starts landing and business together. Landing requests port 3000; if Core
 also uses that port, choose a different landing port and use Vite's printed URL. The
-landing page's current default business link is the older port 4000; set
-`VITE_BUSINESS_URL=http://localhost:5173/login` in its local environment when using the
-business app's default port. Explicit CLI port overrides take precedence.
+landing page links to the business app on its default port
+(`http://localhost:4000/login`); set `VITE_BUSINESS_URL` in its local environment if you
+run business elsewhere. Explicit CLI port overrides take precedence.
 
 ## Live portal flows
 

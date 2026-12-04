@@ -125,6 +125,15 @@ describe('assistant error messages (OCT-309)', () => {
     );
   });
 
+  it("says a 402 is the plan, not the connection, with Core's reason", () => {
+    const message = assistantErrorMessage(
+      new AssistantRequestError('Your license does not include the assistant.', 402),
+    );
+    assert.match(message, /^Not in your plan: Your license does not include the assistant\./);
+    assert.match(message, /Plan & Billing/);
+    assert.doesNotMatch(message, /connection/);
+  });
+
   it("keeps Core's own words for rate limits and rejected questions", () => {
     const limited = 'Too many assistant messages; wait a minute and try again';
     assert.equal(assistantErrorMessage(new AssistantRequestError(limited, 429)), limited);

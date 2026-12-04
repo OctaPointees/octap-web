@@ -66,6 +66,7 @@ export const FEATURES: LicenseFeature[] = [
   'mcp',
   'assistant',
   'sandbox',
+  'membership.levels',
 ];
 export const FEATURE_LABELS: Record<LicenseFeature, string> = {
   'voucher.batches': 'Voucher batches',
@@ -74,6 +75,7 @@ export const FEATURE_LABELS: Record<LicenseFeature, string> = {
   mcp: 'MCP apps',
   assistant: 'Assistant',
   sandbox: 'Sandbox keys',
+  'membership.levels': 'Membership levels',
 };
 
 const vnd = new Intl.NumberFormat('vi-VN', {

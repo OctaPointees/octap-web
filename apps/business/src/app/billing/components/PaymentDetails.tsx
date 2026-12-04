@@ -81,7 +81,10 @@ export function PaymentDetails({
   /** Back to Plan & Billing; the payment keeps waiting there. */
   onDone: () => void;
   canceling: boolean;
-  /** For a renewal: when the paid license starts, at the end of the one in force. */
+  /**
+   * For a renewal: the end of the license in force. Core starts the paid one after the latest
+   * license, which may be a renewal already bought; the console can't see those yet.
+   */
   startsLater?: string | null;
 }) {
   const now = useNow(1000);
@@ -115,7 +118,7 @@ export function PaymentDetails({
       >
         {order.termMonths} months of {order.planName} are paid
         {startsLater
-          ? `. They start on ${fmtDate(startsLater)}, when your current license ends`
+          ? `. They start after your current license and any renewal you've already bought: on ${fmtDate(startsLater)} if there's none`
           : ''}
         .
       </Outcome>

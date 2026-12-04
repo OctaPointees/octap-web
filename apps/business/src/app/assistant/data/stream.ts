@@ -35,12 +35,15 @@ function browserTimeZone(): string | undefined {
 /**
  * What to tell the user when a question failed. Core's refusals before the stream get a plain
  * explanation: 503 when the assistant isn't set up, 403 when the user has no access to this
- * organization. Rate limits and rejected questions keep Core's message, which says what to do; a
- * network failure or anything else gets a general one. (401 signs the user out instead.)
+ * organization, 402 when the organization's license doesn't include it (OCT-329; Core's message
+ * says which feature or limit). Rate limits and rejected questions keep Core's message, which says
+ * what to do; a network failure or anything else gets a general one. (401 signs the user out.)
  */
 export function assistantErrorMessage(cause: unknown): string {
   if (cause instanceof AssistantRequestError) {
     if (cause.status === 503) return 'The assistant is not available right now. Try again later.';
+    if (cause.status === 402)
+      return `Not in your plan: ${cause.message} See Plan & Billing to change your license.`;
     if (cause.status === 403)
       return "You don't have access to the assistant in this organization. If your access changed, sign in again.";
     if (cause.status === 429 || cause.status === 400) return cause.message;

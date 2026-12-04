@@ -471,7 +471,7 @@ function ReviewStep({
   const badge = kindBadge(timing, plan, license);
   const starts =
     timing.kind === 'RENEWAL' && timing.startsAt
-      ? `Starts on ${fmtDate(timing.startsAt)}, when your current license ends. No days are lost.`
+      ? `Starts after your current license and any renewal you've already bought: on ${fmtDate(timing.startsAt)} if there's none. No days are lost.`
       : timing.kind === 'UPGRADE'
         ? `Starts as soon as we receive your transfer.${timing.bonusDays ? ` The unused time on ${license?.planName} becomes extra days of ${plan.name}.` : ''}`
         : 'Starts as soon as we receive your transfer.';
