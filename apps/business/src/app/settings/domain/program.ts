@@ -244,13 +244,11 @@ export const REVIEW_REASON =
   "OctaP reviews your points rules before they go live, because they're published on a public ledger and can't be undone.";
 
 /**
- * Core's decision text on a request that applied without a System Admin (OCT-406, OCT-407): a top-up
- * within the cap, or a change the Owner confirmed with the organization's slug. Core records no
- * reviewer for those, so the reason is what tells them apart.
+ * Whether a request applied without a System Admin (OCT-406, OCT-407): a top-up within the cap, or a
+ * change the Owner confirmed with the organization's slug. Core says so; `reviewReason` then says
+ * which kind it was.
  */
-export const appliedWithoutReview = (request: ChangeRequest) =>
-  request.status === 'APPROVED' &&
-  (request.reviewReason?.startsWith('Applied without review') ?? false);
+export const appliedWithoutReview = (request: ChangeRequest) => request.appliedWithoutReview;
 
 /**
  * The budget figures the Owner's cap and top-up forms need, from Core's budget read: what the program

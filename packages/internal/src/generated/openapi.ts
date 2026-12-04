@@ -3030,6 +3030,7 @@ export interface ConsoleChangeRequest {
   requestReason: null | string;
   reviewReason: null | string;
   reviewedAt: null | string;
+  appliedWithoutReview: boolean;
   createdAt: string;
   command: ChangeRequestCommand | null;
 }

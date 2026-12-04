@@ -30,6 +30,7 @@ function request(parts: Partial<ChangeRequest> = {}): ChangeRequest {
     reviewedAt: null,
     createdAt: '2026-11-29T00:00:00.000Z',
     command: null,
+    appliedWithoutReview: false,
     ...parts,
   };
 }
@@ -207,6 +208,7 @@ describe('program budget cap (OCT-406, OCT-407)', () => {
       requestType: 'UPDATE_EARN_RATE',
       status: 'APPROVED',
       reviewReason: 'Applied without review: confirmed by the Owner',
+      appliedWithoutReview: true,
       command: command('PROCESSING'),
     });
     assert.equal(appliedWithoutReview(confirmed), true);
