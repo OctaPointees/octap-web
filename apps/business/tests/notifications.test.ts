@@ -4,8 +4,12 @@ import {
   badgeCount,
   bellLabel,
   categoriesFor,
+  agoLabel,
+  categoryCounts,
+  severityCounts,
   categoryOf,
   dayGroupOf,
+  detailOf,
   groupByDay,
   liveEffectOf,
   openItemTitle,
@@ -35,6 +39,69 @@ const notification = (
     ...extra,
   }) as Notification;
 
+describe('detailOf', () => {
+  it('says why, or what it means, under the title', () => {
+    const cases: [string, Record<string, unknown>, string | null][] = [
+      ['voucher.returned', { outcome: 'REJECTED', reason: 'Too generous' }, 'Too generous'],
+      ['voucher.returned', { outcome: 'WITHDRAWN' }, 'It is back to draft.'],
+      ['program.provision.failed', { reason: 'chain busy' }, 'chain busy'],
+      ['program.provision.failed', {}, null],
+      ['budget.low', { remaining: 2000, capacity: 10000 }, '2,000 of 10,000 points left.'],
+      [
+        'license.payment_needs_attention',
+        { reason: 'UNDERPAID', expectedVnd: 500000, receivedVnd: 200000 },
+        'Received 200,000 VND of 500,000 VND.',
+      ],
+      [
+        'organization.change_request.decided',
+        { outcome: 'REJECTED', reason: 'No payment' },
+        'No payment',
+      ],
+      ['organization.change_request.decided', { outcome: 'APPROVED' }, null],
+      ['platform.announcement', { body: 'First line\nSecond' }, 'First line'],
+      ['budget.topped_up', { amount: 5 }, null],
+    ];
+    for (const [type, data, expected] of cases)
+      assert.equal(detailOf(notification(type, data)), expected, type);
+  });
+});
+
+describe('categoryCounts', () => {
+  it('counts the notifications this build can show, by category', () => {
+    assert.deepEqual(
+      categoryCounts([
+        notification('voucher.activated', { title: 'A' }),
+        notification('voucher.expired', { title: 'B' }),
+        notification('license.renewed', { planName: 'Growth' }),
+        notification('unknown.type', {}),
+      ]),
+      { vouchers: 2, billing: 1 },
+    );
+  });
+});
+
+describe('severityCounts', () => {
+  it('counts the notifications this build can show, by severity and in all', () => {
+    assert.deepEqual(
+      severityCounts([
+        notification('voucher.activated', { title: 'A' }),
+        notification('budget.low', { threshold: 80 }, { severity: 'WARNING' }),
+        notification('unknown.type', {}, { severity: 'WARNING' }),
+      ]),
+      { total: 2, ACTION: 0, WARNING: 1, INFO: 1 },
+    );
+  });
+});
+
+describe('agoLabel', () => {
+  it('adds "ago" to a relative time, and leaves "just now" and dates alone', () => {
+    const now = Date.parse('2026-12-04T12:00:00Z');
+    assert.equal(agoLabel('2026-12-03T12:00:00Z', now), '1d ago');
+    assert.equal(agoLabel('2026-12-04T11:59:40Z', now), 'just now');
+    assert.equal(agoLabel('2026-11-01T12:00:00Z', now), '1 Nov');
+  });
+});
+
 describe('titleOf', () => {
   it('puts each notifying type into words from its payload', () => {
     const cases: [string, Record<string, unknown>, string][] = [
@@ -42,7 +109,7 @@ describe('titleOf', () => {
       [
         'voucher.returned',
         { title: 'Summer10', outcome: 'REJECTED', reason: 'Too generous' },
-        '"Summer10" was returned: Too generous',
+        '"Summer10" was returned',
       ],
       ['voucher.returned', { title: 'S', outcome: 'WITHDRAWN' }, '"S" was withdrawn from approval'],
       ['voucher.publish.failed', { title: 'Summer10' }, '"Summer10" couldn\'t be published'],
@@ -80,7 +147,7 @@ describe('titleOf', () => {
       ],
       ['license.renewed', { planName: 'Growth' }, 'Growth license renewed'],
       ['program.provisioned', {}, 'Your loyalty program is live'],
-      ['program.provision.failed', { reason: 'chain busy' }, 'Program set-up failed: chain busy'],
+      ['program.provision.failed', { reason: 'chain busy' }, 'Program set-up failed'],
       ['budget.topped_up', { amount: 50000 }, 'Budget topped up by 50,000 points'],
       ['program.earn_rate.changed', { earnBps: 250 }, 'Earn rate is now 2.5%'],
       [
@@ -91,7 +158,7 @@ describe('titleOf', () => {
       [
         'organization.change_request.decided',
         { requestType: 'BUDGET_TOP_UP', outcome: 'REJECTED', reason: 'No payment' },
-        'Budget top-up request rejected: No payment',
+        'Budget top-up request rejected',
       ],
     ];
     for (const [type, data, expected] of cases)
