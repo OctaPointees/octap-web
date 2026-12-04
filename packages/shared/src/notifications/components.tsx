@@ -16,13 +16,18 @@ import { Link } from 'react-router';
 import { Modal, useExitValue } from '../components';
 import { cn } from '../utils';
 import {
+  agoLabel,
   announcementOf,
   badgeCount,
+  CATEGORIES,
   categoryOf,
+  detailOf,
   groupByDay,
+  NOTIFICATION_ACTIONS,
   OPEN_ITEM_ACTIONS,
   openItemTitle,
   SEVERITIES,
+  type SeverityCounts,
   shortAgo,
   titleOf,
   type Notification,
@@ -39,12 +44,6 @@ const CATEGORY_ICONS: Record<NotificationCategory, Icon> = {
   program: Gift,
   requests: ClipboardText,
   announcements: Megaphone,
-};
-
-const SEVERITY_BADGE: Record<NotificationSeverity, string> = {
-  ACTION: 'badge-error',
-  WARNING: 'badge-warning',
-  INFO: 'badge-ghost',
 };
 
 /**
@@ -80,13 +79,44 @@ export function NotificationBellIcon({
 
 export type NotificationsTab = 'inbox' | 'action';
 
+/** The tint of a row's icon: by severity when something is wrong, else by what it is about. */
+const CATEGORY_TONES: Record<NotificationCategory, string> = {
+  vouchers: 'bg-success/10 text-success',
+  credits: 'bg-secondary/10 text-secondary',
+  billing: 'bg-info/10 text-info',
+  program: 'bg-base-200 text-base-content/70',
+  requests: 'bg-base-200 text-base-content/70',
+  announcements: 'bg-primary/10 text-primary',
+};
+
+const CATEGORY_BADGES: Record<NotificationCategory, string> = {
+  vouchers: 'badge-success',
+  credits: 'badge-secondary',
+  billing: 'badge-info',
+  program: 'badge-neutral',
+  requests: 'badge-neutral',
+  announcements: 'badge-primary',
+};
+
+const SEVERITY_TONES: Partial<Record<NotificationSeverity, string>> = {
+  ACTION: 'border border-error/30 bg-error/10 text-error',
+  WARNING: 'border border-warning/30 bg-warning/10 text-warning',
+};
+
+// The cast: CATEGORIES lists every category once, so the map has them all.
+const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.value, c.label])) as Record<
+  NotificationCategory,
+  string
+>;
+
 /**
- * The page: the tabs and filters on the left, the list on the right, as in GitHub's notifications.
- * `sidebar` adds sections under the filters (the platform's organizations).
+ * The page: the tabs and filters on the left, the list in a panel on the right. `sidebar` adds
+ * sections under the filters (the platform's organizations); `toolbar` is the panel's header.
  */
 export function NotificationsLayout({
   tab,
   onTab,
+  unreadCount = 0,
   openCount,
   filters,
   sidebar,
@@ -95,6 +125,8 @@ export function NotificationsLayout({
 }: {
   tab: NotificationsTab;
   onTab: (tab: NotificationsTab) => void;
+  /** On the Inbox tab. */
+  unreadCount?: number;
   openCount: number;
   filters: ReactNode;
   sidebar?: ReactNode;
@@ -102,17 +134,24 @@ export function NotificationsLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-start">
-      <aside className="flex shrink-0 flex-col gap-4 md:sticky md:top-4 md:w-56">
+    <div className="flex flex-col gap-6 md:flex-row md:items-start">
+      <aside className="flex shrink-0 flex-col gap-5 md:sticky md:top-4 md:w-72">
         <Tabs.Root value={tab} onValueChange={(value) => onTab(value as NotificationsTab)}>
-          <Tabs.List className="flex flex-col gap-0.5" aria-label="Notifications">
-            <Tabs.Tab value="inbox" className={sideItem}>
-              <Tray size={18} /> <span className="flex-1">Inbox</span>
+          <Tabs.List className="flex flex-col gap-1" aria-label="Notifications">
+            <Tabs.Tab value="inbox" className={sideTab}>
+              <Tray size={18} aria-hidden /> <span className="flex-1">Inbox</span>
+              {unreadCount > 0 && (
+                <span className="badge badge-sm border-base-300 bg-base-100 font-semibold">
+                  {badgeCount(unreadCount)}
+                </span>
+              )}
             </Tabs.Tab>
-            <Tabs.Tab value="action" className={sideItem}>
-              <ClipboardText size={18} /> <span className="flex-1">Needs action</span>
+            <Tabs.Tab value="action" className={sideTab}>
+              <ClipboardText size={18} aria-hidden /> <span className="flex-1">Needs action</span>
               {openCount > 0 && (
-                <span className="badge badge-error badge-sm">{badgeCount(openCount)}</span>
+                <span className="badge badge-soft badge-warning badge-sm font-semibold">
+                  {badgeCount(openCount)}
+                </span>
               )}
             </Tabs.Tab>
           </Tabs.List>
@@ -121,9 +160,9 @@ export function NotificationsLayout({
         {sidebar}
       </aside>
 
-      <section className="min-w-0 flex-1 rounded-box border border-base-300 bg-base-100">
+      <section className="min-w-0 flex-1 overflow-hidden rounded-box border border-base-300 bg-base-100">
         {toolbar && (
-          <div className="flex min-h-12 items-center gap-2 border-b border-base-300 px-4 py-2">
+          <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-1 border-b border-base-300 px-6 py-3">
             {toolbar}
           </div>
         )}
@@ -133,14 +172,14 @@ export function NotificationsLayout({
   );
 }
 
-const sideItem =
-  'flex w-full cursor-pointer items-center gap-2 rounded-field px-3 py-2 text-left text-sm outline-none hover:bg-base-300/50 focus-visible:ring-2 focus-visible:ring-primary data-selected:bg-primary/10 data-selected:font-semibold data-selected:text-primary';
+const sideTab =
+  'flex w-full cursor-pointer items-center gap-3 rounded-box px-4 py-3 text-left outline-none transition-colors duration-(--motion-fast) hover:bg-base-300/50 focus-visible:ring-2 focus-visible:ring-primary data-active:bg-primary/10 data-active:font-semibold data-active:text-primary';
 
-/** A titled group of toggles in the sidebar. */
+/** A titled group in the sidebar, under a line. */
 export function SidebarSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1">
-      <h3 className="px-3 text-xs font-semibold tracking-wider text-base-content/60 uppercase">
+    <div className="flex flex-col gap-2 border-t border-base-300 pt-4">
+      <h3 className="px-1 text-xs font-semibold tracking-wider text-base-content/60 uppercase">
         {title}
       </h3>
       {children}
@@ -148,64 +187,177 @@ export function SidebarSection({ title, children }: { title: string; children: R
   );
 }
 
-/** The severity and category filters, applied to the list on the client. */
+/** The dot before each severity filter; "All" has none. */
+const SEVERITY_DOTS: Record<NotificationSeverity | 'ALL', string> = {
+  ALL: 'hidden',
+  ACTION: 'bg-error',
+  WARNING: 'bg-warning',
+  INFO: 'bg-info',
+};
+
+/**
+ * The severity and category filters, applied to the list on the client. Severity is one choice;
+ * categories toggle, and `counts` shows how many of each the list has.
+ */
 export function NotificationFilters({
   filter,
   onChange,
   categories,
+  counts,
+  severityCounts,
 }: {
   filter: NotificationFilter;
   onChange: (filter: NotificationFilter) => void;
   categories: { value: NotificationCategory; label: string }[];
+  counts?: Partial<Record<NotificationCategory, number>>;
+  /** How many of each severity the list has, and in all; from `severityCounts`. */
+  severityCounts?: SeverityCounts;
 }) {
-  const toggle = <T,>(list: T[], value: T) =>
-    list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+  const severity = filter.severities.length === 1 ? filter.severities[0] : null;
+  const pills: { value: NotificationSeverity | null; label: string }[] = [
+    { value: null, label: 'All' },
+    ...SEVERITIES,
+  ];
   return (
     <>
       <SidebarSection title="Severity">
-        {SEVERITIES.map((s) => (
-          <label key={s.value} className={checkRow}>
-            <input
-              type="checkbox"
-              className="checkbox checkbox-xs"
-              checked={filter.severities.includes(s.value)}
-              onChange={() =>
-                onChange({ ...filter, severities: toggle(filter.severities, s.value) })
-              }
-            />
-            {s.label}
-          </label>
-        ))}
+        <div className="flex flex-col gap-1.5" role="group" aria-label="Severity">
+          {pills.map((pill) => {
+            const on = pill.value === severity;
+            const count = severityCounts?.[pill.value ?? 'total'];
+            return (
+              <button
+                key={pill.label}
+                type="button"
+                aria-pressed={on}
+                onClick={() => onChange({ ...filter, severities: pill.value ? [pill.value] : [] })}
+                className={cn(
+                  'flex w-full cursor-pointer items-center gap-2.5 rounded-full border py-1.5 pr-1.5 pl-4 text-left text-sm transition-colors duration-(--motion-fast) outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  on
+                    ? 'border-neutral bg-neutral font-semibold text-neutral-content'
+                    : 'border-base-300 bg-base-100 hover:border-base-content/30',
+                )}
+              >
+                <span
+                  aria-hidden
+                  className={cn('size-2 shrink-0 rounded-full', SEVERITY_DOTS[pill.value ?? 'ALL'])}
+                />
+                <span className="flex-1">{pill.label}</span>
+                {count !== undefined && (
+                  <span
+                    className={cn(
+                      'min-w-7 rounded-full px-2 py-0.5 text-center text-xs font-semibold tabular-nums',
+                      on ? 'bg-neutral-content/20' : 'bg-base-200',
+                    )}
+                  >
+                    {badgeCount(count)}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </SidebarSection>
       <SidebarSection title="Category">
-        {categories.map((c) => {
-          const CategoryIcon = CATEGORY_ICONS[c.value];
-          return (
-            <label key={c.value} className={checkRow}>
-              <input
-                type="checkbox"
-                className="checkbox checkbox-xs"
-                checked={filter.categories.includes(c.value)}
-                onChange={() =>
-                  onChange({ ...filter, categories: toggle(filter.categories, c.value) })
+        <div className="flex flex-col gap-0.5" role="group" aria-label="Category">
+          {categories.map((c) => {
+            const CategoryIcon = CATEGORY_ICONS[c.value];
+            const on = filter.categories.includes(c.value);
+            const count = counts?.[c.value] ?? 0;
+            return (
+              <button
+                key={c.value}
+                type="button"
+                aria-pressed={on}
+                onClick={() =>
+                  onChange({
+                    ...filter,
+                    categories: on
+                      ? filter.categories.filter((v) => v !== c.value)
+                      : [...filter.categories, c.value],
+                  })
                 }
-              />
-              <CategoryIcon size={16} className="opacity-70" />
-              {c.label}
-            </label>
-          );
-        })}
+                className={cn(
+                  'flex cursor-pointer items-center gap-3 rounded-field px-3 py-2 text-left transition-colors duration-(--motion-fast) outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  on ? 'bg-primary/10 font-semibold text-primary' : 'hover:bg-base-300/40',
+                )}
+              >
+                <CategoryIcon size={18} className="opacity-70" aria-hidden />
+                <span className="flex-1">{c.label}</span>
+                {count > 0 && (
+                  <span className="text-xs font-semibold tabular-nums opacity-70">{count}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </SidebarSection>
     </>
   );
 }
 
-const checkRow =
-  'flex cursor-pointer items-center gap-2 rounded-field px-3 py-1.5 text-sm hover:bg-base-300/50';
+/** A read notification steps back a little, and comes forward again under the pointer. */
+const readFade = (n: Notification) =>
+  !n.unread && 'opacity-60 transition-opacity duration-(--motion-fast) group-hover:opacity-100';
+
+/** The rounded square a row's icon sits in, tinted by severity or category. */
+function RowIcon({
+  notification: n,
+  className,
+}: {
+  notification: Notification;
+  className?: string | false;
+}) {
+  const category = categoryOf(n.type);
+  const CategoryIcon = category ? CATEGORY_ICONS[category] : Bell;
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'grid size-12 shrink-0 place-items-center rounded-box',
+        className,
+        SEVERITY_TONES[n.severity] ??
+          (category ? CATEGORY_TONES[category] : 'bg-base-200 text-base-content/70'),
+      )}
+    >
+      <CategoryIcon size={20} />
+    </span>
+  );
+}
+
+/** "Warning" or "Needs action" when something is wrong, else what the notification is about. */
+function RowBadge({ notification: n }: { notification: Notification }) {
+  const category = categoryOf(n.type);
+  if (n.severity !== 'INFO' || !category)
+    return (
+      <span
+        className={cn(
+          'badge badge-soft badge-sm shrink-0 font-semibold',
+          n.severity === 'ACTION' ? 'badge-error' : n.severity === 'WARNING' ? 'badge-warning' : '',
+        )}
+      >
+        {n.severity === 'ACTION' ? 'Needs action' : n.severity === 'WARNING' ? 'Warning' : 'Info'}
+      </span>
+    );
+  return (
+    <span
+      className={cn('badge badge-soft badge-sm shrink-0 font-semibold', CATEGORY_BADGES[category])}
+    >
+      {CATEGORY_LABELS[category]}
+    </span>
+  );
+}
+
+const UnreadDot = () => (
+  <>
+    <span aria-hidden className="size-2 shrink-0 rounded-full bg-primary" />
+    <span className="sr-only">Unread: </span>
+  </>
+);
 
 /**
- * The feed under day headings. Rows link to the screen they are about, when there is one; a row
- * with no screen opens in place with `onOpen` (an announcement's body), when given.
+ * The feed under day headings. Each row has a button to the screen it is about, when there is one;
+ * a row with no screen opens in place with `onOpen` (an announcement's body), when given.
  */
 export function NotificationList({
   items,
@@ -219,15 +371,15 @@ export function NotificationList({
   now: number;
   hrefOf: (notification: Notification) => string | null;
   onOpen?: (notification: Notification) => void;
-  /** A line under the title, such as the organization on the platform. */
+  /** A line under the detail, such as the organization on the platform. */
   describe?: (notification: Notification) => ReactNode;
 }) {
   return groupByDay(items, new Date(now)).map((group) => (
     <div key={group.label}>
-      <h3 className="sticky top-0 z-1 border-b border-base-300 bg-base-200/80 px-4 py-1.5 text-xs font-semibold text-base-content/60 backdrop-blur">
+      <h3 className="sticky top-0 z-1 border-b border-base-300 bg-base-200/90 px-6 py-2 text-sm font-medium text-base-content/70 backdrop-blur">
         {group.label}
       </h3>
-      <ul className="divide-y divide-base-300">
+      <ul className="divide-y divide-base-300 border-b border-base-300 last:border-b-0">
         {group.items.map((n) => (
           <NotificationRow
             key={n.id}
@@ -258,55 +410,55 @@ function NotificationRow({
   children?: ReactNode;
 }) {
   const category = categoryOf(n.type);
-  const CategoryIcon = category ? CATEGORY_ICONS[category] : Bell;
-  const body = (
-    <>
-      <span
-        aria-hidden
-        className={cn('size-2 shrink-0 rounded-full', n.unread ? 'bg-primary' : 'bg-transparent')}
-      />
-      <CategoryIcon size={18} className="shrink-0 opacity-70" />
-      <span className="min-w-0 flex-1">
-        <span className={cn('block truncate', n.unread && 'font-semibold')}>
-          {titleOf(n)}
-          {n.count > 1 && <span className="ml-1.5 text-base-content/60">×{n.count}</span>}
-        </span>
-        {children && (
-          <span className="block truncate text-xs text-base-content/60">{children}</span>
-        )}
-      </span>
-      <span className={cn('badge badge-xs shrink-0 font-semibold', SEVERITY_BADGE[n.severity])}>
-        {n.severity}
-      </span>
-      <time
-        dateTime={n.lastAt}
-        title={new Date(n.lastAt).toLocaleString('en-GB')}
-        className="w-14 shrink-0 text-right text-xs text-base-content/60"
-      >
-        {shortAgo(n.lastAt, now)}
-      </time>
-    </>
+  const detail = detailOf(n);
+  const label = category ? NOTIFICATION_ACTIONS[category] : 'Open';
+  const button = cn(
+    'btn btn-sm shrink-0',
+    n.severity === 'ACTION' ? 'btn-primary' : 'border-base-300 bg-base-100 font-medium',
   );
-  const row = 'flex items-center gap-3 px-4 py-2.5 text-sm';
   return (
-    <li>
-      {href ? (
-        <Link to={href} className={cn(row, 'hover:bg-base-200')}>
-          {n.unread && <span className="sr-only">Unread: </span>}
-          {body}
-        </Link>
-      ) : onOpen ? (
-        <button
-          type="button"
-          onClick={onOpen}
-          className={cn(row, 'w-full cursor-pointer text-left hover:bg-base-200')}
-        >
-          {n.unread && <span className="sr-only">Unread: </span>}
-          {body}
-        </button>
-      ) : (
-        <div className={row}>{body}</div>
+    <li
+      className={cn(
+        'group flex items-start gap-4 px-6 py-5 transition-colors duration-(--motion-fast)',
+        {
+          'bg-warning/5': n.severity === 'WARNING',
+          'bg-error/5': n.severity === 'ACTION',
+        },
       )}
+    >
+      <RowIcon notification={n} className={readFade(n)} />
+      <div className={cn('min-w-0 flex-1', readFade(n))}>
+        <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          {n.unread && <UnreadDot />}
+          <span className="font-semibold">
+            {titleOf(n)}
+            {n.count > 1 && (
+              <span className="ml-1.5 font-normal text-base-content/60">×{n.count}</span>
+            )}
+          </span>
+          <RowBadge notification={n} />
+        </p>
+        {detail && <p className="mt-1 text-sm text-base-content/70">{detail}</p>}
+        {children && <p className="mt-1 truncate text-xs text-base-content/60">{children}</p>}
+      </div>
+      <div className="flex shrink-0 items-center gap-4 self-center max-sm:flex-col max-sm:items-end max-sm:gap-2">
+        <time
+          dateTime={n.lastAt}
+          title={new Date(n.lastAt).toLocaleString('en-GB')}
+          className={cn('text-sm whitespace-nowrap text-base-content/60', readFade(n))}
+        >
+          {agoLabel(n.lastAt, now)}
+        </time>
+        {href ? (
+          <Link to={href} className={button}>
+            {label}
+          </Link>
+        ) : onOpen ? (
+          <button type="button" onClick={onOpen} className={button}>
+            {label}
+          </button>
+        ) : null}
+      </div>
     </li>
   );
 }
@@ -332,19 +484,151 @@ export function OpenItemList({
         const href = hrefOf(item);
         const extra = describe?.(item);
         return (
-          <li key={`${item.kind}:${item.id}`} className="flex items-center gap-3 px-4 py-3 text-sm">
-            <ClipboardText size={18} className="shrink-0 text-error" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{openItemTitle(item)}</span>
-              <span className="block truncate text-xs text-base-content/60">
-                Waiting since {shortAgo(item.createdAt, now)}
-                {extra && <> · {extra}</>}
-              </span>
+          <li
+            key={`${item.kind}:${item.id}`}
+            className="flex items-start gap-4 bg-warning/5 px-6 py-5"
+          >
+            <span
+              aria-hidden
+              className="grid size-12 shrink-0 place-items-center rounded-box border border-warning/30 bg-warning/10 text-warning"
+            >
+              <ClipboardText size={20} />
             </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">{openItemTitle(item)}</p>
+              <p className="mt-1 text-sm text-base-content/70">
+                Waiting since {agoLabel(item.createdAt, now)}
+                {extra && <> · {extra}</>}
+              </p>
+            </div>
             {href && (
-              <Link to={href} className="btn btn-primary btn-sm shrink-0">
+              <Link to={href} className="btn btn-primary btn-sm shrink-0 self-center">
                 {OPEN_ITEM_ACTIONS[item.kind]}
               </Link>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/**
+ * The bell's short list: the newest few, each row one link to its screen. A row that needs action
+ * shows what its button would do; the screen is where it's done.
+ */
+export function NotificationPreviewList({
+  items,
+  hrefOf,
+  onOpen,
+  now,
+}: {
+  items: Notification[];
+  now: number;
+  hrefOf: (notification: Notification) => string | null;
+  /** Called after a row is followed, or for a row with no screen (an announcement). */
+  onOpen: (notification: Notification) => void;
+}) {
+  return (
+    <ul className="divide-y divide-base-300">
+      {items.map((n) => {
+        const href = hrefOf(n);
+        const detail = detailOf(n);
+        const category = categoryOf(n.type);
+        const body = (
+          <>
+            <RowIcon notification={n} className={readFade(n)} />
+            <span className={cn('min-w-0 flex-1', readFade(n))}>
+              <span className="flex items-start gap-2">
+                <span className="flex min-w-0 flex-1 items-center gap-2 font-semibold">
+                  {n.unread && <UnreadDot />}
+                  <span className="line-clamp-2">{titleOf(n)}</span>
+                </span>
+                <time dateTime={n.lastAt} className="shrink-0 text-sm text-base-content/60">
+                  {shortAgo(n.lastAt, now)}
+                </time>
+              </span>
+              {detail && (
+                <span className="mt-1 line-clamp-2 block text-sm text-base-content/70">
+                  {detail}
+                </span>
+              )}
+              {n.severity === 'ACTION' && category && (
+                <span aria-hidden className="btn btn-primary btn-sm mt-3">
+                  {NOTIFICATION_ACTIONS[category]}
+                </span>
+              )}
+            </span>
+          </>
+        );
+        const row = cn(
+          'group flex w-full items-start gap-4 px-5 py-4 text-left transition-colors duration-(--motion-fast)',
+          n.severity === 'INFO' ? 'hover:bg-base-200' : 'bg-warning/5 hover:bg-warning/10',
+        );
+        return (
+          <li key={n.id}>
+            {href ? (
+              <Link to={href} className={row} onClick={() => onOpen(n)}>
+                {body}
+              </Link>
+            ) : (
+              <button type="button" className={cn(row, 'cursor-pointer')} onClick={() => onOpen(n)}>
+                {body}
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The bell's open items, each a link to the screen that resolves it. */
+export function OpenItemPreviewList({
+  items,
+  hrefOf,
+  onOpen,
+  now,
+}: {
+  items: OpenItem[];
+  now: number;
+  hrefOf: (item: OpenItem) => string | null;
+  onOpen: () => void;
+}) {
+  return (
+    <ul className="divide-y divide-base-300">
+      {items.map((item) => {
+        const href = hrefOf(item);
+        const body = (
+          <>
+            <span
+              aria-hidden
+              className="grid size-12 shrink-0 place-items-center rounded-box border border-warning/30 bg-warning/10 text-warning"
+            >
+              <ClipboardText size={20} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{openItemTitle(item)}</span>
+              <span className="mt-1 block text-sm text-base-content/70">
+                Waiting since {agoLabel(item.createdAt, now)}
+              </span>
+              {href && (
+                <span aria-hidden className="btn btn-primary btn-sm mt-3">
+                  {OPEN_ITEM_ACTIONS[item.kind]}
+                </span>
+              )}
+            </span>
+          </>
+        );
+        const row = 'flex items-start gap-4 bg-warning/5 px-5 py-4';
+        return (
+          <li key={`${item.kind}:${item.id}`}>
+            {href ? (
+              <Link to={href} className={cn(row, 'hover:bg-warning/10')} onClick={onOpen}>
+                {body}
+              </Link>
+            ) : (
+              <div className={row}>{body}</div>
             )}
           </li>
         );
@@ -357,7 +641,7 @@ export function OpenItemList({
 export function NotificationsEmpty({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 px-4 py-12 text-center text-sm text-base-content/60">
-      <Tray size={28} className="opacity-50" />
+      <Tray size={28} className="opacity-50" aria-hidden />
       {children}
     </div>
   );

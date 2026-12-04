@@ -83,3 +83,17 @@ export function useMarkNotificationsRead() {
       void cache.invalidateQueries({ queryKey: notificationKeys.summary(organizationId) }),
   });
 }
+
+/** "Mark all as read", on the page and in the bell: everything up to the newest shown. */
+export function useMarkAllRead() {
+  const summary = useNotificationSummary();
+  const feed = useNotificationFeed();
+  const { mutate: markRead, isPending } = useMarkNotificationsRead();
+  const newest = feed.data?.pages[0]?.items[0]?.sequence;
+  const unread = summary.data?.unread ?? 0;
+  return {
+    unread,
+    canMark: unread > 0 && newest !== undefined && !isPending,
+    markAll: () => newest !== undefined && markRead(newest),
+  };
+}
