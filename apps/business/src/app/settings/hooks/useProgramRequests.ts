@@ -54,14 +54,20 @@ export function useProgramRequests() {
  * The Owner proposes a program change. A set-up and a higher cap wait for a System Admin; a top-up
  * within the cap applies at once, and so do an earn-rate change and a lower cap, which carry the
  * organization's slug as `confirmation` (OCT-407). Core answers which happened, so the message
- * follows its answer. The budget is reloaded too, since a top-up or a cap change moves it.
+ * follows its answer. The budget and the program terms are reloaded too, since a top-up or a cap
+ * change moves them.
  */
 export function useProposeProgramChange() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   return useMutation({
     meta: {
-      invalidates: [programRequestKeys.list(organizationId), dashboardKeys.budget(organizationId)],
+      // A lower cap applies at once and the cap shows from the organization's program terms.
+      invalidates: [
+        programRequestKeys.list(organizationId),
+        dashboardKeys.budget(organizationId),
+        organizationKeys.detail(organizationId),
+      ],
     },
     mutationFn: (input: {
       requestType: ProgramRequestType;
