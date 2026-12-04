@@ -14,7 +14,7 @@ No Cognito, Enoki, wallet, password login, or custom Redis session is involved.
 2. Set the same ID in Core's `CONSOLE_GOOGLE_CLIENT_ID`, apply Core migrations, build,
    and start Core. `CORE_API_URL` points the Vite proxy to that server (default port 3000).
 3. Add the exact portal origins to Google's **Authorized JavaScript origins**:
-   `http://localhost:5173` for business and `http://localhost:5000` for admin when using
+   `http://localhost:4000` for business and `http://localhost:5000` for admin when using
    their default development ports. Add your actual origin if using another host/port.
    This GIS button flow does not use a redirect callback URI.
 4. Run `npm run dev:business` or `npm run dev:admin`. The existing System Admin
@@ -73,7 +73,7 @@ The connected pages use live Core data through direct HTTP calls:
 - `/developer`: Developer overview; `/developer/api-keys` lists safe credential metadata.
 - `/admin`: organization request approval/rejection, restricted to SYSTEM_ADMIN. This is
   also available in the business app for system admins, so local testing can use the
-  already-authorized `http://localhost:5173` origin for both tenant and platform access.
+  already-authorized `http://localhost:4000` origin for both tenant and platform access.
 
 Organization setup follows the two-card selection flow inside the existing onboarding
 page, using OctaP's current theme:

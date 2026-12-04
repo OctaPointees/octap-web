@@ -6,6 +6,7 @@ import {
   type InvitationState,
 } from '@/app/organization/hooks/useInvitationToken';
 import { dashboardPath } from '@/app/organization/utils';
+import { StatusBar } from '@/app/status/components/StatusBar';
 
 const PILLARS = [
   {
@@ -83,24 +84,29 @@ export default function AuthenticationEntryPoint() {
     return <Navigate to={to} replace />;
   }
   return (
-    <div className="app-wrapper grid lg:grid-cols-5">
-      <AuthenticationBrandPanel />
+    <div className="app-wrapper flex flex-col">
+      <div className="grid min-h-0 flex-1 lg:grid-cols-5">
+        <AuthenticationBrandPanel />
 
-      <section className="flex place-center overflow-y-auto p-6 col-span-2">
-        <div className="w-full max-w-md flex flex-col gap-6 scale-110">
-          <div className="mb-6">
-            <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-              OctaP Business portal
-            </p>
-            <h1 className="text-3xl font-bold mt-3">Sign in with Google</h1>
-            <p className="text-sm opacity-70 mt-4">
-              Use your Google account. Your organization and permissions are provided by OctaP Core.
-            </p>
+        <section className="flex place-center overflow-y-auto p-6 col-span-2">
+          <div className="w-full max-w-md flex flex-col gap-6 scale-110">
+            <div className="mb-6">
+              <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+                OctaP Business portal
+              </p>
+              <h1 className="text-3xl font-bold mt-3">Sign in with Google</h1>
+              <p className="text-sm opacity-70 mt-4">
+                Use your Google account. Your organization and permissions are provided by OctaP
+                Core.
+              </p>
+            </div>
+
+            <GoogleSignInForm />
           </div>
+        </section>
+      </div>
 
-          <GoogleSignInForm />
-        </div>
-      </section>
+      <StatusBar />
     </div>
   );
 }

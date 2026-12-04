@@ -14,6 +14,7 @@ export type OrganizationPage =
   | 'webhooks'
   | 'team'
   | 'settings'
+  | 'billing'
   | 'mcp-apps'
   | 'exports';
 
@@ -28,6 +29,26 @@ export const chatPath = (slug: string, chatId?: string | null) =>
 /** The settings section where the Owner sets and changes the loyalty program's points rules. */
 export const programSettingsPath = (slug: string) =>
   `${organizationPath(slug, 'settings')}#loyalty-program`;
+
+/** Plan & Billing (OCT-331). */
+export const billingPath = (slug: string) => organizationPath(slug, 'billing');
+
+/**
+ * Where the Owner buys or renews: at the plans by default; `renew` lets the page pick (the payment
+ * waiting, else the current plan's terms); `plan` starts at its terms; `order` shows its QR code.
+ */
+export type CheckoutStartLink = { renew: true } | { plan: string } | { order: string };
+
+export const checkoutPath = (slug: string, start?: CheckoutStartLink) => {
+  const query = !start
+    ? ''
+    : 'renew' in start
+      ? '?renew=1'
+      : 'plan' in start
+        ? `?plan=${encodeURIComponent(start.plan)}`
+        : `?order=${encodeURIComponent(start.order)}`;
+  return `${billingPath(slug)}/checkout${query}`;
+};
 
 /** The dashboard of an organization the user belongs to. */
 export const dashboardPath = (org: { slug: string }) => organizationPath(org.slug);

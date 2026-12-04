@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router';
 
-import { Bell, HardDrive, Layout, ListChecks, Ticket, Users } from 'phosphor-react';
+import { Bell, CreditCard, HardDrive, Layout, ListChecks, Ticket, Users } from 'phosphor-react';
 
 import { NotFoundTemplate } from '@/components/pages/NotFoundTemplate';
 import { TopBarNavigation } from '@/components/layout/TopBarNavigation';
@@ -8,6 +8,8 @@ import { RequestsPage } from './pages/requests';
 import { AuditPages } from './pages/audit';
 import { IndexPages } from './pages/index/index';
 import { PartnersPages } from './pages/partners';
+import { BillingPages } from './pages/billing';
+import { useUnmatchedCount } from './pages/billing/hooks';
 import { NotificationsPage } from './pages/notifications';
 import { usePlatformNotificationSummary } from './pages/notifications/hooks';
 import { StatusBar } from '@/components/layout/StatusBar';
@@ -16,12 +18,20 @@ export default function AdminDashboard() {
   const { pathname } = useLocation();
   // Polled here, so the bell in the bar stays current on every page.
   const notifications = usePlatformNotificationSummary();
+  // Transfers waiting for a System Admin, read again every minute.
+  const unmatched = useUnmatchedCount();
 
   const nav = [
     { label: 'Dashboard', path: '/dashboard', icon: Layout, end: true },
     { label: 'Requests', path: '/requests', icon: ListChecks },
     { label: 'Partners', path: '/partners', icon: Users },
     { label: 'Vouchers', path: '/vouchers', icon: Ticket },
+    {
+      label: 'Billing',
+      path: '/billing',
+      icon: CreditCard,
+      badge: unmatched.count || undefined,
+    },
     { label: 'System Audit', path: '/audit', icon: HardDrive },
     {
       label: 'Notifications',
@@ -48,6 +58,7 @@ export default function AdminDashboard() {
           <Route path="/requests/*" element={<RequestsPage />} />
           <Route path="/audit/*" element={<AuditPages />} />
           <Route path="/partners/*" element={<PartnersPages />} />
+          <Route path="/billing/*" element={<BillingPages />} />
           <Route path="/notifications" element={<NotificationsPage />} />
 
           <Route path="/dashboard" element={<IndexPages />} />

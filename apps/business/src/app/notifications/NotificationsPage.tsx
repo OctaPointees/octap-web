@@ -5,6 +5,8 @@ import {
   AnnouncementPanel,
   announcementOf,
   categoriesFor,
+  categoryCounts,
+  severityCounts,
   NO_FILTER,
   NotificationFilters,
   NotificationList,
@@ -17,11 +19,13 @@ import {
   useNow,
   type NotificationsTab,
 } from '@octap/shared/notifications';
+import { Button } from '@octap/shared/components';
 import { ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { notificationHref, openItemHref } from './links';
 import {
+  useMarkAllRead,
   useMarkNotificationsRead,
   useNotificationFeed,
   useNotificationSummary,
@@ -50,6 +54,9 @@ export default function NotificationsPage() {
   const summary = useNotificationSummary();
   const openItems = useOpenItems();
   const openCount = summary.data?.openItems.total ?? openItems.data?.length ?? 0;
+  const feed = useNotificationFeed();
+  const loaded = feed.data?.pages.flatMap((page) => page.items) ?? [];
+  const { unread, canMark, markAll } = useMarkAllRead();
   const now = useNow();
 
   return (
@@ -57,19 +64,33 @@ export default function NotificationsPage() {
       <PageHeader
         title="Notifications"
         description="What happened in this organization, and what is still waiting for someone."
+        actions={
+          <Button className="border-base-300 bg-base-100" disabled={!canMark} onClick={markAll}>
+            <Checks size={16} className="mr-2" aria-hidden /> Mark all as read
+          </Button>
+        }
       />
       <NotificationsLayout
         tab={tab}
         onTab={setTab}
+        unreadCount={unread}
         openCount={openCount}
         filters={
           <NotificationFilters
             filter={filter}
             onChange={setFilter}
             categories={categoriesFor(owner ? 'owner' : 'developer')}
+            counts={categoryCounts(loaded)}
+            severityCounts={severityCounts(loaded)}
           />
         }
-        toolbar={tab === 'inbox' ? <InboxToolbar /> : <NeedsActionToolbar count={openCount} />}
+        toolbar={
+          <PanelHeader
+            openCount={openCount}
+            shown={tab === 'inbox' ? loaded.length : openCount}
+            tab={tab}
+          />
+        }
       >
         {tab === 'inbox' ? (
           <Inbox filter={filter} slug={slug} now={now} />
@@ -91,36 +112,35 @@ export default function NotificationsPage() {
   );
 }
 
-/** "Mark all as read": the same as opening the Inbox, for what arrived while it was open. */
-function InboxToolbar() {
-  const summary = useNotificationSummary();
-  const feed = useNotificationFeed();
-  const { mutate: markRead, isPending } = useMarkNotificationsRead();
-  const newest = feed.data?.pages[0]?.items[0]?.sequence;
-  const unread = summary.data?.unread ?? 0;
+/** The panel's header: what needs action, and how many the list holds. */
+function PanelHeader({
+  openCount,
+  shown,
+  tab,
+}: {
+  openCount: number;
+  shown: number;
+  tab: NotificationsTab;
+}) {
   return (
     <>
-      <span className="flex-1 text-sm text-base-content/60">
-        {unread ? `${unread >= 100 ? '99+' : unread} unread` : 'All caught up'}
+      <span className="flex flex-1 items-center gap-2.5 font-semibold">
+        <span
+          aria-hidden
+          className={
+            openCount ? 'size-2 rounded-full bg-warning' : 'size-2 rounded-full bg-success'
+          }
+        />
+        {openCount
+          ? `${openCount} ${openCount === 1 ? 'item needs' : 'items need'} action`
+          : 'Nothing needs action'}
       </span>
-      <button
-        type="button"
-        className="btn btn-ghost btn-sm"
-        disabled={!unread || newest === undefined || isPending}
-        onClick={() => newest !== undefined && markRead(newest)}
-      >
-        <Checks size={16} /> Mark all as read
-      </button>
+      <span className="text-sm text-base-content/60">
+        {tab === 'inbox'
+          ? `${shown} ${shown === 1 ? 'notification' : 'notifications'}`
+          : 'Oldest first · each leaves once resolved'}
+      </span>
     </>
-  );
-}
-
-function NeedsActionToolbar({ count }: { count: number }) {
-  return (
-    <span className="text-sm text-base-content/60">
-      {count ? `${count} waiting, oldest first` : 'Nothing waiting'} · each leaves once it's
-      resolved
-    </span>
   );
 }
 

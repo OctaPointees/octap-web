@@ -6,10 +6,10 @@
     "packages/*"
   ],
   "scripts": {
-    "dev:admin": "npm run dev -w @octap/admin",
-    "dev:business": "npm run dev -w @octap/business",
-    "dev:landing": "npm run dev -w @octap/landing",
-    "dev:partner-website": "npm run dev -w @octap/partner-website",
+    "dev:admin": "npm run dev -w @octap/admin -- --port 5000",
+    "dev:business": "npm run dev -w @octap/business -- --port 4000",
+    "dev:landing": "npm run dev -w @octap/landing -- --port 3000",
+    "dev:partner-website": "npm run dev -w @octap/partner-website -- --port 4001",
     "dev": "concurrently -k -n landing,business -c magenta,cyan \"npm:dev:landing\" \"npm:dev:business\"",
     "build": "npm run build --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",

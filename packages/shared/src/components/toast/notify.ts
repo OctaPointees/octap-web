@@ -19,6 +19,15 @@ export const notify = {
     toastManager.add({ title, description, type: 'warning' }),
   error: (error: unknown, title = 'Something went wrong') => {
     const status = statusOf(error);
+    // 402: the organization's license refuses it (OCT-329). Core's message says which limit or
+    // feature; it's a plan to change, not a fault.
+    if (status === 402)
+      return toastManager.add({
+        title: `${title}: not in your plan`,
+        description: `${error instanceof Error ? error.message : String(error)} See Plan & Billing.`,
+        type: 'warning',
+        priority: 'high',
+      });
     return toastManager.add({
       title: status ? `${title} (${status})` : title,
       description: error instanceof Error ? error.message : String(error),

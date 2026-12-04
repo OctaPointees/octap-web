@@ -19,6 +19,9 @@
   --size-status-bar: 1.75rem;
 
   --size-sidebar-thumb: 4Q;
+
+  --radius-box: 0.67rem;
+  --radius-field: 0.36rem;
 }
 
 html,

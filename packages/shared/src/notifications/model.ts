@@ -54,7 +54,7 @@ export function categoryOf(type: string): NotificationCategory | null {
 }
 
 export const SEVERITIES: { value: NotificationSeverity; label: string }[] = [
-  { value: 'ACTION', label: 'Needs action' },
+  { value: 'ACTION', label: 'Action' },
   { value: 'WARNING', label: 'Warnings' },
   { value: 'INFO', label: 'Info' },
 ];
@@ -122,7 +122,7 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
     case 'voucher.returned':
       return data.outcome === 'WITHDRAWN'
         ? `${quoted(data.title)} was withdrawn from approval`
-        : withReason(`${quoted(data.title)} was returned`, data.reason);
+        : `${quoted(data.title)} was returned`;
     case 'voucher.publish.failed':
       return `${quoted(data.title)} couldn't be published`;
     case 'voucher.activated':
@@ -159,24 +159,124 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
     case 'program.provisioned':
       return 'Your loyalty program is live';
     case 'program.provision.failed':
-      return withReason('Program set-up failed', data.reason);
+      return 'Program set-up failed';
     case 'budget.topped_up':
       return `Budget topped up by ${points(number(data.amount))} points`;
     case 'budget.top_up.failed':
-      return withReason('Top-up failed', data.reason);
+      return 'Budget top-up failed';
     case 'program.earn_rate.changed':
       return `Earn rate is now ${number(data.earnBps) / 100}%`;
     case 'program.earn_rate.failed':
-      return withReason('Earn rate change failed', data.reason);
+      return 'Earn rate change failed';
     case 'platform.announcement':
       return text(data.title) || 'Announcement from OctaP';
     case 'organization.change_request.decided':
       return data.outcome === 'REJECTED'
-        ? withReason(`${requestLabel(data.requestType)} request rejected`, data.reason)
+        ? `${requestLabel(data.requestType)} request rejected`
         : `${requestLabel(data.requestType)} request approved`;
     default:
       return null;
   }
+}
+
+const day = (value: unknown) =>
+  typeof value === 'string' && value
+    ? new Date(value).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : 'soon';
+const reasonOr = (reason: unknown, fallback: string | null) => text(reason) || fallback;
+
+/**
+ * The line under a notification's title: why it happened, or what it means for this organization.
+ * `null` when the title says it all.
+ */
+export function detailOf(notification: Pick<Notification, 'type' | 'data'>): string | null {
+  const data = notification.data;
+  switch (notification.type as string) {
+    case 'voucher.submitted':
+      return 'Review it before it goes live for members.';
+    case 'voucher.returned':
+      return data.outcome === 'WITHDRAWN'
+        ? 'It is back to draft.'
+        : reasonOr(data.reason, 'It is back to draft. Edit it and submit it again.');
+    case 'voucher.publish.failed':
+      return "It didn't go live. Fix it and publish it again.";
+    case 'voucher.activated':
+      return 'Members can receive and redeem it now.';
+    case 'voucher.expired':
+      return 'Members can no longer redeem it.';
+    case 'credits.earn.failed':
+      return data.failureCode === 'BUDGET_EXHAUSTED'
+        ? 'The issuance budget has no points left. Top it up so earns go through.'
+        : `${points(number(data.estimatedPoints))} points weren't issued to the member.`;
+    case 'budget.low':
+      return `${points(number(data.remaining))} of ${points(number(data.capacity))} points left.`;
+    case 'license.usage_threshold':
+      return `${points(number(data.used))} of ${points(number(data.allowed))} transactions this license month. New ones stop at 110%.`;
+    case 'license.expiry_notice':
+      if (data.stage === 'GRACE')
+        return `New transactions stop on ${day(data.graceEndsAt)} unless you renew.`;
+      if (data.stage === 'EXPIRED')
+        return 'New earns and paid voucher claims are refused until you renew.';
+      return `It ends on ${day(data.endsAt)}. Renew to keep new transactions working.`;
+    case 'license.payment_needs_attention':
+      return data.reason === 'UNDERPAID'
+        ? `Received ${vnd(number(data.receivedVnd))} of ${vnd(number(data.expectedVnd))}.`
+        : 'OctaP will review the transfer and get back to you.';
+    case 'license.activated':
+    case 'license.renewed':
+    case 'license.upgraded':
+      return `${number(data.termMonths)} months, until ${day(data.endsAt)}.`;
+    case 'program.provisioned':
+      return `Members earn ${number(data.earnBps) / 100}% back, and points last ${number(data.expiryDays)} days.`;
+    case 'program.provision.failed':
+    case 'budget.top_up.failed':
+    case 'program.earn_rate.failed':
+      return reasonOr(data.reason, null);
+    case 'platform.announcement':
+      return text(data.body).split('\n')[0] || null;
+    case 'organization.change_request.decided':
+      return data.outcome === 'REJECTED' ? reasonOr(data.reason, null) : null;
+    default:
+      return null;
+  }
+}
+
+/** The button on a notification's row, by what it leads to. */
+export const NOTIFICATION_ACTIONS: Record<NotificationCategory, string> = {
+  vouchers: 'View voucher',
+  credits: 'View transactions',
+  billing: 'View billing',
+  program: 'Open program',
+  requests: 'Open program',
+  announcements: 'Read',
+};
+
+/** How many notifications each category has, for the sidebar. */
+export function categoryCounts(items: Pick<Notification, 'type' | 'data' | 'severity'>[]) {
+  const counts: Partial<Record<NotificationCategory, number>> = {};
+  for (const item of visibleNotifications(items)) {
+    const category = categoryOf(item.type);
+    if (category) counts[category] = (counts[category] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export type SeverityCounts = Record<NotificationSeverity | 'total', number>;
+
+/** How many notifications each severity has, and in all, for the sidebar. */
+export function severityCounts(
+  items: Pick<Notification, 'type' | 'data' | 'severity'>[],
+): SeverityCounts {
+  const counts: SeverityCounts = { total: 0, ACTION: 0, WARNING: 0, INFO: 0 };
+  for (const item of visibleNotifications(items)) {
+    counts.total += 1;
+    counts[item.severity] += 1;
+  }
+  return counts;
 }
 
 /** What an open item is waiting for, in a sentence. */
@@ -255,6 +355,12 @@ export function shortAgo(iso: string, now = Date.now()) {
   if (diff < DAY_MS) return `${Math.floor(diff / 3_600_000)}h`;
   if (diff < 7 * DAY_MS) return `${Math.floor(diff / DAY_MS)}d`;
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
+/** `shortAgo` as a phrase: "4d ago", but "just now" and dates as they are. */
+export function agoLabel(iso: string, now = Date.now()) {
+  const short = shortAgo(iso, now);
+  return /^\d+[mhd]$/.test(short) ? `${short} ago` : short;
 }
 
 /* ------------------------------------------------------------------ Live */

@@ -3,6 +3,8 @@ import { Plus, ShareNetwork } from 'phosphor-react';
 import { Button, ConfirmDialog, useRowFlash } from '@octap/shared/components';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
+import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { DeliveryList } from './components/DeliveryList';
 import {
   AddEndpointDialog,
@@ -68,6 +70,7 @@ function ReceivingGuide() {
  */
 export default function WebhooksPage() {
   const { owner } = useOrganization();
+  const webhooksIncluded = useLicenseFeature('webhooks');
   const endpoints = useWebhookEndpoints();
   const deliveries = useWebhookDeliveries();
   const setActive = useSetEndpointActive();
@@ -91,14 +94,17 @@ export default function WebhooksPage() {
         title="Webhooks"
         description="Where OctaP sends events about your points and vouchers, and how sending them went."
         actions={
-          owner && (
+          owner &&
+          (webhooksIncluded ? (
             <Button className="btn-primary" onClick={() => setAdding(true)}>
               <span className="flex items-center gap-2">
                 <Plus size={16} aria-hidden />
                 Add endpoint
               </span>
             </Button>
-          )
+          ) : (
+            <PlanLockedButton feature="webhooks">Add endpoint</PlanLockedButton>
+          ))
         }
       />
 
@@ -124,11 +130,16 @@ export default function WebhooksPage() {
                   : "Ask your organization's Owner to add a URL on your server. OctaP then tells it when members earn, spend or claim."
               }
               action={
-                owner && (
+                owner &&
+                (webhooksIncluded ? (
                   <Button className="btn-primary btn-sm" onClick={() => setAdding(true)}>
                     Add endpoint
                   </Button>
-                )
+                ) : (
+                  <PlanLockedButton feature="webhooks" className="btn-sm">
+                    Add endpoint
+                  </PlanLockedButton>
+                ))
               }
             />
           </Card>
