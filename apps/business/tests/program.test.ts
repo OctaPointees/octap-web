@@ -1,7 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
+  appliedWithoutReview,
   bpsFromPercent,
+  capDirection,
+  capFigures,
   canResend,
   isOpen,
   percentFromBps,
@@ -158,5 +161,78 @@ describe('program setup stage (OCT-348)', () => {
     assert.equal(setupStage(null, [request({ status: 'REJECTED' })]), 'none');
     assert.equal(setupStage({ status: 'PROVISIONING' }, []), 'applying');
     assert.equal(setupStage({ status: 'ACTIVE' }, undefined), 'live');
+  });
+});
+
+describe('program budget cap (OCT-406, OCT-407)', () => {
+  const figures = capFigures({ budgetCap: 2_000_000, topUpHeadroom: 500_000 });
+
+  it('reads what is funded from the cap and the headroom', () => {
+    assert.deepEqual(figures, { cap: 2_000_000, headroom: 500_000, funded: 1_500_000 });
+  });
+
+  it('sends a higher cap to review and a lower one to confirmation, never below what is funded', () => {
+    assert.equal(capDirection(3_000_000, figures), 'raise');
+    assert.equal(capDirection(1_500_000, figures), 'lower');
+    assert.equal(capDirection(1_499_999, figures), null);
+    assert.equal(capDirection(2_000_000, figures), null);
+  });
+
+  it('describes a cap change and a set-up with a cap', () => {
+    assert.equal(
+      requestSummary('PROGRAM_CAP_CHANGE', { budgetCap: 3_000_000, expectedBudgetCap: 2_000_000 }),
+      'Raise the budget cap to 3,000,000 points',
+    );
+    assert.equal(
+      requestSummary('PROGRAM_CAP_CHANGE', { budgetCap: 1_000_000, expectedBudgetCap: 2_000_000 }),
+      'Lower the budget cap to 1,000,000 points',
+    );
+    assert.match(
+      requestSummary('PROVISION_PROGRAM', { earnBps: 500, totalBudget: 10, budgetCap: 20 }),
+      /capped at 20 points$/,
+    );
+  });
+
+  it('shows an applied cap change as applied, since it has no chain step', () => {
+    const cap = request({
+      requestType: 'PROGRAM_CAP_CHANGE',
+      status: 'APPROVED',
+      payload: { budgetCap: 5 },
+    });
+    assert.equal(requestState(cap).label, 'Applied');
+  });
+
+  it('tells a change applied without review from a reviewed one', () => {
+    const confirmed = request({
+      requestType: 'UPDATE_EARN_RATE',
+      status: 'APPROVED',
+      reviewReason: 'Applied without review: confirmed by the Owner',
+      command: command('PROCESSING'),
+    });
+    assert.equal(appliedWithoutReview(confirmed), true);
+    assert.doesNotMatch(requestState(confirmed).detail ?? '', /Approved/);
+    assert.equal(appliedWithoutReview(request({ status: 'APPROVED', reviewReason: 'OK' })), false);
+  });
+
+  it("doesn't offer to resend an earn-rate change, which needs the slug typed again", () => {
+    const failed = request({
+      requestType: 'UPDATE_EARN_RATE',
+      status: 'APPROVED',
+      payload: { earnBps: 700 },
+      command: command('FAILED'),
+    });
+    assert.equal(canResend(failed, [failed], 'ACTIVE'), false);
+  });
+
+  it('keeps the cap when a set-up is sent again', () => {
+    assert.deepEqual(
+      proposalPayload('PROVISION_PROGRAM', {
+        earnBps: 1,
+        expiryDays: 2,
+        totalBudget: 3,
+        budgetCap: 4,
+      }),
+      { earnBps: 1, expiryDays: 2, totalBudget: 3, budgetCap: 4 },
+    );
   });
 });

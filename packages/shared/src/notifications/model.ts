@@ -103,6 +103,7 @@ const REQUEST_LABELS: Record<GovernanceRequestType, string> = {
   UPDATE_IDENTITY: 'Identity update',
   UPDATE_EARN_RATE: 'Earn rate change',
   PROVISION_PROGRAM: 'Program set-up',
+  PROGRAM_CAP_CHANGE: 'Budget cap change',
 };
 
 /** A readable name for a change request's type. */

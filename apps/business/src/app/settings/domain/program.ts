@@ -2,7 +2,9 @@ import type { ConsoleChangeRequest } from '@octap/internal-sdk';
 
 /**
  * The loyalty program's terms and the requests that change them (OCT-348). The Owner proposes
- * them; a System Admin approves or rejects; Core's worker then applies them on Sui. Plain
+ * them. A set-up and a higher budget cap wait for a System Admin; a top-up within the cap applies
+ * without review (OCT-406), and so do an earn-rate change and a lower cap once the Owner types the
+ * organization's slug (OCT-407). Core's worker then applies what needs the chain on Sui. Plain
  * functions with no React, so `node --test` can check them.
  */
 
@@ -12,6 +14,7 @@ export const PROGRAM_REQUEST_TYPES = [
   'PROVISION_PROGRAM',
   'UPDATE_EARN_RATE',
   'BUDGET_TOP_UP',
+  'PROGRAM_CAP_CHANGE',
 ] as const;
 export type ProgramRequestType = (typeof PROGRAM_REQUEST_TYPES)[number];
 
@@ -24,6 +27,7 @@ export const REQUEST_TITLES: Record<ProgramRequestType, string> = {
   PROVISION_PROGRAM: 'Set up the program',
   UPDATE_EARN_RATE: 'Change the earn rate',
   BUDGET_TOP_UP: 'Top up the budget',
+  PROGRAM_CAP_CHANGE: 'Change the budget cap',
 };
 
 /** Core's limits for each term (`program-terms.ts`). */
@@ -72,6 +76,13 @@ export function requestSummary(type: ProgramRequestType, payload: unknown): stri
     const amount = number('amount');
     return amount === null ? 'Add to the budget' : `Add ${points.format(amount)} points`;
   }
+  if (type === 'PROGRAM_CAP_CHANGE') {
+    const cap = number('budgetCap');
+    const before = number('expectedBudgetCap');
+    if (cap === null) return 'New budget cap';
+    const verb = before === null ? 'Set' : cap > before ? 'Raise' : 'Lower';
+    return `${verb} the budget cap to ${points.format(cap)} points`;
+  }
   const earnBps = number('earnBps');
   const rate = earnBps === null ? null : `${percentFromBps(earnBps)} earn rate`;
   if (type === 'UPDATE_EARN_RATE') return rate ? `New ${rate}` : 'New earn rate';
@@ -81,6 +92,7 @@ export function requestSummary(type: ProgramRequestType, payload: unknown): stri
       ? null
       : `points last ${points.format(number('expiryDays')!)} days`,
     number('totalBudget') === null ? null : `${points.format(number('totalBudget')!)} point budget`,
+    number('budgetCap') === null ? null : `capped at ${points.format(number('budgetCap')!)} points`,
   ].filter(Boolean);
   return parts.length ? parts.join(', ') : 'Program terms';
 }
@@ -104,14 +116,21 @@ export function requestState(request: ChangeRequest): RequestState {
   if (request.status === 'REJECTED') return { label: 'Rejected', tone: 'problem' };
   if (request.status === 'CANCELLED') return { label: 'Cancelled', tone: 'muted' };
   const command = request.command;
-  if (!command) return { label: 'Approved', tone: 'done' };
+  // A cap change has no chain step: approved (or confirmed by the Owner) means it is in force.
+  if (!command)
+    return {
+      label: request.requestType === 'PROGRAM_CAP_CHANGE' ? 'Applied' : 'Approved',
+      tone: 'done',
+    };
   switch (command.status) {
     case 'PENDING':
     case 'PROCESSING':
       return {
         label: 'Being applied',
         tone: 'working',
-        detail: 'Approved. OctaP is setting it up on the blockchain.',
+        detail: appliedWithoutReview(request)
+          ? 'OctaP is applying it on the blockchain.'
+          : 'Approved. OctaP is setting it up on the blockchain.',
       };
     case 'SUBMITTED':
       return { label: 'Applied', tone: 'done' };
@@ -133,19 +152,26 @@ export function requestState(request: ChangeRequest): RequestState {
 
 /** The fields Core takes when each request is proposed. */
 const PROPOSAL_FIELDS: Record<ProgramRequestType, readonly string[]> = {
-  PROVISION_PROGRAM: ['earnBps', 'expiryDays', 'totalBudget'],
+  PROVISION_PROGRAM: ['earnBps', 'expiryDays', 'totalBudget', 'budgetCap'],
   UPDATE_EARN_RATE: ['earnBps'],
   BUDGET_TOP_UP: ['amount'],
+  PROGRAM_CAP_CHANGE: ['budgetCap'],
 };
+
+/** What a program request sends as its payload. */
+export interface ProgramPayload {
+  earnBps?: number;
+  expiryDays?: number;
+  totalBudget?: number;
+  budgetCap?: number;
+  amount?: number;
+}
 
 /**
  * A stored request's payload cut back to what a new proposal takes. Core adds its own fields when
  * it saves one (such as `expectedPolicyVersion`), and refuses them when they are sent back.
  */
-export function proposalPayload(
-  type: ProgramRequestType,
-  payload: unknown,
-): { earnBps?: number; expiryDays?: number; totalBudget?: number; amount?: number } {
+export function proposalPayload(type: ProgramRequestType, payload: unknown): ProgramPayload {
   const value = (payload ?? {}) as Record<string, unknown>;
   return Object.fromEntries(
     PROPOSAL_FIELDS[type]
@@ -157,13 +183,16 @@ export function proposalPayload(
 /**
  * Whether the Owner can send a request again as it was: it never reached the blockchain, it is the
  * latest of its type, and the program is in a state that takes it (no program for a set-up, an
- * active one for the rest). `requests` is newest first, as Core lists them.
+ * active one for the rest). An earn-rate change is left out: it needs the organization's slug typed
+ * again (OCT-407), so the Owner sends it from "Change earn rate". `requests` is newest first, as
+ * Core lists them.
  */
 export function canResend(
   request: ChangeRequest,
   requests: ChangeRequest[],
   programStatus: string | null,
 ): boolean {
+  if (request.requestType === 'UPDATE_EARN_RATE') return false;
   if (request.status !== 'APPROVED' || request.command?.status !== 'FAILED') return false;
   const latest = requests.find((other) => other.requestType === request.requestType);
   if (latest?.id !== request.id) return false;
@@ -213,3 +242,38 @@ export const SETUP_LINES: Record<SetupStage, string> = {
 /** Why OctaP reviews points rules, said once. */
 export const REVIEW_REASON =
   "OctaP reviews your points rules before they go live, because they're published on a public ledger and can't be undone.";
+
+/**
+ * Core's decision text on a request that applied without a System Admin (OCT-406, OCT-407): a top-up
+ * within the cap, or a change the Owner confirmed with the organization's slug. Core records no
+ * reviewer for those, so the reason is what tells them apart.
+ */
+export const appliedWithoutReview = (request: ChangeRequest) =>
+  request.status === 'APPROVED' &&
+  (request.reviewReason?.startsWith('Applied without review') ?? false);
+
+/**
+ * The budget figures the Owner's cap and top-up forms need, from Core's budget read: what the program
+ * is funded with so far (its set-up budget plus every top-up not known to have failed, which is what
+ * the cap is checked against) and how much a top-up may still add without review.
+ */
+export function capFigures(budget: { budgetCap: number; topUpHeadroom: number }) {
+  return {
+    cap: budget.budgetCap,
+    headroom: budget.topUpHeadroom,
+    funded: budget.budgetCap - budget.topUpHeadroom,
+  };
+}
+
+/**
+ * Which way a new cap moves, and so which flow it takes: a higher cap waits for a System Admin, a
+ * lower one applies once the Owner confirms it. Null when the figure isn't one Core takes: the same
+ * cap, or below what the program is already funded with.
+ */
+export function capDirection(
+  next: number,
+  figures: { cap: number; funded: number },
+): 'raise' | 'lower' | null {
+  if (next === figures.cap || next < figures.funded) return null;
+  return next > figures.cap ? 'raise' : 'lower';
+}

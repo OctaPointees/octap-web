@@ -5,7 +5,13 @@ import { Check, DotsThree, Info, Minus, X } from 'phosphor-react';
 import { useAuth } from '@octap/shared/authentication';
 
 import type { ChangeRequest } from '../types';
-import { currentTerms, isProgramRequestType, programTerms } from '../program';
+import {
+  BURN_WINDOW_DAYS,
+  capUsage,
+  currentTerms,
+  isProgramRequestType,
+  programTerms,
+} from '../program';
 import { usePartnerBudget } from '../../partners/usePartnerBudget';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
@@ -29,6 +35,23 @@ function ProgramReview({ request }: { request: ChangeRequest }) {
   });
   const program = organization.data?.program ?? null;
   const budget = usePartnerBudget(organizationId, program?.status === 'ACTIVE');
+  const capChange = request.requestType === 'PROGRAM_CAP_CHANGE';
+  // A higher cap lets more top-ups skip review, so the reviewer sees how the budget is being used.
+  const earned = useQuery({
+    queryKey: ['partners', 'analytics', organizationId, BURN_WINDOW_DAYS],
+    queryFn: async () => {
+      const from = new Date(Date.now() - BURN_WINDOW_DAYS * 86_400_000).toISOString();
+      const result = await client.platform.organizationSummary({ organizationId, from });
+      if (result.error) throw result.error;
+      return result.data.circulation.earned;
+    },
+    enabled: capChange && Boolean(organizationId),
+    staleTime: 5 * 60_000,
+  });
+  const usage =
+    capChange && budget.data
+      ? capUsage(budget.data, earned.isError ? null : (earned.data ?? null))
+      : null;
   const now = currentTerms(program, budget.data ?? null);
   const terms = programTerms(request.requestType, request.payload);
   const compare = terms.some((term) => now[term.label]);
@@ -59,6 +82,29 @@ function ProgramReview({ request }: { request: ChangeRequest }) {
           ))}
         </tbody>
       </table>
+      {capChange && (
+        <div className="mt-3 border-t border-base-300 pt-2">
+          <p className="mb-1 text-xs font-medium opacity-70">Budget usage</p>
+          {usage && (!earned.isPending || earned.isError) ? (
+            <table className="w-full">
+              <tbody>
+                {usage.map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row" className="py-0.5 pr-3 text-left font-normal opacity-70">
+                      {row.label}
+                    </th>
+                    <td className="py-0.5 text-right tabular-nums">{row.value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-xs opacity-60">
+              {budget.isError ? 'The budget could not be read.' : 'Loading the budget...'}
+            </p>
+          )}
+        </div>
+      )}
       {!program && request.requestType === 'PROVISION_PROGRAM' && (
         <p className="mt-2 text-xs opacity-60">The organization has no program yet.</p>
       )}
@@ -67,7 +113,9 @@ function ProgramReview({ request }: { request: ChangeRequest }) {
         {request.reason && <>: &ldquo;{request.reason}&rdquo;</>}
       </p>
       <p className="mt-2 text-xs opacity-60">
-        Approving queues it on the blockchain. A failure there is reported back to the Owner.
+        {capChange
+          ? 'Approving raises the cap at once. Top-ups up to it then apply without review.'
+          : 'Approving queues it on the blockchain. A failure there is reported back to the Owner.'}
       </p>
     </div>
   );

@@ -4,7 +4,12 @@ import { notify } from '@octap/shared/components';
 import { dashboardKeys } from '@/app/dashboard/hooks/useDashboardData';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationKeys } from '@/app/organization/utils';
-import { isOpen, isProgramRequest, type ProgramRequestType } from '../domain/program';
+import {
+  isOpen,
+  isProgramRequest,
+  type ProgramPayload,
+  type ProgramRequestType,
+} from '../domain/program';
 
 /** How often the list reloads while a request is in review or being applied. */
 const POLL_MS = 15_000;
@@ -45,18 +50,33 @@ export function useProgramRequests() {
   });
 }
 
-/** The Owner proposes a program change; a System Admin reviews it. */
+/**
+ * The Owner proposes a program change. A set-up and a higher cap wait for a System Admin; a top-up
+ * within the cap applies at once, and so do an earn-rate change and a lower cap, which carry the
+ * organization's slug as `confirmation` (OCT-407). Core answers which happened, so the message
+ * follows its answer. The budget is reloaded too, since a top-up or a cap change moves it.
+ */
 export function useProposeProgramChange() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   return useMutation({
-    meta: { invalidates: [programRequestKeys.list(organizationId)] },
+    meta: {
+      invalidates: [programRequestKeys.list(organizationId), dashboardKeys.budget(organizationId)],
+    },
     mutationFn: (input: {
       requestType: ProgramRequestType;
       reason: string;
-      payload: { earnBps?: number; expiryDays?: number; totalBudget?: number; amount?: number };
+      payload: ProgramPayload;
+      confirmation?: string;
     }) => unwrap(api.console.propose({ organizationId, body: input })),
-    onSuccess: () => notify.success('Sent to a System Admin for review'),
+    onSuccess: (request, input) =>
+      notify.success(
+        request.status === 'PENDING'
+          ? 'Sent to a System Admin for review'
+          : input.requestType === 'PROGRAM_CAP_CHANGE'
+            ? 'Budget cap changed'
+            : 'Applied without review. OctaP is updating the blockchain.',
+      ),
     onError: (cause) => notify.error(cause, 'Could not send the request'),
   });
 }

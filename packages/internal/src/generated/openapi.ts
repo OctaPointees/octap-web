@@ -322,6 +322,7 @@ export interface ConsoleChangeRequestsProposeInput {
     totalBudget?: number;
     budgetCap?: number;
   } & IdentityChangePayload;
+  confirmation?: string;
 }
 
 export interface ConsoleChangeRequestsProposeResponse {
@@ -1895,6 +1896,7 @@ export interface PlatformChangeRequestsProposeInput {
     totalBudget?: number;
     budgetCap?: number;
   } & IdentityChangePayload;
+  confirmation?: string;
 }
 
 export interface PlatformChangeRequestsProposeResponse {

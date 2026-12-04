@@ -65,6 +65,15 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
           />
           <Term label="Starting budget" value={`${points.format(program.initialBudget)} points`} />
           <Term
+            label="Budget cap"
+            value={`${points.format(program.budgetCap)} points`}
+            hint={
+              budget.data
+                ? `${points.format(budget.data.topUpHeadroom)} more can be added without review`
+                : 'Top-ups up to it need no review'
+            }
+          />
+          <Term
             label="Budget left"
             value={
               !active
