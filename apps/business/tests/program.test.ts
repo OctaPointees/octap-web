@@ -238,3 +238,75 @@ describe('program budget cap (OCT-406, OCT-407)', () => {
     );
   });
 });
+
+describe('points and sales (core #153)', () => {
+  it('converts between points and sales at the earn rate', async () => {
+    const { pointsForSales, salesForPoints } =
+      await import('../src/app/settings/domain/program.ts');
+    assert.equal(pointsForSales(1_000_000, 100), 10_000);
+    assert.equal(salesForPoints(10_000, 100), 1_000_000);
+    assert.equal(salesForPoints(10_000, 0), null);
+  });
+
+  it('suggests a month of points as the budget and a year as the cap, rounded up', async () => {
+    const { suggestedBudgets } = await import('../src/app/settings/domain/program.ts');
+    assert.deepEqual(suggestedBudgets(120_000_000, 100), {
+      totalBudget: 1_200_000,
+      budgetCap: 15_000_000,
+    });
+    assert.equal(suggestedBudgets(1_000, 0), null);
+  });
+
+  it('suggests a higher cap of six months at the current pace, and says when the cap is reached', async () => {
+    const { suggestedCap, daysUntilCap } = await import('../src/app/settings/domain/program.ts');
+    assert.equal(suggestedCap({ cap: 2_000_000, funded: 1_500_000 }, 9_000), 3_200_000);
+    assert.equal(suggestedCap({ cap: 2_000_000, funded: 1_500_000 }, null), null);
+    assert.equal(suggestedCap({ cap: 9_000_000, funded: 1_500_000 }, 100), null); // room enough
+    assert.equal(daysUntilCap(620_000, 500_000, 9_000), 124);
+    assert.equal(daysUntilCap(620_000, 500_000, 0), null);
+  });
+});
+
+describe('program refusals', () => {
+  const refused = (status: number, message: string) =>
+    Object.assign(new Error(message), { status });
+
+  it("keeps Core's actionable sentence, with grouped numbers", async () => {
+    const { refusalMessage } = await import('../src/app/settings/domain/program.ts');
+    assert.equal(
+      refusalMessage(
+        refused(
+          400,
+          'The budget cap cannot go below the 1500000 points the program is already funded with',
+        ),
+      ),
+      'The budget cap cannot go below the 1,500,000 points the program is already funded with.',
+    );
+    assert.equal(
+      refusalMessage(
+        refused(
+          409,
+          'Another budget top-up is still being applied or needs operator reconciliation',
+        ),
+      ),
+      'Another budget top-up is still being applied or needs operator reconciliation.',
+    );
+  });
+
+  it('says something plain for technical or unexpected failures', async () => {
+    const { refusalMessage } = await import('../src/app/settings/domain/program.ts');
+    assert.match(refusalMessage(refused(400, 'Unexpected request fields')), /could not accept/);
+    assert.match(refusalMessage(refused(403, 'Forbidden')), /Owner/);
+    assert.match(refusalMessage(new TypeError('Failed to fetch')), /couldn't be reached/);
+  });
+});
+
+describe('top-up suggestion', () => {
+  it('suggests about a month at the recent pace, never more than fits under the cap', async () => {
+    const { suggestedTopUp } = await import('../src/app/settings/domain/program.ts');
+    assert.equal(suggestedTopUp(500_000, 9_000), 270_000);
+    assert.equal(suggestedTopUp(100_000, 9_000), 100_000);
+    assert.equal(suggestedTopUp(0, 9_000), null);
+    assert.equal(suggestedTopUp(500_000, null), null);
+  });
+});

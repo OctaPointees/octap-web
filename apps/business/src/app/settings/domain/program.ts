@@ -275,3 +275,117 @@ export function capDirection(
   if (next === figures.cap || next < figures.funded) return null;
   return next > figures.cap ? 'raise' : 'lower';
 }
+
+/*
+ * Points and sales (core #153, "help the Owner choose the cap"). Owners think in sales, the budget
+ * is in points: a member's purchase of `vnd` earns `vnd × earnBps / 10000` points. Only members'
+ * purchases earn, so the figures below are about member sales, not the shop's whole turnover.
+ *
+ * Why these sizes (the budget is for the program's whole life and never resets; core's
+ * issuance-budget guide):
+ * - Budget, about a month of points: it is the chain's hard limit, there so a bug or a wrong amount
+ *   can't issue points without end. A month keeps that exposure to a month's worth, and the 80%
+ *   warning then comes roughly six days before it runs dry, time to top up.
+ * - Cap, about a year: top-ups up to it apply without review, so the Owner refills on their own and
+ *   comes back to OctaP about once a year, when the program has a year of real figures.
+ * - A higher cap, what is funded plus six months at the real pace: the request goes to review, and
+ *   six months of evidence is what a System Admin can judge it on.
+ * - A top-up, about a month at the real pace, as the budget itself.
+ */
+
+/** Points the given sales earn at `bps`. */
+export const pointsForSales = (vnd: number, bps: number) => Math.floor((vnd * bps) / 10_000);
+
+/** The sales that earn `points` at `bps`, or null at a 0% rate (nothing earns points). */
+export const salesForPoints = (points: number, bps: number) =>
+  bps > 0 ? Math.round((points * 10_000) / bps) : null;
+
+/** Rounds up to a figure that reads well: 2 significant digits, at least 1,000. */
+export function roundUpNicely(value: number): number {
+  if (value <= 1_000) return 1_000;
+  const step = 10 ** (Math.floor(Math.log10(value)) - 1);
+  return Math.ceil(value / step) * step;
+}
+
+/**
+ * What the set-up form fills in from the sales the Owner expects a month: a budget for about one
+ * month of points and a cap for about twelve. The Owner can still change both.
+ */
+export function suggestedBudgets(monthlySales: number, bps: number) {
+  const month = pointsForSales(monthlySales, bps);
+  if (month <= 0) return null;
+  return { totalBudget: roundUpNicely(month), budgetCap: roundUpNicely(month * 12) };
+}
+
+/** How many days the earned points are averaged over for the pace. */
+export const PACE_DAYS = 30;
+
+/** Points of about one month at `pointsPerDay`. */
+const MONTH_DAYS = 30;
+
+/**
+ * A top-up to suggest: about a month of points at the recent pace, as the budget itself, but never
+ * more than fits under the cap. Null without a pace or without room.
+ */
+export function suggestedTopUp(headroom: number, pointsPerDay: number | null): number | null {
+  if (!pointsPerDay || pointsPerDay <= 0 || headroom <= 0) return null;
+  return Math.min(headroom, roundUpNicely(pointsPerDay * MONTH_DAYS));
+}
+
+/** Months of points at the current pace that a suggested higher cap adds to what is funded. */
+export const SUGGESTED_CAP_MONTHS = 6;
+
+/**
+ * A higher cap to suggest: what is funded plus `SUGGESTED_CAP_MONTHS` of points at the pace of the
+ * last `PACE_DAYS`. Null without a pace, or when the current cap already leaves that much room, since
+ * then there is nothing to raise yet.
+ */
+export function suggestedCap(
+  figures: { cap: number; funded: number },
+  pointsPerDay: number | null,
+): number | null {
+  if (!pointsPerDay || pointsPerDay <= 0) return null;
+  const suggestion = roundUpNicely(
+    figures.funded + pointsPerDay * MONTH_DAYS * SUGGESTED_CAP_MONTHS,
+  );
+  return suggestion > figures.cap ? suggestion : null;
+}
+
+/** About how many months of top-ups at `pointsPerDay` the room under the cap allows. */
+export const monthsOfHeadroom = (headroom: number, pointsPerDay: number) =>
+  Math.floor(headroom / (pointsPerDay * MONTH_DAYS));
+
+/**
+ * About how many days until members have earned everything up to the cap, at `pointsPerDay`: what
+ * is left in the budget plus what can still be topped up. Null without a pace.
+ */
+export function daysUntilCap(
+  remaining: number,
+  headroom: number,
+  pointsPerDay: number | null,
+): number | null {
+  if (!pointsPerDay || pointsPerDay <= 0) return null;
+  return Math.floor((remaining + headroom) / pointsPerDay);
+}
+
+/** Core's words for a refusal the Owner can act on: they name the program, the cap or the figures. */
+const ACTIONABLE = /program|budget|cap|top-up|earn rate|earn-rate|funded|slug|review/i;
+
+/**
+ * What a program dialog says when Core refuses a change, in the same voice as the rest of the
+ * screen. Core's own sentence is kept where it tells the Owner what to do (a 409, or a 400 about the
+ * cap or the figures, such as how much still fits under the cap), with its numbers grouped; anything
+ * else gets a plain sentence by status instead of a technical one.
+ */
+export function refusalMessage(error: unknown): string {
+  const status = (error as { status?: unknown } | null)?.status;
+  const raw = error instanceof Error ? error.message.trim() : '';
+  const grouped = raw.replace(/\d{4,}/g, (digits) => points.format(Number(digits)));
+  const sentence = grouped && !/[.!?]$/.test(grouped) ? `${grouped}.` : grouped;
+  if (status === 409 || (status === 400 && ACTIONABLE.test(raw))) return sentence;
+  if (status === 400) return 'OctaP could not accept these figures. Check them and try again.';
+  if (status === 403) return "Only the organization's Owner can change the program.";
+  if (status === 402) return `${sentence} See Plan & Billing.`;
+  if (status === 404) return 'The program was not found. Reload the page and try again.';
+  return "OctaP couldn't be reached, so nothing changed. Try again in a moment.";
+}

@@ -21,6 +21,15 @@ import {
   bpsFromPercent,
   capDirection,
   capFigures,
+  daysUntilCap,
+  monthsOfHeadroom,
+  PACE_DAYS,
+  refusalMessage,
+  salesForPoints,
+  suggestedBudgets,
+  suggestedCap,
+  suggestedTopUp,
+  SUGGESTED_CAP_MONTHS,
   canResend,
   isOpen,
   LIMITS,
@@ -35,7 +44,11 @@ import {
   type ProgramRequestType,
   type RequestTone,
 } from '../domain/program';
-import { useProgramRequests, useProposeProgramChange } from '../hooks/useProgramRequests';
+import {
+  useEarnPace,
+  useProgramRequests,
+  useProposeProgramChange,
+} from '../hooks/useProgramRequests';
 
 type Organization = ConsoleOrganizationsOrganizationResponse;
 
@@ -97,13 +110,62 @@ function ReasonField({
   );
 }
 
-/** The Owner sets up the program: earn rate, how long points last, and the budget. */
+/**
+ * "≈ 120,000,000 ₫ of member purchases at a 1% earn rate": what a number of points means in sales, since Owners
+ * think in sales and the budget is in points (core #153). Nothing at a 0% rate or without a figure.
+ */
+function SalesLine({ points, bps }: { points: number | null; bps: number | null }) {
+  if (points === null || bps === null) return null;
+  const sales = salesForPoints(points, bps);
+  if (sales === null) return null;
+  return (
+    <>
+      ≈ {fmtVnd(sales)} of member purchases at a {percentFromBps(bps)} earn rate.
+    </>
+  );
+}
+
+/** A points field with its unit. */
+function PointsInput({
+  value,
+  onChange,
+  placeholder,
+  autoFocus,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  autoFocus?: boolean;
+}) {
+  return (
+    <label className="input w-full">
+      <TextInput
+        className="h-full min-w-0 grow !border-0 !bg-transparent !p-0 !shadow-none !outline-none"
+        inputMode="numeric"
+        autoFocus={autoFocus}
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <span className="opacity-60">points</span>
+    </label>
+  );
+}
+
+/**
+ * The Owner sets up the program: earn rate, how long points last, the budget and its cap. The
+ * sales they expect a month fill in a budget of about a month of points and a cap of about a year
+ * (core #153); they can change both, and each shows what it means in sales.
+ */
 function SetupForm() {
   const propose = useProposeProgramChange();
   const [percent, setPercent] = useState('');
   const [expiry, setExpiry] = useState('365');
+  const [sales, setSales] = useState('');
   const [budget, setBudget] = useState('');
   const [cap, setCap] = useState('');
+  // Once the Owner types a budget or cap, the suggestion no longer overwrites it.
+  const [edited, setEdited] = useState({ budget: false, cap: false });
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
   const bps = bpsFromPercent(percent);
@@ -111,6 +173,16 @@ function SetupForm() {
   const totalBudget = wholeNumber(budget);
   // Left empty, Core sets the cap to the budget: then every top-up needs a higher cap first.
   const budgetCap = cap.trim() ? wholeNumber(cap) : undefined;
+
+  /** Fills in the budget and cap the Owner hasn't typed, from the sales and the rate. */
+  const suggest = (nextSales: string, nextPercent: string) => {
+    const monthly = wholeNumber(nextSales);
+    const rate = bpsFromPercent(nextPercent);
+    const suggestion = monthly && rate ? suggestedBudgets(monthly, rate) : null;
+    if (!suggestion) return;
+    if (!edited.budget) setBudget(fmtNumber(suggestion.totalBudget));
+    if (!edited.cap) setCap(fmtNumber(suggestion.budgetCap));
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -155,7 +227,10 @@ function SetupForm() {
                 inputMode="decimal"
                 placeholder="5"
                 value={percent}
-                onChange={(event) => setPercent(event.target.value)}
+                onChange={(event) => {
+                  setPercent(event.target.value);
+                  suggest(sales, event.target.value);
+                }}
               />
               <span className="opacity-60">%</span>
             </label>
@@ -171,32 +246,64 @@ function SetupForm() {
               <span className="opacity-60">days</span>
             </label>
           </FormField>
-          <FormField label="Budget" hint="The most points it can issue before a top-up.">
-            <label className="input w-full">
-              <TextInput
-                className="h-full min-w-0 grow !border-0 !bg-transparent !p-0 !shadow-none !outline-none"
-                inputMode="numeric"
-                placeholder="1,000,000"
-                value={budget}
-                onChange={(event) => setBudget(event.target.value)}
-              />
-              <span className="opacity-60">points</span>
-            </label>
-          </FormField>
           <FormField
-            label="Budget cap"
-            hint="The most the budget can grow to. Top-ups up to it need no review. Empty means the budget."
+            label="Expected member sales a month"
+            hint="Purchases by members only, since only they earn points. OctaP doesn't save this: it only suggests the budget and cap below, which you can change."
           >
             <label className="input w-full">
               <TextInput
                 className="h-full min-w-0 grow !border-0 !bg-transparent !p-0 !shadow-none !outline-none"
                 inputMode="numeric"
-                placeholder={totalBudget ? fmtNumber(totalBudget) : '5,000,000'}
-                value={cap}
-                onChange={(event) => setCap(event.target.value)}
+                placeholder="100,000,000"
+                value={sales}
+                onChange={(event) => {
+                  setSales(event.target.value);
+                  suggest(event.target.value, percent);
+                }}
               />
-              <span className="opacity-60">points</span>
+              <span className="opacity-60">₫</span>
             </label>
+          </FormField>
+          <div className="hidden sm:block" />
+          <FormField
+            label="Budget"
+            hint={
+              <>
+                The most points it can issue before a top-up. About a month of points is a good
+                start: a mistake can&apos;t issue more than that, and the 80% warning comes about a
+                week before it runs out, time to top up.{' '}
+                <SalesLine points={totalBudget} bps={bps} />
+              </>
+            }
+          >
+            <PointsInput
+              placeholder="1,000,000"
+              value={budget}
+              onChange={(value) => {
+                setBudget(value);
+                setEdited((now) => ({ ...now, budget: true }));
+              }}
+            />
+          </FormField>
+          <FormField
+            label="Budget cap"
+            hint={
+              <>
+                The most the budget can ever grow to. Top-ups up to it apply without review, so
+                about a year of points means you top up on your own and come back to OctaP about
+                once a year. Empty means the budget.{' '}
+                <SalesLine points={budgetCap ?? totalBudget} bps={bps} />
+              </>
+            }
+          >
+            <PointsInput
+              placeholder={totalBudget ? fmtNumber(totalBudget) : '12,000,000'}
+              value={cap}
+              onChange={(value) => {
+                setCap(value);
+                setEdited((now) => ({ ...now, cap: true }));
+              }}
+            />
           </FormField>
         </div>
         <ReasonField value={reason} onChange={setReason} />
@@ -271,21 +378,36 @@ function ChangeDialog({
   slug,
   currentBps,
   figures,
+  remaining,
+  pace,
   onClose,
 }: {
   dialog: Dialog | null;
   slug: string;
   currentBps: number;
   figures: ReturnType<typeof capFigures> | null;
+  /** Points left in the budget now, from the chain. */
+  remaining: number | null;
+  /** Points earned a day lately, or null when unknown. */
+  pace: number | null;
   onClose: () => void;
 }) {
-  const propose = useProposeProgramChange();
+  const propose = useProposeProgramChange({ inlineErrors: true });
   const formId = useId();
-  const [value, setValue] = useState('');
+  // Null until the Owner types: a higher cap starts from the suggestion (core #153).
+  const [typed, setValue] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState('');
   const kind = dialog ?? 'EARN_RATE';
+  // A higher cap and a top-up start from a figure worked out from the real pace (core #153).
+  const suggestion =
+    kind === 'RAISE_CAP' && figures
+      ? suggestedCap(figures, pace)
+      : kind === 'TOP_UP' && figures
+        ? suggestedTopUp(figures.headroom, pace)
+        : null;
+  const value = typed ?? (suggestion ? fmtNumber(suggestion) : '');
   const rate = kind === 'EARN_RATE';
   const confirmed = kind === 'EARN_RATE' || kind === 'LOWER_CAP';
   const reviewed = kind === 'RAISE_CAP';
@@ -371,12 +493,61 @@ function ChangeDialog({
     );
   };
 
+  // Points members can still be given in all: what is left plus what can still be topped up.
+  const available = figures && remaining !== null ? remaining + figures.headroom : null;
+  // At a new rate the same member purchases earn points faster or slower, so the points still
+  // available last fewer or more days.
+  const daysAt = (atBps: number) =>
+    available !== null && pace && currentBps > 0 && atBps > 0
+      ? Math.floor(available / ((pace * atBps) / currentBps))
+      : null;
+  const hint: ReactNode = rate ? (
+    <>
+      <EarnExample bps={bps} />
+      {bps !== null &&
+        bps !== currentBps &&
+        daysAt(bps) !== null &&
+        daysAt(currentBps) !== null && (
+          <>
+            {' '}
+            With the same member purchases, the {fmtNumber(available!)} points still available (left
+            in the budget plus room under the cap) last about {fmtNumber(daysAt(bps)!)} days instead
+            of {fmtNumber(daysAt(currentBps)!)}.
+          </>
+        )}
+    </>
+  ) : kind === 'TOP_UP' ? (
+    <>
+      {suggestion
+        ? `Suggested: about a month of points at the last ${PACE_DAYS} days' pace (≈ ${fmtNumber(Math.round(pace!))} a day), added to what is left. `
+        : ''}
+      {figures && `Up to ${fmtNumber(figures.headroom)} points fit under the cap. `}
+      <SalesLine points={number} bps={currentBps} />
+    </>
+  ) : kind === 'RAISE_CAP' ? (
+    <>
+      {suggestion
+        ? `Suggested: what is funded (${fmtNumber(figures!.funded)}) plus ${SUGGESTED_CAP_MONTHS} months of points at the last ${PACE_DAYS} days' pace (≈ ${fmtNumber(Math.round(pace!))} a day), so you can top up on your own for about ${SUGGESTED_CAP_MONTHS} months. A System Admin reviews it against that pace. `
+        : pace && figures
+          ? `At the last ${PACE_DAYS} days' pace, the current cap already leaves about ${fmtNumber(monthsOfHeadroom(figures.headroom, pace))} months of top-ups, so a higher cap isn't needed yet. `
+          : `No points were earned in the last ${PACE_DAYS} days to suggest a figure from. `}
+      <SalesLine points={number} bps={currentBps} />
+    </>
+  ) : (
+    <>
+      {figures &&
+        `At least ${fmtNumber(figures.funded)} points, what the program is funded with: points already funded stay, a lower cap only limits how far you can top up on your own. `}
+      <SalesLine points={number} bps={currentBps} />
+    </>
+  );
+
   return (
     <Modal
       open={!!dialog}
       onOpenChange={(next) => !next && !propose.isPending && onClose()}
       onExited={() => {
-        setValue('');
+        setValue(null);
+        propose.reset();
         setReason('');
         setConfirmation('');
         setError('');
@@ -402,7 +573,7 @@ function ChangeDialog({
       }
     >
       <form id={formId} className="flex flex-col gap-4" onSubmit={submit}>
-        <FormField label={text.label} hint={rate ? <EarnExample bps={bps} /> : undefined}>
+        <FormField label={text.label} hint={hint}>
           <label className="input w-full">
             <TextInput
               className="h-full min-w-0 grow !border-0 !bg-transparent !p-0 !shadow-none !outline-none"
@@ -421,6 +592,12 @@ function ChangeDialog({
         {error && (
           <p role="alert" className="text-sm text-error">
             {error}
+          </p>
+        )}
+        {propose.error && (
+          <p role="alert" className="alert alert-error alert-soft text-sm">
+            <Warning size={16} className="shrink-0" aria-hidden />
+            {refusalMessage(propose.error)}
           </p>
         )}
       </form>
@@ -444,6 +621,11 @@ function Terms({
   const settingUp = program.status !== 'ACTIVE';
   const budget = useIssuanceBudget({ enabled: !settingUp });
   const figures = budget.data ? capFigures(budget.data) : null;
+  const pace = useEarnPace({ enabled: !settingUp });
+  const daysLeft = budget.data
+    ? daysUntilCap(budget.data.remaining, budget.data.topUpHeadroom, pace)
+    : null;
+  const headroomSales = figures ? salesForPoints(figures.headroom, program.earnBps) : null;
   const rateOpen = open('UPDATE_EARN_RATE');
   const topUpOpen = open('BUDGET_TOP_UP');
   // A higher cap waiting for review blocks another cap change of either kind (409 on Core).
@@ -477,11 +659,21 @@ function Terms({
           label="Budget cap"
           value={`${fmtNumber(program.budgetCap)} points`}
           hint={
-            figures
-              ? figures.headroom > 0
-                ? `${fmtNumber(figures.headroom)} more points can be added without review.`
-                : 'Fully funded. Raise the cap to top up again.'
-              : 'The most the budget can grow to with top-ups.'
+            figures ? (
+              <>
+                {figures.headroom > 0
+                  ? `${fmtNumber(figures.headroom)} points left to top up without review${
+                      headroomSales !== null
+                        ? ` (≈ ${fmtVnd(headroomSales)} of member purchases)`
+                        : ''
+                    }.`
+                  : 'Fully funded. Raise the cap to top up again.'}
+                {daysLeft !== null &&
+                  ` At the last ${PACE_DAYS} days' pace, members reach the cap in about ${fmtNumber(daysLeft)} days.`}
+              </>
+            ) : (
+              'The most the budget can grow to with top-ups.'
+            )
           }
         />
       </dl>
@@ -535,6 +727,8 @@ function Terms({
         slug={slug}
         currentBps={program.earnBps}
         figures={figures}
+        remaining={budget.data?.remaining ?? null}
+        pace={pace}
         onClose={() => setDialog(null)}
       />
     </Card>

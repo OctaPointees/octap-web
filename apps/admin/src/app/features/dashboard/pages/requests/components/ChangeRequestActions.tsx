@@ -10,8 +10,37 @@ import {
   capUsage,
   currentTerms,
   isProgramRequestType,
+  percentFromBps,
   programTerms,
+  salesForPoints,
 } from '../program';
+
+const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+
+/**
+ * What the proposed budget and cap mean in member purchases at the program's earn rate, the same
+ * lines the Owner saw when choosing them (core #153).
+ */
+function salesLines(
+  type: string,
+  payload: unknown,
+  programBps: number | null,
+): { label: string; value: string }[] {
+  const value = (payload ?? {}) as Record<string, unknown>;
+  const bps = type === 'PROVISION_PROGRAM' ? value.earnBps : programBps;
+  if (typeof bps !== 'number' || bps <= 0) return [];
+  const line = (label: string, key: string) => {
+    const points = value[key];
+    if (typeof points !== 'number') return null;
+    return {
+      label,
+      value: `≈ ${vnd.format(salesForPoints(points, bps)!)} of member purchases at ${percentFromBps(bps)}`,
+    };
+  };
+  return [line('Budget', 'totalBudget'), line('Budget cap', 'budgetCap')].filter(
+    (row): row is { label: string; value: string } => row !== null,
+  );
+}
 import { usePartnerBudget } from '../../partners/usePartnerBudget';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
@@ -50,9 +79,16 @@ function ProgramReview({ request }: { request: ChangeRequest }) {
   });
   const usage =
     capChange && budget.data
-      ? capUsage(budget.data, earned.isError ? null : (earned.data ?? null))
+      ? capUsage(
+          budget.data,
+          earned.isError ? null : (earned.data ?? null),
+          typeof (request.payload as { budgetCap?: unknown } | null)?.budgetCap === 'number'
+            ? (request.payload as { budgetCap: number }).budgetCap
+            : null,
+        )
       : null;
   const now = currentTerms(program, budget.data ?? null);
+  const sales = salesLines(request.requestType, request.payload, program?.earnBps ?? null);
   const terms = programTerms(request.requestType, request.payload);
   const compare = terms.some((term) => now[term.label]);
 
@@ -82,6 +118,15 @@ function ProgramReview({ request }: { request: ChangeRequest }) {
           ))}
         </tbody>
       </table>
+      {sales.length > 0 && (
+        <ul className="mt-2 space-y-0.5 text-xs opacity-70">
+          {sales.map((row) => (
+            <li key={row.label}>
+              {row.label}: {row.value}
+            </li>
+          ))}
+        </ul>
+      )}
       {capChange && (
         <div className="mt-3 border-t border-base-300 pt-2">
           <p className="mb-1 text-xs font-medium opacity-70">Budget usage</p>

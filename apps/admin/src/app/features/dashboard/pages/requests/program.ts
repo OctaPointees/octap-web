@@ -84,12 +84,14 @@ export const BURN_WINDOW_DAYS = 30;
 /**
  * What a System Admin weighs a higher cap against: what the program is funded with (set-up budget
  * plus applied top-ups), how much of it members have earned, what is left, and how fast points were
- * earned over the last `BURN_WINDOW_DAYS`, with how long the rest lasts at that pace. `earned` is the
+ * earned over the last `BURN_WINDOW_DAYS`, with when the current and the requested cap would be
+ * reached at that pace: the question a higher cap really asks. `earned` is the
  * window's earned points from the organization analytics; null when it couldn't be read.
  */
 export function capUsage(
-  budget: { capacity: number; remaining: number },
+  budget: { capacity: number; remaining: number; budgetCap: number },
   earned: number | null,
+  requestedCap: number | null = null,
 ): { label: string; value: string }[] {
   const issued = Math.max(0, budget.capacity - budget.remaining);
   const rows = [
@@ -108,12 +110,38 @@ export function capUsage(
     label: 'Burn rate',
     value: `${points.format(Math.round(perDay))} points a day (last ${BURN_WINDOW_DAYS} days)`,
   });
+  if (perDay <= 0)
+    return [
+      ...rows,
+      { label: 'Cap reached', value: 'Not at this pace: no points earned in that time' },
+    ];
+  // What is left to issue under a cap: the cap minus what members were already given.
+  const daysUnder = (cap: number) => Math.floor(Math.max(0, cap - issued) / perDay);
   rows.push({
-    label: 'Lasts',
-    value:
-      perDay > 0
-        ? `About ${points.format(Math.floor(budget.remaining / perDay))} days at that rate`
-        : 'No points earned in that time',
+    label: 'Current cap reached',
+    value: `In about ${points.format(daysUnder(budget.budgetCap))} days at that rate`,
   });
+  if (requestedCap !== null)
+    rows.push({
+      label: 'Requested cap reached',
+      value: `In about ${points.format(daysUnder(requestedCap))} days at that rate`,
+    });
   return rows;
 }
+
+/**
+ * A program request that applied with no System Admin (OCT-406, OCT-407): a top-up within the cap,
+ * or an earn-rate change or lower cap the Owner confirmed. Core records no reviewer for those.
+ */
+export const appliedWithoutReview = (request: {
+  requestType: string;
+  status: string;
+  reviewedById: string | null;
+}) =>
+  isProgramRequestType(request.requestType) &&
+  request.status === 'APPROVED' &&
+  request.reviewedById === null;
+
+/** The sales that earn `points` at `bps`: what a budget or cap means to a merchant. */
+export const salesForPoints = (points: number, bps: number) =>
+  bps > 0 ? Math.round((points * 10_000) / bps) : null;

@@ -20,7 +20,7 @@ import { useAuth } from '@octap/shared/authentication';
 
 import { ChangeRequestActions } from './components/ChangeRequestActions';
 import type { ChangeRequest, ChangeRequestStatus } from './types';
-import { isProgramRequestType, programSummary } from './program';
+import { appliedWithoutReview, isProgramRequestType, programSummary } from './program';
 import { cn } from '@octap/shared/utils';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ColumnMenu } from '@/components/shared/ColumnMenu';
@@ -247,6 +247,13 @@ export function RequestsPage() {
             {row.original.reviewerEmail && (
               <div className="text-xs text-base-content/60">
                 Reviewed by {row.original.reviewerEmail}
+              </div>
+            )}
+            {appliedWithoutReview(row.original) && (
+              <div className="text-xs text-base-content/60 normal-case">
+                {row.original.requestType === 'BUDGET_TOP_UP'
+                  ? 'Auto-approved: within the approved cap'
+                  : 'Auto-approved: confirmed by the Owner'}
               </div>
             )}
           </div>
