@@ -98,6 +98,7 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
       return [
         memberKeys.transactions(organizationId, subject.memberId),
         memberKeys.detail(organizationId, subject.memberId),
+        memberKeys.level(organizationId, subject.memberId),
         [...memberKeys.all(organizationId), 'list'],
         memberKeys.stats(organizationId),
         dashboardKeys.budget(organizationId),

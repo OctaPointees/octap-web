@@ -11,10 +11,11 @@ import { MemberPanel } from './components/MemberPanel';
 import { initials } from './components/initials';
 import { PAGE_SIZE, useMemberList, type MemberFilters, type MemberRow } from './hooks/useMembers';
 import { Loader } from '@/components/shared/Loader';
+import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 
 const column = createColumnHelper<MemberRow>();
 
-const noFilters: MemberFilters = { q: '', externalMemberId: '' };
+const noFilters: MemberFilters = { q: '', externalMemberId: '', levelId: '' };
 
 /** Remembered per browser; storage can be unavailable, so then it only stays closed this visit. */
 const teamNoteKey = 'octap.business.membersTeamNoteDismissed';
@@ -83,7 +84,11 @@ export default function MembersPage() {
   const [trigger, setTrigger] = useState<'search' | 'previous' | 'next'>('search');
   const list = useMemberList(filters, cursors.at(-1)!);
   const rows = list.data?.items;
-  const filtered = !!(filters.q || filters.externalMemberId);
+  // Levels show only while they are on.
+  const membership = useMembershipSettings().data;
+  const levels = membership && membership.mode !== 'OFF' ? membership.levels : null;
+  const levelsOn = !!levels;
+  const filtered = !!(filters.q || filters.externalMemberId || filters.levelId);
   // The first load, or a new page while the last one stays on screen.
   const loadingBy = (control: typeof trigger) =>
     list.isFetching && (!rows || (list.isPlaceholderData && trigger === control));
@@ -121,6 +126,21 @@ export default function MembersPage() {
         enableColumnFilter: true,
         cell: ({ getValue }) => <StatusBadge status={getValue().toLowerCase()} />,
       }),
+      ...(levelsOn
+        ? [
+            column.accessor((row) => row.level?.name ?? '', {
+              id: 'level',
+              header: 'Level',
+              size: 140,
+              cell: ({ getValue }) =>
+                getValue() ? (
+                  <span className="text-sm font-medium">{getValue()}</span>
+                ) : (
+                  <span className="text-sm opacity-50">No level</span>
+                ),
+            }),
+          ]
+        : []),
       column.accessor('externalMemberId', {
         header: 'External ID',
         size: 200,
@@ -147,12 +167,16 @@ export default function MembersPage() {
         ),
       }),
     ],
-    [],
+    [levelsOn],
   );
 
   const search = (next: MemberFilters) => {
     setTrigger('search');
-    setFilters({ q: next.q.trim(), externalMemberId: next.externalMemberId.trim() });
+    setFilters({
+      ...next,
+      q: next.q.trim(),
+      externalMemberId: next.externalMemberId.trim(),
+    });
     setCursors(['']);
   };
 
@@ -189,6 +213,25 @@ export default function MembersPage() {
           value={draft.externalMemberId}
           onChange={(event) => setDraft({ ...draft, externalMemberId: event.target.value })}
         />
+        {levels && levels.length > 0 && (
+          <select
+            aria-label="Level"
+            className="select w-44"
+            value={draft.levelId}
+            onChange={(event) => {
+              const next = { ...draft, levelId: event.target.value };
+              setDraft(next);
+              search(next);
+            }}
+          >
+            <option value="">All levels</option>
+            {levels.map((level) => (
+              <option key={level.id} value={level.id}>
+                {level.name}
+              </option>
+            ))}
+          </select>
+        )}
         <Button type="submit" className="btn-primary" loading={loadingBy('search')}>
           Search
         </Button>

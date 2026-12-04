@@ -295,6 +295,7 @@ export interface ConsoleChangeRequestsListParams {
   requestType?:
     | 'BUDGET_TOP_UP'
     | 'DEACTIVATE'
+    | 'PROGRAM_CAP_CHANGE'
     | 'PROVISION_PROGRAM'
     | 'REINSTATE'
     | 'SUSPEND'
@@ -319,6 +320,7 @@ export interface ConsoleChangeRequestsProposeInput {
     earnBps?: number;
     expiryDays?: number;
     totalBudget?: number;
+    budgetCap?: number;
   } & IdentityChangePayload;
 }
 
@@ -334,6 +336,7 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'BUDGET_TOP_UP'
     | 'CREATE_ORGANIZATION'
     | 'DEACTIVATE'
+    | 'PROGRAM_CAP_CHANGE'
     | 'PROVISION_PROGRAM'
     | 'REINSTATE'
     | 'SUSPEND'
@@ -507,6 +510,8 @@ export interface ConsoleIssuanceBudgetReadResponse {
   remaining: number;
   initialBudget: number;
   capacity: number;
+  budgetCap: number;
+  topUpHeadroom: number;
   warningThreshold: 80 | 95 | null;
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
@@ -651,6 +656,118 @@ export interface ConsoleMcpToolCallsListParams {
 export interface ConsoleMcpToolCallsListResponse {
   items: Array<McpToolCallEntry>;
   nextCursor: null | string;
+}
+
+export interface ConsoleMembershipMemberLevelHistoryParams {
+  limit?: number;
+  cursor?: string;
+}
+
+export interface ConsoleMembershipMemberLevelHistoryResponse {
+  items: Array<MembershipLevelChangeDto>;
+  nextCursor: null | string;
+}
+
+export interface ConsoleMembershipMemberLevelResponse {
+  mode: MembershipMode;
+  level: MembershipCustomerLevel | null;
+  progress: {
+    rule: MembershipRule;
+    total: number;
+    countedSince: null | string;
+    next: {
+      id: string;
+      name: string;
+      target: number;
+      remaining: number;
+    } | null;
+    nextDownCheckAt: null | string;
+  } | null;
+}
+
+export interface ConsoleMembershipMembershipSettingsResponse {
+  mode: MembershipMode;
+  rule: 'MANUAL' | 'MONEY_SPENT' | 'POINTS_EARNED' | 'PURCHASE_COUNT' | null;
+  downgrade: MembershipDowngrade;
+  levels: Array<MembershipLevelDto>;
+}
+
+export type ConsoleMembershipMembershipTemplatesResponse = Array<MembershipTemplateDto>;
+
+export interface ConsoleMembershipPreviewMembershipInput {
+  mode: MembershipMode;
+  rule: 'MANUAL' | 'MONEY_SPENT' | 'POINTS_EARNED' | 'PURCHASE_COUNT' | null;
+  downgrade: MembershipDowngrade;
+  levels: Array<MembershipLevelInput>;
+  removed?: Array<{
+    levelId: string;
+    moveToLevelId?: string | null;
+  }>;
+}
+
+export interface ConsoleMembershipPreviewMembershipResponse {
+  levels: Array<{
+    name: string;
+    customers: number;
+  }>;
+  withoutLevel: number;
+}
+
+export interface ConsoleMembershipRemoveManualLevelResponse {
+  mode: MembershipMode;
+  level: MembershipCustomerLevel | null;
+  progress: {
+    rule: MembershipRule;
+    total: number;
+    countedSince: null | string;
+    next: {
+      id: string;
+      name: string;
+      target: number;
+      remaining: number;
+    } | null;
+    nextDownCheckAt: null | string;
+  } | null;
+}
+
+export interface ConsoleMembershipSetMemberLevelInput {
+  levelId: string | null;
+  reason?: string;
+}
+
+export interface ConsoleMembershipSetMemberLevelResponse {
+  mode: MembershipMode;
+  level: MembershipCustomerLevel | null;
+  progress: {
+    rule: MembershipRule;
+    total: number;
+    countedSince: null | string;
+    next: {
+      id: string;
+      name: string;
+      target: number;
+      remaining: number;
+    } | null;
+    nextDownCheckAt: null | string;
+  } | null;
+}
+
+export interface ConsoleMembershipUpdateMembershipInput {
+  mode: MembershipMode;
+  rule: 'MANUAL' | 'MONEY_SPENT' | 'POINTS_EARNED' | 'PURCHASE_COUNT' | null;
+  downgrade: MembershipDowngrade;
+  levels: Array<MembershipLevelInput>;
+  removed?: Array<{
+    levelId: string;
+    moveToLevelId?: string | null;
+  }>;
+}
+
+export interface ConsoleMembershipUpdateMembershipResponse {
+  mode: MembershipMode;
+  rule: 'MANUAL' | 'MONEY_SPENT' | 'POINTS_EARNED' | 'PURCHASE_COUNT' | null;
+  downgrade: MembershipDowngrade;
+  levels: Array<MembershipLevelDto>;
 }
 
 export interface ConsoleNotificationsListParams {
@@ -1226,6 +1343,8 @@ export interface CreditsGetBudgetResponse {
   remaining: number;
   initialBudget: number;
   capacity: number;
+  budgetCap: number;
+  topUpHeadroom: number;
   warningThreshold: 80 | 95 | null;
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
@@ -1341,6 +1460,7 @@ export type GovernanceRequestStatus = 'APPROVED' | 'CANCELLED' | 'PENDING' | 'RE
 export type GovernanceRequestType =
   | 'BUDGET_TOP_UP'
   | 'DEACTIVATE'
+  | 'PROGRAM_CAP_CHANGE'
   | 'PROVISION_PROGRAM'
   | 'REINSTATE'
   | 'SUSPEND'
@@ -1495,7 +1615,6 @@ export type MemberSegment = 'inactive' | 'never_redeemed' | 'new';
 
 export interface MembersDetailResponse {
   balance: CreditBalanceSnapshot;
-  joinedAt: string;
   id: string;
   endUserId: string;
   displayName: null | string;
@@ -1504,6 +1623,8 @@ export interface MembersDetailResponse {
   status: string;
   externalMemberId: null | string;
   metadata: unknown;
+  joinedAt: string;
+  level: MembershipCustomerLevel | null;
 }
 
 export interface MembersListParams {
@@ -1512,20 +1633,11 @@ export interface MembersListParams {
   q?: string;
   status?: 'ACTIVE' | 'BLOCKED';
   externalMemberId?: string;
+  levelId?: string;
 }
 
 export interface MembersListResponse {
-  items: Array<{
-    joinedAt: string;
-    id: string;
-    endUserId: string;
-    displayName: null | string;
-    email: null | string;
-    phoneNumber: null | string;
-    status: string;
-    externalMemberId: null | string;
-    metadata: unknown;
-  }>;
+  items: Array<MemberProfile>;
   nextCursor: null | string;
 }
 
@@ -1552,6 +1664,85 @@ export interface MembersTransactionsResponse {
 }
 
 export type MembersVouchersResponse = Array<VoucherOwnershipDto>;
+
+export type MembershipChangeCause =
+  'LEVEL_REMOVED' | 'MANUAL_REMOVED' | 'MOVED_DOWN' | 'MOVED_UP' | 'SET_BY_OWNER' | 'SET_BY_SERVER';
+
+export interface MembershipProgressResponse {
+  mode: MembershipMode;
+  level: MembershipCustomerLevel | null;
+  progress: {
+    rule: MembershipRule;
+    total: number;
+    countedSince: null | string;
+    next: {
+      id: string;
+      name: string;
+      target: number;
+      remaining: number;
+    } | null;
+    nextDownCheckAt: null | string;
+  } | null;
+}
+
+export interface MembershipSetLevelInput {
+  levelId: string | null;
+  reason?: string;
+}
+
+export interface MembershipSetLevelResponse {
+  mode: MembershipMode;
+  level: MembershipCustomerLevel | null;
+  progress: {
+    rule: MembershipRule;
+    total: number;
+    countedSince: null | string;
+    next: {
+      id: string;
+      name: string;
+      target: number;
+      remaining: number;
+    } | null;
+    nextDownCheckAt: null | string;
+  } | null;
+}
+
+export interface MembershipSettingsResponse {
+  mode: MembershipMode;
+  rule: 'MANUAL' | 'MONEY_SPENT' | 'POINTS_EARNED' | 'PURCHASE_COUNT' | null;
+  downgrade: MembershipDowngrade;
+  levels: Array<MembershipLevelDto>;
+}
+
+export type MembershipDowngrade = 'NEVER' | 'YEARLY';
+
+export type MembershipLevelSource = 'AUTOMATIC' | 'MANUAL' | 'OWN_CODE';
+
+export type MembershipMode = 'OCTAP' | 'OFF' | 'OWN_CODE';
+
+export type MembershipRule = 'MANUAL' | 'MONEY_SPENT' | 'POINTS_EARNED' | 'PURCHASE_COUNT';
+
+export interface MyMembershipMyMembershipInput {
+  organizationId: string;
+  idToken: string;
+}
+
+export interface MyMembershipMyMembershipResponse {
+  mode: MembershipMode;
+  level: MembershipCustomerLevel | null;
+  progress: {
+    rule: MembershipRule;
+    total: number;
+    countedSince: null | string;
+    next: {
+      id: string;
+      name: string;
+      target: number;
+      remaining: number;
+    } | null;
+    nextDownCheckAt: null | string;
+  } | null;
+}
 
 export type NotificationSeverity = 'ACTION' | 'INFO' | 'WARNING';
 
@@ -1670,6 +1861,7 @@ export interface PlatformChangeRequestsListResponse {
         | 'BUDGET_TOP_UP'
         | 'CREATE_ORGANIZATION'
         | 'DEACTIVATE'
+        | 'PROGRAM_CAP_CHANGE'
         | 'PROVISION_PROGRAM'
         | 'REINSTATE'
         | 'SUSPEND'
@@ -1701,6 +1893,7 @@ export interface PlatformChangeRequestsProposeInput {
     earnBps?: number;
     expiryDays?: number;
     totalBudget?: number;
+    budgetCap?: number;
   } & IdentityChangePayload;
 }
 
@@ -1716,6 +1909,7 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'BUDGET_TOP_UP'
     | 'CREATE_ORGANIZATION'
     | 'DEACTIVATE'
+    | 'PROGRAM_CAP_CHANGE'
     | 'PROVISION_PROGRAM'
     | 'REINSTATE'
     | 'SUSPEND'
@@ -1748,6 +1942,8 @@ export interface PlatformIssuanceBudgetReadResponse {
   remaining: number;
   initialBudget: number;
   capacity: number;
+  budgetCap: number;
+  topUpHeadroom: number;
   warningThreshold: 80 | 95 | null;
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
@@ -2818,6 +3014,7 @@ export interface ConsoleChangeRequest {
     | 'BUDGET_TOP_UP'
     | 'CREATE_ORGANIZATION'
     | 'DEACTIVATE'
+    | 'PROGRAM_CAP_CHANGE'
     | 'PROVISION_PROGRAM'
     | 'REINSTATE'
     | 'SUSPEND'
@@ -2878,7 +3075,13 @@ export interface LicenseEntitlements {
 }
 
 export type LicenseFeature =
-  'assistant' | 'mcp' | 'sandbox' | 'voucher.approval' | 'voucher.batches' | 'webhooks';
+  | 'assistant'
+  | 'mcp'
+  | 'membership.levels'
+  | 'sandbox'
+  | 'voucher.approval'
+  | 'voucher.batches'
+  | 'webhooks';
 
 export interface LicenseHistoryEntry {
   id: string;
@@ -3140,6 +3343,72 @@ export interface TopMember {
   joinedAt: string;
 }
 
+export interface MemberProfile {
+  id: string;
+  endUserId: string;
+  displayName: null | string;
+  email: null | string;
+  phoneNumber: null | string;
+  status: string;
+  externalMemberId: null | string;
+  metadata: unknown;
+  joinedAt: string;
+  level: MembershipCustomerLevel | null;
+}
+
+export interface MembershipCustomerLevel {
+  id: string;
+  name: string;
+  source: MembershipLevelSource;
+  reachedAt: null | string;
+}
+
+export interface MembershipLevelChangeDto {
+  id: string;
+  from: {
+    id: string;
+    name: string;
+  } | null;
+  to: {
+    id: string;
+    name: string;
+  } | null;
+  cause: MembershipChangeCause;
+  actorType: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+  actorId: null | string;
+  reason: null | string;
+  rule: {
+    rule: MembershipRule;
+    total: number;
+    target: null | number;
+    countedSince: null | string;
+    reversedTransactionId?: string;
+  } | null;
+  createdAt: string;
+}
+
+export interface MembershipLevelDto {
+  id: string;
+  name: string;
+  target: number | null;
+  customers: number;
+}
+
+export interface MembershipLevelInput {
+  id?: string;
+  name: string;
+  target?: number | null;
+}
+
+export interface MembershipTemplateDto {
+  rule: MembershipRule;
+  downgrade: MembershipDowngrade;
+  levels: Array<{
+    name: string;
+    target: null | number;
+  }>;
+}
+
 export interface Notification {
   id: string;
   sequence: number;
@@ -3243,6 +3512,7 @@ export interface ProgramTerms {
   earnBps: number;
   expiryDays: number;
   initialBudget: number;
+  budgetCap: number;
   policyVersion: number;
 }
 

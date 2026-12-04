@@ -19,6 +19,7 @@ import CampaignsPage from './campaigns/CampaignsPage';
 import CampaignDetailPage from './campaigns/CampaignDetailPage';
 import NotificationsPage from './notifications/NotificationsPage';
 import MembersPage from './members';
+import MembershipPage from './membership';
 import TransactionsPage from './transactions';
 import ChatPage from './assistant';
 import InsightsPage from './insights';
@@ -47,6 +48,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'campaigns', element: <CampaignsPage /> },
       { path: 'campaigns/:campaignId', element: <CampaignDetailPage /> },
       { path: 'members', element: <MembersPage /> },
+      { path: 'membership', element: <MembershipPage /> },
       { path: 'transactions', element: <TransactionsPage /> },
       { path: 'insights', element: <InsightsPage /> },
       { path: 'api-keys', element: <ApiKeysPage /> },
