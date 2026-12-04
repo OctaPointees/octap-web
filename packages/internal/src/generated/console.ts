@@ -173,6 +173,7 @@ export class ConsoleApi extends ApiGroup {
     requestType?:
       | 'BUDGET_TOP_UP'
       | 'DEACTIVATE'
+      | 'PROGRAM_CAP_CHANGE'
       | 'PROVISION_PROGRAM'
       | 'REINSTATE'
       | 'SUSPEND'

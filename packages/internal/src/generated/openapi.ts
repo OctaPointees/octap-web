@@ -295,6 +295,7 @@ export interface ConsoleChangeRequestsListParams {
   requestType?:
     | 'BUDGET_TOP_UP'
     | 'DEACTIVATE'
+    | 'PROGRAM_CAP_CHANGE'
     | 'PROVISION_PROGRAM'
     | 'REINSTATE'
     | 'SUSPEND'
@@ -319,6 +320,7 @@ export interface ConsoleChangeRequestsProposeInput {
     earnBps?: number;
     expiryDays?: number;
     totalBudget?: number;
+    budgetCap?: number;
   } & IdentityChangePayload;
 }
 
@@ -334,6 +336,7 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'BUDGET_TOP_UP'
     | 'CREATE_ORGANIZATION'
     | 'DEACTIVATE'
+    | 'PROGRAM_CAP_CHANGE'
     | 'PROVISION_PROGRAM'
     | 'REINSTATE'
     | 'SUSPEND'
@@ -507,6 +510,8 @@ export interface ConsoleIssuanceBudgetReadResponse {
   remaining: number;
   initialBudget: number;
   capacity: number;
+  budgetCap: number;
+  topUpHeadroom: number;
   warningThreshold: 80 | 95 | null;
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
@@ -1338,6 +1343,8 @@ export interface CreditsGetBudgetResponse {
   remaining: number;
   initialBudget: number;
   capacity: number;
+  budgetCap: number;
+  topUpHeadroom: number;
   warningThreshold: 80 | 95 | null;
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
@@ -1453,6 +1460,7 @@ export type GovernanceRequestStatus = 'APPROVED' | 'CANCELLED' | 'PENDING' | 'RE
 export type GovernanceRequestType =
   | 'BUDGET_TOP_UP'
   | 'DEACTIVATE'
+  | 'PROGRAM_CAP_CHANGE'
   | 'PROVISION_PROGRAM'
   | 'REINSTATE'
   | 'SUSPEND'
@@ -1853,6 +1861,7 @@ export interface PlatformChangeRequestsListResponse {
         | 'BUDGET_TOP_UP'
         | 'CREATE_ORGANIZATION'
         | 'DEACTIVATE'
+        | 'PROGRAM_CAP_CHANGE'
         | 'PROVISION_PROGRAM'
         | 'REINSTATE'
         | 'SUSPEND'
@@ -1884,6 +1893,7 @@ export interface PlatformChangeRequestsProposeInput {
     earnBps?: number;
     expiryDays?: number;
     totalBudget?: number;
+    budgetCap?: number;
   } & IdentityChangePayload;
 }
 
@@ -1899,6 +1909,7 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'BUDGET_TOP_UP'
     | 'CREATE_ORGANIZATION'
     | 'DEACTIVATE'
+    | 'PROGRAM_CAP_CHANGE'
     | 'PROVISION_PROGRAM'
     | 'REINSTATE'
     | 'SUSPEND'
@@ -1931,6 +1942,8 @@ export interface PlatformIssuanceBudgetReadResponse {
   remaining: number;
   initialBudget: number;
   capacity: number;
+  budgetCap: number;
+  topUpHeadroom: number;
   warningThreshold: 80 | 95 | null;
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
@@ -3001,6 +3014,7 @@ export interface ConsoleChangeRequest {
     | 'BUDGET_TOP_UP'
     | 'CREATE_ORGANIZATION'
     | 'DEACTIVATE'
+    | 'PROGRAM_CAP_CHANGE'
     | 'PROVISION_PROGRAM'
     | 'REINSTATE'
     | 'SUSPEND'
@@ -3061,7 +3075,13 @@ export interface LicenseEntitlements {
 }
 
 export type LicenseFeature =
-  'assistant' | 'mcp' | 'sandbox' | 'voucher.approval' | 'voucher.batches' | 'webhooks';
+  | 'assistant'
+  | 'mcp'
+  | 'membership.levels'
+  | 'sandbox'
+  | 'voucher.approval'
+  | 'voucher.batches'
+  | 'webhooks';
 
 export interface LicenseHistoryEntry {
   id: string;
@@ -3362,6 +3382,7 @@ export interface MembershipLevelChangeDto {
     total: number;
     target: null | number;
     countedSince: null | string;
+    reversedTransactionId?: string;
   } | null;
   createdAt: string;
 }
@@ -3491,6 +3512,7 @@ export interface ProgramTerms {
   earnBps: number;
   expiryDays: number;
   initialBudget: number;
+  budgetCap: number;
   policyVersion: number;
 }
 

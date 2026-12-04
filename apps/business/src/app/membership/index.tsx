@@ -15,6 +15,8 @@ import {
   isCounting,
   isDirty,
   MODES,
+  PLAN_LACKS_LEVELS,
+  planLacksLevels,
   RULES,
   sameSettings,
   toDraft,
@@ -169,6 +171,12 @@ function MembershipForm({
           if (!hasErrors(errors)) setReview(draft);
         }}
       >
+        {planLacksLevels(save.error) && (
+          <p role="alert" className="alert alert-warning alert-soft text-sm">
+            <Warning size={16} aria-hidden />
+            {PLAN_LACKS_LEVELS}
+          </p>
+        )}
         {notice && (
           <p role="status" className="alert alert-warning alert-soft text-sm">
             <Warning size={16} aria-hidden />

@@ -30,7 +30,8 @@ interface Core {
   memberSaves: Record<string, unknown>[];
   listQueries: string[];
   failLoad?: boolean;
-  failSave?: { status: number; message: string };
+  failSave?: { status: number; message: string; code?: string };
+  failMember?: { status: number; message: string; code?: string };
 }
 
 const on = (): Settings => ({
@@ -131,7 +132,11 @@ async function open(
       if (core.failSave)
         return route.fulfill({
           status: core.failSave.status,
-          json: { statusCode: core.failSave.status, message: core.failSave.message },
+          json: {
+            statusCode: core.failSave.status,
+            message: core.failSave.message,
+            code: core.failSave.code,
+          },
         });
       core.settings = {
         ...body,
@@ -207,6 +212,15 @@ async function open(
     if (route.request().method() === 'PUT') {
       const body = route.request().postDataJSON();
       core.memberSaves.push(body);
+      if (core.failMember)
+        return route.fulfill({
+          status: core.failMember.status,
+          json: {
+            statusCode: core.failMember.status,
+            message: core.failMember.message,
+            code: core.failMember.code,
+          },
+        });
       const level = core.settings.levels.find((item) => item.id === body.levelId);
       core.memberLevel = level
         ? { id: level.id, name: level.name, source: 'MANUAL', reachedAt: null }
@@ -358,7 +372,12 @@ test('an Owner filters customers by level, changes one, sees why, and hands it b
   await page.getByText('Lan Nguyen').first().click();
   await page.getByRole('button', { name: 'Change level' }).click();
   const dialog = page.getByRole('dialog', { name: 'Change level' });
+  // Not set by hand yet: nothing to hand back. A reason is required before saving.
+  await expect(dialog.getByRole('button', { name: 'Let the rules decide' })).toHaveCount(0);
   await dialog.getByRole('combobox').selectOption({ label: 'Silver' });
+  await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
+  await dialog.getByRole('textbox').fill('   ');
+  await expect(dialog.getByRole('button', { name: 'Save' })).toBeDisabled();
   await dialog.getByRole('textbox').fill('VIP guest');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Set by hand', { exact: true })).toBeVisible();
@@ -395,6 +414,42 @@ test('nothing about levels shows on customers while they are off', async ({ page
   await page.getByText('Lan Nguyen').first().click();
   await expect(page.getByText('On-chain account')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Level history' })).toHaveCount(0);
+});
+
+test('a plan without membership levels says so on the page and in the dialog', async ({ page }) => {
+  const refusal = {
+    status: 402,
+    message:
+      "The Starter license doesn't include membership.levels. Upgrade the license to use it.",
+    code: 'LICENSE_FEATURE_NOT_INCLUDED',
+  };
+  const core = newCore(on());
+  core.failSave = refusal;
+  core.failMember = refusal;
+  await open(page, 'BUSINESS_OWNER', core, 'Membership');
+  const message = /Your plan doesn't include membership levels/;
+  await page.getByRole('textbox', { name: 'Target of Gold' }).fill('600');
+  await page.getByRole('button', { name: 'Review and save' }).click();
+  await page
+    .getByRole('dialog', { name: 'Review your levels' })
+    .getByRole('button', { name: 'Save' })
+    .click();
+  await expect(page.getByRole('alert').filter({ hasText: message })).toBeVisible();
+  // The levels stay readable.
+  await expect(page.getByRole('textbox', { name: 'Name of level 2' })).toHaveValue('Gold');
+
+  await page.getByRole('link', { name: 'Members', exact: true }).first().click();
+  await page.getByText('Lan Nguyen').first().click();
+  await page.getByRole('button', { name: 'Change level' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Change level' });
+  await dialog.getByRole('combobox').selectOption({ label: 'Gold' });
+  await dialog.getByRole('textbox').fill('VIP guest');
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog.getByRole('alert').filter({ hasText: message })).toBeVisible();
+  // Closed and opened again, it starts clean.
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Change level' }).click();
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
 });
 
 test('a failed load can be tried again', async ({ page }) => {

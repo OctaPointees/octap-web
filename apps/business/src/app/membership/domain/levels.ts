@@ -21,7 +21,8 @@ export const MODES: { value: MembershipMode; label: string; description: string 
   {
     value: 'OCTAP',
     label: 'OctaP runs the levels',
-    description: 'You set the levels and the rules. OctaP moves your customers.',
+    description:
+      'You set the levels and the rules. OctaP moves your customers by the rule, or you move them by hand.',
   },
   {
     value: 'OWN_CODE',
@@ -63,9 +64,25 @@ export const DOWNGRADES: { value: MembershipDowngrade; label: string; descriptio
     value: 'YEARLY',
     label: 'Every 12 months',
     description:
-      'Purchases from the last 12 months count. 12 months after reaching a level, a customer gets the level those months earned.',
+      'Purchases from the last 12 months count. Every 12 months, a customer who earned less moves down one level, never more.',
   },
 ];
+
+/** What a plan without membership levels shows. The levels stay readable. */
+export const PLAN_LACKS_LEVELS =
+  "Your plan doesn't include membership levels. You can still see them, but you can't change them until you upgrade your license.";
+
+/** Whether Core refused because the license doesn't include membership levels (402). */
+export function planLacksLevels(error: unknown): boolean {
+  if (!error || typeof error !== 'object') return false;
+  const { status, body } = error as { status?: unknown; body?: unknown };
+  return (
+    status === 402 &&
+    !!body &&
+    typeof body === 'object' &&
+    (body as { code?: unknown }).code === 'LICENSE_FEATURE_NOT_INCLUDED'
+  );
+}
 
 export const isCounting = (rule: MembershipRule | null): boolean =>
   rule !== null && rule !== 'MANUAL';
@@ -263,7 +280,8 @@ const amount = (rule: MembershipRule, value: number) =>
 /** One line on why a customer's level changed. */
 export function describeChange(change: MembershipLevelChangeDto): string {
   const cause = CAUSES[change.cause];
-  if (change.rule) return `${cause}: ${amount(change.rule.rule, change.rule.total)}`;
+  if (change.rule)
+    return `${cause}${change.rule.reversedTransactionId ? ' after a refund' : ''}: ${amount(change.rule.rule, change.rule.total)}`;
   return change.reason ? `${cause}: ${change.reason}` : cause;
 }
 

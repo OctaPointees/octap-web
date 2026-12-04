@@ -10,6 +10,7 @@ import {
   movedLevel,
   newLevel,
   parseTarget,
+  planLacksLevels,
   removedLevels,
   sameSettings,
   toDraft,
@@ -188,5 +189,37 @@ describe('membership levels (OCT-410)', () => {
       '1,350 more points for Gold',
     );
     assert.equal(describeNext('MONEY_SPENT', null), 'Highest level');
+  });
+
+  it("knows Core's refusal for a plan without membership levels, and nothing else", () => {
+    const refusal = (status: number, code: string) => ({ status, body: { code } });
+    assert.equal(planLacksLevels(refusal(402, 'LICENSE_FEATURE_NOT_INCLUDED')), true);
+    assert.equal(planLacksLevels(refusal(402, 'LICENSE_LIMIT_REACHED')), false);
+    assert.equal(planLacksLevels(refusal(409, 'LICENSE_FEATURE_NOT_INCLUDED')), false);
+    assert.equal(planLacksLevels(new Error('offline')), false);
+    assert.equal(planLacksLevels(null), false);
+  });
+
+  it('says when a refund lowered the level', () => {
+    assert.equal(
+      describeChange({
+        id: 'c',
+        from: { id: 'g', name: 'Gold' },
+        to: null,
+        cause: 'MOVED_DOWN',
+        actorType: 'SYSTEM',
+        actorId: null,
+        reason: null,
+        rule: {
+          rule: 'POINTS_EARNED',
+          total: 0,
+          target: 500,
+          countedSince: null,
+          reversedTransactionId: 't',
+        },
+        createdAt: '2026-12-04T00:00:00.000Z',
+      }),
+      'Moved down after a refund: 0 points earned',
+    );
   });
 });

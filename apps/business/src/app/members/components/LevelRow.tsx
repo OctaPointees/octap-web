@@ -11,6 +11,8 @@ import {
   describeNext,
   isCounting,
   MAX_REASON_LENGTH,
+  PLAN_LACKS_LEVELS,
+  planLacksLevels,
   type MembershipSettings,
 } from '@/app/membership/domain/levels';
 import {
@@ -99,6 +101,7 @@ export function MemberLevel({
           memberId={memberId}
           settings={settings}
           current={held?.id ?? null}
+          manual={held?.source === 'MANUAL'}
           open={dialog === 'change'}
           onClose={() => setDialog(null)}
         />
@@ -111,12 +114,15 @@ function ChangeDialog({
   memberId,
   settings,
   current,
+  manual,
   open,
   onClose,
 }: {
   memberId: string;
   settings: MembershipSettings;
   current: string | null;
+  /** Whether the Owner set the current level by hand: only then can it go back to the rules. */
+  manual: boolean;
   open: boolean;
   onClose: () => void;
 }) {
@@ -131,13 +137,22 @@ function ChangeDialog({
       setReason('');
     }
   }
+  // A refusal belongs to this visit: the next opening starts clean.
+  const close = () => {
+    set.reset();
+    handBack.reset();
+    onClose();
+  };
   const busy = set.isPending || handBack.isPending;
   const automatic = isCounting(settings.rule);
+  // Setting a level by hand overrides the rules for this customer, so the history must say why.
+  const why = reason.trim();
+  const refusedByPlan = planLacksLevels(set.error) || planLacksLevels(handBack.error);
 
   return (
     <Modal
       open={open}
-      onOpenChange={(next) => !next && onClose()}
+      onOpenChange={(next) => !next && close()}
       title="Change level"
       description={
         automatic
@@ -146,26 +161,24 @@ function ChangeDialog({
       }
       footer={
         <>
-          {automatic && (
+          {automatic && manual && (
             <Button
               className="btn-ghost mr-auto"
               loading={handBack.isPending}
               disabled={set.isPending}
-              onClick={() => handBack.mutate(undefined, { onSuccess: onClose })}
+              onClick={() => handBack.mutate(undefined, { onSuccess: close })}
             >
               Let the rules decide
             </Button>
           )}
-          <Button className="btn-ghost" disabled={busy} onClick={onClose}>
+          <Button className="btn-ghost" disabled={busy} onClick={close}>
             Cancel
           </Button>
           <Button
             className="btn-primary"
             loading={set.isPending}
-            disabled={handBack.isPending}
-            onClick={() =>
-              set.mutate({ levelId, reason: reason.trim() || undefined }, { onSuccess: onClose })
-            }
+            disabled={handBack.isPending || !why}
+            onClick={() => set.mutate({ levelId, reason: why }, { onSuccess: close })}
           >
             Save
           </Button>
@@ -173,6 +186,11 @@ function ChangeDialog({
       }
     >
       <div className="flex flex-col gap-4">
+        {refusedByPlan && (
+          <p role="alert" className="alert alert-warning alert-soft text-sm">
+            {PLAN_LACKS_LEVELS}
+          </p>
+        )}
         <label className="flex flex-col gap-1 text-sm font-medium">
           Level
           <select
@@ -188,8 +206,9 @@ function ChangeDialog({
             ))}
           </select>
         </label>
-        <FormField label="Reason (optional)" hint="Kept in the history. No personal details.">
+        <FormField label="Reason" hint="Required. Kept in the history. No personal details.">
           <TextInput
+            required
             value={reason}
             maxLength={MAX_REASON_LENGTH}
             onChange={(event) => setReason(event.target.value)}

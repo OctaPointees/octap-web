@@ -9,7 +9,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { memberKeys } from '@/app/members/hooks/useMembers';
-import type { MembershipInput } from '../domain/levels';
+import { planLacksLevels, type MembershipInput } from '../domain/levels';
 
 const HISTORY_PAGE_SIZE = 25;
 
@@ -72,7 +72,8 @@ export function useSaveMembership() {
       unwrap(api.console.updateMembership({ organizationId, body })),
     onSuccess: (saved) => cache.setQueryData(membershipKeys.settings(organizationId), saved),
     onError: (cause) => {
-      notify.error(cause, 'Could not save the levels');
+      // The page shows a plan that lacks levels itself, and keeps showing it.
+      if (!planLacksLevels(cause)) notify.error(cause, 'Could not save the levels');
       void cache.invalidateQueries({ queryKey: membershipKeys.settings(organizationId) });
     },
   });
@@ -117,7 +118,9 @@ export function useChangeMemberLevel(memberId: string) {
   const meta = {
     invalidates: [memberKeys.all(organizationId), membershipKeys.all(organizationId)],
   };
-  const onError = (cause: unknown) => notify.error(cause, 'Could not change the level');
+  // The dialog shows a plan that lacks levels itself.
+  const onError = (cause: unknown) =>
+    planLacksLevels(cause) || notify.error(cause, 'Could not change the level');
   const set = useMutation({
     meta,
     mutationFn: (body: { levelId: string | null; reason?: string }) =>
