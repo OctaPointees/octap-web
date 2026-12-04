@@ -8,6 +8,7 @@ import {
   Gear,
   Key,
   Layout,
+  Medal,
   Megaphone,
   PlugsConnected,
   ShareNetwork,
@@ -17,6 +18,7 @@ import {
   type Icon,
 } from 'phosphor-react';
 import type { Animation } from 'react-useanimations';
+import awardAnimation from 'react-useanimations/lib/award';
 import flagAnimation from 'react-useanimations/lib/flag';
 import keyAnimation from 'react-useanimations/lib/key';
 import layoutAnimation from 'react-useanimations/lib/layout';
@@ -51,6 +53,7 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
   vouchers: { label: 'Vouchers', icon: Ticket, animation: tagAnimation },
   campaigns: { label: 'Campaigns', icon: Megaphone, animation: flagAnimation },
   members: { label: 'Members', icon: UsersThree, animation: usersAnimation },
+  membership: { label: 'Membership', icon: Medal, animation: awardAnimation },
   transactions: { label: 'Transactions', icon: ArrowsLeftRight, animation: repeatAnimation },
   'api-keys': { label: 'API keys', icon: Key, animation: keyAnimation },
   webhooks: { label: 'Webhooks', icon: ShareNetwork, animation: shareAnimation },

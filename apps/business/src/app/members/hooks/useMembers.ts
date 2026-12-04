@@ -15,6 +15,7 @@ export type Member = MembersDetailResponse;
 export interface MemberFilters {
   q: string;
   externalMemberId: string;
+  levelId: string;
 }
 
 export const PAGE_SIZE = 25;
@@ -30,6 +31,8 @@ export const memberKeys = {
     [...memberKeys.all(organizationId), 'detail', memberId] as const,
   transactions: (organizationId: string, memberId: string) =>
     [...memberKeys.all(organizationId), 'transactions', memberId] as const,
+  level: (organizationId: string, memberId: string) =>
+    [...memberKeys.all(organizationId), 'level', memberId] as const,
   vouchers: (organizationId: string, memberId: string) =>
     [...memberKeys.all(organizationId), 'vouchers', memberId] as const,
 };
@@ -47,6 +50,7 @@ export function useMemberList(filters: MemberFilters, cursor: string) {
           limit: PAGE_SIZE,
           q: filters.q || undefined,
           externalMemberId: filters.externalMemberId || undefined,
+          levelId: filters.levelId || undefined,
           cursor: cursor || undefined,
         }),
       ),

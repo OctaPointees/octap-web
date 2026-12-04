@@ -1,0 +1,275 @@
+import { useState } from 'react';
+import { ClockCounterClockwise, PencilSimple } from 'phosphor-react';
+import { Button, Modal } from '@octap/shared/components';
+import { FormField, TextInput } from '@/components/shared/Controls';
+import { ErrorState } from '@/components/shared/Display';
+import { Loader } from '@/components/shared/Loader';
+import { fmtDateTime } from '@/utils/format';
+import { usePeople } from '@/app/rewards/hooks/usePeople';
+import {
+  describeChange,
+  describeNext,
+  isCounting,
+  MAX_REASON_LENGTH,
+  PLAN_LACKS_LEVELS,
+  planLacksLevels,
+  type MembershipSettings,
+} from '@/app/membership/domain/levels';
+import {
+  useChangeMemberLevel,
+  useMemberLevel,
+  useMemberLevelHistory,
+} from '@/app/membership/hooks/useMembership';
+
+/**
+ * A customer's level in their panel: the level, the way to the next one, the Owner's change and the
+ * history. Only shown while levels are on. With your own code it is read-only: the server decides.
+ */
+export function MemberLevel({
+  memberId,
+  settings,
+  owner,
+}: {
+  memberId: string;
+  settings: MembershipSettings;
+  owner: boolean;
+}) {
+  const level = useMemberLevel(memberId, true);
+  const [dialog, setDialog] = useState<'change' | 'history' | null>(null);
+
+  if (level.isPending) return <Loader label="Loading level" />;
+  if (level.isError)
+    return (
+      <span className="flex items-center gap-2">
+        <span role="alert" className="text-xs text-error">
+          {level.error.message}
+        </span>
+        <Button className="btn-ghost btn-xs" onClick={() => void level.refetch()}>
+          Retry
+        </Button>
+      </span>
+    );
+
+  const held = level.data.level;
+  const progress = level.data.progress;
+  const canChange = owner && settings.mode === 'OCTAP';
+
+  return (
+    <>
+      <span className="min-w-0 text-right">
+        <span className="block truncate">
+          {held ? (
+            <span className="font-medium">{held.name}</span>
+          ) : (
+            <span className="opacity-50">No level</span>
+          )}
+          {held?.source === 'MANUAL' && (
+            <span className="badge badge-soft badge-sm ml-2">Set by hand</span>
+          )}
+        </span>
+        {progress && (
+          <span className="block truncate text-xs opacity-60">
+            {describeNext(progress.rule, progress.next)}
+          </span>
+        )}
+      </span>
+      <Button
+        className="btn-ghost btn-sm btn-square min-w-0 text-lg"
+        aria-label="Level history"
+        title="Level history"
+        onClick={() => setDialog('history')}
+      >
+        <ClockCounterClockwise aria-hidden />
+      </Button>
+      {canChange && (
+        <Button
+          className="btn-ghost btn-sm btn-square min-w-0 text-lg"
+          aria-label="Change level"
+          title="Change level"
+          onClick={() => setDialog('change')}
+        >
+          <PencilSimple aria-hidden />
+        </Button>
+      )}
+      <HistoryDialog
+        memberId={memberId}
+        open={dialog === 'history'}
+        onClose={() => setDialog(null)}
+      />
+      {canChange && (
+        <ChangeDialog
+          memberId={memberId}
+          settings={settings}
+          current={held?.id ?? null}
+          manual={held?.source === 'MANUAL'}
+          open={dialog === 'change'}
+          onClose={() => setDialog(null)}
+        />
+      )}
+    </>
+  );
+}
+
+function ChangeDialog({
+  memberId,
+  settings,
+  current,
+  manual,
+  open,
+  onClose,
+}: {
+  memberId: string;
+  settings: MembershipSettings;
+  current: string | null;
+  /** Whether the Owner set the current level by hand: only then can it go back to the rules. */
+  manual: boolean;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { set, handBack } = useChangeMemberLevel(memberId);
+  const [levelId, setLevelId] = useState(current);
+  const [reason, setReason] = useState('');
+  const [session, setSession] = useState(open);
+  if (open !== session) {
+    setSession(open);
+    if (open) {
+      setLevelId(current);
+      setReason('');
+    }
+  }
+  // A refusal belongs to this visit: the next opening starts clean.
+  const close = () => {
+    set.reset();
+    handBack.reset();
+    onClose();
+  };
+  const busy = set.isPending || handBack.isPending;
+  const automatic = isCounting(settings.rule);
+  // Setting a level by hand overrides the rules for this customer, so the history must say why.
+  const why = reason.trim();
+  const refusedByPlan = planLacksLevels(set.error) || planLacksLevels(handBack.error);
+
+  return (
+    <Modal
+      open={open}
+      onOpenChange={(next) => !next && close()}
+      title="Change level"
+      description={
+        automatic
+          ? 'A level you set stays. The rules leave this customer alone until you hand them back.'
+          : 'You choose who gets which level.'
+      }
+      footer={
+        <>
+          {automatic && manual && (
+            <Button
+              className="btn-ghost mr-auto"
+              loading={handBack.isPending}
+              disabled={set.isPending}
+              onClick={() => handBack.mutate(undefined, { onSuccess: close })}
+            >
+              Let the rules decide
+            </Button>
+          )}
+          <Button className="btn-ghost" disabled={busy} onClick={close}>
+            Cancel
+          </Button>
+          <Button
+            className="btn-primary"
+            loading={set.isPending}
+            disabled={handBack.isPending || !why}
+            onClick={() => set.mutate({ levelId, reason: why }, { onSuccess: close })}
+          >
+            Save
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        {refusedByPlan && (
+          <p role="alert" className="alert alert-warning alert-soft text-sm">
+            {PLAN_LACKS_LEVELS}
+          </p>
+        )}
+        <label className="flex flex-col gap-1 text-sm font-medium">
+          Level
+          <select
+            className="select w-full"
+            value={levelId ?? ''}
+            onChange={(event) => setLevelId(event.target.value || null)}
+          >
+            <option value="">No level</option>
+            {settings.levels.map((level) => (
+              <option key={level.id} value={level.id}>
+                {level.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <FormField label="Reason" hint="Required. Kept in the history. No personal details.">
+          <TextInput
+            required
+            value={reason}
+            maxLength={MAX_REASON_LENGTH}
+            onChange={(event) => setReason(event.target.value)}
+          />
+        </FormField>
+      </div>
+    </Modal>
+  );
+}
+
+function HistoryDialog({
+  memberId,
+  open,
+  onClose,
+}: {
+  memberId: string;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const history = useMemberLevelHistory(memberId, open);
+  const people = usePeople();
+  const items = history.data?.pages.flatMap((page) => page.items) ?? [];
+  const who = (type: 'USER' | 'CREDENTIAL' | 'SYSTEM', id: string | null) =>
+    type === 'SYSTEM' || !id
+      ? 'OctaP'
+      : (people.actor({ type: type === 'CREDENTIAL' ? 'API_CREDENTIAL' : type, id })?.name ?? '');
+
+  return (
+    <Modal open={open} onOpenChange={(next) => !next && onClose()} title="Level history">
+      {history.isPending ? (
+        <Loader label="Loading level history" block className="min-h-24" />
+      ) : history.isError ? (
+        <ErrorState error={history.error} onRetry={() => void history.refetch()} />
+      ) : items.length === 0 ? (
+        <p className="text-sm opacity-60">This customer's level has never changed.</p>
+      ) : (
+        <>
+          <ul className="divide-y divide-base-300">
+            {items.map((change) => (
+              <li key={change.id} className="py-2 text-sm">
+                <p className="font-medium">
+                  {change.from?.name ?? 'No level'} → {change.to?.name ?? 'No level'}
+                </p>
+                <p>{describeChange(change)}</p>
+                <p className="text-xs opacity-60">
+                  {who(change.actorType, change.actorId)}, {fmtDateTime(change.createdAt)}
+                </p>
+              </li>
+            ))}
+          </ul>
+          {history.hasNextPage && (
+            <Button
+              className="btn-sm mt-3"
+              loading={history.isFetchingNextPage}
+              onClick={() => void history.fetchNextPage()}
+            >
+              Show more
+            </Button>
+          )}
+        </>
+      )}
+    </Modal>
+  );
+}

@@ -47,6 +47,12 @@ start Core with its migrations applied. See
 - `api-keys` lists safe credential metadata; only Owners can issue write keys.
 - `members` offers paginated customer search and balance detail; only Owners edit profile and
   status. External IDs are bound after enrollment. These are loyalty customers, separate from staff.
+- `membership` sets the customers' levels: off, run by OctaP, or sent by the business's own server.
+  The Owner starts from a template, edits levels and rules, and sees a preview before saving;
+  Developers see it read-only. `members` shows, filters and (Owner, when OctaP runs the levels)
+  changes a customer's level, and shows nothing about levels while they are off. Setting a level by
+  hand needs a reason. Levels are a license feature: a plan without them shows a message on the page
+  and in the change dialog, and the levels stay readable.
 - `rewards` shows the catalog as cards or a table (remembered per browser), filtered by stage.
   Owners and Developers create and edit drafts, from scratch, a template, a duplicate or a CSV
   import. Activating publishes the terms on-chain through the worker (`Publishing`, then `Live`,

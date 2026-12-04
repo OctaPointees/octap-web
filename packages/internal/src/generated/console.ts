@@ -173,6 +173,7 @@ export class ConsoleApi extends ApiGroup {
     requestType?:
       | 'BUDGET_TOP_UP'
       | 'DEACTIVATE'
+      | 'PROGRAM_CAP_CHANGE'
       | 'PROVISION_PROGRAM'
       | 'REINSTATE'
       | 'SUSPEND'
@@ -200,6 +201,7 @@ export class ConsoleApi extends ApiGroup {
     q?: string;
     status?: 'ACTIVE' | 'BLOCKED';
     externalMemberId?: string;
+    levelId?: string;
   }): Promise<OctapResponse<OpenApi.MembersListResponse>> {
     return this.request<OpenApi.MembersListResponse>({
       method: 'get',
@@ -210,6 +212,7 @@ export class ConsoleApi extends ApiGroup {
         q: input.q,
         status: input.status,
         externalMemberId: input.externalMemberId,
+        levelId: input.levelId,
       },
     });
   }
@@ -263,6 +266,94 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.MembersVouchersResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/members/${encodeURIComponent(input.memberId)}/vouchers`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/membership. */
+  membershipSettings(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMembershipMembershipSettingsResponse>> {
+    return this.request<OpenApi.ConsoleMembershipMembershipSettingsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/membership`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/membership. */
+  updateMembership(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleMembershipUpdateMembershipInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleMembershipUpdateMembershipResponse>> {
+    return this.request<OpenApi.ConsoleMembershipUpdateMembershipResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/membership`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/membership/templates. */
+  membershipTemplates(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMembershipMembershipTemplatesResponse>> {
+    return this.request<OpenApi.ConsoleMembershipMembershipTemplatesResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/membership/templates`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/membership/preview. */
+  previewMembership(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleMembershipPreviewMembershipInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleMembershipPreviewMembershipResponse>> {
+    return this.request<OpenApi.ConsoleMembershipPreviewMembershipResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/membership/preview`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/members/{memberId}/level. */
+  memberLevel(input: {
+    organizationId: string;
+    memberId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMembershipMemberLevelResponse>> {
+    return this.request<OpenApi.ConsoleMembershipMemberLevelResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/members/${encodeURIComponent(input.memberId)}/level`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/members/{memberId}/level. */
+  setMemberLevel(input: {
+    organizationId: string;
+    memberId: string;
+    body: OpenApi.ConsoleMembershipSetMemberLevelInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleMembershipSetMemberLevelResponse>> {
+    return this.request<OpenApi.ConsoleMembershipSetMemberLevelResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/members/${encodeURIComponent(input.memberId)}/level`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/members/{memberId}/level/history. */
+  memberLevelHistory(input: {
+    organizationId: string;
+    memberId: string;
+    limit?: number;
+    cursor?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMembershipMemberLevelHistoryResponse>> {
+    return this.request<OpenApi.ConsoleMembershipMemberLevelHistoryResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/members/${encodeURIComponent(input.memberId)}/level/history`,
+      params: {
+        limit: input.limit,
+        cursor: input.cursor,
+      },
+    });
+  }
+  /** Sends a DELETE request to /v1/console/organizations/{organizationId}/members/{memberId}/level/manual. */
+  removeManualLevel(input: {
+    organizationId: string;
+    memberId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMembershipRemoveManualLevelResponse>> {
+    return this.request<OpenApi.ConsoleMembershipRemoveManualLevelResponse>({
+      method: 'delete',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/members/${encodeURIComponent(input.memberId)}/level/manual`,
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/transactions. */

@@ -6,6 +6,7 @@ import {
   BracketsCurly,
   Eye,
   IdentificationBadge,
+  Medal,
   PencilSimple,
   User,
   Wallet,
@@ -28,6 +29,8 @@ import {
 import { organizationPath } from '@/app/organization/utils';
 import { balanceHistory } from '../domain/balanceHistory';
 import { initials } from './initials';
+import { MemberLevel } from './LevelRow';
+import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { Loader } from '@/components/shared/Loader';
 
 /** A titled block in the panel. */
@@ -355,6 +358,7 @@ function Stat({ label, value, lead = false }: { label: string; value: number; le
 
 function MemberDetails({ member }: { member: Member }) {
   const { owner } = useOrganization();
+  const membership = useMembershipSettings().data;
   const { balance } = member;
   const name = member.displayName ?? member.email ?? 'Unnamed member';
   const contact = member.displayName ? (member.email ?? member.phoneNumber) : member.phoneNumber;
@@ -402,6 +406,11 @@ function MemberDetails({ member }: { member: Member }) {
           <RowValue value={member.id} emptyText="" />
           <CopyButton value={member.id} size="sm" />
         </Row>
+        {membership && membership.mode !== 'OFF' && (
+          <Row icon={Medal} label="Level">
+            <MemberLevel memberId={member.id} settings={membership} owner={owner} />
+          </Row>
+        )}
         <ExternalIdRow member={member} owner={owner} />
         {/* Core sends the member's on-chain credit account, not their wallet address. */}
         <Row icon={Wallet} label="On-chain account">

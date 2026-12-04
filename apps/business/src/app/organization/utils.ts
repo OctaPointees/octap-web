@@ -8,6 +8,7 @@ export type OrganizationPage =
   | 'vouchers'
   | 'campaigns'
   | 'members'
+  | 'membership'
   | 'transactions'
   | 'api-keys'
   | 'webhooks'
