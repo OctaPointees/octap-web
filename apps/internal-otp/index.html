@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" data-theme="octap-light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <script>
+      // The saved theme (see useTheme in @octap/shared), else light, before the page paints.
+      try {
+        if (localStorage.getItem('octap.theme') === 'octap-dark')
+          document.documentElement.dataset.theme = 'octap-dark';
+      } catch {}
+    </script>
+    <title>OctaP test messages</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

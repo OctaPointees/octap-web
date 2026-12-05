@@ -1205,6 +1205,17 @@ export class ConsoleApi extends ApiGroup {
       },
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/analytics/voucher-plan. */
+  voucherPlan(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleAnalyticsVoucherPlanInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleAnalyticsVoucherPlanResponse>> {
+    return this.request<OpenApi.ConsoleAnalyticsVoucherPlanResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/analytics/voucher-plan`,
+      data: input.body,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/analytics/campaigns. */
   campaigns(input: {
     organizationId: string;
