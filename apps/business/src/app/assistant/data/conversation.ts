@@ -267,7 +267,11 @@ const OUTCOMES: Record<ConfirmationState, string> = {
 
 function withOutcomes(text: string, confirmations: AssistantConfirmation[] | undefined): string {
   if (!confirmations?.length) return text;
-  const notes = confirmations.map((card) => `[${OUTCOMES[card.state]}: ${card.summary}]`);
+  // The id of what it made, so a follow-up ("activate it") can act on it without searching.
+  const notes = confirmations.map(
+    (card) =>
+      `[${OUTCOMES[card.state]}: ${card.summary}${card.resultId ? ` (id: ${card.resultId})` : ''}]`,
+  );
   return [text.trim(), ...notes].filter(Boolean).join('\n\n');
 }
 
