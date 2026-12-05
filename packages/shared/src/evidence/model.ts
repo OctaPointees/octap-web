@@ -320,6 +320,22 @@ const TX_SUBJECT: Record<LoyaltyTransactionDto['transactionType'], string> = {
 };
 
 /**
+ * Why an earn got extra points, such as "2.5x · Gold + campaign", or `null` for none.
+ * `multiplierBps` is the whole boost (10000 is 1x). The level is the customer's level at the time.
+ * Shown on the transactions page and in an earn's evidence (OCT-413), since the ledger names the level.
+ */
+export function extraPointsLabel(tx: {
+  multiplierBps?: number;
+  campaignId?: string | null;
+  level?: { name: string } | null;
+}): string | null {
+  const bps = tx.multiplierBps ?? 10_000;
+  if (bps <= 10_000) return null;
+  const why = [tx.level?.name, tx.campaignId ? 'campaign' : null].filter(Boolean).join(' + ');
+  return why ? `${bps / 10_000}x · ${why}` : `${bps / 10_000}x`;
+}
+
+/**
  * A points transaction: did this earn, redemption or reversal really happen, and for how much?
  * Null when nothing about it goes to the ledger.
  */
@@ -389,6 +405,9 @@ export function transactionEvidence(
     receipt: [
       ...(context.memberName ? [{ label: 'Member', value: context.memberName }] : []),
       ...(amount !== null ? [{ label: 'Points', value: numbers.format(amount) }] : []),
+      ...(tx.transactionType === 'EARN' && extraPointsLabel(tx)
+        ? [{ label: 'Extra points', value: extraPointsLabel(tx)! }]
+        : []),
       ...(tx.receiptReference ? [{ label: 'Order', value: tx.receiptReference }] : []),
       ...(tx.purchaseAmount ? [{ label: 'Purchase', value: vnd.format(tx.purchaseAmount) }] : []),
       { label: 'Recorded by OctaP', value: formatWhen(tx.createdAt) },

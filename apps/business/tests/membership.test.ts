@@ -19,7 +19,7 @@ import {
   toInput,
   type MembershipSettings,
 } from '../src/app/membership/domain/levels.ts';
-import { extraPointsLabel } from '../src/app/transactions/domain/transactions.ts';
+import { extraPointsLabel } from '../../../packages/shared/src/evidence/model.ts';
 
 const settings: MembershipSettings = {
   mode: 'OCTAP',

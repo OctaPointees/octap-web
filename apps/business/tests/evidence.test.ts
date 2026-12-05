@@ -88,6 +88,24 @@ describe('evidence words (OCT-328)', () => {
     );
   });
 
+  it("names an earn's extra points and the level behind them (OCT-413)", () => {
+    const boosted = transactionEvidence(
+      tx({
+        multiplierBps: 25_000,
+        campaignId: 'c',
+        level: { id: 'g', name: 'Gold', multiplierBps: 15_000 },
+      }),
+    )!;
+    assert.deepEqual(
+      boosted.receipt.find((fact) => fact.label === 'Extra points'),
+      { label: 'Extra points', value: '2.5x · Gold + campaign' },
+    );
+    assert.equal(
+      transactionEvidence(tx())!.receipt.some((fact) => fact.label === 'Extra points'),
+      false,
+    );
+  });
+
   it('never claims proof while waiting, and says nothing was charged when it failed', () => {
     const waiting = transactionEvidence(tx({ ledger: pending }))!;
     assert.match(waiting.proves, /proves nothing until then/);

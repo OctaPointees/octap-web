@@ -2,7 +2,12 @@ import { useMemo, useState } from 'react';
 import { CaretRight } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
-import { EvidenceMarker, transactionState, useEvidenceLink } from '@octap/shared/evidence';
+import {
+  EvidenceMarker,
+  extraPointsLabel,
+  transactionState,
+  useEvidenceLink,
+} from '@octap/shared/evidence';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
@@ -10,7 +15,6 @@ import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { ActivityHeatmap } from './components/ActivityHeatmap';
 import {
   ALL_TIME,
-  extraPointsLabel,
   RANGE_PRESETS,
   rangeDayLabel,
   TX_LABEL,
