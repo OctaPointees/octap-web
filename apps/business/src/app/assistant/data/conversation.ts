@@ -34,6 +34,13 @@ export type ConfirmationState = 'pending' | 'done' | 'cancelled' | 'expired' | '
  * A change the assistant prepared, as Core streamed it (`McpConfirmation`), and what became of it. Confirm
  * sends `method` to `path` with `body` and `X-Assistant-Confirmation: <confirmationId>`, as the user.
  */
+/**
+ * After a confirmed change that puts a voucher's terms on-chain (activating or approving it): Core only
+ * queued it, and the worker publishes it. `live` once it is on-chain, `failed` when the worker couldn't,
+ * `waiting_approval` when it went to an Owner instead.
+ */
+export type ChainState = 'publishing' | 'live' | 'failed' | 'waiting_approval';
+
 export interface AssistantConfirmation {
   confirmationId: string;
   method: 'POST' | 'PATCH' | 'PUT' | 'DELETE';
@@ -48,6 +55,8 @@ export interface AssistantConfirmation {
   resultId?: string;
   /** Why it couldn't be made, to show on the card. */
   message?: string;
+  /** For a change that publishes on-chain, where publishing stands. */
+  chain?: ChainState;
 }
 
 export interface AssistantTurn {
@@ -265,12 +274,20 @@ const OUTCOMES: Record<ConfirmationState, string> = {
   failed: 'This change could not be made',
 };
 
+const CHAIN_NOTES: Record<ChainState, string> = {
+  publishing: 'still publishing; members can claim it only once it is on-chain',
+  live: 'published, the voucher is live',
+  failed: 'publishing failed, so the voucher is not live and members cannot claim it',
+  waiting_approval: 'not published; it waits for an Owner to approve it',
+};
+
 function withOutcomes(text: string, confirmations: AssistantConfirmation[] | undefined): string {
   if (!confirmations?.length) return text;
   // The id of what it made, so a follow-up ("activate it") can act on it without searching.
   const notes = confirmations.map(
     (card) =>
-      `[${OUTCOMES[card.state]}: ${card.summary}${card.resultId ? ` (id: ${card.resultId})` : ''}]`,
+      `[${OUTCOMES[card.state]}: ${card.summary}${card.resultId ? ` (id: ${card.resultId})` : ''}` +
+      `${card.chain ? `. On-chain: ${CHAIN_NOTES[card.chain]}` : ''}]`,
   );
   return [text.trim(), ...notes].filter(Boolean).join('\n\n');
 }
@@ -325,6 +342,7 @@ const CONFIRMATION_STATES: ConfirmationState[] = [
   'expired',
   'failed',
 ];
+const CHAIN_STATES: ChainState[] = ['publishing', 'live', 'failed', 'waiting_approval'];
 
 /**
  * A saved or streamed card, rebuilt from its known fields only; `null` when it isn't one. Shared with the
@@ -359,6 +377,7 @@ export function readConfirmation(value: unknown): AssistantConfirmation | null {
       : 'pending',
     ...(text(card.resultId) ? { resultId: card.resultId } : {}),
     ...(text(card.message) ? { message: card.message } : {}),
+    ...(CHAIN_STATES.includes(card.chain as ChainState) ? { chain: card.chain } : {}),
   };
 }
 

@@ -1,4 +1,4 @@
-import type { AssistantConfirmation, ConfirmationState } from './conversation';
+import type { AssistantConfirmation, ChainState, ConfirmationState } from './conversation';
 
 /**
  * Confirming a change the assistant prepared (OCT-422). Plain functions with type-only imports, so
@@ -115,3 +115,28 @@ export async function confirmChange({
   const message = (answer as { message?: unknown } | null)?.message;
   return outcomeOf(response.status, typeof message === 'string' && message ? message : undefined);
 }
+
+/**
+ * The voucher whose terms a confirmed change puts on-chain, which then publishes in the background:
+ * activating it (`PATCH … { status: 'ACTIVE' }`) or approving it. `undefined` for any other change.
+ */
+export function publishedVoucherOf(card: AssistantConfirmation): string | undefined {
+  const match = /^\/v1\/console\/organizations\/[^/]+\/vouchers\/([^/]+)(\/approve)?$/.exec(
+    card.path,
+  );
+  if (!match) return undefined;
+  if (match[2]) return card.method === 'POST' ? match[1] : undefined;
+  return card.method === 'PATCH' && card.body.status === 'ACTIVE' ? match[1] : undefined;
+}
+
+/** Where publishing stands, from the voucher as Core reads it now. */
+export function chainStateOf(voucher: { status?: unknown; publishStatus?: unknown }): ChainState {
+  if (voucher.publishStatus === 'PUBLISHED') return 'live';
+  if (voucher.publishStatus === 'FAILED') return 'failed';
+  if (voucher.status === 'PENDING_APPROVAL') return 'waiting_approval';
+  return 'publishing';
+}
+
+/** How often, and for how long, an open card asks Core whether publishing is done. */
+export const CHAIN_POLL_MS = 3_000;
+export const CHAIN_WATCH_MS = 90_000;

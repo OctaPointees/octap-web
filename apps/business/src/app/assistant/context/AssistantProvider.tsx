@@ -6,7 +6,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { OpenMemberContext } from '@/components/assistant/contexts';
 import { ChatStore } from '../data/chatStore';
 import { chatScope, readConfirmation, type AssistantConfirmation } from '../data/conversation';
-import { confirmChange, stateAt, voucherOf } from '../data/confirmations';
+import { confirmChange, publishedVoucherOf, stateAt, voucherOf } from '../data/confirmations';
 import { toolLabel } from '../domain/labels';
 import {
   AssistantRequestError,
@@ -180,6 +180,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             ...(voucherOf(card, outcome.answer)
               ? { resultId: voucherOf(card, outcome.answer) }
               : {}),
+            // Core only queued it: the card follows the worker until the terms are on-chain.
+            ...(publishedVoucherOf(card) ? { chain: 'publishing' as const } : {}),
           });
           // The change shows on every page that lists it.
           void queries.invalidateQueries();
