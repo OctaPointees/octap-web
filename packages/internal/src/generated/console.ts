@@ -381,6 +381,16 @@ export class ConsoleApi extends ApiGroup {
       },
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/transactions/{transactionId}. */
+  transaction(input: {
+    organizationId: string;
+    transactionId: string;
+  }): Promise<OctapResponse<OpenApi.LoyaltyTransactionDto>> {
+    return this.request<OpenApi.LoyaltyTransactionDto>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/transactions/${encodeURIComponent(input.transactionId)}`,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/program. */
   program(input: {
     organizationId: string;
@@ -398,6 +408,27 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleLedgerReconciliationResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/members/${encodeURIComponent(input.memberId)}/reconciliation`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/vouchers/{voucherId}/ledger. */
+  voucherTerms(input: {
+    organizationId: string;
+    voucherId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleLedgerVoucherTermsResponse>> {
+    return this.request<OpenApi.ConsoleLedgerVoucherTermsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/vouchers/${encodeURIComponent(input.voucherId)}/ledger`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/members/{memberId}/vouchers/{voucherOwnershipId}/ledger. */
+  voucherOwnership(input: {
+    organizationId: string;
+    memberId: string;
+    voucherOwnershipId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleLedgerVoucherOwnershipResponse>> {
+    return this.request<OpenApi.ConsoleLedgerVoucherOwnershipResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/members/${encodeURIComponent(input.memberId)}/vouchers/${encodeURIComponent(input.voucherOwnershipId)}/ledger`,
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/audit-log. */

@@ -540,6 +540,8 @@ export interface ConsoleLedgerReconciliationResponse {
   checkedAt: string;
 }
 
+export type ConsoleLedgerTransactionResponse = LoyaltyTransactionDto;
+
 export interface ConsoleLedgerTransactionsParams {
   limit?: string;
   cursor?: string;
@@ -553,6 +555,23 @@ export interface ConsoleLedgerTransactionsParams {
 export interface ConsoleLedgerTransactionsResponse {
   items: Array<LoyaltyTransactionDto>;
   nextCursor: null | string;
+}
+
+export interface ConsoleLedgerVoucherOwnershipResponse {
+  voucherOwnershipId: string;
+  voucherId: string;
+  organizationEndUserId: string;
+  creditAccountId: null | string;
+  termsObjectId: null | string;
+  issued: LedgerRecord | null;
+  used: LedgerRecord | null;
+  refunded: LedgerRecord | null;
+}
+
+export interface ConsoleLedgerVoucherTermsResponse {
+  voucherId: string;
+  termsObjectId: null | string;
+  published: LedgerRecord | null;
 }
 
 export interface ConsoleLicenseReadResponse {
@@ -1505,6 +1524,8 @@ export interface IdentityPageParams {
 
 export type IdentityPageResponse = string;
 
+export type LedgerRecordStatus = 'CONFIRMED' | 'FAILED' | 'PENDING';
+
 export interface LicenseReadResponse {
   organizationId: string;
   license: LicenseDto | null;
@@ -1950,6 +1971,17 @@ export interface PlatformIssuanceBudgetReadResponse {
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
   observedAt: string;
+}
+
+export interface PlatformLedgerProgramResponse {
+  programId: string;
+  status: string;
+  programControlId: string;
+  earnBps: number;
+  expiryMs: number;
+  provisionedAt: string;
+  policyStatus: 'MATCH' | 'MISMATCH' | 'UNAVAILABLE';
+  policy: ProgramPolicyEvidence | null;
 }
 
 export interface PlatformLicensePlansCreateInput {
@@ -3057,6 +3089,12 @@ export interface ZkLoginProofInputs {
   addressSeed: string;
 }
 
+export interface LedgerRecord {
+  status: LedgerRecordStatus;
+  digest: null | string;
+  confirmedAt: null | string;
+}
+
 export interface LicenseDto {
   id: string;
   organizationId: string;
@@ -3257,6 +3295,7 @@ export interface IssuanceBudgetTopUp {
   operationId: string;
   amount: number;
   status: string;
+  ledger: LedgerRecord;
   createdAt: string;
 }
 
@@ -3276,6 +3315,7 @@ export interface LoyaltyTransactionDto {
   idempotencyKey: string;
   receiptReference?: null | string;
   status: LoyaltyTxStatus;
+  ledger: LedgerRecord | null;
   metadata?: Record_string_unknown | null;
   createdAt: string;
   updatedAt: string;

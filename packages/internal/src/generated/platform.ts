@@ -263,6 +263,15 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/program. */
+  program(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformLedgerProgramResponse>> {
+    return this.request<OpenApi.PlatformLedgerProgramResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/program`,
+    });
+  }
   /** Sends a GET request to /v1/platform/analytics/summary. */
   platformSummary(input: {
     from?: string;
