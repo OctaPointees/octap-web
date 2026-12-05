@@ -1,3 +1,4 @@
+import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import type { ConsoleChangeRequest } from '@octap/internal-sdk';
 
 /**
@@ -209,6 +210,25 @@ export function isOpen(request: ChangeRequest): boolean {
   if (request.status === 'PENDING') return true;
   if (request.status !== 'APPROVED' || !request.command) return false;
   return ['PENDING', 'PROCESSING', 'UNKNOWN'].includes(request.command.status);
+}
+
+/** Whether a request open in `before` is closed in `now`: applied, rejected or failed since. */
+export function closedSince(
+  before: readonly ChangeRequest[] | undefined,
+  now: readonly ChangeRequest[],
+) {
+  return !!before
+    ?.filter(isOpen)
+    .some((open) => now.some((request) => request.id === open.id && !isOpen(request)));
+}
+
+/**
+ * Reloads what a closed request may have changed. Exact keys only: the organization's key is a
+ * prefix of every query in it, the request list included, so a prefix match would reload the list,
+ * which finds the same request closed again, without end.
+ */
+export function refreshAfterClose(cache: QueryClient, keys: readonly QueryKey[]) {
+  for (const queryKey of keys) void cache.invalidateQueries({ queryKey, exact: true });
 }
 
 /** Where the organization's program is, from the Owner's first request to live. */

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
@@ -5,8 +6,10 @@ import { dashboardKeys } from '@/app/dashboard/hooks/useDashboardData';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationKeys } from '@/app/organization/utils';
 import {
+  closedSince,
   isOpen,
   PACE_DAYS,
+  refreshAfterClose,
   isProgramRequest,
   type ProgramPayload,
   type ProgramRequestType,
@@ -30,25 +33,30 @@ export function useProgramRequests() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   const cache = useQueryClient();
-  return useQuery({
+  const query = useQuery({
     queryKey: programRequestKeys.list(organizationId),
     queryFn: async () => {
       const page = await unwrap(api.console.listChangeRequests({ organizationId, limit: 100 }));
-      const requests = page.items.filter(isProgramRequest);
-      // One that was open last time and isn't now has just been applied (or not): the terms and the
-      // budget may have changed, and Insights reads the budget to tell whether the program is live.
-      const before = cache.getQueryData<typeof requests>(programRequestKeys.list(organizationId));
-      const closed = before
-        ?.filter(isOpen)
-        .some((open) => requests.some((now) => now.id === open.id && !isOpen(now)));
-      if (closed) {
-        void cache.invalidateQueries({ queryKey: organizationKeys.detail(organizationId) });
-        void cache.invalidateQueries({ queryKey: dashboardKeys.budget(organizationId) });
-      }
-      return requests;
+      return page.items.filter(isProgramRequest);
     },
     refetchInterval: (query) => (query.state.data?.some(isOpen) ? POLL_MS : false),
   });
+
+  // One that was open last time and isn't now has just been applied (or not): the terms and the
+  // budget may have changed, and Insights reads the budget to tell whether the program is live.
+  // Done once the list is in, never while it loads, so the reload can't touch the list itself.
+  const previous = useRef(query.data);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = query.data;
+    if (query.data && closedSince(before, query.data))
+      refreshAfterClose(cache, [
+        organizationKeys.detail(organizationId),
+        dashboardKeys.budget(organizationId),
+      ]);
+  }, [query.data, cache, organizationId]);
+
+  return query;
 }
 
 /**
