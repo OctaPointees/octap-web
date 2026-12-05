@@ -205,9 +205,15 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             state: outcome.kind,
             message: outcome.message,
           });
+          // Refused by the route (a code taken, a persona), Core keeps the change pending so a press
+          // shows the reason again. This card can't send it any more: drop it.
+          if (outcome.kind === 'failed')
+            void unwrap(api.console.cancelConfirmation({ organizationId, confirmationId })).catch(
+              () => undefined,
+            );
       }
     },
-    [store, apiBaseUrl, getAccessToken, refresh, queries],
+    [store, apiBaseUrl, getAccessToken, refresh, queries, api, organizationId],
   );
 
   const cancel = useCallback(

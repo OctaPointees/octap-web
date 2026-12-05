@@ -139,7 +139,17 @@ describe('confirmation cards (OCT-422)', () => {
 
   it("maps Core's refusals to what the card says", () => {
     assert.deepEqual(outcomeOf(401, undefined), { kind: 'signed-out' });
-    assert.equal(outcomeOf(409, 'gone').kind, 'expired');
+    assert.equal(
+      outcomeOf(409, 'This change was already made, or its confirmation expired. Prepare it again.')
+        .kind,
+      'expired',
+    );
+    assert.equal(outcomeOf(409, undefined).kind, 'expired');
+    // The route refused the change itself: its reason, not "expired" (OCT-422 review).
+    assert.deepEqual(outcomeOf(409, 'A voucher with code DEC50 already exists'), {
+      kind: 'failed',
+      message: 'A voucher with code DEC50 already exists',
+    });
     assert.equal(outcomeOf(404, undefined).kind, 'expired');
     assert.deepEqual(outcomeOf(403, 'Only an Owner can approve'), {
       kind: 'failed',
