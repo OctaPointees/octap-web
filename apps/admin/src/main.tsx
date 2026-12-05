@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@octap/shared/authentication';
+import { EvidenceProvider, ledgerNetworkOf } from '@octap/shared/evidence';
 
 import './index.css';
 import App from './app';
@@ -20,7 +21,9 @@ createRoot(document.getElementById('root')!).render(
           apiBaseUrl={import.meta.env.VITE_CORE_API_URL ?? ''}
           onSessionEnd={() => queryClient.clear()}
         >
-          <App />
+          <EvidenceProvider network={ledgerNetworkOf(import.meta.env.VITE_SUI_NETWORK)}>
+            <App />
+          </EvidenceProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

@@ -6,10 +6,12 @@ import {
   Coins,
   PencilSimple,
   Plus,
+  Scales,
   Warning,
 } from 'phosphor-react';
 import type { ConsoleOrganizationsOrganizationResponse } from '@octap/internal-sdk';
 import { Button, Modal } from '@octap/shared/components';
+import { useEvidenceLink } from '@octap/shared/evidence';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
@@ -630,6 +632,7 @@ function Terms({
   const topUpOpen = open('BUDGET_TOP_UP');
   // A higher cap waiting for review blocks another cap change of either kind (409 on Core).
   const capOpen = open('PROGRAM_CAP_CHANGE');
+  const { open: openEvidence } = useEvidenceLink();
 
   return (
     <Card>
@@ -681,6 +684,23 @@ function Terms({
         The budget is split into parts so many purchases can earn at once. So an earn can be refused
         shortly before the whole budget runs out. Top up when the low-budget warning appears.
       </p>
+      {!settingUp && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box bg-base-200 px-3 py-2 text-xs">
+          <p className="flex items-center gap-2">
+            <Scales size={16} className="shrink-0" aria-hidden />
+            The earn rate and how long points last are published on a public ledger, and the budget
+            lives there.
+          </p>
+          <div className="flex gap-1">
+            <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'program' })}>
+              Check the rules
+            </Button>
+            <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'budget' })}>
+              Check the budget
+            </Button>
+          </div>
+        </div>
+      )}
       {owner && !settingUp && (
         <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
           <Button

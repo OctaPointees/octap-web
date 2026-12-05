@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { CaretRight, Info, MagnifyingGlass, X } from 'phosphor-react';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
@@ -79,6 +79,26 @@ export default function MembersPage() {
   const setOpen = (memberId: string) => {
     setSelected(memberId);
     setPanelOpen(true);
+  };
+  // `?open=<id>` (from an evidence view or a link) opens that member once per link; closing the
+  // panel drops the parameter.
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('open');
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  if (openId && openId !== openedId) {
+    setOpenedId(openId);
+    setOpen(openId);
+  }
+  const closePanel = () => {
+    setPanelOpen(false);
+    if (openId)
+      setParams(
+        (current) => {
+          current.delete('open');
+          return current;
+        },
+        { replace: true },
+      );
   };
   // Which control asked for the page now loading, so only that button shows it.
   const [trigger, setTrigger] = useState<'search' | 'previous' | 'next'>('search');
@@ -315,7 +335,7 @@ export default function MembersPage() {
         </nav>
       )}
 
-      <MemberPanel open={panelOpen} memberId={selected} onClose={() => setPanelOpen(false)} />
+      <MemberPanel open={panelOpen} memberId={selected} onClose={closePanel} />
     </>
   );
 }

@@ -8,11 +8,18 @@ import {
   IdentificationBadge,
   Medal,
   PencilSimple,
+  Scales,
   User,
-  Wallet,
   type Icon,
 } from 'phosphor-react';
 import { Button, ConfirmDialog, Modal, SidePanel } from '@octap/shared/components';
+import {
+  EvidenceMarker,
+  transactionState,
+  useEvidenceLink,
+  voucherOwnershipState,
+} from '@octap/shared/evidence';
+import type { LoyaltyTransactionDto, VoucherOwnershipDto } from '@octap/internal-sdk';
 import { CopyButton } from '@/components/shared/Controls';
 import { StatusBadge } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -32,6 +39,8 @@ import { initials } from './initials';
 import { MemberLevel } from './LevelRow';
 import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { Loader } from '@/components/shared/Loader';
+import { TX_LABEL } from '@/app/transactions/domain/transactions';
+import { useEvidence } from '@/app/evidence/useEvidence';
 
 /** A titled block in the panel. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -412,11 +421,7 @@ function MemberDetails({ member }: { member: Member }) {
           </Row>
         )}
         <ExternalIdRow member={member} owner={owner} />
-        {/* Core sends the member's on-chain credit account, not their wallet address. */}
-        <Row icon={Wallet} label="On-chain account">
-          <RowValue value={balance.creditAccountId} emptyText="Not created yet" />
-          {balance.creditAccountId && <CopyButton value={balance.creditAccountId} size="sm" />}
-        </Row>
+        <LedgerRow member={member} />
         <MetadataRow member={member} owner={owner} />
       </dl>
 
@@ -430,6 +435,32 @@ function MemberDetails({ member }: { member: Member }) {
     </>
   );
 }
+
+/**
+ * Whether the balance above is the one on the member's own ledger account. Reading the ledger
+ * takes a moment, so it is read when asked, in the evidence view, not every time a member opens.
+ */
+function LedgerRow({ member }: { member: Member }) {
+  const { open } = useEvidenceLink();
+  return (
+    <Row icon={Scales} label="Public ledger">
+      <span className="flex-1 text-sm opacity-70">
+        {member.balance.creditAccountId
+          ? 'The balance is kept on the member’s own ledger account.'
+          : 'No ledger account until the member first earns.'}
+      </span>
+      <Button
+        className="btn-ghost btn-sm"
+        onClick={() => open({ kind: 'balance', memberId: member.id })}
+      >
+        Check the balance
+      </Button>
+    </Row>
+  );
+}
+
+/** How many of the latest transactions the panel lists under the chart, each with its marker. */
+const RECENT_COUNT = 5;
 
 /**
  * The member's balance over time, from their latest transactions. The full list is on the
@@ -454,9 +485,11 @@ function BalanceHistory({ member }: { member: Member }) {
     ),
   };
 
+  const recent = items?.slice(0, RECENT_COUNT) ?? [];
   return (
     <>
       <LineChart data={line} {...state} />
+      {recent.length > 0 && <RecentTransactions items={recent} />}
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs opacity-60">
           {history.data?.truncated &&
@@ -467,6 +500,38 @@ function BalanceHistory({ member }: { member: Member }) {
         </Link>
       </div>
     </>
+  );
+}
+
+/** The latest transactions, each with what the ledger says about it. */
+function RecentTransactions({ items }: { items: LoyaltyTransactionDto[] }) {
+  const { open } = useEvidenceLink();
+  return (
+    <ul className="divide-y divide-base-300 rounded-box border border-base-300">
+      {items.map((tx) => {
+        const state = transactionState(tx);
+        const amount = tx.pointsAmount ?? tx.estimatedPoints;
+        return (
+          <li key={tx.id} className="flex items-center gap-3 px-3 py-2 text-sm">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium">
+                {TX_LABEL[tx.transactionType] ?? tx.transactionType}
+                {amount != null && (
+                  <span className="font-normal opacity-70"> · {fmtNumber(amount)} points</span>
+                )}
+              </p>
+              <p className="text-xs opacity-60">{fmtDate(tx.createdAt)}</p>
+            </div>
+            {state && (
+              <EvidenceMarker
+                state={state}
+                onOpen={() => open({ kind: 'transaction', transactionId: tx.id })}
+              />
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -496,8 +561,23 @@ function Vouchers({ memberId }: { memberId: string }) {
             </p>
           </div>
           <StatusBadge status={owned.status.toLowerCase()} />
+          <OwnedVoucherMarker owned={owned} memberId={memberId} />
         </li>
       ))}
     </ul>
   );
+}
+
+/**
+ * What the ledger says about a member's voucher. Its status settles most of it; a cancelled one may
+ * be a grant that never reached the ledger or a refund still on its way, so that one is read.
+ */
+function OwnedVoucherMarker({ owned, memberId }: { owned: VoucherOwnershipDto; memberId: string }) {
+  const { open } = useEvidenceLink();
+  const ref = { kind: 'memberVoucher', memberId, voucherOwnershipId: owned.id } as const;
+  const known = voucherOwnershipState(owned.status);
+  const read = useEvidence(ref, { enabled: !known });
+  const state = known ?? read.data?.evidence?.state ?? null;
+  if (!known && read.data && !read.data.evidence) return null;
+  return <EvidenceMarker state={state} onOpen={() => open(ref)} compact />;
 }

@@ -1,4 +1,5 @@
 import { OctapError, type HealthCheckResponse } from '@octap/internal-sdk';
+import { ledgerNetworkOf, type LedgerNetwork } from '@octap/shared/evidence';
 
 export type SystemState = 'checking' | 'ok' | 'degraded' | 'down' | 'offline' | 'unknown';
 
@@ -56,10 +57,8 @@ export function ago(time: number, now: number) {
 }
 
 /** Which Sui network this deployment is on. Core doesn't report it, so it is set per deployment. */
-export function suiNetwork(): 'testnet' | 'mainnet' | null {
-  const network = import.meta.env.VITE_SUI_NETWORK;
-  return network === 'testnet' || network === 'mainnet' ? network : null;
-}
+export const suiNetwork = (): LedgerNetwork | null =>
+  ledgerNetworkOf(import.meta.env.VITE_SUI_NETWORK);
 
 /** The portal's build, added by the Vite config. Empty when the commit isn't known. */
 export const buildCommit = (): string => import.meta.env.VITE_APP_COMMIT ?? '';

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { EvidenceMarker, useEvidenceLink, voucherTermsState } from '@octap/shared/evidence';
 import {
   ClockCounterClockwise,
   FileArrowUp,
@@ -153,6 +154,7 @@ export default function RewardsPage() {
   const filtered = chips.length > 0;
   useTellAssistant(chips.map(({ label }) => label).join(', ') || null);
 
+  const { open: openEvidence } = useEvidenceLink();
   const columns = useMemo(
     () => [
       column.accessor('title', {
@@ -185,6 +187,8 @@ export default function RewardsPage() {
         size: 160,
         cell: ({ row }) => {
           const stage = stageOf(row.original);
+          // Whether its terms are frozen on the ledger, once it has gone (or tried to go) live.
+          const terms = voucherTermsState(row.original.publishStatus);
           // While it waits, who sent it, so the Owner knows whose request it is.
           const submitter =
             stage === 'pending_approval' ? people.actor(row.original.approval?.submittedBy) : null;
@@ -206,6 +210,13 @@ export default function RewardsPage() {
                   />
                 )}
                 {STAGES[stage].label}
+                {terms && (
+                  <EvidenceMarker
+                    state={terms}
+                    compact
+                    onOpen={() => openEvidence({ kind: 'voucher', voucherId: row.original.id })}
+                  />
+                )}
               </span>
               {submitter && (
                 <span
@@ -268,7 +279,7 @@ export default function RewardsPage() {
     ],
     // The handlers read the latest state on every render; the column shape never changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [busyWith, permissionsOf, people],
+    [busyWith, permissionsOf, people, openEvidence],
   );
 
   return (

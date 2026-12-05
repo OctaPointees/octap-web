@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { EvidenceMarker, useEvidenceLink, voucherTermsState } from '@octap/shared/evidence';
 import { Field } from '@base-ui/react/field';
 import { LockSimple, PencilSimple } from 'phosphor-react';
 import { Button, ConfirmDialog, DateField, SidePanel } from '@octap/shared/components';
@@ -206,7 +207,7 @@ export function RewardPanel({
         : 'New voucher';
   const description =
     reward && isLocked(reward)
-      ? 'Published on-chain, so these terms never change. To offer something different, duplicate it.'
+      ? 'Its terms are frozen on the public ledger, so they never change. To offer something different, duplicate it.'
       : readOnly
         ? 'You can view this voucher. Only its draft can be edited.'
         : submits
@@ -225,6 +226,7 @@ export function RewardPanel({
       className="max-w-none md:w-6/10"
       title={title}
       description={description}
+      headerActions={reward && <TermsMarker reward={reward} />}
       footer={
         readOnly ? (
           <Button className="btn-ghost" onClick={close}>
@@ -550,4 +552,13 @@ export function RewardPanel({
       />
     </SidePanel>
   );
+}
+
+/** Whether the voucher's terms are frozen on the public ledger, opening the evidence. */
+function TermsMarker({ reward }: { reward: Reward }) {
+  const { open } = useEvidenceLink();
+  const state = voucherTermsState(reward.publishStatus);
+  return state ? (
+    <EvidenceMarker state={state} onOpen={() => open({ kind: 'voucher', voucherId: reward.id })} />
+  ) : null;
 }

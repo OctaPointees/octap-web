@@ -1,3 +1,4 @@
+import { EvidenceMarker, useEvidenceLink, voucherTermsState } from '@octap/shared/evidence';
 import { UsageBar } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import {
@@ -31,6 +32,8 @@ export function RewardCard({
   const { icon: KindIcon, label: kindLabel } = KINDS[draft.kind];
   const stage = stageOf(reward);
   const open = () => onIntent(permissions.edit ? 'edit' : 'view', reward);
+  const evidence = useEvidenceLink();
+  const terms = voucherTermsState(reward.publishStatus);
 
   return (
     <article
@@ -65,6 +68,14 @@ export function RewardCard({
           {stage === 'publishing' && <span className="loading loading-spinner loading-xs" />}
           {STAGES[stage].label}
         </span>
+        {terms && (
+          <EvidenceMarker
+            state={terms}
+            compact
+            className="pointer-events-auto shrink-0"
+            onOpen={() => evidence.open({ kind: 'voucher', voucherId: reward.id })}
+          />
+        )}
         <span className="pointer-events-auto -mt-1 -mr-2">
           <RewardActions reward={reward} permissions={permissions} onIntent={onIntent} />
         </span>
