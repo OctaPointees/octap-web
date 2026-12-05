@@ -5,6 +5,8 @@ import {
   boostLabel,
   campaignView,
   describeBoost,
+  describeFigures,
+  figuresWindow,
   takesVouchers,
   transitionsFor,
 } from '../src/app/campaigns/domain/campaigns.ts';
@@ -67,6 +69,29 @@ describe('campaigns (OCT-350)', () => {
     assert.equal(
       describeBoost({ multiplierBps: null, ...window }),
       'No earn boost: it groups vouchers',
+    );
+  });
+
+  it('sums up what a campaign did, and says when Core counted only the last year', () => {
+    const figures = {
+      boostedEarns: 1,
+      boostedPoints: 1250,
+      vouchersClaimed: 12,
+      vouchersRedeemed: 7,
+    };
+    const { from } = figuresWindow(now);
+    assert.equal(Date.parse(from), now - 365 * 86_400_000);
+    assert.equal(
+      describeFigures({ multiplierBps: 20_000, ...window }, figures, from),
+      '1 boosted earn, 1,250 points · 12 vouchers claimed, 7 used',
+    );
+    assert.equal(
+      describeFigures({ multiplierBps: null, ...window }, figures, from),
+      '12 vouchers claimed, 7 used',
+    );
+    assert.equal(
+      describeFigures({ multiplierBps: null, startsAt: '2025-01-01T00:00:00.000Z' }, figures, from),
+      '12 vouchers claimed, 7 used in the last 12 months',
     );
   });
 });
