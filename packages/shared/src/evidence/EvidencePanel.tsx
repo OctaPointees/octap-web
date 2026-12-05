@@ -1,5 +1,12 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowSquareOut, CaretDown, Check, Copy, Scales } from 'phosphor-react';
+import {
+  ArrowSquareOut,
+  CaretDown,
+  Check,
+  Copy,
+  GlobeHemisphereWest,
+  Scales,
+} from 'phosphor-react';
 import { Button } from '../components/Button';
 import { SidePanel } from '../components/Modal';
 import { cn } from '../utils';
@@ -64,16 +71,37 @@ function CopyId({ value, label }: { value: string; label: string }) {
   );
 }
 
-/** Leaving OctaP is said out loud, and opens a new tab. */
-function ExplorerLink({ id, className }: { id: LedgerId; className?: string }) {
+/**
+ * The way out to the original record, in plain words: what it is (the original on the Sui
+ * blockchain) before where it opens (Suiscan, a public site). Leaving OctaP is said out loud, and
+ * opens a new tab.
+ */
+function ExplorerLink({ id }: { id: LedgerId }) {
   const href = explorerUrl(useLedgerNetwork(), id);
   if (!href) return null;
   return (
-    <a href={href} target="_blank" rel="noreferrer noopener" className={className}>
-      <span>
-        View on Suiscan<span className="font-normal opacity-70">, opens a public site</span>
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer noopener"
+      className="group flex items-center gap-3 rounded-box border border-primary/25 bg-primary/6 p-3 text-left transition-colors hover:border-primary/45 hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/12 text-primary">
+        <GlobeHemisphereWest size={22} weight="duotone" aria-hidden />
       </span>
-      <ArrowSquareOut size={16} aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-primary">
+          See the original record on the Sui blockchain
+        </span>
+        <span className="block text-xs opacity-70">
+          Opens Suiscan, a public site anyone can use to check it
+        </span>
+      </span>
+      <ArrowSquareOut
+        size={18}
+        className="shrink-0 text-primary transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        aria-hidden
+      />
     </a>
   );
 }
@@ -159,8 +187,8 @@ function Details({ ids }: { ids: LedgerId[] }) {
                     target="_blank"
                     rel="noreferrer noopener"
                     className="btn btn-ghost btn-xs btn-square min-w-0"
-                    aria-label={`${id.label} on Suiscan, opens a public site`}
-                    title="On Suiscan, opens a public site"
+                    aria-label={`${id.label}: see the original on the Sui blockchain, opens Suiscan`}
+                    title="See the original on the Sui blockchain (opens Suiscan)"
                   >
                     <ArrowSquareOut aria-hidden />
                   </a>
@@ -282,9 +310,7 @@ function Body({ evidence, actions }: { evidence: Evidence; actions?: ReactNode }
 
       <Section title="Check it yourself">
         {evidence.receipt.length > 0 && <Receipt facts={evidence.receipt} />}
-        {evidence.explorer && (
-          <ExplorerLink id={evidence.explorer} className="btn btn-soft btn-primary btn-sm w-fit" />
-        )}
+        {evidence.explorer && <ExplorerLink id={evidence.explorer} />}
         <Details ids={evidence.ids} />
       </Section>
     </>
