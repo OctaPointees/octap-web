@@ -7,6 +7,7 @@ import { fmtNumber } from '@/utils/format';
 import {
   boundsOf,
   filterChips,
+  NO_CAMPAIGN,
   STATUS_OPTIONS,
   withoutFilters,
   type FilterChip,
@@ -125,19 +126,30 @@ function RangeField({
   );
 }
 
+/** Names a campaign by its ID; undefined until the campaigns load. */
+type CampaignName = (id: string) => string | undefined;
+
 function FilterPanel({
   id,
   rewards,
   filters,
   onChange,
+  campaignName,
 }: {
   id: string;
   rewards: Reward[];
   filters: RewardFilters;
   onChange: (next: RewardFilters) => void;
+  campaignName: CampaignName;
 }) {
   const stages = rewards.map((reward) => stageOf(reward));
   const kinds = rewards.map((reward) => kindOf(reward));
+  const inCampaign = rewards.map((reward) => reward.campaignId ?? NO_CAMPAIGN);
+  // The campaigns the list's vouchers belong to, and any already picked, named and by name.
+  const campaignIds = [...new Set([...inCampaign, ...filters.campaigns])]
+    .filter((campaign) => campaign !== NO_CAMPAIGN)
+    .map((campaign) => ({ id: campaign, name: campaignName(campaign) ?? 'A campaign' }))
+    .sort((a, b) => a.name.localeCompare(b.name));
   const statusCount = (wanted: readonly Stage[]) =>
     stages.filter((stage) => wanted.includes(stage)).length;
   const set = (patch: Partial<RewardFilters>) => onChange({ ...filters, ...patch });
@@ -158,17 +170,32 @@ function FilterPanel({
           />
         ))}
       </Column>
-      <Column title="Type">
-        {KIND_ORDER.map((kind) => (
-          <CheckRow
-            key={kind}
-            label={KINDS[kind].label}
-            count={kinds.filter((item) => item === kind).length}
-            checked={filters.kinds.includes(kind)}
-            onChange={(on) => set({ kinds: toggled(filters.kinds, kind, on) })}
-          />
-        ))}
-      </Column>
+      <div className="flex min-w-0 flex-col divide-y divide-base-300">
+        <Column title="Type">
+          {KIND_ORDER.map((kind) => (
+            <CheckRow
+              key={kind}
+              label={KINDS[kind].label}
+              count={kinds.filter((item) => item === kind).length}
+              checked={filters.kinds.includes(kind)}
+              onChange={(on) => set({ kinds: toggled(filters.kinds, kind, on) })}
+            />
+          ))}
+        </Column>
+        {campaignIds.length > 0 && (
+          <Column title="Campaign">
+            {[...campaignIds, { id: NO_CAMPAIGN, name: 'No campaign' }].map((campaign) => (
+              <CheckRow
+                key={campaign.id}
+                label={campaign.name}
+                count={inCampaign.filter((item) => item === campaign.id).length}
+                checked={filters.campaigns.includes(campaign.id)}
+                onChange={(on) => set({ campaigns: toggled(filters.campaigns, campaign.id, on) })}
+              />
+            ))}
+          </Column>
+        )}
+      </div>
       <Column title="Numbers and dates">
         <div className="flex flex-col gap-5">
           <RangeField
@@ -251,8 +278,10 @@ export function FilterBar({
   onChange,
   onClear,
   end,
+  campaignName,
 }: {
   rewards: Reward[];
+  campaignName: CampaignName;
   /** At the far right of the bar's row, such as the view switch. The open panel spans under it. */
   end?: ReactNode;
   filters: RewardFilters;
@@ -267,7 +296,7 @@ export function FilterBar({
   const clear = useRef<HTMLButtonElement>(null);
   const trailing = useRef<HTMLDivElement>(null);
   const measure = useRef<HTMLDivElement>(null);
-  const chips = filterChips(filters);
+  const chips = filterChips(filters, campaignName);
   const chipKey = chips.map((chip) => chip.label).join('|');
   const [fit, setFit] = useState(chips.length);
   const [width, setWidth] = useState<number | null>(null);
@@ -440,7 +469,13 @@ export function FilterBar({
         )}
       >
         <div className="min-h-0 overflow-hidden rounded-box rounded-tl-none border border-base-300 bg-base-100 max-lg:shadow-lg">
-          <FilterPanel id={panelId} rewards={rewards} filters={filters} onChange={onChange} />
+          <FilterPanel
+            id={panelId}
+            rewards={rewards}
+            filters={filters}
+            onChange={onChange}
+            campaignName={campaignName}
+          />
         </div>
       </div>
     </div>

@@ -5,7 +5,7 @@ import type { VoucherBatchActionResult, VoucherSeen } from '@octap/internal-sdk'
 import { Button, ConfirmDialog, notify } from '@octap/shared/components';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { organizationPath } from '@/app/organization/utils';
+import { campaignVouchersPath, organizationPath } from '@/app/organization/utils';
 import { RewardPanel, type RewardPanelMode } from '@/app/rewards/components/RewardPanel';
 import { ImportDialog } from '@/app/rewards/components/ImportDialog';
 import { batchActions, describeOutcome, seenOf } from '@/app/rewards/domain/batches';
@@ -221,9 +221,19 @@ export default function CampaignDetailPage() {
       </section>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">
-          Vouchers <span className="font-normal opacity-60">({campaign.vouchers.length})</span>
-        </h2>
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="font-semibold">
+            Vouchers <span className="font-normal opacity-60">({campaign.vouchers.length})</span>
+          </h2>
+          {campaign.vouchers.length > 0 && (
+            <Link
+              to={campaignVouchersPath(slug, campaign.id)}
+              className="link link-primary text-sm"
+            >
+              Open in Vouchers
+            </Link>
+          )}
+        </div>
         <div className="flex flex-wrap gap-2">
           {open && (
             <>
