@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { CheckCircle, Clock, Prohibit, ShieldCheck, WarningCircle } from 'phosphor-react';
+import { CheckCircle, Clock, Prohibit, Question, ShieldCheck, WarningCircle } from 'phosphor-react';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Button } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { voucherPath } from '@/app/organization/utils';
+import { organizationPath, voucherPath } from '@/app/organization/utils';
 import { cn } from '@/utils/cn';
 import type { AssistantConfirmation, ChainState, ConfirmationState } from '../data/conversation';
 import {
@@ -31,6 +31,7 @@ const BADGES: Record<ConfirmationState, { label: string; tone: string }> = {
   cancelled: { label: 'Cancelled', tone: 'badge-neutral' },
   expired: { label: 'Expired', tone: 'badge-neutral' },
   failed: { label: 'Not made', tone: 'badge-error' },
+  unknown: { label: 'Check Vouchers', tone: 'badge-warning' },
 };
 
 /** A confirmed change that puts a voucher on-chain is done only once it is: what the badge says until then. */
@@ -119,6 +120,7 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
     cancelled: Prohibit,
     expired: Clock,
     failed: WarningCircle,
+    unknown: Question,
   }[state];
   const left = minutesLeft(card, now);
   const title = changeTitle(card);
@@ -130,7 +132,8 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
         'border-primary/40 bg-base-100': pending,
         'border-success/40 bg-success/5':
           state === 'done' && chain !== 'failed' && chain !== 'publishing',
-        'border-warning/40 bg-warning/5': chain === 'publishing' || chain === 'waiting_approval',
+        'border-warning/40 bg-warning/5':
+          chain === 'publishing' || chain === 'waiting_approval' || state === 'unknown',
         'border-base-300 bg-base-200 text-base-content/70':
           state === 'cancelled' || state === 'expired',
         'border-error/40 bg-error/5': state === 'failed' || chain === 'failed',
@@ -164,7 +167,11 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
       ) : (
         <p className="px-3 pt-2 text-sm break-words">{card.summary}</p>
       )}
-      {card.message && <p className="px-3 pt-2 text-xs text-error">{card.message}</p>}
+      {card.message && (
+        <p className={cn('px-3 pt-2 text-xs', state === 'unknown' ? 'text-warning' : 'text-error')}>
+          {card.message}
+        </p>
+      )}
       {pending ? (
         <footer className="mt-3 flex flex-wrap items-center gap-2 border-t border-base-300 px-3 py-2">
           <Button
@@ -213,6 +220,10 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
             </Link>
           ) : state === 'done' ? (
             'The change was made.'
+          ) : state === 'unknown' ? (
+            <Link className="link link-primary" to={organizationPath(slug, 'vouchers')}>
+              Open Vouchers
+            </Link>
           ) : state === 'expired' ? (
             'Nothing was changed. Ask the assistant again to prepare it.'
           ) : state === 'cancelled' ? (

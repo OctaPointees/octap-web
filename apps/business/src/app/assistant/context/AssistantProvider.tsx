@@ -198,6 +198,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           store.changeConfirmation(chatId, confirmationId, {
             state: 'pending',
             message: outcome.message,
+            sent: true,
           });
           break;
         default:

@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 import {
   CONFIRMATION_HEADER,
+  MAY_HAVE_BEEN_MADE,
   chainStateOf,
   publishedVoucherOf,
   confirmChange,
@@ -151,11 +152,29 @@ describe('confirmation cards (OCT-422)', () => {
       message: 'A voucher with code DEC50 already exists',
     });
     assert.equal(outcomeOf(404, undefined).kind, 'expired');
+    assert.deepEqual(outcomeOf(404, 'Voucher not found'), {
+      kind: 'failed',
+      message: 'Voucher not found',
+    });
     assert.deepEqual(outcomeOf(403, 'Only an Owner can approve'), {
       kind: 'failed',
       message: 'Only an Owner can approve',
     });
-    assert.equal(outcomeOf(503, undefined).kind, 'retry');
+  });
+
+  it('never says "nothing was changed" when the change may have been made (OCT-422 review)', () => {
+    // A 5xx: Core keeps the change used and no answer, so pressing again can't help.
+    assert.deepEqual(outcomeOf(503, undefined), { kind: 'unknown', message: MAY_HAVE_BEEN_MADE });
+    assert.deepEqual(outcomeOf(500, 'Internal server error'), {
+      kind: 'unknown',
+      message: MAY_HAVE_BEEN_MADE,
+    });
+    // "Already made" after a press that may have reached Core: maybe made, not expired.
+    const used = 'This change was already made, or its confirmation expired. Prepare it again.';
+    assert.deepEqual(outcomeOf(409, used, true), { kind: 'unknown', message: MAY_HAVE_BEEN_MADE });
+    assert.equal(outcomeOf(409, used, false).kind, 'expired');
+    // A route's own refusal is still its reason, sent or not.
+    assert.equal(outcomeOf(409, 'A voucher with code DEC50 already exists', true).kind, 'failed');
   });
 });
 
@@ -203,11 +222,20 @@ describe('confirmChange (OCT-422)', () => {
     assert.equal((await confirmChange({ apiBaseUrl: '', token: 't', card: CARD })).kind, 'expired');
   });
 
-  it('keeps the card pending when the request never got an answer: pressing again is safe', async () => {
+  it('keeps the card pending when the request never got an answer, and reads a later 409 as maybe made', async () => {
     globalThis.fetch = (async () => {
       throw new TypeError('network down');
     }) as typeof fetch;
     assert.equal((await confirmChange({ apiBaseUrl: '', token: 't', card: CARD })).kind, 'retry');
+    // The press may have reached Core: the card is saved as sent, and the next press finds it taken.
+    respond(409, { message: 'This change was already made, or its confirmation expired.' });
+    assert.deepEqual(
+      await confirmChange({ apiBaseUrl: '', token: 't', card: { ...CARD, sent: true } }),
+      { kind: 'unknown', message: MAY_HAVE_BEEN_MADE },
+    );
+    assert.equal(readConfirmation({ ...CARD, sent: true })?.sent, true);
+    assert.equal(readConfirmation({ ...CARD, sent: 'yes' })?.sent, undefined);
+    assert.equal(readConfirmation({ ...CARD, state: 'unknown' })?.state, 'unknown');
   });
 });
 
@@ -348,5 +376,31 @@ describe('what a confirmation card shows (OCT-422)', () => {
     assert.match(history[1].text, /On-chain: publishing failed, so the voucher is not live/);
     assert.equal(readConfirmation({ ...activate, state: 'done', chain: 'live' })?.chain, 'live');
     assert.equal(readConfirmation({ ...activate, state: 'done', chain: 'moon' })?.chain, undefined);
+  });
+
+  it('tells the assistant a card nobody pressed in time expired, and one that may have been made as unknown (OCT-422 review)', () => {
+    const turns = (card: AssistantConfirmation): AssistantTurn[] => [
+      { role: 'user', text: 'Create NOEL' },
+      { role: 'assistant', text: 'Press Confirm.', confirmations: [card] },
+    ];
+    const before = Date.parse(CARD.expiresAt) - 60_000;
+    const after = Date.parse(CARD.expiresAt) + 1;
+    assert.match(
+      historyFor(turns(CARD), 'Next?', before)[1].text,
+      /\[The user has not confirmed this change yet/,
+    );
+    assert.match(
+      historyFor(turns(CARD), 'Next?', after)[1].text,
+      /\[This change expired before the user confirmed it; it was not made/,
+    );
+    // A decided card keeps its state, whatever the time.
+    assert.match(
+      historyFor(turns({ ...CARD, state: 'done', resultId: 'v-1' }), 'Next?', after)[1].text,
+      /\[The user confirmed this change and it was made/,
+    );
+    assert.match(
+      historyFor(turns({ ...CARD, state: 'unknown' }), 'Next?', after)[1].text,
+      /\[It is not known whether this change was made .*check whether it exists before preparing it again/,
+    );
   });
 });
