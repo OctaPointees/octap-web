@@ -152,6 +152,44 @@ export interface ConsoleAnalyticsTopMembersResponse {
   items: Array<TopMember>;
 }
 
+export interface ConsoleAnalyticsVoucherPlanInput {
+  voucher: VoucherPlanVoucher;
+  audience?: 'active' | 'all' | 'dormant' | 'lapsing' | 'never_transacted';
+  budget?: string;
+}
+
+export interface ConsoleAnalyticsVoucherPlanResponse {
+  valid: boolean;
+  errors: Array<VoucherPlanIssue>;
+  warnings: Array<VoucherPlanIssue>;
+  cost: {
+    currency: string;
+    maxCost: null | string;
+    budget: null | string;
+    fitsBudget: null | boolean;
+    maxSupplyForBudget: null | number;
+  };
+  audience: {
+    segment: VoucherPlanAudience;
+    members: number;
+    canAffordPointsCost: number;
+    activeDays: number;
+    dormantDays: number;
+  };
+  history: {
+    days: number;
+    claimed: number;
+    redeemed: number;
+    redeemRate: null | number;
+    minClaims: number;
+    note: string;
+  };
+  estimate: {
+    usesIfAllClaimed: null | number;
+    costIfAllClaimed: null | string;
+  };
+}
+
 export interface ConsoleAnalyticsVouchersParams {
   campaignId?: string;
   limit?: number;
@@ -193,6 +231,20 @@ export type ConsoleApiCredentialsRenameResponse = ConsoleCredential;
 
 export interface ConsoleApiCredentialsRevokeResponse {
   revoked: boolean;
+}
+
+export interface ConsoleAssistantCancelConfirmationResponse {
+  confirmationId: string;
+  cancelled: boolean;
+}
+
+export interface ConsoleAssistantConfirmationResponse {
+  confirmationId: string;
+  method: 'DELETE' | 'PATCH' | 'POST' | 'PUT';
+  path: string;
+  body: Record_string_unknown;
+  summary: string;
+  expiresAt: string;
 }
 
 export interface ConsoleAssistantMessageInput {
@@ -2751,6 +2803,8 @@ export interface VoucherBatchesResumeResponse {
 export type VoucherOwnershipStatus =
   'AVAILABLE' | 'CANCELLED' | 'EXPIRED' | 'REDEEMED' | 'RESERVED';
 
+export type VoucherPlanAudience = 'active' | 'all' | 'dormant' | 'lapsing' | 'never_transacted';
+
 export type VoucherPublishStatus = 'FAILED' | 'NOT_PUBLISHED' | 'PUBLISHED' | 'PUBLISHING';
 
 export type VoucherStatus =
@@ -3918,6 +3972,26 @@ export interface VoucherUseItem {
   voucherTitle: string;
   discountType?: null | string;
   discountValue?: null | string;
+}
+
+export interface VoucherPlanIssue {
+  field: null | string;
+  message: string;
+}
+
+export interface VoucherPlanVoucher {
+  code?: string;
+  title: string;
+  description?: string;
+  pointsCost: number;
+  discountType: 'FIXED_AMOUNT' | 'FREE_ITEM' | 'PERCENTAGE';
+  discountValue?: string;
+  totalSupply?: null | number;
+  perMemberLimit?: null | number;
+  startsAt?: null | string;
+  expiresAt?: null | string;
+  validForDays?: null | number;
+  campaignId?: string;
 }
 
 export interface VoucherRefundPolicyDto {
