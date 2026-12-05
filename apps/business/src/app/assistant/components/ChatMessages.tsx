@@ -12,6 +12,7 @@ import type { AssistantTurn } from '../data/conversation';
 import { fallbackFollowUps } from '../domain/followUps';
 import { AnswerActions, UserMessage } from './MessageParts';
 import { useNow } from '../hooks/useNow';
+import { ConfirmationCard } from './ConfirmationCard';
 import { useAssistant } from '../hooks/useAssistant';
 
 interface ChatMessagesProps {
@@ -23,9 +24,9 @@ interface ChatMessagesProps {
   onOpenChat: (id: string) => void;
 }
 
-/** An answer with nothing yet (no text, no lookups) has nothing to show. */
+/** An answer with nothing yet (no text, no lookups, no change to confirm) has nothing to show. */
 const isBlank = (turn: AssistantTurn) =>
-  turn.role === 'assistant' && !turn.text && !turn.tools?.length;
+  turn.role === 'assistant' && !turn.text && !turn.tools?.length && !turn.confirmations?.length;
 
 /** A chat's questions and answers, oldest first. */
 export function ChatMessages({ chatId, thread, onAsk, onOpenChat }: ChatMessagesProps) {
@@ -84,6 +85,10 @@ export function ChatMessages({ chatId, thread, onAsk, onOpenChat }: ChatMessages
                 )}
               </AskContext.Provider>
             </div>
+            {/* Changes the answer prepared: nothing happens until the user confirms (OCT-422). */}
+            {turn.confirmations?.map((card) => (
+              <ConfirmationCard key={card.confirmationId} chatId={chatId} card={card} now={now} />
+            ))}
             {turn.text && !isArriving && (
               <AnswerActions
                 text={turn.text}

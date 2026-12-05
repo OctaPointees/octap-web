@@ -1,0 +1,193 @@
+import { strict as assert } from 'node:assert';
+import { afterEach, describe, it } from 'node:test';
+import {
+  CONFIRMATION_HEADER,
+  confirmChange,
+  minutesLeft,
+  outcomeOf,
+  pendingCard,
+  stateAt,
+  voucherOf,
+} from '../src/app/assistant/data/confirmations.ts';
+import {
+  chatScope,
+  historyFor,
+  loadTurns,
+  readConfirmation,
+  saveTurns,
+  type AssistantConfirmation,
+  type AssistantTurn,
+  type ChatStorage,
+} from '../src/app/assistant/data/conversation.ts';
+
+const ORG = '11111111-1111-4111-8111-111111111111';
+const NOW = Date.parse('2026-12-05T10:00:00.000Z');
+const CARD: AssistantConfirmation = pendingCard({
+  confirmationId: 'conf-1',
+  method: 'POST',
+  path: `/v1/console/organizations/${ORG}/vouchers`,
+  body: {
+    code: 'NOEL',
+    title: 'Noel',
+    discountType: 'FIXED_AMOUNT',
+    discountValue: '50000',
+    pointsCost: 300,
+  },
+  summary: 'Create the draft voucher NOEL.',
+  expiresAt: '2026-12-05T10:05:00.000Z',
+});
+
+function memoryStorage(): ChatStorage {
+  const store = new Map<string, string>();
+  return {
+    getItem: (key) => store.get(key) ?? null,
+    setItem: (key, value) => void store.set(key, value),
+    removeItem: (key) => void store.delete(key),
+    key: (index) => [...store.keys()][index] ?? null,
+    get length() {
+      return store.size;
+    },
+  };
+}
+
+describe('confirmation cards (OCT-422)', () => {
+  it('keeps a card with its answer across a reload, and drops what is not a card', () => {
+    const storage = memoryStorage();
+    const scope = chatScope('user-1', ORG);
+    const done = {
+      ...CARD,
+      confirmationId: 'conf-2',
+      state: 'done' as const,
+      resultId: 'voucher-1',
+    };
+    const turns: AssistantTurn[] = [
+      { role: 'user', text: 'Create NOEL' },
+      { role: 'assistant', text: 'Press Confirm.', confirmations: [CARD, done] },
+    ];
+    saveTurns(storage, scope, 'chat', turns, false);
+    assert.deepEqual(loadTurns(storage, scope, 'chat').turns, turns);
+
+    // A damaged or foreign card is left out, and the answer stays.
+    const raw = JSON.parse(storage.getItem(storage.key(0) as string) as string);
+    raw.turns[1].confirmations.push(
+      { ...CARD, method: 'GET' },
+      { ...CARD, path: 'https://evil.test' },
+      'x',
+    );
+    storage.setItem(storage.key(0) as string, JSON.stringify(raw));
+    assert.equal(loadTurns(storage, scope, 'chat').turns[1].confirmations?.length, 2);
+  });
+
+  it('reads a streamed card only when it is a whole one', () => {
+    assert.deepEqual(readConfirmation({ ...CARD }), CARD);
+    assert.equal(readConfirmation({ ...CARD, body: [] }), null);
+    assert.equal(readConfirmation({ ...CARD, expiresAt: 'soon' }), null);
+    assert.equal(readConfirmation({ ...CARD, confirmationId: '' }), null);
+    assert.equal(readConfirmation({ ...CARD, state: 'weird' })?.state, 'pending');
+  });
+
+  it("tells Core what the user did with a card, so a follow-up isn't guessed", () => {
+    const history = historyFor(
+      [
+        { role: 'user', text: 'Create NOEL' },
+        { role: 'assistant', text: 'Press Confirm.', confirmations: [{ ...CARD, state: 'done' }] },
+        { role: 'user', text: 'Make another' },
+        { role: 'assistant', text: '', confirmations: [{ ...CARD, state: 'cancelled' }] },
+      ],
+      'Is it done?',
+    );
+    assert.match(
+      history[1].text,
+      /Press Confirm\.\n\n\[The user confirmed this change and it was made: Create/,
+    );
+    assert.match(history[3].text, /^\[The user cancelled this change; it was not made: Create/);
+  });
+
+  it('expires a pending card at its time, and counts the minutes left', () => {
+    assert.equal(stateAt(CARD, NOW), 'pending');
+    assert.equal(minutesLeft(CARD, NOW), 5);
+    assert.equal(minutesLeft(CARD, NOW + 4.5 * 60_000), 1);
+    assert.equal(stateAt(CARD, NOW + 5 * 60_000), 'expired');
+    // A decided card stays as it was decided.
+    assert.equal(stateAt({ ...CARD, state: 'done' }, NOW + 60 * 60_000), 'done');
+  });
+
+  it('links to the voucher a change made or changed', () => {
+    assert.equal(voucherOf(CARD, { id: 'v-new' }), 'v-new');
+    assert.equal(
+      voucherOf({ ...CARD, path: `/v1/console/organizations/${ORG}/vouchers/v-9` }, null),
+      'v-9',
+    );
+    assert.equal(
+      voucherOf({ ...CARD, path: `/v1/console/organizations/${ORG}/vouchers/v-9/submit` }, null),
+      'v-9',
+    );
+    assert.equal(
+      voucherOf({ ...CARD, path: `/v1/console/organizations/${ORG}/campaigns` }, { id: 'c-1' }),
+      undefined,
+    );
+  });
+
+  it("maps Core's refusals to what the card says", () => {
+    assert.deepEqual(outcomeOf(401, undefined), { kind: 'signed-out' });
+    assert.equal(outcomeOf(409, 'gone').kind, 'expired');
+    assert.equal(outcomeOf(404, undefined).kind, 'expired');
+    assert.deepEqual(outcomeOf(403, 'Only an Owner can approve'), {
+      kind: 'failed',
+      message: 'Only an Owner can approve',
+    });
+    assert.equal(outcomeOf(503, undefined).kind, 'retry');
+  });
+});
+
+describe('confirmChange (OCT-422)', () => {
+  const realFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+  const respond = (status: number, body: unknown) => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify(body), {
+        status,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as typeof fetch;
+    return calls;
+  };
+
+  it("sends exactly the prepared request, as the user, with the card's confirmation", async () => {
+    const calls = respond(201, { id: 'v-new' });
+    const outcome = await confirmChange({
+      apiBaseUrl: 'https://api.test',
+      token: 'google-token',
+      card: CARD,
+    });
+    assert.deepEqual(outcome, { kind: 'done', answer: { id: 'v-new' } });
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, `https://api.test/v1/console/organizations/${ORG}/vouchers`);
+    assert.equal(calls[0].init.method, 'POST');
+    assert.deepEqual(JSON.parse(calls[0].init.body as string), CARD.body);
+    const headers = calls[0].init.headers as Record<string, string>;
+    assert.equal(headers[CONFIRMATION_HEADER], 'conf-1');
+    assert.equal(headers.Authorization, 'Bearer google-token');
+  });
+
+  it("shows Core's reason when it refuses, and expires a used or stale confirmation", async () => {
+    respond(403, { message: 'Only an Owner can approve this voucher' });
+    assert.deepEqual(await confirmChange({ apiBaseUrl: '', token: 't', card: CARD }), {
+      kind: 'failed',
+      message: 'Only an Owner can approve this voucher',
+    });
+    respond(409, { message: 'This change was already made, or its confirmation expired.' });
+    assert.equal((await confirmChange({ apiBaseUrl: '', token: 't', card: CARD })).kind, 'expired');
+  });
+
+  it('keeps the card pending when the request never got an answer: pressing again is safe', async () => {
+    globalThis.fetch = (async () => {
+      throw new TypeError('network down');
+    }) as typeof fetch;
+    assert.equal((await confirmChange({ apiBaseUrl: '', token: 't', card: CARD })).kind, 'retry');
+  });
+});
