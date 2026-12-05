@@ -16,14 +16,18 @@ export const dashboardKeys = {
     ['console', 'organization', organizationId, 'budget'] as const,
 };
 
-/** The points budget. Core reads it from the chain, so it is kept for a minute between reads. */
-export function useIssuanceBudget() {
+/**
+ * The points budget. Core reads it from the chain, so it is kept for a minute between reads. Pass
+ * `enabled: false` while there is no active program, which Core answers with 404.
+ */
+export function useIssuanceBudget({ enabled = true }: { enabled?: boolean } = {}) {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   return useQuery({
     queryKey: dashboardKeys.budget(organizationId),
     queryFn: () => unwrap(api.console.readIssuanceBudget({ organizationId })),
     staleTime: 60_000,
+    enabled,
   });
 }
 

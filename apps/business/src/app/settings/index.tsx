@@ -98,7 +98,7 @@ export default function SettingsPage() {
         <SettingsSection
           id="loyalty-program"
           title="Loyalty program"
-          description="How members earn points, how long points last and how many OctaP can issue. A System Admin approves every change."
+          description="How members earn points, how long points last and how many OctaP can issue. A System Admin reviews the set-up and a higher budget cap; top-ups within the cap, earn-rate changes and a lower cap apply without review."
         >
           <ProgramSettings organization={organization} owner={owner} />
         </SettingsSection>

@@ -1,9 +1,16 @@
 /**
  * Program requests (OCT-348): the terms an Owner proposes for their loyalty program, in plain words
- * for the System Admin reviewing them. Approving one queues Core's worker, which applies it on Sui.
+ * for the System Admin reviewing them. Only a set-up and a higher budget cap wait for review now: a
+ * top-up within the cap (OCT-406) and an earn-rate change or lower cap the Owner confirmed (OCT-407)
+ * arrive already approved, and show here as history.
  */
 
-export const PROGRAM_REQUEST_TYPES = ['PROVISION_PROGRAM', 'UPDATE_EARN_RATE', 'BUDGET_TOP_UP'];
+export const PROGRAM_REQUEST_TYPES = [
+  'PROVISION_PROGRAM',
+  'UPDATE_EARN_RATE',
+  'BUDGET_TOP_UP',
+  'PROGRAM_CAP_CHANGE',
+];
 
 export const isProgramRequestType = (type: string) => PROGRAM_REQUEST_TYPES.includes(type);
 
@@ -32,6 +39,12 @@ export function programTerms(type: string, payload: unknown): { label: string; v
   const totalBudget = number('totalBudget');
   if (totalBudget !== null)
     terms.push({ label: 'Budget', value: `${points.format(totalBudget)} points` });
+  const budgetCap = number('budgetCap');
+  if (budgetCap !== null)
+    terms.push({
+      label: type === 'PROGRAM_CAP_CHANGE' ? 'New budget cap' : 'Budget cap',
+      value: `${points.format(budgetCap)} points`,
+    });
   const amount = number('amount');
   if (amount !== null)
     terms.push({ label: 'Add to budget', value: `${points.format(amount)} points` });
@@ -41,7 +54,7 @@ export function programTerms(type: string, payload: unknown): { label: string; v
 /** The terms in one line, for the requests table. */
 export const programSummary = (type: string, payload: unknown) =>
   programTerms(type, payload)
-    .map(({ label, value }) => `${label}: ${value.split(' (')[0].split(',')[0]}`)
+    .map(({ label, value }) => `${label}: ${value.split(' (')[0].split(', ')[0]}`)
     .join('; ');
 
 /**
@@ -49,7 +62,7 @@ export const programSummary = (type: string, payload: unknown) =>
  * against requested. Terms with nothing to compare (a first set-up) are left out.
  */
 export function currentTerms(
-  program: { earnBps: number; expiryDays: number; initialBudget: number } | null,
+  program: { earnBps: number; expiryDays: number; initialBudget: number; budgetCap: number } | null,
   budget: { remaining: number; capacity: number } | null,
 ): Record<string, string> {
   const now: Record<string, string> = {};
@@ -57,9 +70,78 @@ export function currentTerms(
     now['Earn rate'] = now['New earn rate'] = percentFromBps(program.earnBps);
     now['Points last'] = `${points.format(program.expiryDays)} days`;
     now['Budget'] = `${points.format(program.initialBudget)} points`;
+    now['New budget cap'] = `${points.format(program.budgetCap)} points`;
   }
   if (budget)
     now['Add to budget'] =
       `${points.format(budget.remaining)} left of ${points.format(budget.capacity)}`;
   return now;
 }
+
+/** How many days of earning the budget usage looks back over. */
+export const BURN_WINDOW_DAYS = 30;
+
+/**
+ * What a System Admin weighs a higher cap against: what the program is funded with (set-up budget
+ * plus applied top-ups), how much of it members have earned, what is left, and how fast points were
+ * earned over the last `BURN_WINDOW_DAYS`, with when the current and the requested cap would be
+ * reached at that pace: the question a higher cap really asks. `earned` is the
+ * window's earned points from the organization analytics; null when it couldn't be read.
+ */
+export function capUsage(
+  budget: { capacity: number; remaining: number; budgetCap: number },
+  earned: number | null,
+  requestedCap: number | null = null,
+): { label: string; value: string }[] {
+  const issued = Math.max(0, budget.capacity - budget.remaining);
+  const rows = [
+    { label: 'Funded', value: `${points.format(budget.capacity)} points` },
+    {
+      label: 'Issued',
+      value: `${points.format(issued)} points${
+        budget.capacity ? ` (${Math.round((issued / budget.capacity) * 100)}%)` : ''
+      }`,
+    },
+    { label: 'Remaining', value: `${points.format(budget.remaining)} points` },
+  ];
+  if (earned === null) return [...rows, { label: 'Burn rate', value: 'Unavailable' }];
+  const perDay = earned / BURN_WINDOW_DAYS;
+  rows.push({
+    label: 'Burn rate',
+    value: `${points.format(Math.round(perDay))} points a day (last ${BURN_WINDOW_DAYS} days)`,
+  });
+  if (perDay <= 0)
+    return [
+      ...rows,
+      { label: 'Cap reached', value: 'Not at this pace: no points earned in that time' },
+    ];
+  // What is left to issue under a cap: the cap minus what members were already given.
+  const daysUnder = (cap: number) => Math.floor(Math.max(0, cap - issued) / perDay);
+  rows.push({
+    label: 'Current cap reached',
+    value: `In about ${points.format(daysUnder(budget.budgetCap))} days at that rate`,
+  });
+  if (requestedCap !== null)
+    rows.push({
+      label: 'Requested cap reached',
+      value: `In about ${points.format(daysUnder(requestedCap))} days at that rate`,
+    });
+  return rows;
+}
+
+/**
+ * A program request that applied with no System Admin (OCT-406, OCT-407): a top-up within the cap,
+ * or an earn-rate change or lower cap the Owner confirmed. Core records no reviewer for those.
+ */
+export const appliedWithoutReview = (request: {
+  requestType: string;
+  status: string;
+  reviewedById: string | null;
+}) =>
+  isProgramRequestType(request.requestType) &&
+  request.status === 'APPROVED' &&
+  request.reviewedById === null;
+
+/** The sales that earn `points` at `bps`: what a budget or cap means to a merchant. */
+export const salesForPoints = (points: number, bps: number) =>
+  bps > 0 ? Math.round((points * 10_000) / bps) : null;

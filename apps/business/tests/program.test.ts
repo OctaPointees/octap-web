@@ -1,7 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
+  appliedWithoutReview,
   bpsFromPercent,
+  capDirection,
+  capFigures,
   canResend,
   isOpen,
   percentFromBps,
@@ -27,6 +30,7 @@ function request(parts: Partial<ChangeRequest> = {}): ChangeRequest {
     reviewedAt: null,
     createdAt: '2026-11-29T00:00:00.000Z',
     command: null,
+    appliedWithoutReview: false,
     ...parts,
   };
 }
@@ -158,5 +162,151 @@ describe('program setup stage (OCT-348)', () => {
     assert.equal(setupStage(null, [request({ status: 'REJECTED' })]), 'none');
     assert.equal(setupStage({ status: 'PROVISIONING' }, []), 'applying');
     assert.equal(setupStage({ status: 'ACTIVE' }, undefined), 'live');
+  });
+});
+
+describe('program budget cap (OCT-406, OCT-407)', () => {
+  const figures = capFigures({ budgetCap: 2_000_000, topUpHeadroom: 500_000 });
+
+  it('reads what is funded from the cap and the headroom', () => {
+    assert.deepEqual(figures, { cap: 2_000_000, headroom: 500_000, funded: 1_500_000 });
+  });
+
+  it('sends a higher cap to review and a lower one to confirmation, never below what is funded', () => {
+    assert.equal(capDirection(3_000_000, figures), 'raise');
+    assert.equal(capDirection(1_500_000, figures), 'lower');
+    assert.equal(capDirection(1_499_999, figures), null);
+    assert.equal(capDirection(2_000_000, figures), null);
+  });
+
+  it('describes a cap change and a set-up with a cap', () => {
+    assert.equal(
+      requestSummary('PROGRAM_CAP_CHANGE', { budgetCap: 3_000_000, expectedBudgetCap: 2_000_000 }),
+      'Raise the budget cap to 3,000,000 points',
+    );
+    assert.equal(
+      requestSummary('PROGRAM_CAP_CHANGE', { budgetCap: 1_000_000, expectedBudgetCap: 2_000_000 }),
+      'Lower the budget cap to 1,000,000 points',
+    );
+    assert.match(
+      requestSummary('PROVISION_PROGRAM', { earnBps: 500, totalBudget: 10, budgetCap: 20 }),
+      /capped at 20 points$/,
+    );
+  });
+
+  it('shows an applied cap change as applied, since it has no chain step', () => {
+    const cap = request({
+      requestType: 'PROGRAM_CAP_CHANGE',
+      status: 'APPROVED',
+      payload: { budgetCap: 5 },
+    });
+    assert.equal(requestState(cap).label, 'Applied');
+  });
+
+  it('tells a change applied without review from a reviewed one', () => {
+    const confirmed = request({
+      requestType: 'UPDATE_EARN_RATE',
+      status: 'APPROVED',
+      reviewReason: 'Applied without review: confirmed by the Owner',
+      appliedWithoutReview: true,
+      command: command('PROCESSING'),
+    });
+    assert.equal(appliedWithoutReview(confirmed), true);
+    assert.doesNotMatch(requestState(confirmed).detail ?? '', /Approved/);
+    assert.equal(appliedWithoutReview(request({ status: 'APPROVED', reviewReason: 'OK' })), false);
+  });
+
+  it("doesn't offer to resend an earn-rate change, which needs the slug typed again", () => {
+    const failed = request({
+      requestType: 'UPDATE_EARN_RATE',
+      status: 'APPROVED',
+      payload: { earnBps: 700 },
+      command: command('FAILED'),
+    });
+    assert.equal(canResend(failed, [failed], 'ACTIVE'), false);
+  });
+
+  it('keeps the cap when a set-up is sent again', () => {
+    assert.deepEqual(
+      proposalPayload('PROVISION_PROGRAM', {
+        earnBps: 1,
+        expiryDays: 2,
+        totalBudget: 3,
+        budgetCap: 4,
+      }),
+      { earnBps: 1, expiryDays: 2, totalBudget: 3, budgetCap: 4 },
+    );
+  });
+});
+
+describe('points and sales (core #153)', () => {
+  it('converts between points and sales at the earn rate', async () => {
+    const { pointsForSales, salesForPoints } =
+      await import('../src/app/settings/domain/program.ts');
+    assert.equal(pointsForSales(1_000_000, 100), 10_000);
+    assert.equal(salesForPoints(10_000, 100), 1_000_000);
+    assert.equal(salesForPoints(10_000, 0), null);
+  });
+
+  it('suggests a month of points as the budget and a year as the cap, rounded up', async () => {
+    const { suggestedBudgets } = await import('../src/app/settings/domain/program.ts');
+    assert.deepEqual(suggestedBudgets(120_000_000, 100), {
+      totalBudget: 1_200_000,
+      budgetCap: 15_000_000,
+    });
+    assert.equal(suggestedBudgets(1_000, 0), null);
+  });
+
+  it('suggests a higher cap of six months at the current pace, and says when the cap is reached', async () => {
+    const { suggestedCap, daysUntilCap } = await import('../src/app/settings/domain/program.ts');
+    assert.equal(suggestedCap({ cap: 2_000_000, funded: 1_500_000 }, 9_000), 3_200_000);
+    assert.equal(suggestedCap({ cap: 2_000_000, funded: 1_500_000 }, null), null);
+    assert.equal(suggestedCap({ cap: 9_000_000, funded: 1_500_000 }, 100), null); // room enough
+    assert.equal(daysUntilCap(620_000, 500_000, 9_000), 124);
+    assert.equal(daysUntilCap(620_000, 500_000, 0), null);
+  });
+});
+
+describe('program refusals', () => {
+  const refused = (status: number, message: string) =>
+    Object.assign(new Error(message), { status });
+
+  it("keeps Core's actionable sentence, with grouped numbers", async () => {
+    const { refusalMessage } = await import('../src/app/settings/domain/program.ts');
+    assert.equal(
+      refusalMessage(
+        refused(
+          400,
+          'The budget cap cannot go below the 1500000 points the program is already funded with',
+        ),
+      ),
+      'The budget cap cannot go below the 1,500,000 points the program is already funded with.',
+    );
+    assert.equal(
+      refusalMessage(
+        refused(
+          409,
+          'Another budget top-up is still being applied or needs operator reconciliation',
+        ),
+      ),
+      'Another budget top-up is still being applied or needs operator reconciliation.',
+    );
+  });
+
+  it('says something plain for technical or unexpected failures', async () => {
+    const { refusalMessage } = await import('../src/app/settings/domain/program.ts');
+    assert.match(refusalMessage(refused(400, 'Unexpected request fields')), /could not accept/);
+    assert.match(refusalMessage(refused(403, 'Forbidden')), /Owner/);
+    assert.match(refusalMessage(new TypeError('Failed to fetch')), /couldn't be reached/);
+  });
+});
+
+describe('top-up suggestion', () => {
+  it('suggests about a month at the recent pace, never more than fits under the cap', async () => {
+    const { suggestedTopUp } = await import('../src/app/settings/domain/program.ts');
+    assert.equal(suggestedTopUp(500_000, 9_000), 270_000);
+    assert.equal(suggestedTopUp(100_000, 9_000), 100_000);
+    assert.equal(suggestedTopUp(0, 9_000), null);
+    assert.equal(suggestedTopUp(500_000, null), null);
   });
 });

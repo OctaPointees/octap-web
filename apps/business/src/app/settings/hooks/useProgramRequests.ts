@@ -4,7 +4,13 @@ import { notify } from '@octap/shared/components';
 import { dashboardKeys } from '@/app/dashboard/hooks/useDashboardData';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationKeys } from '@/app/organization/utils';
-import { isOpen, isProgramRequest, type ProgramRequestType } from '../domain/program';
+import {
+  isOpen,
+  PACE_DAYS,
+  isProgramRequest,
+  type ProgramPayload,
+  type ProgramRequestType,
+} from '../domain/program';
 
 /** How often the list reloads while a request is in review or being applied. */
 const POLL_MS = 15_000;
@@ -45,18 +51,68 @@ export function useProgramRequests() {
   });
 }
 
-/** The Owner proposes a program change; a System Admin reviews it. */
-export function useProposeProgramChange() {
+/**
+ * The Owner proposes a program change. A set-up and a higher cap wait for a System Admin; a top-up
+ * within the cap applies at once, and so do an earn-rate change and a lower cap, which carry the
+ * organization's slug as `confirmation` (OCT-407). Core answers which happened, so the message
+ * follows its answer. The budget and the program terms are reloaded too, since a top-up or a cap
+ * change moves them.
+ */
+export function useProposeProgramChange({
+  inlineErrors = false,
+}: {
+  /** The caller shows Core's refusal itself (a dialog, next to the figures), so no toast. */
+  inlineErrors?: boolean;
+} = {}) {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   return useMutation({
-    meta: { invalidates: [programRequestKeys.list(organizationId)] },
+    meta: {
+      // A lower cap applies at once and the cap shows from the organization's program terms.
+      invalidates: [
+        programRequestKeys.list(organizationId),
+        dashboardKeys.budget(organizationId),
+        organizationKeys.detail(organizationId),
+      ],
+    },
     mutationFn: (input: {
       requestType: ProgramRequestType;
       reason: string;
-      payload: { earnBps?: number; expiryDays?: number; totalBudget?: number; amount?: number };
+      payload: ProgramPayload;
+      confirmation?: string;
     }) => unwrap(api.console.propose({ organizationId, body: input })),
-    onSuccess: () => notify.success('Sent to a System Admin for review'),
-    onError: (cause) => notify.error(cause, 'Could not send the request'),
+    onSuccess: (request, input) =>
+      notify.success(
+        request.status === 'PENDING'
+          ? 'Sent to a System Admin for review'
+          : input.requestType === 'PROGRAM_CAP_CHANGE'
+            ? 'Budget cap changed'
+            : 'Applied without review. OctaP is updating the blockchain.',
+      ),
+    onError: (cause) => {
+      if (!inlineErrors) notify.error(cause, 'Could not send the request');
+    },
   });
+}
+
+/**
+ * Points members earned a day over the last `PACE_DAYS`, from the program analytics: the pace the
+ * cap suggestions and "days until the cap" use. Null when it can't be read (no program yet, or the
+ * plan lacks analytics), so the screens fall back to plain figures.
+ */
+export function useEarnPace({ enabled }: { enabled: boolean }) {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const query = useQuery({
+    queryKey: ['console', 'organization', organizationId, 'earn-pace', PACE_DAYS] as const,
+    queryFn: async () => {
+      const from = new Date(Date.now() - PACE_DAYS * 86_400_000).toISOString();
+      const summary = await unwrap(api.console.summaryAnalytics({ organizationId, from }));
+      return summary.circulation.earned / PACE_DAYS;
+    },
+    enabled,
+    staleTime: 10 * 60_000,
+    retry: false,
+  });
+  return query.data ?? null;
 }
