@@ -297,9 +297,14 @@ function withOutcomes(
 ): string {
   if (!confirmations?.length) return text;
   // The id of what it made, so a follow-up ("activate it") can act on it without searching. A card nobody
-  // pressed is saved as pending; past its expiry it is told as expired, as the card shows it.
+  // pressed is saved as pending; past its expiry it is told as expired, as the card shows it, or as
+  // unknown when a press of it may have reached Core.
   const stateOf = (card: AssistantConfirmation): ConfirmationState =>
-    card.state === 'pending' && Date.parse(card.expiresAt) <= now ? 'expired' : card.state;
+    card.state !== 'pending' || Date.parse(card.expiresAt) > now
+      ? card.state
+      : card.sent
+        ? 'unknown'
+        : 'expired';
   const notes = confirmations.map(
     (card) =>
       `[${OUTCOMES[stateOf(card)]}: ${card.summary}${card.resultId ? ` (id: ${card.resultId})` : ''}` +

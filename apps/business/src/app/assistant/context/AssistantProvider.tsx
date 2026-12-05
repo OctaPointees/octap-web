@@ -6,7 +6,13 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { OpenMemberContext } from '@/components/assistant/contexts';
 import { ChatStore } from '../data/chatStore';
 import { chatScope, readConfirmation, type AssistantConfirmation } from '../data/conversation';
-import { confirmChange, publishedVoucherOf, stateAt, voucherOf } from '../data/confirmations';
+import {
+  MAY_HAVE_BEEN_MADE,
+  confirmChange,
+  publishedVoucherOf,
+  stateAt,
+  voucherOf,
+} from '../data/confirmations';
 import { toolLabel } from '../domain/labels';
 import {
   AssistantRequestError,
@@ -167,8 +173,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   const confirm = useCallback(
     async (chatId: string, card: AssistantConfirmation) => {
       const { confirmationId } = card;
-      if (stateAt(card, Date.now()) === 'expired') {
-        store.changeConfirmation(chatId, confirmationId, { state: 'expired' });
+      // Past its expiry: expired, or, when an earlier press may have reached Core, maybe made.
+      const now = stateAt(card, Date.now());
+      if (now === 'expired' || now === 'unknown') {
+        store.changeConfirmation(
+          chatId,
+          confirmationId,
+          now === 'unknown' ? { state: now, message: MAY_HAVE_BEEN_MADE } : { state: now },
+        );
         return;
       }
       const outcome = await confirmChange({ apiBaseUrl, token: getAccessToken(), card });

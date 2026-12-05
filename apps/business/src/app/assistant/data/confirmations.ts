@@ -23,9 +23,28 @@ export function pendingCard(
   };
 }
 
-/** The card's state at `now`: a pending card past its expiry has expired, whether or not it was saved so. */
+/**
+ * The card's state at `now`: a pending card past its expiry has expired, whether or not it was saved so,
+ * unless a press of it may have reached Core (`sent`): then the change may have been made, `unknown`.
+ */
 export function stateAt(card: AssistantConfirmation, now: number): ConfirmationState {
-  return card.state === 'pending' && Date.parse(card.expiresAt) <= now ? 'expired' : card.state;
+  if (card.state !== 'pending' || Date.parse(card.expiresAt) > now) return card.state;
+  return card.sent ? 'unknown' : 'expired';
+}
+
+/**
+ * The console page to check a change on: the voucher it names, or the list it adds to (vouchers, batches,
+ * campaigns). `undefined` for anything else.
+ */
+export function checkPageOf(
+  card: AssistantConfirmation,
+): { page: 'vouchers' | 'campaigns'; voucherId?: string } | undefined {
+  const path = card.path.replace(/^\/v1\/console\/organizations\/[^/]+/, '');
+  if (/^\/campaigns(\/|$)/.test(path)) return { page: 'campaigns' };
+  const voucher = /^\/vouchers\/([^/]+)/.exec(path);
+  if (voucher) return { page: 'vouchers', voucherId: voucher[1] };
+  if (/^\/(vouchers|voucher-batches)(\/|$)/.test(path)) return { page: 'vouchers' };
+  return undefined;
 }
 
 /** Whole minutes left before a pending card expires (at least 1 while any time is left). */
@@ -58,8 +77,7 @@ export type ConfirmOutcome =
   | { kind: 'expired' | 'failed' | 'unknown'; message: string };
 
 /** What the card says when the change may have been made: never "nothing was changed". */
-export const MAY_HAVE_BEEN_MADE =
-  'OctaP may have made this change. Check Vouchers before asking again.';
+export const MAY_HAVE_BEEN_MADE = 'OctaP may have made this change. Check before asking again.';
 
 /**
  * Core's 409 for a confirmation already used or expired ("This change was already made, or its

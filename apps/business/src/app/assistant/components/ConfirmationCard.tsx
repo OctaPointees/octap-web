@@ -10,7 +10,9 @@ import type { AssistantConfirmation, ChainState, ConfirmationState } from '../da
 import {
   CHAIN_POLL_MS,
   CHAIN_WATCH_MS,
+  MAY_HAVE_BEEN_MADE,
   chainStateOf,
+  checkPageOf,
   minutesLeft,
   publishedVoucherOf,
   stateAt,
@@ -31,7 +33,7 @@ const BADGES: Record<ConfirmationState, { label: string; tone: string }> = {
   cancelled: { label: 'Cancelled', tone: 'badge-neutral' },
   expired: { label: 'Expired', tone: 'badge-neutral' },
   failed: { label: 'Not made', tone: 'badge-error' },
-  unknown: { label: 'Check Vouchers', tone: 'badge-warning' },
+  unknown: { label: 'Check first', tone: 'badge-warning' },
 };
 
 /** A confirmed change that puts a voucher on-chain is done only once it is: what the badge says until then. */
@@ -124,6 +126,9 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
   }[state];
   const left = minutesLeft(card, now);
   const title = changeTitle(card);
+  // Maybe made: say so, whatever an earlier press left on the card, and point where to check.
+  const message = state === 'unknown' ? MAY_HAVE_BEEN_MADE : card.message;
+  const check = checkPageOf(card);
   const rows = changeRows(card);
   return (
     <section
@@ -167,9 +172,9 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
       ) : (
         <p className="px-3 pt-2 text-sm break-words">{card.summary}</p>
       )}
-      {card.message && (
+      {message && (
         <p className={cn('px-3 pt-2 text-xs', state === 'unknown' ? 'text-warning' : 'text-error')}>
-          {card.message}
+          {message}
         </p>
       )}
       {pending ? (
@@ -221,9 +226,15 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
           ) : state === 'done' ? (
             'The change was made.'
           ) : state === 'unknown' ? (
-            <Link className="link link-primary" to={organizationPath(slug, 'vouchers')}>
-              Open Vouchers
-            </Link>
+            check?.voucherId ? (
+              <Link className="link link-primary" to={voucherPath(slug, check.voucherId)}>
+                Open the voucher
+              </Link>
+            ) : check ? (
+              <Link className="link link-primary" to={organizationPath(slug, check.page)}>
+                {check.page === 'campaigns' ? 'Open Campaigns' : 'Open Vouchers'}
+              </Link>
+            ) : null
           ) : state === 'expired' ? (
             'Nothing was changed. Ask the assistant again to prepare it.'
           ) : state === 'cancelled' ? (

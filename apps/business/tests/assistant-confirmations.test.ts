@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 import {
   CONFIRMATION_HEADER,
+  checkPageOf,
   MAY_HAVE_BEEN_MADE,
   chainStateOf,
   publishedVoucherOf,
@@ -402,5 +403,33 @@ describe('what a confirmation card shows (OCT-422)', () => {
       historyFor(turns({ ...CARD, state: 'unknown' }), 'Next?', after)[1].text,
       /\[It is not known whether this change was made .*check whether it exists before preparing it again/,
     );
+  });
+
+  it('reads a sent card past its expiry as maybe made, never expired (OCT-422 review)', () => {
+    const after = Date.parse(CARD.expiresAt) + 1;
+    assert.equal(stateAt(CARD, after), 'expired');
+    assert.equal(stateAt({ ...CARD, sent: true }, after), 'unknown');
+    assert.equal(stateAt({ ...CARD, sent: true }, after - 60_000), 'pending');
+    const turns: AssistantTurn[] = [
+      { role: 'user', text: 'Create NOEL' },
+      { role: 'assistant', text: 'Press Confirm.', confirmations: [{ ...CARD, sent: true }] },
+    ];
+    assert.match(
+      historyFor(turns, 'Next?', after)[1].text,
+      /\[It is not known whether this change was made/,
+    );
+  });
+
+  it('points a maybe-made change at the page to check it on (OCT-422 review)', () => {
+    const at = (method: AssistantConfirmation['method'], path: string) =>
+      checkPageOf({ ...CARD, method, path: `/v1/console/organizations/${ORG}${path}` });
+    assert.deepEqual(at('POST', '/vouchers'), { page: 'vouchers' });
+    assert.deepEqual(at('POST', '/voucher-batches'), { page: 'vouchers' });
+    assert.deepEqual(at('PATCH', '/vouchers/v-5'), { page: 'vouchers', voucherId: 'v-5' });
+    assert.deepEqual(at('POST', '/vouchers/v-5/approve'), { page: 'vouchers', voucherId: 'v-5' });
+    assert.deepEqual(at('POST', '/campaigns'), { page: 'campaigns' });
+    assert.deepEqual(at('POST', '/campaigns/c-1/activate'), { page: 'campaigns' });
+    assert.equal(at('PATCH', '/settings'), undefined);
+    assert.doesNotMatch(MAY_HAVE_BEEN_MADE, /Vouchers/);
   });
 });
