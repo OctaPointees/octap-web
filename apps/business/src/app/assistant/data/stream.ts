@@ -20,8 +20,23 @@ export type AssistantStreamEvent =
   | { type: 'refusal'; category: string | null }
   /** The turn ended. `reason` says why the answer may be incomplete. */
   | { type: 'done'; reason: AssistantStopReason }
+  /**
+   * The assistant prepared a change (OCT-422). Nothing is made until the user presses Confirm on its
+   * card; the summary is Core's, not the model's.
+   */
+  | { type: 'confirmation'; confirmation: StreamedConfirmation }
   /** The turn failed after the stream started. The message is safe to show. */
   | { type: 'error'; message: string };
+
+/** `McpConfirmation` in Core: the exact request Confirm sends, and when it stops working. */
+export interface StreamedConfirmation {
+  confirmationId: string;
+  method: 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+  path: string;
+  body: Record<string, unknown>;
+  summary: string;
+  expiresAt: string;
+}
 
 /** The browser's IANA time zone, such as `Asia/Ho_Chi_Minh`; Core falls back to UTC without it. */
 function browserTimeZone(): string | undefined {

@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useAuth } from '@octap/shared/authentication';
+import { unwrap, useAuth } from '@octap/shared/authentication';
+import { useQueryClient } from '@tanstack/react-query';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { OpenMemberContext } from '@/components/assistant/contexts';
 import { ChatStore } from '../data/chatStore';
-import { chatScope } from '../data/conversation';
+import { chatScope, readConfirmation, type AssistantConfirmation } from '../data/conversation';
+import {
+  MAY_HAVE_BEEN_MADE,
+  confirmChange,
+  publishedVoucherOf,
+  stateAt,
+  voucherOf,
+} from '../data/confirmations';
 import { toolLabel } from '../domain/labels';
 import {
   AssistantRequestError,
@@ -53,7 +61,8 @@ async function holdingChat(name: string, work: () => Promise<void>): Promise<boo
  * the organization's layout, so moving between pages and chats doesn't cut an answer off.
  */
 export function AssistantProvider({ children }: { children: ReactNode }) {
-  const { apiBaseUrl, getAccessToken, identity, refresh } = useAuth();
+  const { api, apiBaseUrl, getAccessToken, identity, refresh } = useAuth();
+  const queries = useQueryClient();
   const { organizationId } = useOrganization();
   // The layout remounts for another organization, and signing in as someone else goes through the
   // sign-in page, so one store serves the whole mount.
@@ -117,6 +126,12 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
                   if (event.reason !== 'complete')
                     store.patch(id, { note: STOP_NOTES[event.reason] });
                   break;
+                case 'confirmation': {
+                  // Checked like a saved card: a malformed event shows no card rather than a broken one.
+                  const card = readConfirmation({ ...event.confirmation, state: 'pending' });
+                  if (card) store.addConfirmation(id, card);
+                  break;
+                }
                 case 'error':
                   store.patch(id, { error: event.message });
                   break;
@@ -155,7 +170,81 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     [store, apiBaseUrl, getAccessToken, organizationId, refresh],
   );
 
-  const value = useMemo<Assistant>(() => ({ store, send }), [store, send]);
+  const confirm = useCallback(
+    async (chatId: string, card: AssistantConfirmation) => {
+      const { confirmationId } = card;
+      // Past its expiry: expired, or, when an earlier press may have reached Core, maybe made.
+      const now = stateAt(card, Date.now());
+      if (now === 'expired' || now === 'unknown') {
+        store.changeConfirmation(
+          chatId,
+          confirmationId,
+          now === 'unknown' ? { state: now, message: MAY_HAVE_BEEN_MADE } : { state: now },
+        );
+        return;
+      }
+      const outcome = await confirmChange({ apiBaseUrl, token: getAccessToken(), card });
+      switch (outcome.kind) {
+        case 'done':
+          store.changeConfirmation(chatId, confirmationId, {
+            state: 'done',
+            message: undefined,
+            ...(voucherOf(card, outcome.answer)
+              ? { resultId: voucherOf(card, outcome.answer) }
+              : {}),
+            // Core only queued it: the card follows the worker until the terms are on-chain.
+            ...(publishedVoucherOf(card) ? { chain: 'publishing' as const } : {}),
+          });
+          // The change shows on every page that lists it.
+          void queries.invalidateQueries();
+          break;
+        case 'signed-out':
+          // An expired sign-in: renew it and let the user press Confirm again; the change waits.
+          void refresh();
+          store.changeConfirmation(chatId, confirmationId, {
+            state: 'pending',
+            message: 'Your sign-in expired. Press Confirm again.',
+          });
+          break;
+        case 'retry':
+          store.changeConfirmation(chatId, confirmationId, {
+            state: 'pending',
+            message: outcome.message,
+            sent: true,
+          });
+          break;
+        default:
+          store.changeConfirmation(chatId, confirmationId, {
+            state: outcome.kind,
+            message: outcome.message,
+          });
+          // Refused by the route (a code taken, a persona), Core keeps the change pending so a press
+          // shows the reason again. This card can't send it any more: drop it.
+          if (outcome.kind === 'failed')
+            void unwrap(api.console.cancelConfirmation({ organizationId, confirmationId })).catch(
+              () => undefined,
+            );
+      }
+    },
+    [store, apiBaseUrl, getAccessToken, refresh, queries, api, organizationId],
+  );
+
+  const cancel = useCallback(
+    async (chatId: string, card: AssistantConfirmation) => {
+      store.changeConfirmation(chatId, card.confirmationId, { state: 'cancelled' });
+      // Already made, cancelled or expired (404) is fine: the card is inactive either way, and a change
+      // Core still holds can't be made without this card, and expires within 5 minutes.
+      await unwrap(
+        api.console.cancelConfirmation({ organizationId, confirmationId: card.confirmationId }),
+      ).catch(() => undefined);
+    },
+    [store, api, organizationId],
+  );
+
+  const value = useMemo<Assistant>(
+    () => ({ store, send, confirm, cancel }),
+    [store, send, confirm, cancel],
+  );
 
   // Leaving the organization (or the app) stops the answers in progress.
   useEffect(() => store.open(), [store]);

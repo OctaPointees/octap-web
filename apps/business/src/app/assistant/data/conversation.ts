@@ -24,11 +24,55 @@ export interface AssistantToolUse {
   durationMs?: number;
 }
 
+/**
+ * Where a change the assistant prepared stands (OCT-422). Only `pending` can be confirmed or cancelled;
+ * a saved card in any other state stays as it is, never clickable again. `unknown`: a Confirm got no
+ * clear answer (a 5xx, or "already made" after a press that may have reached Core), so the change may
+ * have been made; the user checks before asking for it again.
+ */
+export type ConfirmationState = 'pending' | 'done' | 'cancelled' | 'expired' | 'failed' | 'unknown';
+
+/**
+ * A change the assistant prepared, as Core streamed it (`McpConfirmation`), and what became of it. Confirm
+ * sends `method` to `path` with `body` and `X-Assistant-Confirmation: <confirmationId>`, as the user.
+ */
+/**
+ * After a confirmed change that puts a voucher's terms on-chain (activating or approving it): Core only
+ * queued it, and the worker publishes it. `live` once it is on-chain, `failed` when the worker couldn't,
+ * `waiting_approval` when it went to an Owner instead.
+ */
+export type ChainState = 'publishing' | 'live' | 'failed' | 'waiting_approval';
+
+export interface AssistantConfirmation {
+  confirmationId: string;
+  method: 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+  path: string;
+  body: Record<string, unknown>;
+  /** Core's own words for the change, never the model's. */
+  summary: string;
+  /** ISO time after which Core no longer makes it. */
+  expiresAt: string;
+  state: ConfirmationState;
+  /** What the change made or changed, when Core's answer names it (a voucher's id). */
+  resultId?: string;
+  /** Why it couldn't be made, to show on the card. */
+  message?: string;
+  /** For a change that publishes on-chain, where publishing stands. */
+  chain?: ChainState;
+  /**
+   * A press got no answer (the network): it may have reached Core and made the change, so a later
+   * "already made" means `unknown`, not `expired`.
+   */
+  sent?: true;
+}
+
 export interface AssistantTurn {
   role: 'user' | 'assistant';
   text: string;
   /** An answer's tool calls, in order. Shown in the chat only; never sent to Core. */
   tools?: AssistantToolUse[];
+  /** Changes the answer prepared, for the user to confirm (OCT-422). Shown in the chat only. */
+  confirmations?: AssistantConfirmation[];
   /** When a question was sent (epoch ms). */
   at?: number;
   /** When the answer was asked for (epoch ms), and how long it took once it ended. */
@@ -229,11 +273,59 @@ export function withoutOpenAnswer(turns: AssistantTurn[]): AssistantTurn[] {
  * refusal before any text carries nothing), starting with a user turn, and trimmed from the oldest
  * end so the request stays within Core's limits.
  */
-export function historyFor(turns: AssistantTurn[], message: string): AssistantTurn[] {
-  // Core takes the role and text only; tool calls and timings stay in the browser.
+const OUTCOMES: Record<ConfirmationState, string> = {
+  pending: 'The user has not confirmed this change yet',
+  done: 'The user confirmed this change and it was made',
+  cancelled: 'The user cancelled this change; it was not made',
+  expired: 'This change expired before the user confirmed it; it was not made',
+  failed: 'This change could not be made',
+  unknown:
+    'It is not known whether this change was made (a Confirm got no clear answer); check whether it exists before preparing it again',
+};
+
+const CHAIN_NOTES: Record<ChainState, string> = {
+  publishing: 'still publishing; members can claim it only once it is on-chain',
+  live: 'published, the voucher is live',
+  failed: 'publishing failed, so the voucher is not live and members cannot claim it',
+  waiting_approval: 'not published; it waits for an Owner to approve it',
+};
+
+function withOutcomes(
+  text: string,
+  confirmations: AssistantConfirmation[] | undefined,
+  now: number,
+): string {
+  if (!confirmations?.length) return text;
+  // The id of what it made, so a follow-up ("activate it") can act on it without searching. A card nobody
+  // pressed is saved as pending; past its expiry it is told as expired, as the card shows it, or as
+  // unknown when a press of it may have reached Core.
+  const stateOf = (card: AssistantConfirmation): ConfirmationState =>
+    card.state !== 'pending' || Date.parse(card.expiresAt) > now
+      ? card.state
+      : card.sent
+        ? 'unknown'
+        : 'expired';
+  const notes = confirmations.map(
+    (card) =>
+      `[${OUTCOMES[stateOf(card)]}: ${card.summary}${card.resultId ? ` (id: ${card.resultId})` : ''}` +
+      `${card.chain ? `. On-chain: ${CHAIN_NOTES[card.chain]}` : ''}]`,
+  );
+  return [text.trim(), ...notes].filter(Boolean).join('\n\n');
+}
+
+export function historyFor(
+  turns: AssistantTurn[],
+  message: string,
+  now = Date.now(),
+): AssistantTurn[] {
+  // Core takes the role and text only; tool calls and timings stay in the browser. What the user did
+  // with a card is told in words, so a follow-up ("is it done?") is answered from the truth.
   let history = turns
-    .filter((turn) => turn.text.trim().length > 0)
-    .map(({ role, text }) => ({ role, text }));
+    .map(({ role, text, confirmations }) => ({
+      role,
+      text: withOutcomes(text, confirmations, now),
+    }))
+    .filter((turn) => turn.text.trim().length > 0);
   const size = (list: AssistantTurn[]) =>
     list.reduce((sum, turn) => sum + turn.text.length, message.trim().length);
   while (
@@ -270,6 +362,55 @@ function parseMeta(raw: string | null): ChatMeta | null {
   }
 }
 
+const CONFIRMATION_METHODS = ['POST', 'PATCH', 'PUT', 'DELETE'];
+const CONFIRMATION_STATES: ConfirmationState[] = [
+  'pending',
+  'done',
+  'cancelled',
+  'expired',
+  'failed',
+  'unknown',
+];
+const CHAIN_STATES: ChainState[] = ['publishing', 'live', 'failed', 'waiting_approval'];
+
+/**
+ * A saved or streamed card, rebuilt from its known fields only; `null` when it isn't one. Shared with the
+ * stream, so a card Core sends and a card read back are checked the same way.
+ */
+export function readConfirmation(value: unknown): AssistantConfirmation | null {
+  if (!value || typeof value !== 'object') return null;
+  const card = value as Partial<AssistantConfirmation>;
+  const text = (field: unknown) => typeof field === 'string' && field.length > 0;
+  if (
+    !text(card.confirmationId) ||
+    !CONFIRMATION_METHODS.includes(card.method as string) ||
+    typeof card.path !== 'string' ||
+    !card.path.startsWith('/v1/console/organizations/') ||
+    !text(card.summary) ||
+    !text(card.expiresAt) ||
+    Number.isNaN(Date.parse(card.expiresAt as string)) ||
+    !card.body ||
+    typeof card.body !== 'object' ||
+    Array.isArray(card.body)
+  )
+    return null;
+  return {
+    confirmationId: card.confirmationId as string,
+    method: card.method as AssistantConfirmation['method'],
+    path: card.path,
+    body: card.body,
+    summary: card.summary as string,
+    expiresAt: card.expiresAt as string,
+    state: CONFIRMATION_STATES.includes(card.state as ConfirmationState)
+      ? (card.state as ConfirmationState)
+      : 'pending',
+    ...(text(card.resultId) ? { resultId: card.resultId } : {}),
+    ...(text(card.message) ? { message: card.message } : {}),
+    ...(CHAIN_STATES.includes(card.chain as ChainState) ? { chain: card.chain } : {}),
+    ...(card.sent === true ? { sent: true as const } : {}),
+  };
+}
+
 function parseTurns(raw: string | null): Stored | null {
   if (!raw) return null;
   try {
@@ -298,10 +439,14 @@ function parseTurns(raw: string | null): Stored | null {
                 ...(time(durationMs) !== undefined ? { durationMs } : {}),
               }))
           : undefined;
+        const confirmations = Array.isArray(turn.confirmations)
+          ? turn.confirmations.map(readConfirmation).filter((card) => card !== null)
+          : undefined;
         return {
           role: turn.role,
           text: turn.text,
           ...(tools?.length ? { tools } : {}),
+          ...(confirmations?.length ? { confirmations } : {}),
           ...(time(turn.at) !== undefined ? { at: turn.at } : {}),
           ...(time(turn.startedAt) !== undefined ? { startedAt: turn.startedAt } : {}),
           ...(time(turn.durationMs) !== undefined ? { durationMs: turn.durationMs } : {}),
