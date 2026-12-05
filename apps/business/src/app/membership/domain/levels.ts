@@ -301,6 +301,35 @@ export function isDirty(draft: MembershipDraft, settings: MembershipSettings): b
   );
 }
 
+/**
+ * What saving would leave in place: the mode, rule, downgrade and levels in order, without level
+ * ids or the removals worked out from them.
+ */
+const content = ({ mode, rule, downgrade, levels }: MembershipInput) =>
+  JSON.stringify({
+    mode,
+    rule,
+    downgrade,
+    levels: levels.map(({ name, target, multiplierBps }) => ({ name, target, multiplierBps })),
+  });
+
+/**
+ * Whether new settings replaced edits in `draft`: it had changes from `base` that `incoming` doesn't
+ * hold. Compared without ids, because the levels a save creates only get theirs from Core, so the
+ * Owner's own first save would otherwise read as someone else's change.
+ */
+export function editsReplaced(
+  draft: MembershipDraft,
+  base: MembershipSettings,
+  incoming: MembershipSettings,
+): boolean {
+  if (!isDirty(draft, base)) return false;
+  if (draft.mode !== incoming.mode) return true;
+  if (draft.mode === 'OFF') return false;
+  if (hasErrors(draftErrors(draft))) return true;
+  return content(toInput(draft, incoming)) !== content(toInput(toDraft(incoming), incoming));
+}
+
 const CAUSES: Record<MembershipLevelChangeDto['cause'], string> = {
   MOVED_UP: 'Moved up',
   MOVED_DOWN: 'Moved down',

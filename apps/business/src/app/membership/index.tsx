@@ -11,6 +11,7 @@ import {
   applyTemplate,
   DOWNGRADES,
   draftErrors,
+  editsReplaced,
   hasErrors,
   isCounting,
   isDirty,
@@ -132,7 +133,7 @@ function MembershipForm({
   if (settings !== base) {
     if (!sameSettings(settings, base)) {
       setNotice(
-        isDirty(draft, base) && isDirty(draft, settings)
+        editsReplaced(draft, base, settings)
           ? 'These levels changed since you opened this page. Make your changes again.'
           : '',
       );
