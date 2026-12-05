@@ -1,0 +1,121 @@
+import { useState } from 'react';
+import { ArrowClockwise, Activity } from 'phosphor-react';
+import { Link } from 'react-router';
+import { Button } from '@octap/shared/components';
+import {
+  hasRequestFilters,
+  NO_REQUEST_FILTERS,
+  useRequestLogSummary,
+  type RequestLogFilters,
+} from '@octap/shared/request-log';
+import { Segmented } from '@/components/shared/Controls';
+import { Card, EmptyState, PageHeader } from '@/components/shared/Display';
+import { Loader } from '@/components/shared/Loader';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { organizationPath } from '@/app/organization/utils';
+import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
+import { Calls } from './components/Calls';
+import { CallPanel } from './components/CallPanel';
+import { Filters } from './components/Filters';
+import { LogError } from './components/LogError';
+import { Overview, Totals } from './components/Overview';
+import { PERIODS, periodOf, type PeriodValue } from './domain/requestLog';
+import { useRequestLogSource } from './hooks/useRequestLogSource';
+
+/**
+ * The organization's API calls (OCT-344 part 2, on Core's OCT-298): what its servers asked OctaP,
+ * how it answered and how fast, to find an integration in trouble. For the Owner and Developers.
+ * Keys show by name and prefix only. Calls are kept 30 days.
+ */
+export default function RequestLogPage() {
+  const { slug } = useOrganization();
+  const source = useRequestLogSource();
+  const keys = useApiKeys();
+  const [choice, setChoice] = useState<{ value: PeriodValue; period: ReturnType<typeof periodOf> }>(
+    () => ({ value: '24h', period: periodOf('24h') }),
+  );
+  const [filters, setFilters] = useState<RequestLogFilters>(NO_REQUEST_FILTERS);
+  const [opened, setOpened] = useState<string | null>(null);
+  const scope = { period: choice.period, filters };
+  const summary = useRequestLogSummary(source, scope);
+  const pick = (value: PeriodValue) => setChoice({ value, period: periodOf(value) });
+
+  // No key has ever been issued, so there is nothing to log yet.
+  const noKeys = keys.data?.length === 0;
+
+  return (
+    <>
+      <PageHeader
+        title="Request log"
+        description="Every call your servers made to OctaP's API, how it answered and how fast. Calls are kept 30 days."
+        actions={
+          !noKeys && (
+            <>
+              <Segmented
+                size="md"
+                value={choice.value}
+                onValueChange={pick}
+                options={PERIODS.map(({ value, label }) => ({ value, label }))}
+              />
+              <Button
+                className="btn-ghost btn-square"
+                aria-label="Read the latest calls"
+                title="Read the latest calls"
+                loading={summary.isFetching}
+                onClick={() => pick(choice.value)}
+              >
+                <ArrowClockwise size={18} aria-hidden />
+              </Button>
+            </>
+          )
+        }
+      />
+
+      {noKeys ? (
+        <Card className="animate-reveal">
+          <EmptyState
+            icon={Activity}
+            title="No API calls yet"
+            description="Calls show here once your server uses an API key. Create one to connect it to OctaP."
+            action={
+              <Link className="btn btn-primary btn-sm" to={organizationPath(slug, 'api-keys')}>
+                Go to API keys
+              </Link>
+            }
+          />
+        </Card>
+      ) : (
+        <div className="animate-reveal flex flex-col gap-4">
+          <Filters value={filters} keys={keys.data ?? []} onChange={setFilters} />
+          {summary.error ? (
+            <LogError
+              error={summary.error}
+              what="the request log"
+              onRetry={() => void summary.refetch()}
+            />
+          ) : !summary.data || summary.isPlaceholderData ? (
+            <Loader variant="loading2" size="lg" block className="min-h-64" />
+          ) : (
+            <>
+              <Totals totals={summary.data.totals} />
+              {summary.data.totals.requests === 0 && !hasRequestFilters(filters) ? (
+                <Card>
+                  <EmptyState
+                    icon={Activity}
+                    title="No calls in this period"
+                    description="Pick a longer period, or watch calls arrive live below."
+                  />
+                </Card>
+              ) : (
+                <Overview source={source} scope={scope} summary={summary.data} onOpen={setOpened} />
+              )}
+            </>
+          )}
+          <Calls source={source} scope={scope} onOpen={setOpened} />
+        </div>
+      )}
+
+      <CallPanel source={source} requestId={opened} onClose={() => setOpened(null)} />
+    </>
+  );
+}

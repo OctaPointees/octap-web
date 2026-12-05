@@ -20,7 +20,7 @@ export const FOCUSES: Record<Focus, { label: string; description: string; icon: 
   developer: {
     label: 'Developer',
     description:
-      'Insights, API keys, webhooks, members, membership, transactions, vouchers, campaigns, settings and billing',
+      'Insights, API keys, webhooks, request log, members, membership, transactions, vouchers, campaigns, settings and billing',
     icon: Code,
   },
 };
@@ -46,6 +46,7 @@ export const FOCUS_PAGES: Record<Focus, Array<OrganizationPage | ''>> = {
     'insights',
     'api-keys',
     'webhooks',
+    'request-log',
     'members',
     'membership',
     'transactions',

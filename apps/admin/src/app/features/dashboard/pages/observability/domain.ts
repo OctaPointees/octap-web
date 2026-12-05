@@ -6,13 +6,10 @@
 import type {
   AuditActorRef,
   AuditActorType,
-  LatencyPercentiles,
   ProgramCirculation,
   ProgramEngagement,
-  RequestLogCategory,
   VoucherPerformance,
 } from '@octap/internal-sdk';
-import { OctapError } from '@octap/internal-sdk';
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
@@ -150,17 +147,6 @@ export const fmtPeriod = ({ from, to }: Period) =>
 
 /** "12%", or a dash when there is nothing to compare with. */
 export const fmtShare = (value: number | null) => (value === null ? '—' : `${value}%`);
-
-/** Core's error rate is a fraction: 0.0123 is "1.2%", 0.05 is "5%". */
-export const fmtRate = (rate: number) => `${Number((rate * 100).toFixed(rate >= 0.1 ? 0 : 1))}%`;
-
-export const fmtLatency = (ms: number | null) =>
-  ms === null ? '—' : ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`;
-
-/** "p50 42 ms · p95 180 ms". */
-export const fmtPercentiles = ({ p50, p95 }: LatencyPercentiles) =>
-  `p50 ${fmtLatency(p50)} · p95 ${fmtLatency(p95)}`;
-
 /** A share as a whole percent, or null when there is nothing to divide by. */
 export function share(part: number, whole: number): number | null {
   return whole > 0 ? Math.round((part / whole) * 100) : null;
@@ -296,63 +282,20 @@ function changeValue(value: unknown): string {
   return JSON.stringify(value);
 }
 
-/* -------------------------------------------------------------- Request log */
+/* ----------------------------------------------- Request log and errors */
 
-export const CATEGORY_LABELS: Record<RequestLogCategory, string> = {
-  credits: 'Points',
-  vouchers: 'Vouchers',
-  organizations: 'Organizations',
-  'refund-policy': 'Refund policy',
-  webhooks: 'Webhooks',
-  other: 'Other',
-};
-
-export const STATUS_FILTERS = [
-  { value: '', label: 'Every status' },
-  { value: 'succeeded', label: 'Succeeded' },
-  { value: 'failed', label: 'Failed' },
-  { value: '4xx', label: '4xx' },
-  { value: '5xx', label: '5xx' },
-] as const;
-
-export const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const;
-
-export const statusTone = (status: number) =>
-  status >= 500 ? 'badge-error' : status >= 400 ? 'badge-warning' : 'badge-success';
-
-/** At or above this error rate an organization or key is worth a look. */
-export const ERROR_RATE_WATCH = 0.05;
-
-/** The filters a request-log view shares between its list, summary, chart and errors. */
-export interface RequestLogFilters {
-  status: string;
-  method: string;
-  route: string;
-  category: RequestLogCategory | '';
-}
-
-export const NO_REQUEST_FILTERS: RequestLogFilters = {
-  status: '',
-  method: '',
-  route: '',
-  category: '',
-};
-
-/** The filters as Core takes them: empty ones left out. */
-export function requestLogParams(filters: RequestLogFilters) {
-  return {
-    ...(filters.status ? { status: filters.status } : {}),
-    ...(filters.method ? { method: filters.method } : {}),
-    ...(filters.route.trim() ? { route: filters.route.trim() } : {}),
-    ...(filters.category ? { category: filters.category } : {}),
-  };
-}
-
-/* ------------------------------------------------------------------- Errors */
-
-/** Core refused the read: the account is no longer a System Admin. */
-export const isForbidden = (error: unknown) =>
-  error instanceof OctapError && (error.status === 401 || error.status === 403);
-
-/** Core doesn't know the id: a removed organization, or a request past its 30 days. */
-export const isNotFound = (error: unknown) => error instanceof OctapError && error.status === 404;
+// Shared with the console's request log.
+export {
+  CATEGORY_LABELS,
+  ERROR_RATE_WATCH,
+  fmtLatency,
+  fmtPercentiles,
+  fmtRate,
+  isForbidden,
+  isNotFound,
+  METHODS,
+  NO_REQUEST_FILTERS,
+  STATUS_FILTERS,
+  statusTone,
+  type RequestLogFilters,
+} from '@octap/shared/request-log';
