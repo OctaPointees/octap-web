@@ -32,7 +32,12 @@ export interface RewardFilters {
   closesFrom: string | null;
   /** Claims close on or before this day (`yyyy-mm-dd`). */
   closesTo: string | null;
+  /** Campaign IDs, and `NO_CAMPAIGN` for vouchers in none. */
+  campaigns: string[];
 }
+
+/** The campaign filter's value for vouchers that belong to no campaign. */
+export const NO_CAMPAIGN = 'none';
 
 export type FilterKey = keyof RewardFilters;
 
@@ -43,6 +48,7 @@ export const NO_FILTERS: RewardFilters = {
   claimed: null,
   closesFrom: null,
   closesTo: null,
+  campaigns: [],
 };
 
 /* ------------------------------------------------------------------ URL */
@@ -54,6 +60,7 @@ const PARAM = {
   claimed: 'claimed',
   closesFrom: 'closesFrom',
   closesTo: 'closesTo',
+  campaigns: 'campaign',
 } as const satisfies Record<FilterKey, string>;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -73,6 +80,11 @@ function readRange(value: string | null): Range | null {
 
 const readDay = (value: string | null) => (value && DAY.test(value) ? value : null);
 
+/** Campaign IDs aren't known until the campaigns load, so any well-formed one is kept. */
+const readIds = (value: string | null) => [
+  ...new Set(value?.split(',').filter((id) => /^[\w-]{1,64}$/.test(id)) ?? []),
+];
+
 /** The filters in a URL. Anything unknown or malformed is ignored, never an error. */
 export function readFilters(params: URLSearchParams): RewardFilters {
   return {
@@ -85,6 +97,7 @@ export function readFilters(params: URLSearchParams): RewardFilters {
     claimed: readRange(params.get(PARAM.claimed)),
     closesFrom: readDay(params.get(PARAM.closesFrom)),
     closesTo: readDay(params.get(PARAM.closesTo)),
+    campaigns: readIds(params.get(PARAM.campaigns)),
   };
 }
 
@@ -99,6 +112,7 @@ export function writeFilters(params: URLSearchParams, filters: RewardFilters) {
   set('claimed', filters.claimed && filters.claimed.join('-'));
   set('closesFrom', filters.closesFrom);
   set('closesTo', filters.closesTo);
+  set('campaigns', filters.campaigns.join(','));
   return next;
 }
 
@@ -128,6 +142,8 @@ export function matchesFilters(reward: Reward, filters: RewardFilters, now = Dat
     if (!wanted.some((option) => (option.stages as readonly Stage[]).includes(stage))) return false;
   }
   if (filters.kinds.length && !filters.kinds.includes(kindOf(reward))) return false;
+  if (filters.campaigns.length && !filters.campaigns.includes(reward.campaignId ?? NO_CAMPAIGN))
+    return false;
   if (!inRange(reward.pointsCost, filters.points)) return false;
   if (!inRange(reward.claimedCount, filters.claimed)) return false;
   if (filters.closesFrom || filters.closesTo) {
@@ -158,8 +174,14 @@ function listLabel(labels: string[]) {
 
 const dayLabel = (day: string) => fmtDate(`${day}T00:00:00`);
 
-/** The active filters as chips, in the order the panel shows them. */
-export function filterChips(filters: RewardFilters): FilterChip[] {
+/**
+ * The active filters as chips, in the order the panel shows them. `campaignName` names a campaign
+ * by its ID; until the campaigns load it may not know one.
+ */
+export function filterChips(
+  filters: RewardFilters,
+  campaignName: (id: string) => string | undefined = () => undefined,
+): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filters.status.length)
     chips.push({
@@ -176,6 +198,16 @@ export function filterChips(filters: RewardFilters): FilterChip[] {
       id: 'kinds',
       keys: ['kinds'],
       label: listLabel(filters.kinds.map((kind) => KINDS[kind].label)),
+    });
+  if (filters.campaigns.length)
+    chips.push({
+      id: 'campaigns',
+      keys: ['campaigns'],
+      label: listLabel(
+        filters.campaigns.map((id) =>
+          id === NO_CAMPAIGN ? 'No campaign' : (campaignName(id) ?? 'A campaign'),
+        ),
+      ),
     });
   if (filters.points)
     chips.push({

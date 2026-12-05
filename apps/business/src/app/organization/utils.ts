@@ -32,6 +32,10 @@ export const chatPath = (slug: string, chatId?: string | null) =>
 export const memberPath = (slug: string, memberId: string) =>
   `${organizationPath(slug, 'members')}?open=${encodeURIComponent(memberId)}`;
 
+/** The Vouchers page filtered to one campaign's vouchers. */
+export const campaignVouchersPath = (slug: string, campaignId: string) =>
+  `${organizationPath(slug, 'vouchers')}?campaign=${encodeURIComponent(campaignId)}`;
+
 /** A voucher's panel, opened over the Vouchers page. */
 export const voucherPath = (slug: string, voucherId: string) =>
   `${organizationPath(slug, 'vouchers')}?open=${encodeURIComponent(voucherId)}`;

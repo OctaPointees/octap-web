@@ -15,6 +15,8 @@ import { useAuth } from '@octap/shared/authentication';
 import { Button, createColumnHelper, notify, Table, useRowFlash } from '@octap/shared/components';
 import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
+import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
+import { useFocus } from '@/app/workspace/focus';
 import { ExportButton } from '@/app/exports/ExportControls';
 import { cn } from '@/utils/cn';
 import { fmtDate } from '@/utils/format';
@@ -51,11 +53,13 @@ import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 
 type View = 'cards' | 'table';
 const viewKey = 'octap.business.rewardsView';
-const savedView = (): View => {
+/** The view picked in this browser, if any. */
+const savedView = (): View | null => {
   try {
-    return localStorage.getItem(viewKey) === 'table' ? 'table' : 'cards';
+    const saved = localStorage.getItem(viewKey);
+    return saved === 'table' || saved === 'cards' ? saved : null;
   } catch {
-    return 'cards';
+    return null;
   }
 };
 
@@ -71,7 +75,13 @@ export default function RewardsPage() {
   const permissionsOf = useRewardPermissions();
   const people = usePeople();
   const { filters, setFilters, clear: clearFilters } = useRewardFilters();
-  const [view, setView] = useState<View>(savedView);
+  // Until someone picks a view, the Developer focus gets the table and the Business focus cards.
+  const focus = useFocus();
+  const [picked, setView] = useState<View | null>(savedView);
+  const view: View = picked ?? (focus === 'developer' ? 'table' : 'cards');
+  // Archived campaigns too, so a voucher in one is still named.
+  const campaigns = useCampaigns(true);
+  const campaignName = (id: string) => campaigns.data?.find((item) => item.id === id)?.name;
   const { flashRow, isFlashing } = useRowFlash();
   // The tint shows the result. If the filters hide that reward, a toast says it instead.
   const report: RewardReport = (saved, message) => {
@@ -150,7 +160,7 @@ export default function RewardsPage() {
   };
 
   const rewards = list.data?.filter((reward) => matchesFilters(reward, filters));
-  const chips = filterChips(filters);
+  const chips = filterChips(filters, campaignName);
   const filtered = chips.length > 0;
   useTellAssistant(chips.map(({ label }) => label).join(', ') || null);
 
@@ -333,6 +343,7 @@ export default function RewardsPage() {
         filters={filters}
         onChange={setFilters}
         onClear={clearFilters}
+        campaignName={campaignName}
         end={
           <div role="radiogroup" aria-label="Display" className="join">
             {(
