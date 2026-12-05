@@ -73,6 +73,7 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
         busy={publish.isPending}
         savedAt={savedAt}
         submitLabel="Review and publish"
+        note="Applies to vouchers activated from now on. Live vouchers keep their terms."
         onCancel={() => {
           setDraft(toRefundDraft(base));
           setShowErrors(false);
@@ -92,8 +93,13 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
         )}
         <p className="flex items-start gap-2 text-sm opacity-70">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          These rules decide what your integration can refund through the API. Vouchers keep the
-          version they were activated with.
+          <span>
+            Refunds aren't made in the console. When an order is cancelled, your server refunds it
+            with a <code className="font-mono text-xs">write</code> API key (
+            <code className="font-mono text-xs">POST /v1/credits/transactions/:id/reverse</code>),
+            and these rules decide what it can refund. A refund always returns the points the
+            customer paid. Each voucher keeps the version it was activated with.
+          </span>
         </p>
 
         <div className="flex flex-col gap-4">
@@ -121,7 +127,7 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
           />
           <Switch
             label="Already used"
-            description="For putting right a benefit delivered incorrectly. The voucher stays used."
+            description="An exception, for putting right a benefit delivered incorrectly. Returns the points; the voucher stays used and never returns to stock."
             checked={draft.allowRedeemed}
             onCheckedChange={(allowRedeemed) => set({ allowRedeemed })}
           />

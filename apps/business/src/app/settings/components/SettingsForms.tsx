@@ -28,6 +28,7 @@ export function SettingsForm({
   error,
   readOnly = false,
   locked,
+  note,
   children,
 }: {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
@@ -41,6 +42,8 @@ export function SettingsForm({
   readOnly?: boolean;
   /** A feature the license lacks: the submit button is locked, and says why. */
   locked?: LicenseFeature;
+  /** What saving does, beside the buttons. An error takes its place. */
+  note?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -51,10 +54,12 @@ export function SettingsForm({
       <div className="flex flex-col gap-5 p-5">{children}</div>
       {!readOnly && (
         <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-base-300 px-5 py-3">
-          {error && (
+          {error ? (
             <p role="alert" className="mr-auto text-sm text-error">
               {error}
             </p>
+          ) : (
+            note && <p className="mr-auto text-sm opacity-70">{note}</p>
           )}
           <button
             type="button"
