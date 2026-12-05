@@ -50,9 +50,16 @@ export function voucherOf(card: AssistantConfirmation, answer: unknown): string 
 export type ConfirmOutcome =
   | { kind: 'done'; answer: unknown }
   | { kind: 'signed-out' }
-  /** Not sent, or no answer: the card stays pending, and pressing Confirm again is safe. */
+  /**
+   * No answer (the network): the card stays pending. Pressing again makes the change if the request
+   * never reached Core, or gets Core's first answer if it was made; otherwise it is `unknown`.
+   */
   | { kind: 'retry'; message: string }
-  | { kind: 'expired' | 'failed'; message: string };
+  | { kind: 'expired' | 'failed' | 'unknown'; message: string };
+
+/** What the card says when the change may have been made: never "nothing was changed". */
+export const MAY_HAVE_BEEN_MADE =
+  'OctaP may have made this change. Check Vouchers before asking again.';
 
 /**
  * Core's 409 for a confirmation already used or expired ("This change was already made, or its
@@ -61,10 +68,26 @@ export type ConfirmOutcome =
  */
 const USED_UP = /already made|confirmation expired/i;
 
-/** What a refused Confirm means for the card. Core's message is shown when it says what to do. */
-export function outcomeOf(status: number, message: string | undefined): ConfirmOutcome {
+/**
+ * What a refused Confirm means for the card. Core's message is shown when it says what to do. `sent`: an
+ * earlier press of this card may have reached Core.
+ *
+ * Core keeps a change's answer only when it was made; after a 5xx the change stays used, as it may have
+ * been made, and no answer is kept. So a 5xx, or "already made" after a press that may have reached Core,
+ * means the change may exist: `unknown`, never "expired, nothing changed", or the user prepares it twice.
+ */
+export function outcomeOf(
+  status: number,
+  message: string | undefined,
+  sent = false,
+): ConfirmOutcome {
   if (status === 401) return { kind: 'signed-out' };
-  if (status === 409 && message && !USED_UP.test(message)) return { kind: 'failed', message };
+  if (status >= 500) return { kind: 'unknown', message: MAY_HAVE_BEEN_MADE };
+  // The route refused the change itself (a code taken, a voucher gone): its reason; Core kept it pending.
+  if ((status === 409 || status === 404) && message && !USED_UP.test(message))
+    return { kind: 'failed', message };
+  if (sent && (status === 409 || status === 404))
+    return { kind: 'unknown', message: MAY_HAVE_BEEN_MADE };
   if (status === 409 || status === 404)
     return {
       kind: 'expired',
@@ -74,11 +97,6 @@ export function outcomeOf(status: number, message: string | undefined): ConfirmO
     return { kind: 'failed', message: message ?? 'Not in your plan. See Plan & Billing.' };
   if (status === 403 || status === 400 || status === 422)
     return { kind: 'failed', message: message ?? "You can't make this change." };
-  if (status >= 500)
-    return {
-      kind: 'retry',
-      message: 'OctaP could not make the change just now. Press Confirm again.',
-    };
   return { kind: 'failed', message: 'The change could not be made. Ask the assistant again.' };
 }
 
@@ -112,7 +130,8 @@ export async function confirmChange({
       signal,
     });
   } catch {
-    // Maybe made, maybe not: Core answers a retry with the first result, so trying again is safe.
+    // Maybe sent, maybe not: pressing again makes it if it never reached Core, or gets the first answer if
+    // it was made. The card remembers it was sent, so a later "already made" reads as maybe made.
     return {
       kind: 'retry',
       message: 'No answer from OctaP. Check your connection and press Confirm again.',
@@ -121,7 +140,11 @@ export async function confirmChange({
   const answer: unknown = await response.json().catch(() => null);
   if (response.ok) return { kind: 'done', answer };
   const message = (answer as { message?: unknown } | null)?.message;
-  return outcomeOf(response.status, typeof message === 'string' && message ? message : undefined);
+  return outcomeOf(
+    response.status,
+    typeof message === 'string' && message ? message : undefined,
+    card.sent === true,
+  );
 }
 
 /**
