@@ -54,9 +54,17 @@ export type ConfirmOutcome =
   | { kind: 'retry'; message: string }
   | { kind: 'expired' | 'failed'; message: string };
 
+/**
+ * Core's 409 for a confirmation already used or expired ("This change was already made, or its
+ * confirmation expired"), as opposed to the route refusing the change itself (a code already taken, a
+ * voucher changed since), which Core answers with its own reason and keeps the change pending.
+ */
+const USED_UP = /already made|confirmation expired/i;
+
 /** What a refused Confirm means for the card. Core's message is shown when it says what to do. */
 export function outcomeOf(status: number, message: string | undefined): ConfirmOutcome {
   if (status === 401) return { kind: 'signed-out' };
+  if (status === 409 && message && !USED_UP.test(message)) return { kind: 'failed', message };
   if (status === 409 || status === 404)
     return {
       kind: 'expired',
