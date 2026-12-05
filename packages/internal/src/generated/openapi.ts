@@ -233,6 +233,20 @@ export interface ConsoleApiCredentialsRevokeResponse {
   revoked: boolean;
 }
 
+export interface ConsoleAssistantCancelConfirmationResponse {
+  confirmationId: string;
+  cancelled: boolean;
+}
+
+export interface ConsoleAssistantConfirmationResponse {
+  confirmationId: string;
+  method: 'DELETE' | 'PATCH' | 'POST' | 'PUT';
+  path: string;
+  body: Record_string_unknown;
+  summary: string;
+  expiresAt: string;
+}
+
 export interface ConsoleAssistantMessageInput {
   message: string;
   history?: Array<AssistantTurn>;
@@ -2634,6 +2648,7 @@ export interface RewardsClaimVoucherResponse {
   transactionBytes?: null | string;
   claimedAt: string;
   expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
 }
 
 export interface RewardsCreateVoucherInput {
@@ -2677,6 +2692,7 @@ export interface RewardsGetClaimResponse {
   transactionBytes?: null | string;
   claimedAt: string;
   expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
 }
 
 export interface RewardsGetRefundPolicyHistoryParams {
@@ -2726,6 +2742,7 @@ export interface RewardsGrantVoucherResponse {
   transactionBytes?: null | string;
   claimedAt: string;
   expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
 }
 
 export type RewardsListMemberVouchersResponse = Array<VoucherOwnershipDto>;
@@ -2736,6 +2753,28 @@ export type RewardsPrepareVoucherUseInput = PrepareVoucherUseRequest | PrepareVo
 
 export type RewardsPrepareVoucherUseResponse =
   PrepareVoucherUsesResponse | PrepareVoucherUseResponse;
+
+export interface RewardsReissueVoucherInput {
+  idempotencyKey: string;
+  reason: string;
+}
+
+export interface RewardsReissueVoucherResponse {
+  refundPolicy?: VoucherRefundPolicySnapshot;
+  voucherOwnershipId: string;
+  voucherId: string;
+  organizationEndUserId: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  pointsDeducted: number;
+  pointsCost?: number;
+  transactionId?: null | string;
+  digest?: null | string;
+  transactionBytes?: null | string;
+  claimedAt: string;
+  expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
+}
 
 export interface RewardsUpdateVoucherInput {
   code?: string;
@@ -4001,6 +4040,7 @@ export interface VoucherOwnershipDto {
   claimedAt: string;
   redeemedAt?: null | string;
   expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
   voucher?: VoucherDto;
 }
 
