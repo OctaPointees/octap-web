@@ -1,168 +1,194 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, DotsThree, Info, Minus, X } from 'phosphor-react';
+import { format } from 'date-fns';
+import { CheckCircle, DotsThree, Eye, Info, Prohibit, XCircle } from 'phosphor-react';
 
 import { useAuth } from '@octap/shared/authentication';
-
-import type { ChangeRequest } from '../types';
-import {
-  BURN_WINDOW_DAYS,
-  capUsage,
-  currentTerms,
-  isProgramRequestType,
-  percentFromBps,
-  programTerms,
-  salesForPoints,
-} from '../program';
-
-const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
-
-/**
- * What the proposed budget and cap mean in member purchases at the program's earn rate, the same
- * lines the Owner saw when choosing them (core #153).
- */
-function salesLines(
-  type: string,
-  payload: unknown,
-  programBps: number | null,
-): { label: string; value: string }[] {
-  const value = (payload ?? {}) as Record<string, unknown>;
-  const bps = type === 'PROVISION_PROGRAM' ? value.earnBps : programBps;
-  if (typeof bps !== 'number' || bps <= 0) return [];
-  const line = (label: string, key: string) => {
-    const points = value[key];
-    if (typeof points !== 'number') return null;
-    return {
-      label,
-      value: `≈ ${vnd.format(salesForPoints(points, bps)!)} of member purchases at ${percentFromBps(bps)}`,
-    };
-  };
-  return [line('Budget', 'totalBudget'), line('Budget cap', 'budgetCap')].filter(
-    (row): row is { label: string; value: string } => row !== null,
-  );
-}
-import { usePartnerBudget } from '../../partners/usePartnerBudget';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 
-/**
- * The Owner's proposed terms against what the organization has now, with its budget, so the System
- * Admin reviews a change rather than a bare number.
- */
-function ProgramReview({ request }: { request: ChangeRequest }) {
+import type { ChangeRequest } from '../types';
+import {
+  payloadJson,
+  reviewLayout,
+  type ReviewLayout,
+  type ReviewValue,
+  type Tone,
+} from '../review';
+import { BURN_WINDOW_DAYS } from '../program';
+import { usePartnerBudget } from '../../partners/usePartnerBudget';
+
+type Decision = 'APPROVE' | 'REJECT';
+
+/** How a settled request ended, for the dialog that only shows it. */
+function Outcome({ request }: { request: ChangeRequest }) {
+  const when = request.reviewedAt ?? request.updatedAt;
+  const on = format(when, "d MMM yyyy 'at' HH:mm");
+  const outcome =
+    request.status === 'APPROVED'
+      ? {
+          icon: CheckCircle,
+          tone: 'border-success/30 bg-success/5 text-success',
+          title: 'Approved',
+          detail: request.reviewerEmail
+            ? `By ${request.reviewerEmail} on ${on}`
+            : `Applied on ${on}, with no review needed`,
+        }
+      : request.status === 'REJECTED'
+        ? {
+            icon: XCircle,
+            tone: 'border-error/30 bg-error/5 text-error',
+            title: 'Rejected',
+            detail: `By ${request.reviewerEmail ?? 'a System Admin'} on ${on}`,
+          }
+        : {
+            icon: Prohibit,
+            tone: 'border-base-300 bg-base-200/50 text-base-content/70',
+            title: 'Cancelled',
+            detail: `Withdrawn by the requester on ${on}`,
+          };
+  const OutcomeIcon = outcome.icon;
+  return (
+    <div
+      role="status"
+      className={cn('flex items-center gap-3 rounded-box border px-4 py-3', outcome.tone)}
+    >
+      <OutcomeIcon size={22} aria-hidden className="shrink-0" />
+      <div className="min-w-0">
+        <div className="font-semibold">{outcome.title}</div>
+        <div className="text-sm text-base-content/70">{outcome.detail}</div>
+      </div>
+    </div>
+  );
+}
+
+const TAG_TONES: Record<Tone, string> = {
+  primary: 'badge-primary badge-soft',
+  info: 'badge-info badge-soft',
+  success: 'badge-success badge-soft',
+  warning: 'badge-warning badge-outline bg-warning/5',
+  error: 'badge-error badge-soft',
+  neutral: 'badge-ghost',
+};
+
+/** The organization the request is about, for its "now" values. */
+function useOrganization(organizationId: string | null, enabled: boolean) {
   const { api: client } = useAuth();
-  const organizationId = request.organizationId ?? '';
-  const organization = useQuery({
+  return useQuery({
     queryKey: ['partners', 'organization', organizationId],
     queryFn: async () => {
-      const result = await client.platform.detailOrganizations({ id: organizationId });
+      const result = await client.platform.detailOrganizations({ id: organizationId! });
       if (result.error) throw result.error;
       return result.data;
     },
-    enabled: Boolean(organizationId),
+    enabled: enabled && Boolean(organizationId),
     staleTime: 60_000,
   });
-  const program = organization.data?.program ?? null;
-  const budget = usePartnerBudget(organizationId, program?.status === 'ACTIVE');
-  const capChange = request.requestType === 'PROGRAM_CAP_CHANGE';
-  // A higher cap lets more top-ups skip review, so the reviewer sees how the budget is being used.
-  const earned = useQuery({
-    queryKey: ['partners', 'analytics', organizationId, BURN_WINDOW_DAYS],
-    queryFn: async () => {
-      const from = new Date(Date.now() - BURN_WINDOW_DAYS * 86_400_000).toISOString();
-      const result = await client.platform.organizationSummary({ organizationId, from });
-      if (result.error) throw result.error;
-      return result.data.circulation.earned;
-    },
-    enabled: capChange && Boolean(organizationId),
-    staleTime: 5 * 60_000,
-  });
-  const usage =
-    capChange && budget.data
-      ? capUsage(
-          budget.data,
-          earned.isError ? null : (earned.data ?? null),
-          typeof (request.payload as { budgetCap?: unknown } | null)?.budgetCap === 'number'
-            ? (request.payload as { budgetCap: number }).budgetCap
-            : null,
-        )
-      : null;
-  const now = currentTerms(program, budget.data ?? null);
-  const sales = salesLines(request.requestType, request.payload, program?.earnBps ?? null);
-  const terms = programTerms(request.requestType, request.payload);
-  const compare = terms.some((term) => now[term.label]);
+}
 
+function Value({ value }: { value: ReviewValue }) {
+  if (value.kind === 'status')
+    return (
+      <span className={cn('badge badge-sm font-semibold', TAG_TONES[value.tone])}>
+        {value.text}
+      </span>
+    );
   return (
-    <div className="mt-4 rounded-box border border-base-300 p-3 text-sm">
-      <table className="w-full">
-        {compare && (
-          <thead>
-            <tr className="text-left text-xs opacity-60">
-              <th className="pb-1 font-normal">Term</th>
-              <th className="pb-1 font-normal">Now</th>
-              <th className="pb-1 text-right font-normal">Requested</th>
-            </tr>
-          </thead>
-        )}
-        <tbody>
-          {terms.map((term) => (
-            <tr key={term.label}>
-              <th scope="row" className="py-0.5 pr-3 text-left font-normal opacity-70">
-                {term.label}
-              </th>
-              {compare && (
-                <td className="py-0.5 pr-3 tabular-nums opacity-70">{now[term.label] ?? '-'}</td>
-              )}
-              <td className="py-0.5 text-right font-medium">{term.value}</td>
-            </tr>
+    <span
+      className={cn('text-right', {
+        'font-mono text-sm': value.kind === 'mono',
+        'font-semibold': value.kind === 'text' && !value.muted,
+        'text-base-content/60': value.kind === 'text' && value.muted,
+        'font-semibold text-primary': value.requested,
+      })}
+    >
+      {value.text}
+    </span>
+  );
+}
+
+/** The request's details, who asked and why, and what approving does. */
+function Summary({
+  request,
+  layout,
+  settled,
+}: {
+  request: ChangeRequest;
+  layout: ReviewLayout | null;
+  /** Decided already: "current" values are today's, not those at the time. */
+  settled: boolean;
+}) {
+  return (
+    <div className="flex flex-col gap-3 rounded-box border border-base-300 bg-base-200/50 p-4 text-sm">
+      {layout ? (
+        <dl className="flex flex-col gap-2">
+          {layout.rows.map((row) => (
+            <div key={row.label} className="flex items-baseline justify-between gap-4">
+              <dt className="shrink-0 text-base-content/70">{row.label}</dt>
+              <dd className="min-w-0 break-words">
+                <Value value={row.value} />
+              </dd>
+            </div>
           ))}
-        </tbody>
-      </table>
-      {sales.length > 0 && (
-        <ul className="mt-2 space-y-0.5 text-xs opacity-70">
-          {sales.map((row) => (
-            <li key={row.label}>
-              {row.label}: {row.value}
-            </li>
-          ))}
-        </ul>
-      )}
-      {capChange && (
-        <div className="mt-3 border-t border-base-300 pt-2">
-          <p className="mb-1 text-xs font-medium opacity-70">Budget usage</p>
-          {usage && (!earned.isPending || earned.isError) ? (
-            <table className="w-full">
-              <tbody>
-                {usage.map((row) => (
-                  <tr key={row.label}>
-                    <th scope="row" className="py-0.5 pr-3 text-left font-normal opacity-70">
-                      {row.label}
-                    </th>
-                    <td className="py-0.5 text-right tabular-nums">{row.value}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <p className="text-xs opacity-60">
-              {budget.isError ? 'The budget could not be read.' : 'Loading the budget...'}
-            </p>
-          )}
+        </dl>
+      ) : (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs text-base-content/60">Request details</span>
+          <pre className="max-h-64 overflow-auto rounded-field border border-base-300 bg-base-100 p-3 font-mono text-xs">
+            {payloadJson(request)}
+          </pre>
         </div>
       )}
-      {!program && request.requestType === 'PROVISION_PROGRAM' && (
-        <p className="mt-2 text-xs opacity-60">The organization has no program yet.</p>
-      )}
-      <p className="mt-2 border-t border-base-300 pt-2 text-xs opacity-75">
-        Proposed by {request.requesterEmail}
-        {request.reason && <>: &ldquo;{request.reason}&rdquo;</>}
-      </p>
-      <p className="mt-2 text-xs opacity-60">
-        {capChange
-          ? 'Approving raises the cap at once. Top-ups up to it then apply without review.'
-          : 'Approving queues it on the blockchain. A failure there is reported back to the Owner.'}
-      </p>
+      <div className="flex flex-col gap-1 border-t border-base-300 pt-3">
+        <p>
+          Proposed by{' '}
+          <span className="font-mono text-base-content/80">{request.requesterEmail}</span>
+          {request.reason && <>: &ldquo;{request.reason}&rdquo;</>}
+        </p>
+        {layout && !settled && (
+          <p className={layout.effectWarning ? 'text-warning' : 'text-base-content/70'}>
+            {layout.effect}
+          </p>
+        )}
+        {layout && settled && (
+          <p className="text-xs text-base-content/60">
+            Current values are as of today, not when the request was decided.
+          </p>
+        )}
+      </div>
     </div>
+  );
+}
+
+function Choice({
+  decision,
+  chosen,
+  onChoose,
+}: {
+  decision: Decision;
+  chosen: boolean;
+  onChoose: () => void;
+}) {
+  const approve = decision === 'APPROVE';
+  const ChoiceIcon = approve ? CheckCircle : XCircle;
+  return (
+    <button
+      type="button"
+      aria-pressed={chosen}
+      onClick={onChoose}
+      className={cn(
+        'flex flex-1 cursor-pointer items-center justify-between rounded-box border px-4 py-3 font-semibold transition-colors',
+        approve ? 'text-success' : 'text-error',
+        chosen
+          ? approve
+            ? 'border-2 border-success bg-success/10'
+            : 'border-2 border-error bg-error/5'
+          : 'border-base-300 hover:bg-base-200/60',
+      )}
+    >
+      {approve ? 'Approve' : 'Reject'}
+      <ChoiceIcon size={20} aria-hidden />
+    </button>
   );
 }
 
@@ -171,16 +197,44 @@ export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
-  const [action, setAction] = useState<'APPROVE' | 'REJECT' | null>(null);
+  const [decision, setDecision] = useState<Decision | null>(null);
+  const pending = request.status === 'PENDING';
+
+  const organization = useOrganization(request.organizationId, isOpen);
+  const program = organization.data?.program ?? null;
+  const budget = usePartnerBudget(
+    request.organizationId ?? '',
+    isOpen && program?.status === 'ACTIVE',
+  );
+  // A higher cap lets more top-ups skip review, so the reviewer sees how fast points are earned.
+  const capChange = request.requestType === 'PROGRAM_CAP_CHANGE';
+  const earned = useQuery({
+    queryKey: ['partners', 'analytics', request.organizationId, BURN_WINDOW_DAYS],
+    queryFn: async () => {
+      const from = new Date(Date.now() - BURN_WINDOW_DAYS * 86_400_000).toISOString();
+      const result = await client.platform.organizationSummary({
+        organizationId: request.organizationId!,
+        from,
+      });
+      if (result.error) throw result.error;
+      return result.data.circulation.earned;
+    },
+    enabled: isOpen && capChange && Boolean(request.organizationId),
+    staleTime: 5 * 60_000,
+  });
+  const layout = reviewLayout(
+    request,
+    organization.data,
+    budget.data,
+    earned.isError ? null : earned.data,
+  );
 
   const reviewMutation = useMutation({
-    mutationFn: async (input: { action: 'APPROVE' | 'REJECT'; reason: string }) => {
-      if (!input.reason) {
-        throw new Error('Please enter a reason for this decision!');
-      }
+    mutationFn: async (input: { decision: Decision; reason: string }) => {
+      if (!input.reason) throw new Error('Please enter a reason for this decision.');
 
       const response =
-        input.action === 'APPROVE'
+        input.decision === 'APPROVE'
           ? await client.platform.approve({ id: request.id, body: { reason: input.reason } })
           : await client.platform.reject({ id: request.id, body: { reason: input.reason } });
 
@@ -190,7 +244,7 @@ export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
     onSuccess: async () => {
       setIsOpen(false);
       setMessage('');
-      setAction(null);
+      setDecision(null);
 
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['requests', 'change-requests'] }),
@@ -214,7 +268,12 @@ export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
     if (reviewMutation.isPending) return;
     setIsOpen(false);
     setMessage('');
-    setAction(null);
+    setDecision(null);
+    reviewMutation.reset();
+  };
+
+  const choose = (next: Decision) => {
+    setDecision(next);
     reviewMutation.reset();
   };
 
@@ -222,102 +281,144 @@ export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
     <>
       <Button
         type="button"
-        icon={DotsThree}
-        className="btn-sm btn-outline"
-        disabled={request.status !== 'PENDING'}
+        icon={pending ? DotsThree : Eye}
+        className={cn('btn-sm', pending ? 'btn-outline' : 'btn-ghost')}
         onClick={() => {
           reviewMutation.reset();
           setMessage('');
           setIsOpen(true);
         }}
       >
-        Actions
+        {pending ? 'Actions' : 'View'}
       </Button>
 
       <Modal
         open={isOpen}
         onOpenChange={(open) => !open && closeModal()}
-        title="Review change request"
+        size="lg"
+        // Half a wide window is too wide for a review: keep it at a readable width.
+        className="xl:w-2xl xl:max-w-2xl"
+        title={
+          <span className="flex flex-wrap items-center gap-2">
+            {pending ? 'Review change request' : 'Change request'}
+            {layout && (
+              <span className={cn('badge badge-sm font-semibold', TAG_TONES[layout.tag.tone])}>
+                {layout.tag.label}
+              </span>
+            )}
+          </span>
+        }
         description={
           <>
-            {request.requestType.replaceAll('_', ' ')}
-            {request.organizationName ? ` for ${request.organizationName}` : ''}. Add a message for
-            your decision.
+            {request.requestType}
+            {request.organizationName && (
+              <>
+                {' '}
+                for <span className="text-base-content">{request.organizationName}</span>
+              </>
+            )}
+            .{' '}
+            {pending
+              ? (layout?.hint ?? 'Add a message for your decision.')
+              : `Sent ${format(request.createdAt, 'd MMM yyyy')}.`}
           </>
         }
         footer={
-          <div className="flex w-full flex-col gap-2">
-            {action ? (
-              <Button
-                type="button"
-                className={cn('btn-soft', action === 'APPROVE' ? 'btn-success' : 'btn-error')}
-                disabled={reviewMutation.isPending}
-                icon={action === 'APPROVE' ? Check : X}
-                loading={reviewMutation.isPending}
-                onClick={() => {
-                  reviewMutation.mutate({ action, reason: message.trim() });
-                }}
-              >
-                Confirm {action.toLowerCase()}
-              </Button>
-            ) : (
-              <div className="alert alert-soft alert-warning justify-between">
-                Please select an option
-                <Info size="1.5em" />
-              </div>
-            )}
-
-            <Button
-              type="button"
-              className="btn-ghost"
-              disabled={reviewMutation.isPending}
-              onClick={closeModal}
-              icon={Minus}
-            >
-              Cancel
+          !pending ? (
+            <Button type="button" className="btn-ghost" onClick={closeModal}>
+              Close
             </Button>
-          </div>
-        }
-      >
-        <div aria-busy={reviewMutation.isPending}>
-          {isProgramRequestType(request.requestType) && <ProgramReview request={request} />}
-          <div className="mt-4 flex w-full flex-col gap-2">
-            <span className="font-medium">Request action</span>
-
-            <div className="flex *:flex-1 gap-2">
+          ) : (
+            <div className="flex w-full flex-wrap items-center justify-end gap-2">
+              <span
+                className={cn('mr-auto flex items-center gap-1.5 text-sm', {
+                  'text-warning': !decision,
+                  'text-success': decision === 'APPROVE',
+                  'text-error': decision === 'REJECT',
+                })}
+              >
+                {decision === 'APPROVE' ? (
+                  <>
+                    <CheckCircle size={16} aria-hidden />
+                    {layout?.approveNote ?? 'Applies on approval'}
+                  </>
+                ) : decision === 'REJECT' ? (
+                  <>
+                    <XCircle size={16} aria-hidden />
+                    Requester will be notified
+                  </>
+                ) : (
+                  <>
+                    <Info size={16} aria-hidden />
+                    Select an option to continue
+                  </>
+                )}
+              </span>
               <Button
                 type="button"
-                className={cn('btn-error', { 'btn-soft': action !== 'REJECT' })}
-                icon={X}
-                onClick={() => setAction('REJECT')}
+                className="btn-ghost"
+                disabled={reviewMutation.isPending}
+                onClick={closeModal}
               >
-                Reject
+                Cancel
               </Button>
               <Button
                 type="button"
-                className={cn('btn-success', { 'btn-soft': action !== 'APPROVE' })}
-                icon={Check}
-                onClick={() => setAction('APPROVE')}
+                className={cn({
+                  'btn-primary': decision === 'APPROVE',
+                  'btn-error': decision === 'REJECT',
+                })}
+                disabled={!decision}
+                loading={reviewMutation.isPending}
+                onClick={() =>
+                  decision && reviewMutation.mutate({ decision, reason: message.trim() })
+                }
               >
-                Approve
+                {decision === 'APPROVE'
+                  ? 'Approve request'
+                  : decision === 'REJECT'
+                    ? 'Reject request'
+                    : 'Confirm decision'}
               </Button>
             </div>
-          </div>
+          )
+        }
+      >
+        <div className="flex flex-col gap-4 py-1" aria-busy={reviewMutation.isPending}>
+          {!pending && <Outcome request={request} />}
+          <Summary request={request} layout={layout} settled={!pending} />
 
-          <label className="mt-4 flex w-full flex-col gap-2">
-            <span className="font-medium">Message / Reason</span>
-            <textarea
-              className="textarea textarea-bordered min-h-24 w-full block"
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              disabled={reviewMutation.isPending}
-              maxLength={1000}
-              placeholder="Explain the decision"
-            />
-          </label>
+          {pending && (
+            <>
+              <div role="group" aria-label="Decision" className="flex gap-3">
+                <Choice
+                  decision="REJECT"
+                  chosen={decision === 'REJECT'}
+                  onChoose={() => choose('REJECT')}
+                />
+                <Choice
+                  decision="APPROVE"
+                  chosen={decision === 'APPROVE'}
+                  onChoose={() => choose('APPROVE')}
+                />
+              </div>
+
+              <label className="flex w-full flex-col gap-2">
+                <span className="font-semibold">Message / Reason</span>
+                <textarea
+                  className="textarea block min-h-20 w-full"
+                  value={message}
+                  onChange={(event) => setMessage(event.target.value)}
+                  disabled={reviewMutation.isPending}
+                  maxLength={1000}
+                  placeholder="Explain the decision…"
+                />
+              </label>
+            </>
+          )}
 
           {reviewMutation.isError && (
-            <div className="alert alert-error mt-4" role="alert">
+            <div className="alert alert-error alert-soft" role="alert">
               {reviewMutation.error instanceof Error
                 ? reviewMutation.error.message
                 : 'Could not review this request. Please try again.'}

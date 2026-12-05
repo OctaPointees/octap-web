@@ -1,0 +1,439 @@
+{
+  "about": {
+    "what": "Everything the admin app can read about one partner organization, for designing its details page. Each section below is one call to Core, with sample data for the same made-up organization as in partners-list.json (Cà Phê Sáng Roastery). Every name, email, phone number and id is made up.",
+    "sections": {
+      "organization": "GET /v1/platform/organizations/{id}. The same fields as a row of the list. See partners-list.json for every field and state.",
+      "budget": "GET /v1/platform/organizations/{id}/budget. The points it can still issue. Only once a program exists.",
+      "license": "GET /v1/platform/organizations/{id}/license. The plan in force and this month's usage.",
+      "licenseHistory": "GET /v1/platform/organizations/{id}/license/history. Every license it ever had, month by month. RECORDED: opening it writes an entry into the organization's own audit log, so it should be behind a click, not loaded with the page.",
+      "analytics": "GET /v1/platform/organizations/{id}/analytics/summary?from&to. Points, members and vouchers over a period, with a daily trend.",
+      "requestLog": "GET /v1/platform/request-logs/summary?organizationId&from&to. Its API traffic over a period. RECORDED: the organization sees that OctaP looked (platform.request_log.read).",
+      "auditLog": "GET /v1/platform/organizations/{id}/audit-log?from&to&cursor. Who did what in it, newest first, paged. RECORDED (platform.audit_log.read).",
+      "members": "GET /v1/console/organizations/{id}/members?q&status&cursor. Its loyalty members (the shop's customers), paged. Personal data: show only what the page needs.",
+      "changeRequests": "GET /v1/platform/change-requests?organizationId. Its requests to OctaP. Same shape as requests-list.json.",
+      "application": "GET /v1/platform/organization-requests. The sign-up application, for an organization still PENDING_APPROVAL. Approve and Reject act on it."
+    },
+    "actions": {
+      "pendingApproval": "Approve or reject the application (reject needs a reason).",
+      "changeRequests": "Propose a change for the organization (rename, identity, suspend, reinstate, deactivate, transfer ownership), each with a reason. Program terms are never proposed by OctaP: only the Owner does that.",
+      "license": "Grant or renew a license for a number of months.",
+      "archived": "An ARCHIVED organization has no actions."
+    },
+    "notAvailable": [
+      "A list of the organization's API keys: there is none for OctaP. Their names and prefixes only appear in requestLog.byCredential, for keys that made calls in the period.",
+      "Its team (Owners and staff) with roles: the details call doesn't include it.",
+      "Payment history beyond licenses: transfers are listed in Billing, not per organization."
+    ],
+    "units": {
+      "earnBps": "Points per 10,000 of purchase: 500 means 5% of each purchase.",
+      "points": "Whole numbers of points (budget, cap, earned, redeemed).",
+      "errorRate": "A percent, 0–100.",
+      "latencyMs": "Milliseconds; null when there were no calls.",
+      "times": "ISO times, in UTC."
+    }
+  },
+
+  "organization": {
+    "id": "o-1001-aaaa-4bbb-8ccc-000000000001",
+    "name": "Cà Phê Sáng Roastery",
+    "slug": "ca-phe-sang",
+    "logoUrl": "https://images.example.com/logos/ca-phe-sang.png",
+    "status": "ACTIVE",
+    "organizationType": "COMPANY",
+    "legalName": "Công ty TNHH Cà Phê Sáng",
+    "taxId": "0109876543",
+    "representativeName": "Nguyễn Văn Minh",
+    "createdAt": "2026-03-14T08:00:00.000Z",
+    "programStatus": "ACTIVE",
+    "programControlId": "0x7d3f9a2c41b6e8d05f1a3c9e7b2d4f6081a3c5e7f9b1d3f5a7c9e1b3d5f7a9c1",
+    "program": {
+      "status": "ACTIVE",
+      "earnBps": 500,
+      "expiryDays": 365,
+      "initialBudget": 1000000,
+      "budgetCap": 2000000,
+      "policyVersion": 2
+    },
+    "provisioning": {
+      "tenantId": "o-1001-aaaa-4bbb-8ccc-000000000001",
+      "operationId": "op-5001-aaaa-4bbb-8ccc-000000005001",
+      "status": "SUBMITTED",
+      "errorMessage": null,
+      "updatedAt": "2026-03-20T09:41:00.000Z"
+    }
+  },
+
+  "budget": {
+    "_fields": {
+      "remaining": "Points it can still issue.",
+      "initialBudget": "What it started with.",
+      "capacity": "Everything it was ever funded with: the start plus every top-up.",
+      "budgetCap": "The most it may ever be funded with.",
+      "topUpHeadroom": "How much more it can top up before the cap (budgetCap − capacity).",
+      "warningThreshold": "80 or 95 once that much of the capacity is used, else null. Show a warning.",
+      "shards": "The budget is split across several on-chain pots; the remaining of each. Rarely needed on screen.",
+      "recentTopUps": "The latest top-ups. status is PENDING, PROCESSING, SUBMITTED (done), FAILED or UNKNOWN."
+    },
+    "organizationId": "o-1001-aaaa-4bbb-8ccc-000000000001",
+    "remaining": 284500,
+    "initialBudget": 1000000,
+    "capacity": 1500000,
+    "budgetCap": 2000000,
+    "topUpHeadroom": 500000,
+    "warningThreshold": 80,
+    "shards": [
+      { "shardId": "0x91ab…01", "remaining": 96000 },
+      { "shardId": "0x91ab…02", "remaining": 94500 },
+      { "shardId": "0x91ab…03", "remaining": 94000 }
+    ],
+    "recentTopUps": [
+      {
+        "operationId": "op-6001-aaaa-4bbb-8ccc-000000006001",
+        "amount": 500000,
+        "status": "SUBMITTED",
+        "createdAt": "2026-11-28T07:15:00.000Z"
+      },
+      {
+        "operationId": "op-6000-aaaa-4bbb-8ccc-000000006000",
+        "amount": 250000,
+        "status": "FAILED",
+        "createdAt": "2026-10-02T03:40:00.000Z"
+      }
+    ],
+    "observedAt": "2026-12-05T04:00:00.000Z"
+  },
+
+  "license": {
+    "_fields": {
+      "license": "The license in force, or null when it has none.",
+      "license.tier": "TRIAL, STARTER, GROWTH or ENTERPRISE.",
+      "license.source": "How it got it: TRIAL, PURCHASE, ADMIN (granted by OctaP) or MIGRATION.",
+      "license.state": "ACTIVE, GRACE (ended, still working for a few days) or EXPIRED.",
+      "license.daysLeft": "Days until endsAt; negative once past it.",
+      "license.entitlements.limits": "Each limit, or null for unlimited.",
+      "license.entitlements.features": "Any of: webhooks, mcp, assistant, sandbox, voucher.approval, voucher.batches, membership.levels.",
+      "usage": "This month's use of each limit, or null when nothing is recorded yet. Compare with the limits for a percent."
+    },
+    "organizationId": "o-1001-aaaa-4bbb-8ccc-000000000001",
+    "license": {
+      "id": "lic-7001-aaaa-4bbb-8ccc-000000007001",
+      "organizationId": "o-1001-aaaa-4bbb-8ccc-000000000001",
+      "planId": "plan-growth",
+      "tier": "GROWTH",
+      "planName": "Growth",
+      "entitlements": {
+        "features": ["webhooks", "mcp", "voucher.batches", "membership.levels"],
+        "limits": { "transactionsMonthly": 50000, "members": 20000, "apiKeys": 10, "teamMembers": null }
+      },
+      "source": "PURCHASE",
+      "startsAt": "2026-09-01T00:00:00.000Z",
+      "endsAt": "2026-12-31T23:59:59.000Z",
+      "graceEndsAt": "2027-01-07T23:59:59.000Z",
+      "state": "ACTIVE",
+      "daysLeft": 26
+    },
+    "usage": {
+      "periodStart": "2026-12-01T00:00:00.000Z",
+      "periodEnd": "2026-12-31T23:59:59.000Z",
+      "transactionsMonthly": 41250,
+      "members": 8320,
+      "apiKeys": 3,
+      "teamMembers": 6
+    }
+  },
+
+  "licenseHistory": {
+    "organizationId": "o-1001-aaaa-4bbb-8ccc-000000000001",
+    "licenses": [
+      {
+        "id": "lic-7001-aaaa-4bbb-8ccc-000000007001",
+        "planId": "plan-growth",
+        "tier": "GROWTH",
+        "planName": "Growth",
+        "source": "PURCHASE",
+        "entitlements": {
+          "features": ["webhooks", "mcp", "voucher.batches", "membership.levels"],
+          "limits": { "transactionsMonthly": 50000, "members": 20000, "apiKeys": 10, "teamMembers": null }
+        },
+        "startsAt": "2026-09-01T00:00:00.000Z",
+        "endsAt": "2026-12-31T23:59:59.000Z",
+        "state": "ACTIVE",
+        "replacedByLicenseId": null,
+        "months": [
+          {
+            "periodStart": "2026-11-01T00:00:00.000Z",
+            "periodEnd": "2026-11-30T23:59:59.000Z",
+            "transactions": 51200,
+            "warned80At": "2026-11-19T10:02:00.000Z",
+            "warned100At": "2026-11-28T16:40:00.000Z",
+            "refused": { "transactions": 1200, "resources": 0 },
+            "lastRefusedAt": "2026-11-30T21:15:00.000Z"
+          },
+          {
+            "periodStart": "2026-10-01T00:00:00.000Z",
+            "periodEnd": "2026-10-31T23:59:59.000Z",
+            "transactions": 38900,
+            "warned80At": null,
+            "warned100At": null,
+            "refused": { "transactions": 0, "resources": 0 },
+            "lastRefusedAt": null
+          }
+        ]
+      },
+      {
+        "id": "lic-7000-aaaa-4bbb-8ccc-000000007000",
+        "planId": "plan-trial",
+        "tier": "TRIAL",
+        "planName": "Trial",
+        "source": "TRIAL",
+        "entitlements": {
+          "features": ["sandbox"],
+          "limits": { "transactionsMonthly": 1000, "members": 500, "apiKeys": 2, "teamMembers": 3 }
+        },
+        "startsAt": "2026-03-20T00:00:00.000Z",
+        "endsAt": "2026-04-19T23:59:59.000Z",
+        "state": "EXPIRED",
+        "replacedByLicenseId": "lic-7001-aaaa-4bbb-8ccc-000000007001",
+        "months": [
+          {
+            "periodStart": "2026-04-01T00:00:00.000Z",
+            "periodEnd": "2026-04-30T23:59:59.000Z",
+            "transactions": 1000,
+            "warned80At": "2026-04-12T09:00:00.000Z",
+            "warned100At": "2026-04-17T14:30:00.000Z",
+            "refused": { "transactions": 85, "resources": 2 },
+            "lastRefusedAt": "2026-04-19T20:00:00.000Z"
+          }
+        ]
+      }
+    ]
+  },
+
+  "analytics": {
+    "from": "2026-11-05T00:00:00.000Z",
+    "to": "2026-12-05T00:00:00.000Z",
+    "circulation": { "earned": 142182, "redeemed": 108780, "reversed": 0, "net": 33402 },
+    "engagement": { "activeMembers": 2140, "enrolledMembers": 8320 },
+    "vouchers": { "claimed": 312, "redeemed": 209, "expiredUnused": 14 },
+    "dailyTrend": [
+      { "start": "2026-12-01T00:00:00.000Z", "earned": 5120, "redeemed": 3980 },
+      { "start": "2026-12-02T00:00:00.000Z", "earned": 4875, "redeemed": 4410 },
+      { "start": "2026-12-03T00:00:00.000Z", "earned": 6210, "redeemed": 3120 },
+      { "start": "2026-12-04T00:00:00.000Z", "earned": 5530, "redeemed": 5005 }
+    ]
+  },
+
+  "requestLog": {
+    "from": "2026-12-04T04:00:00.000Z",
+    "to": "2026-12-05T04:00:00.000Z",
+    "totals": {
+      "requests": 18420,
+      "succeeded": 18102,
+      "clientErrors": 290,
+      "serverErrors": 28,
+      "errorRate": 1.73,
+      "latencyMs": { "p50": 84, "p95": 310, "p99": 920 }
+    },
+    "byCategory": [
+      {
+        "category": "credits",
+        "requests": 15200,
+        "succeeded": 15010,
+        "clientErrors": 170,
+        "serverErrors": 20,
+        "errorRate": 1.25,
+        "latencyMs": { "p50": 80, "p95": 290, "p99": 880 }
+      },
+      {
+        "category": "vouchers",
+        "requests": 3220,
+        "succeeded": 3092,
+        "clientErrors": 120,
+        "serverErrors": 8,
+        "errorRate": 3.98,
+        "latencyMs": { "p50": 102, "p95": 410, "p99": 1100 }
+      }
+    ],
+    "byRoute": [
+      {
+        "method": "POST",
+        "route": "/v1/credits/earn",
+        "requests": 9800,
+        "succeeded": 9740,
+        "clientErrors": 50,
+        "serverErrors": 10,
+        "errorRate": 0.61,
+        "latencyMs": { "p50": 92, "p95": 330, "p99": 960 }
+      }
+    ],
+    "byCredential": [
+      {
+        "credential": { "id": "cred-1", "name": "POS – District 1", "keyPrefix": "octap_live_8f2a" },
+        "organizationId": "o-1001-aaaa-4bbb-8ccc-000000000001",
+        "organizationName": "Cà Phê Sáng Roastery",
+        "requests": 12010,
+        "succeeded": 11900,
+        "clientErrors": 100,
+        "serverErrors": 10,
+        "errorRate": 0.92,
+        "latencyMs": { "p50": 78, "p95": 280, "p99": 850 }
+      },
+      {
+        "credential": { "id": "cred-2", "name": "Mobile app", "keyPrefix": "octap_live_c41d" },
+        "organizationId": "o-1001-aaaa-4bbb-8ccc-000000000001",
+        "organizationName": "Cà Phê Sáng Roastery",
+        "requests": 6410,
+        "succeeded": 6202,
+        "clientErrors": 190,
+        "serverErrors": 18,
+        "errorRate": 3.24,
+        "latencyMs": { "p50": 95, "p95": 380, "p99": 1010 }
+      }
+    ],
+    "byOrganization": [
+      {
+        "organizationId": "o-1001-aaaa-4bbb-8ccc-000000000001",
+        "organizationName": "Cà Phê Sáng Roastery",
+        "requests": 18420,
+        "succeeded": 18102,
+        "clientErrors": 290,
+        "serverErrors": 28,
+        "errorRate": 1.73,
+        "latencyMs": { "p50": 84, "p95": 310, "p99": 920 }
+      }
+    ]
+  },
+
+  "auditLog": {
+    "_fields": {
+      "actor.type": "USER (a person, label is their email), CREDENTIAL (an API key, label is its name) or SYSTEM (OctaP itself).",
+      "action": "What happened, as a dotted code such as member.created or platform.audit_log.read. There are many; show it as text.",
+      "target": "What it happened to: a type and an id.",
+      "changes": "Before and after values, or null. Its shape depends on the action."
+    },
+    "nextCursor": "eyJvY2N1cnJlZEF0IjoiMjAyNi0xMi0wM1QwOTowMDowMC4wMDBaIn0",
+    "items": [
+      {
+        "id": "al-1",
+        "occurredAt": "2026-12-05T03:55:00.000Z",
+        "actor": { "type": "USER", "id": "u-9001-aaaa-4bbb-8ccc-000000009001", "label": "admin.one@example.com" },
+        "action": "platform.audit_log.read",
+        "target": { "type": "organization", "id": "o-1001-aaaa-4bbb-8ccc-000000000001" },
+        "requestId": "req-a1",
+        "changes": null
+      },
+      {
+        "id": "al-2",
+        "occurredAt": "2026-12-04T10:12:00.000Z",
+        "actor": { "type": "CREDENTIAL", "id": "cred-1", "label": "POS – District 1" },
+        "action": "voucher.redeemed",
+        "target": { "type": "voucher", "id": "v-3021" },
+        "requestId": "req-b7",
+        "changes": null
+      },
+      {
+        "id": "al-3",
+        "occurredAt": "2026-12-03T09:00:00.000Z",
+        "actor": { "type": "USER", "id": "u-0002-aaaa-4bbb-8ccc-000000000002", "label": "minh.nguyen@example.com" },
+        "action": "organization.profile.updated",
+        "target": { "type": "organization", "id": "o-1001-aaaa-4bbb-8ccc-000000000001" },
+        "requestId": "req-c3",
+        "changes": { "name": { "from": "Cà Phê Sáng", "to": "Cà Phê Sáng Roastery" } }
+      },
+      {
+        "id": "al-4",
+        "occurredAt": "2026-12-01T00:00:05.000Z",
+        "actor": { "type": "SYSTEM", "id": null, "label": null },
+        "action": "license.month.rolled",
+        "target": { "type": "license", "id": "lic-7001-aaaa-4bbb-8ccc-000000007001" },
+        "requestId": null,
+        "changes": null
+      }
+    ]
+  },
+
+  "members": {
+    "_fields": {
+      "status": "ACTIVE or BLOCKED (free text from Core).",
+      "level": "Its membership level, or null. source is AUTOMATIC (earned), MANUAL (set by staff) or OWN_CODE (set by the shop's own system).",
+      "externalMemberId": "The shop's own id for the customer, or null.",
+      "metadata": "Whatever the shop stored. Free-form; usually not shown."
+    },
+    "nextCursor": null,
+    "items": [
+      {
+        "id": "m-1",
+        "endUserId": "eu-1",
+        "displayName": "Phạm Thu Hà",
+        "email": "ha.pham@example.com",
+        "phoneNumber": "+84 90 000 0001",
+        "status": "ACTIVE",
+        "externalMemberId": "POS-000123",
+        "metadata": {},
+        "joinedAt": "2026-04-02T08:30:00.000Z",
+        "level": { "id": "lvl-gold", "name": "Gold", "source": "AUTOMATIC", "reachedAt": "2026-09-14T12:00:00.000Z" }
+      },
+      {
+        "id": "m-2",
+        "endUserId": "eu-2",
+        "displayName": null,
+        "email": null,
+        "phoneNumber": "+84 90 000 0002",
+        "status": "BLOCKED",
+        "externalMemberId": null,
+        "metadata": null,
+        "joinedAt": "2026-11-20T15:10:00.000Z",
+        "level": null
+      }
+    ]
+  },
+
+  "changeRequests": {
+    "about": "Same shape as requests-list.json, only this organization's.",
+    "nextCursor": null,
+    "items": [
+      {
+        "id": "3f2b8c1e-7a4d-4e8b-9c11-0a1b2c3d4e08",
+        "requestType": "BUDGET_TOP_UP",
+        "status": "APPROVED",
+        "organizationId": "o-1001-aaaa-4bbb-8ccc-000000000001",
+        "organizationName": "Cà Phê Sáng Roastery",
+        "requestedById": "u-0002-aaaa-4bbb-8ccc-000000000002",
+        "requesterEmail": "minh.nguyen@example.com",
+        "reviewedById": null,
+        "reviewerEmail": null,
+        "reviewedAt": null,
+        "reason": "Monthly top-up.",
+        "payload": { "amount": 500000 },
+        "initialOwnerName": null,
+        "initialOwnerEmail": null,
+        "createdAt": "2026-11-28T07:15:00.000Z",
+        "updatedAt": "2026-11-28T07:15:02.000Z"
+      }
+    ]
+  },
+
+  "application": {
+    "about": "The sign-up application. Shown for an organization that is PENDING_APPROVAL; this one is from Bếp Nhà Lan in partners-list.json. status is PENDING, APPROVED, REJECTED or CANCELLED. The national ID is only ever sent as its last four digits.",
+    "items": [
+      {
+        "id": "orq-1",
+        "organizationId": "o-1007-aaaa-4bbb-8ccc-000000000007",
+        "name": "Bếp Nhà Lan",
+        "slug": "bep-nha-lan",
+        "status": "PENDING",
+        "reason": "We run a family kitchen in Đà Nẵng and want a points card for regulars.",
+        "createdAt": "2026-12-04T09:12:00.000Z",
+        "requestedById": "u-0001-aaaa-4bbb-8ccc-000000000001",
+        "applicantEmail": "lan.tran@example.com",
+        "organizationType": "INDIVIDUAL_HOUSEHOLD",
+        "representativeName": "Trần Thị Lan",
+        "legalName": null,
+        "taxId": null,
+        "nationalIdLast4": "4821",
+        "initialOwnerName": "Trần Thị Lan",
+        "initialOwnerEmail": "lan.tran@example.com"
+      }
+    ]
+  }
+}

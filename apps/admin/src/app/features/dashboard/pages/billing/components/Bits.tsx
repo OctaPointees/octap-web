@@ -2,11 +2,21 @@ import { useState, type ReactNode } from 'react';
 import type { LicenseLimitUsage, PlatformLicenseState } from '@octap/internal-sdk';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
+import { CreditCard } from 'phosphor-react';
+import { TabSwitch } from '@/components/shared/TabSwitch';
 import { fmtNumber, MIN_REASON, STATE_LABELS, STATE_TONES, usageTone } from '../domain';
+import { useUnmatchedCount } from '../hooks';
 
 export function LicenseStateBadge({ state }: { state: PlatformLicenseState }) {
   return (
-    <span className={cn('badge badge-soft badge-sm whitespace-nowrap', STATE_TONES[state])}>
+    <span
+      className={cn(
+        'badge badge-soft whitespace-nowrap',
+        STATE_TONES[state],
+        // Grace needs a look before it lapses: outlined to stand apart from the other states.
+        state === 'GRACE' && 'border-warning/40',
+      )}
+    >
       {STATE_LABELS[state]}
     </span>
   );
@@ -113,6 +123,80 @@ export function UsageGauge({
   );
 }
 
+/**
+ * The Observability layout: a column on the left with the switch and the page's filters, the page
+ * on the right, scrolling on its own. Stacked at phone width.
+ */
+export function BillingLayout({
+  controls,
+  children,
+}: {
+  controls?: ReactNode;
+  children: ReactNode;
+}) {
+  const unmatched = useUnmatchedCount();
+  const count = unmatched.count ? `${unmatched.count}${unmatched.more ? '+' : ''}` : null;
+  const tabs = [
+    { to: '/billing/licenses', label: 'Licenses' },
+    {
+      to: '/billing/transfers',
+      label: 'Transfers',
+      badge: count && (
+        <span className="badge badge-warning badge-sm" aria-label={`${count} unmatched`}>
+          {count}
+        </span>
+      ),
+    },
+    { to: '/billing/plans', label: 'Plans' },
+  ];
+  return (
+    <div className="flex flex-col gap-4 lg:h-full lg:flex-row">
+      <aside className="flex w-full shrink-0 flex-col gap-4 p-1 lg:w-80 lg:overflow-y-auto">
+        <TabSwitch title="Billing" icon={CreditCard} tabs={tabs} />
+        {controls && <div className="flex flex-col gap-4">{controls}</div>}
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col gap-5 p-1 lg:overflow-y-auto">{children}</div>
+    </div>
+  );
+}
+
+/** A labelled group of filters in the left column. */
+export function ControlGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1.5 text-sm font-medium opacity-70">{label}</legend>
+      {children}
+    </fieldset>
+  );
+}
+
+/** One filter in a list of them, as in the left column: the chosen one filled in. */
+export function FilterButton({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      className={cn(
+        'flex w-full cursor-pointer items-center justify-between gap-2 rounded-field px-3 py-2.5 text-left text-sm transition-colors',
+        active
+          ? 'bg-primary font-semibold text-primary-content'
+          : 'text-base-content/70 hover:bg-base-200 hover:text-base-content',
+      )}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
 /** A page title with its explanation, the way the other admin pages open. */
 export function PageTitle({
   title,
@@ -126,7 +210,7 @@ export function PageTitle({
   return (
     <header className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-bold">{title}</h1>
+        <h1 className="text-2xl font-bold">{title}</h1>
         <p className="text-sm text-base-content/60">{description}</p>
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

@@ -16,6 +16,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Button } from '@octap/shared/components';
 
 import { ColumnMenu } from '@/components/shared/ColumnMenu';
+import { StatFilter } from '@/components/shared/StatFilter';
 
 import { usePartnersData } from '../PartnersDataContext';
 import { PARTNER_COLUMNS } from '../types';
@@ -138,52 +139,36 @@ export function PartnerFiltersPanel({ onSubmit: handleSubmit }: ISearchAndFilter
         )}
       </div>
 
-      <div className="flex-1 min-h-8"></div>
-
-      <div className="mt-2 flex flex-col gap-2 *:flex-1">
-        <button
-          type="button"
-          aria-pressed={statusFilter === null}
+      <div className="mt-auto flex flex-col divide-y divide-base-300 border-t border-base-300">
+        <StatFilter
+          icon={Buildings}
+          title="Total organizations"
+          value={count}
+          note="All statuses"
+          tone="primary"
+          active={statusFilter === null}
           onClick={() => setStatusFilter(null)}
-          className={`info-box info-box-compact border border-base-300 text-left hover:border-primary ${statusFilter === null ? 'ring-2 ring-primary' : ''}`}
-        >
-          <div className="title">Total Organization</div>
-          <div className="content flex items-center text-primary">
-            <div className="figure-bold flex-1">{count}</div>
-            <Buildings weight="fill" size={45} />
-          </div>
-          <div className="description">all statuses</div>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={statusFilter === 'ACTIVE'}
+        />
+        <StatFilter
+          icon={CheckCircle}
+          title="Active"
+          value={loading || hasError ? '–' : activeCount.toLocaleString()}
+          note="Active organizations"
+          tone="success"
+          active={statusFilter === 'ACTIVE'}
           onClick={() => setStatusFilter(statusFilter === 'ACTIVE' ? null : 'ACTIVE')}
-          className={`info-box info-box-compact border border-base-300 text-left hover:border-primary ${statusFilter === 'ACTIVE' ? 'ring-2 ring-success' : ''}`}
-        >
-          <div className="title">Active</div>
-          <div className="content flex items-center text-success">
-            <div className="figure-bold flex-1">{loading || hasError ? '-' : activeCount}</div>
-            <CheckCircle weight="fill" size={40} />
-          </div>
-          <div className="description">active organizations</div>
-        </button>
-
-        <button
-          type="button"
-          aria-pressed={statusFilter === 'PENDING_APPROVAL'}
+        />
+        <StatFilter
+          icon={Clock}
+          title="Pending approval"
+          value={loading || hasError ? '–' : pendingCount.toLocaleString()}
+          note="Awaiting review"
+          tone="warning"
+          active={statusFilter === 'PENDING_APPROVAL'}
           onClick={() =>
             setStatusFilter(statusFilter === 'PENDING_APPROVAL' ? null : 'PENDING_APPROVAL')
           }
-          className={`info-box info-box-compact border border-base-300 text-left hover:border-primary ${statusFilter === 'PENDING_APPROVAL' ? 'ring-2 ring-warning' : ''}`}
-        >
-          <div className="title">Pending Approval</div>
-          <div className="content flex items-center text-warning">
-            <div className="figure-bold flex-1">{loading || hasError ? '-' : pendingCount}</div>
-            <Clock weight="fill" size={40} />
-          </div>
-          <div className="description">awaiting review</div>
-        </button>
+        />
       </div>
     </div>
   );

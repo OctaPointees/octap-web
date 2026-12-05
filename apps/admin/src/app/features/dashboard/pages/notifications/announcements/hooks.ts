@@ -31,13 +31,13 @@ export function useActiveOrganizations(enabled: boolean) {
     enabled,
     staleTime: 60_000,
     queryFn: async () => {
-      const items: { id: string; name: string }[] = [];
+      const items: { id: string; name: string; slug: string }[] = [];
       let cursor: string | undefined;
       do {
         const page = await unwrap(
           api.platform.listOrganizations({ status: 'ACTIVE', limit: 100, cursor }),
         );
-        items.push(...page.items.map((o) => ({ id: o.id, name: o.name })));
+        items.push(...page.items.map((o) => ({ id: o.id, name: o.name, slug: o.slug })));
         cursor = page.nextCursor ?? undefined;
       } while (cursor);
       return items.sort((a, b) => a.name.localeCompare(b.name));

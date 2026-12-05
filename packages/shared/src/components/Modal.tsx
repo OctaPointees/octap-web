@@ -19,6 +19,8 @@ type ModalProps = {
   children?: ReactNode;
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg' | 'xl';
+  /** Added to the dialog, such as a fixed width where half a wide window is too much. */
+  className?: string;
   /** Runs once the close animation has finished: the time to clear what the dialog showed. */
   onExited?: () => void;
 };
@@ -44,6 +46,7 @@ export function Modal({
   footer,
   size = 'md',
   onExited,
+  className,
 }: ModalProps) {
   return (
     <Dialog.Root
@@ -53,7 +56,7 @@ export function Modal({
     >
       <Dialog.Portal>
         <Dialog.Backdrop className={backdrop} />
-        <Dialog.Popup className={cn(popup, SIZES[size])}>
+        <Dialog.Popup className={cn(popup, SIZES[size], className)}>
           <div className="flex items-start justify-between gap-4 border-b border-base-300 p-5">
             <div>
               <Dialog.Title className="text-lg font-bold">{title}</Dialog.Title>

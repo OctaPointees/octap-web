@@ -24,6 +24,7 @@ import { appliedWithoutReview, isProgramRequestType, programSummary } from './pr
 import { cn } from '@octap/shared/utils';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ColumnMenu } from '@/components/shared/ColumnMenu';
+import { StatFilter } from '@/components/shared/StatFilter';
 
 export function RequestsPage() {
   const { api: client } = useAuth();
@@ -331,48 +332,34 @@ export function RequestsPage() {
           </div>
         </div>
 
-        <div className="mt-2 flex flex-col gap-2 *:flex-1">
-          <button
-            type="button"
-            aria-pressed={statusFilter === null}
+        <div className="mt-auto flex flex-col divide-y divide-base-300 border-t border-base-300">
+          <StatFilter
+            icon={CheckSquareOffset}
+            title="All requests"
+            value={requests.length.toLocaleString()}
+            note="From all organizations"
+            tone="primary"
+            active={statusFilter === null}
             onClick={() => setStatusFilter(null)}
-            className={`info-box info-box-compact border border-base-300 text-left hover:border-primary ${statusFilter === null ? 'ring-2 ring-primary' : ''}`}
-          >
-            <div className="title">All Requests</div>
-            <div className="flex items-center content text-primary">
-              <div className="flex-1 figure-bold">{requests.length.toLocaleString()}</div>
-              <CheckSquareOffset weight="fill" size={42} />
-            </div>
-            <div className="description">from all organizations</div>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={statusFilter === 'PENDING'}
+          />
+          <StatFilter
+            icon={Clock}
+            title="Pending"
+            value={pendingCount.toLocaleString()}
+            note="Awaiting review"
+            tone="warning"
+            active={statusFilter === 'PENDING'}
             onClick={() => setStatusFilter(statusFilter === 'PENDING' ? null : 'PENDING')}
-            className={`info-box info-box-compact border border-base-300 text-left hover:border-warning ${statusFilter === 'PENDING' ? 'ring-2 ring-warning' : ''}`}
-          >
-            <div className="title">Pending</div>
-            <div className="flex items-center content text-warning">
-              <div className="flex-1 figure-bold">{pendingCount.toLocaleString()}</div>
-              <Clock weight="fill" size={40} />
-            </div>
-            <div className="description">awaiting review</div>
-          </button>
-
-          <button
-            type="button"
-            aria-pressed={statusFilter === 'APPROVED'}
+          />
+          <StatFilter
+            icon={CheckCircle}
+            title="Approved"
+            value={approvedCount.toLocaleString()}
+            note="Approved requests"
+            tone="success"
+            active={statusFilter === 'APPROVED'}
             onClick={() => setStatusFilter(statusFilter === 'APPROVED' ? null : 'APPROVED')}
-            className={`info-box info-box-compact border border-base-300 text-left hover:border-success ${statusFilter === 'APPROVED' ? 'ring-2 ring-success' : ''}`}
-          >
-            <div className="title">Approved</div>
-            <div className="flex items-center content text-success">
-              <div className="flex-1 figure-bold">{approvedCount.toLocaleString()}</div>
-              <CheckCircle weight="fill" size={40} />
-            </div>
-            <div className="description">approved requests</div>
-          </button>
+          />
         </div>
       </aside>
 

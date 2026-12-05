@@ -99,6 +99,10 @@ export const fmtMoment = (iso: string) => moment.format(new Date(iso));
 export const usageTone = (percent: number | null) =>
   percent === null || percent < 80 ? 'neutral' : percent < 100 ? 'warning' : 'error';
 
+/** Used as a whole percent of allowed; null when unlimited, 100 when nothing is allowed. */
+export const percentOf = (used: number, allowed: number | null) =>
+  allowed === null ? null : allowed <= 0 ? 100 : Math.floor((used * 100) / allowed);
+
 /* ------------------------------------------------------------------- Grants */
 
 export interface GrantPreview {

@@ -19,9 +19,9 @@ function CheckingSession() {
         <img src="/favicon.svg" className="size-30" alt="" />
         <span className="loading loading-spinner loading-lg" />
         Fetching the latest data for you! Hang tight!
-        <button type="button" className="btn btn-ghost btn-sm" onClick={cancelResume}>
+        <Button className="btn-ghost btn-sm" onClick={cancelResume}>
           Sign in with Google instead
-        </button>
+        </Button>
       </div>
 
       <div className="text-base-content/67 text-center py-8">

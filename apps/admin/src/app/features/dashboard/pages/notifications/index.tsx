@@ -18,8 +18,9 @@ import {
   type NotificationsTab,
   type OpenItem,
 } from '@octap/shared/notifications';
+import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
-import { AnnouncementsSection } from './announcements/AnnouncementsSection';
+import { AnnouncementList, AnnouncementsToolbar } from './announcements/AnnouncementsSection';
 import {
   useMarkPlatformNotificationsRead,
   usePlatformNotificationFeed,
@@ -54,7 +55,9 @@ const notificationHref = (n: Notification) => `/partners/${n.organizationId}`;
  */
 export function NotificationsPage() {
   const [params, setParams] = useSearchParams();
-  const tab: NotificationsTab = params.get('tab') === 'action' ? 'action' : 'inbox';
+  const requested = params.get('tab');
+  const tab: NotificationsTab =
+    requested === 'action' || requested === 'announcements' ? requested : 'inbox';
   const org = params.get('org');
   const scope: Scope = !org
     ? { kind: 'all' }
@@ -101,43 +104,51 @@ export function NotificationsPage() {
       </header>
       <NotificationsLayout
         tab={tab}
-        onTab={(next) => update('tab', next === 'action' ? 'action' : null)}
+        onTab={(next) => update('tab', next === 'inbox' ? null : next)}
         openCount={openCount}
+        announcements
         filters={
-          <NotificationFilters
-            filter={filter}
-            onChange={setFilter}
-            categories={categoriesFor('platform')}
-          />
+          // Severity, category and organization narrow notifications, not announcements.
+          tab === 'announcements' ? null : (
+            <NotificationFilters
+              filter={filter}
+              onChange={setFilter}
+              categories={categoriesFor('platform')}
+            />
+          )
         }
         sidebar={
-          <SidebarSection title="Organizations">
-            <ScopeButton active={scope.kind === 'all'} onClick={() => update('org', null)}>
-              <span className="flex-1">All organizations</span>
-              {summary.data && <Count value={summary.data.openItems.total} />}
-            </ScopeButton>
-            {(summary.data?.organizations ?? []).map((o) => {
-              const value = o.organizationId ?? UNASSIGNED;
-              return (
-                <ScopeButton
-                  key={value}
-                  active={org === value}
-                  onClick={() => update('org', value)}
-                >
-                  <Buildings size={16} className="shrink-0 opacity-70" />
-                  <span className="flex-1 truncate">
-                    {o.organizationId
-                      ? (o.organizationName ?? nameOf(o.organizationId))
-                      : 'Unassigned'}
-                  </span>
-                  <Count value={o.openItems} />
-                </ScopeButton>
-              );
-            })}
-          </SidebarSection>
+          tab === 'announcements' ? null : (
+            <SidebarSection title="Organizations">
+              <ScopeButton active={scope.kind === 'all'} onClick={() => update('org', null)}>
+                <span className="flex-1">All organizations</span>
+                {summary.data && <Count value={summary.data.openItems.total} />}
+              </ScopeButton>
+              {(summary.data?.organizations ?? []).map((o) => {
+                const value = o.organizationId ?? UNASSIGNED;
+                return (
+                  <ScopeButton
+                    key={value}
+                    active={org === value}
+                    onClick={() => update('org', value)}
+                  >
+                    <Buildings size={16} className="shrink-0 opacity-70" />
+                    <span className="flex-1 truncate">
+                      {o.organizationId
+                        ? (o.organizationName ?? nameOf(o.organizationId))
+                        : 'Unassigned'}
+                    </span>
+                    <Count value={o.openItems} />
+                  </ScopeButton>
+                );
+              })}
+            </SidebarSection>
+          )
         }
         toolbar={
-          tab === 'inbox' ? (
+          tab === 'announcements' ? (
+            <AnnouncementsToolbar />
+          ) : tab === 'inbox' ? (
             <InboxToolbar canMark={scope.kind === 'all'} />
           ) : (
             <span className="text-sm text-base-content/60">
@@ -147,7 +158,9 @@ export function NotificationsPage() {
           )
         }
       >
-        {tab === 'inbox' ? (
+        {tab === 'announcements' ? (
+          <AnnouncementList />
+        ) : tab === 'inbox' ? (
           scope.kind === 'unassigned' ? (
             <NotificationsEmpty>
               Notifications always belong to an organization. Unassigned holds only transfers
@@ -176,7 +189,6 @@ export function NotificationsPage() {
           <NotificationsEmpty>Nothing is waiting for a System Admin.</NotificationsEmpty>
         )}
       </NotificationsLayout>
-      <AnnouncementsSection />
     </div>
   );
 }
@@ -194,14 +206,14 @@ function InboxToolbar({ canMark }: { canMark: boolean }) {
         {unread ? `${badgeCount(unread)} unread` : 'All caught up'}
       </span>
       {canMark && (
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm"
-          disabled={!unread || newest === undefined || isPending}
+        <Button
+          className="btn-ghost btn-sm"
+          disabled={!unread || newest === undefined}
+          loading={isPending}
           onClick={() => newest !== undefined && markRead(newest)}
         >
-          <Checks size={16} /> Mark all as read
-        </button>
+          <Checks size={16} className="mr-1" /> Mark all as read
+        </Button>
       )}
     </>
   );
@@ -296,13 +308,9 @@ function Inbox({
           </>
         ) : (
           <div className="border-t border-base-300 px-4 py-3 text-center">
-            <button
-              type="button"
-              className="btn btn-link btn-sm"
-              onClick={() => setShowEarlier(true)}
-            >
+            <Button className="btn-link btn-sm" onClick={() => setShowEarlier(true)}>
               Show earlier notifications
-            </button>
+            </Button>
           </div>
         ))}
     </>
@@ -348,9 +356,9 @@ function Failed({ error, onRetry }: { error: unknown; onRetry: () => void }) {
       <span className="text-error">
         {error instanceof Error ? error.message : 'Notifications could not be loaded.'}
       </span>
-      <button type="button" className="btn btn-sm" onClick={onRetry}>
+      <Button className="btn-sm" onClick={onRetry}>
         Try again
-      </button>
+      </Button>
     </div>
   );
 }
@@ -358,9 +366,9 @@ function Failed({ error, onRetry }: { error: unknown; onRetry: () => void }) {
 function LoadMore({ loading, onClick }: { loading: boolean; onClick: () => void }) {
   return (
     <div className="border-t border-base-300 px-4 py-3 text-center">
-      <button type="button" className="btn btn-ghost btn-sm" disabled={loading} onClick={onClick}>
-        {loading ? 'Loading…' : 'Load more'}
-      </button>
+      <Button className="btn-ghost btn-sm" loading={loading} onClick={onClick}>
+        Load more
+      </Button>
     </div>
   );
 }

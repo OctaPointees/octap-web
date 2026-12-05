@@ -1,17 +1,20 @@
-import { useMemo } from 'react';
+import { useMemo, useState, type MouseEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { PaymentTransferDto } from '@octap/internal-sdk';
-import { Button, createColumnHelper, Table } from '@octap/shared/components';
+import { Button, createColumnHelper, useExitValue } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 import {
   fmtMoment,
   fmtVnd,
   reasonLabel,
+  refundable,
   TRANSFER_STATUS_LABELS,
   TRANSFER_STATUS_TONES,
 } from '../domain';
-import { useTransfers, type TransferFilter } from '../hooks';
-import { PageTitle } from '../components/Bits';
+import { useTransfers, useUnmatchedCount, type TransferFilter } from '../hooks';
+import { BillingLayout, ControlGroup, FilterButton, PageTitle } from '../components/Bits';
+import { TableCard, Right } from '@/components/shared/TableCard';
+import { TransferActionDialogs, type TransferAction } from './TransferActions';
 import { openRow } from '../components/rows';
 
 const FILTERS: Array<{ value: TransferFilter; label: string }> = [
@@ -34,55 +37,68 @@ export function TransfersPage() {
   const status = (FILTERS.find((f) => f.value === params.get('status'))?.value ??
     'UNMATCHED') as TransferFilter;
   const transfers = useTransfers(status);
+  const unmatched = useUnmatchedCount();
+  const [acting, setActing] = useState<{ transfer: PaymentTransferDto; action: TransferAction }>();
+  // The dialog keeps its transfer while it closes.
+  const lastActing = useExitValue(acting);
   const items = useMemo(
     () => transfers.data?.pages.flatMap((page) => page.items) ?? [],
     [transfers.data],
   );
 
-  const columns = useMemo(
-    () => [
+  const columns = useMemo(() => {
+    /** A row button: acts on its transfer without opening the row. */
+    const act = (transfer: PaymentTransferDto, action: TransferAction) => (event: MouseEvent) => {
+      event.stopPropagation();
+      setActing({ transfer, action });
+    };
+    return [
       column.accessor('transactionAt', {
         header: 'Received',
         size: 140,
         cell: ({ getValue }) => <span className="text-sm">{fmtMoment(getValue())}</span>,
       }),
       column.accessor('amountVnd', {
-        header: 'Amount',
+        header: () => <Right>Amount</Right>,
         size: 140,
         cell: ({ row, getValue }) => (
-          <span
-            className={cn(
-              'text-sm tabular-nums',
-              row.original.transferType === 'out' && 'opacity-60',
-            )}
+          <Right
+            className={cn('font-semibold', row.original.transferType === 'out' && 'opacity-60')}
           >
             {row.original.transferType === 'out' ? '−' : ''}
             {fmtVnd(getValue())}
-          </span>
+          </Right>
         ),
       }),
       column.accessor('content', {
         header: 'Transfer content',
-        size: 260,
+        size: 300,
         cell: ({ row, getValue }) => (
-          <span className="block min-w-0 text-sm">
-            <span className="block truncate font-mono">{getValue()}</span>
+          <span className="block min-w-0">
+            <span className="inline-block max-w-full truncate rounded-field bg-base-200 px-2 py-1 align-middle font-mono text-sm">
+              {getValue()}
+            </span>
             {row.original.code && (
-              <span className="block text-xs opacity-60">Code {row.original.code}</span>
+              <span className="mt-0.5 block text-xs opacity-60">Code {row.original.code}</span>
             )}
           </span>
         ),
       }),
       column.accessor('status', {
         header: 'Status',
-        size: 190,
+        size: 150,
         cell: ({ row, getValue }) => (
           <span className="block">
-            <span className={cn('badge badge-soft badge-sm', TRANSFER_STATUS_TONES[getValue()])}>
+            <span
+              className={cn(
+                'badge badge-soft border-current/25',
+                TRANSFER_STATUS_TONES[getValue()],
+              )}
+            >
               {TRANSFER_STATUS_LABELS[getValue()]}
             </span>
             {row.original.reason && (
-              <span className="mt-0.5 block text-xs opacity-70">
+              <span className="mt-0.5 block truncate text-xs opacity-70">
                 {reasonLabel(row.original.reason)}
               </span>
             )}
@@ -92,42 +108,88 @@ export function TransfersPage() {
       column.accessor((t) => t.organizationId ?? '', {
         id: 'organization',
         header: 'Organization',
-        size: 150,
+        size: 130,
         cell: ({ getValue }) =>
           getValue() ? (
             <span className="font-mono text-xs">{getValue().slice(0, 8)}</span>
           ) : (
-            <span className="opacity-40">Unknown</span>
+            <span className="opacity-60">Unknown</span>
           ),
       }),
-    ],
-    [],
-  );
+      column.display({
+        id: 'actions',
+        header: () => <Right>Actions</Right>,
+        size: 260,
+        cell: ({ row }) => {
+          const transfer = row.original;
+          const unmatched = transfer.status === 'UNMATCHED';
+          const canRefund = refundable(transfer) > 0;
+          if (!unmatched && !canRefund) return null;
+          return (
+            <span className="flex justify-end gap-1.5">
+              {unmatched && (
+                <Button className="btn-primary btn-sm" onClick={act(transfer, 'pay')}>
+                  Match order
+                </Button>
+              )}
+              {canRefund && (
+                <Button
+                  className="btn-sm border-base-300 bg-base-100 shadow-none"
+                  onClick={act(transfer, 'refund')}
+                >
+                  Refund
+                </Button>
+              )}
+              {unmatched && (
+                <Button className="btn-ghost btn-sm" onClick={act(transfer, 'ignore')}>
+                  Ignore
+                </Button>
+              )}
+            </span>
+          );
+        },
+      }),
+    ];
+  }, []);
 
   return (
-    <div className="flex flex-col gap-4">
+    <BillingLayout
+      controls={
+        <ControlGroup label="Status">
+          {FILTERS.map((filter) => {
+            const active = status === filter.value;
+            return (
+              <FilterButton
+                key={filter.value}
+                active={active}
+                onClick={() =>
+                  setParams(filter.value === 'UNMATCHED' ? {} : { status: filter.value }, {
+                    replace: true,
+                  })
+                }
+              >
+                {filter.label}
+                {filter.value === 'UNMATCHED' && unmatched.count > 0 && (
+                  <span
+                    className={cn(
+                      'badge badge-xs h-4.5 min-w-4.5 rounded-full px-1 font-bold',
+                      active ? 'bg-base-100 text-primary' : 'badge-primary',
+                    )}
+                  >
+                    {unmatched.count}
+                    {unmatched.more ? '+' : ''}
+                  </span>
+                )}
+              </FilterButton>
+            );
+          })}
+        </ControlGroup>
+      }
+    >
       <PageTitle
         title="Transfers"
         description="Money SePay saw arrive. Unmatched transfers need you: pay the right order, record a refund, or set them aside."
       />
-      <div role="tablist" className="tabs tabs-box w-fit">
-        {FILTERS.map((filter) => (
-          <button
-            key={filter.value}
-            type="button"
-            role="tab"
-            aria-selected={status === filter.value}
-            className={cn('tab', status === filter.value && 'tab-active')}
-            onClick={() =>
-              setParams(filter.value === 'UNMATCHED' ? {} : { status: filter.value }, {
-                replace: true,
-              })
-            }
-          >
-            {filter.label}
-          </button>
-        ))}
-      </div>
 
       {transfers.error ? (
         <div role="alert" className="alert alert-error alert-soft">
@@ -141,28 +203,39 @@ export function TransfersPage() {
           <span className="loading loading-spinner loading-lg" aria-label="Loading" />
         </div>
       ) : (
-        <>
-          <Table
-            data={items}
-            columns={columns}
-            emptyMessage={
-              status === 'UNMATCHED'
-                ? 'Nothing waiting: every transfer was matched or settled.'
-                : 'No transfers here.'
-            }
-            rowProps={(row) => openRow(() => navigate(row.id))}
-          />
-          {transfers.hasNextPage && (
-            <Button
-              className="btn-sm mx-auto"
-              loading={transfers.isFetchingNextPage}
-              onClick={() => void transfers.fetchNextPage()}
-            >
-              Load more
-            </Button>
-          )}
-        </>
+        <TableCard
+          data={items}
+          columns={columns}
+          emptyMessage={
+            status === 'UNMATCHED'
+              ? 'Nothing waiting: every transfer was matched or settled.'
+              : 'No transfers here.'
+          }
+          rowProps={(row) => openRow(() => navigate(row.id))}
+          footer={
+            transfers.hasNextPage && (
+              <div className="flex justify-center">
+                <Button
+                  className="btn-sm"
+                  loading={transfers.isFetchingNextPage}
+                  onClick={() => void transfers.fetchNextPage()}
+                >
+                  Load more
+                </Button>
+              </div>
+            )
+          }
+        />
       )}
-    </div>
+
+      {lastActing && (
+        <TransferActionDialogs
+          key={lastActing.transfer.id}
+          transfer={lastActing.transfer}
+          action={acting?.action ?? null}
+          onClose={() => setActing(undefined)}
+        />
+      )}
+    </BillingLayout>
   );
 }

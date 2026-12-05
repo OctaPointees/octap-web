@@ -77,7 +77,8 @@ export function NotificationBellIcon({
   );
 }
 
-export type NotificationsTab = 'inbox' | 'action';
+/** nnouncements only where the page offers it (the platform's, which sends them). */
+export type NotificationsTab = 'inbox' | 'action' | 'announcements';
 
 /** The tint of a row's icon: by severity when something is wrong, else by what it is about. */
 const CATEGORY_TONES: Record<NotificationCategory, string> = {
@@ -118,6 +119,7 @@ export function NotificationsLayout({
   onTab,
   unreadCount = 0,
   openCount,
+  announcements = false,
   filters,
   sidebar,
   toolbar,
@@ -128,6 +130,8 @@ export function NotificationsLayout({
   /** On the Inbox tab. */
   unreadCount?: number;
   openCount: number;
+  /** Offer the Announcements tab: what the platform told organizations. */
+  announcements?: boolean;
   filters: ReactNode;
   sidebar?: ReactNode;
   toolbar?: ReactNode;
@@ -154,6 +158,11 @@ export function NotificationsLayout({
                 </span>
               )}
             </Tabs.Tab>
+            {announcements && (
+              <Tabs.Tab value="announcements" className={sideTab}>
+                <Megaphone size={18} aria-hidden /> <span className="flex-1">Announcements</span>
+              </Tabs.Tab>
+            )}
           </Tabs.List>
         </Tabs.Root>
         {filters}

@@ -1,12 +1,28 @@
-import { useState } from 'react';
-import { useParams } from 'react-router';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ArchiveBox, Info, PauseCircle, PencilSimple, PlayCircle } from 'phosphor-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  ArchiveBox,
+  ArrowSquareOut,
+  Gift,
+  Info,
+  ListChecks,
+  PauseCircle,
+  PencilSimple,
+  PlayCircle,
+  Activity,
+  type Icon,
+} from 'phosphor-react';
+import type { PlatformOrganizationsDetailResponse } from '@octap/internal-sdk';
 
 import { Field } from '@/components/shared/Field';
 import { useAuth } from '@octap/shared/authentication';
 import { Button, Modal, useExitValue } from '@octap/shared/components';
+
+import { useOrganizationLicense } from '../../billing/hooks';
+import { GrantDialog } from '../../billing/licenses/LicenseDetailPage';
+
+type Organization = PlatformOrganizationsDetailResponse;
 
 type PartnerAction = 'EDIT' | 'SUSPEND' | 'REINSTATE' | 'ARCHIVE';
 
@@ -17,37 +33,48 @@ interface ActionForm {
 }
 
 const ACTION_LABELS: Record<PartnerAction, string> = {
-  EDIT: 'Edit Organization',
+  EDIT: 'Rename Organization',
   SUSPEND: 'Suspend Organization',
   REINSTATE: 'Reinstate Organization',
   ARCHIVE: 'Archive Organization',
 };
 
-export function PartnerActionsPanel() {
-  const { id } = useParams<{ id: string }>();
+/**
+ * A page of the organization in Observability, scoped to it. Reading it is recorded in the
+ * organization's audit log, so it opens only when asked for.
+ */
+function LoggedLink({
+  to,
+  icon: LinkIcon,
+  children,
+}: {
+  to: string;
+  icon: Icon;
+  children: ReactNode;
+}) {
+  return (
+    <Link to={to} className="btn btn-ghost btn-block justify-start gap-2 font-normal">
+      <LinkIcon size={18} aria-hidden />
+      <span className="flex-1 text-left">{children}</span>
+      <span className="badge badge-ghost badge-xs">Logged</span>
+      <ArrowSquareOut size={14} aria-hidden className="opacity-60" />
+    </Link>
+  );
+}
+
+/** The side column's actions: grant a license, propose a change, open the logged views. */
+export function PartnerActionsPanel({ org }: { org: Organization }) {
+  const id = org.id;
   const { api: client } = useAuth();
   const queryClient = useQueryClient();
   const [activeAction, setActiveAction] = useState<PartnerAction | null>(null);
   const action = useExitValue(activeAction);
   const [reason, setReason] = useState('');
   const [name, setName] = useState('');
-
-  const organizationQuery = useQuery({
-    queryKey: ['partners', 'organization', id],
-    queryFn: async () => {
-      if (!id) throw new Error('Organization ID is missing');
-      const response = await client.platform.detailOrganizations({ id });
-      if (response.error) throw response.error;
-      return response.data;
-    },
-    enabled: Boolean(id),
-    staleTime: 5 * 60 * 1000,
-  });
-
+  const [granting, setGranting] = useState(false);
+  const license = useOrganizationLicense(id);
   const actionMutation = useMutation({
     mutationFn: async (form: ActionForm) => {
-      if (!id) throw new Error('Organization ID is missing');
-
       const requestType =
         form.action === 'EDIT'
           ? 'UPDATE_PROFILE'
@@ -72,6 +99,7 @@ export function PartnerActionsPanel() {
         queryClient.invalidateQueries({ queryKey: ['partners', 'organizations'] }),
         queryClient.invalidateQueries({ queryKey: ['partners', 'organization-requests', id] }),
         queryClient.invalidateQueries({ queryKey: ['requests', 'change-requests'] }),
+        queryClient.invalidateQueries({ queryKey: ['partners', 'change-requests', id] }),
       ]);
     },
   });
@@ -86,7 +114,7 @@ export function PartnerActionsPanel() {
   const openAction = (action: PartnerAction) => {
     actionMutation.reset();
     setReason('');
-    setName(organizationQuery.data?.name ?? '');
+    setName(org.name);
     setActiveAction(action);
   };
 
@@ -94,62 +122,101 @@ export function PartnerActionsPanel() {
     activeAction === 'EDIT' ? Boolean(name.trim() && reason.trim()) : Boolean(reason.trim());
   const isPending = actionMutation.isPending;
 
-  if (!organizationQuery.data) {
-    return <></>;
-  }
+  const archived = org.status === 'ARCHIVED';
+  const licensable = org.status === 'ACTIVE' || org.status === 'SUSPENDED';
 
   return (
     <>
-      <section className="w-96 pr-4">
-        <div className="h-6" />
+      <section className="flex flex-col gap-2">
+        {licensable && (
+          <Button
+            type="button"
+            icon={Gift}
+            className="btn-primary btn-block"
+            onClick={() => setGranting(true)}
+          >
+            Grant / renew license
+          </Button>
+        )}
 
-        {organizationQuery.data?.status === 'ARCHIVED' || (
-          <div className="flex flex-wrap gap-2 *:btn-block">
-            <h3 className="p-2 text-sm font-bold uppercase">Partner Actions</h3>
-
-            <Button type="button" icon={PencilSimple} onClick={() => openAction('EDIT')}>
-              Edit Organization
+        {archived ? (
+          <p className="flex items-start gap-2 p-2 text-xs opacity-70">
+            <Info size={16} className="mt-px shrink-0" aria-hidden />
+            Archived: no further changes can be proposed.
+          </p>
+        ) : (
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mt-2 mb-1.5 text-sm font-medium opacity-70">Propose change</legend>
+            <Button
+              type="button"
+              icon={PencilSimple}
+              className="btn-block"
+              onClick={() => openAction('EDIT')}
+            >
+              Rename organization
+            </Button>
+            {org.status === 'ACTIVE' && (
+              <Button
+                type="button"
+                icon={PauseCircle}
+                className="btn-block text-warning"
+                onClick={() => openAction('SUSPEND')}
+              >
+                Suspend organization
+              </Button>
+            )}
+            {/* A suspended organization comes back the same way it left: a reviewed request. */}
+            {org.status === 'SUSPENDED' && (
+              <Button
+                type="button"
+                icon={PlayCircle}
+                className="btn-block text-success"
+                onClick={() => openAction('REINSTATE')}
+              >
+                Reinstate organization
+              </Button>
+            )}
+            <Button
+              type="button"
+              icon={ArchiveBox}
+              className="btn-block text-error"
+              onClick={() => openAction('ARCHIVE')}
+            >
+              Archive organization
             </Button>
             <p className="flex items-start gap-2 p-2 text-xs opacity-70">
               <Info size={16} className="mt-px shrink-0" aria-hidden />
               <span>
-                The Owner proposes the loyalty program&apos;s terms. Review them in{' '}
+                Each change is a request a System Admin reviews in{' '}
                 <Link className="link" to="/requests">
-                  Change Requests
+                  Requests
                 </Link>
-                .
+                . The Owner proposes the loyalty program&apos;s terms.
               </span>
             </p>
-            <Button
-              type="button"
-              icon={PauseCircle}
-              className="text-warning disabled:hidden"
-              disabled={organizationQuery.data?.status !== 'ACTIVE'}
-              onClick={() => openAction('SUSPEND')}
-            >
-              Suspend Organization
-            </Button>
-            {/* A suspended organization comes back the same way it left: a reviewed request. */}
-            <Button
-              type="button"
-              icon={PlayCircle}
-              className="text-success disabled:hidden"
-              disabled={organizationQuery.data?.status !== 'SUSPENDED'}
-              onClick={() => openAction('REINSTATE')}
-            >
-              Reinstate Organization
-            </Button>
-            <Button
-              type="button"
-              icon={ArchiveBox}
-              className="text-error disabled:hidden"
-              onClick={() => openAction('ARCHIVE')}
-            >
-              Archive Organization
-            </Button>
-          </div>
+          </fieldset>
         )}
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mt-2 mb-1.5 text-sm font-medium opacity-70">Logged views</legend>
+          <LoggedLink to={`/observability/requests?organization=${id}`} icon={Activity}>
+            API traffic
+          </LoggedLink>
+          <LoggedLink to={`/observability/audit-log?organization=${id}`} icon={ListChecks}>
+            Audit log
+          </LoggedLink>
+          <p className="px-2 text-xs opacity-60">
+            Opening these is recorded in the organization&apos;s audit log.
+          </p>
+        </fieldset>
       </section>
+
+      <GrantDialog
+        open={granting}
+        onOpenChange={setGranting}
+        organizationId={id}
+        current={license.data?.license ?? null}
+      />
 
       <Modal
         open={!!activeAction}
@@ -160,8 +227,7 @@ export function PartnerActionsPanel() {
           action && (
             <>
               {'Confirm this action for '}
-              <strong>{organizationQuery.data?.name ?? 'this organization'}</strong>.
-              {' A reason is required for the governance request.'}
+              <strong>{org.name}</strong>.{' A reason is required for the governance request.'}
             </>
           )
         }

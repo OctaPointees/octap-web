@@ -10,26 +10,32 @@ import {
   stateOfRecord,
   useEvidenceLink,
 } from '@octap/shared/evidence';
+import { cn } from '@octap/shared/utils';
 import { usePartnerEvidence } from '../usePartnerEvidence';
 import { percentFromBps } from '../../requests/program';
 import { usePartnerBudget } from '../usePartnerBudget';
+import { OverviewCard } from './OverviewCard';
 
-const points = new Intl.NumberFormat('en-US');
-const when = (iso: string) => format(new Date(iso), 'dd/MM/yyyy - hh:mm aa');
+const fmt = new Intl.NumberFormat('en-US');
+const pts = (value: number | null | undefined) =>
+  typeof value === 'number' ? `${fmt.format(value)} pts` : '— pts';
+const when = (iso: string) => format(new Date(iso), 'd MMM yyyy, HH:mm');
+/** A long hex id with its middle left out: 0x7d3f9a…a9c1. */
+const shortId = (id: string) => (id.length > 14 ? `${id.slice(0, 8)}…${id.slice(-4)}` : id);
 
 function Term({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="min-w-0">
       <dt className="text-sm text-base-content/60">{label}</dt>
-      <dd className="mt-1 font-medium tabular-nums">{value}</dd>
+      <dd className="mt-1 font-semibold tabular-nums">{value}</dd>
       {hint && <dd className="mt-0.5 text-xs text-base-content/55">{hint}</dd>}
     </div>
   );
 }
 
 /**
- * The organization's loyalty program on one page with the organization (OCT-348): how setting it up
- * went, its terms, its budget and its top-ups. The Owner proposes every change; they are reviewed
+ * The organization's loyalty program and its budget (OCT-348): its terms, how much it can still
+ * issue, room for top-ups and the latest ones. The Owner proposes every change; they are reviewed
  * in Change Requests.
  */
 export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailResponse }) {
@@ -38,13 +44,15 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
   const active = program?.status === 'ACTIVE';
   const budget = usePartnerBudget(org.id, active);
   const unknown = setup?.status === 'UNKNOWN';
+  const data = budget.data;
+  const left = data && data.capacity > 0 ? (data.remaining / data.capacity) * 100 : null;
   const evidence = useEvidenceLink();
 
   return (
-    <section className="rounded-box border border-base-300 bg-base-100 p-5">
-      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Loyalty program</h2>
-        {active && (
+    <OverviewCard
+      title="Loyalty program & budget"
+      aside={
+        active && (
           <button
             type="button"
             className="btn btn-ghost btn-sm"
@@ -53,18 +61,44 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
             <Scales size={16} aria-hidden />
             Check the rules on the ledger
           </button>
-        )}
-      </div>
-      <p className="mb-4 text-sm text-base-content/60">
-        {program
-          ? active
-            ? 'Live. Members earn points under these terms.'
-            : 'Being set up on the blockchain.'
-          : 'No program yet. The Owner proposes its terms, and they show in Change Requests.'}
-      </p>
-
+        )
+      }
+      badges={
+        <>
+          {program && (
+            <span
+              className={cn(
+                'badge badge-soft badge-sm capitalize',
+                active ? 'badge-success' : 'badge-warning',
+              )}
+            >
+              {program.status.toLowerCase().replaceAll('_', ' ')}
+            </span>
+          )}
+          {data?.warningThreshold && (
+            <span className="badge badge-warning badge-outline badge-sm">
+              ≥{data.warningThreshold}% used
+            </span>
+          )}
+        </>
+      }
+      subtitle={
+        program ? (
+          <>
+            {org.programControlId && (
+              <>
+                Control ID <span className="font-mono">{shortId(org.programControlId)}</span> ·{' '}
+              </>
+            )}
+            Policy v{program.policyVersion}
+          </>
+        ) : (
+          'No program yet. The Owner proposes its terms, and they show in Requests.'
+        )
+      }
+    >
       {unknown && (
-        <div role="alert" className="alert alert-warning alert-soft mb-4 text-sm">
+        <div role="alert" className="alert alert-warning alert-soft text-sm">
           <Warning size={18} aria-hidden />
           <span>
             <strong>Being checked.</strong> Setting up the program may have partly reached the
@@ -75,90 +109,83 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
       )}
 
       {program && (
-        <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="grid grid-cols-3 gap-4">
           <Term
             label="Earn rate"
             value={percentFromBps(program.earnBps)}
-            hint={`${points.format(program.earnBps)} bps, policy version ${program.policyVersion}`}
+            hint={`${fmt.format(program.earnBps)} bps`}
           />
           <Term
-            label="Points last"
-            value={`${points.format(program.expiryDays)} days`}
-            hint="Fixed once the program exists"
+            label="Points expire"
+            value={`${fmt.format(program.expiryDays)} days`}
+            hint="Fixed once set up"
           />
-          <Term label="Starting budget" value={`${points.format(program.initialBudget)} points`} />
-          <Term
-            label="Budget cap"
-            value={`${points.format(program.budgetCap)} points`}
-            hint={
-              budget.data
-                ? `${points.format(budget.data.topUpHeadroom)} more can be added without review`
-                : 'Top-ups up to it need no review'
-            }
-          />
-          <Term
-            label="Budget left"
-            value={
-              !active
-                ? 'Not yet'
-                : budget.data
-                  ? `${points.format(budget.data.remaining)} of ${points.format(budget.data.capacity)}`
-                  : budget.isPending
-                    ? 'Loading'
-                    : 'Unavailable'
-            }
-            hint={
-              budget.data
-                ? `${budget.data.shards.length} part${budget.data.shards.length === 1 ? '' : 's'}`
-                : undefined
-            }
-          />
-          {budget.data && (
-            <div className="sm:col-span-2 lg:col-span-4">
-              <button
-                type="button"
-                className="btn btn-ghost btn-xs"
-                onClick={() => evidence.open({ kind: 'budget' })}
-              >
-                <Scales size={14} aria-hidden />
-                Check the budget on the ledger
-              </button>
-            </div>
-          )}
+          <Term label="Budget cap" value={pts(program.budgetCap ?? data?.budgetCap)} />
         </dl>
       )}
 
-      {setup && (
-        <dl className="mt-5 grid gap-x-8 gap-y-5 border-t border-base-300 pt-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Term label="Set-up status" value={setup.status} />
-          <Term label="Set-up updated" value={when(setup.updatedAt)} />
-          <div className="min-w-0 sm:col-span-2">
-            <dt className="text-sm text-base-content/60">Operation ID</dt>
-            <dd className="mt-1 break-all font-mono text-xs">{setup.operationId}</dd>
-            {setup.errorMessage && (
-              <dd className="mt-1 text-xs text-error">{setup.errorMessage}</dd>
-            )}
+      {program && !active && (
+        <p className="text-sm text-base-content/60">
+          Being set up on the blockchain. The budget shows once it is live.
+        </p>
+      )}
+
+      {active && !data && (
+        <p className="text-sm text-base-content/60">
+          {budget.isPending ? 'Loading the budget…' : 'The budget is unavailable right now.'}
+        </p>
+      )}
+
+      {data && (
+        <div className="flex flex-col gap-2 border-t border-base-300 pt-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="text-sm text-base-content/60">Remaining to issue</span>
+            <span className="tabular-nums">
+              <span className="text-lg font-bold">{pts(data.remaining)}</span>
+              <span className="text-sm text-base-content/60"> of {pts(data.capacity)}</span>
+            </span>
           </div>
-        </dl>
+          <progress
+            className={cn('progress h-2.5 w-full', {
+              'progress-primary': !data.warningThreshold,
+              'progress-warning': data.warningThreshold === 80,
+              'progress-error': data.warningThreshold === 95,
+            })}
+            value={left ?? 0}
+            max={100}
+            aria-label="Budget left to issue"
+          />
+          <div className="flex flex-wrap justify-between gap-2 text-xs text-base-content/60">
+            <span>Started with {pts(data.initialBudget)}</span>
+            <button
+              type="button"
+              className="link link-hover inline-flex items-center gap-1"
+              onClick={() => evidence.open({ kind: 'budget' })}
+            >
+              <Scales size={14} aria-hidden />
+              Check the budget on the ledger
+            </button>
+            <span>
+              Top-up headroom{' '}
+              <span className="font-semibold text-base-content">{pts(data.topUpHeadroom)}</span>
+            </span>
+          </div>
+        </div>
       )}
 
-      {budget.data && (
-        <div className="mt-5 border-t border-base-300 pt-4">
-          <h3 className="mb-2 text-sm font-semibold">Top-ups</h3>
-          {budget.data.recentTopUps.length ? (
+      {data && (
+        <div className="border-t border-base-300 pt-4">
+          <h3 className="mb-2 text-sm font-semibold">Recent top-ups</h3>
+          {data.recentTopUps.length ? (
             <ul className="flex flex-col gap-1.5 text-sm">
-              {budget.data.recentTopUps.map((topUp) => (
-                <li key={topUp.operationId} className="flex flex-wrap justify-between gap-x-4">
-                  <span className="font-medium tabular-nums">
-                    +{points.format(topUp.amount)} points
-                  </span>
-                  <span className="flex items-center gap-2 text-base-content/60">
-                    {when(topUp.createdAt)}
-                    <EvidenceMarker
-                      state={stateOfRecord(topUp.ledger)}
-                      onOpen={() => evidence.open({ kind: 'topUp', topUpId: topUp.operationId })}
-                    />
-                  </span>
+              {data.recentTopUps.map((topUp) => (
+                <li key={topUp.operationId} className="flex flex-wrap items-center gap-x-3">
+                  <span className="font-semibold tabular-nums">+{pts(topUp.amount)}</span>
+                  <span className="flex-1 text-base-content/60">{when(topUp.createdAt)}</span>
+                  <EvidenceMarker
+                    state={stateOfRecord(topUp.ledger)}
+                    onOpen={() => evidence.open({ kind: 'topUp', topUpId: topUp.operationId })}
+                  />
                 </li>
               ))}
             </ul>
@@ -167,8 +194,16 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
           )}
         </div>
       )}
+
+      {setup && setup.status !== 'SUBMITTED' && (
+        <p className="border-t border-base-300 pt-3 text-xs text-base-content/60">
+          Set-up {setup.status.toLowerCase()} · {when(setup.updatedAt)} ·{' '}
+          <span className="font-mono">{setup.operationId}</span>
+          {setup.errorMessage && <span className="block text-error">{setup.errorMessage}</span>}
+        </p>
+      )}
       <PartnerEvidence organizationId={org.id} storeName={org.name} />
-    </section>
+    </OverviewCard>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { MagnifyingGlass } from 'phosphor-react';
+import { Info, MagnifyingGlass, PaperPlaneRight, Warning } from 'phosphor-react';
 import { Button, ConfirmDialog, Modal } from '@octap/shared/components';
 import {
   ANNOUNCEMENT_LIMITS,
@@ -37,11 +37,11 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
   const preview = useMemo(() => announcementPreview(draft, new Date().toISOString()), [draft]);
   const sendLabel =
     draft.target === 'ALL'
-      ? 'Send to all organizations'
+      ? 'Send to all'
       : picked.length === 1
-        ? 'Send to 1 organization'
+        ? 'Send to 1 org'
         : picked.length
-          ? `Send to ${picked.length} organizations`
+          ? `Send to ${picked.length} orgs`
           : 'Send';
 
   const close = () => {
@@ -65,20 +65,30 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
         open={open}
         onOpenChange={(next) => !next && close()}
         title="New announcement"
-        description="Every member of the organizations you pick sees it in their notifications. It can't be edited or taken back once sent."
+        description="Every member of the selected organizations sees this in their notifications. Once sent, it cannot be edited or recalled."
         size="lg"
         footer={
           <>
+            <span className="mr-auto self-center text-sm text-base-content/60">
+              {draft.target === 'ALL'
+                ? allCount
+                  ? `All ${allCount} active organizations`
+                  : 'All active organizations'
+                : picked.length === 1
+                  ? '1 organization selected'
+                  : `${picked.length} organizations selected`}
+            </span>
             <Button className="btn-ghost" onClick={close}>
               Cancel
             </Button>
             <Button className="btn-primary" loading={send.isPending} onClick={submit}>
+              <PaperPlaneRight size={16} weight="fill" aria-hidden />
               {sendLabel}
             </Button>
           </>
         }
       >
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
           <Field
             label="Title"
             error={shown.title}
@@ -93,101 +103,106 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
             />
           </Field>
           <Field
-            label="Details (optional)"
+            label="Details"
+            optional
             error={shown.body}
             count={[draft.body.trim().length, ANNOUNCEMENT_LIMITS.body]}
           >
             <textarea
-              className={cn('textarea block min-h-24 w-full', shown.body && 'textarea-error')}
+              className={cn('textarea block min-h-20 w-full', shown.body && 'textarea-error')}
               value={draft.body}
+              placeholder="Share what's changing, expected downtime, or any action members should take…"
               onChange={(e) => set({ body: e.target.value })}
             />
           </Field>
-          <Field label="Link (optional)" error={shown.link}>
-            <input
-              className={cn('input w-full', shown.link && 'input-error')}
-              value={draft.link}
-              type="url"
-              placeholder="https://"
-              onChange={(e) => set({ link: e.target.value })}
-            />
-          </Field>
-          <fieldset className="flex flex-col gap-1">
-            <legend className="mb-1 text-sm font-medium">How urgent</legend>
-            <div className="join">
-              {(['INFO', 'WARNING'] as const).map((severity) => (
-                <button
-                  key={severity}
-                  type="button"
-                  aria-pressed={draft.severity === severity}
-                  className={cn(
-                    'btn join-item btn-sm',
-                    draft.severity === severity && 'btn-active',
-                  )}
-                  onClick={() => set({ severity })}
-                >
-                  {severity === 'INFO' ? 'Info' : 'Warning'}
-                </button>
-              ))}
-            </div>
-          </fieldset>
+
+          <div className="grid gap-5 sm:grid-cols-[1fr_15rem]">
+            <Field label="Link" optional error={shown.link}>
+              <input
+                className={cn('input w-full', shown.link && 'input-error')}
+                value={draft.link}
+                type="url"
+                placeholder="https://status.octap.io"
+                onChange={(e) => set({ link: e.target.value })}
+              />
+            </Field>
+            <fieldset className="flex flex-col gap-1.5">
+              <legend className="mb-1.5 text-sm font-semibold">Urgency</legend>
+              <div className="grid grid-cols-2 gap-1 rounded-field border border-base-300 bg-base-200 p-1">
+                {URGENCIES.map(({ value, label, icon: UrgencyIcon, tone }) => {
+                  const active = draft.severity === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={active}
+                      className={cn(
+                        'flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-field text-sm transition-colors',
+                        active
+                          ? 'border border-base-300 bg-base-100 font-semibold shadow-xs'
+                          : 'text-base-content/60 hover:text-base-content',
+                      )}
+                      onClick={() => set({ severity: value })}
+                    >
+                      <UrgencyIcon size={15} weight="bold" className={tone} aria-hidden />
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm font-medium">Send to</legend>
-            <label className="flex cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="radio"
-                className="radio radio-sm"
-                checked={draft.target === 'ALL'}
-                onChange={() => set({ target: 'ALL' })}
-              />
-              All organizations{allCount ? ` (${allCount} active)` : ''}
-            </label>
-            <label className="flex cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="radio"
-                className="radio radio-sm"
-                checked={draft.target !== 'ALL'}
-                onChange={() => set({ target: picked })}
-              />
-              Pick organizations
-            </label>
+            <legend className="mb-1.5 text-sm font-semibold">Send to</legend>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <TargetCard checked={draft.target === 'ALL'} onSelect={() => set({ target: 'ALL' })}>
+                All organizations{allCount ? ` (${allCount} active)` : ''}
+              </TargetCard>
+              <TargetCard checked={draft.target !== 'ALL'} onSelect={() => set({ target: picked })}>
+                Pick organizations
+              </TargetCard>
+            </div>
             {draft.target !== 'ALL' && (
-              <div className="rounded-box border border-base-300">
-                <label className="input input-sm m-2 flex w-auto items-center gap-2">
-                  <MagnifyingGlass size={14} aria-hidden />
+              <div className="overflow-hidden rounded-box border border-base-300">
+                <label className="flex items-center gap-2 border-b border-base-300 bg-base-200/60 px-3 py-2 text-sm">
+                  <MagnifyingGlass size={14} aria-hidden className="opacity-60" />
                   <input
-                    className="grow"
-                    placeholder="Find an organization"
+                    className="grow bg-transparent outline-none"
+                    aria-label="Find an organization"
+                    placeholder="Find an organization…"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </label>
-                <ul className="max-h-48 overflow-y-auto border-t border-base-300 py-1">
+                <ul className="max-h-48 divide-y divide-base-300 overflow-y-auto">
                   {organizations.isPending ? (
-                    <li className="px-3 py-2 text-sm text-base-content/60">
+                    <li className="px-3 py-2.5 text-sm text-base-content/60">
                       Loading organizations…
                     </li>
                   ) : organizations.isError ? (
-                    <li className="px-3 py-2 text-sm text-error">
+                    <li className="px-3 py-2.5 text-sm text-error">
                       Organizations could not be loaded.
                     </li>
                   ) : matches.length ? (
                     matches.map((o) => (
                       <li key={o.id}>
-                        <label className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm hover:bg-base-200">
+                        <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-base-200/60">
                           <input
                             type="checkbox"
-                            className="checkbox checkbox-sm"
+                            className="checkbox checkbox-primary checkbox-sm"
                             checked={picked.includes(o.id)}
                             onChange={() => toggle(o.id)}
                           />
-                          <span className="truncate">{o.name}</span>
+                          <span className="min-w-0 flex-1 truncate">{o.name}</span>
+                          <span className="shrink-0 font-mono text-xs text-base-content/60">
+                            {o.slug}
+                          </span>
                         </label>
                       </li>
                     ))
                   ) : (
-                    <li className="px-3 py-2 text-sm text-base-content/60">
+                    <li className="px-3 py-2.5 text-sm text-base-content/60">
                       No active organization matches.
                     </li>
                   )}
@@ -197,8 +212,8 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
             {shown.target && <span className="text-xs text-error">{shown.target}</span>}
           </fieldset>
 
-          <section aria-label="Preview">
-            <h3 className="mb-1 text-sm font-medium">Preview</h3>
+          <section aria-label="Inbox preview" className="flex flex-col gap-1.5">
+            <h3 className="text-xs font-medium text-base-content/60">Inbox preview</h3>
             <div className="overflow-hidden rounded-box border border-base-300">
               <NotificationList
                 items={[preview]}
@@ -209,7 +224,6 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
           </section>
         </div>
       </Modal>
-
       <ConfirmDialog
         open={confirming}
         title={`Send to ${allCount || 'all'} organizations?`}
@@ -230,30 +244,71 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
   );
 }
 
+const URGENCIES = [
+  { value: 'INFO', label: 'Info', icon: Info, tone: 'text-info' },
+  { value: 'WARNING', label: 'Warning', icon: Warning, tone: 'text-warning' },
+] as const;
+
+/** One choice of who gets it, as a card with a radio. */
+function TargetCard({
+  checked,
+  onSelect,
+  children,
+}: {
+  checked: boolean;
+  onSelect: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <label
+      className={cn(
+        'flex cursor-pointer items-center gap-3 rounded-box border px-4 py-3 text-sm transition-colors',
+        checked
+          ? 'border-2 border-primary bg-primary/5 font-semibold'
+          : 'border-base-300 hover:border-base-content/30',
+      )}
+    >
+      <input
+        type="radio"
+        name="announcement-target"
+        className="radio radio-primary radio-sm"
+        checked={checked}
+        onChange={onSelect}
+      />
+      {children}
+    </label>
+  );
+}
+
 function Field({
   label,
+  optional = false,
   error,
   count,
   children,
 }: {
   label: string;
+  optional?: boolean;
   error?: string;
   /** Characters used and allowed. */
   count?: [number, number];
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1">
-      <span className="flex items-baseline justify-between text-sm font-medium">
-        {label}
+    <label className="flex flex-col gap-1.5">
+      <span className="flex items-baseline justify-between text-sm font-semibold">
+        <span>
+          {label}
+          {optional && <span className="ml-1 font-normal text-base-content/60">(optional)</span>}
+        </span>
         {count && (
           <span
             className={cn(
-              'text-xs font-normal',
+              'text-xs font-normal tabular-nums',
               count[0] > count[1] ? 'text-error' : 'text-base-content/50',
             )}
           >
-            {count[0]}/{count[1]}
+            {count[0]} / {count[1]}
           </span>
         )}
       </span>

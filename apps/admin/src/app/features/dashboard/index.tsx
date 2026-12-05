@@ -1,11 +1,11 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router';
 
-import { Bell, CreditCard, HardDrive, Layout, ListChecks, Ticket, Users } from 'phosphor-react';
+import { Bell, ChartLineUp, CreditCard, Layout, ListChecks, Ticket, Users } from 'phosphor-react';
 
 import { NotFoundTemplate } from '@/components/pages/NotFoundTemplate';
 import { TopBarNavigation } from '@/components/layout/TopBarNavigation';
 import { RequestsPage } from './pages/requests';
-import { AuditPages } from './pages/audit';
+import { ObservabilityPages } from './pages/observability';
 import { IndexPages } from './pages/index/index';
 import { PartnersPages } from './pages/partners';
 import { BillingPages } from './pages/billing';
@@ -25,14 +25,13 @@ export default function AdminDashboard() {
     { label: 'Dashboard', path: '/dashboard', icon: Layout, end: true },
     { label: 'Requests', path: '/requests', icon: ListChecks },
     { label: 'Partners', path: '/partners', icon: Users },
-    { label: 'Vouchers', path: '/vouchers', icon: Ticket },
     {
       label: 'Billing',
       path: '/billing',
       icon: CreditCard,
       badge: unmatched.count || undefined,
     },
-    { label: 'System Audit', path: '/audit', icon: HardDrive },
+    { label: 'Observability', path: '/observability', icon: ChartLineUp },
     {
       label: 'Notifications',
       path: '/notifications',
@@ -46,17 +45,12 @@ export default function AdminDashboard() {
     <div className="flex flex-col screen-wrapper">
       <TopBarNavigation options={nav} subtitle="System Dashboard" />
 
-      <div
-        className="z-0 flex-1 min-h-0 m-4 mt-0 overflow-y-auto rounded-box p-2"
-        key={pathname}
-        style={{
-          boxShadow:
-            'rgba(9, 30, 66, 0.25) 0px 4px 8px -2px, rgba(9, 30, 66, 0.08) 0px 0px 0px 1px',
-        }}
-      >
+      <div className="z-0 flex-1 min-h-0 m-4 mt-0 overflow-y-auto" key={pathname}>
         <Routes>
           <Route path="/requests/*" element={<RequestsPage />} />
-          <Route path="/audit/*" element={<AuditPages />} />
+          <Route path="/observability/*" element={<ObservabilityPages />} />
+          {/* The old System Audit page's address. */}
+          <Route path="/audit/*" element={<Navigate to="/observability/audit-log" replace />} />
           <Route path="/partners/*" element={<PartnersPages />} />
           <Route path="/billing/*" element={<BillingPages />} />
           <Route path="/notifications" element={<NotificationsPage />} />
