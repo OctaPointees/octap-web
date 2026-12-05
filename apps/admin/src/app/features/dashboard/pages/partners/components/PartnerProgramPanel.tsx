@@ -167,17 +167,23 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
           )}
         </div>
       )}
-      <PartnerEvidence organizationId={org.id} />
+      <PartnerEvidence organizationId={org.id} storeName={org.name} />
     </section>
   );
 }
 
 /** The ledger evidence `?evidence=` opens over the partner's page. */
-function PartnerEvidence({ organizationId }: { organizationId: string }) {
+function PartnerEvidence({
+  organizationId,
+  storeName,
+}: {
+  organizationId: string;
+  storeName: string;
+}) {
   const { ref, close } = useEvidenceLink();
   // Kept as text, which compares by value: the ref is a new object on every render.
   const shown = parseEvidenceRef(useExitValue(ref && formatEvidenceRef(ref)));
-  const query = usePartnerEvidence(organizationId, shown);
+  const query = usePartnerEvidence(organizationId, shown, storeName);
   return (
     <EvidencePanel
       open={!!ref}

@@ -202,6 +202,42 @@ describe('evidence words (OCT-328)', () => {
   });
 });
 
+describe('evidence parties and figures (OCT-328)', () => {
+  it('shows who an earn moved points between, and how many', () => {
+    const evidence = transactionEvidence(tx(), { memberName: 'Lan Pham', storeName: 'Bean' })!;
+    assert.deepEqual(evidence.figure, { value: '+120', unit: 'points', direction: 'in' });
+    assert.equal(evidence.parties?.from.name, 'Bean');
+    assert.equal(evidence.parties?.to?.name, 'Lan Pham');
+    assert.equal(evidence.parties?.moved, '120 points');
+  });
+
+  it('turns a redemption around, and says nothing moved when it failed', () => {
+    const redeem = transactionEvidence(tx({ transactionType: 'REDEEM', ledger: failed }))!;
+    assert.equal(redeem.figure?.direction, 'out');
+    assert.equal(redeem.parties?.from.role, 'member');
+    assert.equal(redeem.parties?.moved, 'Nothing moved');
+  });
+
+  it('stamps a used voucher and keeps its serial on the ticket', () => {
+    const evidence = voucherOwnershipEvidence(
+      {
+        voucherOwnershipId: ID,
+        voucherId: ID2,
+        organizationEndUserId: ID2,
+        creditAccountId: '0xacc',
+        termsObjectId: '0xterms',
+        issued: confirmed,
+        used: confirmed,
+        refunded: null,
+      },
+      { voucherTitle: 'Free coffee', serialCode: 'FC-1', pointsCost: 200 },
+    )!;
+    assert.equal(evidence.voucher?.stamp, 'Used');
+    assert.equal(evidence.voucher?.serial, 'FC-1');
+    assert.equal(evidence.voucher?.price, '200 points');
+  });
+});
+
 describe('evidence links (OCT-328)', () => {
   it('round-trips every kind', () => {
     for (const ref of [

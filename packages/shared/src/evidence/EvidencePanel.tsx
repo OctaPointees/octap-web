@@ -4,19 +4,39 @@ import { Button } from '../components/Button';
 import { SidePanel } from '../components/Modal';
 import { cn } from '../utils';
 import { useLedgerNetwork } from './context';
+import { EvidenceParties } from './EvidenceParties';
 import { EvidenceStateBadge, STATE_ICONS } from './EvidenceMarker';
 import { LedgerExplainer } from './LedgerExplainer';
+import { VoucherTicket } from './VoucherTicket';
 import {
   EVIDENCE_STATES,
   explorerUrl,
   formatWhen,
   shortId,
   type Evidence,
+  type EvidenceFact,
   type EvidenceStep,
+  type EvidenceTone,
   type LedgerId,
 } from './model';
 
-/** One of the view's four sections, always in the same order; titled like the member panel's. */
+/** Written out in full so Tailwind finds every class. */
+const TONE_SURFACE: Record<EvidenceTone, string> = {
+  success: 'border-success/30 bg-success/6',
+  info: 'border-info/30 bg-info/6',
+  error: 'border-error/30 bg-error/6',
+  warning: 'border-warning/40 bg-warning/8',
+  neutral: 'border-base-300 bg-base-200/60',
+};
+const TONE_TEXT: Record<EvidenceTone, string> = {
+  success: 'text-success',
+  info: 'text-info',
+  error: 'text-error',
+  warning: 'text-warning',
+  neutral: 'text-base-content/60',
+};
+
+/** One of the view's sections, always in the same order; titled like the member panel's. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3 border-b border-base-300 py-5 last:border-b-0">
@@ -58,36 +78,40 @@ function ExplorerLink({ id, className }: { id: LedgerId; className?: string }) {
   );
 }
 
+/** The record's steps as a line from first to last, each dot in the colour of its state. */
 function Timeline({ steps }: { steps: EvidenceStep[] }) {
   return (
-    <ol className="flex flex-col gap-3">
+    <ol className="flex flex-col">
       {steps.map((step, index) => {
         const StepIcon = STATE_ICONS[step.state];
+        const last = index === steps.length - 1;
         return (
-          <li key={index} className="flex items-start gap-3 text-sm">
-            <StepIcon
-              size={18}
-              weight="bold"
-              className={cn('mt-0.5 shrink-0', {
-                'text-success': EVIDENCE_STATES[step.state].tone === 'success',
-                'text-info': step.state === 'pending',
-                'text-error': EVIDENCE_STATES[step.state].tone === 'error',
-              })}
-              aria-hidden
-            />
-            <div className="min-w-0">
+          <li key={index} className="relative flex items-start gap-3 pb-4 text-sm last:pb-0">
+            {!last && (
+              <span className="absolute top-7 bottom-0 left-[13px] w-0.5 bg-base-300" aria-hidden />
+            )}
+            <span
+              className={cn(
+                'relative flex size-7 shrink-0 items-center justify-center rounded-full border',
+                TONE_SURFACE[EVIDENCE_STATES[step.state].tone],
+                TONE_TEXT[EVIDENCE_STATES[step.state].tone],
+              )}
+            >
+              <StepIcon size={15} weight="bold" aria-hidden />
+            </span>
+            <div className="min-w-0 pt-0.5">
               <p className="font-medium">
                 {step.label}
                 <span className="sr-only">: {EVIDENCE_STATES[step.state].label}</span>
               </p>
-              <p className="text-xs opacity-60">
+              <p className="text-xs tabular-nums opacity-60">
                 {step.state === 'pending'
                   ? 'Waiting for the ledger'
                   : step.state === 'failed'
                     ? 'Not on the ledger'
                     : step.at
                       ? formatWhen(step.at)
-                      : null}
+                      : 'At the start'}
               </p>
               {step.note && <p className="text-xs opacity-70">{step.note}</p>}
             </div>
@@ -156,43 +180,111 @@ function Details({ ids }: { ids: LedgerId[] }) {
   );
 }
 
+/** The figure the record leads with: green coming in, brand colour going out, struck when it failed. */
+function Figure({ evidence }: { evidence: Evidence }) {
+  const figure = evidence.figure;
+  if (!figure) return null;
+  const failed = evidence.state === 'failed';
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-2">
+      <span
+        className={cn('text-4xl leading-none font-semibold tracking-tight tabular-nums', {
+          'text-success': figure.direction === 'in' && !failed,
+          'text-primary': figure.direction === 'out' && !failed,
+          'line-through opacity-50': failed,
+        })}
+      >
+        {figure.value}
+      </span>
+      <span className="text-sm opacity-70">{figure.unit}</span>
+    </p>
+  );
+}
+
+/**
+ * The head of the view, washed in the colour of its state: the state and when the ledger took
+ * it, what happened, and the figure it is about. Read out when it changes, such as a pending
+ * record the ledger just accepted.
+ */
+function Seal({ evidence }: { evidence: Evidence }) {
+  const tone = EVIDENCE_STATES[evidence.state].tone;
+  return (
+    <div
+      aria-live="polite"
+      className={cn('flex flex-col gap-3 rounded-box border p-4', TONE_SURFACE[tone])}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <EvidenceStateBadge state={evidence.state} />
+        <p className="text-sm opacity-80">{evidence.status}</p>
+      </div>
+      <Figure evidence={evidence} />
+      <div className="flex flex-col gap-0.5">
+        <p className="text-lg leading-snug font-semibold text-balance">{evidence.happened}</p>
+        {evidence.context && <p className="text-sm opacity-70">{evidence.context}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** What the record proves, said in the colour of its state, so a failure never reads as proof. */
+function Proves({ evidence }: { evidence: Evidence }) {
+  const tone = EVIDENCE_STATES[evidence.state].tone;
+  const StateIcon = STATE_ICONS[evidence.state];
+  return (
+    <div className={cn('flex items-start gap-3 rounded-box border p-3', TONE_SURFACE[tone])}>
+      <StateIcon
+        size={22}
+        weight="duotone"
+        className={cn('mt-0.5 shrink-0', TONE_TEXT[tone])}
+        aria-hidden
+      />
+      <p className="text-sm">{evidence.proves}</p>
+    </div>
+  );
+}
+
+function Receipt({ facts }: { facts: EvidenceFact[] }) {
+  return (
+    <dl className="rounded-box border border-base-300 bg-base-200/40 px-4 py-1 text-sm">
+      {facts.map((fact, index) => (
+        <div
+          key={index}
+          className="flex items-baseline justify-between gap-4 border-b border-dashed border-base-300 py-2 last:border-b-0"
+        >
+          <dt className="shrink-0 opacity-60">{fact.label}</dt>
+          <dd className="min-w-0 text-right font-medium break-words tabular-nums">{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function Body({ evidence, actions }: { evidence: Evidence; actions?: ReactNode }) {
   return (
     <>
       <Section title="What happened">
-        <p className="text-lg font-semibold">{evidence.happened}</p>
-        {evidence.context && <p className="text-sm opacity-70">{evidence.context}</p>}
+        <Seal evidence={evidence} />
+        {evidence.voucher && <VoucherTicket voucher={evidence.voucher} />}
+        {evidence.parties && <EvidenceParties parties={evidence.parties} />}
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </Section>
 
       <Section title="What this proves">
-        <p className="text-sm">{evidence.proves}</p>
+        <Proves evidence={evidence} />
         <LedgerExplainer />
       </Section>
 
-      {/* Read out when it changes, such as a pending record the ledger just accepted. */}
-      <Section title="Status">
-        <div aria-live="polite" className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <EvidenceStateBadge state={evidence.state} />
-            <p className="text-sm opacity-80">{evidence.status}</p>
-          </div>
-          {evidence.steps.length > 0 && <Timeline steps={evidence.steps} />}
-        </div>
-      </Section>
+      {evidence.steps.length > 0 && (
+        <Section title="Step by step">
+          <Timeline steps={evidence.steps} />
+        </Section>
+      )}
 
       <Section title="Check it yourself">
-        {evidence.receipt.length > 0 && (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
-            {evidence.receipt.map((fact, index) => (
-              <div key={index} className="contents">
-                <dt className="opacity-60">{fact.label}</dt>
-                <dd className="min-w-0 break-words">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
+        {evidence.receipt.length > 0 && <Receipt facts={evidence.receipt} />}
+        {evidence.explorer && (
+          <ExplorerLink id={evidence.explorer} className="btn btn-soft btn-primary btn-sm w-fit" />
         )}
-        {evidence.explorer && <ExplorerLink id={evidence.explorer} className="btn btn-sm w-fit" />}
         <Details ids={evidence.ids} />
       </Section>
     </>
@@ -200,7 +292,7 @@ function Body({ evidence, actions }: { evidence: Evidence; actions?: ReactNode }
 }
 
 /**
- * The one evidence view: the same four sections, in the same order, on every screen and in both
+ * The one evidence view: the same sections, in the same order, on every screen and in both
  * portals. A side panel, so it can open over the panel a marker sits in.
  */
 export function EvidencePanel({

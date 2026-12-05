@@ -109,6 +109,54 @@ export interface Evidence {
   ids: LedgerId[];
   /** What the explorer link opens: the main transaction, or the main object. */
   explorer: LedgerId | null;
+  /** The figure the view leads with, such as the points that moved or a balance. */
+  figure?: EvidenceFigure;
+  /** Who took part, and what moved from one to the other. */
+  parties?: EvidenceParties;
+  /** The voucher itself, drawn the way members see it. */
+  voucher?: VoucherFace;
+}
+
+/** What a party did: the store runs the program, the member holds an account, OctaP records. */
+export type PartyRole = 'member' | 'store' | 'octap';
+
+export interface EvidenceParty {
+  role: PartyRole;
+  name: string;
+  /** Its part in this record, such as "Ledger account" or "Points budget". */
+  detail: string;
+}
+
+/** One party, or two with what moved from the first to the second. */
+export interface EvidenceParties {
+  from: EvidenceParty;
+  to?: EvidenceParty;
+  moved?: string;
+}
+
+export interface EvidenceFigure {
+  value: string;
+  unit: string;
+  /** Points coming in (`in`), going out (`out`), or a standing figure (`none`). */
+  direction: 'in' | 'out' | 'none';
+}
+
+/** A voucher as members see it, with its serial when it is one member's. */
+export interface VoucherFace {
+  title: string;
+  benefit?: string;
+  price: string;
+  validity?: string;
+  code?: string;
+  serial?: string;
+  /** Stamped across a voucher that is no longer open: "Used", "Refunded". */
+  stamp?: string;
+}
+
+/** What the screen knows about the people around a record. Names are only context. */
+export interface EvidenceContext {
+  memberName?: string | null;
+  storeName?: string | null;
 }
 
 /* ------------------------------------------------------------------ Formatting */
@@ -119,6 +167,28 @@ const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeSty
 
 /** A time as the evidence view shows it, in the viewer's own time zone. */
 export const formatWhen = (iso: string) => dateTime.format(new Date(iso));
+
+const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+
+/** How long the ledger took to accept something, in words: "under a minute", "3 minutes". */
+export function confirmedWithin(from: string, to: string): string {
+  const minutes = Math.round((Date.parse(to) - Date.parse(from)) / 60_000);
+  if (minutes < 1) return 'under a minute';
+  if (minutes < 120) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+  const hours = Math.round(minutes / 60);
+  return `${hours} hours`;
+}
+
+const memberParty = (context: EvidenceContext, detail: string): EvidenceParty => ({
+  role: 'member',
+  name: context.memberName || 'The member',
+  detail,
+});
+const storeParty = (context: EvidenceContext, detail: string): EvidenceParty => ({
+  role: 'store',
+  name: context.storeName || 'The store',
+  detail,
+});
 
 /** `7xK…9aQ`: the start and end of an identifier, enough to recognise it. */
 export function shortId(id: string, head = 6, tail = 4): string {
@@ -255,7 +325,7 @@ const TX_SUBJECT: Record<LoyaltyTransactionDto['transactionType'], string> = {
  */
 export function transactionEvidence(
   tx: LoyaltyTransactionDto,
-  context: { memberName?: string | null } = {},
+  context: EvidenceContext = {},
 ): Evidence | null {
   const state = transactionState(tx);
   if (!state) return null;
@@ -276,6 +346,12 @@ export function transactionEvidence(
           : `${TX_SUBJECT[tx.transactionType]}: ${howMany}`;
   const record = tx.ledger;
   const at = record?.confirmedAt ?? null;
+  // Points reach the member on an earn, or when a redemption is given back.
+  const toMember =
+    tx.transactionType === 'EARN' || (tx.transactionType === 'REVERSAL' && reversedType !== 'EARN');
+  const moves = ['EARN', 'REDEEM', 'REVERSAL'].includes(tx.transactionType);
+  const member = memberParty(context, 'Their own ledger account');
+  const store = storeParty(context, 'Points budget');
 
   const proves =
     state === 'sandbox'
@@ -300,7 +376,6 @@ export function transactionEvidence(
     subject: TX_SUBJECT[tx.transactionType],
     state,
     happened,
-    context: context.memberName ? `Member: ${context.memberName}` : undefined,
     proves,
     status: state === 'sandbox' ? 'Test data only.' : writeStatus(state, at),
     at,
@@ -315,11 +390,39 @@ export function transactionEvidence(
       ...(context.memberName ? [{ label: 'Member', value: context.memberName }] : []),
       ...(amount !== null ? [{ label: 'Points', value: numbers.format(amount) }] : []),
       ...(tx.receiptReference ? [{ label: 'Order', value: tx.receiptReference }] : []),
+      ...(tx.purchaseAmount ? [{ label: 'Purchase', value: vnd.format(tx.purchaseAmount) }] : []),
       { label: 'Recorded by OctaP', value: formatWhen(tx.createdAt) },
-      ...(at ? [{ label: 'Accepted by the ledger', value: formatWhen(at) }] : []),
+      ...(at
+        ? [
+            { label: 'Accepted by the ledger', value: formatWhen(at) },
+            { label: 'Confirmed within', value: confirmedWithin(tx.createdAt, at) },
+          ]
+        : []),
     ],
     ids: transactionId('Ledger transaction', record?.digest ?? null),
     explorer: record?.digest ? transactionId('Ledger transaction', record.digest)[0] : null,
+    figure:
+      amount === null
+        ? undefined
+        : {
+            value: `${toMember ? '+' : '−'}${numbers.format(amount)}`,
+            unit: amount === 1 ? 'point' : 'points',
+            direction: toMember ? 'in' : 'out',
+          },
+    parties: moves
+      ? {
+          from: toMember ? store : member,
+          to: toMember ? member : store,
+          moved:
+            state === 'failed'
+              ? 'Nothing moved'
+              : state === 'pending'
+                ? 'On the way'
+                : amount === null
+                  ? undefined
+                  : points(amount),
+        }
+      : { from: member },
   };
 }
 
@@ -328,7 +431,7 @@ export function transactionEvidence(
 /** A member's balance: is it the same as the member's account on the ledger? */
 export function balanceEvidence(
   check: ConsoleLedgerReconciliationResponse,
-  context: { memberName?: string | null } = {},
+  context: EvidenceContext = {},
 ): Evidence {
   const state = balanceState(check);
   const recorded = points(check.recordedBalance);
@@ -349,8 +452,14 @@ export function balanceEvidence(
   return {
     subject: 'Member balance',
     state,
-    happened: `Balance of ${recorded}`,
-    context: context.memberName ? `Member: ${context.memberName}` : undefined,
+    happened:
+      state === 'matches'
+        ? 'OctaP and the ledger hold the same balance'
+        : state === 'mismatch'
+          ? "OctaP and the ledger don't agree on this balance"
+          : state === 'pending'
+            ? 'Some points are still on their way to the ledger'
+            : 'The balance was not compared just now',
     proves,
     status:
       state === 'unavailable'
@@ -370,6 +479,19 @@ export function balanceEvidence(
     ],
     ids: account,
     explorer: account[0] ?? null,
+    figure: {
+      value: numbers.format(check.recordedBalance),
+      unit: check.recordedBalance === 1 ? 'point' : 'points',
+      direction: 'none',
+    },
+    parties: {
+      from: memberParty(
+        context,
+        check.creditAccountId
+          ? 'Holds the balance on their own ledger account'
+          : 'No ledger account yet',
+      ),
+    },
   };
 }
 
@@ -378,7 +500,8 @@ export function balanceEvidence(
 /** Voucher terms: are these the exact terms customers were promised, frozen when it went live? */
 export function voucherTermsEvidence(
   ledger: ConsoleLedgerVoucherTermsResponse,
-  voucher: { title: string; terms?: EvidenceFact[] },
+  voucher: { title: string; terms?: EvidenceFact[]; face?: Omit<VoucherFace, 'title'> },
+  context: EvidenceContext = {},
 ): Evidence | null {
   const record = ledger.published;
   if (!record) return null;
@@ -411,6 +534,8 @@ export function voucherTermsEvidence(
     ],
     ids,
     explorer: terms[0] ?? ids[0] ?? null,
+    voucher: voucher.face && { title: voucher.title, ...voucher.face },
+    parties: { from: storeParty(context, 'Issued the voucher and set its terms') },
   };
 }
 
@@ -422,7 +547,10 @@ export function voucherOwnershipEvidence(
     serialCode: string;
     memberName?: string | null;
     pointsCost?: number | null;
+    /** The voucher as members see it, without its title and serial. */
+    face?: Omit<VoucherFace, 'title' | 'serial' | 'price' | 'stamp'>;
   },
+  context: EvidenceContext = {},
 ): Evidence | null {
   const { issued, used, refunded } = ledger;
   if (!issued) return null;
@@ -496,6 +624,26 @@ export function voucherOwnershipEvidence(
     ],
     ids: [...writes, ...account, ...terms],
     explorer: writes[0] ?? account[0] ?? null,
+    voucher: {
+      stamp:
+        refunded?.status === 'CONFIRMED'
+          ? 'Refunded'
+          : used?.status === 'CONFIRMED'
+            ? 'Used'
+            : undefined,
+      price: paid ? points(owned.pointsCost!) : 'Free',
+      ...owned.face,
+      title: owned.voucherTitle,
+      serial: owned.serialCode,
+    },
+    parties: {
+      from: storeParty(context, 'Issued the voucher'),
+      to: memberParty(
+        { ...context, memberName: owned.memberName ?? context.memberName },
+        'Holds it on their own ledger account',
+      ),
+      moved: paid ? `Claimed for ${points(owned.pointsCost!)}` : 'Given for free',
+    },
   };
 }
 
@@ -507,7 +655,10 @@ const DAY_MS = 86_400_000;
 const days = (ms: number) => `${numbers.format(Math.round(ms / DAY_MS))} days`;
 
 /** The program's rules: which published version applies right now, and since when? */
-export function programEvidence(program: ConsoleLedgerProgramResponse): Evidence {
+export function programEvidence(
+  program: ConsoleLedgerProgramResponse,
+  context: EvidenceContext = {},
+): Evidence {
   const state = programState(program);
   const policy = program.policy;
   const rules = `members earn ${percent(program.earnBps)} of each purchase in points, and points last ${days(program.expiryMs)}`;
@@ -558,13 +709,19 @@ export function programEvidence(program: ConsoleLedgerProgramResponse): Evidence
     ],
     ids,
     explorer: ids.find((id) => id.kind === 'transaction') ?? ids[0] ?? null,
+    parties: {
+      from: storeParty(
+        context,
+        policy ? `Runs the program, rules version ${policy.version}` : 'Runs the program',
+      ),
+    },
   };
 }
 
 /* ------------------------------------------------------------------ Issuance budget */
 
 /** A top-up of the budget: did the ledger's budget really grow? */
-export function topUpEvidence(topUp: IssuanceBudgetTopUp): Evidence {
+export function topUpEvidence(topUp: IssuanceBudgetTopUp, context: EvidenceContext = {}): Evidence {
   const state = stateOfRecord(topUp.ledger);
   const amount = points(topUp.amount);
   return {
@@ -587,13 +744,25 @@ export function topUpEvidence(topUp: IssuanceBudgetTopUp): Evidence {
       { label: 'Points added', value: numbers.format(topUp.amount) },
       { label: 'Requested', value: formatWhen(topUp.createdAt) },
       ...(topUp.ledger.confirmedAt
-        ? [{ label: 'Added on the ledger', value: formatWhen(topUp.ledger.confirmedAt) }]
+        ? [
+            { label: 'Added on the ledger', value: formatWhen(topUp.ledger.confirmedAt) },
+            {
+              label: 'Confirmed within',
+              value: confirmedWithin(topUp.createdAt, topUp.ledger.confirmedAt),
+            },
+          ]
         : []),
     ],
     ids: transactionId('Top-up transaction', topUp.ledger.digest),
     explorer: topUp.ledger.digest
       ? transactionId('Top-up transaction', topUp.ledger.digest)[0]
       : null,
+    figure: { value: `+${numbers.format(topUp.amount)}`, unit: 'points', direction: 'in' },
+    parties: {
+      from: { role: 'octap', name: 'OctaP', detail: 'Wrote the top-up to the ledger' },
+      to: storeParty(context, 'Points budget'),
+      moved: amount,
+    },
   };
 }
 
@@ -602,7 +771,10 @@ export function topUpEvidence(topUp: IssuanceBudgetTopUp): Evidence {
  * Read live from the ledger, the only place it exists. The cap is OctaP's own setting and never
  * reaches the ledger, so it isn't shown here as evidence.
  */
-export function budgetEvidence(budget: ConsoleIssuanceBudgetReadResponse): Evidence {
+export function budgetEvidence(
+  budget: ConsoleIssuanceBudgetReadResponse,
+  context: EvidenceContext = {},
+): Evidence {
   const ids: LedgerId[] = budget.shards.map((shard, index) => ({
     label: budget.shards.length > 1 ? `Budget part ${index + 1}` : 'Budget',
     id: shard.shardId,
@@ -612,7 +784,7 @@ export function budgetEvidence(budget: ConsoleIssuanceBudgetReadResponse): Evide
   return {
     subject: 'Points budget',
     state: 'confirmed',
-    happened: `${points(budget.remaining)} left to issue, of ${numbers.format(budget.capacity)}`,
+    happened: `Out of ${points(budget.capacity)} allowed in total`,
     proves:
       "The program's points budget lives on a public ledger. Every point earned is taken from it, and when it runs out earning stops: neither the store nor OctaP can issue points beyond it.",
     status: `Read from the ledger on ${formatWhen(budget.observedAt)}.`,
@@ -633,5 +805,16 @@ export function budgetEvidence(budget: ConsoleIssuanceBudgetReadResponse): Evide
       ),
     ],
     explorer: ids[0] ?? null,
+    figure: {
+      value: numbers.format(budget.remaining),
+      unit: 'points left to issue',
+      direction: 'none',
+    },
+    parties: {
+      from: storeParty(
+        context,
+        `Points budget, ${budget.shards.length} ${budget.shards.length === 1 ? 'part' : 'parts'} on the ledger`,
+      ),
+    },
   };
 }
