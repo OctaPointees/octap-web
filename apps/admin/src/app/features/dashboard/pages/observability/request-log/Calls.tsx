@@ -142,15 +142,18 @@ function LiveTail({
 }) {
   const tail = useRequestLogTail(scope.organizationId, scope.filters);
   const columns = useCallColumns(!scope.organizationId);
-  if (tail.error)
-    return <ErrorState error={tail.error} what="the live tail" onRetry={tail.retry} />;
   return (
     <div className="flex flex-col gap-2">
-      <p role="status" className="flex items-center gap-2 text-sm opacity-70">
-        <span className="status status-success animate-pulse" aria-hidden />
-        Listening for new calls, newest on top
-        {tail.rows.length ? ` · ${tail.rows.length} so far` : ''}.
-      </p>
+      {tail.error ? (
+        <ErrorState error={tail.error} what="the live tail" onRetry={tail.retry} />
+      ) : (
+        <p role="status" className="flex items-center gap-2 text-sm opacity-70">
+          <span className="status status-success animate-pulse" aria-hidden />
+          Listening for new calls, newest on top
+          {tail.rows.length ? ` · ${tail.rows.length} so far` : ''}. Paused while this tab is
+          hidden.
+        </p>
+      )}
       {tail.rows.length ? (
         <TableCard
           className="h-full overflow-y-scroll"
