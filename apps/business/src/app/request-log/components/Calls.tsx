@@ -160,14 +160,18 @@ function LiveTail({
   onOpen: (requestId: string) => void;
 }) {
   const tail = useRequestLogTail(source, scope.filters);
-  if (tail.error) return <LogError error={tail.error} what="new calls" onRetry={tail.retry} />;
   return (
     <div className="flex flex-col gap-3">
-      <p role="status" className="flex items-center gap-2 text-sm opacity-70">
-        <span className="status status-success animate-pulse" aria-hidden />
-        Listening for new calls, newest on top
-        {tail.rows.length ? ` · ${tail.rows.length} so far` : ''}.
-      </p>
+      {tail.error ? (
+        <LogError error={tail.error} what="new calls" onRetry={tail.retry} />
+      ) : (
+        <p role="status" className="flex items-center gap-2 text-sm opacity-70">
+          <span className="status status-success animate-pulse" aria-hidden />
+          Listening for new calls, newest on top
+          {tail.rows.length ? ` · ${tail.rows.length} so far` : ''}. Paused while this tab is
+          hidden.
+        </p>
+      )}
       {tail.rows.length ? (
         <Table
           data={tail.rows}
