@@ -7,6 +7,7 @@ import {
   CreditCard,
   Gift,
   Megaphone,
+  ShareNetwork,
   Ticket,
   Tray,
   type Icon,
@@ -43,6 +44,7 @@ const CATEGORY_ICONS: Record<NotificationCategory, Icon> = {
   billing: CreditCard,
   program: Gift,
   requests: ClipboardText,
+  webhooks: ShareNetwork,
   announcements: Megaphone,
 };
 
@@ -87,6 +89,7 @@ const CATEGORY_TONES: Record<NotificationCategory, string> = {
   billing: 'bg-info/10 text-info',
   program: 'bg-base-200 text-base-content/70',
   requests: 'bg-base-200 text-base-content/70',
+  webhooks: 'bg-base-200 text-base-content/70',
   announcements: 'bg-primary/10 text-primary',
 };
 
@@ -96,6 +99,7 @@ const CATEGORY_BADGES: Record<NotificationCategory, string> = {
   billing: 'badge-info',
   program: 'badge-neutral',
   requests: 'badge-neutral',
+  webhooks: 'badge-neutral',
   announcements: 'badge-primary',
 };
 

@@ -4,7 +4,7 @@ import { Button, Modal, useExitValue } from '@octap/shared/components';
 import { CopyButton, Segmented } from '@/components/shared/Controls';
 import { Card, EmptyState } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
-import { fmtDate, fmtNumber, fmtRelative } from '@/utils/format';
+import { fmtDate, fmtDateTime, fmtNumber, fmtRelative } from '@/utils/format';
 import {
   DELIVERY_STATE,
   hostOf,
@@ -13,7 +13,9 @@ import {
   type DeliveryFilter,
 } from '../domain/webhooks';
 import {
+  useDeliveryAttempts,
   useReplayDelivery,
+  type WebhookDeliveryAttempt,
   type WebhookDeliveryRecord,
   type WebhookEndpoint,
 } from '../hooks/useWebhooks';
@@ -24,6 +26,61 @@ const FILTERS: { value: DeliveryFilter; label: string }[] = [
   { value: 'retrying', label: 'Retrying' },
   { value: 'delivered', label: 'Delivered' },
 ];
+
+/** One HTTP attempt: what came back, how long it took, and the start of the answer. */
+function AttemptRow({ attempt }: { attempt: WebhookDeliveryAttempt }) {
+  // Core sets `error` on every failure: why no answer came, or `HTTP <status>`.
+  const ok = !attempt.error;
+  const result = attempt.responseStatus ? `HTTP ${attempt.responseStatus}` : 'No response';
+  return (
+    <li className="flex flex-col gap-1 py-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="w-6 text-xs opacity-60 tabular-nums">#{attempt.attemptNumber}</span>
+        <span className={cn('badge badge-soft badge-sm', ok ? 'badge-success' : 'badge-error')}>
+          {result}
+        </span>
+        <span className="text-xs opacity-60 tabular-nums">{fmtNumber(attempt.durationMs)} ms</span>
+        <span className="ml-auto text-xs opacity-60">{fmtDateTime(attempt.attemptedAt)}</span>
+      </div>
+      {attempt.responseStatus === null && attempt.error && (
+        <p className="pl-9 text-xs break-words opacity-70">{attempt.error}</p>
+      )}
+      {attempt.responseBody && (
+        <pre className="ml-9 max-h-32 overflow-auto rounded-field bg-base-200 p-2 font-mono text-xs break-all whitespace-pre-wrap">
+          {attempt.responseBody}
+        </pre>
+      )}
+    </li>
+  );
+}
+
+/** A delivery's attempts, newest first. A replay counts from #1 again. */
+function Attempts({ delivery }: { delivery: WebhookDeliveryRecord }) {
+  const attempts = useDeliveryAttempts(delivery);
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="font-medium">Attempt history</span>
+      {attempts.isPending ? (
+        <p className="text-xs opacity-60">Loading attempts…</p>
+      ) : attempts.isError ? (
+        <p className="text-xs text-error">
+          Couldn't load the attempts.{' '}
+          <button type="button" className="link" onClick={() => void attempts.refetch()}>
+            Try again
+          </button>
+        </p>
+      ) : !attempts.data.length ? (
+        <p className="text-xs opacity-60">Not tried yet.</p>
+      ) : (
+        <ul className="divide-y divide-base-300">
+          {attempts.data.map((attempt) => (
+            <AttemptRow key={attempt.id} attempt={attempt} />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 /** One delivery in full: where it went, how each try went, and the exact payload sent. */
 function DeliveryDetails({
@@ -83,6 +140,7 @@ function DeliveryDetails({
             {row('Event ID', <code className="font-mono text-xs">{delivery.eventId}</code>)}
             {row('Created', fmtDate(delivery.createdAt))}
           </dl>
+          <Attempts delivery={delivery} />
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium">Payload</span>

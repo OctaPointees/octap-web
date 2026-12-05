@@ -3,14 +3,25 @@ import { Warning } from 'phosphor-react';
 import { Button, ConfirmDialog, Modal } from '@octap/shared/components';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { CopySecret } from '@/app/api-keys/components/CreateKeyDialog';
-import { checkUrl } from '../domain/webhooks';
+import { WEBHOOK_BULK_REPLAY_LIMIT, WEBHOOK_SECRET_GRACE_HOURS } from '@octap/contracts';
+import { fmtDateTime, fmtNumber } from '@/utils/format';
+import {
+  checkUrl,
+  choiceError,
+  choiceOf,
+  eventTypesFor,
+  type EventChoice,
+} from '../domain/webhooks';
 import {
   TEST_MESSAGE_MAX_LENGTH,
   useRegisterEndpoint,
+  useReplaySince,
   useRotateSecret,
   useSendTestEvent,
+  useUpdateEndpoint,
   type WebhookEndpoint,
 } from '../hooks/useWebhooks';
+import { EventTypePicker } from './EventTypePicker';
 
 /** The signing secret, shown once, with a box to tick before the dialog may close. */
 function SecretReveal({
@@ -70,11 +81,13 @@ export function AddEndpointDialog({
   const formId = useId();
   const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
+  const [events, setEvents] = useState<EventChoice>(choiceOf(null));
   const [touched, setTouched] = useState(false);
   const [stored, setStored] = useState(false);
   const [warned, setWarned] = useState(false);
   const added = register.data;
   const check = checkUrl(url);
+  const eventsError = choiceError(events);
 
   const finish = () => {
     if (added) onAdded(added.id);
@@ -93,6 +106,7 @@ export function AddEndpointDialog({
       onExited={() => {
         setUrl('');
         setDescription('');
+        setEvents(choiceOf(null));
         setTouched(false);
         setStored(false);
         setWarned(false);
@@ -102,7 +116,7 @@ export function AddEndpointDialog({
       description={
         added
           ? 'The endpoint is on. This is the only time its secret is shown.'
-          : 'OctaP sends every event to this URL as a signed POST request.'
+          : 'OctaP sends events to this URL as signed POST requests.'
       }
       footer={
         added ? (
@@ -141,10 +155,11 @@ export function AddEndpointDialog({
           onSubmit={(event) => {
             event.preventDefault();
             setTouched(true);
-            if (check.error || register.isPending) return;
+            if (check.error || eventsError || register.isPending) return;
             register.mutate({
               url: url.trim(),
               ...(description.trim() && { description: description.trim() }),
+              eventTypes: eventTypesFor(events.all, events.chosen),
             });
           }}
         >
@@ -171,6 +186,11 @@ export function AddEndpointDialog({
               maxLength={200}
             />
           </FormField>
+          <EventTypePicker
+            value={events}
+            onChange={setEvents}
+            error={touched ? eventsError : undefined}
+          />
         </form>
       )}
     </Modal>
@@ -178,8 +198,8 @@ export function AddEndpointDialog({
 }
 
 /**
- * Replaces an endpoint's signing secret after a warning, then shows the new one. The old secret
- * stops working at once, so the server must switch before the next event.
+ * Replaces an endpoint's signing secret after a warning, then shows the new one. For a day OctaP
+ * signs with both, so the server has that long to switch.
  */
 export function RotateSecretDialog({
   endpoint,
@@ -199,7 +219,7 @@ export function RotateSecretDialog({
         open={!!endpoint}
         onOpenChange={(open) => !open && !rotate.isPending && onClose()}
         title="Create a new signing secret?"
-        description="The current secret stops working right away. Events sent after this are signed with the new one, so update your server straight after."
+        description={`Events are signed with the new secret from now on. For ${WEBHOOK_SECRET_GRACE_HOURS} hours each one is also signed with the current secret, so update your server within that time.`}
         confirmLabel="Create new secret"
         tone="warning"
         loading={rotate.isPending}
@@ -223,7 +243,11 @@ export function RotateSecretDialog({
         rotate.reset();
       }}
       title="Copy your new signing secret"
-      description="This is the only time it is shown. The old secret no longer works."
+      description={
+        rotated.previousSecretExpiresAt
+          ? `This is the only time it is shown. The old secret also signs events until ${fmtDateTime(rotated.previousSecretExpiresAt)}.`
+          : 'This is the only time it is shown.'
+      }
       footer={
         <Button className="btn-primary" disabled={!stored} onClick={onClose}>
           Done
@@ -306,6 +330,202 @@ export function SendTestDialog({
             {message.length} / {TEST_MESSAGE_MAX_LENGTH}
           </span>
         </label>
+      </form>
+    </Modal>
+  );
+}
+
+/**
+ * Changes an endpoint's description and which events it receives. Owner only. Its URL can't change:
+ * a new URL is a new endpoint, with its own secret.
+ */
+export function EditEndpointDialog({
+  endpoint,
+  onClose,
+}: {
+  endpoint: WebhookEndpoint | null;
+  onClose: () => void;
+}) {
+  const update = useUpdateEndpoint();
+  const formId = useId();
+  const [description, setDescription] = useState('');
+  const [events, setEvents] = useState<EventChoice>(choiceOf(null));
+  const [touched, setTouched] = useState(false);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  // Starts from the endpoint each time the dialog opens for one.
+  if (endpoint && loadedFor !== endpoint.id) {
+    setLoadedFor(endpoint.id);
+    setDescription(endpoint.description ?? '');
+    setEvents(choiceOf(endpoint.eventTypes));
+    setTouched(false);
+  }
+  const eventsError = choiceError(events);
+
+  return (
+    <Modal
+      open={!!endpoint}
+      onOpenChange={(next) => !next && !update.isPending && onClose()}
+      onExited={() => {
+        setLoadedFor(null);
+        update.reset();
+      }}
+      title="Edit endpoint"
+      description="Which events OctaP sends to this URL, and what it is for."
+      footer={
+        <>
+          <Button className="btn-ghost" disabled={update.isPending} onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" form={formId} className="btn-primary" loading={update.isPending}>
+            Save
+          </Button>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        noValidate
+        className="flex flex-col gap-5"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setTouched(true);
+          if (!endpoint || eventsError || update.isPending) return;
+          update.mutate(
+            {
+              id: endpoint.id,
+              description: description.trim() || null,
+              eventTypes: eventTypesFor(events.all, events.chosen),
+            },
+            { onSuccess: onClose },
+          );
+        }}
+      >
+        {endpoint && <code className="font-mono text-sm break-all opacity-70">{endpoint.url}</code>}
+        <FormField label="Description" hint="Optional. What this endpoint is for.">
+          <TextInput
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            placeholder="e.g. Production order service"
+            maxLength={200}
+          />
+        </FormField>
+        <EventTypePicker
+          value={events}
+          onChange={setEvents}
+          error={touched ? eventsError : undefined}
+        />
+      </form>
+    </Modal>
+  );
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/** A time as a `datetime-local` input's value, in the viewer's time zone. */
+const toLocalInput = (time: number) => {
+  const date = new Date(time - new Date(time).getTimezoneOffset() * 60_000);
+  return date.toISOString().slice(0, 16);
+};
+
+/**
+ * Sends again every failed delivery of one endpoint since a time, each with its event ID, so the
+ * receiver skips any it already handled. Starts from when its deliveries began failing, or a day
+ * before it was opened. Core queues at most 1000 at a time, so the dialog offers to go on while
+ * more are left.
+ */
+export function ReplayFailedDialog({
+  endpoint,
+  openedAt,
+  onClose,
+}: {
+  endpoint: WebhookEndpoint | null;
+  /** When it was opened, for its default and latest time. */
+  openedAt: number;
+  onClose: () => void;
+}) {
+  const replay = useReplaySince();
+  const formId = useId();
+  const [since, setSince] = useState('');
+  const [loadedAt, setLoadedAt] = useState<number | null>(null);
+  // Starts afresh each time it opens.
+  if (endpoint && loadedAt !== openedAt) {
+    setLoadedAt(openedAt);
+    setSince(
+      toLocalInput(
+        endpoint.failingSince ? Date.parse(endpoint.failingSince) : openedAt - 24 * HOUR_MS,
+      ),
+    );
+  }
+  const sinceTime = since ? new Date(since).getTime() : NaN;
+  const invalid = Number.isNaN(sinceTime) || sinceTime > openedAt;
+  const result = replay.data;
+
+  return (
+    <Modal
+      open={!!endpoint}
+      onOpenChange={(next) => !next && !replay.isPending && onClose()}
+      onExited={() => {
+        setLoadedAt(null);
+        replay.reset();
+      }}
+      title="Send failed deliveries again"
+      description="Every delivery to this endpoint that failed after all its tries, since the time below, is queued again with the same event ID."
+      size="sm"
+      footer={
+        result && !result.more ? (
+          <Button className="btn-primary" onClick={onClose}>
+            Done
+          </Button>
+        ) : (
+          <>
+            <Button className="btn-ghost" disabled={replay.isPending} onClick={onClose}>
+              {result ? 'Close' : 'Cancel'}
+            </Button>
+            <Button
+              type="submit"
+              form={formId}
+              className="btn-primary"
+              disabled={invalid}
+              loading={replay.isPending}
+            >
+              {result?.more ? 'Send the rest' : 'Send again'}
+            </Button>
+          </>
+        )
+      }
+    >
+      <form
+        id={formId}
+        className="flex flex-col gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (endpoint && !invalid && !replay.isPending)
+            replay.mutate({ id: endpoint.id, since: new Date(sinceTime).toISOString() });
+        }}
+      >
+        {endpoint && <code className="font-mono text-sm break-all opacity-70">{endpoint.url}</code>}
+        <FormField
+          label="Failed since"
+          error={since && invalid ? 'Choose a time in the past.' : undefined}
+        >
+          <input
+            type="datetime-local"
+            className="input w-full"
+            value={since}
+            max={toLocalInput(openedAt)}
+            disabled={!!result}
+            onChange={(event) => setSince(event.target.value)}
+          />
+        </FormField>
+        {result && (
+          <p role="status" className="text-sm">
+            {result.replayed === 0
+              ? 'No failed deliveries since then.'
+              : `${fmtNumber(result.replayed)} ${result.replayed === 1 ? 'delivery' : 'deliveries'} queued again.`}
+            {result.more &&
+              ` More are left: OctaP queues up to ${fmtNumber(WEBHOOK_BULK_REPLAY_LIMIT)} at a time.`}
+          </p>
+        )}
       </form>
     </Modal>
   );

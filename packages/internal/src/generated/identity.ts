@@ -54,4 +54,14 @@ export class IdentityApi extends ApiGroup {
       data: input,
     });
   }
+  /** Sends a POST request to /v1/identity/sign-in/phone/share. */
+  sharePhone(
+    input: OpenApi.IdentitySharePhoneInput,
+  ): Promise<OctapResponse<OpenApi.IdentitySharePhoneResponse>> {
+    return this.request<OpenApi.IdentitySharePhoneResponse>({
+      method: 'post',
+      url: `/v1/identity/sign-in/phone/share`,
+      data: input,
+    });
+  }
 }

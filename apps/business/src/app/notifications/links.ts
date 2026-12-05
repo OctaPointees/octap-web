@@ -46,6 +46,7 @@ export function notificationHref(slug: string, notification: Notification): stri
   if (type === 'organization.change_request.decided')
     return decidedRequestPath(slug, data.requestType);
   if (type.startsWith('license.')) return organizationPath(slug, 'billing');
+  if (type.startsWith('webhook.')) return organizationPath(slug, 'webhooks');
   return null;
 }
 
