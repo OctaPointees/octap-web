@@ -6,6 +6,7 @@ import {
   programSettingsPath,
   voucherPath,
 } from '@/app/organization/utils';
+import { PROGRAM_REQUEST_TYPES } from '@/app/settings/domain/program';
 
 /** The notifications page of an organization, which the bell opens. */
 export const notificationsPath = (slug: string, tab?: 'action') =>
@@ -15,6 +16,14 @@ const isId = (value: unknown): value is string => typeof value === 'string' && v
 
 const voucherLink = (slug: string, voucherId: unknown) =>
   isId(voucherId) ? voucherPath(slug, voucherId) : organizationPath(slug, 'vouchers');
+
+/** Where a decided change request shows: the team for an ownership transfer, else the settings. */
+const decidedRequestPath = (slug: string, requestType: unknown) =>
+  requestType === 'TRANSFER_OWNERSHIP'
+    ? organizationPath(slug, 'team')
+    : (PROGRAM_REQUEST_TYPES as readonly unknown[]).includes(requestType)
+      ? programSettingsPath(slug)
+      : organizationPath(slug, 'settings');
 
 /** The program settings with a ledger record open over them (OCT-328). */
 const programEvidencePath = (slug: string, ref: EvidenceRef) =>
@@ -34,7 +43,8 @@ export function notificationHref(slug: string, notification: Notification): stri
   if (type === 'budget.topped_up') return programEvidencePath(slug, { kind: 'budget' });
   if (type === 'program.earn_rate.changed') return programEvidencePath(slug, { kind: 'program' });
   if (type.startsWith('budget.') || type.startsWith('program.')) return programSettingsPath(slug);
-  if (type === 'organization.change_request.decided') return programSettingsPath(slug);
+  if (type === 'organization.change_request.decided')
+    return decidedRequestPath(slug, data.requestType);
   if (type.startsWith('license.')) return organizationPath(slug, 'billing');
   return null;
 }

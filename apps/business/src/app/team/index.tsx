@@ -3,6 +3,8 @@ import { LockSimple, Plus } from 'phosphor-react';
 import { Button, useRowFlash } from '@octap/shared/components';
 import { EmptyState, PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { fmtDate } from '@/utils/format';
+import { usePendingTransfer } from './hooks/useOwnershipTransfer';
 import { useTeam } from './hooks/useTeam';
 import { InvitationsCard } from './components/InvitationsCard';
 import { InviteDialog } from './components/InviteDialog';
@@ -15,6 +17,7 @@ import { MembersCard } from './components/MembersCard';
 export default function TeamPage() {
   const { owner } = useOrganization();
   const { staff, invitations } = useTeam();
+  const transfer = usePendingTransfer().data;
   const [inviting, setInviting] = useState(false);
   const { flashRow, isFlashing } = useRowFlash();
 
@@ -34,6 +37,17 @@ export default function TeamPage() {
 
       {owner ? (
         <div className="flex flex-col gap-6">
+          {transfer && (
+            <div role="status" className="alert alert-info alert-soft text-sm">
+              <span>
+                Making{' '}
+                <strong>{transfer.targetName ?? transfer.targetEmail ?? 'a Developer'}</strong>
+                {transfer.targetName && transfer.targetEmail && ` (${transfer.targetEmail})`} the
+                Owner is waiting for a System Admin, sent {fmtDate(transfer.createdAt)}. You stay
+                the Owner until they approve it.
+              </span>
+            </div>
+          )}
           <MembersCard
             members={staff.data}
             loading={staff.isPending}
