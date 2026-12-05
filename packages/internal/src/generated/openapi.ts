@@ -2571,12 +2571,12 @@ export interface PlatformTestMessagesListResponse {
   nextCursor: null | string;
 }
 
-export interface PlatformTestMessagesSendInput {
+export interface PlatformTestMessagesSendTestCodeInput {
   channel: OneTimeCodeChannel;
   destination: string;
 }
 
-export interface PlatformTestMessagesSendResponse {
+export interface PlatformTestMessagesSendTestCodeResponse {
   id: string;
   channel: OneTimeCodeChannel;
   destination: string;
@@ -2584,17 +2584,17 @@ export interface PlatformTestMessagesSendResponse {
   resendAfter: string;
 }
 
-export interface PlatformTestMessagesStatusResponse {
+export interface PlatformTestMessagesTestMessagesStatusResponse {
   delivery: 'mock' | 'off';
 }
 
-export interface PlatformTestMessagesVerifyInput {
+export interface PlatformTestMessagesVerifyTestCodeInput {
   channel: OneTimeCodeChannel;
   destination: string;
   code: string;
 }
 
-export interface PlatformTestMessagesVerifyResponse {
+export interface PlatformTestMessagesVerifyTestCodeResponse {
   valid: boolean;
 }
 
