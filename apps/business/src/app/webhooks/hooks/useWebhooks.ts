@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
+  ConsoleWebhooksListAttemptsResponse,
   ConsoleWebhooksListDeliveriesResponse,
   ConsoleWebhooksListEndpointsResponse,
 } from '@octap/internal-sdk';
@@ -9,6 +10,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 
 export type WebhookEndpoint = ConsoleWebhooksListEndpointsResponse[number];
 export type WebhookDeliveryRecord = ConsoleWebhooksListDeliveriesResponse[number];
+export type WebhookDeliveryAttempt = ConsoleWebhooksListAttemptsResponse[number];
 
 /**
  * Query keys for webhooks, shared with the dashboard. The dashboard keeps deliveries without their
@@ -22,6 +24,8 @@ export const webhookKeys = {
     ['console', 'organization', organizationId, 'webhook-deliveries'] as const,
   fullDeliveries: (organizationId: string) =>
     [...webhookKeys.deliveries(organizationId), 'full'] as const,
+  attempts: (organizationId: string, deliveryId: string) =>
+    [...webhookKeys.deliveries(organizationId), 'attempts', deliveryId] as const,
 };
 
 /** How often the delivery list reloads while some delivery is still being retried. */
@@ -60,15 +64,18 @@ function useStoreEndpoint() {
   const { organizationId } = useOrganization();
   const cache = useQueryClient();
   return (answer: WebhookEndpoint & { secret?: string }) => {
-    const { id, organizationId: org, url, description, status, createdAt, updatedAt } = answer;
     const changed: WebhookEndpoint = {
-      id,
-      organizationId: org,
-      url,
-      description,
-      status,
-      createdAt,
-      updatedAt,
+      id: answer.id,
+      organizationId: answer.organizationId,
+      url: answer.url,
+      description: answer.description,
+      status: answer.status,
+      eventTypes: answer.eventTypes,
+      disabledReason: answer.disabledReason,
+      failingSince: answer.failingSince,
+      previousSecretExpiresAt: answer.previousSecretExpiresAt,
+      createdAt: answer.createdAt,
+      updatedAt: answer.updatedAt,
     };
     return cache.setQueryData<WebhookEndpoint[]>(webhookKeys.endpoints(organizationId), (list) =>
       list?.some((item) => item.id === changed.id)
@@ -89,14 +96,43 @@ export function useRegisterEndpoint() {
   return useMutation({
     meta: { invalidates: [] },
     gcTime: 0,
-    mutationFn: (body: { url: string; description?: string }) =>
+    mutationFn: (body: { url: string; description?: string; eventTypes?: string[] | null }) =>
       unwrap(api.console.registerEndpoint({ organizationId, body })),
     onSuccess: (answer) => store(answer),
     onError: (cause) => notify.error(cause, 'Could not add the endpoint'),
   });
 }
 
-/** Issues a new signing secret. The old one stops working at once. Never cached, like the above. */
+/**
+ * Changes which events an endpoint receives, and its description. Owner only. Core refuses an empty
+ * list; `null` means every event.
+ */
+export function useUpdateEndpoint() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const store = useStoreEndpoint();
+  return useMutation({
+    meta: { invalidates: [] },
+    mutationFn: ({
+      id,
+      ...body
+    }: {
+      id: string;
+      eventTypes?: string[] | null;
+      description?: string | null;
+    }) => unwrap(api.console.updateEndpoint({ organizationId, id, body })),
+    onSuccess: (endpoint) => {
+      store(endpoint);
+      notify.success('Endpoint saved');
+    },
+    onError: (cause) => notify.error(cause, 'Could not save the endpoint'),
+  });
+}
+
+/**
+ * Issues a new signing secret. Core keeps signing with the old one too for a day
+ * (`previousSecretExpiresAt`). Never cached, like the above.
+ */
 export function useRotateSecret() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
@@ -110,7 +146,7 @@ export function useRotateSecret() {
   });
 }
 
-/** Turns an endpoint on or off. Off, OctaP stops sending it events. */
+/** Turns an endpoint on or off. Off, OctaP stops sending it events. Either way clears a failing streak. */
 export function useSetEndpointActive() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
@@ -161,5 +197,33 @@ export function useReplayDelivery() {
     mutationFn: (id: string) => unwrap(api.console.replayDelivery({ organizationId, id })),
     onSuccess: () => notify.success('Delivery queued again'),
     onError: (cause) => notify.error(cause, 'Could not send the delivery again'),
+  });
+}
+
+/**
+ * Sends again every failed delivery of one endpoint since a time, with their event IDs. Core
+ * queues at most 1000 at a time (`more` says some are left) and refuses while the endpoint is off.
+ */
+export function useReplaySince() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  return useMutation({
+    meta: { invalidates: [webhookKeys.deliveries(organizationId)] },
+    mutationFn: ({ id, since }: { id: string; since: string }) =>
+      unwrap(api.console.replayDeliveries({ organizationId, id, body: { since } })),
+    onError: (cause) => notify.error(cause, 'Could not send the deliveries again'),
+  });
+}
+
+/** Each HTTP attempt of one delivery, newest first, loaded while its details are open. */
+export function useDeliveryAttempts(delivery: WebhookDeliveryRecord | null) {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const id = delivery?.id ?? '';
+  return useQuery({
+    // Keyed by when the delivery last changed too, so a retry or replay loads its new attempt.
+    queryKey: [...webhookKeys.attempts(organizationId, id), delivery?.updatedAt],
+    queryFn: () => unwrap(api.console.listAttempts({ organizationId, id })),
+    enabled: !!delivery,
   });
 }

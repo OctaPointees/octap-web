@@ -1,16 +1,38 @@
-import { ArrowsClockwise, PaperPlaneTilt, Power } from 'phosphor-react';
+import { WEBHOOK_AUTO_DISABLE_AFTER_HOURS } from '@octap/contracts';
+import {
+  ArrowCounterClockwise,
+  ArrowsClockwise,
+  PaperPlaneTilt,
+  PencilSimple,
+  Power,
+  Warning,
+} from 'phosphor-react';
 import { Button } from '@octap/shared/components';
 import { CopyButton } from '@/components/shared/Controls';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { Card } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
-import { fmtDate } from '@/utils/format';
+import { fmtDate, fmtDateTime } from '@/utils/format';
+import { eventsLabel } from '../domain/webhooks';
 import type { WebhookDeliveryRecord, WebhookEndpoint } from '../hooks/useWebhooks';
 
 /**
- * The organization's endpoints, newest first, each with its recent failures and its actions: a test
- * event for an endpoint that is on, and for the Owner a new signing secret and turning it off or
- * on. Core has no delete; turning it off stops all events.
+ * Why an endpoint needs a look: OctaP turned it off after its deliveries kept failing, or they are
+ * failing now and it will be turned off unless one gets through.
+ */
+function failureNote(endpoint: WebhookEndpoint) {
+  if (endpoint.status === 'DISABLED' && endpoint.disabledReason === 'FAILING')
+    return `Turned off by OctaP: its deliveries failed for ${WEBHOOK_AUTO_DISABLE_AFTER_HOURS} hours with no success. Fix your server, turn it back on, then send the failed deliveries again.`;
+  if (endpoint.status === 'ACTIVE' && endpoint.failingSince)
+    return `Failing since ${fmtDateTime(endpoint.failingSince)}. OctaP turns it off if nothing gets through for ${WEBHOOK_AUTO_DISABLE_AFTER_HOURS} hours.`;
+  return null;
+}
+
+/**
+ * The organization's endpoints, newest first, each with its events, recent failures and actions: a
+ * test event and sending failed deliveries again for an endpoint that is on, and for the Owner
+ * editing, a new signing secret and turning it off or on. Core has no delete; turning it off stops
+ * all events.
  */
 export function EndpointList({
   endpoints,
@@ -19,6 +41,8 @@ export function EndpointList({
   busyId,
   isHighlighted,
   onTest,
+  onReplay,
+  onEdit,
   onRotate,
   onToggle,
 }: {
@@ -30,6 +54,8 @@ export function EndpointList({
   busyId: string | null;
   isHighlighted: (id: string) => boolean;
   onTest: (endpoint: WebhookEndpoint) => void;
+  onReplay: (endpoint: WebhookEndpoint) => void;
+  onEdit: (endpoint: WebhookEndpoint) => void;
   onRotate: (endpoint: WebhookEndpoint) => void;
   onToggle: (endpoint: WebhookEndpoint) => void;
 }) {
@@ -43,6 +69,7 @@ export function EndpointList({
         {sorted.map((endpoint) => {
           const active = endpoint.status === 'ACTIVE';
           const failed = failures(endpoint.id);
+          const note = failureNote(endpoint);
           return (
             <li
               key={endpoint.id}
@@ -70,8 +97,15 @@ export function EndpointList({
                 </div>
                 <p className="truncate text-xs opacity-60">
                   {endpoint.description ? `${endpoint.description}, ` : ''}
-                  added {fmtDate(endpoint.createdAt)}
+                  {eventsLabel(endpoint.eventTypes).toLowerCase()}, added{' '}
+                  {fmtDate(endpoint.createdAt)}
                 </p>
+                {note && (
+                  <p className="mt-1 flex items-start gap-1.5 text-xs text-warning">
+                    <Warning size={14} className="mt-px shrink-0" aria-hidden />
+                    {note}
+                  </p>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <span
@@ -80,7 +114,7 @@ export function EndpointList({
                     active ? 'badge-success' : 'badge-ghost',
                   )}
                 >
-                  {active ? 'On' : 'Off'}
+                  {active ? 'On' : endpoint.disabledReason === 'FAILING' ? 'Off: failing' : 'Off'}
                 </span>
                 {failed > 0 && (
                   <span
@@ -99,9 +133,21 @@ export function EndpointList({
                     <PaperPlaneTilt size={16} className="mr-1.5" aria-hidden /> Send test
                   </Button>
                 )}
+                {active && (
+                  <Button
+                    className="btn-ghost btn-sm"
+                    title="Send every failed delivery to this endpoint again, since a time you choose"
+                    onClick={() => onReplay(endpoint)}
+                  >
+                    <ArrowCounterClockwise size={16} className="mr-1.5" aria-hidden /> Resend failed
+                  </Button>
+                )}
                 <HistoryLink targetType="webhook_endpoint" targetId={endpoint.id} />
                 {owner && (
                   <>
+                    <Button className="btn-ghost btn-sm" onClick={() => onEdit(endpoint)}>
+                      <PencilSimple size={16} className="mr-1.5" aria-hidden /> Edit
+                    </Button>
                     <Button className="btn-ghost btn-sm" onClick={() => onRotate(endpoint)}>
                       <ArrowsClockwise size={16} className="mr-1.5" aria-hidden /> New secret
                     </Button>

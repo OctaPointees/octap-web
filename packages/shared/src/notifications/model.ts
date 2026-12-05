@@ -22,7 +22,7 @@ export type { Notification, NotificationSeverity, OpenItem, OpenItemKind };
 /* ------------------------------------------------------------- Categories */
 
 export type NotificationCategory =
-  'vouchers' | 'credits' | 'billing' | 'program' | 'requests' | 'announcements';
+  'vouchers' | 'credits' | 'billing' | 'program' | 'requests' | 'webhooks' | 'announcements';
 
 export const CATEGORIES: { value: NotificationCategory; label: string }[] = [
   { value: 'vouchers', label: 'Vouchers' },
@@ -30,17 +30,21 @@ export const CATEGORIES: { value: NotificationCategory; label: string }[] = [
   { value: 'billing', label: 'Billing' },
   { value: 'program', label: 'Program' },
   { value: 'requests', label: 'Requests' },
+  { value: 'webhooks', label: 'Webhooks' },
   { value: 'announcements', label: 'Announcements' },
 ];
 
 /**
  * The categories a person can get. Core sends a Business Developer no billing, budget, program or
- * request notifications, so the filter doesn't offer them either.
+ * request notifications, so the filter doesn't offer them either. Webhooks are an organization's
+ * own, so the platform gets none.
  */
 export function categoriesFor(viewer: 'owner' | 'developer' | 'platform') {
-  return viewer === 'developer'
-    ? CATEGORIES.filter((c) => ['vouchers', 'credits', 'announcements'].includes(c.value))
-    : CATEGORIES;
+  if (viewer === 'developer')
+    return CATEGORIES.filter((c) =>
+      ['vouchers', 'credits', 'webhooks', 'announcements'].includes(c.value),
+    );
+  return viewer === 'platform' ? CATEGORIES.filter((c) => c.value !== 'webhooks') : CATEGORIES;
 }
 
 /** The category of an event type, or `null` for one this build doesn't know. */
@@ -51,6 +55,7 @@ export function categoryOf(type: string): NotificationCategory | null {
   if (type.startsWith('program.') || type.startsWith('budget.')) return 'program';
   if (type === 'organization.change_request.decided') return 'requests';
   if (type === 'platform.announcement') return 'announcements';
+  if (type.startsWith('webhook.')) return 'webhooks';
   return null;
 }
 
@@ -179,6 +184,10 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
       return data.outcome === 'REJECTED'
         ? `${requestLabel(data.requestType)} request rejected`
         : `${requestLabel(data.requestType)} request approved`;
+    case 'webhook.endpoint.auto_disabled':
+      return text(data.origin)
+        ? `Webhook endpoint ${text(data.origin)} turned off`
+        : 'Webhook endpoint turned off';
     default:
       return null;
   }
@@ -247,6 +256,10 @@ export function detailOf(notification: Pick<Notification, 'type' | 'data'>): str
       return text(data.body).split('\n')[0] || null;
     case 'organization.change_request.decided':
       return data.outcome === 'REJECTED' ? reasonOr(data.reason, null) : null;
+    case 'webhook.endpoint.auto_disabled': {
+      const lead = `Its deliveries failed since ${day(data.failingSince)} with no success. Fix your server, turn it back on, then resend what failed.`;
+      return text(data.lastError) ? `${lead} Last error: ${text(data.lastError)}` : lead;
+    }
     default:
       return null;
   }
@@ -259,6 +272,7 @@ export const NOTIFICATION_ACTIONS: Record<NotificationCategory, string> = {
   billing: 'View billing',
   program: 'Open program',
   requests: 'Open program',
+  webhooks: 'Open webhooks',
   announcements: 'Read',
 };
 

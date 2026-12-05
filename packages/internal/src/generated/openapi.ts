@@ -1292,6 +1292,10 @@ export interface ConsoleWebhooksDisableEndpointResponse {
   url: string;
   description: null | string;
   status: 'ACTIVE' | 'DISABLED';
+  eventTypes: Array<string> | null;
+  disabledReason: string | null;
+  failingSince: string | null;
+  previousSecretExpiresAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -1302,9 +1306,24 @@ export interface ConsoleWebhooksEnableEndpointResponse {
   url: string;
   description: null | string;
   status: 'ACTIVE' | 'DISABLED';
+  eventTypes: Array<string> | null;
+  disabledReason: string | null;
+  failingSince: string | null;
+  previousSecretExpiresAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
+
+export type ConsoleWebhooksListAttemptsResponse = Array<{
+  id: string;
+  deliveryId: string;
+  attemptNumber: number;
+  attemptedAt: string;
+  responseStatus: null | number;
+  durationMs: number;
+  responseBody: null | string;
+  error: null | string;
+}>;
 
 export type ConsoleWebhooksListDeliveriesResponse = Array<WebhookDeliveryWithEvent>;
 
@@ -1314,6 +1333,10 @@ export type ConsoleWebhooksListEndpointsResponse = Array<{
   url: string;
   description: null | string;
   status: 'ACTIVE' | 'DISABLED';
+  eventTypes: Array<string> | null;
+  disabledReason: string | null;
+  failingSince: string | null;
+  previousSecretExpiresAt: string | null;
   createdAt: string;
   updatedAt: string;
 }>;
@@ -1321,6 +1344,7 @@ export type ConsoleWebhooksListEndpointsResponse = Array<{
 export interface ConsoleWebhooksRegisterEndpointInput {
   url: string;
   description?: string;
+  eventTypes?: Array<string> | null;
 }
 
 export interface ConsoleWebhooksRegisterEndpointResponse {
@@ -1330,8 +1354,21 @@ export interface ConsoleWebhooksRegisterEndpointResponse {
   url: string;
   description: null | string;
   status: 'ACTIVE' | 'DISABLED';
+  eventTypes: Array<string> | null;
+  disabledReason: string | null;
+  failingSince: string | null;
+  previousSecretExpiresAt: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ConsoleWebhooksReplayDeliveriesInput {
+  since: string;
+}
+
+export interface ConsoleWebhooksReplayDeliveriesResponse {
+  replayed: number;
+  more: boolean;
 }
 
 export type ConsoleWebhooksReplayDeliveryResponse = WebhookDeliveryWithEvent;
@@ -1343,6 +1380,10 @@ export interface ConsoleWebhooksRotateSecretResponse {
   url: string;
   description: null | string;
   status: 'ACTIVE' | 'DISABLED';
+  eventTypes: Array<string> | null;
+  disabledReason: string | null;
+  failingSince: string | null;
+  previousSecretExpiresAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -1357,6 +1398,25 @@ export interface ConsoleWebhooksSendTestEventResponse {
   status: string;
   eventId: string;
   deliveryId: string;
+}
+
+export interface ConsoleWebhooksUpdateEndpointInput {
+  eventTypes?: Array<unknown> | null;
+  description?: string | null;
+}
+
+export interface ConsoleWebhooksUpdateEndpointResponse {
+  id: string;
+  organizationId: string;
+  url: string;
+  description: null | string;
+  status: 'ACTIVE' | 'DISABLED';
+  eventTypes: Array<string> | null;
+  disabledReason: string | null;
+  failingSince: string | null;
+  previousSecretExpiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface CreditsEarnInput {
@@ -1542,6 +1602,34 @@ export interface CustomerVerificationVerifyResponse {
   active: boolean;
 }
 
+export interface EventsListParams {
+  after?: string;
+  limit?: string;
+}
+
+export type EventsListResponse =
+  | {
+      items: Array<{
+        id: string;
+        sequence: number;
+        type: string;
+        data: unknown;
+        occurredAt: string;
+      }>;
+      nextAfter: null | number;
+    }
+  | {
+      items: Array<{
+        id: string;
+        sequence: number;
+        type: string;
+        data: unknown;
+        occurredAt: string;
+      }>;
+      nextAfter: null;
+      isSandbox: boolean;
+    };
+
 export type EvidenceArchiveStatus = 'ARCHIVED' | 'DISABLED' | 'PENDING' | 'SKIPPED';
 
 export type EvidencePeriodStatus = 'SEALED' | 'SEALING';
@@ -1582,7 +1670,8 @@ export interface IdentityCompleteInput {
   credential: string;
 }
 
-export type IdentityCompleteResponse = CustomerSignInResult | CustomerSignInPhoneRequired;
+export type IdentityCompleteResponse =
+  CustomerSignInResult | CustomerSignInPhoneRequired | CustomerSignInPhoneShare;
 
 export interface IdentityPageParams {
   organizationId: string;
@@ -1596,6 +1685,7 @@ export interface IdentitySendPhoneCodeInput {
   requestId: string;
   phoneNumber: string;
   consent: boolean;
+  displayName?: string;
 }
 
 export interface IdentitySendPhoneCodeResponse {
@@ -1603,6 +1693,13 @@ export interface IdentitySendPhoneCodeResponse {
   expiresAt: string;
   resendAfter: string;
 }
+
+export interface IdentitySharePhoneInput {
+  requestId: string;
+  share: boolean;
+}
+
+export type IdentitySharePhoneResponse = CustomerSignInResult;
 
 export interface IdentityVerifyPhoneInput {
   requestId: string;
@@ -1871,6 +1968,7 @@ export type OrganizationEventType =
   | 'credits.earn.failed'
   | 'credits.earned'
   | 'credits.redemption.confirmed'
+  | 'credits.redemption.failed'
   | 'credits.reversed'
   | 'license.activated'
   | 'license.expiry_notice'
@@ -1879,6 +1977,9 @@ export type OrganizationEventType =
   | 'license.renewed'
   | 'license.upgraded'
   | 'license.usage_threshold'
+  | 'member.created'
+  | 'membership.level.changed'
+  | 'membership.settings.changed'
   | 'organization.change_request.decided'
   | 'platform.announcement'
   | 'program.earn_rate.changed'
@@ -1891,11 +1992,13 @@ export type OrganizationEventType =
   | 'voucher.expired'
   | 'voucher.granted'
   | 'voucher.member_expired'
+  | 'voucher.member_expiring'
   | 'voucher.paused'
   | 'voucher.publish.failed'
   | 'voucher.redeemed'
   | 'voucher.returned'
   | 'voucher.submitted'
+  | 'webhook.endpoint.auto_disabled'
   | 'webhook.test';
 
 export type OrganizationPersona = 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
@@ -2919,6 +3022,10 @@ export type WebhooksListEndpointsResponse = Array<{
   url: string;
   description: null | string;
   status: 'ACTIVE' | 'DISABLED';
+  eventTypes: Array<string> | null;
+  disabledReason: string | null;
+  failingSince: string | null;
+  previousSecretExpiresAt: string | null;
   createdAt: string;
   updatedAt: string;
 }>;
@@ -2930,6 +3037,8 @@ export interface WebhookDeliveryWithEvent {
   eventId: string;
   eventType: string;
   payload: unknown;
+  eventSequence: number;
+  occurredAt: string;
   status: 'DEAD_LETTER' | 'DELIVERED' | 'PENDING';
   attemptCount: number;
   nextAttemptAt: string;
@@ -3235,6 +3344,12 @@ export interface IdentityChangePayload {
 
 export interface CustomerSignInPhoneRequired {
   phoneRequired: boolean;
+  displayName: null | string;
+}
+
+export interface CustomerSignInPhoneShare {
+  phoneShareRequired: boolean;
+  phoneNumberEnding: string;
 }
 
 export interface CustomerSignInResult {

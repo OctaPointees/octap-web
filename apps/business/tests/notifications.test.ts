@@ -235,13 +235,44 @@ describe('filters', () => {
     );
   });
 
-  it('offers a Business Developer no billing, program or request categories, but announcements', () => {
+  it('offers a Business Developer no billing, program or request categories, but webhooks and announcements', () => {
     assert.deepEqual(
       categoriesFor('developer').map((c) => c.value),
-      ['vouchers', 'credits', 'announcements'],
+      ['vouchers', 'credits', 'webhooks', 'announcements'],
     );
-    assert.equal(categoriesFor('owner').length, 6);
+    assert.equal(categoriesFor('owner').length, 7);
     assert.equal(categoriesFor('platform').length, 6);
+    assert.ok(!categoriesFor('platform').some((c) => c.value === 'webhooks'));
+  });
+});
+
+describe('a webhook endpoint turned off for failing', () => {
+  const data = {
+    endpointId: 'e1',
+    origin: 'https://api.example.com',
+    failingSince: '2026-12-01T08:00:00.000Z',
+    lastError: 'HTTP 503',
+  };
+
+  it('says which endpoint, under Webhooks, for the Owner and Business Developers', () => {
+    const item = notification('webhook.endpoint.auto_disabled', data, { severity: 'ACTION' });
+    assert.equal(categoryOf(item.type), 'webhooks');
+    assert.equal(titleOf(item), 'Webhook endpoint https://api.example.com turned off');
+    assert.deepEqual(
+      visibleNotifications([item]).map((n) => n.type),
+      ['webhook.endpoint.auto_disabled'],
+    );
+    assert.deepEqual(liveEffectOf(item.type), { notifies: true, resolves: [] });
+  });
+
+  it('says what to do, with the last error when Core has one', () => {
+    const withError = detailOf(notification('webhook.endpoint.auto_disabled', data));
+    assert.match(withError!, /^Its deliveries failed since 1 Dec 2026 with no success\./);
+    assert.match(withError!, /turn it back on, then resend what failed\. Last error: HTTP 503$/);
+    const without = detailOf(
+      notification('webhook.endpoint.auto_disabled', { ...data, lastError: null }),
+    );
+    assert.ok(without!.endsWith('resend what failed.'));
   });
 });
 

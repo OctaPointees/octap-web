@@ -893,6 +893,30 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a PATCH request to /v1/console/organizations/{organizationId}/webhooks/endpoints/{id}. */
+  updateEndpoint(input: {
+    organizationId: string;
+    id: string;
+    body: OpenApi.ConsoleWebhooksUpdateEndpointInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleWebhooksUpdateEndpointResponse>> {
+    return this.request<OpenApi.ConsoleWebhooksUpdateEndpointResponse>({
+      method: 'patch',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/webhooks/endpoints/${encodeURIComponent(input.id)}`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/webhooks/endpoints/{id}/replay. */
+  replayDeliveries(input: {
+    organizationId: string;
+    id: string;
+    body: OpenApi.ConsoleWebhooksReplayDeliveriesInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleWebhooksReplayDeliveriesResponse>> {
+    return this.request<OpenApi.ConsoleWebhooksReplayDeliveriesResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/webhooks/endpoints/${encodeURIComponent(input.id)}/replay`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/webhooks/endpoints/{id}/disable. */
   disableEndpoint(input: {
     organizationId: string;
@@ -942,6 +966,16 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleWebhooksListDeliveriesResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/webhooks/deliveries`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/webhooks/deliveries/{id}/attempts. */
+  listAttempts(input: {
+    organizationId: string;
+    id: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleWebhooksListAttemptsResponse>> {
+    return this.request<OpenApi.ConsoleWebhooksListAttemptsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/webhooks/deliveries/${encodeURIComponent(input.id)}/attempts`,
     });
   }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/webhooks/deliveries/{id}/replay. */

@@ -6,13 +6,16 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { DeliveryList } from './components/DeliveryList';
+import { WEBHOOK_AUTO_DISABLE_AFTER_HOURS } from '@octap/contracts';
 import {
   AddEndpointDialog,
+  EditEndpointDialog,
+  ReplayFailedDialog,
   RotateSecretDialog,
   SendTestDialog,
 } from './components/EndpointDialogs';
 import { EndpointList } from './components/EndpointList';
-import { DELIVERY_HEADERS, EVENT_TYPES } from './domain/webhooks';
+import { DELIVERY_HEADERS, EVENT_TYPES, MAX_ATTEMPTS } from './domain/webhooks';
 import {
   useSetEndpointActive,
   useWebhookDeliveries,
@@ -34,8 +37,10 @@ function ReceivingGuide() {
             <h3 className="font-medium">Every request</h3>
             <p className="opacity-70">
               A JSON <code className="font-mono">POST</code>. Answer with any 2xx status within 10
-              seconds. Anything else is tried again, up to 6 tries in all, waiting 1, 2, 5, 15 and
-              30 minutes between them. After that it shows as failed, and you can send it again.
+              seconds. Anything else is tried again, up to {MAX_ATTEMPTS} tries in all over about 3
+              days, waiting 1, 5 and 30 minutes, 2, 5 and 10 hours, then a day twice. After that it
+              shows as failed, and you can send it again. An endpoint that gets nothing through for{' '}
+              {WEBHOOK_AUTO_DISABLE_AFTER_HOURS} hours is turned off, and you are notified.
             </p>
             <dl className="flex flex-col gap-2">
               {DELIVERY_HEADERS.map((header) => (
@@ -65,8 +70,8 @@ function ReceivingGuide() {
 
 /**
  * Where OctaP sends events about the organization's points and vouchers, and how sending them went.
- * The Owner and Developers can see webhooks, send a test event and resend a failed delivery; only
- * the Owner adds endpoints, issues secrets and turns endpoints off or on.
+ * The Owner and Developers can see webhooks, send a test event and resend failed deliveries; only
+ * the Owner adds and edits endpoints, issues secrets and turns endpoints off or on.
  */
 export default function WebhooksPage() {
   const { owner } = useOrganization();
@@ -80,6 +85,11 @@ export default function WebhooksPage() {
   const [turningOff, setTurningOff] = useState<WebhookEndpoint | null>(null);
   const busyId = setActive.isPending ? setActive.variables.id : null;
   const [testing, setTesting] = useState<WebhookEndpoint | null>(null);
+  const [editing, setEditing] = useState<WebhookEndpoint | null>(null);
+  const [replaying, setReplaying] = useState<{
+    endpoint: WebhookEndpoint;
+    openedAt: number;
+  } | null>(null);
 
   const toggle = (endpoint: WebhookEndpoint) => {
     // Turning off stops events, so it asks first. Turning on needs no second look.
@@ -154,6 +164,8 @@ export default function WebhooksPage() {
             busyId={busyId}
             isHighlighted={isFlashing}
             onTest={setTesting}
+            onReplay={(endpoint) => setReplaying({ endpoint, openedAt: Date.now() })}
+            onEdit={setEditing}
             onRotate={setRotating}
             onToggle={toggle}
           />
@@ -165,6 +177,12 @@ export default function WebhooksPage() {
       <AddEndpointDialog open={adding} onAdded={flashRow} onClose={() => setAdding(false)} />
       <RotateSecretDialog endpoint={rotating} onClose={() => setRotating(null)} />
       <SendTestDialog endpoint={testing} onClose={() => setTesting(null)} />
+      <EditEndpointDialog endpoint={editing} onClose={() => setEditing(null)} />
+      <ReplayFailedDialog
+        endpoint={replaying?.endpoint ?? null}
+        openedAt={replaying?.openedAt ?? 0}
+        onClose={() => setReplaying(null)}
+      />
       <ConfirmDialog
         open={!!turningOff}
         onOpenChange={(open) => !open && setTurningOff(null)}
