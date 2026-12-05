@@ -91,7 +91,11 @@ describe('confirmation cards (OCT-422)', () => {
     const history = historyFor(
       [
         { role: 'user', text: 'Create NOEL' },
-        { role: 'assistant', text: 'Press Confirm.', confirmations: [{ ...CARD, state: 'done' }] },
+        {
+          role: 'assistant',
+          text: 'Press Confirm.',
+          confirmations: [{ ...CARD, state: 'done', resultId: 'v-new' }],
+        },
         { role: 'user', text: 'Make another' },
         { role: 'assistant', text: '', confirmations: [{ ...CARD, state: 'cancelled' }] },
       ],
@@ -102,6 +106,8 @@ describe('confirmation cards (OCT-422)', () => {
       /Press Confirm\.\n\n\[The user confirmed this change and it was made: Create/,
     );
     assert.match(history[3].text, /^\[The user cancelled this change; it was not made: Create/);
+    // What a confirmed change made is named by id, for a follow-up to act on it.
+    assert.match(history[1].text, /\(id: v-new\)\]$/);
   });
 
   it('expires a pending card at its time, and counts the minutes left', () => {
