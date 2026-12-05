@@ -1,8 +1,11 @@
 import { useState, type ReactNode } from 'react';
 import { LockSimple, PencilSimple } from 'phosphor-react';
+import { Link } from 'react-router';
 import { Button, ConfirmDialog, Modal, useExitValue } from '@octap/shared/components';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { UsageBar } from '@/components/shared/Display';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { refundPolicyPath } from '@/app/organization/utils';
 import { describeRefundRules } from '@/app/settings/domain/refundPolicy';
 import { useRefundPolicy } from '@/app/settings/hooks/useRefundPolicy';
 import { fmtNumber, fmtVnd } from '@/utils/format';
@@ -206,6 +209,7 @@ function RefundSummaryRows() {
 /** What activating freezes on-chain, and what the Owner can still change afterwards. */
 function ActivationSummary({ reward }: { reward: Reward }) {
   const draft = fromReward(reward);
+  const { owner, slug } = useOrganization();
   const { icon: KindIcon, label: kindLabel } = KINDS[draft.kind];
 
   return (
@@ -248,6 +252,12 @@ function ActivationSummary({ reward }: { reward: Reward }) {
           <SummaryRow label="Validity">{describeValidity(draft)}</SummaryRow>
           <RefundSummaryRows />
         </dl>
+        {/* Activating locks the current rules in, so this is the moment to change them. */}
+        {owner && (
+          <Link to={refundPolicyPath(slug)} className="link link-primary text-xs">
+            Change refund policy
+          </Link>
+        )}
       </section>
 
       <section className="border-t border-base-300 px-3 py-2.5">

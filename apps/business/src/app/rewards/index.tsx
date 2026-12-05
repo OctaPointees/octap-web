@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { EvidenceMarker, useEvidenceLink, voucherTermsState } from '@octap/shared/evidence';
 import {
+  ArrowUUpLeft,
   ClockCounterClockwise,
   FileArrowUp,
   Funnel,
@@ -17,6 +18,8 @@ import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display'
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
 import { useFocus } from '@/app/workspace/focus';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { refundPolicyPath } from '@/app/organization/utils';
 import { ExportButton } from '@/app/exports/ExportControls';
 import { cn } from '@/utils/cn';
 import { fmtDate } from '@/utils/format';
@@ -77,6 +80,7 @@ export default function RewardsPage() {
   const { filters, setFilters, clear: clearFilters } = useRewardFilters();
   // Until someone picks a view, the Developer focus gets the table and the Business focus cards.
   const focus = useFocus();
+  const { owner, slug } = useOrganization();
   const [picked, setView] = useState<View | null>(savedView);
   const view: View = picked ?? (focus === 'developer' ? 'table' : 'cards');
   // Archived campaigns too, so a voucher in one is still named.
@@ -299,6 +303,12 @@ export default function RewardsPage() {
         description="What members can claim with their points. Drafts stay private until they are activated."
         actions={
           <>
+            {/* Core lets only the Owner read or change the refund policy. */}
+            {owner && (
+              <Link to={refundPolicyPath(slug)} className="btn btn-ghost btn-sm">
+                <ArrowUUpLeft size={16} className="mr-1.5" /> Refund policy
+              </Link>
+            )}
             <Link to="imports" className="btn btn-ghost btn-sm">
               <ClockCounterClockwise size={16} className="mr-1.5" /> Import history
             </Link>
