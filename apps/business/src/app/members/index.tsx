@@ -12,6 +12,7 @@ import { initials } from './components/initials';
 import { PAGE_SIZE, useMemberList, type MemberFilters, type MemberRow } from './hooks/useMembers';
 import { Loader } from '@/components/shared/Loader';
 import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
+import { maskPhone } from '@octap/shared/utils';
 
 const column = createColumnHelper<MemberRow>();
 
@@ -115,31 +116,34 @@ export default function MembersPage() {
 
   const columns = useMemo(
     () => [
-      column.accessor((row) => row.displayName ?? row.email ?? row.phoneNumber ?? row.id, {
-        id: 'customer',
-        header: 'Customer',
-        size: 320,
-        cell: ({ row }) => {
-          const member = row.original;
-          const name = member.displayName ?? member.email ?? 'Unnamed member';
-          return (
-            <span className="flex items-center gap-3">
-              <span
-                aria-hidden
-                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
-              >
-                {initials(name)}
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate font-medium">{name}</span>
-                <span className="block truncate text-xs opacity-60">
-                  {member.email ?? member.phoneNumber ?? 'No contact details'}
+      column.accessor(
+        (row) => row.displayName ?? row.email ?? maskPhone(row.phoneNumber) ?? row.id,
+        {
+          id: 'customer',
+          header: 'Customer',
+          size: 320,
+          cell: ({ row }) => {
+            const member = row.original;
+            const name = member.displayName ?? member.email ?? 'Unnamed member';
+            return (
+              <span className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
+                >
+                  {initials(name)}
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{name}</span>
+                  <span className="block truncate text-xs opacity-60">
+                    {member.email ?? maskPhone(member.phoneNumber) ?? 'No contact details'}
+                  </span>
                 </span>
               </span>
-            </span>
-          );
+            );
+          },
         },
-      }),
+      ),
       column.accessor('status', {
         header: 'Status',
         size: 140,

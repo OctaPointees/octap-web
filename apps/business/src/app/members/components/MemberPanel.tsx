@@ -8,11 +8,13 @@ import {
   IdentificationBadge,
   Medal,
   PencilSimple,
+  Phone,
   Scales,
   User,
   type Icon,
 } from 'phosphor-react';
 import { Button, ConfirmDialog, Modal, SidePanel } from '@octap/shared/components';
+import { maskPhone } from '@octap/shared/utils';
 import {
   EvidenceMarker,
   transactionState,
@@ -370,7 +372,9 @@ function MemberDetails({ member }: { member: Member }) {
   const membership = useMembershipSettings().data;
   const { balance } = member;
   const name = member.displayName ?? member.email ?? 'Unnamed member';
-  const contact = member.displayName ? (member.email ?? member.phoneNumber) : member.phoneNumber;
+  const contact = member.displayName
+    ? (member.email ?? maskPhone(member.phoneNumber))
+    : maskPhone(member.phoneNumber);
 
   return (
     <>
@@ -420,6 +424,7 @@ function MemberDetails({ member }: { member: Member }) {
             <MemberLevel memberId={member.id} settings={membership} owner={owner} />
           </Row>
         )}
+        <PhoneRow member={member} />
         <ExternalIdRow member={member} owner={owner} />
         <LedgerRow member={member} />
         <MetadataRow member={member} owner={owner} />
@@ -433,6 +438,34 @@ function MemberDetails({ member }: { member: Member }) {
         <Vouchers memberId={member.id} />
       </Section>
     </>
+  );
+}
+
+/**
+ * The member's phone number, last 4 digits only (OCT-280), and whether they verified it with a code.
+ * The full number is in the API and the members export, never on screen.
+ */
+function PhoneRow({ member }: { member: Member }) {
+  return (
+    <Row icon={Phone} label="Phone">
+      {member.phoneNumber ? (
+        <>
+          <span className="font-mono text-xs opacity-80">{maskPhone(member.phoneNumber)}</span>
+          {member.phoneVerifiedAt ? (
+            <span
+              className="badge badge-soft badge-success badge-sm"
+              title={`Verified with a code on ${fmtDate(member.phoneVerifiedAt)}`}
+            >
+              Verified
+            </span>
+          ) : (
+            <span className="badge badge-soft badge-sm">Not verified</span>
+          )}
+        </>
+      ) : (
+        <span className="opacity-50">None yet</span>
+      )}
+    </Row>
   );
 }
 
