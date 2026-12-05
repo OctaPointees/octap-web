@@ -16,6 +16,7 @@ import {
   takeTitle,
   titleFrom,
   withoutOpenAnswer,
+  type AssistantConfirmation,
   type AssistantTurn,
   type ChatMeta,
   type ChatStorage,
@@ -281,6 +282,41 @@ export class ChatStore {
       };
       return { ...answer, tools };
     });
+  }
+
+  /** A change the answer prepared (OCT-422): its card, waiting for the user. */
+  addConfirmation(id: string, card: AssistantConfirmation): void {
+    this.changeAnswer(id, (answer) =>
+      answer.confirmations?.some((known) => known.confirmationId === card.confirmationId)
+        ? answer
+        : { ...answer, confirmations: [...(answer.confirmations ?? []), card] },
+    );
+  }
+
+  /**
+   * What became of a card, in whichever answer holds it, saved at once: the same card in this chat is
+   * never clickable again after a reload or in another tab.
+   */
+  changeConfirmation(
+    id: string,
+    confirmationId: string,
+    change: Pick<AssistantConfirmation, 'state'> & Partial<AssistantConfirmation>,
+  ): void {
+    const thread = this.thread(id);
+    let found = false;
+    const turns = thread.turns.map((turn) => {
+      if (!turn.confirmations?.some((card) => card.confirmationId === confirmationId)) return turn;
+      found = true;
+      return {
+        ...turn,
+        confirmations: turn.confirmations.map((card) =>
+          card.confirmationId === confirmationId ? { ...card, ...change } : card,
+        ),
+      };
+    });
+    if (!found || !this.chat(id)) return;
+    this.patch(id, { turns });
+    this.keepTurns(id, turns, thread.streaming);
   }
 
   patch(id: string, change: Partial<ChatThread>): void {
