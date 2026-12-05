@@ -577,7 +577,7 @@ function OwnedVoucherMarker({ owned, memberId }: { owned: VoucherOwnershipDto; m
   const ref = { kind: 'memberVoucher', memberId, voucherOwnershipId: owned.id } as const;
   const known = voucherOwnershipState(owned.status);
   const read = useEvidence(ref, { enabled: !known });
-  const state = known ?? read.data?.state ?? null;
-  if (!known && read.data === null) return null;
+  const state = known ?? read.data?.evidence?.state ?? null;
+  if (!known && read.data && !read.data.evidence) return null;
   return <EvidenceMarker state={state} onOpen={() => open(ref)} compact />;
 }

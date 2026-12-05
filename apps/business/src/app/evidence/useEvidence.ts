@@ -27,6 +27,19 @@ export const evidenceKeys = {
     [...evidenceKeys.all(organizationId), formatEvidenceRef(ref)] as const,
 };
 
+/** The records the evidence is about, for the view's "Open …" links. */
+export interface EvidenceRelated {
+  memberId?: string;
+  voucherId?: string;
+  program?: boolean;
+}
+
+/** An evidence view's content: null evidence when nothing about it goes to the ledger. */
+export interface EvidenceRead {
+  evidence: Evidence | null;
+  related: EvidenceRelated;
+}
+
 /**
  * The evidence a ref names, ready to show: the ledger record from Core with the business words
  * around it (the member's name, the voucher's terms). The words come from what the portal has
@@ -50,20 +63,28 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
     }
   };
 
-  const read = async (ref: EvidenceRef): Promise<Evidence | null> => {
+  const read = async (ref: EvidenceRef): Promise<EvidenceRead> => {
     switch (ref.kind) {
       case 'transaction': {
         const tx = await unwrap(
           api.console.transaction({ organizationId, transactionId: ref.transactionId }),
         );
-        return transactionEvidence(tx, { memberName: await memberName(tx.organizationEndUserId) });
+        return {
+          evidence: transactionEvidence(tx, {
+            memberName: await memberName(tx.organizationEndUserId),
+          }),
+          related: { memberId: tx.organizationEndUserId },
+        };
       }
       case 'balance': {
         const [check, name] = await Promise.all([
           unwrap(api.console.reconciliation({ organizationId, memberId: ref.memberId })),
           memberName(ref.memberId),
         ]);
-        return balanceEvidence(check, { memberName: name });
+        return {
+          evidence: balanceEvidence(check, { memberName: name }),
+          related: { memberId: ref.memberId },
+        };
       }
       case 'voucher': {
         const [ledger, rewards] = await Promise.all([
@@ -76,7 +97,7 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
         const reward = rewards.find((item) => item.id === ref.voucherId);
         if (!reward) throw new Error('This voucher was not found.');
         const draft = fromReward(reward);
-        return voucherTermsEvidence(ledger, {
+        const evidence = voucherTermsEvidence(ledger, {
           title: reward.title,
           terms: [
             { label: 'Benefit', value: describeBenefit(draft) },
@@ -87,6 +108,7 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
             { label: 'Valid', value: describeValidity(draft) },
           ],
         });
+        return { evidence, related: { voucherId: reward.id } };
       }
       case 'memberVoucher': {
         const { memberId, voucherOwnershipId } = ref;
@@ -99,22 +121,33 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
           memberName(memberId),
         ]);
         const ownership = owned.find((item) => item.id === voucherOwnershipId);
-        return voucherOwnershipEvidence(ledger, {
-          voucherTitle: ownership?.voucher?.title ?? 'Voucher',
-          serialCode: ownership?.serialCode ?? '',
-          memberName: name,
-          pointsCost: ownership?.voucher?.pointsCost ?? null,
-        });
+        return {
+          evidence: voucherOwnershipEvidence(ledger, {
+            voucherTitle: ownership?.voucher?.title ?? 'Voucher',
+            serialCode: ownership?.serialCode ?? '',
+            memberName: name,
+            pointsCost: ownership?.voucher?.pointsCost ?? null,
+          }),
+          related: { memberId, voucherId: ledger.voucherId },
+        };
       }
       case 'program':
-        return programEvidence(await unwrap(api.console.program({ organizationId })));
+        return {
+          evidence: programEvidence(await unwrap(api.console.program({ organizationId }))),
+          related: { program: true },
+        };
       case 'budget':
-        return budgetEvidence(await unwrap(api.console.readIssuanceBudget({ organizationId })));
+        return {
+          evidence: budgetEvidence(
+            await unwrap(api.console.readIssuanceBudget({ organizationId })),
+          ),
+          related: { program: true },
+        };
       case 'topUp': {
         const budget = await unwrap(api.console.readIssuanceBudget({ organizationId }));
         const topUp = budget.recentTopUps.find((item) => item.operationId === ref.topUpId);
         if (!topUp) throw new Error('This top-up is not among the recent ones.');
-        return topUpEvidence(topUp);
+        return { evidence: topUpEvidence(topUp), related: { program: true } };
       }
     }
   };
@@ -123,6 +156,7 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
     queryKey: ref ? evidenceKeys.of(organizationId, ref) : evidenceKeys.all(organizationId),
     queryFn: () => read(ref!),
     enabled: enabled && !!ref,
-    refetchInterval: refreshWhileWaiting,
+    refetchInterval: (query) =>
+      refreshWhileWaiting({ state: { data: query.state.data?.evidence } }),
   });
 }

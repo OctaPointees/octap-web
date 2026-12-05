@@ -26,6 +26,14 @@ export const organizationPath = (slug: string, page?: OrganizationPage) =>
 export const chatPath = (slug: string, chatId?: string | null) =>
   [organizationPath(slug, 'chat'), chatId].filter(Boolean).join('/');
 
+/** A member's panel, opened over the Members page. */
+export const memberPath = (slug: string, memberId: string) =>
+  `${organizationPath(slug, 'members')}?open=${encodeURIComponent(memberId)}`;
+
+/** A voucher's panel, opened over the Vouchers page. */
+export const voucherPath = (slug: string, voucherId: string) =>
+  `${organizationPath(slug, 'vouchers')}?open=${encodeURIComponent(voucherId)}`;
+
 /** The settings section where the Owner sets and changes the loyalty program's points rules. */
 export const programSettingsPath = (slug: string) =>
   `${organizationPath(slug, 'settings')}#loyalty-program`;
