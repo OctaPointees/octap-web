@@ -182,6 +182,32 @@ async function signIn(page: Page, focus: Focus) {
       json: { ...found, vouchers: vouchers.filter((v) => v.campaignId === id) },
     });
   });
+  await page.route(`**/v1/console/organizations/${ORG}/analytics/campaigns*`, (route) => {
+    const url = new URL(route.request().url());
+    const figures = { 'cmp-tet': [312, 9_840, 228, 141], 'cmp-launch': [95, 2_310, 61, 58] };
+    return route.fulfill({
+      json: {
+        from: url.searchParams.get('from'),
+        to: url.searchParams.get('to'),
+        items: campaigns.map((item) => {
+          const [boostedEarns, boostedPoints, vouchersClaimed, vouchersRedeemed] = figures[
+            item.id as keyof typeof figures
+          ] ?? [0, 0, 0, 0];
+          return {
+            campaignId: item.id,
+            name: item.name,
+            status: item.status,
+            startsAt: item.startsAt,
+            endsAt: item.endsAt,
+            boostedEarns,
+            boostedPoints,
+            vouchersClaimed,
+            vouchersRedeemed,
+          };
+        }),
+      },
+    });
+  });
   await page.goto(BUSINESS);
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await expect(page).toHaveURL(/\/organizations\/coffee/);
@@ -239,4 +265,19 @@ test('developer focus: the table by default, and a picked view sticks', async ({
   await go(page, '/organizations/coffee/campaigns');
   await go(page, '/organizations/coffee/vouchers');
   await expect(page.getByRole('radio', { name: /Cards/ })).toBeChecked();
+});
+
+test('campaigns list: what each running or past campaign did', async ({ page }) => {
+  await signIn(page, 'business');
+  await go(page, '/organizations/coffee/campaigns');
+  await expect(
+    page.getByText('312 boosted earns, 9,840 points · 228 vouchers claimed, 141 used'),
+  ).toBeVisible();
+  await expect(
+    page.getByText('95 boosted earns, 2,310 points · 61 vouchers claimed, 58 used'),
+  ).toBeVisible();
+  // A draft has nothing to show.
+  await expect(page.getByText(/0 vouchers claimed/)).toHaveCount(0);
+  await page.waitForTimeout(500);
+  await shot(page, '06-campaigns-list-figures');
 });

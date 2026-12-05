@@ -1,4 +1,9 @@
-import { OctapError, type CampaignDto, type CampaignStatus } from '@octap/internal-sdk';
+import {
+  OctapError,
+  type CampaignDto,
+  type CampaignPerformanceRow,
+  type CampaignStatus,
+} from '@octap/internal-sdk';
 
 /**
  * Campaigns (OCT-350): a named promotion with a start and an end that can boost earned points,
@@ -91,6 +96,40 @@ export function describeBoost(
 ): string {
   if (campaign.multiplierBps === null) return 'No earn boost: it groups vouchers';
   return `${boostLabel(campaign.multiplierBps)} points from ${describeWindow(campaign)}`;
+}
+
+const DAY_MS = 86_400_000;
+const count = new Intl.NumberFormat('en-US');
+const plural = (n: number, one: string, many = `${one}s`) =>
+  `${count.format(n)} ${n === 1 ? one : many}`;
+
+/** The list's figures cover the last year: Core reads at most 366 days at a time. */
+export function figuresWindow(now: number) {
+  return { from: new Date(now - 365 * DAY_MS).toISOString(), to: new Date(now).toISOString() };
+}
+
+/**
+ * What a campaign did, for its row in the list: the earns it boosted and the points they gave, if
+ * it boosts, and its vouchers claimed and used. Core counts only within `from`, so a campaign that
+ * started before then says so.
+ */
+export function describeFigures(
+  campaign: Pick<Campaign, 'multiplierBps' | 'startsAt'>,
+  figures: Pick<
+    CampaignPerformanceRow,
+    'boostedEarns' | 'boostedPoints' | 'vouchersClaimed' | 'vouchersRedeemed'
+  >,
+  from: string,
+): string {
+  const parts = [
+    `${plural(figures.vouchersClaimed, 'voucher')} claimed, ${count.format(figures.vouchersRedeemed)} used`,
+  ];
+  if (campaign.multiplierBps !== null)
+    parts.unshift(
+      `${plural(figures.boostedEarns, 'boosted earn')}, ${plural(figures.boostedPoints, 'point')}`,
+    );
+  const partial = Date.parse(campaign.startsAt) < Date.parse(from);
+  return parts.join(' · ') + (partial ? ' in the last 12 months' : '');
 }
 
 /**

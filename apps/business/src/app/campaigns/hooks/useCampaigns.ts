@@ -5,7 +5,12 @@ import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { batchKeys } from '@/app/rewards/hooks/useBatches';
 import { rewardKeys } from '@/app/rewards/hooks/useRewards';
-import { campaignMessage, TRANSITIONS, type CampaignTransition } from '../domain/campaigns';
+import {
+  campaignMessage,
+  figuresWindow,
+  TRANSITIONS,
+  type CampaignTransition,
+} from '../domain/campaigns';
 
 /** How often a campaign is read again while some of its vouchers publish on-chain. */
 const PUBLISH_POLL_MS = 3000;
@@ -17,6 +22,7 @@ export const campaignKeys = {
     [...campaignKeys.all(organizationId), 'list', includeArchived] as const,
   detail: (organizationId: string, campaignId: string) =>
     [...campaignKeys.all(organizationId), 'detail', campaignId] as const,
+  figures: (organizationId: string) => [...campaignKeys.all(organizationId), 'figures'] as const,
 };
 
 /** The organization's campaigns; archived ones only when asked for. Core returns them all at once. */
@@ -33,6 +39,16 @@ export function useCampaigns(includeArchived = false, enabled = true) {
           includeArchived: includeArchived ? 'true' : 'false',
         }),
       ),
+  });
+}
+
+/** What each campaign running in the last year did in it. Any team member can read it. */
+export function useCampaignFigures() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  return useQuery({
+    queryKey: campaignKeys.figures(organizationId),
+    queryFn: () => unwrap(api.console.campaigns({ organizationId, ...figuresWindow(Date.now()) })),
   });
 }
 

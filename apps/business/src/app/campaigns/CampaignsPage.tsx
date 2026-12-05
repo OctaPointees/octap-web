@@ -11,10 +11,12 @@ import {
   CAMPAIGN_VIEWS,
   campaignView,
   describeBoost,
+  describeFigures,
   describeWindow,
+  type Campaign,
   type CampaignView,
 } from './domain/campaigns';
-import { useCampaigns } from './hooks/useCampaigns';
+import { useCampaignFigures, useCampaigns } from './hooks/useCampaigns';
 
 type Filter = 'all' | CampaignView;
 const FILTERS: Filter[] = ['all', 'DRAFT', 'ACTIVE', 'PAUSED', 'ENDED', 'ARCHIVED'];
@@ -38,6 +40,15 @@ export default function CampaignsPage() {
         ? view === 'DRAFT' || view === 'EXPIRED'
         : view === filter;
   const campaigns = list.data?.filter((campaign) => matches(campaignView(campaign, now)));
+  // Extra to the list: if they can't be read, the rows just go without them.
+  const figures = useCampaignFigures();
+  const figuresOf = (campaign: Campaign) => {
+    const view = campaignView(campaign, now);
+    const row = figures.data?.items.find((item) => item.campaignId === campaign.id);
+    // A draft has done nothing yet.
+    if (!row || !figures.data || view === 'DRAFT' || view === 'EXPIRED') return null;
+    return describeFigures(campaign, row, figures.data.from);
+  };
 
   return (
     <>
@@ -85,21 +96,25 @@ export default function CampaignsPage() {
         />
       ) : (
         <ul className="animate-reveal flex flex-col gap-3">
-          {campaigns.map((campaign) => (
-            <li key={campaign.id}>
-              <Link
-                to={campaign.id}
-                className="flex flex-col gap-1.5 rounded-box border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">{campaign.name}</span>
-                  <CampaignBadge campaign={campaign} />
-                </div>
-                <span className="text-sm opacity-75">{describeWindow(campaign)}</span>
-                <span className="text-xs opacity-60">{describeBoost(campaign)}</span>
-              </Link>
-            </li>
-          ))}
+          {campaigns.map((campaign) => {
+            const done = figuresOf(campaign);
+            return (
+              <li key={campaign.id}>
+                <Link
+                  to={campaign.id}
+                  className="flex flex-col gap-1.5 rounded-box border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold">{campaign.name}</span>
+                    <CampaignBadge campaign={campaign} />
+                  </div>
+                  <span className="text-sm opacity-75">{describeWindow(campaign)}</span>
+                  <span className="text-xs opacity-60">{describeBoost(campaign)}</span>
+                  {done && <span className="text-sm tabular-nums">{done}</span>}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
 
