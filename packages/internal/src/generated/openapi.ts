@@ -2580,17 +2580,7 @@ export interface RewardsFinalizeVoucherUseInput {
   signature: string;
 }
 
-export interface RewardsFinalizeVoucherUseResponse {
-  voucherOwnershipId: string;
-  voucherId: string;
-  serialCode: string;
-  status: VoucherOwnershipStatus;
-  redeemedAt: string;
-  voucherTitle: string;
-  discountType?: null | string;
-  discountValue?: null | string;
-  blockchainDigest: string;
-}
+export type RewardsFinalizeVoucherUseResponse = RedeemVouchersResponse | RedeemVoucherResponse;
 
 export interface RewardsGetClaimResponse {
   refundPolicy?: VoucherRefundPolicySnapshot;
@@ -2661,22 +2651,10 @@ export type RewardsListMemberVouchersResponse = Array<VoucherOwnershipDto>;
 
 export type RewardsListVouchersResponse = Array<VoucherDto>;
 
-export interface RewardsPrepareVoucherUseInput {
-  serialCode: string;
-  idempotencyKey: string;
-}
+export type RewardsPrepareVoucherUseInput = PrepareVoucherUseRequest | PrepareVoucherUsesRequest;
 
-export interface RewardsPrepareVoucherUseResponse {
-  voucherOwnershipId: string;
-  voucherId: string;
-  serialCode: string;
-  status: VoucherOwnershipStatus;
-  digest: null | string;
-  transactionBytes: null | string;
-  voucherTitle: string;
-  discountType?: null | string;
-  discountValue?: null | string;
-}
+export type RewardsPrepareVoucherUseResponse =
+  PrepareVoucherUsesResponse | PrepareVoucherUseResponse;
 
 export interface RewardsUpdateVoucherInput {
   code?: string;
@@ -3690,6 +3668,71 @@ export interface RequestLogStats {
   latencyMs: LatencyPercentiles;
 }
 
+export interface PrepareVoucherUseRequest {
+  serialCode: string;
+  idempotencyKey: string;
+  orderReference?: string;
+}
+
+export interface PrepareVoucherUseResponse {
+  voucherOwnershipId: string;
+  voucherId: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  voucherTitle: string;
+  discountType?: null | string;
+  discountValue?: null | string;
+  vouchers: Array<VoucherUseItem>;
+  digest: null | string;
+  transactionBytes: null | string;
+  orderReference: null | string;
+}
+
+export interface PrepareVoucherUsesRequest {
+  serialCodes: Array<string>;
+  idempotencyKey: string;
+  orderReference?: string;
+}
+
+export interface PrepareVoucherUsesResponse {
+  vouchers: Array<VoucherUseItem>;
+  digest: null | string;
+  transactionBytes: null | string;
+  orderReference: null | string;
+}
+
+export interface RedeemVoucherResponse {
+  voucherOwnershipId: string;
+  voucherId: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  redeemedAt: string;
+  voucherTitle: string;
+  discountType?: null | string;
+  discountValue?: null | string;
+  blockchainDigest: string;
+  vouchers: Array<RedeemedVoucher>;
+  orderReference: null | string;
+}
+
+export interface RedeemVouchersResponse {
+  vouchers: Array<RedeemedVoucher>;
+  blockchainDigest: string;
+  orderReference: null | string;
+}
+
+export interface RedeemedVoucher {
+  voucherOwnershipId: string;
+  voucherId: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  redeemedAt: string;
+  voucherTitle: string;
+  discountType?: null | string;
+  discountValue?: null | string;
+  blockchainDigest: string;
+}
+
 export type VoucherActorRef = {
   type: 'API_CREDENTIAL' | 'USER';
   id: string;
@@ -3865,6 +3908,16 @@ export interface VoucherOwnershipDto {
 export interface VoucherSeen {
   voucherId: string;
   updatedAt: string;
+}
+
+export interface VoucherUseItem {
+  voucherOwnershipId: string;
+  voucherId: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  voucherTitle: string;
+  discountType?: null | string;
+  discountValue?: null | string;
 }
 
 export interface VoucherRefundPolicyDto {
