@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { LicenseFeature } from '@octap/internal-sdk';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
+import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { Field } from '@base-ui/react/field';
 import { Info } from 'phosphor-react';
 import { unwrap } from '@octap/shared/authentication';
@@ -190,6 +191,9 @@ export function VoucherApprovalForm({
   const { run, busy, savedAt } = useOrganizationAction();
   const [required, setRequired] = useState(organization.voucherApprovalRequired);
   const dirty = required !== organization.voucherApprovalRequired;
+  // Core needs the feature only to turn approval on; turning it off always works.
+  const approvalIncluded = useLicenseFeature('voucher.approval');
+  const turningOn = dirty && required;
 
   return (
     <SettingsForm
@@ -197,6 +201,7 @@ export function VoucherApprovalForm({
       busy={busy}
       savedAt={savedAt}
       readOnly={readOnly}
+      locked={turningOn && !approvalIncluded ? 'voucher.approval' : undefined}
       submitLabel="Save"
       onCancel={() => setRequired(organization.voucherApprovalRequired)}
       onSubmit={(event) => {

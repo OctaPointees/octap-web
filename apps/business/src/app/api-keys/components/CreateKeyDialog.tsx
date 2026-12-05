@@ -12,6 +12,7 @@ import {
 import type { ApiCredentialEnvironment } from '@octap/services';
 import { Button, Modal, notify } from '@octap/shared/components';
 import { TextInput } from '@/components/shared/Controls';
+import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { cn } from '@/utils/cn';
 import { useCreateApiKey } from '../hooks/useApiKeys';
@@ -147,6 +148,8 @@ export function CreateKeyDialog({
   const issued = create.data;
   // Core keeps live write keys for the Owner; anyone may create a sandbox write key.
   const writeLocked = !owner && environment === 'LIVE';
+  // Core refuses every call made with a sandbox key when the plan lacks sandbox, so don't make one.
+  const sandboxIncluded = useLicenseFeature('sandbox');
 
   const chooseEnvironment = (next: ApiCredentialEnvironment) => {
     setEnvironment(next);
@@ -270,6 +273,8 @@ export function CreateKeyDialog({
                   name={`${formId}-environment`}
                   option={option}
                   selected={environment === option.value}
+                  locked={option.value === 'SANDBOX' && !sandboxIncluded}
+                  lockedHint="Sandbox keys aren't in your plan. See Plan & billing to add them."
                   onSelect={chooseEnvironment}
                 />
               ))}
