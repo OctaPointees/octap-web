@@ -1,0 +1,325 @@
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
+import { ArrowClockwise, Check, DotsThree, XCircle } from 'phosphor-react';
+
+import { useAuth } from '@octap/shared/authentication';
+import { Button, Modal, Table } from '@octap/shared/components';
+import { cn } from '@octap/shared/utils';
+
+import { ChangeRequestActions } from '../../requests/components/ChangeRequestActions';
+import type { ChangeRequest } from '../../requests/types';
+import {
+  usePartnerApplications,
+  usePartnerChangeRequests,
+  type OrganizationRequest,
+} from '../usePartnerDetails';
+
+const STATUS_TONES: Record<string, string> = {
+  APPROVED: 'badge-success',
+  PENDING: 'badge-warning',
+  REJECTED: 'badge-error',
+};
+
+function RequestStatus({ status }: { status: string }) {
+  return (
+    <span className={cn('badge badge-soft capitalize', STATUS_TONES[status] ?? 'badge-ghost')}>
+      {status.toLowerCase().replaceAll('_', ' ')}
+    </span>
+  );
+}
+
+/**
+ * The organization's requests: the change requests about it, reviewed here as on Requests, and
+ * the application that asked for it, while there is one.
+ */
+export function PartnerRequestsTab({ organizationId }: { organizationId: string }) {
+  const requests = usePartnerChangeRequests(organizationId);
+  const applications = usePartnerApplications(organizationId);
+  const sorted = [...(requests.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  return (
+    <div className="flex flex-col gap-5">
+      {!!applications.data?.length && (
+        <ApplicationsSection organizationId={organizationId} applications={applications.data} />
+      )}
+
+      <section className="rounded-box border border-base-300 bg-base-100 p-5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold">Change requests</h2>
+            <p className="text-sm text-base-content/60">
+              What the Owner proposed, and how each was decided.
+            </p>
+          </div>
+          <Button
+            icon={ArrowClockwise}
+            className="btn-outline btn-sm"
+            loading={requests.isFetching}
+            onClick={() => void requests.refetch()}
+          >
+            Reload
+          </Button>
+        </div>
+
+        {requests.isPending ? (
+          <div className="flex items-center gap-3 py-6 text-sm text-base-content/70">
+            <span className="loading loading-spinner" />
+            Loading change requests
+          </div>
+        ) : requests.isError ? (
+          <p className="py-3 text-sm text-error">
+            {requests.error instanceof Error
+              ? requests.error.message
+              : 'Could not load change requests.'}
+          </p>
+        ) : (
+          <Table<ChangeRequest>
+            data={sorted}
+            emptyMessage="No change requests for this organization."
+            columns={[
+              {
+                accessorKey: 'requestType',
+                header: () => 'Request',
+                cell: ({ row }) => (
+                  <div className="py-1">
+                    <div className="font-semibold">{row.original.requestType}</div>
+                    <div className="font-mono text-xs text-base-content/60">
+                      {row.original.id.slice(0, 8)}
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                accessorKey: 'requesterEmail',
+                header: () => 'Proposed by',
+                cell: ({ row }) => (
+                  <div className="py-1">
+                    <div>{row.original.requesterEmail}</div>
+                    <div className="max-w-64 truncate text-xs text-base-content/60">
+                      {row.original.reason || 'No reason given'}
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                accessorKey: 'createdAt',
+                header: () => 'Sent',
+                cell: ({ getValue }) => format(new Date(getValue<string>()), 'd MMM yyyy, HH:mm'),
+              },
+              {
+                accessorKey: 'status',
+                header: () => 'Status',
+                cell: ({ row }) => (
+                  <div className="flex items-center justify-between gap-3">
+                    <RequestStatus status={row.original.status} />
+                    <ChangeRequestActions request={row.original} />
+                  </div>
+                ),
+              },
+            ]}
+          />
+        )}
+      </section>
+    </div>
+  );
+}
+
+/** The application that asked for this organization: approved or rejected here. */
+function ApplicationsSection({
+  organizationId,
+  applications,
+}: {
+  organizationId: string;
+  applications: OrganizationRequest[];
+}) {
+  return (
+    <section className="rounded-box border border-base-300 bg-base-100 p-5">
+      <h2 className="mb-4 text-lg font-semibold">Application</h2>
+      <Table<OrganizationRequest>
+        data={applications}
+        emptyMessage="No application for this organization."
+        columns={[
+          {
+            accessorKey: 'id',
+            header: () => 'Applicant',
+            cell: ({ row }) => (
+              <div>
+                <div>{row.original.initialOwnerName || 'Unknown applicant'}</div>
+                <div className="text-xs text-base-content/60">{row.original.applicantEmail}</div>
+              </div>
+            ),
+          },
+          {
+            accessorKey: 'organizationType',
+            header: () => 'Organization type',
+            cell: ({ getValue }) => getValue<string | null>() ?? 'Unknown',
+          },
+          {
+            accessorKey: 'createdAt',
+            header: () => 'Submitted',
+            cell: ({ getValue }) => format(new Date(getValue<string>()), 'd MMM yyyy, HH:mm'),
+          },
+          {
+            accessorKey: 'status',
+            header: () => 'Status & reason',
+            cell: ({ row }) => (
+              <div className="flex items-center gap-3">
+                <div className="flex-1">
+                  <RequestStatus status={row.original.status} />
+                  <div className="mt-1 text-xs text-base-content/70">
+                    {row.original.reason ?? 'Not provided'}
+                  </div>
+                </div>
+                <OrganizationRequestActions
+                  request={row.original}
+                  organizationId={organizationId}
+                />
+              </div>
+            ),
+          },
+        ]}
+      />
+    </section>
+  );
+}
+
+function OrganizationRequestActions({
+  request,
+  organizationId,
+}: {
+  request: OrganizationRequest;
+  organizationId: string;
+}) {
+  const { api: client } = useAuth();
+  const queryClient = useQueryClient();
+  const [isOpen, setIsOpen] = useState(false);
+  const [message, setMessage] = useState('');
+  const [activeAction, setActiveAction] = useState<'APPROVE' | 'REJECT' | null>(null);
+
+  const reviewMutation = useMutation({
+    mutationFn: async (input: { action: 'APPROVE' | 'REJECT'; message: string }) => {
+      const response =
+        input.action === 'APPROVE'
+          ? await client.platform.approveOrganizationRequests({
+              id: request.id,
+              body: { reason: input.message },
+            })
+          : await client.platform.rejectOrganizationRequests({
+              id: request.id,
+              body: { reason: input.message },
+            });
+
+      if (response.error) throw response.error;
+      return response.data;
+    },
+    onSuccess: async () => {
+      setIsOpen(false);
+      setActiveAction(null);
+      setMessage('');
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['partners', 'organization-requests', organizationId],
+        }),
+        queryClient.invalidateQueries({ queryKey: ['requests', 'organization-requests'] }),
+        queryClient.invalidateQueries({ queryKey: ['partners', 'organization', organizationId] }),
+        queryClient.invalidateQueries({ queryKey: ['partners', 'organizations'] }),
+      ]);
+    },
+  });
+
+  const isPending = reviewMutation.isPending;
+  const closeModal = () => {
+    if (isPending) return;
+    setIsOpen(false);
+    setActiveAction(null);
+    setMessage('');
+    reviewMutation.reset();
+  };
+
+  return (
+    <>
+      <Button
+        type="button"
+        icon={DotsThree}
+        className="btn-sm btn-outline"
+        disabled={request.status !== 'PENDING'}
+        onClick={() => {
+          reviewMutation.reset();
+          setMessage('');
+          setIsOpen(true);
+        }}
+      >
+        Actions
+      </Button>
+
+      <Modal
+        open={isOpen}
+        onOpenChange={(open) => !open && closeModal()}
+        size="xl"
+        title="Review organization request"
+        description={
+          <>
+            Choose whether to approve or reject the request from{' '}
+            <strong>{request.initialOwnerName || request.applicantEmail}</strong>.
+          </>
+        }
+        footer={
+          <>
+            <Button type="button" className="btn-ghost" disabled={isPending} onClick={closeModal}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              className="btn-error btn-outline"
+              icon={XCircle}
+              disabled={!message.trim() || isPending}
+              loading={isPending && activeAction === 'REJECT'}
+              onClick={() => {
+                setActiveAction('REJECT');
+                reviewMutation.mutate({ action: 'REJECT', message: message.trim() });
+              }}
+            >
+              Reject
+            </Button>
+            <Button
+              type="button"
+              className="btn-success"
+              icon={Check}
+              disabled={!message.trim() || isPending}
+              loading={isPending && activeAction === 'APPROVE'}
+              onClick={() => {
+                setActiveAction('APPROVE');
+                reviewMutation.mutate({ action: 'APPROVE', message: message.trim() });
+              }}
+            >
+              Approve
+            </Button>
+          </>
+        }
+      >
+        <div className="flex flex-col gap-4" aria-busy={isPending}>
+          <label className="flex w-full flex-col gap-2">
+            <span className="font-medium">Message</span>
+            <textarea
+              className="textarea textarea-bordered min-h-24 w-full"
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              disabled={isPending}
+              maxLength={1000}
+              placeholder="Add a message explaining your decision"
+            />
+          </label>
+
+          {reviewMutation.isError && (
+            <div className="alert alert-error" role="alert">
+              {reviewMutation.error instanceof Error
+                ? reviewMutation.error.message
+                : 'Could not review this request. Please try again.'}
+            </div>
+          )}
+        </div>
+      </Modal>
+    </>
+  );
+}

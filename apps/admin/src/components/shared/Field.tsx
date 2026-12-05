@@ -2,7 +2,12 @@ import { Field as BaseField } from '@base-ui/react/field';
 import { cn } from '@octap/shared/utils';
 import { Info } from 'phosphor-react';
 
-import { useState, type ChangeEvent, type HTMLInputTypeAttribute } from 'react';
+import {
+  useState,
+  type ChangeEvent,
+  type HTMLAttributes,
+  type HTMLInputTypeAttribute,
+} from 'react';
 
 const CLSS = {
   SUPPORT: 'flex min-h-2 items-center py-2 text-sm font-bold',
@@ -13,6 +18,8 @@ interface IFieldProps {
   supportText?: { text: string; type: 'info' | 'warn' | 'error' };
 
   type?: HTMLInputTypeAttribute;
+  /** The keyboard a phone shows, such as `numeric` for a whole number typed as text. */
+  inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
   label?: string;
   autoComplete?: string;
   placeholder?: string;
@@ -26,6 +33,7 @@ interface IFieldProps {
 export function Field({
   control,
   type,
+  inputMode,
   autoComplete,
   label,
   supportText: support,
@@ -50,6 +58,7 @@ export function Field({
       <div className={cn('input w-full', { 'input-error': isError })}>
         <BaseField.Control
           type={type}
+          inputMode={inputMode}
           spellCheck={false}
           autoComplete={autoComplete}
           value={value}

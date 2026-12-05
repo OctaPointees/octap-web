@@ -4,6 +4,7 @@ import { ArrowLeft, Gift } from 'phosphor-react';
 import type { LicenseDto, LicenseHistoryEntry, LicenseUsage } from '@octap/internal-sdk';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
+import { Select } from '@/components/shared/Select';
 import {
   FEATURE_LABELS,
   FEATURES,
@@ -14,6 +15,7 @@ import {
   grantPreview,
   LIMIT_KEYS,
   LIMIT_LABELS,
+  percentOf,
   SOURCE_LABELS,
   TERM_CHOICES,
 } from '../domain';
@@ -23,10 +25,7 @@ import {
   useLicensePlans,
   useOrganizationLicense,
 } from '../hooks';
-import { LicenseStateBadge, PageTitle, UsageGauge } from '../components/Bits';
-
-const percentOf = (used: number, allowed: number | null) =>
-  allowed === null ? null : allowed <= 0 ? 100 : Math.floor((used * 100) / allowed);
+import { BillingLayout, LicenseStateBadge, PageTitle, UsageGauge } from '../components/Bits';
 
 /**
  * One organization's license: what's in force and used, a free grant or renewal, and, when asked,
@@ -41,7 +40,7 @@ export function LicenseDetailPage() {
   const usage = license.data?.usage ?? null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <BillingLayout>
       <Link to=".." relative="path" className="btn btn-ghost btn-sm w-fit">
         <ArrowLeft size={16} aria-hidden /> Licenses
       </Link>
@@ -106,7 +105,7 @@ export function LicenseDetailPage() {
         organizationId={organizationId}
         current={current}
       />
-    </div>
+    </BillingLayout>
   );
 }
 
@@ -176,7 +175,7 @@ function LicenseOverview({ license, usage }: { license: LicenseDto; usage: Licen
   );
 }
 
-function History({ organizationId }: { organizationId: string }) {
+export function History({ organizationId }: { organizationId: string }) {
   const history = useLicenseHistory(organizationId, true);
   if (history.error)
     return <p className="px-4 pb-4 text-sm text-error">Couldn't load the history.</p>;
@@ -255,7 +254,7 @@ function HistoryEntry({ entry }: { entry: LicenseHistoryEntry }) {
  * Grants a plan for some months, free of charge, by the same rules as a purchase: a renewal follows
  * the license in force; a higher tier starts now with unused paid time as extra days.
  */
-function GrantDialog({
+export function GrantDialog({
   open,
   onOpenChange,
   organizationId,
@@ -310,24 +309,17 @@ function GrantDialog({
       }
     >
       <div className="flex flex-col gap-4">
-        <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Plan</span>
-          <select
-            className="select w-full"
-            value={planId}
-            onChange={(event) => setPlanId(event.target.value)}
-          >
-            <option value="" disabled>
-              {plans.isPending ? 'Loading plans…' : 'Pick a plan'}
-            </option>
-            {options.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
+        <div className="flex flex-col gap-1">
+          <Select
+            label="Plan"
+            value={planId || null}
+            options={options.map((p) => ({ value: p.id, label: p.name }))}
+            onChange={setPlanId}
+            placeholder={plans.isPending ? 'Loading plans…' : 'Pick a plan'}
+            disabled={plans.isPending}
+          />
           <span className="text-xs opacity-60">Active plans only. The trial can't be granted.</span>
-        </label>
+        </div>
         <label className="flex flex-col gap-1">
           <span className="text-sm font-medium">Months</span>
           <div className="flex flex-wrap items-center gap-2">
@@ -340,14 +332,14 @@ function GrantDialog({
               onChange={(event) => setMonths(event.target.value)}
             />
             {TERM_CHOICES.filter((m) => m !== 24 && m !== 36).map((m) => (
-              <button
+              <Button
                 key={m}
-                type="button"
-                className={cn('btn btn-xs', monthCount === m ? 'btn-primary' : 'btn-ghost')}
+                aria-pressed={monthCount === m}
+                className={cn('btn-xs min-w-0', monthCount === m ? 'btn-primary' : 'btn-ghost')}
                 onClick={() => setMonths(String(m))}
               >
                 {m}
-              </button>
+              </Button>
             ))}
           </div>
           <span className={cn('text-xs', validMonths ? 'opacity-60' : 'text-error')}>

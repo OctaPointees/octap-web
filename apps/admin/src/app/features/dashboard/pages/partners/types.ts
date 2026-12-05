@@ -4,10 +4,10 @@ export type OrganizationList = Awaited<ReturnType<OctapClient['platform']['listO
 
 /** The partner table's columns, by the name the Display Columns menu shows. */
 export const PARTNER_COLUMNS = [
-  'Organization Details',
-  'Company Information',
-  'Created At',
-  'Program & Provisioning',
+  'Organization',
+  'Company information',
+  'Created',
+  'Program & provisioning',
   'Status',
 ] as const;
 export type PartnerColumn = (typeof PARTNER_COLUMNS)[number];

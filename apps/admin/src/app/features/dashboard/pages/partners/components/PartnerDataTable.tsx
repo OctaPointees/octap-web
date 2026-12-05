@@ -1,23 +1,15 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { format } from 'date-fns';
 
-import {
-  ArchiveBox,
-  ArrowClockwise,
-  CheckCircle,
-  Copy,
-  DotsThree,
-  DotsThreeCircle,
-  StopCircle,
-  Warning,
-  XCircle,
-} from 'phosphor-react';
+import { ArrowClockwise, Copy, Warning } from 'phosphor-react';
 
 import { Button } from '@octap/shared/components';
-import { Table } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 
 import type { ColumnDef } from '@tanstack/react-table';
+
+import { Right, TableCard } from '@/components/shared/TableCard';
 
 import { usePartnersData } from '../PartnersDataContext';
 import type { OrganizationList, PartnerColumn } from '../types';
@@ -26,10 +18,21 @@ type Organization = NonNullable<
   NonNullable<Extract<OrganizationList, { error: null }>['data']>['items']
 >[number];
 
+const PAGE_SIZE = 25;
+
+const day = (iso: string) => format(iso, 'd MMM yyyy');
+const shortDay = (iso: string) => format(iso, 'd MMM');
+/** Points, or a dash when Core left the figure out (programs set up before it sent one). */
+const points = (value: number | null | undefined) =>
+  typeof value === 'number' ? `${value.toLocaleString('en-US')} pts` : '— pts';
+/** A long on-chain id with its middle left out: 0x7d3f…a9c1. */
+const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id);
+
 export function PartnerDataTable() {
   const navigate = useNavigate();
   const { orgs, timestamp, reload, searchQuery, statusFilter, isCompact, hiddenColumns } =
     usePartnersData();
+  const [page, setPage] = useState(0);
 
   if (orgs === 0) {
     return (
@@ -72,187 +75,312 @@ export function PartnerDataTable() {
   }
 
   const normalizedQuery = searchQuery.toLocaleLowerCase();
-  const items = (orgs.data.items ?? []).filter((organization) => {
-    const matchesStatus = !statusFilter || organization.status === statusFilter;
-    const searchableText = [
-      organization.name,
-      organization.id,
-      organization.slug,
-      organization.legalName,
-      organization.taxId,
-      organization.representativeName,
-      organization.organizationType,
-      organization.status,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLocaleLowerCase();
+  const items = (orgs.data.items ?? [])
+    .filter((organization) => {
+      const matchesStatus = !statusFilter || organization.status === statusFilter;
+      const searchableText = [
+        organization.name,
+        organization.id,
+        organization.slug,
+        organization.legalName,
+        organization.taxId,
+        organization.representativeName,
+        organization.organizationType,
+        organization.status,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLocaleLowerCase();
 
-    return matchesStatus && (!normalizedQuery || searchableText.includes(normalizedQuery));
-  });
+      return matchesStatus && (!normalizedQuery || searchableText.includes(normalizedQuery));
+    })
+    // Newest first, across every page.
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+
+  // A search or filter can leave fewer pages than the one shown.
+  const lastPage = Math.max(0, Math.ceil(items.length / PAGE_SIZE) - 1);
+  const shownPage = Math.min(page, lastPage);
+  const first = shownPage * PAGE_SIZE;
+  const pageItems = items.slice(first, first + PAGE_SIZE);
 
   const columns: Array<ColumnDef<Organization> & { name: PartnerColumn }> = [
     {
-      accessorKey: 'id',
-      name: 'Organization Details',
-      header: () => 'Organization Details',
-      cell: ({ row }) => {
-        const organization = row.original;
-        if (isCompact) return <div className="font-bold truncate">{organization.name}</div>;
-
-        return (
-          <div className="space-y-1 py-1">
-            <div className="font-bold">{organization.name}</div>
-            <div className="text-xs">ID: {organization.id}</div>
-            <div className="text-xs">Slug: {organization.slug}</div>
-            {organization.legalName && (
-              <div className="text-xs">Legal name: {organization.legalName}</div>
-            )}
-          </div>
-        );
-      },
+      accessorKey: 'name',
+      name: 'Organization',
+      header: () => 'Organization',
+      size: 240,
+      cell: ({ row }) => <OrganizationCell organization={row.original} compact={isCompact} />,
     },
     {
-      accessorKey: 'representativeName',
-      name: 'Company Information',
-      header: () => 'Company Information',
-      cell: ({ row }) => {
-        const organization = row.original;
-        if (isCompact)
-          return <div className="truncate">{organization.representativeName ?? 'Unknown'}</div>;
-
-        return (
-          <div className="space-y-1 py-1">
-            <div className="font-bold">{organization.representativeName ?? 'Unknown'}</div>
-            <div className="text-xs">Type: {organization.organizationType ?? 'Unknown'}</div>
-            <div className="text-xs">Tax ID: {organization.taxId ?? 'Unknown'}</div>
-          </div>
-        );
-      },
+      accessorKey: 'legalName',
+      name: 'Company information',
+      header: () => 'Company information',
+      size: 250,
+      cell: ({ row }) => <CompanyCell organization={row.original} compact={isCompact} />,
     },
     {
       accessorKey: 'createdAt',
-      name: 'Created At',
-      header: () => 'Created At',
-      cell: ({ getValue }) => {
-        const v = getValue<string | null>();
-        if (!v) return <div className="italic text-base-content/67">Unknown</div>;
-
-        return <div>{format(v, 'dd/MM/yyyy - hh:mm:ss aa')}</div>;
-      },
+      name: 'Created',
+      header: () => 'Created',
+      size: 120,
+      cell: ({ getValue }) => <span className="text-sm">{day(getValue<string>())}</span>,
     },
     {
-      accessorKey: 'provisioning.updatedAt',
-      name: 'Program & Provisioning',
-      header: () => 'Program & Provisioning',
-      cell: ({ row }) => {
-        const organization = row.original;
-        const provisioning = organization.provisioning;
-        if (isCompact)
-          return (
-            <div className="truncate">
-              {organization.programStatus ?? 'Not configured'}
-              {provisioning && `, ${provisioning.status}`}
-            </div>
-          );
-
-        return (
-          <div className="space-y-1 py-1">
-            <div>Program: {organization.programStatus ?? 'Not configured'}</div>
-            {organization.programControlId && (
-              <div className="text-xs">Control ID: {organization.programControlId}</div>
-            )}
-            {provisioning ? (
-              <>
-                <div className="text-xs">Provisioning: {provisioning.status}</div>
-                {provisioning.tenantId && (
-                  <div className="text-xs">Tenant: {provisioning.tenantId}</div>
-                )}
-                {provisioning.operationId && (
-                  <div className="text-xs">Operation: {provisioning.operationId}</div>
-                )}
-                {provisioning.updatedAt && (
-                  <div className="text-xs">
-                    Updated: {format(provisioning.updatedAt, 'dd/MM/yyyy - hh:mm:ss aa')}
-                  </div>
-                )}
-                {provisioning.errorMessage && (
-                  <div className="text-xs text-error">{provisioning.errorMessage}</div>
-                )}
-              </>
-            ) : (
-              <div className="text-xs">Provisioning unavailable</div>
-            )}
-          </div>
-        );
-      },
+      accessorKey: 'programStatus',
+      name: 'Program & provisioning',
+      header: () => 'Program & provisioning',
+      size: 340,
+      cell: ({ row }) => <ProgramCell organization={row.original} compact={isCompact} />,
     },
     {
       accessorKey: 'status',
       name: 'Status',
-      header: () => 'Status',
-      cell: ({ getValue }) => <StatusBadge status={getValue<string>()} />,
-      enableColumnFilter: true,
+      header: () => <Right>Status</Right>,
+      size: 150,
+      cell: ({ getValue }) => (
+        <Right>
+          <StatusBadge status={getValue<Organization['status']>()} />
+        </Right>
+      ),
     },
   ];
 
   return (
-    <div className="flex-1 w-auto">
-      <Table
-        initialState={{
-          sorting: [{ id: 'createdAt', desc: true }],
-        }}
-        className="h-full overflow-y-scroll"
-        data={items}
+    <div className="flex-1 w-auto min-w-0">
+      <TableCard
+        className="h-full overflow-y-scroll [&_tbody_td]:align-top"
+        data={pageItems}
         columns={columns.filter((column) => !hiddenColumns.has(column.name))}
         emptyMessage="No organizations found."
         rowProps={(item) => ({
           className: 'hover:bg-base-200 active:bg-base-300 cursor-pointer',
           onClick: () => navigate('/partners/' + item.id),
         })}
+        footer={
+          <div className="flex items-center justify-between text-sm">
+            <span className="opacity-60">
+              {items.length
+                ? `${first + 1}–${first + pageItems.length} of ${items.length.toLocaleString()} organizations`
+                : 'No organizations'}
+            </span>
+            <div className="flex gap-2">
+              <Button
+                className="btn-sm"
+                disabled={shownPage === 0}
+                onClick={() => setPage(shownPage - 1)}
+              >
+                Previous
+              </Button>
+              <Button
+                className="btn-sm"
+                disabled={shownPage >= lastPage}
+                onClick={() => setPage(shownPage + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        }
       />
     </div>
   );
 }
 
-const StatusBadge = (props: { status: string }) => {
-  const status = props.status.toLowerCase();
-  const text = status.split('_').join(' ');
+/** Tints for the initials, picked by name so an organization keeps its colour. */
+const AVATAR_TONES = [
+  'bg-primary/10 text-primary',
+  'bg-info/10 text-info',
+  'bg-success/10 text-success',
+  'bg-warning/10 text-warning',
+  'bg-error/10 text-error',
+  'bg-base-200 text-base-content/70',
+];
 
-  let color = 'text-primary',
-    Icon = DotsThree;
+function initials(name: string) {
+  const words = name.trim().split(/\s+/);
+  return ((words[0]?.[0] ?? '') + (words[1]?.[0] ?? '')).toLocaleUpperCase();
+}
 
-  switch (status) {
-    case 'active': {
-      color = 'text-success';
-      Icon = CheckCircle;
-      break;
-    }
-    case 'rejected': {
-      color = 'text-error';
-      Icon = XCircle;
-      break;
-    }
-    case 'pending_approval': {
-      color = 'text-warning';
-      Icon = DotsThreeCircle;
-      break;
-    }
-    case 'archived': {
-      color = '';
-      Icon = ArchiveBox;
-      break;
-    }
-    case 'suspended': {
-      color = 'text-error';
-      Icon = StopCircle;
-    }
-  }
-
+function Avatar({ organization }: { organization: Organization }) {
+  if (organization.logoUrl)
+    return (
+      <img
+        src={organization.logoUrl}
+        alt=""
+        className="size-9 shrink-0 rounded-field border border-base-300 object-cover"
+      />
+    );
+  const hash = [...organization.name].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   return (
-    <div className={cn('flex items-center capitalize font-bold gap-2', color)}>
-      <Icon size="2em" weight="fill" />
-      <div className="flex-1">{text}</div>
+    <span
+      aria-hidden
+      className={cn(
+        'flex size-9 shrink-0 items-center justify-center rounded-field text-sm font-semibold',
+        AVATAR_TONES[hash % AVATAR_TONES.length],
+      )}
+    >
+      {initials(organization.name)}
+    </span>
+  );
+}
+
+function OrganizationCell({
+  organization,
+  compact,
+}: {
+  organization: Organization;
+  compact: boolean;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <Avatar organization={organization} />
+      <div className="min-w-0">
+        <div className="truncate font-semibold">{organization.name}</div>
+        {!compact && (
+          <div className="truncate font-mono text-xs text-base-content/60">{organization.slug}</div>
+        )}
+      </div>
     </div>
   );
+}
+
+const TYPE_LABELS = { COMPANY: 'Company', INDIVIDUAL_HOUSEHOLD: 'Household' } as const;
+
+function CompanyCell({ organization, compact }: { organization: Organization; compact: boolean }) {
+  const { organizationType, legalName, taxId, representativeName } = organization;
+  if (!organizationType && !legalName)
+    return (
+      <div className="min-w-0 whitespace-normal">
+        <div className="text-base-content/60">Not set yet</div>
+        {!compact && (
+          <div className="text-xs text-base-content/60">Awaiting legal identity submission</div>
+        )}
+      </div>
+    );
+
+  const details = legalName
+    ? [
+        organizationType && TYPE_LABELS[organizationType],
+        taxId && `Tax ${taxId}`,
+        representativeName,
+      ]
+    : [organizationType && TYPE_LABELS[organizationType], 'Legal name pending'];
+  return (
+    <div className="min-w-0 whitespace-normal">
+      <div className="truncate">{legalName ?? representativeName ?? 'Unnamed'}</div>
+      {!compact && (
+        <div className="text-xs text-base-content/60">{details.filter(Boolean).join(' · ')}</div>
+      )}
+    </div>
+  );
+}
+
+type Tone = 'success' | 'info' | 'warning' | 'error' | 'neutral';
+
+const TONE_BADGES: Record<Tone, string> = {
+  success: 'badge-success badge-soft',
+  info: 'badge-info badge-soft',
+  warning: 'badge-warning badge-outline bg-warning/5',
+  error: 'badge-error badge-soft',
+  neutral: 'badge-ghost',
 };
+
+const SETUP_LABELS: Record<string, { label: string; tone: Tone }> = {
+  PENDING: { label: 'Provisioning · Pending', tone: 'info' },
+  PROCESSING: { label: 'Provisioning · Processing', tone: 'info' },
+  FAILED: { label: 'Provisioning Failed', tone: 'error' },
+  UNKNOWN: { label: 'Provisioning Unknown', tone: 'warning' },
+};
+
+/** The program's state as one badge: set-up trouble first, then whether it runs. */
+function programBadge(organization: Organization): { label: string; tone: Tone } {
+  const setup = organization.provisioning?.status;
+  if (organization.programStatus !== 'ACTIVE' && organization.programStatus !== 'PAUSED') {
+    if (setup && SETUP_LABELS[setup]) return SETUP_LABELS[setup];
+  }
+  switch (organization.programStatus) {
+    case 'ACTIVE':
+      return { label: 'Program Active', tone: 'success' };
+    case 'PAUSED':
+      return { label: 'Program Paused', tone: 'warning' };
+    case 'PROVISIONING':
+      return { label: 'Provisioning', tone: 'info' };
+    default:
+      return { label: organization.programStatus ?? 'Unknown', tone: 'neutral' };
+  }
+}
+
+function ProgramCell({ organization, compact }: { organization: Organization; compact: boolean }) {
+  const { program, provisioning, programControlId } = organization;
+  if (!program && !organization.programStatus)
+    return (
+      <span className="text-sm text-base-content/60">
+        {organization.status === 'ARCHIVED' ? 'No program' : 'No program configured yet'}
+      </span>
+    );
+
+  const badge = programBadge(organization);
+  const terms = program && [
+    `${Number((program.earnBps / 100).toFixed(2))}% earn`,
+    `${program.expiryDays}d`,
+    program.policyVersion > 1 && `v${program.policyVersion}`,
+  ];
+  const setup = provisioning?.status;
+  const running =
+    organization.programStatus === 'ACTIVE' || organization.programStatus === 'PAUSED';
+
+  let detail: React.ReactNode = null;
+  if (!running && (setup === 'FAILED' || setup === 'UNKNOWN') && provisioning?.errorMessage)
+    detail = (
+      <span className={setup === 'FAILED' ? 'text-error' : 'text-warning'}>
+        {provisioning.errorMessage}
+      </span>
+    );
+  else if (running && program)
+    detail = [
+      programControlId && <span className="font-mono">{shortId(programControlId)}</span>,
+      `Cap ${points(program.budgetCap)}`,
+      setup === 'SUBMITTED' && organization.programStatus === 'ACTIVE' && 'Submitted',
+    ]
+      .filter(Boolean)
+      .map((part, index) => (
+        <span key={index}>
+          {index > 0 && ' · '}
+          {part}
+        </span>
+      ));
+  else if (program && setup === 'PENDING')
+    detail = `Cap ${points(program.budgetCap)} · Queued ${shortDay(provisioning!.updatedAt)}`;
+  else if (program)
+    detail = `Budget ${points(program.initialBudget)}${provisioning ? ` · Updated ${shortDay(provisioning.updatedAt)}` : ''}`;
+
+  return (
+    <div className="flex min-w-0 flex-col gap-1 whitespace-normal">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className={cn('badge badge-sm font-semibold', TONE_BADGES[badge.tone])}>
+          {badge.label}
+        </span>
+        {terms && <span className="text-sm tabular-nums">{terms.filter(Boolean).join(' · ')}</span>}
+      </div>
+      {!compact && detail && (
+        <div className="text-xs text-base-content/60 tabular-nums">{detail}</div>
+      )}
+    </div>
+  );
+}
+
+const STATUS_BADGES: Record<Organization['status'], { label: string; tone: Tone }> = {
+  ACTIVE: { label: 'Active', tone: 'success' },
+  PENDING_APPROVAL: { label: 'Pending approval', tone: 'warning' },
+  SUSPENDED: { label: 'Suspended', tone: 'error' },
+  ARCHIVED: { label: 'Archived', tone: 'neutral' },
+};
+
+function StatusBadge({ status }: { status: Organization['status'] }) {
+  const badge = STATUS_BADGES[status] ?? { label: status, tone: 'neutral' as const };
+  return (
+    <span className={cn('badge badge-sm font-semibold', TONE_BADGES[badge.tone])}>
+      {badge.label}
+    </span>
+  );
+}
