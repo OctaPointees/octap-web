@@ -1508,6 +1508,29 @@ export interface CreditsReverseTransactionResponse {
   idempotencyKey: string;
 }
 
+export interface CustomerPhoneConfirmInput {
+  customerToken: string;
+  phoneNumber: string;
+  code: string;
+}
+
+export interface CustomerPhoneConfirmResponse {
+  phoneNumber: string;
+  phoneVerifiedAt: string;
+}
+
+export interface CustomerPhoneSendInput {
+  customerToken: string;
+  phoneNumber: string;
+  consent: boolean;
+}
+
+export interface CustomerPhoneSendResponse {
+  phoneNumber: string;
+  expiresAt: string;
+  resendAfter: string;
+}
+
 export interface CustomerVerificationVerifyInput {
   idToken: string;
 }
@@ -1559,19 +1582,7 @@ export interface IdentityCompleteInput {
   credential: string;
 }
 
-export interface IdentityCompleteResponse {
-  customerToken: string;
-  user: {
-    endUserId: string;
-    memberId: string;
-    suiAddress: string;
-  };
-  signer: {
-    proof: ZkLoginProofInputs;
-    maxEpoch: number;
-    expiresAt: number;
-  };
-}
+export type IdentityCompleteResponse = CustomerSignInResult | CustomerSignInPhoneRequired;
 
 export interface IdentityPageParams {
   organizationId: string;
@@ -1580,6 +1591,25 @@ export interface IdentityPageParams {
 }
 
 export type IdentityPageResponse = string;
+
+export interface IdentitySendPhoneCodeInput {
+  requestId: string;
+  phoneNumber: string;
+  consent: boolean;
+}
+
+export interface IdentitySendPhoneCodeResponse {
+  phoneNumber: string;
+  expiresAt: string;
+  resendAfter: string;
+}
+
+export interface IdentityVerifyPhoneInput {
+  requestId: string;
+  code: string;
+}
+
+export type IdentityVerifyPhoneResponse = CustomerSignInResult;
 
 export type LedgerRecordStatus = 'CONFIRMED' | 'FAILED' | 'PENDING';
 
@@ -1699,6 +1729,7 @@ export interface MembersDetailResponse {
   displayName: null | string;
   email: null | string;
   phoneNumber: null | string;
+  phoneVerifiedAt: null | string;
   status: string;
   externalMemberId: null | string;
   metadata: unknown;
@@ -3202,6 +3233,24 @@ export interface IdentityChangePayload {
   nationalId?: string;
 }
 
+export interface CustomerSignInPhoneRequired {
+  phoneRequired: boolean;
+}
+
+export interface CustomerSignInResult {
+  customerToken: string;
+  user: {
+    endUserId: string;
+    memberId: string;
+    suiAddress: string;
+  };
+  signer: {
+    proof: ZkLoginProofInputs;
+    maxEpoch: number;
+    expiresAt: number;
+  };
+}
+
 export interface ZkLoginProofInputs {
   proofPoints: {
     a: Array<string>;
@@ -3528,6 +3577,7 @@ export interface MemberProfile {
   displayName: null | string;
   email: null | string;
   phoneNumber: null | string;
+  phoneVerifiedAt: null | string;
   status: string;
   externalMemberId: null | string;
   metadata: unknown;

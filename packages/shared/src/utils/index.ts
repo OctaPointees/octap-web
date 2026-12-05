@@ -5,3 +5,4 @@ export const cn = (...inputs: ClassArray) => {
   return twMerge(clsx(inputs));
 };
 export { wait } from './wait';
+export { maskPhone } from './phone';

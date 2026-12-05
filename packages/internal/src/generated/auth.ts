@@ -25,4 +25,24 @@ export class AuthApi extends ApiGroup {
       url: `/v1/export-jobs/${encodeURIComponent(input.token)}`,
     });
   }
+  /** Sends a POST request to /v1/identity/phone/send. */
+  send(
+    input: OpenApi.CustomerPhoneSendInput,
+  ): Promise<OctapResponse<OpenApi.CustomerPhoneSendResponse>> {
+    return this.request<OpenApi.CustomerPhoneSendResponse>({
+      method: 'post',
+      url: `/v1/identity/phone/send`,
+      data: input,
+    });
+  }
+  /** Sends a POST request to /v1/identity/phone/confirm. */
+  confirm(
+    input: OpenApi.CustomerPhoneConfirmInput,
+  ): Promise<OctapResponse<OpenApi.CustomerPhoneConfirmResponse>> {
+    return this.request<OpenApi.CustomerPhoneConfirmResponse>({
+      method: 'post',
+      url: `/v1/identity/phone/confirm`,
+      data: input,
+    });
+  }
 }
