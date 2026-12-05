@@ -1,4 +1,4 @@
-import { Flask, Warning } from 'phosphor-react';
+import { Warning } from 'phosphor-react';
 import { AccountControls, GoogleSignInForm, useAuth } from '@octap/shared/authentication';
 import { Button } from '@octap/shared/components';
 import { useDeliveryStatus } from './hooks';
@@ -20,13 +20,6 @@ function Shell({ children, signedIn }: { children: React.ReactNode; signedIn: bo
         </div>
         {signedIn && <AccountControls />}
       </header>
-      <div role="note" className="alert alert-warning alert-soft text-sm">
-        <Flask size={18} aria-hidden />
-        <span>
-          Dev and staging only. Codes here are never sent: Core keeps each SMS and email as a test
-          message instead, for System Admins to read.
-        </span>
-      </div>
       {children}
     </div>
   );
