@@ -3,6 +3,7 @@ import { EvidenceMarker, useEvidenceLink, voucherTermsState } from '@octap/share
 import { Field } from '@base-ui/react/field';
 import { LockSimple, PencilSimple } from 'phosphor-react';
 import { Button, ConfirmDialog, DateField, SidePanel } from '@octap/shared/components';
+import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { describeRefundRules } from '@/app/settings/domain/refundPolicy';
 import { cn } from '@/utils/cn';
 import {
@@ -226,7 +227,14 @@ export function RewardPanel({
       className="max-w-none md:w-6/10"
       title={title}
       description={description}
-      headerActions={reward && <TermsMarker reward={reward} />}
+      headerActions={
+        reward && (
+          <>
+            <TermsMarker reward={reward} />
+            <HistoryLink targetType="voucher" targetId={reward.id} />
+          </>
+        )
+      }
       footer={
         readOnly ? (
           <Button className="btn-ghost" onClick={close}>

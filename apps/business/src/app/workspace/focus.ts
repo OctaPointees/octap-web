@@ -14,13 +14,13 @@ export const FOCUSES: Record<Focus, { label: string; description: string; icon: 
   business: {
     label: 'Business',
     description:
-      'Insights, vouchers, campaigns, members, membership, transactions, team, settings and billing',
+      'Insights, vouchers, campaigns, members, membership, transactions, team, audit, settings and billing',
     icon: Storefront,
   },
   developer: {
     label: 'Developer',
     description:
-      'Insights, API keys, webhooks, request log, members, membership, transactions, vouchers, campaigns, settings and billing',
+      'Insights, API keys, webhooks, request log, members, membership, transactions, vouchers, campaigns, audit, settings and billing',
     icon: Code,
   },
 };
@@ -37,6 +37,7 @@ export const FOCUS_PAGES: Record<Focus, Array<OrganizationPage | ''>> = {
     'membership',
     'transactions',
     'team',
+    'audit',
     'settings',
     'billing',
   ],
@@ -52,10 +53,14 @@ export const FOCUS_PAGES: Record<Focus, Array<OrganizationPage | ''>> = {
     'transactions',
     'vouchers',
     'campaigns',
+    'audit',
     'settings',
     'billing',
   ],
 };
+
+/** Pages only the Owner can open, left out of everyone else's menu. */
+export const OWNER_PAGES: ReadonlySet<OrganizationPage | ''> = new Set(['audit']);
 
 // The choice is kept per browser. Storage can be unavailable (private mode, blocked site data),
 // so it is also kept in memory for the session.

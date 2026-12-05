@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Eye, LockSimple, PencilSimple, PencilSimpleLine } from 'phosphor-react';
 import type { ConsoleCredential } from '@octap/services';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
+import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { fmtDate, fmtRelative } from '@/utils/format';
 import {
   accessLabel,
@@ -99,11 +100,16 @@ export function KeyTable({
       }),
       column.display({
         id: 'actions',
-        size: 130,
+        size: 150,
         enableSorting: false,
         cell: ({ row }) => {
           const key = row.original;
-          if (!isActiveKey(key)) return null;
+          // A revoked key's history stays readable.
+          const history = (
+            <HistoryLink targetType="api_key" targetId={key.id} compact={{ label: key.name }} />
+          );
+          if (!isActiveKey(key))
+            return <span className="flex items-center justify-end gap-1">{history}</span>;
           if (!canManageKey(key, owner))
             return (
               <span
@@ -115,6 +121,7 @@ export function KeyTable({
             );
           return (
             <span className="flex items-center justify-end gap-1">
+              {history}
               <Button
                 className="btn-ghost btn-xs btn-square min-w-0"
                 aria-label={`Rename ${key.name}`}

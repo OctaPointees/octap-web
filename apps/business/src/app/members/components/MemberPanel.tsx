@@ -21,6 +21,7 @@ import {
 } from '@octap/shared/evidence';
 import type { LoyaltyTransactionDto, VoucherOwnershipDto } from '@octap/internal-sdk';
 import { CopyButton } from '@/components/shared/Controls';
+import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { StatusBadge } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { cn } from '@/utils/cn';
@@ -77,6 +78,7 @@ export function MemberPanel({
           Member details
         </span>
       }
+      headerActions={memberId && <HistoryLink targetType="member" targetId={memberId} />}
     >
       {member.error ? (
         <p role="alert" className="py-5 text-sm text-error">

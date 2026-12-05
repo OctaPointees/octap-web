@@ -14,6 +14,7 @@ export type OrganizationPage =
   | 'webhooks'
   | 'request-log'
   | 'team'
+  | 'audit'
   | 'settings'
   | 'billing'
   | 'mcp-apps'
@@ -34,6 +35,17 @@ export const memberPath = (slug: string, memberId: string) =>
 /** A voucher's panel, opened over the Vouchers page. */
 export const voucherPath = (slug: string, voucherId: string) =>
   `${organizationPath(slug, 'vouchers')}?open=${encodeURIComponent(voucherId)}`;
+
+/**
+ * The action history on the Audit page (Owner only), filtered to one item: a voucher, a member, an
+ * API key or a webhook endpoint, by the target type Core records.
+ */
+export const historyPath = (slug: string, targetType: string, targetId: string) =>
+  `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'history', targetType, targetId })}`;
+
+/** The sealed day that holds an instant, such as a transaction's confirmation, on the Audit page. */
+export const sealedDayPath = (slug: string, at: string) =>
+  `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', at })}`;
 
 /** The settings section where the Owner sets and changes the loyalty program's points rules. */
 export const programSettingsPath = (slug: string) =>

@@ -7,15 +7,28 @@ import {
   useEvidenceLink,
 } from '@octap/shared/evidence';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { memberPath, programSettingsPath, voucherPath } from '@/app/organization/utils';
+import {
+  memberPath,
+  programSettingsPath,
+  sealedDayPath,
+  voucherPath,
+} from '@/app/organization/utils';
 import { useEvidence, type EvidenceRelated } from './useEvidence';
 
-/** The pages of the records the evidence is about. */
-function relatedLinks(slug: string, related: EvidenceRelated) {
+/**
+ * The pages of the records the evidence is about. A confirmed transaction also links to the sealed
+ * day that holds it, for the Owner only: the Audit page is theirs.
+ */
+function relatedLinks(slug: string, related: EvidenceRelated, owner: boolean) {
   return [
     related.memberId && { label: 'Open the member', to: memberPath(slug, related.memberId) },
     related.voucherId && { label: 'Open the voucher', to: voucherPath(slug, related.voucherId) },
     related.program && { label: 'Open the loyalty program', to: programSettingsPath(slug) },
+    owner &&
+      related.confirmedAt && {
+        label: 'Open its sealed day',
+        to: sealedDayPath(slug, related.confirmedAt),
+      },
   ].filter((link): link is { label: string; to: string } => !!link);
 }
 
@@ -27,13 +40,13 @@ function relatedLinks(slug: string, related: EvidenceRelated) {
  */
 export function EvidenceHost() {
   const { ref, close } = useEvidenceLink();
-  const { slug } = useOrganization();
+  const { slug, owner } = useOrganization();
   const { pathname } = useLocation();
   // Kept as text, which compares by value: the ref is a new object on every render.
   const shown = parseEvidenceRef(useExitValue(ref && formatEvidenceRef(ref)));
   const query = useEvidence(shown);
   const links = query.data
-    ? relatedLinks(slug, query.data.related).filter(
+    ? relatedLinks(slug, query.data.related, owner).filter(
         (link) => new URL(link.to, window.location.origin).pathname !== pathname,
       )
     : [];
