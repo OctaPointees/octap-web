@@ -240,7 +240,7 @@ export function AuditLogPage() {
         <RecordedNotice>
           Reading this log is recorded in it as <code>platform.audit_log.read</code>, so{' '}
           {name ?? 'the organization'} sees that OctaP looked. Decisions made before platform
-          auditing began (OCT-352) aren't in the log.
+          auditing began aren't in the log.
         </RecordedNotice>
       )}
 

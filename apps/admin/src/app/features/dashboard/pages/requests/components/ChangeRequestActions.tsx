@@ -87,6 +87,18 @@ function useOrganization(organizationId: string | null, enabled: boolean) {
 }
 
 function Value({ value }: { value: ReviewValue }) {
+  if (value.kind === 'change')
+    return (
+      <span className={cn('text-right', value.mono && 'font-mono text-sm')}>
+        <span className="text-base-content/60 line-through decoration-base-content/30">
+          {value.from}
+        </span>
+        <span className="mx-1.5 text-base-content/50" aria-label="changes to">
+          →
+        </span>
+        <span className="font-semibold text-primary">{value.to}</span>
+      </span>
+    );
   if (value.kind === 'status')
     return (
       <span className={cn('badge badge-sm font-semibold', TAG_TONES[value.tone])}>
@@ -152,7 +164,7 @@ function Summary({
         )}
         {layout && settled && (
           <p className="text-xs text-base-content/60">
-            Current values are as of today, not when the request was decided.
+            Earlier values are as they were when the request was made.
           </p>
         )}
       </div>
