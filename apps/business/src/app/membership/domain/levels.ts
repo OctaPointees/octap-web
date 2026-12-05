@@ -72,6 +72,10 @@ export const DOWNGRADES: { value: MembershipDowngrade; label: string; descriptio
 ];
 
 /** What a plan without membership levels shows. The levels stay readable. */
+/** Shown on the Levels page while the license lacks `membership.levels`, before anything is tried. */
+export const PLAN_LACKS_LEVELS_NOTICE =
+  "Your plan doesn't include membership levels. Customers keep their levels, but earns get no extra points.";
+
 export const PLAN_LACKS_LEVELS =
   "Your plan doesn't include membership levels. You can still see them, but you can't change them until you upgrade your license.";
 

@@ -51,8 +51,10 @@ start Core with its migrations applied. See
   The Owner starts from a template, edits levels and rules, and sees a preview before saving;
   Developers see it read-only. `members` shows, filters and (Owner, when OctaP runs the levels)
   changes a customer's level, and shows nothing about levels while they are off. Setting a level by
-  hand needs a reason. Levels are a license feature: a plan without them shows a message on the page
-  and in the change dialog, and the levels stay readable.
+  hand needs a reason. Levels are a license feature: a plan without them says so at the top of the
+  page, and Save and "Change level" are locked (`PlanLockedButton`). The levels stay readable, and
+  Core's 402 message stays as the fallback. The checkout warns when the chosen plan drops a feature
+  of the license in force, and the expiry notice names what a renewal drops.
   Each level can give extra points (1x to 10x, empty for none). `transactions` shows the extra
   points an earn got and why, such as "2.5x · Gold + campaign".
 - `rewards` shows the catalog as cards or a table (remembered per browser), filtered by stage.

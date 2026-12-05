@@ -44,6 +44,8 @@ interface Core {
   failLoad?: boolean;
   failSave?: { status: number; message: string; code?: string };
   failMember?: { status: number; message: string; code?: string };
+  /** The license's features; none set is no license, which limits nothing. */
+  features?: string[];
 }
 
 const on = (): Settings => ({
@@ -135,6 +137,31 @@ async function open(
   await page.route(`${base}/staff`, (route) => route.fulfill({ json: [] }));
   await page.route(`${base}/api-credentials`, (route) => route.fulfill({ json: [] }));
 
+  await page.route(`${base}/license`, (route) =>
+    route.fulfill({
+      json: {
+        organizationId: 'org-1',
+        usage: null,
+        license: core.features && {
+          id: 'lic-1',
+          organizationId: 'org-1',
+          planId: 'starter',
+          tier: 'STARTER',
+          planName: 'Starter',
+          entitlements: {
+            features: core.features,
+            limits: { transactionsMonthly: null, members: null, apiKeys: null, teamMembers: null },
+          },
+          source: 'PURCHASE',
+          startsAt: '2026-12-01T00:00:00.000Z',
+          endsAt: '2027-12-01T00:00:00.000Z',
+          graceEndsAt: '2027-12-08T00:00:00.000Z',
+          state: 'ACTIVE',
+          daysLeft: 300,
+        },
+      },
+    }),
+  );
   await page.route(`${base}/membership`, (route) => {
     if (core.failLoad)
       return route.fulfill({ status: 403, json: { statusCode: 403, message: 'No access' } });
@@ -431,7 +458,7 @@ test('nothing about levels shows on customers while they are off', async ({ page
   await expect(page.getByRole('columnheader', { name: /Level/ })).toHaveCount(0);
   await expect(page.getByRole('combobox', { name: 'Level' })).toHaveCount(0);
   await page.getByText('Lan Nguyen').first().click();
-  await expect(page.getByText('On-chain account')).toBeVisible();
+  await expect(page.getByText(/ledger account/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Level history' })).toHaveCount(0);
 });
 
@@ -491,6 +518,27 @@ test('a plan without membership levels says so on the page and in the dialog', a
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Change level' }).click();
   await expect(dialog.getByRole('alert')).toHaveCount(0);
+});
+
+test('a plan without membership levels says so up front, and locks saving and changing a level', async ({
+  page,
+}) => {
+  const core = newCore(on());
+  core.features = ['webhooks'];
+  await open(page, 'BUSINESS_OWNER', core, 'Membership');
+  await expect(
+    page.getByRole('note').filter({ hasText: /earns get no extra points/ }),
+  ).toBeVisible();
+  // The levels stay readable, and Save says why it is locked.
+  await expect(page.getByRole('textbox', { name: 'Name of level 2' })).toHaveValue('Gold');
+  await expect(page.getByRole('button', { name: 'Review and save' })).toHaveCount(0);
+  await expect(page.getByText('Review and save')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Members', exact: true }).first().click();
+  await page.getByText('Lan Nguyen').first().click();
+  await expect(page.getByRole('button', { name: 'Change level' })).toHaveCount(0);
+  await expect(page.getByText('Change level')).toHaveCount(1);
+  expect(core.saves).toHaveLength(0);
 });
 
 test('a failed load can be tried again', async ({ page }) => {

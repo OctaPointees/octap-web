@@ -43,6 +43,16 @@ describe('detailOf', () => {
   it('says why, or what it means, under the title', () => {
     const cases: [string, Record<string, unknown>, string | null][] = [
       ['voucher.returned', { outcome: 'REJECTED', reason: 'Too generous' }, 'Too generous'],
+      [
+        'license.expiry_notice',
+        {
+          stage: 'DAYS_7',
+          endsAt: '2027-01-10T00:00:00Z',
+          featuresLost: ['membership.levels'],
+          nextPlanName: 'Starter',
+        },
+        "Starter starts on 10 Jan 2027. What you've set up keeps working, but new uses of these features are refused.",
+      ],
       ['voucher.returned', { outcome: 'WITHDRAWN' }, 'It is back to draft.'],
       ['program.provision.failed', { reason: 'chain busy' }, 'chain busy'],
       ['program.provision.failed', {}, null],
@@ -135,6 +145,39 @@ describe('titleOf', () => {
         'Growth is in its grace period',
       ],
       ['license.expiry_notice', { planName: 'Growth', stage: 'EXPIRED' }, 'Growth has expired'],
+      [
+        'license.expiry_notice',
+        {
+          planName: 'Growth',
+          stage: 'DAYS_7',
+          daysLeft: 7,
+          featuresLost: ['membership.levels'],
+          nextPlanName: 'Starter',
+        },
+        "Growth ends in 7 days: Starter doesn't include Membership levels",
+      ],
+      [
+        'license.expiry_notice',
+        {
+          planName: 'Growth',
+          stage: 'DAYS_1',
+          daysLeft: 1,
+          featuresLost: ['webhooks', 'membership.levels', 'future.feature'],
+          nextPlanName: 'Starter',
+        },
+        "Growth ends in 1 day: Starter doesn't include Webhooks, Membership levels and future.feature",
+      ],
+      [
+        'license.expiry_notice',
+        {
+          planName: 'Growth',
+          stage: 'DAYS_7',
+          daysLeft: 7,
+          featuresLost: [],
+          nextPlanName: 'Growth',
+        },
+        'Growth ends in 7 days',
+      ],
       [
         'license.payment_needs_attention',
         { paymentCode: 'OCT123', reason: 'UNDERPAID', expectedVnd: 500000, receivedVnd: 200000 },

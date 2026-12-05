@@ -124,15 +124,9 @@ export const FEATURES: LicenseFeature[] = [
   'membership.levels',
 ];
 
-export const FEATURE_LABELS: Record<LicenseFeature, string> = {
-  'voucher.batches': 'Voucher batches',
-  'voucher.approval': 'Voucher approval',
-  webhooks: 'Webhooks',
-  mcp: 'MCP apps',
-  assistant: 'Assistant',
-  sandbox: 'Sandbox keys',
-  'membership.levels': 'Membership levels',
-};
+import { FEATURE_LABELS as FEATURE_LABELS_LOCAL } from '@octap/shared/license';
+
+export { FEATURE_LABELS } from '@octap/shared/license';
 
 /**
  * Whether new uses of a feature are allowed. An organization without a license is never limited,
@@ -218,6 +212,25 @@ export function limitShortfalls(
     if (key === 'transactionsMonthly' || allowed === null || usage[key] <= allowed) return [];
     return [{ key, label: LIMIT_LABELS[key], used: usage[key], allowed }];
   });
+}
+
+/**
+ * The features of the license in force that `plan` lacks: they stop when a license of it starts. An
+ * upgrade loses nothing; with no license there is nothing to lose.
+ */
+export function featuresLost(
+  license: LicenseDto | null | undefined,
+  plan: LicensePlanDto,
+): LicenseFeature[] {
+  if (!license) return [];
+  return license.entitlements.features.filter((f) => !plan.entitlements.features.includes(f));
+}
+
+/** What changes for a feature the new plan lacks, said before the Owner pays. */
+export function featureLostMessage(planName: string, feature: LicenseFeature): string {
+  if (feature === 'membership.levels')
+    return `${planName} doesn't include Membership levels. When it starts, customers keep their levels, but earns get no extra points and the level settings are locked.`;
+  return `${planName} doesn't include ${FEATURE_LABELS_LOCAL[feature]}: what exists keeps working, new ones are refused.`;
 }
 
 /* ------------------------------------------------------------------ Orders */

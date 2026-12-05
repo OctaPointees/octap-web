@@ -151,7 +151,7 @@ test("the customer's level comes from the signed member, and a failed read still
   assert.deepEqual(data.membership, {
     level: 'Gold',
     extra: '1.5x points on every purchase',
-    next: '300 more points for Platinum (2x points)',
+    next: '300 more points from purchases for Platinum (2x points)',
   });
 
   globalThis.fetch = async (url) => {

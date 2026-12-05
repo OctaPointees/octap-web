@@ -1,4 +1,6 @@
 import { useState, type ReactNode } from 'react';
+import type { LicenseFeature } from '@octap/internal-sdk';
+import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { Field } from '@base-ui/react/field';
 import { Info } from 'phosphor-react';
 import { unwrap } from '@octap/shared/authentication';
@@ -24,6 +26,7 @@ export function SettingsForm({
   submitLabel,
   error,
   readOnly = false,
+  locked,
   children,
 }: {
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => void;
@@ -35,6 +38,8 @@ export function SettingsForm({
   submitLabel: string;
   error?: string;
   readOnly?: boolean;
+  /** A feature the license lacks: the submit button is locked, and says why. */
+  locked?: LicenseFeature;
   children: ReactNode;
 }) {
   return (
@@ -58,15 +63,21 @@ export function SettingsForm({
           >
             Cancel
           </button>
-          <Button
-            type="submit"
-            className="btn-primary btn-sm"
-            disabled={!dirty}
-            loading={busy}
-            successKey={savedAt}
-          >
-            {submitLabel}
-          </Button>
+          {locked ? (
+            <PlanLockedButton feature={locked} className="btn-sm">
+              {submitLabel}
+            </PlanLockedButton>
+          ) : (
+            <Button
+              type="submit"
+              className="btn-primary btn-sm"
+              disabled={!dirty}
+              loading={busy}
+              successKey={savedAt}
+            >
+              {submitLabel}
+            </Button>
+          )}
         </footer>
       )}
     </form>

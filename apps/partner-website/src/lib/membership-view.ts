@@ -3,7 +3,7 @@ export interface MembershipView {
   level: string;
   /** Such as "1.5x points on every purchase", or `null` when the level gives no extra points. */
   extra: string | null;
-  /** Such as "300 more points for Gold (2x points)". `null` at the top level, or when the store's own code sets levels. */
+  /** Such as "300 more points from purchases for Gold (2x points)". `null` at the top level, or when the store's own code sets levels. */
   next: string | null;
 }
 
@@ -15,7 +15,8 @@ const remainingText = (rule: string, remaining: number, name: string) => {
   if (rule === 'MONEY_SPENT') return `Spend ${left} ₫ more for ${name}`;
   if (rule === 'PURCHASE_COUNT')
     return `${left} more ${remaining === 1 ? 'purchase' : 'purchases'} for ${name}`;
-  return `${left} more ${remaining === 1 ? 'point' : 'points'} for ${name}`;
+  // A level's own extra points don't count toward the next one, so say where the points must come from.
+  return `${left} more ${remaining === 1 ? 'point' : 'points'} from purchases for ${name}`;
 };
 
 /**

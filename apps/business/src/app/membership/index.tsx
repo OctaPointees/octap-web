@@ -16,6 +16,7 @@ import {
   isDirty,
   MODES,
   PLAN_LACKS_LEVELS,
+  PLAN_LACKS_LEVELS_NOTICE,
   planLacksLevels,
   RULES,
   sameSettings,
@@ -28,6 +29,7 @@ import {
   useMembershipTemplates,
   useSaveMembership,
 } from './hooks/useMembership';
+import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { LevelsEditor } from './components/LevelsEditor';
 import { ReviewDialog } from './components/ReviewDialog';
 
@@ -118,6 +120,7 @@ function MembershipForm({
   readOnly: boolean;
 }) {
   const save = useSaveMembership();
+  const levelsIncluded = useLicenseFeature('membership.levels');
   const [base, setBase] = useState(settings);
   const [draft, setDraft] = useState(() => toDraft(settings));
   const [review, setReview] = useState<MembershipDraft | null>(null);
@@ -158,6 +161,7 @@ function MembershipForm({
         busy={save.isPending}
         savedAt={savedAt}
         readOnly={readOnly}
+        locked={levelsIncluded ? undefined : 'membership.levels'}
         submitLabel="Review and save"
         error={visible.form}
         onCancel={() => {
@@ -171,7 +175,13 @@ function MembershipForm({
           if (!hasErrors(errors)) setReview(draft);
         }}
       >
-        {planLacksLevels(save.error) && (
+        {!levelsIncluded && (
+          <p role="note" className="alert alert-warning alert-soft text-sm">
+            <Warning size={16} aria-hidden />
+            {PLAN_LACKS_LEVELS_NOTICE}
+          </p>
+        )}
+        {levelsIncluded && planLacksLevels(save.error) && (
           <p role="alert" className="alert alert-warning alert-soft text-sm">
             <Warning size={16} aria-hidden />
             {PLAN_LACKS_LEVELS}
