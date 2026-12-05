@@ -137,6 +137,12 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
               Customers can get their points back and keep the benefit they already received.
             </p>
           )}
+          <p className="text-sm opacity-70">
+            For a booking cancelled in time, your server can reissue a used voucher instead (
+            <code className="font-mono text-xs">POST /v1/rewards/claims/:id/reissue</code>): the
+            customer gets a new voucher of the same kind. A voucher is either refunded or reissued,
+            never both.
+          </p>
         </div>
 
         <div className="flex flex-col gap-3">
