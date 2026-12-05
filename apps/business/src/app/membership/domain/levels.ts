@@ -15,6 +15,9 @@ export type MembershipInput = ConsoleMembershipUpdateMembershipInput;
 export const MAX_LEVELS = 20;
 export const MAX_LEVEL_NAME_LENGTH = 60;
 export const MAX_REASON_LENGTH = 500;
+/** A level's extra points, in basis points: 10000 is 1x (none), at most 100000 (10x). */
+export const BASE_MULTIPLIER_BPS = 10_000;
+export const MAX_MULTIPLIER_BPS = 100_000;
 
 export const MODES: { value: MembershipMode; label: string; description: string }[] = [
   { value: 'OFF', label: 'Off', description: 'Customers have no levels.' },
@@ -69,6 +72,10 @@ export const DOWNGRADES: { value: MembershipDowngrade; label: string; descriptio
 ];
 
 /** What a plan without membership levels shows. The levels stay readable. */
+/** Shown on the Levels page while the license lacks `membership.levels`, before anything is tried. */
+export const PLAN_LACKS_LEVELS_NOTICE =
+  "Your plan doesn't include membership levels. Customers keep their levels, but earns get no extra points.";
+
 export const PLAN_LACKS_LEVELS =
   "Your plan doesn't include membership levels. You can still see them, but you can't change them until you upgrade your license.";
 
@@ -93,6 +100,8 @@ export interface LevelDraft {
   id?: string;
   name: string;
   target: string;
+  /** Extra points as typed, such as "1.5". Empty means none (1x). */
+  multiplier: string;
 }
 
 export interface MembershipDraft {
@@ -103,11 +112,29 @@ export interface MembershipDraft {
 }
 
 let nextKey = 0;
-export const newLevel = (name = '', target = ''): LevelDraft => ({
+export const newLevel = (name = '', target = '', multiplier = ''): LevelDraft => ({
   key: `new-${(nextKey += 1)}`,
   name,
   target,
+  multiplier,
 });
+
+/** A multiplier as the form shows it: 15000 is "1.5", and 1x (no extra points) is empty. */
+export const multiplierText = (bps: number): string =>
+  bps === BASE_MULTIPLIER_BPS ? '' : String(bps / BASE_MULTIPLIER_BPS);
+
+/** "1.5" or "1.5x" as basis points, 1x to 10x with at most two decimals. Empty is 1x. Else `null`. */
+export function parseMultiplier(text: string): number | null {
+  const typed = text.trim().replace(/[x×]$/i, '').trim().replace(',', '.');
+  if (!typed) return BASE_MULTIPLIER_BPS;
+  if (!/^\d+(\.\d{1,2})?$/.test(typed)) return null;
+  const bps = Math.round(Number(typed) * BASE_MULTIPLIER_BPS);
+  return bps >= BASE_MULTIPLIER_BPS && bps <= MAX_MULTIPLIER_BPS ? bps : null;
+}
+
+/** "1.5x points", or "No extra points" at 1x. */
+export const describeMultiplier = (bps: number): string =>
+  bps <= BASE_MULTIPLIER_BPS ? 'No extra points' : `${bps / BASE_MULTIPLIER_BPS}x points`;
 
 export const toDraft = (settings: MembershipSettings): MembershipDraft => ({
   mode: settings.mode,
@@ -118,6 +145,7 @@ export const toDraft = (settings: MembershipSettings): MembershipDraft => ({
     id: level.id,
     name: level.name,
     target: level.target === null ? '' : String(level.target),
+    multiplier: multiplierText(level.multiplierBps),
   })),
 });
 
@@ -134,14 +162,15 @@ export function applyTemplate(
     ...draft,
     rule: template.rule,
     downgrade: template.downgrade,
-    levels: template.levels.map(({ name, target }) => {
+    levels: template.levels.map(({ name, target, multiplierBps }) => {
       const existing = settings.levels.find(
         (level) => level.name.toLowerCase() === name.toLowerCase(),
       );
       const text = target === null ? '' : String(target);
+      const multiplier = multiplierText(multiplierBps);
       return existing
-        ? { key: existing.id, id: existing.id, name, target: text }
-        : newLevel(name, text);
+        ? { key: existing.id, id: existing.id, name, target: text, multiplier }
+        : newLevel(name, text, multiplier);
     }),
   };
 }
@@ -165,7 +194,7 @@ export function parseTarget(text: string): number | null {
 
 export interface DraftErrors {
   form?: string;
-  levels: Record<string, { name?: string; target?: string }>;
+  levels: Record<string, { name?: string; target?: string; multiplier?: string }>;
 }
 
 /** What stops the draft from being saved. The same checks Core makes, in the order of the form. */
@@ -182,7 +211,7 @@ export function draftErrors(draft: MembershipDraft): DraftErrors {
   const names = new Set<string>();
   let below: { name: string; target: number } | null = null;
   for (const level of draft.levels) {
-    const problems: { name?: string; target?: string } = {};
+    const problems: { name?: string; target?: string; multiplier?: string } = {};
     const name = level.name.trim();
     if (!name) problems.name = 'Give this level a name.';
     else if (name.length > MAX_LEVEL_NAME_LENGTH)
@@ -200,7 +229,10 @@ export function draftErrors(draft: MembershipDraft): DraftErrors {
         below = { name, target };
       }
     }
-    if (problems.name || problems.target) errors.levels[level.key] = problems;
+    if (parseMultiplier(level.multiplier) === null)
+      problems.multiplier = 'Extra points go from 1x to 10x, such as 1.5.';
+    if (problems.name || problems.target || problems.multiplier)
+      errors.levels[level.key] = problems;
   }
   return errors;
 }
@@ -228,7 +260,12 @@ export function toInput(
       mode: 'OFF',
       rule: settings.rule,
       downgrade: settings.downgrade,
-      levels: settings.levels.map(({ id, name, target }) => ({ id, name, target })),
+      levels: settings.levels.map(({ id, name, target, multiplierBps }) => ({
+        id,
+        name,
+        target,
+        multiplierBps,
+      })),
     };
   // With your own code OctaP counts nothing, so there is no rule and no targets.
   const rule = draft.mode === 'OWN_CODE' ? null : draft.rule;
@@ -240,6 +277,7 @@ export function toInput(
       ...(level.id ? { id: level.id } : {}),
       name: level.name.trim(),
       target: isCounting(rule) ? parseTarget(level.target) : null,
+      multiplierBps: parseMultiplier(level.multiplier) ?? BASE_MULTIPLIER_BPS,
     })),
     removed: removedLevels(draft, settings).map((level) => ({
       levelId: level.id,

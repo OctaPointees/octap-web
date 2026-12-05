@@ -5,6 +5,8 @@ import {
   buyablePlans,
   countdown,
   hasFeature,
+  featureLostMessage,
+  featuresLost,
   limitShortfalls,
   metersOf,
   meterTone,
@@ -138,6 +140,32 @@ describe('buying', () => {
     assert.deepEqual(
       limitShortfalls(small, usage()).map((s) => s.key),
       ['members', 'teamMembers'],
+    );
+  });
+
+  it('warns about the features the new plan lacks, and says nothing for an upgrade', () => {
+    const current = license({
+      entitlements: { features: ['webhooks', 'membership.levels'], limits },
+    });
+    assert.deepEqual(
+      featuresLost(current, plan({ entitlements: { features: ['webhooks'], limits } })),
+      ['membership.levels'],
+    );
+    assert.deepEqual(
+      featuresLost(
+        current,
+        plan({ entitlements: { features: ['webhooks', 'membership.levels', 'mcp'], limits } }),
+      ),
+      [],
+    );
+    assert.deepEqual(featuresLost(null, plan({})), []);
+    assert.equal(
+      featureLostMessage('Starter', 'membership.levels'),
+      "Starter doesn't include Membership levels. When it starts, customers keep their levels, but earns get no extra points and the level settings are locked.",
+    );
+    assert.equal(
+      featureLostMessage('Starter', 'webhooks'),
+      "Starter doesn't include Webhooks: what exists keeps working, new ones are refused.",
     );
   });
 });

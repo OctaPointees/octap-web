@@ -6,8 +6,12 @@ import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { fmtDateTime } from '@/utils/format';
 import { usePeople } from '@/app/rewards/hooks/usePeople';
+import { PlanLockedButton } from '@/app/billing/components/PlanLock';
+import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import {
+  BASE_MULTIPLIER_BPS,
   describeChange,
+  describeMultiplier,
   describeNext,
   isCounting,
   MAX_REASON_LENGTH,
@@ -36,6 +40,7 @@ export function MemberLevel({
 }) {
   const level = useMemberLevel(memberId, true);
   const [dialog, setDialog] = useState<'change' | 'history' | null>(null);
+  const levelsIncluded = useLicenseFeature('membership.levels');
 
   if (level.isPending) return <Loader label="Loading level" />;
   if (level.isError)
@@ -66,6 +71,11 @@ export function MemberLevel({
           {held?.source === 'MANUAL' && (
             <span className="badge badge-soft badge-sm ml-2">Set by hand</span>
           )}
+          {held && held.multiplierBps > BASE_MULTIPLIER_BPS && (
+            <span className="badge badge-soft badge-success badge-sm ml-2">
+              {describeMultiplier(held.multiplierBps)}
+            </span>
+          )}
         </span>
         {progress && (
           <span className="block truncate text-xs opacity-60">
@@ -81,16 +91,21 @@ export function MemberLevel({
       >
         <ClockCounterClockwise aria-hidden />
       </Button>
-      {canChange && (
-        <Button
-          className="btn-ghost btn-sm btn-square min-w-0 text-lg"
-          aria-label="Change level"
-          title="Change level"
-          onClick={() => setDialog('change')}
-        >
-          <PencilSimple aria-hidden />
-        </Button>
-      )}
+      {canChange &&
+        (levelsIncluded ? (
+          <Button
+            className="btn-ghost btn-sm btn-square min-w-0 text-lg"
+            aria-label="Change level"
+            title="Change level"
+            onClick={() => setDialog('change')}
+          >
+            <PencilSimple aria-hidden />
+          </Button>
+        ) : (
+          <PlanLockedButton feature="membership.levels" className="btn-ghost btn-sm">
+            <span className="sr-only">Change level</span>
+          </PlanLockedButton>
+        ))}
       <HistoryDialog
         memberId={memberId}
         open={dialog === 'history'}

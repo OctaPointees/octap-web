@@ -14,6 +14,8 @@ import { fmtDate, fmtNumber, fmtVnd } from '@/utils/format';
 import {
   buyablePlans,
   FEATURE_LABELS,
+  featureLostMessage,
+  featuresLost,
   LIMIT_KEYS,
   LIMIT_LABELS,
   limitShortfalls,
@@ -468,6 +470,7 @@ function ReviewStep({
 }) {
   const timing = purchaseTiming(license, plan.tier);
   const shortfalls = limitShortfalls(plan.entitlements.limits, usage);
+  const lost = featuresLost(license, plan);
   const badge = kindBadge(timing, plan, license);
   const starts =
     timing.kind === 'RENEWAL' && timing.startsAt
@@ -503,7 +506,7 @@ function ReviewStep({
           <p className="mt-1">The next step shows a VietQR code. You have 24 hours to pay it.</p>
         </div>
       </div>
-      {shortfalls.length > 0 && (
+      {(shortfalls.length > 0 || lost.length > 0) && (
         <div role="alert" className="alert alert-warning alert-soft items-start text-sm">
           <Warning size={18} className="mt-0.5" aria-hidden />
           <div>
@@ -512,6 +515,9 @@ function ReviewStep({
                 You have {fmtNumber(s.used)} {s.label.toLowerCase()}; {plan.name} allows{' '}
                 {fmtNumber(s.allowed)}. New ones will be refused once it starts.
               </p>
+            ))}
+            {lost.map((feature) => (
+              <p key={feature}>{featureLostMessage(plan.name, feature)}</p>
             ))}
           </div>
         </div>

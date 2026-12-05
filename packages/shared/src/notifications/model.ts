@@ -15,6 +15,7 @@ import {
   type OpenItem,
   type OpenItemKind,
 } from '@octap/contracts';
+import { featureLabel, listOf } from '@octap/shared/license';
 
 export type { Notification, NotificationSeverity, OpenItem, OpenItemKind };
 
@@ -145,7 +146,10 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
       if (data.stage === 'GRACE') return `${plan} is in its grace period`;
       if (data.stage === 'EXPIRED') return `${plan} has expired`;
       const days = number(data.daysLeft);
-      return `${plan} ends in ${days} ${days === 1 ? 'day' : 'days'}`;
+      const ends = `${plan} ends in ${days} ${days === 1 ? 'day' : 'days'}`;
+      const lost = lostFeatures(data);
+      if (lost.length === 0) return ends;
+      return `${ends}: ${text(data.nextPlanName) || 'your next plan'} doesn't include ${listOf(lost)}`;
     }
     case 'license.payment_needs_attention':
       return data.reason === 'UNDERPAID'
@@ -222,6 +226,8 @@ export function detailOf(notification: Pick<Notification, 'type' | 'data'>): str
         return `New transactions stop on ${day(data.graceEndsAt)} unless you renew.`;
       if (data.stage === 'EXPIRED')
         return 'New earns and paid voucher claims are refused until you renew.';
+      if (lostFeatures(data).length > 0)
+        return `${text(data.nextPlanName) || 'Your next plan'} starts on ${day(data.endsAt)}. What you've set up keeps working, but new uses of these features are refused.`;
       return `It ends on ${day(data.endsAt)}. Renew to keep new transactions working.`;
     case 'license.payment_needs_attention':
       return data.reason === 'UNDERPAID'
@@ -496,4 +502,11 @@ export function announcementPreview(draft: AnnouncementDraft, now: string): Noti
     },
     unread: true,
   };
+}
+
+/** The labels of the features a renewal drops (`license.expiry_notice`'s `featuresLost`), if any. */
+function lostFeatures(data: Record<string, unknown>): string[] {
+  return Array.isArray(data.featuresLost)
+    ? data.featuresLost.filter((f): f is string => typeof f === 'string').map(featureLabel)
+    : [];
 }

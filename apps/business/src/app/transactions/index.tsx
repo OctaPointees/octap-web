@@ -2,7 +2,12 @@ import { useMemo, useState } from 'react';
 import { CaretRight } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
-import { EvidenceMarker, transactionState, useEvidenceLink } from '@octap/shared/evidence';
+import {
+  EvidenceMarker,
+  extraPointsLabel,
+  transactionState,
+  useEvidenceLink,
+} from '@octap/shared/evidence';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
@@ -119,11 +124,22 @@ export default function TransactionsPage() {
         id: 'points',
         header: 'Points',
         size: 120,
-        cell: ({ row }) => (
-          <span className="block text-right font-mono tabular-nums">
-            <Points tx={row.original} />
-          </span>
-        ),
+        cell: ({ row }) => {
+          const boost = extraPointsLabel(row.original);
+          return (
+            <span className="block text-right font-mono tabular-nums">
+              <Points tx={row.original} />
+              {boost && (
+                <span
+                  className="block truncate text-xs font-sans opacity-60"
+                  title="Extra points from the customer's level or a campaign"
+                >
+                  {boost}
+                </span>
+              )}
+            </span>
+          );
+        },
       }),
       column.accessor('status', {
         header: 'Status',

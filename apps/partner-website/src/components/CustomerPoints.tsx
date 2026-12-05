@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { transactionPointsLabel } from '../lib/transaction-points';
+import type { MembershipView } from '../lib/membership-view';
 
 interface Points {
   confirmedBalance: number;
@@ -9,6 +10,8 @@ interface Points {
   pendingRedemption: number;
   stale: boolean;
   observedAt: string;
+  /** `null` when the store has no levels. */
+  membership?: MembershipView | null;
   transactions: {
     id: string;
     type: string;
@@ -94,6 +97,22 @@ export default function CustomerPoints() {
             <p className="text-muted text-xs mt-2">
               Updated {new Date(points.observedAt).toLocaleTimeString()}
             </p>
+            {points.membership && (
+              <div
+                className="mt-4 rounded-xl border border-line p-3 text-sm"
+                aria-label="Your membership level"
+              >
+                <p>
+                  Your level: <span className="font-semibold">{points.membership.level}</span>
+                </p>
+                {points.membership.extra && (
+                  <p className="text-partner text-xs mt-1">{points.membership.extra}</p>
+                )}
+                {points.membership.next && (
+                  <p className="text-muted text-xs mt-1">{points.membership.next}</p>
+                )}
+              </div>
+            )}
           </>
         )}
       </div>
