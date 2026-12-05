@@ -1,7 +1,9 @@
 import { Outlet } from 'react-router';
 import { AuthProvider, ResumeGate } from '@octap/shared/authentication';
+import { EvidenceProvider } from '@octap/shared/evidence';
 import { queryClient } from '../queries/client';
 import { clearAllChats } from './assistant/data/conversation';
+import { suiNetwork } from './status/domain/status';
 
 /** The assistant's chats and drafts in this browser (OCT-309) go with the signed-out user. */
 function clearAssistant() {
@@ -26,9 +28,11 @@ export default function BusinessRoot() {
         if (reason === 'sign-out') clearAssistant();
       }}
     >
-      <ResumeGate>
-        <Outlet />
-      </ResumeGate>
+      <EvidenceProvider network={suiNetwork()}>
+        <ResumeGate>
+          <Outlet />
+        </ResumeGate>
+      </EvidenceProvider>
     </AuthProvider>
   );
 }

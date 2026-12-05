@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Coins, Lightning, NotePencil, Ticket } from 'phosphor-react';
 import { Link } from 'react-router';
 import { Button } from '@octap/shared/components';
+import { EvidenceMarker, useEvidenceLink } from '@octap/shared/evidence';
 import {
   Card,
   EmptyState,
@@ -42,12 +43,23 @@ function BudgetCard() {
   const { owner, slug } = useOrganization();
   const budget = useIssuanceBudget();
   const data = budget.data;
+  const { open: openEvidence } = useEvidenceLink();
 
   return (
     <div className="flex h-full flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-4">
       <div className="flex items-center justify-between text-sm opacity-70">
         <span>Points budget</span>
-        <Coins size={18} />
+        <span className="flex items-center gap-2">
+          {/* Read from the ledger, where the budget lives. */}
+          {data && (
+            <EvidenceMarker
+              state="confirmed"
+              compact
+              onOpen={() => openEvidence({ kind: 'budget' })}
+            />
+          )}
+          <Coins size={18} />
+        </span>
       </div>
       {budget.isPending ? (
         <Loader size="md" label="Loading budget" />

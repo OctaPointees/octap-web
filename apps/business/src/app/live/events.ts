@@ -1,6 +1,7 @@
 import type { QueryKey } from '@tanstack/react-query';
 import { licenseKeys } from '@/app/billing/hooks/useLicense';
 import { dashboardKeys } from '@/app/dashboard/hooks/useDashboardData';
+import { evidenceKeys } from '@/app/evidence/useEvidence';
 import { memberKeys } from '@/app/members/hooks/useMembers';
 import { batchKeys } from '@/app/rewards/hooks/useBatches';
 import { rewardKeys } from '@/app/rewards/hooks/useRewards';
@@ -85,6 +86,8 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
           : batchKeys.all(organizationId),
         // Batch lists count their vouchers by status.
         [...batchKeys.all(organizationId), 'list'],
+        // An open evidence view, such as terms that just reached the ledger.
+        evidenceKeys.all(organizationId),
         deliveries,
       ];
     case 'voucherOwnership':
@@ -92,6 +95,7 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
         rewardKeys.list(organizationId),
         memberKeys.vouchers(organizationId, subject.memberId),
         memberKeys.detail(organizationId, subject.memberId),
+        evidenceKeys.all(organizationId),
         deliveries,
       ];
     case 'loyaltyTransaction':
@@ -102,15 +106,17 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
         [...memberKeys.all(organizationId), 'list'],
         memberKeys.stats(organizationId),
         dashboardKeys.budget(organizationId),
+        evidenceKeys.all(organizationId),
         deliveries,
       ];
     case 'issuanceBudget':
-      return [dashboardKeys.budget(organizationId), deliveries];
+      return [dashboardKeys.budget(organizationId), evidenceKeys.all(organizationId), deliveries];
     case 'program':
       // Program set-up, earn rate and top-ups: the budget and the program's requests.
       return [
         dashboardKeys.budget(organizationId),
         programRequestKeys.list(organizationId),
+        evidenceKeys.all(organizationId),
         deliveries,
       ];
     case 'changeRequest':

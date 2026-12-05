@@ -47,6 +47,7 @@ import { LicenseBanner } from '@/app/billing/components/LicenseBanner';
 import { FOCUS_PAGES, useFocus } from './focus';
 import { FocusToggle } from './FocusToggle';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
+import { EvidenceHost } from '@/app/evidence/EvidenceHost';
 
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
 const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animation: Animation }> = {
@@ -109,6 +110,8 @@ export default function WorkspaceLayout() {
         toolbarActions={<NotificationBell />}
         banner={<LicenseBanner />}
       />
+      {/* Ledger evidence opened from any page of the organization (OCT-328). */}
+      <EvidenceHost />
       {/* The chat page is the assistant, so the bubble stays away there. */}
       {!chat && <AssistantBubble />}
     </AssistantProvider>

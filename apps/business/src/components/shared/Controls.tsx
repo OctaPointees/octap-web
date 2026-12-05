@@ -1,11 +1,10 @@
 import { Field } from '@base-ui/react/field';
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import { Tabs } from '@base-ui/react/tabs';
-import { Check, Copy, ArrowSquareOut } from 'phosphor-react';
+import { Check, Copy } from 'phosphor-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@octap/shared/components';
 import { cn } from '../../utils/cn';
-import { shortHash } from '../../utils/format';
 
 /* ---------------------------------------------------------------- Segmented */
 
@@ -162,32 +161,5 @@ export function CopyButton({
         {label}
       </span>
     </Button>
-  );
-}
-
-/** Sui transaction digest / object id with copy + explorer link. */
-export function ChainRef({
-  value,
-  kind = 'tx',
-}: {
-  value: string;
-  kind?: 'tx' | 'object' | 'account';
-}) {
-  const href = `https://suiscan.xyz/mainnet/${kind}/${value}`;
-  return (
-    <span className="inline-flex items-center gap-0.5 font-mono text-xs">
-      <span title={value}>{shortHash(value, kind === 'tx' ? 8 : 6, 4)}</span>
-      <CopyButton value={value} />
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className="btn btn-ghost btn-xs"
-        aria-label="Open in explorer"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <ArrowSquareOut />
-      </a>
-    </span>
   );
 }

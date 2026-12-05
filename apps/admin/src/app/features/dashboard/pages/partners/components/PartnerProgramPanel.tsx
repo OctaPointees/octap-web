@@ -1,6 +1,16 @@
 import { format } from 'date-fns';
-import { Warning } from 'phosphor-react';
+import { Scales, Warning } from 'phosphor-react';
 import type { PlatformOrganizationsDetailResponse } from '@octap/internal-sdk';
+import { useExitValue } from '@octap/shared/components';
+import {
+  EvidenceMarker,
+  EvidencePanel,
+  formatEvidenceRef,
+  parseEvidenceRef,
+  stateOfRecord,
+  useEvidenceLink,
+} from '@octap/shared/evidence';
+import { usePartnerEvidence } from '../usePartnerEvidence';
 import { percentFromBps } from '../../requests/program';
 import { usePartnerBudget } from '../usePartnerBudget';
 
@@ -28,10 +38,23 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
   const active = program?.status === 'ACTIVE';
   const budget = usePartnerBudget(org.id, active);
   const unknown = setup?.status === 'UNKNOWN';
+  const evidence = useEvidenceLink();
 
   return (
     <section className="rounded-box border border-base-300 bg-base-100 p-5">
-      <h2 className="mb-1 text-lg font-semibold">Loyalty program</h2>
+      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">Loyalty program</h2>
+        {active && (
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => evidence.open({ kind: 'program' })}
+          >
+            <Scales size={16} aria-hidden />
+            Check the rules on the ledger
+          </button>
+        )}
+      </div>
       <p className="mb-4 text-sm text-base-content/60">
         {program
           ? active
@@ -90,6 +113,18 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
                 : undefined
             }
           />
+          {budget.data && (
+            <div className="sm:col-span-2 lg:col-span-4">
+              <button
+                type="button"
+                className="btn btn-ghost btn-xs"
+                onClick={() => evidence.open({ kind: 'budget' })}
+              >
+                <Scales size={14} aria-hidden />
+                Check the budget on the ledger
+              </button>
+            </div>
+          )}
         </dl>
       )}
 
@@ -117,8 +152,12 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
                   <span className="font-medium tabular-nums">
                     +{points.format(topUp.amount)} points
                   </span>
-                  <span className="text-base-content/60">
-                    {topUp.status}, {when(topUp.createdAt)}
+                  <span className="flex items-center gap-2 text-base-content/60">
+                    {when(topUp.createdAt)}
+                    <EvidenceMarker
+                      state={stateOfRecord(topUp.ledger)}
+                      onOpen={() => evidence.open({ kind: 'topUp', topUpId: topUp.operationId })}
+                    />
                   </span>
                 </li>
               ))}
@@ -128,6 +167,25 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
           )}
         </div>
       )}
+      <PartnerEvidence organizationId={org.id} />
     </section>
+  );
+}
+
+/** The ledger evidence `?evidence=` opens over the partner's page. */
+function PartnerEvidence({ organizationId }: { organizationId: string }) {
+  const { ref, close } = useEvidenceLink();
+  // Kept as text, which compares by value: the ref is a new object on every render.
+  const shown = parseEvidenceRef(useExitValue(ref && formatEvidenceRef(ref)));
+  const query = usePartnerEvidence(organizationId, shown);
+  return (
+    <EvidencePanel
+      open={!!ref}
+      onOpenChange={(open) => !open && close()}
+      evidence={query.data}
+      loading={query.isPending && !!shown}
+      error={query.error}
+      onRetry={() => void query.refetch()}
+    />
   );
 }

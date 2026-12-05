@@ -43,12 +43,6 @@ export function fmtRelative(iso: string) {
   return fmtDate(iso);
 }
 
-/** 0x1234…abcd */
-export function shortHash(hash: string, head = 6, tail = 4) {
-  if (hash.length <= head + tail + 1) return hash;
-  return `${hash.slice(0, head)}…${hash.slice(-tail)}`;
-}
-
 export function toTitle(s: string) {
   return s.replace(/[_.-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }

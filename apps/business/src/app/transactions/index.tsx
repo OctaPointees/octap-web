@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { CaretRight } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
-import { ChainRef } from '@/components/shared/Controls';
+import { EvidenceMarker, transactionState, useEvidenceLink } from '@octap/shared/evidence';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
@@ -74,6 +74,7 @@ export default function TransactionsPage() {
   const loadingBy = (control: 'previous' | 'next') =>
     list.isFetching && list.isPlaceholderData && trigger === control;
 
+  const { open: openEvidence } = useEvidenceLink();
   const openMember = (id: string) => {
     setMemberId(id);
     setPanelOpen(true);
@@ -136,16 +137,20 @@ export default function TransactionsPage() {
         cell: ({ row }) => <span className="text-sm">{fmtDateTime(row.original.createdAt)}</span>,
       }),
       column.display({
-        id: 'chain',
-        header: 'On-chain',
+        id: 'ledger',
+        header: 'Ledger',
         size: 200,
         enableSorting: false,
-        cell: ({ row }) =>
-          row.original.blockchainDigest ? (
-            <ChainRef value={row.original.blockchainDigest} />
-          ) : (
-            <span className="text-sm opacity-50">Not yet</span>
-          ),
+        cell: ({ row }) => {
+          const state = transactionState(row.original);
+          // An expiry never goes to the ledger: nothing to show, rather than a "no".
+          return state ? (
+            <EvidenceMarker
+              state={state}
+              onOpen={() => openEvidence({ kind: 'transaction', transactionId: row.original.id })}
+            />
+          ) : null;
+        },
       }),
       column.display({
         id: 'open',
@@ -158,7 +163,7 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names],
+    [names, openEvidence],
   );
 
   return (
