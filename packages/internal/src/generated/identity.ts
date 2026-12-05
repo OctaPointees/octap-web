@@ -34,4 +34,24 @@ export class IdentityApi extends ApiGroup {
       data: input,
     });
   }
+  /** Sends a POST request to /v1/identity/sign-in/phone. */
+  sendPhoneCode(
+    input: OpenApi.IdentitySendPhoneCodeInput,
+  ): Promise<OctapResponse<OpenApi.IdentitySendPhoneCodeResponse>> {
+    return this.request<OpenApi.IdentitySendPhoneCodeResponse>({
+      method: 'post',
+      url: `/v1/identity/sign-in/phone`,
+      data: input,
+    });
+  }
+  /** Sends a POST request to /v1/identity/sign-in/phone/verify. */
+  verifyPhone(
+    input: OpenApi.IdentityVerifyPhoneInput,
+  ): Promise<OctapResponse<OpenApi.IdentityVerifyPhoneResponse>> {
+    return this.request<OpenApi.IdentityVerifyPhoneResponse>({
+      method: 'post',
+      url: `/v1/identity/sign-in/phone/verify`,
+      data: input,
+    });
+  }
 }
