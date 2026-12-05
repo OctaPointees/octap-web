@@ -3,8 +3,10 @@ import { useAuth } from '@octap/shared/authentication';
 import { Button, ConfirmDialog, useExitValue, useRowFlash } from '@octap/shared/components';
 import { StatusBadge } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
+import { usePendingTransfer } from '../hooks/useOwnershipTransfer';
 import { useDeveloperAccess, type TeamMember } from '../hooks/useTeam';
 import { TeamCard, TeamCardMessage, TeamCardLoader } from './TeamCard';
+import { TransferOwnerDialog } from './TransferOwnerDialog';
 
 const initials = (name: string) =>
   name
@@ -14,7 +16,10 @@ const initials = (name: string) =>
     .map((word) => word[0]!.toUpperCase())
     .join('');
 
-/** Everyone with access: the Owner first, then Developers, with suspend and restore. */
+/**
+ * Everyone with access: the Owner first, then Developers, with suspend and restore, and a way to
+ * hand the organization to an active Developer (a System Admin approves it).
+ */
 export function MembersCard({
   members,
   loading,
@@ -31,6 +36,11 @@ export function MembersCard({
   const { flashRow, isFlashing } = useRowFlash();
   const [suspending, setSuspending] = useState<TeamMember | null>(null);
   const suspendingShown = useExitValue(suspending);
+  const [transferring, setTransferring] = useState<TeamMember | null>(null);
+  // One transfer waits at a time: while it does (or before we know), nobody else is offered it.
+  const transfers = usePendingTransfer();
+  const pendingTransfer = transfers.data ?? null;
+  const transferBlocked = transfers.isPending || pendingTransfer !== null;
   const sorted = [...(members ?? [])].sort(
     (a, b) =>
       Number(b.persona === 'BUSINESS_OWNER') - Number(a.persona === 'BUSINESS_OWNER') ||
@@ -81,9 +91,28 @@ export function MembersCard({
                 >
                   {owner ? 'Owner' : 'Developer'}
                 </span>
+                {pendingTransfer?.targetUserId === member.id && (
+                  <span className="badge badge-warning badge-soft badge-sm">
+                    Owner once approved
+                  </span>
+                )}
                 <StatusBadge status={member.status.toLowerCase()} />
                 {!owner && !you && (
-                  <div className="flex w-28 justify-end">
+                  <div className="flex w-56 justify-end gap-1">
+                    {!suspended && (
+                      <Button
+                        className="btn-ghost btn-sm"
+                        disabled={!!busyWith || transferBlocked}
+                        title={
+                          pendingTransfer
+                            ? 'A transfer is already waiting for a System Admin.'
+                            : undefined
+                        }
+                        onClick={() => setTransferring(member)}
+                      >
+                        Make Owner
+                      </Button>
+                    )}
                     <Button
                       className="btn-ghost btn-sm"
                       loading={busyWith === member.id}
@@ -128,6 +157,8 @@ export function MembersCard({
           )
         }
       />
+
+      <TransferOwnerDialog member={transferring} onClose={() => setTransferring(null)} />
     </TeamCard>
   );
 }
