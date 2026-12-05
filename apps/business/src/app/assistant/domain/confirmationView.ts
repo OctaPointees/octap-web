@@ -144,9 +144,35 @@ function valueOf(key: string, value: unknown): string | null {
 const humanize = (key: string) =>
   key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (first) => first.toUpperCase());
 
+/** A batch of vouchers (`import_vouchers`): how many, and their codes, kept short. */
+function batchRows(body: Record<string, unknown>): ChangeRow[] | null {
+  if (!Array.isArray(body.items)) return null;
+  const items = body.items.filter(
+    (item): item is Record<string, unknown> => !!item && typeof item === 'object',
+  );
+  const codes = items
+    .map((item) => item.code)
+    .filter((code): code is string => typeof code === 'string');
+  const rows: ChangeRow[] = [];
+  if (typeof body.name === 'string' && body.name) rows.push({ label: 'Batch', value: body.name });
+  rows.push({ label: 'Vouchers', value: count.format(items.length) });
+  if (codes.length)
+    rows.push({
+      label: 'Codes',
+      value:
+        codes.length <= 4 ? codes.join(', ') : `${codes.slice(0, 3).join(', ')} … ${codes.at(-1)}`,
+    });
+  const costs = [...new Set(items.map((item) => Number(item.pointsCost)).filter(Number.isFinite))];
+  if (costs.length === 1)
+    rows.push({ label: 'Points to claim', value: `${count.format(costs[0])} points each` });
+  return rows;
+}
+
 /** The fields of the change, labelled and formatted; empty when the request carries none. */
 export function changeRows(card: AssistantConfirmation): ChangeRow[] {
   const body = card.body;
+  const batch = batchRows(body);
+  if (batch) return batch;
   const rows = new Map<string, ChangeRow>();
   const discount = discountOf(body);
   if (discount) rows.set('discount', { label: 'Discount', value: discount });

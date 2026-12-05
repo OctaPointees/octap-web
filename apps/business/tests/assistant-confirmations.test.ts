@@ -266,4 +266,26 @@ describe('what a confirmation card shows (OCT-422)', () => {
       [],
     );
   });
+
+  it('shows a batch as how many vouchers and their codes, not a long list (OCT-422)', () => {
+    const items = Array.from({ length: 100 }, (_, index) => ({
+      code: `TAY-${String(index + 1).padStart(3, '0')}`,
+      title: 'Giảm 50.000đ',
+      pointsCost: 300,
+      discountType: 'FIXED_AMOUNT',
+      discountValue: '50000',
+    }));
+    const batch = {
+      ...TAY,
+      path: `/v1/console/organizations/${ORG}/voucher-batches`,
+      body: { name: 'Tháng 12', items },
+    };
+    assert.equal(changeTitle(batch), 'Import vouchers');
+    assert.deepEqual(changeRows(batch), [
+      { label: 'Batch', value: 'Tháng 12' },
+      { label: 'Vouchers', value: '100' },
+      { label: 'Codes', value: 'TAY-001, TAY-002, TAY-003 … TAY-100' },
+      { label: 'Points to claim', value: '300 points each' },
+    ]);
+  });
 });
