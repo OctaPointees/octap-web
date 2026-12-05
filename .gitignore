@@ -25,3 +25,6 @@ sources
 *.njsproj
 *.sln
 *.sw?
+
+# Example data for the design team: kept locally, never committed.
+design-data/

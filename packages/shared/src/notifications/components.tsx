@@ -77,7 +77,7 @@ export function NotificationBellIcon({
   );
 }
 
-/** nnouncements only where the page offers it (the platform's, which sends them). */
+/** Announcements only where the page offers it (the platform's, which sends them). */
 export type NotificationsTab = 'inbox' | 'action' | 'announcements';
 
 /** The tint of a row's icon: by severity when something is wrong, else by what it is about. */
