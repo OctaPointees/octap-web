@@ -8,6 +8,7 @@ import { cn } from '@/utils/cn';
 import type { AssistantConfirmation, ConfirmationState } from '../data/conversation';
 import { minutesLeft, stateAt } from '../data/confirmations';
 import { useAssistant } from '../hooks/useAssistant';
+import { changeRows, changeTitle } from '../domain/confirmationView';
 
 interface ConfirmationCardProps {
   chatId: string;
@@ -16,12 +17,12 @@ interface ConfirmationCardProps {
   now: number;
 }
 
-const HEADINGS: Record<ConfirmationState, string> = {
-  pending: 'Confirm this change',
-  done: 'Done',
-  cancelled: 'Cancelled',
-  expired: 'Expired',
-  failed: 'Not made',
+const BADGES: Record<ConfirmationState, { label: string; tone: string }> = {
+  pending: { label: 'Waiting for you', tone: 'badge-primary' },
+  done: { label: 'Done', tone: 'badge-success' },
+  cancelled: { label: 'Cancelled', tone: 'badge-neutral' },
+  expired: { label: 'Expired', tone: 'badge-neutral' },
+  failed: { label: 'Not made', tone: 'badge-error' },
 };
 
 /**
@@ -54,25 +55,47 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
     failed: WarningCircle,
   }[state];
   const left = minutesLeft(card, now);
+  const title = changeTitle(card);
+  const rows = changeRows(card);
   return (
     <section
-      aria-label={HEADINGS[state]}
-      className={cn('my-2 rounded-field border p-3', {
-        'border-primary/40 bg-primary/5': pending,
+      aria-label={`${title}: ${BADGES[state].label}`}
+      className={cn('my-2 max-w-md overflow-hidden rounded-field border', {
+        'border-primary/40 bg-base-100': pending,
         'border-success/40 bg-success/5': state === 'done',
         'border-base-300 bg-base-200 text-base-content/70':
           state === 'cancelled' || state === 'expired',
         'border-error/40 bg-error/5': state === 'failed',
       })}
     >
-      <div className="flex items-center gap-2 font-medium">
-        <Icon className="size-4 shrink-0" aria-hidden />
-        <span>{HEADINGS[state]}</span>
-      </div>
-      <p className="mt-1 text-sm break-words">{card.summary}</p>
-      {card.message && <p className="mt-1 text-xs text-error">{card.message}</p>}
+      <header className="flex items-center gap-2 px-3 pt-3">
+        <Icon
+          className={cn('size-4 shrink-0', {
+            'text-primary': pending,
+            'text-success': state === 'done',
+          })}
+          aria-hidden
+        />
+        <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
+        <span className={cn('badge badge-soft badge-xs shrink-0', BADGES[state].tone)}>
+          {BADGES[state].label}
+        </span>
+      </header>
+      {rows.length > 0 ? (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-3 pt-2 text-sm">
+          {rows.map((row) => (
+            <div key={row.label} className="contents">
+              <dt className="text-base-content/60">{row.label}</dt>
+              <dd className="min-w-0 break-words">{row.value}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="px-3 pt-2 text-sm break-words">{card.summary}</p>
+      )}
+      {card.message && <p className="px-3 pt-2 text-xs text-error">{card.message}</p>}
       {pending ? (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <footer className="mt-3 flex flex-wrap items-center gap-2 border-t border-base-300 px-3 py-2">
           <Button
             className="btn-primary btn-sm"
             loading={busy === 'confirm'}
@@ -89,24 +112,24 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
           >
             Cancel
           </Button>
-          <span className="text-xs text-base-content/60">
-            {left <= 1 ? 'Expires within a minute' : `Expires in ${left} minutes`}
+          <span className="ml-auto text-xs text-base-content/60">
+            {left <= 1 ? 'Expires within a minute' : `Expires in ${left} min`}
           </span>
-        </div>
+        </footer>
       ) : (
-        <p className="mt-1 text-xs text-base-content/60">
+        <footer className="px-3 pt-2 pb-3 text-xs text-base-content/60">
           {state === 'done' && card.resultId ? (
-            <Link className="link" to={voucherPath(slug, card.resultId)}>
+            <Link className="link link-primary" to={voucherPath(slug, card.resultId)}>
               Open the voucher
             </Link>
+          ) : state === 'done' ? (
+            'The change was made.'
           ) : state === 'expired' ? (
             'Nothing was changed. Ask the assistant again to prepare it.'
           ) : state === 'cancelled' ? (
             'Nothing was changed.'
-          ) : state === 'done' ? (
-            'The change was made.'
           ) : null}
-        </p>
+        </footer>
       )}
     </section>
   );

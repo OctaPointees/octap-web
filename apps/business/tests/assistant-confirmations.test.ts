@@ -9,6 +9,7 @@ import {
   stateAt,
   voucherOf,
 } from '../src/app/assistant/data/confirmations.ts';
+import { changeRows, changeTitle } from '../src/app/assistant/domain/confirmationView.ts';
 import {
   chatScope,
   historyFor,
@@ -189,5 +190,80 @@ describe('confirmChange (OCT-422)', () => {
       throw new TypeError('network down');
     }) as typeof fetch;
     assert.equal((await confirmChange({ apiBaseUrl: '', token: 't', card: CARD })).kind, 'retry');
+  });
+});
+
+describe('what a confirmation card shows (OCT-422)', () => {
+  const TAY: AssistantConfirmation = {
+    ...CARD,
+    body: {
+      code: 'TAY-1',
+      title: 'TAY-1',
+      description: 'Giảm 50.000đ',
+      pointsCost: 300,
+      discountType: 'FIXED_AMOUNT',
+      discountValue: '50000',
+      totalSupply: 100,
+      perMemberLimit: 1,
+      startsAt: null,
+      expiresAt: '2026-12-31T16:59:59.000Z',
+      validForDays: null,
+    },
+    summary: 'Create a draft voucher code: TAY-1; title: TAY-1; …',
+  };
+
+  it('names the change from the request it sends', () => {
+    assert.equal(changeTitle(TAY), 'Create a draft voucher');
+    const path = `/v1/console/organizations/${ORG}/vouchers/v-1`;
+    assert.equal(
+      changeTitle({ ...TAY, method: 'PATCH', path, body: { status: 'PAUSED' } }),
+      'Pause a voucher',
+    );
+    assert.equal(changeTitle({ ...TAY, path: `${path}/approve`, body: {} }), 'Approve a voucher');
+    assert.equal(
+      changeTitle({ ...TAY, path: `/v1/console/organizations/${ORG}/campaigns/c-1/end`, body: {} }),
+      'End a campaign',
+    );
+    assert.equal(
+      changeTitle({
+        ...TAY,
+        path: `/v1/console/organizations/${ORG}/api-credentials/k-1`,
+        summary: 'Rename the API key POS: …',
+      }),
+      'Rename the API key POS',
+    );
+  });
+
+  it('lists the fields readably: money, points, limits and dates, nothing left unset', () => {
+    const rows = Object.fromEntries(changeRows(TAY).map(({ label, value }) => [label, value]));
+    assert.deepEqual(Object.keys(rows), [
+      'Code',
+      'Title',
+      'Discount',
+      'Points to claim',
+      'Quantity',
+      'Per member',
+      'Claims close',
+      'Description',
+    ]);
+    assert.match(rows.Discount, /^50\.000\s?₫ off$/);
+    assert.equal(rows['Points to claim'], '300 points');
+    assert.equal(rows.Quantity, '100');
+    assert.equal(rows['Per member'], '1 per member');
+    assert.match(rows['Claims close'], /Dec 2026/);
+  });
+
+  it('says a voucher without a supply is unlimited, and has no rows for a change without fields', () => {
+    const { totalSupply: _unused, ...unlimited } = TAY.body;
+    void _unused;
+    assert.ok(changeRows({ ...TAY, body: unlimited }).some((row) => row.value === 'Unlimited'));
+    assert.deepEqual(
+      changeRows({
+        ...TAY,
+        path: `/v1/console/organizations/${ORG}/vouchers/v-1/submit`,
+        body: {},
+      }),
+      [],
+    );
   });
 });
