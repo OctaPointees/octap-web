@@ -1,13 +1,12 @@
 # OctaP Web
 
-An npm-workspaces monorepo using React, TypeScript, Vite/Next.js and Tailwind CSS v4.
+An npm-workspaces monorepo using React, TypeScript, Vite and Tailwind CSS v4.
 
 | App                            | Path                   | Default development URL | Current behavior                                                |
 | ------------------------------ | ---------------------- | ----------------------- | --------------------------------------------------------------- |
 | Landing page                   | `apps/landing`         | http://localhost:3000   | Marketing site                                                  |
 | Business / Developer dashboard | `apps/business`        | http://localhost:4000   | Google login and Core organization/access workflows             |
 | System Admin dashboard         | `apps/admin`           | http://localhost:5000   | Google login and Core organization request review               |
-| Customer partner portal        | `apps/partner-website` | http://localhost:4001   | Separate customer identity, points and voucher demo             |
 | Shared modules                 | `packages/shared`      | ?                       | Theme, utilities, portal authentication and reusable components |
 
 The business and admin apps reuse their existing dashboard layouts. Their default mode
@@ -38,7 +37,6 @@ Other entry points:
 ```sh
 npm run dev:admin
 npm run dev:landing
-npm run dev:partner-website
 ```
 
 `npm run dev` starts landing and business together. Landing requests port 3000; if Core
@@ -98,6 +96,6 @@ Follow [DISCLAIMER.md](DISCLAIMER.md) and `.prettierrc`: two-space indentation, 
 quotes, semicolons and print width 100. Use Tailwind v4 theme tokens and spacing utilities;
 keep app-specific dashboards and mock services in their respective apps.
 
-See the [business guide](apps/business/README.md), [admin guide](apps/admin/README.md),
-[customer partner guide](apps/partner-website/README.md) and
-[customer/merchant demo walkthrough](docs/DEMO_GUIDE.md) for their separate scopes.
+See the [business guide](apps/business/README.md) and [admin guide](apps/admin/README.md) for
+their separate scopes. The customer-facing demo store lives in
+[octap-demo](https://github.com/OctaPointees/octap-demo).
