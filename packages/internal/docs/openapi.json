@@ -728,6 +728,120 @@
         "description": "**Auth:** console user (Google ID token)."
       }
     },
+    "/v1/console/organizations/{organizationId}/assistant/confirmations/{confirmationId}": {
+      "get": {
+        "operationId": "ConsoleAssistantController_confirmation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "confirmationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleAssistantController_confirmation_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Assistant"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token)."
+      },
+      "delete": {
+        "operationId": "ConsoleAssistantController_cancelConfirmation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "confirmationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleAssistantController_cancelConfirmation_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Assistant"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token)."
+      }
+    },
     "/v1/console/organizations/{organizationId}/assistant/messages": {
       "post": {
         "operationId": "ConsoleAssistantController_message",
@@ -9176,6 +9290,228 @@
         "description": "**Auth:** console user (Google ID token), System Admin only."
       }
     },
+    "/v1/platform/test-messages/status": {
+      "get": {
+        "operationId": "PlatformTestMessagesController_testMessagesStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformTestMessagesController_testMessagesStatus_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Platform Test Messages"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": true
+        },
+        "description": "**Auth:** console user (Google ID token), System Admin only."
+      }
+    },
+    "/v1/platform/test-messages": {
+      "get": {
+        "operationId": "PlatformTestMessagesController_list",
+        "parameters": [
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "description": "One-time codes (OCT-423): a 6-digit code sent to a phone number by SMS or to an email address,\nvalid 5 minutes and usable once. Core keeps only a hash of the code. Until a real provider is set\nup, delivery is mocked: each message is kept as a test message, which a System Admin reads on dev\nand staging (`GET /v1/platform/test-messages`). Mock delivery is refused on mainnet.",
+            "schema": {
+              "enum": [
+                "EMAIL",
+                "SMS"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "destination",
+            "in": "query",
+            "required": false,
+            "description": "Exact match, after the same normalization as when sending (`0912…` finds `+84912…`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1–100, default 50.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformTestMessagesController_list_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Platform Test Messages"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": true
+        },
+        "description": "**Auth:** console user (Google ID token), System Admin only."
+      },
+      "post": {
+        "operationId": "PlatformTestMessagesController_sendTestCode",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformTestMessagesController_sendTestCode_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Platform Test Messages"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": true
+        },
+        "description": "**Auth:** console user (Google ID token), System Admin only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformTestMessagesController_sendTestCode_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/platform/test-messages/verify": {
+      "post": {
+        "operationId": "PlatformTestMessagesController_verifyTestCode",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformTestMessagesController_verifyTestCode_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Platform Test Messages"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": true
+        },
+        "description": "**Auth:** console user (Google ID token), System Admin only.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformTestMessagesController_verifyTestCode_Body"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/console/organizations/{organizationId}/notifications/summary": {
       "get": {
         "operationId": "ConsoleNotificationsController_summary",
@@ -9900,6 +10236,66 @@
           "platformAdminOnly": false
         },
         "description": "**Auth:** console user (Google ID token)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/analytics/voucher-plan": {
+      "post": {
+        "operationId": "ConsoleAnalyticsController_voucherPlan",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleAnalyticsController_voucherPlan_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Analytics"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleAnalyticsController_voucherPlan_Body"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/console/organizations/{organizationId}/analytics/campaigns": {
@@ -12035,6 +12431,71 @@
           ]
         },
         "description": "**Auth:** merchant API key.\n\n**Required scopes:** `read`."
+      }
+    },
+    "/v1/rewards/claims/{id}/reissue": {
+      "post": {
+        "operationId": "RewardsController_reissueVoucher",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationIdHeader"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewardsController_reissueVoucher_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rewards"
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "apiKey",
+          "scopes": [
+            "write"
+          ]
+        },
+        "description": "**Auth:** merchant API key.\n\n**Required scopes:** `write`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RewardsController_reissueVoucher_Body"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/rewards/vouchers/{id}/grant": {
@@ -14329,6 +14790,9 @@
       "name": "Platform Payment Transfers"
     },
     {
+      "name": "Platform Test Messages"
+    },
+    {
       "name": "Public Export Jobs"
     },
     {
@@ -14913,6 +15377,198 @@
           "to"
         ]
       },
+      "ConsoleAnalyticsController_voucherPlan_Body": {
+        "type": "object",
+        "properties": {
+          "voucher": {
+            "$ref": "#/components/schemas/VoucherPlanVoucher"
+          },
+          "audience": {
+            "description": "Defaults to `all`.",
+            "enum": [
+              "active",
+              "all",
+              "dormant",
+              "lapsing",
+              "never_transacted"
+            ],
+            "type": "string"
+          },
+          "budget": {
+            "description": "The most the organization will give away in discounts, in its currency, as a decimal string\n(\"10000000\"). A plan whose cost cap is above it is not valid.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "voucher"
+        ]
+      },
+      "ConsoleAnalyticsController_voucherPlan_Response": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "description": "No errors: Core would create the voucher as planned, and it fits the budget if one was given.",
+            "type": "boolean"
+          },
+          "errors": {
+            "description": "What Core would refuse, or what breaks the budget. Fix each and preview again.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoucherPlanIssue"
+            }
+          },
+          "warnings": {
+            "description": "Accepted, but worth knowing before creating: no cost cap, little history, an approval step.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoucherPlanIssue"
+            }
+          },
+          "cost": {
+            "description": "Money the organization gives away in discounts. Certain, not estimated.",
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "maxCost": {
+                "description": "The most the plan can cost: `discountValue × totalSupply` for a FIXED_AMOUNT voucher with a\nsupply. `null` when nothing caps it (a percentage, a free item, or unlimited supply).",
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "budget": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "fitsBudget": {
+                "description": "`null` without a budget or without a cap.",
+                "type": [
+                  "null",
+                  "boolean"
+                ]
+              },
+              "maxSupplyForBudget": {
+                "description": "For a FIXED_AMOUNT voucher and a budget: the most vouchers the budget covers.",
+                "type": [
+                  "null",
+                  "number"
+                ]
+              }
+            },
+            "required": [
+              "budget",
+              "currency",
+              "fitsBudget",
+              "maxCost",
+              "maxSupplyForBudget"
+            ]
+          },
+          "audience": {
+            "description": "How many members the plan is for, now.",
+            "type": "object",
+            "properties": {
+              "segment": {
+                "$ref": "#/components/schemas/VoucherPlanAudience"
+              },
+              "members": {
+                "type": "number"
+              },
+              "canAffordPointsCost": {
+                "description": "Of those, members whose confirmed balance already covers `pointsCost`.",
+                "type": "number"
+              },
+              "activeDays": {
+                "type": "number"
+              },
+              "dormantDays": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "activeDays",
+              "canAffordPointsCost",
+              "dormantDays",
+              "members",
+              "segment"
+            ]
+          },
+          "history": {
+            "description": "The organization's own vouchers claimed in the last `days` days, and how many of those were used.",
+            "type": "object",
+            "properties": {
+              "days": {
+                "type": "number"
+              },
+              "claimed": {
+                "type": "number"
+              },
+              "redeemed": {
+                "description": "Of the vouchers claimed in the window, how many were used: never more than `claimed`.",
+                "type": "number"
+              },
+              "redeemRate": {
+                "description": "`redeemed / claimed`, or `null` with fewer than `minClaims` claims to go on.",
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "minClaims": {
+                "type": "number"
+              },
+              "note": {
+                "description": "What these figures count, and that recent claims make the rate read a little low.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "claimed",
+              "days",
+              "minClaims",
+              "note",
+              "redeemRate",
+              "redeemed"
+            ]
+          },
+          "estimate": {
+            "description": "Estimates from `history`, never promises. `null` when there is nothing to base them on.",
+            "type": "object",
+            "properties": {
+              "usesIfAllClaimed": {
+                "description": "If every voucher is claimed, how many would be used at the historical rate.",
+                "type": [
+                  "null",
+                  "number"
+                ]
+              },
+              "costIfAllClaimed": {
+                "description": "What those uses would cost, for a FIXED_AMOUNT voucher.",
+                "type": [
+                  "null",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "costIfAllClaimed",
+              "usesIfAllClaimed"
+            ]
+          }
+        },
+        "required": [
+          "audience",
+          "cost",
+          "errors",
+          "estimate",
+          "history",
+          "valid",
+          "warnings"
+        ]
+      },
       "ConsoleAnalyticsController_vouchers_Query": {
         "type": "object",
         "properties": {
@@ -15069,6 +15725,61 @@
         },
         "required": [
           "revoked"
+        ]
+      },
+      "ConsoleAssistantController_cancelConfirmation_Response": {
+        "description": "`DELETE /v1/console/organizations/{organizationId}/assistant/confirmations/{confirmationId}` (OCT-422):\nthe user pressed Cancel, and the change the assistant prepared can't be made any more.",
+        "type": "object",
+        "properties": {
+          "confirmationId": {
+            "type": "string"
+          },
+          "cancelled": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "cancelled",
+          "confirmationId"
+        ]
+      },
+      "ConsoleAssistantController_confirmation_Response": {
+        "description": "A prepared change. It is shown with `summary`, and only once the user agrees, `method path` is sent with\nexactly `body` and the confirmation header: `X-Mcp-Confirmation: <confirmationId>` from the MCP host that\nprepared it, or `X-Assistant-Confirmation: <confirmationId>` from the console, signed in with Google, when\nthe user pressed Confirm on a change the dashboard assistant prepared (OCT-422). The id works once, for that\nrequest and user only, until `expiresAt` (5 minutes). A retry of the same request with the same id returns\nthe first answer instead of making the change again.",
+        "type": "object",
+        "properties": {
+          "confirmationId": {
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "DELETE",
+              "PATCH",
+              "POST",
+              "PUT"
+            ],
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "body": {
+            "$ref": "#/components/schemas/Record_string_unknown"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "body",
+          "confirmationId",
+          "expiresAt",
+          "method",
+          "path",
+          "summary"
         ]
       },
       "ConsoleAssistantController_message_Body": {
@@ -16788,7 +17499,7 @@
         ]
       },
       "ConsoleMcpConfirmationsController_prepare_Response": {
-        "description": "A prepared change. The host shows `summary`, and only once the user agrees sends `method path` with\nexactly `body` and the header `X-Mcp-Confirmation: <confirmationId>`. The id works once, for that\nrequest only, until `expiresAt` (5 minutes). A retry of the same request with the same id returns\nthe first answer instead of making the change again.",
+        "description": "A prepared change. It is shown with `summary`, and only once the user agrees, `method path` is sent with\nexactly `body` and the confirmation header: `X-Mcp-Confirmation: <confirmationId>` from the MCP host that\nprepared it, or `X-Assistant-Confirmation: <confirmationId>` from the console, signed in with Google, when\nthe user pressed Confirm on a change the dashboard assistant prepared (OCT-422). The id works once, for that\nrequest and user only, until `expiresAt` (5 minutes). A retry of the same request with the same id returns\nthe first answer instead of making the change again.",
         "type": "object",
         "properties": {
           "confirmationId": {
@@ -16826,7 +17537,7 @@
         ]
       },
       "ConsoleMcpConfirmationsController_read_Response": {
-        "description": "A prepared change. The host shows `summary`, and only once the user agrees sends `method path` with\nexactly `body` and the header `X-Mcp-Confirmation: <confirmationId>`. The id works once, for that\nrequest only, until `expiresAt` (5 minutes). A retry of the same request with the same id returns\nthe first answer instead of making the change again.",
+        "description": "A prepared change. It is shown with `summary`, and only once the user agrees, `method path` is sent with\nexactly `body` and the confirmation header: `X-Mcp-Confirmation: <confirmationId>` from the MCP host that\nprepared it, or `X-Assistant-Confirmation: <confirmationId>` from the console, signed in with Google, when\nthe user pressed Confirm on a change the dashboard assistant prepared (OCT-422). The id works once, for that\nrequest and user only, until `expiresAt` (5 minutes). A retry of the same request with the same id returns\nthe first answer instead of making the change again.",
         "type": "object",
         "properties": {
           "confirmationId": {
@@ -21617,6 +22328,22 @@
         ],
         "type": "string"
       },
+      "OneTimeCodeChannel": {
+        "description": "One-time codes (OCT-423): a 6-digit code sent to a phone number by SMS or to an email address,\nvalid 5 minutes and usable once. Core keeps only a hash of the code. Until a real provider is set\nup, delivery is mocked: each message is kept as a test message, which a System Admin reads on dev\nand staging (`GET /v1/platform/test-messages`). Mock delivery is refused on mainnet.",
+        "enum": [
+          "EMAIL",
+          "SMS"
+        ],
+        "type": "string"
+      },
+      "OneTimeCodePurpose": {
+        "description": "What a code is for. `TEST` is a code a System Admin sends from the test-message page.",
+        "enum": [
+          "PHONE_VERIFY",
+          "TEST"
+        ],
+        "type": "string"
+      },
       "OrganizationEventType": {
         "description": "Every type recorded in an organization's event log: webhook events and internal ones.",
         "enum": [
@@ -24740,6 +25467,143 @@
           "transferType"
         ]
       },
+      "PlatformTestMessagesController_list_Query": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "description": "One-time codes (OCT-423): a 6-digit code sent to a phone number by SMS or to an email address,\nvalid 5 minutes and usable once. Core keeps only a hash of the code. Until a real provider is set\nup, delivery is mocked: each message is kept as a test message, which a System Admin reads on dev\nand staging (`GET /v1/platform/test-messages`). Mock delivery is refused on mainnet.",
+            "enum": [
+              "EMAIL",
+              "SMS"
+            ],
+            "type": "string"
+          },
+          "destination": {
+            "description": "Exact match, after the same normalization as when sending (`0912…` finds `+84912…`).",
+            "type": "string"
+          },
+          "limit": {
+            "description": "1–100, default 50.",
+            "type": "number"
+          },
+          "cursor": {
+            "type": "string"
+          }
+        }
+      },
+      "PlatformTestMessagesController_list_Response": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TestMessage"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "PlatformTestMessagesController_sendTestCode_Body": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/OneTimeCodeChannel"
+          },
+          "destination": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "destination"
+        ]
+      },
+      "PlatformTestMessagesController_sendTestCode_Response": {
+        "description": "A `TEST` code sent: read it on the test-message page.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/OneTimeCodeChannel"
+          },
+          "destination": {
+            "description": "As codes are kept under: `+84…`, or the email lowercased.",
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "resendAfter": {
+            "description": "When another code can be sent to this destination.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "destination",
+          "expiresAt",
+          "id",
+          "resendAfter"
+        ]
+      },
+      "PlatformTestMessagesController_testMessagesStatus_Response": {
+        "description": "Whether codes are mock-delivered here, so the test-message page has anything to show.",
+        "type": "object",
+        "properties": {
+          "delivery": {
+            "enum": [
+              "mock",
+              "off"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "delivery"
+        ]
+      },
+      "PlatformTestMessagesController_verifyTestCode_Body": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/OneTimeCodeChannel"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "code",
+          "destination"
+        ]
+      },
+      "PlatformTestMessagesController_verifyTestCode_Response": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "description": "Right, and now used. Wrong, expired, replaced or locked all read `false`, never which.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "valid"
+        ]
+      },
       "ProgramSignalCode": {
         "description": "What Core noticed, for an assistant to explain. Each comes with the numbers behind it.",
         "enum": [
@@ -24847,6 +25711,13 @@
           },
           "expiresAt": {
             "description": "This customer's own deadline (`voucherUseDeadline`). While RESERVED it is provisional: it is set\nagain from the chain's issue time, so time spent waiting for a signature doesn't count. The\nfinal value arrives on `voucher.granted` or `credits.redemption.confirmed`.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reissuedFromOwnershipId": {
+            "description": "The used voucher this one was reissued for (OCT-263, `reissueVoucher`); `null` for any other claim\nor grant.",
             "type": [
               "null",
               "string"
@@ -25033,6 +25904,13 @@
           },
           "expiresAt": {
             "description": "This customer's own deadline (`voucherUseDeadline`). While RESERVED it is provisional: it is set\nagain from the chain's issue time, so time spent waiting for a signature doesn't count. The\nfinal value arrives on `voucher.granted` or `credits.redemption.confirmed`.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reissuedFromOwnershipId": {
+            "description": "The used voucher this one was reissued for (OCT-263, `reissueVoucher`); `null` for any other claim\nor grant.",
             "type": [
               "null",
               "string"
@@ -25248,6 +26126,13 @@
               "null",
               "string"
             ]
+          },
+          "reissuedFromOwnershipId": {
+            "description": "The used voucher this one was reissued for (OCT-263, `reissueVoucher`); `null` for any other claim\nor grant.",
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "required": [
@@ -25290,6 +26175,99 @@
           {
             "$ref": "#/components/schemas/PrepareVoucherUseResponse"
           }
+        ]
+      },
+      "RewardsController_reissueVoucher_Body": {
+        "description": "Gives a customer a used voucher's benefit back as a new voucher of the same kind (OCT-263), for\nexample when the booking it paid for was cancelled in time. The used voucher stays used.",
+        "type": "object",
+        "properties": {
+          "idempotencyKey": {
+            "description": "Persist the same key across retries.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why, in 1–500 characters, such as your booking reference. Kept with the new voucher. No personal\ndata.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "reason"
+        ]
+      },
+      "RewardsController_reissueVoucher_Response": {
+        "type": "object",
+        "properties": {
+          "refundPolicy": {
+            "$ref": "#/components/schemas/VoucherRefundPolicySnapshot"
+          },
+          "voucherOwnershipId": {
+            "type": "string"
+          },
+          "voucherId": {
+            "type": "string"
+          },
+          "organizationEndUserId": {
+            "type": "string"
+          },
+          "serialCode": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VoucherOwnershipStatus"
+          },
+          "pointsDeducted": {
+            "description": "Zero until the customer-signed debit is confirmed on-chain.",
+            "type": "number"
+          },
+          "pointsCost": {
+            "type": "number"
+          },
+          "transactionId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "digest": {
+            "description": "Every claim is RESERVED until the chain confirms it. Only a paid claim has bytes to sign.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "transactionBytes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "claimedAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "description": "This customer's own deadline (`voucherUseDeadline`). While RESERVED it is provisional: it is set\nagain from the chain's issue time, so time spent waiting for a signature doesn't count. The\nfinal value arrives on `voucher.granted` or `credits.redemption.confirmed`.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reissuedFromOwnershipId": {
+            "description": "The used voucher this one was reissued for (OCT-263, `reissueVoucher`); `null` for any other claim\nor grant.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "claimedAt",
+          "organizationEndUserId",
+          "pointsDeducted",
+          "serialCode",
+          "status",
+          "voucherId",
+          "voucherOwnershipId"
         ]
       },
       "RewardsController_updateVoucher_Body": {
@@ -25394,6 +26372,17 @@
         "enum": [
           "SYSTEM_ADMIN",
           "SYSTEM_USER"
+        ],
+        "type": "string"
+      },
+      "TestMessageStatus": {
+        "description": "Where a test message's code stands: `WAITING` (can still be used), `USED`, `EXPIRED`, `REPLACED`\n(a newer code was sent to the same destination) or `LOCKED` (too many wrong tries).",
+        "enum": [
+          "EXPIRED",
+          "LOCKED",
+          "REPLACED",
+          "USED",
+          "WAITING"
         ],
         "type": "string"
       },
@@ -25683,6 +26672,17 @@
           "EXPIRED",
           "REDEEMED",
           "RESERVED"
+        ],
+        "type": "string"
+      },
+      "VoucherPlanAudience": {
+        "description": "Who the plan is meant for, by each member's last CONFIRMED earn or redemption, as\n`MemberSegments` counts them: `active` within `activeDays`, `lapsing` before that but within\n`dormantDays`, `dormant` earlier, `never_transacted` none. A voucher itself cannot be limited to a\ngroup: any active member can claim it. The audience sizes the estimate and says whom to tell.",
+        "enum": [
+          "active",
+          "all",
+          "dormant",
+          "lapsing",
+          "never_transacted"
         ],
         "type": "string"
       },
@@ -29213,6 +30213,64 @@
           "organizationName"
         ]
       },
+      "TestMessage": {
+        "description": "One message mock delivery kept instead of sending it.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/OneTimeCodeChannel"
+          },
+          "destination": {
+            "description": "The phone number (`+84…`) or email address it was for.",
+            "type": "string"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/OneTimeCodePurpose"
+          },
+          "body": {
+            "description": "The text a real SMS or email would carry.",
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TestMessageStatus"
+          },
+          "attempts": {
+            "description": "Wrong tries so far.",
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "usedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "attempts",
+          "body",
+          "channel",
+          "code",
+          "createdAt",
+          "destination",
+          "expiresAt",
+          "id",
+          "purpose",
+          "status",
+          "usedAt"
+        ]
+      },
       "ProgramTerms": {
         "description": "An organization's loyalty program terms, as approved through `PROVISION_PROGRAM` and later\n`UPDATE_EARN_RATE` and `PROGRAM_CAP_CHANGE` requests. `status` is `PROVISIONING` while the chain calls run, then `ACTIVE`.",
         "type": "object",
@@ -30751,6 +31809,13 @@
               "string"
             ]
           },
+          "reissuedFromOwnershipId": {
+            "description": "The used voucher this one was reissued for (OCT-263, `reissueVoucher`); `null` for any other claim\nor grant.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "voucher": {
             "$ref": "#/components/schemas/VoucherDto"
           }
@@ -30819,6 +31884,98 @@
           "voucherId",
           "voucherOwnershipId",
           "voucherTitle"
+        ]
+      },
+      "VoucherPlanIssue": {
+        "description": "One finding about the plan: the field it is about (`null` for the whole plan) and what to do.",
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "VoucherPlanVoucher": {
+        "description": "The voucher the plan would create, in the fields `POST .../vouchers` takes.",
+        "type": "object",
+        "properties": {
+          "code": {
+            "description": "Optional while planning; creating the voucher needs one, unique in the organization.",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "pointsCost": {
+            "description": "Points a member pays to claim it; 0 for a free reward.",
+            "type": "number"
+          },
+          "discountType": {
+            "enum": [
+              "FIXED_AMOUNT",
+              "FREE_ITEM",
+              "PERCENTAGE"
+            ],
+            "type": "string"
+          },
+          "discountValue": {
+            "description": "A positive decimal string: the amount off in the organization's currency, or the percentage.",
+            "type": "string"
+          },
+          "totalSupply": {
+            "description": "How many vouchers exist; omitted or `null` is unlimited, which has no cost cap.",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "perMemberLimit": {
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "startsAt": {
+            "description": "ISO 8601 date-time with an offset. When members can start claiming; omitted is now.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expiresAt": {
+            "description": "ISO 8601 date-time with an offset. When claims close; it must leave at least 24 hours to activate.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "validForDays": {
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "campaignId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "discountType",
+          "pointsCost",
+          "title"
         ]
       },
       "VoucherRefundPolicyDto": {

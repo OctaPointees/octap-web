@@ -152,6 +152,44 @@ export interface ConsoleAnalyticsTopMembersResponse {
   items: Array<TopMember>;
 }
 
+export interface ConsoleAnalyticsVoucherPlanInput {
+  voucher: VoucherPlanVoucher;
+  audience?: 'active' | 'all' | 'dormant' | 'lapsing' | 'never_transacted';
+  budget?: string;
+}
+
+export interface ConsoleAnalyticsVoucherPlanResponse {
+  valid: boolean;
+  errors: Array<VoucherPlanIssue>;
+  warnings: Array<VoucherPlanIssue>;
+  cost: {
+    currency: string;
+    maxCost: null | string;
+    budget: null | string;
+    fitsBudget: null | boolean;
+    maxSupplyForBudget: null | number;
+  };
+  audience: {
+    segment: VoucherPlanAudience;
+    members: number;
+    canAffordPointsCost: number;
+    activeDays: number;
+    dormantDays: number;
+  };
+  history: {
+    days: number;
+    claimed: number;
+    redeemed: number;
+    redeemRate: null | number;
+    minClaims: number;
+    note: string;
+  };
+  estimate: {
+    usesIfAllClaimed: null | number;
+    costIfAllClaimed: null | string;
+  };
+}
+
 export interface ConsoleAnalyticsVouchersParams {
   campaignId?: string;
   limit?: number;
@@ -193,6 +231,20 @@ export type ConsoleApiCredentialsRenameResponse = ConsoleCredential;
 
 export interface ConsoleApiCredentialsRevokeResponse {
   revoked: boolean;
+}
+
+export interface ConsoleAssistantCancelConfirmationResponse {
+  confirmationId: string;
+  cancelled: boolean;
+}
+
+export interface ConsoleAssistantConfirmationResponse {
+  confirmationId: string;
+  method: 'DELETE' | 'PATCH' | 'POST' | 'PUT';
+  path: string;
+  body: Record_string_unknown;
+  summary: string;
+  expiresAt: string;
 }
 
 export interface ConsoleAssistantMessageInput {
@@ -1776,6 +1828,10 @@ export interface MyMembershipMyMembershipResponse {
 
 export type NotificationSeverity = 'ACTION' | 'INFO' | 'WARNING';
 
+export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
+
+export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'TEST';
+
 export type OrganizationEventType =
   | 'budget.low'
   | 'budget.top_up.failed'
@@ -2517,6 +2573,45 @@ export interface PlatformPaymentTransfersRefundResponse {
   processedAt: null | string;
 }
 
+export interface PlatformTestMessagesListParams {
+  channel?: 'EMAIL' | 'SMS';
+  destination?: string;
+  limit?: number;
+  cursor?: string;
+}
+
+export interface PlatformTestMessagesListResponse {
+  items: Array<TestMessage>;
+  nextCursor: null | string;
+}
+
+export interface PlatformTestMessagesSendTestCodeInput {
+  channel: OneTimeCodeChannel;
+  destination: string;
+}
+
+export interface PlatformTestMessagesSendTestCodeResponse {
+  id: string;
+  channel: OneTimeCodeChannel;
+  destination: string;
+  expiresAt: string;
+  resendAfter: string;
+}
+
+export interface PlatformTestMessagesTestMessagesStatusResponse {
+  delivery: 'mock' | 'off';
+}
+
+export interface PlatformTestMessagesVerifyTestCodeInput {
+  channel: OneTimeCodeChannel;
+  destination: string;
+  code: string;
+}
+
+export interface PlatformTestMessagesVerifyTestCodeResponse {
+  valid: boolean;
+}
+
 export type ProgramSignalCode =
   | 'BUDGET_LOW'
   | 'EARN_DOWN'
@@ -2553,6 +2648,7 @@ export interface RewardsClaimVoucherResponse {
   transactionBytes?: null | string;
   claimedAt: string;
   expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
 }
 
 export interface RewardsCreateVoucherInput {
@@ -2596,6 +2692,7 @@ export interface RewardsGetClaimResponse {
   transactionBytes?: null | string;
   claimedAt: string;
   expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
 }
 
 export interface RewardsGetRefundPolicyHistoryParams {
@@ -2645,6 +2742,7 @@ export interface RewardsGrantVoucherResponse {
   transactionBytes?: null | string;
   claimedAt: string;
   expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
 }
 
 export type RewardsListMemberVouchersResponse = Array<VoucherOwnershipDto>;
@@ -2655,6 +2753,28 @@ export type RewardsPrepareVoucherUseInput = PrepareVoucherUseRequest | PrepareVo
 
 export type RewardsPrepareVoucherUseResponse =
   PrepareVoucherUsesResponse | PrepareVoucherUseResponse;
+
+export interface RewardsReissueVoucherInput {
+  idempotencyKey: string;
+  reason: string;
+}
+
+export interface RewardsReissueVoucherResponse {
+  refundPolicy?: VoucherRefundPolicySnapshot;
+  voucherOwnershipId: string;
+  voucherId: string;
+  organizationEndUserId: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  pointsDeducted: number;
+  pointsCost?: number;
+  transactionId?: null | string;
+  digest?: null | string;
+  transactionBytes?: null | string;
+  claimedAt: string;
+  expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
+}
 
 export interface RewardsUpdateVoucherInput {
   code?: string;
@@ -2682,6 +2802,8 @@ export interface SepayWebhookReceiveResponse {
 }
 
 export type SystemRole = 'SYSTEM_ADMIN' | 'SYSTEM_USER';
+
+export type TestMessageStatus = 'EXPIRED' | 'LOCKED' | 'REPLACED' | 'USED' | 'WAITING';
 
 export type TopMembersMetric = 'balance' | 'earned' | 'redeemed' | 'transactions';
 
@@ -2750,6 +2872,8 @@ export interface VoucherBatchesResumeResponse {
 
 export type VoucherOwnershipStatus =
   'AVAILABLE' | 'CANCELLED' | 'EXPIRED' | 'REDEEMED' | 'RESERVED';
+
+export type VoucherPlanAudience = 'active' | 'all' | 'dormant' | 'lapsing' | 'never_transacted';
 
 export type VoucherPublishStatus = 'FAILED' | 'NOT_PUBLISHED' | 'PUBLISHED' | 'PUBLISHING';
 
@@ -3566,6 +3690,20 @@ export interface PlatformOpenItemGroup {
   items: Array<OpenItem>;
 }
 
+export interface TestMessage {
+  id: string;
+  channel: OneTimeCodeChannel;
+  destination: string;
+  purpose: OneTimeCodePurpose;
+  body: string;
+  code: string;
+  status: TestMessageStatus;
+  attempts: number;
+  createdAt: string;
+  expiresAt: string;
+  usedAt: null | string;
+}
+
 export interface ProgramTerms {
   status: string;
   earnBps: number;
@@ -3902,6 +4040,7 @@ export interface VoucherOwnershipDto {
   claimedAt: string;
   redeemedAt?: null | string;
   expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
   voucher?: VoucherDto;
 }
 
@@ -3918,6 +4057,26 @@ export interface VoucherUseItem {
   voucherTitle: string;
   discountType?: null | string;
   discountValue?: null | string;
+}
+
+export interface VoucherPlanIssue {
+  field: null | string;
+  message: string;
+}
+
+export interface VoucherPlanVoucher {
+  code?: string;
+  title: string;
+  description?: string;
+  pointsCost: number;
+  discountType: 'FIXED_AMOUNT' | 'FREE_ITEM' | 'PERCENTAGE';
+  discountValue?: string;
+  totalSupply?: null | number;
+  perMemberLimit?: null | number;
+  startsAt?: null | string;
+  expiresAt?: null | string;
+  validForDays?: null | number;
+  campaignId?: string;
 }
 
 export interface VoucherRefundPolicyDto {

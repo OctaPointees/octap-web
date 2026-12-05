@@ -493,6 +493,53 @@ export class PlatformApi extends ApiGroup {
       url: `/v1/platform/request-logs/${encodeURIComponent(input.requestId)}`,
     });
   }
+  /** Sends a GET request to /v1/platform/test-messages/status. */
+  testMessagesStatus(): Promise<
+    OctapResponse<OpenApi.PlatformTestMessagesTestMessagesStatusResponse>
+  > {
+    return this.request<OpenApi.PlatformTestMessagesTestMessagesStatusResponse>({
+      method: 'get',
+      url: `/v1/platform/test-messages/status`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/test-messages. */
+  listTestMessages(input: {
+    channel?: 'EMAIL' | 'SMS';
+    destination?: string;
+    limit?: number;
+    cursor?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformTestMessagesListResponse>> {
+    return this.request<OpenApi.PlatformTestMessagesListResponse>({
+      method: 'get',
+      url: `/v1/platform/test-messages`,
+      params: {
+        channel: input.channel,
+        destination: input.destination,
+        limit: input.limit,
+        cursor: input.cursor,
+      },
+    });
+  }
+  /** Sends a POST request to /v1/platform/test-messages. */
+  sendTestCode(
+    input: OpenApi.PlatformTestMessagesSendTestCodeInput,
+  ): Promise<OctapResponse<OpenApi.PlatformTestMessagesSendTestCodeResponse>> {
+    return this.request<OpenApi.PlatformTestMessagesSendTestCodeResponse>({
+      method: 'post',
+      url: `/v1/platform/test-messages`,
+      data: input,
+    });
+  }
+  /** Sends a POST request to /v1/platform/test-messages/verify. */
+  verifyTestCode(
+    input: OpenApi.PlatformTestMessagesVerifyTestCodeInput,
+  ): Promise<OctapResponse<OpenApi.PlatformTestMessagesVerifyTestCodeResponse>> {
+    return this.request<OpenApi.PlatformTestMessagesVerifyTestCodeResponse>({
+      method: 'post',
+      url: `/v1/platform/test-messages/verify`,
+      data: input,
+    });
+  }
   /** Sends a GET request to /v1/platform/notifications/summary. */
   summary(): Promise<OctapResponse<OpenApi.PlatformNotificationsSummaryResponse>> {
     return this.request<OpenApi.PlatformNotificationsSummaryResponse>({
