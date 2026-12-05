@@ -493,6 +493,51 @@ export class PlatformApi extends ApiGroup {
       url: `/v1/platform/request-logs/${encodeURIComponent(input.requestId)}`,
     });
   }
+  /** Sends a GET request to /v1/platform/test-messages/status. */
+  status(): Promise<OctapResponse<OpenApi.PlatformTestMessagesStatusResponse>> {
+    return this.request<OpenApi.PlatformTestMessagesStatusResponse>({
+      method: 'get',
+      url: `/v1/platform/test-messages/status`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/test-messages. */
+  listTestMessages(input: {
+    channel?: 'EMAIL' | 'SMS';
+    destination?: string;
+    limit?: number;
+    cursor?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformTestMessagesListResponse>> {
+    return this.request<OpenApi.PlatformTestMessagesListResponse>({
+      method: 'get',
+      url: `/v1/platform/test-messages`,
+      params: {
+        channel: input.channel,
+        destination: input.destination,
+        limit: input.limit,
+        cursor: input.cursor,
+      },
+    });
+  }
+  /** Sends a POST request to /v1/platform/test-messages. */
+  send(
+    input: OpenApi.PlatformTestMessagesSendInput,
+  ): Promise<OctapResponse<OpenApi.PlatformTestMessagesSendResponse>> {
+    return this.request<OpenApi.PlatformTestMessagesSendResponse>({
+      method: 'post',
+      url: `/v1/platform/test-messages`,
+      data: input,
+    });
+  }
+  /** Sends a POST request to /v1/platform/test-messages/verify. */
+  verify(
+    input: OpenApi.PlatformTestMessagesVerifyInput,
+  ): Promise<OctapResponse<OpenApi.PlatformTestMessagesVerifyResponse>> {
+    return this.request<OpenApi.PlatformTestMessagesVerifyResponse>({
+      method: 'post',
+      url: `/v1/platform/test-messages/verify`,
+      data: input,
+    });
+  }
   /** Sends a GET request to /v1/platform/notifications/summary. */
   summary(): Promise<OctapResponse<OpenApi.PlatformNotificationsSummaryResponse>> {
     return this.request<OpenApi.PlatformNotificationsSummaryResponse>({
