@@ -700,6 +700,7 @@ export interface ConsoleMembershipMemberLevelResponse {
       name: string;
       target: number;
       remaining: number;
+      multiplierBps: number;
     } | null;
     nextDownCheckAt: null | string;
   } | null;
@@ -745,6 +746,7 @@ export interface ConsoleMembershipRemoveManualLevelResponse {
       name: string;
       target: number;
       remaining: number;
+      multiplierBps: number;
     } | null;
     nextDownCheckAt: null | string;
   } | null;
@@ -767,6 +769,7 @@ export interface ConsoleMembershipSetMemberLevelResponse {
       name: string;
       target: number;
       remaining: number;
+      multiplierBps: number;
     } | null;
     nextDownCheckAt: null | string;
   } | null;
@@ -1323,6 +1326,8 @@ export interface CreditsEarnResponse {
   newBalance: number;
   status: LoyaltyTxStatus;
   idempotencyKey: string;
+  multiplierBps?: number;
+  level?: LoyaltyTransactionLevel | null;
 }
 
 export interface CreditsFinalizePosRedemptionInput {
@@ -1702,6 +1707,7 @@ export interface MembershipProgressResponse {
       name: string;
       target: number;
       remaining: number;
+      multiplierBps: number;
     } | null;
     nextDownCheckAt: null | string;
   } | null;
@@ -1724,6 +1730,7 @@ export interface MembershipSetLevelResponse {
       name: string;
       target: number;
       remaining: number;
+      multiplierBps: number;
     } | null;
     nextDownCheckAt: null | string;
   } | null;
@@ -1761,6 +1768,7 @@ export interface MyMembershipMyMembershipResponse {
       name: string;
       target: number;
       remaining: number;
+      multiplierBps: number;
     } | null;
     nextDownCheckAt: null | string;
   } | null;
@@ -3334,8 +3342,17 @@ export interface LoyaltyTransactionDto {
   status: LoyaltyTxStatus;
   ledger: LedgerRecord | null;
   metadata?: Record_string_unknown | null;
+  campaignId?: null | string;
+  multiplierBps?: number;
+  level?: LoyaltyTransactionLevel | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface LoyaltyTransactionLevel {
+  id: string;
+  name: string;
+  multiplierBps: number;
 }
 
 export interface ProgramPolicyEvidence {
@@ -3421,6 +3438,7 @@ export interface MembershipCustomerLevel {
   name: string;
   source: MembershipLevelSource;
   reachedAt: null | string;
+  multiplierBps: number;
 }
 
 export interface MembershipLevelChangeDto {
@@ -3451,6 +3469,7 @@ export interface MembershipLevelDto {
   id: string;
   name: string;
   target: number | null;
+  multiplierBps: number;
   customers: number;
 }
 
@@ -3458,6 +3477,7 @@ export interface MembershipLevelInput {
   id?: string;
   name: string;
   target?: number | null;
+  multiplierBps?: number;
 }
 
 export interface MembershipTemplateDto {
@@ -3466,6 +3486,7 @@ export interface MembershipTemplateDto {
   levels: Array<{
     name: string;
     target: null | number;
+    multiplierBps: number;
   }>;
 }
 

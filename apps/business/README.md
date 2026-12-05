@@ -53,6 +53,8 @@ start Core with its migrations applied. See
   changes a customer's level, and shows nothing about levels while they are off. Setting a level by
   hand needs a reason. Levels are a license feature: a plan without them shows a message on the page
   and in the change dialog, and the levels stay readable.
+  Each level can give extra points (1x to 10x, empty for none). `transactions` shows the extra
+  points an earn got and why, such as "2.5x · Gold + campaign".
 - `rewards` shows the catalog as cards or a table (remembered per browser), filtered by stage.
   Owners and Developers create and edit drafts, from scratch, a template, a duplicate or a CSV
   import. Activating publishes the terms on-chain through the worker (`Publishing`, then `Live`,

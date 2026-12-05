@@ -10,6 +10,7 @@ import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { ActivityHeatmap } from './components/ActivityHeatmap';
 import {
   ALL_TIME,
+  extraPointsLabel,
   RANGE_PRESETS,
   rangeDayLabel,
   TX_LABEL,
@@ -119,11 +120,22 @@ export default function TransactionsPage() {
         id: 'points',
         header: 'Points',
         size: 120,
-        cell: ({ row }) => (
-          <span className="block text-right font-mono tabular-nums">
-            <Points tx={row.original} />
-          </span>
-        ),
+        cell: ({ row }) => {
+          const boost = extraPointsLabel(row.original);
+          return (
+            <span className="block text-right font-mono tabular-nums">
+              <Points tx={row.original} />
+              {boost && (
+                <span
+                  className="block truncate text-xs font-sans opacity-60"
+                  title="Extra points from the customer's level or a campaign"
+                >
+                  {boost}
+                </span>
+              )}
+            </span>
+          );
+        },
       }),
       column.accessor('status', {
         header: 'Status',

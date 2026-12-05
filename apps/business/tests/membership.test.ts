@@ -3,12 +3,14 @@ import { describe, it } from 'node:test';
 import {
   applyTemplate,
   describeChange,
+  describeMultiplier,
   describeNext,
   draftErrors,
   hasErrors,
   isDirty,
   movedLevel,
   newLevel,
+  parseMultiplier,
   parseTarget,
   planLacksLevels,
   removedLevels,
@@ -17,14 +19,15 @@ import {
   toInput,
   type MembershipSettings,
 } from '../src/app/membership/domain/levels.ts';
+import { extraPointsLabel } from '../src/app/transactions/domain/transactions.ts';
 
 const settings: MembershipSettings = {
   mode: 'OCTAP',
   rule: 'POINTS_EARNED',
   downgrade: 'YEARLY',
   levels: [
-    { id: 's', name: 'Silver', target: 100, customers: 4 },
-    { id: 'g', name: 'Gold', target: 500, customers: 2 },
+    { id: 's', name: 'Silver', target: 100, multiplierBps: 10_000, customers: 4 },
+    { id: 'g', name: 'Gold', target: 500, multiplierBps: 15_000, customers: 2 },
   ],
 };
 const off: MembershipSettings = { mode: 'OFF', rule: null, downgrade: 'NEVER', levels: [] };
@@ -85,8 +88,8 @@ describe('membership levels (OCT-410)', () => {
         rule: 'PURCHASE_COUNT',
         downgrade: 'NEVER',
         levels: [
-          { name: 'silver', target: 5 },
-          { name: 'Platinum', target: 50 },
+          { name: 'silver', target: 5, multiplierBps: 10_000 },
+          { name: 'Platinum', target: 50, multiplierBps: 10_000 },
         ],
       },
       settings,
@@ -125,8 +128,8 @@ describe('membership levels (OCT-410)', () => {
       rule: 'POINTS_EARNED',
       downgrade: 'YEARLY',
       levels: [
-        { id: 's', name: 'Silver', target: 100 },
-        { id: 'g', name: 'Gold', target: 500 },
+        { id: 's', name: 'Silver', target: 100, multiplierBps: 10_000 },
+        { id: 'g', name: 'Gold', target: 500, multiplierBps: 15_000 },
       ],
     });
     assert.deepEqual(toInput({ ...toDraft(settings), mode: 'OWN_CODE' }, settings), {
@@ -134,8 +137,8 @@ describe('membership levels (OCT-410)', () => {
       rule: null,
       downgrade: 'NEVER',
       levels: [
-        { id: 's', name: 'Silver', target: null },
-        { id: 'g', name: 'Gold', target: null },
+        { id: 's', name: 'Silver', target: null, multiplierBps: 10_000 },
+        { id: 'g', name: 'Gold', target: null, multiplierBps: 15_000 },
       ],
       removed: [],
     });
@@ -189,6 +192,58 @@ describe('membership levels (OCT-410)', () => {
       '1,350 more points for Gold',
     );
     assert.equal(describeNext('MONEY_SPENT', null), 'Highest level');
+  });
+
+  it('reads extra points as typed: empty is none, 1x to 10x with up to two decimals (OCT-413)', () => {
+    for (const [typed, bps] of [
+      ['', 10_000],
+      ['1', 10_000],
+      ['1.5', 15_000],
+      ['1,5', 15_000],
+      [' 2x ', 20_000],
+      ['1.25', 12_500],
+      ['10', 100_000],
+    ] as const)
+      assert.equal(parseMultiplier(typed), bps, typed);
+    for (const typed of ['0.5', '10.01', '11', '1.234', 'abc', '-2'])
+      assert.equal(parseMultiplier(typed), null, typed);
+    assert.equal(describeMultiplier(10_000), 'No extra points');
+    assert.equal(describeMultiplier(15_000), '1.5x points');
+  });
+
+  it("shows a saved level's extra points, saves them, and refuses a wrong one (OCT-413)", () => {
+    const draft = toDraft(settings);
+    assert.deepEqual(
+      draft.levels.map((level) => level.multiplier),
+      ['', '1.5'],
+    );
+    draft.levels[0].multiplier = '1.2';
+    assert.equal(isDirty(draft, settings), true);
+    assert.deepEqual(
+      toInput(draft, settings).levels.map((level) => level.multiplierBps),
+      [12_000, 15_000],
+    );
+    draft.levels[0].multiplier = '20';
+    assert.equal(
+      draftErrors(draft).levels.s.multiplier,
+      'Extra points go from 1x to 10x, such as 1.5.',
+    );
+    // A new level and a template's levels start with none.
+    assert.equal(newLevel('Bronze', '10').multiplier, '');
+  });
+
+  it('says why a transaction got extra points (OCT-413)', () => {
+    assert.equal(extraPointsLabel({}), null);
+    assert.equal(extraPointsLabel({ multiplierBps: 10_000, level: null }), null);
+    assert.equal(
+      extraPointsLabel({ multiplierBps: 15_000, level: { name: 'Gold' } }),
+      '1.5x · Gold',
+    );
+    assert.equal(
+      extraPointsLabel({ multiplierBps: 25_000, campaignId: 'c', level: { name: 'Gold' } }),
+      '2.5x · Gold + campaign',
+    );
+    assert.equal(extraPointsLabel({ multiplierBps: 20_000, campaignId: 'c' }), '2x · campaign');
   });
 
   it("knows Core's refusal for a plan without membership levels, and nothing else", () => {

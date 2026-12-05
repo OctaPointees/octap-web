@@ -30,7 +30,9 @@ configured. Sign in, join the store, and copy the member ID for a merchant earn 
 With `ENABLE_MERCHANT_DEMO=true`, the demo key and `CUSTOMER_DEMO_SESSION_SECRET` (at least 32
 random characters) configured server-side, sign in again and join the store. A one-hour,
 host-only HttpOnly signed cookie binds the verified customer and enrolled member to this store.
-The page shows actual confirmed/pending points, recent activity, and Refresh. Browser-supplied
+The page shows actual confirmed/pending points, recent activity, and Refresh. If the store has
+membership levels, it also shows the customer's level, its extra points, and how far the next
+level is. With the store's own code it shows only the level, and while levels are off, nothing. Browser-supplied
 member IDs are ignored by these reads. Use another account clears the cookie. These endpoints
 are disabled in production; this is not the proposed Core customer-session architecture.
 

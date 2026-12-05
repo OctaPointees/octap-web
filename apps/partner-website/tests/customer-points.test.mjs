@@ -10,6 +10,7 @@ import {
   decodeCustomerSession,
 } from '../src/lib/customer-demo-session.ts';
 import { transactionPointsLabel } from '../src/lib/transaction-points.ts';
+import { toMembershipView } from '../src/lib/membership-view.ts';
 
 const require = createRequire(import.meta.url);
 const nextUrl = pathToFileURL(require.resolve('next/server.js')).href;
@@ -19,7 +20,7 @@ let source = await readFile(
   'utf8',
 );
 source = source.replace("'next/server'", JSON.stringify(nextUrl));
-for (const name of ['tenant', 'customer-demo-session']) {
+for (const name of ['tenant', 'customer-demo-session', 'membership-view']) {
   source = source.replace(
     `'../../../../lib/${name}'`,
     JSON.stringify(new URL(`../src/lib/${name}.ts`, import.meta.url).href),
@@ -108,7 +109,7 @@ test('customer balance never accepts a member ID without a valid login cookie', 
 test('balance and history use only the authenticated member and redact the Core response', async () => {
   configure();
   globalThis.fetch = async (url, options) => {
-    assert.ok(url.includes('/members/verified-member/'));
+    assert.ok(url.includes('/members/verified-member'));
     assert.equal(options.headers.Authorization, 'Bearer server-only');
     return Response.json(
       url.endsWith('/balance')
@@ -130,6 +131,67 @@ test('balance and history use only the authenticated member and redact the Core 
   assert.equal(data.confirmedBalance, 100);
   assert.equal(data.transactions[0].points, 100);
   assert.equal(data.transactions[0].metadata, undefined);
+});
+
+test("the customer's level comes from the signed member, and a failed read still shows the points (OCT-413)", async () => {
+  configure();
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    seen.push(url);
+    if (url.includes('/v1/membership/members/'))
+      return Response.json({
+        mode: 'OCTAP',
+        level: { id: 'g', name: 'Gold', source: 'RULE', reachedAt: null, multiplierBps: 15_000 },
+        progress: { rule: 'POINTS_EARNED', total: 200, next: { name: 'Platinum', remaining: 300, multiplierBps: 20_000 } },
+      });
+    return Response.json(url.endsWith('/balance') ? { confirmedBalance: 1 } : []);
+  };
+  const data = await (await POST(request(encodeCustomerSession(session())))).json();
+  assert.ok(seen.some((url) => url.endsWith('/v1/membership/members/verified-member')));
+  assert.deepEqual(data.membership, {
+    level: 'Gold',
+    extra: '1.5x points on every purchase',
+    next: '300 more points for Platinum (2x points)',
+  });
+
+  globalThis.fetch = async (url) => {
+    if (url.includes('/v1/membership/')) throw new Error('down');
+    return Response.json(url.endsWith('/balance') ? { confirmedBalance: 1 } : []);
+  };
+  const fallback = await POST(request(encodeCustomerSession(session())));
+  assert.equal(fallback.status, 200);
+  assert.equal((await fallback.json()).membership, null);
+});
+
+test('the level card shows nothing while levels are off, and only the level with own code (OCT-413)', () => {
+  assert.equal(toMembershipView({ mode: 'OFF', level: null, progress: null }), null);
+  assert.equal(toMembershipView(null), null);
+  assert.equal(toMembershipView([]), null);
+  assert.deepEqual(
+    toMembershipView({
+      mode: 'OWN_CODE',
+      level: { name: 'VIP', multiplierBps: 10_000 },
+      progress: null,
+    }),
+    { level: 'VIP', extra: null, next: null },
+  );
+  assert.equal(toMembershipView({ mode: 'OWN_CODE', level: null, progress: null }), null);
+  assert.deepEqual(
+    toMembershipView({
+      mode: 'OCTAP',
+      level: null,
+      progress: { rule: 'MONEY_SPENT', next: { name: 'Silver', remaining: 50_000, multiplierBps: 10_000 } },
+    }),
+    { level: 'No level yet', extra: null, next: 'Spend 50,000 ₫ more for Silver' },
+  );
+  assert.deepEqual(
+    toMembershipView({
+      mode: 'OCTAP',
+      level: { name: 'Gold', multiplierBps: 20_000 },
+      progress: { rule: 'PURCHASE_COUNT', next: null },
+    }),
+    { level: 'Gold', extra: '2x points on every purchase', next: null },
+  );
 });
 
 test('history accepts the paged Core response as well as the old array', async () => {

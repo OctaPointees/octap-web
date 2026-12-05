@@ -7,7 +7,9 @@ import { Loader } from '@/components/shared/Loader';
 import { fmtDateTime } from '@/utils/format';
 import { usePeople } from '@/app/rewards/hooks/usePeople';
 import {
+  BASE_MULTIPLIER_BPS,
   describeChange,
+  describeMultiplier,
   describeNext,
   isCounting,
   MAX_REASON_LENGTH,
@@ -65,6 +67,11 @@ export function MemberLevel({
           )}
           {held?.source === 'MANUAL' && (
             <span className="badge badge-soft badge-sm ml-2">Set by hand</span>
+          )}
+          {held && held.multiplierBps > BASE_MULTIPLIER_BPS && (
+            <span className="badge badge-soft badge-success badge-sm ml-2">
+              {describeMultiplier(held.multiplierBps)}
+            </span>
           )}
         </span>
         {progress && (

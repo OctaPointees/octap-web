@@ -7,7 +7,13 @@ import { stubUnmockedCore } from './core';
  */
 
 const ORG = 'org-1';
-type Level = { id: string; name: string; target: number | null; customers: number };
+type Level = {
+  id: string;
+  name: string;
+  target: number | null;
+  multiplierBps: number;
+  customers: number;
+};
 interface Settings {
   mode: 'OFF' | 'OCTAP' | 'OWN_CODE';
   rule: string | null;
@@ -18,14 +24,20 @@ interface Body {
   mode: Settings['mode'];
   rule: string | null;
   downgrade: string;
-  levels: { id?: string; name: string; target?: number | null }[];
+  levels: { id?: string; name: string; target?: number | null; multiplierBps?: number }[];
   removed?: { levelId: string; moveToLevelId?: string | null }[];
 }
 
 /** What the stand-in for Core holds, and what it was asked to save. */
 interface Core {
   settings: Settings;
-  memberLevel: { id: string; name: string; source: string; reachedAt: string | null } | null;
+  memberLevel: {
+    id: string;
+    name: string;
+    source: string;
+    reachedAt: string | null;
+    multiplierBps?: number;
+  } | null;
   saves: Body[];
   memberSaves: Record<string, unknown>[];
   listQueries: string[];
@@ -39,8 +51,8 @@ const on = (): Settings => ({
   rule: 'POINTS_EARNED',
   downgrade: 'NEVER',
   levels: [
-    { id: 's', name: 'Silver', target: 100, customers: 4 },
-    { id: 'g', name: 'Gold', target: 500, customers: 2 },
+    { id: 's', name: 'Silver', target: 100, multiplierBps: 10_000, customers: 4 },
+    { id: 'g', name: 'Gold', target: 500, multiplierBps: 10_000, customers: 2 },
   ],
 });
 const off = (): Settings => ({ mode: 'OFF', rule: null, downgrade: 'NEVER', levels: [] });
@@ -56,8 +68,8 @@ const templates = ['POINTS_EARNED', 'MONEY_SPENT', 'PURCHASE_COUNT', 'MANUAL'].m
   rule,
   downgrade: 'NEVER',
   levels: [
-    { name: 'Silver', target: rule === 'MANUAL' ? null : 1000 },
-    { name: 'Gold', target: rule === 'MANUAL' ? null : 5000 },
+    { name: 'Silver', target: rule === 'MANUAL' ? null : 1000, multiplierBps: 10_000 },
+    { name: 'Gold', target: rule === 'MANUAL' ? null : 5000, multiplierBps: 10_000 },
   ],
 }));
 
@@ -144,6 +156,7 @@ async function open(
           id: level.id ?? `new-${i}`,
           name: level.name,
           target: level.target ?? null,
+          multiplierBps: level.multiplierBps ?? 10_000,
           customers: 0,
         })),
       };
@@ -204,7 +217,7 @@ async function open(
       rule: 'POINTS_EARNED',
       total: 120,
       countedSince: null,
-      next: { id: 'g', name: 'Gold', target: 500, remaining: 380 },
+      next: { id: 'g', name: 'Gold', target: 500, remaining: 380, multiplierBps: 10_000 },
       nextDownCheckAt: null,
     },
   });
@@ -223,7 +236,13 @@ async function open(
         });
       const level = core.settings.levels.find((item) => item.id === body.levelId);
       core.memberLevel = level
-        ? { id: level.id, name: level.name, source: 'MANUAL', reachedAt: null }
+        ? {
+            id: level.id,
+            name: level.name,
+            source: 'MANUAL',
+            reachedAt: null,
+            multiplierBps: level.multiplierBps,
+          }
         : null;
     }
     return route.fulfill({ json: progress() });
@@ -282,8 +301,8 @@ test('an Owner goes from no levels to working rules, with a preview first', asyn
       rule: 'POINTS_EARNED',
       downgrade: 'NEVER',
       levels: [
-        { name: 'Silver', target: 1000 },
-        { name: 'Gold', target: 2000 },
+        { name: 'Silver', target: 1000, multiplierBps: 10_000 },
+        { name: 'Gold', target: 2000, multiplierBps: 10_000 },
       ],
       removed: [],
     },
@@ -414,6 +433,28 @@ test('nothing about levels shows on customers while they are off', async ({ page
   await page.getByText('Lan Nguyen').first().click();
   await expect(page.getByText('On-chain account')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Level history' })).toHaveCount(0);
+});
+
+test('an Owner gives a level extra points, and a wrong amount is refused (OCT-413)', async ({
+  page,
+}) => {
+  const core = newCore(on());
+  await open(page, 'BUSINESS_OWNER', core, 'Membership');
+  await expect(page.getByText(/come out of your issuance budget/)).toBeVisible();
+  const gold = page.getByRole('textbox', { name: 'Extra points of Gold' });
+  await gold.fill('20');
+  await page.getByRole('button', { name: 'Review and save' }).click();
+  await expect(page.getByText('Extra points go from 1x to 10x, such as 1.5.')).toBeVisible();
+  await gold.fill('1.5');
+  // The button ignores a second click within 400 ms, as a double-click guard; a person is slower.
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Review and save' }).click();
+  await page
+    .getByRole('dialog', { name: 'Review your levels' })
+    .getByRole('button', { name: /Save/ })
+    .click();
+  expect(core.saves.at(-1)?.levels.map((level) => level.multiplierBps)).toEqual([10_000, 15_000]);
+  await expect(gold).toHaveValue('1.5');
 });
 
 test('a plan without membership levels says so on the page and in the dialog', async ({ page }) => {

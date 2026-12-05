@@ -12,7 +12,7 @@ import {
   type MembershipSettings,
 } from '../domain/levels';
 
-/** The levels, lowest first: name, target (with a rule that counts), order, remove and add. */
+/** The levels, lowest first: name, target (with a rule that counts), extra points, order, remove and add. */
 export function LevelsEditor({
   levels,
   settings,
@@ -80,6 +80,21 @@ export function LevelsEditor({
                       <span className="text-xs opacity-60">{unit}</span>
                     </label>
                   )}
+                  <label
+                    className={cn('input input-sm w-32', problems?.multiplier && 'input-error')}
+                    title="Extra points on every purchase of a customer at this level. Leave empty for none."
+                  >
+                    <input
+                      aria-label={`Extra points of ${label}`}
+                      aria-invalid={!!problems?.multiplier || undefined}
+                      inputMode="decimal"
+                      value={level.multiplier}
+                      placeholder="1"
+                      readOnly={readOnly}
+                      onChange={(event) => edit(level.key, { multiplier: event.target.value })}
+                    />
+                    <span className="text-xs opacity-60">x points</span>
+                  </label>
                   <span className="min-w-24 text-right text-xs opacity-60">
                     {fmtNumber(customers)} {customers === 1 ? 'customer' : 'customers'}
                   </span>
@@ -113,7 +128,9 @@ export function LevelsEditor({
                 </div>
                 {problems && (
                   <p role="alert" className="mt-1 pl-8 text-xs text-error">
-                    {[problems.name, problems.target].filter(Boolean).join(' ')}
+                    {[problems.name, problems.target, problems.multiplier]
+                      .filter(Boolean)
+                      .join(' ')}
                   </p>
                 )}
               </li>

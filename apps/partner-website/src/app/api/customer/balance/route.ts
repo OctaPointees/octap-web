@@ -5,6 +5,21 @@ import {
   customerDemoEnabled,
   decodeCustomerSession,
 } from '../../../../lib/customer-demo-session';
+import { toMembershipView, type MembershipView } from '../../../../lib/membership-view';
+
+/** The customer's level. It is extra: if Core can't give it, the points still show. */
+async function membership(base: string, key: string, memberId: string): Promise<MembershipView | null> {
+  try {
+    const response = await fetch(`${base}/v1/membership/members/${memberId}`, {
+      headers: { Authorization: `Bearer ${key}` },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15_000),
+    });
+    return response.ok ? toMembershipView(await response.json()) : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function POST(request: NextRequest) {
   if (!customerDemoEnabled()) return NextResponse.json({ message: 'Not found' }, { status: 404 });
@@ -32,6 +47,7 @@ export async function POST(request: NextRequest) {
   const base = (process.env.CORE_API_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
   try {
     // Subject and tenant come from the signed server cookie, never a member ID in the request body.
+    const level = membership(base, key, session.memberId);
     const responses = await Promise.all(
       ['balance', 'transactions?limit=10'].map((suffix) =>
         fetch(`${base}/v1/credits/members/${session.memberId}/${suffix}`, {
@@ -56,6 +72,7 @@ export async function POST(request: NextRequest) {
         pendingRedemption: balance.pendingRedemption,
         stale: balance.stale,
         observedAt: balance.observedAt,
+        membership: await level,
         transactions: transactions.map(
           (tx: {
             id: string;
