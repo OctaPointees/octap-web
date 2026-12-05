@@ -6,6 +6,7 @@ import {
   describeMultiplier,
   describeNext,
   draftErrors,
+  editsReplaced,
   hasErrors,
   isDirty,
   movedLevel,
@@ -276,5 +277,38 @@ describe('membership levels (OCT-410)', () => {
       }),
       'Moved down after a refund: 0 points earned',
     );
+  });
+});
+
+describe('saved over by someone else', () => {
+  // The Owner's first save from Off: every level is new, so none has an id until Core answers.
+  const draft = {
+    mode: 'OCTAP' as const,
+    rule: 'POINTS_EARNED' as const,
+    downgrade: 'YEARLY' as const,
+    levels: [newLevel('Silver', '5000', '1'), newLevel('Gold', '15000', '1.2')],
+  };
+  const saved: MembershipSettings = {
+    ...settings,
+    levels: [
+      { id: 'lvl-1', name: 'Silver', target: 5000, multiplierBps: 10_000, customers: 0 },
+      { id: 'lvl-2', name: 'Gold', target: 15_000, multiplierBps: 12_000, customers: 0 },
+    ],
+  };
+
+  it("isn't said after the Owner's own first save, though Core gave the new levels ids", () => {
+    assert.equal(isDirty(draft, saved), true);
+    assert.equal(editsReplaced(draft, off, saved), false);
+  });
+
+  it('is said when what came back differs from the edits', () => {
+    const other = { ...saved, levels: [{ ...saved.levels[0], target: 6000 }, saved.levels[1]] };
+    assert.equal(editsReplaced(draft, off, other), true);
+    assert.equal(editsReplaced(draft, off, { ...saved, downgrade: 'NEVER' }), true);
+    assert.equal(editsReplaced(draft, off, off), true);
+  });
+
+  it("isn't said when there were no edits to lose", () => {
+    assert.equal(editsReplaced(toDraft(settings), settings, saved), false);
   });
 });
