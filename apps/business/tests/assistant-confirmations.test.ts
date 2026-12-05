@@ -2,6 +2,8 @@ import { strict as assert } from 'node:assert';
 import { afterEach, describe, it } from 'node:test';
 import {
   CONFIRMATION_HEADER,
+  chainStateOf,
+  publishedVoucherOf,
   confirmChange,
   minutesLeft,
   outcomeOf,
@@ -293,5 +295,48 @@ describe('what a confirmation card shows (OCT-422)', () => {
       { label: 'Codes', value: 'TAY-001, TAY-002, TAY-003 … TAY-100' },
       { label: 'Points to claim', value: '300 points each' },
     ]);
+  });
+
+  it('follows an activation until its terms are on-chain, and hides what only Core needs (OCT-422)', () => {
+    const voucher = `/v1/console/organizations/${ORG}/vouchers/v-5`;
+    const activate = {
+      ...TAY,
+      method: 'PATCH' as const,
+      path: voucher,
+      body: { status: 'ACTIVE', expectedUpdatedAt: '2026-12-05T10:31:05.049Z' },
+    };
+    assert.equal(publishedVoucherOf(activate), 'v-5');
+    assert.equal(
+      publishedVoucherOf({ ...activate, path: `${voucher}/approve`, method: 'POST' }),
+      'v-5',
+    );
+    assert.equal(publishedVoucherOf({ ...activate, body: { status: 'PAUSED' } }), undefined);
+    assert.equal(publishedVoucherOf(TAY), undefined);
+
+    assert.equal(chainStateOf({ status: 'DRAFT', publishStatus: 'PUBLISHING' }), 'publishing');
+    assert.equal(chainStateOf({ status: 'ACTIVE', publishStatus: 'PUBLISHED' }), 'live');
+    assert.equal(chainStateOf({ status: 'DRAFT', publishStatus: 'FAILED' }), 'failed');
+    assert.equal(
+      chainStateOf({ status: 'PENDING_APPROVAL', publishStatus: 'NOT_PUBLISHED' }),
+      'waiting_approval',
+    );
+
+    assert.equal(changeTitle(activate), 'Activate a voucher');
+    assert.deepEqual(changeRows(activate), []);
+
+    const history = historyFor(
+      [
+        { role: 'user', text: 'Activate TAY-5' },
+        {
+          role: 'assistant',
+          text: 'Press Confirm.',
+          confirmations: [{ ...activate, state: 'done', chain: 'failed' }],
+        },
+      ],
+      'Is it live?',
+    );
+    assert.match(history[1].text, /On-chain: publishing failed, so the voucher is not live/);
+    assert.equal(readConfirmation({ ...activate, state: 'done', chain: 'live' })?.chain, 'live');
+    assert.equal(readConfirmation({ ...activate, state: 'done', chain: 'moon' })?.chain, undefined);
   });
 });

@@ -141,6 +141,9 @@ function valueOf(key: string, value: unknown): string | null {
   }
 }
 
+/** Fields Core needs and a person doesn't: the version guard, what the user saw, an approval's id. */
+const INTERNAL = new Set(['expectedUpdatedAt', 'seen', 'approvalRequestId', 'idempotencyKey']);
+
 const humanize = (key: string) =>
   key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (first) => first.toUpperCase());
 
@@ -177,7 +180,8 @@ export function changeRows(card: AssistantConfirmation): ChangeRow[] {
   const discount = discountOf(body);
   if (discount) rows.set('discount', { label: 'Discount', value: discount });
   for (const [key, raw] of Object.entries(body)) {
-    if (key === 'discountType' || key === 'discountValue' || key === 'status') continue;
+    if (key === 'discountType' || key === 'discountValue' || key === 'status' || INTERNAL.has(key))
+      continue;
     const value = valueOf(key, raw);
     if (value !== null) rows.set(key, { label: LABELS[key] ?? humanize(key), value });
   }
