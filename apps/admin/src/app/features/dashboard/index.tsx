@@ -1,6 +1,6 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router';
 
-import { Bell, ChartLineUp, CreditCard, Layout, ListChecks, Ticket, Users } from 'phosphor-react';
+import { Bell, ChartLineUp, CreditCard, Layout, ListChecks, Users } from 'phosphor-react';
 
 import { NotFoundTemplate } from '@/components/pages/NotFoundTemplate';
 import { TopBarNavigation } from '@/components/layout/TopBarNavigation';
