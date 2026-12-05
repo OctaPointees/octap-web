@@ -2609,6 +2609,23 @@ export type RewardsGetRefundPolicyHistoryResponse = Array<VoucherRefundPolicyDto
 
 export type RewardsGetRefundPolicyResponse = VoucherRefundPolicyDto;
 
+export interface RewardsGetVoucherOwnershipLedgerResponse {
+  voucherOwnershipId: string;
+  voucherId: string;
+  organizationEndUserId: string;
+  creditAccountId: null | string;
+  termsObjectId: null | string;
+  issued: LedgerRecord | null;
+  used: LedgerRecord | null;
+  refunded: LedgerRecord | null;
+}
+
+export interface RewardsGetVoucherTermsLedgerResponse {
+  voucherId: string;
+  termsObjectId: null | string;
+  published: LedgerRecord | null;
+}
+
 export type RewardsGetVoucherResponse = VoucherDto;
 
 export interface RewardsGrantVoucherInput {
