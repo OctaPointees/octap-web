@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Copy, EnvelopeSimple, ChatText, Tray } from 'phosphor-react';
 import type { TestMessage } from '@octap/internal-sdk';
 import { Button, createColumnHelper, notify, Table } from '@octap/shared/components';
@@ -37,6 +37,37 @@ function CodeCell({ message }: { message: TestMessage }) {
   );
 }
 
+/**
+ * A message's status, with the time left on a waiting code ticking every second: the list refetches
+ * every 3 seconds, but the same data doesn't re-render the row.
+ */
+function StatusCell({ message }: { message: TestMessage }) {
+  const { status, expiresAt, attempts } = message;
+  const waiting = status === 'WAITING';
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [waiting]);
+  const left = waiting ? fmtLeft(expiresAt, now) : null;
+  return (
+    <span className="flex flex-col gap-0.5">
+      <span
+        className={`badge badge-soft badge-sm ${STATUS[status].tone}`}
+        title={STATUS[status].hint}
+      >
+        {STATUS[status].label}
+      </span>
+      <span className="text-xs opacity-60">
+        {[left, attempts ? `${attempts} wrong ${attempts === 1 ? 'try' : 'tries'}` : null]
+          .filter(Boolean)
+          .join(' · ')}
+      </span>
+    </span>
+  );
+}
+
 const columns = [
   column.accessor('createdAt', {
     header: 'Sent',
@@ -69,25 +100,7 @@ const columns = [
   column.accessor('status', {
     header: 'Status',
     size: 150,
-    cell: ({ row }) => {
-      const { status, expiresAt, attempts } = row.original;
-      const left = status === 'WAITING' ? fmtLeft(expiresAt) : null;
-      return (
-        <span className="flex flex-col gap-0.5">
-          <span
-            className={`badge badge-soft badge-sm ${STATUS[status].tone}`}
-            title={STATUS[status].hint}
-          >
-            {STATUS[status].label}
-          </span>
-          <span className="text-xs opacity-60">
-            {[left, attempts ? `${attempts} wrong ${attempts === 1 ? 'try' : 'tries'}` : null]
-              .filter(Boolean)
-              .join(' · ')}
-          </span>
-        </span>
-      );
-    },
+    cell: ({ row }) => <StatusCell message={row.original} />,
   }),
   column.accessor('purpose', {
     header: 'For',

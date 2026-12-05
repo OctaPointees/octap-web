@@ -22,7 +22,7 @@ export function useDeliveryStatus() {
   const { api } = useAuth();
   return useQuery({
     queryKey: keys.status,
-    queryFn: () => unwrap(api.platform.status()),
+    queryFn: () => unwrap(api.platform.testMessagesStatus()),
     staleTime: 60_000,
   });
 }
@@ -60,7 +60,7 @@ export function useSendTestCode() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: { channel: OneTimeCodeChannel; destination: string }) =>
-      unwrap(api.platform.send(input)),
+      unwrap(api.platform.sendTestCode(input)),
     onSuccess: () => client.invalidateQueries({ queryKey: ['test-messages', 'list'] }),
   });
 }
@@ -71,7 +71,7 @@ export function useVerifyTestCode() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: { channel: OneTimeCodeChannel; destination: string; code: string }) =>
-      unwrap(api.platform.verify(input)),
+      unwrap(api.platform.verifyTestCode(input)),
     onSettled: () => client.invalidateQueries({ queryKey: ['test-messages', 'list'] }),
   });
 }

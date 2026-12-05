@@ -19,18 +19,21 @@ export function SendCode() {
   const [code, setCode] = useState('');
   const send = useSendTestCode();
   const verify = useVerifyTestCode();
-  // The destination as Core keeps it, once a code was sent there.
-  const sent = send.data;
+  // The destination as Core keeps it, from the last send that worked: a resend refused (a 429 within
+  // 60 seconds) keeps it, since the earlier code still works.
+  const [sent, setSent] = useState<NonNullable<typeof send.data> | null>(null);
 
   const onSend = (event: FormEvent) => {
     event.preventDefault();
-    verify.reset();
-    setCode('');
     send.mutate(
       { channel, destination },
       {
-        onSuccess: (result) =>
-          notify.success('Code sent', `To ${result.destination}. It shows in the list.`),
+        onSuccess: (result) => {
+          setSent(result);
+          verify.reset();
+          setCode('');
+          notify.success('Code sent', `To ${result.destination}. It shows in the list.`);
+        },
         onError: (error) => notify.error(error, "Couldn't send a code"),
       },
     );
