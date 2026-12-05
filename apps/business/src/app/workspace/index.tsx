@@ -1,6 +1,7 @@
 import { useMatch } from 'react-router';
 import { useAuth } from '@octap/shared/authentication';
 import {
+  Activity,
   ArrowsLeftRight,
   ChartLineUp,
   ChatCircleDots,
@@ -19,6 +20,7 @@ import {
   type Icon,
 } from 'phosphor-react';
 import type { Animation } from 'react-useanimations';
+import activityAnimation from 'react-useanimations/lib/activity';
 import awardAnimation from 'react-useanimations/lib/award';
 import creditCardAnimation from 'react-useanimations/lib/creditCard';
 import flagAnimation from 'react-useanimations/lib/flag';
@@ -61,6 +63,7 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
   transactions: { label: 'Transactions', icon: ArrowsLeftRight, animation: repeatAnimation },
   'api-keys': { label: 'API keys', icon: Key, animation: keyAnimation },
   webhooks: { label: 'Webhooks', icon: ShareNetwork, animation: shareAnimation },
+  'request-log': { label: 'Request log', icon: Activity, animation: activityAnimation },
   team: { label: 'Team', icon: UsersFour, animation: userCheckAnimation },
   settings: { label: 'Settings', icon: Gear, animation: settingsAnimation },
   billing: { label: 'Plan & Billing', icon: CreditCard, animation: creditCardAnimation },

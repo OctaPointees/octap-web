@@ -1,16 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import type {
   OctapClient,
   PlatformObservabilityOrganizationAuditLogParams,
+  PlatformObservabilityRequestLogResponse,
+  PlatformObservabilityRequestLogSummaryResponse,
   PlatformRequestLogEntry,
+  PlatformRequestLogErrorGroup,
 } from '@octap/internal-sdk';
 import { unwrap, useAuth } from '@octap/shared/authentication';
+import * as requestLog from '@octap/shared/request-log';
 import {
   isForbidden,
   isNotFound,
-  requestLogParams,
   type FigureSort,
   type Period,
   type RequestLogFilters,
@@ -22,10 +25,6 @@ const retry = (count: number, error: unknown) =>
 
 /** Rows per page of the audit log and the request log. */
 export const PAGE_SIZE = 50;
-/** How often the live tail asks Core for new calls. */
-const TAIL_POLL_MS = 3_000;
-/** The live tail keeps this many calls on screen, newest first. */
-const TAIL_KEEP = 200;
 
 type AuditLogFilters = Omit<
   PlatformObservabilityOrganizationAuditLogParams,
@@ -43,16 +42,6 @@ export const observabilityKeys = {
     [...observabilityKeys.all, 'analytics', 'organization', organizationId, period] as const,
   auditLog: (organizationId: string, period: Period | null, filters: AuditLogFilters) =>
     [...observabilityKeys.all, 'audit-log', organizationId, period, filters] as const,
-  requestLogs: (scope: RequestLogScope, page: number) =>
-    [...observabilityKeys.all, 'request-logs', 'list', scope, page] as const,
-  requestLogSummary: (scope: RequestLogScope) =>
-    [...observabilityKeys.all, 'request-logs', 'summary', scope] as const,
-  requestLogTimeseries: (scope: RequestLogScope) =>
-    [...observabilityKeys.all, 'request-logs', 'timeseries', scope] as const,
-  requestLogErrors: (scope: RequestLogScope) =>
-    [...observabilityKeys.all, 'request-logs', 'errors', scope] as const,
-  requestLog: (requestId: string) =>
-    [...observabilityKeys.all, 'request-logs', 'detail', requestId] as const,
 };
 
 /* ------------------------------------------------------------------- Scope */
@@ -183,147 +172,65 @@ export function useAuditLog(
 
 /* -------------------------------------------------------------- Request log */
 
-/** What every request-log read shares: the organization (or none), the period and the filters. */
-export interface RequestLogScope {
-  organizationId: string | null;
-  period: Period;
-  filters: RequestLogFilters;
-}
-
-function scopeParams({ organizationId, period, filters }: RequestLogScope) {
-  return {
-    ...(organizationId ? { organizationId } : {}),
-    ...period,
-    ...requestLogParams(filters),
-  };
+/** The platform's request log answers with the organization that made each call. */
+interface PlatformShapes extends requestLog.RequestLogShapes {
+  entry: PlatformRequestLogEntry;
+  summary: PlatformObservabilityRequestLogSummaryResponse;
+  errorGroup: PlatformRequestLogErrorGroup;
+  detail: PlatformObservabilityRequestLogResponse;
 }
 
 /**
- * Narrowed to an organization, each request-log read is recorded in its audit log; across the
- * platform it isn't. Either way, read once per view rather than on every focus.
+ * The request log across organizations, or narrowed to one. Narrowed, each read is recorded in its
+ * audit log; across the platform it isn't. The views and their reads are shared with the console's
+ * (`@octap/shared/request-log`).
  */
-const ONCE = { staleTime: 60_000, refetchOnWindowFocus: false } as const;
+function usePlatformRequestLog(
+  organizationId: string | null,
+): requestLog.RequestLogSource<PlatformShapes> {
+  const { api } = useAuth();
+  return useMemo(() => {
+    const scope = organizationId ? { organizationId } : {};
+    return {
+      key: [...observabilityKeys.all, scope],
+      list: (query) => unwrap(api.platform.requestLogList({ ...scope, ...query })),
+      summary: (query) => unwrap(api.platform.requestLogSummary({ ...scope, ...query })),
+      timeseries: (query) => unwrap(api.platform.requestLogTimeseries({ ...scope, ...query })),
+      errors: (query) => unwrap(api.platform.requestLogErrors({ ...scope, ...query })),
+      detail: (requestId) => unwrap(api.platform.requestLog({ requestId })),
+      tail: (query) => unwrap(api.platform.requestLogTail({ ...scope, ...query })),
+    };
+  }, [api, organizationId]);
+}
+
+/** What every request-log read shares: the organization (or none), the period and the filters. */
+export interface RequestLogScope extends requestLog.RequestLogScope {
+  organizationId: string | null;
+}
 
 export function useRequestLogs(scope: RequestLogScope, page: number) {
-  const { api } = useAuth();
-  return useQuery({
-    queryKey: observabilityKeys.requestLogs(scope, page),
-    retry,
-    queryFn: () =>
-      unwrap(api.platform.requestLogList({ ...scopeParams(scope), page, limit: PAGE_SIZE })),
-    placeholderData: keepPreviousData,
-    ...ONCE,
-  });
+  return requestLog.useRequestLogs(usePlatformRequestLog(scope.organizationId), scope, page);
 }
 
 /** Request count, error rate and latency, with the busiest organizations, keys and routes. */
 export function useRequestLogSummary(scope: RequestLogScope) {
-  const { api } = useAuth();
-  return useQuery({
-    queryKey: observabilityKeys.requestLogSummary(scope),
-    retry,
-    queryFn: () => unwrap(api.platform.requestLogSummary(scopeParams(scope))),
-    placeholderData: keepPreviousData,
-    ...ONCE,
-  });
+  return requestLog.useRequestLogSummary(usePlatformRequestLog(scope.organizationId), scope);
 }
 
-/** Calls per bucket for the traffic chart. Core picks the interval: at most 120 buckets. */
 export function useRequestLogTimeseries(scope: RequestLogScope) {
-  const { api } = useAuth();
-  return useQuery({
-    queryKey: observabilityKeys.requestLogTimeseries(scope),
-    retry,
-    queryFn: () => unwrap(api.platform.requestLogTimeseries(scopeParams(scope))),
-    placeholderData: keepPreviousData,
-    ...ONCE,
-  });
+  return requestLog.useRequestLogTimeseries(usePlatformRequestLog(scope.organizationId), scope);
 }
 
-/** Failed calls grouped by endpoint, status and error code, most frequent first. */
 export function useRequestLogErrors(scope: RequestLogScope) {
-  const { api } = useAuth();
-  return useQuery({
-    queryKey: observabilityKeys.requestLogErrors(scope),
-    retry,
-    queryFn: () => unwrap(api.platform.requestLogErrors(scopeParams(scope))),
-    placeholderData: keepPreviousData,
-    ...ONCE,
-  });
+  return requestLog.useRequestLogErrors(usePlatformRequestLog(scope.organizationId), scope);
 }
 
 /** One call with its error body. Recorded in the organization that made it. */
 export function useRequestLog(requestId: string | null) {
-  const { api } = useAuth();
-  return useQuery({
-    queryKey: observabilityKeys.requestLog(requestId ?? ''),
-    retry,
-    queryFn: () => unwrap(api.platform.requestLog({ requestId: requestId ?? '' })),
-    enabled: !!requestId,
-    staleTime: Infinity,
-  });
+  return requestLog.useRequestLog(usePlatformRequestLog(null), requestId);
 }
 
-/**
- * Calls as they arrive, newest first, while the caller is mounted. Core's tail is a cursor to poll:
- * the first call starts now, each answer carries the next cursor. A stream rather than a cached
- * read, so the rows live here, and changing the organization or filters starts a new tail. Narrowed
- * to one organization, Core records the tail there once, when it opens.
- */
+/** Calls as they arrive. Narrowed to one organization, Core records the tail there once. */
 export function useRequestLogTail(organizationId: string | null, filters: RequestLogFilters) {
-  const { api } = useAuth();
-  const [attempt, setAttempt] = useState(0);
-  // Status, method, route and category, without the period: a tail always starts now.
-  const params = JSON.stringify({
-    ...(organizationId ? { organizationId } : {}),
-    ...requestLogParams(filters),
-  });
-  // Each tail is one organization, filters and attempt: what another tail read isn't shown.
-  const tailKey = `${params}#${attempt}`;
-  const [state, setState] = useState<{
-    key: string;
-    rows: PlatformRequestLogEntry[];
-    error: unknown;
-  }>({ key: tailKey, rows: [], error: null });
-
-  useEffect(() => {
-    let stopped = false;
-    let cursor: string | undefined;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    const poll = async () => {
-      const { data, error } = await api.platform.requestLogTail({
-        // Parsed back from the key the effect depends on, so the tail restarts when it changes.
-        ...(JSON.parse(params) as Record<string, string>),
-        cursor,
-      });
-      if (stopped) return;
-      if (error) {
-        setState({ key: tailKey, rows: [], error });
-        return;
-      }
-      cursor = data.cursor;
-      // Core returns the oldest first; the tail shows the newest on top.
-      const fresh = [...data.items].reverse();
-      setState((current) => ({
-        key: tailKey,
-        rows: [...fresh, ...(current.key === tailKey ? current.rows : [])].slice(0, TAIL_KEEP),
-        error: null,
-      }));
-      timer = setTimeout(() => void poll(), TAIL_POLL_MS);
-    };
-    void poll();
-
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, [api, params, tailKey]);
-
-  const current = state.key === tailKey;
-  return {
-    rows: current ? state.rows : [],
-    error: current ? state.error : null,
-    retry: () => setAttempt((n) => n + 1),
-  };
+  return requestLog.useRequestLogTail(usePlatformRequestLog(organizationId), filters);
 }

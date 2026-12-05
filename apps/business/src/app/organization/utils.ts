@@ -12,6 +12,7 @@ export type OrganizationPage =
   | 'transactions'
   | 'api-keys'
   | 'webhooks'
+  | 'request-log'
   | 'team'
   | 'settings'
   | 'billing'
