@@ -27,6 +27,7 @@ import ApiKeysPage from './api-keys';
 import WebhooksPage from './webhooks';
 import RequestLogPage from './request-log';
 import TeamPage from './team';
+import AuditPage from './audit';
 import SettingsPage from './settings';
 import McpAppsPage from './mcp-apps';
 import ExportsPage from './exports';
@@ -56,6 +57,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'webhooks', element: <WebhooksPage /> },
       { path: 'request-log', element: <RequestLogPage /> },
       { path: 'team', element: <TeamPage /> },
+      { path: 'audit', element: <AuditPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'billing', element: <BillingPage /> },
       { path: 'notifications', element: <NotificationsPage /> },

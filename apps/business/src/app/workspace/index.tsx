@@ -7,6 +7,7 @@ import {
   ChatCircleDots,
   CreditCard,
   FileCsv,
+  ShieldCheck,
   Gear,
   Key,
   Layout,
@@ -25,6 +26,7 @@ import awardAnimation from 'react-useanimations/lib/award';
 import creditCardAnimation from 'react-useanimations/lib/creditCard';
 import flagAnimation from 'react-useanimations/lib/flag';
 import keyAnimation from 'react-useanimations/lib/key';
+import lockAnimation from 'react-useanimations/lib/lock';
 import layoutAnimation from 'react-useanimations/lib/layout';
 import messageAnimation from 'react-useanimations/lib/messageCircle';
 import repeatAnimation from 'react-useanimations/lib/repeat';
@@ -46,7 +48,7 @@ import { AssistantProvider } from '@/app/assistant/context/AssistantProvider';
 import { ChatCrumb } from '@/app/assistant/components/ChatMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { LicenseBanner } from '@/app/billing/components/LicenseBanner';
-import { FOCUS_PAGES, useFocus } from './focus';
+import { FOCUS_PAGES, OWNER_PAGES, useFocus } from './focus';
 import { FocusToggle } from './FocusToggle';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
 import { EvidenceHost } from '@/app/evidence/EvidenceHost';
@@ -65,6 +67,7 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
   webhooks: { label: 'Webhooks', icon: ShareNetwork, animation: shareAnimation },
   'request-log': { label: 'Request log', icon: Activity, animation: activityAnimation },
   team: { label: 'Team', icon: UsersFour, animation: userCheckAnimation },
+  audit: { label: 'Audit', icon: ShieldCheck, animation: lockAnimation },
   settings: { label: 'Settings', icon: Gear, animation: settingsAnimation },
   billing: { label: 'Plan & Billing', icon: CreditCard, animation: creditCardAnimation },
   // Reached from the account menu, not the sidebar: the connections are the user's own.
@@ -83,7 +86,7 @@ const noSearch = () => ({ data: [], isFetching: false });
  */
 export default function WorkspaceLayout() {
   const { identity } = useAuth();
-  const { slug, membership } = useOrganization();
+  const { slug, membership, owner } = useOrganization();
   const focus = useFocus();
   // The assistant's page, with or without a chat open.
   const chat = useMatch('/organizations/:slug/chat/:chatId?');
@@ -91,12 +94,14 @@ export default function WorkspaceLayout() {
   const vouchersWaiting = useRewardsNeedingMe();
   const badges: Partial<Record<OrganizationPage, number>> = { vouchers: vouchersWaiting };
 
-  const nav: NavOption[] = FOCUS_PAGES[focus].map((page) => ({
-    ...PAGES[page],
-    path: organizationPath(slug, page || undefined),
-    end: !page,
-    badge: page ? badges[page] : undefined,
-  }));
+  const nav: NavOption[] = FOCUS_PAGES[focus]
+    .filter((page) => owner || !OWNER_PAGES.has(page))
+    .map((page) => ({
+      ...PAGES[page],
+      path: organizationPath(slug, page || undefined),
+      end: !page,
+      badge: page ? badges[page] : undefined,
+    }));
 
   return (
     // Here, not in a page, so moving between pages keeps an answer coming.

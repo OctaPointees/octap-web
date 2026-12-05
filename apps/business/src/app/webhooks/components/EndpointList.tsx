@@ -1,6 +1,7 @@
 import { ArrowsClockwise, PaperPlaneTilt, Power } from 'phosphor-react';
 import { Button } from '@octap/shared/components';
 import { CopyButton } from '@/components/shared/Controls';
+import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { Card } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import { fmtDate } from '@/utils/format';
@@ -98,6 +99,7 @@ export function EndpointList({
                     <PaperPlaneTilt size={16} className="mr-1.5" aria-hidden /> Send test
                   </Button>
                 )}
+                <HistoryLink targetType="webhook_endpoint" targetId={endpoint.id} />
                 {owner && (
                   <>
                     <Button className="btn-ghost btn-sm" onClick={() => onRotate(endpoint)}>

@@ -43,6 +43,8 @@ export interface EvidenceRelated {
   memberId?: string;
   voucherId?: string;
   program?: boolean;
+  /** When the ledger confirmed a transaction: the sealed day that holds it. */
+  confirmedAt?: string;
 }
 
 /** An evidence view's content: null evidence when nothing about it goes to the ledger. */
@@ -86,7 +88,10 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
             memberName: await memberName(tx.organizationEndUserId),
             storeName,
           }),
-          related: { memberId: tx.organizationEndUserId },
+          related: {
+            memberId: tx.organizationEndUserId,
+            ...(tx.confirmedAt ? { confirmedAt: tx.confirmedAt } : {}),
+          },
         };
       }
       case 'balance': {

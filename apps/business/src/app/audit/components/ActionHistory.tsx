@@ -1,0 +1,225 @@
+import { useMemo } from 'react';
+import { ClockCounterClockwise, X } from 'phosphor-react';
+import type { AuditLogEntry } from '@octap/internal-sdk';
+import { Button, createColumnHelper, DateField, Table } from '@octap/shared/components';
+import {
+  ACTION_FILTERS,
+  actionTone,
+  actorLabel,
+  changeLines,
+  targetName,
+} from '@octap/shared/audit-log';
+import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
+import { Loader } from '@/components/shared/Loader';
+import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
+import { useTeam } from '@/app/team/hooks/useTeam';
+import { cn } from '@/utils/cn';
+import { fmtDateTime } from '@/utils/format';
+import { NO_HISTORY_FILTERS, type HistoryFilters } from '../domain/audit';
+import { useActionHistory } from '../hooks/useAudit';
+
+const column = createColumnHelper<AuditLogEntry>();
+
+const columns = [
+  column.accessor('occurredAt', {
+    header: 'When',
+    size: 160,
+    cell: ({ getValue }) => (
+      <time dateTime={getValue()} className="whitespace-nowrap tabular-nums">
+        {fmtDateTime(getValue())}
+      </time>
+    ),
+  }),
+  column.accessor((row) => actorLabel(row.actor), {
+    id: 'who',
+    header: 'Who',
+    size: 190,
+    cell: ({ getValue }) => <span className="truncate">{getValue()}</span>,
+  }),
+  column.accessor('action', {
+    header: 'Action',
+    size: 230,
+    cell: ({ getValue }) => (
+      <span className={cn('badge badge-soft badge-sm font-mono', actionTone(getValue()))}>
+        {getValue()}
+      </span>
+    ),
+  }),
+  column.accessor((row) => targetName(row.target), {
+    id: 'item',
+    header: 'Item',
+    size: 200,
+    cell: ({ getValue }) => <span className="truncate font-mono text-xs">{getValue()}</span>,
+  }),
+  column.accessor('changes', {
+    header: 'Changed',
+    size: 320,
+    cell: ({ getValue }) => {
+      const lines = changeLines(getValue());
+      return lines.length ? (
+        <span className="block truncate text-xs" title={lines.map((l) => l.join(': ')).join('\n')}>
+          {lines.map(([field, value]) => `${field}: ${value}`).join(' · ')}
+        </span>
+      ) : (
+        <span className="opacity-40">—</span>
+      );
+    },
+  }),
+];
+
+/** Who: anyone, OctaP itself, one person on the team, or one API key, as `type:id`. */
+function useWhoOptions() {
+  const { staff } = useTeam();
+  const keys = useApiKeys();
+  return useMemo(
+    () => [
+      { value: '', label: 'Anyone' },
+      { value: 'SYSTEM:', label: 'OctaP (system)' },
+      ...(staff.data ?? []).map((person) => ({
+        value: `USER:${person.id}`,
+        label: person.fullName || person.email,
+      })),
+      ...(keys.data ?? []).map((key) => ({
+        value: `CREDENTIAL:${key.id}`,
+        label: `API key: ${key.name} (${key.keyPrefix}…)`,
+      })),
+    ],
+    [staff.data, keys.data],
+  );
+}
+
+function Filters({
+  value,
+  onChange,
+}: {
+  value: HistoryFilters;
+  onChange: (filters: HistoryFilters) => void;
+}) {
+  const who = useWhoOptions();
+  const whoValue = value.actorType ? `${value.actorType}:${value.actorId}` : '';
+  return (
+    <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-4">
+      <DateField
+        label="From"
+        size="sm"
+        clearable
+        value={value.from}
+        max={value.to || undefined}
+        onValueChange={(from) => onChange({ ...value, from })}
+      />
+      <DateField
+        label="To"
+        size="sm"
+        clearable
+        value={value.to}
+        min={value.from || undefined}
+        onValueChange={(to) => onChange({ ...value, to })}
+      />
+      <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
+        Who
+        <select
+          className="select select-sm w-full font-normal"
+          value={whoValue}
+          onChange={(event) => {
+            const [actorType = '', actorId = ''] = event.target.value.split(':');
+            onChange({ ...value, actorType: actorType as HistoryFilters['actorType'], actorId });
+          }}
+        >
+          {who.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
+        Action
+        <select
+          className="select select-sm w-full font-normal"
+          value={value.action}
+          onChange={(event) => onChange({ ...value, action: event.target.value })}
+        >
+          {ACTION_FILTERS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+
+/** Tab 1: who did what in the organization, newest first. */
+export function ActionHistory({
+  filters,
+  onChange,
+}: {
+  filters: HistoryFilters;
+  onChange: (filters: HistoryFilters) => void;
+}) {
+  const history = useActionHistory(filters);
+  const rows = history.data?.pages.flatMap((page) => page.items);
+  const filtered = Object.values(filters).some(Boolean);
+  const item = filters.targetType
+    ? targetName({ type: filters.targetType, id: filters.targetId || null })
+    : null;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Filters value={filters} onChange={onChange} />
+      {(item || filtered) && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          {item && (
+            <span className="badge badge-soft badge-primary gap-1">
+              History of {item}
+              <button
+                type="button"
+                aria-label="Show every item"
+                className="ml-1 cursor-pointer"
+                onClick={() => onChange({ ...filters, targetType: '', targetId: '' })}
+              >
+                <X size={12} aria-hidden />
+              </button>
+            </span>
+          )}
+          {filtered && (
+            <Button className="btn-ghost btn-xs" onClick={() => onChange(NO_HISTORY_FILTERS)}>
+              Clear filters
+            </Button>
+          )}
+        </div>
+      )}
+      {history.error ? (
+        <ErrorState error={history.error} onRetry={() => void history.refetch()} />
+      ) : !rows ? (
+        <Loader variant="loading2" size="lg" block className="min-h-48" />
+      ) : !rows.length ? (
+        <Card>
+          <EmptyState
+            icon={ClockCounterClockwise}
+            title={filtered ? 'No actions match' : 'No actions yet'}
+            description={
+              filtered
+                ? 'Nothing matches these filters. Widen the dates or clear a filter.'
+                : 'Actions show here as your team, your API keys and OctaP make them.'
+            }
+          />
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <Table data={rows} columns={columns} emptyMessage="No actions." />
+          {history.hasNextPage && (
+            <Button
+              className="btn-sm self-center"
+              loading={history.isFetchingNextPage}
+              onClick={() => void history.fetchNextPage()}
+            >
+              Show older actions
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

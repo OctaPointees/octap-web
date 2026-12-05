@@ -1,0 +1,114 @@
+import type {
+  AuditActorType,
+  ConsoleAuditLogListParams,
+  EvidencePeriodSummary,
+} from '@octap/internal-sdk';
+import type { MismatchedPart } from '@octap/verify';
+
+/** The page's two tabs, as `?tab=`. */
+export type AuditTab = 'history' | 'sealed';
+
+/** `?` parameters of the sealed records: one period open by id, or the one holding an instant. */
+export const SEALED_DAY_PARAM = 'day';
+export const SEALED_AT_PARAM = 'at';
+
+/** Filters of the action history, as `?` parameters, so "View history" links can set them. */
+export interface HistoryFilters {
+  from: string;
+  to: string;
+  actorType: AuditActorType | '';
+  actorId: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+}
+
+export const HISTORY_PARAMS = [
+  'from',
+  'to',
+  'actorType',
+  'actorId',
+  'action',
+  'targetType',
+  'targetId',
+] as const satisfies readonly (keyof HistoryFilters)[];
+
+export const NO_HISTORY_FILTERS: HistoryFilters = {
+  from: '',
+  to: '',
+  actorType: '',
+  actorId: '',
+  action: '',
+  targetType: '',
+  targetId: '',
+};
+
+const DAY_MS = 86_400_000;
+
+/**
+ * The filters as Core takes them. Dates are whole days in UTC, as the seals count them: `to` is
+ * the end of the last day picked.
+ */
+export function historyParams(
+  filters: HistoryFilters,
+): Omit<ConsoleAuditLogListParams, 'limit' | 'cursor'> {
+  const day = (value: string, plus = 0) =>
+    new Date(Date.parse(`${value}T00:00:00Z`) + plus).toISOString();
+  return {
+    ...(filters.from ? { from: day(filters.from) } : {}),
+    ...(filters.to ? { to: day(filters.to, DAY_MS) } : {}),
+    ...(filters.actorType ? { actorType: filters.actorType } : {}),
+    ...(filters.actorId ? { actorId: filters.actorId } : {}),
+    ...(filters.action ? { action: filters.action } : {}),
+    ...(filters.targetType ? { targetType: filters.targetType } : {}),
+    ...(filters.targetId ? { targetId: filters.targetId } : {}),
+  };
+}
+
+/** `YYYY-MM-DD` of an instant, in UTC: the day whose seal holds it. */
+export const utcDay = (iso: string) => new Date(iso).toISOString().slice(0, 10);
+
+const dayFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
+const timeFormat = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZone: 'UTC' });
+
+/**
+ * A sealed period in words. Core seals whole UTC days, so a day reads "5 Dec 2026"; a shorter period
+ * (a demo deployment seals every few minutes) also says its times, so two of them never look alike.
+ */
+export function periodLabel(period: { periodStart: string; periodEnd: string }): string {
+  const start = new Date(period.periodStart);
+  const end = new Date(period.periodEnd);
+  const day = dayFormat.format(start);
+  if (end.getTime() - start.getTime() >= DAY_MS) return day;
+  return `${day}, ${timeFormat.format(start)}–${timeFormat.format(end)} UTC`;
+}
+
+/** Whether `at` falls in the period: its start included, its end not, as Core builds it. */
+export const holds = (period: { periodStart: string; periodEnd: string }, at: string) =>
+  Date.parse(period.periodStart) <= Date.parse(at) && Date.parse(at) < Date.parse(period.periodEnd);
+
+/** The outcome of checking a day against its seal on the public ledger. */
+export type DayCheck =
+  | { verdict: 'match'; checkedAt: string }
+  | { verdict: 'changed'; reasons: string[]; checkedAt: string }
+  | { verdict: 'unreadable'; checkedAt: string };
+
+/** What differs, said without ledger jargon. */
+export const CHANGED_PART: Record<MismatchedPart, string> = {
+  ledger: "The day's points transactions changed after sealing.",
+  audit: "The day's action history changed after sealing.",
+  manifest: "OctaP's record of this day doesn't match what the public ledger holds.",
+  seal: 'The public ledger has no genuine record of this day where OctaP says it is.',
+};
+
+/** The command an auditor runs on the downloaded file. */
+export const VERIFY_COMMAND = 'npx @octap/verify';
+
+/** Sealed, waiting to be sealed, or sealed with nothing in it. */
+export function dayStatus(
+  day: Pick<EvidencePeriodSummary, 'status' | 'ledgerCount' | 'auditCount'>,
+): { label: string; tone: string } {
+  if (day.status === 'SEALING') return { label: 'Waiting to be sealed', tone: 'badge-warning' };
+  if (day.ledgerCount + day.auditCount === 0) return { label: 'No activity', tone: 'badge-ghost' };
+  return { label: 'Sealed', tone: 'badge-success' };
+}

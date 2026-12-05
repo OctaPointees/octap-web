@@ -1,6 +1,7 @@
 # OctaP System Admin dashboard
 
-The System Admin portal: dashboard, change requests, partners and the system audit.
+The System Admin portal: dashboard, change requests, partners, billing, notifications, and
+observability (analytics, an organization's audit log, and the request log).
 
 ## Run locally
 
