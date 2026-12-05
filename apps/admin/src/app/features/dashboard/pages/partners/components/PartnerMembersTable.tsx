@@ -8,6 +8,7 @@ import { Button } from '@octap/shared/components';
 import { Table } from '@octap/shared/components';
 import { useAuth } from '@octap/shared/authentication';
 import type { OctapClient } from '@octap/internal-sdk';
+import { maskPhone } from '@octap/shared/utils';
 
 type MembersListResponse = Awaited<ReturnType<OctapClient['console']['listMembers']>>;
 type MembersListSuccess = Extract<MembersListResponse, { error: null }>;
@@ -135,7 +136,7 @@ export function PartnerMembersTable() {
                 <div className="space-y-1 py-1">
                   <div>{row.original.email || 'No email'}</div>
                   <div className="text-xs text-base-content/60">
-                    {row.original.phoneNumber || 'No phone number'}
+                    {maskPhone(row.original.phoneNumber) ?? 'No phone number'}
                   </div>
                 </div>
               ),

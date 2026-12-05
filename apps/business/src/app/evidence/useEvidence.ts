@@ -20,6 +20,7 @@ import { describeBenefit, describeValidity } from '@/app/rewards/domain/describe
 import { fromReward } from '@/app/rewards/domain/draft';
 import { fmtDate, fmtNumber } from '@/utils/format';
 import type { VoucherOwnershipDto } from '@octap/internal-sdk';
+import { maskPhone } from '@octap/shared/utils';
 
 /** A member's voucher as the member sees it: what it gives, and until when it can be used. */
 function ownershipFace(ownership: VoucherOwnershipDto | undefined) {
@@ -68,7 +69,7 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
         queryKey: memberKeys.detail(organizationId, memberId),
         queryFn: () => unwrap(api.console.detailMembers({ organizationId, memberId })),
       });
-      return member.displayName ?? member.email ?? member.phoneNumber;
+      return member.displayName ?? member.email ?? maskPhone(member.phoneNumber);
     } catch {
       // The name is only context: the evidence stands without it.
       return null;

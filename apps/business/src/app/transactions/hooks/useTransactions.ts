@@ -8,6 +8,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { rangeBounds, type TransactionRange } from '../domain/transactions';
 import { memberKeys } from '@/app/members/hooks/useMembers';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { maskPhone } from '@octap/shared/utils';
 
 export type Transaction = ConsoleLedgerTransactionsResponse['items'][number];
 
@@ -69,7 +70,10 @@ export function useMemberNames(memberIds: string[]) {
   return new Map(
     ids.map((id, index) => {
       const member = results[index]?.data;
-      return [id, member ? (member.displayName ?? member.email ?? member.phoneNumber) : undefined];
+      return [
+        id,
+        member ? (member.displayName ?? member.email ?? maskPhone(member.phoneNumber)) : undefined,
+      ];
     }),
   );
 }
