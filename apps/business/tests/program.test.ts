@@ -1,15 +1,18 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
+import { QueryClient } from '@tanstack/react-query';
 import {
   appliedWithoutReview,
   bpsFromPercent,
   capDirection,
   capFigures,
   canResend,
+  closedSince,
   isOpen,
   percentFromBps,
   pointsForPurchase,
   proposalPayload,
+  refreshAfterClose,
   requestState,
   setupStage,
   requestSummary,
@@ -308,5 +311,35 @@ describe('top-up suggestion', () => {
     assert.equal(suggestedTopUp(100_000, 9_000), 100_000);
     assert.equal(suggestedTopUp(0, 9_000), null);
     assert.equal(suggestedTopUp(500_000, null), null);
+  });
+});
+
+describe('a program request closing', () => {
+  const open = request({ id: 'r1', status: 'APPROVED', command: command('PROCESSING') });
+  const applied = request({ id: 'r1', status: 'APPROVED', command: command('SUBMITTED') });
+
+  it('is seen once, against the list before it', () => {
+    assert.equal(closedSince([open], [applied]), true);
+    assert.equal(closedSince([applied], [applied]), false);
+    assert.equal(closedSince(undefined, [applied]), false);
+    assert.equal(closedSince([open], [open]), false);
+  });
+
+  it('reloads the organization and budget, not the request list or other pages', () => {
+    const cache = new QueryClient();
+    const org = ['console', 'organization', 'org-1'];
+    const keys = {
+      organization: org,
+      budget: [...org, 'budget'],
+      requests: [...org, 'change-requests'],
+      vouchers: [...org, 'vouchers'],
+    };
+    for (const key of Object.values(keys)) cache.setQueryData(key, {});
+    refreshAfterClose(cache, [keys.organization, keys.budget]);
+    const stale = (key: readonly unknown[]) => cache.getQueryState(key)?.isInvalidated;
+    assert.equal(stale(keys.organization), true);
+    assert.equal(stale(keys.budget), true);
+    assert.equal(stale(keys.requests), false);
+    assert.equal(stale(keys.vouchers), false);
   });
 });
