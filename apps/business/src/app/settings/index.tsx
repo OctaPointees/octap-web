@@ -132,6 +132,7 @@ export default function SettingsPage() {
         {/* Core answers 403 to anyone else, reads included, so it has no read-only view. */}
         {owner && (
           <SettingsSection
+            id="refund-policy"
             title="Refund policy"
             description="When customers can get points back on a claimed voucher. Each change is a new version and applies to vouchers activated afterwards."
           >

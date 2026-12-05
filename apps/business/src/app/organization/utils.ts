@@ -55,6 +55,10 @@ export const sealedDayPath = (slug: string, at: string) =>
 export const programSettingsPath = (slug: string) =>
   `${organizationPath(slug, 'settings')}#loyalty-program`;
 
+/** The settings section where the Owner sets which vouchers can be refunded. */
+export const refundPolicyPath = (slug: string) =>
+  `${organizationPath(slug, 'settings')}#refund-policy`;
+
 /** Plan & Billing (OCT-331). */
 export const billingPath = (slug: string) => organizationPath(slug, 'billing');
 
