@@ -139,4 +139,4 @@ export function chainStateOf(voucher: { status?: unknown; publishStatus?: unknow
 
 /** How often, and for how long, an open card asks Core whether publishing is done. */
 export const CHAIN_POLL_MS = 3_000;
-export const CHAIN_WATCH_MS = 90_000;
+export const CHAIN_WATCH_MS = 45_000;
