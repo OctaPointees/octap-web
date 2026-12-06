@@ -1,0 +1,56 @@
+import buildWithClaude from './developers/build-with-claude-and-mcp.md?raw';
+
+export interface GuidePage {
+  /** The page's address: `#/<category>/<slug>`. */
+  slug: string;
+  title: string;
+  summary: string;
+  /** Markdown. */
+  body: string;
+}
+
+export interface GuideCategory {
+  id: string;
+  title: string;
+  /** Who the category is written for, shown under its title. */
+  audience: string;
+  pages: GuidePage[];
+}
+
+/**
+ * Every page of the guide, by category. Add a page by adding a Markdown file under
+ * `content/<category>/` and listing it here. The first page of the first category is the home page.
+ */
+export const CATEGORIES: GuideCategory[] = [
+  {
+    id: 'developers',
+    title: 'Developers',
+    audience: 'For developers building on OctaP',
+    pages: [
+      {
+        slug: 'build-with-claude-and-mcp',
+        title: 'Build a web app on OctaP with Claude and MCP',
+        summary:
+          'Connect a Claude Code session to the OctaP MCP server, then build and test a loyalty web app in the sandbox.',
+        body: buildWithClaude,
+      },
+    ],
+  },
+];
+
+export interface Located {
+  category: GuideCategory;
+  page: GuidePage;
+}
+
+/** The page at `<category>/<slug>`, or the home page for an empty or unknown path. */
+export function locate(path: string): Located & { found: boolean } {
+  const [categoryId, slug] = path.split('/').filter(Boolean);
+  const category = CATEGORIES.find((item) => item.id === categoryId);
+  const page = category?.pages.find((item) => item.slug === slug);
+  if (category && page) return { category, page, found: true };
+  const home = CATEGORIES[0];
+  return { category: home, page: home.pages[0], found: !path.replace(/\//g, '') };
+}
+
+export const hrefOf = (category: GuideCategory, page: GuidePage) => `#/${category.id}/${page.slug}`;
