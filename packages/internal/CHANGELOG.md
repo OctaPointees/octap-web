@@ -6,6 +6,7 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Why a transaction failed, synced with `octap-core` #185 on `dev` (`c7258e9`): `failureCode` on transactions (`BUDGET_EXHAUSTED`, `REJECTED` or `NOT_SIGNED` on a FAILED one, `null` otherwise). The spec also carries core #180's `GET /v1/members/{memberId}` (response type only) and #182's console sandbox `earn`, `redeem` and `reset`.
 - Webhook controls (OCT-429), synced with `octap-core` #177 on `dev` (`6d039c0`): `updateEndpoint` (`PATCH`: which events and the description), `replayDeliveries` (every failed delivery of an endpoint since a time, `{ replayed, more }`) and `listAttempts` (each HTTP attempt of a delivery). Endpoints gain `eventTypes`, `disabledReason`, `failingSince` and `previousSecretExpiresAt`, `registerEndpoint` takes `eventTypes`, and deliveries gain `eventSequence` and `occurredAt`. The spec also carries #178's `identity.sharePhone`, the customer sign-in's phone-share step, and `GET /v1/events`, an API-key route whose response types are generated.
 - Synced with `octap-core` #159 on `dev`: `featuresLost` and `nextPlanName` on `license.expiry_notice`, and the voucher-use changes of #160 (several vouchers with one signature).
 - Extra points by level (OCT-413, synced with `octap-core` OCT-411): `multiplierBps` on membership levels, templates and a customer's level and next level; `multiplierBps`, `campaignId` and `level` on transactions and earns.

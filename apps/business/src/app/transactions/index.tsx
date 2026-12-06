@@ -5,6 +5,7 @@ import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import {
   EvidenceMarker,
   extraPointsLabel,
+  failureReason,
   transactionState,
   useEvidenceLink,
 } from '@octap/shared/evidence';
@@ -143,8 +144,20 @@ export default function TransactionsPage() {
       }),
       column.accessor('status', {
         header: 'Status',
-        size: 130,
-        cell: ({ getValue }) => <StatusBadge status={getValue().toLowerCase()} />,
+        size: 160,
+        cell: ({ row, getValue }) => {
+          const failure = failureReason(row.original);
+          return (
+            <span className="flex flex-col items-start gap-0.5">
+              <StatusBadge status={getValue().toLowerCase()} />
+              {failure && (
+                <span className="max-w-full truncate text-xs text-error" title={failure.detail}>
+                  {failure.label}
+                </span>
+              )}
+            </span>
+          );
+        },
       }),
       column.accessor((tx) => Date.parse(tx.createdAt), {
         id: 'created',

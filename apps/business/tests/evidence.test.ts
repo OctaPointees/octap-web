@@ -9,6 +9,7 @@ import {
   refreshWhileWaiting,
   shortId,
   topUpEvidence,
+  failureReason,
   transactionEvidence,
   transactionState,
   voucherOwnershipEvidence,
@@ -112,6 +113,23 @@ describe('evidence words (OCT-328)', () => {
     assert.equal(waiting.explorer, null);
     const redeem = transactionEvidence(tx({ transactionType: 'REDEEM', ledger: failed }))!;
     assert.match(redeem.proves, /nothing was charged/);
+  });
+
+  it('says why a FAILED transaction failed, and nothing for any other', () => {
+    const failedTx = (failureCode: unknown, transactionType = 'EARN') =>
+      tx({ transactionType, status: 'FAILED', ledger: failed, failureCode });
+    assert.equal(failureReason(failedTx('BUDGET_EXHAUSTED'))!.label, 'Budget ran out');
+    assert.match(failureReason(failedTx('REJECTED'))!.detail, /refused to record these points/);
+    assert.match(failureReason(failedTx('REJECTED', 'REDEEM'))!.detail, /signed spend/);
+    assert.equal(failureReason(failedTx('NOT_SIGNED', 'REDEEM'))!.label, 'Not approved in time');
+    // Failed before Core kept the reason.
+    assert.equal(failureReason(failedTx(null))!.label, 'Reason not recorded');
+    assert.equal(failureReason(tx({ failureCode: null })), null);
+    // The evidence page gives the reason after what failing means.
+    assert.match(
+      transactionEvidence(failedTx('BUDGET_EXHAUSTED'))!.proves,
+      /got no points\. The program's points budget ran out/,
+    );
   });
 
   it('tells a sandbox transaction apart', () => {

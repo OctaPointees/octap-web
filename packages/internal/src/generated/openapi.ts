@@ -1076,6 +1076,7 @@ export interface ConsoleRequestLogsErrorsParams {
   from?: string;
   to?: string;
   credentialId?: string;
+  environment?: 'LIVE' | 'SANDBOX';
   category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
   method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -1090,6 +1091,7 @@ export interface ConsoleRequestLogsListParams {
   from?: string;
   to?: string;
   credentialId?: string;
+  environment?: 'LIVE' | 'SANDBOX';
   category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
   method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -1107,6 +1109,7 @@ export interface ConsoleRequestLogsSummaryParams {
   from?: string;
   to?: string;
   credentialId?: string;
+  environment?: 'LIVE' | 'SANDBOX';
   category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
   method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -1137,6 +1140,7 @@ export interface ConsoleRequestLogsSummaryResponse {
 
 export interface ConsoleRequestLogsTailParams {
   cursor?: string;
+  environment?: 'LIVE' | 'SANDBOX';
   method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
   credentialId?: string;
@@ -1154,6 +1158,7 @@ export interface ConsoleRequestLogsTimeseriesParams {
   from?: string;
   to?: string;
   credentialId?: string;
+  environment?: 'LIVE' | 'SANDBOX';
   category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
   method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -1227,6 +1232,52 @@ export interface ConsoleRewardsUpdateInput {
 export type ConsoleRewardsUpdateResponse = VoucherDto;
 
 export type ConsoleRewardsWithdrawResponse = VoucherDto;
+
+export interface ConsoleSandboxEarnInput {
+  purchaseAmount: number;
+  campaignId?: string;
+  idempotencyKey?: string;
+  credentialId?: string;
+}
+
+export interface ConsoleSandboxEarnResponse {
+  isSandbox?: boolean;
+  transactionId: string;
+  organizationEndUserId: string;
+  purchaseAmount: null | number;
+  estimatedPoints: null | number;
+  pointsEarned: null | number;
+  newBalance: number;
+  status: LoyaltyTxStatus;
+  idempotencyKey: string;
+  multiplierBps?: number;
+  level?: LoyaltyTransactionLevel | null;
+}
+
+export interface ConsoleSandboxRedeemInput {
+  pointsAmount: number;
+  discountAmount: number;
+  currency: string;
+  orderReference?: string;
+  idempotencyKey?: string;
+  credentialId?: string;
+}
+
+export interface ConsoleSandboxRedeemResponse {
+  isSandbox?: boolean;
+  transactionId: string;
+  organizationEndUserId: string;
+  pointsRedeemed: number;
+  newBalance: number;
+  status: LoyaltyTxStatus;
+  blockchainDigest: string;
+}
+
+export interface ConsoleSandboxResetResponse {
+  isSandbox: boolean;
+  balancesCleared: number;
+  transactionsCleared: number;
+}
 
 export interface ConsoleVoucherBatchesActivateInput {
   seen?: Array<VoucherSeen>;
@@ -1819,6 +1870,8 @@ export type McpToolCallOutcome = 'DENIED' | 'ERROR' | 'SUCCESS';
 
 export type MemberSegment = 'inactive' | 'never_redeemed' | 'new';
 
+export type MembersApiProfileResponse = MemberProfile;
+
 export interface MembersDetailResponse {
   balance: CreditBalanceSnapshot;
   id: string;
@@ -2337,6 +2390,7 @@ export interface PlatformObservabilityRequestLogErrorsParams {
   from?: string;
   to?: string;
   credentialId?: string;
+  environment?: 'LIVE' | 'SANDBOX';
   category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
   method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -2352,6 +2406,7 @@ export interface PlatformObservabilityRequestLogListParams {
   from?: string;
   to?: string;
   credentialId?: string;
+  environment?: 'LIVE' | 'SANDBOX';
   category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
   method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -2370,6 +2425,7 @@ export interface PlatformObservabilityRequestLogSummaryParams {
   from?: string;
   to?: string;
   credentialId?: string;
+  environment?: 'LIVE' | 'SANDBOX';
   category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
   method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -2402,6 +2458,7 @@ export interface PlatformObservabilityRequestLogSummaryResponse {
 export interface PlatformObservabilityRequestLogTailParams {
   organizationId?: string;
   cursor?: string;
+  environment?: 'LIVE' | 'SANDBOX';
   method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
   credentialId?: string;
@@ -2420,6 +2477,7 @@ export interface PlatformObservabilityRequestLogTimeseriesParams {
   from?: string;
   to?: string;
   credentialId?: string;
+  environment?: 'LIVE' | 'SANDBOX';
   category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
   method?: string;
   status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -3606,6 +3664,7 @@ export interface LoyaltyTransactionDto {
   idempotencyKey: string;
   receiptReference?: null | string;
   status: LoyaltyTxStatus;
+  failureCode: 'BUDGET_EXHAUSTED' | 'NOT_SIGNED' | 'REJECTED' | null;
   ledger: LedgerRecord | null;
   metadata?: Record_string_unknown | null;
   campaignId?: null | string;

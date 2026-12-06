@@ -224,6 +224,41 @@ export function transactionState(tx: LoyaltyTransactionDto): EvidenceState | nul
   return tx.ledger ? stateOfRecord(tx.ledger) : null;
 }
 
+type FailedTransaction = Pick<LoyaltyTransactionDto, 'status' | 'transactionType' | 'failureCode'>;
+
+/**
+ * Why a FAILED earn, redemption or voucher claim failed, from the code Core kept on it: a short
+ * label for a list, and a sentence that says what to do. Null on any other transaction. One that
+ * failed before Core kept the reason has none.
+ */
+export function failureReason(tx: FailedTransaction): { label: string; detail: string } | null {
+  if (tx.status !== 'FAILED') return null;
+  switch (tx.failureCode) {
+    case 'BUDGET_EXHAUSTED':
+      return {
+        label: 'Budget ran out',
+        detail:
+          "The program's points budget ran out, so no points were written. Top up the budget, then send the earn again with a new key.",
+      };
+    case 'REJECTED':
+      return {
+        label: 'Refused by the ledger',
+        detail:
+          tx.transactionType === 'EARN'
+            ? 'The ledger refused to record these points. Send the earn again with a new key; if it fails again, contact OctaP support.'
+            : "The ledger refused the customer's signed spend. The customer can try again.",
+      };
+    case 'NOT_SIGNED':
+      return {
+        label: 'Not approved in time',
+        detail:
+          "The customer didn't approve it in time, so the held points went back to their balance.",
+      };
+    default:
+      return { label: 'Reason not recorded', detail: 'OctaP has no reason recorded for this one.' };
+  }
+}
+
 /** A voucher's terms marker, from its publish status; null for one never taken live. */
 export function voucherTermsState(publishStatus: VoucherPublishStatus): EvidenceState | null {
   switch (publishStatus) {
@@ -375,11 +410,16 @@ export function transactionEvidence(
       : state === 'pending'
         ? WAITING
         : state === 'failed'
-          ? tx.transactionType === 'EARN'
-            ? 'This never reached the public ledger, so nothing changed: the member got no points.'
-            : tx.transactionType === 'REDEEM'
-              ? 'This never reached the public ledger, so nothing was charged: the member kept their points.'
-              : "OctaP gave these points back, but the public ledger didn't record it, so the two now differ. Contact OctaP support with this page."
+          ? [
+              tx.transactionType === 'EARN'
+                ? 'This never reached the public ledger, so nothing changed: the member got no points.'
+                : tx.transactionType === 'REDEEM'
+                  ? 'This never reached the public ledger, so nothing was charged: the member kept their points.'
+                  : "OctaP gave these points back, but the public ledger didn't record it, so the two now differ. Contact OctaP support with this page.",
+              failureReason(tx)?.detail,
+            ]
+              .filter(Boolean)
+              .join(' ')
           : `${LEDGER_PROMISE} ${
               tx.transactionType === 'EARN'
                 ? `The member's own account on the ledger received these ${howMany.toLowerCase()}.`

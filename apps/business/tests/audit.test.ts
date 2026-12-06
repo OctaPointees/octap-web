@@ -8,6 +8,7 @@ import {
   periodLabel,
 } from '../src/app/audit/domain/audit.ts';
 import { actionParam, ACTION_FILTERS } from '../../../packages/shared/src/audit-log/model.ts';
+import { apiCallSearch } from '../../../packages/shared/src/request-log/link.ts';
 
 const day = { periodStart: '2026-12-03T00:00:00.000Z', periodEnd: '2026-12-04T00:00:00.000Z' };
 
@@ -73,5 +74,19 @@ describe('action history filters', () => {
     assert.equal(actionParam(' voucher '), 'voucher.');
     assert.equal(actionParam('voucher.activated'), 'voucher.activated');
     assert.equal(actionParam(''), undefined);
+  });
+});
+
+describe('audit entry → its API call', () => {
+  const entry = (type: string, requestId: string | null) => ({ actor: { type }, requestId });
+
+  it('links an entry an API key made to its call in the request log', () => {
+    assert.equal(apiCallSearch(entry('CREDENTIAL', 'req-1')), '?request=req-1');
+  });
+
+  it('links nothing a person or OctaP did: the request log keeps only API key calls', () => {
+    assert.equal(apiCallSearch(entry('USER', 'req-1')), null);
+    assert.equal(apiCallSearch(entry('SYSTEM', 'req-1')), null);
+    assert.equal(apiCallSearch(entry('CREDENTIAL', null)), null);
   });
 });

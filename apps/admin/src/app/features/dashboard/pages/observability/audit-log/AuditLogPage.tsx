@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { Buildings, ClockCounterClockwise, Cpu, Key, User, X } from 'phosphor-react';
 import type { AuditActorType, AuditLogEntry } from '@octap/internal-sdk';
 import { Button, createColumnHelper } from '@octap/shared/components';
+import { apiCallSearch } from '@octap/shared/request-log';
 import { cn } from '@octap/shared/utils';
+import { Link } from 'react-router';
 import { Select } from '@/components/shared/Select';
 import {
   ACTION_FILTERS,
@@ -150,8 +152,24 @@ export function AuditLogPage() {
         enableSorting: false,
         cell: ({ getValue }) => <Changes changes={getValue()} />,
       }),
+      column.display({
+        id: 'call',
+        size: 130,
+        enableSorting: false,
+        cell: ({ row }) => {
+          const search = apiCallSearch(row.original);
+          if (!search) return null;
+          const scope = new URLSearchParams(search);
+          if (organizationId) scope.set('organization', organizationId);
+          return (
+            <Link className="btn btn-ghost btn-xs" to={`/observability/requests?${scope}`}>
+              View API call
+            </Link>
+          );
+        },
+      }),
     ],
-    [],
+    [organizationId],
   );
 
   return (

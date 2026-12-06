@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { RequestLogCategory } from '@octap/internal-sdk';
 import { Button } from '@octap/shared/components';
+import { useOpenedCall } from '@octap/shared/request-log';
 import { Select } from '@/components/shared/Select';
 import {
   CATEGORY_LABELS,
@@ -117,7 +118,8 @@ export function RequestLogPage() {
   );
   const [filters, setFilters] = useState<RequestLogFilters>(NO_REQUEST_FILTERS);
   const [live, setLive] = useState(false);
-  const [opened, setOpened] = useState<string | null>(null);
+  // In the link, so an audit entry can open its call here.
+  const { opened, open: setOpened, close } = useOpenedCall();
   const scope: RequestLogScope = { organizationId, period: choice.period, filters };
   const name = organizations.data?.find((org) => org.id === organizationId)?.name;
   // The same read as the overview's: one request, shared through the query cache.
@@ -158,7 +160,7 @@ export function RequestLogPage() {
 
       <RequestOverview scope={scope} onOpen={setOpened} onOrganization={setOrganizationId} />
       <Calls scope={scope} live={live} onLive={setLive} onOpen={setOpened} />
-      <RequestDetailPanel requestId={opened} onClose={() => setOpened(null)} />
+      <RequestDetailPanel requestId={opened} onClose={close} />
     </ObservabilityLayout>
   );
 }
