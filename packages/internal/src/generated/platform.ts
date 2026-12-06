@@ -358,6 +358,7 @@ export class PlatformApi extends ApiGroup {
     from?: string;
     to?: string;
     credentialId?: string;
+    environment?: 'LIVE' | 'SANDBOX';
     category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
     method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -373,6 +374,7 @@ export class PlatformApi extends ApiGroup {
         from: input.from,
         to: input.to,
         credentialId: input.credentialId,
+        environment: input.environment,
         category: input.category,
         method: input.method,
         status: input.status,
@@ -386,6 +388,7 @@ export class PlatformApi extends ApiGroup {
     from?: string;
     to?: string;
     credentialId?: string;
+    environment?: 'LIVE' | 'SANDBOX';
     category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
     method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -399,6 +402,7 @@ export class PlatformApi extends ApiGroup {
         from: input.from,
         to: input.to,
         credentialId: input.credentialId,
+        environment: input.environment,
         category: input.category,
         method: input.method,
         status: input.status,
@@ -413,6 +417,7 @@ export class PlatformApi extends ApiGroup {
     from?: string;
     to?: string;
     credentialId?: string;
+    environment?: 'LIVE' | 'SANDBOX';
     category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
     method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -427,6 +432,7 @@ export class PlatformApi extends ApiGroup {
         from: input.from,
         to: input.to,
         credentialId: input.credentialId,
+        environment: input.environment,
         category: input.category,
         method: input.method,
         status: input.status,
@@ -440,6 +446,7 @@ export class PlatformApi extends ApiGroup {
     from?: string;
     to?: string;
     credentialId?: string;
+    environment?: 'LIVE' | 'SANDBOX';
     category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
     method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -453,6 +460,7 @@ export class PlatformApi extends ApiGroup {
         from: input.from,
         to: input.to,
         credentialId: input.credentialId,
+        environment: input.environment,
         category: input.category,
         method: input.method,
         status: input.status,
@@ -464,6 +472,7 @@ export class PlatformApi extends ApiGroup {
   requestLogTail(input: {
     organizationId?: string;
     cursor?: string;
+    environment?: 'LIVE' | 'SANDBOX';
     method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
     credentialId?: string;
@@ -476,6 +485,7 @@ export class PlatformApi extends ApiGroup {
       params: {
         organizationId: input.organizationId,
         cursor: input.cursor,
+        environment: input.environment,
         method: input.method,
         status: input.status,
         credentialId: input.credentialId,

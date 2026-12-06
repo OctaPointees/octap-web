@@ -17,6 +17,7 @@ import { Button, ConfirmDialog, Modal, SidePanel } from '@octap/shared/component
 import { maskPhone } from '@octap/shared/utils';
 import {
   EvidenceMarker,
+  failureReason,
   transactionState,
   useEvidenceLink,
   voucherOwnershipState,
@@ -546,6 +547,7 @@ function RecentTransactions({ items }: { items: LoyaltyTransactionDto[] }) {
       {items.map((tx) => {
         const state = transactionState(tx);
         const amount = tx.pointsAmount ?? tx.estimatedPoints;
+        const failure = failureReason(tx);
         return (
           <li key={tx.id} className="flex items-center gap-3 px-3 py-2 text-sm">
             <div className="min-w-0 flex-1">
@@ -556,6 +558,11 @@ function RecentTransactions({ items }: { items: LoyaltyTransactionDto[] }) {
                 )}
               </p>
               <p className="text-xs opacity-60">{fmtDate(tx.createdAt)}</p>
+              {failure && (
+                <p className="truncate text-xs text-error" title={failure.detail}>
+                  Failed: {failure.label}
+                </p>
+              )}
             </div>
             {state && (
               <EvidenceMarker

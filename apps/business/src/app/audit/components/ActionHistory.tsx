@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router';
 import { ClockCounterClockwise, X } from 'phosphor-react';
 import type { AuditLogEntry } from '@octap/internal-sdk';
 import { Button, createColumnHelper, DateField, Table } from '@octap/shared/components';
@@ -9,9 +10,12 @@ import {
   changeLines,
   targetName,
 } from '@octap/shared/audit-log';
+import { apiCallSearch } from '@octap/shared/request-log';
 import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { organizationPath } from '@/app/organization/utils';
 import { useTeam } from '@/app/team/hooks/useTeam';
 import { cn } from '@/utils/cn';
 import { fmtDateTime } from '@/utils/format';
@@ -19,6 +23,18 @@ import { NO_HISTORY_FILTERS, type HistoryFilters } from '../domain/audit';
 import { useActionHistory } from '../hooks/useAudit';
 
 const column = createColumnHelper<AuditLogEntry>();
+
+/** Opens the API call behind an entry an API key made, in the request log. */
+function ApiCallLink({ entry }: { entry: AuditLogEntry }) {
+  const { slug } = useOrganization();
+  const search = apiCallSearch(entry);
+  if (!search) return null;
+  return (
+    <Link className="btn btn-ghost btn-xs" to={`${organizationPath(slug, 'request-log')}${search}`}>
+      View API call
+    </Link>
+  );
+}
 
 const columns = [
   column.accessor('occurredAt', {
@@ -64,6 +80,12 @@ const columns = [
         <span className="opacity-40">—</span>
       );
     },
+  }),
+  column.display({
+    id: 'call',
+    size: 130,
+    enableSorting: false,
+    cell: ({ row }) => <ApiCallLink entry={row.original} />,
   }),
 ];
 

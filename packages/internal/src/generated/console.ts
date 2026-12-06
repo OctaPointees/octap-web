@@ -1040,6 +1040,39 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/api-credentials/${encodeURIComponent(input.id)}`,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/sandbox/members/{memberId}/earn. */
+  earn(input: {
+    organizationId: string;
+    memberId: string;
+    body: OpenApi.ConsoleSandboxEarnInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleSandboxEarnResponse>> {
+    return this.request<OpenApi.ConsoleSandboxEarnResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sandbox/members/${encodeURIComponent(input.memberId)}/earn`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/sandbox/members/{memberId}/redeem. */
+  redeem(input: {
+    organizationId: string;
+    memberId: string;
+    body: OpenApi.ConsoleSandboxRedeemInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleSandboxRedeemResponse>> {
+    return this.request<OpenApi.ConsoleSandboxRedeemResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sandbox/members/${encodeURIComponent(input.memberId)}/redeem`,
+      data: input.body,
+    });
+  }
+  /** Sends a DELETE request to /v1/console/organizations/{organizationId}/sandbox. */
+  reset(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleSandboxResetResponse>> {
+    return this.request<OpenApi.ConsoleSandboxResetResponse>({
+      method: 'delete',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sandbox`,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/request-logs. */
   listRequestLogs(input: {
     organizationId: string;
@@ -1048,6 +1081,7 @@ export class ConsoleApi extends ApiGroup {
     from?: string;
     to?: string;
     credentialId?: string;
+    environment?: 'LIVE' | 'SANDBOX';
     category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
     method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -1062,6 +1096,7 @@ export class ConsoleApi extends ApiGroup {
         from: input.from,
         to: input.to,
         credentialId: input.credentialId,
+        environment: input.environment,
         category: input.category,
         method: input.method,
         status: input.status,
@@ -1075,6 +1110,7 @@ export class ConsoleApi extends ApiGroup {
     from?: string;
     to?: string;
     credentialId?: string;
+    environment?: 'LIVE' | 'SANDBOX';
     category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
     method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -1087,6 +1123,7 @@ export class ConsoleApi extends ApiGroup {
         from: input.from,
         to: input.to,
         credentialId: input.credentialId,
+        environment: input.environment,
         category: input.category,
         method: input.method,
         status: input.status,
@@ -1101,6 +1138,7 @@ export class ConsoleApi extends ApiGroup {
     from?: string;
     to?: string;
     credentialId?: string;
+    environment?: 'LIVE' | 'SANDBOX';
     category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
     method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -1114,6 +1152,7 @@ export class ConsoleApi extends ApiGroup {
         from: input.from,
         to: input.to,
         credentialId: input.credentialId,
+        environment: input.environment,
         category: input.category,
         method: input.method,
         status: input.status,
@@ -1127,6 +1166,7 @@ export class ConsoleApi extends ApiGroup {
     from?: string;
     to?: string;
     credentialId?: string;
+    environment?: 'LIVE' | 'SANDBOX';
     category?: 'credits' | 'organizations' | 'other' | 'refund-policy' | 'vouchers' | 'webhooks';
     method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
@@ -1139,6 +1179,7 @@ export class ConsoleApi extends ApiGroup {
         from: input.from,
         to: input.to,
         credentialId: input.credentialId,
+        environment: input.environment,
         category: input.category,
         method: input.method,
         status: input.status,
@@ -1150,6 +1191,7 @@ export class ConsoleApi extends ApiGroup {
   tail(input: {
     organizationId: string;
     cursor?: string;
+    environment?: 'LIVE' | 'SANDBOX';
     method?: string;
     status?: string | '2xx' | '3xx' | '4xx' | '5xx' | 'failed' | 'succeeded';
     credentialId?: string;
@@ -1161,6 +1203,7 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/request-logs/tail`,
       params: {
         cursor: input.cursor,
+        environment: input.environment,
         method: input.method,
         status: input.status,
         credentialId: input.credentialId,

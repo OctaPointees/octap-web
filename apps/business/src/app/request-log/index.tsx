@@ -5,6 +5,7 @@ import { Button } from '@octap/shared/components';
 import {
   hasRequestFilters,
   NO_REQUEST_FILTERS,
+  useOpenedCall,
   useRequestLogSummary,
   type RequestLogFilters,
 } from '@octap/shared/request-log';
@@ -35,7 +36,8 @@ export default function RequestLogPage() {
     () => ({ value: '24h', period: periodOf('24h') }),
   );
   const [filters, setFilters] = useState<RequestLogFilters>(NO_REQUEST_FILTERS);
-  const [opened, setOpened] = useState<string | null>(null);
+  // In the link, so an audit entry can open its call here.
+  const { opened, open: setOpened, close } = useOpenedCall();
   const scope = { period: choice.period, filters };
   const summary = useRequestLogSummary(source, scope);
   const pick = (value: PeriodValue) => setChoice({ value, period: periodOf(value) });
@@ -115,7 +117,7 @@ export default function RequestLogPage() {
         </div>
       )}
 
-      <CallPanel source={source} requestId={opened} onClose={() => setOpened(null)} />
+      <CallPanel source={source} requestId={opened} onClose={close} />
     </>
   );
 }
