@@ -1,6 +1,18 @@
 import type { AssistantConfirmation, ChainState, ConfirmationState } from './conversation';
 
 /**
+ * How the request proves who is signed in (OCT-432), as `consoleCredentials` in
+ * `@octap/shared/authentication` does: the Google token as a bearer where one is held, else Core's
+ * session cookie with the console header. Inlined so this file keeps only type imports.
+ */
+const consoleCredentials = (
+  token: string | null,
+): { credentials: RequestCredentials; headers: Record<string, string> } =>
+  token
+    ? { credentials: 'same-origin', headers: { Authorization: `Bearer ${token}` } }
+    : { credentials: 'include', headers: { 'X-OctaP-Console': '1' } };
+
+/**
  * Confirming a change the assistant prepared (OCT-422). Plain functions with type-only imports, so
  * `node --test` can check them.
  *
@@ -138,11 +150,12 @@ export async function confirmChange({
   try {
     response = await fetch(`${apiBaseUrl}${card.path}`, {
       method: card.method,
+      credentials: consoleCredentials(token).credentials,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
         [CONFIRMATION_HEADER]: card.confirmationId,
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...consoleCredentials(token).headers,
       },
       body: JSON.stringify(card.body),
       signal,

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { stubUnmockedCore } from './core';
+import { stubUnmockedCore, mockMe } from './core';
 
 /**
  * OCT-410: an Owner sets up levels from a template with a preview first, and changes a customer's
@@ -111,7 +111,7 @@ async function open(
     }),
   );
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: identity }));
+  await mockMe(page, identity);
   await page.route('**/notifications/summary', (route) =>
     route.fulfill({ json: { unread: 0, openItems: { total: 0, byKind: {} } } }),
   );

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { mockMe } from './core';
 
 /**
  * OCT-304: importing vouchers as one draft batch, against a stand-in for Core's console batch
@@ -182,7 +183,7 @@ async function openVouchers(
     route.fulfill({ json: { unread: 0, openItems: { total: 0, byKind: {} } } }),
   );
   await page.route('**/sign-in-origins', (route) => route.fulfill({ json: { origins: [] } }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: identity }));
+  await mockMe(page, identity);
   await page.route(`**/v1/console/organizations/${ORG}`, (route) =>
     route.fulfill({
       json: {

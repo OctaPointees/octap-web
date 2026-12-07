@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { mockMe } from './core';
 
 /**
  * OCT-283: the Rewards page against a stand-in for Core's console voucher routes (OCT-236), with
@@ -70,7 +71,7 @@ async function openRewards(
     }),
   );
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: identity }));
+  await mockMe(page, identity);
   await page.route('**/v1/console/organization-requests', (route) => route.fulfill({ json: [] }));
   await page.route(`**/v1/console/organizations/${ORG}`, (route) =>
     route.fulfill({

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
-import { useAuth } from '@octap/shared/authentication';
+import { consoleCredentials, useAuth } from '@octap/shared/authentication';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useNotificationLive } from '@/app/notifications/hooks/useNotificationLive';
 import { readStreamEvent, staleKeys, STREAM_CONTROL } from './events';
@@ -49,8 +49,10 @@ export function useLiveUpdates() {
   const lastEvent = useRef<{ organizationId: string; id: string }>(undefined);
 
   useEffect(() => {
+    // Signed in with Core's session cookie, or a Google token where the cookie can't reach Core.
+    if (!signedInUntil) return;
     const token = getAccessToken();
-    if (!token) return;
+    const { credentials, headers: signedIn } = consoleCredentials(token);
     const stop = new AbortController();
     let attempt = 0;
     // Set once the stream is refused for good. Showing the tab again must not claim to connect.
@@ -83,9 +85,10 @@ export function useLiveUpdates() {
       `${apiBaseUrl.replace(/\/+$/, '')}/v1/console/organizations/${encodeURIComponent(organizationId)}/events`,
       {
         signal: stop.signal,
+        credentials,
         // Lowercase, as the library names the header when it reconnects on its own.
         headers: {
-          Authorization: `Bearer ${token}`,
+          ...signedIn,
           ...(resumeFrom && { 'last-event-id': resumeFrom }),
         },
         // Closes while hidden and reopens with Last-Event-ID when the tab is shown again.

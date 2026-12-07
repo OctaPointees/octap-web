@@ -558,6 +558,10 @@ export interface ConsoleIdentityMeResponse {
   expiresAt: string;
 }
 
+export interface ConsoleIdentitySignOutResponse {
+  signedOut: boolean;
+}
+
 export interface ConsoleIssuanceBudgetReadResponse {
   organizationId: string;
   remaining: number;
