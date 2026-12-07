@@ -1,15 +1,19 @@
-You'll build a web app on OctaP with a Claude Code session doing most of the work. Two pieces work together:
+You'll build a loyalty web app on OctaP with a Claude Code session doing most of the work. It runs on your machine, but it uses a **real (LIVE) API key** and **real members**: points you earn are real, they're recorded on the chain, and they come out of your organization's budget.
 
-- **The OctaP MCP server** lets Claude read the OctaP docs, inspect your organization (keys, request logs, webhooks) and test in the sandbox, always asking you before it changes anything.
-- **The OctaP SDKs** are what your app uses: `@octap/sdk` on your server, `@octap/browser-sdk` in the browser.
+Two pieces work together:
 
-After the steps below, every new session already knows OctaP, and you only give it the product idea.
+- **The OctaP MCP server** lets Claude read the OctaP docs and inspect your organization (keys, request logs, errors, webhooks). It asks you before it changes anything.
+- **The OctaP SDKs** are what your app uses: `@octap/sdk` on your server, `@octap/browser-sdk` in the browser. Both call `https://api.octap.biz` by default.
+
+> **Live means live.** An earn adds real points to a real member's balance, and a redemption spends them. Neither can be undone from your app. Test with small amounts, and with your own account as the first member.
 
 ## 0. Before you start (once)
 
-- **Your role.** You are an Owner or a **Business Developer** of an organization whose loyalty program is set up, with at least one member to test with.
-- **A sandbox write key.** In the console, open API keys and create one with environment **SANDBOX** and scope **write**. Copy the `octap_test_…` secret straight into your app's `.env.local`. **Never paste it into the chat.**
-- **The sign-in origin.** Add your app's origin, such as `http://localhost:3002`, to the organization's sign-in origins. Without it, customer sign-in is refused with 403.
+- **Your role.** You are an **Owner** of the organization. Only an Owner can create a LIVE key. A Business Developer can build the app, but an Owner has to create the key and keep an eye on the budget.
+- **The program is live.** In the console, the dashboard's setup checklist is done: organization approved, points rules live. Without live points rules, earns are refused.
+- **There's budget.** Check **Plan & Billing** and the points budget. Every live earn uses it.
+- **A LIVE key.** Open **API keys** and create one with environment **LIVE** and scope **write**. Copy the `octap_live_…` secret straight into your app's `.env.local`. **Never paste it into the chat**, and never commit it.
+- **The sign-in origin.** Add `http://localhost:3002` (your app's local address) to the organization's **sign-in origins**. Without it, customer sign-in is refused with 403.
 
 > The assistant can't create API keys, on purpose: a key's secret never goes through the chat. Keys are made in the console only.
 
@@ -21,7 +25,7 @@ claude mcp add --transport http octap https://mcp.octap.biz/mcp
 claude
 ```
 
-In the session, run `/mcp`, choose `octap` and sign in with Google. **Allow changes** if you want Claude to use the sandbox tools.
+In the session, run `/mcp`, choose `octap` and sign in with Google. You can leave **Allow changes** off: with a live key, you make changes yourself (section 5).
 
 ## 2. Give the project a CLAUDE.md
 
@@ -30,60 +34,70 @@ This is the most useful step. Claude reads `CLAUDE.md` in every session, so you 
 ```md
 # My loyalty app on OctaP
 
-- Next.js (App Router) + TypeScript. Port 3002.
-- OctaP: server code uses `@octap/sdk` with `OCTAP_API_KEY` from `.env.local`; the browser uses
-  `@octap/browser-sdk` only (sign-in and signing). The API key never reaches the browser.
+- Next.js (App Router) + TypeScript. Runs locally on http://localhost:3002.
+- OctaP: server code uses `@octap/sdk` with `OCTAP_API_KEY` from `.env.local` (a LIVE key,
+  `octap_live_…`). The browser uses `@octap/browser-sdk` only (sign-in and signing). The key never
+  reaches the browser, the logs or the chat. Never ask me for it or print it.
+- This is live data: real members and real points. Never run an earn, redeem or any other write
+  "to test" without asking me first, and use small amounts.
 - Before writing OctaP code, read the docs with the octap MCP (`search_docs`, `read_doc`). Don't guess
   method names.
-- Develop against the SANDBOX key (`octap_test_…`). Never ask me for the key or print it.
-- Verify the customer on the server with `verifyCustomer(token)` before acting for them.
+- Verify the customer on the server with `verifyCustomer(token)` before acting for them. Never trust a
+  member ID sent by the browser.
+- Send an idempotency key with every earn and redeem, so a retry never counts twice.
 - After each feature: test it, then check `get_api_errors` / `search_request_logs` with
-  environment SANDBOX.
+  environment LIVE.
 ```
 
 ## 3. The first prompt
 
-> Use the `integrate_sdk` prompt from octap to check my setup. Then plan a small web app for my coffee shop: customers sign in with OctaP, see their points, earn points when I record a purchase on an admin page, and redeem points for a discount. Read the OctaP docs you need and show me the plan before writing code.
+> Use the `integrate_sdk` prompt from octap to check my setup. Then plan a small web app for my coffee shop that runs on localhost:3002: customers sign in with OctaP, see their points, earn points when I record a purchase on an admin page, and redeem points for a discount. It uses my LIVE key and real members. Read the OctaP docs you need and show me the plan before writing code.
 
-In Claude Code, MCP prompts are also slash commands: type `/` and pick `integrate_sdk`. Claude checks your key, program and webhook, reads the docs, then proposes the routes and files. Fix the plan before you say "go".
+In Claude Code, MCP prompts are also slash commands: type `/` and pick `integrate_sdk`. Claude checks your key, program, budget and webhook, reads the docs, then proposes the routes and files. Fix the plan before you say "go".
 
-## 4. Build one feature at a time, and test each
+## 4. Build one feature at a time, with real members
 
-| Step       | Say                                                                                          | Claude uses                                                      |
-| ---------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Sign-in    | "Add the OctaP sign-in button and show the signed-in member."                                | the docs, then `@octap/browser-sdk`                              |
-| Balance    | "Add a server route that verifies the customer and returns their balance."                   | `@octap/sdk`: `verifyCustomer`, then the balance read            |
-| Earn       | "Admin page: record a purchase and earn points." Then: "Did it work? Check the request log." | `search_request_logs` with environment SANDBOX                   |
-| Test data  | "Give member Lan a sandbox earn of 200,000 VND so I can test redeeming."                     | `sandbox_earn`, after you **confirm**                            |
-| Redeem     | "Add reserve and finalize for a discount at checkout."                                       | the SDK's redeem calls, with the customer signing in the browser |
-| Webhooks   | "Add a webhook receiver that verifies the signature. Send a test event."                     | the SDK's webhook helper, then `send_test_webhook`               |
-| Start over | "Reset the sandbox."                                                                         | `reset_sandbox`, after you confirm                               |
+Run the app with `npm run dev -- --port 3002` and open `http://localhost:3002`.
+
+| Step     | Say                                                                                          | Claude uses                                                      |
+| -------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Sign-in  | "Add the OctaP sign-in button and show the signed-in member."                                | the docs, then `@octap/browser-sdk`                              |
+| Balance  | "Add a server route that verifies the customer and returns their balance."                   | `@octap/sdk`: `verifyCustomer`, then the balance read            |
+| Earn     | "Admin page: record a purchase and earn points." Then: "Did it work? Check the request log." | `search_request_logs` with environment LIVE                      |
+| Redeem   | "Add reserve and finalize for a discount at checkout."                                       | the SDK's redeem calls, with the customer signing in the browser |
+| Webhooks | "Add a webhook receiver that verifies the signature."                                        | the SDK's webhook helper                                         |
+| History  | "Show the member's last transactions."                                                       | the transactions read, then `get_api_errors` if it fails         |
+
+**Your first real member is you.** Sign in on your own app with the OctaP button. Signing in also enrolls you in the organization. Then earn a small purchase for yourself on the admin page, and check that the balance on your page and in the console's **Members** page agree.
+
+**New members verify a phone number.** On staging, OctaP doesn't send the SMS: a System Admin reads the code on the internal OTP site (`otp.internal.octap.biz`). Ask one if you aren't one.
 
 When something fails, don't paste stack traces. Ask **"Why did my last OctaP call fail?"** and Claude reads `get_api_errors` and the docs.
 
-## 5. Habits that keep it smooth
+## 5. Habits that keep it safe
 
 - **Ask for the plan first** ("show me the plan") for anything bigger than one file.
-- **Confirmations are your safety net.** Every change the assistant makes through MCP shows "Sandbox only: …" and waits for you. Read it before you confirm.
-- **Keep live changes for yourself.** Let the assistant read and explain live data, but issue live keys, change budgets and enable webhook endpoints yourself in the console.
+- **You make the changes.** Let Claude read and explain live data through MCP. Create vouchers, change the budget and enable webhook endpoints yourself, in the console. If you did allow changes, every change still waits for your confirmation: read it before you confirm.
+- **Every earn and redeem is real.** Ask Claude to wire the button, then press it yourself, with a small amount.
+- **Keep the key on the server.** Check that it's only in `.env.local`, that `.env.local` is in `.gitignore`, and that no browser bundle or log prints it.
 - **Start every session the same way:** "Read CLAUDE.md, then run `integrate_sdk` to see where we are."
 
-## 6. What the sandbox does and doesn't do
+## 6. Webhooks while running locally
 
-Sandbox calls use real members and the real program, but write only to a separate sandbox ledger. No real balance moves, nothing reaches the chain, no budget is spent and no webhook fires. Every sandbox response carries `isSandbox: true`.
+Core sends webhook events from the internet, so it can't reach `http://localhost:3002`. To receive them on your machine, expose the receiver through a tunnel, for example `cloudflared tunnel --url http://localhost:3002`. Add the tunnel's HTTPS address plus your route as a webhook endpoint in the console. Then use **Send test event** to check that the signature verifies. A tunnel's address changes each time you start it, so update the endpoint, or turn it off when you stop.
 
-Not simulated: real signatures, budget limits, webhook events from real activity, and writes other than earn and redeem (they answer 403 `SANDBOX_NOT_SUPPORTED`). Use **Send test event** on a webhook endpoint to test your receiver.
+## 7. When you're done testing
 
-## 7. Going live
-
-1. An Owner creates a **LIVE** key in the console.
-2. Swap `OCTAP_API_KEY` in production. The code stays the same: same routes, same response shapes, without `isSandbox`.
-3. After the first real purchase, ask Claude to "check the API usage and errors with environment LIVE".
+- **Revoke the LIVE key** in the console if it was only for local testing, or keep it only in `.env.local` on your machine.
+- **Remove `http://localhost:3002`** from the sign-in origins when you no longer run the app locally.
+- **Deploying the app:** add its real origin to the sign-in origins and set `OCTAP_API_KEY` in its server environment. The code stays the same.
 
 The Thread & Co. demo store (the `octap-demo` repository) is a complete example of this setup, if you want Claude to follow its structure.
 
 ## If something is missing
 
-- **`sandbox_earn` isn't in the tool list.** Your connection doesn't allow changes, or you're not an Owner or Business Developer. Reconnect with `/mcp` and allow changes.
-- **"There is no active sandbox write key."** Create one in the console (SANDBOX, scope write).
-- **Sign-in fails with 403.** Add your app's origin to the organization's sign-in origins.
+- **Earns are refused because the program isn't live.** Finish the setup checklist on the console's dashboard. An OctaP admin reviews the points rules before they go live.
+- **Earns refused for budget.** Top up or raise the points budget in **Plan & Billing**.
+- **Sign-in fails with 403.** Add `http://localhost:3002` to the organization's sign-in origins.
+- **401 on every call.** The key in `.env.local` is wrong, revoked or not a LIVE key. Create a new one in the console.
+- **No phone code arrives.** Staging doesn't send SMS. A System Admin reads the code on `otp.internal.octap.biz`.
