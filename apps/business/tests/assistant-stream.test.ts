@@ -40,11 +40,11 @@ afterEach(() => {
 });
 
 /** Asks with fixed inputs and returns the events in order. */
-async function ask(): Promise<AssistantStreamEvent[]> {
+async function ask(token: string | null = 'id-token'): Promise<AssistantStreamEvent[]> {
   const events: AssistantStreamEvent[] = [];
   await streamAssistant({
     apiBaseUrl: 'https://core.example',
-    token: 'id-token',
+    token,
     organizationId: 'org 1',
     message: 'How many members?',
     history: [{ role: 'user', text: 'Hi' }],
@@ -68,6 +68,15 @@ describe('assistant answer stream (OCT-309)', () => {
     assert.equal(body.message, 'How many members?');
     assert.deepEqual(body.history, [{ role: 'user', text: 'Hi' }]);
     assert.equal(typeof body.timeZone, 'string');
+  });
+
+  it('without a token, sends the console session cookie and header instead (OCT-432)', async () => {
+    respondWith(streamOf(['event: done\ndata: {"type":"done","reason":"complete"}\n\n']));
+    await ask(null);
+    const headers = request?.init.headers as Record<string, string>;
+    assert.equal(headers.Authorization, undefined);
+    assert.equal(headers['X-OctaP-Console'], '1');
+    assert.equal(request?.init.credentials, 'include');
   });
 
   it('reads events split across chunks, skips keep-alive comments and bad events', async () => {

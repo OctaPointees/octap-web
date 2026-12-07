@@ -1503,6 +1503,13 @@ export class ConsoleApi extends ApiGroup {
       data: input,
     });
   }
+  /** Sends a POST request to /v1/console/auth/sign-out. */
+  signOutIdentity(): Promise<OctapResponse<OpenApi.ConsoleIdentitySignOutResponse>> {
+    return this.request<OpenApi.ConsoleIdentitySignOutResponse>({
+      method: 'post',
+      url: `/v1/console/auth/sign-out`,
+    });
+  }
   /** Sends a GET request to /v1/console/me. */
   me(): Promise<OctapResponse<OpenApi.ConsoleIdentityMeResponse>> {
     return this.request<OpenApi.ConsoleIdentityMeResponse>({

@@ -213,6 +213,16 @@ describe('confirmChange (OCT-422)', () => {
     assert.equal(headers.Authorization, 'Bearer google-token');
   });
 
+  it('without a token, confirms with the console session cookie and header (OCT-432)', async () => {
+    const calls = respond(201, { id: 'v-new' });
+    await confirmChange({ apiBaseUrl: 'https://api.test', token: null, card: CARD });
+    const headers = calls[0].init.headers as Record<string, string>;
+    assert.equal(headers.Authorization, undefined);
+    assert.equal(headers['X-OctaP-Console'], '1');
+    assert.equal(headers[CONFIRMATION_HEADER], 'conf-1');
+    assert.equal(calls[0].init.credentials, 'include');
+  });
+
   it("shows Core's reason when it refuses, and expires a used or stale confirmation", async () => {
     respond(403, { message: 'Only an Owner can approve this voucher' });
     assert.deepEqual(await confirmChange({ apiBaseUrl: '', token: 't', card: CARD }), {

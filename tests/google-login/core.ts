@@ -27,3 +27,21 @@ export async function startOnMenu(page: Page, focus: Focus) {
     }
   }, focus);
 }
+
+/** The console session cookie Core sets at sign-in (OCT-432). */
+export const SESSION_COOKIE = 'octap_console_session';
+
+/**
+ * Answers `/v1/console/me` with `identity` only for a signed-in request: a bearer token, or the
+ * session cookie. Anything else is a 401, as from Core, so a page load without a session shows the
+ * sign-in form.
+ */
+export async function mockMe(page: Page, identity: unknown | (() => unknown)) {
+  await page.route('**/v1/console/me', async (route) => {
+    const headers = await route.request().allHeaders();
+    const signedIn =
+      !!headers.authorization || (headers.cookie ?? '').includes(`${SESSION_COOKIE}=`);
+    if (!signedIn) return route.fulfill({ status: 401, json: { message: 'Sign in first' } });
+    return route.fulfill({ json: typeof identity === 'function' ? identity() : identity });
+  });
+}

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createCoreClient, type ConsoleIdentity } from '../lib/core';
 import { createTokenHolder } from '../lib/token';
-import { disableGoogleAutoSelect, silentGoogleSignIn } from '../lib/google';
+import { disableGoogleAutoSelect } from '../lib/google';
 import { fetchIdentity } from '../lib/identity';
-import { resumeFlag } from '../lib/resume';
+import { endSession, readSession, tokenExpiresAt } from '../lib/session';
 import { AuthContext, type AuthSession, type Portal } from './AuthContext';
 
 export interface AuthProviderProps {
@@ -18,7 +18,14 @@ export interface AuthProviderProps {
   children: ReactNode;
 }
 
-/** Holds the signed-in identity and its Google ID token for everything below it. */
+/**
+ * Holds the signed-in identity for everything below it (OCT-432).
+ *
+ * Signing in with Google also starts a console session in Core, kept in an `HttpOnly` cookie no
+ * script can read. On load, the provider asks Core for that session first, so a reload or a new tab
+ * stays signed in without Google. Where the cookie can't reach Core (a `*.pages.dev` preview is
+ * another site), the Google ID token is kept in memory instead, as before, until it expires.
+ */
 export function AuthProvider({
   portal,
   clientId,
@@ -26,28 +33,35 @@ export function AuthProvider({
   onSessionEnd,
   children,
 }: AuthProviderProps) {
-  // The Google ID token, in memory only. Created once; the SDK client reads it per request.
+  // The Google ID token, in memory only and only while the session cookie doesn't work here.
   const [token] = useState(createTokenHolder);
   const [identity, setIdentity] = useState<ConsoleIdentity>();
   const [error, setError] = useState('');
-  const [resuming, setResuming] = useState(() => !!clientId && resumeFlag.get(portal));
-  const resumeAttempt = useRef<ReturnType<typeof silentGoogleSignIn>>(undefined);
+  // Checking Core for a session on load. Without Google sign-in configured there is nothing to check.
+  const [resuming, setResuming] = useState(() => !!clientId);
+  const check = useRef<AbortController>(undefined);
+  const signedIn = useRef(false);
   const sessionEnd = useRef(onSessionEnd);
   useEffect(() => {
     sessionEnd.current = onSessionEnd;
   });
 
-  // Ends the session without asking: the token expired, or Core stopped accepting it.
-  const expire = useCallback(() => {
-    if (!token.get()) return;
-    token.clear();
-    setIdentity(undefined);
-    setError('Your Google sign-in has expired. Sign in again.');
-    sessionEnd.current?.('expired');
-  }, [token]);
+  const show = useCallback((next: ConsoleIdentity | undefined) => {
+    signedIn.current = !!next;
+    setIdentity(next);
+  }, []);
 
-  // One client for the whole session. It reads the token for every request, so it never needs
-  // rebuilding when the user signs in or out.
+  // Ends the session without asking: it expired, or Core stopped accepting it.
+  const expire = useCallback(() => {
+    if (!signedIn.current) return;
+    token.clear();
+    show(undefined);
+    setError('Your session has ended. Sign in again.');
+    sessionEnd.current?.('expired');
+  }, [token, show]);
+
+  // One client for the whole session. It reads the token for every request, and sends the session
+  // cookie when there is none, so it never needs rebuilding when the user signs in or out.
   const api = useMemo(
     () =>
       createCoreClient({
@@ -62,59 +76,67 @@ export function AuthProvider({
   const signIn = useCallback(
     (next: ConsoleIdentity, credential: string) => {
       token.set(credential);
-      resumeFlag.set(portal);
-      setIdentity(next);
+      show(next);
       setError('');
+      // Core set the session cookie with that sign-in. Once it's confirmed to reach Core from this
+      // page, the Google token isn't needed any more: drop it, so nothing outlives the cookie.
+      void readSession(apiBaseUrl).then((session) => {
+        if (!session || session.user.id !== next.user.id || token.get() !== credential) return;
+        token.clear();
+        show(session);
+      });
     },
-    [portal, token],
+    [apiBaseUrl, token, show],
   );
 
   const signOut = useCallback(() => {
-    resumeFlag.clear(portal);
+    void endSession(apiBaseUrl);
     disableGoogleAutoSelect();
     token.clear();
-    setIdentity(undefined);
+    show(undefined);
     setError('');
     sessionEnd.current?.('sign-out');
-  }, [portal, token]);
+  }, [apiBaseUrl, token, show]);
 
   const refresh = useCallback(async () => {
     const next = await fetchIdentity(api);
-    setIdentity(next);
+    show(next);
     return next;
-  }, [api]);
+  }, [api, show]);
 
-  // On load after an earlier sign-in, ask Google for a fresh token instead of the login form.
-  // The attempt lives in a ref so StrictMode's double effect does not prompt Google twice.
+  // On load, Core's session (if any) signs the user back in. Not Google: no prompt, no wait.
   useEffect(() => {
     if (!resuming) return;
-    let active = true;
-    resumeAttempt.current ??= silentGoogleSignIn({ clientId, api });
-    void resumeAttempt.current.result.then((result) => {
-      if (!active) return;
-      resumeAttempt.current = undefined;
-      if (result) {
-        token.set(result.credential);
-        setIdentity(result.identity);
-      } else resumeFlag.clear(portal);
+    const attempt = new AbortController();
+    check.current = attempt;
+    void readSession(apiBaseUrl, attempt.signal).then((session) => {
+      if (attempt.signal.aborted) return;
+      if (session) show(session);
       setResuming(false);
     });
-    return () => {
-      active = false;
-    };
-  }, [resuming, clientId, api, portal, token]);
+    return () => attempt.abort();
+  }, [resuming, apiBaseUrl, show]);
 
-  const cancelResume = useCallback(() => resumeAttempt.current?.cancel(), []);
+  const cancelResume = useCallback(() => {
+    check.current?.abort();
+    setResuming(false);
+  }, []);
 
-  // Google ID tokens are short-lived: sign out when Core says this one expires.
+  // A Google token ends at its own expiry. A session ends after a quiet spell, which any request
+  // renews: when the last known end comes, ask Core whether it is still open.
   useEffect(() => {
     if (!identity) return;
+    const credential = token.get();
+    const end = (credential && tokenExpiresAt(credential)) || Date.parse(identity.expiresAt);
     const timer = window.setTimeout(
-      expire,
-      Math.max(0, Date.parse(identity.expiresAt) - Date.now()),
+      () => {
+        if (token.get()) return expire();
+        void readSession(apiBaseUrl).then((session) => (session ? show(session) : expire()));
+      },
+      Math.max(0, end - Date.now()),
     );
     return () => window.clearTimeout(timer);
-  }, [identity, expire]);
+  }, [identity, token, apiBaseUrl, expire, show]);
 
   const value = useMemo<AuthSession>(
     () => ({

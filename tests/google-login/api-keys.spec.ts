@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
-import { stubUnmockedCore, startOnMenu } from './core';
+import { stubUnmockedCore, startOnMenu, mockMe } from './core';
 
 /** The API keys page against a stand-in for Core's console credential routes. */
 
@@ -59,7 +59,7 @@ async function openApiKeys(
     }),
   );
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: identity }));
+  await mockMe(page, identity);
   await page.route('**/v1/console/organization-requests', (route) => route.fulfill({ json: [] }));
   await page.route(`**/v1/console/organizations/${ORG}`, (route) =>
     route.fulfill({

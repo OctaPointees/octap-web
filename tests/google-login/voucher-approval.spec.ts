@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { mockMe } from './core';
 
 /**
  * OCT-337: the approval setting can change under someone who has the page open. A Developer's
@@ -83,7 +84,7 @@ async function signIn(page: Page, persona: 'BUSINESS_OWNER' | 'BUSINESS_DEVELOPE
     route.fulfill({ json: { unread: 0, openItems: { total: 0, byKind: {} } } }),
   );
   await page.route('**/sign-in-origins', (route) => route.fulfill({ json: { origins: [] } }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: identity }));
+  await mockMe(page, identity);
   await page.route(`**/v1/console/organizations/${ORG}`, (route) =>
     route.fulfill({
       json: {

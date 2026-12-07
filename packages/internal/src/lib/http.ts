@@ -16,6 +16,8 @@ export interface RequestConfig {
 }
 
 const REQUEST_TIMEOUT_MS = 30_000;
+/** Core refuses a request its console session cookie authenticates without this header. */
+export const CONSOLE_REQUEST_HEADER = 'X-OctaP-Console';
 
 /** Shared `fetch` transport and response normalization. */
 export class HttpClient {
@@ -25,7 +27,7 @@ export class HttpClient {
     apiBaseUrl: string,
     /** Returns the current bearer token, or `null` when signed out. */
     private readonly getAccessToken: () => string | null,
-    /** Called when Core rejects a request that carried a token. */
+    /** Called when Core answers 401: the credential, token or session, no longer works. */
     private readonly onUnauthorized?: () => void,
   ) {
     this.baseUrl = apiBaseUrl.replace(/\/+$/, '');
@@ -40,11 +42,17 @@ export class HttpClient {
         method: config.method.toUpperCase(),
         cache: 'no-store',
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+        // With a token, the bearer header proves who is signed in. Without one, the console session
+        // cookie Core set at sign-in does (OCT-432): sent to Core's origin with the console header,
+        // which Core requires of every cookie request.
+        credentials: token !== null ? 'same-origin' : 'include',
         headers: {
           Accept: 'application/json',
           ...(config.data !== undefined ? { 'Content-Type': 'application/json' } : {}),
           ...config.headers,
-          ...(token !== null ? { Authorization: `Bearer ${token}` } : {}),
+          ...(token !== null
+            ? { Authorization: `Bearer ${token}` }
+            : { [CONSOLE_REQUEST_HEADER]: '1' }),
         },
         ...(config.data !== undefined ? { body: JSON.stringify(config.data) } : {}),
       });
@@ -58,7 +66,8 @@ export class HttpClient {
       };
     }
 
-    if (response.status === 401 && token !== null) {
+    // Signed out: the token expired, or the session ended or was signed out in another tab.
+    if (response.status === 401) {
       try {
         this.onUnauthorized?.();
       } catch {

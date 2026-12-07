@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { mockMe } from './core';
 
 const identity = {
   user: {
@@ -117,6 +118,7 @@ test('multiple organizations require a selection and refresh removes revoked acc
     }),
   );
   await page.route('**/v1/console/me', (route) => {
+    if (!route.request().headers().authorization) return route.fulfill({ status: 401, json: {} });
     expect(route.request().headers().authorization).toMatch(/^Bearer header\./);
     return route.fulfill({ json: identity });
   });
@@ -183,7 +185,7 @@ test('new users submit organization requests through Core and see pending approv
   await google(page);
   let applications: unknown[] = [];
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: identity }));
+  await mockMe(page, identity);
   await page.route('**/v1/console/organization-requests', (route) => {
     expect(route.request().headers().authorization).toMatch(/^Bearer header\./);
     if (route.request().method() === 'POST') {
@@ -222,7 +224,7 @@ test('an owner reaches settings and team while invitation links contain a one-ti
     ],
   };
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: owner }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: owner }));
+  await mockMe(page, owner);
   await page.route('**/v1/console/organizations/owner', (route) =>
     route.fulfill({
       json: {
@@ -310,21 +312,23 @@ test('invited Google user accepts and enters the Developer portal', async ({ pag
   let accepted = false;
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
   await page.route('**/v1/console/me', (route) =>
-    route.fulfill({
-      json: accepted
-        ? {
-            ...identity,
-            organizations: [
-              {
-                organizationId: 'developer',
-                name: 'Developer business',
-                slug: 'developer',
-                persona: 'BUSINESS_DEVELOPER',
-              },
-            ],
-          }
-        : identity,
-    }),
+    !route.request().headers().authorization
+      ? route.fulfill({ status: 401, json: {} })
+      : route.fulfill({
+          json: accepted
+            ? {
+                ...identity,
+                organizations: [
+                  {
+                    organizationId: 'developer',
+                    name: 'Developer business',
+                    slug: 'developer',
+                    persona: 'BUSINESS_DEVELOPER',
+                  },
+                ],
+              }
+            : identity,
+        }),
   );
   await page.route(`**/v1/console/invitations/${'b'.repeat(64)}/accept`, (route) => {
     accepted = true;
@@ -345,7 +349,7 @@ test('platform admin approves an organization through Core', async ({ page }) =>
   const admin = { ...identity, user: { ...identity.user, systemRole: 'SYSTEM_ADMIN' } };
   let approved = false;
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: admin }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: admin }));
+  await mockMe(page, admin);
   await page.route('**/v1/platform/organization-requests', (route) =>
     route.fulfill({
       json: [
@@ -433,7 +437,7 @@ test('organization setup offers both types and company registration is required 
 }) => {
   await google(page);
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: identity }));
+  await mockMe(page, identity);
   let requests = 0;
   await page.route('**/v1/console/organization-requests', (route) => {
     if (route.request().method() === 'POST') {
@@ -480,7 +484,7 @@ test('individual setup masks CCCD during review and can go back without losing d
 }) => {
   await google(page);
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: identity }));
+  await mockMe(page, identity);
   await page.route('**/v1/console/organization-requests', (route) => {
     if (route.request().method() === 'POST') {
       expect(route.request().postDataJSON()).toMatchObject({
@@ -525,7 +529,7 @@ test('an Owner updates a saved CCCD without receiving its old plaintext', async 
   };
   let last4 = '0001';
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: owner }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: owner }));
+  await mockMe(page, owner);
   await page.route('**/v1/console/organizations/owner', (route) =>
     route.fulfill({
       json: {
@@ -567,7 +571,7 @@ test('real Owner routes keep the shell mounted and report unconnected modules', 
     ],
   };
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: owner }));
-  await page.route('**/v1/console/me', (route) => route.fulfill({ json: owner }));
+  await mockMe(page, owner);
   await page.route('**/v1/console/organizations/owner', (route) =>
     route.fulfill({
       json: {
@@ -615,7 +619,7 @@ test('real Owner routes keep the shell mounted and report unconnected modules', 
   await expect(page.getByText('404', { exact: true })).toBeVisible();
 });
 
-test('expired Google credentials explain the return to login', async ({ page }) => {
+test('an ended sign-in explains the return to login', async ({ page }) => {
   await page.clock.install();
   await google(page);
   const shortIdentity = { ...identity, expiresAt: new Date(Date.now() + 60_000).toISOString() };
@@ -625,9 +629,7 @@ test('expired Google credentials explain the return to login', async ({ page }) 
   await expect(page).toHaveURL(/onboarding/);
   await page.clock.fastForward(61_000);
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
-  await expect(page.getByRole('alert')).toContainText(
-    'Your Google sign-in has expired. Sign in again.',
-  );
+  await expect(page.getByRole('alert')).toContainText('Your session has ended. Sign in again.');
 });
 
 for (const persona of ['BUSINESS_OWNER', 'BUSINESS_DEVELOPER']) {
@@ -638,7 +640,7 @@ for (const persona of ['BUSINESS_OWNER', 'BUSINESS_DEVELOPER']) {
       organizations: [{ organizationId: 'tenant', name: 'Tenant', slug: 'tenant', persona }],
     };
     await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: account }));
-    await page.route('**/v1/console/me', (route) => route.fulfill({ json: account }));
+    await mockMe(page, account);
     await page.route('**/v1/console/organizations/tenant', (route) =>
       route.fulfill({
         json: { id: 'tenant', name: 'Tenant', slug: 'tenant', status: 'ACTIVE', persona },

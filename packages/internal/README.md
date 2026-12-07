@@ -45,7 +45,8 @@ Every method returns `{ data, error }`. On success `data` is the response body a
 The SDK has no sign-in or session of its own. The app's auth (`AuthProvider` in `@octap/shared`) owns the Google ID token, keeps it in memory, and handles sign-in, resume after reload, and sign-out. The client only:
 
 - calls `getAccessToken()` before every request and sends the result as a bearer token (nothing when it returns `null`);
-- calls `onUnauthorized()` when Core answers 401 to a request that carried a token, so the app can sign out. A 401 to a request without a token doesn't trigger it.
+- sends Core's console session cookie (`credentials: 'include'`) with the `X-OctaP-Console` header when `getAccessToken()` returns `null`, and only the bearer token otherwise (OCT-432);
+- calls `onUnauthorized()` when Core answers 401, so the app can sign out. The app ignores it when nobody is signed in.
 
 The sign-in routes themselves (`client.console.login()`, `client.console.me()`) are plain endpoint methods like any other.
 ## Development

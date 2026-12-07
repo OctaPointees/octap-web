@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { useAuth } from '../hooks/useAuth';
 
 /**
- * The default screen while a reload signs the returning user in again. Google can take up to the
- * full timeout to answer, so the user can give up and use the sign-in form instead.
+ * The default screen while a page load asks Core whether the user's session is still open. It
+ * usually takes a moment; the user can still go to the sign-in form instead.
  */
 export function RestoringSession() {
   const { cancelResume } = useAuth();

@@ -2,6 +2,18 @@ import type { OpenPage } from '../domain/openPage';
 import type { AssistantTurn } from './conversation';
 
 /**
+ * How the request proves who is signed in (OCT-432), as `consoleCredentials` in
+ * `@octap/shared/authentication` does: the Google token as a bearer where one is held, else Core's
+ * session cookie with the console header. Inlined so this file keeps only type imports.
+ */
+const consoleCredentials = (
+  token: string | null,
+): { credentials: RequestCredentials; headers: Record<string, string> } =>
+  token
+    ? { credentials: 'same-origin', headers: { Authorization: `Bearer ${token}` } }
+    : { credentials: 'include', headers: { 'X-OctaP-Console': '1' } };
+
+/**
  * The answer stream's events, copied from Core's `@octap/contracts` (`assistant.ts`), which isn't
  * in the OpenAPI spec. Keep in step with it. The stream always ends with `done` or `error`.
  */
@@ -109,10 +121,11 @@ export async function streamAssistant({
     `${apiBaseUrl}/v1/console/organizations/${encodeURIComponent(organizationId)}/assistant/messages`,
     {
       method: 'POST',
+      credentials: consoleCredentials(token).credentials,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'text/event-stream',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...consoleCredentials(token).headers,
       },
       // The user's time zone, so the assistant knows what 'today' and 'last week' mean for them.
       body: JSON.stringify({ message, history, chatId, page, timeZone: browserTimeZone() }),

@@ -1,7 +1,3 @@
-import type { OctapClient } from '@octap/internal-sdk';
-import type { ConsoleIdentity } from './core';
-import { verifyGoogleCredential } from './identity';
-
 /** What Google reports about a prompt. Under FedCM only some of these methods exist. */
 interface PromptMoment {
   getMomentType?(): string;
@@ -79,95 +75,6 @@ export function assertLoginNonce(jwt: string, expected: string): void {
     /* Report the same failure for malformed or mismatching responses. */
   }
   throw new Error('Google login response did not match this sign-in attempt. Please retry.');
-}
-
-export interface SignInResult {
-  identity: ConsoleIdentity;
-  credential: string;
-}
-
-/**
- * Asks Google for a fresh ID token without a click (automatic sign-in for a returning user),
- * then verifies it with Core like a button sign-in. Resolves `null` when Google cannot sign
- * the user in silently: no Google session, a recent sign-out, a dismissed prompt, a timeout,
- * or `cancel()`. Nothing is read from or written to browser storage.
- */
-export function silentGoogleSignIn({
-  clientId,
-  api,
-  timeoutMs = 30_000,
-}: {
-  clientId: string;
-  /** Verifies the token with Core. */
-  api: OctapClient;
-  timeoutMs?: number;
-}): { result: Promise<SignInResult | null>; cancel: () => void } {
-  const abort = new AbortController();
-  let finish: (value: SignInResult | null, reason?: string) => void = () => {};
-  let sdk: GoogleIdentity | undefined;
-  let verifying = false;
-  const result = new Promise<SignInResult | null>((resolve) => {
-    const timer = window.setTimeout(
-      () => cancel(`no answer from Google in ${timeoutMs} ms`),
-      timeoutMs,
-    );
-    finish = (value, reason) => {
-      window.clearTimeout(timer);
-      finish = () => {};
-      // Google's own [GSI_LOGGER] lines in the console usually say more.
-      if (!value) console.warn(`[OctaP] Automatic Google sign-in did not complete: ${reason}`);
-      resolve(value);
-    };
-  });
-  const cancel = (reason = 'cancelled') => {
-    abort.abort();
-    sdk?.cancel?.();
-    finish(null, reason);
-  };
-  const nonce = newLoginNonce();
-  void loadGoogleIdentity()
-    .then((loaded) => {
-      if (abort.signal.aborted) return;
-      sdk = loaded;
-      if (!loaded.prompt) return finish(null, 'this Google script has no prompt()');
-      loaded.initialize({
-        client_id: clientId,
-        nonce,
-        auto_select: true,
-        use_fedcm_for_prompt: true,
-        cancel_on_tap_outside: false,
-        callback: (response) => {
-          if (abort.signal.aborted || verifying) return;
-          verifying = true;
-          void (async () => {
-            try {
-              assertLoginNonce(response.credential, nonce);
-              const identity = await verifyGoogleCredential(api, response.credential);
-              finish({ identity, credential: response.credential });
-            } catch (cause) {
-              finish(
-                null,
-                `Core rejected the token: ${cause instanceof Error ? cause.message : cause}`,
-              );
-            }
-          })();
-        },
-      });
-      loaded.prompt((moment) => {
-        if (verifying) return;
-        if (moment.isNotDisplayed?.())
-          finish(null, `prompt not displayed (${moment.getNotDisplayedReason?.()})`);
-        else if (moment.isSkippedMoment?.())
-          finish(null, `prompt skipped (${moment.getSkippedReason?.()})`);
-        else if (
-          moment.isDismissedMoment?.() &&
-          moment.getDismissedReason?.() !== 'credential_returned'
-        )
-          finish(null, `prompt dismissed (${moment.getDismissedReason?.()})`);
-      });
-    })
-    .catch((cause) => finish(null, `Google script failed to load: ${cause}`));
-  return { result, cancel: () => cancel() };
 }
 
 /** After an explicit sign-out, stops Google from signing the user straight back in. */
