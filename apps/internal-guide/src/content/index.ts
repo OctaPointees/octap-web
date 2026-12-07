@@ -31,7 +31,7 @@ export const CATEGORIES: GuideCategory[] = [
         slug: 'build-with-claude-and-mcp',
         title: 'Build a web app on OctaP with Claude and MCP',
         summary:
-          'Connect a Claude Code session to the OctaP MCP server, then build and test a loyalty web app in the sandbox.',
+          'Connect a Claude Code session to the OctaP MCP server, then build a loyalty web app that runs locally with a live API key and real members.',
         body: buildWithClaude,
       },
     ],
