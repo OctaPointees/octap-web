@@ -1,4 +1,5 @@
 import buildWithClaude from './developers/build-with-claude-and-mcp.md?raw';
+import connectToStagingDatabase from './team/connect-to-the-staging-database.md?raw';
 
 export interface GuidePage {
   /** The page's address: `#/<category>/<slug>`. */
@@ -33,6 +34,20 @@ export const CATEGORIES: GuideCategory[] = [
         summary:
           'Connect a Claude Code session to the OctaP MCP server, then build a loyalty web app that runs locally with a live API key and real members.',
         body: buildWithClaude,
+      },
+    ],
+  },
+  {
+    id: 'team',
+    title: 'Team',
+    audience: 'For the OctaP team',
+    pages: [
+      {
+        slug: 'connect-to-the-staging-database',
+        title: 'Connect to the staging database without exposing it to the internet',
+        summary:
+          'Open the staging Postgres in DBeaver or pgAdmin from your laptop through an SSM tunnel: no public address, no open port, no SSH key.',
+        body: connectToStagingDatabase,
       },
     ],
   },
