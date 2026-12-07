@@ -498,7 +498,7 @@ export function RewardPanel({
                 <Input
                   label="Days after claiming"
                   inputMode="numeric"
-                  hint={`1 to ${MAX_VALID_FOR_DAYS}. Never later than the closing day.`}
+                  hint={`1 to ${MAX_VALID_FOR_DAYS}.`}
                   className="sm:max-w-xs"
                   {...input('validForDays')}
                 />
