@@ -10,7 +10,7 @@ import { useRef, useState } from 'react';
 import { useAuth } from '@octap/shared/authentication';
 
 const NAV_CLSS = {
-  nav: 'btn btn-block btn-soft text-right h-full overflow-hidden py-1 gap-4 group-hover:translate-y-0 transition-all',
+  nav: 'btn btn-block btn-soft text-right h-full overflow-hidden px-3 2xl:px-4 py-1 gap-2 2xl:gap-4 group-hover:translate-y-0 transition-all',
 };
 
 export type NavOption = {
@@ -42,7 +42,7 @@ export function TopBarNavigation(props: Props) {
           const Icon = opt.icon ?? Square;
 
           return (
-            <NavLink key={opt.path} to={opt.path} className="flex-1 h-full max-w-60">
+            <NavLink key={opt.path} to={opt.path} className="flex-auto min-w-0 h-full max-w-60">
               {({ isActive }) => (
                 <span
                   className={cn(NAV_CLSS.nav, {
@@ -50,7 +50,7 @@ export function TopBarNavigation(props: Props) {
                   })}
                 >
                   <span className="relative inline-flex">
-                    <Icon size="2em" weight={isActive ? 'fill' : 'bold'} />
+                    <Icon className="size-6 2xl:size-8" weight={isActive ? 'fill' : 'bold'} />
                     {opt.dot && (
                       <span
                         aria-hidden
@@ -58,9 +58,9 @@ export function TopBarNavigation(props: Props) {
                       />
                     )}
                   </span>
-                  <span className="flex-1">{opt.label}</span>
+                  <span className="flex-1 min-w-0 truncate">{opt.label}</span>
                   {!!opt.badge && (
-                    <span className="badge badge-error badge-sm">
+                    <span className="badge badge-error badge-sm shrink-0">
                       {opt.badge > 99 ? '99+' : opt.badge}
                     </span>
                   )}

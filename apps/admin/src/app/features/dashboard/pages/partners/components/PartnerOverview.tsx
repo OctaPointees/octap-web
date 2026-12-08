@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { useState } from 'react';
 import { ClockCounterClockwise } from 'phosphor-react';
 import type { PlatformOrganizationsDetailResponse } from '@octap/internal-sdk';
@@ -64,11 +65,19 @@ function LicenseCard({ organizationId }: { organizationId: string }) {
           : license.data && 'No license: the organization is never limited until it has one.'
       }
       aside={
-        <Button className="btn-ghost btn-sm" onClick={() => setShowHistory(true)}>
-          <ClockCounterClockwise size={16} aria-hidden className="mr-1" />
-          History
-          <span className="badge badge-ghost badge-xs ml-1">Logged</span>
-        </Button>
+        <span className="flex gap-1">
+          <Link
+            className="btn btn-ghost btn-sm"
+            to={`/billing/licenses/${encodeURIComponent(organizationId)}`}
+          >
+            Open in Billing
+          </Link>
+          <Button className="btn-ghost btn-sm" onClick={() => setShowHistory(true)}>
+            <ClockCounterClockwise size={16} aria-hidden className="mr-1" />
+            History
+            <span className="badge badge-ghost badge-xs ml-1">Logged</span>
+          </Button>
+        </span>
       }
     >
       {license.error ? (
