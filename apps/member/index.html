@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="octap-light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <script>
+      // The saved theme (see useTheme in @octap/shared), else the device's own preference. Runs
+      // before the page paints, so a dark page never flashes light.
+      try {
+        const saved = localStorage.getItem('octap.theme');
+        if (
+          saved === 'octap-dark' ||
+          (saved === null && matchMedia('(prefers-color-scheme: dark)').matches)
+        )
+          document.documentElement.dataset.theme = 'octap-dark';
+      } catch {}
+    </script>
+    <title>OctaP</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
