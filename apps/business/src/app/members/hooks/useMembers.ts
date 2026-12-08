@@ -6,7 +6,9 @@ import type {
 } from '@octap/internal-sdk';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
+import { maskPhone } from '@octap/shared/utils';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { memberPath } from '@/app/organization/utils';
 
 export type MemberRow = MembersListResponse['items'][number];
 export type Member = MembersDetailResponse;
@@ -55,6 +57,36 @@ export function useMemberList(filters: MemberFilters, cursor: string) {
         }),
       ),
     placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * Members whose name, email or phone matches, for the top bar's search: at most 5, from two
+ * characters on. Each opens the member's panel.
+ */
+export function useMemberSearch(q: string) {
+  const { api } = useAuth();
+  const { organizationId, slug } = useOrganization();
+  const query = q.trim();
+  return useQuery({
+    queryKey: memberKeys.list(
+      organizationId,
+      { q: query, externalMemberId: '', levelId: '' },
+      'search',
+    ),
+    enabled: query.length >= 2,
+    queryFn: async () => {
+      const page = await unwrap(api.console.listMembers({ organizationId, limit: 5, q: query }));
+      return page.items.map((member) => ({
+        id: member.id,
+        title: member.displayName ?? member.email ?? maskPhone(member.phoneNumber) ?? member.id,
+        subtitle:
+          (member.displayName && (member.email ?? maskPhone(member.phoneNumber))) || undefined,
+        type: 'Member',
+        to: memberPath(slug, member.id),
+      }));
+    },
+    staleTime: 30_000,
   });
 }
 
