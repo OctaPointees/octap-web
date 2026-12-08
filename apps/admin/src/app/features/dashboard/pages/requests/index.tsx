@@ -252,8 +252,8 @@ export function RequestsPage() {
         }
 
         return (
-          <div className="py-1 space-y-1 capitalize">
-            <span className={`badge ${badgeClass} mb-4`}>
+          <div className="py-1 space-y-1">
+            <span className={`badge capitalize ${badgeClass} mb-4`}>
               {status.toLowerCase().replaceAll('_', ' ')}
             </span>
             <div className="text-xs whitespace-normal text-base-content/70">
@@ -265,7 +265,7 @@ export function RequestsPage() {
               </div>
             )}
             {appliedWithoutReview(row.original) && (
-              <div className="text-xs text-base-content/60 normal-case">
+              <div className="text-xs text-base-content/60">
                 {row.original.requestType === 'BUDGET_TOP_UP'
                   ? 'Auto-approved: within the approved cap'
                   : 'Auto-approved: confirmed by the Owner'}
@@ -287,8 +287,9 @@ export function RequestsPage() {
           onOpenChange={(open) => setOpened(open ? row.original.id : null)}
         />
       ),
-      maxSize: 60,
-      minSize: 60,
+      // Wide enough for the "Actions" button.
+      maxSize: 120,
+      minSize: 120,
     },
   ];
 
