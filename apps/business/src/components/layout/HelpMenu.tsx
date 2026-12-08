@@ -40,6 +40,14 @@ export function HelpMenu() {
                 <ArrowSquareOut size={14} className="opacity-50" />
               </Menu.Item>
             ))}
+            <div className={separator} />
+            <Menu.Item
+              className={item}
+              render={<a href="/terms" target="_blank" rel="noreferrer" />}
+            >
+              <span className="flex-1">OctaP Terms</span>
+              <ArrowSquareOut size={14} className="opacity-50" />
+            </Menu.Item>
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

@@ -20,34 +20,34 @@ export const BASE_MULTIPLIER_BPS = 10_000;
 export const MAX_MULTIPLIER_BPS = 100_000;
 
 export const MODES: { value: MembershipMode; label: string; description: string }[] = [
-  { value: 'OFF', label: 'Off', description: 'Customers have no levels.' },
+  { value: 'OFF', label: 'Off', description: 'Members have no levels.' },
   {
     value: 'OCTAP',
     label: 'OctaP runs the levels',
     description:
-      'You set the levels and the rules. OctaP moves your customers by the rule, or you move them by hand.',
+      'You set the levels and the rules. OctaP moves your members by the rule, or you move them by hand.',
   },
   {
     value: 'OWN_CODE',
     label: 'Your own code',
-    description: "Your server decides each customer's level and sends it. OctaP only shows it.",
+    description: "Your server decides each member's level and sends it. OctaP only shows it.",
   },
 ];
 
 export const RULES: Record<MembershipRule, { label: string; description: string; unit: string }> = {
   POINTS_EARNED: {
     label: 'Points earned',
-    description: 'Customers move up as they earn points. Spending points never lowers a level.',
+    description: 'Members move up as they earn points. Spending points never lowers a level.',
     unit: 'points',
   },
   MONEY_SPENT: {
     label: 'Money spent',
-    description: 'Customers move up as they spend money with you.',
+    description: 'Members move up as they spend money with you.',
     unit: '₫',
   },
   PURCHASE_COUNT: {
     label: 'Number of purchases',
-    description: 'Customers move up with each purchase.',
+    description: 'Members move up with each purchase.',
     unit: 'purchases',
   },
   MANUAL: {
@@ -61,20 +61,20 @@ export const DOWNGRADES: { value: MembershipDowngrade; label: string; descriptio
   {
     value: 'NEVER',
     label: 'Never',
-    description: 'Every purchase counts, and customers keep the highest level they reach.',
+    description: 'Every purchase counts, and members keep the highest level they reach.',
   },
   {
     value: 'YEARLY',
     label: 'Every 12 months',
     description:
-      'Purchases from the last 12 months count. Every 12 months, a customer who earned less moves down one level, never more.',
+      'Purchases from the last 12 months count. Every 12 months, a member who earned less moves down one level, never more.',
   },
 ];
 
 /** What a plan without membership levels shows. The levels stay readable. */
 /** Shown on the Levels page while the license lacks `membership.levels`, before anything is tried. */
 export const PLAN_LACKS_LEVELS_NOTICE =
-  "Your plan doesn't include membership levels. Customers keep their levels, but earns get no extra points.";
+  "Your plan doesn't include membership levels. Members keep their levels, but earns get no extra points.";
 
 export const PLAN_LACKS_LEVELS =
   "Your plan doesn't include membership levels. You can still see them, but you can't change them until you upgrade your license.";
@@ -202,7 +202,7 @@ export function draftErrors(draft: MembershipDraft): DraftErrors {
   const errors: DraftErrors = { levels: {} };
   // Nothing but the mode changes while levels are off.
   if (draft.mode === 'OFF') return errors;
-  if (draft.mode === 'OCTAP' && draft.rule === null) errors.form = 'Pick how customers move up.';
+  if (draft.mode === 'OCTAP' && draft.rule === null) errors.form = 'Pick how members move up.';
   else if (draft.mode === 'OCTAP' && draft.levels.length === 0)
     errors.form = 'Add at least one level.';
   else if (draft.levels.length > MAX_LEVELS) errors.form = `Keep at most ${MAX_LEVELS} levels.`;

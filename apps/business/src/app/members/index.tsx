@@ -120,7 +120,7 @@ export default function MembersPage() {
         (row) => row.displayName ?? row.email ?? maskPhone(row.phoneNumber) ?? row.id,
         {
           id: 'customer',
-          header: 'Customer',
+          header: 'Member',
           size: 320,
           cell: ({ row }) => {
             const member = row.original;
@@ -208,7 +208,7 @@ export default function MembersPage() {
     <>
       <PageHeader
         title="Members"
-        description="Customers enrolled in this organization's loyalty program"
+        description="Members enrolled in this organization's loyalty program"
         actions={<ExportButton dataset="members" />}
       />
       <TeamPageNote />

@@ -82,7 +82,7 @@ export function LevelsEditor({
                   )}
                   <label
                     className={cn('input input-sm w-32', problems?.multiplier && 'input-error')}
-                    title="Extra points on every purchase of a customer at this level. Leave empty for none."
+                    title="Extra points on every purchase of a member at this level. Leave empty for none."
                   >
                     <input
                       aria-label={`Extra points of ${label}`}
@@ -96,7 +96,7 @@ export function LevelsEditor({
                     <span className="text-xs opacity-60">x points</span>
                   </label>
                   <span className="min-w-24 text-right text-xs opacity-60">
-                    {fmtNumber(customers)} {customers === 1 ? 'customer' : 'customers'}
+                    {fmtNumber(customers)} {customers === 1 ? 'member' : 'members'}
                   </span>
                   {!readOnly && (
                     <span className="flex">

@@ -1,4 +1,6 @@
 import { Modal } from '@octap/shared/components';
+import { DOCS } from '@/components/layout/docs';
+import { DocsLink } from '@/components/shared/DocsLink';
 import { VERIFY_COMMAND } from '../domain/audit';
 
 /**
@@ -31,6 +33,9 @@ export function HowToCheck({ open, onClose }: { open: boolean; onClose: () => vo
         Each day is chained to the one before, so a day can't be swapped for another without the
         check showing it.
       </p>
+      <div className="mt-2">
+        <DocsLink href={DOCS.verifySealedDay}>Auditor guide</DocsLink>
+      </div>
     </Modal>
   );
 }

@@ -1,7 +1,7 @@
 import { Check } from 'phosphor-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { cn } from '@/utils/cn';
 import { organizationRequestsKey } from '../hooks/useOrganizationRequests';
 import { useAuth } from '@octap/shared/authentication';
@@ -55,6 +55,7 @@ export function OrganizationSetup() {
   const [details, setDetails] = useState(() => initialDetails(identity?.user.fullName ?? ''));
   // The slug follows the name until the person types one of their own.
   const [slugEdited, setSlugEdited] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const slug = normalizeSlug(details.slug);
   const { check, failed, rateLimited } = useSlugCheck(slug, details.name);
   const hint = slugHint(slug, check, { failed, rateLimited });
@@ -84,7 +85,7 @@ export function OrganizationSetup() {
     setStep(2);
   }
   function submit() {
-    if (!type) return;
+    if (!type || !agreed) return;
     const input = {
       name: details.name.trim(),
       slug,
@@ -318,10 +319,24 @@ export function OrganizationSetup() {
                     )}
                   </dl>
                   <p className="mt-4 text-sm opacity-80">
-                    A System Admin at OctaP must approve this request before you become its Owner.
-                    Google login verifies your account email; it does not verify CCCD or company
-                    registration.
+                    OctaP must approve this request before you become its Owner. Google login
+                    verifies your account email; it does not verify CCCD or company registration.
                   </p>
+                  <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      className="checkbox checkbox-sm mt-0.5"
+                      checked={agreed}
+                      disabled={busy}
+                      onChange={(event) => setAgreed(event.target.checked)}
+                    />
+                    <span>
+                      I agree to the{' '}
+                      <Link to="/terms" target="_blank" className="link">
+                        OctaP Terms
+                      </Link>
+                    </span>
+                  </label>
                   <Actions>
                     <button
                       type="button"
@@ -331,7 +346,12 @@ export function OrganizationSetup() {
                     >
                       Back
                     </button>
-                    <Button className="btn-primary" loading={busy} onClick={submit}>
+                    <Button
+                      className="btn-primary"
+                      loading={busy}
+                      disabled={!agreed}
+                      onClick={submit}
+                    >
                       Submit
                     </Button>
                   </Actions>

@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { Fingerprint, ShieldCheck, Stack } from 'phosphor-react';
 import { GoogleSignInForm, useAuth } from '@octap/shared/authentication';
 import {
@@ -22,7 +22,7 @@ const PILLARS = [
   {
     icon: Fingerprint,
     title: 'Zero Web3 friction',
-    text: 'Members sign in with a phone number via zkLogin; gas is sponsored.',
+    text: 'Members sign in with Google — no wallet; gas is sponsored.',
   },
 ];
 
@@ -92,7 +92,7 @@ export default function AuthenticationEntryPoint() {
           <div className="w-full max-w-md flex flex-col gap-6 scale-110">
             <div className="mb-6">
               <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-                OctaP Business portal
+                OctaP Console
               </p>
               <h1 className="text-3xl font-bold mt-3">Sign in with Google</h1>
               <p className="text-sm opacity-70 mt-4">
@@ -102,6 +102,14 @@ export default function AuthenticationEntryPoint() {
             </div>
 
             <GoogleSignInForm />
+
+            <p className="text-xs opacity-60">
+              By signing in you agree to the{' '}
+              <Link to="/terms" target="_blank" className="link">
+                OctaP Terms
+              </Link>
+              .
+            </p>
           </div>
         </section>
       </div>
