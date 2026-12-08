@@ -111,6 +111,58 @@ export function traceSearch(search: string, key: string | null): string {
   return text ? `?${text}` : '';
 }
 
+/** The shortest query offered as a key: shorter ones are page or member names being typed. */
+export const TRACE_HIT_MIN = 4;
+
+/**
+ * The top bar's "Trace" result for a query: the trace opened over the page that is open. `null`
+ * while the query is too short or too long to be a key.
+ */
+export function traceHit(query: string, where: { pathname: string; search: string }) {
+  const key = query.trim();
+  if (key.length < TRACE_HIT_MIN || key.length > TRACE_KEY_MAX) return null;
+  return {
+    id: 'trace',
+    title: `Trace “${key}”`,
+    subtitle: 'An API call, transaction, voucher serial, Sui digest or order reference',
+    type: 'Trace',
+    to: `${where.pathname}${traceSearch(where.search, key)}`,
+  };
+}
+
+/**
+ * What a webhook event's Trace follows: the member's voucher it is about, else its transaction.
+ * Read from the payload's `data` (or the payload itself), as Core sends it. `null` for an event about
+ * a voucher's terms, a level or the program, which no trace follows.
+ */
+export function traceKeyOfEvent(payload: unknown): string | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const outer = payload as Record<string, unknown>;
+  const data = (outer.data && typeof outer.data === 'object' ? outer.data : outer) as Record<
+    string,
+    unknown
+  >;
+  const text = (value: unknown) => (typeof value === 'string' && value ? value : null);
+  return text(data.voucherOwnershipId) ?? text(data.transactionId);
+}
+
+/**
+ * Whether a call in the request log can have left a trace: a live key's call that changed something
+ * and was accepted. Sandbox keys (`octap_test_…`) never reach the chain, and a read or a refused call
+ * recorded nothing.
+ */
+export function traceableCall(call: {
+  method: string;
+  statusCode: number;
+  credential: { keyPrefix: string };
+}): boolean {
+  return (
+    call.method.toUpperCase() !== 'GET' &&
+    call.statusCode < 400 &&
+    !call.credential.keyPrefix.startsWith('octap_test_')
+  );
+}
+
 /* ------------------------------------------------------------------ Steps */
 
 export type StepState = 'done' | 'pending' | 'failed' | 'absent';

@@ -50,7 +50,7 @@ import { ProgramNotLiveBanner } from '@/app/dashboard/components/ProgramNotLiveB
 import { HelpMenu } from '@/components/layout/HelpMenu';
 import { NAV_GROUPS, OWNER_PAGES } from './focus';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
-import { useMemberSearch } from '@/app/members/hooks/useMembers';
+import { useSearchWithTrace } from '@/app/trace/hooks/useSearchWithTrace';
 import { EvidenceHost } from '@/app/evidence/EvidenceHost';
 
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
@@ -108,8 +108,8 @@ export default function WorkspaceLayout() {
       <PortalLayout
         subtitle={membership.name}
         nav={nav}
-        useSearch={useMemberSearch}
-        searchPlaceholder="Search pages and members…"
+        useSearch={useSearchWithTrace}
+        searchPlaceholder="Search pages and members, or trace a key…"
         immersive={!!chat}
         crumb={chat && <ChatCrumb chatId={chat.params.chatId ?? null} />}
         statusBar={<WorkspaceStatusBar />}

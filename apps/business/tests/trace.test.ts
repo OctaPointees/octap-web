@@ -1,6 +1,14 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { readTraceKey, traceSearch, traceView, type Trace } from '../src/app/trace/domain/trace.ts';
+import {
+  readTraceKey,
+  traceableCall,
+  traceHit,
+  traceKeyOfEvent,
+  traceSearch,
+  traceView,
+  type Trace,
+} from '../src/app/trace/domain/trace.ts';
 
 const at = '2026-12-09T03:00:00.000Z';
 const member = { id: 'm-1', externalMemberId: null, displayName: 'Lan' };
@@ -191,5 +199,70 @@ describe('a trace, step by step', () => {
     const notYet = traceView({ ...earn, ledger: [{ ...earn.ledger[0], record: null }] });
     assert.equal(notYet.writes[0].chain.state, 'pending');
     assert.equal(notYet.onChain, false);
+  });
+});
+
+describe('Trace from the top-bar search', () => {
+  it('offers to trace what was typed, over the page that is open', () => {
+    assert.deepEqual(
+      traceHit(' A-1029 ', {
+        pathname: '/organizations/coffee/transactions',
+        search: '?status=failed',
+      }),
+      {
+        id: 'trace',
+        title: 'Trace “A-1029”',
+        subtitle: 'An API call, transaction, voucher serial, Sui digest or order reference',
+        type: 'Trace',
+        to: '/organizations/coffee/transactions?status=failed&trace=A-1029',
+      },
+    );
+  });
+
+  it('stays out of the way for a short or overlong query', () => {
+    const where = { pathname: '/organizations/coffee', search: '' };
+    assert.equal(traceHit('ab', where), null);
+    assert.equal(traceHit('x'.repeat(201), where), null);
+  });
+});
+
+describe('Trace from a webhook delivery', () => {
+  it("follows the fact the event is about: the member's voucher, else its transaction", () => {
+    assert.equal(
+      traceKeyOfEvent({ data: { transactionId: 'tx-1', organizationEndUserId: 'm-1' } }),
+      'tx-1',
+    );
+    assert.equal(
+      traceKeyOfEvent({ data: { voucherOwnershipId: 'vo-1', voucherId: 'v-1' } }),
+      'vo-1',
+    );
+    // A refund names both: the copy is what the trace follows through claim, use and refund.
+    assert.equal(
+      traceKeyOfEvent({ data: { transactionId: 'tx-2', voucherOwnershipId: 'vo-1' } }),
+      'vo-1',
+    );
+    // An earn that also issued a voucher is the earn's.
+    assert.equal(
+      traceKeyOfEvent({ data: { transactionId: 'tx-3', voucher: { voucherOwnershipId: 'vo-2' } } }),
+      'tx-3',
+    );
+    // Events about a voucher's terms, a level or the program have nothing to trace.
+    assert.equal(traceKeyOfEvent({ data: { voucherId: 'v-1' } }), null);
+    assert.equal(traceKeyOfEvent(null), null);
+  });
+});
+
+describe('Trace from a call in the request log', () => {
+  const call = { method: 'POST', statusCode: 201, credential: { keyPrefix: 'octap_live_ab' } };
+
+  it('is offered for a live call that changed something', () => {
+    assert.equal(traceableCall(call), true);
+    assert.equal(traceableCall({ ...call, method: 'patch' }), true);
+  });
+
+  it('is not offered where nothing reached the chain: a read, a refused call, a sandbox key', () => {
+    assert.equal(traceableCall({ ...call, method: 'GET' }), false);
+    assert.equal(traceableCall({ ...call, statusCode: 409 }), false);
+    assert.equal(traceableCall({ ...call, credential: { keyPrefix: 'octap_test_ab' } }), false);
   });
 });

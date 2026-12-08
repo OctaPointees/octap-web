@@ -6,6 +6,8 @@ import { Card, EmptyState } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { campaignPath, memberPath, transactionsPath, voucherPath } from '@/app/organization/utils';
+import { traceKeyOfEvent } from '@/app/trace/domain/trace';
+import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
 import { relatedTo, type DeliveryFilters } from '../domain/deliveries';
 import { fmtDateTime, fmtNumber, fmtRelative } from '@/utils/format';
 import {
@@ -95,7 +97,10 @@ function RelatedRow({
   row: (label: string, value: React.ReactNode) => React.ReactNode;
 }) {
   const { slug } = useOrganization();
+  const traceTo = useTraceLink();
   const about = relatedTo(payload);
+  // Over this dialog: closing the trace comes back to it.
+  const traceKey = traceKeyOfEvent(payload);
   const links = [
     about.memberId && { to: memberPath(slug, about.memberId), label: 'Member' },
     about.memberId &&
@@ -105,6 +110,7 @@ function RelatedRow({
       },
     about.voucherId && { to: voucherPath(slug, about.voucherId), label: 'Voucher' },
     about.campaignId && { to: campaignPath(slug, about.campaignId), label: 'Campaign' },
+    traceKey && { to: traceTo(traceKey), label: 'Trace to the chain' },
   ].filter((link): link is { to: string; label: string } => !!link);
   if (!links.length) return null;
   return row(

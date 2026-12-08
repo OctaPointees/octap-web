@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
+import { Path } from 'phosphor-react';
+import { Link } from 'react-router';
 import { SidePanel } from '@octap/shared/components';
+import { traceableCall } from '@/app/trace/domain/trace';
+import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
 import {
   CATEGORY_LABELS,
   fmtLatency,
@@ -33,6 +37,8 @@ export function CallPanel({
   onClose: () => void;
 }) {
   const call = useRequestLog(source, requestId);
+  // Over this panel: closing the trace comes back to the call.
+  const traceTo = useTraceLink();
   const data = call.data;
   return (
     <SidePanel
@@ -78,6 +84,11 @@ export function CallPanel({
               </Row>
             )}
           </dl>
+          {traceableCall(data) && (
+            <Link className="btn btn-sm self-start" to={traceTo(data.requestId)}>
+              <Path size={16} aria-hidden /> Trace to the chain
+            </Link>
+          )}
           {data.errorBody !== null && data.errorBody !== undefined && (
             <div>
               <h3 className="mb-1 text-sm font-semibold">What OctaP answered</h3>
