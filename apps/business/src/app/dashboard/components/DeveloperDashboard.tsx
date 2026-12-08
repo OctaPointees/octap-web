@@ -7,6 +7,9 @@ import { isSandboxKey, isStaleKey, STALE_KEY_DAYS } from '@/app/api-keys/domain/
 import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
+import { useSignInOrigins } from '@/app/settings/hooks/useSignInOrigins';
+import { DocsLink } from '@/components/shared/DocsLink';
+import { DOCS } from '@/components/layout/docs';
 import { cn } from '@/utils/cn';
 import { fmtNumber, fmtRelative } from '@/utils/format';
 import { useAuth } from '@octap/shared/authentication';
@@ -35,6 +38,7 @@ export function DeveloperDashboard() {
   const keys = useApiKeys();
   const budget = useIssuanceBudget();
   const { endpoints, deliveries } = useWebhookHealth();
+  const origins = useSignInOrigins();
   const rewards = useRewards();
   const { identity } = useAuth();
   const attention = collectAttention(
@@ -52,6 +56,7 @@ export function DeveloperDashboard() {
   const delivery = deliveries.data ? summarizeDeliveries(deliveries.data) : undefined;
   const activeEndpoints = endpoints.data?.filter((endpoint) => endpoint.status === 'ACTIVE').length;
   const webhooksPath = organizationPath(slug, 'webhooks');
+  const originsPath = `${organizationPath(slug, 'settings')}#sign-in-origins`;
   const loadingValue = <Loader size="sm" />;
   // Hold the checklist until its answers are in, so no step briefly reads as not done.
   const checking = keys.isPending || budget.isPending || endpoints.isPending;
@@ -78,6 +83,18 @@ export function DeveloperDashboard() {
       state: !keySummary ? 'unknown' : keySummary.latest ? 'done' : 'todo',
       title: 'Make your first API call',
       detail: 'This completes as soon as OctaP sees a key being used.',
+      action: <DocsLink href={DOCS.quickstart}>Backend quickstart</DocsLink>,
+    },
+    {
+      state: !origins.data ? 'unknown' : origins.data.origins.length ? 'done' : 'todo',
+      title: 'Allow your site to sign members in',
+      detail:
+        'Customers become members when they sign in from a site on this list, such as your online store.',
+      action: (
+        <Link className="btn btn-primary btn-sm" to={originsPath}>
+          Add your site
+        </Link>
+      ),
     },
     {
       state: budgetState,
