@@ -13,6 +13,7 @@ import {
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { useResetSandbox } from '@/app/sandbox/useSandbox';
+import { ExportButton } from '@/app/exports/ExportControls';
 import { Segmented } from '@/components/shared/Controls';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -277,6 +278,8 @@ export default function TransactionsPage() {
               ? 'Test activity from your sandbox keys and the console, newest first.'
               : 'Every time members earn, redeem or lose points, newest first.'
           }
+          // The export is the live history: the sandbox has none.
+          actions={!filters.sandbox && <ExportButton dataset="transactions" />}
         />
 
         {/* Live activity only: the sandbox has no daily totals. */}
