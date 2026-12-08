@@ -1,6 +1,97 @@
 {
   "openapi": "3.1.0",
   "paths": {
+    "/v1/identity/signer": {
+      "get": {
+        "operationId": "SignerController_page",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "in": "query",
+            "required": true,
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignerController_page_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Signer"
+        ],
+        "security": [],
+        "x-octap-auth": {
+          "kind": "public",
+          "rateLimited": true
+        },
+        "description": "**Auth:** none (public), rate limited per client IP."
+      }
+    },
+    "/v1/identity/signer/approve": {
+      "post": {
+        "operationId": "SignerController_approve",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignerController_approve_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Signer"
+        ],
+        "security": [],
+        "x-octap-auth": {
+          "kind": "public",
+          "rateLimited": true
+        },
+        "description": "**Auth:** none (public), rate limited per client IP.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignerController_approve_Body"
+              }
+            }
+          }
+        }
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -5352,6 +5443,96 @@
         }
       }
     },
+    "/v1/console/organizations/{organizationId}/vouchers/{id}/copies": {
+      "get": {
+        "operationId": "ConsoleRewardsController_copies",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serial",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleRewardsController_copies_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Rewards"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
     "/v1/console/organizations/{organizationId}/vouchers/{id}/submit": {
       "post": {
         "operationId": "ConsoleRewardsController_submit",
@@ -7402,6 +7583,42 @@
             "name": "organizationId",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "endpointId",
+            "in": "query",
+            "required": false,
+            "description": "Only deliveries to this endpoint.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventType",
+            "in": "query",
+            "required": false,
+            "description": "Only deliveries of this event type, such as `credits.earned`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only deliveries in this state: PENDING, DELIVERED or DEAD_LETTER (any case).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many, 1–200; 50 when left out.",
             "schema": {
               "type": "string"
             }
@@ -13163,6 +13380,93 @@
         }
       }
     },
+    "/v1/rewards/vouchers/{id}/copies": {
+      "get": {
+        "operationId": "RewardsController_listVoucherCopies",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/OrganizationIdHeader"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "serial",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RewardsController_listVoucherCopies_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Rewards"
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "apiKey",
+          "scopes": [
+            "read"
+          ]
+        },
+        "description": "**Auth:** merchant API key.\n\n**Required scopes:** `read`."
+      }
+    },
     "/v1/rewards/vouchers/{id}/ledger": {
       "get": {
         "operationId": "RewardsController_getVoucherTermsLedger",
@@ -16063,6 +16367,9 @@
       "name": "Sepay Webhook"
     },
     {
+      "name": "Signer"
+    },
+    {
       "name": "Voucher Batches"
     },
     {
@@ -16110,6 +16417,7 @@
           "dashboard",
           "insights",
           "members",
+          "request-log",
           "settings",
           "team",
           "transactions",
@@ -17451,7 +17759,7 @@
             "type": "string"
           },
           "payload": {
-            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, expiryDays, totalBudget, budgetCap? }` sets up the\n  organization's loyalty program. `earnBps` 0–10000 (points per 10,000 units of purchase),\n  `expiryDays` 1–3650 (how long earned points last; never changes afterwards), `totalBudget` a\n  positive whole number of points it may issue, `budgetCap` the most it may ever be funded with,\n  top-ups included: at least `totalBudget`, which it defaults to.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps }`, 0–10000, which replaces the base earn rate. Needs no review\n  once `confirmation` holds the organization's slug: it is created `APPROVED` and queued at once.\n  One runs at a time: while the last is still being applied, or ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, but never\n  below what the program is already funded with. No chain call. A decrease needs no review once\n  `confirmation` holds the organization's slug, and applies at once; an increase waits for a\n  System Admin, since the cap is what lets top-ups skip review.",
+            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` (30–1096) is still accepted in place of\n  `expiryMonths` from older consoles.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, but never\n  below what the program is already funded with. No chain call. A decrease needs no review once\n  `confirmation` holds the organization's slug, and applies at once; an increase waits for a\n  System Admin, since the cap is what lets top-ups skip review.",
             "allOf": [
               {
                 "type": "object",
@@ -17468,7 +17776,18 @@
                   "earnBps": {
                     "type": "number"
                   },
+                  "pointValueVnd": {
+                    "type": "number"
+                  },
+                  "expiryMonths": {
+                    "description": "`null`: points never expire.",
+                    "type": [
+                      "null",
+                      "number"
+                    ]
+                  },
                   "expiryDays": {
+                    "description": "Older consoles only; see `expiryMonths`.",
                     "type": "number"
                   },
                   "totalBudget": {
@@ -17476,6 +17795,13 @@
                   },
                   "budgetCap": {
                     "type": "number"
+                  },
+                  "expectedMonthlySales": {
+                    "type": "number"
+                  },
+                  "flagReasons": {
+                    "description": "The Owner's reason for each warning `checkProgramTerms` raises, keyed by its code.",
+                    "$ref": "#/components/schemas/ProgramFlagReasons"
                   }
                 }
               },
@@ -18334,10 +18660,38 @@
             "type": "string"
           },
           "earnBps": {
+            "description": "% back in basis points of the purchase value, as the on-chain policy holds it.",
             "type": "number"
           },
           "expiryMs": {
             "type": "number"
+          },
+          "pointValueVnd": {
+            "description": "Whole ₫ off one point is worth now. Core-only: the chain counts purchases in whole point-values,\nso a store computes a discount as points × `pointValueVnd`.",
+            "type": "number"
+          },
+          "pendingPointValue": {
+            "description": "A point-value decrease the Owner scheduled; null when none is.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "vnd": {
+                    "type": "number"
+                  },
+                  "effectiveAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "effectiveAt",
+                  "vnd"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "provisionedAt": {
             "type": "string"
@@ -18364,6 +18718,8 @@
         "required": [
           "earnBps",
           "expiryMs",
+          "pendingPointValue",
+          "pointValueVnd",
           "policy",
           "policyStatus",
           "programControlId",
@@ -20940,6 +21296,45 @@
       "ConsoleRewardsController_approve_Response": {
         "$ref": "#/components/schemas/VoucherDto"
       },
+      "ConsoleRewardsController_copies_Query": {
+        "description": "The query string as it arrives; `RewardsService.listVoucherCopies` checks it.",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "cursor": {
+            "type": "string"
+          }
+        }
+      },
+      "ConsoleRewardsController_copies_Response": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoucherCopyDto"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "ConsoleRewardsController_create_Body": {
         "type": "object",
         "properties": {
@@ -21949,6 +22344,28 @@
           ]
         }
       },
+      "ConsoleWebhooksController_listDeliveries_Query": {
+        "description": "`GET /v1/console/organizations/:id/webhooks/deliveries` (D-14): newest first, 50 unless `limit`\n(1–200) says otherwise, optionally one endpoint's, one event type's or one status's.",
+        "type": "object",
+        "properties": {
+          "endpointId": {
+            "description": "Only deliveries to this endpoint.",
+            "type": "string"
+          },
+          "eventType": {
+            "description": "Only deliveries of this event type, such as `credits.earned`.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Only deliveries in this state: PENDING, DELIVERED or DEAD_LETTER (any case).",
+            "type": "string"
+          },
+          "limit": {
+            "description": "How many, 1–200; 50 when left out.",
+            "type": "string"
+          }
+        }
+      },
       "ConsoleWebhooksController_listDeliveries_Response": {
         "type": "array",
         "items": {
@@ -22835,10 +23252,38 @@
             "type": "string"
           },
           "earnBps": {
+            "description": "% back in basis points of the purchase value, as the on-chain policy holds it.",
             "type": "number"
           },
           "expiryMs": {
             "type": "number"
+          },
+          "pointValueVnd": {
+            "description": "Whole ₫ off one point is worth now. Core-only: the chain counts purchases in whole point-values,\nso a store computes a discount as points × `pointValueVnd`.",
+            "type": "number"
+          },
+          "pendingPointValue": {
+            "description": "A point-value decrease the Owner scheduled; null when none is.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "vnd": {
+                    "type": "number"
+                  },
+                  "effectiveAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "effectiveAt",
+                  "vnd"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "provisionedAt": {
             "type": "string"
@@ -22865,6 +23310,8 @@
         "required": [
           "earnBps",
           "expiryMs",
+          "pendingPointValue",
+          "pointValueVnd",
           "policy",
           "policyStatus",
           "programControlId",
@@ -25062,7 +25509,7 @@
             "type": "string"
           },
           "payload": {
-            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, expiryDays, totalBudget, budgetCap? }` sets up the\n  organization's loyalty program. `earnBps` 0–10000 (points per 10,000 units of purchase),\n  `expiryDays` 1–3650 (how long earned points last; never changes afterwards), `totalBudget` a\n  positive whole number of points it may issue, `budgetCap` the most it may ever be funded with,\n  top-ups included: at least `totalBudget`, which it defaults to.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps }`, 0–10000, which replaces the base earn rate. Needs no review\n  once `confirmation` holds the organization's slug: it is created `APPROVED` and queued at once.\n  One runs at a time: while the last is still being applied, or ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, but never\n  below what the program is already funded with. No chain call. A decrease needs no review once\n  `confirmation` holds the organization's slug, and applies at once; an increase waits for a\n  System Admin, since the cap is what lets top-ups skip review.",
+            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` (30–1096) is still accepted in place of\n  `expiryMonths` from older consoles.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, but never\n  below what the program is already funded with. No chain call. A decrease needs no review once\n  `confirmation` holds the organization's slug, and applies at once; an increase waits for a\n  System Admin, since the cap is what lets top-ups skip review.",
             "allOf": [
               {
                 "type": "object",
@@ -25079,7 +25526,18 @@
                   "earnBps": {
                     "type": "number"
                   },
+                  "pointValueVnd": {
+                    "type": "number"
+                  },
+                  "expiryMonths": {
+                    "description": "`null`: points never expire.",
+                    "type": [
+                      "null",
+                      "number"
+                    ]
+                  },
                   "expiryDays": {
+                    "description": "Older consoles only; see `expiryMonths`.",
                     "type": "number"
                   },
                   "totalBudget": {
@@ -25087,6 +25545,13 @@
                   },
                   "budgetCap": {
                     "type": "number"
+                  },
+                  "expectedMonthlySales": {
+                    "type": "number"
+                  },
+                  "flagReasons": {
+                    "description": "The Owner's reason for each warning `checkProgramTerms` raises, keyed by its code.",
+                    "$ref": "#/components/schemas/ProgramFlagReasons"
                   }
                 }
               },
@@ -25334,10 +25799,38 @@
             "type": "string"
           },
           "earnBps": {
+            "description": "% back in basis points of the purchase value, as the on-chain policy holds it.",
             "type": "number"
           },
           "expiryMs": {
             "type": "number"
+          },
+          "pointValueVnd": {
+            "description": "Whole ₫ off one point is worth now. Core-only: the chain counts purchases in whole point-values,\nso a store computes a discount as points × `pointValueVnd`.",
+            "type": "number"
+          },
+          "pendingPointValue": {
+            "description": "A point-value decrease the Owner scheduled; null when none is.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "vnd": {
+                    "type": "number"
+                  },
+                  "effectiveAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "effectiveAt",
+                  "vnd"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "provisionedAt": {
             "type": "string"
@@ -25364,6 +25857,8 @@
         "required": [
           "earnBps",
           "expiryMs",
+          "pendingPointValue",
+          "pointValueVnd",
           "policy",
           "policyStatus",
           "programControlId",
@@ -28600,6 +29095,45 @@
           "$ref": "#/components/schemas/VoucherOwnershipDto"
         }
       },
+      "RewardsController_listVoucherCopies_Query": {
+        "description": "The query string as it arrives; `RewardsService.listVoucherCopies` checks it.",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "serial": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "cursor": {
+            "type": "string"
+          }
+        }
+      },
+      "RewardsController_listVoucherCopies_Response": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoucherCopyDto"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "RewardsController_listVouchers_Response": {
         "type": "array",
         "items": {
@@ -28816,6 +29350,38 @@
         "required": [
           "success"
         ]
+      },
+      "SignerController_approve_Body": {
+        "type": "object",
+        "properties": {
+          "organizationId": {},
+          "transactionBytes": {}
+        }
+      },
+      "SignerController_approve_Response": {
+        "description": "`POST /v1/identity/signer/approve`: Core's yes to the signing frame. Given only for a transaction\nCore built and sponsored for this organization that still waits for the customer's signature.",
+        "type": "object",
+        "properties": {
+          "signingDigest": {
+            "description": "Base64 BLAKE2b-256 of the transaction's intent message: exactly what the session key signs.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "signingDigest"
+        ]
+      },
+      "SignerController_page_Query": {
+        "type": "object",
+        "properties": {
+          "organizationId": {}
+        },
+        "required": [
+          "organizationId"
+        ]
+      },
+      "SignerController_page_Response": {
+        "type": "string"
       },
       "SystemRole": {
         "enum": [
@@ -32908,12 +33474,49 @@
             "type": "string"
           },
           "earnBps": {
-            "description": "Points per 10,000 units of purchase.",
+            "description": "% back in basis points of the purchase value (300 = 3%). A purchase earns\n`floor(floor(purchase / pointValueVnd) × earnBps / 10,000)` points (see `pointsForPurchaseAmount`).",
             "type": "number"
           },
-          "expiryDays": {
-            "description": "How long earned points last. Set once, at provisioning; never changes.",
+          "pointValueVnd": {
+            "description": "Whole ₫ off one point is worth when a member uses it. The value in force now.",
             "type": "number"
+          },
+          "pendingPointValue": {
+            "description": "A point-value decrease the Owner scheduled, with when it takes effect; null when none is.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "vnd": {
+                    "type": "number"
+                  },
+                  "effectiveAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "effectiveAt",
+                  "vnd"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiryMonths": {
+            "description": "How many months after they are earned points expire; null when they never do (or for days, below).",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "expiryDays": {
+            "description": "Only for a program set up in days before months existed; otherwise null. Both null: points never expire.",
+            "type": [
+              "null",
+              "number"
+            ]
           },
           "initialBudget": {
             "description": "The issuance budget set at provisioning, before any top-up (see the budget read for the live figure).",
@@ -32924,7 +33527,7 @@
             "type": "number"
           },
           "policyVersion": {
-            "description": "1 at provisioning; each applied earn-rate change adds one.",
+            "description": "1 at provisioning; each applied earn-rate or expiry change adds one.",
             "type": "number"
           }
         },
@@ -32932,7 +33535,10 @@
           "budgetCap",
           "earnBps",
           "expiryDays",
+          "expiryMonths",
           "initialBudget",
+          "pendingPointValue",
+          "pointValueVnd",
           "policyVersion",
           "status"
         ]
@@ -33017,6 +33623,30 @@
             "$ref": "#/components/schemas/PlatformOrganizationRef"
           }
         ]
+      },
+      "ProgramFlagReasons": {
+        "description": "The Owner's reason for each warning `checkProgramTerms` raises, keyed by its code.",
+        "type": "object",
+        "properties": {
+          "EARN_RATE_HIGH": {
+            "type": "string"
+          },
+          "TOP_LEVEL_EARN_RATE_HIGH": {
+            "type": "string"
+          },
+          "POINT_EXPIRY_SHORT": {
+            "type": "string"
+          },
+          "BUDGET_UNDER_A_WEEK": {
+            "type": "string"
+          },
+          "BUDGET_OVER_3_MONTHS": {
+            "type": "string"
+          },
+          "BUDGET_CAP_OVER_24_MONTHS": {
+            "type": "string"
+          }
+        }
       },
       "ReceiptChain": {
         "description": "Where to check the receipt on the chain yourself.",
@@ -34307,6 +34937,171 @@
           }
         }
       },
+      "VoucherCopyCounts": {
+        "description": "Every copy of a voucher ever issued, by status, for its whole life (not a time window). An\n`AVAILABLE` copy already past its deadline counts as expired.",
+        "type": "object",
+        "properties": {
+          "reserved": {
+            "type": "number"
+          },
+          "available": {
+            "type": "number"
+          },
+          "redeemed": {
+            "type": "number"
+          },
+          "expired": {
+            "type": "number"
+          },
+          "cancelled": {
+            "type": "number"
+          },
+          "paid": {
+            "description": "Copies bought with points and not cancelled: `paid × pointsCost` is the points it took in.",
+            "type": "number"
+          },
+          "expiringSoon": {
+            "description": "Available copies whose deadline falls within the next 7 days.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "available",
+          "cancelled",
+          "expired",
+          "expiringSoon",
+          "paid",
+          "redeemed",
+          "reserved"
+        ]
+      },
+      "VoucherCopyDto": {
+        "description": "One member's copy of a voucher, as the business sees it. Never the member's contact details.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "voucherId": {
+            "type": "string"
+          },
+          "serialCode": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VoucherOwnershipStatus"
+          },
+          "refundPolicy": {
+            "$ref": "#/components/schemas/VoucherRefundPolicySnapshot"
+          },
+          "claimedAt": {
+            "type": "string"
+          },
+          "redeemedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expiresAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reissuedFromOwnershipId": {
+            "description": "The used copy this one was given back for (`reissueVoucher`), `null` otherwise.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "member": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "externalMemberId": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "displayName": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "displayName",
+              "externalMemberId",
+              "id"
+            ]
+          },
+          "issuedVia": {
+            "description": "`null` for a copy of a free voucher issued before this was recorded: a grant and a free claim looked alike.",
+            "anyOf": [
+              {
+                "enum": [
+                  "FREE_CLAIM",
+                  "GRANT",
+                  "PAID_CLAIM",
+                  "REISSUE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pointsPaid": {
+            "description": "Points the member paid for it, 0 for every other way.",
+            "type": "number"
+          },
+          "orderReference": {
+            "description": "The business's order on the use, `null` if unused or used without one.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "claimDigest": {
+            "description": "The Sui transaction that issued it to the member; `null` until the chain has it.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "useDigest": {
+            "description": "The Sui transaction the member used it in; `null` until the chain has it.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "claimDigest",
+          "claimedAt",
+          "expiresAt",
+          "id",
+          "issuedVia",
+          "member",
+          "orderReference",
+          "pointsPaid",
+          "redeemedAt",
+          "refundPolicy",
+          "reissuedFromOwnershipId",
+          "serialCode",
+          "status",
+          "useDigest",
+          "voucherId"
+        ]
+      },
       "VoucherDto": {
         "type": "object",
         "properties": {
@@ -34466,6 +35261,10 @@
           },
           "updatedAt": {
             "type": "string"
+          },
+          "copyCounts": {
+            "description": "Catalog reads only (list and detail): how many copies members hold, by status.",
+            "$ref": "#/components/schemas/VoucherCopyCounts"
           }
         },
         "required": [

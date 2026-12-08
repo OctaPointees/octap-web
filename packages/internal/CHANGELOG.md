@@ -6,6 +6,7 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core `dev` after #203 and #204: the console's `listDeliveries` takes `endpointId`, `eventType`, `status` and `limit` (1–200). It also brings `GET /v1/identity/signer` and the other routes Core added since the last regeneration.
 - Regenerated from Core after #194 and #197: `platform.listPending` (`GET /v1/platform/license-orders`, the license orders waiting for payment), the console's sandbox reads (`GET /v1/console/organizations/:id/sandbox/transactions`, `…/sandbox/members/:memberId/balance`) and `campaignId` on the console's transaction list.
 
 ### Changed

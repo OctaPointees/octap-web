@@ -6,6 +6,7 @@ import {
   programSettingsPath,
   transactionsPath,
   voucherPath,
+  webhooksPath,
 } from '@/app/organization/utils';
 import { PROGRAM_REQUEST_TYPES } from '@/app/settings/domain/program';
 
@@ -50,6 +51,9 @@ export function notificationHref(slug: string, notification: Notification): stri
   if (type === 'organization.change_request.decided')
     return decidedRequestPath(slug, data.requestType);
   if (type.startsWith('license.')) return organizationPath(slug, 'billing');
+  // An endpoint OctaP turned off: its failed deliveries, ready to send again once it's fixed.
+  if (type === 'webhook.endpoint.auto_disabled' && isId(data.endpointId))
+    return webhooksPath(slug, { endpoint: data.endpointId, status: 'failed' });
   if (type.startsWith('webhook.')) return organizationPath(slug, 'webhooks');
   return null;
 }

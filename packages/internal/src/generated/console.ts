@@ -594,6 +594,26 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/vouchers/{id}/copies. */
+  copies(input: {
+    organizationId: string;
+    id: string;
+    status?: string;
+    serial?: string;
+    limit?: number;
+    cursor?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleRewardsCopiesResponse>> {
+    return this.request<OpenApi.ConsoleRewardsCopiesResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/vouchers/${encodeURIComponent(input.id)}/copies`,
+      params: {
+        status: input.status,
+        serial: input.serial,
+        limit: input.limit,
+        cursor: input.cursor,
+      },
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/vouchers/{id}/submit. */
   submit(input: {
     organizationId: string;
@@ -964,10 +984,20 @@ export class ConsoleApi extends ApiGroup {
   /** Sends a GET request to /v1/console/organizations/{organizationId}/webhooks/deliveries. */
   listDeliveries(input: {
     organizationId: string;
+    endpointId?: string;
+    eventType?: string;
+    status?: string;
+    limit?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleWebhooksListDeliveriesResponse>> {
     return this.request<OpenApi.ConsoleWebhooksListDeliveriesResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/webhooks/deliveries`,
+      params: {
+        endpointId: input.endpointId,
+        eventType: input.eventType,
+        status: input.status,
+        limit: input.limit,
+      },
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/webhooks/deliveries/{id}/attempts. */
