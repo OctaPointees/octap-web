@@ -125,6 +125,9 @@ const groupRules = [
   [/^McpOAuth/, null],
   // CSV download links (`/v1/exports/:token/:file`): the browser opens the link itself, no client call.
   [/^PublicExports/, null],
+  // Public receipts (`/v1/public/receipts/*`): no sign-in and no credentials, so the member app
+  // fetches them itself rather than through this client, which sends the console session.
+  [/^PublicReceipts/, null],
   // Membership levels for a merchant's server (API key) and for a customer's own browser.
   [/^(My)?Membership/, null],
   [/^Health/, 'health'],
