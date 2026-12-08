@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import type { PaymentTransferDto } from '@octap/internal-sdk';
+import type { LicenseOrderDto, PaymentTransferDto } from '@octap/internal-sdk';
+import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
+import { useOrganizations } from '../../observability/hooks';
 import { fmtVnd, refundable } from '../domain';
-import { useTransferAction } from '../hooks';
+import { usePendingOrders, useTransferAction } from '../hooks';
 import { ReasonDialog } from '../components/Bits';
 
 /** What a System Admin can do with a transfer; `null`: nothing open. */
@@ -19,7 +21,7 @@ export function TransferActionDialogs({
 }: {
   transfer: Pick<
     PaymentTransferDto,
-    'id' | 'status' | 'amountVnd' | 'overpaidVnd' | 'refundedVnd' | 'orderId'
+    'id' | 'status' | 'amountVnd' | 'overpaidVnd' | 'refundedVnd' | 'orderId' | 'organizationId'
   >;
   action: TransferAction;
   onClose: () => void;
@@ -31,6 +33,7 @@ export function TransferActionDialogs({
         open={action === 'pay'}
         onOpenChange={(open) => !open && onClose()}
         matchedOrderId={transfer.orderId}
+        transfer={transfer}
         loading={act.isPending}
         onPay={(orderId, reason) =>
           act.mutate({ kind: 'pay', orderId, reason }, { onSuccess: onClose })
@@ -59,24 +62,47 @@ export function TransferActionDialogs({
   );
 }
 /**
+ * The orders to offer, best guess first: the transfer's organization, then those for exactly the
+ * amount received, then newest.
+ */
+function rankOrders(
+  orders: LicenseOrderDto[],
+  transfer: { amountVnd: number; organizationId: string | null },
+) {
+  const score = (order: LicenseOrderDto) =>
+    (order.organizationId === transfer.organizationId ? 2 : 0) +
+    (order.amountVnd === transfer.amountVnd ? 1 : 0);
+  return [...orders].sort((a, b) => score(b) - score(a));
+}
+
+/**
  * Pays a pending order with this transfer, as if it had matched: the order it was matched to (late
- * or short), or another one by its id (a wrong code).
+ * or short), or one picked from the orders waiting for payment (a wrong code).
  */
 function PayDialog({
   open,
   onOpenChange,
   matchedOrderId,
+  transfer,
   loading,
   onPay,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   matchedOrderId: string | null;
+  transfer: { amountVnd: number; organizationId: string | null };
   loading: boolean;
   onPay: (orderId: string | undefined, reason: string) => void;
 }) {
   const [orderId, setOrderId] = useState('');
-  const typed = orderId.trim();
+  const orders = usePendingOrders(open);
+  const organizations = useOrganizations();
+  const nameOf = (id: string) =>
+    organizations.data?.find((organization) => organization.id === id)?.name ?? 'Organization';
+  const ranked = rankOrders(orders.data ?? [], transfer).filter(
+    (order) => order.id !== matchedOrderId,
+  );
+  const picked = orderId || undefined;
   return (
     <ReasonDialog
       open={open}
@@ -88,22 +114,55 @@ function PayDialog({
       description="The order must still be waiting for payment. Its license is granted as if the transfer had matched."
       confirmLabel="Pay order"
       loading={loading}
-      canConfirm={!!matchedOrderId || !!typed}
-      onConfirm={(reason) => onPay(typed || undefined, reason)}
+      canConfirm={!!matchedOrderId || !!picked}
+      onConfirm={(reason) => onPay(picked, reason)}
     >
       <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Order ID</span>
-        <input
-          className="input w-full font-mono"
+        <span className="text-sm font-medium">Order</span>
+        <select
+          className="select w-full"
           value={orderId}
-          placeholder={matchedOrderId ?? 'The order the Owner placed'}
+          disabled={!orders.data}
           onChange={(event) => setOrderId(event.target.value)}
-        />
-        <span className="text-xs opacity-60">
-          {matchedOrderId
-            ? 'Leave empty to pay the order this transfer was matched to.'
-            : "This transfer's code matched no order. Ask the Owner for the order's ID."}
-        </span>
+        >
+          <option value="">
+            {matchedOrderId
+              ? 'The order this transfer was matched to'
+              : orders.data
+                ? 'Pick an order'
+                : 'Loading orders…'}
+          </option>
+          {ranked.map((order) => (
+            <option key={order.id} value={order.id}>
+              {[
+                nameOf(order.organizationId),
+                `${order.planName}, ${order.termMonths} months`,
+                fmtVnd(order.amountVnd),
+                order.paymentCode,
+                order.state === 'EXPIRED' && 'expired',
+                order.amountVnd === transfer.amountVnd && 'same amount',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </option>
+          ))}
+        </select>
+        {orders.error ? (
+          <span role="alert" className="flex items-center gap-2 text-xs text-error">
+            Couldn&apos;t load the orders.
+            <Button className="btn-ghost btn-xs" onClick={() => void orders.refetch()}>
+              Retry
+            </Button>
+          </span>
+        ) : (
+          <span className="text-xs opacity-60">
+            {matchedOrderId
+              ? 'Keep it to pay the order this transfer was matched to, or pick another.'
+              : orders.data && !ranked.length
+                ? 'No order is waiting for payment.'
+                : `This transfer's code matched no order. Orders waiting for payment, expired ones too; this organization's and those for ${fmtVnd(transfer.amountVnd)} first.`}
+          </span>
+        )}
       </label>
     </ReasonDialog>
   );

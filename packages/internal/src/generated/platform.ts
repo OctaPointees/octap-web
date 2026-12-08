@@ -67,6 +67,18 @@ export class PlatformApi extends ApiGroup {
       },
     });
   }
+  /** Sends a GET request to /v1/platform/license-orders. */
+  listPending(input: {
+    organizationId?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformLicenseOrdersListPendingResponse>> {
+    return this.request<OpenApi.PlatformLicenseOrdersListPendingResponse>({
+      method: 'get',
+      url: `/v1/platform/license-orders`,
+      params: {
+        organizationId: input.organizationId,
+      },
+    });
+  }
   /** Sends a GET request to /v1/platform/organizations/{organizationId}/license. */
   readOrganizationLicense(input: {
     organizationId: string;
