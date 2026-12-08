@@ -22,7 +22,7 @@ export function LeftPanel() {
 
       <div className="space-y-1 my-4">
         <div className="text-lg">Sign-in to</div>
-        <div className="text-3xl font-bold text-primary">OctaP System Dashboard</div>
+        <div className="text-3xl font-bold text-primary">OctaP back-office</div>
       </div>
 
       <div className="flex-1"></div>

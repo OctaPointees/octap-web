@@ -129,7 +129,7 @@ function PartnerTabs({ organizationId, period }: { organizationId: string; perio
 
   return (
     <TabSwitch
-      title="Partner"
+      title="Organization"
       icon={Buildings}
       vertical
       tabs={[
@@ -175,7 +175,7 @@ function OrganizationBanner({ org }: PropsWithOrg) {
       </Button>
 
       <div className="min-w-0 flex-1">
-        <div>Partner Organization Details</div>
+        <div>Organization details</div>
         <h1 className="text-2xl font-bold">{org.name}</h1>
         <p className="truncate text-sm opacity-80">{meta.join(' · ')}</p>
       </div>

@@ -16,16 +16,16 @@ const CONFIRM: Record<MembershipDraft['mode'], { title: string; description: str
   OFF: {
     title: 'Turn levels off?',
     description:
-      'Customers stop seeing levels and nothing moves. Turn them on again and everyone gets the same level back.',
+      'Members stop seeing levels and nothing moves. Turn them on again and everyone gets the same level back.',
   },
   OCTAP: {
     title: 'Review your levels',
-    description: 'Check how many customers each level would have. Nothing changes until you save.',
+    description: 'Check how many members each level would have. Nothing changes until you save.',
   },
   OWN_CODE: {
     title: 'Use your own code?',
     description:
-      'OctaP stops moving customers. Your server sends each level, and you can no longer change one here.',
+      'OctaP stops moving members. Your server sends each level, and you can no longer change one here.',
   },
 };
 
@@ -96,9 +96,8 @@ export function ReviewDialog({
         {held.map((level) => (
           <label key={level.id} className="flex flex-col gap-1 text-sm">
             <span className="font-medium">
-              {fmtNumber(level.customers)}{' '}
-              {level.customers === 1 ? 'customer has' : 'customers have'} {level.name}, which you
-              removed. Which level do they get?
+              {fmtNumber(level.customers)} {level.customers === 1 ? 'member has' : 'members have'}{' '}
+              {level.name}, which you removed. Which level do they get?
             </span>
             <select
               aria-label={`New level for customers with ${level.name}`}

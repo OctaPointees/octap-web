@@ -49,7 +49,7 @@ export function MembersCard({
   const busyWith = access.isPending ? access.variables.member.id : null;
 
   return (
-    <TeamCard title="Members" count={members?.length}>
+    <TeamCard title="People with access" count={members?.length}>
       {loading ? (
         <TeamCardLoader label="Loading team" />
       ) : error ? (

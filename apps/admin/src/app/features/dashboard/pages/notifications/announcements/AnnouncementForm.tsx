@@ -122,7 +122,7 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
                 className={cn('input w-full', shown.link && 'input-error')}
                 value={draft.link}
                 type="url"
-                placeholder="https://status.octap.io"
+                placeholder="https://octap.biz/status"
                 onChange={(e) => set({ link: e.target.value })}
               />
             </Field>

@@ -24,7 +24,7 @@ export default function AdminDashboard() {
   const nav = [
     { label: 'Dashboard', path: '/dashboard', icon: Layout, end: true },
     { label: 'Requests', path: '/requests', icon: ListChecks },
-    { label: 'Partners', path: '/partners', icon: Users },
+    { label: 'Organizations', path: '/partners', icon: Users },
     {
       label: 'Billing',
       path: '/billing',

@@ -3,6 +3,7 @@ import { RequireSignIn } from '@octap/shared/authentication';
 import BusinessRoot from './Root';
 import NotFoundPage from './NotFoundPage';
 import AuthenticationEntryPoint from './auth';
+import TermsPage from './terms';
 
 import OrganizationLayout from './organization';
 import { OrganizationProvider } from './organization/context/OrganizationProvider';
@@ -77,6 +78,8 @@ const organizationRoutes: RouteObject[] = [
 const routes: RouteObject[] = [
   { path: '/', element: <AuthenticationEntryPoint /> },
   { path: '/login', element: <Navigate to="/" /> },
+  // Public: linked from sign-in and the organization request form.
+  { path: '/terms', element: <TermsPage /> },
   {
     element: <RequireSignIn loginPath="/" keepState />,
     children: [

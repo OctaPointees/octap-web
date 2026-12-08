@@ -12,4 +12,5 @@ export const DOCS = {
   webhooks: `${DOCS_URL}/guides/receive-webhooks/`,
   mcp: `${DOCS_URL}/mcp/connect-an-mcp-host/`,
   concepts: `${DOCS_URL}/concepts/how-octap-works/`,
+  verifySealedDay: `${DOCS_URL}/guides/verify-a-sealed-day/`,
 } as const;
