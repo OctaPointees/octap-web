@@ -226,10 +226,13 @@ for (const [rawPath, pathItem] of Object.entries(spec.paths ?? {})) {
     for (const parameter of parameters) {
       // A named schema lives in `openapi.ts`, so it needs the namespace here.
       const parameterRef = getRefName(parameter.schema);
-      const propertyType =
+      const converted =
         parameterRef === null
           ? convertSchemaType(parameter.schema)
           : `OpenApi.${getTypeName(parameterRef)}`;
+      // A parameter Core gave no schema travels as text in the URL or a header anyway: type it as a
+      // string, not `unknown`, which the request's query type refuses.
+      const propertyType = converted === 'unknown' ? 'string' : converted;
       const tsName =
         parameter.in === 'header' ? headerPropertyName(parameter.name) : parameter.name;
       properties.push(`  ${tsName}${parameter.required ? '' : '?'}: ${propertyType};`);

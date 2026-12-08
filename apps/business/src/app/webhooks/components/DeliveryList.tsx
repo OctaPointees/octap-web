@@ -7,7 +7,7 @@ import { cn } from '@/utils/cn';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { campaignPath, memberPath, transactionsPath, voucherPath } from '@/app/organization/utils';
 import { relatedTo, type DeliveryFilters } from '../domain/deliveries';
-import { fmtDate, fmtDateTime, fmtNumber, fmtRelative } from '@/utils/format';
+import { fmtDateTime, fmtNumber, fmtRelative } from '@/utils/format';
 import {
   DELIVERY_STATE,
   EVENT_TYPES,
@@ -176,7 +176,7 @@ function DeliveryDetails({
             {delivery.status === 'PENDING' && row('Next try', fmtRelative(delivery.nextAttemptAt))}
             <RelatedRow payload={delivery.payload} row={row} />
             {row('Event ID', <code className="font-mono text-xs">{delivery.eventId}</code>)}
-            {row('Created', fmtDate(delivery.createdAt))}
+            {row('Created', fmtDateTime(delivery.createdAt))}
           </dl>
           <Attempts delivery={delivery} />
           <div className="flex flex-col gap-1">
@@ -219,6 +219,14 @@ export function DeliveryList({
   const setOpenId = (deliveryId: string | null) =>
     onFilter({ ...filters, deliveryId: deliveryId ?? '' });
   const narrowed = !!(filters.endpointId || filters.eventType);
+  // An endpoint that takes only some events offers only those (and its test events).
+  const subscribed = endpoints.find((endpoint) => endpoint.id === filters.endpointId)?.eventTypes;
+  const eventChoices = subscribed
+    ? EVENT_TYPES.filter(
+        ({ type }) =>
+          type === 'webhook.test' || subscribed.includes(type) || type === filters.eventType,
+      )
+    : EVENT_TYPES;
   const endpointOf = (id: string) => endpoints.find((endpoint) => endpoint.id === id);
   const counts: Record<DeliveryFilter, number> = { all: 0, failed: 0, retrying: 0, delivered: 0 };
   for (const delivery of deliveries) {
@@ -285,7 +293,7 @@ export function DeliveryList({
               }
             >
               <option value="">All events</option>
-              {EVENT_TYPES.map(({ type }) => (
+              {eventChoices.map(({ type }) => (
                 <option key={type} value={type}>
                   {type}
                 </option>

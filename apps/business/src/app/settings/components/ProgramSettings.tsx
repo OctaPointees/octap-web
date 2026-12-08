@@ -650,7 +650,10 @@ function Terms({
         />
         <Term
           label="Points last"
-          value={`${fmtNumber(program.expiryDays)} days`}
+          // `null`: Core keeps the points with no expiry.
+          value={
+            program.expiryDays === null ? 'Never expire' : `${fmtNumber(program.expiryDays)} days`
+          }
           hint="Set when the program was created."
         />
         <Term

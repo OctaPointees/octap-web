@@ -9,7 +9,7 @@ export class AuthApi extends ApiGroup {
     super(http);
   }
   /** Sends a GET request to /v1/identity/signer. */
-  page(input: { organizationId: unknown }): Promise<OctapResponse<OpenApi.SignerPageResponse>> {
+  page(input: { organizationId: string }): Promise<OctapResponse<OpenApi.SignerPageResponse>> {
     return this.request<OpenApi.SignerPageResponse>({
       method: 'get',
       url: `/v1/identity/signer`,
