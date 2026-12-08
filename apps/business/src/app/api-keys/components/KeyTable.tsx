@@ -5,7 +5,7 @@ import type { ConsoleCredential } from '@octap/services';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { organizationPath } from '@/app/organization/utils';
+import { requestLogPath } from '@/app/organization/utils';
 import { fmtDate, fmtRelative } from '@/utils/format';
 import {
   accessLabel,
@@ -14,7 +14,6 @@ import {
   isActiveKey,
   isSandboxKey,
   isStaleKey,
-  keyCallsSearch,
   STALE_KEY_DAYS,
 } from '../domain/keys';
 import { SandboxBadge } from './SandboxBadge';
@@ -29,7 +28,7 @@ function ViewCalls({ keyId, name }: { keyId: string; name: string }) {
   return (
     <Link
       className="btn btn-ghost btn-xs min-w-0"
-      to={`${organizationPath(slug, 'request-log')}${keyCallsSearch(keyId)}`}
+      to={requestLogPath(slug, { credentialId: keyId })}
       aria-label={`View calls made with ${name}`}
     >
       View calls

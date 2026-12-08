@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { defaultKeyChoice, keyCallsSearch } from '../src/app/api-keys/domain/keys.ts';
+import { defaultKeyChoice } from '../src/app/api-keys/domain/keys.ts';
 
 describe('defaultKeyChoice', () => {
   it('gives the Owner a live key that can earn', () => {
@@ -14,15 +14,5 @@ describe('defaultKeyChoice', () => {
 
   it('falls back to a live read key, since only the Owner makes live write keys', () => {
     assert.deepEqual(defaultKeyChoice(false, false), { environment: 'LIVE', scope: 'read' });
-  });
-});
-
-describe('keyCallsSearch', () => {
-  it('filters the request log by the key', () => {
-    assert.equal(keyCallsSearch('cred_123'), '?credentialId=cred_123');
-  });
-
-  it('encodes the id', () => {
-    assert.equal(keyCallsSearch('a b&c'), '?credentialId=a+b%26c');
   });
 });

@@ -43,7 +43,3 @@ export function defaultKeyChoice(
   if (sandboxIncluded) return { environment: 'SANDBOX', scope: 'write' };
   return { environment: 'LIVE', scope: 'read' };
 }
-
-/** The request log's search for the calls one key made. */
-// TODO: use requestLogPath once console's helper lands.
-export const keyCallsSearch = (keyId: string) => `?${new URLSearchParams({ credentialId: keyId })}`;
