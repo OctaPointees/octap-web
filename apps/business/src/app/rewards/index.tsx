@@ -300,7 +300,7 @@ export default function RewardsPage() {
     <>
       <PageHeader
         title="Vouchers"
-        description="What members can claim with their points. Drafts stay private until they are activated."
+        description="Offers your members get: in exchange for points, as a gift from you, or free while stock lasts. Drafts stay private until they are activated."
         actions={
           <>
             {/* Core lets only the Owner read or change the refund policy. */}

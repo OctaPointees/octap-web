@@ -28,7 +28,7 @@ export const INTENTS: { intent: RewardIntent; label: string; icon: Icon; tone?: 
   { intent: 'withdraw', label: 'Take back to draft', icon: ArrowCounterClockwise },
   { intent: 'resume', label: 'Resume', icon: Play },
   { intent: 'pause', label: 'Pause', icon: Pause },
-  { intent: 'availability', label: 'Edit availability', icon: SlidersHorizontal },
+  { intent: 'availability', label: 'Edit stock and limits', icon: SlidersHorizontal },
   { intent: 'duplicate', label: 'Duplicate', icon: Copy },
 ];
 

@@ -330,7 +330,7 @@ export function AvailabilityDialog({
     <Modal
       open={!!requested}
       onOpenChange={(open) => !open && onClose()}
-      title="Edit availability"
+      title="Edit stock and limits"
       description={reward?.title}
       size="sm"
       footer={
@@ -363,11 +363,11 @@ export function AvailabilityDialog({
               <UsageBar value={reward.claimedCount} max={reward.totalSupply} />
             )}
           </div>
-          <FormField label="Number available" error={supplyError} hint="Empty for unlimited.">
+          <FormField label="Stock (total)" error={supplyError} hint="Empty for no limit.">
             <TextInput
               value={supply}
               inputMode="numeric"
-              placeholder="Unlimited"
+              placeholder="No limit"
               invalid={!!supplyError}
               onChange={(event) => setSupply(event.target.value)}
             />
@@ -384,7 +384,7 @@ export function AvailabilityDialog({
             ))}
           </div>
           <FormField
-            label="Per-member limit"
+            label="Per member"
             error={limitError}
             hint="Used vouchers count, cancelled ones don't."
           >
