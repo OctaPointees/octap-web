@@ -6,6 +6,11 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core `dev` after #203 and #204: the console's `listDeliveries` takes `endpointId`, `eventType`, `status` and `limit` (1–200). It also brings `GET /v1/identity/signer` and the other routes Core added since the last regeneration.
+
+### Fixed
+
+- The generator types a parameter Core documents with no schema as `string` (it is text in the URL either way), not `unknown`, which the request's query type refused. Core's `GET /v1/identity/signer` has one, so the package didn't build after a regeneration.
 - Regenerated from Core after #194 and #197: `platform.listPending` (`GET /v1/platform/license-orders`, the license orders waiting for payment), the console's sandbox reads (`GET /v1/console/organizations/:id/sandbox/transactions`, `…/sandbox/members/:memberId/balance`) and `campaignId` on the console's transaction list.
 
 ### Changed

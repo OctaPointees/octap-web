@@ -9,6 +9,7 @@ export type AssistantPageName =
   | 'dashboard'
   | 'insights'
   | 'members'
+  | 'request-log'
   | 'settings'
   | 'team'
   | 'transactions'
@@ -370,9 +371,13 @@ export interface ConsoleChangeRequestsProposeInput {
     targetUserId?: string;
     amount?: number;
     earnBps?: number;
+    pointValueVnd?: number;
+    expiryMonths?: null | number;
     expiryDays?: number;
     totalBudget?: number;
     budgetCap?: number;
+    expectedMonthlySales?: number;
+    flagReasons?: ProgramFlagReasons;
   } & IdentityChangePayload;
   confirmation?: string;
 }
@@ -581,6 +586,11 @@ export interface ConsoleLedgerProgramResponse {
   programControlId: string;
   earnBps: number;
   expiryMs: number;
+  pointValueVnd: number;
+  pendingPointValue: {
+    vnd: number;
+    effectiveAt: string;
+  } | null;
   provisionedAt: string;
   policyStatus: 'MATCH' | 'MISMATCH' | 'UNAVAILABLE';
   policy: ProgramPolicyEvidence | null;
@@ -1167,6 +1177,18 @@ export interface ConsoleRewardsApproveInput {
 
 export type ConsoleRewardsApproveResponse = VoucherDto;
 
+export interface ConsoleRewardsCopiesParams {
+  status?: string;
+  serial?: string;
+  limit?: number;
+  cursor?: string;
+}
+
+export interface ConsoleRewardsCopiesResponse {
+  items: Array<VoucherCopyDto>;
+  nextCursor: null | string;
+}
+
 export interface ConsoleRewardsCreateInput {
   pointsCost: number;
   status?: string;
@@ -1394,6 +1416,13 @@ export type ConsoleWebhooksListAttemptsResponse = Array<{
   error: null | string;
 }>;
 
+export interface ConsoleWebhooksListDeliveriesParams {
+  endpointId?: string;
+  eventType?: string;
+  status?: string;
+  limit?: string;
+}
+
 export type ConsoleWebhooksListDeliveriesResponse = Array<WebhookDeliveryWithEvent>;
 
 export type ConsoleWebhooksListEndpointsResponse = Array<{
@@ -1579,6 +1608,11 @@ export interface CreditsGetProgramResponse {
   programControlId: string;
   earnBps: number;
   expiryMs: number;
+  pointValueVnd: number;
+  pendingPointValue: {
+    vnd: number;
+    effectiveAt: string;
+  } | null;
   provisionedAt: string;
   policyStatus: 'MATCH' | 'MISMATCH' | 'UNAVAILABLE';
   policy: ProgramPolicyEvidence | null;
@@ -2183,9 +2217,13 @@ export interface PlatformChangeRequestsProposeInput {
     targetUserId?: string;
     amount?: number;
     earnBps?: number;
+    pointValueVnd?: number;
+    expiryMonths?: null | number;
     expiryDays?: number;
     totalBudget?: number;
     budgetCap?: number;
+    expectedMonthlySales?: number;
+    flagReasons?: ProgramFlagReasons;
   } & IdentityChangePayload;
   confirmation?: string;
 }
@@ -2249,6 +2287,11 @@ export interface PlatformLedgerProgramResponse {
   programControlId: string;
   earnBps: number;
   expiryMs: number;
+  pointValueVnd: number;
+  pendingPointValue: {
+    vnd: number;
+    effectiveAt: string;
+  } | null;
   provisionedAt: string;
   policyStatus: 'MATCH' | 'MISMATCH' | 'UNAVAILABLE';
   policy: ProgramPolicyEvidence | null;
@@ -3002,6 +3045,18 @@ export interface RewardsGrantVoucherResponse {
 
 export type RewardsListMemberVouchersResponse = Array<VoucherOwnershipDto>;
 
+export interface RewardsListVoucherCopiesParams {
+  status?: string;
+  serial?: string;
+  limit?: number;
+  cursor?: string;
+}
+
+export interface RewardsListVoucherCopiesResponse {
+  items: Array<VoucherCopyDto>;
+  nextCursor: null | string;
+}
+
 export type RewardsListVouchersResponse = Array<VoucherDto>;
 
 export type RewardsPrepareVoucherUseInput = PrepareVoucherUseRequest | PrepareVoucherUsesRequest;
@@ -3055,6 +3110,21 @@ export type SepayWebhookReceiveInput = unknown;
 export interface SepayWebhookReceiveResponse {
   success: boolean;
 }
+
+export interface SignerApproveInput {
+  organizationId?: unknown;
+  transactionBytes?: unknown;
+}
+
+export interface SignerApproveResponse {
+  signingDigest: string;
+}
+
+export interface SignerPageParams {
+  organizationId: unknown;
+}
+
+export type SignerPageResponse = string;
 
 export type SystemRole = 'SYSTEM_ADMIN' | 'SYSTEM_USER';
 
@@ -3994,7 +4064,13 @@ export interface TestMessage {
 export interface ProgramTerms {
   status: string;
   earnBps: number;
-  expiryDays: number;
+  pointValueVnd: number;
+  pendingPointValue: {
+    vnd: number;
+    effectiveAt: string;
+  } | null;
+  expiryMonths: null | number;
+  expiryDays: null | number;
   initialBudget: number;
   budgetCap: number;
   policyVersion: number;
@@ -4019,6 +4095,15 @@ export interface PlatformOrganizationRef {
 export type PlatformRequestLogEntry = RequestLogEntry & PlatformOrganizationRef;
 
 export type PlatformRequestLogErrorGroup = RequestLogErrorGroup & PlatformOrganizationRef;
+
+export interface ProgramFlagReasons {
+  EARN_RATE_HIGH?: string;
+  TOP_LEVEL_EARN_RATE_HIGH?: string;
+  POINT_EXPIRY_SHORT?: string;
+  BUDGET_UNDER_A_WEEK?: string;
+  BUDGET_OVER_3_MONTHS?: string;
+  BUDGET_CAP_OVER_24_MONTHS?: string;
+}
 
 export interface ReceiptChain {
   network: 'mainnet' | 'testnet';
@@ -4299,6 +4384,38 @@ export interface VoucherBatchStatusCounts {
   ARCHIVED?: number;
 }
 
+export interface VoucherCopyCounts {
+  reserved: number;
+  available: number;
+  redeemed: number;
+  expired: number;
+  cancelled: number;
+  paid: number;
+  expiringSoon: number;
+}
+
+export interface VoucherCopyDto {
+  id: string;
+  voucherId: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  refundPolicy: VoucherRefundPolicySnapshot;
+  claimedAt: string;
+  redeemedAt: null | string;
+  expiresAt: null | string;
+  reissuedFromOwnershipId: null | string;
+  member: {
+    id: string;
+    externalMemberId: null | string;
+    displayName: null | string;
+  };
+  issuedVia: 'FREE_CLAIM' | 'GRANT' | 'PAID_CLAIM' | 'REISSUE' | null;
+  pointsPaid: number;
+  orderReference: null | string;
+  claimDigest: null | string;
+  useDigest: null | string;
+}
+
 export interface VoucherDto {
   id: string;
   organizationId: string;
@@ -4328,6 +4445,7 @@ export interface VoucherDto {
   activatedAt: null | string;
   createdAt: string;
   updatedAt: string;
+  copyCounts?: VoucherCopyCounts;
 }
 
 export interface VoucherFieldDifference {

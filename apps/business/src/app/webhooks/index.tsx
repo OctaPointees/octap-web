@@ -17,7 +17,20 @@ import {
   SendTestDialog,
 } from './components/EndpointDialogs';
 import { EndpointList } from './components/EndpointList';
-import { DELIVERY_HEADERS, EVENT_TYPES, MAX_ATTEMPTS } from './domain/webhooks';
+import {
+  DELIVERY_HEADERS,
+  EVENT_TYPES,
+  MAX_ATTEMPTS,
+  type DeliveryFilter,
+} from './domain/webhooks';
+import {
+  DELIVERY_PARAMS,
+  deliveryParams,
+  NO_DELIVERY_FILTERS,
+  readDeliveryFilters,
+  type DeliveryFilters,
+} from './domain/deliveries';
+import { useUrlFilters } from '@/utils/useUrlFilters';
 import {
   useSetEndpointActive,
   useWebhookDeliveries,
@@ -79,7 +92,16 @@ export default function WebhooksPage() {
   const { owner } = useOrganization();
   const webhooksIncluded = useLicenseFeature('webhooks');
   const endpoints = useWebhookEndpoints();
+  // Every recent delivery, for the endpoints' figures; the list below may be narrowed (D-14).
   const deliveries = useWebhookDeliveries();
+  const url = useUrlFilters(DELIVERY_PARAMS);
+  const filters = readDeliveryFilters(url.values);
+  const setFilters = (next: DeliveryFilters) => url.set(deliveryParams(next));
+  const shown = useWebhookDeliveries(filters);
+  const showDeliveries = (endpoint: WebhookEndpoint, status: DeliveryFilter = 'all') => {
+    setFilters({ ...NO_DELIVERY_FILTERS, endpointId: endpoint.id, status });
+    document.getElementById('deliveries')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const setActive = useSetEndpointActive();
   const { flashRow, isFlashing } = useRowFlash();
   const [adding, setAdding] = useState(false);
@@ -169,12 +191,22 @@ export default function WebhooksPage() {
             busyId={busyId}
             isHighlighted={isFlashing}
             onTest={setTesting}
+            onShowDeliveries={showDeliveries}
             onReplay={(endpoint) => setReplaying({ endpoint, openedAt: Date.now() })}
             onEdit={setEditing}
             onRotate={setRotating}
             onToggle={toggle}
           />
-          <DeliveryList deliveries={deliveries.data} endpoints={endpoints.data} />
+          {/* The endpoints' "Deliveries" scrolls here. */}
+          <div id="deliveries" className="scroll-mt-4">
+            <DeliveryList
+              deliveries={shown.data ?? []}
+              loading={shown.isPlaceholderData || !shown.data}
+              endpoints={endpoints.data}
+              filters={filters}
+              onFilter={setFilters}
+            />
+          </div>
           <ReceivingGuide />
         </div>
       )}

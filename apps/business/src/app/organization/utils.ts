@@ -90,6 +90,15 @@ export const campaignVouchersPath = (slug: string, campaignId: string) =>
   `${organizationPath(slug, 'vouchers')}?campaign=${encodeURIComponent(campaignId)}`;
 
 /** A voucher's panel, opened over the Vouchers page. */
+/**
+ * Webhooks, with its deliveries narrowed to one endpoint, event type or outcome, or one delivery
+ * open (D-14): the parameters `webhooks/domain/deliveries.ts` reads.
+ */
+export const webhooksPath = (
+  slug: string,
+  filters: { endpoint?: string; event?: string; status?: 'failed'; delivery?: string } = {},
+) => withQuery(organizationPath(slug, 'webhooks'), filters);
+
 export const voucherPath = (slug: string, voucherId: string) =>
   `${organizationPath(slug, 'vouchers')}?open=${encodeURIComponent(voucherId)}`;
 

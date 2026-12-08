@@ -117,7 +117,8 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
           />
           <Term
             label="Points expire"
-            value={`${fmt.format(program.expiryDays)} days`}
+            // `null`: Core keeps the points with no expiry.
+            value={program.expiryDays === null ? 'Never' : `${fmt.format(program.expiryDays)} days`}
             hint="Fixed once set up"
           />
           <Term label="Budget cap" value={pts(program.budgetCap ?? data?.budgetCap)} />
