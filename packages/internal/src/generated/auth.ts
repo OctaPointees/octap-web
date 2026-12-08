@@ -28,6 +28,73 @@ export class AuthApi extends ApiGroup {
       data: input,
     });
   }
+  /** Sends a GET request to /v1/identity/portal/sign-in. */
+  pageMemberPortalSignIn(input: {
+    origin: string;
+  }): Promise<OctapResponse<OpenApi.MemberPortalSignInPageResponse>> {
+    return this.request<OpenApi.MemberPortalSignInPageResponse>({
+      method: 'get',
+      url: `/v1/identity/portal/sign-in`,
+      params: {
+        origin: input.origin,
+      },
+    });
+  }
+  /** Sends a POST request to /v1/identity/portal/sign-in/complete. */
+  complete(
+    input: OpenApi.MemberPortalSignInCompleteInput,
+  ): Promise<OctapResponse<OpenApi.MemberPortalSignInCompleteResponse>> {
+    return this.request<OpenApi.MemberPortalSignInCompleteResponse>({
+      method: 'post',
+      url: `/v1/identity/portal/sign-in/complete`,
+      data: input,
+    });
+  }
+  /** Sends a GET request to /v1/me. */
+  profile(): Promise<OctapResponse<OpenApi.MemberPortalProfileResponse>> {
+    return this.request<OpenApi.MemberPortalProfileResponse>({
+      method: 'get',
+      url: `/v1/me`,
+    });
+  }
+  /** Sends a GET request to /v1/me/programs. */
+  programs(): Promise<OctapResponse<OpenApi.MemberPortalProgramsResponse>> {
+    return this.request<OpenApi.MemberPortalProgramsResponse>({
+      method: 'get',
+      url: `/v1/me/programs`,
+    });
+  }
+  /** Sends a GET request to /v1/me/programs/{membershipId}/activity. */
+  activity(input: {
+    membershipId: string;
+    before: string;
+    limit: string;
+  }): Promise<OctapResponse<OpenApi.MemberPortalActivityResponse>> {
+    return this.request<OpenApi.MemberPortalActivityResponse>({
+      method: 'get',
+      url: `/v1/me/programs/${encodeURIComponent(input.membershipId)}/activity`,
+      params: {
+        before: input.before,
+        limit: input.limit,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/me/vouchers. */
+  vouchers(): Promise<OctapResponse<OpenApi.MemberPortalVouchersResponse>> {
+    return this.request<OpenApi.MemberPortalVouchersResponse>({
+      method: 'get',
+      url: `/v1/me/vouchers`,
+    });
+  }
+  /** Sends a DELETE request to /v1/me/programs/{membershipId}/phone-sharing. */
+  stopSharingPhone(input: {
+    membershipId: string;
+  }): Promise<OctapResponse<OpenApi.MemberPortalStopSharingPhoneResponse>> {
+    return this.request<OpenApi.MemberPortalStopSharingPhoneResponse>({
+      method: 'delete',
+      url: `/v1/me/programs/${encodeURIComponent(input.membershipId)}/phone-sharing`,
+    });
+  }
   /** Sends a POST request to /v1/billing/sepay/webhook. */
   receive(
     input: OpenApi.SepayWebhookReceiveInput,
