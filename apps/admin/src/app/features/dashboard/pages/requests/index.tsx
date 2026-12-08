@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { requestTypeLabel } from './labels';
-import { Link } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
+import { Link, useSearchParams } from 'react-router';
 import { format, formatDistanceToNow } from 'date-fns';
 import {
   ArrowClockwise,
@@ -9,60 +8,70 @@ import {
   CheckSquareOffset,
   Clock,
   Copy,
+  Lightning,
   ListBullets,
   MagnifyingGlass,
   Rows,
   Warning,
+  XCircle,
 } from 'phosphor-react';
 
 import { Button } from '@octap/shared/components';
 import { Table } from '@octap/shared/components';
-import { useAuth } from '@octap/shared/authentication';
 
 import { ChangeRequestActions } from './components/ChangeRequestActions';
-import type { ChangeRequest, ChangeRequestStatus } from './types';
+import type { ChangeRequest } from './types';
+import { useChangeRequests } from './hooks';
+import { inRequestView, oldestFirst, readRequestView, type RequestView } from './queue';
 import { appliedWithoutReview, isProgramRequestType, programSummary } from './program';
 import { cn } from '@octap/shared/utils';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ColumnMenu } from '@/components/shared/ColumnMenu';
 import { StatFilter } from '@/components/shared/StatFilter';
 
+/**
+ * The review queue: every change request across organizations. It opens on Pending, oldest first.
+ * The view (`?status=pending|approved|rejected|auto|all`) and the request whose dialog is open
+ * (`?id=`) live in the URL, so the dashboard and notifications link straight to one request.
+ */
 export function RequestsPage() {
-  const { api: client } = useAuth();
-
-  const [timestamp, setTimestamp] = useState(new Date());
-  const requestsQuery = useQuery({
-    queryKey: ['requests', 'change-requests'],
-    queryFn: async () => {
-      const requests: ChangeRequest[] = [];
-      let cursor: string | undefined;
-
-      do {
-        const response = await client.platform.listChangeRequests({ limit: 100, cursor });
-        if (response.error) throw response.error;
-        requests.push(...response.data.items);
-        cursor = response.data.nextCursor ?? undefined;
-      } while (cursor);
-
-      setTimestamp(new Date());
-
-      return requests;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
+  const requestsQuery = useChangeRequests();
+  const [params, setParams] = useSearchParams();
+  const view = readRequestView(params.get('status'));
+  const openedId = params.get('id');
+  const setView = (next: RequestView) =>
+    setParams(
+      (current) => {
+        const updated = new URLSearchParams(current);
+        updated.set('status', next);
+        updated.delete('id');
+        return updated;
+      },
+      { replace: true },
+    );
+  // Opening adds to the history, so Back closes the dialog.
+  const setOpened = (id: string | null) =>
+    setParams(
+      (current) => {
+        const updated = new URLSearchParams(current);
+        if (id) updated.set('id', id);
+        else updated.delete('id');
+        return updated;
+      },
+      { replace: !id },
+    );
 
   const [searchInput, setSearchInput] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [isCompact, setIsCompact] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<ChangeRequestStatus | null>(null);
   const [disabledCols, setDisabledCols] = useState(new Set<string>(['Request Details']));
 
   const requests = requestsQuery.data ?? [];
-  const pendingCount = requests.filter((request) => request.status === 'PENDING').length;
-  const approvedCount = requests.filter((request) => request.status === 'APPROVED').length;
+  const count = (of: RequestView) =>
+    requests.filter((request) => inRequestView(request, of)).length.toLocaleString();
   const normalizedSearch = appliedSearch.trim().toLocaleLowerCase();
   const filteredRequests = requests.filter((request) => {
-    const matchesStatus = !statusFilter || request.status === statusFilter;
+    const matchesStatus = inRequestView(request, view);
     const searchableText = [
       request.id,
       request.organizationId,
@@ -83,6 +92,10 @@ export function RequestsPage() {
 
     return matchesStatus && (!normalizedSearch || searchableText.includes(normalizedSearch));
   });
+  // A link can open a request outside the view (an approved one from a partner's page): keep its
+  // row, so its dialog has somewhere to open.
+  const opened = requests.find((request) => request.id === openedId);
+  if (opened && !filteredRequests.includes(opened)) filteredRequests.unshift(opened);
 
   const applySearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -267,7 +280,13 @@ export function RequestsPage() {
       header: () => 'Actions',
       name: 'Actions',
       enableSorting: false,
-      cell: ({ row }) => <ChangeRequestActions request={row.original} />,
+      cell: ({ row }) => (
+        <ChangeRequestActions
+          request={row.original}
+          open={row.original.id === openedId}
+          onOpenChange={(open) => setOpened(open ? row.original.id : null)}
+        />
+      ),
       maxSize: 60,
       minSize: 60,
     },
@@ -328,49 +347,75 @@ export function RequestsPage() {
             Reload
           </Button>
 
-          <div className="py-2 text-sm italic text-center opacity-67">
-            Updated {formatDistanceToNow(timestamp, { addSuffix: true })}
-          </div>
+          {requestsQuery.dataUpdatedAt > 0 && (
+            <div className="py-2 text-sm italic text-center opacity-67">
+              Updated {formatDistanceToNow(requestsQuery.dataUpdatedAt, { addSuffix: true })}
+            </div>
+          )}
         </div>
 
         <div className="mt-auto flex flex-col divide-y divide-base-300 border-t border-base-300">
           <StatFilter
-            icon={CheckSquareOffset}
-            title="All requests"
-            value={requests.length.toLocaleString()}
-            note="From all organizations"
-            tone="primary"
-            active={statusFilter === null}
-            onClick={() => setStatusFilter(null)}
-          />
-          <StatFilter
             icon={Clock}
             title="Pending"
-            value={pendingCount.toLocaleString()}
-            note="Awaiting review"
+            value={count('pending')}
+            note="Awaiting review, oldest first"
             tone="warning"
-            active={statusFilter === 'PENDING'}
-            onClick={() => setStatusFilter(statusFilter === 'PENDING' ? null : 'PENDING')}
+            active={view === 'pending'}
+            onClick={() => setView('pending')}
           />
           <StatFilter
             icon={CheckCircle}
             title="Approved"
-            value={approvedCount.toLocaleString()}
-            note="Approved requests"
+            value={count('approved')}
+            note="Approved by a System Admin"
             tone="success"
-            active={statusFilter === 'APPROVED'}
-            onClick={() => setStatusFilter(statusFilter === 'APPROVED' ? null : 'APPROVED')}
+            active={view === 'approved'}
+            onClick={() => setView('approved')}
+          />
+          <StatFilter
+            icon={XCircle}
+            title="Rejected"
+            value={count('rejected')}
+            note="Rejected, with the reason"
+            tone="primary"
+            active={view === 'rejected'}
+            onClick={() => setView('rejected')}
+          />
+          <StatFilter
+            icon={Lightning}
+            title="Applied without review"
+            value={count('auto')}
+            note="Top-ups within the cap, rate changes the Owner confirmed"
+            tone="primary"
+            active={view === 'auto'}
+            onClick={() => setView('auto')}
+          />
+          <StatFilter
+            icon={CheckSquareOffset}
+            title="All requests"
+            value={count('all')}
+            note="Every organization, less those applied without review"
+            tone="primary"
+            active={view === 'all'}
+            onClick={() => setView('all')}
           />
         </div>
       </aside>
 
       <section className="flex-1 min-w-0">
         <Table<ChangeRequest>
+          // Each view starts in its own order: the queue oldest first, history newest first.
+          key={view}
           data={filteredRequests}
           initialState={{
-            sorting: [{ id: 'createdAt', desc: true }],
+            sorting: [{ id: 'createdAt', desc: !oldestFirst(view) }],
           }}
-          emptyMessage="No requests match the current filters."
+          emptyMessage={
+            view === 'pending' && !normalizedSearch
+              ? 'Nothing is waiting for review.'
+              : 'No requests match the current filters.'
+          }
           columns={FILTER_COLUMNS}
           className="h-full overflow-y-scroll"
         />

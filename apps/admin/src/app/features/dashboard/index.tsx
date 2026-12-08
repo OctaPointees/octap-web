@@ -23,7 +23,15 @@ export default function AdminDashboard() {
 
   const nav = [
     { label: 'Dashboard', path: '/dashboard', icon: Layout, end: true },
-    { label: 'Requests', path: '/requests', icon: ListChecks },
+    {
+      label: 'Requests',
+      path: '/requests',
+      icon: ListChecks,
+      // Applications and change requests waiting for a System Admin, from the notifications poll.
+      badge:
+        (notifications.data?.openItems.byKind.organizationApplication ?? 0) +
+          (notifications.data?.openItems.byKind.changeRequest ?? 0) || undefined,
+    },
     { label: 'Organizations', path: '/partners', icon: Users },
     {
       label: 'Billing',
