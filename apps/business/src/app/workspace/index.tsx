@@ -49,6 +49,7 @@ import { LicenseBanner } from '@/app/billing/components/LicenseBanner';
 import { HelpMenu } from '@/components/layout/HelpMenu';
 import { NAV_GROUPS, OWNER_PAGES } from './focus';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
+import { useMemberSearch } from '@/app/members/hooks/useMembers';
 import { EvidenceHost } from '@/app/evidence/EvidenceHost';
 
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
@@ -74,9 +75,6 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
   // Reached from the export menus: large files prepared in the background (OCT-403).
   exports: { label: 'Exports', icon: FileCsv, animation: layoutAnimation },
 };
-
-// Core has no member search yet.
-const noSearch = () => ({ data: [], isFetching: false });
 
 /**
  * The shell around an organization's pages. The sidebar is one menu for every role, in fixed groups
@@ -109,8 +107,8 @@ export default function WorkspaceLayout() {
       <PortalLayout
         subtitle={membership.name}
         nav={nav}
-        useSearch={noSearch}
-        searchPlaceholder="Search pages…"
+        useSearch={useMemberSearch}
+        searchPlaceholder="Search pages and members…"
         immersive={!!chat}
         crumb={chat && <ChatCrumb chatId={chat.params.chatId ?? null} />}
         statusBar={<WorkspaceStatusBar />}
