@@ -9,6 +9,7 @@ import {
 } from '@octap/shared/request-log';
 import { cn } from '@/utils/cn';
 import { Loader } from '@/components/shared/Loader';
+import { DOCS } from '@/components/layout/docs';
 import { fmtMoment } from '../domain/requestLog';
 import { LogError } from './LogError';
 
@@ -69,6 +70,13 @@ export function CallPanel({
               </Row>
             )}
             {data.errorMessage && <Row label="Error">{data.errorMessage}</Row>}
+            {data.statusCode >= 400 && (
+              <Row label="What to do">
+                <a className="link" href={DOCS.errors} target="_blank" rel="noreferrer">
+                  What {data.statusCode} means and how to fix it
+                </a>
+              </Row>
+            )}
           </dl>
           {data.errorBody !== null && data.errorBody !== undefined && (
             <div>

@@ -3,6 +3,9 @@ import { Warning } from 'phosphor-react';
 import { Button, ConfirmDialog, Modal } from '@octap/shared/components';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { CopySecret } from '@/app/api-keys/components/CreateKeyDialog';
+import { CodeBlock } from '@/components/assistant/CodeBlock';
+import { DocsLink } from '@/components/shared/DocsLink';
+import { DOCS } from '@/components/layout/docs';
 import { WEBHOOK_BULK_REPLAY_LIMIT, WEBHOOK_SECRET_GRACE_HOURS } from '@octap/contracts';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
@@ -22,6 +25,17 @@ import {
   type WebhookEndpoint,
 } from '../hooks/useWebhooks';
 import { EventTypePicker } from './EventTypePicker';
+
+/** Checks the signature with the Node SDK; the body must be the raw bytes, not re-serialized JSON. */
+const VERIFY_SNIPPET = `import { constructWebhookEvent } from '@octap/sdk';
+
+// rawBody: the request body exactly as received, not parsed JSON.
+const event = constructWebhookEvent(
+  rawBody,
+  req.headers['x-octap-webhook-signature'],
+  process.env.OCTAP_WEBHOOK_SECRET,
+); // throws if the signature is wrong or older than 5 minutes
+`;
 
 /** The signing secret, shown once, with a box to tick before the dialog may close. */
 function SecretReveal({
@@ -46,6 +60,13 @@ function SecretReveal({
         Your server uses it to check that each event really comes from OctaP. Keep it there, never
         in a browser or app.
       </p>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-medium">Check each event on your server</p>
+          <DocsLink href={DOCS.verifyWebhooks}>Verify webhooks</DocsLink>
+        </div>
+        <CodeBlock language="ts" code={VERIFY_SNIPPET} />
+      </div>
       <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
         <input
           type="checkbox"
