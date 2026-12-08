@@ -82,7 +82,11 @@ function Figure({
         })}
       >
         {to ? (
-          <Link to={to} className="link link-hover" title={`Show the ${label.toLowerCase()} list`}>
+          <Link
+            to={to}
+            className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
+            title={`Show the ${label.toLowerCase()} list`}
+          >
             {value}
           </Link>
         ) : (

@@ -44,14 +44,14 @@ export function summarizeRewards(rewards: Reward[], now = Date.now()) {
   >;
   for (const reward of rewards) stages[stageOf(reward, now)] += 1;
 
-  // `status` is the Vouchers page's status filter each row opens (Live there covers Publishing
-  // and Scheduled too).
-  const pipeline = [
+  // `status` is the Vouchers page filter that lists exactly the row's vouchers. Publishing,
+  // Scheduled and Live have none: the page's Live covers all three (see `live` below).
+  const pipeline: { label: string; count: number; tone: string; status?: string }[] = [
     {
       label: 'Drafts',
       count: stages.draft + stages.rejected + stages.failed,
       tone: 'bg-base-content/25',
-      status: 'draft',
+      status: 'draft,rejected',
     },
     {
       label: 'Awaiting approval',
@@ -59,9 +59,9 @@ export function summarizeRewards(rewards: Reward[], now = Date.now()) {
       tone: 'bg-warning',
       status: 'awaiting',
     },
-    { label: 'Publishing', count: stages.publishing, tone: 'bg-info/60', status: 'live' },
-    { label: 'Scheduled', count: stages.scheduled, tone: 'bg-info', status: 'live' },
-    { label: 'Live', count: stages.live, tone: 'bg-success', status: 'live' },
+    { label: 'Publishing', count: stages.publishing, tone: 'bg-info/60' },
+    { label: 'Scheduled', count: stages.scheduled, tone: 'bg-info' },
+    { label: 'Live', count: stages.live, tone: 'bg-success' },
     { label: 'Paused', count: stages.paused, tone: 'bg-warning/50', status: 'paused' },
     {
       label: 'Ended',
@@ -74,6 +74,8 @@ export function summarizeRewards(rewards: Reward[], now = Date.now()) {
   return {
     stages,
     pipeline,
+    /** Live as the Vouchers page counts it: claimable now, starting later, or being published. */
+    live: stages.live + stages.scheduled + stages.publishing,
     drafts: stages.draft + stages.rejected + stages.failed,
     claimed: rewards.reduce((total, reward) => total + reward.claimedCount, 0),
     top: rewards

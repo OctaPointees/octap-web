@@ -281,21 +281,27 @@ export function BusinessDashboard() {
             icon={Lightning}
             value={
               summary ? (
-                <Link className="link link-hover" to={vouchersPath(slug, { status: 'live' })}>
-                  {fmtNumber(summary.stages.live)}
+                <Link
+                  className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
+                  to={vouchersPath(slug, { status: 'live' })}
+                >
+                  {fmtNumber(summary.live)}
                 </Link>
               ) : (
                 <Loader size="sm" />
               )
             }
-            hint={summary && `${fmtNumber(summary.stages.scheduled)} scheduled`}
+            hint={summary && `${fmtNumber(summary.stages.scheduled)} of them starting later`}
           />
           <StatCard
             label="Vouchers claimed"
             icon={Ticket}
             value={
               summary ? (
-                <Link className="link link-hover" to={rewardsPath}>
+                <Link
+                  className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
+                  to={rewardsPath}
+                >
                   {fmtNumber(summary.claimed)}
                 </Link>
               ) : (
@@ -309,7 +315,10 @@ export function BusinessDashboard() {
             icon={NotePencil}
             value={
               summary ? (
-                <Link className="link link-hover" to={vouchersPath(slug, { status: 'draft' })}>
+                <Link
+                  className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
+                  to={vouchersPath(slug, { status: 'draft,rejected' })}
+                >
                   {fmtNumber(summary.drafts)}
                 </Link>
               ) : (
@@ -403,12 +412,16 @@ export function BusinessDashboard() {
                       <div key={stage.label} className="flex items-center gap-2">
                         <span className={cn('size-2 rounded-full', stage.tone)} aria-hidden />
                         <dt className="flex-1">
-                          <Link
-                            className="link link-hover opacity-70"
-                            to={vouchersPath(slug, { status: stage.status })}
-                          >
-                            {stage.label}
-                          </Link>
+                          {stage.status ? (
+                            <Link
+                              className="link link-hover opacity-70"
+                              to={vouchersPath(slug, { status: stage.status })}
+                            >
+                              {stage.label}
+                            </Link>
+                          ) : (
+                            <span className="opacity-70">{stage.label}</span>
+                          )}
                         </dt>
                         <dd className="font-medium tabular-nums">{fmtNumber(stage.count)}</dd>
                       </div>
