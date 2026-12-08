@@ -115,3 +115,10 @@ export function describeSupply(reward: Pick<Reward, 'totalSupply' | 'claimedCoun
 /** "Free", or "500 points". */
 export const describePoints = (points: number) =>
   points === 0 ? 'Free' : `${fmtNumber(points)} point${points === 1 ? '' : 's'}`;
+
+/** The ticket stub's price: points for an exchange, otherwise how the member gets it for free. */
+export function ticketPrice(draft: Pick<RewardDraft, 'useCase' | 'pointsCost'>): string {
+  if (draft.useCase === 'gift') return 'Gift';
+  if (draft.useCase === 'giveaway') return 'Free';
+  return draft.pointsCost.trim() ? describePoints(Number(draft.pointsCost)) : '… points';
+}

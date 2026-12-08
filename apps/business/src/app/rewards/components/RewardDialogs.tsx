@@ -183,7 +183,7 @@ export function RewardConfirm({
 }
 
 /** One labelled fact in the activation summary. */
-function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
+export function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 py-1">
       <dt className="opacity-60">{label}</dt>

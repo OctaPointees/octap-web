@@ -25,30 +25,19 @@ import { cn } from '@/utils/cn';
 import { fmtDate } from '@/utils/format';
 import { batchTitle } from './domain/batches';
 import { describePoints } from './domain/describe';
-import { duplicateOf, fromReward, type Reward } from './domain/draft';
+import { fromReward, type Reward } from './domain/draft';
 import { KINDS } from './domain/kinds';
 import { filterChips, matchesFilters } from './domain/filters';
 import { rejectedFor, STAGES, stageOf } from './domain/stage';
 import { useRewardFilters } from './hooks/useRewardFilters';
 import { FilterBar } from './components/FilterBar';
-import {
-  useRewardAction,
-  useRewardPermissions,
-  useRewards,
-  type RewardReport,
-} from './hooks/useRewards';
+import { useRewardPermissions, useRewards, type RewardReport } from './hooks/useRewards';
+import { useRewardIntents } from './hooks/useRewardIntents';
 import { useBatches } from './hooks/useBatches';
 import { usePeople } from './hooks/usePeople';
 import { ImportDialog } from './components/ImportDialog';
-import type { RewardIntent } from './components/intents';
 import { RewardActions, RewardPrimaryAction } from './components/RewardActions';
 import { RewardCard } from './components/RewardCard';
-import {
-  AvailabilityDialog,
-  RewardConfirm,
-  type RewardConfirmRequest,
-} from './components/RewardDialogs';
-import { RewardPanel, type RewardPanelMode } from './components/RewardPanel';
 import { RejectedBanner } from './components/RejectionNotice';
 import { Loader } from '@/components/shared/Loader';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
@@ -92,17 +81,6 @@ export default function RewardsPage() {
     flashRow(saved.id);
     if (!matchesFilters(saved, filters)) notify.success(message, saved.title);
   };
-  const run = useRewardAction(report);
-  // The panel keeps its last mode while it slides away, so it closes with `panelOpen` only.
-  const [panel, setPanelMode] = useState<RewardPanelMode | null>(null);
-  const [panelOpen, setPanelOpen] = useState(false);
-  const setPanel = (mode: RewardPanelMode) => {
-    setPanelMode(mode);
-    setPanelOpen(true);
-  };
-  // The dialogs stay mounted, so they animate in and out.
-  const [confirming, setConfirming] = useState<RewardConfirmRequest | null>(null);
-  const [editingAvailability, setEditingAvailability] = useState<Reward | null>(null);
   const [importing, setImporting] = useState(false);
   const batchesIncluded = useLicenseFeature('voucher.batches');
   const navigate = useNavigate();
@@ -120,48 +98,38 @@ export default function RewardsPage() {
     }
   };
 
-  const onIntent = (intent: RewardIntent, reward: Reward) => {
-    if (intent === 'view' || intent === 'edit') setPanel({ type: intent, reward });
-    else if (intent === 'duplicate') setPanel({ type: 'create', from: duplicateOf(reward) });
-    else if (intent === 'availability') setEditingAvailability(reward);
-    else if (
-      intent === 'activate' ||
-      intent === 'submit' ||
-      intent === 'approve' ||
-      intent === 'pause' ||
-      intent === 'reject'
-    )
-      setConfirming({ action: intent, reward });
-    else run.mutate({ reward, action: intent });
-  };
-  const busyWith = run.isPending ? run.variables.reward.id : null;
+  // `?open=<id>` (older links: dashboards, notifications) opens that reward once the list is in:
+  // a draft in the panel, anything else on its own page. Closing the panel drops the parameter.
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('open');
+  const { onIntent, openPanel, busyWith, dialogs } = useRewardIntents({
+    report,
+    // A voucher that can no longer be edited has its own page: its copies, figures and history.
+    onView: (reward) => navigate(reward.id),
+    onPanelClose: () => {
+      if (openId)
+        setParams(
+          (current) => {
+            current.delete('open');
+            return current;
+          },
+          { replace: true },
+        );
+    },
+  });
   const openReward = (reward: Reward) =>
     onIntent(permissionsOf(reward).edit ? 'edit' : 'view', reward);
 
   const { identity } = useAuth();
   const rejected = list.data ? rejectedFor(list.data, identity?.user.id) : [];
 
-  // `?open=<id>` (from a dashboard row) opens that reward once the list is in. It opens once per
-  // link, and closing the panel drops the parameter.
-  const [params, setParams] = useSearchParams();
-  const openId = params.get('open');
   const [openedId, setOpenedId] = useState<string | null>(null);
   if (openId && openId !== openedId && list.data) {
     setOpenedId(openId);
     const reward = list.data.find((item) => item.id === openId);
-    if (reward) openReward(reward);
+    if (reward && permissionsOf(reward).edit) onIntent('edit', reward);
+    else if (reward) void navigate(reward.id, { replace: true });
   }
-  const closePanel = () => {
-    setPanelOpen(false);
-    if (openId)
-      setParams(
-        (current) => {
-          current.delete('open');
-          return current;
-        },
-        { replace: true },
-      );
-  };
 
   const rewards = list.data?.filter((reward) => matchesFilters(reward, filters));
   const chips = filterChips(filters, campaignName);
@@ -322,7 +290,7 @@ export default function RewardsPage() {
                 Import CSV
               </PlanLockedButton>
             )}
-            <Button className="btn-primary btn-sm" onClick={() => setPanel({ type: 'create' })}>
+            <Button className="btn-primary btn-sm" onClick={() => openPanel({ type: 'create' })}>
               <Plus size={16} className="mr-1.5" /> New voucher
             </Button>
           </>
@@ -437,13 +405,7 @@ export default function RewardsPage() {
         />
       )}
 
-      <RewardPanel open={panelOpen} mode={panel} onSaved={report} onClose={closePanel} />
-      <RewardConfirm request={confirming} onDone={report} onClose={() => setConfirming(null)} />
-      <AvailabilityDialog
-        reward={editingAvailability}
-        onDone={report}
-        onClose={() => setEditingAvailability(null)}
-      />
+      {dialogs}
       <ImportDialog
         open={importing}
         onClose={() => setImporting(false)}

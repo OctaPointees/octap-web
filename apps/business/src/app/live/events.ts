@@ -94,6 +94,8 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
     case 'voucherOwnership':
       return [
         rewardKeys.list(organizationId),
+        // The voucher's page lists its copies.
+        rewardKeys.copies(organizationId, subject.voucherId),
         memberKeys.vouchers(organizationId, subject.memberId),
         memberKeys.detail(organizationId, subject.memberId),
         evidenceKeys.all(organizationId),
@@ -101,6 +103,10 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
       ];
     case 'loyaltyTransaction':
       return [
+        // A paid claim is confirmed by its points transaction, whose subject names no voucher, and
+        // its counts move: only the copies and list on screen are read again.
+        rewardKeys.copies(organizationId),
+        rewardKeys.list(organizationId),
         memberKeys.transactions(organizationId, subject.memberId),
         memberKeys.detail(organizationId, subject.memberId),
         memberKeys.level(organizationId, subject.memberId),
