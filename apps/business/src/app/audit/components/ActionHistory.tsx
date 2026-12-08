@@ -233,9 +233,13 @@ export function ActionHistory({
   const history = useActionHistory(filters);
   const rows = history.data?.pages.flatMap((page) => page.items);
   const filtered = Object.values(filters).some(Boolean);
-  const item = filters.targetType
-    ? targetName({ type: filters.targetType, id: filters.targetId || null })
-    : null;
+  // The item's name where the console knows it, like the rows: an ID says little to the Owner.
+  const itemName = useItemName({ type: filters.targetType, id: filters.targetId || null });
+  const item = !filters.targetType
+    ? null
+    : itemName
+      ? `${TARGET_TYPE_LABELS[filters.targetType] ?? filters.targetType} “${itemName}”`
+      : targetName({ type: filters.targetType, id: filters.targetId || null });
 
   return (
     <div className="flex flex-col gap-4">
