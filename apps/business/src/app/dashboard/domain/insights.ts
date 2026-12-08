@@ -44,21 +44,30 @@ export function summarizeRewards(rewards: Reward[], now = Date.now()) {
   >;
   for (const reward of rewards) stages[stageOf(reward, now)] += 1;
 
+  // `status` is the Vouchers page's status filter each row opens (Live there covers Publishing
+  // and Scheduled too).
   const pipeline = [
     {
       label: 'Drafts',
       count: stages.draft + stages.rejected + stages.failed,
       tone: 'bg-base-content/25',
+      status: 'draft',
     },
-    { label: 'Awaiting approval', count: stages.pending_approval, tone: 'bg-warning' },
-    { label: 'Publishing', count: stages.publishing, tone: 'bg-info/60' },
-    { label: 'Scheduled', count: stages.scheduled, tone: 'bg-info' },
-    { label: 'Live', count: stages.live, tone: 'bg-success' },
-    { label: 'Paused', count: stages.paused, tone: 'bg-warning/50' },
+    {
+      label: 'Awaiting approval',
+      count: stages.pending_approval,
+      tone: 'bg-warning',
+      status: 'awaiting',
+    },
+    { label: 'Publishing', count: stages.publishing, tone: 'bg-info/60', status: 'live' },
+    { label: 'Scheduled', count: stages.scheduled, tone: 'bg-info', status: 'live' },
+    { label: 'Live', count: stages.live, tone: 'bg-success', status: 'live' },
+    { label: 'Paused', count: stages.paused, tone: 'bg-warning/50', status: 'paused' },
     {
       label: 'Ended',
       count: stages.claims_closed + stages.sold_out + stages.expired,
       tone: 'bg-neutral/50',
+      status: 'ended',
     },
   ];
 
@@ -71,6 +80,8 @@ export function summarizeRewards(rewards: Reward[], now = Date.now()) {
       .filter((reward) => reward.claimedCount > 0)
       .sort((a, b) => b.claimedCount - a.claimedCount)
       .slice(0, 5),
+    /** The last day (`yyyy-mm-dd`, UTC) "Closing soon" looks ahead to, for the Vouchers filter. */
+    closingSoonUntil: new Date(now + CLOSING_SOON_DAYS * DAY_MS).toISOString().slice(0, 10),
     closingSoon: rewards
       .filter((reward) => {
         if (stageOf(reward, now) !== 'live' || !reward.expiresAt) return false;

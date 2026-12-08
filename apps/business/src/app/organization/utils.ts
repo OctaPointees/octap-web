@@ -47,7 +47,8 @@ export const campaignPath = (slug: string, campaignId: string) =>
 
 /**
  * The Transactions page, narrowed by the filters it reads from the URL: one member, a status or a
- * type (Core's values, lower case), the last `7d`/`30d`/`90d` or one UTC `day` (`yyyy-mm-dd`).
+ * type (Core's values, lower case), the last `7d`/`30d`/`90d`, one UTC `day` (`yyyy-mm-dd`), or the
+ * UTC days `from` and `to`, both included.
  */
 export interface TransactionsLink {
   member?: string;
@@ -55,6 +56,8 @@ export interface TransactionsLink {
   type?: 'earn' | 'redeem' | 'reversal' | 'transfer' | 'expiry' | 'adjustment';
   range?: '7d' | '30d' | '90d';
   day?: string;
+  from?: string;
+  to?: string;
 }
 
 export const transactionsPath = (slug: string, filters: TransactionsLink = {}) =>
@@ -72,6 +75,13 @@ export const requestLogPath = (
   slug: string,
   filters: { credentialId?: string; environment?: 'live' | 'sandbox' } = {},
 ) => withQuery(organizationPath(slug, 'request-log'), filters);
+
+/**
+ * The Vouchers page, narrowed by the filters it reads from the URL: a status (`draft`, `awaiting`,
+ * `live`, `paused`, `ended`…) and the last day claims close (`closesTo`, `yyyy-mm-dd`).
+ */
+export const vouchersPath = (slug: string, filters: { status?: string; closesTo?: string } = {}) =>
+  withQuery(organizationPath(slug, 'vouchers'), filters);
 
 /** The Vouchers page filtered to one campaign's vouchers. */
 export const campaignVouchersPath = (slug: string, campaignId: string) =>

@@ -24,6 +24,7 @@ import {
   NO_TRANSACTION_FILTERS,
   RANGE_PRESETS,
   rangeDayLabel,
+  rangeSpanLabel,
   readTransactionFilters,
   TRANSACTION_PARAMS,
   transactionParams,
@@ -52,7 +53,9 @@ function describeFilters({ type, status, range, memberId }: TransactionFilters):
     status ? `status ${TX_STATUS_LABEL[status]}` : 'all statuses',
     'day' in range
       ? `on ${new Date(range.day).toISOString().slice(0, 10)} (UTC)`
-      : RANGE_PRESETS.find(({ value }) => value === range.preset)?.label.toLowerCase(),
+      : 'from' in range
+        ? `${rangeSpanLabel(range)} (UTC)`
+        : RANGE_PRESETS.find(({ value }) => value === range.preset)?.label.toLowerCase(),
   ]
     .filter(Boolean)
     .join(', ');
@@ -92,7 +95,7 @@ function MemberFilter({ memberId, onClear }: { memberId: string; onClear: () => 
 
 /**
  * Every points transaction in the organization, newest first. The filters live in the URL
- * (`?member=`, `?type=`, `?status=`, `?range=`, `?day=`), so other pages link to a narrowed list;
+ * (`?member=`, `?type=`, `?status=`, `?range=`, `?day=`, `?from=`/`?to=`), so other pages link to a narrowed list;
  * Core filters and pages it. Opening a row shows that member in a side panel.
  */
 export default function TransactionsPage() {
@@ -289,10 +292,17 @@ export default function TransactionsPage() {
           <select
             className="select w-48"
             value={
-              pickedDay !== null ? 'day' : 'preset' in filters.range ? filters.range.preset : 'all'
+              pickedDay !== null
+                ? 'day'
+                : 'from' in filters.range
+                  ? 'span'
+                  : 'preset' in filters.range
+                    ? filters.range.preset
+                    : 'all'
             }
             onChange={(event) =>
               event.target.value !== 'day' &&
+              event.target.value !== 'span' &&
               filter({ ...filters, range: { preset: event.target.value as RangePreset } })
             }
           >
@@ -303,6 +313,10 @@ export default function TransactionsPage() {
             ))}
             {/* A day picked on the activity heatmap. */}
             {pickedDay !== null && <option value="day">{rangeDayLabel.format(pickedDay)}</option>}
+            {/* A span of days a link asked for, such as an Insights period. */}
+            {'from' in filters.range && (
+              <option value="span">{rangeSpanLabel(filters.range)}</option>
+            )}
           </select>
         </label>
         {filtered && (

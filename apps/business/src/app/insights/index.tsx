@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import {
   ChartLineUp,
   CheckCircle,
@@ -15,6 +16,8 @@ import { Segmented } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { membersPath, transactionsPath, type TransactionsLink } from '@/app/organization/utils';
 import { isNoProgram, useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
@@ -23,6 +26,7 @@ import {
   DEFAULT_PRESET,
   hasActivity,
   PERIOD_PRESETS,
+  periodLink,
   presetPeriod,
   share,
   WATCH,
@@ -49,19 +53,24 @@ const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 /** "12%", or a dash when there is nothing to compare with. */
 const percent = (value: number | null) => (value === null ? '-' : `${value}%`);
 
-/** One figure: its value, a short note under it, and a one-line explanation of what it means. */
+/**
+ * One figure: its value, a short note under it, and a one-line explanation of what it means. With
+ * `to`, the value links to the list it counts.
+ */
 function Figure({
   label,
   value,
   note,
   explanation,
   tone,
+  to,
 }: {
   label: string;
   value: string;
   note?: string;
   explanation: string;
   tone?: 'good' | 'warning';
+  to?: string;
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
@@ -72,7 +81,13 @@ function Figure({
           'text-warning': tone === 'warning',
         })}
       >
-        {value}
+        {to ? (
+          <Link to={to} className="link link-hover" title={`Show the ${label.toLowerCase()} list`}>
+            {value}
+          </Link>
+        ) : (
+          value
+        )}
       </dd>
       {note && <dd className="text-xs tabular-nums opacity-70">{note}</dd>}
       <dd className="mt-1 text-xs opacity-55">{explanation}</dd>
@@ -184,8 +199,19 @@ function PeriodPicker({
 }
 
 /** The figures, the trend and what to watch, for a period with activity. */
-function Insights({ summary }: { summary: ProgramSummary }) {
+function Insights({
+  summary,
+  period,
+}: {
+  summary: ProgramSummary;
+  /** The period's Transactions filter, so each points figure opens what it counts. */
+  period: TransactionsLink;
+}) {
+  const { slug } = useOrganization();
   const { circulation, engagement, vouchers } = summary;
+  // Insights counts confirmed activity only, so its lists do too.
+  const confirmed = (type?: TransactionsLink['type']) =>
+    transactionsPath(slug, { ...period, type, status: 'confirmed' });
   const reversalShare = share(circulation.reversed, circulation.earned);
   const redeemedShare = share(circulation.redeemed, circulation.earned);
   const activeShare = share(engagement.activeMembers, engagement.enrolledMembers);
@@ -204,22 +230,26 @@ function Insights({ summary }: { summary: ProgramSummary }) {
           <Figure
             label="Earned"
             value={fmtNumber(circulation.earned)}
+            to={confirmed('earn')}
             explanation="Points members received for purchases."
           />
           <Figure
             label="Redeemed"
             value={fmtNumber(circulation.redeemed)}
+            to={confirmed('redeem')}
             note={redeemedShare === null ? undefined : `${redeemedShare}% of points earned`}
             explanation="Points members spent. Proof the points are worth something to them."
           />
           <Figure
             label="Net change"
             value={`${circulation.net > 0 ? '+' : ''}${fmtNumber(circulation.net)}`}
+            to={confirmed()}
             explanation="How much members' unspent points grew. Always rising means points pile up unused."
           />
           <Figure
             label="Reversed"
             value={fmtNumber(circulation.reversed)}
+            to={confirmed('reversal')}
             note={reversalShare === null ? undefined : `${reversalShare}% of points earned`}
             tone={
               reversalShare !== null && reversalShare >= WATCH.reversalPercent
@@ -244,6 +274,7 @@ function Insights({ summary }: { summary: ProgramSummary }) {
           <Figure
             label="Enrolled"
             value={fmtNumber(engagement.enrolledMembers)}
+            to={membersPath(slug)}
             explanation="Everyone who ever joined, whatever the period. A wide gap to Active means sign-ups aren't using it."
           />
         </Group>
@@ -401,7 +432,7 @@ export default function InsightsPage() {
                   below are its history.
                 </p>
               )}
-              <Insights summary={summary} />
+              <Insights summary={summary} period={periodLink(preset, period)} />
             </>
           ) : budget.isPending ? (
             // An empty period: wait for the program's state to say why, so the message doesn't

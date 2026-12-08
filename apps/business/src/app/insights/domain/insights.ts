@@ -56,6 +56,26 @@ export function customPeriod(
   };
 }
 
+/** The presets Insights and Transactions both offer, as "the last N days up to now". */
+const SHARED_PRESETS = ['7d', '30d', '90d'] as const;
+type SharedPreset = (typeof SHARED_PRESETS)[number];
+const isShared = (preset: string): preset is SharedPreset =>
+  (SHARED_PRESETS as readonly string[]).includes(preset);
+
+const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+/**
+ * The Transactions filter for the period Insights shows: the same preset when Transactions has
+ * it, else the UTC days the period covers, both included, as `from`/`to`.
+ */
+export function periodLink(
+  preset: PeriodPreset | 'custom',
+  period: Period,
+): { range: SharedPreset } | { from: string; to: string } {
+  if (isShared(preset)) return { range: preset };
+  return { from: isoDay(Date.parse(period.from)), to: isoDay(Date.parse(period.to) - 1) };
+}
+
 /** A share as a whole percent, or null when there is nothing to divide by. */
 export function share(part: number, whole: number): number | null {
   return whole > 0 ? Math.round((part / whole) * 100) : null;

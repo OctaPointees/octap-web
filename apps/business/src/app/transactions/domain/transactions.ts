@@ -33,8 +33,12 @@ export const RANGE_PRESETS = [
 
 export type RangePreset = (typeof RANGE_PRESETS)[number]['value'];
 
-/** A preset, or one day picked on the activity heatmap (midnight UTC, as Core counts days). */
-export type TransactionRange = { preset: RangePreset } | { day: number };
+/**
+ * A preset, one day picked on the activity heatmap, or a span of days both included, as Insights
+ * links to its period. Days are midnight UTC, as Core counts them.
+ */
+export type TransactionRange =
+  { preset: RangePreset } | { day: number } | { from: number; to: number };
 
 export const ALL_TIME: TransactionRange = { preset: 'all' };
 
@@ -47,6 +51,11 @@ export function rangeBounds(range: TransactionRange, now = Date.now()) {
     return {
       from: new Date(range.day).toISOString(),
       to: new Date(range.day + DAY_MS).toISOString(),
+    };
+  if ('from' in range)
+    return {
+      from: new Date(range.from).toISOString(),
+      to: new Date(range.to + DAY_MS).toISOString(),
     };
   const days = RANGE_PRESETS.find((preset) => preset.value === range.preset)!.days;
   return days === null ? {} : { from: new Date(now - days * DAY_MS).toISOString() };
@@ -76,27 +85,53 @@ export const NO_TRANSACTION_FILTERS: TransactionFilters = {
 };
 
 /** The `?` parameters the page keeps its filters in. */
-export const TRANSACTION_PARAMS = ['member', 'type', 'status', 'range', 'day'] as const;
+export const TRANSACTION_PARAMS = [
+  'member',
+  'type',
+  'status',
+  'range',
+  'day',
+  'from',
+  'to',
+] as const;
 export type TransactionParam = (typeof TRANSACTION_PARAMS)[number];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+/** A `yyyy-mm-dd` day as midnight UTC, or NaN. */
+const readDay = (value: string | undefined) =>
+  value && DAY.test(value) ? Date.parse(`${value}T00:00:00Z`) : NaN;
+
+const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+/** How a range reads in the Range select and to the assistant: "1 Nov – 30 Nov". */
+export const rangeSpanLabel = (range: { from: number; to: number }) =>
+  `${rangeDayLabel.format(range.from)} – ${rangeDayLabel.format(range.to)}`;
+
 /**
  * The filters a link asks for. Values are Core's, in any case (`?status=failed`); one the page
- * doesn't know is ignored rather than sent to Core. A `day` (`yyyy-mm-dd`, UTC) wins over `range`.
+ * doesn't know is ignored rather than sent to Core. A `day` (`yyyy-mm-dd`, UTC) wins over a span
+ * (`from` and `to`, both included), which wins over `range`.
  */
 export function readTransactionFilters(
   values: Partial<Record<TransactionParam, string>>,
 ): TransactionFilters {
   const type = values.type?.toUpperCase() as LoyaltyTxType | undefined;
   const status = values.status?.toUpperCase() as LoyaltyTxStatus | undefined;
-  const day = values.day && DAY.test(values.day) ? Date.parse(`${values.day}T00:00:00Z`) : NaN;
+  const day = readDay(values.day);
+  const [from, to] = [readDay(values.from), readDay(values.to)];
   const preset = RANGE_PRESETS.find(({ value }) => value === values.range)?.value;
   return {
     type: type && TX_TYPES.includes(type) ? type : '',
     status: status && TX_STATUSES.includes(status) ? status : '',
-    range: !Number.isNaN(day) ? { day } : preset ? { preset } : ALL_TIME,
+    range: !Number.isNaN(day)
+      ? { day }
+      : from <= to
+        ? { from, to }
+        : preset
+          ? { preset }
+          : ALL_TIME,
     memberId: values.member && UUID.test(values.member) ? values.member : '',
   };
 }
@@ -109,7 +144,9 @@ export function transactionParams(filters: TransactionFilters): Record<Transacti
     type: filters.type.toLowerCase(),
     status: filters.status.toLowerCase(),
     range: 'preset' in range && range.preset !== 'all' ? range.preset : '',
-    day: 'day' in range ? new Date(range.day).toISOString().slice(0, 10) : '',
+    day: 'day' in range ? isoDay(range.day) : '',
+    from: 'from' in range ? isoDay(range.from) : '',
+    to: 'from' in range ? isoDay(range.to) : '',
   };
 }
 

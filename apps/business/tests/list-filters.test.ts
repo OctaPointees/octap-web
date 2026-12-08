@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   hasTransactionFilters,
   NO_TRANSACTION_FILTERS,
+  rangeBounds,
   readTransactionFilters,
   transactionParams,
 } from '../src/app/transactions/domain/transactions.ts';
@@ -40,7 +41,7 @@ describe('transaction filters in the URL', () => {
   it('writes lower case and leaves out what does not narrow', () => {
     assert.deepEqual(
       transactionParams({ ...NO_TRANSACTION_FILTERS, status: 'FAILED', range: { preset: '30d' } }),
-      { member: '', type: '', status: 'failed', range: '30d', day: '' },
+      { member: '', type: '', status: 'failed', range: '30d', day: '', from: '', to: '' },
     );
     assert.equal(transactionParams({ ...NO_TRANSACTION_FILTERS }).range, '');
   });
@@ -48,6 +49,36 @@ describe('transaction filters in the URL', () => {
   it('round-trips every filter', () => {
     const filters = readTransactionFilters({ member, type: 'redeem', day: '2026-12-01' });
     assert.deepEqual(readTransactionFilters(transactionParams(filters)), filters);
+  });
+
+  it('reads a span of days, both included, as Insights links to it', () => {
+    const filters = readTransactionFilters({ from: '2026-11-01', to: '2026-11-30', range: '7d' });
+    assert.deepEqual(filters.range, { from: Date.UTC(2026, 10, 1), to: Date.UTC(2026, 10, 30) });
+    assert.deepEqual(rangeBounds(filters.range), {
+      from: '2026-11-01T00:00:00.000Z',
+      to: '2026-12-01T00:00:00.000Z',
+    });
+    assert.deepEqual(readTransactionFilters(transactionParams(filters)), filters);
+  });
+
+  it('ignores a span that ends before it starts, or misses an end', () => {
+    assert.deepEqual(
+      readTransactionFilters({ from: '2026-11-30', to: '2026-11-01' }).range,
+      NO_TRANSACTION_FILTERS.range,
+    );
+    assert.deepEqual(
+      readTransactionFilters({ from: '2026-11-01' }).range,
+      NO_TRANSACTION_FILTERS.range,
+    );
+  });
+
+  it('lets a day picked on the heatmap win over a span', () => {
+    const filters = readTransactionFilters({
+      day: '2026-11-05',
+      from: '2026-11-01',
+      to: '2026-11-30',
+    });
+    assert.deepEqual(filters.range, { day: Date.UTC(2026, 10, 5) });
   });
 
   it('knows when the list is narrowed', () => {
