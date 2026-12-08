@@ -8,7 +8,8 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { maskPhone } from '@octap/shared/utils';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { memberPath } from '@/app/organization/utils';
+import { memberPath, membersPath } from '@/app/organization/utils';
+import { rankMemberHits } from '../domain/search';
 
 export type MemberRow = MembersListResponse['items'][number];
 export type Member = MembersDetailResponse;
@@ -60,9 +61,13 @@ export function useMemberList(filters: MemberFilters, cursor: string) {
   });
 }
 
+const SEARCH_POOL = 25;
+const SEARCH_SHOWN = 5;
+
 /**
- * Members whose name, email or phone matches, for the top bar's search: at most 5, from two
- * characters on. Each opens the member's panel.
+ * Members whose name, email or phone matches, for the top bar's search: the 5 best, name matches
+ * first, from two characters on. Each opens the member's panel; when more matched, a last result
+ * opens them all on Members.
  */
 export function useMemberSearch(q: string) {
   const { api } = useAuth();
@@ -76,15 +81,33 @@ export function useMemberSearch(q: string) {
     ),
     enabled: query.length >= 2,
     queryFn: async () => {
-      const page = await unwrap(api.console.listMembers({ organizationId, limit: 5, q: query }));
-      return page.items.map((member) => ({
-        id: member.id,
-        title: member.displayName ?? member.email ?? maskPhone(member.phoneNumber) ?? member.id,
-        subtitle:
-          (member.displayName && (member.email ?? maskPhone(member.phoneNumber))) || undefined,
-        type: 'Member',
-        to: memberPath(slug, member.id),
-      }));
+      // A page to rank from: Core matches in member order, not by how well each one matches.
+      const page = await unwrap(
+        api.console.listMembers({ organizationId, limit: SEARCH_POOL, q: query }),
+      );
+      const hits = rankMemberHits(page.items, query)
+        .slice(0, SEARCH_SHOWN)
+        .map((member) => ({
+          id: member.id,
+          title: member.displayName ?? member.email ?? maskPhone(member.phoneNumber) ?? member.id,
+          subtitle:
+            (member.displayName && (member.email ?? maskPhone(member.phoneNumber))) || undefined,
+          type: 'Member',
+          to: memberPath(slug, member.id),
+        }));
+      // More matched than fit: the Members page lists them all.
+      const more = page.items.length > SEARCH_SHOWN || page.nextCursor;
+      return more
+        ? [
+            ...hits,
+            {
+              id: 'all-members',
+              title: `All members matching "${query}"`,
+              type: 'Members',
+              to: membersPath(slug, { q: query }),
+            },
+          ]
+        : hits;
     },
     staleTime: 30_000,
   });

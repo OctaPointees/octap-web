@@ -108,6 +108,8 @@ export default function MembersPage() {
     setOpenedId(openId);
     setOpen(openId);
   }
+  // Gone from the URL (closed, or another link): the same member can be opened again.
+  if (!openId && openedId) setOpenedId(null);
   const closePanel = () => {
     setPanelOpen(false);
     if (openId)

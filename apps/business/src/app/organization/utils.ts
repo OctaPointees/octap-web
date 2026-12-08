@@ -64,7 +64,7 @@ export const transactionsPath = (slug: string, filters: TransactionsLink = {}) =
   withQuery(organizationPath(slug, 'transactions'), { ...filters });
 
 /** The Members page, narrowed to one membership level. */
-export const membersPath = (slug: string, filters: { level?: string } = {}) =>
+export const membersPath = (slug: string, filters: { level?: string; q?: string } = {}) =>
   withQuery(organizationPath(slug, 'members'), filters);
 
 /**
