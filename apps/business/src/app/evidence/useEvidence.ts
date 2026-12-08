@@ -149,6 +149,22 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
           memberName(memberId),
         ]);
         const ownership = owned.find((item) => item.id === voucherOwnershipId);
+        // What this copy cost, not the voucher's price: a gift or a reissue of an exchange voucher
+        // is free. Only the copies list says it, so read this copy by its serial.
+        // A failed lookup only loses that detail, never the evidence.
+        const copy = ownership
+          ? await unwrap(
+              api.console.copies({
+                organizationId,
+                id: ledger.voucherId,
+                serial: ownership.serialCode,
+                limit: 1,
+              }),
+            ).then(
+              (page) => page.items.find((item) => item.id === voucherOwnershipId),
+              () => undefined,
+            )
+          : undefined;
         return {
           evidence: voucherOwnershipEvidence(
             ledger,
@@ -156,7 +172,7 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
               voucherTitle: ownership?.voucher?.title ?? 'Voucher',
               serialCode: ownership?.serialCode ?? '',
               memberName: name,
-              pointsCost: ownership?.voucher?.pointsCost ?? null,
+              pointsCost: copy ? copy.pointsPaid : (ownership?.voucher?.pointsCost ?? null),
               face: ownershipFace(ownership),
             },
             { storeName },
