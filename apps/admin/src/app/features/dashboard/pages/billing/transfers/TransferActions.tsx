@@ -102,6 +102,7 @@ function PayDialog({
   const ranked = rankOrders(orders.data ?? [], transfer).filter(
     (order) => order.id !== matchedOrderId,
   );
+  const matched = orders.data?.find((order) => order.id === matchedOrderId);
   const picked = orderId || undefined;
   return (
     <ReasonDialog
@@ -122,21 +123,23 @@ function PayDialog({
         <select
           className="select w-full"
           value={orderId}
-          disabled={!orders.data}
+          disabled={!orders.data && !matchedOrderId}
           onChange={(event) => setOrderId(event.target.value)}
         >
           <option value="">
             {matchedOrderId
-              ? 'The order this transfer was matched to'
+              ? `The order this transfer was matched to${matched ? `: ${nameOf(matched.organizationId)} · ${matched.planName} · ${fmtVnd(matched.amountVnd)} · ${matched.paymentCode}` : ''}`
               : orders.data
                 ? 'Pick an order'
-                : 'Loading orders…'}
+                : orders.error
+                  ? 'Orders unavailable'
+                  : 'Loading orders…'}
           </option>
           {ranked.map((order) => (
             <option key={order.id} value={order.id}>
               {[
                 nameOf(order.organizationId),
-                `${order.planName}, ${order.termMonths} months`,
+                `${order.planName}, ${order.termMonths} month${order.termMonths === 1 ? '' : 's'}`,
                 fmtVnd(order.amountVnd),
                 order.paymentCode,
                 order.state === 'EXPIRED' && 'expired',
