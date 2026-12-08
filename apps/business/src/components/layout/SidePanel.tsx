@@ -43,7 +43,7 @@ type Props = {
 const label = (retracted: boolean) => cn('truncate max-lg:sr-only', retracted && 'sr-only');
 const row = (retracted: boolean) =>
   cn(
-    'btn btn-block h-12 justify-between rounded-none px-5 max-lg:justify-center max-lg:px-0 font-medium',
+    'btn btn-block h-11 justify-between rounded-none px-5 max-lg:justify-center max-lg:px-0 font-medium',
     retracted && 'justify-center px-0',
   );
 /** The bottom rows (other apps, the toggle) replay their icon once on hover or focus. */
@@ -177,15 +177,45 @@ export default function SidePanel({
     <aside
       className={cn(
         // Background turned off for now: 'bg-primary'
-        'flex w-72 shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-base-300 bg-base-100 text-base-content transition-[width] duration-200 max-md:hidden max-lg:w-(--size-sidebar-retract) shadow-md',
+        'flex w-64 shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-base-300 bg-base-100 text-base-content transition-[width] duration-200 max-md:hidden max-lg:w-(--size-sidebar-retract) shadow-md',
         retracted && 'w-(--size-sidebar-retract)',
-        'overflow-hidden',
         className,
       )}
       // style={{
       //   background: 'linear-gradient(165deg, var(--color-primary) 0%, #a2007b 48%, #7a1068 100%)',
       // }}
     >
+      {/* Below lg the panel is always a rail, so the toggle only shows on larger screens. */}
+      <UseAnimations
+        // Remounts on toggle, so the new chevrons start from their first frame.
+        key={String(retracted)}
+        animation={retracted ? chevronsRight : chevronsLeft}
+        interaction={HOVER}
+        render={(eventProps, animationProps) => (
+          <button
+            {...eventProps}
+            type="button"
+            onClick={toggle}
+            aria-expanded={!retracted}
+            title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+            className={cn(
+              row(retracted),
+              'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-sm text-base-content/70 hover:bg-base-200 hover:text-base-content max-lg:hidden',
+            )}
+          >
+            <span className={label(retracted)}>
+              {retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+            </span>
+            <span
+              {...animationProps}
+              aria-hidden
+              className="shrink-0"
+              style={{ ...animationProps.style, width: '1.2em', height: '1.2em' }}
+            />
+          </button>
+        )}
+      />
+
       {header && <div className="border-b border-base-300">{header(retracted)}</div>}
       <nav ref={navRef} aria-label="Pages" className="relative flex flex-col">
         <span
@@ -294,37 +324,6 @@ export default function SidePanel({
           ))}
         </nav>
       )}
-
-      {/* Below lg the panel is always a rail, so the toggle only shows on larger screens. */}
-      <UseAnimations
-        // Remounts on toggle, so the new chevrons start from their first frame.
-        key={String(retracted)}
-        animation={retracted ? chevronsRight : chevronsLeft}
-        interaction={HOVER}
-        render={(eventProps, animationProps) => (
-          <button
-            {...eventProps}
-            type="button"
-            onClick={toggle}
-            aria-expanded={!retracted}
-            title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={cn(
-              row(retracted),
-              'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-sm text-base-content/70 hover:bg-base-200 hover:text-base-content max-lg:hidden',
-            )}
-          >
-            <span className={label(retracted)}>
-              {retracted ? 'Expand sidebar' : 'Collapse sidebar'}
-            </span>
-            <span
-              {...animationProps}
-              aria-hidden
-              className="shrink-0"
-              style={{ ...animationProps.style, width: '1.2em', height: '1.2em' }}
-            />
-          </button>
-        )}
-      />
     </aside>
   );
 }

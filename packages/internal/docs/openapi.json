@@ -10311,6 +10311,123 @@
         }
       }
     },
+    "/v1/console/notifications/summary": {
+      "get": {
+        "operationId": "ConsoleNotificationsOverviewController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleNotificationsOverviewController_summary_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Notifications Overview"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/notifications": {
+      "get": {
+        "operationId": "ConsoleNotificationsOverviewController_list",
+        "parameters": [
+          {
+            "name": "organizationIds",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated ids of organizations the caller is an active Owner or Business Developer of.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "announcements",
+            "in": "query",
+            "required": false,
+            "description": "Include platform announcements.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "beforeSequence",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleNotificationsOverviewController_list_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Notifications Overview"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
     "/v1/platform/notifications/summary": {
       "get": {
         "operationId": "PlatformNotificationsController_summary",
@@ -15597,6 +15714,9 @@
       "name": "Console Notifications"
     },
     {
+      "name": "Console Notifications Overview"
+    },
+    {
       "name": "Console Organization Slugs"
     },
     {
@@ -17772,9 +17892,17 @@
                     "null",
                     "string"
                   ]
+                },
+                "logoUrl": {
+                  "description": "The display logo, an https URL the Owner hosts, or null when none is set.",
+                  "type": [
+                    "null",
+                    "string"
+                  ]
                 }
               },
               "required": [
+                "logoUrl",
                 "name",
                 "organizationId",
                 "organizationType",
@@ -17866,9 +17994,17 @@
                     "null",
                     "string"
                   ]
+                },
+                "logoUrl": {
+                  "description": "The display logo, an https URL the Owner hosts, or null when none is set.",
+                  "type": [
+                    "null",
+                    "string"
+                  ]
                 }
               },
               "required": [
+                "logoUrl",
                 "name",
                 "organizationId",
                 "organizationType",
@@ -19340,6 +19476,92 @@
           "lastReadSequence",
           "openItems",
           "unread"
+        ]
+      },
+      "ConsoleNotificationsOverviewController_list_Query": {
+        "type": "object",
+        "properties": {
+          "organizationIds": {
+            "description": "Comma-separated ids of organizations the caller is an active Owner or Business Developer of.",
+            "type": "string"
+          },
+          "announcements": {
+            "description": "Include platform announcements.",
+            "type": "boolean"
+          },
+          "beforeSequence": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        }
+      },
+      "ConsoleNotificationsOverviewController_list_Response": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            }
+          },
+          "nextBeforeSequence": {
+            "description": "Pass as `beforeSequence` for the next, older page; `null` once there is no more. A page can\nhold fewer than `limit` items and still have a next one.",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "hasEarlier": {
+            "description": "In the main view: whether there are notifications from before the user's first look at this\nfeed, shown only when asked for with `earlier` (a \"show earlier\" control). Always `false` in\nthe `earlier` view.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hasEarlier",
+          "items",
+          "nextBeforeSequence"
+        ]
+      },
+      "ConsoleNotificationsOverviewController_summary_Response": {
+        "description": "`GET /v1/console/notifications/summary`: unread counts across the caller's organizations, for the\norganization list. An organization's count leaves platform announcements out; `announcements`\ncounts those once each.",
+        "type": "object",
+        "properties": {
+          "organizations": {
+            "description": "One per organization the caller can open, in the identity's order.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "organizationId": {
+                  "type": "string"
+                },
+                "unread": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "organizationId",
+                "unread"
+              ]
+            }
+          },
+          "announcements": {
+            "type": "object",
+            "properties": {
+              "unread": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "unread"
+            ]
+          }
+        },
+        "required": [
+          "announcements",
+          "organizations"
         ]
       },
       "ConsoleOrganizationSlugsController_checkSlug_Query": {

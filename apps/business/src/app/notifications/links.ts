@@ -4,6 +4,7 @@ import {
   checkoutPath,
   organizationPath,
   programSettingsPath,
+  settingsPath,
   voucherPath,
 } from '@/app/organization/utils';
 import { PROGRAM_REQUEST_TYPES } from '@/app/settings/domain/program';
@@ -17,17 +18,22 @@ const isId = (value: unknown): value is string => typeof value === 'string' && v
 const voucherLink = (slug: string, voucherId: unknown) =>
   isId(voucherId) ? voucherPath(slug, voucherId) : organizationPath(slug, 'vouchers');
 
-/** Where a decided change request shows: the team for an ownership transfer, else the settings. */
+/**
+ * Where a decided change request shows: the team for an ownership transfer, the program or legal
+ * identity settings for theirs, else the general settings.
+ */
 const decidedRequestPath = (slug: string, requestType: unknown) =>
   requestType === 'TRANSFER_OWNERSHIP'
     ? organizationPath(slug, 'team')
     : (PROGRAM_REQUEST_TYPES as readonly unknown[]).includes(requestType)
       ? programSettingsPath(slug)
-      : organizationPath(slug, 'settings');
+      : requestType === 'UPDATE_IDENTITY'
+        ? settingsPath(slug, 'identity')
+        : settingsPath(slug);
 
 /** The program settings with a ledger record open over them (OCT-328). */
 const programEvidencePath = (slug: string, ref: EvidenceRef) =>
-  `${organizationPath(slug, 'settings')}${evidenceSearch(ref)}#loyalty-program`;
+  `${programSettingsPath(slug)}${evidenceSearch(ref)}`;
 
 /**
  * The screen a notification is about. License and payment ones lead to Plan & Billing. One that a

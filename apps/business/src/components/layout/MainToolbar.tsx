@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router';
 import { cn } from '../../utils/cn';
 import type { NavOption } from './SidePanel';
 import { OrganizationMenu, PageMenu, FocusMenu } from './ToolbarMenus';
+import { useTheme } from '@octap/shared/components';
 
 export type SearchResult = {
   id: string;
@@ -64,6 +65,8 @@ export default function MainToolbar({
   const [active, setActive] = useState(0);
   const debounced = useDebounced(q);
   const { data, isFetching } = useResults(debounced);
+  const theme = useTheme();
+
   const home = organization ? dashboardPath(organization.membership) : '/organizations';
 
   useEffect(() => {
@@ -128,9 +131,13 @@ export default function MainToolbar({
         <Link
           to={home}
           aria-label="OctaP Credit System home"
-          className="flex shrink-0 items-center justify-center rounded-field hover:bg-base-200 w-(--size-sidebar-retract)"
+          className="flex shrink-0 items-center justify-center rounded-field w-(--size-sidebar-retract)"
         >
-          <img src="/favicon.svg" className="h-10" alt="" />
+          <img
+            src={theme.dark ? '/icons/logo_dark.png' : '/icons/logo_light.png'}
+            className="h-8"
+            alt="OctaP Icon"
+          />
         </Link>
         <Slash />
         <OrganizationMenu label={subtitle} />

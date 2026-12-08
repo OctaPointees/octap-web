@@ -535,6 +535,7 @@ export interface ConsoleIdentityLoginResponse {
     persona: OrganizationPersona;
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
+    logoUrl: null | string;
   }>;
   expiresAt: string;
 }
@@ -554,6 +555,7 @@ export interface ConsoleIdentityMeResponse {
     persona: OrganizationPersona;
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
+    logoUrl: null | string;
   }>;
   expiresAt: string;
 }
@@ -877,6 +879,29 @@ export interface ConsoleNotificationsSummaryResponse {
   unread: number;
   openItems: OpenItemCounts;
   lastReadSequence: number;
+}
+
+export interface ConsoleNotificationsOverviewListParams {
+  organizationIds?: string;
+  announcements?: boolean;
+  beforeSequence?: number;
+  limit?: number;
+}
+
+export interface ConsoleNotificationsOverviewListResponse {
+  items: Array<Notification>;
+  nextBeforeSequence: null | number;
+  hasEarlier: boolean;
+}
+
+export interface ConsoleNotificationsOverviewSummaryResponse {
+  organizations: Array<{
+    organizationId: string;
+    unread: number;
+  }>;
+  announcements: {
+    unread: number;
+  };
 }
 
 export interface ConsoleOrganizationSlugsCheckSlugParams {

@@ -1,12 +1,17 @@
 import { Navigate } from 'react-router';
-import { Fingerprint, ShieldCheck, Stack } from 'phosphor-react';
+import { Fingerprint, Moon, ShieldCheck, Stack, Sun } from 'phosphor-react';
 import { GoogleSignInForm, useAuth } from '@octap/shared/authentication';
+import { useTheme } from '@octap/shared/components';
+import LineWaves from '@/components/shared/LineWaves';
 import {
   useInvitationToken,
   type InvitationState,
 } from '@/app/organization/hooks/useInvitationToken';
 import { dashboardPath } from '@/app/organization/utils';
 import { StatusBar } from '@/app/status/components/StatusBar';
+
+/** The brand's magenta into violet, for the lines behind the page. */
+const WAVE_COLORS = ['#9f0261', '#d6338a', '#7c3aed'] as const;
 
 const PILLARS = [
   {
@@ -28,10 +33,7 @@ const PILLARS = [
 
 function AuthenticationBrandPanel() {
   return (
-    <section
-      className="relative lg:flex hidden flex-col justify-between overflow-hidden p-12 m-8 rounded-box text-white col-span-3"
-      style={{ background: "url('/display/auth.png')", backgroundSize: 'cover' }}
-    >
+    <section className="relative lg:flex hidden flex-col justify-between overflow-hidden p-12 m-8 rounded-box text-base-content col-span-3">
       <div className="relative flex items-center gap-3">
         <div className="size-14 rounded-box bg-primary p-2">
           <img src="/icons/logo_dark.png" className="w-full" alt="" />
@@ -49,7 +51,7 @@ function AuthenticationBrandPanel() {
         <ul className="mt-10 flex flex-col gap-6">
           {PILLARS.map((p) => (
             <li key={p.title} className="flex gap-4">
-              <div className="h-fit rounded-box bg-white/10 p-2.5">
+              <div className="h-fit rounded-box bg-primary/10 p-2.5 text-primary">
                 <p.icon size={22} />
               </div>
               <div>
@@ -67,6 +69,7 @@ function AuthenticationBrandPanel() {
 /** The business login page: the brand panel and the shared Google sign-in form. */
 export default function AuthenticationEntryPoint() {
   const { identity } = useAuth();
+  const { dark, toggle } = useTheme();
   // Invitation links point here (`/?invitation=…`); the token goes on to onboarding in router
   // state, never in the URL.
   const invitation = useInvitationToken({ redirecting: !!identity });
@@ -84,11 +87,21 @@ export default function AuthenticationEntryPoint() {
     return <Navigate to={to} replace />;
   }
   return (
-    <div className="app-wrapper flex flex-col">
+    <div className="app-wrapper relative isolate flex flex-col">
+      <LineWaves
+        color1={WAVE_COLORS[0]}
+        color2={WAVE_COLORS[1]}
+        color3={WAVE_COLORS[2]}
+        lightMode={!dark}
+        // On a light page the lines read darker and busier; softer there.
+        opacity={dark ? 1 : 0.55}
+        edgeFade={0.4}
+        className="absolute inset-0 -z-10"
+      />
       <div className="grid min-h-0 flex-1 lg:grid-cols-5">
         <AuthenticationBrandPanel />
 
-        <section className="flex place-center overflow-y-auto p-6 col-span-2">
+        <section className="relative m-4 flex place-center overflow-y-auto rounded-box border border-base-content/10 bg-base-100/60 p-6 backdrop-blur-xl col-span-2 lg:m-8 lg:ml-0">
           <div className="w-full max-w-md flex flex-col gap-6 scale-110">
             <div className="mb-6">
               <p className="text-xs font-semibold uppercase tracking-widest text-primary">
@@ -96,13 +109,21 @@ export default function AuthenticationEntryPoint() {
               </p>
               <h1 className="text-3xl font-bold mt-3">Sign in with Google</h1>
               <p className="text-sm opacity-70 mt-4">
-                Use your Google account. Your organization and permissions are provided by OctaP
-                Core.
+                Sign-in to OctaP Core with your Google Account
               </p>
             </div>
 
             <GoogleSignInForm />
           </div>
+
+          <button
+            type="button"
+            onClick={toggle}
+            className="btn btn-ghost btn-sm absolute bottom-4 left-1/2 -translate-x-1/2 gap-2 font-medium opacity-75 hover:opacity-100"
+          >
+            {dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
+            {dark ? 'Light mode' : 'Dark mode'}
+          </button>
         </section>
       </div>
 

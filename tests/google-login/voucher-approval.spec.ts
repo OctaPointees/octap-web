@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockMe } from './core';
+import { mockMe, startOnMenu } from './core';
 
 /**
  * OCT-337: the approval setting can change under someone who has the page open. A Developer's
  * Activate or Submit then fails (403 or 409), and the page reads the organization again so the
- * card offers the action that now applies; saving that setting never drops what the Owner is
- * typing in another settings form.
+ * card offers the action that now applies. The setting lives on its own settings page, which asks
+ * before a page with unsaved changes is left.
  */
 
 const ORG = 'org-1';
@@ -105,6 +105,8 @@ async function signIn(page: Page, persona: 'BUSINESS_OWNER' | 'BUSINESS_DEVELOPE
   await page.route(`**/v1/console/organizations/${ORG}/vouchers`, (route) =>
     route.fulfill({ json: core.catalog }),
   );
+  // Vouchers is on the Business menu; a Developer starts on theirs, which doesn't list it.
+  await startOnMenu(page, 'business');
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue with Google' }).click();
 }
@@ -183,7 +185,9 @@ test('a Developer whose Owner just turned approval off is told to activate, and 
   await expect(page.getByRole('button', { name: 'Activate', exact: true })).toBeVisible();
 });
 
-test('saving the approval switch keeps what the Owner is typing in the name', async ({ page }) => {
+test('leaving a settings page with unsaved changes asks first, then the approval switch saves', async ({
+  page,
+}) => {
   const core: Core = { approvalRequired: false, name: 'Coffee shop', catalog: [] };
   await signIn(page, 'BUSINESS_OWNER', core);
   await page.route(`**/v1/console/organizations/${ORG}/settings`, (route) => {
@@ -192,9 +196,20 @@ test('saving the approval switch keeps what the Owner is typing in the name', as
   });
   await page.getByRole('link', { name: /^Settings/ }).click();
   await expect(page.getByRole('heading', { name: 'Organization settings' })).toBeVisible();
+  const menu = page.getByRole('navigation', { name: 'Settings' });
 
+  // A name being typed: going to another settings page asks, and staying keeps it.
   const name = page.getByLabel('Organization name');
   await name.fill('Coffee & Co');
+  await menu.getByRole('link', { name: 'Vouchers' }).click();
+  const leave = page.getByRole('alertdialog', { name: 'Leave without saving?' });
+  await leave.getByRole('button', { name: 'Cancel' }).click();
+  await expect(leave).toBeHidden();
+  await expect(name).toHaveValue('Coffee & Co');
+
+  // Leaving anyway opens the Vouchers settings.
+  await menu.getByRole('link', { name: 'Vouchers' }).click();
+  await leave.getByRole('button', { name: 'Leave' }).click();
   const toggle = page.getByRole('checkbox', {
     name: /Developers need approval to activate vouchers/,
   });
@@ -209,8 +224,6 @@ test('saving the approval switch keeps what the Owner is typing in the name', as
   await approval.getByRole('button', { name: 'Save' }).click();
   await reread;
 
-  // The organization is read again with approval on; the name being typed is still there.
   await expect(approval.getByText(/goes live once the Owner approves it/)).toBeVisible();
   await expect(toggle).toBeChecked();
-  await expect(name).toHaveValue('Coffee & Co');
 });

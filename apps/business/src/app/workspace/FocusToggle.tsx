@@ -49,11 +49,13 @@ export function FocusToggle({ compact = false }: { compact?: boolean }) {
       onClick={toggle}
       aria-label={`${label} mode. Switch to ${FOCUSES[next].label} mode`}
       title={`${label} mode: ${FOCUSES[focus].description}. Click for ${FOCUSES[next].label} mode.`}
-      className="bg-pattern-blur-blobs relative flex h-13 w-full items-center justify-center overflow-hidden font-medium outline-none hover:border-base-content/30 focus-visible:ring-2 focus-visible:ring-primary cursor-pointer transition-all"
+      className="bg-pattern-blur-blobs relative flex h-11 w-full items-center justify-center overflow-hidden font-medium outline-none hover:border-base-content/30 focus-visible:ring-2 focus-visible:ring-primary cursor-pointer transition-all"
     >
       <span className="flex min-w-0 items-center gap-2 px-3">
         <ModeIcon size="1.5em" className={cn('shrink-0 block')} />
-        <span className={cn('truncate max-lg:sr-only', compact && 'sr-only')}>{label} Mode</span>
+        <span className={cn('truncate max-lg:sr-only text-sm', compact && 'sr-only')}>
+          {label} Mode
+        </span>
       </span>
       <span
         ref={fill}

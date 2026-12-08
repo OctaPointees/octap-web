@@ -14,13 +14,13 @@ export const FOCUSES: Record<Focus, { label: string; description: string; icon: 
   business: {
     label: 'Business',
     description:
-      'Insights, vouchers, campaigns, members, membership, transactions, team, audit, settings and billing',
+      'Insights, vouchers, campaigns, members, transactions, team, audit, settings and billing',
     icon: Storefront,
   },
   developer: {
     label: 'Developer',
     description:
-      'Insights, API keys, webhooks, request log, members, membership, transactions, vouchers, campaigns, audit, settings and billing',
+      'Assistant, API keys, webhooks, request log, transactions, audit, settings and billing',
     icon: Code,
   },
 };
@@ -34,25 +34,18 @@ export const FOCUS_PAGES: Record<Focus, Array<OrganizationPage | ''>> = {
     'vouchers',
     'campaigns',
     'members',
-    'membership',
     'transactions',
     'team',
-    'audit',
     'settings',
     'billing',
   ],
   developer: [
     '',
     'chat',
-    'insights',
     'api-keys',
     'webhooks',
     'request-log',
-    'members',
-    'membership',
     'transactions',
-    'vouchers',
-    'campaigns',
     'audit',
     'settings',
     'billing',

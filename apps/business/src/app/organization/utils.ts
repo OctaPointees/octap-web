@@ -1,3 +1,4 @@
+import type { SettingsGroup } from '@/app/settings/domain/groups';
 import type { FormEvent } from 'react';
 import type { OrganizationType } from '@octap/internal-sdk';
 
@@ -8,7 +9,6 @@ export type OrganizationPage =
   | 'vouchers'
   | 'campaigns'
   | 'members'
-  | 'membership'
   | 'transactions'
   | 'api-keys'
   | 'webhooks'
@@ -51,13 +51,15 @@ export const historyPath = (slug: string, targetType: string, targetId: string) 
 export const sealedDayPath = (slug: string, at: string) =>
   `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', at })}`;
 
-/** The settings section where the Owner sets and changes the loyalty program's points rules. */
-export const programSettingsPath = (slug: string) =>
-  `${organizationPath(slug, 'settings')}#loyalty-program`;
+/** A settings page: General by default, or one group's. */
+export const settingsPath = (slug: string, group?: SettingsGroup) =>
+  [organizationPath(slug, 'settings'), group].filter(Boolean).join('/');
+
+/** The settings page where the Owner sets and changes the loyalty program's points rules. */
+export const programSettingsPath = (slug: string) => settingsPath(slug, 'program');
 
 /** The settings section where the Owner sets which vouchers can be refunded. */
-export const refundPolicyPath = (slug: string) =>
-  `${organizationPath(slug, 'settings')}#refund-policy`;
+export const refundPolicyPath = (slug: string) => `${settingsPath(slug, 'vouchers')}#refund-policy`;
 
 /** Plan & Billing (OCT-331). */
 export const billingPath = (slug: string) => organizationPath(slug, 'billing');

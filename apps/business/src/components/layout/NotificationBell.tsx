@@ -131,7 +131,7 @@ function BellPanel({
         <div className="min-h-0 flex-1 overflow-y-auto">
           <Tabs.Panel value="inbox">
             {feed.isPending ? (
-              <Loader />
+              <Loader block />
             ) : feed.isError ? (
               <ErrorState error={feed.error} onRetry={() => void feed.refetch()} />
             ) : all.length ? (
@@ -147,7 +147,7 @@ function BellPanel({
           </Tabs.Panel>
           <Tabs.Panel value="action">
             {openItems.isPending ? (
-              <Loader />
+              <Loader block />
             ) : openItems.isError ? (
               <ErrorState error={openItems.error} onRetry={() => void openItems.refetch()} />
             ) : openItems.data.length ? (

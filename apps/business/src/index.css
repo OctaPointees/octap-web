@@ -3,12 +3,12 @@
 @import '@octap/shared/styles/index.css';
 
 @theme {
-  --font-sans: 'Host Grotesk', 'Manrope', 'Google Sans';
+  --font-sans: 'Manrope', 'Google Sans';
   --font-mono: 'Space Mono';
 }
 
 :root {
-  --size-article: 1280px;
+  --size-article: 1400px;
   /* Width of the side panel when it is retracted to an icon rail. */
   --size-sidebar-retract: 4.5rem;
 
@@ -29,6 +29,12 @@ body,
 #root {
   height: 100%;
   font-weight: 500;
+}
+
+/* The page scrolls the document; keeping the scrollbar's space even when a page is short stops
+   the layout jumping sideways as you move between short and long pages. */
+html {
+  scrollbar-gutter: stable;
 }
 
 body {
