@@ -89,7 +89,6 @@ export const vouchersPath = (slug: string, filters: { status?: string; closesTo?
 export const campaignVouchersPath = (slug: string, campaignId: string) =>
   `${organizationPath(slug, 'vouchers')}?campaign=${encodeURIComponent(campaignId)}`;
 
-/** A voucher's panel, opened over the Vouchers page. */
 /**
  * Webhooks, with its deliveries narrowed to one endpoint, event type or outcome, or one delivery
  * open (D-14): the parameters `webhooks/domain/deliveries.ts` reads.
@@ -99,8 +98,13 @@ export const webhooksPath = (
   filters: { endpoint?: string; event?: string; status?: 'failed'; delivery?: string } = {},
 ) => withQuery(organizationPath(slug, 'webhooks'), filters);
 
-export const voucherPath = (slug: string, voucherId: string) =>
-  `${organizationPath(slug, 'vouchers')}?open=${encodeURIComponent(voucherId)}`;
+/** A voucher's page: its terms, its copies, its figures and its history. */
+export const voucherPath = (
+  slug: string,
+  voucherId: string,
+  tab?: 'copies' | 'performance' | 'history',
+) =>
+  `${organizationPath(slug, 'vouchers')}/${encodeURIComponent(voucherId)}${tab ? `?tab=${tab}` : ''}`;
 
 /**
  * The action history on the Audit page (Owner only), filtered to one item: a voucher, a member, an

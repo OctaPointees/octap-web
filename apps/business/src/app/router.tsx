@@ -16,6 +16,7 @@ import DashboardPage from './dashboard';
 import RewardsPage from './rewards';
 import ImportHistoryPage from './rewards/batches/ImportHistory';
 import BatchDetailPage from './rewards/batches/BatchDetail';
+import VoucherDetailPage from './rewards/detail/VoucherDetailPage';
 import CampaignsPage from './campaigns/CampaignsPage';
 import CampaignDetailPage from './campaigns/CampaignDetailPage';
 import NotificationsPage from './notifications/NotificationsPage';
@@ -48,6 +49,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'vouchers', element: <RewardsPage /> },
       { path: 'vouchers/imports', element: <ImportHistoryPage /> },
       { path: 'vouchers/imports/:batchId', element: <BatchDetailPage /> },
+      { path: 'vouchers/:voucherId', element: <VoucherDetailPage /> },
       { path: 'campaigns', element: <CampaignsPage /> },
       { path: 'campaigns/:campaignId', element: <CampaignDetailPage /> },
       { path: 'members', element: <MembersPage /> },

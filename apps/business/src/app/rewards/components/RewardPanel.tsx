@@ -17,10 +17,11 @@ import {
   describeBenefit,
   describeClaimDates,
   describeMemberLimit,
-  describePoints,
   describeValidity,
   suggestTitle,
+  ticketPrice,
 } from '../domain/describe';
+import { grantSnippet } from '../domain/snippets';
 import {
   emptyDraft,
   fromReward,
@@ -715,21 +716,6 @@ function TermsMarker({ reward }: { reward: Reward }) {
 const USE_CASE_ICONS = { exchange: Ticket, gift: Gift, giveaway: Storefront } as const;
 
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
-
-/** The ticket stub's price: points for an exchange, otherwise how the member gets it for free. */
-function ticketPrice(draft: RewardDraft): string {
-  if (draft.useCase === 'gift') return 'Gift';
-  if (draft.useCase === 'giveaway') return 'Free';
-  return draft.pointsCost.trim() ? describePoints(Number(draft.pointsCost)) : '… points';
-}
-
-/** How the merchant's server gives this voucher to a member, with the Node SDK. */
-const grantSnippet = (
-  voucherId?: string,
-) => `await octap.grantVoucher('${voucherId ?? '<voucher id, once saved>'}', {
-  organizationEndUserId: memberId,
-  idempotencyKey: \`welcome-\${memberId}\`,
-});`;
 
 /** The fixed money an offer is worth, to compare with what a member spends: null when it varies. */
 function offerVnd(draft: RewardDraft): number | null {
