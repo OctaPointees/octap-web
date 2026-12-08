@@ -16,7 +16,7 @@ export type AssistantPageName =
   | 'vouchers'
   | 'webhooks';
 
-export type AuditActorType = 'CREDENTIAL' | 'SYSTEM' | 'USER';
+export type AuditActorType = 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
 
 export type BalanceReconciliationStatus = 'MATCH' | 'MISMATCH' | 'PENDING' | 'UNAVAILABLE';
 
@@ -261,7 +261,7 @@ export interface ConsoleAuditLogListParams {
   cursor?: string;
   from?: string;
   to?: string;
-  actorType?: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+  actorType?: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
   actorId?: string;
   action?: string;
   targetType?: string;
@@ -628,6 +628,7 @@ export interface ConsoleLedgerVoucherOwnershipResponse {
   voucherOwnershipId: string;
   voucherId: string;
   organizationEndUserId: string;
+  reason?: null | string;
   creditAccountId: null | string;
   termsObjectId: null | string;
   issued: LedgerRecord | null;
@@ -1210,6 +1211,29 @@ export interface ConsoleRewardsCreateInput {
 export type ConsoleRewardsCreateResponse = VoucherDto;
 
 export type ConsoleRewardsDetailResponse = VoucherDto;
+
+export interface ConsoleRewardsGiveInput {
+  organizationEndUserId: string;
+  reason: string;
+  idempotencyKey: string;
+}
+
+export interface ConsoleRewardsGiveResponse {
+  refundPolicy?: VoucherRefundPolicySnapshot;
+  voucherOwnershipId: string;
+  voucherId: string;
+  organizationEndUserId: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  pointsDeducted: number;
+  pointsCost?: number;
+  transactionId?: null | string;
+  digest?: null | string;
+  transactionBytes?: null | string;
+  claimedAt: string;
+  expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
+}
 
 export type ConsoleRewardsListResponse = Array<VoucherDto>;
 
@@ -1921,6 +1945,52 @@ export interface McpOAuthTokenResponse {
 
 export type McpToolCallOutcome = 'DENIED' | 'ERROR' | 'SUCCESS';
 
+export interface MemberPortalActivityParams {
+  before: unknown;
+  limit: unknown;
+}
+
+export interface MemberPortalActivityResponse {
+  items: Array<MemberPortalActivity>;
+  nextCursor: null | string;
+}
+
+export interface MemberPortalProfileResponse {
+  displayName: null | string;
+  email: null | string;
+  avatarUrl: null | string;
+  phoneNumber: null | string;
+}
+
+export interface MemberPortalProgramsResponse {
+  programs: Array<MemberPortalProgram>;
+}
+
+export interface MemberPortalStopSharingPhoneResponse {
+  membershipId: string;
+  sharesPhone: boolean;
+}
+
+export interface MemberPortalVouchersResponse {
+  vouchers: Array<MemberPortalVoucher>;
+}
+
+export interface MemberPortalSignInCompleteInput {
+  requestId: string;
+  credential: string;
+}
+
+export interface MemberPortalSignInCompleteResponse {
+  token: null | string;
+  expiresAt: null | number;
+}
+
+export interface MemberPortalSignInPageParams {
+  origin: unknown;
+}
+
+export type MemberPortalSignInPageResponse = string;
+
 export type MemberSegment = 'inactive' | 'never_redeemed' | 'new';
 
 export type MembersApiProfileResponse = MemberProfile;
@@ -2395,7 +2465,7 @@ export interface PlatformObservabilityOrganizationAuditLogParams {
   cursor?: string;
   from?: string;
   to?: string;
-  actorType?: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+  actorType?: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
   actorId?: string;
   action?: string;
   targetType?: string;
@@ -3006,6 +3076,7 @@ export interface RewardsGetVoucherOwnershipLedgerResponse {
   voucherOwnershipId: string;
   voucherId: string;
   organizationEndUserId: string;
+  reason?: null | string;
   creditAccountId: null | string;
   termsObjectId: null | string;
   issued: LedgerRecord | null;
@@ -3878,6 +3949,56 @@ export interface TopMember {
   joinedAt: string;
 }
 
+export interface MemberPortalActivity {
+  kind: ReceiptStepKind;
+  points: null | number;
+  at: string;
+  purchaseVnd: null | number;
+  orderReference: null | string;
+  levelBonus: {
+    levelName: string;
+    points: number;
+  } | null;
+  ledger: LedgerRecord | null;
+  receiptPath: null | string;
+}
+
+export interface MemberPortalExpiring {
+  points: number;
+  expiresAt: string;
+}
+
+export interface MemberPortalProgram {
+  membershipId: string;
+  shop: MemberPortalShop;
+  points: number;
+  pointsOnTheWay: number;
+  pointValueVnd: number;
+  levelName: null | string;
+  expiring: Array<MemberPortalExpiring>;
+  sharesPhone: boolean;
+  lastActivityAt: string;
+}
+
+export interface MemberPortalShop {
+  name: string;
+  logoUrl: null | string;
+  verifiedBusiness: boolean;
+  websiteUrl: null | string;
+  status: 'ACTIVE' | 'CLOSED';
+}
+
+export interface MemberPortalVoucher {
+  membershipId: string;
+  shopName: string;
+  title: string;
+  description: null | string;
+  status: ReceiptVoucherStatus;
+  expiresAt: null | string;
+  serialCode: string;
+  receiptPath: string;
+}
+
 export interface MemberProfile {
   id: string;
   endUserId: string;
@@ -3911,7 +4032,7 @@ export interface MembershipLevelChangeDto {
     name: string;
   } | null;
   cause: MembershipChangeCause;
-  actorType: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+  actorType: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
   actorId: null | string;
   reason: null | string;
   rule: {
@@ -4414,6 +4535,7 @@ export interface VoucherCopyDto {
   orderReference: null | string;
   claimDigest: null | string;
   useDigest: null | string;
+  reason: null | string;
 }
 
 export interface VoucherDto {

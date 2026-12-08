@@ -246,10 +246,12 @@ function HistoryDialog({
   const history = useMemberLevelHistory(memberId, open);
   const people = usePeople();
   const items = history.data?.pages.flatMap((page) => page.items) ?? [];
-  const who = (type: 'USER' | 'CREDENTIAL' | 'SYSTEM', id: string | null) =>
+  const who = (type: 'USER' | 'CREDENTIAL' | 'MEMBER' | 'SYSTEM', id: string | null) =>
     type === 'SYSTEM' || !id
       ? 'OctaP'
-      : (people.actor({ type: type === 'CREDENTIAL' ? 'API_CREDENTIAL' : type, id })?.name ?? '');
+      : type === 'MEMBER'
+        ? 'The member'
+        : (people.actor({ type: type === 'CREDENTIAL' ? 'API_CREDENTIAL' : type, id })?.name ?? '');
 
   return (
     <Modal open={open} onOpenChange={(next) => !next && onClose()} title="Level history">

@@ -7,15 +7,20 @@ import type { AuditActorRef, AuditActorType } from '@octap/internal-sdk';
 export const ACTOR_TYPE_LABELS: Record<AuditActorType, string> = {
   USER: 'User',
   CREDENTIAL: 'API key',
+  // A customer acting for themselves through the member portal.
+  MEMBER: 'Member',
   SYSTEM: 'System',
 };
 
-/** Who acted, in words: the user's name or email, the key's name, or the platform itself. */
+/**
+ * Who acted, in words: the user's name or email, the key's name, the member, or the platform itself.
+ */
 export function actorLabel(actor: AuditActorRef): string {
   if (actor.type === 'SYSTEM') return 'OctaP (system)';
   if (actor.label) return actor.label;
   const id = actor.id ? ` ${actor.id.slice(0, 8)}` : '';
-  return actor.type === 'CREDENTIAL' ? `API key${id}` : `Removed user${id}`;
+  if (actor.type === 'CREDENTIAL') return `API key${id}`;
+  return actor.type === 'MEMBER' ? `Member${id}` : `Removed user${id}`;
 }
 
 /**

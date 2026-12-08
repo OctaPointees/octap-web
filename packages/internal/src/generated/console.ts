@@ -460,7 +460,7 @@ export class ConsoleApi extends ApiGroup {
     cursor?: string;
     from?: string;
     to?: string;
-    actorType?: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+    actorType?: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
     actorId?: string;
     action?: string;
     targetType?: string;
@@ -655,6 +655,18 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.VoucherDto>({
       method: 'post',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/vouchers/${encodeURIComponent(input.id)}/reject`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/vouchers/{id}/give. */
+  give(input: {
+    organizationId: string;
+    id: string;
+    body: OpenApi.ConsoleRewardsGiveInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleRewardsGiveResponse>> {
+    return this.request<OpenApi.ConsoleRewardsGiveResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/vouchers/${encodeURIComponent(input.id)}/give`,
       data: input.body,
     });
   }
