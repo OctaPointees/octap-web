@@ -78,10 +78,18 @@ function SandboxNotice() {
 }
 
 /** The filters in words, for the assistant. */
-function describeFilters({ type, status, range, memberId, sandbox }: TransactionFilters): string {
+function describeFilters({
+  type,
+  status,
+  range,
+  memberId,
+  campaignId,
+  sandbox,
+}: TransactionFilters): string {
   return [
     sandbox && 'Sandbox history (test activity, not real balances)',
     memberId && `one member (${memberId})`,
+    campaignId && !sandbox && `earns boosted by one campaign (${campaignId})`,
     type ? `Type ${TX_LABEL[type]}` : 'All types',
     status ? `status ${TX_STATUS_LABEL[status]}` : 'all statuses',
     'day' in range
@@ -327,7 +335,14 @@ export default function TransactionsPage() {
           <Segmented
             size="md"
             value={filters.sandbox ? 'sandbox' : 'live'}
-            onValueChange={(next) => filter({ ...filters, sandbox: next === 'sandbox' })}
+            onValueChange={(next) =>
+              filter({
+                ...filters,
+                sandbox: next === 'sandbox',
+                // The sandbox keeps no campaign.
+                campaignId: next === 'sandbox' ? '' : filters.campaignId,
+              })
+            }
             options={[
               { value: 'live', label: 'Live' },
               { value: 'sandbox', label: 'Sandbox' },
@@ -411,12 +426,31 @@ export default function TransactionsPage() {
         )}
       </div>
       {filters.sandbox && <SandboxNotice />}
-      {filters.memberId && (
+      {(filters.memberId || (filters.campaignId && !filters.sandbox)) && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <MemberFilter
-            memberId={filters.memberId}
-            onClear={() => filter({ ...filters, memberId: '' })}
-          />
+          {filters.memberId && (
+            <MemberFilter
+              memberId={filters.memberId}
+              onClear={() => filter({ ...filters, memberId: '' })}
+            />
+          )}
+          {/* The sandbox keeps no campaign: the chip and the filter are the live history's. */}
+          {filters.campaignId && !filters.sandbox && (
+            <span className="badge badge-soft badge-primary h-auto gap-1 py-1">
+              Campaign:{' '}
+              <Link className="link font-medium" to={campaignPath(slug, filters.campaignId)}>
+                {campaignNames.get(filters.campaignId) ?? `${filters.campaignId.slice(0, 8)}…`}
+              </Link>
+              <button
+                type="button"
+                aria-label="Show every campaign's transactions"
+                className="ml-1 cursor-pointer"
+                onClick={() => filter({ ...filters, campaignId: '' })}
+              >
+                <X size={12} aria-hidden />
+              </button>
+            </span>
+          )}
         </div>
       )}
 

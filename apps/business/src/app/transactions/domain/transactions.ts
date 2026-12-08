@@ -46,6 +46,20 @@ export const ALL_TIME: TransactionRange = { preset: 'all' };
  * Core's `from` (included) and `to` (excluded) for a range. A preset counts back from now when the
  * page is fetched; a day runs midnight to midnight UTC.
  */
+/**
+ * The filters as Core's transaction lists take them, without paging. The sandbox keeps no
+ * campaign and refuses the field, so it never gets one.
+ */
+export function transactionQuery(filters: TransactionFilters, now = Date.now()) {
+  return {
+    ...(filters.type && { type: filters.type }),
+    ...(filters.status && { status: filters.status }),
+    ...(filters.memberId && { memberId: filters.memberId }),
+    ...(filters.campaignId && !filters.sandbox && { campaignId: filters.campaignId }),
+    ...rangeBounds(filters.range, now),
+  };
+}
+
 export function rangeBounds(range: TransactionRange, now = Date.now()) {
   if ('day' in range)
     return {
@@ -75,6 +89,8 @@ export interface TransactionFilters {
   range: TransactionRange;
   /** One member's transactions, by the member's ID. */
   memberId: string;
+  /** The earns one campaign boosted, by the campaign's ID (W-7). The live history only. */
+  campaignId: string;
   /**
    * The sandbox history instead of the live one: what sandbox keys and the console's test buttons
    * did. Not a filter: Clear keeps it.
@@ -87,6 +103,7 @@ export const NO_TRANSACTION_FILTERS: TransactionFilters = {
   status: '',
   range: ALL_TIME,
   memberId: '',
+  campaignId: '',
   sandbox: false,
 };
 
@@ -100,6 +117,7 @@ export const TRANSACTION_PARAMS = [
   'from',
   'to',
   'env',
+  'campaign',
 ] as const;
 export type TransactionParam = (typeof TRANSACTION_PARAMS)[number];
 
@@ -147,6 +165,7 @@ export function readTransactionFilters(
           ? { preset }
           : ALL_TIME,
     memberId: values.member && UUID.test(values.member) ? values.member : '',
+    campaignId: values.campaign && UUID.test(values.campaign) ? values.campaign : '',
     sandbox: values.env?.toLowerCase() === 'sandbox',
   };
 }
@@ -156,6 +175,7 @@ export function transactionParams(filters: TransactionFilters): Record<Transacti
   const { range } = filters;
   return {
     member: filters.memberId,
+    campaign: filters.campaignId,
     type: filters.type.toLowerCase(),
     status: filters.status.toLowerCase(),
     range: 'preset' in range && range.preset !== 'all' ? range.preset : '',
