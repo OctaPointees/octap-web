@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { Coins, Lightning, NotePencil, Ticket } from 'phosphor-react';
+import { Coins, Flag, Lightning, NotePencil, Ticket } from 'phosphor-react';
 import { Link } from 'react-router';
 import { Button } from '@octap/shared/components';
 import { EvidenceMarker, useEvidenceLink } from '@octap/shared/evidence';
@@ -13,7 +13,15 @@ import {
   UsageBar,
 } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { organizationPath, programSettingsPath } from '@/app/organization/utils';
+import {
+  campaignPath,
+  organizationPath,
+  programSettingsPath,
+  voucherPath,
+  vouchersPath,
+} from '@/app/organization/utils';
+import { campaignView, describeBoost } from '@/app/campaigns/domain/campaigns';
+import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
 import { fromReward, type Reward } from '@/app/rewards/domain/draft';
 import { KINDS } from '@/app/rewards/domain/kinds';
 import { rejectedFor } from '@/app/rewards/domain/stage';
@@ -97,7 +105,7 @@ function BudgetCard() {
   );
 }
 
-/** A reward's type icon, title and a line under it. */
+/** A reward's type icon, its title linking to the voucher, and a line under it. */
 function RewardLine({
   reward,
   detail,
@@ -108,6 +116,7 @@ function RewardLine({
   /** At the end of the line, such as a progress ring. */
   trailing?: ReactNode;
 }) {
+  const { slug } = useOrganization();
   const { icon: KindIcon } = KINDS[fromReward(reward).kind];
   return (
     <div className="flex min-w-0 items-center gap-3">
@@ -115,9 +124,13 @@ function RewardLine({
         <KindIcon size={18} aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium" title={reward.title}>
+        <Link
+          className="link link-hover block truncate font-medium"
+          title={reward.title}
+          to={voucherPath(slug, reward.id)}
+        >
           {reward.title}
-        </p>
+        </Link>
         <p className="truncate text-xs opacity-60">{detail}</p>
       </div>
       {trailing}
@@ -180,6 +193,55 @@ function ClaimRing({ claimed, total }: { claimed: number; total: number }) {
 }
 
 /** What needs attention in the loyalty program, and how its rewards are doing. */
+/** Campaigns running now, each linking to its page: what is boosting points today. */
+function ActiveCampaigns() {
+  const { slug } = useOrganization();
+  const campaigns = useCampaigns();
+  // When the list was read: a campaign whose window has passed shows as ended, not active.
+  const now = campaigns.dataUpdatedAt;
+  const active = (campaigns.data ?? []).filter(
+    (campaign) => campaignView(campaign, now) === 'ACTIVE',
+  );
+  return (
+    <Card
+      title="Active campaigns"
+      actions={
+        <Link className="link text-sm font-normal" to={organizationPath(slug, 'campaigns')}>
+          All campaigns
+        </Link>
+      }
+    >
+      {campaigns.error ? (
+        <ErrorState error={campaigns.error} onRetry={() => void campaigns.refetch()} />
+      ) : !campaigns.data ? (
+        <Loader label="Loading campaigns" block className="min-h-24" />
+      ) : active.length ? (
+        <ul className="flex flex-col gap-3">
+          {active.map((campaign) => (
+            <li key={campaign.id} className="flex min-w-0 items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary">
+                <Flag size={18} aria-hidden />
+              </span>
+              <div className="min-w-0 flex-1">
+                <Link
+                  className="link link-hover block truncate font-medium"
+                  title={campaign.name}
+                  to={campaignPath(slug, campaign.id)}
+                >
+                  {campaign.name}
+                </Link>
+                <p className="truncate text-xs opacity-60">{describeBoost(campaign)}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm opacity-60">No campaign is running now.</p>
+      )}
+    </Card>
+  );
+}
+
 export function BusinessDashboard() {
   const { owner, slug } = useOrganization();
   const rewards = useRewards();
@@ -217,19 +279,52 @@ export function BusinessDashboard() {
           <StatCard
             label="Live vouchers"
             icon={Lightning}
-            value={summary ? fmtNumber(summary.stages.live) : <Loader size="sm" />}
-            hint={summary && `${fmtNumber(summary.stages.scheduled)} scheduled`}
+            value={
+              summary ? (
+                <Link
+                  className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
+                  to={vouchersPath(slug, { status: 'live' })}
+                >
+                  {fmtNumber(summary.live)}
+                </Link>
+              ) : (
+                <Loader size="sm" />
+              )
+            }
+            hint={summary && `${fmtNumber(summary.stages.scheduled)} of them starting later`}
           />
           <StatCard
             label="Vouchers claimed"
             icon={Ticket}
-            value={summary ? fmtNumber(summary.claimed) : <Loader size="sm" />}
+            value={
+              summary ? (
+                <Link
+                  className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
+                  to={rewardsPath}
+                >
+                  {fmtNumber(summary.claimed)}
+                </Link>
+              ) : (
+                <Loader size="sm" />
+              )
+            }
             hint="Across all vouchers"
           />
           <StatCard
             label="Drafts"
             icon={NotePencil}
-            value={summary ? fmtNumber(summary.drafts) : <Loader size="sm" />}
+            value={
+              summary ? (
+                <Link
+                  className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
+                  to={vouchersPath(slug, { status: 'draft,rejected' })}
+                >
+                  {fmtNumber(summary.drafts)}
+                </Link>
+              ) : (
+                <Loader size="sm" />
+              )
+            }
             hint={summary && `${fmtNumber(summary.stages.pending_approval)} awaiting approval`}
           />
         </div>
@@ -316,7 +411,18 @@ export function BusinessDashboard() {
                     .map((stage) => (
                       <div key={stage.label} className="flex items-center gap-2">
                         <span className={cn('size-2 rounded-full', stage.tone)} aria-hidden />
-                        <dt className="flex-1 opacity-70">{stage.label}</dt>
+                        <dt className="flex-1">
+                          {stage.status ? (
+                            <Link
+                              className="link link-hover opacity-70"
+                              to={vouchersPath(slug, { status: stage.status })}
+                            >
+                              {stage.label}
+                            </Link>
+                          ) : (
+                            <span className="opacity-70">{stage.label}</span>
+                          )}
+                        </dt>
                         <dd className="font-medium tabular-nums">{fmtNumber(stage.count)}</dd>
                       </div>
                     ))}
@@ -331,7 +437,19 @@ export function BusinessDashboard() {
       title: 'Closing soon',
       ...sizing(BUSINESS_PARTS.closing),
       node: (
-        <Card title="Closing soon">
+        <Card
+          title="Closing soon"
+          actions={
+            summary && (
+              <Link
+                className="link text-sm font-normal"
+                to={vouchersPath(slug, { status: 'live', closesTo: summary.closingSoonUntil })}
+              >
+                All
+              </Link>
+            )
+          }
+        >
           {rewardsFallback ??
             (summary!.closingSoon.length ? (
               <ul className="flex flex-col gap-3">
@@ -369,6 +487,12 @@ export function BusinessDashboard() {
       title: 'Net points',
       ...sizing(BUSINESS_PARTS.candles),
       node: <NetCandlesPart />,
+    },
+    {
+      id: 'campaigns',
+      title: 'Active campaigns',
+      ...sizing(BUSINESS_PARTS.campaigns),
+      node: <ActiveCampaigns />,
     },
   ];
   const layout = useDashboardLayout('business', parts);
