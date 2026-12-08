@@ -7,6 +7,7 @@ An npm-workspaces monorepo using React, TypeScript, Vite and Tailwind CSS v4.
 | Landing page                   | `apps/landing`         | http://localhost:3000   | Marketing site                                                  |
 | Business / Developer dashboard | `apps/business`        | http://localhost:4000   | Google login and Core organization/access workflows             |
 | System Admin dashboard         | `apps/admin`           | http://localhost:5000   | Google login and Core organization request review               |
+| Member app (customers)         | `apps/member`          | http://localhost:5300   | Public receipts (`/r/:serial`, `/r/t/:token`), no sign-in       |
 | Shared modules                 | `packages/shared`      | ?                       | Theme, utilities, portal authentication and reusable components |
 
 The business and admin apps reuse their existing dashboard layouts. Their default mode

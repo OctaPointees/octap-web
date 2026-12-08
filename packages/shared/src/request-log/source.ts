@@ -22,6 +22,7 @@ export type RequestLogQuery = RequestLogPeriod & {
   route?: string;
   category?: RequestLogCategory;
   credentialId?: string;
+  environment?: 'LIVE' | 'SANDBOX';
 };
 
 export type RequestLogTailQuery = Omit<RequestLogQuery, 'from' | 'to'> & { cursor?: string };

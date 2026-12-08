@@ -4,6 +4,7 @@ import {
   checkoutPath,
   organizationPath,
   programSettingsPath,
+  transactionsPath,
   voucherPath,
 } from '@/app/organization/utils';
 import { PROGRAM_REQUEST_TYPES } from '@/app/settings/domain/program';
@@ -39,7 +40,10 @@ export function notificationHref(slug: string, notification: Notification): stri
   if (type.startsWith('voucher.')) return voucherLink(slug, data.voucherId);
   if (type === 'credits.earn.failed' && notification.count === 1 && isId(data.transactionId))
     return `${organizationPath(slug, 'transactions')}${evidenceSearch({ kind: 'transaction', transactionId: data.transactionId })}`;
-  if (type.startsWith('credits.')) return organizationPath(slug, 'transactions');
+  // Several failed earns: the list of failed earns.
+  if (type === 'credits.earn.failed')
+    return transactionsPath(slug, { type: 'earn', status: 'failed' });
+  if (type.startsWith('credits.')) return transactionsPath(slug);
   if (type === 'budget.topped_up') return programEvidencePath(slug, { kind: 'budget' });
   if (type === 'program.earn_rate.changed') return programEvidencePath(slug, { kind: 'program' });
   if (type.startsWith('budget.') || type.startsWith('program.')) return programSettingsPath(slug);

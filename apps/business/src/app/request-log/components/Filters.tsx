@@ -51,7 +51,14 @@ const keyLabel = (key: ConsoleCredential) =>
     .filter(Boolean)
     .join(', ');
 
-/** Narrows every view on the page: by status, method, area, API key and route. */
+/** Live keys' calls, or sandbox keys' (OCT-433). */
+const ENVIRONMENTS = [
+  { value: '', label: 'Live and sandbox' },
+  { value: 'LIVE', label: 'Live' },
+  { value: 'SANDBOX', label: 'Sandbox' },
+] as const;
+
+/** Narrows every view on the page: by status, method, area, environment, API key and route. */
 export function Filters({
   value,
   keys,
@@ -64,7 +71,7 @@ export function Filters({
   const [route, setRoute] = useState(value.route);
   return (
     <form
-      className="grid grid-cols-2 items-end gap-3 md:grid-cols-3 xl:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,1.5fr)_auto]"
+      className="grid grid-cols-2 items-end gap-3 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-[repeat(5,minmax(0,1fr))_minmax(0,1.5fr)_auto]"
       onSubmit={(event) => {
         event.preventDefault();
         onChange({ ...value, route });
@@ -95,6 +102,14 @@ export function Filters({
         onChange={(category) => onChange({ ...value, category: category as RequestLogCategory })}
       />
       <Choice
+        label="Environment"
+        value={value.environment}
+        options={ENVIRONMENTS}
+        onChange={(environment) =>
+          onChange({ ...value, environment: environment as RequestLogFilters['environment'] })
+        }
+      />
+      <Choice
         label="API key"
         value={value.credentialId}
         options={[
@@ -106,7 +121,7 @@ export function Filters({
         ]}
         onChange={(credentialId) => onChange({ ...value, credentialId })}
       />
-      <label className="col-span-2 flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80 md:col-span-1">
+      <label className="col-span-2 flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80 md:col-span-1 xl:col-span-2 2xl:col-span-1">
         Route
         <span className="flex gap-2">
           <input

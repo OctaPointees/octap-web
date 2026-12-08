@@ -58,3 +58,61 @@ export const rangeDayLabel = new Intl.DateTimeFormat('en-GB', {
   month: 'short',
   timeZone: 'UTC',
 });
+
+/** What Core filters the list by. An empty value means any. */
+export interface TransactionFilters {
+  type: LoyaltyTxType | '';
+  status: LoyaltyTxStatus | '';
+  range: TransactionRange;
+  /** One member's transactions, by the member's ID. */
+  memberId: string;
+}
+
+export const NO_TRANSACTION_FILTERS: TransactionFilters = {
+  type: '',
+  status: '',
+  range: ALL_TIME,
+  memberId: '',
+};
+
+/** The `?` parameters the page keeps its filters in. */
+export const TRANSACTION_PARAMS = ['member', 'type', 'status', 'range', 'day'] as const;
+export type TransactionParam = (typeof TRANSACTION_PARAMS)[number];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The filters a link asks for. Values are Core's, in any case (`?status=failed`); one the page
+ * doesn't know is ignored rather than sent to Core. A `day` (`yyyy-mm-dd`, UTC) wins over `range`.
+ */
+export function readTransactionFilters(
+  values: Partial<Record<TransactionParam, string>>,
+): TransactionFilters {
+  const type = values.type?.toUpperCase() as LoyaltyTxType | undefined;
+  const status = values.status?.toUpperCase() as LoyaltyTxStatus | undefined;
+  const day = values.day && DAY.test(values.day) ? Date.parse(`${values.day}T00:00:00Z`) : NaN;
+  const preset = RANGE_PRESETS.find(({ value }) => value === values.range)?.value;
+  return {
+    type: type && TX_TYPES.includes(type) ? type : '',
+    status: status && TX_STATUSES.includes(status) ? status : '',
+    range: !Number.isNaN(day) ? { day } : preset ? { preset } : ALL_TIME,
+    memberId: values.member && UUID.test(values.member) ? values.member : '',
+  };
+}
+
+/** The filters as the page's `?` parameters, lower case; `all` and empty values are left out. */
+export function transactionParams(filters: TransactionFilters): Record<TransactionParam, string> {
+  const { range } = filters;
+  return {
+    member: filters.memberId,
+    type: filters.type.toLowerCase(),
+    status: filters.status.toLowerCase(),
+    range: 'preset' in range && range.preset !== 'all' ? range.preset : '',
+    day: 'day' in range ? new Date(range.day).toISOString().slice(0, 10) : '',
+  };
+}
+
+/** Whether any filter narrows the list. */
+export const hasTransactionFilters = (filters: TransactionFilters) =>
+  Object.values(transactionParams(filters)).some(Boolean);

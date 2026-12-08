@@ -2816,6 +2816,44 @@ export type ProgramSignalCode =
   | 'REVERSALS_HIGH'
   | 'VOUCHERS_EXPIRING';
 
+export interface PublicReceiptsTransactionResponse {
+  kind: string;
+  issuer: ReceiptIssuer;
+  chain: ReceiptChain;
+  transactionType: LoyaltyTxType;
+  step: ReceiptStep;
+}
+
+export interface PublicReceiptsVoucherResponse {
+  kind: string;
+  issuer: ReceiptIssuer;
+  chain: ReceiptChain;
+  voucher: {
+    title: string;
+    description: null | string;
+    discountType: null | string;
+    discountValue: null | number;
+    status: ReceiptVoucherStatus;
+    expiresAt: null | string;
+    termsObjectId: null | string;
+  };
+  steps: Array<ReceiptStep>;
+}
+
+export type ReceiptStepKind =
+  | 'POINTS_ADJUSTED'
+  | 'POINTS_EARNED'
+  | 'POINTS_EXPIRED'
+  | 'POINTS_RETURNED'
+  | 'POINTS_SPENT'
+  | 'POINTS_TAKEN_BACK'
+  | 'VOUCHER_CANCELLED'
+  | 'VOUCHER_CLAIMED'
+  | 'VOUCHER_GRANTED'
+  | 'VOUCHER_USED';
+
+export type ReceiptVoucherStatus = 'AVAILABLE' | 'CANCELLED' | 'EXPIRED' | 'IN_USE' | 'USED';
+
 export type Record_string_string = Record<string, unknown>;
 
 export type Record_string_unknown = Record<string, unknown>;
@@ -3960,6 +3998,25 @@ export interface PlatformOrganizationRef {
 export type PlatformRequestLogEntry = RequestLogEntry & PlatformOrganizationRef;
 
 export type PlatformRequestLogErrorGroup = RequestLogErrorGroup & PlatformOrganizationRef;
+
+export interface ReceiptChain {
+  network: 'mainnet' | 'testnet';
+  creditAccountId: null | string;
+}
+
+export interface ReceiptIssuer {
+  name: string;
+  logoUrl: null | string;
+  verifiedBusiness: boolean;
+}
+
+export interface ReceiptStep {
+  kind: ReceiptStepKind;
+  points: null | number;
+  signedBy: 'CUSTOMER' | 'OCTAP_FOR_BUSINESS' | null;
+  at: string;
+  ledger: LedgerRecord | null;
+}
 
 export interface LatencyPercentiles {
   p50: null | number;
