@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router';
 import { Eye, LockSimple, PencilSimple, PencilSimpleLine } from 'phosphor-react';
 import type { ConsoleCredential } from '@octap/services';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { requestLogPath } from '@/app/organization/utils';
 import { fmtDate, fmtRelative } from '@/utils/format';
 import {
   accessLabel,
@@ -18,6 +21,20 @@ import { SandboxBadge } from './SandboxBadge';
 const column = createColumnHelper<ConsoleCredential>();
 
 const timeOf = (iso: string | null) => (iso ? Date.parse(iso) : 0);
+
+/** Opens the calls a key made, revoked keys included: their calls stay in the log. */
+function ViewCalls({ keyId, name }: { keyId: string; name: string }) {
+  const { slug } = useOrganization();
+  return (
+    <Link
+      className="btn btn-ghost btn-xs min-w-0"
+      to={requestLogPath(slug, { credentialId: keyId })}
+      aria-label={`View calls made with ${name}`}
+    >
+      View calls
+    </Link>
+  );
+}
 
 /** The keys in one tab, most recently used first. Revoked keys are a record, with no actions. */
 export function KeyTable({
@@ -100,27 +117,37 @@ export function KeyTable({
       }),
       column.display({
         id: 'actions',
-        size: 150,
+        size: 240,
         enableSorting: false,
         cell: ({ row }) => {
           const key = row.original;
+          const calls = <ViewCalls keyId={key.id} name={key.name} />;
           // A revoked key's history stays readable.
           const history = (
             <HistoryLink targetType="api_key" targetId={key.id} compact={{ label: key.name }} />
           );
           if (!isActiveKey(key))
-            return <span className="flex items-center justify-end gap-1">{history}</span>;
+            return (
+              <span className="flex items-center justify-end gap-1">
+                {calls}
+                {history}
+              </span>
+            );
           if (!canManageKey(key, owner))
             return (
-              <span
-                className="flex justify-end pr-2 opacity-50"
-                title="Only the Owner can manage a live key with write access"
-              >
-                <LockSimple size={16} aria-label="Only the Owner can manage this key" />
+              <span className="flex items-center justify-end gap-1">
+                {calls}
+                <span
+                  className="flex pr-2 opacity-50"
+                  title="Only the Owner can manage a live key with write access"
+                >
+                  <LockSimple size={16} aria-label="Only the Owner can manage this key" />
+                </span>
               </span>
             );
           return (
             <span className="flex items-center justify-end gap-1">
+              {calls}
               {history}
               <Button
                 className="btn-ghost btn-xs btn-square min-w-0"

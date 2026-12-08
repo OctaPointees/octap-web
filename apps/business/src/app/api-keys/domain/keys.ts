@@ -1,4 +1,4 @@
-import type { ConsoleCredential } from '@octap/services';
+import type { ApiCredentialEnvironment, ConsoleCredential } from '@octap/services';
 
 const DAY_MS = 86_400_000;
 /** A key unused for this long is worth a second look. */
@@ -24,3 +24,22 @@ export const accessLabel = (key: ConsoleCredential) =>
  */
 export const canManageKey = (key: ConsoleCredential, owner: boolean) =>
   owner || isSandboxKey(key) || key.scopes.every((scope) => scope === 'read');
+
+export type KeyScope = 'read' | 'write';
+
+/** Where the merchant's server sends earns and balance checks. */
+export const API_BASE_URL = 'https://api.octap.biz';
+
+/**
+ * The key a new key form starts at: one that can earn points. The Owner gets a live write key; anyone
+ * else gets a sandbox write key when the plan has sandbox, since Core keeps live write keys for the
+ * Owner, and a live read key otherwise.
+ */
+export function defaultKeyChoice(
+  owner: boolean,
+  sandboxIncluded: boolean,
+): { environment: ApiCredentialEnvironment; scope: KeyScope } {
+  if (owner) return { environment: 'LIVE', scope: 'write' };
+  if (sandboxIncluded) return { environment: 'SANDBOX', scope: 'write' };
+  return { environment: 'LIVE', scope: 'read' };
+}

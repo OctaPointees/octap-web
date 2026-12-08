@@ -8,6 +8,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
 import { fmtDate } from '@/utils/format';
 import { MemberPanel } from './components/MemberPanel';
+import { NoMembers } from './components/NoMembers';
 import { initials } from './components/initials';
 import { PAGE_SIZE, useMemberList, type MemberFilters, type MemberRow } from './hooks/useMembers';
 import { Loader } from '@/components/shared/Loader';
@@ -296,6 +297,8 @@ export default function MembersPage() {
           showLabel
           label="Fetching members latest info"
         />
+      ) : !rows.length && !filtered && cursors.length === 1 ? (
+        <NoMembers />
       ) : (
         <div className="animate-reveal">
           <Table

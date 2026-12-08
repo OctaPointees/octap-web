@@ -7,6 +7,7 @@ import { batchKeys } from '@/app/rewards/hooks/useBatches';
 import { rewardKeys } from '@/app/rewards/hooks/useRewards';
 import { webhookKeys } from '@/app/webhooks/hooks/useWebhooks';
 import { programRequestKeys } from '@/app/settings/hooks/useProgramRequests';
+import { transactionKeys } from '@/app/transactions/hooks/useTransactions';
 
 /**
  * What changed, as Core's console event stream reports it (`@octap/contracts`,
@@ -105,6 +106,8 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
         memberKeys.level(organizationId, subject.memberId),
         [...memberKeys.all(organizationId), 'list'],
         memberKeys.stats(organizationId),
+        // The Transactions page, every filter and page of it.
+        transactionKeys.all(organizationId),
         dashboardKeys.budget(organizationId),
         evidenceKeys.all(organizationId),
         deliveries,

@@ -8,6 +8,7 @@ export const DOCS_URL = (import.meta.env.VITE_DOCS_URL || 'https://docs.octap.bi
 export const DOCS = {
   home: `${DOCS_URL}/`,
   quickstart: `${DOCS_URL}/get-started/backend-quickstart/`,
+  frontendQuickstart: `${DOCS_URL}/get-started/frontend-quickstart/`,
   apiKeys: `${DOCS_URL}/concepts/api-keys-and-scopes/`,
   webhooks: `${DOCS_URL}/guides/receive-webhooks/`,
   mcp: `${DOCS_URL}/mcp/connect-an-mcp-host/`,
