@@ -89,6 +89,7 @@ Before the first run:
 - **`.env.local`** in the app's folder holds `VITE_GOOGLE_CLIENT_ID`. Copy `.env.example`. Never commit it.
 - **Leave `VITE_CORE_API_URL` empty.** When it's set, the app calls Core directly and skips the proxy, so the error comes back.
 - **The port must be allowed for Google sign-in.** The Google OAuth client lists the authorized JavaScript origins. `5173` and `5100` are there; a new port, such as `4000`, has to be added in Google Cloud Console first, or Google sign-in fails before Core sees anything.
+- **Use Chrome or Firefox, not Safari.** Behind its load balancer, staging sees HTTPS and marks the cookie `Secure`. Chrome and Firefox keep a `Secure` cookie on `http://localhost`; Safari drops it, so a reload signs you out there.
 
 ## Fix 2: drop `credentials: 'include'` (no console session)
 
