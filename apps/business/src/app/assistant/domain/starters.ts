@@ -17,6 +17,13 @@ const DEVELOPER = [
   'Are my webhooks delivering?',
 ];
 
+/**
+ * The Campaigns page's "Suggest with Assistant" (W-9). It ends in a draft: the assistant prepares the
+ * campaign for the user to confirm, and only the Owner runs it.
+ */
+export const CAMPAIGN_SUGGESTION =
+  'Suggest a campaign from how my members earned and spent lately: when to run it, how big an earn boost, and which vouchers to add. Prepare it as a draft.';
+
 /** By page, for both roles: what someone looking at it would wonder. */
 const BY_PAGE: Record<string, readonly string[]> = {
   insights: ['Is this good or bad?', 'What stands out here?', 'Are people using their points?'],
@@ -25,7 +32,11 @@ const BY_PAGE: Record<string, readonly string[]> = {
     'Which vouchers does nobody use?',
     'Which vouchers close soon?',
   ],
-  campaigns: ['Which campaigns are running now?', 'Did points go up during my campaigns?'],
+  campaigns: [
+    CAMPAIGN_SUGGESTION,
+    'Which campaigns are running now?',
+    'Did points go up during my campaigns?',
+  ],
   members: [
     'Who are my best customers?',
     'Who has points but never used them?',
