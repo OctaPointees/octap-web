@@ -86,7 +86,7 @@ export function CallPanel({
           </dl>
           {traceableCall(data) && (
             <Link className="btn btn-sm self-start" to={traceTo(data.requestId)}>
-              <Path size={16} aria-hidden /> Trace to the chain
+              <Path size={16} aria-hidden /> Trace this call
             </Link>
           )}
           {data.errorBody !== null && data.errorBody !== undefined && (

@@ -292,8 +292,8 @@ export default function TransactionsPage() {
                 to={traceTo(row.original.id)}
                 onClick={(event) => event.stopPropagation()}
                 className="btn btn-ghost btn-xs btn-square min-w-0"
-                aria-label="Trace this transaction to the chain"
-                title="Trace to the chain"
+                aria-label="Trace this transaction"
+                title="Trace this transaction"
               >
                 <Path size={14} aria-hidden />
               </Link>

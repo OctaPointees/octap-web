@@ -13,8 +13,8 @@ export type TraceKeyKind =
 export type TraceSubject =
   { type: 'transaction'; id: string } | { type: 'voucherCopy'; id: string; voucherId: string };
 
-export type TraceRequestAbsent = 'CONSOLE' | 'WORKER' | 'EXPIRED' | 'NOT_LOGGED';
-export type TraceDeliveriesAbsent = 'NO_ENDPOINT' | 'EXPIRED';
+export type TraceRequestAbsent = 'CONSOLE' | 'PORTAL' | 'WORKER' | 'EXPIRED' | 'NOT_LOGGED';
+export type TraceDeliveriesAbsent = 'NO_ENDPOINT';
 
 /** The parts of a request-log row the trace shows. */
 export interface TraceRequest {
@@ -23,7 +23,7 @@ export interface TraceRequest {
   path: string;
   statusCode: number;
   latencyMs: number;
-  credential: { id: string; name: string };
+  credential: { id: string; name: string; keyPrefix: string };
   createdAt: string;
 }
 
@@ -36,7 +36,7 @@ export interface TraceLedgerRecord {
 /** One write to the chain (an earn, a claim, a use…) and the API call that asked for it. */
 export interface TraceWrite {
   step: string;
-  /** Null until the write exists. */
+  /** Null when there is nothing to verify for it (an expiry, a grant not queued yet). */
   record: TraceLedgerRecord | null;
   request: TraceRequest | null;
   requestAbsent: TraceRequestAbsent | null;
@@ -46,19 +46,20 @@ export interface TraceTransaction {
   id: string;
   organizationEndUserId: string;
   transactionType: string;
-  pointsAmount: number | null;
+  pointsAmount: number;
   status: string;
-  receiptReference?: string | null;
+  receiptReference: string | null;
   createdAt: string;
 }
 
 export interface TraceVoucherCopy {
   id: string;
   voucherId: string;
+  voucherTitle: string;
   serialCode: string;
   status: string;
+  organizationEndUserId: string;
   claimedAt: string;
-  member: { id: string; displayName: string | null; externalMemberId: string | null };
 }
 
 export interface TraceDelivery {
@@ -177,7 +178,7 @@ export type TraceLink =
   | { type: 'suiTransaction'; id: string }
   | { type: 'delivery'; id: string };
 
-export interface TraceStep {
+export interface TraceViewStep {
   state: StepState;
   /** Why the step has nothing, in words; set only when `state` is `absent`. */
   absent?: string;
@@ -186,16 +187,17 @@ export interface TraceStep {
 
 export interface TraceView {
   /** What OctaP recorded: the transaction or the member's voucher. */
-  recorded: TraceStep;
+  recorded: TraceViewStep;
   /** Each write to the chain, in order, with the call that asked for it. */
-  writes: Array<{ step: string; request: TraceStep; chain: TraceStep }>;
-  webhooks: TraceStep;
-  /** Every write the fact needs is confirmed on the chain. Never true with nothing written. */
-  onChain: boolean;
+  writes: Array<{ step: string; request: TraceViewStep; verify: TraceViewStep }>;
+  webhooks: TraceViewStep;
+  /** Every write the fact needs is verified. Never true with nothing to verify. */
+  verified: boolean;
 }
 
 const REQUEST_ABSENT: Record<TraceRequestAbsent, string> = {
   CONSOLE: 'No API call: this was done from the console.',
+  PORTAL: 'No API call: the member did this in the member portal.',
   WORKER: "No API call: OctaP's worker did this.",
   EXPIRED: 'No API call shown: it is older than the request log keeps.',
   NOT_LOGGED: 'No API call is linked to this step.',
@@ -203,10 +205,9 @@ const REQUEST_ABSENT: Record<TraceRequestAbsent, string> = {
 
 const DELIVERIES_ABSENT: Record<TraceDeliveriesAbsent, string> = {
   NO_ENDPOINT: 'No webhook endpoint takes this event.',
-  EXPIRED: 'No webhooks shown: they are older than the delivery history keeps.',
 };
 
-function requestStep(write: TraceWrite): TraceStep {
+function requestStep(write: TraceWrite): TraceViewStep {
   if (!write.request)
     return {
       state: 'absent',
@@ -222,13 +223,14 @@ function requestStep(write: TraceWrite): TraceStep {
   };
 }
 
-function chainStep(record: TraceLedgerRecord | null): TraceStep {
-  const links: TraceLink[] = record?.digest ? [{ type: 'suiTransaction', id: record.digest }] : [];
-  if (!record || record.status === 'PENDING') return { state: 'pending', links };
+function verifyStep(record: TraceLedgerRecord | null): TraceViewStep {
+  if (!record) return { state: 'absent', absent: 'Nothing to verify for this step.', links: [] };
+  const links: TraceLink[] = record.digest ? [{ type: 'suiTransaction', id: record.digest }] : [];
+  if (record.status === 'PENDING') return { state: 'pending', links };
   return { state: record.status === 'CONFIRMED' ? 'done' : 'failed', links };
 }
 
-function recordedStep(trace: Trace): TraceStep {
+function recordedStep(trace: Trace): TraceViewStep {
   if (trace.transaction) {
     const member = trace.transaction.organizationEndUserId;
     return {
@@ -244,13 +246,13 @@ function recordedStep(trace: Trace): TraceStep {
       state: 'done',
       links: [
         { type: 'voucherCopies', id: trace.voucherCopy.voucherId },
-        { type: 'member', id: trace.voucherCopy.member.id },
+        { type: 'member', id: trace.voucherCopy.organizationEndUserId },
       ],
     };
   return { state: 'absent', absent: 'OctaP has no record of this.', links: [] };
 }
 
-function webhooksStep(trace: Trace): TraceStep {
+function webhooksStep(trace: Trace): TraceViewStep {
   if (trace.deliveries.length === 0)
     return {
       state: 'absent',
@@ -274,12 +276,12 @@ export function traceView(trace: Trace): TraceView {
   const writes = trace.ledger.map((write) => ({
     step: write.step,
     request: requestStep(write),
-    chain: chainStep(write.record),
+    verify: verifyStep(write.record),
   }));
   return {
     recorded: recordedStep(trace),
     writes,
     webhooks: webhooksStep(trace),
-    onChain: writes.length > 0 && writes.every((write) => write.chain.state === 'done'),
+    verified: writes.length > 0 && writes.every((write) => write.verify.state === 'done'),
   };
 }

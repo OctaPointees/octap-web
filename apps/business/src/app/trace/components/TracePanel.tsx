@@ -18,10 +18,11 @@ import {
   traceView,
   type StepState,
   type Trace,
+  type TraceLedgerRecord,
   type TraceLink,
   type TraceResult,
-  type TraceStep,
   type TraceSubject,
+  type TraceViewStep,
 } from '../domain/trace';
 
 const STATE_CLASS: Record<StepState, string> = {
@@ -31,14 +32,14 @@ const STATE_CLASS: Record<StepState, string> = {
   absent: 'bg-base-300',
 };
 
-const CHAIN_LABEL: Record<StepState, string> = {
-  done: 'Confirmed on Sui',
-  pending: 'Not confirmed on Sui yet',
-  failed: 'Failed on Sui',
-  absent: 'Not written to Sui',
+const VERIFY_LABEL: Record<StepState, string | undefined> = {
+  done: 'Verified',
+  pending: 'Verifying…',
+  failed: 'Not verified',
+  absent: undefined,
 };
 
-/** Words for a chain write's step, as Core names them. */
+/** Words for a write's step, as Core names them. */
 const WRITE_LABEL: Record<string, string> = {
   earn: 'Earn',
   redeem: 'Redeem',
@@ -55,28 +56,43 @@ const WRITE_LABEL: Record<string, string> = {
 const writeLabel = (step: string) =>
   WRITE_LABEL[step] ?? `${step.charAt(0).toUpperCase()}${step.slice(1)}`;
 
-/** A step's link, as a link to its screen: Suiscan opens in a new tab. */
-function StepLink({ link, label }: { link: TraceLink; label?: string }) {
-  const { slug } = useOrganization();
+/**
+ * Where a person checks a write themselves: its id and the explorer link, the only place the trace
+ * names Sui.
+ */
+function VerifyDetails({ digest }: { digest: string }) {
   const network = useLedgerNetwork();
-  if (link.type === 'suiTransaction') {
-    const href = explorerUrl(network, {
-      label: 'Sui transaction',
-      kind: 'transaction',
-      id: link.id,
-    });
-    if (!href) return <span className="font-mono text-xs">{link.id}</span>;
-    return (
-      <a
-        className="link inline-flex items-center gap-1"
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-      >
-        View on Suiscan <ArrowSquareOut size={12} aria-hidden />
-      </a>
-    );
-  }
+  const href = explorerUrl(network, { label: 'Sui transaction', kind: 'transaction', id: digest });
+  return (
+    <details className="mt-1">
+      <summary className="cursor-pointer opacity-70">Details</summary>
+      <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+        <dt className="opacity-60">Sui transaction</dt>
+        <dd className="font-mono break-all">{digest}</dd>
+      </dl>
+      {href && (
+        <a
+          className="link mt-1 inline-flex items-center gap-1"
+          href={href}
+          target="_blank"
+          rel="noreferrer"
+        >
+          View on Sui explorer <ArrowSquareOut size={12} aria-hidden />
+        </a>
+      )}
+    </details>
+  );
+}
+
+/** A step's link, as a link to its screen. */
+function StepLink({
+  link,
+  label,
+}: {
+  link: Exclude<TraceLink, { type: 'suiTransaction' }>;
+  label?: string;
+}) {
+  const { slug } = useOrganization();
   const [to, text] = (
     {
       request: [
@@ -105,7 +121,7 @@ function Step({
   last,
 }: {
   title: string;
-  step: TraceStep;
+  step: TraceViewStep;
   /** Shown beside the title. */
   state?: string;
   children?: ReactNode;
@@ -124,9 +140,9 @@ function Step({
           {state && <span className="ml-2 font-normal opacity-70">{state}</span>}
         </p>
         {step.absent ? <p className="opacity-70">{step.absent}</p> : children}
-        {step.links.length > 0 && (
+        {pageLinks(step).length > 0 && (
           <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
-            {step.links.map((link) => (
+            {pageLinks(step).map((link) => (
               <StepLink key={`${link.type}:${link.id}`} link={link} />
             ))}
           </p>
@@ -136,7 +152,23 @@ function Step({
   );
 }
 
-/** The chain of one fact: what OctaP recorded, each write with its call, then webhooks. */
+/** The console's own pages a step links to; the explorer link lives in the step's details. */
+const pageLinks = (step: TraceViewStep) =>
+  step.links.filter(
+    (link): link is Exclude<TraceLink, { type: 'suiTransaction' }> =>
+      link.type !== 'suiTransaction',
+  );
+
+/** What a write's verification says, in the vocabulary of the rest of the console. */
+function verifyText(state: StepState, record: TraceLedgerRecord | null): string | null {
+  if (state === 'done')
+    return record?.confirmedAt ? `Verified on ${fmtDateTime(record.confirmedAt)}.` : 'Verified.';
+  if (state === 'pending') return 'Sent, not confirmed yet. This updates by itself.';
+  if (state === 'failed') return 'It was not recorded. Nothing changed for the member.';
+  return null;
+}
+
+/** One fact, step by step: what OctaP recorded, each write with its call, then webhooks. */
 function Timeline({ trace }: { trace: Trace }) {
   const view = traceView(trace);
   const { transaction, voucherCopy } = trace;
@@ -146,18 +178,18 @@ function Timeline({ trace }: { trace: Trace }) {
         role="status"
         className={cn(
           'alert alert-soft mb-5 text-sm',
-          view.onChain ? 'alert-success' : 'alert-warning',
+          view.verified ? 'alert-success' : 'alert-warning',
         )}
       >
-        {view.onChain ? (
+        {view.verified ? (
           <>
             <CheckCircle size={18} weight="fill" aria-hidden />
-            Every write is confirmed on Sui.
+            Every step is verified.
           </>
         ) : view.writes.length === 0 ? (
-          'Nothing about this was written to Sui.'
+          'Nothing here needs verifying.'
         ) : (
-          'Not every write is confirmed on Sui yet. Each step below says where it stands.'
+          'Not every step is verified yet. Each step below says where it stands.'
         )}
       </p>
       <ol aria-label="Trace">
@@ -169,17 +201,16 @@ function Timeline({ trace }: { trace: Trace }) {
           {transaction && (
             <p className="opacity-80">
               {writeLabel(transaction.transactionType.toLowerCase())}
-              {transaction.pointsAmount !== null &&
-                ` ${fmtNumber(transaction.pointsAmount)} points`}
+              {` ${fmtNumber(transaction.pointsAmount)} points`}
               {transaction.receiptReference && ` · order ${transaction.receiptReference}`} ·{' '}
               {fmtDateTime(transaction.createdAt)}
             </p>
           )}
           {voucherCopy && (
             <p className="opacity-80">
-              Voucher <span className="font-mono">{voucherCopy.serialCode}</span> for{' '}
-              {voucherCopy.member.displayName ?? voucherCopy.member.externalMemberId ?? 'a member'}{' '}
-              · {fmtDateTime(voucherCopy.claimedAt)}
+              {voucherCopy.voucherTitle} ·{' '}
+              <span className="font-mono">{voucherCopy.serialCode}</span> ·{' '}
+              {fmtDateTime(voucherCopy.claimedAt)}
             </p>
           )}
         </Step>
@@ -204,13 +235,14 @@ function Timeline({ trace }: { trace: Trace }) {
                   )}
                 </Step>
                 <Step
-                  title={`${writeLabel(write.step)}: on Sui`}
-                  step={write.chain}
-                  state={CHAIN_LABEL[write.chain.state]}
+                  title={`${writeLabel(write.step)}: verification`}
+                  step={write.verify}
+                  state={VERIFY_LABEL[write.verify.state]}
                 >
-                  {source.record?.confirmedAt && (
-                    <p className="opacity-80">Confirmed {fmtDateTime(source.record.confirmedAt)}</p>
+                  {verifyText(write.verify.state, source.record) && (
+                    <p className="opacity-80">{verifyText(write.verify.state, source.record)}</p>
                   )}
+                  {source.record?.digest && <VerifyDetails digest={source.record.digest} />}
                 </Step>
               </ol>
             </li>
@@ -238,7 +270,7 @@ function Timeline({ trace }: { trace: Trace }) {
 }
 
 /**
- * One key followed to the chain (trust T-W4), over whatever page is open: `?trace=` opens it, and
+ * One key traced step by step (trust T-W4), over whatever page is open: `?trace=` opens it, and
  * closing it removes only that, so Back and a shared link work.
  */
 export function TracePanel({
@@ -275,7 +307,7 @@ export function TracePanel({
     >
       {error ? (
         <div role="alert" className="flex flex-col items-start gap-3 py-5 text-sm">
-          <p className="text-error">Couldn&apos;t follow this key. {error.message}</p>
+          <p className="text-error">Couldn&apos;t trace this key. {error.message}</p>
           {onRetry && (
             <Button className="btn-sm" onClick={onRetry}>
               Try again
@@ -288,7 +320,7 @@ export function TracePanel({
           className="flex min-h-64 flex-col items-center justify-center gap-2 text-sm"
         >
           <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
-          <span className="opacity-70">Following it to the chain</span>
+          <span className="opacity-70">Tracing…</span>
         </div>
       ) : result.status === 'NOT_FOUND' ? (
         <div className="py-5 text-sm">

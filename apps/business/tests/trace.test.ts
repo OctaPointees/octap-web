@@ -11,7 +11,6 @@ import {
 } from '../src/app/trace/domain/trace.ts';
 
 const at = '2026-12-09T03:00:00.000Z';
-const member = { id: 'm-1', externalMemberId: null, displayName: 'Lan' };
 const request = {
   requestId: 'req-1',
   method: 'POST',
@@ -86,7 +85,7 @@ describe('trace key in the URL', () => {
 });
 
 describe('a trace, step by step', () => {
-  it('follows an earn from its API call to the chain and its webhook, each linked to its object', () => {
+  it('follows an earn from its API call to its verification and its webhook, each linked to its object', () => {
     const view = traceView(earn);
     assert.equal(view.recorded.state, 'done');
     assert.deepEqual(view.recorded.links, [
@@ -101,11 +100,11 @@ describe('a trace, step by step', () => {
       { type: 'request', id: 'req-1' },
       { type: 'apiKey', id: 'key-1' },
     ]);
-    assert.equal(write.chain.state, 'done');
-    assert.deepEqual(write.chain.links, [{ type: 'suiTransaction', id: '9QxDigest' }]);
+    assert.equal(write.verify.state, 'done');
+    assert.deepEqual(write.verify.links, [{ type: 'suiTransaction', id: '9QxDigest' }]);
     assert.equal(view.webhooks.state, 'done');
     assert.deepEqual(view.webhooks.links, [{ type: 'delivery', id: 'd-1' }]);
-    assert.equal(view.onChain, true);
+    assert.equal(view.verified, true);
   });
 
   it('says why a call or a webhook is missing instead of leaving it blank', () => {
@@ -119,7 +118,7 @@ describe('a trace, step by step', () => {
     assert.match(view.writes[0].request.absent ?? '', /console/i);
     assert.equal(view.webhooks.state, 'absent');
     assert.match(view.webhooks.absent ?? '', /no webhook endpoint/i);
-    for (const reason of ['WORKER', 'EXPIRED', 'NOT_LOGGED'] as const)
+    for (const reason of ['PORTAL', 'WORKER', 'EXPIRED', 'NOT_LOGGED'] as const)
       assert.ok(
         traceView({
           ...earn,
@@ -128,7 +127,7 @@ describe('a trace, step by step', () => {
       );
   });
 
-  it('shows a failed call, a write the chain has not confirmed, and a dead webhook as such', () => {
+  it('shows a failed call, a write still verifying, and a dead webhook as such', () => {
     const view = traceView({
       ...earn,
       ledger: [
@@ -142,14 +141,14 @@ describe('a trace, step by step', () => {
       deliveries: [delivery('d-1', 'DELIVERED'), delivery('d-2', 'DEAD_LETTER')],
     });
     assert.equal(view.writes[0].request.state, 'failed');
-    assert.equal(view.writes[0].chain.state, 'pending');
-    // No digest yet: nothing to open on Sui.
-    assert.deepEqual(view.writes[0].chain.links, []);
+    assert.equal(view.writes[0].verify.state, 'pending');
+    // No digest yet: nothing to open in the explorer.
+    assert.deepEqual(view.writes[0].verify.links, []);
     assert.equal(view.webhooks.state, 'failed');
-    assert.equal(view.onChain, false);
+    assert.equal(view.verified, false);
   });
 
-  it('follows each write of a voucher copy with its own call, and only calls it on chain when all are confirmed', () => {
+  it('follows each write of a voucher copy with its own call, and only calls it verified when all are', () => {
     const copy: Trace = {
       ...earn,
       subject: { type: 'voucherCopy', id: 'vo-1', voucherId: 'v-1' },
@@ -157,10 +156,11 @@ describe('a trace, step by step', () => {
       voucherCopy: {
         id: 'vo-1',
         voucherId: 'v-1',
+        voucherTitle: 'Free latte',
         serialCode: 'LATTE-0123456789ABCDEF',
         status: 'REDEEMED',
+        organizationEndUserId: 'm-1',
         claimedAt: at,
-        member,
       },
       ledger: [
         {
@@ -183,22 +183,22 @@ describe('a trace, step by step', () => {
       { type: 'member', id: 'm-1' },
     ]);
     assert.deepEqual(
-      view.writes.map((write) => [write.step, write.request.links[0], write.chain.state]),
+      view.writes.map((write) => [write.step, write.request.links[0], write.verify.state]),
       [
         ['claim', { type: 'request', id: 'req-1' }, 'done'],
         ['use', { type: 'request', id: 'req-2' }, 'failed'],
       ],
     );
-    assert.equal(view.onChain, false);
+    assert.equal(view.verified, false);
   });
 
-  it('never says something reached the chain when nothing was written', () => {
+  it('never says verified when there is nothing to verify', () => {
     const none = traceView({ ...earn, ledger: [] });
     assert.equal(none.writes.length, 0);
-    assert.equal(none.onChain, false);
+    assert.equal(none.verified, false);
     const notYet = traceView({ ...earn, ledger: [{ ...earn.ledger[0], record: null }] });
-    assert.equal(notYet.writes[0].chain.state, 'pending');
-    assert.equal(notYet.onChain, false);
+    assert.equal(notYet.writes[0].verify.state, 'absent');
+    assert.equal(notYet.verified, false);
   });
 });
 

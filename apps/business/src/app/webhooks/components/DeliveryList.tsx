@@ -110,7 +110,7 @@ function RelatedRow({
       },
     about.voucherId && { to: voucherPath(slug, about.voucherId), label: 'Voucher' },
     about.campaignId && { to: campaignPath(slug, about.campaignId), label: 'Campaign' },
-    traceKey && { to: traceTo(traceKey), label: 'Trace to the chain' },
+    traceKey && { to: traceTo(traceKey), label: 'Trace this event' },
   ].filter((link): link is { to: string; label: string } => !!link);
   if (!links.length) return null;
   return row(
