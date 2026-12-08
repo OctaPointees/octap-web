@@ -4,6 +4,10 @@ All notable changes to this package are documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- Regenerated from Core after #194 and #197: `platform.listPending` (`GET /v1/platform/license-orders`, the license orders waiting for payment), the console's sandbox reads (`GET /v1/console/organizations/:id/sandbox/transactions`, `…/sandbox/members/:memberId/balance`) and `campaignId` on the console's transaction list.
+
 ### Changed
 
 - Console sessions (OCT-432): without a token, a request sends Core's `HttpOnly` console session cookie (`credentials: 'include'`) and the `X-OctaP-Console` header Core requires of cookie requests. `onUnauthorized` now runs on any 401, since a request without a token is signed in too.
