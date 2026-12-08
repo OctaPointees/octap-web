@@ -39,6 +39,29 @@ export function describeOffer(draft: RewardDraft): string {
   return parts.join(', ');
 }
 
+/**
+ * A title that says what the offer is, for the form to fill in until the merchant types their own:
+ * "20% off, up to 50.000 ₫". Empty while the offer is still missing what it needs.
+ */
+export function suggestTitle(draft: RewardDraft): string {
+  const offer = describeOffer(draft);
+  if (offer.includes('…')) return '';
+  switch (draft.kind) {
+    case 'FREE_ITEM': {
+      // "Free any drink, size M", not "Free Any drink, size M".
+      const item = draft.item.trim();
+      return item ? `Free ${item.charAt(0).toLowerCase()}${item.slice(1)}` : '';
+    }
+    case 'BUY_X_GET_Y':
+    case 'FIXED_PRICE':
+      return draft.item.trim() ? offer : '';
+    case 'CUSTOM':
+      return draft.benefit.trim() ? offer : '';
+    default:
+      return offer;
+  }
+}
+
 /** What the member gets, in one line: "20% off, up to 50.000 ₫, orders from 200.000 ₫". */
 export function describeBenefit(draft: RewardDraft): string {
   const parts = [describeOffer(draft)];
@@ -48,13 +71,13 @@ export function describeBenefit(draft: RewardDraft): string {
 }
 
 /**
- * How long a member can use their voucher: "Use within 14 days of claiming, by 31 Dec 2027 at the
+ * How long a member can use their voucher: "Use within 14 days of getting it, by 31 Dec 2027 at the
  * latest", "Use by 31 Dec 2027", or "No expiry".
  */
 export function describeValidity(draft: Pick<RewardDraft, 'expiry' | 'validForDays' | 'closesOn'>) {
   const days = Number(draft.validForDays);
   if (draft.expiry === 'days') {
-    const own = `Use within ${days > 0 ? plural(days, 'day') : '… days'} of claiming`;
+    const own = `Use within ${days > 0 ? plural(days, 'day') : '… days'} of getting it`;
     return draft.closesOn ? `${own}, by ${endOf(draft.closesOn)} at the latest` : own;
   }
   return draft.closesOn ? `Use by ${endOf(draft.closesOn)}` : 'No expiry';

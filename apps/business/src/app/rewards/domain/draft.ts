@@ -11,6 +11,7 @@ import {
   MAX_VALID_FOR_DAYS,
   type BenefitKind,
 } from './kinds';
+import { closesTooSoon, USE_CASES, voucherUseCase, type UseCase } from './useCase';
 
 /** A reward as Core returns it. */
 export type Reward = VoucherDto;
@@ -20,6 +21,8 @@ export type RewardInput = Omit<ConsoleRewardsCreateInput, 'status'>;
 
 /** The reward form's state. Numbers stay strings, so an input can be cleared while typing. */
 export interface RewardDraft {
+  /** How members get it; empty until the merchant picks one on a new voucher. */
+  useCase: UseCase | '';
   kind: BenefitKind;
   title: string;
   code: string;
@@ -38,7 +41,7 @@ export interface RewardDraft {
   appliesTo: string;
   /** Empty means unlimited. */
   totalSupply: string;
-  /** Empty means no limit; used vouchers count, cancelled ones don't. */
+  /** Empty means no limit; used vouchers count, cancelled ones don't. One unless changed. */
   perMemberLimit: string;
   /** `YYYY-MM-DD`, as a date input gives it: when claims open. */
   startsOn: string;
@@ -54,6 +57,7 @@ export type DraftErrors = Partial<Record<DraftField | 'form', string>>;
 
 export function emptyDraft(kind: BenefitKind = 'PERCENT_OFF'): RewardDraft {
   return {
+    useCase: '',
     kind,
     title: '',
     code: '',
@@ -69,7 +73,9 @@ export function emptyDraft(kind: BenefitKind = 'PERCENT_OFF'): RewardDraft {
     benefit: '',
     appliesTo: '',
     totalSupply: '',
-    perMemberLimit: '',
+    // One per member unless the merchant says otherwise: a free voucher with no limit lets the
+    // merchant's system give the same member any number of them.
+    perMemberLimit: '1',
     startsOn: '',
     closesOn: '',
     expiry: 'closes',
@@ -82,14 +88,13 @@ export const TEMPLATES: { id: string; label: string; draft: Partial<RewardDraft>
   {
     id: 'b1g1',
     label: 'Buy 1 get 1',
-    draft: { kind: 'BUY_X_GET_Y', title: 'Buy 1 get 1 free', buyQuantity: '1', getQuantity: '1' },
+    draft: { kind: 'BUY_X_GET_Y', buyQuantity: '1', getQuantity: '1' },
   },
   {
     id: 'percent',
     label: `20% off, up to ${fmtVnd(50000)}`,
     draft: {
       kind: 'PERCENT_OFF',
-      title: '20% off your order',
       value: '20',
       maxDiscountVnd: '50000',
     },
@@ -99,7 +104,6 @@ export const TEMPLATES: { id: string; label: string; draft: Partial<RewardDraft>
     label: `${fmtVnd(30000)} off from ${fmtVnd(150000)}`,
     draft: {
       kind: 'AMOUNT_OFF',
-      title: `${fmtVnd(30000)} off`,
       value: '30000',
       minOrderVnd: '150000',
     },
@@ -107,14 +111,39 @@ export const TEMPLATES: { id: string; label: string; draft: Partial<RewardDraft>
   {
     id: 'free-drink',
     label: 'Free drink',
-    draft: { kind: 'FREE_ITEM', title: 'A free drink', item: 'Any drink, size M' },
+    draft: { kind: 'FREE_ITEM', item: 'Any drink, size M' },
   },
   {
     id: 'delivery',
     label: 'Free delivery',
-    draft: { kind: 'FREE_SHIPPING', title: 'Free delivery', maxDiscountVnd: '20000' },
+    draft: { kind: 'FREE_SHIPPING', maxDiscountVnd: '20000' },
   },
 ];
+
+/** The fields that make up the offer: what a template replaces. Price, dates and stock stay. */
+export const OFFER_FIELDS = [
+  'kind',
+  'title',
+  'code',
+  'description',
+  'value',
+  'maxDiscountVnd',
+  'minOrderVnd',
+  'item',
+  'buyQuantity',
+  'getQuantity',
+  'priceVnd',
+  'benefit',
+  'appliesTo',
+] as const satisfies readonly DraftField[];
+
+/** The draft with its offer replaced by a template's, keeping how members get it and when. */
+export function withTemplate(draft: RewardDraft, template: Partial<RewardDraft>): RewardDraft {
+  const empty = emptyDraft();
+  const next = { ...draft };
+  for (const key of OFFER_FIELDS) (next[key] as string) = empty[key];
+  return { ...next, ...template };
+}
 
 /** `Trà sữa trân châu!` gives `TRA-SUA-TRAN-CHAU`: a readable code the merchant can still edit. */
 export function suggestCode(title: string): string {
@@ -157,11 +186,20 @@ const positiveAmount = (value: string) =>
  * Checks what can be checked before calling Core, and builds the create body. Core validates
  * everything again; its errors come back through `fieldOfCoreError`.
  */
-export function toRewardInput(draft: RewardDraft): {
+export function toRewardInput(
+  draft: RewardDraft,
+  options: {
+    /** The voucher's saved metadata, kept alongside the use case when a draft is saved again. */
+    metadata?: Record<string, unknown> | null;
+    now?: number;
+  } = {},
+): {
   input?: RewardInput;
   errors: DraftErrors;
 } {
   const errors: DraftErrors = {};
+  const useCase = draft.useCase ? USE_CASES[draft.useCase] : undefined;
+  if (!useCase) errors.useCase = 'Choose how members get it';
   const title = draft.title.trim();
   const code = draft.code.trim();
   const text = (key: DraftField) => String(draft[key]).trim();
@@ -169,7 +207,11 @@ export function toRewardInput(draft: RewardDraft): {
   if (!title) errors.title = 'Enter a title';
   else if (title.length > 200) errors.title = 'At most 200 characters';
   if (!CODE_PATTERN.test(code)) errors.code = 'Letters, numbers, - and _ only (at most 80)';
-  if (!wholeNumber(draft.pointsCost)) errors.pointsCost = 'Enter whole points (0 for free)';
+  if (useCase && !useCase.free && !positiveWhole(draft.pointsCost))
+    errors.pointsCost = 'Whole points, at least 1';
+  else if (!wholeNumber(draft.pointsCost)) errors.pointsCost = 'Enter whole points (0 for free)';
+  if (draft.useCase === 'giveaway' && !text('totalSupply'))
+    errors.totalSupply = 'A giveaway needs a stock: it ends when the stock runs out';
   if (text('totalSupply') && !positiveWhole(draft.totalSupply))
     errors.totalSupply = 'A positive whole number, or empty for unlimited';
   if (text('perMemberLimit') && !positiveWhole(draft.perMemberLimit))
@@ -183,6 +225,8 @@ export function toRewardInput(draft: RewardDraft): {
     if (draft[key] && !DATE_PATTERN.test(draft[key])) errors[key] = 'Pick a date';
   if (draft.startsOn && draft.closesOn && draft.startsOn > draft.closesOn)
     errors.closesOn = 'On or after the opening date';
+  else if (DATE_PATTERN.test(draft.closesOn) && closesTooSoon(draft.closesOn, options.now))
+    errors.closesOn = 'Members need at least 24 hours to use it: pick a later closing date';
   const optionalVnd = (key: 'maxDiscountVnd' | 'minOrderVnd' | 'priceVnd') => {
     if (text(key) && !wholeNumber(draft[key])) errors[key] = 'Enter an amount in VND';
   };
@@ -246,7 +290,7 @@ export function toRewardInput(draft: RewardDraft): {
       code,
       title,
       ...(text('description') && { description: text('description') }),
-      pointsCost: Number(draft.pointsCost),
+      pointsCost: useCase?.free ? 0 : Number(draft.pointsCost),
       ...(discountType && { discountType }),
       ...(discountValue && { discountValue }),
       terms,
@@ -255,6 +299,8 @@ export function toRewardInput(draft: RewardDraft): {
       startsAt: draft.startsOn ? dayToIso(draft.startsOn, 'start') : null,
       expiresAt: draft.closesOn ? dayToIso(draft.closesOn, 'end') : null,
       validForDays: draft.expiry === 'days' ? Number(draft.validForDays) : null,
+      // Core replaces metadata as a whole, so the rest of it goes back too.
+      metadata: { ...options.metadata, useCase: draft.useCase },
     },
   };
 }
@@ -287,6 +333,7 @@ export function fromReward(reward: Reward): RewardDraft {
     terms[key] === undefined || terms[key] === null ? '' : String(terms[key]);
   return {
     ...emptyDraft(kindOf(reward)),
+    useCase: voucherUseCase(reward),
     title: reward.title,
     code: reward.code,
     description: reward.description ?? '',
