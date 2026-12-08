@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { requestTypeLabel } from '../labels';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { CheckCircle, DotsThree, Eye, Info, Prohibit, XCircle } from 'phosphor-react';
@@ -322,7 +323,7 @@ export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
         }
         description={
           <>
-            {request.requestType}
+            {requestTypeLabel(request.requestType)}
             {request.organizationName && (
               <>
                 {' '}

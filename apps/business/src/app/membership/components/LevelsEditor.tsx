@@ -86,7 +86,7 @@ export function LevelsEditor({
                   )}
                   <label
                     className={cn('input input-sm w-32', problems?.multiplier && 'input-error')}
-                    title="Extra points on every purchase of a customer at this level. Leave empty for none."
+                    title="Extra points on every purchase of a member at this level. Leave empty for none."
                   >
                     <input
                       aria-label={`Extra points of ${label}`}

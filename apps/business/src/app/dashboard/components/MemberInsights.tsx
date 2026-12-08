@@ -144,7 +144,7 @@ export function MemberInsights() {
         <EmptyState
           icon={Users}
           title="No members yet"
-          description="Statistics will appear here once customers join your loyalty program."
+          description="Statistics will appear here once members join your loyalty program."
         />
       ) : (
         <MemberFigures stats={stats.data} />

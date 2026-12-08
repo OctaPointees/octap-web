@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { requestTypeLabel } from './labels';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { format, formatDistanceToNow } from 'date-fns';
@@ -67,6 +68,7 @@ export function RequestsPage() {
       request.organizationId,
       request.organizationName,
       request.requestType,
+      requestTypeLabel(request.requestType),
       request.requesterEmail,
       request.reviewerEmail,
       request.initialOwnerName,
@@ -137,13 +139,12 @@ export function RequestsPage() {
       name: 'Request',
       cell: ({ row }) =>
         isCompact ? (
-          <div className="py-1 font-semibold capitalize truncate">{row.original.requestType}</div>
+          <div className="py-1 font-semibold truncate">
+            {requestTypeLabel(row.original.requestType)}
+          </div>
         ) : (
           <div className="py-1 space-y-1">
-            <div className="font-semibold capitalize">
-              {row.original.requestType.toLowerCase().replaceAll('_', ' ')}
-              <span className="opacity-65 text-xs"> [{row.original.requestType}]</span>
-            </div>
+            <div className="font-semibold">{requestTypeLabel(row.original.requestType)}</div>
             {isProgramRequestType(row.original.requestType) && (
               <div className="text-xs font-medium">
                 {programSummary(row.original.requestType, row.original.payload)}
