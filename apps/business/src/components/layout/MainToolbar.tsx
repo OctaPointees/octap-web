@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { cn } from '../../utils/cn';
 import type { NavOption } from './SidePanel';
-import { OrganizationMenu, PageMenu, FocusMenu } from './ToolbarMenus';
+import { OrganizationMenu, PageMenu } from './ToolbarMenus';
 
 export type SearchResult = {
   id: string;
@@ -134,7 +134,7 @@ export default function MainToolbar({
         </Link>
         <Slash />
         <OrganizationMenu label={subtitle} />
-        <FocusBreadcrumb nav={nav} crumb={crumb} />
+        <PageBreadcrumb nav={nav} crumb={crumb} />
       </nav>
 
       {/* Phones get pages from the menu button instead: the bar has no room for search. */}
@@ -217,18 +217,13 @@ export default function MainToolbar({
 }
 
 /**
- * The focus and page segments, and the page's own segment if it has one, shown only inside an
- * organization. Below `md` the page segments hide (the menu button lists pages); below `sm` the
- * focus hides too.
+ * The page segment, and the page's own segment if it has one, shown only inside an
+ * organization. Below `md` they hide (the menu button lists pages).
  */
-function FocusBreadcrumb({ nav, crumb }: { nav: NavOption[]; crumb?: ReactNode }) {
+function PageBreadcrumb({ nav, crumb }: { nav: NavOption[]; crumb?: ReactNode }) {
   if (!useCurrentOrganization()) return null;
   return (
     <>
-      <Slash className="max-sm:hidden" />
-      <span className="flex min-w-0 shrink max-sm:hidden">
-        <FocusMenu />
-      </span>
       <Slash className="max-md:hidden" />
       <span className="flex min-w-0 shrink max-md:hidden">
         <PageMenu pages={nav} />

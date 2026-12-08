@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import type { Icon } from 'phosphor-react';
 import { NavLink, useLocation } from 'react-router';
 import UseAnimations, { type Animation } from 'react-useanimations';
@@ -17,6 +17,8 @@ export type NavOption = {
   /** Count badge, e.g. items awaiting review. */
   badge?: number;
   end?: boolean;
+  /** A heading drawn above this page: it starts a group. A divider while the panel is a rail. */
+  group?: string;
   /** Another app (e.g. the admin portal): listed apart from this portal's pages. */
   external?: boolean;
 
@@ -194,51 +196,69 @@ export default function SidePanel({
           className="pointer-events-none absolute right-0 z-4 w-(--size-sidebar-thumb) bg-primary opacity-0"
         />
         {pages.map((opt) => (
-          <NavLink key={opt.path} to={opt.path} end={opt.end} title={opt.label}>
-            {({ isActive: pathActive }) => {
-              const isActive = opt.active ? opt.active(opt.path) : pathActive;
-              const iconClass = cn(
-                'shrink-0 transition-transform duration-(--motion-base) ease-enter',
-                { '-translate-x-1': isActive },
-              );
-
-              return (
+          <Fragment key={opt.path}>
+            {opt.group && (
+              <div role="presentation" className="mt-2 border-t border-base-300 first:mt-0">
                 <span
-                  data-active={isActive || undefined}
                   className={cn(
-                    row(retracted),
-                    isActive
-                      ? 'border-none bg-primary/10 text-primary'
-                      : 'btn-ghost border-none text-base-content/80 hover:bg-base-200 hover:text-base-content',
+                    'block px-5 pt-3 pb-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase',
+                    railHidden(retracted),
                   )}
                 >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className={label(retracted)}>{opt.label}</span>
-                    {!!opt.badge && (
-                      <span
-                        className={cn(
-                          'badge badge-sm',
-                          railHidden(retracted),
-                          isActive ? 'badge-primary' : 'badge-neutral',
-                        )}
-                      >
-                        {opt.badge}
-                      </span>
+                  {opt.group}
+                </span>
+              </div>
+            )}
+            <NavLink to={opt.path} end={opt.end} title={opt.label}>
+              {({ isActive: pathActive }) => {
+                const isActive = opt.active ? opt.active(opt.path) : pathActive;
+                const iconClass = cn(
+                  'shrink-0 transition-transform duration-(--motion-base) ease-enter',
+                  { '-translate-x-1': isActive },
+                );
+
+                return (
+                  <span
+                    data-active={isActive || undefined}
+                    className={cn(
+                      row(retracted),
+                      isActive
+                        ? 'border-none bg-primary/10 text-primary'
+                        : 'btn-ghost border-none text-base-content/80 hover:bg-base-200 hover:text-base-content',
+                    )}
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className={label(retracted)}>{opt.label}</span>
+                      {!!opt.badge && (
+                        <span
+                          className={cn(
+                            'badge badge-sm',
+                            railHidden(retracted),
+                            isActive ? 'badge-primary' : 'badge-neutral',
+                          )}
+                        >
+                          {opt.badge}
+                        </span>
+                      )}
+                    </span>
+                    {opt.animation ? (
+                      <ActiveIcon
+                        animation={opt.animation}
+                        active={isActive}
+                        className={iconClass}
+                      />
+                    ) : (
+                      <opt.icon
+                        size="1.90em"
+                        weight={isActive ? 'fill' : 'regular'}
+                        className={iconClass}
+                      />
                     )}
                   </span>
-                  {opt.animation ? (
-                    <ActiveIcon animation={opt.animation} active={isActive} className={iconClass} />
-                  ) : (
-                    <opt.icon
-                      size="1.90em"
-                      weight={isActive ? 'fill' : 'regular'}
-                      className={iconClass}
-                    />
-                  )}
-                </span>
-              );
-            }}
-          </NavLink>
+                );
+              }}
+            </NavLink>
+          </Fragment>
         ))}
       </nav>
 
