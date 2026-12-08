@@ -184,7 +184,7 @@ test('an exchange voucher starts from the use case, fills its defaults and shows
   });
 });
 
-test('a gift asks no points, warns about an open stock and shows how to send it', async ({
+test('a gift asks no points, warns about an open stock and keeps the code for developers', async ({
   page,
 }) => {
   const created = await openVouchers(page);
@@ -196,6 +196,11 @@ test('a gift asks no points, warns about an open stock and shows how to send it'
   await expect(
     page.getByText('No stock limit on a free voucher: its cost has no cap.'),
   ).toBeVisible();
+  // No code in front of the Owner: it waits, closed, under "For developers".
+  const developers = page.locator('details', { hasText: 'For developers' });
+  await expect(developers).not.toHaveAttribute('open');
+  await expect(page.getByText('octap.grantVoucher')).toBeHidden();
+  await developers.locator('summary').click();
   await expect(page.getByText('octap.grantVoucher')).toBeVisible();
   await expect(page.getByLabel('Summary')).toContainText('Gift');
 
@@ -231,10 +236,13 @@ test('a giveaway needs a stock, an exchange needs points, and claims must leave 
   await closes.fill(`${pad(today.getDate())}/${pad(today.getMonth() + 1)}/${today.getFullYear()}`);
   await closes.press('Enter');
   await expect(closes).toHaveValue(/\d{4}$/);
-  // Closes the date picker before saving.
+  // Closes the date picker before saving. Its closing popup can take the first click on Save,
+  // so try again until the errors show: an invalid form never reaches Core.
   await page.getByRole('heading', { name: 'Price and dates' }).click();
-  await page.getByRole('button', { name: 'Save as draft' }).click();
-  await expect(page.getByText('Whole points, at least 1')).toBeVisible();
+  await expect(async () => {
+    await page.getByRole('button', { name: 'Save as draft' }).click();
+    await expect(page.getByText('Whole points, at least 1')).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await expect(page.getByText('Members need at least 24 hours to use it')).toBeVisible();
   expect(created).toHaveLength(0);
 });

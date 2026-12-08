@@ -48,7 +48,7 @@ export const USE_CASES: Record<UseCase, UseCaseInfo> = {
   gift: {
     label: 'Gift from you',
     summary: 'You send it to a member: welcome, birthday, sorry.',
-    note: "Your system sends it to a member with grantVoucher. Members can't take it themselves.",
+    note: "You give it to members; they can't take it themselves.",
     window: 'You can send it',
     free: true,
     defaults: {
