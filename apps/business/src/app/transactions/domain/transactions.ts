@@ -75,6 +75,11 @@ export interface TransactionFilters {
   range: TransactionRange;
   /** One member's transactions, by the member's ID. */
   memberId: string;
+  /**
+   * The sandbox history instead of the live one: what sandbox keys and the console's test buttons
+   * did. Not a filter: Clear keeps it.
+   */
+  sandbox: boolean;
 }
 
 export const NO_TRANSACTION_FILTERS: TransactionFilters = {
@@ -82,6 +87,7 @@ export const NO_TRANSACTION_FILTERS: TransactionFilters = {
   status: '',
   range: ALL_TIME,
   memberId: '',
+  sandbox: false,
 };
 
 /** The `?` parameters the page keeps its filters in. */
@@ -93,6 +99,7 @@ export const TRANSACTION_PARAMS = [
   'day',
   'from',
   'to',
+  'env',
 ] as const;
 export type TransactionParam = (typeof TRANSACTION_PARAMS)[number];
 
@@ -140,6 +147,7 @@ export function readTransactionFilters(
           ? { preset }
           : ALL_TIME,
     memberId: values.member && UUID.test(values.member) ? values.member : '',
+    sandbox: values.env?.toLowerCase() === 'sandbox',
   };
 }
 
@@ -154,9 +162,10 @@ export function transactionParams(filters: TransactionFilters): Record<Transacti
     day: 'day' in range ? isoDay(range.day) : '',
     from: 'from' in range ? isoDay(range.from) : '',
     to: 'from' in range ? isoDay(range.to) : '',
+    env: filters.sandbox ? 'sandbox' : '',
   };
 }
 
 /** Whether any filter narrows the list. */
 export const hasTransactionFilters = (filters: TransactionFilters) =>
-  Object.values(transactionParams(filters)).some(Boolean);
+  Object.values(transactionParams({ ...filters, sandbox: false })).some(Boolean);

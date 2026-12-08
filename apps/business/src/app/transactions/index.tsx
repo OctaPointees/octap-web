@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { CaretRight, X } from 'phosphor-react';
+import { CaretRight, Flask, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
-import { Button, createColumnHelper, Table } from '@octap/shared/components';
+import { Button, ConfirmDialog, createColumnHelper, Table } from '@octap/shared/components';
 import {
   EvidenceMarker,
   extraPointsLabel,
@@ -12,6 +12,8 @@ import {
 } from '@octap/shared/evidence';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
+import { useResetSandbox } from '@/app/sandbox/useSandbox';
+import { Segmented } from '@/components/shared/Controls';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { memberPath } from '@/app/organization/utils';
@@ -45,9 +47,38 @@ import { Loader } from '@/components/shared/Loader';
 
 const column = createColumnHelper<Transaction>();
 
+/** What the sandbox is, and its reset: every sandbox balance and transaction, gone. */
+function SandboxNotice() {
+  const [confirm, setConfirm] = useState(false);
+  const reset = useResetSandbox();
+  return (
+    <div role="status" className="alert alert-info alert-soft text-sm">
+      <Flask size={18} aria-hidden />
+      <span className="flex-1">
+        What your sandbox API keys and the console&apos;s test buttons did. Nothing here reaches a
+        member&apos;s real balance, the public ledger or your webhooks.
+      </span>
+      <Button className="btn-sm" onClick={() => setConfirm(true)}>
+        Reset sandbox
+      </Button>
+      <ConfirmDialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        title="Reset the sandbox?"
+        description="Every sandbox balance and transaction is deleted, for every member. Live points are not touched. The reset is recorded in your audit log."
+        confirmLabel="Reset sandbox"
+        tone="warning"
+        loading={reset.isPending}
+        onConfirm={() => reset.mutate(undefined, { onSuccess: () => setConfirm(false) })}
+      />
+    </div>
+  );
+}
+
 /** The filters in words, for the assistant. */
-function describeFilters({ type, status, range, memberId }: TransactionFilters): string {
+function describeFilters({ type, status, range, memberId, sandbox }: TransactionFilters): string {
   return [
+    sandbox && 'Sandbox history (test activity, not real balances)',
     memberId && `one member (${memberId})`,
     type ? `Type ${TX_LABEL[type]}` : 'All types',
     status ? `status ${TX_STATUS_LABEL[status]}` : 'all statuses',
@@ -131,107 +162,109 @@ export default function TransactionsPage() {
   };
 
   const columns = useMemo(
-    () => [
-      column.accessor((tx) => TX_LABEL[tx.transactionType] ?? tx.transactionType, {
-        id: 'type',
-        header: 'Type',
-        size: 160,
-        cell: ({ row, getValue }) => (
-          <span className="flex items-center gap-2">
-            <span className="font-medium">{getValue()}</span>
-            {row.original.isSandbox && (
-              <span className="badge badge-soft badge-info badge-sm">Sandbox</span>
-            )}
-          </span>
-        ),
-      }),
-      column.accessor((tx) => names.get(tx.organizationEndUserId) ?? tx.organizationEndUserId, {
-        id: 'member',
-        header: 'Member',
-        size: 260,
-        cell: ({ row }) => {
-          const name = names.get(row.original.organizationEndUserId);
-          return name ? (
-            <span className="block truncate">{name}</span>
-          ) : (
-            <span className="block truncate font-mono text-xs opacity-60">
-              {row.original.organizationEndUserId}
-            </span>
-          );
-        },
-      }),
-      column.accessor((tx) => tx.pointsAmount ?? tx.estimatedPoints ?? 0, {
-        id: 'points',
-        header: 'Points',
-        size: 120,
-        cell: ({ row }) => {
-          const boost = extraPointsLabel(row.original);
-          return (
-            <span className="block text-right font-mono tabular-nums">
-              <Points tx={row.original} />
-              {boost && (
-                <span
-                  className="block truncate text-xs font-sans opacity-60"
-                  title="Extra points from the customer's level or a campaign"
-                >
-                  {boost}
-                </span>
+    () =>
+      [
+        column.accessor((tx) => TX_LABEL[tx.transactionType] ?? tx.transactionType, {
+          id: 'type',
+          header: 'Type',
+          size: 160,
+          cell: ({ row, getValue }) => (
+            <span className="flex items-center gap-2">
+              <span className="font-medium">{getValue()}</span>
+              {row.original.isSandbox && (
+                <span className="badge badge-soft badge-info badge-sm">Sandbox</span>
               )}
             </span>
-          );
-        },
-      }),
-      column.accessor('status', {
-        header: 'Status',
-        size: 160,
-        cell: ({ row, getValue }) => {
-          const failure = failureReason(row.original);
-          return (
-            <span className="flex flex-col items-start gap-0.5">
-              <StatusBadge status={getValue().toLowerCase()} />
-              {failure && (
-                <span className="max-w-full truncate text-xs text-error" title={failure.detail}>
-                  {failure.label}
-                </span>
-              )}
+          ),
+        }),
+        column.accessor((tx) => names.get(tx.organizationEndUserId) ?? tx.organizationEndUserId, {
+          id: 'member',
+          header: 'Member',
+          size: 260,
+          cell: ({ row }) => {
+            const name = names.get(row.original.organizationEndUserId);
+            return name ? (
+              <span className="block truncate">{name}</span>
+            ) : (
+              <span className="block truncate font-mono text-xs opacity-60">
+                {row.original.organizationEndUserId}
+              </span>
+            );
+          },
+        }),
+        column.accessor((tx) => tx.pointsAmount ?? tx.estimatedPoints ?? 0, {
+          id: 'points',
+          header: 'Points',
+          size: 120,
+          cell: ({ row }) => {
+            const boost = extraPointsLabel(row.original);
+            return (
+              <span className="block text-right font-mono tabular-nums">
+                <Points tx={row.original} />
+                {boost && (
+                  <span
+                    className="block truncate text-xs font-sans opacity-60"
+                    title="Extra points from the customer's level or a campaign"
+                  >
+                    {boost}
+                  </span>
+                )}
+              </span>
+            );
+          },
+        }),
+        column.accessor('status', {
+          header: 'Status',
+          size: 160,
+          cell: ({ row, getValue }) => {
+            const failure = failureReason(row.original);
+            return (
+              <span className="flex flex-col items-start gap-0.5">
+                <StatusBadge status={getValue().toLowerCase()} />
+                {failure && (
+                  <span className="max-w-full truncate text-xs text-error" title={failure.detail}>
+                    {failure.label}
+                  </span>
+                )}
+              </span>
+            );
+          },
+        }),
+        column.accessor((tx) => Date.parse(tx.createdAt), {
+          id: 'created',
+          header: 'Date',
+          size: 180,
+          cell: ({ row }) => <span className="text-sm">{fmtDateTime(row.original.createdAt)}</span>,
+        }),
+        column.display({
+          id: 'ledger',
+          header: 'Ledger',
+          size: 200,
+          enableSorting: false,
+          cell: ({ row }) => {
+            const state = transactionState(row.original);
+            // An expiry never goes to the ledger: nothing to show, rather than a "no".
+            return state ? (
+              <EvidenceMarker
+                state={state}
+                onOpen={() => openEvidence({ kind: 'transaction', transactionId: row.original.id })}
+              />
+            ) : null;
+          },
+        }),
+        column.display({
+          id: 'open',
+          size: 48,
+          enableSorting: false,
+          cell: () => (
+            <span className="flex justify-end pr-2 opacity-50">
+              <CaretRight size={16} aria-hidden />
             </span>
-          );
-        },
-      }),
-      column.accessor((tx) => Date.parse(tx.createdAt), {
-        id: 'created',
-        header: 'Date',
-        size: 180,
-        cell: ({ row }) => <span className="text-sm">{fmtDateTime(row.original.createdAt)}</span>,
-      }),
-      column.display({
-        id: 'ledger',
-        header: 'Ledger',
-        size: 200,
-        enableSorting: false,
-        cell: ({ row }) => {
-          const state = transactionState(row.original);
-          // An expiry never goes to the ledger: nothing to show, rather than a "no".
-          return state ? (
-            <EvidenceMarker
-              state={state}
-              onOpen={() => openEvidence({ kind: 'transaction', transactionId: row.original.id })}
-            />
-          ) : null;
-        },
-      }),
-      column.display({
-        id: 'open',
-        size: 48,
-        enableSorting: false,
-        cell: () => (
-          <span className="flex justify-end pr-2 opacity-50">
-            <CaretRight size={16} aria-hidden />
-          </span>
-        ),
-      }),
-    ],
-    [names, openEvidence],
+          ),
+        }),
+      ].filter((col) => !(filters.sandbox && col.id === 'ledger')),
+    // The sandbox never reaches the public ledger: no Ledger column there.
+    [names, openEvidence, filters.sandbox],
   );
 
   return (
@@ -239,20 +272,39 @@ export default function TransactionsPage() {
       <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
         <PageHeader
           title="Transactions"
-          description="Every time members earn, redeem or lose points, newest first."
+          description={
+            filters.sandbox
+              ? 'Test activity from your sandbox keys and the console, newest first.'
+              : 'Every time members earn, redeem or lose points, newest first.'
+          }
         />
 
-        <ActivityHeatmap
-          selectedDay={pickedDay}
-          // Picking the selected day again goes back to all time.
-          onSelectDay={(day) =>
-            filter({ ...filters, range: day === pickedDay ? ALL_TIME : { day } })
-          }
-          className="mt-4"
-        />
+        {/* Live activity only: the sandbox has no daily totals. */}
+        {!filters.sandbox && (
+          <ActivityHeatmap
+            selectedDay={pickedDay}
+            // Picking the selected day again goes back to all time.
+            onSelectDay={(day) =>
+              filter({ ...filters, range: day === pickedDay ? ALL_TIME : { day } })
+            }
+            className="mt-4"
+          />
+        )}
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-col gap-1 text-sm">
+          History
+          <Segmented
+            size="md"
+            value={filters.sandbox ? 'sandbox' : 'live'}
+            onValueChange={(next) => filter({ ...filters, sandbox: next === 'sandbox' })}
+            options={[
+              { value: 'live', label: 'Live' },
+              { value: 'sandbox', label: 'Sandbox' },
+            ]}
+          />
+        </div>
         <label className="flex flex-col gap-1 text-sm">
           Type
           <select
@@ -323,12 +375,13 @@ export default function TransactionsPage() {
           <button
             type="button"
             className="btn btn-ghost"
-            onClick={() => filter(NO_TRANSACTION_FILTERS)}
+            onClick={() => filter({ ...NO_TRANSACTION_FILTERS, sandbox: filters.sandbox })}
           >
             Clear
           </button>
         )}
       </div>
+      {filters.sandbox && <SandboxNotice />}
       {filters.memberId && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <MemberFilter

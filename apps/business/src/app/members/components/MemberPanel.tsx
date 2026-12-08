@@ -40,6 +40,7 @@ import {
 import { transactionsPath } from '@/app/organization/utils';
 import { balanceHistory } from '../domain/balanceHistory';
 import { initials } from './initials';
+import { SandboxSection } from './SandboxSection';
 import { MemberLevel } from './LevelRow';
 import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { Loader } from '@/components/shared/Loader';
@@ -439,6 +440,10 @@ function MemberDetails({ member }: { member: Member }) {
 
       <Section title="Vouchers">
         <Vouchers memberId={member.id} />
+      </Section>
+
+      <Section title="Sandbox">
+        <SandboxSection memberId={member.id} />
       </Section>
     </>
   );
