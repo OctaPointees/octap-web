@@ -5,7 +5,7 @@ import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import {
   EvidenceMarker,
-  extraPointsLabel,
+  extraPoints,
   failureReason,
   transactionState,
   useEvidenceLink,
@@ -14,7 +14,8 @@ import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { memberPath } from '@/app/organization/utils';
+import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
+import { campaignPath, memberPath } from '@/app/organization/utils';
 import { useUrlFilters } from '@/utils/useUrlFilters';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { ActivityHeatmap } from './components/ActivityHeatmap';
@@ -120,6 +121,14 @@ export default function TransactionsPage() {
   const loadingBy = (control: 'previous' | 'next') =>
     list.isFetching && list.isPlaceholderData && trigger === control;
 
+  const { slug } = useOrganization();
+  // Archived campaigns too: an old earn can name one that has ended.
+  const campaigns = useCampaigns(true);
+  const campaignNames = useMemo(
+    () => new Map((campaigns.data ?? []).map((campaign) => [campaign.id, campaign.name])),
+    [campaigns.data],
+  );
+
   const { open: openEvidence } = useEvidenceLink();
   const openMember = (id: string) => {
     setMemberId(id);
@@ -163,18 +172,31 @@ export default function TransactionsPage() {
       column.accessor((tx) => tx.pointsAmount ?? tx.estimatedPoints ?? 0, {
         id: 'points',
         header: 'Points',
-        size: 120,
+        // Room for a boost line with its campaign's name.
+        size: 200,
         cell: ({ row }) => {
-          const boost = extraPointsLabel(row.original);
+          const boost = extraPoints(row.original);
           return (
             <span className="block text-right font-mono tabular-nums">
               <Points tx={row.original} />
               {boost && (
                 <span
-                  className="block truncate text-xs font-sans opacity-60"
-                  title="Extra points from the customer's level or a campaign"
+                  className="block truncate font-sans text-xs"
+                  title="Extra points from the member's level or a campaign"
                 >
-                  {boost}
+                  <span className="opacity-60">{boost.text}</span>
+                  {boost.campaignId && (
+                    <>
+                      <span className="opacity-60"> · </span>
+                      <Link
+                        className="link"
+                        to={campaignPath(slug, boost.campaignId)}
+                        onClick={(event) => event.stopPropagation()}
+                      >
+                        {campaignNames.get(boost.campaignId) ?? 'Campaign'}
+                      </Link>
+                    </>
+                  )}
                 </span>
               )}
             </span>
@@ -231,7 +253,7 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names, openEvidence],
+    [names, openEvidence, slug, campaignNames],
   );
 
   return (

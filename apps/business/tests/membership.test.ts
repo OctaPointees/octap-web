@@ -20,7 +20,7 @@ import {
   toInput,
   type MembershipSettings,
 } from '../src/app/membership/domain/levels.ts';
-import { extraPointsLabel } from '../../../packages/shared/src/evidence/model.ts';
+import { extraPoints, extraPointsLabel } from '../../../packages/shared/src/evidence/model.ts';
 
 const settings: MembershipSettings = {
   mode: 'OCTAP',
@@ -245,6 +245,25 @@ describe('membership levels (OCT-410)', () => {
       '2.5x · Gold + campaign',
     );
     assert.equal(extraPointsLabel({ multiplierBps: 20_000, campaignId: 'c' }), '2x · campaign');
+  });
+
+  it('keeps the campaign apart from the boost text, so it can be a link (W-10)', () => {
+    assert.equal(extraPoints({ multiplierBps: 10_000, campaignId: 'c' }), null);
+    assert.deepEqual(
+      extraPoints({ multiplierBps: 25_000, campaignId: 'c', level: { name: 'Gold' } }),
+      {
+        text: '2.5x · Gold',
+        campaignId: 'c',
+      },
+    );
+    assert.deepEqual(extraPoints({ multiplierBps: 20_000, campaignId: 'c' }), {
+      text: '2x',
+      campaignId: 'c',
+    });
+    assert.deepEqual(extraPoints({ multiplierBps: 15_000, level: { name: 'Gold' } }), {
+      text: '1.5x · Gold',
+      campaignId: null,
+    });
   });
 
   it("knows Core's refusal for a plan without membership levels, and nothing else", () => {

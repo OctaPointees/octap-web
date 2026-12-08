@@ -355,10 +355,26 @@ const TX_SUBJECT: Record<LoyaltyTransactionDto['transactionType'], string> = {
 };
 
 /**
- * Why an earn got extra points, such as "2.5x · Gold + campaign", or `null` for none.
- * `multiplierBps` is the whole boost (10000 is 1x). The level is the customer's level at the time.
+ * Why an earn got extra points: the boost and level as text, such as "2.5x · Gold", and the campaign
+ * that added to it, or `null` for none.
+ * `multiplierBps` is the whole boost (10000 is 1x). The level is the member's level at the time.
  * Shown on the transactions page and in an earn's evidence (OCT-413), since the ledger names the level.
  */
+export function extraPoints(tx: {
+  multiplierBps?: number;
+  campaignId?: string | null;
+  level?: { name: string } | null;
+}): { text: string; campaignId: string | null } | null {
+  const bps = tx.multiplierBps ?? 10_000;
+  if (bps <= 10_000) return null;
+  const times = `${bps / 10_000}x`;
+  return {
+    text: tx.level?.name ? `${times} · ${tx.level.name}` : times,
+    campaignId: tx.campaignId ?? null,
+  };
+}
+
+/** The same in one line of text, for places that can't hold a link. */
 export function extraPointsLabel(tx: {
   multiplierBps?: number;
   campaignId?: string | null;
