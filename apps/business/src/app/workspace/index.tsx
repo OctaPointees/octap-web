@@ -49,20 +49,19 @@ import { ChatCrumb } from '@/app/assistant/components/ChatMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { LicenseBanner } from '@/app/billing/components/LicenseBanner';
 import { HelpMenu } from '@/components/layout/HelpMenu';
-import { FOCUS_PAGES, OWNER_PAGES, useFocus } from './focus';
-import { FocusToggle } from './FocusToggle';
+import { NAV_GROUPS, OWNER_PAGES } from './focus';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
 import { EvidenceHost } from '@/app/evidence/EvidenceHost';
 
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
-const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animation: Animation }> = {
+const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animation?: Animation }> = {
   '': { label: 'Dashboard', icon: Layout, animation: layoutAnimation },
   chat: { label: 'Assistant', icon: ChatCircleDots, animation: messageAnimation },
   insights: { label: 'Insights', icon: ChartLineUp, animation: trendingUpAnimation },
   vouchers: { label: 'Vouchers', icon: Ticket, animation: tagAnimation },
   campaigns: { label: 'Campaigns', icon: Megaphone, animation: flagAnimation },
   members: { label: 'Members', icon: UsersThree, animation: usersAnimation },
-  membership: { label: 'Membership', icon: Medal, animation: awardAnimation },
+  membership: { label: 'Membership levels', icon: Medal, animation: awardAnimation },
   transactions: { label: 'Transactions', icon: ArrowsLeftRight, animation: repeatAnimation },
   'api-keys': { label: 'API keys', icon: Key, animation: keyAnimation },
   webhooks: { label: 'Webhooks', icon: ShareNetwork, animation: shareAnimation },
@@ -71,8 +70,9 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
   audit: { label: 'Audit', icon: ShieldCheck, animation: lockAnimation },
   settings: { label: 'Settings', icon: Gear, animation: settingsAnimation },
   billing: { label: 'Plan & Billing', icon: CreditCard, animation: creditCardAnimation },
-  // Reached from the account menu, not the sidebar: the connections are the user's own.
-  'mcp-apps': { label: 'Connected MCP apps', icon: PlugsConnected, animation: shareAnimation },
+  // In Build, and in the account menu: the connections are the user's own.
+  // No animation of its own: Webhooks' share icon beside it would read as the same page.
+  'mcp-apps': { label: 'MCP apps', icon: PlugsConnected },
   // Reached from the export menus: large files prepared in the background (OCT-403).
   exports: { label: 'Exports', icon: FileCsv, animation: layoutAnimation },
 };
@@ -81,28 +81,30 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
 const noSearch = () => ({ data: [], isFetching: false });
 
 /**
- * The shell around an organization's pages. The sidebar lists the pages of the current focus
- * (Business or Developer, switched at the top of the sidebar or in the top bar); every page stays
- * reachable by URL either way.
+ * The shell around an organization's pages. The sidebar is one menu for every role, in fixed groups
+ * (Run program, Build, Organization); a Developer just doesn't see the Owner-only pages.
  */
 export default function WorkspaceLayout() {
   const { identity } = useAuth();
   const { slug, membership, owner } = useOrganization();
-  const focus = useFocus();
   // The assistant's page, with or without a chat open.
   const chat = useMatch('/organizations/:slug/chat/:chatId?');
   useLiveUpdates();
   const vouchersWaiting = useRewardsNeedingMe();
   const badges: Partial<Record<OrganizationPage, number>> = { vouchers: vouchersWaiting };
 
-  const nav: NavOption[] = FOCUS_PAGES[focus]
-    .filter((page) => owner || !OWNER_PAGES.has(page))
-    .map((page) => ({
-      ...PAGES[page],
-      path: organizationPath(slug, page || undefined),
-      end: !page,
-      badge: page ? badges[page] : undefined,
-    }));
+  const nav: NavOption[] = NAV_GROUPS.flatMap(({ label, pages }) =>
+    pages
+      .filter((page) => owner || !OWNER_PAGES.has(page))
+      .map((page, index) => ({
+        ...PAGES[page],
+        path: organizationPath(slug, page || undefined),
+        end: !page,
+        badge: page ? badges[page] : undefined,
+        // The group's heading goes above its first page.
+        group: index === 0 ? label : undefined,
+      })),
+  );
 
   return (
     // Here, not in a page, so moving between pages keeps an answer coming.
@@ -110,7 +112,6 @@ export default function WorkspaceLayout() {
       <PortalLayout
         subtitle={membership.name}
         nav={[...nav, ...platformAdminLinks(identity)]}
-        sideHeader={(retracted) => <FocusToggle compact={retracted} />}
         useSearch={noSearch}
         searchPlaceholder="Search pages…"
         immersive={!!chat}
