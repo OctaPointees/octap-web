@@ -52,6 +52,7 @@ import { NAV_GROUPS, OWNER_PAGES } from './focus';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
 import { useSearchWithTrace } from '@/app/trace/hooks/useSearchWithTrace';
 import { EvidenceHost } from '@/app/evidence/EvidenceHost';
+import { TraceHost } from '@/app/trace/TraceHost';
 
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
 const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animation?: Animation }> = {
@@ -128,6 +129,7 @@ export default function WorkspaceLayout() {
       />
       {/* Ledger evidence opened from any page of the organization (OCT-328). */}
       <EvidenceHost />
+      <TraceHost />
       {/* The chat page is the assistant, so the bubble stays away there. */}
       {!chat && <AssistantBubble />}
     </AssistantProvider>

@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
   readTraceKey,
+  stillVerifying,
   traceableCall,
   traceHit,
   traceKeyOfEvent,
@@ -199,6 +200,30 @@ describe('a trace, step by step', () => {
     const notYet = traceView({ ...earn, ledger: [{ ...earn.ledger[0], record: null }] });
     assert.equal(notYet.writes[0].verify.state, 'absent');
     assert.equal(notYet.verified, false);
+  });
+});
+
+describe('an open trace', () => {
+  it('reads again by itself only while a write is still verifying', () => {
+    assert.equal(stillVerifying(undefined), false);
+    assert.equal(stillVerifying({ status: 'NOT_FOUND', key: 'x' }), false);
+    assert.equal(
+      stillVerifying({ status: 'FOUND', key: 'tx-1', matchedAs: 'transactionId', trace: earn }),
+      false,
+    );
+    const pending = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+        },
+      ],
+    };
+    assert.equal(
+      stillVerifying({ status: 'FOUND', key: 'tx-1', matchedAs: 'transactionId', trace: pending }),
+      true,
+    );
   });
 });
 

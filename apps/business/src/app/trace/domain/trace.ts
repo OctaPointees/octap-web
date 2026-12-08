@@ -285,3 +285,14 @@ export function traceView(trace: Trace): TraceView {
     verified: writes.length > 0 && writes.every((write) => write.verify.state === 'done'),
   };
 }
+
+/** How often an open trace reads again while a write is still verifying, like the evidence view. */
+export const TRACE_REFRESH_MS = 5_000;
+
+/** Whether the trace should read again by itself: a write is still verifying. */
+export function stillVerifying(result: TraceResult | undefined): boolean {
+  return (
+    result?.status === 'FOUND' &&
+    result.trace.ledger.some((write) => write.record?.status === 'PENDING')
+  );
+}
