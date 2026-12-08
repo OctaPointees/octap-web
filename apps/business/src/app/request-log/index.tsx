@@ -4,7 +4,9 @@ import { Link } from 'react-router';
 import { Button } from '@octap/shared/components';
 import {
   hasRequestFilters,
-  NO_REQUEST_FILTERS,
+  readRequestLogFilters,
+  REQUEST_LOG_PARAMS,
+  requestLogSearchValues,
   useOpenedCall,
   useRequestLogSummary,
   type RequestLogFilters,
@@ -22,11 +24,13 @@ import { LogError } from './components/LogError';
 import { Overview, Totals } from './components/Overview';
 import { PERIODS, periodOf, type PeriodValue } from './domain/requestLog';
 import { useRequestLogSource } from './hooks/useRequestLogSource';
+import { useUrlFilters } from '@/utils/useUrlFilters';
 
 /**
  * The organization's API calls (OCT-344 part 2, on Core's OCT-298): what its servers asked OctaP,
  * how it answered and how fast, to find an integration in trouble. For the Owner and Developers.
- * Keys show by name and prefix only. Calls are kept 30 days.
+ * Keys show by name and prefix only. Calls are kept 30 days. The filters live in the URL
+ * (`?credentialId=`, `?environment=live|sandbox`, `?status=`…), so an API key links to its calls.
  */
 export default function RequestLogPage() {
   const { slug } = useOrganization();
@@ -35,7 +39,9 @@ export default function RequestLogPage() {
   const [choice, setChoice] = useState<{ value: PeriodValue; period: ReturnType<typeof periodOf> }>(
     () => ({ value: '24h', period: periodOf('24h') }),
   );
-  const [filters, setFilters] = useState<RequestLogFilters>(NO_REQUEST_FILTERS);
+  const url = useUrlFilters(REQUEST_LOG_PARAMS);
+  const filters = readRequestLogFilters(url.values);
+  const setFilters = (next: RequestLogFilters) => url.set(requestLogSearchValues(next));
   // In the link, so an audit entry can open its call here.
   const { opened, open: setOpened, close } = useOpenedCall();
   const scope = { period: choice.period, filters };
@@ -88,7 +94,13 @@ export default function RequestLogPage() {
         </Card>
       ) : (
         <div className="animate-reveal flex flex-col gap-4">
-          <Filters value={filters} keys={keys.data ?? []} onChange={setFilters} />
+          {/* Keyed by the route, so the route box follows a link that changes it. */}
+          <Filters
+            key={filters.route}
+            value={filters}
+            keys={keys.data ?? []}
+            onChange={setFilters}
+          />
           {summary.error ? (
             <LogError
               error={summary.error}

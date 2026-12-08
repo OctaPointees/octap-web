@@ -37,7 +37,7 @@ import {
   useUpdateMember,
   type Member,
 } from '../hooks/useMembers';
-import { organizationPath } from '@/app/organization/utils';
+import { transactionsPath } from '@/app/organization/utils';
 import { balanceHistory } from '../domain/balanceHistory';
 import { initials } from './initials';
 import { MemberLevel } from './LevelRow';
@@ -531,7 +531,7 @@ function BalanceHistory({ member }: { member: Member }) {
           {history.data?.truncated &&
             `Drawn from the latest ${fmtNumber(HISTORY_LIMIT)} transactions.`}
         </p>
-        <Link className="btn btn-ghost btn-sm" to={organizationPath(slug, 'transactions')}>
+        <Link className="btn btn-ghost btn-sm" to={transactionsPath(slug, { member: member.id })}>
           Show more
         </Link>
       </div>
