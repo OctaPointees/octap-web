@@ -604,6 +604,7 @@ export interface ConsoleLedgerTransactionsParams {
   type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
   status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
+  campaignId?: string;
   from?: string;
   to?: string;
 }
@@ -647,23 +648,7 @@ export interface ConsoleLicenseOrdersPlaceInput {
   termMonths: number;
 }
 
-export interface ConsoleLicenseOrdersPlaceResponse {
-  id: string;
-  organizationId: string;
-  planId: string;
-  tier: LicenseTier;
-  planName: string;
-  termMonths: number;
-  amountVnd: number;
-  paymentCode: string;
-  state: LicenseOrderState;
-  qrUrl: string;
-  bankAccount: string;
-  bankCode: string;
-  expiresAt: string;
-  paidAt: null | string;
-  createdAt: string;
-}
+export type ConsoleLicenseOrdersPlaceResponse = LicenseOrderDto;
 
 export type ConsoleLicensePlansListResponse = Array<LicensePlanDto>;
 
@@ -1237,6 +1222,20 @@ export type ConsoleRewardsUpdateResponse = VoucherDto;
 
 export type ConsoleRewardsWithdrawResponse = VoucherDto;
 
+export interface ConsoleSandboxBalanceResponse {
+  isSandbox?: boolean;
+  organizationEndUserId: string;
+  confirmedBalance: number;
+  pendingEarn: number;
+  pendingRedemption: number;
+  lifetimeEarned: number;
+  lifetimeRedeemed: number;
+  asOfCheckpoint: null | string;
+  observedAt: string;
+  stale: boolean;
+  creditAccountId: null | string;
+}
+
 export interface ConsoleSandboxEarnInput {
   purchaseAmount: number;
   campaignId?: string;
@@ -1281,6 +1280,21 @@ export interface ConsoleSandboxResetResponse {
   isSandbox: boolean;
   balancesCleared: number;
   transactionsCleared: number;
+}
+
+export interface ConsoleSandboxTransactionsParams {
+  limit?: string;
+  cursor?: string;
+  type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
+  status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+  memberId?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface ConsoleSandboxTransactionsResponse {
+  items: Array<LoyaltyTransactionDto>;
+  nextCursor: null | string;
 }
 
 export interface ConsoleVoucherBatchesActivateInput {
@@ -1549,6 +1563,7 @@ export interface CreditsGetOrganizationTransactionsParams {
   type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
   status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
+  campaignId?: string;
   from?: string;
   to?: string;
 }
@@ -2238,6 +2253,12 @@ export interface PlatformLedgerProgramResponse {
   policyStatus: 'MATCH' | 'MISMATCH' | 'UNAVAILABLE';
   policy: ProgramPolicyEvidence | null;
 }
+
+export interface PlatformLicenseOrdersListPendingParams {
+  organizationId?: string;
+}
+
+export type PlatformLicenseOrdersListPendingResponse = Array<LicenseOrderDto>;
 
 export interface PlatformLicensePlansCreateInput {
   tier: LicenseTier;

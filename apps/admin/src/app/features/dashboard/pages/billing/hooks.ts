@@ -25,6 +25,7 @@ export const billingKeys = {
     [...billingKeys.organizationLicense(organizationId), 'history'] as const,
   transfers: (status: TransferFilter) => [...billingKeys.all, 'transfers', status] as const,
   transfer: (transferId: string) => [...billingKeys.all, 'transfer', transferId] as const,
+  pendingOrders: () => [...billingKeys.all, 'pending-orders'] as const,
 };
 
 /* -------------------------------------------------------------------- Plans */
@@ -162,6 +163,19 @@ const ACTION_DONE: Record<TransferAction['kind'], string> = {
   refund: 'Refund recorded',
   ignore: 'Transfer set aside',
 };
+
+/**
+ * License orders still waiting for payment, expired ones too, newest first: what a transfer that
+ * matched no order can pay. Read when the pay dialog opens.
+ */
+export function usePendingOrders(enabled: boolean) {
+  const { api } = useAuth();
+  return useQuery({
+    queryKey: billingKeys.pendingOrders(),
+    enabled,
+    queryFn: () => unwrap(api.platform.listPending({})),
+  });
+}
 
 /** Pays an order with a transfer, records a refund, or sets it aside. Each needs a reason. */
 export function useTransferAction(transferId: string) {

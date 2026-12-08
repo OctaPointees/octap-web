@@ -384,6 +384,7 @@ export class ConsoleApi extends ApiGroup {
     type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
     status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
+    campaignId?: string;
     from?: string;
     to?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleLedgerTransactionsResponse>> {
@@ -396,6 +397,7 @@ export class ConsoleApi extends ApiGroup {
         type: input.type,
         status: input.status,
         memberId: input.memberId,
+        campaignId: input.campaignId,
         from: input.from,
         to: input.to,
       },
@@ -1038,6 +1040,41 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleApiCredentialsRevokeResponse>({
       method: 'delete',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/api-credentials/${encodeURIComponent(input.id)}`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/sandbox/transactions. */
+  transactionsSandbox(input: {
+    organizationId: string;
+    limit?: string;
+    cursor?: string;
+    type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
+    status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+    memberId?: string;
+    from?: string;
+    to?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleSandboxTransactionsResponse>> {
+    return this.request<OpenApi.ConsoleSandboxTransactionsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sandbox/transactions`,
+      params: {
+        limit: input.limit,
+        cursor: input.cursor,
+        type: input.type,
+        status: input.status,
+        memberId: input.memberId,
+        from: input.from,
+        to: input.to,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/sandbox/members/{memberId}/balance. */
+  balance(input: {
+    organizationId: string;
+    memberId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleSandboxBalanceResponse>> {
+    return this.request<OpenApi.ConsoleSandboxBalanceResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sandbox/members/${encodeURIComponent(input.memberId)}/balance`,
     });
   }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/sandbox/members/{memberId}/earn. */
