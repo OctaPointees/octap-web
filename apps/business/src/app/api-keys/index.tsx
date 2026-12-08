@@ -12,6 +12,8 @@ import { RevokeKeyDialog } from './components/RevokeKeyDialog';
 import { isActiveKey } from './domain/keys';
 import { useApiKeys } from './hooks/useApiKeys';
 import { Loader } from '@/components/shared/Loader';
+import { DocsLink } from '@/components/shared/DocsLink';
+import { DOCS } from '@/components/layout/docs';
 
 type View = 'active' | 'revoked';
 
@@ -46,12 +48,15 @@ export default function ApiKeysPage() {
         title="API keys"
         description="Your server uses these keys to call OctaP. Keep them out of browsers and mobile apps."
         actions={
-          <Button className="btn-primary" onClick={() => setCreating(true)}>
-            <span className="flex items-center gap-2">
-              <Plus size={16} aria-hidden />
-              Create key
-            </span>
-          </Button>
+          <>
+            <DocsLink href={DOCS.apiKeys}>Keys and scopes</DocsLink>
+            <Button className="btn-primary" onClick={() => setCreating(true)}>
+              <span className="flex items-center gap-2">
+                <Plus size={16} aria-hidden />
+                Create key
+              </span>
+            </Button>
+          </>
         }
       />
 
@@ -64,11 +69,14 @@ export default function ApiKeysPage() {
           <EmptyState
             icon={Key}
             title="No API keys yet"
-            description="Create a key to connect your server to OctaP."
+            description="Create a key to connect your server to OctaP, then follow the quickstart to send your first earn."
             action={
-              <Button className="btn-primary btn-sm" onClick={() => setCreating(true)}>
-                Create key
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Button className="btn-primary btn-sm" onClick={() => setCreating(true)}>
+                  Create key
+                </Button>
+                <DocsLink href={DOCS.quickstart}>Backend quickstart</DocsLink>
+              </div>
             }
           />
         </Card>

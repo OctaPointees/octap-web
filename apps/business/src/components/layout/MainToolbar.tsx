@@ -127,7 +127,7 @@ export default function MainToolbar({
       <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1">
         <Link
           to={home}
-          aria-label="OctaP Credit System home"
+          aria-label="OctaP Console home"
           className="flex shrink-0 items-center justify-center rounded-field hover:bg-base-200 w-(--size-sidebar-retract)"
         >
           <img src="/favicon.svg" className="h-10" alt="" />

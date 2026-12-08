@@ -47,7 +47,7 @@ export function AccountMenu() {
   };
 
   const access = [
-    organization ? (organization.owner ? 'Business Owner' : 'Business Developer') : null,
+    organization ? (organization.owner ? 'Owner' : 'Developer') : null,
     auth.identity?.user.systemRole === 'SYSTEM_ADMIN' ? 'System Admin' : null,
   ].filter((role): role is string => !!role);
 

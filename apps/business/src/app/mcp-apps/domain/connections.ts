@@ -40,7 +40,7 @@ export function nextExpiry(connections: Pick<McpConnection, 'expiresAt'>[], now:
 
 /** The role a connection acts with in its organization. */
 export const roleLabel = (persona: McpConnection['persona']) =>
-  persona === 'BUSINESS_OWNER' ? 'Owner' : 'Business Developer';
+  persona === 'BUSINESS_OWNER' ? 'Owner' : 'Developer';
 
 /** What a connection may do. */
 export const accessLabel = (connection: Pick<McpConnection, 'canMakeChanges'>) =>

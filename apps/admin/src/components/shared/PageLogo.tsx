@@ -20,7 +20,7 @@ export function PageLogo(props: Props) {
     >
       <div className="flex items-center flex-1 gap-4 pl-4 text-primary-content">
         <div className="text-xl font-bold">OctaP</div>
-        <div className="truncate">{props.subtitle ?? 'Credit-as-a-Service'}</div>
+        <div className="truncate">{props.subtitle ?? 'Back-office'}</div>
       </div>
 
       <div className="mx-4 size-12">
