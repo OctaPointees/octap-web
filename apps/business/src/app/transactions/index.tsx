@@ -290,7 +290,7 @@ export default function TransactionsPage() {
         <label className="flex flex-col gap-1 text-sm">
           Range
           <select
-            className="select w-48"
+            className="select w-auto min-w-48"
             value={
               pickedDay !== null
                 ? 'day'
