@@ -1,23 +1,14 @@
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
-import type {
-  ConsoleLedgerTransactionsResponse,
-  LoyaltyTxStatus,
-  LoyaltyTxType,
-} from '@octap/internal-sdk';
+import type { ConsoleLedgerTransactionsResponse } from '@octap/internal-sdk';
 import { unwrap, useAuth } from '@octap/shared/authentication';
-import { rangeBounds, type TransactionRange } from '../domain/transactions';
+import { rangeBounds, type TransactionFilters } from '../domain/transactions';
 import { memberKeys } from '@/app/members/hooks/useMembers';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { maskPhone } from '@octap/shared/utils';
 
 export type Transaction = ConsoleLedgerTransactionsResponse['items'][number];
 
-/** What Core filters the list by. An empty value means any. */
-export interface TransactionFilters {
-  type: LoyaltyTxType | '';
-  status: LoyaltyTxStatus | '';
-  range: TransactionRange;
-}
+export type { TransactionFilters };
 
 export const PAGE_SIZE = 25;
 
@@ -45,6 +36,7 @@ export function useTransactions(filters: TransactionFilters, cursor: string) {
           cursor: cursor || undefined,
           type: filters.type || undefined,
           status: filters.status || undefined,
+          memberId: filters.memberId || undefined,
           ...rangeBounds(filters.range),
         }),
       ),

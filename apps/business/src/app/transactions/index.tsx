@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { CaretRight } from 'phosphor-react';
+import { Link } from 'react-router';
+import { CaretRight, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import {
@@ -12,41 +13,50 @@ import {
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { memberPath } from '@/app/organization/utils';
+import { useUrlFilters } from '@/utils/useUrlFilters';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { ActivityHeatmap } from './components/ActivityHeatmap';
 import {
   ALL_TIME,
+  hasTransactionFilters,
+  NO_TRANSACTION_FILTERS,
   RANGE_PRESETS,
   rangeDayLabel,
+  readTransactionFilters,
+  TRANSACTION_PARAMS,
+  transactionParams,
   TX_LABEL,
   TX_STATUSES,
   TX_STATUS_LABEL,
   TX_TYPES,
   type RangePreset,
+  type TransactionFilters,
 } from './domain/transactions';
 import {
   PAGE_SIZE,
   useMemberNames,
   useTransactions,
   type Transaction,
-  type TransactionFilters,
 } from './hooks/useTransactions';
 import { Loader } from '@/components/shared/Loader';
 
 const column = createColumnHelper<Transaction>();
 
 /** The filters in words, for the assistant. */
-function describeFilters({ type, status, range }: TransactionFilters): string {
+function describeFilters({ type, status, range, memberId }: TransactionFilters): string {
   return [
+    memberId && `one member (${memberId})`,
     type ? `Type ${TX_LABEL[type]}` : 'All types',
     status ? `status ${TX_STATUS_LABEL[status]}` : 'all statuses',
     'day' in range
       ? `on ${new Date(range.day).toISOString().slice(0, 10)} (UTC)`
       : RANGE_PRESETS.find(({ value }) => value === range.preset)?.label.toLowerCase(),
-  ].join(', ');
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
-
-const noFilters: TransactionFilters = { type: '', status: '', range: ALL_TIME };
 
 /** Actual points once known; an unconfirmed earn shows its estimate. */
 function Points({ tx }: { tx: Transaction }) {
@@ -58,13 +68,42 @@ function Points({ tx }: { tx: Transaction }) {
   return <span className="opacity-50">Unknown</span>;
 }
 
+/** The member the list is narrowed to, by name once known, with a way back to everyone. */
+function MemberFilter({ memberId, onClear }: { memberId: string; onClear: () => void }) {
+  const { slug } = useOrganization();
+  const name = useMemberNames([memberId]).get(memberId);
+  return (
+    <span className="badge badge-soft badge-primary h-auto gap-1 py-1">
+      Member:{' '}
+      <Link className="link font-medium" to={memberPath(slug, memberId)}>
+        {name ?? `${memberId.slice(0, 8)}…`}
+      </Link>
+      <button
+        type="button"
+        aria-label="Show every member"
+        className="ml-1 cursor-pointer"
+        onClick={onClear}
+      >
+        <X size={12} aria-hidden />
+      </button>
+    </span>
+  );
+}
+
 /**
- * Every points transaction in the organization, newest first. Type and status go to Core, which
- * pages the list. Opening a row shows that member in a side panel.
+ * Every points transaction in the organization, newest first. The filters live in the URL
+ * (`?member=`, `?type=`, `?status=`, `?range=`, `?day=`), so other pages link to a narrowed list;
+ * Core filters and pages it. Opening a row shows that member in a side panel.
  */
 export default function TransactionsPage() {
-  const [filters, setFilters] = useState<TransactionFilters>(noFilters);
-  const [cursors, setCursors] = useState<string[]>(['']);
+  const url = useUrlFilters(TRANSACTION_PARAMS);
+  const filters = readTransactionFilters(url.values);
+  // Pages belong to one set of filters: new filters start again at the first page.
+  const filterKey = JSON.stringify(transactionParams(filters));
+  const [paging, setPaging] = useState({ key: filterKey, cursors: [''] });
+  const cursors = paging.key === filterKey ? paging.cursors : [''];
+  const setCursors = (change: (stack: string[]) => string[]) =>
+    setPaging({ key: filterKey, cursors: change(cursors) });
   const [trigger, setTrigger] = useState<'previous' | 'next' | null>(null);
   // The panel keeps the last member while it slides away; `panelOpen` alone closes it.
   const [memberId, setMemberId] = useState<string | null>(null);
@@ -74,9 +113,7 @@ export default function TransactionsPage() {
   const rows = list.data?.items;
   const names = useMemberNames(rows?.map((tx) => tx.organizationEndUserId) ?? []);
   const pickedDay = 'day' in filters.range ? filters.range.day : null;
-  const filtered =
-    !!(filters.type || filters.status || pickedDay !== null) ||
-    ('preset' in filters.range && filters.range.preset !== 'all');
+  const filtered = hasTransactionFilters(filters);
   const loadingBy = (control: 'previous' | 'next') =>
     list.isFetching && list.isPlaceholderData && trigger === control;
 
@@ -87,8 +124,7 @@ export default function TransactionsPage() {
   };
   const filter = (next: TransactionFilters) => {
     setTrigger(null);
-    setFilters(next);
-    setCursors(['']);
+    url.set(transactionParams(next));
   };
 
   const columns = useMemo(
@@ -270,11 +306,23 @@ export default function TransactionsPage() {
           </select>
         </label>
         {filtered && (
-          <button type="button" className="btn btn-ghost" onClick={() => filter(noFilters)}>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => filter(NO_TRANSACTION_FILTERS)}
+          >
             Clear
           </button>
         )}
       </div>
+      {filters.memberId && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <MemberFilter
+            memberId={filters.memberId}
+            onClear={() => filter({ ...filters, memberId: '' })}
+          />
+        </div>
+      )}
 
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />

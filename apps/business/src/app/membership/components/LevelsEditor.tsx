@@ -1,7 +1,10 @@
+import { Link } from 'react-router';
 import { ArrowDown, ArrowUp, Plus, Trash } from 'phosphor-react';
 import { Button } from '@octap/shared/components';
 import { fmtNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { membersPath } from '@/app/organization/utils';
 import {
   MAX_LEVEL_NAME_LENGTH,
   MAX_LEVELS,
@@ -29,6 +32,7 @@ export function LevelsEditor({
   readOnly: boolean;
   onChange: (levels: LevelDraft[]) => void;
 }) {
+  const { slug } = useOrganization();
   const edit = (key: string, change: Partial<LevelDraft>) =>
     onChange(levels.map((level) => (level.key === key ? { ...level, ...change } : level)));
 
@@ -95,9 +99,19 @@ export function LevelsEditor({
                     />
                     <span className="text-xs opacity-60">x points</span>
                   </label>
-                  <span className="min-w-24 text-right text-xs opacity-60">
-                    {fmtNumber(customers)} {customers === 1 ? 'customer' : 'customers'}
-                  </span>
+                  {/* A saved level with members opens them on the Members page. */}
+                  {customers > 0 && level.id ? (
+                    <Link
+                      className="link min-w-24 text-right text-xs opacity-60 hover:opacity-100"
+                      to={membersPath(slug, { level: level.id })}
+                    >
+                      {fmtNumber(customers)} {customers === 1 ? 'member' : 'members'}
+                    </Link>
+                  ) : (
+                    <span className="min-w-24 text-right text-xs opacity-60">
+                      {fmtNumber(customers)} {customers === 1 ? 'member' : 'members'}
+                    </span>
+                  )}
                   {!readOnly && (
                     <span className="flex">
                       <Button

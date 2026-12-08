@@ -19,8 +19,8 @@ export function actorLabel(actor: AuditActorRef): string {
 }
 
 /**
- * The action families to filter by. Core takes an exact action or a prefix ending in `.`.
- * The audit log has more actions than these; the free-text filter reaches the rest.
+ * The action families to filter by. Core takes an exact action or a prefix ending in `.`, so each
+ * family covers every action that starts with it.
  */
 export const ACTION_FILTERS = [
   { value: '', label: 'Every action' },
@@ -29,7 +29,9 @@ export const ACTION_FILTERS = [
   { value: 'budget.', label: 'Budget' },
   { value: 'credits.', label: 'Points' },
   { value: 'voucher.', label: 'Vouchers' },
+  { value: 'campaign.', label: 'Campaigns' },
   { value: 'member.', label: 'Members' },
+  { value: 'membership.', label: 'Membership levels' },
   { value: 'staff.', label: 'Team' },
   { value: 'invitation.', label: 'Invitations' },
   { value: 'api_key.', label: 'API keys' },
@@ -98,6 +100,14 @@ export const TARGET_TYPE_LABELS: Record<string, string> = {
   api_key: 'API key',
   webhook_endpoint: 'Webhook endpoint',
   campaign: 'Campaign',
+  voucher_ownership: "Member's voucher",
+  webhook_delivery: 'Webhook delivery',
+  export: 'Export',
+  export_job: 'Export',
+  license: 'Plan',
+  payment_transfer: 'Payment',
+  refund_policy: 'Refund policy',
+  sandbox: 'Sandbox',
   invitation: 'Invitation',
   organization: 'Organization',
   change_request: 'Change request',
