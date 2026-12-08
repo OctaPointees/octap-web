@@ -43,7 +43,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="flex flex-col screen-wrapper">
-      <TopBarNavigation options={nav} subtitle="System Dashboard" />
+      <TopBarNavigation options={nav} subtitle="Back-office" />
 
       <div className="z-0 flex-1 min-h-0 m-4 mt-0 overflow-y-auto" key={pathname}>
         <Routes>

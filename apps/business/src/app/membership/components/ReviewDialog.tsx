@@ -100,7 +100,7 @@ export function ReviewDialog({
               {level.name}, which you removed. Which level do they get?
             </span>
             <select
-              aria-label={`New level for customers with ${level.name}`}
+              aria-label={`New level for members with ${level.name}`}
               className="select"
               value={moves[level.id] === undefined ? '' : (moves[level.id] ?? 'none')}
               onChange={(event) => setMoves({ ...moves, [level.id]: toMove(event.target.value) })}
@@ -127,13 +127,13 @@ export function ReviewDialog({
               </Button>
             </div>
           ) : !counts ? (
-            <Loader label="Counting customers" block className="min-h-24" />
+            <Loader label="Counting members" block className="min-h-24" />
           ) : (
             <table className="table" aria-busy={preview.isFetching}>
               <thead>
                 <tr>
                   <th>Level</th>
-                  <th className="text-right">Customers after saving</th>
+                  <th className="text-right">Members after saving</th>
                 </tr>
               </thead>
               <tbody>
