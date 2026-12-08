@@ -15,6 +15,7 @@ never go into Vite variables or committed env files.
 | `apps/landing` (`@octap/landing`) | Vite + React            | 3000     |
 | `apps/business`                   | Vite + React            | 5173     |
 | `apps/admin`                      | Vite + React            | 5000     |
+| `apps/member` (`@octap/member`)   | Vite + React            | 5300     |
 | `apps/partner-website`            | **Next.js** App Router  | 4001     |
 | `packages/shared`                 | Source-only TS/CSS pkg  | –        |
 
@@ -40,7 +41,7 @@ node --test --test-name-pattern="<name>" apps/admin/tests/admin.test.mjs   # sin
 
 CI (`.github/workflows/build-check.yml`) runs format check, the admin and google-login suites
 (needs `npx playwright install chromium` locally), and lint, typecheck and build for admin,
-business and landing. Partner-website is not in the CI build matrix, so run its lint, build and
+business, landing and member. Partner-website is not in the CI build matrix, so run its lint, build and
 test yourself.
 
 ## Architecture
