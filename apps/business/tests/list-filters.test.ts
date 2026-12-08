@@ -23,6 +23,7 @@ describe('transaction filters in the URL', () => {
       status: 'FAILED',
       type: 'EARN',
       range: { preset: 'all' },
+      sandbox: false,
     });
   });
 
@@ -41,7 +42,7 @@ describe('transaction filters in the URL', () => {
   it('writes lower case and leaves out what does not narrow', () => {
     assert.deepEqual(
       transactionParams({ ...NO_TRANSACTION_FILTERS, status: 'FAILED', range: { preset: '30d' } }),
-      { member: '', type: '', status: 'failed', range: '30d', day: '', from: '', to: '' },
+      { member: '', type: '', status: 'failed', range: '30d', day: '', from: '', to: '', env: '' },
     );
     assert.equal(transactionParams({ ...NO_TRANSACTION_FILTERS }).range, '');
   });
@@ -79,6 +80,14 @@ describe('transaction filters in the URL', () => {
       to: '2026-11-30',
     });
     assert.deepEqual(filters.range, { day: Date.UTC(2026, 10, 5) });
+  });
+
+  it('opens the sandbox history with ?env=sandbox, and keeps live as the default', () => {
+    assert.equal(readTransactionFilters({ env: 'sandbox', member }).sandbox, true);
+    assert.equal(readTransactionFilters({ env: 'live' }).sandbox, false);
+    assert.equal(readTransactionFilters({ env: 'SANDBOX' }).sandbox, true);
+    assert.equal(transactionParams({ ...NO_TRANSACTION_FILTERS, sandbox: true }).env, 'sandbox');
+    assert.equal(transactionParams(NO_TRANSACTION_FILTERS).env, '');
   });
 
   it('knows when the list is narrowed', () => {

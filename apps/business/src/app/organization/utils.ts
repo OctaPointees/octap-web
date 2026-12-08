@@ -58,6 +58,8 @@ export interface TransactionsLink {
   day?: string;
   from?: string;
   to?: string;
+  /** The sandbox history instead of the live one. */
+  env?: 'sandbox';
 }
 
 export const transactionsPath = (slug: string, filters: TransactionsLink = {}) =>

@@ -5,6 +5,7 @@ import { Segmented } from '@/components/shared/Controls';
 import { EmptyState, PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { fmtDateTime } from '@/utils/format';
+import { ExportButton } from '@/app/exports/ExportControls';
 import { ActionHistory } from './components/ActionHistory';
 import { AuditExplainer } from './components/AuditExplainer';
 import { DayPanel } from './components/DayPanel';
@@ -101,7 +102,12 @@ export default function AuditPage() {
       <PageHeader
         title="Audit"
         description="Who did what in your organization, and each day's records sealed for your auditor."
-        actions={<Segmented size="md" value={tab} onValueChange={setTab} options={TABS} />}
+        actions={
+          <>
+            {tab === 'history' && <ExportButton dataset="audit-log" />}
+            <Segmented size="md" value={tab} onValueChange={setTab} options={TABS} />
+          </>
+        }
       />
       <div className="animate-reveal flex flex-col gap-4">
         <AuditExplainer />
