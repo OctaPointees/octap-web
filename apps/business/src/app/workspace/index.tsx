@@ -46,6 +46,7 @@ import { AssistantProvider } from '@/app/assistant/context/AssistantProvider';
 import { ChatCrumb } from '@/app/assistant/components/ChatMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { LicenseBanner } from '@/app/billing/components/LicenseBanner';
+import { ProgramNotLiveBanner } from '@/app/dashboard/components/ProgramNotLiveBanner';
 import { HelpMenu } from '@/components/layout/HelpMenu';
 import { NAV_GROUPS, OWNER_PAGES } from './focus';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
@@ -120,7 +121,12 @@ export default function WorkspaceLayout() {
             <NotificationBell />
           </>
         }
-        banner={<LicenseBanner />}
+        banner={
+          <>
+            <LicenseBanner />
+            <ProgramNotLiveBanner />
+          </>
+        }
       />
       {/* Ledger evidence opened from any page of the organization (OCT-328). */}
       <EvidenceHost />
