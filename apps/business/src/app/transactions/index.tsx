@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { CaretRight, X } from 'phosphor-react';
+import { CaretRight, Flask, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
-import { Button, createColumnHelper, Table } from '@octap/shared/components';
+import { Button, ConfirmDialog, createColumnHelper, Table } from '@octap/shared/components';
 import {
   EvidenceMarker,
   extraPoints,
@@ -12,6 +12,9 @@ import {
 } from '@octap/shared/evidence';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
+import { useResetSandbox } from '@/app/sandbox/useSandbox';
+import { ExportButton } from '@/app/exports/ExportControls';
+import { Segmented } from '@/components/shared/Controls';
 import { MemberPanel } from '@/app/members/components/MemberPanel';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
@@ -46,9 +49,38 @@ import { Loader } from '@/components/shared/Loader';
 
 const column = createColumnHelper<Transaction>();
 
+/** What the sandbox is, and its reset: every sandbox balance and transaction, gone. */
+function SandboxNotice() {
+  const [confirm, setConfirm] = useState(false);
+  const reset = useResetSandbox();
+  return (
+    <div role="status" className="alert alert-info alert-soft text-sm">
+      <Flask size={18} aria-hidden />
+      <span className="flex-1">
+        What your sandbox API keys and the console&apos;s test buttons did. Nothing here reaches a
+        member&apos;s real balance, the public ledger or your webhooks.
+      </span>
+      <Button className="btn-sm" onClick={() => setConfirm(true)}>
+        Reset sandbox
+      </Button>
+      <ConfirmDialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        title="Reset the sandbox?"
+        description="Every sandbox balance and transaction is deleted, for every member. Live points are not touched. The reset is recorded in your audit log."
+        confirmLabel="Reset sandbox"
+        tone="warning"
+        loading={reset.isPending}
+        onConfirm={() => reset.mutate(undefined, { onSuccess: () => setConfirm(false) })}
+      />
+    </div>
+  );
+}
+
 /** The filters in words, for the assistant. */
-function describeFilters({ type, status, range, memberId }: TransactionFilters): string {
+function describeFilters({ type, status, range, memberId, sandbox }: TransactionFilters): string {
   return [
+    sandbox && 'Sandbox history (test activity, not real balances)',
     memberId && `one member (${memberId})`,
     type ? `Type ${TX_LABEL[type]}` : 'All types',
     status ? `status ${TX_STATUS_LABEL[status]}` : 'all statuses',
@@ -139,7 +171,7 @@ export default function TransactionsPage() {
     url.set(transactionParams(next));
   };
 
-  const columns = useMemo(
+  const allColumns = useMemo(
     () => [
       column.accessor((tx) => TX_LABEL[tx.transactionType] ?? tx.transactionType, {
         id: 'type',
@@ -148,7 +180,8 @@ export default function TransactionsPage() {
         cell: ({ row, getValue }) => (
           <span className="flex items-center gap-2">
             <span className="font-medium">{getValue()}</span>
-            {row.original.isSandbox && (
+            {/* In the Sandbox view the whole list is sandbox: no badge on every row. */}
+            {row.original.isSandbox && !filters.sandbox && (
               <span className="badge badge-soft badge-info badge-sm">Sandbox</span>
             )}
           </span>
@@ -253,7 +286,12 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names, openEvidence, slug, campaignNames],
+    [names, openEvidence, slug, campaignNames, filters.sandbox],
+  );
+  // The sandbox never reaches the public ledger: no Ledger column there.
+  const columns = useMemo(
+    () => (filters.sandbox ? allColumns.filter((col) => col.id !== 'ledger') : allColumns),
+    [allColumns, filters.sandbox],
   );
 
   return (
@@ -261,20 +299,41 @@ export default function TransactionsPage() {
       <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
         <PageHeader
           title="Transactions"
-          description="Every time members earn, redeem or lose points, newest first."
+          description={
+            filters.sandbox
+              ? 'Test activity from your sandbox keys and the console, newest first.'
+              : 'Every time members earn, redeem or lose points, newest first.'
+          }
+          // The export is the live history: the sandbox has none.
+          actions={!filters.sandbox && <ExportButton dataset="transactions" />}
         />
 
-        <ActivityHeatmap
-          selectedDay={pickedDay}
-          // Picking the selected day again goes back to all time.
-          onSelectDay={(day) =>
-            filter({ ...filters, range: day === pickedDay ? ALL_TIME : { day } })
-          }
-          className="mt-4"
-        />
+        {/* Live activity only: the sandbox has no daily totals. */}
+        {!filters.sandbox && (
+          <ActivityHeatmap
+            selectedDay={pickedDay}
+            // Picking the selected day again goes back to all time.
+            onSelectDay={(day) =>
+              filter({ ...filters, range: day === pickedDay ? ALL_TIME : { day } })
+            }
+            className="mt-4"
+          />
+        )}
       </div>
 
       <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-col gap-1 text-sm">
+          History
+          <Segmented
+            size="md"
+            value={filters.sandbox ? 'sandbox' : 'live'}
+            onValueChange={(next) => filter({ ...filters, sandbox: next === 'sandbox' })}
+            options={[
+              { value: 'live', label: 'Live' },
+              { value: 'sandbox', label: 'Sandbox' },
+            ]}
+          />
+        </div>
         <label className="flex flex-col gap-1 text-sm">
           Type
           <select
@@ -345,12 +404,13 @@ export default function TransactionsPage() {
           <button
             type="button"
             className="btn btn-ghost"
-            onClick={() => filter(NO_TRANSACTION_FILTERS)}
+            onClick={() => filter({ ...NO_TRANSACTION_FILTERS, sandbox: filters.sandbox })}
           >
             Clear
           </button>
         )}
       </div>
+      {filters.sandbox && <SandboxNotice />}
       {filters.memberId && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <MemberFilter
@@ -377,7 +437,11 @@ export default function TransactionsPage() {
             data={rows}
             columns={columns}
             emptyMessage={
-              filtered ? 'No transactions match these filters.' : 'No points activity yet.'
+              filtered
+                ? 'No transactions match these filters.'
+                : filters.sandbox
+                  ? "The sandbox is empty. Try a sandbox earn from a member's panel, or call the API with a sandbox key."
+                  : 'No points activity yet.'
             }
             rowProps={(tx) => ({
               tabIndex: 0,
