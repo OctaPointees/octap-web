@@ -160,7 +160,8 @@ export default function SidePanel({
   // The line follows the page, and the menu too: another menu can list the same page elsewhere.
   const { nav: navRef, line: lineRef } = useActiveLine(
     pathname,
-    pages.map((page) => page.path).join('|'),
+    // The rail hides the group headings, so the rows move when it opens or closes.
+    `${retracted}|${pages.map((page) => page.path).join('|')}`,
   );
   const toggle = () => {
     if (autoRetract) {

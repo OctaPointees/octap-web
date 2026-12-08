@@ -54,7 +54,7 @@ import { WorkspaceStatusBar } from './WorkspaceStatusBar';
 import { EvidenceHost } from '@/app/evidence/EvidenceHost';
 
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
-const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animation: Animation }> = {
+const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animation?: Animation }> = {
   '': { label: 'Dashboard', icon: Layout, animation: layoutAnimation },
   chat: { label: 'Assistant', icon: ChatCircleDots, animation: messageAnimation },
   insights: { label: 'Insights', icon: ChartLineUp, animation: trendingUpAnimation },
@@ -71,7 +71,8 @@ const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animatio
   settings: { label: 'Settings', icon: Gear, animation: settingsAnimation },
   billing: { label: 'Plan & Billing', icon: CreditCard, animation: creditCardAnimation },
   // In Build, and in the account menu: the connections are the user's own.
-  'mcp-apps': { label: 'MCP apps', icon: PlugsConnected, animation: shareAnimation },
+  // No animation of its own: Webhooks' share icon beside it would read as the same page.
+  'mcp-apps': { label: 'MCP apps', icon: PlugsConnected },
   // Reached from the export menus: large files prepared in the background (OCT-403).
   exports: { label: 'Exports', icon: FileCsv, animation: layoutAnimation },
 };
