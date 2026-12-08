@@ -35,6 +35,7 @@ import {
   rewardAttention,
   summarizeRewards,
 } from '../domain/insights';
+import { budgetAction } from '../domain/signals';
 import { isNoProgram, useIssuanceBudget } from '../hooks/useDashboardData';
 import { useDashboardLayout } from '../hooks/useDashboardLayout';
 import { BUSINESS_PARTS, sizing } from '../grid';
@@ -80,7 +81,7 @@ function BudgetCard() {
           <div className="text-xs opacity-60">left of {fmtNumber(data.capacity)}</div>
           {owner && (
             <Link className="link mt-auto w-fit text-xs" to={programSettingsPath(slug)}>
-              Request more budget
+              {budgetAction(data.topUpHeadroom).label}
             </Link>
           )}
         </>

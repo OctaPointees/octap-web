@@ -3,6 +3,7 @@ import type { ConsoleIssuanceBudgetReadResponse } from '@octap/internal-sdk';
 import type { ConsoleCredential } from '@octap/services';
 import { fmtNumber } from '@/utils/format';
 import { isActiveKey } from '@/app/api-keys/domain/keys';
+import { budgetAdvice } from './signals';
 import type { MemberRow } from '@/app/members/hooks/useMembers';
 import type { Reward } from '@/app/rewards/domain/draft';
 import { STAGES, stageOf, type Stage } from '@/app/rewards/domain/stage';
@@ -164,9 +165,7 @@ export function budgetAttention(
     id: 'budget',
     tone: critical ? 'error' : 'warning',
     title: `Points budget is over ${budget.warningThreshold}% used`,
-    detail: critical
-      ? 'Some points may soon be refused. An Owner can ask OctaP for a top-up.'
-      : 'Part of the budget is running low. An Owner can ask OctaP for a top-up.',
+    detail: budgetAdvice(critical, budget.topUpHeadroom),
   };
 }
 
