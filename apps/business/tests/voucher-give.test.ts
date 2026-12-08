@@ -42,14 +42,17 @@ describe('giveBlockedReason: only a voucher a member could get right now can be 
   it('says what to do for a voucher that is not live yet', () => {
     assert.match(
       giveBlockedReason(voucher({ status: 'DRAFT', publishStatus: null }), NOW)!,
-      /activate/i,
+      /not live/i,
     );
     assert.match(giveBlockedReason(voucher({ status: 'PAUSED' }), NOW)!, /resume/i);
     assert.match(
       giveBlockedReason(voucher({ startsAt: new Date(NOW + HOUR).toISOString() }), NOW)!,
-      /starts/i,
+      /not started/i,
     );
-    assert.match(giveBlockedReason(voucher({ publishStatus: 'PUBLISHING' }), NOW)!, /ledger/i);
+    assert.match(
+      giveBlockedReason(voucher({ publishStatus: 'PUBLISHING' }), NOW)!,
+      /not verified/i,
+    );
   });
   it('refuses once no stock is left, even before Core marks it sold out', () => {
     assert.match(giveBlockedReason(voucher({ status: 'DEPLETED' }), NOW)!, /stock/i);

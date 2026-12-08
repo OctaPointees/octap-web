@@ -90,12 +90,8 @@ function ExplorerLink({ id }: { id: LedgerId }) {
         <GlobeHemisphereWest size={22} weight="duotone" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-primary">
-          See the original record on the Sui blockchain
-        </span>
-        <span className="block text-xs opacity-70">
-          Opens Suiscan, a public site anyone can use to check it
-        </span>
+        <span className="block font-semibold text-primary">View on Sui explorer</span>
+        <span className="block text-xs opacity-70">Opens Suiscan, a public explorer</span>
       </span>
       <ArrowSquareOut
         size={18}
@@ -134,9 +130,9 @@ function Timeline({ steps }: { steps: EvidenceStep[] }) {
               </p>
               <p className="text-xs tabular-nums opacity-60">
                 {step.state === 'pending'
-                  ? 'Waiting for the ledger'
+                  ? 'Verifying…'
                   : step.state === 'failed'
-                    ? 'Not on the ledger'
+                    ? 'Not verified'
                     : step.at
                       ? formatWhen(step.at)
                       : 'At the start'}
@@ -150,7 +146,7 @@ function Timeline({ steps }: { steps: EvidenceStep[] }) {
   );
 }
 
-/** "Details": the ledger identifiers, short and copyable, each with its own explorer link. */
+/** "Details": the Sui identifiers, short and copyable, each with its own explorer link. */
 function Details({ ids }: { ids: LedgerId[] }) {
   const network = useLedgerNetwork();
   if (!ids.length) return null;
@@ -187,8 +183,8 @@ function Details({ ids }: { ids: LedgerId[] }) {
                     target="_blank"
                     rel="noreferrer noopener"
                     className="btn btn-ghost btn-xs btn-square min-w-0"
-                    aria-label={`${id.label}: see the original on the Sui blockchain, opens Suiscan`}
-                    title="See the original on the Sui blockchain (opens Suiscan)"
+                    aria-label={`${id.label}: view on Sui explorer, opens Suiscan`}
+                    title="View on Sui explorer (Suiscan)"
                   >
                     <ArrowSquareOut aria-hidden />
                   </a>
@@ -297,7 +293,7 @@ function Body({ evidence, actions }: { evidence: Evidence; actions?: ReactNode }
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </Section>
 
-      <Section title="What this proves">
+      <Section title="What this means">
         <Proves evidence={evidence} />
         <LedgerExplainer />
       </Section>
@@ -348,14 +344,14 @@ export function EvidencePanel({
       title={
         <span className="flex items-center gap-3">
           <Scales size={24} aria-hidden />
-          {evidence?.subject ?? 'Ledger evidence'}
+          {evidence?.subject ?? 'Proof'}
         </span>
       }
-      description="Evidence from the public ledger"
+      description="Proof"
     >
       {error ? (
         <div role="alert" className="flex flex-col items-start gap-3 py-5 text-sm">
-          <p className="text-error">Couldn&apos;t read the ledger record. {error.message}</p>
+          <p className="text-error">Couldn&apos;t verify just now. {error.message}</p>
           {onRetry && (
             <Button className="btn-sm" onClick={onRetry}>
               Try again
@@ -368,12 +364,10 @@ export function EvidencePanel({
           className="flex min-h-64 flex-col items-center justify-center gap-2 text-sm"
         >
           <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
-          <span className="opacity-70">Reading the ledger record</span>
+          <span className="opacity-70">Verifying…</span>
         </div>
       ) : evidence === null ? (
-        <p className="py-5 text-sm opacity-70">
-          Nothing about this goes to the public ledger, so there is no evidence to show.
-        </p>
+        <p className="py-5 text-sm opacity-70">Nothing to verify for this one.</p>
       ) : (
         <Body evidence={evidence} actions={actions} />
       )}

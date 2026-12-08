@@ -1,6 +1,5 @@
 import { useId, useRef, useState } from 'react';
 import { CheckCircle, Gift, MagnifyingGlass, WarningCircle, X } from 'phosphor-react';
-import { explorerUrl, useLedgerNetwork } from '@octap/shared/evidence';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
@@ -19,7 +18,7 @@ import { useGiveMemberSearch, useGivenCopy, useGiveVoucher } from '../hooks/useG
 /**
  * "Give to a member": the Owner picks one member and writes why, and OctaP issues them a free copy
  * under the API grant's rules. The reason stays with the copy, visible to the team, and never goes
- * on the ledger. After the give, the dialog follows the copy until the ledger records it.
+ * on chain. After the give, the dialog follows the copy until it is verified.
  */
 export function GiveDialog({
   reward,
@@ -135,7 +134,7 @@ export function GiveDialog({
               rows={3}
               aria-invalid={touched && !!reasonError}
               aria-describedby={`${reasonId}-hint`}
-              placeholder="Birthday treat, a thank-you for feedback…"
+              placeholder="Birthday treat"
               value={reason}
               disabled={give.isPending}
               onChange={(event) => change(() => setReason(event.target.value))}
@@ -259,7 +258,7 @@ function MemberPicker({
   );
 }
 
-/** The given copy, from issued to recorded on the ledger. */
+/** The given copy, until it is verified. */
 function GivenProgress({
   reward,
   given,
@@ -268,52 +267,31 @@ function GivenProgress({
   given: { serialCode: string; memberName: string };
 }) {
   const copy = useGivenCopy(reward.id, given.serialCode);
-  const network = useLedgerNetwork();
   const progress = giveProgress(copy.data);
-  const href =
-    copy.data?.claimDigest &&
-    explorerUrl(network, { label: 'Claimed', kind: 'transaction', id: copy.data.claimDigest });
-
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-sm">
-        <span className="font-medium">{given.memberName}</span> gets{' '}
-        <span className="font-mono text-xs">{given.serialCode}</span>.
+    <div className="flex flex-col gap-3 text-sm">
+      <p>
+        <span className="font-medium">{given.memberName}</span> ·{' '}
+        <span className="font-mono text-xs">{given.serialCode}</span>
       </p>
-      <ol className="flex flex-col gap-3 text-sm" aria-live="polite">
-        <li className="flex items-center gap-2">
-          <CheckCircle size={18} weight="fill" className="text-success" aria-hidden />
-          Copy reserved for them
-        </li>
-        <li className="flex items-center gap-2">
-          {progress === 'issuing' ? (
-            <>
-              <span className="loading loading-spinner loading-xs text-primary" aria-hidden />
-              Recording on Sui…
-            </>
-          ) : progress === 'recorded' ? (
-            <>
-              <CheckCircle size={18} weight="fill" className="text-success" aria-hidden />
-              Recorded on Sui
-              {href && (
-                <a href={href} target="_blank" rel="noreferrer" className="link text-xs">
-                  View ⛓
-                </a>
-              )}
-            </>
-          ) : (
-            <>
-              <WarningCircle size={18} weight="fill" className="text-error" aria-hidden />
-              The ledger did not record it, so the copy was cancelled.
-            </>
-          )}
-        </li>
-      </ol>
-      {progress === 'issuing' && (
-        <p className="text-xs opacity-60">
-          You can close this. The copy shows “Claiming…” in the list until the ledger has it.
-        </p>
-      )}
+      <p className="flex items-center gap-2" aria-live="polite">
+        {progress === 'issuing' ? (
+          <>
+            <span className="loading loading-spinner loading-xs text-primary" aria-hidden />
+            Verifying…
+          </>
+        ) : progress === 'recorded' ? (
+          <>
+            <CheckCircle size={18} weight="fill" className="text-success" aria-hidden />
+            Verified
+          </>
+        ) : (
+          <>
+            <WarningCircle size={18} weight="fill" className="text-error" aria-hidden />
+            Not verified. The copy was cancelled.
+          </>
+        )}
+      </p>
     </div>
   );
 }
