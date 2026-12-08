@@ -318,9 +318,9 @@ export function OrganizationSetup() {
                     )}
                   </dl>
                   <p className="mt-4 text-sm opacity-80">
-                    A System Admin must approve this request before you receive Business Owner
-                    access. Google login verifies your account email; it does not verify CCCD or
-                    company registration.
+                    A System Admin at OctaP must approve this request before you become its Owner.
+                    Google login verifies your account email; it does not verify CCCD or company
+                    registration.
                   </p>
                   <Actions>
                     <button

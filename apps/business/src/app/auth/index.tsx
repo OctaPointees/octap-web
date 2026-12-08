@@ -36,11 +36,11 @@ function AuthenticationBrandPanel() {
         <div className="size-14 rounded-box bg-primary p-2">
           <img src="/icons/logo_dark.png" className="w-full" alt="" />
         </div>
-        <span className="text-xl font-bold">OctaP Credit System</span>
+        <span className="text-xl font-bold">OctaP Console</span>
       </div>
       <div className="relative max-w-lg">
         <h1 className="text-4xl leading-tight font-bold">
-          Credit-as-a-Service for modern loyalty.
+          Loyalty points your customers can trust.
         </h1>
         <p className="mt-4 opacity-75">
           Launch secure, isolated loyalty programs backed by the Sui blockchain, with a Web2

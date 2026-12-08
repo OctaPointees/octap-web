@@ -81,7 +81,7 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
       status: request.status === 'PENDING' ? 'PENDING_REVIEW' : 'ARCHIVED',
       note:
         request.status === 'PENDING'
-          ? 'A System Admin is reviewing this request. You get Business Owner access once it is approved.'
+          ? 'A System Admin is reviewing this request. You become its Owner once it is approved.'
           : request.status === 'CANCELLED'
             ? 'This request was cancelled.'
             : request.reason

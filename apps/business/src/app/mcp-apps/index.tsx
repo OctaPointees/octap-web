@@ -11,6 +11,8 @@ import { useNow } from '@octap/shared/notifications';
 import { CopyButton } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
+import { DocsLink } from '@/components/shared/DocsLink';
+import { DOCS } from '@/components/layout/docs';
 import { fmtRelative } from '@/utils/format';
 import {
   accessLabel,
@@ -137,9 +139,12 @@ export default function McpAppsPage() {
             title="No apps connected"
             description="MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. Connect Claude Code with this command, then sign in when it asks:"
             action={
-              <div className="flex max-w-full items-center gap-2 rounded-field bg-base-200 px-3 py-2">
-                <code className="truncate font-mono text-xs">{CONNECT_COMMAND}</code>
-                <CopyButton value={CONNECT_COMMAND} />
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex max-w-full items-center gap-2 rounded-field bg-base-200 px-3 py-2">
+                  <code className="truncate font-mono text-xs">{CONNECT_COMMAND}</code>
+                  <CopyButton value={CONNECT_COMMAND} />
+                </div>
+                <DocsLink href={DOCS.mcp}>Connect an MCP app</DocsLink>
               </div>
             }
           />

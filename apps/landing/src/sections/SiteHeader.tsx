@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BUSINESS_URL } from '../config';
+import { BUSINESS_URL, DOCS_URL } from '../config';
 
 const links = [
   ['Features', '#features'],
@@ -35,6 +35,9 @@ export default function SiteHeader() {
               {label}
             </a>
           ))}
+          <a href={DOCS_URL} className="transition-colors hover:text-brand">
+            Docs
+          </a>
         </nav>
         <div className="flex items-center gap-4">
           <a
@@ -74,6 +77,12 @@ export default function SiteHeader() {
               {label}
             </a>
           ))}
+          <a
+            href={DOCS_URL}
+            className="rounded-field px-4 py-3 text-sm font-medium hover:bg-tint hover:text-brand"
+          >
+            Docs
+          </a>
           <a href={BUSINESS_URL} className="px-4 py-3 text-sm font-semibold text-brand">
             Sign in
           </a>

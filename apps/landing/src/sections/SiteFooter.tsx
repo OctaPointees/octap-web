@@ -1,3 +1,5 @@
+import { DOCS_URL } from '../config';
+
 export default function SiteFooter() {
   return (
     <footer
@@ -58,12 +60,12 @@ export default function SiteFooter() {
             <h4 className="font-head font-bold text-sm mb-3">Developers</h4>
             <ul className="space-y-2 text-sm text-muted">
               <li>
-                <a href="#developers" className="hover:text-purple">
+                <a href={DOCS_URL} className="hover:text-purple">
                   SDK docs
                 </a>
               </li>
               <li>
-                <a href="#developers" className="hover:text-purple">
+                <a href={`${DOCS_URL}/mcp/connect-an-mcp-host/`} className="hover:text-purple">
                   MCP server
                 </a>
               </li>
