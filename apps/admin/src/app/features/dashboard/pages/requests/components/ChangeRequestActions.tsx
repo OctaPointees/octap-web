@@ -205,10 +205,21 @@ function Choice({
   );
 }
 
-export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
+export function ChangeRequestActions({
+  request,
+  open,
+  onOpenChange,
+}: {
+  request: ChangeRequest;
+  /** Opens the dialog from outside, such as a `?id=` link; left out, the button alone opens it. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { api: client } = useAuth();
   const queryClient = useQueryClient();
-  const [isOpen, setIsOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const isOpen = open ?? localOpen;
+  const setIsOpen = (next: boolean) => (onOpenChange ? onOpenChange(next) : setLocalOpen(next));
   const [message, setMessage] = useState('');
   const [decision, setDecision] = useState<Decision | null>(null);
   const pending = request.status === 'PENDING';
