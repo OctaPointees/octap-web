@@ -31,7 +31,9 @@ export default function TermsPage() {
       <main className="mx-auto flex max-w-2xl flex-col gap-8 p-6 py-12">
         <header className="flex flex-col gap-2">
           <Link to="/" className="flex items-center gap-2 text-sm font-semibold">
-            <img src="/icons/logo_dark.png" className="size-6" alt="" />
+            <span className="size-7 rounded-field bg-primary p-1">
+              <img src="/icons/logo_dark.png" className="w-full" alt="" />
+            </span>
             OctaP Console
           </Link>
           <h1 className="text-3xl font-bold">OctaP Terms</h1>

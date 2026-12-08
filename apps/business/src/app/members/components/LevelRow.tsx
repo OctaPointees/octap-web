@@ -171,7 +171,7 @@ function ChangeDialog({
       title="Change level"
       description={
         automatic
-          ? 'A level you set stays. The rules leave this customer alone until you hand them back.'
+          ? 'A level you set stays. The rules leave this member alone until you hand them back.'
           : 'You choose who gets which level.'
       }
       footer={
@@ -258,7 +258,7 @@ function HistoryDialog({
       ) : history.isError ? (
         <ErrorState error={history.error} onRetry={() => void history.refetch()} />
       ) : items.length === 0 ? (
-        <p className="text-sm opacity-60">This customer's level has never changed.</p>
+        <p className="text-sm opacity-60">This member's level has never changed.</p>
       ) : (
         <>
           <ul className="divide-y divide-base-300">
