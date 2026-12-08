@@ -11,6 +11,7 @@ import {
   StepsList,
   TechnicalDetails,
 } from '../components/ReceiptParts';
+import { ReceiptFooter } from '../components/ReceiptFooter';
 import { ReceiptProblemView, ReceiptSkeleton } from '../components/ReceiptStates';
 import { formatWhen, transactionHeadline } from '../receipt-words';
 
@@ -52,6 +53,7 @@ function TransactionReceiptView({ receipt }: { receipt: TransactionReceipt }) {
       <DoubleCheck receipt={receipt} />
       <SomethingWrong shop={shop} summary={`${headline}, ${formatWhen(receipt.step.at)}`} />
       <TechnicalDetails receipt={receipt} />
+      <ReceiptFooter />
     </>
   );
 }

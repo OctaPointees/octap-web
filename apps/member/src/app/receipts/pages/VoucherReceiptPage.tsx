@@ -12,6 +12,7 @@ import {
   StepsList,
   TechnicalDetails,
 } from '../components/ReceiptParts';
+import { ReceiptFooter } from '../components/ReceiptFooter';
 import { ReceiptProblemView, ReceiptSkeleton } from '../components/ReceiptStates';
 import { benefitOf, formatDay, points, VOUCHER_STATUS } from '../receipt-words';
 
@@ -72,6 +73,7 @@ function VoucherReceiptView({ receipt, serial }: { receipt: VoucherReceipt; seri
         summary={`${voucher.title} from ${shop}, voucher no. ${serial.toUpperCase()}`}
       />
       <TechnicalDetails receipt={receipt} />
+      <ReceiptFooter />
     </>
   );
 }

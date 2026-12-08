@@ -200,6 +200,9 @@ export class ConsoleApi extends ApiGroup {
       | 'TRANSFER_OWNERSHIP'
       | 'UPDATE_EARN_RATE'
       | 'UPDATE_IDENTITY'
+      | 'UPDATE_NOTICE_PERIOD'
+      | 'UPDATE_POINT_EXPIRY'
+      | 'UPDATE_POINT_VALUE'
       | 'UPDATE_PROFILE';
   }): Promise<OctapResponse<OpenApi.ConsoleChangeRequestsListResponse>> {
     return this.request<OpenApi.ConsoleChangeRequestsListResponse>({
@@ -420,6 +423,15 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleLedgerProgramResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/program`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/program/rules. */
+  programRulesRead(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleLedgerProgramRulesReadResponse>> {
+    return this.request<OpenApi.ConsoleLedgerProgramRulesReadResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/program/rules`,
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/members/{memberId}/reconciliation. */

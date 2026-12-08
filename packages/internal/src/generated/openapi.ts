@@ -355,6 +355,9 @@ export interface ConsoleChangeRequestsListParams {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
+    | 'UPDATE_NOTICE_PERIOD'
+    | 'UPDATE_POINT_EXPIRY'
+    | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
 }
 
@@ -374,6 +377,7 @@ export interface ConsoleChangeRequestsProposeInput {
     pointValueVnd?: number;
     expiryMonths?: null | number;
     expiryDays?: number;
+    noticeDays?: number;
     totalBudget?: number;
     budgetCap?: number;
     expectedMonthlySales?: number;
@@ -401,6 +405,9 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
+    | 'UPDATE_NOTICE_PERIOD'
+    | 'UPDATE_POINT_EXPIRY'
+    | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
   reason: null | string;
@@ -578,6 +585,12 @@ export interface ConsoleIssuanceBudgetReadResponse {
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
   observedAt: string;
+}
+
+export interface ConsoleLedgerProgramRulesReadResponse {
+  current: ProgramRulesVersion;
+  upcoming: Array<ProgramRulesVersion>;
+  history: Array<ProgramRulesVersion>;
 }
 
 export interface ConsoleLedgerProgramResponse {
@@ -1626,6 +1639,12 @@ export interface CreditsGetOrganizationTransactionsResponse {
   nextCursor: null | string;
 }
 
+export interface CreditsGetProgramRulesResponse {
+  current: ProgramRulesVersion;
+  upcoming: Array<ProgramRulesVersion>;
+  history: Array<ProgramRulesVersion>;
+}
+
 export interface CreditsGetProgramResponse {
   programId: string;
   status: string;
@@ -1783,6 +1802,9 @@ export type GovernanceRequestType =
   | 'TRANSFER_OWNERSHIP'
   | 'UPDATE_EARN_RATE'
   | 'UPDATE_IDENTITY'
+  | 'UPDATE_NOTICE_PERIOD'
+  | 'UPDATE_POINT_EXPIRY'
+  | 'UPDATE_POINT_VALUE'
   | 'UPDATE_PROFILE';
 
 export interface HealthCheckResponse {
@@ -2162,6 +2184,9 @@ export type OrganizationEventType =
   | 'program.earn_rate.failed'
   | 'program.provision.failed'
   | 'program.provisioned'
+  | 'program.rules.changed'
+  | 'program.rules.failed'
+  | 'program.rules.scheduled'
   | 'voucher.activated'
   | 'voucher.archived'
   | 'voucher.created'
@@ -2264,6 +2289,9 @@ export interface PlatformChangeRequestsListResponse {
         | 'TRANSFER_OWNERSHIP'
         | 'UPDATE_EARN_RATE'
         | 'UPDATE_IDENTITY'
+        | 'UPDATE_NOTICE_PERIOD'
+        | 'UPDATE_POINT_EXPIRY'
+        | 'UPDATE_POINT_VALUE'
         | 'UPDATE_PROFILE';
       status: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
       payload: unknown;
@@ -2290,6 +2318,7 @@ export interface PlatformChangeRequestsProposeInput {
     pointValueVnd?: number;
     expiryMonths?: null | number;
     expiryDays?: number;
+    noticeDays?: number;
     totalBudget?: number;
     budgetCap?: number;
     expectedMonthlySales?: number;
@@ -2317,6 +2346,9 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
+    | 'UPDATE_NOTICE_PERIOD'
+    | 'UPDATE_POINT_EXPIRY'
+    | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
   reason: null | string;
@@ -2941,6 +2973,9 @@ export interface PlatformTestMessagesVerifyTestCodeInput {
 export interface PlatformTestMessagesVerifyTestCodeResponse {
   valid: boolean;
 }
+
+export type ProgramRuleChange =
+  'EARN_RATE' | 'NOTICE_PERIOD' | 'POINT_EXPIRY' | 'POINT_VALUE' | 'SET_UP';
 
 export type ProgramSignalCode =
   | 'BUDGET_LOW'
@@ -3584,6 +3619,9 @@ export interface ConsoleChangeRequest {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
+    | 'UPDATE_NOTICE_PERIOD'
+    | 'UPDATE_POINT_EXPIRY'
+    | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   status: GovernanceRequestStatus;
   payload: unknown;
@@ -3978,6 +4016,7 @@ export interface MemberPortalProgram {
   expiring: Array<MemberPortalExpiring>;
   sharesPhone: boolean;
   lastActivityAt: string;
+  chain: ReceiptChain;
 }
 
 export interface MemberPortalShop {
@@ -4190,6 +4229,7 @@ export interface ProgramTerms {
     vnd: number;
     effectiveAt: string;
   } | null;
+  noticeDays: number;
   expiryMonths: null | number;
   expiryDays: null | number;
   initialBudget: number;
@@ -4224,6 +4264,19 @@ export interface ProgramFlagReasons {
   BUDGET_UNDER_A_WEEK?: string;
   BUDGET_OVER_3_MONTHS?: string;
   BUDGET_CAP_OVER_24_MONTHS?: string;
+}
+
+export interface ProgramRulesVersion {
+  version: number;
+  change: ProgramRuleChange;
+  earnBps: number;
+  pointValueVnd: number;
+  expiryMonths: null | number;
+  expiryDays: null | number;
+  noticeDays: number;
+  announcedAt: string;
+  effectiveAt: string;
+  favourable: boolean;
 }
 
 export interface ReceiptChain {

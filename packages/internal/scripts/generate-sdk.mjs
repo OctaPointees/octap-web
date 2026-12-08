@@ -128,6 +128,11 @@ const groupRules = [
   // Public receipts (`/v1/public/receipts/*`): no sign-in and no credentials, so the member app
   // fetches them itself rather than through this client, which sends the console session.
   [/^PublicReceipts/, null],
+  // The member portal (`/v1/me`, `/v1/identity/portal/*`): the member app sends the customer's own
+  // portal session, never the console session, so it fetches them itself.
+  [/^MemberPortal/, null],
+  // OctaP's signing frame (`/v1/identity/signer/*`): only Core's own frame page calls it.
+  [/^Signer/, null],
   // Membership levels for a merchant's server (API key) and for a customer's own browser.
   [/^(My)?Membership/, null],
   [/^Health/, 'health'],
