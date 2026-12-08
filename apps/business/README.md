@@ -86,9 +86,9 @@ Core. Live analytics, points, campaigns and full governance remain separate work
 
 ## System Admin
 
-The System Admin app is separate at http://localhost:5000/admin. Configure
-`VITE_ADMIN_PORTAL_URL` for its link. System Admin accounts still need explicit tenant
-membership to open a business dashboard.
+The System Admin app is separate (http://localhost:5000 locally, admin.octap.biz on
+staging). The business dashboard doesn't link to it. System Admin accounts still need explicit
+tenant membership to open a business dashboard.
 
 ## Validation
 

@@ -1,5 +1,4 @@
 import { useMatch } from 'react-router';
-import { useAuth } from '@octap/shared/authentication';
 import {
   Activity,
   ArrowsLeftRight,
@@ -38,7 +37,6 @@ import userCheckAnimation from 'react-useanimations/lib/userCheck';
 import usersAnimation from 'react-useanimations/lib/users';
 import PortalLayout from '@/components/layout/PortalLayout';
 import type { NavOption } from '@/components/layout/SidePanel';
-import { platformAdminLinks } from '@/components/layout/nav';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath, type OrganizationPage } from '@/app/organization/utils';
 import { useRewardsNeedingMe } from '@/app/rewards/hooks/useRewards';
@@ -85,7 +83,6 @@ const noSearch = () => ({ data: [], isFetching: false });
  * (Run program, Build, Organization); a Developer just doesn't see the Owner-only pages.
  */
 export default function WorkspaceLayout() {
-  const { identity } = useAuth();
   const { slug, membership, owner } = useOrganization();
   // The assistant's page, with or without a chat open.
   const chat = useMatch('/organizations/:slug/chat/:chatId?');
@@ -111,7 +108,7 @@ export default function WorkspaceLayout() {
     <AssistantProvider>
       <PortalLayout
         subtitle={membership.name}
-        nav={[...nav, ...platformAdminLinks(identity)]}
+        nav={nav}
         useSearch={noSearch}
         searchPlaceholder="Search pages…"
         immersive={!!chat}

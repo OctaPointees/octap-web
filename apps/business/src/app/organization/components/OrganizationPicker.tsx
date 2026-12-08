@@ -94,7 +94,7 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
 }
 
 /** The organization list: every organization you belong to or asked to create. */
-export function OrganizationPicker({ adminPortalUrl }: { adminPortalUrl?: string }) {
+export function OrganizationPicker() {
   const { identity } = useAuth();
   const navigate = useNavigate();
   const requests = useOrganizationRequests();
@@ -102,7 +102,6 @@ export function OrganizationPicker({ adminPortalUrl }: { adminPortalUrl?: string
   const list = entries(identity, requests.data);
   const active = list.filter((entry) => entry.status === 'ACTIVE').length;
   const pending = list.filter((entry) => entry.status === 'PENDING_REVIEW').length;
-  const isAdmin = identity.user.systemRole === 'SYSTEM_ADMIN';
 
   return (
     <div className="mx-auto flex w-full max-w-(--size-article) flex-col gap-6 pt-4">
@@ -117,11 +116,6 @@ export function OrganizationPicker({ adminPortalUrl }: { adminPortalUrl?: string
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {isAdmin && adminPortalUrl && (
-            <a className="btn btn-ghost btn-sm" href={adminPortalUrl}>
-              Platform administration
-            </a>
-          )}
           <Link className="btn btn-primary btn-sm" to="/onboarding">
             New organization
           </Link>
