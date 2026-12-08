@@ -59,6 +59,7 @@ function SystemIndicator() {
   const now = useNow();
   const { title, detail } = SYSTEM_STATES[state];
   const checks = report?.checks;
+  // The database and the cache are one thing to a merchant: OctaP's own services.
   const servicesUp = checks?.database.status === 'up' && checks.redis.status === 'up';
 
   return (
@@ -91,11 +92,6 @@ function SystemIndicator() {
                   label="Blockchain"
                   up={checks.sui.status === 'up'}
                   latency={checks.sui.latencyMs}
-                />
-                <ServiceRow
-                  label="Redis"
-                  up={checks.redis.status === 'up'}
-                  latency={checks.redis.latencyMs}
                 />
               </dl>
             )}

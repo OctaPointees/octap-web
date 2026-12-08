@@ -74,6 +74,12 @@ describe('what the assistant is told and offers', () => {
     assert.equal(openPage('toString', null), undefined);
   });
 
+  it('helps a Developer on the request log and before the first earn (D-18)', () => {
+    assert.ok(startersFor('request-log', false).includes('Why did this call fail?'));
+    assert.ok(startersFor('request-log', true).includes('Why did this call fail?'));
+    assert.ok(startersFor(null, false).includes('How do I send my first earn?'));
+  });
+
   it('starts from business questions, for the page or else the role', () => {
     assert.notDeepEqual(startersFor(null, true), startersFor(null, false));
     assert.deepEqual(startersFor('dashboard', true), startersFor(null, true));

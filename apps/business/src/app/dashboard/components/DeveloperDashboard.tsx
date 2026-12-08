@@ -1,4 +1,11 @@
-import { CheckCircle, Clock, Key, PencilSimpleLine, ShareNetwork } from 'phosphor-react';
+import {
+  CheckCircle,
+  Clock,
+  Key,
+  PencilSimpleLine,
+  ShareNetwork,
+  WarningCircle,
+} from 'phosphor-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Card, ErrorState, PageHeader, StatCard, StatusBadge } from '@/components/shared/Display';
@@ -31,6 +38,10 @@ import { AttentionCard } from './AttentionCard';
 import { SetupChecklist } from './SetupChecklist';
 import { Step, type StepState } from './SetupStep';
 import { Loader } from '@/components/shared/Loader';
+import { NO_REQUEST_FILTERS, useRequestLogSummary } from '@octap/shared/request-log';
+import { periodOf } from '@/app/request-log/domain/requestLog';
+import { useRequestLogSource } from '@/app/request-log/hooks/useRequestLogSource';
+import { failedCalls, firstEarnState } from '../domain/signals';
 
 /** Whether the integration is set up, how keys are used, and how webhooks are delivering. */
 export function DeveloperDashboard() {
@@ -39,6 +50,18 @@ export function DeveloperDashboard() {
   const budget = useIssuanceBudget();
   const { endpoints, deliveries } = useWebhookHealth();
   const origins = useSignInOrigins();
+  // Fixed when the dashboard opens, so the reads keep one cache key while it stays open.
+  const [windows] = useState(() => ({ month: periodOf('30d'), day: periodOf('24h') }));
+  const logSource = useRequestLogSource();
+  const monthOfCalls = useRequestLogSummary(logSource, {
+    period: windows.month,
+    filters: NO_REQUEST_FILTERS,
+  });
+  const dayOfCalls = useRequestLogSummary(logSource, {
+    period: windows.day,
+    filters: NO_REQUEST_FILTERS,
+  });
+  const failedToday = failedCalls(dayOfCalls.data?.totals);
   const rewards = useRewards();
   const { identity } = useAuth();
   const attention = collectAttention(
@@ -59,7 +82,8 @@ export function DeveloperDashboard() {
   const originsPath = `${organizationPath(slug, 'settings')}#sign-in-origins`;
   const loadingValue = <Loader size="sm" />;
   // Hold the checklist until its answers are in, so no step briefly reads as not done.
-  const checking = keys.isPending || budget.isPending || endpoints.isPending;
+  const checking =
+    keys.isPending || budget.isPending || endpoints.isPending || monthOfCalls.isPending;
 
   const budgetState: StepState = budget.data
     ? budget.data.remaining > 0
@@ -80,9 +104,9 @@ export function DeveloperDashboard() {
       ),
     },
     {
-      state: !keySummary ? 'unknown' : keySummary.latest ? 'done' : 'todo',
-      title: 'Make your first API call',
-      detail: 'This completes as soon as OctaP sees a key being used.',
+      state: firstEarnState(monthOfCalls.data),
+      title: 'Send your first earn',
+      detail: 'This completes once your server earns points through OctaP, in the last 30 days.',
       action: <DocsLink href={DOCS.quickstart}>Backend quickstart</DocsLink>,
     },
     {
@@ -127,7 +151,7 @@ export function DeveloperDashboard() {
       title: 'Key figures',
       ...sizing(DEVELOPER_PARTS.stats),
       node: (
-        <div className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
+        <div className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-5">
           <StatCard
             label="Active API keys"
             icon={Key}
@@ -151,6 +175,24 @@ export function DeveloperDashboard() {
             icon={PencilSimpleLine}
             value={keySummary ? fmtNumber(keySummary.write) : loadingValue}
             hint="Keep these on your server"
+          />
+          <StatCard
+            label="Failed calls (24h)"
+            icon={WarningCircle}
+            value={
+              dayOfCalls.isPending
+                ? loadingValue
+                : failedToday === null
+                  ? 'No data'
+                  : fmtNumber(failedToday)
+            }
+            hint={
+              dayOfCalls.data && (
+                <Link className="link" to={organizationPath(slug, 'request-log')}>
+                  Of {fmtNumber(dayOfCalls.data.totals.requests)} calls · Open request log
+                </Link>
+              )
+            }
           />
           <StatCard
             label="Webhook delivery"
