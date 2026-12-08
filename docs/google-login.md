@@ -18,8 +18,7 @@ No Cognito, Enoki, wallet, password login, or custom Redis session is involved.
    their default development ports. Add your actual origin if using another host/port.
    This GIS button flow does not use a redirect callback URI.
 4. Run `npm run dev:business` or `npm run dev:admin`. The existing System Admin
-   dashboard is at `http://localhost:5000/admin`. For the Business portal's Platform
-   administration link, configure `VITE_ADMIN_PORTAL_URL` for your deployment.
+   dashboard is at `http://localhost:5000`. The Business portal doesn't link to it.
    Both app origins must be authorized in the Google OAuth client.
 
 Production should reverse-proxy `/v1/console` and `/v1/platform` to Core. Alternatively set

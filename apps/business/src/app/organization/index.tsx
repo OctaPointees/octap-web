@@ -1,7 +1,5 @@
 import { Buildings, PlusCircle } from 'phosphor-react';
-import { useAuth } from '@octap/shared/authentication';
 import PortalLayout from '@/components/layout/PortalLayout';
-import { platformAdminLinks } from '@/components/layout/nav';
 import { StatusBar } from '@/app/status/components/StatusBar';
 
 const noSearch = () => ({ data: [], isFetching: false });
@@ -11,11 +9,9 @@ const noSearch = () => ({ data: [], isFetching: false });
  * any one organization, so they have no sidebar.
  */
 export default function OrganizationLayout() {
-  const { identity } = useAuth();
   const nav = [
     { label: 'Organizations', path: '/organizations', icon: Buildings },
     { label: 'Organization onboarding', path: '/onboarding', icon: PlusCircle },
-    ...platformAdminLinks(identity),
   ];
   return (
     <PortalLayout
