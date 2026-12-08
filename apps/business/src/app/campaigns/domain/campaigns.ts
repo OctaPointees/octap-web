@@ -109,6 +109,25 @@ export function figuresWindow(now: number) {
 }
 
 /**
+ * The Transactions link behind a campaign's boosted earns: the confirmed earns it boosted, as the
+ * figure counts them. A campaign that started before the figures' 12 months keeps to them, so the
+ * list holds the same earns as the number.
+ */
+export function boostedEarnsLink(
+  campaign: Pick<Campaign, 'id' | 'startsAt'>,
+  from: string,
+  to: string,
+) {
+  const partial = Date.parse(campaign.startsAt) < Date.parse(from);
+  return {
+    campaign: campaign.id,
+    type: 'earn' as const,
+    status: 'confirmed' as const,
+    ...(partial && { from: from.slice(0, 10), to: to.slice(0, 10) }),
+  };
+}
+
+/**
  * What a campaign did, for its row in the list: the earns it boosted and the points they gave, if
  * it boosts, and its vouchers claimed and used. Core counts only within `from`, so a campaign that
  * started before then says so.

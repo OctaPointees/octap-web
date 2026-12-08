@@ -14,8 +14,8 @@ export function HistoryLink({
   compact,
   className,
 }: {
-  /** The target type Core records: `voucher`, `member`, `api_key` or `webhook_endpoint`. */
-  targetType: 'voucher' | 'member' | 'api_key' | 'webhook_endpoint';
+  /** The target type Core records: `voucher`, `member`, `api_key`, `webhook_endpoint` or `campaign`. */
+  targetType: 'voucher' | 'member' | 'api_key' | 'webhook_endpoint' | 'campaign';
   targetId: string;
   /** An icon only, for a table row; `label` names the item for screen readers. */
   compact?: { label: string };

@@ -1,7 +1,7 @@
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
 import type { ConsoleLedgerTransactionsResponse } from '@octap/internal-sdk';
 import { unwrap, useAuth } from '@octap/shared/authentication';
-import { rangeBounds, type TransactionFilters } from '../domain/transactions';
+import { transactionQuery, type TransactionFilters } from '../domain/transactions';
 import { memberKeys } from '@/app/members/hooks/useMembers';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { maskPhone } from '@octap/shared/utils';
@@ -34,10 +34,7 @@ export function useTransactions(filters: TransactionFilters, cursor: string) {
         organizationId,
         limit: String(PAGE_SIZE),
         cursor: cursor || undefined,
-        type: filters.type || undefined,
-        status: filters.status || undefined,
-        memberId: filters.memberId || undefined,
-        ...rangeBounds(filters.range),
+        ...transactionQuery(filters),
       };
       return unwrap(
         filters.sandbox

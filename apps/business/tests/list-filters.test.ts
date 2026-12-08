@@ -6,6 +6,7 @@ import {
   rangeBounds,
   readTransactionFilters,
   transactionParams,
+  transactionQuery,
 } from '../src/app/transactions/domain/transactions.ts';
 import {
   NO_REQUEST_FILTERS,
@@ -23,6 +24,7 @@ describe('transaction filters in the URL', () => {
       status: 'FAILED',
       type: 'EARN',
       range: { preset: 'all' },
+      campaignId: '',
       sandbox: false,
     });
   });
@@ -42,7 +44,17 @@ describe('transaction filters in the URL', () => {
   it('writes lower case and leaves out what does not narrow', () => {
     assert.deepEqual(
       transactionParams({ ...NO_TRANSACTION_FILTERS, status: 'FAILED', range: { preset: '30d' } }),
-      { member: '', type: '', status: 'failed', range: '30d', day: '', from: '', to: '', env: '' },
+      {
+        member: '',
+        campaign: '',
+        type: '',
+        status: 'failed',
+        range: '30d',
+        day: '',
+        from: '',
+        to: '',
+        env: '',
+      },
     );
     assert.equal(transactionParams({ ...NO_TRANSACTION_FILTERS }).range, '');
   });
@@ -93,6 +105,43 @@ describe('transaction filters in the URL', () => {
   it('knows when the list is narrowed', () => {
     assert.equal(hasTransactionFilters(NO_TRANSACTION_FILTERS), false);
     assert.equal(hasTransactionFilters({ ...NO_TRANSACTION_FILTERS, memberId: member }), true);
+  });
+});
+
+describe("one campaign's transactions (W-7)", () => {
+  const campaign = 'c9c90000-0000-4000-8000-000000000009';
+
+  it('reads ?campaign= as a campaign ID, and drops anything else', () => {
+    assert.equal(readTransactionFilters({ campaign }).campaignId, campaign);
+    assert.equal(readTransactionFilters({ campaign: 'tet-2027' }).campaignId, '');
+    assert.equal(
+      transactionParams({ ...NO_TRANSACTION_FILTERS, campaignId: campaign }).campaign,
+      campaign,
+    );
+    assert.equal(hasTransactionFilters({ ...NO_TRANSACTION_FILTERS, campaignId: campaign }), true);
+  });
+
+  it('asks Core for the earns the campaign boosted, in the live history', () => {
+    const query = transactionQuery({
+      ...NO_TRANSACTION_FILTERS,
+      campaignId: campaign,
+      type: 'EARN',
+    });
+    assert.equal(query.campaignId, campaign);
+    assert.equal(query.type, 'EARN');
+  });
+
+  it('never sends a campaign to the sandbox, which keeps none and refuses the field', () => {
+    const query = transactionQuery({
+      ...NO_TRANSACTION_FILTERS,
+      campaignId: campaign,
+      sandbox: true,
+    });
+    assert.equal('campaignId' in query, false);
+  });
+
+  it('leaves out what does not narrow', () => {
+    assert.deepEqual(Object.keys(transactionQuery(NO_TRANSACTION_FILTERS)), []);
   });
 });
 

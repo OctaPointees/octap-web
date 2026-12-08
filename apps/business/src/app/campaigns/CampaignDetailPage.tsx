@@ -5,7 +5,8 @@ import type { VoucherBatchActionResult, VoucherSeen } from '@octap/internal-sdk'
 import { Button, ConfirmDialog, notify } from '@octap/shared/components';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { campaignVouchersPath, organizationPath } from '@/app/organization/utils';
+import { campaignVouchersPath, organizationPath, transactionsPath } from '@/app/organization/utils';
+import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { RewardPanel, type RewardPanelMode } from '@/app/rewards/components/RewardPanel';
 import { ImportDialog } from '@/app/rewards/components/ImportDialog';
 import { batchActions, describeOutcome, seenOf } from '@/app/rewards/domain/batches';
@@ -20,6 +21,7 @@ import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { CampaignBadge } from './components/CampaignParts';
 import {
+  boostedEarnsLink,
   campaignMessage,
   campaignView,
   describeBoost,
@@ -27,10 +29,12 @@ import {
   takesVouchers,
   TRANSITIONS,
   transitionsFor,
+  type Campaign,
   type CampaignTransition,
 } from './domain/campaigns';
 import {
   useCampaign,
+  useCampaignFigures,
   useCampaignTransition,
   useCampaignVoucherAction,
   type CampaignVoucherAction,
@@ -53,6 +57,62 @@ const TRANSITION_NOTES: Record<CampaignTransition, string> = {
  * One campaign (OCT-350): its window and boost, the Owner's transitions, its vouchers with the
  * batch actions for all of them at once, and its ID for the merchant's developers.
  */
+/**
+ * What the campaign did (W-7), as the Campaigns list counts it: the earns it boosted and their
+ * points, which open those earns on Transactions, and its vouchers claimed and used, listed below.
+ */
+function CampaignResults({
+  campaign,
+}: {
+  campaign: Pick<Campaign, 'id' | 'startsAt' | 'multiplierBps'>;
+}) {
+  const { slug } = useOrganization();
+  const figures = useCampaignFigures();
+  const row = figures.data?.items.find((item) => item.campaignId === campaign.id);
+  if (!figures.data || !row) return null;
+  const partial = Date.parse(campaign.startsAt) < Date.parse(figures.data.from);
+  const earns = transactionsPath(
+    slug,
+    boostedEarnsLink(campaign, figures.data.from, figures.data.to),
+  );
+  const figure = (label: string, value: number, to?: string) => (
+    <div>
+      <p className="text-sm opacity-60">{label}</p>
+      <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">
+        {to ? (
+          <Link
+            to={to}
+            className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
+          >
+            {fmtNumber(value)}
+          </Link>
+        ) : (
+          fmtNumber(value)
+        )}
+      </p>
+    </div>
+  );
+  return (
+    <section
+      aria-label="Results"
+      className="mb-4 grid gap-4 rounded-box border border-base-300 bg-base-100 p-5 sm:grid-cols-4"
+    >
+      {campaign.multiplierBps !== null && (
+        <>
+          {figure('Boosted earns', row.boostedEarns, earns)}
+          {figure('Points from them', row.boostedPoints, earns)}
+        </>
+      )}
+      {figure('Vouchers claimed', row.vouchersClaimed)}
+      {figure('Vouchers used', row.vouchersRedeemed)}
+      <p className="text-xs opacity-60 sm:col-span-4">
+        Confirmed activity{partial ? ' in the last 12 months' : ' since the campaign started'}.
+        {campaign.multiplierBps !== null && ' Boosted earns open on Transactions.'}
+      </p>
+    </section>
+  );
+}
+
 export default function CampaignDetailPage() {
   const { campaignId = '' } = useParams();
   const navigate = useNavigate();
@@ -143,6 +203,7 @@ export default function CampaignDetailPage() {
         description={campaign.description ?? describeWindow(campaign)}
         actions={
           <>
+            <HistoryLink targetType="campaign" targetId={campaign.id} />
             {transitions.map((name) => (
               <Button
                 key={name}
@@ -190,6 +251,8 @@ export default function CampaignDetailPage() {
           )}
         </div>
       </section>
+
+      {view !== 'DRAFT' && view !== 'EXPIRED' && <CampaignResults campaign={campaign} />}
 
       {view === 'EXPIRED' && (
         <p role="note" className="alert alert-soft mb-4 text-sm">

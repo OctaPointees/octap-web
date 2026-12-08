@@ -7,6 +7,7 @@ import {
   describeBoost,
   describeFigures,
   figuresWindow,
+  boostedEarnsLink,
   takesVouchers,
   transitionsFor,
 } from '../src/app/campaigns/domain/campaigns.ts';
@@ -92,6 +93,35 @@ describe('campaigns (OCT-350)', () => {
     assert.equal(
       describeFigures({ multiplierBps: null, startsAt: '2025-01-01T00:00:00.000Z' }, figures, from),
       '12 vouchers claimed, 7 used in the last 12 months',
+    );
+  });
+});
+
+describe('a campaign’s results open the earns they count (W-7)', () => {
+  const id = 'c9c90000-0000-4000-8000-000000000009';
+  const figures = figuresWindow(now);
+
+  it('opens the confirmed earns the campaign boosted, like the figure counts them', () => {
+    assert.deepEqual(
+      boostedEarnsLink({ id, startsAt: '2026-11-27T00:00:00.000Z' }, figures.from, figures.to),
+      {
+        campaign: id,
+        type: 'earn',
+        status: 'confirmed',
+      },
+    );
+  });
+
+  it('keeps to the figures’ 12 months when the campaign started before them', () => {
+    assert.deepEqual(
+      boostedEarnsLink({ id, startsAt: '2025-06-01T00:00:00.000Z' }, figures.from, figures.to),
+      {
+        campaign: id,
+        type: 'earn',
+        status: 'confirmed',
+        from: figures.from.slice(0, 10),
+        to: figures.to.slice(0, 10),
+      },
     );
   });
 });

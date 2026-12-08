@@ -60,6 +60,8 @@ export interface TransactionsLink {
   to?: string;
   /** The sandbox history instead of the live one. */
   env?: 'sandbox';
+  /** The earns one campaign boosted. */
+  campaign?: string;
 }
 
 export const transactionsPath = (slug: string, filters: TransactionsLink = {}) =>
