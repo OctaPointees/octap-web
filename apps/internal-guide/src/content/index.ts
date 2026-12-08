@@ -1,5 +1,6 @@
 import buildWithClaude from './developers/build-with-claude-and-mcp.md?raw';
 import connectToStagingDatabase from './team/connect-to-the-staging-database.md?raw';
+import runConsoleAppLocally from './team/run-a-console-app-locally.md?raw';
 
 export interface GuidePage {
   /** The page's address: `#/<category>/<slug>`. */
@@ -48,6 +49,13 @@ export const CATEGORIES: GuideCategory[] = [
         summary:
           'Open the staging Postgres in DBeaver or pgAdmin from your laptop through an SSM tunnel: no public address, no open port, no SSH key.',
         body: connectToStagingDatabase,
+      },
+      {
+        slug: 'run-a-console-app-locally',
+        title: 'Run a console app locally: CORS and staying signed in',
+        summary:
+          "Why a local app's cookie calls to api.octap.biz fail with a CORS error, and how to run it through a proxy or a local Core so a reload keeps you signed in.",
+        body: runConsoleAppLocally,
       },
     ],
   },
