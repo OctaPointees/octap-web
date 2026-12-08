@@ -466,7 +466,14 @@ function PhoneRow({ member }: { member: Member }) {
           )}
         </>
       ) : (
-        <span className="opacity-50">None yet</span>
+        // Core sends a number only with the member's consent (OCT-280), and doesn't say whether one
+        // was withheld: "not shared" is true either way, without telling a business more.
+        <span
+          className="opacity-50"
+          title="The member hasn't shared a phone number with your business."
+        >
+          Not shared with you
+        </span>
       )}
     </Row>
   );
@@ -529,7 +536,8 @@ function BalanceHistory({ member }: { member: Member }) {
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs opacity-60">
           {history.data?.truncated &&
-            `Drawn from the latest ${fmtNumber(HISTORY_LIMIT)} transactions.`}
+            `Drawn from the latest ${fmtNumber(HISTORY_LIMIT)} transactions. `}
+          Reversals are made by your system, through the API.
         </p>
         <Link className="btn btn-ghost btn-sm" to={transactionsPath(slug, { member: member.id })}>
           Show more
