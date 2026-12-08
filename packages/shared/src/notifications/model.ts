@@ -93,7 +93,13 @@ export function visibleNotifications<T extends Pick<Notification, 'type' | 'data
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
 const number = (value: unknown) => (typeof value === 'number' ? value : 0);
-const vnd = (value: number) => `${new Intl.NumberFormat('en-US').format(value)} VND`;
+/** Money in ₫ reads the console's way everywhere: `1.470.000 ₫`. */
+const vndFormat = new Intl.NumberFormat('vi-VN', {
+  style: 'currency',
+  currency: 'VND',
+  maximumFractionDigits: 0,
+});
+const vnd = (value: number) => vndFormat.format(value);
 const points = (value: number) => new Intl.NumberFormat('en-US').format(value);
 const quoted = (value: unknown) => `"${text(value) || 'A voucher'}"`;
 const withReason = (lead: string, reason: unknown) =>
