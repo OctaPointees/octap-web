@@ -60,7 +60,7 @@ describe('detailOf', () => {
       [
         'license.payment_needs_attention',
         { reason: 'UNDERPAID', expectedVnd: 500000, receivedVnd: 200000 },
-        'Received 200,000 VND of 500,000 VND.',
+        'Received 200.000 ₫ of 500.000 ₫.',
       ],
       [
         'organization.change_request.decided',
@@ -181,7 +181,7 @@ describe('titleOf', () => {
       [
         'license.payment_needs_attention',
         { paymentCode: 'OCT123', reason: 'UNDERPAID', expectedVnd: 500000, receivedVnd: 200000 },
-        'Transfer for OCT123 is 300,000 VND short',
+        'Transfer for OCT123 is 300.000 ₫ short',
       ],
       [
         'license.payment_needs_attention',
@@ -356,7 +356,7 @@ describe('openItemTitle', () => {
         receivedVnd: 400_000,
         orderExpiresAt: '2026-12-08T10:00:00Z',
       }),
-      'Transfer for OCT9 is 600,000 VND short',
+      'Transfer for OCT9 is 600.000 ₫ short',
     );
     assert.equal(
       openItemTitle({ ...base, kind: 'changeRequest', requestType: 'PROVISION_PROGRAM' }),
@@ -372,7 +372,7 @@ describe('openItemTitle', () => {
         amountVnd: 250_000,
         owedRefundVnd: 0,
       }),
-      'Transfer of 250,000 VND matches no order: NO_CODE',
+      'Transfer of 250.000 ₫ matches no order: NO_CODE',
     );
   });
 });
