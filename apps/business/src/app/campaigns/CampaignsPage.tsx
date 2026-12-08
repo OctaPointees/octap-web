@@ -1,7 +1,12 @@
 import { useState } from 'react';
-import { Megaphone, Plus } from 'phosphor-react';
+import { Megaphone, Plus, Sparkle } from 'phosphor-react';
 import { Link, useNavigate } from 'react-router';
 import { Button } from '@octap/shared/components';
+import { CAMPAIGN_SUGGESTION } from '@/app/assistant/domain/starters';
+import { openPage } from '@/app/assistant/domain/openPage';
+import { useAssistant } from '@/app/assistant/hooks/useAssistant';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { chatPath } from '@/app/organization/utils';
 import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
@@ -30,6 +35,13 @@ export default function CampaignsPage() {
   const now = useNow(30_000);
   const [filter, setFilter] = useState<Filter>('all');
   const [creating, setCreating] = useState(false);
+  const { slug } = useOrganization();
+  const { send } = useAssistant();
+  // A new chat on the assistant's page, where there is room for the suggestion and its draft (W-9).
+  const suggest = () => {
+    const chatId = send(null, CAMPAIGN_SUGGESTION, { page: openPage('campaigns', null) });
+    if (chatId) navigate(chatPath(slug, chatId));
+  };
   // Archived ones are only fetched once someone asks for them.
   const list = useCampaigns(filter === 'ARCHIVED');
   // Expired drafts sit with the drafts: they can only be archived now.
@@ -56,9 +68,14 @@ export default function CampaignsPage() {
         title="Campaigns"
         description="Time-boxed promotions: boost the points members earn, group vouchers, or both."
         actions={
-          <Button className="btn-primary btn-sm" onClick={() => setCreating(true)}>
-            <Plus size={16} className="mr-1.5" /> New campaign
-          </Button>
+          <>
+            <Button className="btn-ghost btn-sm" onClick={suggest}>
+              <Sparkle size={16} className="mr-1.5" aria-hidden /> Suggest with Assistant
+            </Button>
+            <Button className="btn-primary btn-sm" onClick={() => setCreating(true)}>
+              <Plus size={16} className="mr-1.5" /> New campaign
+            </Button>
+          </>
         }
       />
       {/* Scrolls sideways on a phone rather than wrapping, so the indicator stays on one row. */}
