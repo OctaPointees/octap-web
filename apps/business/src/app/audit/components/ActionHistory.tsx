@@ -66,6 +66,13 @@ function useItemName({ type, id }: AuditLogEntry['target']): string | null | und
 function AuditItem({ target }: { target: AuditLogEntry['target'] }) {
   const name = useItemName(target);
   const label = TARGET_TYPE_LABELS[target.type] ?? target.type;
+  // The organization is the one this log belongs to: its ID says nothing more.
+  if (target.type === 'organization')
+    return (
+      <EntityLink entity={target} className="block truncate text-xs">
+        Organization settings
+      </EntityLink>
+    );
   return (
     <EntityLink entity={target} className="block truncate text-xs">
       {name ? (
