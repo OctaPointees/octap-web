@@ -52,7 +52,7 @@ describe('nextExpiry', () => {
 describe('labels', () => {
   it('names the role and what a connection may do', () => {
     assert.equal(roleLabel('BUSINESS_OWNER'), 'Owner');
-    assert.equal(roleLabel('BUSINESS_DEVELOPER'), 'Business Developer');
+    assert.equal(roleLabel('BUSINESS_DEVELOPER'), 'Developer');
     assert.equal(accessLabel({ canMakeChanges: true }), 'Can make changes');
     assert.equal(accessLabel({ canMakeChanges: false }), 'Read only');
   });

@@ -6,6 +6,8 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { DeliveryList } from './components/DeliveryList';
+import { DocsLink } from '@/components/shared/DocsLink';
+import { DOCS } from '@/components/layout/docs';
 import { WEBHOOK_AUTO_DISABLE_AFTER_HOURS } from '@octap/contracts';
 import {
   AddEndpointDialog,
@@ -104,17 +106,20 @@ export default function WebhooksPage() {
         title="Webhooks"
         description="Where OctaP sends events about your points and vouchers, and how sending them went."
         actions={
-          owner &&
-          (webhooksIncluded ? (
-            <Button className="btn-primary" onClick={() => setAdding(true)}>
-              <span className="flex items-center gap-2">
-                <Plus size={16} aria-hidden />
-                Add endpoint
-              </span>
-            </Button>
-          ) : (
-            <PlanLockedButton feature="webhooks">Add endpoint</PlanLockedButton>
-          ))
+          <>
+            <DocsLink href={DOCS.webhooks}>Receiving webhooks</DocsLink>
+            {owner &&
+              (webhooksIncluded ? (
+                <Button className="btn-primary" onClick={() => setAdding(true)}>
+                  <span className="flex items-center gap-2">
+                    <Plus size={16} aria-hidden />
+                    Add endpoint
+                  </span>
+                </Button>
+              ) : (
+                <PlanLockedButton feature="webhooks">Add endpoint</PlanLockedButton>
+              ))}
+          </>
         }
       />
 
