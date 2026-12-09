@@ -11,7 +11,7 @@ import { StatusBar } from '@/app/status/components/StatusBar';
 const PILLARS = [
   {
     icon: Stack,
-    title: 'Tenant-isolated points',
+    title: 'Your own program',
     text: 'Every business runs its own points, kept apart from everyone else’s.',
   },
   {
@@ -21,8 +21,8 @@ const PILLARS = [
   },
   {
     icon: Fingerprint,
-    title: 'Zero Web3 friction',
-    text: 'Members sign in with Google — no wallet; gas is sponsored.',
+    title: 'Nothing new to learn',
+    text: 'Members sign in with Google. No wallet, no fees.',
   },
 ];
 
