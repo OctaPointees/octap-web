@@ -256,7 +256,7 @@ export default function CampaignDetailPage() {
 
       {view === 'DRAFT' && !owner && (
         <p role="note" className="alert alert-soft mb-4 text-sm">
-          Only your Owner can activate it. It is waiting in their notifications.
+          Only your Owner can activate it.
         </p>
       )}
 
