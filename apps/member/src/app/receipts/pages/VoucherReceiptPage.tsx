@@ -12,6 +12,7 @@ import {
   StepsList,
   TechnicalDetails,
 } from '../components/ReceiptParts';
+import { ReceiptFooter } from '../components/ReceiptFooter';
 import { ReceiptProblemView, ReceiptSkeleton } from '../components/ReceiptStates';
 import { benefitOf, formatDay, points, VOUCHER_STATUS } from '../receipt-words';
 
@@ -20,7 +21,7 @@ export default function VoucherReceiptPage() {
   const { serial = '' } = useParams();
   const receipt = useVoucherReceipt(serial);
   return (
-    <MemberShell>
+    <MemberShell width="receipt">
       {receipt.isPending ? (
         <ReceiptSkeleton />
       ) : receipt.isError ? (
@@ -46,32 +47,41 @@ function VoucherReceiptView({ receipt, serial }: { receipt: VoucherReceipt; seri
   return (
     <>
       <IssuerHeader issuer={receipt.issuer} />
-      <VoucherTicket
-        voucher={{
-          title: voucher.title,
-          benefit: benefitOf(receipt) ?? voucher.description ?? undefined,
-          price: claimed?.points ? points(claimed.points) : 'Gift',
-          validity: voucher.expiresAt ? `Use by ${formatDay(voucher.expiresAt)}` : 'No end date',
-          serial: shortSerial(serial.toUpperCase()),
-          stamp: status.stamp,
-        }}
-      />
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-lg font-semibold">{status.label}</p>
-          <RecordBadge receipt={receipt} />
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <div className="flex flex-col gap-6 lg:col-span-3">
+          <VoucherTicket
+            voucher={{
+              title: voucher.title,
+              benefit: benefitOf(receipt) ?? voucher.description ?? undefined,
+              price: claimed?.points ? points(claimed.points) : 'Gift',
+              validity: voucher.expiresAt
+                ? `Use by ${formatDay(voucher.expiresAt)}`
+                : 'No end date',
+              serial: shortSerial(serial.toUpperCase()),
+              stamp: status.stamp,
+            }}
+          />
+          <Card>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-lg font-semibold">{status.label}</p>
+              <RecordBadge receipt={receipt} />
+            </div>
+            <PromiseText receipt={receipt} shop={shop} />
+            <h2 className="text-sm font-semibold text-base-content/70">What happened</h2>
+            <StepsList receipt={receipt} shop={shop} />
+            <p className="text-xs text-base-content/60">No cash value</p>
+          </Card>
         </div>
-        <PromiseText receipt={receipt} shop={shop} />
-        <h2 className="text-sm font-semibold text-base-content/70">What happened</h2>
-        <StepsList receipt={receipt} shop={shop} />
-        <p className="text-xs text-base-content/60">No cash value</p>
-      </Card>
-      <DoubleCheck receipt={receipt} />
-      <SomethingWrong
-        shop={shop}
-        summary={`${voucher.title} from ${shop}, voucher no. ${serial.toUpperCase()}`}
-      />
-      <TechnicalDetails receipt={receipt} />
+        <div className="flex flex-col gap-4 lg:col-span-2">
+          <DoubleCheck receipt={receipt} />
+          <SomethingWrong
+            shop={shop}
+            summary={`${voucher.title} from ${shop}, voucher no. ${serial.toUpperCase()}`}
+          />
+          <TechnicalDetails receipt={receipt} />
+        </div>
+      </div>
+      <ReceiptFooter />
     </>
   );
 }

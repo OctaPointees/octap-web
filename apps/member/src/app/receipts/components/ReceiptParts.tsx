@@ -55,8 +55,8 @@ export function RecordBadge({ receipt }: { receipt: Receipt }) {
   const state = recordState(receipt);
   if (state === 'none') return null;
   const look = {
-    recorded: { icon: CheckCircle, text: 'Recorded', tone: 'badge-success' },
-    recording: { icon: HourglassMedium, text: 'Recording…', tone: 'badge-info' },
+    recorded: { icon: CheckCircle, text: 'Verified', tone: 'badge-success' },
+    recording: { icon: HourglassMedium, text: 'Verifying…', tone: 'badge-info' },
     failed: { icon: XCircle, text: "Didn't go through", tone: 'badge-error' },
   }[state];
   const Icon = look.icon;
@@ -74,8 +74,7 @@ export function PromiseText({ receipt, shop }: { receipt: Receipt; shop: string 
   if (state === 'recording')
     return (
       <p className="text-sm text-base-content/80">
-        This is being recorded in the public record. It usually takes a few seconds; this page
-        updates by itself.
+        This is being verified. It usually takes a few seconds; this page updates by itself.
       </p>
     );
   if (state === 'failed')
@@ -105,7 +104,7 @@ export function StepsList({ receipt, shop }: { receipt: Receipt; shop: string })
             <p className="text-sm text-base-content/70">
               {formatWhen(step.at)} · {signerSentence(step, shop)}
             </p>
-            {step.ledger?.status === 'PENDING' && <p className="text-sm text-info">Recording…</p>}
+            {step.ledger?.status === 'PENDING' && <p className="text-sm text-info">Verifying…</p>}
             {step.ledger?.status === 'FAILED' && (
               <p className="text-sm text-error">Didn&apos;t go through</p>
             )}

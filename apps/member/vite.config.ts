@@ -15,6 +15,27 @@ export default defineConfig(({ mode }) => {
         '/v1': core,
       },
     },
+    // `@octap/shared` is served as source, so the first dependency scan misses what its components
+    // import. Found later, they were bundled in a second pass with a second copy of React.
+    optimizeDeps: {
+      include: [
+        '@base-ui/react',
+        '@base-ui/react/alert-dialog',
+        '@base-ui/react/dialog',
+        '@base-ui/react/menu',
+        '@base-ui/react/popover',
+        '@base-ui/react/tabs',
+        '@base-ui/react/toast',
+        '@daypicker/react',
+        '@tanstack/react-table',
+        'chrono-node/en',
+        'clsx',
+        'date-fns',
+        'phosphor-react',
+        'recharts',
+        'tailwind-merge',
+      ],
+    },
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

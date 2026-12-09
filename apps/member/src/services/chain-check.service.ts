@@ -1,5 +1,7 @@
+import { bcs } from '@mysten/sui/bcs';
 import { SuiGrpcClient } from '@mysten/sui/grpc';
 import { normalizeSuiAddress, toHex } from '@mysten/sui/utils';
+import type { ReceiptChain } from '@octap/internal-sdk';
 import type { Receipt } from './receipts.service';
 
 /** One thing the page checked on the public record itself. */
@@ -92,6 +94,51 @@ async function runChecks(client: SuiGrpcClient, receipt: Receipt): Promise<Check
 async function accountOwner(client: SuiGrpcClient, accountId: string): Promise<string> {
   const { object } = await client.getObject({ objectId: accountId, include: { content: true } });
   return normalizeSuiAddress(toHex(object.content.slice(64, 96)));
+}
+
+/**
+ * `CreditAccount`'s stored fields, in order (`credit_account.move` in octap-core). Its two tables
+ * are stored as their id and size only.
+ */
+const Bucket = bcs.struct('Bucket', {
+  expires_at_ms: bcs.u64(),
+  amount: bcs.u64(),
+  seq: bcs.u64(),
+});
+const TableHandle = bcs.struct('Table', { id: bcs.Address, size: bcs.u64() });
+const CreditAccount = bcs.struct('CreditAccount', {
+  id: bcs.Address,
+  program_id: bcs.Address,
+  beneficiary: bcs.Address,
+  buckets: bcs.vector(Bucket),
+  next_bucket_seq: bcs.u64(),
+  non_expiring: bcs.u64(),
+  redemptions: TableHandle,
+  vouchers: TableHandle,
+  lifetime_earned: bcs.u64(),
+  lifetime_redeemed: bcs.u64(),
+});
+
+/**
+ * The points the public record holds on the customer's account right now, read from the browser:
+ * every bucket that hasn't reached its end date, plus the points given back that never expire. It
+ * counts the way the chain's own `total_live` does. Throws when Sui can't be reached in time.
+ */
+export async function balanceOnChain(chain: ReceiptChain & { creditAccountId: string }) {
+  const client = new SuiGrpcClient({ network: chain.network, baseUrl: FULL_NODES[chain.network] });
+  return withTimeout(
+    client
+      .getObject({ objectId: chain.creditAccountId, include: { content: true } })
+      .then(({ object }) => {
+        const account = CreditAccount.parse(object.content);
+        const now = BigInt(Date.now());
+        const live = account.buckets
+          .filter((bucket) => BigInt(bucket.expires_at_ms) > now)
+          .reduce((sum, bucket) => sum + BigInt(bucket.amount), 0n);
+        return Number(live + BigInt(account.non_expiring));
+      }),
+    TIMEOUT_MS,
+  );
 }
 
 function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
