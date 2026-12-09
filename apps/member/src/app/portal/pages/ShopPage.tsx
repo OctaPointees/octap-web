@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { Clock } from 'phosphor-react';
 import { Card } from '@/app/layout/MemberShell';
 import { points } from '@/app/receipts/receipt-words';
@@ -6,15 +6,18 @@ import { useBalanceCheck } from '@/queries/balance-check';
 import { useActivity, usePrograms, useVouchers } from '@/queries/portal';
 import type { MemberPortalProgram } from '@octap/internal-sdk';
 import { ActivityRow } from '../components/ActivityRow';
-import { BalanceCheckResult, WhatsThis } from '../components/BalanceCheck';
+import { BalanceStatus } from '../components/BalanceCheck';
 import { PortalShell } from '../components/PortalShell';
 import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { GoToShop, ShopLogo, VerifiedBusiness } from '../components/ShopParts';
 import { VoucherCard } from '../components/VoucherCard';
-import { formatShortDay, pointValueLine } from '../portal-words';
+import { arrivingLine, formatShortDay, pointValueLine } from '../portal-words';
 import { NotFound } from './NotFound';
 
-/** M2: one shop. What to do comes first (balance, go to the shop); the checks sit at the end. */
+/**
+ * M2: one shop. On a desktop the balance and what to do with it sit on the left, the history on the
+ * right; on a phone they stack in that order.
+ */
 export default function ShopPage() {
   const { membershipId = '' } = useParams();
   const programs = usePrograms();
@@ -32,112 +35,111 @@ export default function ShopPage() {
     );
   const program = programs.data.programs.find((item) => item.membershipId === membershipId);
   if (!program) return <NotFound what="shop" />;
-  return <Shop program={program} />;
+  // Keyed by shop, so nothing opened on one shop's page stays open on the next.
+  return <Shop key={program.membershipId} program={program} />;
 }
 
 function Shop({ program }: { program: MemberPortalProgram }) {
   const { shop } = program;
-  const navigate = useNavigate();
   const vouchers = useVouchers();
-  const balance = useBalanceCheck(program);
+  const check = useBalanceCheck(program);
   const open = shop.status === 'ACTIVE';
   const here = (vouchers.data?.vouchers ?? []).filter(
     (voucher) => voucher.membershipId === program.membershipId && voucher.status === 'AVAILABLE',
   );
-  const help = () => navigate(`/help?shop=${program.membershipId}`);
 
   return (
     <PortalShell>
-      <header className="flex items-center gap-3">
+      <header className="flex flex-wrap items-center gap-4">
         <ShopLogo shop={shop} />
-        <div className="min-w-0">
-          <h1 className="line-clamp-2 text-lg leading-tight font-semibold">{shop.name}</h1>
-          <p className="flex flex-wrap items-center gap-x-1 text-xs text-base-content/70">
-            Issued by {shop.name}
-            {shop.verifiedBusiness && <span aria-hidden>·</span>}
-            <VerifiedBusiness shop={shop} />
-          </p>
+        <div className="min-w-0 flex-1">
+          <h1 className="line-clamp-2 text-2xl leading-tight font-semibold tracking-tight">
+            {shop.name}
+          </h1>
+          <VerifiedBusiness shop={shop} />
         </div>
+        {open && shop.websiteUrl && (
+          <GoToShop shop={shop} className="hidden w-auto md:inline-flex" />
+        )}
       </header>
 
-      <Card>
-        {open ? (
-          <div className="flex flex-col gap-1">
-            <p className="text-4xl font-semibold tracking-tight">{points(program.points)}</p>
-            <p className="text-sm text-base-content/70">
-              {pointValueLine(shop.name, program.pointValueVnd)}
-            </p>
-            {program.levelName && <p className="text-sm font-medium">{program.levelName} member</p>}
-            {program.pointsOnTheWay > 0 && (
-              <p className="text-sm text-base-content/60">
-                +{program.pointsOnTheWay.toLocaleString('en-US')} on the way
-              </p>
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-6">
+          <Card>
+            {open ? (
+              <div className="flex flex-col gap-1">
+                <p className="text-sm font-medium text-base-content/70">Your points</p>
+                <p className="text-4xl font-semibold tracking-tight">{points(program.points)}</p>
+                <p className="text-sm text-base-content/70">
+                  {pointValueLine(shop.name, program.pointValueVnd)}
+                </p>
+                {program.levelName && (
+                  <p className="text-sm font-medium">{program.levelName} member</p>
+                )}
+                {program.pointsOnTheWay > 0 && (
+                  <p className="text-sm text-base-content/70">
+                    {arrivingLine(program.pointsOnTheWay)}
+                  </p>
+                )}
+                {check && <BalanceStatus program={program} check={check} />}
+                {!shop.websiteUrl && <GoToShop shop={shop} className="mt-2" />}
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1">
+                <p className="text-2xl font-semibold">{points(program.points)}</p>
+                <p className="font-medium">{shop.name} no longer runs rewards with OctaP.</p>
+                <p className="text-sm text-base-content/70">
+                  Your history stays here. Points could only be used at {shop.name}.
+                </p>
+              </div>
             )}
-            {!shop.websiteUrl && <GoToShop shop={shop} className="mt-2" />}
-          </div>
-        ) : (
-          <div className="flex flex-col gap-1">
-            <p className="text-2xl font-semibold">{points(program.points)}</p>
-            <p className="font-medium">{shop.name} no longer runs rewards with OctaP.</p>
-            <p className="text-sm text-base-content/70">
-              Your history stays here. Points could only be used at {shop.name}.
-            </p>
-          </div>
-        )}
-      </Card>
+          </Card>
 
-      {open && shop.websiteUrl && (
-        // Stays in reach above the tab bar while the customer scrolls the history.
-        <div className="sticky bottom-18 z-10">
-          <GoToShop shop={shop} className="shadow-md" />
-        </div>
-      )}
-
-      {open && program.expiring.length > 0 && (
-        <Card>
-          <h2 className="flex items-center gap-2 font-semibold">
-            <Clock size={18} aria-hidden />
-            Expiring soon
-          </h2>
-          <ul className="flex flex-col gap-1 text-sm">
-            {program.expiring.map((bucket, index) => (
-              <li key={index}>
-                {points(bucket.points)} · {formatShortDay(bucket.expiresAt)}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      {here.length > 0 && (
-        <section className="flex flex-col gap-2" aria-labelledby="vouchers-here">
-          <h2 id="vouchers-here" className="font-semibold">
-            Your vouchers here
-          </h2>
-          {here.map((voucher) => (
-            <VoucherCard key={voucher.serialCode} voucher={voucher} />
-          ))}
-        </section>
-      )}
-
-      <History program={program} />
-
-      <section className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-          {balance.run && (
-            <>
-              <button type="button" className="link min-h-11" onClick={balance.run}>
-                Double-check this balance
-              </button>
-              <WhatsThis shop={shop.name} />
-            </>
+          {open && program.expiring.length > 0 && (
+            <Card>
+              <h2 className="flex items-center gap-2 font-semibold">
+                <Clock size={18} aria-hidden />
+                Expiring soon
+              </h2>
+              <ul className="flex flex-col gap-1 text-sm">
+                {program.expiring.map((bucket, index) => (
+                  <li key={index} className="flex justify-between gap-4">
+                    <span>{points(bucket.points)}</span>
+                    <span className="text-base-content/70">{formatShortDay(bucket.expiresAt)}</span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
           )}
-          <Link to={`/help?shop=${program.membershipId}`} className="link min-h-11 content-center">
+
+          {here.length > 0 && (
+            <section className="flex flex-col gap-3" aria-labelledby="vouchers-here">
+              <h2 id="vouchers-here" className="font-semibold">
+                Your vouchers here
+              </h2>
+              {here.map((voucher) => (
+                <VoucherCard key={voucher.serialCode} voucher={voucher} showShop={false} />
+              ))}
+            </section>
+          )}
+
+          <Link
+            to={`/help?shop=${program.membershipId}`}
+            className="link min-h-11 content-center self-start text-sm"
+          >
             Something wrong?
           </Link>
         </div>
-        <BalanceCheckResult program={program} check={balance.check} onShare={help} />
-      </section>
+
+        <History program={program} />
+      </div>
+
+      {open && shop.websiteUrl && (
+        // On a phone it stays in reach above the tab bar while the customer scrolls the history.
+        <div className="sticky bottom-18 z-10 md:hidden">
+          <GoToShop shop={shop} className="shadow-md" />
+        </div>
+      )}
     </PortalShell>
   );
 }
@@ -146,7 +148,7 @@ function History({ program }: { program: MemberPortalProgram }) {
   const activity = useActivity(program.membershipId);
   const lines = activity.data?.pages.flatMap((page) => page.items) ?? [];
   return (
-    <Card>
+    <Card className="lg:col-span-2">
       <h2 className="font-semibold">History</h2>
       {activity.isError ? (
         <div className="flex flex-col items-start gap-2 text-sm" role="alert">

@@ -9,8 +9,10 @@ function statusLine(voucher: MemberPortalVoucher): string {
   switch (voucher.status) {
     case 'AVAILABLE':
       return lastUseDay(voucher);
+    // Claimed, given or used, and not confirmed yet.
+    case 'ISSUING':
     case 'IN_USE':
-      return 'Being used';
+      return 'Verifying…';
     case 'USED':
       return 'Used';
     case 'EXPIRED':
@@ -24,9 +26,12 @@ function statusLine(voucher: MemberPortalVoucher): string {
 export function VoucherCard({
   voucher,
   className,
+  showShop = true,
 }: {
   voucher: MemberPortalVoucher;
   className?: string;
+  /** Off on the shop's own page, where the shop is already the heading. */
+  showShop?: boolean;
 }) {
   const soon = voucher.status === 'AVAILABLE' && isSoon(voucher.expiresAt);
   const over = voucher.status === 'EXPIRED' || voucher.status === 'CANCELLED';
@@ -43,7 +48,9 @@ export function VoucherCard({
         <Ticket size={18} className="shrink-0 text-primary" aria-hidden />
         <span className="line-clamp-2">{voucher.title}</span>
       </span>
-      <span className="line-clamp-1 text-sm text-base-content/70">{voucher.shopName}</span>
+      {showShop && (
+        <span className="line-clamp-1 text-sm text-base-content/70">{voucher.shopName}</span>
+      )}
       <span className={cn('text-sm text-base-content/70', soon && 'font-medium text-base-content')}>
         {soon && <Clock size={14} className="mr-1 inline align-[-2px]" aria-hidden />}
         {statusLine(voucher)}

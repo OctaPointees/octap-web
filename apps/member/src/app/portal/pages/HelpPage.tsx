@@ -62,38 +62,44 @@ export default function HelpPage() {
 
   return (
     <PortalShell>
-      <h1 className="text-xl font-semibold">Something wrong?</h1>
-      <Card>
-        {program && program.pointsOnTheWay > 0 ? (
-          <p className="text-sm">Some points are still being recorded. Check again in a minute.</p>
-        ) : (
-          <p className="text-sm">Points from a purchase usually appear within a minute.</p>
-        )}
-      </Card>
-      <Card>
-        <p className="text-sm">
-          Points are given and taken back by {shopName}, not by OctaP. Contact them first.
-        </p>
-        {program && <GoToShop shop={program.shop} />}
-        <button type="button" className="btn btn-outline min-h-11" onClick={share}>
-          <ShareNetwork size={16} aria-hidden />
-          Share details
-        </button>
-        {copied && (
-          <p className="text-sm" role="status">
-            Copied. Paste it into your message to {shopName}.
+      <div className="flex w-full max-w-2xl flex-col gap-6">
+        <h1 className="text-2xl font-semibold tracking-tight">Something wrong?</h1>
+        <Card>
+          {program && program.pointsOnTheWay > 0 ? (
+            <p className="text-sm">
+              Some points are still being verified. Check again in a minute.
+            </p>
+          ) : (
+            <p className="text-sm">Points from a purchase usually appear within a minute.</p>
+          )}
+        </Card>
+        <Card>
+          <p className="text-sm">
+            Points are given and taken back by {shopName}, not by OctaP. Contact them first.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {program && <GoToShop shop={program.shop} className="sm:w-auto" />}
+            <button type="button" className="btn btn-outline min-h-11" onClick={share}>
+              <ShareNetwork size={16} aria-hidden />
+              Share details
+            </button>
+          </div>
+          {copied && (
+            <p className="text-sm" role="status">
+              Copied. Paste it into your message to {shopName}.
+            </p>
+          )}
+        </Card>
+        {SUPPORT_EMAIL && (
+          <p className="text-sm text-base-content/70">
+            Still stuck? Write to OctaP support at{' '}
+            <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>
+              {SUPPORT_EMAIL}
+            </a>
+            .
           </p>
         )}
-      </Card>
-      {SUPPORT_EMAIL && (
-        <p className="text-sm text-base-content/70">
-          Still stuck? Write to OctaP support at{' '}
-          <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>
-            {SUPPORT_EMAIL}
-          </a>
-          .
-        </p>
-      )}
+      </div>
     </PortalShell>
   );
 }

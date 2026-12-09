@@ -3021,7 +3021,8 @@ export type ReceiptStepKind =
   | 'VOUCHER_GRANTED'
   | 'VOUCHER_USED';
 
-export type ReceiptVoucherStatus = 'AVAILABLE' | 'CANCELLED' | 'EXPIRED' | 'IN_USE' | 'USED';
+export type ReceiptVoucherStatus =
+  'AVAILABLE' | 'CANCELLED' | 'EXPIRED' | 'IN_USE' | 'ISSUING' | 'USED';
 
 export type Record_string_string = Record<string, unknown>;
 

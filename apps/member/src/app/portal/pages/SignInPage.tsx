@@ -25,7 +25,7 @@ export default function SignInPage() {
   if (reason === 'no-rewards') return <NoRewards busy={busy} problem={problem} onSwitch={start} />;
 
   return (
-    <MemberShell>
+    <MemberShell width="narrow">
       <div className="flex flex-1 flex-col justify-center gap-6 py-6">
         <div className="flex flex-col items-center gap-3 text-center">
           <img src="/favicon.svg" alt="OctaP" className="size-14" />
@@ -75,7 +75,7 @@ function NoRewards({
   onSwitch: () => void;
 }) {
   return (
-    <MemberShell>
+    <MemberShell width="narrow">
       <Card>
         <div className="flex flex-col items-center gap-3 py-6 text-center">
           <Gift size={40} className="text-base-content/50" aria-hidden />

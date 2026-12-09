@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
-import { Clock } from 'phosphor-react';
-import type { MemberPortalProgram, MemberPortalVoucher } from '@octap/internal-sdk';
+import { ArrowRight, Clock, Ticket } from 'phosphor-react';
+import type { MemberPortalProgram } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
 import { Card } from '@/app/layout/MemberShell';
 import { points } from '@/app/receipts/receipt-words';
@@ -9,10 +9,7 @@ import { ActivityRow } from '../components/ActivityRow';
 import { PortalShell } from '../components/PortalShell';
 import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { ShopLogo, VerifiedBusiness } from '../components/ShopParts';
-import { VoucherCard } from '../components/VoucherCard';
-import { formatShortDay, isSoon, pointValueLine, whenItEnds } from '../portal-words';
-
-const MAX_REMINDERS = 3;
+import { arrivingLine, pointValueLine, whenItEnds } from '../portal-words';
 
 /**
  * M1 "My shops": what the customer has at each shop, side by side and never added up. Shops with
@@ -42,108 +39,48 @@ export default function HomePage() {
 
   return (
     <PortalShell>
-      <Link to="/account" className="flex min-h-11 items-center gap-3">
-        {profile.data?.avatarUrl ? (
-          <img
-            src={profile.data.avatarUrl}
-            alt=""
-            className="size-10 rounded-full object-cover"
-            referrerPolicy="no-referrer"
-          />
-        ) : null}
-        <h1 className="text-xl font-semibold">{name ? `Hi, ${name}` : 'Hi'}</h1>
-      </Link>
-
-      <Reminders shops={shops} vouchers={ready} />
-
-      {ready.length > 0 && (
-        <section className="flex flex-col gap-2" aria-labelledby="ready-heading">
-          <h2 id="ready-heading" className="font-semibold">
-            Ready to use
-          </h2>
-          <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-1">
-            {ready.map((voucher) => (
-              <VoucherCard
-                key={voucher.serialCode}
-                voucher={voucher}
-                className="w-56 shrink-0 snap-start"
-              />
-            ))}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          {profile.data?.avatarUrl ? (
+            <img
+              src={profile.data.avatarUrl}
+              alt=""
+              className="size-11 rounded-full object-cover"
+              referrerPolicy="no-referrer"
+            />
+          ) : null}
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">{name ? `Hi, ${name}` : 'Hi'}</h1>
+            <p className="text-sm text-base-content/70">Your points and vouchers, shop by shop.</p>
           </div>
-        </section>
-      )}
+        </div>
+        {ready.length > 0 && (
+          <Link to="/vouchers" className="btn btn-soft btn-primary min-h-11">
+            <Ticket size={18} aria-hidden />
+            {ready.length === 1
+              ? '1 voucher ready to use'
+              : `${ready.length} vouchers ready to use`}
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        )}
+      </div>
 
       <section className="flex flex-col gap-3" aria-labelledby="shops-heading">
-        <h2 id="shops-heading" className="font-semibold">
+        <h2 id="shops-heading" className="text-lg font-semibold">
           My shops
         </h2>
-        {shops.map((program) => (
-          <ShopCard key={program.membershipId} program={program} />
-        ))}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {shops.map((program) => (
+            <ShopCard key={program.membershipId} program={program} />
+          ))}
+        </div>
         {shops.length === 1 && <RecentLines program={shops[0]} />}
       </section>
     </PortalShell>
   );
 }
 
-interface Reminder {
-  key: string;
-  at: string;
-  text: string;
-  to: string;
-}
-
-/** Points and vouchers ending within 30 days, soonest first; at most three lines. */
-function Reminders({
-  shops,
-  vouchers,
-}: {
-  shops: MemberPortalProgram[];
-  vouchers: MemberPortalVoucher[];
-}) {
-  const reminders: Reminder[] = [
-    ...shops
-      .filter((program) => program.shop.status === 'ACTIVE')
-      .flatMap((program) =>
-        program.expiring.map((bucket, index) => ({
-          key: `${program.membershipId}-${index}`,
-          at: bucket.expiresAt,
-          text: `${points(bucket.points)} at ${program.shop.name} expire ${whenItEnds(bucket.expiresAt)}`,
-          to: `/shops/${program.membershipId}`,
-        })),
-      ),
-    ...vouchers
-      .filter((voucher) => isSoon(voucher.expiresAt))
-      .map((voucher) => ({
-        key: voucher.serialCode,
-        at: voucher.expiresAt!,
-        text: `Your '${voucher.title}' voucher at ${voucher.shopName} ends ${whenItEnds(voucher.expiresAt!)}`,
-        to: `/vouchers/${encodeURIComponent(voucher.serialCode)}`,
-      })),
-  ].sort((a, b) => a.at.localeCompare(b.at));
-  if (!reminders.length) return null;
-  const more = reminders.length - MAX_REMINDERS;
-  return (
-    <section
-      aria-label="Ending soon"
-      className="flex flex-col rounded-box border border-warning/40 bg-warning/10 px-4 py-2"
-    >
-      <ul>
-        {reminders.slice(0, MAX_REMINDERS).map((reminder) => (
-          <li key={reminder.key}>
-            <Link to={reminder.to} className="flex min-h-11 items-center gap-2 text-sm">
-              <Clock size={18} className="shrink-0" aria-hidden />
-              {reminder.text}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {more > 0 && <p className="pb-2 pl-7 text-sm text-base-content/70">+{more} more</p>}
-    </section>
-  );
-}
-
-/** One shop's card: its own points, its own point value, and what is on the way or ending. */
+/** One shop's card: its own points, its own point value, and what is arriving or ending. */
 export function ShopCard({ program }: { program: MemberPortalProgram }) {
   const { shop } = program;
   const closed = shop.status !== 'ACTIVE';
@@ -152,7 +89,7 @@ export function ShopCard({ program }: { program: MemberPortalProgram }) {
     <Link
       to={`/shops/${program.membershipId}`}
       className={cn(
-        'flex flex-col gap-3 rounded-box border border-base-300 bg-base-100 p-4 hover:border-primary/50',
+        'flex flex-col gap-4 rounded-box border border-base-300 bg-base-100 p-5 transition-colors hover:border-primary/50',
         closed && 'opacity-70',
       )}
     >
@@ -182,16 +119,13 @@ export function ShopCard({ program }: { program: MemberPortalProgram }) {
             {pointValueLine(shop.name, program.pointValueVnd)}
           </p>
           {program.levelName && <p className="text-sm font-medium">{program.levelName} member</p>}
-          {firstExpiring && (
-            <p className="flex items-center gap-1 self-start rounded-full bg-warning/20 px-2 py-0.5 text-sm font-medium">
-              <Clock size={14} aria-hidden />
-              {program.expiring[0].points.toLocaleString('en-US')} expire on{' '}
-              {formatShortDay(firstExpiring.expiresAt)}
-            </p>
-          )}
           {program.pointsOnTheWay > 0 && (
-            <p className="text-sm text-base-content/60">
-              +{program.pointsOnTheWay.toLocaleString('en-US')} on the way
+            <p className="text-sm text-base-content/70">{arrivingLine(program.pointsOnTheWay)}</p>
+          )}
+          {firstExpiring && (
+            <p className="mt-1 flex items-center gap-1 self-start rounded-full bg-warning/20 px-2 py-0.5 text-sm font-medium">
+              <Clock size={14} aria-hidden />
+              {points(firstExpiring.points)} expire {whenItEnds(firstExpiring.expiresAt)}
             </p>
           )}
         </div>

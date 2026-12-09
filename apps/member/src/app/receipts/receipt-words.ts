@@ -73,7 +73,7 @@ export function transactionHeadline(step: ReceiptStep, shop: string): string {
 /** Who approved the step, truthfully: never "you" for what the shop did. */
 export function signerSentence(step: ReceiptStep, shop: string): string {
   if (step.signedBy === 'CUSTOMER') return 'You approved this from your own account.';
-  if (step.signedBy === 'OCTAP_FOR_BUSINESS') return `Recorded for ${shop} by OctaP.`;
+  if (step.signedBy === 'OCTAP_FOR_BUSINESS') return `Approved for ${shop} by OctaP.`;
   return 'Applied automatically when the points reached their end date.';
 }
 
@@ -88,8 +88,10 @@ export function recordState(receipt: Receipt): RecordState {
 }
 
 export const VOUCHER_STATUS: Record<ReceiptVoucherStatus, { label: string; stamp?: string }> = {
+  // Claimed or given, or being used, and not confirmed yet.
+  ISSUING: { label: 'Verifying…' },
   AVAILABLE: { label: 'Ready to use' },
-  IN_USE: { label: 'Being used' },
+  IN_USE: { label: 'Verifying…' },
   USED: { label: 'Used', stamp: 'Used' },
   EXPIRED: { label: 'Expired', stamp: 'Expired' },
   CANCELLED: { label: 'Cancelled', stamp: 'Cancelled' },

@@ -60,63 +60,66 @@ export default function AccountPage() {
 
   return (
     <PortalShell>
-      <h1 className="text-xl font-semibold">Account</h1>
-      <Card>
-        <div className="flex items-center gap-3">
-          {profile.data.avatarUrl && (
-            <img
-              src={profile.data.avatarUrl}
-              alt=""
-              className="size-12 rounded-full object-cover"
-              referrerPolicy="no-referrer"
-            />
-          )}
-          <div className="min-w-0">
-            <p className="font-semibold">{profile.data.displayName ?? 'Your Google account'}</p>
-            {profile.data.email && (
-              <p className="truncate text-sm text-base-content/70">{profile.data.email}</p>
+      <h1 className="text-2xl font-semibold tracking-tight">Account</h1>
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="flex flex-col gap-4">
+          <Card>
+            <div className="flex items-center gap-3">
+              {profile.data.avatarUrl && (
+                <img
+                  src={profile.data.avatarUrl}
+                  alt=""
+                  className="size-12 rounded-full object-cover"
+                  referrerPolicy="no-referrer"
+                />
+              )}
+              <div className="min-w-0">
+                <p className="font-semibold">{profile.data.displayName ?? 'Your Google account'}</p>
+                {profile.data.email && (
+                  <p className="truncate text-sm text-base-content/70">{profile.data.email}</p>
+                )}
+              </div>
+            </div>
+          </Card>
+          <button type="button" className="btn btn-ghost min-h-11 self-start" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
+
+        <Card className="lg:col-span-2">
+          <div className="flex flex-col gap-1">
+            <h2 className="font-semibold">Your phone number</h2>
+            <p className="text-sm">{profile.data.phoneNumber ?? 'No phone number added.'}</p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold">Shared with</h3>
+            {sharing.length === 0 ? (
+              <p className="text-sm text-base-content/70">
+                You haven&apos;t shared your phone number with any shop.
+              </p>
+            ) : (
+              <ul className="flex flex-col">
+                {sharing.map((program) => (
+                  <li
+                    key={program.membershipId}
+                    className="flex min-h-11 items-center gap-3 border-b border-base-300 py-2 last:border-b-0"
+                  >
+                    <ShopLogo shop={program.shop} size="sm" />
+                    <span className="min-w-0 flex-1 truncate">{program.shop.name}</span>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm min-h-11"
+                      onClick={() => setAsking(program)}
+                    >
+                      Stop sharing
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
           </div>
-        </div>
-      </Card>
-
-      <Card>
-        <div className="flex flex-col gap-1">
-          <h2 className="font-semibold">Your phone number</h2>
-          <p className="text-sm">{profile.data.phoneNumber ?? 'No phone number added.'}</p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold">Shared with</h3>
-          {sharing.length === 0 ? (
-            <p className="text-sm text-base-content/70">
-              You haven&apos;t shared your phone number with any shop.
-            </p>
-          ) : (
-            <ul className="flex flex-col">
-              {sharing.map((program) => (
-                <li
-                  key={program.membershipId}
-                  className="flex min-h-11 items-center gap-3 border-b border-base-300 py-2 last:border-b-0"
-                >
-                  <ShopLogo shop={program.shop} size="sm" />
-                  <span className="min-w-0 flex-1 truncate">{program.shop.name}</span>
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm min-h-11"
-                    onClick={() => setAsking(program)}
-                  >
-                    Stop sharing
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </Card>
-
-      <button type="button" className="btn btn-ghost min-h-11 self-start" onClick={signOut}>
-        Sign out
-      </button>
+        </Card>
+      </div>
 
       <ConfirmDialog
         open={!!asking}

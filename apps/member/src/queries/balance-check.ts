@@ -1,56 +1,41 @@
-import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { MemberPortalProgram } from '@octap/internal-sdk';
 import { balanceOnChain } from '@/services/chain-check.service';
 import { RECHECK_AFTER_MS } from './chain-check';
 
-export type BalanceCheck =
-  | { state: 'idle' }
-  | { state: 'checking' }
-  | { state: 'rechecking' }
-  | { state: 'matches'; at: Date }
-  | { state: 'mismatch' }
-  | { state: 'unavailable' };
+/** What the balance's status line says, in wording.md's states. */
+export type BalanceCheck = 'verifying' | 'verified' | 'not-verified' | 'cant-verify';
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * "Double-check this balance": the customer's browser reads the public record itself and compares
- * it with the points OctaP shows as recorded (never the ones still on their way). A first
- * difference is usually a purchase the record hasn't caught up with, so it asks once more after a
- * short wait before saying they differ.
+ * The balance's own check, run by itself when the shop's page opens: the customer's browser reads
+ * the public record (never OctaP) and compares it with the points shown as recorded. A first
+ * difference is usually a purchase the record hasn't caught up with, so it reads once more after a
+ * short wait before saying "Not verified". One result per balance for the whole visit: opening the
+ * page again, or another tab, doesn't read the record again.
  */
-export function useBalanceCheck(program: MemberPortalProgram) {
-  const [check, setCheck] = useState<BalanceCheck>({ state: 'idle' });
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
+export function useBalanceCheck(program: MemberPortalProgram): BalanceCheck | null {
   const accountId = program.chain.creditAccountId;
-
-  async function attempt(retry: boolean) {
-    if (!accountId) return;
-    try {
-      const onChain = await balanceOnChain({ ...program.chain, creditAccountId: accountId });
-      if (onChain === program.points) setCheck({ state: 'matches', at: new Date() });
-      else if (retry) {
-        setCheck({ state: 'rechecking' });
-        timer.current = setTimeout(() => void attempt(false), RECHECK_AFTER_MS);
-      } else setCheck({ state: 'mismatch' });
-    } catch {
-      setCheck({ state: 'unavailable' });
-    }
-  }
-
-  return {
-    check,
-    /** Null when the customer has no account on the record yet: nothing to check. */
-    run: accountId
-      ? () => {
-          if (timer.current) clearTimeout(timer.current);
-          setCheck({ state: 'checking' });
-          void attempt(true);
-        }
-      : null,
-  };
+  const query = useQuery({
+    queryKey: ['balance-check', program.chain.network, accountId, program.points],
+    enabled: !!accountId,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+    queryFn: async (): Promise<Exclude<BalanceCheck, 'verifying'>> => {
+      const chain = { ...program.chain, creditAccountId: accountId! };
+      try {
+        if ((await balanceOnChain(chain)) === program.points) return 'verified';
+        await wait(RECHECK_AFTER_MS);
+        return (await balanceOnChain(chain)) === program.points ? 'verified' : 'not-verified';
+      } catch {
+        return 'cant-verify';
+      }
+    },
+  });
+  // No account on the record yet: nothing to check, so nothing to say.
+  if (!accountId) return null;
+  return query.data ?? 'verifying';
 }

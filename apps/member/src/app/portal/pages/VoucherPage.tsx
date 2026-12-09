@@ -51,53 +51,59 @@ function Voucher({
   program: MemberPortalProgram;
 }) {
   const shop = program.shop;
-  // The receipt holds the steps: how it was got, when it was used, and whether it's recorded.
+  // The receipt holds the steps: how it was got, when it was used, and whether it's verified.
   const receipt = useVoucherReceipt(voucher.serialCode).data;
   const ready = voucher.status === 'AVAILABLE';
   const benefit = receipt ? benefitOf(receipt) : undefined;
 
   return (
     <PortalShell>
-      <Card>
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{voucher.title}</h1>
-          {benefit && <p className="font-medium text-primary">{benefit}</p>}
-          {voucher.description && (
-            <p className="text-sm text-base-content/80">{voucher.description}</p>
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <div className="flex flex-col gap-6 lg:col-span-3">
+          <Card>
+            <div className="flex flex-col gap-1">
+              <h1 className="text-2xl font-semibold tracking-tight">{voucher.title}</h1>
+              {benefit && <p className="font-medium text-primary">{benefit}</p>}
+              {voucher.description && (
+                <p className="text-sm text-base-content/80">{voucher.description}</p>
+              )}
+            </div>
+            <p className="flex flex-wrap items-center gap-x-1 text-xs text-base-content/70">
+              Issued by {shop.name}
+              {shop.verifiedBusiness && <span aria-hidden>·</span>}
+              <VerifiedBusiness shop={shop} />
+              <span aria-hidden>·</span> No cash value
+            </p>
+            <Status voucher={voucher} receipt={receipt} />
+            {ready && <p className="text-sm">{lastUseDay(voucher)}</p>}
+          </Card>
+
+          {ready && shop.status === 'ACTIVE' && (
+            <Card>
+              <h2 className="font-semibold">How to use</h2>
+              <p className="text-sm text-base-content/80">
+                Open {shop.name}&apos;s app or website and pick this voucher at checkout.
+              </p>
+              <GoToShop shop={shop} className="sm:w-auto sm:self-start" />
+            </Card>
           )}
         </div>
-        <p className="flex flex-wrap items-center gap-x-1 text-xs text-base-content/70">
-          Issued by {shop.name}
-          {shop.verifiedBusiness && <span aria-hidden>·</span>}
-          <VerifiedBusiness shop={shop} />
-          <span aria-hidden>·</span> No cash value
-        </p>
-        <Status voucher={voucher} receipt={receipt} />
-        {ready && <p className="text-sm">{lastUseDay(voucher)}</p>}
-      </Card>
 
-      {ready && shop.status === 'ACTIVE' && (
-        <Card>
-          <h2 className="font-semibold">How to use</h2>
-          <p className="text-sm text-base-content/80">
-            Open {shop.name}&apos;s app or website and pick this voucher at checkout.
-          </p>
-          <GoToShop shop={shop} />
-        </Card>
-      )}
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <Card>
+            <HowYouGotIt receipt={receipt} shop={shop.name} />
+            <SerialNumber serial={voucher.serialCode} />
+            {receipt && <RecordedLink receipt={receipt} path={voucher.receiptPath} />}
+          </Card>
 
-      <Card>
-        <HowYouGotIt receipt={receipt} shop={shop.name} />
-        <SerialNumber serial={voucher.serialCode} />
-        {receipt && <RecordedLink receipt={receipt} path={voucher.receiptPath} />}
-      </Card>
-
-      <Link
-        to={`/help?shop=${voucher.membershipId}&voucher=${encodeURIComponent(voucher.serialCode)}`}
-        className="link min-h-11 self-start text-sm"
-      >
-        Something wrong?
-      </Link>
+          <Link
+            to={`/help?shop=${voucher.membershipId}&voucher=${encodeURIComponent(voucher.serialCode)}`}
+            className="link min-h-11 self-start text-sm"
+          >
+            Something wrong?
+          </Link>
+        </div>
+      </div>
     </PortalShell>
   );
 }
@@ -109,7 +115,10 @@ const stepOf = (receipt: VoucherReceipt | undefined, kind: string) =>
 function Status({ voucher, receipt }: { voucher: MemberPortalVoucher; receipt?: VoucherReceipt }) {
   const shop = voucher.shopName;
   const arrival = stepOf(receipt, 'VOUCHER_CLAIMED') ?? stepOf(receipt, 'VOUCHER_GRANTED');
-  if (voucher.status === 'AVAILABLE' && arrival?.ledger?.status === 'PENDING')
+  if (
+    voucher.status === 'ISSUING' ||
+    (voucher.status === 'AVAILABLE' && arrival?.ledger?.status === 'PENDING')
+  )
     return (
       <div role="status">
         <p className="text-xl font-semibold">Getting your voucher ready…</p>
@@ -119,8 +128,9 @@ function Status({ voucher, receipt }: { voucher: MemberPortalVoucher; receipt?: 
   const used = stepOf(receipt, 'VOUCHER_USED');
   const cancelled = stepOf(receipt, 'VOUCHER_CANCELLED');
   const text = {
+    ISSUING: 'Verifying…',
     AVAILABLE: 'Ready to use',
-    IN_USE: 'Being used',
+    IN_USE: 'Verifying…',
     USED: used ? `Used on ${formatWhen(used.at)}` : 'Used',
     EXPIRED: voucher.expiresAt ? `Expired on ${formatShortDay(voucher.expiresAt)}` : 'Expired',
     CANCELLED: `Cancelled by ${shop}${cancelled?.points ? ` · ${points(cancelled.points)} returned` : ''}`,
@@ -194,13 +204,13 @@ function SerialNumber({ serial }: { serial: string }) {
   );
 }
 
-/** "Recorded ✓" opens the receipt; on M3 the label shows, as this is the voucher's own page. */
+/** "Verified ✓" opens the receipt; on M3 the label shows, as this is the voucher's own page. */
 function RecordedLink({ receipt, path }: { receipt: VoucherReceipt; path: string }) {
   const state = recordState(receipt);
   if (state === 'none') return null;
   const look = {
-    recorded: { icon: CheckCircle, text: 'Recorded', tone: 'text-success' },
-    recording: { icon: HourglassMedium, text: 'Recording…', tone: 'text-info' },
+    recorded: { icon: CheckCircle, text: 'Verified', tone: 'text-success' },
+    recording: { icon: HourglassMedium, text: 'Verifying…', tone: 'text-info' },
     failed: { icon: XCircle, text: "Didn't go through", tone: 'text-error' },
   }[state];
   const Icon = look.icon;

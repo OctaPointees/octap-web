@@ -1,95 +1,85 @@
 import { useState } from 'react';
-import { CloudSlash, ShieldCheck, WarningOctagon } from 'phosphor-react';
+import { Link } from 'react-router';
+import {
+  CaretDown,
+  CheckCircle,
+  CloudSlash,
+  HourglassMedium,
+  WarningOctagon,
+} from 'phosphor-react';
 import type { MemberPortalProgram } from '@octap/internal-sdk';
-import { useBalanceCheck } from '@/queries/balance-check';
-import { formatWhen, points } from '@/app/receipts/receipt-words';
+import { explorerUrl, shortId } from '@octap/shared/evidence';
+import { cn } from '@octap/shared/utils';
+import type { BalanceCheck } from '@/queries/balance-check';
+
+const STATUS: Record<BalanceCheck, { icon: typeof CheckCircle; text: string; tone: string }> = {
+  verifying: { icon: HourglassMedium, text: 'Verifying…', tone: 'text-info' },
+  verified: { icon: CheckCircle, text: 'Verified', tone: 'text-success' },
+  'not-verified': { icon: WarningOctagon, text: 'Not verified', tone: 'text-error' },
+  'cant-verify': { icon: CloudSlash, text: "Can't verify now", tone: 'text-base-content/70' },
+};
 
 /**
- * "Double-check this balance": the customer's own browser reads the public record, not OctaP, and
- * says in plain words whether it matches. Only this panel reports trouble; the balance above stays
- * as it is.
+ * The balance's status, under the points: Verified, Verifying…, Not verified or Can't verify now.
+ * Opening it shows where it was checked, the only place on the page that names Sui.
  */
-export function BalanceCheckResult({
+export function BalanceStatus({
   program,
   check,
-  onShare,
 }: {
   program: MemberPortalProgram;
-  check: ReturnType<typeof useBalanceCheck>['check'];
-  onShare: () => void;
+  check: BalanceCheck;
 }) {
-  switch (check.state) {
-    case 'idle':
-      return null;
-    case 'checking':
-    case 'rechecking':
-      return (
-        <p className="flex items-center gap-2 text-sm" role="status">
-          <span className="loading loading-spinner loading-sm" aria-hidden />
-          {check.state === 'checking'
-            ? 'Checking the public record…'
-            : 'Not matching yet. Checking again…'}
-        </p>
-      );
-    case 'matches':
-      return (
-        <div className="flex flex-col gap-1 text-sm" role="status">
-          <p className="flex items-center gap-2 font-medium text-success">
-            <ShieldCheck size={18} weight="fill" aria-hidden />
-            Matches the public record
-          </p>
-          <p className="text-base-content/70">
-            {program.pointsOnTheWay > 0
-              ? `${points(program.pointsOnTheWay)} are still being recorded and will show up soon.`
-              : `Checked ${formatWhen(check.at.toISOString())}.`}
-          </p>
-        </div>
-      );
-    case 'mismatch':
-      return (
-        <div className="flex flex-col gap-2 text-sm" role="alert">
-          <p className="flex items-center gap-2 font-medium text-error">
-            <WarningOctagon size={18} weight="fill" aria-hidden />
-            This doesn&apos;t match the public record.
-          </p>
-          <button
-            type="button"
-            className="btn btn-sm btn-outline min-h-11 self-start"
-            onClick={onShare}
-          >
-            Share details
-          </button>
-        </div>
-      );
-    case 'unavailable':
-      return (
-        <p className="flex items-center gap-2 text-sm text-base-content/80" role="status">
-          <CloudSlash size={18} aria-hidden />
-          We couldn&apos;t reach the public record right now. Try again later.
-        </p>
-      );
-  }
-}
-
-/** "What's this?": the public record in one sentence. */
-export function WhatsThis({ shop }: { shop: string }) {
   const [open, setOpen] = useState(false);
+  const { icon: Icon, text, tone } = STATUS[check];
+  const accountId = program.chain.creditAccountId;
+  const href = accountId
+    ? explorerUrl(program.chain.network, { label: 'Account', id: accountId, kind: 'object' })
+    : null;
   return (
-    <>
+    <div className="flex flex-col gap-2 text-sm">
       <button
         type="button"
-        className="link text-sm text-base-content/70"
+        className={cn('inline-flex min-h-11 items-center gap-1.5 self-start font-medium', tone)}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        What&apos;s this?
+        <Icon size={18} weight={check === 'verifying' ? 'bold' : 'fill'} aria-hidden />
+        {text}
+        <CaretDown
+          size={12}
+          className={cn('transition-transform', open && 'rotate-180')}
+          aria-hidden
+        />
       </button>
-      {open && (
-        <p className="basis-full text-sm text-base-content/70">
-          A shared record of every points change. {shop} and OctaP can add to it, but can&apos;t
-          edit what&apos;s already there.
+      {check === 'not-verified' && (
+        <p className="text-base-content/80">
+          The record shows a different balance.{' '}
+          <Link to={`/help?shop=${program.membershipId}`} className="link">
+            Tell {program.shop.name}
+          </Link>
+          .
         </p>
       )}
-    </>
+      {open && (
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-field bg-base-200 p-3 text-xs">
+          <dt className="text-base-content/60">Checked on</dt>
+          <dd>Sui {program.chain.network}, from your browser</dd>
+          {accountId && (
+            <>
+              <dt className="text-base-content/60">Account</dt>
+              <dd className="min-w-0 font-mono break-all">{shortId(accountId, 10, 6)}</dd>
+            </>
+          )}
+          {href && (
+            <dd className="col-span-2">
+              <a className="link" href={href} target="_blank" rel="noreferrer">
+                Check it on Sui yourself
+              </a>
+            </dd>
+          )}
+        </dl>
+      )}
+    </div>
   );
 }

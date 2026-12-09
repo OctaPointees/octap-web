@@ -6,7 +6,7 @@ import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { VoucherCard } from '../components/VoucherCard';
 
 const GROUPS: { title: string; holds: MemberPortalVoucher['status'][] }[] = [
-  { title: 'Ready to use', holds: ['AVAILABLE', 'IN_USE'] },
+  { title: 'Ready to use', holds: ['ISSUING', 'AVAILABLE', 'IN_USE'] },
   { title: 'Used', holds: ['USED'] },
   { title: 'Expired', holds: ['EXPIRED', 'CANCELLED'] },
 ];
@@ -33,7 +33,7 @@ export default function VouchersPage() {
   const all = vouchers.data.vouchers;
   return (
     <PortalShell>
-      <h1 className="text-xl font-semibold">Vouchers</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Vouchers</h1>
       {all.length === 0 ? (
         <Card>
           <p className="py-4 text-center text-sm text-base-content/70">
@@ -45,11 +45,13 @@ export default function VouchersPage() {
           const group = all.filter((voucher) => holds.includes(voucher.status)).sort(byEnd);
           if (!group.length) return null;
           return (
-            <section key={title} className="flex flex-col gap-2" aria-label={title}>
-              <h2 className="font-semibold">{title}</h2>
-              {group.map((voucher) => (
-                <VoucherCard key={voucher.serialCode} voucher={voucher} />
-              ))}
+            <section key={title} className="flex flex-col gap-3" aria-label={title}>
+              <h2 className="text-lg font-semibold">{title}</h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {group.map((voucher) => (
+                  <VoucherCard key={voucher.serialCode} voucher={voucher} />
+                ))}
+              </div>
             </section>
           );
         })

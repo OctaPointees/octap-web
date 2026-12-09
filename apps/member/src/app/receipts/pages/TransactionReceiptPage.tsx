@@ -20,7 +20,7 @@ export default function TransactionReceiptPage() {
   const { token = '' } = useParams();
   const receipt = useTransactionReceipt(token);
   return (
-    <MemberShell>
+    <MemberShell width="receipt">
       {receipt.isPending ? (
         <ReceiptSkeleton />
       ) : receipt.isError ? (
@@ -38,21 +38,27 @@ function TransactionReceiptView({ receipt }: { receipt: TransactionReceipt }) {
   return (
     <>
       <IssuerHeader issuer={receipt.issuer} />
-      <Card>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <p className="text-2xl font-semibold tabular-nums">{headline}</p>
-            <p className="text-sm text-base-content/70">{formatWhen(receipt.step.at)}</p>
-          </div>
-          <RecordBadge receipt={receipt} />
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <div className="flex flex-col gap-6 lg:col-span-3">
+          <Card>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="text-2xl font-semibold tabular-nums">{headline}</p>
+                <p className="text-sm text-base-content/70">{formatWhen(receipt.step.at)}</p>
+              </div>
+              <RecordBadge receipt={receipt} />
+            </div>
+            <PromiseText receipt={receipt} shop={shop} />
+            <StepsList receipt={receipt} shop={shop} />
+            <p className="text-xs text-base-content/60">Points have no cash value</p>
+          </Card>
         </div>
-        <PromiseText receipt={receipt} shop={shop} />
-        <StepsList receipt={receipt} shop={shop} />
-        <p className="text-xs text-base-content/60">Points have no cash value</p>
-      </Card>
-      <DoubleCheck receipt={receipt} />
-      <SomethingWrong shop={shop} summary={`${headline}, ${formatWhen(receipt.step.at)}`} />
-      <TechnicalDetails receipt={receipt} />
+        <div className="flex flex-col gap-4 lg:col-span-2">
+          <DoubleCheck receipt={receipt} />
+          <SomethingWrong shop={shop} summary={`${headline}, ${formatWhen(receipt.step.at)}`} />
+          <TechnicalDetails receipt={receipt} />
+        </div>
+      </div>
       <ReceiptFooter />
     </>
   );

@@ -24,7 +24,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const LAST_WEEK_DAYS = 7;
 /** "Soon" (decided 2026-12-09): ending within 30 days. Core sends points in this window only. */
 export const SOON_DAYS = 30;
-/** A line still recording past this reads "Taking longer than usual". */
+/** A line still verifying past this reads "Taking longer than usual". */
 export const SLOW_RECORDING_MS = 3 * 60 * 1000;
 
 export const formatVnd = (amount: number) => vnd.format(amount);
@@ -36,6 +36,10 @@ export const formatClock = (date: Date) => clock.format(date);
 /** "1 point = 1.000 ₫ off at Sáng Coffee · No cash value". */
 export const pointValueLine = (shop: string, pointValueVnd: number) =>
   `1 point = ${formatVnd(pointValueVnd)} off at ${shop} · No cash value`;
+
+/** "+400 points from recent purchases, arriving soon": earned, not on the balance yet. */
+export const arrivingLine = (pointsOnTheWay: number) =>
+  `+${points(pointsOnTheWay)} from recent purchases, arriving soon`;
 
 /** Whole days from now until `iso`, at least 0. */
 export const daysLeft = (iso: string, now = Date.now()) =>
@@ -61,47 +65,61 @@ export const lastUseDay = (voucher: Pick<MemberPortalVoucher, 'expiresAt'>) =>
 export const isIncoming = (kind: MemberPortalActivity['kind']) =>
   kind === 'POINTS_EARNED' || kind === 'POINTS_RETURNED';
 
-/** One history line as a plain sentence: what changed first, then why. */
-export function activityLine(line: MemberPortalActivity, shop: string): string {
-  const amount = line.points === null ? null : points(line.points);
-  const signed = amount ? `${isIncoming(line.kind) ? '+' : '−'}${amount}` : null;
+/** One history line, read like a statement: what happened, its details, and the points it moved. */
+export interface ActivityText {
+  /** "Purchase", "Used at Sáng Coffee". */
+  what: string;
+  /** "400.000 ₫ · Order A-1031". */
+  detail: string | null;
+  /** "+400 points" / "−200 points"; null when the line moved none. */
+  amount: string | null;
+}
+
+export function activityLine(line: MemberPortalActivity, shop: string): ActivityText {
+  const amount =
+    line.points === null ? null : `${isIncoming(line.kind) ? '+' : '−'}${points(line.points)}`;
   const order = line.orderReference ? `Order ${line.orderReference}` : null;
+  const of = (what: string, ...detail: (string | null)[]): ActivityText => ({
+    what,
+    detail: detail.filter(Boolean).join(' · ') || null,
+    amount,
+  });
   switch (line.kind) {
-    case 'POINTS_EARNED': {
-      const purchase =
-        line.purchaseVnd !== null ? `Purchase of ${formatVnd(line.purchaseVnd)}` : null;
-      return [signed ?? 'Points earned', purchase, order].filter(Boolean).join(' · ');
-    }
+    case 'POINTS_EARNED':
+      return line.purchaseVnd !== null
+        ? of('Purchase', formatVnd(line.purchaseVnd), order)
+        : of('Points earned', order);
     case 'POINTS_SPENT':
-      return [signed ?? 'Points spent', `Used at ${shop}`].join(' · ');
+      return of(`Used at ${shop}`);
     case 'POINTS_RETURNED':
-      return `${amount ? `+${amount}` : 'Points'} returned by ${shop}`;
+      return of(`Returned by ${shop}`);
     case 'POINTS_TAKEN_BACK':
-      return [
-        signed ?? 'Points taken back',
-        `Taken back by ${shop}${line.orderReference ? ` (order ${line.orderReference} refunded)` : ''}`,
-      ].join(' · ');
+      return of(`Taken back by ${shop}`, order && `${order} refunded`);
     case 'POINTS_EXPIRED':
-      return amount ? `${amount} expired` : 'Points expired';
+      return {
+        what: 'Expired',
+        detail: null,
+        amount: line.points === null ? null : points(line.points),
+      };
     case 'POINTS_ADJUSTED':
-      return [amount ?? 'Points', `Adjusted by ${shop}`].join(' · ');
+      return of(`Adjusted by ${shop}`);
     default:
-      return amount ? `${amount} at ${shop}` : `A change at ${shop}`;
+      return of(`A change at ${shop}`);
   }
 }
 
 /** The state a line shows only when it isn't the normal, recorded one. */
-export type LineState = 'recording' | 'slow' | 'failed' | null;
+export type LineState = 'verifying' | 'slow' | 'failed' | null;
 
 export function lineState(line: MemberPortalActivity, now = Date.now()): LineState {
   if (line.ledger?.status === 'FAILED') return 'failed';
   if (line.ledger?.status === 'PENDING')
-    return now - new Date(line.at).getTime() > SLOW_RECORDING_MS ? 'slow' : 'recording';
+    return now - new Date(line.at).getTime() > SLOW_RECORDING_MS ? 'slow' : 'verifying';
   return null;
 }
 
 export const LINE_STATE_LABEL: Record<Exclude<LineState, null>, string> = {
-  recording: 'Recording…',
+  verifying: 'Verifying…',
   slow: 'Taking longer than usual',
   failed: "Didn't go through",
 };
