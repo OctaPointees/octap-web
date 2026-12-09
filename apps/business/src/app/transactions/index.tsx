@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { CaretRight, Flask, X } from 'phosphor-react';
+import { CaretRight, Flask, Path, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, ConfirmDialog, createColumnHelper, Table } from '@octap/shared/components';
 import {
@@ -46,6 +46,7 @@ import {
   type Transaction,
 } from './hooks/useTransactions';
 import { Loader } from '@/components/shared/Loader';
+import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
 
 const column = createColumnHelper<Transaction>();
 
@@ -170,6 +171,7 @@ export default function TransactionsPage() {
   );
 
   const { open: openEvidence } = useEvidenceLink();
+  const traceTo = useTraceLink();
   const openMember = (id: string) => {
     setMemberId(id);
     setPanelOpen(true);
@@ -275,12 +277,28 @@ export default function TransactionsPage() {
         cell: ({ row }) => {
           const state = transactionState(row.original);
           // An expiry never goes to the ledger: nothing to show, rather than a "no".
-          return state ? (
-            <EvidenceMarker
-              state={state}
-              onOpen={() => openEvidence({ kind: 'transaction', transactionId: row.original.id })}
-            />
-          ) : null;
+          return (
+            <span className="flex items-center gap-1">
+              {/* The row opens the member: the trace is its own target. */}
+              <Link
+                to={traceTo(row.original.id)}
+                onClick={(event) => event.stopPropagation()}
+                className="btn btn-ghost btn-xs btn-square min-w-0"
+                aria-label="Trace this transaction"
+                title="Trace this transaction"
+              >
+                <Path size={14} aria-hidden />
+              </Link>
+              {state && (
+                <EvidenceMarker
+                  state={state}
+                  onOpen={() =>
+                    openEvidence({ kind: 'transaction', transactionId: row.original.id })
+                  }
+                />
+              )}
+            </span>
+          );
         },
       }),
       column.display({
@@ -294,7 +312,7 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names, openEvidence, slug, campaignNames, filters.sandbox],
+    [names, openEvidence, slug, campaignNames, filters.sandbox, traceTo],
   );
   // The sandbox never reaches the public ledger: no Ledger column there.
   const columns = useMemo(

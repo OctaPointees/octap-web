@@ -1,0 +1,293 @@
+import { strict as assert } from 'node:assert';
+import { describe, it } from 'node:test';
+import {
+  readTraceKey,
+  stillVerifying,
+  traceableCall,
+  traceHit,
+  traceKeyOfEvent,
+  traceSearch,
+  traceView,
+  type Trace,
+} from '../src/app/trace/domain/trace.ts';
+
+const at = '2026-12-09T03:00:00.000Z';
+const request = {
+  requestId: 'req-1',
+  method: 'POST',
+  route: '/v1/credits/earn',
+  path: '/v1/credits/earn',
+  statusCode: 201,
+  latencyMs: 182,
+  category: 'SUCCESS',
+  errorCode: null,
+  errorMessage: null,
+  credential: { id: 'key-1', name: 'POS prod', keyPrefix: 'octap_live_ab' },
+  userAgent: null,
+  createdAt: at,
+};
+const delivery = (id: string, status: 'DELIVERED' | 'PENDING' | 'DEAD_LETTER') => ({
+  id,
+  organizationId: 'org-1',
+  endpointId: 'ep-1',
+  eventId: `ev-${id}`,
+  eventType: 'credits.earned',
+  payload: {},
+  eventSequence: 1,
+  occurredAt: at,
+  status,
+  attemptCount: status === 'DEAD_LETTER' ? 9 : 1,
+  nextAttemptAt: at,
+  lastResponseStatus: status === 'DELIVERED' ? 200 : 503,
+  lastError: null,
+  createdAt: at,
+  updatedAt: at,
+});
+const earn: Trace = {
+  subject: { type: 'transaction', id: 'tx-1' },
+  transaction: {
+    id: 'tx-1',
+    organizationEndUserId: 'm-1',
+    transactionType: 'EARN',
+    pointsAmount: 400,
+    status: 'CONFIRMED',
+    receiptReference: 'A-1029',
+    createdAt: at,
+  },
+  voucherCopy: null,
+  ledger: [
+    {
+      step: 'earn',
+      record: { status: 'CONFIRMED', digest: '9QxDigest', confirmedAt: at },
+      request,
+      requestAbsent: null,
+    },
+  ],
+  deliveries: [delivery('d-1', 'DELIVERED')],
+  deliveriesAbsent: null,
+};
+
+describe('trace key in the URL', () => {
+  it('reads ?trace= trimmed, and ignores an empty or overlong one', () => {
+    assert.equal(readTraceKey(new URLSearchParams('trace=%20A-1029%20')), 'A-1029');
+    assert.equal(readTraceKey(new URLSearchParams('trace=')), null);
+    assert.equal(readTraceKey(new URLSearchParams(`trace=${'x'.repeat(201)}`)), null);
+    assert.equal(readTraceKey(new URLSearchParams('status=failed')), null);
+  });
+
+  it('opens a trace on top of the page, keeping its own filters, and closing removes only it', () => {
+    assert.equal(
+      traceSearch('?status=failed&request=req-9', 'tx-1'),
+      '?status=failed&request=req-9&trace=tx-1',
+    );
+    assert.equal(traceSearch('?status=failed&trace=tx-1', null), '?status=failed');
+    assert.equal(traceSearch('', 'A 1029'), '?trace=A+1029');
+  });
+});
+
+describe('a trace, step by step', () => {
+  it('follows an earn from its API call to its verification and its webhook, each linked to its object', () => {
+    const view = traceView(earn);
+    assert.equal(view.recorded.state, 'done');
+    assert.deepEqual(view.recorded.links, [
+      { type: 'member', id: 'm-1' },
+      { type: 'memberTransactions', id: 'm-1' },
+    ]);
+    assert.equal(view.writes.length, 1);
+    const [write] = view.writes;
+    assert.equal(write.step, 'earn');
+    assert.equal(write.request.state, 'done');
+    assert.deepEqual(write.request.links, [
+      { type: 'request', id: 'req-1' },
+      { type: 'apiKey', id: 'key-1' },
+    ]);
+    assert.equal(write.verify.state, 'done');
+    assert.deepEqual(write.verify.links, [{ type: 'suiTransaction', id: '9QxDigest' }]);
+    assert.equal(view.webhooks.state, 'done');
+    assert.deepEqual(view.webhooks.links, [{ type: 'delivery', id: 'd-1' }]);
+    assert.equal(view.verified, true);
+  });
+
+  it('says why a call or a webhook is missing instead of leaving it blank', () => {
+    const view = traceView({
+      ...earn,
+      ledger: [{ ...earn.ledger[0], request: null, requestAbsent: 'CONSOLE' }],
+      deliveries: [],
+      deliveriesAbsent: 'NO_ENDPOINT',
+    });
+    assert.equal(view.writes[0].request.state, 'absent');
+    assert.match(view.writes[0].request.absent ?? '', /console/i);
+    assert.equal(view.webhooks.state, 'absent');
+    assert.match(view.webhooks.absent ?? '', /no webhook endpoint/i);
+    for (const reason of ['PORTAL', 'WORKER', 'EXPIRED', 'NOT_LOGGED'] as const)
+      assert.ok(
+        traceView({
+          ...earn,
+          ledger: [{ ...earn.ledger[0], request: null, requestAbsent: reason }],
+        }).writes[0].request.absent,
+      );
+  });
+
+  it('shows a failed call, a write still verifying, and a dead webhook as such', () => {
+    const view = traceView({
+      ...earn,
+      ledger: [
+        {
+          step: 'earn',
+          record: { status: 'PENDING', digest: null, confirmedAt: null },
+          request: { ...request, statusCode: 503, category: 'SERVER_ERROR' },
+          requestAbsent: null,
+        },
+      ],
+      deliveries: [delivery('d-1', 'DELIVERED'), delivery('d-2', 'DEAD_LETTER')],
+    });
+    assert.equal(view.writes[0].request.state, 'failed');
+    assert.equal(view.writes[0].verify.state, 'pending');
+    // No digest yet: nothing to open in the explorer.
+    assert.deepEqual(view.writes[0].verify.links, []);
+    assert.equal(view.webhooks.state, 'failed');
+    assert.equal(view.verified, false);
+  });
+
+  it('follows each write of a voucher copy with its own call, and only calls it verified when all are', () => {
+    const copy: Trace = {
+      ...earn,
+      subject: { type: 'voucherCopy', id: 'vo-1', voucherId: 'v-1' },
+      transaction: null,
+      voucherCopy: {
+        id: 'vo-1',
+        voucherId: 'v-1',
+        voucherTitle: 'Free latte',
+        serialCode: 'LATTE-0123456789ABCDEF',
+        status: 'REDEEMED',
+        organizationEndUserId: 'm-1',
+        claimedAt: at,
+      },
+      ledger: [
+        {
+          step: 'claim',
+          record: { status: 'CONFIRMED', digest: 'claimDigest', confirmedAt: at },
+          request,
+          requestAbsent: null,
+        },
+        {
+          step: 'use',
+          record: { status: 'FAILED', digest: 'useDigest', confirmedAt: null },
+          request: { ...request, requestId: 'req-2', path: '/v1/vouchers/redeem' },
+          requestAbsent: null,
+        },
+      ],
+    };
+    const view = traceView(copy);
+    assert.deepEqual(view.recorded.links, [
+      { type: 'voucherCopies', id: 'v-1' },
+      { type: 'member', id: 'm-1' },
+    ]);
+    assert.deepEqual(
+      view.writes.map((write) => [write.step, write.request.links[0], write.verify.state]),
+      [
+        ['claim', { type: 'request', id: 'req-1' }, 'done'],
+        ['use', { type: 'request', id: 'req-2' }, 'failed'],
+      ],
+    );
+    assert.equal(view.verified, false);
+  });
+
+  it('never says verified when there is nothing to verify', () => {
+    const none = traceView({ ...earn, ledger: [] });
+    assert.equal(none.writes.length, 0);
+    assert.equal(none.verified, false);
+    const notYet = traceView({ ...earn, ledger: [{ ...earn.ledger[0], record: null }] });
+    assert.equal(notYet.writes[0].verify.state, 'absent');
+    assert.equal(notYet.verified, false);
+  });
+});
+
+describe('an open trace', () => {
+  it('reads again by itself only while a write is still verifying', () => {
+    assert.equal(stillVerifying(undefined), false);
+    assert.equal(stillVerifying({ status: 'NOT_FOUND', key: 'x' }), false);
+    assert.equal(
+      stillVerifying({ status: 'FOUND', key: 'tx-1', matchedAs: 'transactionId', trace: earn }),
+      false,
+    );
+    const pending = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+        },
+      ],
+    };
+    assert.equal(
+      stillVerifying({ status: 'FOUND', key: 'tx-1', matchedAs: 'transactionId', trace: pending }),
+      true,
+    );
+  });
+});
+
+describe('Trace from the top-bar search', () => {
+  it('offers to trace what was typed, over the page that is open', () => {
+    assert.deepEqual(
+      traceHit(' A-1029 ', {
+        pathname: '/organizations/coffee/transactions',
+        search: '?status=failed',
+      }),
+      {
+        id: 'trace',
+        title: 'Trace “A-1029”',
+        subtitle: 'Request ID, transaction ID, serial, digest or order',
+        type: 'Trace',
+        to: '/organizations/coffee/transactions?status=failed&trace=A-1029',
+      },
+    );
+  });
+
+  it('stays out of the way for a short or overlong query', () => {
+    const where = { pathname: '/organizations/coffee', search: '' };
+    assert.equal(traceHit('ab', where), null);
+    assert.equal(traceHit('x'.repeat(201), where), null);
+  });
+});
+
+describe('Trace from a webhook delivery', () => {
+  it("follows the fact the event is about: the member's voucher, else its transaction", () => {
+    assert.equal(
+      traceKeyOfEvent({ data: { transactionId: 'tx-1', organizationEndUserId: 'm-1' } }),
+      'tx-1',
+    );
+    assert.equal(
+      traceKeyOfEvent({ data: { voucherOwnershipId: 'vo-1', voucherId: 'v-1' } }),
+      'vo-1',
+    );
+    // A refund names both: the copy is what the trace follows through claim, use and refund.
+    assert.equal(
+      traceKeyOfEvent({ data: { transactionId: 'tx-2', voucherOwnershipId: 'vo-1' } }),
+      'vo-1',
+    );
+    // An earn that also issued a voucher is the earn's.
+    assert.equal(
+      traceKeyOfEvent({ data: { transactionId: 'tx-3', voucher: { voucherOwnershipId: 'vo-2' } } }),
+      'tx-3',
+    );
+    // Events about a voucher's terms, a level or the program have nothing to trace.
+    assert.equal(traceKeyOfEvent({ data: { voucherId: 'v-1' } }), null);
+    assert.equal(traceKeyOfEvent(null), null);
+  });
+});
+
+describe('Trace from a call in the request log', () => {
+  const call = { method: 'POST', statusCode: 201, credential: { keyPrefix: 'octap_live_ab' } };
+
+  it('is offered for a live call that changed something', () => {
+    assert.equal(traceableCall(call), true);
+    assert.equal(traceableCall({ ...call, method: 'patch' }), true);
+  });
+
+  it('is not offered where nothing reached the chain: a read, a refused call, a sandbox key', () => {
+    assert.equal(traceableCall({ ...call, method: 'GET' }), false);
+    assert.equal(traceableCall({ ...call, statusCode: 409 }), false);
+    assert.equal(traceableCall({ ...call, credential: { keyPrefix: 'octap_test_ab' } }), false);
+  });
+});
