@@ -30,7 +30,7 @@ export function SetupChecklist() {
       ? 'How members earn points, how long points last, and how many you can issue.'
       : 'Ask your Owner to set the points rules.',
     review: 'Sent. OctaP is reviewing them.',
-    applying: 'Approved. OctaP is setting them up on the blockchain.',
+    applying: 'Approved. Setting them up…',
     checking: "OctaP is checking how setting them up went. Don't send them again yet.",
   };
   const steps: { state: StepState; title: string; detail: string; action?: ReactNode }[] = [

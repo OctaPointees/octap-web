@@ -95,7 +95,7 @@ export function useProposeProgramChange({
           ? 'Sent to a System Admin for review'
           : input.requestType === 'PROGRAM_CAP_CHANGE'
             ? 'Budget cap changed'
-            : 'Applied without review. OctaP is updating the blockchain.',
+            : 'Applied without review. Updating…',
       ),
     onError: (cause) => {
       if (!inlineErrors) notify.error(cause, 'Could not send the request');

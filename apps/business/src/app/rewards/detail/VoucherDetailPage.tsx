@@ -244,7 +244,7 @@ function VoucherHistory({ reward }: { reward: Reward }) {
   if (reward.activatedAt)
     steps.push({
       when: reward.activatedAt,
-      what: 'Activated: its terms were sent to the ledger',
+      what: 'Activated: its terms were locked',
       who: people.actor(reward.activatedBy)?.name,
       extra: terms && (
         <EvidenceMarker

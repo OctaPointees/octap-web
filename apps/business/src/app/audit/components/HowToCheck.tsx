@@ -24,9 +24,9 @@ export function HowToCheck({ open, onClose }: { open: boolean; onClose: () => vo
           </pre>
         </li>
         <li>
-          The tool rebuilds the day from the records in the file and reads the seal from the public
-          ledger itself. It answers <strong>MATCH</strong> when the records are the ones sealed, or
-          says which part changed.
+          The tool rebuilds the day from the records in the file and reads the seal from Sui itself.
+          It answers <strong>MATCH</strong> when the records are the ones sealed, or says which part
+          changed.
         </li>
       </ol>
       <p className="mt-4 text-sm opacity-70">

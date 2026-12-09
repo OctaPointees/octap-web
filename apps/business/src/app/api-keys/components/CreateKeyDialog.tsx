@@ -37,7 +37,7 @@ const ENVIRONMENTS: Option<ApiCredentialEnvironment>[] = [
   {
     value: 'SANDBOX',
     label: 'Sandbox',
-    hint: 'For testing. Uses a separate test ledger and never touches real points.',
+    hint: 'For testing. Never touches real points.',
     icon: Flask,
   },
 ];

@@ -132,7 +132,7 @@ async function signIn(page: Page, persona: 'BUSINESS_OWNER' | 'BUSINESS_DEVELOPE
         } } };`,
     }),
   );
-  // The public ledger is out of reach in tests, so a check can only say it couldn't read it.
+  // Sui is out of reach in tests, so a check can only say it couldn't check.
   await page.route(/fullnode.[a-z]+.sui.io/, (route) => route.abort());
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
   await page.route('**/v1/console/me', (route) => route.fulfill({ json: identity }));
@@ -258,7 +258,7 @@ test('owner: action history, sealed records, a day and its check', async ({ page
   await shot(page, '04-day');
 
   await page.getByRole('button', { name: /Verify/ }).click();
-  await expect(page.getByText("Couldn't read the public ledger")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Couldn't check just now")).toBeVisible({ timeout: 30_000 });
   await shot(page, '05-check-ledger-unreachable');
 
   await page.getByRole('button', { name: 'How to check it' }).click();

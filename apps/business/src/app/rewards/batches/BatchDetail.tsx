@@ -232,8 +232,8 @@ export default function BatchDetailPage() {
         }
         description={
           submits
-            ? 'An Owner checks them before they go live. Once approved, everything under “Locked” is published on-chain and can never change.'
-            : 'Everything under “Locked” is published on-chain and can never change. Check the list once more.'
+            ? 'An Owner checks them before they go live. Once approved, everything under “Locked” can never change.'
+            : 'Everything under “Locked” can never change once it goes live. Check the list once more.'
         }
         confirmLabel={submits ? 'Submit' : `Activate ${fmtNumber(toActivate)}`}
         loading={busy}

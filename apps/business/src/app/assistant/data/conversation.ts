@@ -284,7 +284,7 @@ const OUTCOMES: Record<ConfirmationState, string> = {
 };
 
 const CHAIN_NOTES: Record<ChainState, string> = {
-  publishing: 'still publishing; members can claim it only once it is on-chain',
+  publishing: 'still publishing; members can claim it only once it is live',
   live: 'published, the voucher is live',
   failed: 'publishing failed, so the voucher is not live and members cannot claim it',
   waiting_approval: 'not published; it waits for an Owner to approve it',

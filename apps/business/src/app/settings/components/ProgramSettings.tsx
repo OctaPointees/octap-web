@@ -213,7 +213,7 @@ function SetupForm() {
           <h3 className="font-semibold">Set up your loyalty program</h3>
           <p className="mt-1 text-sm opacity-65">
             Choose how members earn points and how far the budget may grow. A System Admin reviews
-            it, then OctaP creates the program on the blockchain.
+            it, then OctaP sets it up.
           </p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
@@ -422,7 +422,7 @@ function ChangeDialog({
   > = {
     EARN_RATE: {
       title: REQUEST_TITLES.UPDATE_EARN_RATE,
-      description: `Now ${percentFromBps(currentBps)}. Applies without review once you confirm: OctaP publishes the new rate on the blockchain, and points earned after that use it.`,
+      description: `Now ${percentFromBps(currentBps)}. Applies without review once you confirm. Points earned after that use it.`,
       label: 'New earn rate',
       submit: 'Change earn rate',
     },
@@ -639,7 +639,7 @@ function Terms({
       {settingUp && (
         <p role="status" className="alert alert-info alert-soft mb-4 text-sm">
           <Loader size="sm" label="Setting up" className="text-info" />
-          OctaP is setting the program up on the blockchain. Members can earn once it&apos;s ready.
+          Setting the program up. Members can earn once it&apos;s ready.
         </p>
       )}
       <dl className="grid gap-5 sm:grid-cols-2">
@@ -691,8 +691,7 @@ function Terms({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box bg-base-200 px-3 py-2 text-xs">
           <p className="flex items-center gap-2">
             <Scales size={16} className="shrink-0" aria-hidden />
-            The earn rate and how long points last are published on a public ledger, and the budget
-            lives there.
+            The earn rate, how long points last and the budget are verified.
           </p>
           <div className="flex gap-1">
             <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'program' })}>

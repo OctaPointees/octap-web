@@ -68,7 +68,7 @@ function announcePublished(before: Reward[] | undefined, after: Reward[]) {
         new Error('Open the voucher and activate it again.'),
         `Could not publish ${reward.title}`,
       );
-    else notify.success('Published on-chain', `${reward.title}: ${STAGES[stage].label}`);
+    else notify.success('Live', `${reward.title}: ${STAGES[stage].label}`);
   }
 }
 
@@ -205,7 +205,7 @@ export function useRewardAction(report: RewardReport) {
     },
     onSuccess: (saved, { action }) => {
       store(saved);
-      report(saved, stageOf(saved) === 'publishing' ? 'Publishing on-chain' : DONE[action]);
+      report(saved, stageOf(saved) === 'publishing' ? 'Publishing…' : DONE[action]);
     },
     onError: (error) => {
       if (error instanceof OctapError && [403, 404, 409].includes(error.status ?? 0)) {
