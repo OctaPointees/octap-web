@@ -1,9 +1,10 @@
+import { formatVnd } from '@octap/contracts';
 import type {
   PlatformIssuanceBudgetReadResponse,
   PlatformOrganizationsDetailResponse,
 } from '@octap/internal-sdk';
 import type { ChangeRequest } from './types';
-import { capUsage, percentFromBps, salesForPoints } from './program';
+import { capUsage, percentFromBps, programSetupReview, salesForPoints } from './program';
 
 /**
  * What the review dialog shows for each kind of change request: a tag, the details as label and
@@ -36,6 +37,10 @@ export interface ReviewLayout {
   effectWarning?: boolean;
   /** Beside the buttons once Approve is chosen. */
   approveNote: string;
+  /** A program set-up: what a member gets, in sentences, above the rows. */
+  summary?: string[];
+  /** A program set-up: each number outside the usual band, with the Owner's reason. */
+  flags?: { message: string; reason: string | null }[];
 }
 
 export type Organization = PlatformOrganizationsDetailResponse;
@@ -44,7 +49,8 @@ export type Budget = PlatformIssuanceBudgetReadResponse;
 const ADD_MESSAGE = 'Add a message for your decision.';
 
 const points = (n: number) => `${n.toLocaleString('en-US')} points`;
-const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+// The shared formatter, so the rows read like the summary sentences above them: 100,000 ₫.
+const vnd = { format: formatVnd };
 
 /**
  * What a budget or cap means in member purchases at the earn rate, the line the Owner saw when
@@ -288,7 +294,7 @@ export function reviewLayout(
             },
         ),
         effect: program
-          ? `Approving publishes the new rules. Points still last ${program.expiryDays} days.`
+          ? 'Approving publishes the new rules. How long points last stays as it is.'
           : 'Approving publishes the new rules.',
         approveNote: 'Applies after approval',
       };
@@ -332,22 +338,47 @@ export function reviewLayout(
 
     case 'PROVISION_PROGRAM': {
       const bps = num(request, 'earnBps');
-      const days = num(request, 'expiryDays');
       const total = num(request, 'totalBudget');
-      if (bps === null || days === null || total === null) return null;
+      if (bps === null || total === null) return null;
       const cap = num(request, 'budgetCap') ?? total;
+      const setup = programSetupReview(request.payload);
+      const pointValue = num(request, 'pointValueVnd') ?? 1;
+      const months = num(request, 'expiryMonths');
+      const days = num(request, 'expiryDays');
+      const notice = num(request, 'noticeDays');
+      // Points convert to sales at the % back on whole point-values: bps per point value.
+      const salesBps = bps / pointValue;
       return {
         tag: { label: 'Program', tone: 'primary' },
-        hint: ADD_MESSAGE,
+        hint: setup.flags.length
+          ? 'Read the reason beside each flag. Reject to ask for changes.'
+          : 'Every number is in the usual range.',
+        summary: setup.summary,
+        flags: setup.flags,
         rows: rows(
-          { label: 'Earn rate', value: text(earnRate(bps), { requested: true }) },
-          { label: 'Points last', value: text(`${days.toLocaleString('en-US')} days`) },
+          { label: '% back', value: text(earnRate(bps), { requested: true }) },
+          { label: '1 point is worth', value: text(vnd.format(pointValue)) },
+          {
+            label: 'Points last',
+            value: text(
+              field(request, 'expiryMonths') === null
+                ? 'Never expire'
+                : months !== null
+                  ? `${months} months`
+                  : `${(days ?? 0).toLocaleString('en-US')} days`,
+            ),
+          },
+          notice !== null && { label: 'Notice for changes', value: text(`${notice} days`) },
           { label: 'Budget', value: text(points(total)) },
           { label: 'Budget cap', value: text(points(cap)) },
-          sales('Budget in sales', total, bps),
-          sales('Cap in sales', cap, bps),
+          setup.estimate !== null && {
+            label: "Owner's estimate",
+            value: text(`${vnd.format(setup.estimate)} of member purchases a month`),
+          },
+          sales('Budget in sales', total, salesBps),
+          sales('Cap in sales', cap, salesBps),
         ),
-        effect: "Approving sets the program up. How long points last can't change afterwards.",
+        effect: 'Approving sets the program up. Members can earn once it is live.',
         approveNote: 'Applies after approval',
       };
     }

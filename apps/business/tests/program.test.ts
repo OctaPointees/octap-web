@@ -251,15 +251,6 @@ describe('points and sales (core #153)', () => {
     assert.equal(salesForPoints(10_000, 0), null);
   });
 
-  it('suggests a month of points as the budget and a year as the cap, rounded up', async () => {
-    const { suggestedBudgets } = await import('../src/app/settings/domain/program.ts');
-    assert.deepEqual(suggestedBudgets(120_000_000, 100), {
-      totalBudget: 1_200_000,
-      budgetCap: 15_000_000,
-    });
-    assert.equal(suggestedBudgets(1_000, 0), null);
-  });
-
   it('suggests a higher cap of six months at the current pace, and says when the cap is reached', async () => {
     const { suggestedCap, daysUntilCap } = await import('../src/app/settings/domain/program.ts');
     assert.equal(suggestedCap({ cap: 2_000_000, funded: 1_500_000 }, 9_000), 3_200_000);

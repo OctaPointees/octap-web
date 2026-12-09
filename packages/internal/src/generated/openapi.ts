@@ -1356,6 +1356,28 @@ export interface ConsoleSandboxTransactionsResponse {
   nextCursor: null | string;
 }
 
+export interface ConsoleTraceTraceParams {
+  key: string;
+}
+
+export type ConsoleTraceTraceResponse =
+  | {
+      status: string;
+      key: string;
+    }
+  | {
+      status: string;
+      key: string;
+      matchedAs: TraceKeyKind;
+      choices: Array<TraceChoice>;
+    }
+  | {
+      status: string;
+      key: string;
+      matchedAs: TraceKeyKind;
+      trace: Trace;
+    };
+
 export interface ConsoleVoucherBatchesActivateInput {
   seen?: Array<VoucherSeen>;
 }
@@ -3239,6 +3261,21 @@ export type TestMessageStatus = 'EXPIRED' | 'LOCKED' | 'REPLACED' | 'USED' | 'WA
 
 export type TopMembersMetric = 'balance' | 'earned' | 'redeemed' | 'transactions';
 
+export type TraceKeyKind =
+  'digest' | 'orderReference' | 'requestId' | 'serial' | 'transactionId' | 'voucherCopyId';
+
+export type TraceStep =
+  | 'adjustment'
+  | 'claim'
+  | 'earn'
+  | 'expiry'
+  | 'grant'
+  | 'redeem'
+  | 'refund'
+  | 'reversal'
+  | 'transfer'
+  | 'use';
+
 export type VoucherApprovalStatus = 'APPROVED' | 'PENDING' | 'REJECTED' | 'WITHDRAWN';
 
 export type VoucherBatchItemErrorCode = 'DUPLICATE_IN_BATCH' | 'INVALID';
@@ -3311,6 +3348,8 @@ export type VoucherPublishStatus = 'FAILED' | 'NOT_PUBLISHED' | 'PUBLISHED' | 'P
 
 export type VoucherStatus =
   'ACTIVE' | 'ARCHIVED' | 'DEPLETED' | 'DRAFT' | 'EXPIRED' | 'PAUSED' | 'PENDING_APPROVAL';
+
+export type WebhookDeliveryStatus = 'DEAD_LETTER' | 'DELIVERED' | 'PENDING';
 
 export type WebhooksListDeliveriesResponse = Array<WebhookDeliveryWithEvent>;
 
@@ -4138,6 +4177,15 @@ export type OpenItem =
       id: string;
       organizationId: string;
       createdAt: string;
+      campaignName: string;
+      startsAt: string;
+      endsAt: string;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: string;
+      createdAt: string;
       voucherCode: string;
       voucherTitle: string;
     }
@@ -4194,6 +4242,7 @@ export interface OpenItemCounts {
 
 export interface OpenItemCountsByKind {
   voucherApproval?: number;
+  campaignApproval?: number;
   voucherPublishFailed?: number;
   licenseRenewal?: number;
   paymentUnderpaid?: number;
@@ -4657,6 +4706,83 @@ export interface VoucherUseItem {
   voucherTitle: string;
   discountType?: null | string;
   discountValue?: null | string;
+}
+
+export interface Trace {
+  subject: TraceSubject;
+  transaction: TraceTransaction | null;
+  voucherCopy: TraceVoucherCopy | null;
+  ledger: Array<TraceWrite>;
+  deliveries: Array<TraceDelivery>;
+  deliveriesAbsent: string | null;
+}
+
+export interface TraceChoice {
+  subject: TraceSubject;
+  at: string;
+  summary: string;
+}
+
+export interface TraceDelivery {
+  id: string;
+  endpointId: string;
+  eventType: string;
+  status: WebhookDeliveryStatus;
+  attemptCount: number;
+  lastResponseStatus: null | number;
+  createdAt: string;
+}
+
+export interface TraceRequest {
+  requestId: string;
+  method: string;
+  path: string;
+  statusCode: number;
+  latencyMs: number;
+  credential: {
+    id: string;
+    name: string;
+    keyPrefix: string;
+  };
+  createdAt: string;
+}
+
+export type TraceSubject =
+  | {
+      type: string;
+      id: string;
+    }
+  | {
+      type: string;
+      id: string;
+      voucherId: string;
+    };
+
+export interface TraceTransaction {
+  id: string;
+  organizationEndUserId: string;
+  transactionType: LoyaltyTxType;
+  pointsAmount: number;
+  status: LoyaltyTxStatus;
+  receiptReference: null | string;
+  createdAt: string;
+}
+
+export interface TraceVoucherCopy {
+  id: string;
+  voucherId: string;
+  voucherTitle: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  organizationEndUserId: string;
+  claimedAt: string;
+}
+
+export interface TraceWrite {
+  step: TraceStep;
+  record: LedgerRecord | null;
+  request: TraceRequest | null;
+  requestAbsent: 'CONSOLE' | 'EXPIRED' | 'NOT_LOGGED' | 'PORTAL' | 'WORKER' | null;
 }
 
 export interface VoucherPlanIssue {

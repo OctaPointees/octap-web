@@ -1313,6 +1313,19 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/request-logs/${encodeURIComponent(input.requestId)}`,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/trace. */
+  trace(input: {
+    organizationId: string;
+    key: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleTraceTraceResponse>> {
+    return this.request<OpenApi.ConsoleTraceTraceResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/trace`,
+      params: {
+        key: input.key,
+      },
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/notifications/summary. */
   summaryNotifications(input: {
     organizationId: string;

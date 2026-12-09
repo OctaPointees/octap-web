@@ -1,3 +1,10 @@
+import {
+  checkProgramTerms,
+  programSummaryLines,
+  type ProgramFlagReasons,
+  type ProgramTermsDraft,
+} from '@octap/contracts';
+
 /**
  * Program requests (OCT-348): the terms an Owner proposes for their loyalty program, in plain words
  * for the System Admin reviewing them. Only a set-up and a higher budget cap wait for review now: a
@@ -10,6 +17,9 @@ export const PROGRAM_REQUEST_TYPES = [
   'UPDATE_EARN_RATE',
   'BUDGET_TOP_UP',
   'PROGRAM_CAP_CHANGE',
+  'UPDATE_POINT_VALUE',
+  'UPDATE_POINT_EXPIRY',
+  'UPDATE_NOTICE_PERIOD',
 ];
 
 export const isProgramRequestType = (type: string) => PROGRAM_REQUEST_TYPES.includes(type);
@@ -30,12 +40,18 @@ export function programTerms(type: string, payload: unknown): { label: string; v
       label: type === 'UPDATE_EARN_RATE' ? 'New earn rate' : 'Earn rate',
       value: `${percentFromBps(earnBps)} of each purchase (${points.format(earnBps)} bps)`,
     });
+  const pointValue = number('pointValueVnd');
+  if (pointValue !== null)
+    terms.push({ label: '1 point is worth', value: `${points.format(pointValue)} ₫` });
+  const expiryMonths = number('expiryMonths');
   const expiryDays = number('expiryDays');
-  if (expiryDays !== null)
-    terms.push({
-      label: 'Points last',
-      value: `${points.format(expiryDays)} days, fixed once the program exists`,
-    });
+  if (value.expiryMonths === null) terms.push({ label: 'Points last', value: 'Never expire' });
+  else if (expiryMonths !== null)
+    terms.push({ label: 'Points last', value: `${expiryMonths} months` });
+  else if (expiryDays !== null)
+    terms.push({ label: 'Points last', value: `${points.format(expiryDays)} days` });
+  const noticeDays = number('noticeDays');
+  if (noticeDays !== null) terms.push({ label: 'Notice for changes', value: `${noticeDays} days` });
   const totalBudget = number('totalBudget');
   if (totalBudget !== null)
     terms.push({ label: 'Budget', value: `${points.format(totalBudget)} points` });
@@ -145,3 +161,57 @@ export const appliedWithoutReview = (request: {
 /** The sales that earn `points` at `bps`: what a budget or cap means to a merchant. */
 export const salesForPoints = (points: number, bps: number) =>
   bps > 0 ? Math.round((points * 10_000) / bps) : null;
+
+/**
+ * A set-up as the reviewer reads it (program-setup plan §2.2): the summary a member would
+ * understand, each number outside the usual band with the Owner's reason beside it, and the Owner's
+ * estimate of members' sales a month. The bands are Core's own (`checkProgramTerms`), so the flags
+ * here are the ones the Owner saw. No flag: approve fast. A flag: read the reason, or reject asking
+ * for a change.
+ */
+export function programSetupReview(payload: unknown): {
+  summary: string[];
+  flags: { message: string; reason: string | null }[];
+  estimate: number | null;
+} {
+  const value = (payload ?? {}) as Record<string, unknown>;
+  const number = (key: string) =>
+    typeof value[key] === 'number' ? (value[key] as number) : undefined;
+  const earnBps = number('earnBps');
+  if (earnBps === undefined) return { summary: [], flags: [], estimate: null };
+  // A set-up sent in days before months counts as the nearest whole months, as Core reads it.
+  const days = number('expiryDays');
+  const expiryMonths =
+    value.expiryMonths === null
+      ? null
+      : (number('expiryMonths') ?? (days !== undefined ? Math.round(days / 30.4375) : undefined));
+  const draft: ProgramTermsDraft = {
+    earnBps,
+    pointValueVnd: number('pointValueVnd') ?? 1,
+    expiryMonths,
+    noticeDays: number('noticeDays'),
+    totalBudget: number('totalBudget'),
+    budgetCap: number('budgetCap') ?? number('totalBudget'),
+    expectedMonthlySales: number('expectedMonthlySales'),
+  };
+  const reasons =
+    value.flagReasons && typeof value.flagReasons === 'object'
+      ? (value.flagReasons as ProgramFlagReasons)
+      : {};
+  return {
+    summary:
+      expiryMonths === undefined
+        ? []
+        : programSummaryLines({
+            ...draft,
+            earnBps,
+            pointValueVnd: draft.pointValueVnd!,
+            expiryMonths,
+          }),
+    flags: checkProgramTerms(draft).warnings.map((warning) => ({
+      message: warning.message,
+      reason: reasons[warning.code] ?? null,
+    })),
+    estimate: draft.expectedMonthlySales ?? null,
+  };
+}
