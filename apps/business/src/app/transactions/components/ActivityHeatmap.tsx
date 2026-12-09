@@ -110,7 +110,7 @@ const shade = (value: number, max: number) =>
 
 /**
  * The organization's points activity over the last 64 days, a square per day. "Earned and spent"
- * colors a day green when more was earned than redeemed and red when the reverse; "Points moved"
+ * colors a day magenta when more was earned than redeemed and indigo when the reverse; "Points moved"
  * colors it by everything earned and redeemed together. The mode is the underlined link below.
  */
 export function ActivityHeatmap({
@@ -206,8 +206,8 @@ export function ActivityHeatmap({
               mode === 'moved'
                 ? 'var(--color-primary)'
                 : value < 0
-                  ? 'var(--color-error)'
-                  : 'var(--color-success)';
+                  ? 'var(--color-accent)'
+                  : 'var(--color-primary)';
             const summary = `${dayLabel.format(time)}: earned ${fmtNumber(day?.earned ?? 0)}, redeemed ${fmtNumber(day?.redeemed ?? 0)}`;
             return (
               <button

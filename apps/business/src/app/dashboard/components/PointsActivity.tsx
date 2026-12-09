@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import {
-  CandleChart,
-  DonutChart,
-  FlowChart,
-  type SharePoint,
-} from '@octap/shared/components/charts';
+import { DonutChart, FlowChart, LineChart, type SharePoint } from '@octap/shared/components/charts';
 import { Card } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -17,7 +12,7 @@ import {
   type DayActivity,
 } from '@/app/transactions/hooks/useDailyActivity';
 import { cn } from '@/utils/cn';
-import { CHART_DAYS, flowPoints, netCandles } from '../domain/pointsActivity';
+import { CHART_DAYS, flowPoints, netLine } from '../domain/pointsActivity';
 
 function ChartLoader() {
   return <Loader label="Loading points activity" block className="h-full min-h-0" />;
@@ -72,8 +67,8 @@ function OutcomeShare({ days }: { days: DayActivity[] | undefined }) {
   const earned = days?.reduce((sum, day) => sum + day.earned, 0) ?? 0;
   const redeemed = days?.reduce((sum, day) => sum + day.redeemed, 0) ?? 0;
   const slices: SharePoint[] = [
-    { label: 'Earned', value: earned, color: 'var(--color-success)' },
-    { label: 'Redeemed', value: redeemed, color: 'var(--color-error)' },
+    { label: 'Earned', value: earned, color: 'var(--color-primary)' },
+    { label: 'Redeemed', value: redeemed, color: 'var(--color-accent)' },
   ];
   const total = earned + redeemed;
 
@@ -169,8 +164,11 @@ export function FlowPart() {
   );
 }
 
-/** How points outstanding moved each day, as candles, since the first day shown. */
-export function NetCandlesPart() {
+/**
+ * How points outstanding moved since the first day shown, as a line. Rising steadily means points
+ * pile up unspent. A line rather than candles: candles read as a traded price, which points aren't.
+ */
+export function NetPointsPart() {
   const activity = useDailyActivity();
   const days = activity.days(CHART_DAYS);
   return (
@@ -185,8 +183,8 @@ export function NetCandlesPart() {
       </p>
       {/* Takes the rest of the part's height. */}
       <div className="min-h-0 flex-1">
-        <CandleChart
-          data={days ? netCandles(days) : []}
+        <LineChart
+          data={days ? netLine(days) : []}
           label="Net points"
           height="fill"
           loading={!days && !activity.error}

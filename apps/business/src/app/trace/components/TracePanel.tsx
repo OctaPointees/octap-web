@@ -334,7 +334,7 @@ export function TracePanel({
     <SidePanel
       open={open}
       onOpenChange={onOpenChange}
-      className="md:max-w-xl"
+      className="md:max-w-3xl"
       title={
         <span className="flex items-center gap-3">
           <Path size={24} aria-hidden />

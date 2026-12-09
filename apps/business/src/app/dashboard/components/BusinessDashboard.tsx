@@ -44,7 +44,7 @@ import { ExportMenu } from '@/app/exports/ExportControls';
 import { AttentionCard } from './AttentionCard';
 import { SetupChecklist } from './SetupChecklist';
 import { MemberInsights } from './MemberInsights';
-import { ActivityPart, FlowPart, NetCandlesPart } from './PointsActivity';
+import { ActivityPart, FlowPart, NetPointsPart } from './PointsActivity';
 import { Loader } from '@/components/shared/Loader';
 
 /** The points left to issue, with how much of the budget is used. */
@@ -488,7 +488,7 @@ export function BusinessDashboard() {
       id: 'candles',
       title: 'Net points',
       ...sizing(BUSINESS_PARTS.candles),
-      node: <NetCandlesPart />,
+      node: <NetPointsPart />,
     },
     {
       id: 'campaigns',
