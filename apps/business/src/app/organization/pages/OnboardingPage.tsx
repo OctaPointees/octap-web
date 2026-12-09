@@ -9,8 +9,8 @@ import { useInvitationToken } from '../hooks/useInvitationToken';
 /**
  * `/onboarding`: create an organization, or accept the invitation that the login page passed
  * on in router state (an `?invitation=` here is moved out of the URL the same way). Both sit in the
- * same page frame as the organization list, so the invitation is not a lone card in the middle of
- * the screen; its card keeps a readable width.
+ * same page frame as the organization list: the invitation is centered in it, with the way back
+ * above it, and its card keeps a readable width.
  */
 export default function OnboardingPage() {
   const { identity } = useAuth();
@@ -20,7 +20,7 @@ export default function OnboardingPage() {
   if (invitation)
     return (
       <section className="mx-auto w-full max-w-(--size-article) pt-4 pb-6">
-        <div className="flex max-w-xl flex-col gap-5">
+        <div className="mx-auto flex max-w-xl flex-col gap-5">
           <BackToOrganizations />
           <InvitationForm token={invitation} />
         </div>
