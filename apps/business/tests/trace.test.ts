@@ -2,12 +2,14 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
   readTraceKey,
+  recordState,
   stillVerifying,
   traceableCall,
   traceHit,
   traceKeyOfEvent,
   traceSearch,
   traceView,
+  writeTitle,
   type Trace,
 } from '../src/app/trace/domain/trace.ts';
 
@@ -206,6 +208,73 @@ describe('a trace, step by step', () => {
     // Said only once the chain has it: a use still waiting may not be signed yet.
     assert.equal(signed('use', 'PENDING'), null);
     assert.equal(signed('use', 'FAILED'), null);
+  });
+
+  it('while a write is still verifying, says webhooks come once it is verified, not that none will', () => {
+    const verifying = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+        },
+      ],
+      deliveries: [],
+    };
+    for (const deliveriesAbsent of ['NO_ENDPOINT' as const, null]) {
+      const webhooks = traceView({ ...verifying, deliveriesAbsent }).webhooks;
+      assert.equal(webhooks.state, 'pending');
+      assert.equal(webhooks.absent, 'Webhooks are sent once it is verified.');
+    }
+    // Nothing pending: the reason stands.
+    assert.match(
+      traceView({ ...earn, deliveries: [], deliveriesAbsent: 'NO_ENDPOINT' }).webhooks.absent ?? '',
+      /no webhook endpoint/i,
+    );
+    assert.equal(
+      traceView({ ...earn, deliveries: [], deliveriesAbsent: null }).webhooks.absent,
+      'No webhook was sent for this.',
+    );
+  });
+
+  it("names each write in a shop owner's words, and a transaction's status as its verification", () => {
+    assert.deepEqual(
+      ['earn', 'redeem', 'reversal', 'claim', 'grant', 'use', 'refund', 'something_new'].map(
+        writeTitle,
+      ),
+      [
+        'Points earned',
+        'Points redeemed',
+        'Points reversed',
+        'Voucher claimed',
+        'Voucher given',
+        'Voucher used',
+        'Points refunded',
+        'Something new',
+      ],
+    );
+    const withStatus = (status: string) =>
+      recordState({ ...earn, transaction: { ...earn.transaction!, status } } as Trace);
+    // Core confirms a transaction when the chain has it: that is Verified, never "Confirmed".
+    assert.deepEqual(withStatus('CONFIRMED'), { evidence: 'confirmed' });
+    assert.deepEqual(withStatus('PENDING'), { evidence: 'pending' });
+    assert.deepEqual(withStatus('FAILED'), { evidence: 'failed' });
+    assert.deepEqual(withStatus('REVERSED'), { word: 'Reversed' });
+    const copy = (status: string) =>
+      recordState({
+        ...earn,
+        transaction: null,
+        voucherCopy: {
+          id: 'c-1',
+          voucherId: 'v-1',
+          voucherTitle: 'Free latte',
+          serialCode: 'LATTE-1',
+          status,
+          organizationEndUserId: 'm-1',
+          claimedAt: at,
+        },
+      } as Trace);
+    assert.deepEqual(copy('REDEEMED'), { copy: 'REDEEMED' });
   });
 
   it('never says verified when there is nothing to verify', () => {

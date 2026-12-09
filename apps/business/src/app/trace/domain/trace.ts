@@ -180,7 +180,7 @@ export type TraceLink =
 
 export interface TraceViewStep {
   state: StepState;
-  /** Why the step has nothing, in words; set only when `state` is `absent`. */
+  /** Why the step has nothing (yet), in words, shown in place of its content. */
   absent?: string;
   links: TraceLink[];
 }
@@ -279,6 +279,13 @@ function recordedStep(trace: Trace): TraceViewStep {
 }
 
 function webhooksStep(trace: Trace): TraceViewStep {
+  // Core sends most events once the chain has the write, so while one is verifying, no webhook yet
+  // is expected: saying none was sent, or that no endpoint takes it, would read as a fault.
+  if (
+    trace.deliveries.length === 0 &&
+    trace.ledger.some((write) => write.record?.status === 'PENDING')
+  )
+    return { state: 'pending', absent: 'Webhooks are sent once it is verified.', links: [] };
   if (trace.deliveries.length === 0)
     return {
       state: 'absent',
@@ -315,6 +322,47 @@ export function traceView(trace: Trace): TraceView {
     webhooks: webhooksStep(trace),
     verified: writes.length > 0 && writes.every((write) => write.verify.state === 'done'),
   };
+}
+
+/** A write in a shop owner's words: what happened, not Core's step name. */
+const WRITE_TITLE: Record<string, string> = {
+  earn: 'Points earned',
+  redeem: 'Points redeemed',
+  reversal: 'Points reversed',
+  transfer: 'Points transferred',
+  expiry: 'Points expired',
+  adjustment: 'Points adjusted',
+  claim: 'Voucher claimed',
+  grant: 'Voucher given',
+  use: 'Voucher used',
+  refund: 'Points refunded',
+};
+
+export function writeTitle(step: string): string {
+  const known = WRITE_TITLE[step];
+  if (known) return known;
+  const words = step.replaceAll('_', ' ');
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+}
+
+/**
+ * What the recorded fact's status says. A transaction's status is its verification: Core marks it
+ * CONFIRMED when the chain has the write, FAILED when the chain refused it, PENDING until then. So
+ * it reads as the evidence badge (Verified / Verifying… / Not verified), never as "Confirmed".
+ * REVERSED is a later business fact, said as a word. A voucher copy's status (Ready, Used, …) is
+ * its own, worded by the console's copy labels.
+ */
+export type RecordState =
+  { evidence: 'confirmed' | 'pending' | 'failed' } | { word: string } | { copy: string } | null;
+
+export function recordState(trace: Trace): RecordState {
+  const status = trace.transaction?.status;
+  if (status === 'CONFIRMED') return { evidence: 'confirmed' };
+  if (status === 'PENDING') return { evidence: 'pending' };
+  if (status === 'FAILED') return { evidence: 'failed' };
+  if (status === 'REVERSED') return { word: 'Reversed' };
+  if (trace.voucherCopy) return { copy: trace.voucherCopy.status };
+  return null;
 }
 
 /** How often an open trace reads again while a write is still verifying, like the evidence view. */
