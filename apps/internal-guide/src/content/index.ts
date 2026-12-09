@@ -1,6 +1,7 @@
 import buildWithClaude from './developers/build-with-claude-and-mcp.md?raw';
 import connectToStagingDatabase from './team/connect-to-the-staging-database.md?raw';
 import runConsoleAppLocally from './team/run-a-console-app-locally.md?raw';
+import organizationOnboardingAndEkyc from './team/organization-onboarding-and-ekyc.md?raw';
 
 export interface GuidePage {
   /** The page's address: `#/<category>/<slug>`. */
@@ -56,6 +57,13 @@ export const CATEGORIES: GuideCategory[] = [
         summary:
           "Why a local app's cookie calls to api.octap.biz fail with a CORS error, and how to run it through a proxy or a local Core so a reload keeps you signed in.",
         body: runConsoleAppLocally,
+      },
+      {
+        slug: 'organization-onboarding-and-ekyc',
+        title: 'Organization onboarding and eKYC',
+        summary:
+          'From Google sign-in to a verified organization: the profile set-up, the CCCD and liveness checks, how the eKYC service decides, and what is still to build.',
+        body: organizationOnboardingAndEkyc,
       },
     ],
   },
