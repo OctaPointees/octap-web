@@ -71,13 +71,17 @@ const DOT_CLASS: Record<RequestTone, string> = {
   muted: 'bg-base-content/40',
 };
 
-/** "A 100,000 ₫ purchase earns 5,000 points", for a valid rate. */
-function EarnExample({ bps }: { bps: number | null }) {
+/**
+ * "A 100,000 ₫ purchase earns 1,500 points, worth 15,000 ₫ off", for a valid rate: counted on whole
+ * point-values, as Core earns.
+ */
+function EarnExample({ bps, pointValueVnd }: { bps: number | null; pointValueVnd: number }) {
   if (bps === null) return null;
+  const points = pointsForPurchase(EXAMPLE_PURCHASE, bps, pointValueVnd);
   return (
     <>
-      A {fmtVnd(EXAMPLE_PURCHASE)} purchase earns{' '}
-      {fmtNumber(pointsForPurchase(EXAMPLE_PURCHASE, bps))} points.
+      A {fmtVnd(EXAMPLE_PURCHASE)} purchase earns {fmtNumber(points)} points, worth{' '}
+      {fmtVnd(points * pointValueVnd)} off.
     </>
   );
 }
@@ -115,9 +119,17 @@ function ReasonField({
  * "≈ 120,000,000 ₫ of member purchases at a 1% earn rate": what a number of points means in sales, since Owners
  * think in sales and the budget is in points (core #153). Nothing at a 0% rate or without a figure.
  */
-function SalesLine({ points, bps }: { points: number | null; bps: number | null }) {
+function SalesLine({
+  points,
+  bps,
+  pointValueVnd,
+}: {
+  points: number | null;
+  bps: number | null;
+  pointValueVnd: number;
+}) {
   if (points === null || bps === null) return null;
-  const sales = salesForPoints(points, bps);
+  const sales = salesForPoints(points, bps, pointValueVnd);
   if (sales === null) return null;
   return (
     <>
@@ -181,6 +193,7 @@ function ChangeDialog({
   dialog,
   slug,
   currentBps,
+  pointValueVnd,
   figures,
   remaining,
   pace,
@@ -189,6 +202,8 @@ function ChangeDialog({
   dialog: Dialog | null;
   slug: string;
   currentBps: number;
+  /** What one point is worth now, in ₫: points and sales convert through it. */
+  pointValueVnd: number;
   figures: ReturnType<typeof capFigures> | null;
   /** Points left in the budget now, from the chain. */
   remaining: number | null;
@@ -307,7 +322,7 @@ function ChangeDialog({
       : null;
   const hint: ReactNode = rate ? (
     <>
-      <EarnExample bps={bps} />
+      <EarnExample bps={bps} pointValueVnd={pointValueVnd} />
       {bps !== null &&
         bps !== currentBps &&
         daysAt(bps) !== null &&
@@ -326,7 +341,7 @@ function ChangeDialog({
         ? `Suggested: about a month of points at the last ${PACE_DAYS} days' pace (≈ ${fmtNumber(Math.round(pace!))} a day), added to what is left. `
         : ''}
       {figures && `Up to ${fmtNumber(figures.headroom)} points fit under the cap. `}
-      <SalesLine points={number} bps={currentBps} />
+      <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   ) : kind === 'RAISE_CAP' ? (
     <>
@@ -335,13 +350,13 @@ function ChangeDialog({
         : pace && figures
           ? `At the last ${PACE_DAYS} days' pace, the current cap already leaves about ${fmtNumber(monthsOfHeadroom(figures.headroom, pace))} months of top-ups, so a higher cap isn't needed yet. `
           : `No points were earned in the last ${PACE_DAYS} days to suggest a figure from. `}
-      <SalesLine points={number} bps={currentBps} />
+      <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   ) : (
     <>
       {figures &&
         `At least ${fmtNumber(figures.funded)} points, what the program is funded with: points already funded stay, a lower cap only limits how far you can top up on your own. `}
-      <SalesLine points={number} bps={currentBps} />
+      <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   );
 
@@ -429,7 +444,9 @@ function Terms({
   const daysLeft = budget.data
     ? daysUntilCap(budget.data.remaining, budget.data.topUpHeadroom, pace)
     : null;
-  const headroomSales = figures ? salesForPoints(figures.headroom, program.earnBps) : null;
+  const headroomSales = figures
+    ? salesForPoints(figures.headroom, program.earnBps, program.pointValueVnd)
+    : null;
   const rateOpen = open('UPDATE_EARN_RATE');
   const topUpOpen = open('BUDGET_TOP_UP');
   // A higher cap waiting for review blocks another cap change of either kind (409 on Core).
@@ -448,7 +465,7 @@ function Terms({
         <Term
           label="Earn rate"
           value={percentFromBps(program.earnBps)}
-          hint={<EarnExample bps={program.earnBps} />}
+          hint={<EarnExample bps={program.earnBps} pointValueVnd={program.pointValueVnd} />}
         />
         <Term
           label="1 point is worth"
@@ -559,6 +576,7 @@ function Terms({
         dialog={dialog}
         slug={slug}
         currentBps={program.earnBps}
+        pointValueVnd={program.pointValueVnd}
         figures={figures}
         remaining={budget.data?.remaining ?? null}
         pace={pace}

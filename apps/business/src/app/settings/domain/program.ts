@@ -59,26 +59,35 @@ export function percentFromBps(bps: number): string {
 
 /**
  * A percent typed by the Owner as basis points, or null when it isn't one Core accepts: 0 to 100,
- * at most two decimals.
+ * at most two decimals. A comma works as the decimal mark too ("0,5"), as Vietnamese Owners type it.
  */
 export function bpsFromPercent(text: string): number | null {
-  const trimmed = text.trim();
+  const trimmed = text.trim().replace(/^(\d+),(\d{1,2})$/, '$1.$2');
   if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) return null;
   const bps = Math.round(Number(trimmed) * 100);
   return bps >= LIMITS.percent.min * 100 && bps <= LIMITS.percent.max * 100 ? bps : null;
 }
 
-/** A positive whole number typed by the Owner, or null. Spaces and thousands commas are fine. */
+/**
+ * A positive whole number typed by the Owner, or null. Thousands may be grouped with spaces, commas
+ * or dots ("9.000.000", as Vietnamese Owners type it), but only in groups of three, so "1.5" is not
+ * read as 15.
+ */
 export function wholeNumber(text: string, min = 1, max = Number.MAX_SAFE_INTEGER): number | null {
-  const cleaned = text.replace(/[\s,]/g, '');
+  const spaced = text.trim().replace(/\s/g, '');
+  const grouped = /^\d{1,3}([.,])\d{3}(\1\d{3})*$/.test(spaced);
+  const cleaned = grouped ? spaced.replace(/[.,]/g, '') : spaced;
   if (!/^\d+$/.test(cleaned)) return null;
   const value = Number(cleaned);
   return Number.isSafeInteger(value) && value >= min && value <= max ? value : null;
 }
 
-/** Points a purchase earns at `bps`, as Core's chain computes them: rounded down. */
-export function pointsForPurchase(purchase: number, bps: number): number {
-  return Math.floor((purchase * bps) / 10_000);
+/**
+ * Points a purchase earns at `bps` when a point is worth `pointValueVnd`, as Core computes them: the
+ * purchase counted in whole point-values, then the % back, rounded down.
+ */
+export function pointsForPurchase(purchase: number, bps: number, pointValueVnd = 1): number {
+  return pointsForPurchaseAmount(purchase, bps, pointValueVnd);
 }
 
 /** What a request asks for, in a line. */
@@ -331,7 +340,8 @@ export function capDirection(
 
 /*
  * Points and sales (core #153, "help the Owner choose the cap"). Owners think in sales, the budget
- * is in points: a member's purchase of `vnd` earns `vnd × earnBps / 10000` points. Only members'
+ * is in points: a member's purchase of `vnd` earns `floor(vnd / pointValueVnd) × earnBps / 10000`
+ * points. Only members'
  * purchases earn, so the figures below are about member sales, not the shop's whole turnover.
  *
  * Why these sizes (the budget is for the program's whole life and never resets; core's
@@ -346,12 +356,16 @@ export function capDirection(
  * - A top-up, about a month at the real pace, as the budget itself.
  */
 
-/** Points the given sales earn at `bps`. */
-export const pointsForSales = (vnd: number, bps: number) => Math.floor((vnd * bps) / 10_000);
+/** Points the given sales earn at `bps` with points worth `pointValueVnd`. */
+export const pointsForSales = (vnd: number, bps: number, pointValueVnd = 1) =>
+  monthlyPointsFor(vnd, bps, pointValueVnd);
 
-/** The sales that earn `points` at `bps`, or null at a 0% rate (nothing earns points). */
-export const salesForPoints = (points: number, bps: number) =>
-  bps > 0 ? Math.round((points * 10_000) / bps) : null;
+/**
+ * The sales that earn `points` at `bps` with points worth `pointValueVnd`, or null at a 0% rate
+ * (nothing earns points).
+ */
+export const salesForPoints = (points: number, bps: number, pointValueVnd = 1) =>
+  bps > 0 ? Math.round((points * pointValueVnd * 10_000) / bps) : null;
 
 /** Rounds up to a figure that reads well: 2 significant digits, at least 1,000. */
 export function roundUpNicely(value: number): number {

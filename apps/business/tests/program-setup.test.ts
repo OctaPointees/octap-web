@@ -1,7 +1,12 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
+  bpsFromPercent,
   daysOfPoints,
+  pointsForPurchase,
+  pointsForSales,
+  salesForPoints,
+  wholeNumber,
   proposalPayload,
   requestSummary,
   draftFromRequest,
@@ -189,5 +194,50 @@ describe('program set-up wizard', () => {
       }),
       { ...high.payload, expiryMonths: null },
     );
+  });
+});
+
+describe('figures at a point value above 1 ₫ (the seed runs at 10 ₫ a point)', () => {
+  it('a purchase earns on whole point-values, as Core does', () => {
+    // 100,000 ₫ is 10,000 point-values; 15% of that is 1,500 points, not 15,000.
+    assert.equal(pointsForPurchase(100_000, 1_500, 10), 1_500);
+    assert.equal(pointsForPurchase(100_000, 1_500), 15_000);
+    // A part of a point-value earns nothing.
+    assert.equal(pointsForPurchase(99, 1_500, 10), 1);
+  });
+
+  it('points read back as the member purchases that earn them', () => {
+    assert.equal(salesForPoints(1_500, 1_500, 10), 100_000);
+    assert.equal(salesForPoints(3_000_000, 1_500, 10), 200_000_000);
+    assert.equal(salesForPoints(1_500, 1_500), 10_000);
+    assert.equal(salesForPoints(1_500, 0, 10), null);
+    assert.equal(pointsForSales(200_000_000, 1_500, 10), 3_000_000);
+  });
+});
+
+describe('numbers as Vietnamese Owners type them', () => {
+  it('takes dots, commas or spaces as thousands', () => {
+    for (const text of ['9.000.000', '9,000,000', '9 000 000', '9000000'])
+      assert.equal(wholeNumber(text), 9_000_000, text);
+    // A dot that isn't a thousands group is not a whole number.
+    for (const text of ['1.5', '12.34', '1.000.00', '1,000.000', '.000'])
+      assert.equal(wholeNumber(text), null, text);
+  });
+
+  it('takes a comma as the decimal mark in a %', () => {
+    assert.equal(bpsFromPercent('0,5'), 50);
+    assert.equal(bpsFromPercent('2,25'), 225);
+    assert.equal(bpsFromPercent('1.5'), 150);
+    assert.equal(bpsFromPercent('1,5,0'), null);
+    assert.equal(bpsFromPercent('2,255'), null);
+  });
+
+  it('the wizard reads the dotted form', () => {
+    assert.equal(
+      setupNumbers(draft({ orders: '2.000', averageOrder: '100.000', percent: '3,5' }))
+        .expectedMonthlySales,
+      200_000_000,
+    );
+    assert.equal(setupNumbers(draft({ percent: '3,5' })).earnBps, 350);
   });
 });
