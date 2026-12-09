@@ -155,7 +155,7 @@ export default function VoucherDetailPage() {
         }
         actions={
           <>
-            <span className={cn('badge badge-soft', STAGES[stage].tone)}>
+            <span className={cn('badge badge-soft badge-sm', STAGES[stage].tone)}>
               {stage === 'publishing' && <span className="loading loading-spinner loading-xs" />}
               {STAGES[stage].label}
             </span>
