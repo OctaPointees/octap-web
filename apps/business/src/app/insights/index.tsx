@@ -105,11 +105,14 @@ function Group({
   title,
   question,
   children,
+  chart,
 }: {
   icon: Icon;
   title: string;
   question: string;
   children: ReactNode;
+  /** A small chart under the figures, showing how they relate. */
+  chart?: ReactNode;
 }) {
   return (
     <Card
@@ -122,7 +125,95 @@ function Group({
     >
       <p className="-mt-2 mb-4 text-sm opacity-60">{question}</p>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5">{children}</dl>
+      {chart && <div className="mt-5 border-t border-base-300 pt-4">{chart}</div>}
     </Card>
+  );
+}
+
+/**
+ * One share as a bar out of 100%, with a tick where it becomes worth a look (the "What to watch"
+ * rule of thumb). The figures above carry the numbers; this shows at a glance how far along it is.
+ */
+function ShareMeter({
+  label,
+  value,
+  watchBelow,
+}: {
+  label: string;
+  value: number | null;
+  /** Below this percent, "What to watch" flags it. */
+  watchBelow: number;
+}) {
+  if (value === null) return null;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <span className="opacity-70">{label}</span>
+        <span className="font-semibold tabular-nums">{value}%</span>
+      </div>
+      <div
+        role="img"
+        aria-label={`${label}: ${value}%. Worth a look below ${watchBelow}%.`}
+        className="relative h-2 rounded-full bg-base-300"
+      >
+        <div
+          className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out motion-reduce:transition-none"
+          // The share itself, so a dynamic width.
+          style={{ width: `${Math.min(value, 100)}%` }}
+        />
+        <span
+          aria-hidden
+          className="absolute -inset-y-1 w-0.5 rounded-full bg-base-content/45"
+          style={{ left: `${watchBelow}%` }}
+        />
+      </div>
+      <p className="text-xs opacity-55">Worth a look below {watchBelow}%, at the tick.</p>
+    </div>
+  );
+}
+
+/** One part of a {@link SplitBar}. Colours are the status ones the figures already use. */
+interface Part {
+  label: string;
+  value: number;
+  className: string;
+}
+
+/** How a whole splits into a few parts, as one bar with a legend of counts under it. */
+function SplitBar({ label, parts }: { label: string; parts: Part[] }) {
+  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  if (!total) return null;
+  const pct = (value: number) => Math.round((value / total) * 100);
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-xs opacity-70">{label}</p>
+      <div
+        role="img"
+        aria-label={`${label}: ${parts.map((part) => `${part.label} ${fmtNumber(part.value)}`).join(', ')}.`}
+        className="flex h-2 gap-0.5 overflow-hidden rounded-full"
+      >
+        {parts
+          .filter((part) => part.value > 0)
+          .map((part) => (
+            <div
+              key={part.label}
+              title={`${part.label}: ${fmtNumber(part.value)} (${pct(part.value)}%)`}
+              className={cn('h-full transition-[flex-grow] duration-500 ease-out', part.className)}
+              // Each part's share of the bar, so a dynamic size.
+              style={{ flexGrow: part.value }}
+            />
+          ))}
+      </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        {parts.map((part) => (
+          <li key={part.label} className="flex items-center gap-1.5">
+            <span aria-hidden className={cn('size-2 rounded-full', part.className)} />
+            <span className="opacity-70">{part.label}</span>
+            <span className="font-semibold tabular-nums">{pct(part.value)}%</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -230,7 +321,18 @@ function Insights({
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 xl:grid-cols-3">
-        <Group icon={Coins} title="Points" question="Are points being used, or only handed out?">
+        <Group
+          icon={Coins}
+          title="Points"
+          question="Are points being used, or only handed out?"
+          chart={
+            <ShareMeter
+              label="Points earned that were redeemed"
+              value={redeemedShare}
+              watchBelow={WATCH.redeemedPercent}
+            />
+          }
+        >
           <Figure
             label="Earned"
             value={fmtNumber(circulation.earned)}
@@ -268,6 +370,13 @@ function Insights({
           icon={UsersThree}
           title="Members"
           question="Are members active, or did they only sign up?"
+          chart={
+            <ShareMeter
+              label="Enrolled members who were active"
+              value={activeShare}
+              watchBelow={WATCH.activePercent}
+            />
+          }
         >
           <Figure
             label="Active"
@@ -287,6 +396,25 @@ function Insights({
           icon={Ticket}
           title="Vouchers"
           question="Are vouchers redeemed, or claimed and forgotten?"
+          chart={
+            <SplitBar
+              label="What happened to vouchers in this period"
+              parts={[
+                { label: 'Redeemed', value: vouchers.redeemed, className: 'bg-success' },
+                {
+                  label: 'Expired unused',
+                  value: vouchers.expiredUnused,
+                  className: 'bg-warning',
+                },
+                {
+                  label: 'Not used yet',
+                  // Redeemed and expired can include vouchers claimed before the period.
+                  value: Math.max(vouchers.claimed - vouchers.redeemed - vouchers.expiredUnused, 0),
+                  className: 'bg-base-content/20',
+                },
+              ]}
+            />
+          }
         >
           <Figure
             label="Claimed"

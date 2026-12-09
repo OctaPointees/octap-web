@@ -111,11 +111,14 @@ function RewardLine({
   reward,
   detail,
   trailing,
+  below,
 }: {
   reward: Reward;
   detail: string;
-  /** At the end of the line, such as a progress ring. */
+  /** At the end of the line. */
   trailing?: ReactNode;
+  /** Under the detail, such as a progress bar. */
+  below?: ReactNode;
 }) {
   const { slug } = useOrganization();
   const { icon: KindIcon } = KINDS[fromReward(reward).kind];
@@ -133,30 +136,24 @@ function RewardLine({
           {reward.title}
         </Link>
         <p className="truncate text-xs opacity-60">{detail}</p>
+        {below}
       </div>
       {trailing}
     </div>
   );
 }
 
-const RING_RADIUS = 16;
-const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+/** A reward's claimed share of its supply, from 0 to 1. */
+const claimedShare = (claimed: number, total: number) =>
+  total > 0 ? Math.min(1, claimed / total) : 0;
 
 /**
- * How much of a reward's supply has been claimed, as a ring with the percent inside. A sliver
- * still shows for a few claims, and the label never rounds a few claims to 0% or up to 100%.
+ * How much of a reward's supply has been claimed, as a thin bar under its line. A sliver still
+ * shows for a few claims. {@link ClaimPercent} gives the number.
  */
-function ClaimRing({ claimed, total }: { claimed: number; total: number }) {
-  const share = total > 0 ? Math.min(1, claimed / total) : 0;
-  const percent = share * 100;
-  const label =
-    claimed === 0
-      ? '0%'
-      : percent < 1
-        ? '<1%'
-        : `${claimed < total ? Math.min(99, Math.round(percent)) : 100}%`;
-  // At least a visible dot once anything is claimed.
-  const drawn = claimed > 0 ? Math.max(share, 0.02) : 0;
+function ClaimBar({ claimed, total }: { claimed: number; total: number }) {
+  // At least a visible sliver once anything is claimed.
+  const drawn = claimed > 0 ? Math.max(claimedShare(claimed, total), 0.02) : 0;
   return (
     <span
       role="progressbar"
@@ -164,31 +161,30 @@ function ClaimRing({ claimed, total }: { claimed: number; total: number }) {
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={claimed}
-      className="relative flex size-11 shrink-0 items-center justify-center"
+      className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-primary/15"
     >
-      <svg viewBox="0 0 40 40" className="absolute inset-0 size-full -rotate-90" aria-hidden>
-        <circle
-          cx="20"
-          cy="20"
-          r={RING_RADIUS}
-          fill="none"
-          strokeWidth="4"
-          className="stroke-primary/15"
-        />
-        <circle
-          cx="20"
-          cy="20"
-          r={RING_RADIUS}
-          fill="none"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeDasharray={RING_LENGTH}
-          strokeDashoffset={RING_LENGTH * (1 - drawn)}
-          className="stroke-primary motion-safe:transition-[stroke-dashoffset] motion-safe:duration-500"
-        />
-      </svg>
-      {/* 10px: the percent must fit inside the ring, and text-xs (12px) doesn't at 100%. */}
-      <span className="text-[0.625rem] font-semibold tabular-nums">{label}</span>
+      <span
+        className="block h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-500"
+        // The claimed share, so a dynamic width.
+        style={{ width: `${drawn * 100}%` }}
+      />
+    </span>
+  );
+}
+
+/** The claimed percent at the end of a reward's line. Never rounds a few claims to 0% or up to 100%. */
+function ClaimPercent({ claimed, total }: { claimed: number; total: number }) {
+  const percent = claimedShare(claimed, total) * 100;
+  const label =
+    claimed === 0
+      ? '0%'
+      : percent < 1
+        ? '<1%'
+        : `${claimed < total ? Math.min(99, Math.round(percent)) : 100}%`;
+  return (
+    // The bar already tells screen readers the claimed count.
+    <span aria-hidden className="shrink-0 text-xl font-bold text-primary tabular-nums">
+      {label}
     </span>
   );
 }
@@ -366,9 +362,14 @@ export function BusinessDashboard() {
                           ? `${fmtNumber(reward.claimedCount)} claimed, no limit`
                           : `${fmtNumber(reward.claimedCount)} of ${fmtNumber(reward.totalSupply)} claimed`
                       }
+                      below={
+                        reward.totalSupply != null && (
+                          <ClaimBar claimed={reward.claimedCount} total={reward.totalSupply} />
+                        )
+                      }
                       trailing={
                         reward.totalSupply != null && (
-                          <ClaimRing claimed={reward.claimedCount} total={reward.totalSupply} />
+                          <ClaimPercent claimed={reward.claimedCount} total={reward.totalSupply} />
                         )
                       }
                     />
