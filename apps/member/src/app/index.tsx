@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Route, Routes } from 'react-router';
 import TransactionReceiptPage from './receipts/pages/TransactionReceiptPage';
+import VerifyPage from './receipts/pages/VerifyPage';
 import VoucherReceiptPage from './receipts/pages/VoucherReceiptPage';
 import AccountPage from './portal/pages/AccountPage';
 import HelpPage from './portal/pages/HelpPage';
@@ -14,7 +15,8 @@ import { usePortalSession } from './portal/session';
 
 /**
  * OctaP for customers. Receipts open from shared links with no sign-in: `/r/:serial` for a
- * voucher, `/r/t/:token` for a points change. Everything else is the member portal, which shows
+ * voucher, `/r/t/:token` for a points change, and `/verify/:digest` for either by its Sui
+ * digest. Everything else is the member portal, which shows
  * the sign-in page in place until the customer signs in, then the page they asked for.
  */
 export default function App() {
@@ -22,6 +24,8 @@ export default function App() {
     <Routes>
       <Route path="/r/t/:token" element={<TransactionReceiptPage />} />
       <Route path="/r/:serial" element={<VoucherReceiptPage />} />
+      <Route path="/verify" element={<VerifyPage />} />
+      <Route path="/verify/:digest" element={<VerifyPage />} />
       <Route path="/" element={<SignedIn page={<HomePage />} />} />
       <Route path="/shops/:membershipId" element={<SignedIn page={<ShopPage />} />} />
       <Route path="/vouchers" element={<SignedIn page={<VouchersPage />} />} />

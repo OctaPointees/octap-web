@@ -32,7 +32,8 @@ export default function TransactionReceiptPage() {
   );
 }
 
-function TransactionReceiptView({ receipt }: { receipt: TransactionReceipt }) {
+/** One points change's receipt, opened by a signed link or a Sui digest. */
+export function TransactionReceiptView({ receipt }: { receipt: TransactionReceipt }) {
   const shop = receipt.issuer.name;
   const headline = transactionHeadline(receipt.step, shop);
   return (

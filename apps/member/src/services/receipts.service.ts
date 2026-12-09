@@ -50,4 +50,7 @@ export const receiptsService = {
     get<VoucherReceipt>(`/v1/public/receipts/vouchers/${encodeURIComponent(serial)}`),
   transaction: (token: string) =>
     get<TransactionReceipt>(`/v1/public/receipts/transactions/${encodeURIComponent(token)}`),
+  /** Either receipt, by the Sui digest that records it (`/verify/:digest`). */
+  chain: (digest: string) =>
+    get<Receipt>(`/v1/public/receipts/chain/${encodeURIComponent(digest)}`),
 };

@@ -39,7 +39,19 @@ function shortSerial(serial: string): string {
   return cut < 0 ? serial : `${serial.slice(0, cut)}-…${serial.slice(-4)}`;
 }
 
-function VoucherReceiptView({ receipt, serial }: { receipt: VoucherReceipt; serial: string }) {
+/**
+ * One voucher's receipt. Opened by a Sui digest (`/verify/:digest`) there is no serial: the
+ * ticket then shows no number, and a report names the digest instead.
+ */
+export function VoucherReceiptView({
+  receipt,
+  serial,
+  digest,
+}: {
+  receipt: VoucherReceipt;
+  serial?: string;
+  digest?: string;
+}) {
   const shop = receipt.issuer.name;
   const { voucher } = receipt;
   const status = VOUCHER_STATUS[voucher.status];
@@ -57,7 +69,7 @@ function VoucherReceiptView({ receipt, serial }: { receipt: VoucherReceipt; seri
               validity: voucher.expiresAt
                 ? `Use by ${formatDay(voucher.expiresAt)}`
                 : 'No end date',
-              serial: shortSerial(serial.toUpperCase()),
+              serial: serial ? shortSerial(serial.toUpperCase()) : undefined,
               stamp: status.stamp,
             }}
           />
@@ -76,7 +88,9 @@ function VoucherReceiptView({ receipt, serial }: { receipt: VoucherReceipt; seri
           <DoubleCheck receipt={receipt} />
           <SomethingWrong
             shop={shop}
-            summary={`${voucher.title} from ${shop}, voucher no. ${serial.toUpperCase()}`}
+            summary={`${voucher.title} from ${shop}, ${
+              serial ? `voucher no. ${serial.toUpperCase()}` : `public record ${digest ?? ''}`
+            }`}
           />
           <TechnicalDetails receipt={receipt} />
         </div>

@@ -24,3 +24,13 @@ export function useTransactionReceipt(token: string) {
     refetchInterval: (query) => (isRecording(query.state.data) ? WAITING_REFRESH_MS : false),
   });
 }
+
+/** Either receipt, by the Sui digest that records it. */
+export function useChainReceipt(digest: string) {
+  return useQuery({
+    queryKey: ['receipt', 'chain', digest],
+    queryFn: () => receiptsService.chain(digest),
+    enabled: digest.length > 0,
+    refetchInterval: (query) => (isRecording(query.state.data) ? WAITING_REFRESH_MS : false),
+  });
+}
