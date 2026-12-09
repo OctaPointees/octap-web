@@ -12,6 +12,7 @@ import {
   detailOf,
   groupByDay,
   liveEffectOf,
+  OPEN_ITEM_ACTIONS,
   openItemTitle,
   shortAgo,
   titleOf,
@@ -374,5 +375,21 @@ describe('openItemTitle', () => {
       }),
       'Transfer of 250.000 ₫ matches no order: NO_CODE',
     );
+  });
+
+  it("names a Business Developer's draft campaign waiting for the Owner, and the button to review it", () => {
+    assert.equal(
+      openItemTitle({
+        id: 'c1',
+        organizationId: 'org',
+        createdAt: '2026-12-01T10:00:00Z',
+        kind: 'campaignApproval',
+        campaignName: 'Tết double points',
+        startsAt: '2026-12-20T00:00:00Z',
+        endsAt: '2027-01-05T00:00:00Z',
+      }),
+      '"Tết double points" is waiting for you to activate it',
+    );
+    assert.equal(OPEN_ITEM_ACTIONS.campaignApproval, 'Review campaign');
   });
 });

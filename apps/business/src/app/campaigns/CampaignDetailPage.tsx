@@ -254,6 +254,12 @@ export default function CampaignDetailPage() {
 
       {view !== 'DRAFT' && view !== 'EXPIRED' && <CampaignResults campaign={campaign} />}
 
+      {view === 'DRAFT' && !owner && (
+        <p role="note" className="alert alert-soft mb-4 text-sm">
+          Only your Owner can activate it. It is waiting in their notifications.
+        </p>
+      )}
+
       {view === 'EXPIRED' && (
         <p role="note" className="alert alert-soft mb-4 text-sm">
           Its window passed while it was a draft, so it can only be archived.
