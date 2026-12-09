@@ -34,6 +34,7 @@ import trendingUpAnimation from 'react-useanimations/lib/trendingUp';
 import userCheckAnimation from 'react-useanimations/lib/userCheck';
 import usersAnimation from 'react-useanimations/lib/users';
 import type { OrganizationPage } from '@/app/organization/utils';
+import { NAV_GROUPS } from './focus';
 
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
 export const PAGES: Record<
@@ -70,4 +71,27 @@ export function useCurrentPageAnimation(): Animation | undefined {
   if (!match) return undefined;
   const page = (match.params.page ?? '') as OrganizationPage | '';
   return PAGES[page]?.animation;
+}
+
+/** The two tones of a page's top wash, and how strong it is. */
+export type PageGlow = { a: string; b: string; strength?: string; height?: string };
+
+const HOME: PageGlow = { a: 'var(--color-primary)', b: 'var(--color-accent)' };
+/** Each sidebar group gets its own pair, so the areas of the console look apart. */
+const GROUP_GLOWS: Record<string, PageGlow> = {
+  'Run program': { a: 'var(--color-tone-teal)', b: 'var(--color-tone-sky)' },
+  Build: { a: 'var(--color-accent)', b: 'var(--color-tone-violet)' },
+  Organization: { a: 'var(--color-tone-coral)', b: 'var(--color-tone-peach)' },
+};
+
+/**
+ * The top wash for the organization page that is open: its sidebar group's tones, the brand's on
+ * the dashboard and assistant (the dashboard stronger and taller), the brand's elsewhere.
+ */
+export function useCurrentPageGlow(): PageGlow {
+  const match = useMatch('/organizations/:slug/:page?/*');
+  const page = (match?.params.page ?? '') as OrganizationPage | '';
+  if (!page) return { ...HOME, strength: '16%', height: '34rem' };
+  const group = NAV_GROUPS.find((each) => each.pages.includes(page))?.label;
+  return (group && GROUP_GLOWS[group]) || HOME;
 }

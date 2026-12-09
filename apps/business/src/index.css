@@ -1,5 +1,18 @@
 @import '@octap/shared/styles/index.css';
 
+/*
+ * Decorative tones for the soft wash at the top of each page, so areas of the console don't all
+ * read as the brand magenta. Only ever used faintly, and never for status (that is success,
+ * warning and error).
+ */
+@theme {
+  --color-tone-teal: #14b8a6;
+  --color-tone-sky: #38bdf8;
+  --color-tone-violet: #a855f7;
+  --color-tone-coral: #fb7185;
+  --color-tone-peach: #fdba74;
+}
+
 :root {
   --size-article: 1400px;
   /* Width of the side panel when it is retracted to an icon rail. */
@@ -91,14 +104,41 @@ body {
  * A soft glow from the top center. It is the element's own background, so it needs no extra layer
  * or z-index, and a fixed height keeps it the same size on short and long pages.
  */
+/*
+ * The soft wash at the top of a page: two tones, one from each top corner. A page area sets them
+ * with `--glow-a` and `--glow-b`, and how strong with `--glow-strength`; the brand's magenta and
+ * indigo otherwise.
+ */
+/* A light page shows the same tint far more strongly than a dark one, so it gets less of it. */
+:root {
+  --glow-scale: 0.55;
+}
+[data-theme='octap-dark'] {
+  --glow-scale: 1;
+}
+
 @utility bg-pattern-top-glow {
-  background-image: radial-gradient(
-    ellipse 70% 100% at 50% 0%,
-    color-mix(in oklab, var(--color-primary) 5%, transparent),
-    transparent 75%
-  );
+  background-image:
+    radial-gradient(
+      ellipse 60% 100% at 10% 0%,
+      color-mix(
+        in oklab,
+        var(--glow-a, var(--color-primary)) calc(var(--glow-strength, 9%) * var(--glow-scale)),
+        transparent
+      ),
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 60% 100% at 90% 0%,
+      color-mix(
+        in oklab,
+        var(--glow-b, var(--color-accent)) calc(var(--glow-strength, 9%) * var(--glow-scale)),
+        transparent
+      ),
+      transparent 75%
+    );
   background-repeat: no-repeat;
-  background-size: 100% 28rem;
+  background-size: 100% var(--glow-height, 28rem);
 }
 
 @utility bg-pattern-blur-graient {

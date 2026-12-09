@@ -16,6 +16,7 @@ import {
 } from 'phosphor-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/utils/cn';
+import MagnetLines from '@/components/shared/MagnetLines';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '@octap/shared/authentication';
 import { initials } from '@/app/members/components/initials';
@@ -117,66 +118,70 @@ export function OrganizationPicker() {
   const pending = list.filter((entry) => entry.status === 'PENDING_REVIEW').length;
 
   return (
-    <div className="mx-auto flex w-full max-w-(--size-article) flex-col gap-6 pt-4">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">
-            {greeting()}, {identity.user.fullName}
-          </h1>
-          <p className="mt-1 text-sm opacity-70">
-            {active
-              ? `You have access to ${active} ${active === 1 ? 'organization' : 'organizations'}. Pick one to open its dashboard.`
-              : 'Your account has no active organization access yet.'}
-            {pending > 0 && ` ${pending} pending review.`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link className="btn btn-primary btn-sm" to="/onboarding">
-            New organization
-          </Link>
-        </div>
-      </header>
+    <>
+      <PickerBackground />
+      <div className="relative z-1 mx-auto flex w-full max-w-(--size-article) flex-col gap-6 pt-4">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">
+              {greeting()}, {identity.user.fullName}
+            </h1>
+            <p className="mt-1 text-sm opacity-70">
+              {active
+                ? `You have access to ${active} ${active === 1 ? 'organization' : 'organizations'}. Pick one to open its dashboard.`
+                : 'Your account has no active organization access yet.'}
+              {pending > 0 && ` ${pending} pending review.`}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link className="btn btn-primary btn-sm" to="/onboarding">
+              New organization
+            </Link>
+          </div>
+        </header>
 
-      <div className="">
-        {/* <AccountPanel identity={identity} active={active} pending={pending} /> */}
+        <div className="">
+          {/* <AccountPanel identity={identity} active={active} pending={pending} /> */}
+        </div>
+
+        {list.length === 0 ? (
+          <section className="flex flex-col items-center gap-3 rounded-box border border-dashed border-base-300 bg-base-100 px-6 py-16 text-center">
+            <h2 className="text-lg font-semibold">No organizations yet</h2>
+            <p className="max-w-md text-sm opacity-70">
+              Request a new organization, or ask an Owner to invite you and open the invitation
+              link.
+            </p>
+            <Link className="btn btn-primary btn-sm mt-2" to="/onboarding">
+              Create an organization
+            </Link>
+          </section>
+        ) : (
+          <ul
+            aria-label="Organizations"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {list.map((entry) => (
+              <li key={entry.key}>
+                <OrganizationCard
+                  entry={entry}
+                  onOpen={
+                    entry.persona && entry.slug
+                      ? () => navigate(organizationPath(entry.slug!))
+                      : undefined
+                  }
+                  onSettings={
+                    // Every member can read the settings; only the Owner can change them.
+                    entry.persona && entry.slug
+                      ? () => navigate(organizationPath(entry.slug!, 'settings'))
+                      : undefined
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-
-      {list.length === 0 ? (
-        <section className="flex flex-col items-center gap-3 rounded-box border border-dashed border-base-300 bg-base-100 px-6 py-16 text-center">
-          <h2 className="text-lg font-semibold">No organizations yet</h2>
-          <p className="max-w-md text-sm opacity-70">
-            Request a new organization, or ask an Owner to invite you and open the invitation link.
-          </p>
-          <Link className="btn btn-primary btn-sm mt-2" to="/onboarding">
-            Create an organization
-          </Link>
-        </section>
-      ) : (
-        <ul
-          aria-label="Organizations"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {list.map((entry) => (
-            <li key={entry.key}>
-              <OrganizationCard
-                entry={entry}
-                onOpen={
-                  entry.persona && entry.slug
-                    ? () => navigate(organizationPath(entry.slug!))
-                    : undefined
-                }
-                onSettings={
-                  // Every member can read the settings; only the Owner can change them.
-                  entry.persona && entry.slug
-                    ? () => navigate(organizationPath(entry.slug!, 'settings'))
-                    : undefined
-                }
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    </>
   );
 }
 
@@ -463,5 +468,24 @@ function OrganizationCard({
         </div>
       )}
     </article>
+  );
+}
+
+/**
+ * Magnet Lines behind the picker, between the toolbar and the status bar: a field of short lines
+ * that turn toward the pointer, tinted with the brand's magenta near it. Kept faint so the cards
+ * above stay easy to read.
+ */
+function PickerBackground() {
+  return (
+    <MagnetLines
+      lineColor="#3d3548"
+      accentColor="#d6338a"
+      spacing={36}
+      lineWidth={2}
+      lineHeight={16}
+      edgeFade={0.3}
+      className="pointer-events-none fixed! inset-x-0 top-(--size-main-toolbar) bottom-(--size-status-bar) h-auto! opacity-15"
+    />
   );
 }

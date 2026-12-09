@@ -6,11 +6,13 @@ import { organizationPath, type OrganizationPage } from '@/app/organization/util
 import { useRewardsNeedingMe } from '@/app/rewards/hooks/useRewards';
 import { useLiveUpdates } from '@/app/live/useLiveUpdates';
 import { AssistantBubble } from '@/app/assistant/components/AssistantBubble';
+import { AnsweringDot } from '@/app/assistant/components/AnsweringDot';
+import { useAskAssistant } from '@/app/assistant/hooks/useAskAssistant';
 import { AssistantProvider } from '@/app/assistant/context/AssistantProvider';
 import { ChatCrumb } from '@/app/assistant/components/ChatMenu';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { LicenseBanner } from '@/app/billing/components/LicenseBanner';
-import { PAGES } from './pages';
+import { PAGES, useCurrentPageGlow } from './pages';
 import { ProgramNotLiveBanner } from '@/app/dashboard/components/ProgramNotLiveBanner';
 import { HelpMenu } from '@/components/layout/HelpMenu';
 import { NAV_GROUPS, OWNER_PAGES } from './focus';
@@ -29,6 +31,7 @@ export default function WorkspaceLayout() {
   const chat = useMatch('/organizations/:slug/chat/:chatId?');
   useLiveUpdates();
   const vouchersWaiting = useRewardsNeedingMe();
+  const glow = useCurrentPageGlow();
   const badges: Partial<Record<OrganizationPage, number>> = { vouchers: vouchersWaiting };
 
   const nav: NavOption[] = NAV_GROUPS.flatMap(({ label, pages }) =>
@@ -39,6 +42,8 @@ export default function WorkspaceLayout() {
         path: organizationPath(slug, page || undefined),
         end: !page,
         badge: page ? badges[page] : undefined,
+        // The Assistant shows when an answer is being written.
+        ...(page === 'chat' && { adornment: <AnsweringDot /> }),
         // The group's heading goes above its first page.
         group: index === 0 ? label : undefined,
       })),
@@ -51,6 +56,8 @@ export default function WorkspaceLayout() {
         subtitle={membership.name}
         nav={nav}
         useSearch={useSearchWithTrace}
+        useAsk={useAskAssistant}
+        glow={glow}
         searchPlaceholder="Search pages and members, or trace a key…"
         immersive={!!chat}
         crumb={chat && <ChatCrumb chatId={chat.params.chatId ?? null} />}
