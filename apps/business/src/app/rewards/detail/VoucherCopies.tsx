@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Gift, LinkSimple, MagnifyingGlass, Receipt, Ticket } from 'phosphor-react';
+import { Gift, MagnifyingGlass, Receipt, ShieldCheck, Ticket } from 'phosphor-react';
 import type { VoucherCopyDto } from '@octap/internal-sdk';
 import { explorerUrl, useEvidenceLink, useLedgerNetwork } from '@octap/shared/evidence';
 import { Button, createColumnHelper, Table, useRowFlash } from '@octap/shared/components';
@@ -153,7 +153,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       }),
       column.display({
         id: 'chain',
-        header: 'On chain',
+        header: 'Verified',
         size: 150,
         enableSorting: false,
         cell: ({ row }) => {
@@ -162,7 +162,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
             <span className="flex flex-wrap gap-1">
               {marks.claimed === 'pending' ? (
                 <span className="badge badge-ghost badge-sm gap-1 opacity-70">
-                  <span className="loading loading-spinner size-2.5" aria-hidden /> Claiming…
+                  <span className="loading loading-spinner size-2.5" aria-hidden /> Verifying…
                 </span>
               ) : (
                 marks.claimed && (
@@ -173,7 +173,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
                       id: marks.claimed,
                     })}
                     label="Claimed"
-                    title="Recorded on Sui: the member received this voucher"
+                    title="Verified: the member received this voucher"
                   />
                 )
               )}
@@ -185,7 +185,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
                     id: marks.used,
                   })}
                   label="Used"
-                  title="Recorded on Sui: the member used this voucher"
+                  title="Verified: the member used this voucher"
                 />
               )}
             </span>
@@ -328,11 +328,11 @@ function FilterChip({
   );
 }
 
-/** A ledger mark that opens the transaction on the public explorer, or plain text without one. */
+/** A verified mark that opens the transaction on the Sui explorer, or plain text without one. */
 function ChainLink({ href, label, title }: { href: string | null; label: string; title: string }) {
   const content = (
     <>
-      <LinkSimple size={12} weight="bold" aria-hidden /> {label} ⛓
+      <ShieldCheck size={12} weight="bold" aria-hidden /> {label}
     </>
   );
   const className = 'badge badge-soft badge-success badge-sm gap-1 whitespace-nowrap';

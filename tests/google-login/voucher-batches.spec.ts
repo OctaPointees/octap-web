@@ -438,9 +438,7 @@ test("an Owner's Activate all sends the vouchers as shown, and each result shows
   await expect(
     page.getByRole('listitem', { name: 'SOON' }).getByText(/Not done: This voucher changed since/),
   ).toBeVisible();
-  await expect(
-    page.getByRole('listitem', { name: 'WAIT' }).getByText('Publishing on-chain…'),
-  ).toBeVisible();
+  await expect(page.getByRole('listitem', { name: 'WAIT' }).getByText('Publishing…')).toBeVisible();
 });
 
 test('a voucher paused while publishing, whose publish failed, is activated again with the batch', async ({

@@ -80,12 +80,12 @@ export function VoucherOverview({
         <section className="rounded-box border border-base-300 bg-base-100 p-4 text-sm">
           <h2 className="mb-1 flex items-center gap-2 font-semibold">
             <LockSimple size={16} weight="fill" className="text-warning" aria-hidden />
-            {locked ? 'Locked on the ledger' : 'Locked once published'}
+            {locked ? 'Locked' : 'Locked once live'}
           </h2>
           <p className="mb-2 text-xs opacity-60">
             {locked
               ? 'Members were promised these terms, so they can never change. For different terms, duplicate it as a new voucher.'
-              : 'Once it goes live, these terms are written to the ledger and can never change.'}
+              : "Can't change after it goes live."}
           </p>
           <dl>
             <SummaryRow label="Offer">{describeOffer(draft)}</SummaryRow>

@@ -447,8 +447,8 @@ export default function CampaignDetailPage() {
         }
         description={
           submits
-            ? 'An Owner checks them before they go live. Once approved, everything under “Locked” is published on-chain and can never change.'
-            : 'Everything under “Locked” is published on-chain and can never change. Only the vouchers as listed here go live: one changed by a teammate meanwhile is left out.'
+            ? 'An Owner checks them before they go live. Once approved, everything under “Locked” can never change.'
+            : 'Everything under “Locked” can never change once it goes live. Only the vouchers as listed here go live: one changed by a teammate meanwhile is left out.'
         }
         confirmLabel={submits ? 'Submit' : `Activate ${fmtNumber(toActivate)}`}
         loading={run.isPending}

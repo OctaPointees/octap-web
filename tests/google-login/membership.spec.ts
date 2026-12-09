@@ -458,7 +458,7 @@ test('nothing about levels shows on customers while they are off', async ({ page
   await expect(page.getByRole('columnheader', { name: /Level/ })).toHaveCount(0);
   await expect(page.getByRole('combobox', { name: 'Level' })).toHaveCount(0);
   await page.getByText('Lan Nguyen').first().click();
-  await expect(page.getByText(/ledger account/)).toBeVisible();
+  await expect(page.getByText(/own account/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Level history' })).toHaveCount(0);
 });
 

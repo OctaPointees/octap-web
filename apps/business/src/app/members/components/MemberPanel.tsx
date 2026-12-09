@@ -491,11 +491,11 @@ function PhoneRow({ member }: { member: Member }) {
 function LedgerRow({ member }: { member: Member }) {
   const { open } = useEvidenceLink();
   return (
-    <Row icon={Scales} label="Public ledger">
+    <Row icon={Scales} label="Verified balance">
       <span className="flex-1 text-sm opacity-70">
         {member.balance.creditAccountId
-          ? 'The balance is kept on the member’s own ledger account.'
-          : 'No ledger account until the member first earns.'}
+          ? 'Kept in the member’s own account.'
+          : 'No account until the member first earns.'}
       </span>
       <Button
         className="btn-ghost btn-sm"

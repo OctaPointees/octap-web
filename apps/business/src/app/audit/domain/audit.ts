@@ -97,8 +97,8 @@ export type DayCheck =
 export const CHANGED_PART: Record<MismatchedPart, string> = {
   ledger: "The day's points transactions changed after sealing.",
   audit: "The day's action history changed after sealing.",
-  manifest: "OctaP's record of this day doesn't match what the public ledger holds.",
-  seal: 'The public ledger has no genuine record of this day where OctaP says it is.',
+  manifest: "OctaP's record of this day doesn't match its seal.",
+  seal: 'No genuine seal of this day was found where OctaP says it is.',
 };
 
 /** The command an auditor runs on the downloaded file. */
