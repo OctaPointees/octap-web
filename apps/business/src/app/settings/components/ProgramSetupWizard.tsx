@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Warning } from 'phosphor-react';
 import {
   EARN_BPS_CHOICES,
+  formatVnd,
   MONTH_MS,
   NOTICE_DAYS,
   POINT_EXPIRY_MONTH_CHOICES,
@@ -12,7 +13,7 @@ import { Button } from '@octap/shared/components';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { Card } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
-import { fmtDate, fmtNumber, fmtVnd } from '@/utils/format';
+import { fmtDate, fmtNumber } from '@/utils/format';
 import {
   daysOfPoints,
   draftFromRequest,
@@ -234,7 +235,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                 <Picks
                   options={POINT_VALUE_VND_CHOICES.map((vnd) => ({
                     value: String(vnd),
-                    label: fmtVnd(vnd),
+                    label: formatVnd(vnd),
                   }))}
                   value={draft.pointValue.replace(/,/g, '')}
                   onPick={(pointValue) => set({ pointValue })}
@@ -269,8 +270,8 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
             </FormField>
             {example && (
               <Example>
-                A {fmtVnd(100_000)} purchase earns <b>{fmtNumber(example.points)} points</b>, worth{' '}
-                <b>{fmtVnd(example.worth)}</b> off a later purchase.
+                A {formatVnd(100_000)} purchase earns <b>{fmtNumber(example.points)} points</b>,
+                worth <b>{formatVnd(example.worth)}</b> off a later purchase.
               </Example>
             )}
           </div>
@@ -351,7 +352,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
             </div>
             {numbers.expectedMonthlySales !== undefined && suggestion && (
               <Example>
-                ≈ {fmtVnd(numbers.expectedMonthlySales)} of member purchases a month, so about{' '}
+                ≈ {formatVnd(numbers.expectedMonthlySales)} of member purchases a month, so about{' '}
                 <b>{fmtNumber(suggestion.totalBudget)} points</b> a month.
               </Example>
             )}

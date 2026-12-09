@@ -611,7 +611,10 @@ function RequestHistory({
               {state.detail && <p className="text-xs opacity-70">{state.detail}</p>}
               <p className="text-xs opacity-55">
                 Sent {fmtDate(request.createdAt)}
-                {request.requestReason && `: "${request.requestReason}"`}
+                {/* A set-up's reason is the summary the console wrote: the line above says it. */}
+                {request.requestReason &&
+                  type !== 'PROVISION_PROGRAM' &&
+                  `: "${request.requestReason}"`}
               </p>
               {request.reviewReason &&
                 (appliedWithoutReview(request) ? (

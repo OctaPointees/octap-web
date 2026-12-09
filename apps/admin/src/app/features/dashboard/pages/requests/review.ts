@@ -1,3 +1,4 @@
+import { formatVnd } from '@octap/contracts';
 import type {
   PlatformIssuanceBudgetReadResponse,
   PlatformOrganizationsDetailResponse,
@@ -48,7 +49,8 @@ export type Budget = PlatformIssuanceBudgetReadResponse;
 const ADD_MESSAGE = 'Add a message for your decision.';
 
 const points = (n: number) => `${n.toLocaleString('en-US')} points`;
-const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
+// The shared formatter, so the rows read like the summary sentences above them: 100,000 ₫.
+const vnd = { format: formatVnd };
 
 /**
  * What a budget or cap means in member purchases at the earn rate, the line the Owner saw when

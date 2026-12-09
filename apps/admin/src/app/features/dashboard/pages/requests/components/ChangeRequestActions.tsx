@@ -181,7 +181,8 @@ function Summary({
         <p>
           Proposed by{' '}
           <span className="font-mono text-base-content/80">{request.requesterEmail}</span>
-          {request.reason && <>: &ldquo;{request.reason}&rdquo;</>}
+          {/* A set-up's reason is its summary and flags, written by the console: shown above. */}
+          {request.reason && !layout?.summary?.length && <>: &ldquo;{request.reason}&rdquo;</>}
         </p>
         {layout && !settled && (
           <p className={layout.effectWarning ? 'text-warning' : 'text-base-content/70'}>
