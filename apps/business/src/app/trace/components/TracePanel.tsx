@@ -12,6 +12,8 @@ import {
   voucherPath,
   webhooksPath,
 } from '@/app/organization/utils';
+import { COPY_FILTER_LABELS } from '@/app/rewards/domain/copies';
+import { TX_STATUS_LABEL } from '@/app/transactions/domain/transactions';
 import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
@@ -196,7 +198,15 @@ function Timeline({ trace }: { trace: Trace }) {
         <Step
           title="Recorded by OctaP"
           step={view.recorded}
-          state={transaction?.status ?? voucherCopy?.status}
+          state={
+            transaction
+              ? (TX_STATUS_LABEL[transaction.status as keyof typeof TX_STATUS_LABEL] ??
+                transaction.status)
+              : voucherCopy
+                ? (COPY_FILTER_LABELS[voucherCopy.status as keyof typeof COPY_FILTER_LABELS] ??
+                  voucherCopy.status)
+                : undefined
+          }
         >
           {transaction && (
             <p className="opacity-80">

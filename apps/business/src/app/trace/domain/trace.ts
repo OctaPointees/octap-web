@@ -125,7 +125,7 @@ export function traceHit(query: string, where: { pathname: string; search: strin
   return {
     id: 'trace',
     title: `Trace “${key}”`,
-    subtitle: 'An API call, transaction, voucher serial, Sui digest or order reference',
+    subtitle: 'Request ID, transaction ID, serial, digest or order',
     type: 'Trace',
     to: `${where.pathname}${traceSearch(where.search, key)}`,
   };

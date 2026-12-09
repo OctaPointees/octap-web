@@ -279,14 +279,6 @@ export default function TransactionsPage() {
           // An expiry never goes to the ledger: nothing to show, rather than a "no".
           return (
             <span className="flex items-center gap-1">
-              {state && (
-                <EvidenceMarker
-                  state={state}
-                  onOpen={() =>
-                    openEvidence({ kind: 'transaction', transactionId: row.original.id })
-                  }
-                />
-              )}
               {/* The row opens the member: the trace is its own target. */}
               <Link
                 to={traceTo(row.original.id)}
@@ -297,6 +289,14 @@ export default function TransactionsPage() {
               >
                 <Path size={14} aria-hidden />
               </Link>
+              {state && (
+                <EvidenceMarker
+                  state={state}
+                  onOpen={() =>
+                    openEvidence({ kind: 'transaction', transactionId: row.original.id })
+                  }
+                />
+              )}
             </span>
           );
         },

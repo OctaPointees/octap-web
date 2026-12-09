@@ -237,7 +237,7 @@ describe('Trace from the top-bar search', () => {
       {
         id: 'trace',
         title: 'Trace “A-1029”',
-        subtitle: 'An API call, transaction, voucher serial, Sui digest or order reference',
+        subtitle: 'Request ID, transaction ID, serial, digest or order',
         type: 'Trace',
         to: '/organizations/coffee/transactions?status=failed&trace=A-1029',
       },
