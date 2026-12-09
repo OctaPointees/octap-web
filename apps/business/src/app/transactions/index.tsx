@@ -59,7 +59,7 @@ function SandboxNotice() {
       <Flask size={18} aria-hidden />
       <span className="flex-1">
         What your sandbox API keys and the console&apos;s test buttons did. Nothing here reaches a
-        member&apos;s real balance, the public ledger or your webhooks.
+        member&apos;s real balance or your webhooks, and none of it is verified.
       </span>
       <Button className="btn-sm" onClick={() => setConfirm(true)}>
         Reset sandbox
@@ -271,7 +271,7 @@ export default function TransactionsPage() {
       }),
       column.display({
         id: 'ledger',
-        header: 'Ledger',
+        header: 'Verified',
         size: 200,
         enableSorting: false,
         cell: ({ row }) => {

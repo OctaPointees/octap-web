@@ -148,9 +148,7 @@ export function requestState(request: ChangeRequest): RequestState {
       return {
         label: 'Being applied',
         tone: 'working',
-        detail: appliedWithoutReview(request)
-          ? 'OctaP is applying it on the blockchain.'
-          : 'Approved. OctaP is setting it up on the blockchain.',
+        detail: appliedWithoutReview(request) ? 'Applying…' : 'Approved. Setting it up…',
       };
     case 'SUBMITTED':
       return { label: 'Applied', tone: 'done' };
@@ -158,14 +156,13 @@ export function requestState(request: ChangeRequest): RequestState {
       return {
         label: 'Not applied',
         tone: 'problem',
-        detail: 'Nothing reached the blockchain, so nothing changed. You can request it again.',
+        detail: 'Not applied. Nothing changed. You can request it again.',
       };
     case 'UNKNOWN':
       return {
         label: 'Being checked',
         tone: 'waiting',
-        detail:
-          "It may have partly reached the blockchain. OctaP is checking it, so don't request it again yet.",
+        detail: "It may have partly applied. OctaP is checking it, so don't request it again yet.",
       };
   }
 }
@@ -297,7 +294,7 @@ export const SETUP_LINES: Record<SetupStage, string> = {
 
 /** Why OctaP reviews points rules, said once. */
 export const REVIEW_REASON =
-  "OctaP reviews your points rules before they go live, because they're published on a public ledger and can't be undone.";
+  "OctaP reviews your points rules before they go live, because they can't be undone.";
 
 /**
  * Whether a request applied without a System Admin (OCT-406, OCT-407): a top-up within the cap, or a

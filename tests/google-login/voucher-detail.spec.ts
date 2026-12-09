@@ -201,11 +201,11 @@ test('a live voucher opens its page; the copies page through Core and filter by 
   await expect(rows).toHaveCount(3);
   // Status in business words: an exchange waits for the member's signature.
   await expect(rows.nth(0)).toContainText('Pending signature');
-  await expect(rows.nth(0)).toContainText('Claiming…');
+  await expect(rows.nth(0)).toContainText('Verifying…');
   await expect(rows.nth(1)).toContainText('Used');
   await expect(rows.nth(1)).toContainText('ORDER-778');
-  await expect(rows.nth(1)).toContainText('Claimed ⛓');
-  await expect(rows.nth(1)).toContainText('Used ⛓');
+  await expect(rows.nth(1)).toContainText('Claimed');
+  await expect(rows.nth(1)).toContainText('Used');
   await expect(rows.nth(2)).toContainText('Gift');
   await expect(rows.nth(2)).toContainText('Ready');
   // Why the business gave it, kept by OctaP with the copy.

@@ -11,18 +11,18 @@ import { StatusBar } from '@/app/status/components/StatusBar';
 const PILLARS = [
   {
     icon: Stack,
-    title: 'Tenant-isolated points',
-    text: 'Every business runs its own point token and treasury on Sui.',
+    title: 'Your own program',
+    text: 'Every business runs its own points, kept apart from everyone else’s.',
   },
   {
     icon: ShieldCheck,
-    title: 'Fraud-proof ledger',
-    text: 'Each mint and burn is anchored on-chain and fully auditable.',
+    title: 'Verified records',
+    text: 'Every point and voucher is verified, and anyone can check it.',
   },
   {
     icon: Fingerprint,
-    title: 'Zero Web3 friction',
-    text: 'Members sign in with Google — no wallet; gas is sponsored.',
+    title: 'Nothing new to learn',
+    text: 'Members sign in with Google. No wallet, no fees.',
   },
 ];
 
@@ -43,8 +43,8 @@ function AuthenticationBrandPanel() {
           Loyalty points your customers can trust.
         </h1>
         <p className="mt-4 opacity-75">
-          Launch secure, isolated loyalty programs backed by the Sui blockchain, with a Web2
-          experience your customers already know.
+          Run a loyalty program with verified records, in an app your customers already know how to
+          use.
         </p>
         <ul className="mt-10 flex flex-col gap-6">
           {PILLARS.map((p) => (

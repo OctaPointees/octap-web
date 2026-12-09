@@ -34,9 +34,7 @@ function CheckResult({ check }: { check: DayCheck }) {
         <CheckCircle size={20} weight="duotone" aria-hidden />
         <div>
           <p className="font-semibold">Records match the seal</p>
-          <p className="opacity-80">
-            Checked in your browser against the public ledger at {fmtDateTime(check.checkedAt)}.
-          </p>
+          <p className="opacity-80">Checked in your browser at {fmtDateTime(check.checkedAt)}.</p>
         </div>
       </div>
     );
@@ -58,7 +56,7 @@ function CheckResult({ check }: { check: DayCheck }) {
     <div role="alert" className="alert alert-warning alert-soft text-sm">
       <WarningCircle size={20} weight="duotone" aria-hidden />
       <div>
-        <p className="font-semibold">Couldn't read the public ledger</p>
+        <p className="font-semibold">Couldn't check just now</p>
         <p className="opacity-80">
           Nothing was checked, so this says nothing either way. Try again in a moment.
         </p>
@@ -106,7 +104,7 @@ export function DayPanel({
       open={!!periodId}
       onOpenChange={(open) => !open && close()}
       title={data ? periodLabel(data) : 'Sealed day'}
-      description="The day's points transactions and actions, sealed on a public ledger."
+      description="The day's points transactions and actions, sealed."
     >
       {day.error ? (
         <ErrorState error={day.error} onRetry={() => void day.refetch()} />
@@ -133,8 +131,8 @@ export function DayPanel({
               <section className="flex flex-col gap-2">
                 <h3 className="text-sm font-semibold">Check it</h3>
                 <p className="text-sm opacity-70">
-                  Your browser rebuilds the day from OctaP's records and compares it with the seal
-                  it reads from the public ledger itself.
+                  Your browser rebuilds the day from OctaP's records and compares it with the seal,
+                  which it reads from Sui itself.
                 </p>
                 <Button
                   className="btn-primary btn-sm self-start"
@@ -183,7 +181,7 @@ export function DayPanel({
                   rel="noreferrer noopener"
                   className="link link-primary inline-flex items-center gap-1 text-sm"
                 >
-                  View on Suiscan, opens a public site <ArrowSquareOut size={14} aria-hidden />
+                  View on Sui explorer <ArrowSquareOut size={14} aria-hidden />
                 </a>
               )}
             </>

@@ -36,20 +36,18 @@ const BADGES: Record<ConfirmationState, { label: string; tone: string }> = {
   unknown: { label: 'Check first', tone: 'badge-warning' },
 };
 
-/** A confirmed change that puts a voucher on-chain is done only once it is: what the badge says until then. */
+/** A confirmed change that takes a voucher live is done only once it is: what the badge says until then. */
 const CHAIN_BADGES: Record<ChainState, { label: string; tone: string }> = {
-  publishing: { label: 'Publishing on-chain', tone: 'badge-warning' },
+  publishing: { label: 'Publishing…', tone: 'badge-warning' },
   live: { label: 'Live', tone: 'badge-success' },
   failed: { label: 'Publish failed', tone: 'badge-error' },
   waiting_approval: { label: 'Waiting for an Owner', tone: 'badge-warning' },
 };
 
 const CHAIN_NOTES: Record<ChainState, string> = {
-  publishing:
-    'OctaP took the change. The voucher goes live once its terms are on-chain, usually in seconds.',
-  live: 'Live on-chain: members can claim it.',
-  failed:
-    "Its terms couldn't be put on-chain, so members can't claim it. Open the voucher to try again, or tell your team.",
+  publishing: 'Done. The voucher goes live once its terms are verified, usually in seconds.',
+  live: 'Live. Members can claim it.',
+  failed: "It didn't go live. Open the voucher to try again.",
   waiting_approval: 'An Owner has to approve it before it goes live.',
 };
 
@@ -205,7 +203,7 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className={cn({ 'text-error': chain === 'failed' })}>
                 {chain === 'publishing' && !watching
-                  ? 'Not on-chain yet. Members can claim it once it is.'
+                  ? 'Not live yet. Members can claim it once it is.'
                   : CHAIN_NOTES[chain]}
               </span>
               {chain === 'publishing' && !watching && (

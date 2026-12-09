@@ -33,8 +33,7 @@ export type RewardConfirmRequest = {
   reward: Reward;
 };
 
-const ACTIVATION =
-  "Check the details below. Once it's published on-chain, the locked ones can never change.";
+const ACTIVATION = 'Check the details below. Once it goes live, the locked ones can never change.';
 
 /**
  * Asks before the steps that need a second look: activating, submitting or approving, pausing,
@@ -100,7 +99,7 @@ export function RewardConfirm({
     submit: {
       title: 'Submit for approval?',
       description:
-        "The Owner reviews these details. Once they approve, it's published on-chain and the locked ones can never change.",
+        'The Owner reviews these details. Once they approve, it goes live and the locked ones can never change.',
       confirmLabel: 'Submit',
       tone: 'primary',
     },

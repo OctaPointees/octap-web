@@ -246,12 +246,12 @@ export function RewardPanel({
         : 'New voucher';
   const description =
     reward && isLocked(reward)
-      ? 'Its terms are frozen on the public ledger, so they never change. To offer something different, duplicate it.'
+      ? 'Its terms are locked and never change. To offer something different, duplicate it.'
       : readOnly
         ? 'You can view this voucher. Only its draft can be edited.'
         : submits
-          ? 'Saved as a draft until you submit it for approval. Once the Owner approves it, the locked parts are published on-chain for good, so leave out personal information.'
-          : 'Saved as a draft until it is activated. Activation publishes the locked parts on-chain for good, so leave out personal information.';
+          ? 'Saved as a draft until you submit it for approval. Once the Owner approves it, the locked parts can never change. Leave out personal information.'
+          : 'Saved as a draft until it is activated. The locked parts can never change after it goes live. Leave out personal information.';
 
   const useCase = draft.useCase ? USE_CASES[draft.useCase] : undefined;
   const checked = toRewardInput(draft, { metadata: reward?.metadata });
