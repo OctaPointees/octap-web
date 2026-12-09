@@ -69,7 +69,7 @@ The eKYC service has **no public address**: only Core's tasks can reach it, with
 
 | Check | How |
 | --- | --- |
-| **Read the card** | The QR code on chip cards first (ID, name with diacritics, birth date, sex, address, issue date). Then the back's machine-readable zone (MRZ), keeping only fields whose check digit passes. Plain Vietnamese OCR of the front only if neither works. If the QR code and the MRZ disagree, that's flagged |
+| **Read the card** | The QR code printed on the front of chip cards first, read from the photo (ID, name with diacritics, birth date, sex, address, issue date). Then the back's machine-readable zone (MRZ), keeping only fields whose check digit passes. Plain Vietnamese OCR of the front only if neither works. If the QR code and the MRZ disagree, that's flagged. The NFC chip is not read: that needs the phone to touch the card, so it would be a mobile-app feature |
 | **Each photo** | Exactly one face, sharp and lit enough, the requested action done, and the same person as in the first photo |
 | **Real person, not a photo or screen** | Two anti-spoofing models (MiniFASNet) on the photos facing the camera |
 | **Same person as the card** | The first photo against the card's portrait (face embeddings, cosine similarity; 0.363 or more is a match) |
