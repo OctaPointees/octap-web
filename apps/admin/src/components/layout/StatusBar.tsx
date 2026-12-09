@@ -31,7 +31,7 @@ type Health = UseQueryResult<PlatformHealthReportResponse, Error>;
 const SERVICE_LABELS: Record<keyof HealthChecks, string> = {
   database: 'Database',
   redis: 'Redis',
-  sui: 'Blockchain (Sui)',
+  sui: 'Verification',
 };
 const SERVICES = Object.keys(SERVICE_LABELS) as (keyof HealthChecks)[];
 

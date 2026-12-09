@@ -59,7 +59,7 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
             onClick={() => evidence.open({ kind: 'program' })}
           >
             <Scales size={16} aria-hidden />
-            Check the rules on the ledger
+            Check the rules
           </button>
         )
       }
@@ -127,7 +127,7 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
 
       {program && !active && (
         <p className="text-sm text-base-content/60">
-          Being set up on the blockchain. The budget shows once it is live.
+          Being set up. The budget shows once it is live.
         </p>
       )}
 
@@ -164,7 +164,7 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
               onClick={() => evidence.open({ kind: 'budget' })}
             >
               <Scales size={14} aria-hidden />
-              Check the budget on the ledger
+              Check the budget
             </button>
             <span>
               Top-up headroom{' '}

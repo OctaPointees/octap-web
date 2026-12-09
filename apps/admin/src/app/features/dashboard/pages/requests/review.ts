@@ -288,9 +288,9 @@ export function reviewLayout(
             },
         ),
         effect: program
-          ? `Approving queues a policy update on chain. Expiry days remain fixed at ${program.expiryDays} days.`
-          : 'Approving queues a policy update on chain.',
-        approveNote: 'Queues on chain',
+          ? `Approving publishes the new rules. Points still last ${program.expiryDays} days.`
+          : 'Approving publishes the new rules.',
+        approveNote: 'Applies after approval',
       };
     }
 
@@ -347,9 +347,8 @@ export function reviewLayout(
           sales('Budget in sales', total, bps),
           sales('Cap in sales', cap, bps),
         ),
-        effect:
-          "Approving sets the program up on chain. How long points last can't change afterwards.",
-        approveNote: 'Queues on chain',
+        effect: "Approving sets the program up. How long points last can't change afterwards.",
+        approveNote: 'Applies after approval',
       };
     }
 
@@ -365,7 +364,7 @@ export function reviewLayout(
           !!budget && { label: 'Room under the cap', value: text(points(budget.topUpHeadroom)) },
         ),
         effect: 'Adds the points to the budget, up to its cap.',
-        approveNote: 'Queues on chain',
+        approveNote: 'Applies after approval',
       };
     }
 
