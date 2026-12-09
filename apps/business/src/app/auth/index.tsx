@@ -1,4 +1,4 @@
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { Fingerprint, ShieldCheck, Stack } from 'phosphor-react';
 import { GoogleSignInForm, useAuth } from '@octap/shared/authentication';
 import {
@@ -7,6 +7,7 @@ import {
 } from '@/app/organization/hooks/useInvitationToken';
 import { dashboardPath } from '@/app/organization/utils';
 import { StatusBar } from '@/app/status/components/StatusBar';
+import { returnPathOf } from './returnTo';
 
 const PILLARS = [
   {
@@ -67,6 +68,7 @@ function AuthenticationBrandPanel() {
 /** The business login page: the brand panel and the shared Google sign-in form. */
 export default function AuthenticationEntryPoint() {
   const { identity } = useAuth();
+  const location = useLocation();
   // Invitation links point here (`/?invitation=…`); the token goes on to onboarding in router
   // state, never in the URL.
   const invitation = useInvitationToken({ redirecting: !!identity });
@@ -74,6 +76,9 @@ export default function AuthenticationEntryPoint() {
     if (invitation) {
       return <Navigate to="/onboarding" state={{ invitation } satisfies InvitationState} replace />;
     }
+    // Back to the page the sign-in interrupted, such as a member an AI app linked to.
+    const back = returnPathOf(location.state);
+    if (back) return <Navigate to={back} replace />;
     const organizations = identity.organizations;
     const to =
       organizations.length === 1
