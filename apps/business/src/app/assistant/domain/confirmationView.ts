@@ -141,6 +141,57 @@ function valueOf(key: string, value: unknown): string | null {
   }
 }
 
+/**
+ * The offer a voucher's terms make (`octap.benefit.v1`, as the voucher form and the MCP write tools build
+ * them), in the words of the form's `describeBenefit`: "Free delivery, up to 20.000 ₫, orders from
+ * 100.000 ₫". These terms go on-chain when the voucher is activated, so the card shows them all. `null`
+ * for a body without such terms.
+ */
+function offerOf(body: Record<string, unknown>): string | null {
+  const terms = body.terms as Record<string, unknown> | null | undefined;
+  if (!terms || typeof terms !== 'object' || terms.schema !== 'octap.benefit.v1') return null;
+  const text = (key: string) => (typeof terms[key] === 'string' ? (terms[key] as string) : '');
+  const vnd = (key: string) =>
+    Number.isFinite(Number(terms[key])) && terms[key] !== undefined
+      ? money.format(Number(terms[key]))
+      : '';
+  const value = Number(body.discountValue);
+  const known = body.discountValue !== undefined && Number.isFinite(value);
+  const parts: string[] = [];
+  switch (terms.kind) {
+    case 'PERCENT_OFF':
+      parts.push(known ? `${value}% off` : 'Percent off');
+      if (vnd('maxDiscountVnd')) parts.push(`up to ${vnd('maxDiscountVnd')}`);
+      break;
+    case 'AMOUNT_OFF':
+      parts.push(known ? `${money.format(value)} off` : 'Amount off');
+      break;
+    case 'FREE_ITEM':
+      parts.push(`Free ${text('item') || 'item'}`);
+      break;
+    case 'BUY_X_GET_Y':
+      parts.push(
+        `Buy ${String(terms.buyQuantity ?? 1)} get ${String(terms.getQuantity ?? 1)} free${text('item') ? `: ${text('item')}` : ''}`,
+      );
+      break;
+    case 'FREE_SHIPPING':
+      parts.push('Free delivery');
+      if (vnd('maxDiscountVnd')) parts.push(`up to ${vnd('maxDiscountVnd')}`);
+      break;
+    case 'FIXED_PRICE':
+      parts.push(`${text('item') || 'Special offer'} for ${vnd('priceVnd') || '…'}`);
+      break;
+    case 'CUSTOM':
+      parts.push(text('benefit') || 'Custom voucher');
+      break;
+    default:
+      return null;
+  }
+  if (vnd('minOrderVnd')) parts.push(`orders from ${vnd('minOrderVnd')}`);
+  if (text('appliesTo')) parts.push(text('appliesTo'));
+  return parts.join(', ');
+}
+
 /** Fields Core needs and a person doesn't: the version guard, what the user saw, an approval's id. */
 const INTERNAL = new Set(['expectedUpdatedAt', 'seen', 'approvalRequestId', 'idempotencyKey']);
 
@@ -165,6 +216,9 @@ function batchRows(body: Record<string, unknown>): ChangeRow[] | null {
       value:
         codes.length <= 4 ? codes.join(', ') : `${codes.slice(0, 3).join(', ')} … ${codes.at(-1)}`,
     });
+  const offers = [...new Set(items.map((item) => offerOf(item)))];
+  if (offers.length === 1 && offers[0]) rows.push({ label: 'Offer', value: offers[0] });
+  else if (offers.some(Boolean)) rows.push({ label: 'Offer', value: 'Differs by voucher' });
   const costs = [...new Set(items.map((item) => Number(item.pointsCost)).filter(Number.isFinite))];
   if (costs.length === 1)
     rows.push({ label: 'Points to claim', value: `${count.format(costs[0])} points each` });
@@ -177,10 +231,18 @@ export function changeRows(card: AssistantConfirmation): ChangeRow[] {
   const batch = batchRows(body);
   if (batch) return batch;
   const rows = new Map<string, ChangeRow>();
-  const discount = discountOf(body);
-  if (discount) rows.set('discount', { label: 'Discount', value: discount });
+  // The terms say the whole offer (kind, cap, minimum order…); without them, the discount fields do.
+  const offer = offerOf(body);
+  const discount = offer ?? discountOf(body);
+  if (discount) rows.set('discount', { label: offer ? 'Offer' : 'Discount', value: discount });
   for (const [key, raw] of Object.entries(body)) {
-    if (key === 'discountType' || key === 'discountValue' || key === 'status' || INTERNAL.has(key))
+    if (
+      key === 'discountType' ||
+      key === 'discountValue' ||
+      key === 'terms' ||
+      key === 'status' ||
+      INTERNAL.has(key)
+    )
       continue;
     const value = valueOf(key, raw);
     if (value !== null) rows.set(key, { label: LABELS[key] ?? humanize(key), value });

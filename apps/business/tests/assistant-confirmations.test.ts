@@ -346,6 +346,74 @@ describe('what a confirmation card shows (OCT-422)', () => {
     ]);
   });
 
+  it('shows the whole offer the terms make, which goes on-chain on activation', () => {
+    const terms = (fields: Record<string, unknown>) => ({ schema: 'octap.benefit.v1', ...fields });
+    const offer = (body: Record<string, unknown>) =>
+      Object.fromEntries(changeRows({ ...TAY, body }).map(({ label, value }) => [label, value]))
+        .Offer;
+    assert.match(
+      offer({
+        code: 'SHIP',
+        discountType: undefined,
+        terms: terms({ kind: 'FREE_SHIPPING', maxDiscountVnd: 20000, minOrderVnd: 100000 }),
+      }),
+      /^Free delivery, up to 20\.000\s?₫, orders from 100\.000\s?₫$/,
+    );
+    assert.match(
+      offer({
+        discountType: 'PERCENTAGE',
+        discountValue: '20',
+        terms: terms({ kind: 'PERCENT_OFF', maxDiscountVnd: 50000, appliesTo: 'Drinks only' }),
+      }),
+      /^20% off, up to 50\.000\s?₫, Drinks only$/,
+    );
+    assert.equal(
+      offer({
+        terms: terms({ kind: 'BUY_X_GET_Y', item: 'Milk tea', buyQuantity: 2, getQuantity: 1 }),
+      }),
+      'Buy 2 get 1 free: Milk tea',
+    );
+    assert.match(
+      offer({ terms: terms({ kind: 'FIXED_PRICE', item: 'Combo', priceVnd: 99000 }) }),
+      /^Combo for 99\.000\s?₫$/,
+    );
+    assert.equal(
+      offer({ terms: terms({ kind: 'CUSTOM', benefit: 'A tasting for two' }) }),
+      'A tasting for two',
+    );
+    // The terms object itself is never a row of its own.
+    const rows = changeRows({
+      ...TAY,
+      body: { ...TAY.body, terms: terms({ kind: 'AMOUNT_OFF' }) },
+    });
+    assert.ok(!rows.some((row) => row.label === 'Terms'));
+    assert.ok(!rows.some((row) => row.label === 'Discount'));
+  });
+
+  it("shows a batch's offer when its vouchers share one", () => {
+    const item = (code: string, minOrderVnd: number) => ({
+      code,
+      title: 'Giảm 50.000đ',
+      pointsCost: 300,
+      discountType: 'FIXED_AMOUNT',
+      discountValue: '50000',
+      terms: { schema: 'octap.benefit.v1', kind: 'AMOUNT_OFF', minOrderVnd },
+    });
+    const rows = (items: unknown[]) =>
+      Object.fromEntries(
+        changeRows({
+          ...TAY,
+          path: `/v1/console/organizations/${ORG}/voucher-batches`,
+          body: { items },
+        }).map(({ label, value }) => [label, value]),
+      );
+    assert.match(
+      rows([item('A', 300000), item('B', 300000)]).Offer,
+      /^50\.000\s?₫ off, orders from 300\.000\s?₫$/,
+    );
+    assert.equal(rows([item('A', 300000), item('B', 100000)]).Offer, 'Differs by voucher');
+  });
+
   it('follows an activation until it is live, and hides what only Core needs (OCT-422)', () => {
     const voucher = `/v1/console/organizations/${ORG}/vouchers/v-5`;
     const activate = {
