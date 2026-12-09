@@ -53,6 +53,12 @@ export function CallPanel({
         <Loader variant="loading2" size="md" block className="min-h-40" />
       ) : (
         <div className="flex flex-col gap-4">
+          {/* The call's main action: follow it to verification and its webhooks. */}
+          {traceableCall(data) && (
+            <Link className="btn btn-primary btn-sm self-start" to={traceTo(data.requestId)}>
+              <Path size={16} aria-hidden /> Trace this call
+            </Link>
+          )}
           <dl>
             <Row label="When">{fmtMoment(data.createdAt)}</Row>
             <Row label="Status">
@@ -84,11 +90,6 @@ export function CallPanel({
               </Row>
             )}
           </dl>
-          {traceableCall(data) && (
-            <Link className="btn btn-sm self-start" to={traceTo(data.requestId)}>
-              <Path size={16} aria-hidden /> Trace this call
-            </Link>
-          )}
           {data.errorBody !== null && data.errorBody !== undefined && (
             <div>
               <h3 className="mb-1 text-sm font-semibold">What OctaP answered</h3>
