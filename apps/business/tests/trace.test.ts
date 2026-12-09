@@ -193,6 +193,21 @@ describe('a trace, step by step', () => {
     assert.equal(view.verified, false);
   });
 
+  it('says who signed each verified write: the customer for a use, a paid claim or a points redeem, OctaP for the rest', () => {
+    const signed = (step: string, status: 'CONFIRMED' | 'PENDING' | 'FAILED' = 'CONFIRMED') =>
+      traceView({
+        ...earn,
+        ledger: [{ ...earn.ledger[0], step, record: { status, digest: 'D', confirmedAt: null } }],
+      } as Trace).writes[0].signedBy;
+    for (const step of ['use', 'claim', 'redeem']) assert.equal(signed(step), 'customer');
+    for (const step of ['earn', 'grant', 'reversal', 'refund']) assert.equal(signed(step), 'OctaP');
+    // No signed write of its own to name a signer for.
+    for (const step of ['expiry', 'adjustment', 'transfer']) assert.equal(signed(step), null);
+    // Said only once the chain has it: a use still waiting may not be signed yet.
+    assert.equal(signed('use', 'PENDING'), null);
+    assert.equal(signed('use', 'FAILED'), null);
+  });
+
   it('never says verified when there is nothing to verify', () => {
     const none = traceView({ ...earn, ledger: [] });
     assert.equal(none.writes.length, 0);
