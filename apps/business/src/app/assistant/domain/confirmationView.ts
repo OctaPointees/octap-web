@@ -151,20 +151,23 @@ function offerOf(body: Record<string, unknown>): string | null {
   const terms = body.terms as Record<string, unknown> | null | undefined;
   if (!terms || typeof terms !== 'object' || terms.schema !== 'octap.benefit.v1') return null;
   const text = (key: string) => (typeof terms[key] === 'string' ? (terms[key] as string) : '');
+  // `null` is no value (Number(null) would read as 0 ₫).
   const vnd = (key: string) =>
-    Number.isFinite(Number(terms[key])) && terms[key] !== undefined
+    terms[key] != null && Number.isFinite(Number(terms[key]))
       ? money.format(Number(terms[key]))
       : '';
   const value = Number(body.discountValue);
-  const known = body.discountValue !== undefined && Number.isFinite(value);
+  const known = body.discountValue != null && Number.isFinite(value);
+  // A change to other offer fields (a minimum order) leaves the voucher's amount as it is: say so.
+  const kept = body.discountValue === undefined;
   const parts: string[] = [];
   switch (terms.kind) {
     case 'PERCENT_OFF':
-      parts.push(known ? `${value}% off` : 'Percent off');
+      parts.push(known ? `${value}% off` : kept ? 'Same percent off' : 'Percent off');
       if (vnd('maxDiscountVnd')) parts.push(`up to ${vnd('maxDiscountVnd')}`);
       break;
     case 'AMOUNT_OFF':
-      parts.push(known ? `${money.format(value)} off` : 'Amount off');
+      parts.push(known ? `${money.format(value)} off` : kept ? 'Same amount off' : 'Amount off');
       break;
     case 'FREE_ITEM':
       parts.push(`Free ${text('item') || 'item'}`);

@@ -381,6 +381,17 @@ describe('what a confirmation card shows (OCT-422)', () => {
       offer({ terms: terms({ kind: 'CUSTOM', benefit: 'A tasting for two' }) }),
       'A tasting for two',
     );
+    // A change to the minimum order alone keeps the amount: the card says so, never "Amount off" bare.
+    assert.match(
+      offer({ terms: terms({ kind: 'AMOUNT_OFF', minOrderVnd: 150000 }) }),
+      /^Same amount off, orders from 150\.000\s?₫$/,
+    );
+    assert.equal(offer({ terms: terms({ kind: 'PERCENT_OFF' }) }), 'Same percent off');
+    // A null field is no value, not 0 ₫.
+    assert.equal(
+      offer({ discountValue: null, terms: terms({ kind: 'FREE_SHIPPING', maxDiscountVnd: null }) }),
+      'Free delivery',
+    );
     // The terms object itself is never a row of its own.
     const rows = changeRows({
       ...TAY,
