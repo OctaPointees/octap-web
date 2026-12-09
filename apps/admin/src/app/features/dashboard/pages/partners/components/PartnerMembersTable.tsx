@@ -65,7 +65,7 @@ export function PartnerMembersTable() {
     <section className="rounded-box border border-base-300 bg-base-100 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <UsersThree size={22} />
-        <h2 className="text-lg font-semibold">Partner Members</h2>
+        <h2 className="text-lg font-semibold">Members</h2>
         <div className="ml-auto flex flex-1 flex-wrap items-center justify-end gap-2">
           <input
             className="input input-bordered input-sm w-full max-w-xs"

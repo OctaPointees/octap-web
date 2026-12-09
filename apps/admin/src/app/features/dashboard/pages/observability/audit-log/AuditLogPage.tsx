@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Buildings, ClockCounterClockwise, Cpu, Key, User, X } from 'phosphor-react';
+import { Buildings, ClockCounterClockwise, Cpu, Key, User, UserCircle, X } from 'phosphor-react';
 import type { AuditActorType, AuditLogEntry } from '@octap/internal-sdk';
 import { Button, createColumnHelper } from '@octap/shared/components';
 import { apiCallSearch } from '@octap/shared/request-log';
@@ -32,7 +32,7 @@ import {
 } from '../components/Bits';
 import { TableCard } from '@/components/shared/TableCard';
 
-const ACTOR_ICONS = { USER: User, CREDENTIAL: Key, SYSTEM: Cpu } as const;
+const ACTOR_ICONS = { USER: User, CREDENTIAL: Key, MEMBER: UserCircle, SYSTEM: Cpu } as const;
 
 const column = createColumnHelper<AuditLogEntry>();
 

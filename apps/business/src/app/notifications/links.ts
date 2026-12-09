@@ -1,11 +1,14 @@
 import { evidenceSearch, type EvidenceRef } from '@octap/shared/evidence';
 import type { Notification, OpenItem } from '@octap/shared/notifications';
 import {
+  campaignPath,
   checkoutPath,
   organizationPath,
   programSettingsPath,
   settingsPath,
+  transactionsPath,
   voucherPath,
+  webhooksPath,
 } from '@/app/organization/utils';
 import { PROGRAM_REQUEST_TYPES } from '@/app/settings/domain/program';
 
@@ -45,13 +48,19 @@ export function notificationHref(slug: string, notification: Notification): stri
   if (type.startsWith('voucher.')) return voucherLink(slug, data.voucherId);
   if (type === 'credits.earn.failed' && notification.count === 1 && isId(data.transactionId))
     return `${organizationPath(slug, 'transactions')}${evidenceSearch({ kind: 'transaction', transactionId: data.transactionId })}`;
-  if (type.startsWith('credits.')) return organizationPath(slug, 'transactions');
+  // Several failed earns: the list of failed earns.
+  if (type === 'credits.earn.failed')
+    return transactionsPath(slug, { type: 'earn', status: 'failed' });
+  if (type.startsWith('credits.')) return transactionsPath(slug);
   if (type === 'budget.topped_up') return programEvidencePath(slug, { kind: 'budget' });
   if (type === 'program.earn_rate.changed') return programEvidencePath(slug, { kind: 'program' });
   if (type.startsWith('budget.') || type.startsWith('program.')) return programSettingsPath(slug);
   if (type === 'organization.change_request.decided')
     return decidedRequestPath(slug, data.requestType);
   if (type.startsWith('license.')) return organizationPath(slug, 'billing');
+  // An endpoint OctaP turned off: its failed deliveries, ready to send again once it's fixed.
+  if (type === 'webhook.endpoint.auto_disabled' && isId(data.endpointId))
+    return webhooksPath(slug, { endpoint: data.endpointId, status: 'failed' });
   if (type.startsWith('webhook.')) return organizationPath(slug, 'webhooks');
   return null;
 }
@@ -63,6 +72,8 @@ export function openItemHref(slug: string, item: OpenItem): string | null {
       return voucherLink(slug, item.voucherId);
     case 'voucherPublishFailed':
       return voucherLink(slug, item.id);
+    case 'campaignApproval':
+      return campaignPath(slug, item.id);
     case 'licenseRenewal':
       return checkoutPath(slug, { renew: true });
     case 'paymentUnderpaid':

@@ -6,24 +6,24 @@ export const SETTINGS_GROUPS = [
   {
     path: '',
     label: 'General',
-    description: 'How the organization appears in OctaP: its name and slug.',
+    description: 'How the organization appears in OctaP. The name saves straight away.',
   },
   {
     path: 'identity',
     label: 'Legal identity',
-    description: 'Who the organization is legally. A System Admin approves every change.',
+    description: 'Who the organization is legally. OctaP approves every change.',
   },
   {
     path: 'program',
     label: 'Loyalty program',
     description:
-      'How members earn points, how long points last and how many OctaP can issue. A System Admin reviews the set-up and a higher budget cap; top-ups within the cap, earn-rate changes and a lower cap apply without review.',
+      'How members earn points, how long points last and how many OctaP can issue. OctaP reviews the set-up and a higher budget cap; top-ups within the cap, earn-rate changes and a lower cap apply without review.',
   },
   {
     path: 'membership',
     label: 'Membership',
     description:
-      'Levels for your customers, such as Silver and Gold: who runs them, and how customers move up and down.',
+      'Levels for your members, such as Silver and Gold: who runs them, and how members move up and down.',
   },
   {
     path: 'vouchers',

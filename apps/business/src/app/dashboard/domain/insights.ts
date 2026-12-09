@@ -3,6 +3,7 @@ import type { ConsoleIssuanceBudgetReadResponse } from '@octap/internal-sdk';
 import type { ConsoleCredential } from '@octap/services';
 import { fmtNumber } from '@/utils/format';
 import { isActiveKey } from '@/app/api-keys/domain/keys';
+import { budgetAdvice } from './signals';
 import type { MemberRow } from '@/app/members/hooks/useMembers';
 import type { Reward } from '@/app/rewards/domain/draft';
 import { NO_FILTERS, writeFilters, type RewardFilters } from '@/app/rewards/domain/filters';
@@ -54,33 +55,46 @@ export function summarizeRewards(rewards: Reward[], now = Date.now()) {
   >;
   for (const reward of rewards) stages[stageOf(reward, now)] += 1;
 
-  const pipeline = [
+  // `status` is the Vouchers page filter that lists exactly the row's vouchers. Publishing,
+  // Scheduled and Live have none: the page's Live covers all three (see `live` below).
+  const pipeline: { label: string; count: number; tone: string; status?: string }[] = [
     {
       label: 'Drafts',
       count: stages.draft + stages.rejected + stages.failed,
       tone: 'bg-base-content/25',
+      status: 'draft,rejected',
     },
-    { label: 'Awaiting approval', count: stages.pending_approval, tone: 'bg-warning' },
+    {
+      label: 'Awaiting approval',
+      count: stages.pending_approval,
+      tone: 'bg-warning',
+      status: 'awaiting',
+    },
     { label: 'Publishing', count: stages.publishing, tone: 'bg-info/60' },
     { label: 'Scheduled', count: stages.scheduled, tone: 'bg-info' },
     { label: 'Live', count: stages.live, tone: 'bg-success' },
-    { label: 'Paused', count: stages.paused, tone: 'bg-warning/50' },
+    { label: 'Paused', count: stages.paused, tone: 'bg-warning/50', status: 'paused' },
     {
       label: 'Ended',
       count: stages.claims_closed + stages.sold_out + stages.expired,
       tone: 'bg-neutral/50',
+      status: 'ended',
     },
   ];
 
   return {
     stages,
     pipeline,
+    /** Live as the Vouchers page counts it: claimable now, starting later, or being published. */
+    live: stages.live + stages.scheduled + stages.publishing,
     drafts: stages.draft + stages.rejected + stages.failed,
     claimed: rewards.reduce((total, reward) => total + reward.claimedCount, 0),
     top: rewards
       .filter((reward) => reward.claimedCount > 0)
       .sort((a, b) => b.claimedCount - a.claimedCount)
       .slice(0, 5),
+    /** The last day (`yyyy-mm-dd`, UTC) "Closing soon" looks ahead to, for the Vouchers filter. */
+    closingSoonUntil: new Date(now + CLOSING_SOON_DAYS * DAY_MS).toISOString().slice(0, 10),
     closingSoon: rewards
       .filter((reward) => {
         if (stageOf(reward, now) !== 'live' || !reward.expiresAt) return false;
@@ -171,9 +185,7 @@ export function budgetAttention(
     id: 'budget',
     tone: critical ? 'error' : 'warning',
     title: `Points budget is over ${budget.warningThreshold}% used`,
-    detail: critical
-      ? 'Some points may soon be refused. An Owner can ask OctaP for a top-up.'
-      : 'Part of the budget is running low. An Owner can ask OctaP for a top-up.',
+    detail: budgetAdvice(critical, budget.topUpHeadroom),
   };
 }
 

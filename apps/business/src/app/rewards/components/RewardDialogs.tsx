@@ -33,8 +33,7 @@ export type RewardConfirmRequest = {
   reward: Reward;
 };
 
-const ACTIVATION =
-  "Check the details below. Once it's published on-chain, the locked ones can never change.";
+const ACTIVATION = 'Check the details below. Once it goes live, the locked ones can never change.';
 
 /**
  * Asks before the steps that need a second look: activating, submitting or approving, pausing,
@@ -100,7 +99,7 @@ export function RewardConfirm({
     submit: {
       title: 'Submit for approval?',
       description:
-        "The Owner reviews these details. Once they approve, it's published on-chain and the locked ones can never change.",
+        'The Owner reviews these details. Once they approve, it goes live and the locked ones can never change.',
       confirmLabel: 'Submit',
       tone: 'primary',
     },
@@ -183,7 +182,7 @@ export function RewardConfirm({
 }
 
 /** One labelled fact in the activation summary. */
-function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
+export function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 py-1">
       <dt className="opacity-60">{label}</dt>
@@ -330,7 +329,7 @@ export function AvailabilityDialog({
     <Modal
       open={!!requested}
       onOpenChange={(open) => !open && onClose()}
-      title="Edit availability"
+      title="Edit stock and limits"
       description={reward?.title}
       size="sm"
       footer={
@@ -363,11 +362,11 @@ export function AvailabilityDialog({
               <UsageBar value={reward.claimedCount} max={reward.totalSupply} />
             )}
           </div>
-          <FormField label="Number available" error={supplyError} hint="Empty for unlimited.">
+          <FormField label="Stock (total)" error={supplyError} hint="Empty for no limit.">
             <TextInput
               value={supply}
               inputMode="numeric"
-              placeholder="Unlimited"
+              placeholder="No limit"
               invalid={!!supplyError}
               onChange={(event) => setSupply(event.target.value)}
             />
@@ -384,7 +383,7 @@ export function AvailabilityDialog({
             ))}
           </div>
           <FormField
-            label="Per-member limit"
+            label="Per member"
             error={limitError}
             hint="Used vouchers count, cancelled ones don't."
           >

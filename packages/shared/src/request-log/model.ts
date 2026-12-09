@@ -52,6 +52,8 @@ export interface RequestLogFilters {
   category: RequestLogCategory | '';
   /** One API key, by its id. */
   credentialId: string;
+  /** Calls made with live keys or with sandbox keys. */
+  environment: 'LIVE' | 'SANDBOX' | '';
 }
 
 export const NO_REQUEST_FILTERS: RequestLogFilters = {
@@ -60,6 +62,7 @@ export const NO_REQUEST_FILTERS: RequestLogFilters = {
   route: '',
   category: '',
   credentialId: '',
+  environment: '',
 };
 
 export const hasRequestFilters = (filters: RequestLogFilters) =>
@@ -75,6 +78,7 @@ export function requestLogParams(filters: RequestLogFilters) {
     ...(filters.route.trim() ? { route: filters.route.trim() } : {}),
     ...(filters.category ? { category: filters.category } : {}),
     ...(filters.credentialId ? { credentialId: filters.credentialId } : {}),
+    ...(filters.environment ? { environment: filters.environment } : {}),
   };
 }
 
@@ -84,3 +88,42 @@ export const isForbidden = (error: unknown) =>
 
 /** Core doesn't know the id: a call past its 30 days, or another organization's. */
 export const isNotFound = (error: unknown) => error instanceof OctapError && error.status === 404;
+
+/** The `?` parameters the console's request log keeps its filters in. */
+export const REQUEST_LOG_PARAMS = [
+  'status',
+  'method',
+  'route',
+  'category',
+  'credentialId',
+  'environment',
+] as const satisfies readonly (keyof RequestLogFilters)[];
+
+/**
+ * The filters a link asks for. The environment and method read in any case
+ * (`?environment=sandbox`); a value the page doesn't offer is ignored rather than sent to Core.
+ */
+export function readRequestLogFilters(
+  values: Partial<Record<keyof RequestLogFilters, string>>,
+): RequestLogFilters {
+  const environment = values.environment?.toUpperCase();
+  const method = values.method?.toUpperCase() ?? '';
+  const status = values.status ?? '';
+  const category = values.category ?? '';
+  return {
+    status: STATUS_FILTERS.some((option) => option.value === status) ? status : '',
+    method: (METHODS as readonly string[]).includes(method) ? method : '',
+    route: values.route ?? '',
+    category: Object.hasOwn(CATEGORY_LABELS, category) ? (category as RequestLogCategory) : '',
+    credentialId: values.credentialId ?? '',
+    environment: environment === 'LIVE' || environment === 'SANDBOX' ? environment : '',
+  };
+}
+
+/** The filters as `?` parameters; the environment in lower case, as links write it. */
+export const requestLogSearchValues = (
+  filters: RequestLogFilters,
+): Record<keyof RequestLogFilters, string> => ({
+  ...filters,
+  environment: filters.environment.toLowerCase(),
+});

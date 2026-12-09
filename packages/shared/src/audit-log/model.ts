@@ -7,20 +7,25 @@ import type { AuditActorRef, AuditActorType } from '@octap/internal-sdk';
 export const ACTOR_TYPE_LABELS: Record<AuditActorType, string> = {
   USER: 'User',
   CREDENTIAL: 'API key',
+  // A customer acting for themselves through the member portal.
+  MEMBER: 'Member',
   SYSTEM: 'System',
 };
 
-/** Who acted, in words: the user's name or email, the key's name, or the platform itself. */
+/**
+ * Who acted, in words: the user's name or email, the key's name, the member, or the platform itself.
+ */
 export function actorLabel(actor: AuditActorRef): string {
   if (actor.type === 'SYSTEM') return 'OctaP (system)';
   if (actor.label) return actor.label;
   const id = actor.id ? ` ${actor.id.slice(0, 8)}` : '';
-  return actor.type === 'CREDENTIAL' ? `API key${id}` : `Removed user${id}`;
+  if (actor.type === 'CREDENTIAL') return `API key${id}`;
+  return actor.type === 'MEMBER' ? `Member${id}` : `Removed user${id}`;
 }
 
 /**
- * The action families to filter by. Core takes an exact action or a prefix ending in `.`.
- * The audit log has more actions than these; the free-text filter reaches the rest.
+ * The action families to filter by. Core takes an exact action or a prefix ending in `.`, so each
+ * family covers every action that starts with it.
  */
 export const ACTION_FILTERS = [
   { value: '', label: 'Every action' },
@@ -29,7 +34,9 @@ export const ACTION_FILTERS = [
   { value: 'budget.', label: 'Budget' },
   { value: 'credits.', label: 'Points' },
   { value: 'voucher.', label: 'Vouchers' },
+  { value: 'campaign.', label: 'Campaigns' },
   { value: 'member.', label: 'Members' },
+  { value: 'membership.', label: 'Membership levels' },
   { value: 'staff.', label: 'Team' },
   { value: 'invitation.', label: 'Invitations' },
   { value: 'api_key.', label: 'API keys' },
@@ -98,6 +105,14 @@ export const TARGET_TYPE_LABELS: Record<string, string> = {
   api_key: 'API key',
   webhook_endpoint: 'Webhook endpoint',
   campaign: 'Campaign',
+  voucher_ownership: "Member's voucher",
+  webhook_delivery: 'Webhook delivery',
+  export: 'Export',
+  export_job: 'Export',
+  license: 'Plan',
+  payment_transfer: 'Payment',
+  refund_policy: 'Refund policy',
+  sandbox: 'Sandbox',
   invitation: 'Invitation',
   organization: 'Organization',
   change_request: 'Change request',

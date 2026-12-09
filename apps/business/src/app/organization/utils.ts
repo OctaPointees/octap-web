@@ -32,13 +32,81 @@ export const chatPath = (slug: string, chatId?: string | null) =>
 export const memberPath = (slug: string, memberId: string) =>
   `${organizationPath(slug, 'members')}?open=${encodeURIComponent(memberId)}`;
 
+/** A page with its filters in the query string; empty values are left out. */
+const withQuery = (path: string, query: Record<string, string | null | undefined>) => {
+  const params = new URLSearchParams(
+    Object.entries(query).filter((entry): entry is [string, string] => !!entry[1]),
+  );
+  const search = params.toString();
+  return search ? `${path}?${search}` : path;
+};
+
+/** A campaign's page. */
+export const campaignPath = (slug: string, campaignId: string) =>
+  `${organizationPath(slug, 'campaigns')}/${encodeURIComponent(campaignId)}`;
+
+/**
+ * The Transactions page, narrowed by the filters it reads from the URL: one member, a status or a
+ * type (Core's values, lower case), the last `7d`/`30d`/`90d`, one UTC `day` (`yyyy-mm-dd`), or the
+ * UTC days `from` and `to`, both included.
+ */
+export interface TransactionsLink {
+  member?: string;
+  status?: 'pending' | 'confirmed' | 'failed' | 'reversed';
+  type?: 'earn' | 'redeem' | 'reversal' | 'transfer' | 'expiry' | 'adjustment';
+  range?: '7d' | '30d' | '90d';
+  day?: string;
+  from?: string;
+  to?: string;
+  /** The sandbox history instead of the live one. */
+  env?: 'sandbox';
+  /** The earns one campaign boosted. */
+  campaign?: string;
+}
+
+export const transactionsPath = (slug: string, filters: TransactionsLink = {}) =>
+  withQuery(organizationPath(slug, 'transactions'), { ...filters });
+
+/** The Members page, narrowed to one membership level. */
+export const membersPath = (slug: string, filters: { level?: string; q?: string } = {}) =>
+  withQuery(organizationPath(slug, 'members'), filters);
+
+/**
+ * The request log, narrowed to one API key's calls (`credentialId`) or to one environment. The
+ * environment is the key's: `live` or `sandbox`.
+ */
+export const requestLogPath = (
+  slug: string,
+  filters: { credentialId?: string; environment?: 'live' | 'sandbox' } = {},
+) => withQuery(organizationPath(slug, 'request-log'), filters);
+
+/**
+ * The Vouchers page, narrowed by the filters it reads from the URL: a status (`draft`, `awaiting`,
+ * `live`, `paused`, `ended`…) and the last day claims close (`closesTo`, `yyyy-mm-dd`).
+ */
+export const vouchersPath = (slug: string, filters: { status?: string; closesTo?: string } = {}) =>
+  withQuery(organizationPath(slug, 'vouchers'), filters);
+
 /** The Vouchers page filtered to one campaign's vouchers. */
 export const campaignVouchersPath = (slug: string, campaignId: string) =>
   `${organizationPath(slug, 'vouchers')}?campaign=${encodeURIComponent(campaignId)}`;
 
-/** A voucher's panel, opened over the Vouchers page. */
-export const voucherPath = (slug: string, voucherId: string) =>
-  `${organizationPath(slug, 'vouchers')}?open=${encodeURIComponent(voucherId)}`;
+/**
+ * Webhooks, with its deliveries narrowed to one endpoint, event type or outcome, or one delivery
+ * open (D-14): the parameters `webhooks/domain/deliveries.ts` reads.
+ */
+export const webhooksPath = (
+  slug: string,
+  filters: { endpoint?: string; event?: string; status?: 'failed'; delivery?: string } = {},
+) => withQuery(organizationPath(slug, 'webhooks'), filters);
+
+/** A voucher's page: its terms, its copies, its figures and its history. */
+export const voucherPath = (
+  slug: string,
+  voucherId: string,
+  tab?: 'copies' | 'performance' | 'history',
+) =>
+  `${organizationPath(slug, 'vouchers')}/${encodeURIComponent(voucherId)}${tab ? `?tab=${tab}` : ''}`;
 
 /**
  * The action history on the Audit page (Owner only), filtered to one item: a voucher, a member, an

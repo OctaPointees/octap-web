@@ -7,6 +7,7 @@ import { batchKeys } from '@/app/rewards/hooks/useBatches';
 import { rewardKeys } from '@/app/rewards/hooks/useRewards';
 import { webhookKeys } from '@/app/webhooks/hooks/useWebhooks';
 import { programRequestKeys } from '@/app/settings/hooks/useProgramRequests';
+import { transactionKeys } from '@/app/transactions/hooks/useTransactions';
 
 /**
  * What changed, as Core's console event stream reports it (`@octap/contracts`,
@@ -93,6 +94,8 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
     case 'voucherOwnership':
       return [
         rewardKeys.list(organizationId),
+        // The voucher's page lists its copies.
+        rewardKeys.copies(organizationId, subject.voucherId),
         memberKeys.vouchers(organizationId, subject.memberId),
         memberKeys.detail(organizationId, subject.memberId),
         evidenceKeys.all(organizationId),
@@ -100,11 +103,17 @@ export function staleKeys(organizationId: string, subject: EventSubject): QueryK
       ];
     case 'loyaltyTransaction':
       return [
+        // A paid claim is confirmed by its points transaction, whose subject names no voucher, and
+        // its counts move: only the copies and list on screen are read again.
+        rewardKeys.copies(organizationId),
+        rewardKeys.list(organizationId),
         memberKeys.transactions(organizationId, subject.memberId),
         memberKeys.detail(organizationId, subject.memberId),
         memberKeys.level(organizationId, subject.memberId),
         [...memberKeys.all(organizationId), 'list'],
         memberKeys.stats(organizationId),
+        // The Transactions page, every filter and page of it.
+        transactionKeys.all(organizationId),
         dashboardKeys.budget(organizationId),
         evidenceKeys.all(organizationId),
         deliveries,

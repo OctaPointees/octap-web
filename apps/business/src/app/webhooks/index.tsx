@@ -6,6 +6,8 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { DeliveryList } from './components/DeliveryList';
+import { DocsLink } from '@/components/shared/DocsLink';
+import { DOCS } from '@/components/layout/docs';
 import { WEBHOOK_AUTO_DISABLE_AFTER_HOURS } from '@octap/contracts';
 import {
   AddEndpointDialog,
@@ -15,7 +17,20 @@ import {
   SendTestDialog,
 } from './components/EndpointDialogs';
 import { EndpointList } from './components/EndpointList';
-import { DELIVERY_HEADERS, EVENT_TYPES, MAX_ATTEMPTS } from './domain/webhooks';
+import {
+  DELIVERY_HEADERS,
+  EVENT_TYPES,
+  MAX_ATTEMPTS,
+  type DeliveryFilter,
+} from './domain/webhooks';
+import {
+  DELIVERY_PARAMS,
+  deliveryParams,
+  NO_DELIVERY_FILTERS,
+  readDeliveryFilters,
+  type DeliveryFilters,
+} from './domain/deliveries';
+import { useUrlFilters } from '@/utils/useUrlFilters';
 import {
   useSetEndpointActive,
   useWebhookDeliveries,
@@ -77,7 +92,16 @@ export default function WebhooksPage() {
   const { owner } = useOrganization();
   const webhooksIncluded = useLicenseFeature('webhooks');
   const endpoints = useWebhookEndpoints();
+  // Every recent delivery, for the endpoints' figures; the list below may be narrowed (D-14).
   const deliveries = useWebhookDeliveries();
+  const url = useUrlFilters(DELIVERY_PARAMS);
+  const filters = readDeliveryFilters(url.values);
+  const setFilters = (next: DeliveryFilters) => url.set(deliveryParams(next));
+  const shown = useWebhookDeliveries(filters);
+  const showDeliveries = (endpoint: WebhookEndpoint, status: DeliveryFilter = 'all') => {
+    setFilters({ ...NO_DELIVERY_FILTERS, endpointId: endpoint.id, status });
+    document.getElementById('deliveries')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
   const setActive = useSetEndpointActive();
   const { flashRow, isFlashing } = useRowFlash();
   const [adding, setAdding] = useState(false);
@@ -104,17 +128,20 @@ export default function WebhooksPage() {
         title="Webhooks"
         description="Where OctaP sends events about your points and vouchers, and how sending them went."
         actions={
-          owner &&
-          (webhooksIncluded ? (
-            <Button className="btn-primary" onClick={() => setAdding(true)}>
-              <span className="flex items-center gap-2">
-                <Plus size={16} aria-hidden />
-                Add endpoint
-              </span>
-            </Button>
-          ) : (
-            <PlanLockedButton feature="webhooks">Add endpoint</PlanLockedButton>
-          ))
+          <>
+            <DocsLink href={DOCS.webhooks}>Receiving webhooks</DocsLink>
+            {owner &&
+              (webhooksIncluded ? (
+                <Button className="btn-primary" onClick={() => setAdding(true)}>
+                  <span className="flex items-center gap-2">
+                    <Plus size={16} aria-hidden />
+                    Add endpoint
+                  </span>
+                </Button>
+              ) : (
+                <PlanLockedButton feature="webhooks">Add endpoint</PlanLockedButton>
+              ))}
+          </>
         }
       />
 
@@ -164,12 +191,22 @@ export default function WebhooksPage() {
             busyId={busyId}
             isHighlighted={isFlashing}
             onTest={setTesting}
+            onShowDeliveries={showDeliveries}
             onReplay={(endpoint) => setReplaying({ endpoint, openedAt: Date.now() })}
             onEdit={setEditing}
             onRotate={setRotating}
             onToggle={toggle}
           />
-          <DeliveryList deliveries={deliveries.data} endpoints={endpoints.data} />
+          {/* The endpoints' "Deliveries" scrolls here. */}
+          <div id="deliveries" className="scroll-mt-4">
+            <DeliveryList
+              deliveries={shown.data ?? []}
+              loading={shown.isPlaceholderData || !shown.data}
+              endpoints={endpoints.data}
+              filters={filters}
+              onFilter={setFilters}
+            />
+          </div>
           <ReceivingGuide />
         </div>
       )}

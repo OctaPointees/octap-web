@@ -37,9 +37,10 @@ import {
   useUpdateMember,
   type Member,
 } from '../hooks/useMembers';
-import { organizationPath } from '@/app/organization/utils';
+import { transactionsPath } from '@/app/organization/utils';
 import { balanceHistory } from '../domain/balanceHistory';
 import { initials } from './initials';
+import { SandboxSection } from './SandboxSection';
 import { MemberLevel } from './LevelRow';
 import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { Loader } from '@/components/shared/Loader';
@@ -440,6 +441,10 @@ function MemberDetails({ member }: { member: Member }) {
       <Section title="Vouchers">
         <Vouchers memberId={member.id} />
       </Section>
+
+      <Section title="Sandbox">
+        <SandboxSection memberId={member.id} />
+      </Section>
     </>
   );
 }
@@ -466,7 +471,14 @@ function PhoneRow({ member }: { member: Member }) {
           )}
         </>
       ) : (
-        <span className="opacity-50">None yet</span>
+        // Core sends a number only with the member's consent (OCT-280), and doesn't say whether one
+        // was withheld: "not shared" is true either way, without telling a business more.
+        <span
+          className="opacity-50"
+          title="The member hasn't shared a phone number with your business."
+        >
+          Not shared with you
+        </span>
       )}
     </Row>
   );
@@ -479,11 +491,11 @@ function PhoneRow({ member }: { member: Member }) {
 function LedgerRow({ member }: { member: Member }) {
   const { open } = useEvidenceLink();
   return (
-    <Row icon={Scales} label="Public ledger">
+    <Row icon={Scales} label="Verified balance">
       <span className="flex-1 text-sm opacity-70">
         {member.balance.creditAccountId
-          ? 'The balance is kept on the member’s own ledger account.'
-          : 'No ledger account until the member first earns.'}
+          ? 'Kept in the member’s own account.'
+          : 'No account until the member first earns.'}
       </span>
       <Button
         className="btn-ghost btn-sm"
@@ -529,9 +541,10 @@ function BalanceHistory({ member }: { member: Member }) {
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs opacity-60">
           {history.data?.truncated &&
-            `Drawn from the latest ${fmtNumber(HISTORY_LIMIT)} transactions.`}
+            `Drawn from the latest ${fmtNumber(HISTORY_LIMIT)} transactions. `}
+          Reversals are made by your system, through the API.
         </p>
-        <Link className="btn btn-ghost btn-sm" to={organizationPath(slug, 'transactions')}>
+        <Link className="btn btn-ghost btn-sm" to={transactionsPath(slug, { member: member.id })}>
           Show more
         </Link>
       </div>

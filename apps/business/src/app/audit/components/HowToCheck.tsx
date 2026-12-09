@@ -1,4 +1,6 @@
 import { Modal } from '@octap/shared/components';
+import { DOCS } from '@/components/layout/docs';
+import { DocsLink } from '@/components/shared/DocsLink';
 import { VERIFY_COMMAND } from '../domain/audit';
 
 /**
@@ -22,15 +24,18 @@ export function HowToCheck({ open, onClose }: { open: boolean; onClose: () => vo
           </pre>
         </li>
         <li>
-          The tool rebuilds the day from the records in the file and reads the seal from the public
-          ledger itself. It answers <strong>MATCH</strong> when the records are the ones sealed, or
-          says which part changed.
+          The tool rebuilds the day from the records in the file and reads the seal from Sui itself.
+          It answers <strong>MATCH</strong> when the records are the ones sealed, or says which part
+          changed.
         </li>
       </ol>
       <p className="mt-4 text-sm opacity-70">
         Each day is chained to the one before, so a day can't be swapped for another without the
         check showing it.
       </p>
+      <div className="mt-2">
+        <DocsLink href={DOCS.verifySealedDay}>Auditor guide</DocsLink>
+      </div>
     </Modal>
   );
 }

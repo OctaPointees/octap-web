@@ -21,6 +21,7 @@ import {
 import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 import { AnnouncementList, AnnouncementsToolbar } from './announcements/AnnouncementsSection';
+import { requestsPath } from '../requests/queue';
 import {
   useMarkPlatformNotificationsRead,
   usePlatformNotificationFeed,
@@ -38,9 +39,9 @@ function openItemHref(item: OpenItem): string | null {
   switch (item.kind) {
     case 'organizationApplication':
     case 'changeRequest':
-      return '/requests';
+      return requestsPath({ id: item.id });
     case 'paymentTransfer':
-      return item.organizationId ? `/partners/${item.organizationId}` : '/partners';
+      return `/billing/transfers/${encodeURIComponent(item.id)}`;
     default:
       return null;
   }

@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { Fingerprint, Moon, ShieldCheck, Stack, Sun } from 'phosphor-react';
 import { GoogleSignInForm, useAuth } from '@octap/shared/authentication';
 import { useTheme } from '@octap/shared/components';
@@ -16,18 +16,18 @@ const WAVE_COLORS = ['#9f0261', '#d6338a', '#7c3aed'] as const;
 const PILLARS = [
   {
     icon: Stack,
-    title: 'Tenant-isolated points',
-    text: 'Every business runs its own point token and treasury on Sui.',
+    title: 'Your own program',
+    text: 'Every business runs its own points, kept apart from everyone else’s.',
   },
   {
     icon: ShieldCheck,
-    title: 'Fraud-proof ledger',
-    text: 'Each mint and burn is anchored on-chain and fully auditable.',
+    title: 'Verified records',
+    text: 'Every point and voucher is verified, and anyone can check it.',
   },
   {
     icon: Fingerprint,
-    title: 'Zero Web3 friction',
-    text: 'Members sign in with a phone number via zkLogin; gas is sponsored.',
+    title: 'Nothing new to learn',
+    text: 'Members sign in with Google. No wallet, no fees.',
   },
 ];
 
@@ -38,15 +38,15 @@ function AuthenticationBrandPanel() {
         <div className="size-14 rounded-box bg-primary p-2">
           <img src="/icons/logo_dark.png" className="w-full" alt="" />
         </div>
-        <span className="text-xl font-bold">OctaP Credit System</span>
+        <span className="text-xl font-bold">OctaP Console</span>
       </div>
       <div className="relative max-w-lg">
         <h1 className="text-4xl leading-tight font-bold">
-          Credit-as-a-Service for modern loyalty.
+          Loyalty points your customers can trust.
         </h1>
         <p className="mt-4 opacity-75">
-          Launch secure, isolated loyalty programs backed by the Sui blockchain, with a Web2
-          experience your customers already know.
+          Run a loyalty program with verified records, in an app your customers already know how to
+          use.
         </p>
         <ul className="mt-10 flex flex-col gap-6">
           {PILLARS.map((p) => (
@@ -105,7 +105,7 @@ export default function AuthenticationEntryPoint() {
           <div className="w-full max-w-md flex flex-col gap-6 scale-110">
             <div className="mb-6">
               <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-                OctaP Business portal
+                OctaP Console
               </p>
               <h1 className="text-3xl font-bold mt-3">Sign in with Google</h1>
               <p className="text-sm opacity-70 mt-4">
@@ -114,6 +114,14 @@ export default function AuthenticationEntryPoint() {
             </div>
 
             <GoogleSignInForm />
+
+            <p className="text-xs opacity-60">
+              By signing in you agree to the{' '}
+              <Link to="/terms" target="_blank" className="link">
+                OctaP Terms
+              </Link>
+              .
+            </p>
           </div>
 
           <button

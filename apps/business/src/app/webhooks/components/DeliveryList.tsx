@@ -1,12 +1,18 @@
-import { useState } from 'react';
+import { Link } from 'react-router';
 import { ArrowCounterClockwise, CaretRight, ShareNetwork } from 'phosphor-react';
 import { Button, Modal, useExitValue } from '@octap/shared/components';
 import { CopyButton, Segmented } from '@/components/shared/Controls';
 import { Card, EmptyState } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
-import { fmtDate, fmtDateTime, fmtNumber, fmtRelative } from '@/utils/format';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { campaignPath, memberPath, transactionsPath, voucherPath } from '@/app/organization/utils';
+import { traceKeyOfEvent } from '@/app/trace/domain/trace';
+import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
+import { relatedTo, type DeliveryFilters } from '../domain/deliveries';
+import { fmtDateTime, fmtNumber, fmtRelative } from '@/utils/format';
 import {
   DELIVERY_STATE,
+  EVENT_TYPES,
   hostOf,
   lastResult,
   MAX_ATTEMPTS,
@@ -82,6 +88,43 @@ function Attempts({ delivery }: { delivery: WebhookDeliveryRecord }) {
   );
 }
 
+/** What the event is about, as links: its member, voucher, campaign, and the member's transactions. */
+function RelatedRow({
+  payload,
+  row,
+}: {
+  payload: unknown;
+  row: (label: string, value: React.ReactNode) => React.ReactNode;
+}) {
+  const { slug } = useOrganization();
+  const traceTo = useTraceLink();
+  const about = relatedTo(payload);
+  // Over this dialog: closing the trace comes back to it.
+  const traceKey = traceKeyOfEvent(payload);
+  const links = [
+    about.memberId && { to: memberPath(slug, about.memberId), label: 'Member' },
+    about.memberId &&
+      about.transactionId && {
+        to: transactionsPath(slug, { member: about.memberId }),
+        label: "Member's transactions",
+      },
+    about.voucherId && { to: voucherPath(slug, about.voucherId), label: 'Voucher' },
+    about.campaignId && { to: campaignPath(slug, about.campaignId), label: 'Campaign' },
+    traceKey && { to: traceTo(traceKey), label: 'Trace this event' },
+  ].filter((link): link is { to: string; label: string } => !!link);
+  if (!links.length) return null;
+  return row(
+    'About',
+    <span className="flex flex-wrap gap-x-3 gap-y-1">
+      {links.map((link) => (
+        <Link key={link.label} className="link" to={link.to}>
+          {link.label}
+        </Link>
+      ))}
+    </span>,
+  );
+}
+
 /** One delivery in full: where it went, how each try went, and the exact payload sent. */
 function DeliveryDetails({
   delivery: requested,
@@ -137,8 +180,9 @@ function DeliveryDetails({
             {row('Attempts', `${fmtNumber(delivery.attemptCount)} of ${MAX_ATTEMPTS}`)}
             {row('Last result', lastResult(delivery))}
             {delivery.status === 'PENDING' && row('Next try', fmtRelative(delivery.nextAttemptAt))}
+            <RelatedRow payload={delivery.payload} row={row} />
             {row('Event ID', <code className="font-mono text-xs">{delivery.eventId}</code>)}
-            {row('Created', fmtDate(delivery.createdAt))}
+            {row('Created', fmtDateTime(delivery.createdAt))}
           </dl>
           <Attempts delivery={delivery} />
           <div className="flex flex-col gap-1">
@@ -157,19 +201,38 @@ function DeliveryDetails({
 }
 
 /**
- * The latest deliveries Core keeps (50), newest first, filterable by outcome. A failed one, that
- * gave up after every retry, can be sent again with the same event ID.
+ * The latest deliveries (100), newest first: every endpoint's or one's, every event type or one,
+ * then by outcome. All of it is in the URL, the open delivery too, so a link can show it (D-14). A
+ * failed one, that gave up after every retry, can be sent again with the same event ID.
  */
 export function DeliveryList({
   deliveries,
+  loading,
   endpoints,
+  filters,
+  onFilter,
 }: {
   deliveries: WebhookDeliveryRecord[];
+  loading: boolean;
   endpoints: WebhookEndpoint[];
+  filters: DeliveryFilters;
+  onFilter: (next: DeliveryFilters) => void;
 }) {
   const replay = useReplayDelivery();
-  const [filter, setFilter] = useState<DeliveryFilter>('all');
-  const [openId, setOpenId] = useState<string | null>(null);
+  const filter = filters.status;
+  const setFilter = (status: DeliveryFilter) => onFilter({ ...filters, status });
+  const openId = filters.deliveryId || null;
+  const setOpenId = (deliveryId: string | null) =>
+    onFilter({ ...filters, deliveryId: deliveryId ?? '' });
+  const narrowed = !!(filters.endpointId || filters.eventType);
+  // An endpoint that takes only some events offers only those (and its test events).
+  const subscribed = endpoints.find((endpoint) => endpoint.id === filters.endpointId)?.eventTypes;
+  const eventChoices = subscribed
+    ? EVENT_TYPES.filter(
+        ({ type }) =>
+          type === 'webhook.test' || subscribed.includes(type) || type === filters.eventType,
+      )
+    : EVENT_TYPES;
   const endpointOf = (id: string) => endpoints.find((endpoint) => endpoint.id === id);
   const counts: Record<DeliveryFilter, number> = { all: 0, failed: 0, retrying: 0, delivered: 0 };
   for (const delivery of deliveries) {
@@ -188,7 +251,7 @@ export function DeliveryList({
       title="Recent deliveries"
       bodyClassName="p-0 pt-3"
       actions={
-        deliveries.length > 0 && (
+        (deliveries.length > 0 || narrowed) && (
           <Segmented
             value={filter}
             onValueChange={setFilter}
@@ -205,7 +268,59 @@ export function DeliveryList({
         )
       }
     >
-      {!deliveries.length ? (
+      {(deliveries.length > 0 || narrowed) && (
+        <div className="flex flex-wrap items-end gap-3 px-5 pb-3">
+          <label className="flex flex-col gap-1 text-xs">
+            Endpoint
+            <select
+              className="select select-sm w-64"
+              value={filters.endpointId}
+              onChange={(event) =>
+                onFilter({ ...filters, endpointId: event.target.value, deliveryId: '' })
+              }
+            >
+              <option value="">All endpoints</option>
+              {endpoints.map((endpoint) => (
+                <option key={endpoint.id} value={endpoint.id}>
+                  {endpoint.description
+                    ? `${endpoint.description} (${hostOf(endpoint.url)})`
+                    : hostOf(endpoint.url)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-xs">
+            Event
+            <select
+              className="select select-sm w-56"
+              value={filters.eventType}
+              onChange={(event) =>
+                onFilter({ ...filters, eventType: event.target.value, deliveryId: '' })
+              }
+            >
+              <option value="">All events</option>
+              {eventChoices.map(({ type }) => (
+                <option key={type} value={type}>
+                  {type}
+                </option>
+              ))}
+            </select>
+          </label>
+          {narrowed && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() =>
+                onFilter({ ...filters, endpointId: '', eventType: '', deliveryId: '' })
+              }
+            >
+              Clear
+            </button>
+          )}
+          {loading && <span className="loading loading-spinner loading-xs mb-2 opacity-60" />}
+        </div>
+      )}
+      {!deliveries.length && !narrowed ? (
         <EmptyState
           icon={ShareNetwork}
           title="No deliveries yet"
@@ -213,8 +328,11 @@ export function DeliveryList({
         />
       ) : !shown.length ? (
         <p className="border-t border-base-300 px-5 py-8 text-center text-sm opacity-60">
-          No {FILTERS.find((item) => item.value === filter)!.label.toLowerCase()} deliveries among
-          the latest {fmtNumber(deliveries.length)}.
+          {loading
+            ? 'Loading deliveries…'
+            : !deliveries.length
+              ? 'No deliveries match these filters.'
+              : `No ${FILTERS.find((item) => item.value === filter)!.label.toLowerCase()} deliveries among the latest ${fmtNumber(deliveries.length)}.`}
         </p>
       ) : (
         <ul className="divide-y divide-base-300 border-t border-base-300">

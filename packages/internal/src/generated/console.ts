@@ -200,6 +200,9 @@ export class ConsoleApi extends ApiGroup {
       | 'TRANSFER_OWNERSHIP'
       | 'UPDATE_EARN_RATE'
       | 'UPDATE_IDENTITY'
+      | 'UPDATE_NOTICE_PERIOD'
+      | 'UPDATE_POINT_EXPIRY'
+      | 'UPDATE_POINT_VALUE'
       | 'UPDATE_PROFILE';
   }): Promise<OctapResponse<OpenApi.ConsoleChangeRequestsListResponse>> {
     return this.request<OpenApi.ConsoleChangeRequestsListResponse>({
@@ -384,6 +387,7 @@ export class ConsoleApi extends ApiGroup {
     type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
     status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
+    campaignId?: string;
     from?: string;
     to?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleLedgerTransactionsResponse>> {
@@ -396,6 +400,7 @@ export class ConsoleApi extends ApiGroup {
         type: input.type,
         status: input.status,
         memberId: input.memberId,
+        campaignId: input.campaignId,
         from: input.from,
         to: input.to,
       },
@@ -418,6 +423,15 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleLedgerProgramResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/program`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/program/rules. */
+  programRulesRead(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleLedgerProgramRulesReadResponse>> {
+    return this.request<OpenApi.ConsoleLedgerProgramRulesReadResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/program/rules`,
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/members/{memberId}/reconciliation. */
@@ -458,7 +472,7 @@ export class ConsoleApi extends ApiGroup {
     cursor?: string;
     from?: string;
     to?: string;
-    actorType?: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+    actorType?: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
     actorId?: string;
     action?: string;
     targetType?: string;
@@ -592,6 +606,26 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/vouchers/{id}/copies. */
+  copies(input: {
+    organizationId: string;
+    id: string;
+    status?: string;
+    serial?: string;
+    limit?: number;
+    cursor?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleRewardsCopiesResponse>> {
+    return this.request<OpenApi.ConsoleRewardsCopiesResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/vouchers/${encodeURIComponent(input.id)}/copies`,
+      params: {
+        status: input.status,
+        serial: input.serial,
+        limit: input.limit,
+        cursor: input.cursor,
+      },
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/vouchers/{id}/submit. */
   submit(input: {
     organizationId: string;
@@ -633,6 +667,18 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.VoucherDto>({
       method: 'post',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/vouchers/${encodeURIComponent(input.id)}/reject`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/vouchers/{id}/give. */
+  give(input: {
+    organizationId: string;
+    id: string;
+    body: OpenApi.ConsoleRewardsGiveInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleRewardsGiveResponse>> {
+    return this.request<OpenApi.ConsoleRewardsGiveResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/vouchers/${encodeURIComponent(input.id)}/give`,
       data: input.body,
     });
   }
@@ -962,10 +1008,20 @@ export class ConsoleApi extends ApiGroup {
   /** Sends a GET request to /v1/console/organizations/{organizationId}/webhooks/deliveries. */
   listDeliveries(input: {
     organizationId: string;
+    endpointId?: string;
+    eventType?: string;
+    status?: string;
+    limit?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleWebhooksListDeliveriesResponse>> {
     return this.request<OpenApi.ConsoleWebhooksListDeliveriesResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/webhooks/deliveries`,
+      params: {
+        endpointId: input.endpointId,
+        eventType: input.eventType,
+        status: input.status,
+        limit: input.limit,
+      },
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/webhooks/deliveries/{id}/attempts. */
@@ -1038,6 +1094,41 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleApiCredentialsRevokeResponse>({
       method: 'delete',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/api-credentials/${encodeURIComponent(input.id)}`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/sandbox/transactions. */
+  transactionsSandbox(input: {
+    organizationId: string;
+    limit?: string;
+    cursor?: string;
+    type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
+    status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+    memberId?: string;
+    from?: string;
+    to?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleSandboxTransactionsResponse>> {
+    return this.request<OpenApi.ConsoleSandboxTransactionsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sandbox/transactions`,
+      params: {
+        limit: input.limit,
+        cursor: input.cursor,
+        type: input.type,
+        status: input.status,
+        memberId: input.memberId,
+        from: input.from,
+        to: input.to,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/sandbox/members/{memberId}/balance. */
+  balance(input: {
+    organizationId: string;
+    memberId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleSandboxBalanceResponse>> {
+    return this.request<OpenApi.ConsoleSandboxBalanceResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sandbox/members/${encodeURIComponent(input.memberId)}/balance`,
     });
   }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/sandbox/members/{memberId}/earn. */
@@ -1220,6 +1311,19 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleRequestLogsDetailResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/request-logs/${encodeURIComponent(input.requestId)}`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/trace. */
+  trace(input: {
+    organizationId: string;
+    key: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleTraceTraceResponse>> {
+    return this.request<OpenApi.ConsoleTraceTraceResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/trace`,
+      params: {
+        key: input.key,
+      },
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/notifications/summary. */

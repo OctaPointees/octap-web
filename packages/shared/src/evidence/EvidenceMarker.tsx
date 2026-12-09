@@ -82,8 +82,8 @@ export function EvidenceMarker({
         className={cn('badge badge-ghost badge-sm gap-1 whitespace-nowrap opacity-60', className)}
       >
         <span className="loading loading-spinner size-3" aria-hidden />
-        {!compact && 'Checking the ledger'}
-        {compact && <span className="sr-only">Checking the ledger</span>}
+        {!compact && 'Verifying…'}
+        {compact && <span className="sr-only">Verifying…</span>}
       </span>
     );
   const info = EVIDENCE_STATES[state];

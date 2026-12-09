@@ -171,7 +171,7 @@ function ChangeDialog({
       title="Change level"
       description={
         automatic
-          ? 'A level you set stays. The rules leave this customer alone until you hand them back.'
+          ? 'A level you set stays. The rules leave this member alone until you hand them back.'
           : 'You choose who gets which level.'
       }
       footer={
@@ -246,10 +246,12 @@ function HistoryDialog({
   const history = useMemberLevelHistory(memberId, open);
   const people = usePeople();
   const items = history.data?.pages.flatMap((page) => page.items) ?? [];
-  const who = (type: 'USER' | 'CREDENTIAL' | 'SYSTEM', id: string | null) =>
+  const who = (type: 'USER' | 'CREDENTIAL' | 'MEMBER' | 'SYSTEM', id: string | null) =>
     type === 'SYSTEM' || !id
       ? 'OctaP'
-      : (people.actor({ type: type === 'CREDENTIAL' ? 'API_CREDENTIAL' : type, id })?.name ?? '');
+      : type === 'MEMBER'
+        ? 'The member'
+        : (people.actor({ type: type === 'CREDENTIAL' ? 'API_CREDENTIAL' : type, id })?.name ?? '');
 
   return (
     <Modal open={open} onOpenChange={(next) => !next && onClose()} title="Level history">
@@ -258,7 +260,7 @@ function HistoryDialog({
       ) : history.isError ? (
         <ErrorState error={history.error} onRetry={() => void history.refetch()} />
       ) : items.length === 0 ? (
-        <p className="text-sm opacity-60">This customer's level has never changed.</p>
+        <p className="text-sm opacity-60">This member's level has never changed.</p>
       ) : (
         <>
           <ul className="divide-y divide-base-300">

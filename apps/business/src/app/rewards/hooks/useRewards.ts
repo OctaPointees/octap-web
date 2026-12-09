@@ -22,6 +22,11 @@ const PUBLISH_POLL_LIVE_MS = 30_000;
 
 export const rewardKeys = {
   list: (organizationId: string) => ['console', 'organization', organizationId, 'rewards'] as const,
+  /** One voucher's copies (every page and filter), or every voucher's without `voucherId`. */
+  copies: (organizationId: string, voucherId?: string) =>
+    voucherId
+      ? (['console', 'organization', organizationId, 'voucher-copies', voucherId] as const)
+      : (['console', 'organization', organizationId, 'voucher-copies'] as const),
 };
 
 /**
@@ -33,10 +38,15 @@ const cacheOnly = { invalidates: [] };
 function useRewardCache() {
   const { organizationId } = useOrganization();
   const cache = useQueryClient();
+  // A write answers without `copyCounts` (catalog reads only), so the cached counts stay.
   return (saved: Reward) =>
     cache.setQueryData<Reward[]>(rewardKeys.list(organizationId), (list = []) =>
       list.some((reward) => reward.id === saved.id)
-        ? list.map((reward) => (reward.id === saved.id ? saved : reward))
+        ? list.map((reward) =>
+            reward.id === saved.id
+              ? { ...saved, copyCounts: saved.copyCounts ?? reward.copyCounts }
+              : reward,
+          )
         : [saved, ...list],
     );
 }
@@ -58,7 +68,7 @@ function announcePublished(before: Reward[] | undefined, after: Reward[]) {
         new Error('Open the voucher and activate it again.'),
         `Could not publish ${reward.title}`,
       );
-    else notify.success('Published on-chain', `${reward.title}: ${STAGES[stage].label}`);
+    else notify.success('Live', `${reward.title}: ${STAGES[stage].label}`);
   }
 }
 
@@ -195,7 +205,7 @@ export function useRewardAction(report: RewardReport) {
     },
     onSuccess: (saved, { action }) => {
       store(saved);
-      report(saved, stageOf(saved) === 'publishing' ? 'Publishing on-chain' : DONE[action]);
+      report(saved, stageOf(saved) === 'publishing' ? 'Publishing…' : DONE[action]);
     },
     onError: (error) => {
       if (error instanceof OctapError && [403, 404, 409].includes(error.status ?? 0)) {

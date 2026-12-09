@@ -1,0 +1,5 @@
+@import '@octap/shared/styles/index.css';
+
+body {
+  @apply min-h-dvh bg-base-200 font-sans text-base-content;
+}

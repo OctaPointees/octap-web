@@ -301,8 +301,7 @@ export function OrganizationIdentityForm({
       onSubmit={(event) => {
         formFields(event);
         const reason = values.reason.trim();
-        if (reason.length < 3)
-          return setError('Add a reason so a System Admin can review the change.');
+        if (reason.length < 3) return setError('Add a reason so OctaP can review the change.');
         setError('');
         run(
           async (api) => {
@@ -321,7 +320,7 @@ export function OrganizationIdentityForm({
       {!readOnly && (
         <p className="flex items-start gap-2 text-sm opacity-70">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          Changes here go to a System Admin for review and apply once approved.
+          Changes here go to OctaP for review and apply once approved.
         </p>
       )}
 
@@ -419,7 +418,7 @@ export function OrganizationIdentityForm({
             required
           />
           <Field.Description className="text-xs opacity-60">
-            A System Admin reads this when reviewing the request.
+            OctaP reads this when reviewing the request.
           </Field.Description>
         </Field.Root>
       )}

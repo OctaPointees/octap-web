@@ -1,4 +1,4 @@
 @theme {
-  --font-sans: 'Google Sans';
-  --font-mono: 'Space Grotesk';
+  --font-sans: 'Host Grotesk', 'Google Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }

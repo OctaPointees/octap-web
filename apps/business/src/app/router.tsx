@@ -3,6 +3,7 @@ import { RequireSignIn } from '@octap/shared/authentication';
 import BusinessRoot from './Root';
 import NotFoundPage from './NotFoundPage';
 import AuthenticationEntryPoint from './auth';
+import TermsPage from './terms';
 
 import OrganizationLayout from './organization';
 import { OrganizationProvider } from './organization/context/OrganizationProvider';
@@ -15,6 +16,7 @@ import DashboardPage from './dashboard';
 import RewardsPage from './rewards';
 import ImportHistoryPage from './rewards/batches/ImportHistory';
 import BatchDetailPage from './rewards/batches/BatchDetail';
+import VoucherDetailPage from './rewards/detail/VoucherDetailPage';
 import CampaignsPage from './campaigns/CampaignsPage';
 import CampaignDetailPage from './campaigns/CampaignDetailPage';
 import NotificationsPage from './notifications/NotificationsPage';
@@ -54,6 +56,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'vouchers', element: <RewardsPage /> },
       { path: 'vouchers/imports', element: <ImportHistoryPage /> },
       { path: 'vouchers/imports/:batchId', element: <BatchDetailPage /> },
+      { path: 'vouchers/:voucherId', element: <VoucherDetailPage /> },
       { path: 'campaigns', element: <CampaignsPage /> },
       { path: 'campaigns/:campaignId', element: <CampaignDetailPage /> },
       { path: 'members', element: <MembersPage /> },
@@ -100,6 +103,8 @@ const organizationRoutes: RouteObject[] = [
 const routes: RouteObject[] = [
   { path: '/', element: <AuthenticationEntryPoint /> },
   { path: '/login', element: <Navigate to="/" /> },
+  // Public: linked from sign-in and the organization request form.
+  { path: '/terms', element: <TermsPage /> },
   {
     element: <RequireSignIn loginPath="/" keepState />,
     children: [

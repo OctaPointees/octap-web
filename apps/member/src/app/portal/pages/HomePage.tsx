@@ -1,0 +1,158 @@
+import { Link } from 'react-router';
+import { ArrowRight, Clock, Ticket } from 'phosphor-react';
+import type { MemberPortalProgram } from '@octap/internal-sdk';
+import { cn } from '@octap/shared/utils';
+import { Card } from '@/app/layout/MemberShell';
+import { points } from '@/app/receipts/receipt-words';
+import { useActivity, useProfile, usePrograms, useVouchers } from '@/queries/portal';
+import { ActivityRow } from '../components/ActivityRow';
+import { PortalShell } from '../components/PortalShell';
+import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
+import { ShopLogo, VerifiedBusiness } from '../components/ShopParts';
+import { arrivingLine, pointValueLine, whenItEnds } from '../portal-words';
+
+/**
+ * M1 "My shops": what the customer has at each shop, side by side and never added up. Shops with
+ * the latest activity come first, as Core sends them; nothing is ranked by points or value.
+ */
+export default function HomePage() {
+  const profile = useProfile();
+  const programs = usePrograms();
+  const vouchers = useVouchers();
+
+  if (programs.isError)
+    return (
+      <PortalShell>
+        <PortalProblem onRetry={() => void programs.refetch()} />
+      </PortalShell>
+    );
+  if (!programs.data)
+    return (
+      <PortalShell>
+        <PortalSkeleton label="Loading your shops" />
+      </PortalShell>
+    );
+
+  const shops = programs.data.programs;
+  const ready = (vouchers.data?.vouchers ?? []).filter((voucher) => voucher.status === 'AVAILABLE');
+  const name = profile.data?.displayName?.split(' ')[0];
+
+  return (
+    <PortalShell>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          {profile.data?.avatarUrl ? (
+            <img
+              src={profile.data.avatarUrl}
+              alt=""
+              className="size-11 rounded-full object-cover"
+              referrerPolicy="no-referrer"
+            />
+          ) : null}
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">{name ? `Hi, ${name}` : 'Hi'}</h1>
+            <p className="text-sm text-base-content/70">Your points and vouchers, shop by shop.</p>
+          </div>
+        </div>
+        {ready.length > 0 && (
+          <Link to="/vouchers" className="btn btn-soft btn-primary min-h-11">
+            <Ticket size={18} aria-hidden />
+            {ready.length === 1
+              ? '1 voucher ready to use'
+              : `${ready.length} vouchers ready to use`}
+            <ArrowRight size={16} aria-hidden />
+          </Link>
+        )}
+      </div>
+
+      <section className="flex flex-col gap-3" aria-labelledby="shops-heading">
+        <h2 id="shops-heading" className="text-lg font-semibold">
+          My shops
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {shops.map((program) => (
+            <ShopCard key={program.membershipId} program={program} />
+          ))}
+        </div>
+        {shops.length === 1 && <RecentLines program={shops[0]} />}
+      </section>
+    </PortalShell>
+  );
+}
+
+/** One shop's card: its own points, its own point value, and what is arriving or ending. */
+export function ShopCard({ program }: { program: MemberPortalProgram }) {
+  const { shop } = program;
+  const closed = shop.status !== 'ACTIVE';
+  const firstExpiring = program.expiring[0];
+  return (
+    <Link
+      to={`/shops/${program.membershipId}`}
+      className={cn(
+        'flex flex-col gap-4 rounded-box border border-base-300 bg-base-100 p-5 transition-colors hover:border-primary/50',
+        closed && 'opacity-70',
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <ShopLogo shop={shop} />
+        <div className="min-w-0">
+          <p className="line-clamp-2 leading-tight font-semibold">{shop.name}</p>
+          <VerifiedBusiness shop={shop} />
+        </div>
+      </div>
+      {closed ? (
+        <div className="text-sm">
+          <p className="font-medium">{shop.name} no longer runs rewards with OctaP.</p>
+          <p className="text-base-content/70">
+            Your history stays here. Points could only be used at {shop.name}.
+          </p>
+        </div>
+      ) : program.points === 0 && program.pointsOnTheWay === 0 ? (
+        <div>
+          <p className="text-2xl font-semibold">No points yet</p>
+          <p className="text-sm text-base-content/70">Earn points when you buy at {shop.name}.</p>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-1">
+          <p className="text-3xl font-semibold tracking-tight">{points(program.points)}</p>
+          <p className="text-xs text-base-content/70">
+            {pointValueLine(shop.name, program.pointValueVnd)}
+          </p>
+          {program.levelName && <p className="text-sm font-medium">{program.levelName} member</p>}
+          {program.pointsOnTheWay > 0 && (
+            <p className="text-sm text-base-content/70">{arrivingLine(program.pointsOnTheWay)}</p>
+          )}
+          {firstExpiring && (
+            <p className="mt-1 flex items-center gap-1 self-start rounded-full bg-warning/20 px-2 py-0.5 text-sm font-medium">
+              <Clock size={14} aria-hidden />
+              {points(firstExpiring.points)} expire {whenItEnds(firstExpiring.expiresAt)}
+            </p>
+          )}
+        </div>
+      )}
+    </Link>
+  );
+}
+
+/** With one shop only, its latest three lines sit right under the card. */
+function RecentLines({ program }: { program: MemberPortalProgram }) {
+  const activity = useActivity(program.membershipId);
+  const lines = activity.data?.pages[0]?.items.slice(0, 3) ?? [];
+  if (!lines.length) return null;
+  return (
+    <Card>
+      <h3 className="font-semibold">History</h3>
+      <ul className="-my-2">
+        {lines.map((line, index) => (
+          <ActivityRow key={`${line.at}-${index}`} line={line} shop={program.shop.name} />
+        ))}
+      </ul>
+      <Link
+        to={`/shops/${program.membershipId}`}
+        className="btn btn-ghost btn-sm min-h-11 self-start"
+      >
+        See all
+      </Link>
+    </Card>
+  );
+}

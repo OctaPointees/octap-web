@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
+import { Path } from 'phosphor-react';
+import { Link } from 'react-router';
 import { SidePanel } from '@octap/shared/components';
+import { traceableCall } from '@/app/trace/domain/trace';
+import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
 import {
   CATEGORY_LABELS,
   fmtLatency,
@@ -9,6 +13,7 @@ import {
 } from '@octap/shared/request-log';
 import { cn } from '@/utils/cn';
 import { Loader } from '@/components/shared/Loader';
+import { DOCS } from '@/components/layout/docs';
 import { fmtMoment } from '../domain/requestLog';
 import { LogError } from './LogError';
 
@@ -32,6 +37,8 @@ export function CallPanel({
   onClose: () => void;
 }) {
   const call = useRequestLog(source, requestId);
+  // Over this panel: closing the trace comes back to the call.
+  const traceTo = useTraceLink();
   const data = call.data;
   return (
     <SidePanel
@@ -46,6 +53,12 @@ export function CallPanel({
         <Loader variant="loading2" size="md" block className="min-h-40" />
       ) : (
         <div className="flex flex-col gap-4">
+          {/* The call's main action: follow it to verification and its webhooks. */}
+          {traceableCall(data) && (
+            <Link className="btn btn-primary btn-sm self-start" to={traceTo(data.requestId)}>
+              <Path size={16} aria-hidden /> Trace this call
+            </Link>
+          )}
           <dl>
             <Row label="When">{fmtMoment(data.createdAt)}</Row>
             <Row label="Status">
@@ -69,6 +82,13 @@ export function CallPanel({
               </Row>
             )}
             {data.errorMessage && <Row label="Error">{data.errorMessage}</Row>}
+            {data.statusCode >= 400 && (
+              <Row label="What to do">
+                <a className="link" href={DOCS.errors} target="_blank" rel="noreferrer">
+                  What {data.statusCode} means and how to fix it
+                </a>
+              </Row>
+            )}
           </dl>
           {data.errorBody !== null && data.errorBody !== undefined && (
             <div>

@@ -236,7 +236,7 @@ function MembershipForm({
         )}
 
         {octap && (
-          <Group title="How customers move up">
+          <Group title="How members move up">
             {(Object.keys(RULES) as MembershipRule[]).map((rule) => (
               <Choice
                 key={rule}
@@ -262,15 +262,15 @@ function MembershipForm({
               onChange={(levels) => set({ levels })}
             />
             <p className="text-xs opacity-70">
-              Extra points: 1.5 gives a customer at that level 1.5x the points on every purchase.
-              With a campaign the extras add up (2x and 1.5x give 2.5x), up to 10x. Extra points
-              come out of your issuance budget, so it runs out faster.
+              Extra points: 1.5 gives a member at that level 1.5x the points on every purchase. With
+              a campaign the extras add up (2x and 1.5x give 2.5x), up to 10x. Extra points come out
+              of your issuance budget, so it runs out faster.
             </p>
           </Group>
         )}
 
         {counting && (
-          <Group title="How customers move down">
+          <Group title="How members move down">
             {DOWNGRADES.map((downgrade) => (
               <Choice
                 key={downgrade.value}

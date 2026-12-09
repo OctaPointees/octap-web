@@ -86,7 +86,7 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
       status: request.status === 'PENDING' ? 'PENDING_REVIEW' : 'ARCHIVED',
       note:
         request.status === 'PENDING'
-          ? 'A System Admin is reviewing this request. You get Business Owner access once it is approved.'
+          ? 'A System Admin is reviewing this request. You become its Owner once it is approved.'
           : request.status === 'CANCELLED'
             ? 'This request was cancelled.'
             : request.reason
@@ -107,7 +107,7 @@ function greeting(hour = new Date().getHours()) {
 }
 
 /** The organization list: every organization you belong to or asked to create. */
-export function OrganizationPicker({ adminPortalUrl }: { adminPortalUrl?: string }) {
+export function OrganizationPicker() {
   const { identity } = useAuth();
   const navigate = useNavigate();
   const requests = useOrganizationRequests();
@@ -115,7 +115,6 @@ export function OrganizationPicker({ adminPortalUrl }: { adminPortalUrl?: string
   const list = entries(identity, requests.data);
   const active = list.filter((entry) => entry.status === 'ACTIVE').length;
   const pending = list.filter((entry) => entry.status === 'PENDING_REVIEW').length;
-  const isAdmin = identity.user.systemRole === 'SYSTEM_ADMIN';
 
   return (
     <div className="mx-auto flex w-full max-w-(--size-article) flex-col gap-6 pt-4">
@@ -131,11 +130,11 @@ export function OrganizationPicker({ adminPortalUrl }: { adminPortalUrl?: string
             {pending > 0 && ` ${pending} pending review.`}
           </p>
         </div>
-        {isAdmin && adminPortalUrl && (
-          <a className="btn btn-ghost btn-sm" href={adminPortalUrl}>
-            Platform administration
-          </a>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link className="btn btn-primary btn-sm" to="/onboarding">
+            New organization
+          </Link>
+        </div>
       </header>
 
       <div className="">

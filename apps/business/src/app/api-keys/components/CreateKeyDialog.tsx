@@ -11,13 +11,14 @@ import {
 } from 'phosphor-react';
 import type { ApiCredentialEnvironment } from '@octap/services';
 import { Button, Modal, notify } from '@octap/shared/components';
+import { DocsLink } from '@/components/shared/DocsLink';
 import { TextInput } from '@/components/shared/Controls';
+import { DOCS } from '@/components/layout/docs';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { cn } from '@/utils/cn';
+import { API_BASE_URL, defaultKeyChoice, type KeyScope as Scope } from '../domain/keys';
 import { useCreateApiKey } from '../hooks/useApiKeys';
-
-type Scope = 'read' | 'write';
 
 interface Option<Value> {
   value: Value;
@@ -36,7 +37,7 @@ const ENVIRONMENTS: Option<ApiCredentialEnvironment>[] = [
   {
     value: 'SANDBOX',
     label: 'Sandbox',
-    hint: 'For testing. Uses a separate test ledger and never touches real points.',
+    hint: 'For testing. Never touches real points.',
     icon: Flask,
   },
 ];
@@ -141,15 +142,19 @@ export function CreateKeyDialog({
   const create = useCreateApiKey();
   const formId = useId();
   const [name, setName] = useState('');
-  const [environment, setEnvironment] = useState<ApiCredentialEnvironment>('LIVE');
-  const [scope, setScope] = useState<Scope>('read');
+  // Core refuses every call made with a sandbox key when the plan lacks sandbox, so don't make one.
+  const sandboxIncluded = useLicenseFeature('sandbox');
+  // Null until the user picks: the default follows the role and plan, which may load after opening.
+  const initial = defaultKeyChoice(owner, sandboxIncluded);
+  const [pickedEnvironment, setEnvironment] = useState<ApiCredentialEnvironment | null>(null);
+  const [pickedScope, setScope] = useState<Scope | null>(null);
+  const environment = pickedEnvironment ?? initial.environment;
+  const scope = pickedScope ?? initial.scope;
   const [stored, setStored] = useState(false);
   const [warned, setWarned] = useState(false);
   const issued = create.data;
   // Core keeps live write keys for the Owner; anyone may create a sandbox write key.
   const writeLocked = !owner && environment === 'LIVE';
-  // Core refuses every call made with a sandbox key when the plan lacks sandbox, so don't make one.
-  const sandboxIncluded = useLicenseFeature('sandbox');
 
   const chooseEnvironment = (next: ApiCredentialEnvironment) => {
     setEnvironment(next);
@@ -173,8 +178,8 @@ export function CreateKeyDialog({
       onOpenChange={(next) => !next && requestClose()}
       onExited={() => {
         setName('');
-        setEnvironment('LIVE');
-        setScope('read');
+        setEnvironment(null);
+        setScope(null);
         setStored(false);
         setWarned(false);
         create.reset();
@@ -227,6 +232,15 @@ export function CreateKeyDialog({
               reaches your members, the chain or your webhooks.
             </p>
           )}
+          <div className="flex flex-col gap-2 rounded-field bg-base-200 p-3 text-sm">
+            <p>
+              <span className="font-medium">Next:</span> set it as <code>OCTAP_API_KEY</code> on
+              your server and send requests to <code>{API_BASE_URL}</code>.
+            </p>
+            <div>
+              <DocsLink href={DOCS.quickstart}>Backend quickstart</DocsLink>
+            </div>
+          </div>
           <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
             <input
               type="checkbox"
@@ -274,7 +288,11 @@ export function CreateKeyDialog({
                   option={option}
                   selected={environment === option.value}
                   locked={option.value === 'SANDBOX' && !sandboxIncluded}
-                  lockedHint="Sandbox keys aren't in your plan. See Plan & billing to add them."
+                  lockedHint={
+                    owner
+                      ? "Sandbox keys aren't in your plan. See Plan & billing to add them."
+                      : "Sandbox keys aren't in your plan. Ask your Owner to add sandbox or create a live write key."
+                  }
                   onSelect={chooseEnvironment}
                 />
               ))}
@@ -291,7 +309,11 @@ export function CreateKeyDialog({
                   option={option}
                   selected={scope === option.value}
                   locked={option.value === 'write' && writeLocked}
-                  lockedHint="Only the Owner can create a live key with write access. Sandbox keys can have it."
+                  lockedHint={
+                    sandboxIncluded
+                      ? 'Only the Owner can create a live key with write access. Sandbox keys can have it.'
+                      : 'Only the Owner can create a live key with write access. Ask your Owner to create one or to add sandbox.'
+                  }
                   onSelect={setScope}
                 />
               ))}

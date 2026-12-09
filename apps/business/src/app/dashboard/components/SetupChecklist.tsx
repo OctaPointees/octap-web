@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
+import { useLicense } from '@/app/billing/hooks/useLicense';
+import { trialStep } from '../domain/setup';
 import { summarizeKeys } from '../domain/insights';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { organizationPath, programSettingsPath } from '@/app/organization/utils';
+import { checkoutPath, organizationPath, programSettingsPath } from '@/app/organization/utils';
 import { REVIEW_REASON, SETUP_LINES, setupStage } from '@/app/settings/domain/program';
 import { useProgramRequests } from '@/app/settings/hooks/useProgramRequests';
 import { Loader } from '@/components/shared/Loader';
@@ -18,6 +20,7 @@ export function SetupChecklist() {
   const { organization, owner, slug } = useOrganization();
   const requests = useProgramRequests();
   const keys = useApiKeys();
+  const license = useLicense();
   const stage = setupStage(organization.program, requests.data);
   if (stage === 'live') return null;
 
@@ -27,7 +30,7 @@ export function SetupChecklist() {
       ? 'How members earn points, how long points last, and how many you can issue.'
       : 'Ask your Owner to set the points rules.',
     review: 'Sent. OctaP is reviewing them.',
-    applying: 'Approved. OctaP is setting them up on the blockchain.',
+    applying: 'Approved. Setting them up…',
     checking: "OctaP is checking how setting them up went. Don't send them again yet.",
   };
   const steps: { state: StepState; title: string; detail: string; action?: ReactNode }[] = [
@@ -53,6 +56,17 @@ export function SetupChecklist() {
       ),
     },
   ];
+  const trial = trialStep(license.data?.license, owner);
+  if (trial)
+    steps.push({
+      state: 'todo',
+      ...trial,
+      action: owner && (
+        <Link className="btn btn-sm" to={checkoutPath(slug)}>
+          Choose a plan
+        </Link>
+      ),
+    });
 
   return (
     <section

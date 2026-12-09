@@ -87,7 +87,7 @@ export default function BillingPage() {
     <>
       <PageHeader
         title="Plan & Billing"
-        description="Your OctaP license, what you've used of it this license month, and its payments."
+        description="Your OctaP license, what you've used of it this license month, and its payments. Members' points and vouchers are never affected by billing."
         actions={actions}
       />
 

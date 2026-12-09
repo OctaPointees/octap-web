@@ -187,7 +187,7 @@ export const seenOf = (vouchers: Pick<Reward, 'id' | 'updatedAt'>[]): VoucherSee
 export function describeOutcome(outcome: VoucherBatchOutcome, reason: string | null): string {
   switch (outcome) {
     case 'publishing':
-      return 'Publishing on-chain…';
+      return 'Publishing…';
     case 'pendingApproval':
       return 'Sent for approval';
     case 'paused':

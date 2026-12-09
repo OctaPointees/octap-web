@@ -125,6 +125,14 @@ const groupRules = [
   [/^McpOAuth/, null],
   // CSV download links (`/v1/exports/:token/:file`): the browser opens the link itself, no client call.
   [/^PublicExports/, null],
+  // Public receipts (`/v1/public/receipts/*`): no sign-in and no credentials, so the member app
+  // fetches them itself rather than through this client, which sends the console session.
+  [/^PublicReceipts/, null],
+  // The member portal (`/v1/me`, `/v1/identity/portal/*`): the member app sends the customer's own
+  // portal session, never the console session, so it fetches them itself.
+  [/^MemberPortal/, null],
+  // OctaP's signing frame (`/v1/identity/signer/*`): only Core's own frame page calls it.
+  [/^Signer/, null],
   // Membership levels for a merchant's server (API key) and for a customer's own browser.
   [/^(My)?Membership/, null],
   [/^Health/, 'health'],
@@ -223,10 +231,13 @@ for (const [rawPath, pathItem] of Object.entries(spec.paths ?? {})) {
     for (const parameter of parameters) {
       // A named schema lives in `openapi.ts`, so it needs the namespace here.
       const parameterRef = getRefName(parameter.schema);
-      const propertyType =
+      const converted =
         parameterRef === null
           ? convertSchemaType(parameter.schema)
           : `OpenApi.${getTypeName(parameterRef)}`;
+      // A parameter Core gave no schema travels as text in the URL or a header anyway: type it as a
+      // string, not `unknown`, which the request's query type refuses.
+      const propertyType = converted === 'unknown' ? 'string' : converted;
       const tsName =
         parameter.in === 'header' ? headerPropertyName(parameter.name) : parameter.name;
       properties.push(`  ${tsName}${parameter.required ? '' : '?'}: ${propertyType};`);

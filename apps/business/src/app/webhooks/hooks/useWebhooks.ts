@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   ConsoleWebhooksListAttemptsResponse,
   ConsoleWebhooksListDeliveriesResponse,
@@ -7,6 +7,7 @@ import type {
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { deliveryQuery, NO_DELIVERY_FILTERS, type DeliveryFilters } from '../domain/deliveries';
 
 export type WebhookEndpoint = ConsoleWebhooksListEndpointsResponse[number];
 export type WebhookDeliveryRecord = ConsoleWebhooksListDeliveriesResponse[number];
@@ -42,15 +43,19 @@ export function useWebhookEndpoints() {
 }
 
 /**
- * The latest deliveries, newest first, with their payloads. Core returns the last 50. Reloads by
- * itself while any is still pending, so retries show up as they happen.
+ * The latest deliveries (100), newest first, with their payloads: every one, or only one
+ * endpoint's or one event type's (D-14). Without filters it is the same request as the endpoints'
+ * figures. Reloads by itself while any is still pending, so retries show up as they happen.
  */
-export function useWebhookDeliveries() {
+export function useWebhookDeliveries(filters: DeliveryFilters = NO_DELIVERY_FILTERS) {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
+  const query = deliveryQuery(filters);
   return useQuery({
-    queryKey: webhookKeys.fullDeliveries(organizationId),
-    queryFn: () => unwrap(api.console.listDeliveries({ organizationId })),
+    queryKey: [...webhookKeys.fullDeliveries(organizationId), query],
+    queryFn: () => unwrap(api.console.listDeliveries({ organizationId, ...query })),
+    // Changing a filter keeps the last list on screen until the next one arrives.
+    placeholderData: keepPreviousData,
     refetchInterval: (query) =>
       query.state.data?.some((delivery) => delivery.status === 'PENDING') ? RETRY_POLL_MS : false,
   });

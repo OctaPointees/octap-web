@@ -1,11 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&display=swap');
-
 @import '@octap/shared/styles/index.css';
-
-@theme {
-  --font-sans: 'Manrope', 'Google Sans';
-  --font-mono: 'Space Mono';
-}
 
 :root {
   --size-article: 1400px;
@@ -19,9 +12,6 @@
   --size-status-bar: 1.75rem;
 
   --size-sidebar-thumb: 4Q;
-
-  --radius-box: 0.67rem;
-  --radius-field: 0.36rem;
 }
 
 html,
@@ -40,10 +30,6 @@ html {
 body {
   font-family: var(--font-sans);
   color: var(--ink);
-}
-
-.font-display {
-  font-family: var(--font-display);
 }
 
 .font-mono {

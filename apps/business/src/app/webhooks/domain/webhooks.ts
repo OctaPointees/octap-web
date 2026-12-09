@@ -13,7 +13,7 @@ import type { WebhookDeliveryRecord } from '../hooks/useWebhooks';
  */
 const EVENT_MEANINGS: Record<WebhookEventType, string> = {
   'credits.earned': 'A member earned points; on its way to the chain',
-  'credits.earn.confirmed': 'Points a member earned are on-chain',
+  'credits.earn.confirmed': 'Earned points verified',
   'credits.earn.failed': 'Points a member earned could not be issued',
   'credits.redemption.confirmed': 'A member spent points',
   'credits.redemption.failed': 'A spend of points will never go through; the points are back',
@@ -24,7 +24,7 @@ const EVENT_MEANINGS: Record<WebhookEventType, string> = {
   'voucher.submitted': 'A draft was sent to the Owner for approval',
   'voucher.returned': 'A draft came back: rejected, or taken back',
   'voucher.activated': 'A voucher went live, or was resumed',
-  'voucher.publish.failed': 'A voucher could not be published on-chain',
+  'voucher.publish.failed': 'A voucher could not go live',
   'voucher.paused': 'A voucher was paused',
   'voucher.archived': 'An imported draft was archived',
   'voucher.expired': "A voucher's claim window closed",
@@ -37,6 +37,9 @@ const EVENT_MEANINGS: Record<WebhookEventType, string> = {
   'program.provision.failed': 'The program could not be set up',
   'program.earn_rate.changed': 'A new earn rate was applied',
   'program.earn_rate.failed': 'An approved earn rate could not be applied',
+  'program.rules.scheduled': 'A change to the points rules was announced, with its date',
+  'program.rules.changed': 'A new version of the points rules took effect',
+  'program.rules.failed': 'A change to the points rules could not be applied',
   'license.usage_threshold': "This month's transactions reached 80% or 100% of the license",
   'license.expiry_notice': 'The license is ending, in its grace period, or expired',
   'license.activated': 'A license order was paid and started',

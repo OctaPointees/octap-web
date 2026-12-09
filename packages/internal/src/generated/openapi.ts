@@ -9,13 +9,14 @@ export type AssistantPageName =
   | 'dashboard'
   | 'insights'
   | 'members'
+  | 'request-log'
   | 'settings'
   | 'team'
   | 'transactions'
   | 'vouchers'
   | 'webhooks';
 
-export type AuditActorType = 'CREDENTIAL' | 'SYSTEM' | 'USER';
+export type AuditActorType = 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
 
 export type BalanceReconciliationStatus = 'MATCH' | 'MISMATCH' | 'PENDING' | 'UNAVAILABLE';
 
@@ -260,7 +261,7 @@ export interface ConsoleAuditLogListParams {
   cursor?: string;
   from?: string;
   to?: string;
-  actorType?: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+  actorType?: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
   actorId?: string;
   action?: string;
   targetType?: string;
@@ -354,6 +355,9 @@ export interface ConsoleChangeRequestsListParams {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
+    | 'UPDATE_NOTICE_PERIOD'
+    | 'UPDATE_POINT_EXPIRY'
+    | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
 }
 
@@ -370,9 +374,14 @@ export interface ConsoleChangeRequestsProposeInput {
     targetUserId?: string;
     amount?: number;
     earnBps?: number;
+    pointValueVnd?: number;
+    expiryMonths?: null | number;
     expiryDays?: number;
+    noticeDays?: number;
     totalBudget?: number;
     budgetCap?: number;
+    expectedMonthlySales?: number;
+    flagReasons?: ProgramFlagReasons;
   } & IdentityChangePayload;
   confirmation?: string;
 }
@@ -396,6 +405,9 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
+    | 'UPDATE_NOTICE_PERIOD'
+    | 'UPDATE_POINT_EXPIRY'
+    | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
   reason: null | string;
@@ -577,12 +589,23 @@ export interface ConsoleIssuanceBudgetReadResponse {
   observedAt: string;
 }
 
+export interface ConsoleLedgerProgramRulesReadResponse {
+  current: ProgramRulesVersion;
+  upcoming: Array<ProgramRulesVersion>;
+  history: Array<ProgramRulesVersion>;
+}
+
 export interface ConsoleLedgerProgramResponse {
   programId: string;
   status: string;
   programControlId: string;
   earnBps: number;
   expiryMs: number;
+  pointValueVnd: number;
+  pendingPointValue: {
+    vnd: number;
+    effectiveAt: string;
+  } | null;
   provisionedAt: string;
   policyStatus: 'MATCH' | 'MISMATCH' | 'UNAVAILABLE';
   policy: ProgramPolicyEvidence | null;
@@ -606,6 +629,7 @@ export interface ConsoleLedgerTransactionsParams {
   type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
   status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
+  campaignId?: string;
   from?: string;
   to?: string;
 }
@@ -619,6 +643,7 @@ export interface ConsoleLedgerVoucherOwnershipResponse {
   voucherOwnershipId: string;
   voucherId: string;
   organizationEndUserId: string;
+  reason?: null | string;
   creditAccountId: null | string;
   termsObjectId: null | string;
   issued: LedgerRecord | null;
@@ -649,23 +674,7 @@ export interface ConsoleLicenseOrdersPlaceInput {
   termMonths: number;
 }
 
-export interface ConsoleLicenseOrdersPlaceResponse {
-  id: string;
-  organizationId: string;
-  planId: string;
-  tier: LicenseTier;
-  planName: string;
-  termMonths: number;
-  amountVnd: number;
-  paymentCode: string;
-  state: LicenseOrderState;
-  qrUrl: string;
-  bankAccount: string;
-  bankCode: string;
-  expiresAt: string;
-  paidAt: null | string;
-  createdAt: string;
-}
+export type ConsoleLicenseOrdersPlaceResponse = LicenseOrderDto;
 
 export type ConsoleLicensePlansListResponse = Array<LicensePlanDto>;
 
@@ -1207,6 +1216,18 @@ export interface ConsoleRewardsApproveInput {
 
 export type ConsoleRewardsApproveResponse = VoucherDto;
 
+export interface ConsoleRewardsCopiesParams {
+  status?: string;
+  serial?: string;
+  limit?: number;
+  cursor?: string;
+}
+
+export interface ConsoleRewardsCopiesResponse {
+  items: Array<VoucherCopyDto>;
+  nextCursor: null | string;
+}
+
 export interface ConsoleRewardsCreateInput {
   pointsCost: number;
   status?: string;
@@ -1228,6 +1249,29 @@ export interface ConsoleRewardsCreateInput {
 export type ConsoleRewardsCreateResponse = VoucherDto;
 
 export type ConsoleRewardsDetailResponse = VoucherDto;
+
+export interface ConsoleRewardsGiveInput {
+  organizationEndUserId: string;
+  reason: string;
+  idempotencyKey: string;
+}
+
+export interface ConsoleRewardsGiveResponse {
+  refundPolicy?: VoucherRefundPolicySnapshot;
+  voucherOwnershipId: string;
+  voucherId: string;
+  organizationEndUserId: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  pointsDeducted: number;
+  pointsCost?: number;
+  transactionId?: null | string;
+  digest?: null | string;
+  transactionBytes?: null | string;
+  claimedAt: string;
+  expiresAt?: null | string;
+  reissuedFromOwnershipId?: null | string;
+}
 
 export type ConsoleRewardsListResponse = Array<VoucherDto>;
 
@@ -1261,6 +1305,20 @@ export interface ConsoleRewardsUpdateInput {
 export type ConsoleRewardsUpdateResponse = VoucherDto;
 
 export type ConsoleRewardsWithdrawResponse = VoucherDto;
+
+export interface ConsoleSandboxBalanceResponse {
+  isSandbox?: boolean;
+  organizationEndUserId: string;
+  confirmedBalance: number;
+  pendingEarn: number;
+  pendingRedemption: number;
+  lifetimeEarned: number;
+  lifetimeRedeemed: number;
+  asOfCheckpoint: null | string;
+  observedAt: string;
+  stale: boolean;
+  creditAccountId: null | string;
+}
 
 export interface ConsoleSandboxEarnInput {
   purchaseAmount: number;
@@ -1307,6 +1365,43 @@ export interface ConsoleSandboxResetResponse {
   balancesCleared: number;
   transactionsCleared: number;
 }
+
+export interface ConsoleSandboxTransactionsParams {
+  limit?: string;
+  cursor?: string;
+  type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
+  status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+  memberId?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface ConsoleSandboxTransactionsResponse {
+  items: Array<LoyaltyTransactionDto>;
+  nextCursor: null | string;
+}
+
+export interface ConsoleTraceTraceParams {
+  key: string;
+}
+
+export type ConsoleTraceTraceResponse =
+  | {
+      status: string;
+      key: string;
+    }
+  | {
+      status: string;
+      key: string;
+      matchedAs: TraceKeyKind;
+      choices: Array<TraceChoice>;
+    }
+  | {
+      status: string;
+      key: string;
+      matchedAs: TraceKeyKind;
+      trace: Trace;
+    };
 
 export interface ConsoleVoucherBatchesActivateInput {
   seen?: Array<VoucherSeen>;
@@ -1404,6 +1499,13 @@ export type ConsoleWebhooksListAttemptsResponse = Array<{
   responseBody: null | string;
   error: null | string;
 }>;
+
+export interface ConsoleWebhooksListDeliveriesParams {
+  endpointId?: string;
+  eventType?: string;
+  status?: string;
+  limit?: string;
+}
 
 export type ConsoleWebhooksListDeliveriesResponse = Array<WebhookDeliveryWithEvent>;
 
@@ -1574,6 +1676,7 @@ export interface CreditsGetOrganizationTransactionsParams {
   type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
   status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
+  campaignId?: string;
   from?: string;
   to?: string;
 }
@@ -1583,12 +1686,23 @@ export interface CreditsGetOrganizationTransactionsResponse {
   nextCursor: null | string;
 }
 
+export interface CreditsGetProgramRulesResponse {
+  current: ProgramRulesVersion;
+  upcoming: Array<ProgramRulesVersion>;
+  history: Array<ProgramRulesVersion>;
+}
+
 export interface CreditsGetProgramResponse {
   programId: string;
   status: string;
   programControlId: string;
   earnBps: number;
   expiryMs: number;
+  pointValueVnd: number;
+  pendingPointValue: {
+    vnd: number;
+    effectiveAt: string;
+  } | null;
   provisionedAt: string;
   policyStatus: 'MATCH' | 'MISMATCH' | 'UNAVAILABLE';
   policy: ProgramPolicyEvidence | null;
@@ -1735,6 +1849,9 @@ export type GovernanceRequestType =
   | 'TRANSFER_OWNERSHIP'
   | 'UPDATE_EARN_RATE'
   | 'UPDATE_IDENTITY'
+  | 'UPDATE_NOTICE_PERIOD'
+  | 'UPDATE_POINT_EXPIRY'
+  | 'UPDATE_POINT_VALUE'
   | 'UPDATE_PROFILE';
 
 export interface HealthCheckResponse {
@@ -1896,6 +2013,52 @@ export interface McpOAuthTokenResponse {
 }
 
 export type McpToolCallOutcome = 'DENIED' | 'ERROR' | 'SUCCESS';
+
+export interface MemberPortalActivityParams {
+  before: unknown;
+  limit: unknown;
+}
+
+export interface MemberPortalActivityResponse {
+  items: Array<MemberPortalActivity>;
+  nextCursor: null | string;
+}
+
+export interface MemberPortalProfileResponse {
+  displayName: null | string;
+  email: null | string;
+  avatarUrl: null | string;
+  phoneNumber: null | string;
+}
+
+export interface MemberPortalProgramsResponse {
+  programs: Array<MemberPortalProgram>;
+}
+
+export interface MemberPortalStopSharingPhoneResponse {
+  membershipId: string;
+  sharesPhone: boolean;
+}
+
+export interface MemberPortalVouchersResponse {
+  vouchers: Array<MemberPortalVoucher>;
+}
+
+export interface MemberPortalSignInCompleteInput {
+  requestId: string;
+  credential: string;
+}
+
+export interface MemberPortalSignInCompleteResponse {
+  token: null | string;
+  expiresAt: null | number;
+}
+
+export interface MemberPortalSignInPageParams {
+  origin: unknown;
+}
+
+export type MemberPortalSignInPageResponse = string;
 
 export type MemberSegment = 'inactive' | 'never_redeemed' | 'new';
 
@@ -2068,6 +2231,9 @@ export type OrganizationEventType =
   | 'program.earn_rate.failed'
   | 'program.provision.failed'
   | 'program.provisioned'
+  | 'program.rules.changed'
+  | 'program.rules.failed'
+  | 'program.rules.scheduled'
   | 'voucher.activated'
   | 'voucher.archived'
   | 'voucher.created'
@@ -2170,6 +2336,9 @@ export interface PlatformChangeRequestsListResponse {
         | 'TRANSFER_OWNERSHIP'
         | 'UPDATE_EARN_RATE'
         | 'UPDATE_IDENTITY'
+        | 'UPDATE_NOTICE_PERIOD'
+        | 'UPDATE_POINT_EXPIRY'
+        | 'UPDATE_POINT_VALUE'
         | 'UPDATE_PROFILE';
       status: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
       payload: unknown;
@@ -2193,9 +2362,14 @@ export interface PlatformChangeRequestsProposeInput {
     targetUserId?: string;
     amount?: number;
     earnBps?: number;
+    pointValueVnd?: number;
+    expiryMonths?: null | number;
     expiryDays?: number;
+    noticeDays?: number;
     totalBudget?: number;
     budgetCap?: number;
+    expectedMonthlySales?: number;
+    flagReasons?: ProgramFlagReasons;
   } & IdentityChangePayload;
   confirmation?: string;
 }
@@ -2219,6 +2393,9 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
+    | 'UPDATE_NOTICE_PERIOD'
+    | 'UPDATE_POINT_EXPIRY'
+    | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
   reason: null | string;
@@ -2259,10 +2436,21 @@ export interface PlatformLedgerProgramResponse {
   programControlId: string;
   earnBps: number;
   expiryMs: number;
+  pointValueVnd: number;
+  pendingPointValue: {
+    vnd: number;
+    effectiveAt: string;
+  } | null;
   provisionedAt: string;
   policyStatus: 'MATCH' | 'MISMATCH' | 'UNAVAILABLE';
   policy: ProgramPolicyEvidence | null;
 }
+
+export interface PlatformLicenseOrdersListPendingParams {
+  organizationId?: string;
+}
+
+export type PlatformLicenseOrdersListPendingResponse = Array<LicenseOrderDto>;
 
 export interface PlatformLicensePlansCreateInput {
   tier: LicenseTier;
@@ -2356,7 +2544,7 @@ export interface PlatformObservabilityOrganizationAuditLogParams {
   cursor?: string;
   from?: string;
   to?: string;
-  actorType?: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+  actorType?: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
   actorId?: string;
   action?: string;
   targetType?: string;
@@ -2833,6 +3021,9 @@ export interface PlatformTestMessagesVerifyTestCodeResponse {
   valid: boolean;
 }
 
+export type ProgramRuleChange =
+  'EARN_RATE' | 'NOTICE_PERIOD' | 'POINT_EXPIRY' | 'POINT_VALUE' | 'SET_UP';
+
 export type ProgramSignalCode =
   | 'BUDGET_LOW'
   | 'EARN_DOWN'
@@ -2840,6 +3031,45 @@ export type ProgramSignalCode =
   | 'MEMBERS_LAPSING'
   | 'REVERSALS_HIGH'
   | 'VOUCHERS_EXPIRING';
+
+export interface PublicReceiptsTransactionResponse {
+  kind: string;
+  issuer: ReceiptIssuer;
+  chain: ReceiptChain;
+  transactionType: LoyaltyTxType;
+  step: ReceiptStep;
+}
+
+export interface PublicReceiptsVoucherResponse {
+  kind: string;
+  issuer: ReceiptIssuer;
+  chain: ReceiptChain;
+  voucher: {
+    title: string;
+    description: null | string;
+    discountType: null | string;
+    discountValue: null | number;
+    status: ReceiptVoucherStatus;
+    expiresAt: null | string;
+    termsObjectId: null | string;
+  };
+  steps: Array<ReceiptStep>;
+}
+
+export type ReceiptStepKind =
+  | 'POINTS_ADJUSTED'
+  | 'POINTS_EARNED'
+  | 'POINTS_EXPIRED'
+  | 'POINTS_RETURNED'
+  | 'POINTS_SPENT'
+  | 'POINTS_TAKEN_BACK'
+  | 'VOUCHER_CANCELLED'
+  | 'VOUCHER_CLAIMED'
+  | 'VOUCHER_GRANTED'
+  | 'VOUCHER_USED';
+
+export type ReceiptVoucherStatus =
+  'AVAILABLE' | 'CANCELLED' | 'EXPIRED' | 'IN_USE' | 'ISSUING' | 'USED';
 
 export type Record_string_string = Record<string, unknown>;
 
@@ -2929,6 +3159,7 @@ export interface RewardsGetVoucherOwnershipLedgerResponse {
   voucherOwnershipId: string;
   voucherId: string;
   organizationEndUserId: string;
+  reason?: null | string;
   creditAccountId: null | string;
   termsObjectId: null | string;
   issued: LedgerRecord | null;
@@ -2967,6 +3198,18 @@ export interface RewardsGrantVoucherResponse {
 }
 
 export type RewardsListMemberVouchersResponse = Array<VoucherOwnershipDto>;
+
+export interface RewardsListVoucherCopiesParams {
+  status?: string;
+  serial?: string;
+  limit?: number;
+  cursor?: string;
+}
+
+export interface RewardsListVoucherCopiesResponse {
+  items: Array<VoucherCopyDto>;
+  nextCursor: null | string;
+}
 
 export type RewardsListVouchersResponse = Array<VoucherDto>;
 
@@ -3022,11 +3265,41 @@ export interface SepayWebhookReceiveResponse {
   success: boolean;
 }
 
+export interface SignerApproveInput {
+  organizationId?: unknown;
+  transactionBytes?: unknown;
+}
+
+export interface SignerApproveResponse {
+  signingDigest: string;
+}
+
+export interface SignerPageParams {
+  organizationId: unknown;
+}
+
+export type SignerPageResponse = string;
+
 export type SystemRole = 'SYSTEM_ADMIN' | 'SYSTEM_USER';
 
 export type TestMessageStatus = 'EXPIRED' | 'LOCKED' | 'REPLACED' | 'USED' | 'WAITING';
 
 export type TopMembersMetric = 'balance' | 'earned' | 'redeemed' | 'transactions';
+
+export type TraceKeyKind =
+  'digest' | 'orderReference' | 'requestId' | 'serial' | 'transactionId' | 'voucherCopyId';
+
+export type TraceStep =
+  | 'adjustment'
+  | 'claim'
+  | 'earn'
+  | 'expiry'
+  | 'grant'
+  | 'redeem'
+  | 'refund'
+  | 'reversal'
+  | 'transfer'
+  | 'use';
 
 export type VoucherApprovalStatus = 'APPROVED' | 'PENDING' | 'REJECTED' | 'WITHDRAWN';
 
@@ -3100,6 +3373,8 @@ export type VoucherPublishStatus = 'FAILED' | 'NOT_PUBLISHED' | 'PUBLISHED' | 'P
 
 export type VoucherStatus =
   'ACTIVE' | 'ARCHIVED' | 'DEPLETED' | 'DRAFT' | 'EXPIRED' | 'PAUSED' | 'PENDING_APPROVAL';
+
+export type WebhookDeliveryStatus = 'DEAD_LETTER' | 'DELIVERED' | 'PENDING';
 
 export type WebhooksListDeliveriesResponse = Array<WebhookDeliveryWithEvent>;
 
@@ -3409,6 +3684,9 @@ export interface ConsoleChangeRequest {
     | 'TRANSFER_OWNERSHIP'
     | 'UPDATE_EARN_RATE'
     | 'UPDATE_IDENTITY'
+    | 'UPDATE_NOTICE_PERIOD'
+    | 'UPDATE_POINT_EXPIRY'
+    | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   status: GovernanceRequestStatus;
   payload: unknown;
@@ -3774,6 +4052,57 @@ export interface TopMember {
   joinedAt: string;
 }
 
+export interface MemberPortalActivity {
+  kind: ReceiptStepKind;
+  points: null | number;
+  at: string;
+  purchaseVnd: null | number;
+  orderReference: null | string;
+  levelBonus: {
+    levelName: string;
+    points: number;
+  } | null;
+  ledger: LedgerRecord | null;
+  receiptPath: null | string;
+}
+
+export interface MemberPortalExpiring {
+  points: number;
+  expiresAt: string;
+}
+
+export interface MemberPortalProgram {
+  membershipId: string;
+  shop: MemberPortalShop;
+  points: number;
+  pointsOnTheWay: number;
+  pointValueVnd: number;
+  levelName: null | string;
+  expiring: Array<MemberPortalExpiring>;
+  sharesPhone: boolean;
+  lastActivityAt: string;
+  chain: ReceiptChain;
+}
+
+export interface MemberPortalShop {
+  name: string;
+  logoUrl: null | string;
+  verifiedBusiness: boolean;
+  websiteUrl: null | string;
+  status: 'ACTIVE' | 'CLOSED';
+}
+
+export interface MemberPortalVoucher {
+  membershipId: string;
+  shopName: string;
+  title: string;
+  description: null | string;
+  status: ReceiptVoucherStatus;
+  expiresAt: null | string;
+  serialCode: string;
+  receiptPath: string;
+}
+
 export interface MemberProfile {
   id: string;
   endUserId: string;
@@ -3807,7 +4136,7 @@ export interface MembershipLevelChangeDto {
     name: string;
   } | null;
   cause: MembershipChangeCause;
-  actorType: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+  actorType: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
   actorId: null | string;
   reason: null | string;
   rule: {
@@ -3873,6 +4202,15 @@ export type OpenItem =
       id: string;
       organizationId: string;
       createdAt: string;
+      campaignName: string;
+      startsAt: string;
+      endsAt: string;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: string;
+      createdAt: string;
       voucherCode: string;
       voucherTitle: string;
     }
@@ -3929,6 +4267,7 @@ export interface OpenItemCounts {
 
 export interface OpenItemCountsByKind {
   voucherApproval?: number;
+  campaignApproval?: number;
   voucherPublishFailed?: number;
   licenseRenewal?: number;
   paymentUnderpaid?: number;
@@ -3960,7 +4299,14 @@ export interface TestMessage {
 export interface ProgramTerms {
   status: string;
   earnBps: number;
-  expiryDays: number;
+  pointValueVnd: number;
+  pendingPointValue: {
+    vnd: number;
+    effectiveAt: string;
+  } | null;
+  noticeDays: number;
+  expiryMonths: null | number;
+  expiryDays: null | number;
   initialBudget: number;
   budgetCap: number;
   policyVersion: number;
@@ -3985,6 +4331,47 @@ export interface PlatformOrganizationRef {
 export type PlatformRequestLogEntry = RequestLogEntry & PlatformOrganizationRef;
 
 export type PlatformRequestLogErrorGroup = RequestLogErrorGroup & PlatformOrganizationRef;
+
+export interface ProgramFlagReasons {
+  EARN_RATE_HIGH?: string;
+  TOP_LEVEL_EARN_RATE_HIGH?: string;
+  POINT_EXPIRY_SHORT?: string;
+  BUDGET_UNDER_A_WEEK?: string;
+  BUDGET_OVER_3_MONTHS?: string;
+  BUDGET_CAP_OVER_24_MONTHS?: string;
+}
+
+export interface ProgramRulesVersion {
+  version: number;
+  change: ProgramRuleChange;
+  earnBps: number;
+  pointValueVnd: number;
+  expiryMonths: null | number;
+  expiryDays: null | number;
+  noticeDays: number;
+  announcedAt: string;
+  effectiveAt: string;
+  favourable: boolean;
+}
+
+export interface ReceiptChain {
+  network: 'mainnet' | 'testnet';
+  creditAccountId: null | string;
+}
+
+export interface ReceiptIssuer {
+  name: string;
+  logoUrl: null | string;
+  verifiedBusiness: boolean;
+}
+
+export interface ReceiptStep {
+  kind: ReceiptStepKind;
+  points: null | number;
+  signedBy: 'CUSTOMER' | 'OCTAP_FOR_BUSINESS' | null;
+  at: string;
+  ledger: LedgerRecord | null;
+}
 
 export interface LatencyPercentiles {
   p50: null | number;
@@ -4246,6 +4633,39 @@ export interface VoucherBatchStatusCounts {
   ARCHIVED?: number;
 }
 
+export interface VoucherCopyCounts {
+  reserved: number;
+  available: number;
+  redeemed: number;
+  expired: number;
+  cancelled: number;
+  paid: number;
+  expiringSoon: number;
+}
+
+export interface VoucherCopyDto {
+  id: string;
+  voucherId: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  refundPolicy: VoucherRefundPolicySnapshot;
+  claimedAt: string;
+  redeemedAt: null | string;
+  expiresAt: null | string;
+  reissuedFromOwnershipId: null | string;
+  member: {
+    id: string;
+    externalMemberId: null | string;
+    displayName: null | string;
+  };
+  issuedVia: 'FREE_CLAIM' | 'GRANT' | 'PAID_CLAIM' | 'REISSUE' | null;
+  pointsPaid: number;
+  orderReference: null | string;
+  claimDigest: null | string;
+  useDigest: null | string;
+  reason: null | string;
+}
+
 export interface VoucherDto {
   id: string;
   organizationId: string;
@@ -4275,6 +4695,7 @@ export interface VoucherDto {
   activatedAt: null | string;
   createdAt: string;
   updatedAt: string;
+  copyCounts?: VoucherCopyCounts;
 }
 
 export interface VoucherFieldDifference {
@@ -4310,6 +4731,83 @@ export interface VoucherUseItem {
   voucherTitle: string;
   discountType?: null | string;
   discountValue?: null | string;
+}
+
+export interface Trace {
+  subject: TraceSubject;
+  transaction: TraceTransaction | null;
+  voucherCopy: TraceVoucherCopy | null;
+  ledger: Array<TraceWrite>;
+  deliveries: Array<TraceDelivery>;
+  deliveriesAbsent: string | null;
+}
+
+export interface TraceChoice {
+  subject: TraceSubject;
+  at: string;
+  summary: string;
+}
+
+export interface TraceDelivery {
+  id: string;
+  endpointId: string;
+  eventType: string;
+  status: WebhookDeliveryStatus;
+  attemptCount: number;
+  lastResponseStatus: null | number;
+  createdAt: string;
+}
+
+export interface TraceRequest {
+  requestId: string;
+  method: string;
+  path: string;
+  statusCode: number;
+  latencyMs: number;
+  credential: {
+    id: string;
+    name: string;
+    keyPrefix: string;
+  };
+  createdAt: string;
+}
+
+export type TraceSubject =
+  | {
+      type: string;
+      id: string;
+    }
+  | {
+      type: string;
+      id: string;
+      voucherId: string;
+    };
+
+export interface TraceTransaction {
+  id: string;
+  organizationEndUserId: string;
+  transactionType: LoyaltyTxType;
+  pointsAmount: number;
+  status: LoyaltyTxStatus;
+  receiptReference: null | string;
+  createdAt: string;
+}
+
+export interface TraceVoucherCopy {
+  id: string;
+  voucherId: string;
+  voucherTitle: string;
+  serialCode: string;
+  status: VoucherOwnershipStatus;
+  organizationEndUserId: string;
+  claimedAt: string;
+}
+
+export interface TraceWrite {
+  step: TraceStep;
+  record: LedgerRecord | null;
+  request: TraceRequest | null;
+  requestAbsent: 'CONSOLE' | 'EXPIRED' | 'NOT_LOGGED' | 'PORTAL' | 'WORKER' | null;
 }
 
 export interface VoucherPlanIssue {

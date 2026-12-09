@@ -33,8 +33,12 @@ export const RANGE_PRESETS = [
 
 export type RangePreset = (typeof RANGE_PRESETS)[number]['value'];
 
-/** A preset, or one day picked on the activity heatmap (midnight UTC, as Core counts days). */
-export type TransactionRange = { preset: RangePreset } | { day: number };
+/**
+ * A preset, one day picked on the activity heatmap, or a span of days both included, as Insights
+ * links to its period. Days are midnight UTC, as Core counts them.
+ */
+export type TransactionRange =
+  { preset: RangePreset } | { day: number } | { from: number; to: number };
 
 export const ALL_TIME: TransactionRange = { preset: 'all' };
 
@@ -42,11 +46,30 @@ export const ALL_TIME: TransactionRange = { preset: 'all' };
  * Core's `from` (included) and `to` (excluded) for a range. A preset counts back from now when the
  * page is fetched; a day runs midnight to midnight UTC.
  */
+/**
+ * The filters as Core's transaction lists take them, without paging. The sandbox keeps no
+ * campaign and refuses the field, so it never gets one.
+ */
+export function transactionQuery(filters: TransactionFilters, now = Date.now()) {
+  return {
+    ...(filters.type && { type: filters.type }),
+    ...(filters.status && { status: filters.status }),
+    ...(filters.memberId && { memberId: filters.memberId }),
+    ...(filters.campaignId && !filters.sandbox && { campaignId: filters.campaignId }),
+    ...rangeBounds(filters.range, now),
+  };
+}
+
 export function rangeBounds(range: TransactionRange, now = Date.now()) {
   if ('day' in range)
     return {
       from: new Date(range.day).toISOString(),
       to: new Date(range.day + DAY_MS).toISOString(),
+    };
+  if ('from' in range)
+    return {
+      from: new Date(range.from).toISOString(),
+      to: new Date(range.to + DAY_MS).toISOString(),
     };
   const days = RANGE_PRESETS.find((preset) => preset.value === range.preset)!.days;
   return days === null ? {} : { from: new Date(now - days * DAY_MS).toISOString() };
@@ -58,3 +81,111 @@ export const rangeDayLabel = new Intl.DateTimeFormat('en-GB', {
   month: 'short',
   timeZone: 'UTC',
 });
+
+/** What Core filters the list by. An empty value means any. */
+export interface TransactionFilters {
+  type: LoyaltyTxType | '';
+  status: LoyaltyTxStatus | '';
+  range: TransactionRange;
+  /** One member's transactions, by the member's ID. */
+  memberId: string;
+  /** The earns one campaign boosted, by the campaign's ID (W-7). The live history only. */
+  campaignId: string;
+  /**
+   * The sandbox history instead of the live one: what sandbox keys and the console's test buttons
+   * did. Not a filter: Clear keeps it.
+   */
+  sandbox: boolean;
+}
+
+export const NO_TRANSACTION_FILTERS: TransactionFilters = {
+  type: '',
+  status: '',
+  range: ALL_TIME,
+  memberId: '',
+  campaignId: '',
+  sandbox: false,
+};
+
+/** The `?` parameters the page keeps its filters in. */
+export const TRANSACTION_PARAMS = [
+  'member',
+  'type',
+  'status',
+  'range',
+  'day',
+  'from',
+  'to',
+  'env',
+  'campaign',
+] as const;
+export type TransactionParam = (typeof TRANSACTION_PARAMS)[number];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A `yyyy-mm-dd` day as midnight UTC, or NaN. */
+const readDay = (value: string | undefined) =>
+  value && DAY.test(value) ? Date.parse(`${value}T00:00:00Z`) : NaN;
+
+const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
+
+const spanDay = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** How a span reads in the Range select and to the assistant: "1 Nov 2026 – 30 Nov 2026". */
+export const rangeSpanLabel = (range: { from: number; to: number }) =>
+  `${spanDay.format(range.from)} – ${spanDay.format(range.to)}`;
+
+/**
+ * The filters a link asks for. Values are Core's, in any case (`?status=failed`); one the page
+ * doesn't know is ignored rather than sent to Core. A `day` (`yyyy-mm-dd`, UTC) wins over a span
+ * (`from` and `to`, both included), which wins over `range`.
+ */
+export function readTransactionFilters(
+  values: Partial<Record<TransactionParam, string>>,
+): TransactionFilters {
+  const type = values.type?.toUpperCase() as LoyaltyTxType | undefined;
+  const status = values.status?.toUpperCase() as LoyaltyTxStatus | undefined;
+  const day = readDay(values.day);
+  const [from, to] = [readDay(values.from), readDay(values.to)];
+  const preset = RANGE_PRESETS.find(({ value }) => value === values.range)?.value;
+  return {
+    type: type && TX_TYPES.includes(type) ? type : '',
+    status: status && TX_STATUSES.includes(status) ? status : '',
+    range: !Number.isNaN(day)
+      ? { day }
+      : from <= to
+        ? { from, to }
+        : preset
+          ? { preset }
+          : ALL_TIME,
+    memberId: values.member && UUID.test(values.member) ? values.member : '',
+    campaignId: values.campaign && UUID.test(values.campaign) ? values.campaign : '',
+    sandbox: values.env?.toLowerCase() === 'sandbox',
+  };
+}
+
+/** The filters as the page's `?` parameters, lower case; `all` and empty values are left out. */
+export function transactionParams(filters: TransactionFilters): Record<TransactionParam, string> {
+  const { range } = filters;
+  return {
+    member: filters.memberId,
+    campaign: filters.campaignId,
+    type: filters.type.toLowerCase(),
+    status: filters.status.toLowerCase(),
+    range: 'preset' in range && range.preset !== 'all' ? range.preset : '',
+    day: 'day' in range ? isoDay(range.day) : '',
+    from: 'from' in range ? isoDay(range.from) : '',
+    to: 'from' in range ? isoDay(range.to) : '',
+    env: filters.sandbox ? 'sandbox' : '',
+  };
+}
+
+/** Whether any filter narrows the list. */
+export const hasTransactionFilters = (filters: TransactionFilters) =>
+  Object.values(transactionParams({ ...filters, sandbox: false })).some(Boolean);

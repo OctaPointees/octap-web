@@ -2,6 +2,7 @@ import { WEBHOOK_AUTO_DISABLE_AFTER_HOURS } from '@octap/contracts';
 import {
   ArrowCounterClockwise,
   ArrowsClockwise,
+  ListBullets,
   PaperPlaneTilt,
   PencilSimple,
   Power,
@@ -13,7 +14,7 @@ import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { Card } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import { fmtDate, fmtDateTime } from '@/utils/format';
-import { eventsLabel } from '../domain/webhooks';
+import { eventsLabel, type DeliveryFilter } from '../domain/webhooks';
 import type { WebhookDeliveryRecord, WebhookEndpoint } from '../hooks/useWebhooks';
 
 /**
@@ -41,6 +42,7 @@ export function EndpointList({
   busyId,
   isHighlighted,
   onTest,
+  onShowDeliveries,
   onReplay,
   onEdit,
   onRotate,
@@ -54,6 +56,8 @@ export function EndpointList({
   busyId: string | null;
   isHighlighted: (id: string) => boolean;
   onTest: (endpoint: WebhookEndpoint) => void;
+  /** Narrows the deliveries below to this endpoint's, optionally to one outcome. */
+  onShowDeliveries: (endpoint: WebhookEndpoint, status?: DeliveryFilter) => void;
   onReplay: (endpoint: WebhookEndpoint) => void;
   onEdit: (endpoint: WebhookEndpoint) => void;
   onRotate: (endpoint: WebhookEndpoint) => void;
@@ -117,13 +121,22 @@ export function EndpointList({
                   {active ? 'On' : endpoint.disabledReason === 'FAILING' ? 'Off: failing' : 'Off'}
                 </span>
                 {failed > 0 && (
-                  <span
-                    className="badge badge-soft badge-error badge-sm"
-                    title="Deliveries that gave up after every retry, among the latest 50"
+                  <button
+                    type="button"
+                    className="badge badge-soft badge-error badge-sm cursor-pointer hover:underline"
+                    title="Deliveries that gave up after every retry, among the latest 100: show them"
+                    onClick={() => onShowDeliveries(endpoint, 'failed')}
                   >
                     {failed} failed
-                  </span>
+                  </button>
                 )}
+                <Button
+                  className="btn-ghost btn-sm"
+                  title="Show only this endpoint's deliveries"
+                  onClick={() => onShowDeliveries(endpoint)}
+                >
+                  <ListBullets size={16} className="mr-1.5" aria-hidden /> Deliveries
+                </Button>
                 {active && (
                   <Button
                     className="btn-ghost btn-sm"

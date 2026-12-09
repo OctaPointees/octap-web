@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { requestTypeLabel } from '../labels';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { CheckCircle, DotsThree, Eye, Info, Prohibit, XCircle } from 'phosphor-react';
+import { CheckCircle, DotsThree, Eye, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 
 import { useAuth } from '@octap/shared/authentication';
 import { Button, Modal } from '@octap/shared/components';
@@ -132,6 +133,13 @@ function Summary({
 }) {
   return (
     <div className="flex flex-col gap-3 rounded-box border border-base-300 bg-base-200/50 p-4 text-sm">
+      {!!layout?.summary?.length && (
+        <ul className="flex flex-col gap-1.5 border-b border-base-300 pb-3">
+          {layout.summary.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
       {layout ? (
         <dl className="flex flex-col gap-2">
           {layout.rows.map((row) => (
@@ -151,11 +159,30 @@ function Summary({
           </pre>
         </div>
       )}
+      {layout?.flags?.map((flag) => (
+        <div
+          key={flag.message}
+          className="flex flex-col gap-1 rounded-box border border-warning/40 bg-warning/10 p-3"
+        >
+          <p className="flex items-start gap-2 font-medium">
+            <Warning size={16} className="mt-0.5 shrink-0 text-warning" aria-hidden />
+            {flag.message}.
+          </p>
+          <p className="pl-6 text-base-content/80">
+            {flag.reason ? (
+              <>Owner&apos;s reason: &ldquo;{flag.reason}&rdquo;</>
+            ) : (
+              <span className="text-base-content/60">No reason given.</span>
+            )}
+          </p>
+        </div>
+      ))}
       <div className="flex flex-col gap-1 border-t border-base-300 pt-3">
         <p>
           Proposed by{' '}
           <span className="font-mono text-base-content/80">{request.requesterEmail}</span>
-          {request.reason && <>: &ldquo;{request.reason}&rdquo;</>}
+          {/* A set-up's reason is its summary and flags, written by the console: shown above. */}
+          {request.reason && !layout?.summary?.length && <>: &ldquo;{request.reason}&rdquo;</>}
         </p>
         {layout && !settled && (
           <p className={layout.effectWarning ? 'text-warning' : 'text-base-content/70'}>
@@ -204,10 +231,21 @@ function Choice({
   );
 }
 
-export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
+export function ChangeRequestActions({
+  request,
+  open,
+  onOpenChange,
+}: {
+  request: ChangeRequest;
+  /** Opens the dialog from outside, such as a `?id=` link; left out, the button alone opens it. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { api: client } = useAuth();
   const queryClient = useQueryClient();
-  const [isOpen, setIsOpen] = useState(false);
+  const [localOpen, setLocalOpen] = useState(false);
+  const isOpen = open ?? localOpen;
+  const setIsOpen = (next: boolean) => (onOpenChange ? onOpenChange(next) : setLocalOpen(next));
   const [message, setMessage] = useState('');
   const [decision, setDecision] = useState<Decision | null>(null);
   const pending = request.status === 'PENDING';
@@ -322,7 +360,7 @@ export function ChangeRequestActions({ request }: { request: ChangeRequest }) {
         }
         description={
           <>
-            {request.requestType}
+            {requestTypeLabel(request.requestType)}
             {request.organizationName && (
               <>
                 {' '}

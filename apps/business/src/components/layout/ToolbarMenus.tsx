@@ -16,7 +16,6 @@ import { useLocation, useNavigate } from 'react-router';
 import { notify, useTheme } from '@octap/shared/components';
 import { useCurrentOrganization } from '@/app/organization/hooks/useOrganization';
 import { dashboardPath, organizationPath } from '@/app/organization/utils';
-import { FOCUSES, useFocus, useSwitchFocus, type Focus } from '@/app/workspace/focus';
 import { cn } from '../../utils/cn';
 import { item, popup, segment, separator } from './menuStyles';
 import type { NavOption } from './SidePanel';
@@ -47,7 +46,7 @@ export function AccountMenu() {
   };
 
   const access = [
-    organization ? (organization.owner ? 'Business Owner' : 'Business Developer') : null,
+    organization ? (organization.owner ? 'Owner' : 'Developer') : null,
     auth.identity?.user.systemRole === 'SYSTEM_ADMIN' ? 'System Admin' : null,
   ].filter((role): role is string => !!role);
 
@@ -184,47 +183,6 @@ export function OrganizationMenu({ label }: { label: string }) {
             <Menu.Item className={item} onClick={() => navigate('/onboarding')}>
               <PlusCircle size={16} /> Organization onboarding
             </Menu.Item>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
-  );
-}
-
-/**
- * The focus segment (Business or Developer), in place of Supabase's branch. It picks which menu the
- * sidebar shows and keeps the URL as it is. Both roles can switch: what each may do on a page is
- * still up to their role. Use it only inside an organization.
- */
-export function FocusMenu() {
-  const focus = useFocus();
-  const switchTo = useSwitchFocus();
-  const current = FOCUSES[focus];
-
-  return (
-    <Menu.Root>
-      <Menu.Trigger className={segment} aria-label={`Switch menu (current: ${current.label})`}>
-        <current.icon size={16} className="shrink-0 opacity-70" />
-        <span className="truncate">{current.label}</span>
-        <CaretDown size={14} className="shrink-0 opacity-50" />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner sideOffset={6} align="start" className="z-50">
-          <Menu.Popup className={popup}>
-            <div className="px-3 pt-1 pb-1 text-xs font-medium opacity-60">Menu</div>
-            {(Object.keys(FOCUSES) as Focus[]).map((option) => {
-              const { label, description, icon: OptionIcon } = FOCUSES[option];
-              return (
-                <Menu.Item key={option} className={item} onClick={() => switchTo(option)}>
-                  <Check size={16} className={cn(option !== focus && 'invisible')} />
-                  <OptionIcon size={18} className="shrink-0 opacity-70" />
-                  <span className="min-w-0">
-                    <span className="block">{label}</span>
-                    <span className="block text-xs opacity-60">{description}</span>
-                  </span>
-                </Menu.Item>
-              );
-            })}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

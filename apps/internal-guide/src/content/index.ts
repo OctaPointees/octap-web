@@ -1,4 +1,7 @@
 import buildWithClaude from './developers/build-with-claude-and-mcp.md?raw';
+import connectToStagingDatabase from './team/connect-to-the-staging-database.md?raw';
+import runConsoleAppLocally from './team/run-a-console-app-locally.md?raw';
+import organizationOnboardingAndEkyc from './team/organization-onboarding-and-ekyc.md?raw';
 
 export interface GuidePage {
   /** The page's address: `#/<category>/<slug>`. */
@@ -31,8 +34,36 @@ export const CATEGORIES: GuideCategory[] = [
         slug: 'build-with-claude-and-mcp',
         title: 'Build a web app on OctaP with Claude and MCP',
         summary:
-          'Connect a Claude Code session to the OctaP MCP server, then build and test a loyalty web app in the sandbox.',
+          'Connect a Claude Code session to the OctaP MCP server, then build a loyalty web app that runs locally with a live API key and real members.',
         body: buildWithClaude,
+      },
+    ],
+  },
+  {
+    id: 'team',
+    title: 'Team',
+    audience: 'For the OctaP team',
+    pages: [
+      {
+        slug: 'connect-to-the-staging-database',
+        title: 'Connect to the staging database without exposing it to the internet',
+        summary:
+          'Open the staging Postgres in DBeaver or pgAdmin from your laptop through an SSM tunnel: no public address, no open port, no SSH key.',
+        body: connectToStagingDatabase,
+      },
+      {
+        slug: 'run-a-console-app-locally',
+        title: 'Run a console app locally: CORS and staying signed in',
+        summary:
+          "Why a local app's cookie calls to api.octap.biz fail with a CORS error, and how to run it through a proxy or a local Core so a reload keeps you signed in.",
+        body: runConsoleAppLocally,
+      },
+      {
+        slug: 'organization-onboarding-and-ekyc',
+        title: 'Organization onboarding and eKYC',
+        summary:
+          'From Google sign-in to a verified organization: the profile set-up, the CCCD and liveness checks, how the eKYC service decides, and what is still to build.',
+        body: organizationOnboardingAndEkyc,
       },
     ],
   },

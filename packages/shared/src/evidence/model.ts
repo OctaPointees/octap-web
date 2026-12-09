@@ -43,25 +43,22 @@ export const EVIDENCE_STATES: Record<
   EvidenceState,
   { label: string; tone: EvidenceTone; proven: boolean }
 > = {
-  confirmed: { label: 'On the ledger', tone: 'success', proven: true },
-  matches: { label: 'Matches the ledger', tone: 'success', proven: true },
-  pending: { label: 'Waiting for the ledger', tone: 'info', proven: false },
-  failed: { label: 'Not on the ledger', tone: 'error', proven: false },
-  mismatch: { label: "Doesn't match the ledger", tone: 'error', proven: false },
-  unavailable: { label: 'Ledger unreachable', tone: 'warning', proven: false },
-  sandbox: { label: 'Sandbox, not on the ledger', tone: 'neutral', proven: false },
+  confirmed: { label: 'Verified', tone: 'success', proven: true },
+  matches: { label: 'Verified', tone: 'success', proven: true },
+  pending: { label: 'Verifying…', tone: 'info', proven: false },
+  failed: { label: 'Not verified', tone: 'error', proven: false },
+  mismatch: { label: 'Not verified', tone: 'error', proven: false },
+  unavailable: { label: "Can't verify now", tone: 'warning', proven: false },
+  sandbox: { label: 'Test data', tone: 'neutral', proven: false },
 };
 
 /** The promise behind every confirmed record. */
-export const LEDGER_PROMISE =
-  'This is recorded on a public ledger. Neither the store nor OctaP can change or delete it.';
+export const LEDGER_PROMISE = 'Verified. Neither the store nor OctaP can change it.';
 
-/** Said while a record waits for the ledger. The view updates by itself when it is accepted. */
-const WAITING =
-  'OctaP has sent this to the public ledger and is waiting for it to be accepted. It proves nothing until then. This page updates by itself.';
+/** Said while a record is being verified. The view updates by itself when it is. */
+const WAITING = 'Not verified yet. This page updates by itself.';
 
-const SANDBOX =
-  'This was made with a sandbox key, for testing. Sandbox activity never goes to the public ledger, so there is nothing to check.';
+const SANDBOX = 'Made with a sandbox key, for testing. Test data is never verified.';
 
 /** What a ledger identifier points at, for the explorer. */
 export type LedgerIdKind = 'transaction' | 'object';
@@ -242,11 +239,11 @@ export function failureReason(tx: FailedTransaction): { label: string; detail: s
       };
     case 'REJECTED':
       return {
-        label: 'Refused by the ledger',
+        label: 'Refused',
         detail:
           tx.transactionType === 'EARN'
-            ? 'The ledger refused to record these points. Send the earn again with a new key; if it fails again, contact OctaP support.'
-            : "The ledger refused the customer's signed spend. The customer can try again.",
+            ? 'These points were refused. Send the earn again with a new key. If it fails again, contact OctaP support.'
+            : "The customer's signed spend was refused. The customer can try again.",
       };
     case 'NOT_SIGNED':
       return {
@@ -328,10 +325,9 @@ const transactionId = (label: string, digest: string | null): LedgerId[] =>
 
 /** The status sentence for a write. */
 function writeStatus(state: EvidenceState, at: string | null): string {
-  if (state === 'confirmed')
-    return at ? `Accepted by the ledger on ${formatWhen(at)}.` : 'Accepted by the ledger.';
-  if (state === 'pending') return 'Sent to the ledger, waiting for it to be accepted.';
-  if (state === 'failed') return 'It never reached the ledger.';
+  if (state === 'confirmed') return at ? `Verified on ${formatWhen(at)}.` : 'Verified.';
+  if (state === 'pending') return 'Verifying…';
+  if (state === 'failed') return 'Not verified.';
   return EVIDENCE_STATES[state].label;
 }
 
@@ -355,10 +351,26 @@ const TX_SUBJECT: Record<LoyaltyTransactionDto['transactionType'], string> = {
 };
 
 /**
- * Why an earn got extra points, such as "2.5x · Gold + campaign", or `null` for none.
- * `multiplierBps` is the whole boost (10000 is 1x). The level is the customer's level at the time.
+ * Why an earn got extra points: the boost and level as text, such as "2.5x · Gold", and the campaign
+ * that added to it, or `null` for none.
+ * `multiplierBps` is the whole boost (10000 is 1x). The level is the member's level at the time.
  * Shown on the transactions page and in an earn's evidence (OCT-413), since the ledger names the level.
  */
+export function extraPoints(tx: {
+  multiplierBps?: number;
+  campaignId?: string | null;
+  level?: { name: string } | null;
+}): { text: string; campaignId: string | null } | null {
+  const bps = tx.multiplierBps ?? 10_000;
+  if (bps <= 10_000) return null;
+  const times = `${bps / 10_000}x`;
+  return {
+    text: tx.level?.name ? `${times} · ${tx.level.name}` : times,
+    campaignId: tx.campaignId ?? null,
+  };
+}
+
+/** The same in one line of text, for places that can't hold a link. */
 export function extraPointsLabel(tx: {
   multiplierBps?: number;
   campaignId?: string | null;
@@ -401,7 +413,7 @@ export function transactionEvidence(
   const toMember =
     tx.transactionType === 'EARN' || (tx.transactionType === 'REVERSAL' && reversedType !== 'EARN');
   const moves = ['EARN', 'REDEEM', 'REVERSAL'].includes(tx.transactionType);
-  const member = memberParty(context, 'Their own ledger account');
+  const member = memberParty(context, 'Their own account');
   const store = storeParty(context, 'Points budget');
 
   const proves =
@@ -412,20 +424,20 @@ export function transactionEvidence(
         : state === 'failed'
           ? [
               tx.transactionType === 'EARN'
-                ? 'This never reached the public ledger, so nothing changed: the member got no points.'
+                ? 'Not verified, so nothing changed. The member got no points.'
                 : tx.transactionType === 'REDEEM'
-                  ? 'This never reached the public ledger, so nothing was charged: the member kept their points.'
-                  : "OctaP gave these points back, but the public ledger didn't record it, so the two now differ. Contact OctaP support with this page.",
+                  ? 'Not verified, so nothing was charged. The member kept their points.'
+                  : 'OctaP gave these points back, but it was not verified, so the two now differ. Contact OctaP support with this page.',
               failureReason(tx)?.detail,
             ]
               .filter(Boolean)
               .join(' ')
           : `${LEDGER_PROMISE} ${
               tx.transactionType === 'EARN'
-                ? `The member's own account on the ledger received these ${howMany.toLowerCase()}.`
+                ? `The member's own account received these ${howMany.toLowerCase()}.`
                 : tx.transactionType === 'REDEEM'
-                  ? `The ledger took these ${howMany.toLowerCase()} from the member's own account.`
-                  : "The member's own account on the ledger shows the same change."
+                  ? `These ${howMany.toLowerCase()} left the member's own account.`
+                  : "The member's own account shows the same change."
             }`;
 
   return {
@@ -439,7 +451,7 @@ export function transactionEvidence(
       record && state !== 'sandbox'
         ? [
             { label: 'Recorded by OctaP', state: 'confirmed', at: tx.createdAt },
-            stepOf('Accepted by the ledger', record),
+            stepOf('Verified', record),
           ]
         : [],
     receipt: [
@@ -453,13 +465,13 @@ export function transactionEvidence(
       { label: 'Recorded by OctaP', value: formatWhen(tx.createdAt) },
       ...(at
         ? [
-            { label: 'Accepted by the ledger', value: formatWhen(at) },
-            { label: 'Confirmed within', value: confirmedWithin(tx.createdAt, at) },
+            { label: 'Verified', value: formatWhen(at) },
+            { label: 'Verified within', value: confirmedWithin(tx.createdAt, at) },
           ]
         : []),
     ],
-    ids: transactionId('Ledger transaction', record?.digest ?? null),
-    explorer: record?.digest ? transactionId('Ledger transaction', record.digest)[0] : null,
+    ids: transactionId('Sui transaction', record?.digest ?? null),
+    explorer: record?.digest ? transactionId('Sui transaction', record.digest)[0] : null,
     figure:
       amount === null
         ? undefined
@@ -487,7 +499,7 @@ export function transactionEvidence(
 
 /* ------------------------------------------------------------------ Member balance */
 
-/** A member's balance: is it the same as the member's account on the ledger? */
+/** A member's balance: is it the same as the member's own account on chain? */
 export function balanceEvidence(
   check: ConsoleLedgerReconciliationResponse,
   context: EvidenceContext = {},
@@ -495,46 +507,46 @@ export function balanceEvidence(
   const state = balanceState(check);
   const recorded = points(check.recordedBalance);
   const account: LedgerId[] = check.creditAccountId
-    ? [{ label: "Member's ledger account", id: check.creditAccountId, kind: 'object' }]
+    ? [{ label: "Member's Sui account", id: check.creditAccountId, kind: 'object' }]
     : [];
   const proves =
     state === 'matches'
       ? check.creditAccountId
-        ? `The member's own account on the public ledger holds exactly ${recorded}. The ledger, not OctaP, is the final word on this balance.`
-        : "The member hasn't earned yet, so there's no account on the ledger and both sides hold 0 points."
+        ? `The member's own account holds exactly ${recorded}.`
+        : "The member hasn't earned yet. Both sides hold 0 points."
       : state === 'mismatch'
-        ? `OctaP shows ${recorded}, but the member's account on the public ledger holds ${points(check.ledgerBalance ?? 0)}. The ledger is the final word. Contact OctaP support with this page.`
+        ? `OctaP shows ${recorded}, but the member's own account holds ${points(check.ledgerBalance ?? 0)}. The account is the final word. Contact OctaP support with this page.`
         : state === 'pending'
-          ? "Some points are still on their way to the ledger, so the two can't be compared yet. Check again in a moment."
-          : "The public ledger couldn't be reached just now, so the balance wasn't checked. This says nothing about the balance itself.";
+          ? 'Some points are still being verified. Check again in a moment.'
+          : "Couldn't verify just now. This says nothing about the balance itself.";
 
   return {
     subject: 'Member balance',
     state,
     happened:
       state === 'matches'
-        ? 'OctaP and the ledger hold the same balance'
+        ? 'The balance is verified'
         : state === 'mismatch'
-          ? "OctaP and the ledger don't agree on this balance"
+          ? "The balance doesn't match"
           : state === 'pending'
-            ? 'Some points are still on their way to the ledger'
-            : 'The balance was not compared just now',
+            ? 'Some points are still being verified'
+            : 'The balance was not checked just now',
     proves,
     status:
       state === 'unavailable'
         ? `Tried on ${formatWhen(check.checkedAt)}.`
-        : `Compared with the ledger on ${formatWhen(check.checkedAt)}.`,
+        : `Verified on ${formatWhen(check.checkedAt)}.`,
     at: check.checkedAt,
     steps: [],
     receipt: [
       { label: 'Balance in OctaP', value: numbers.format(check.recordedBalance) },
       ...(check.ledgerBalance !== null
-        ? [{ label: 'Balance on the ledger', value: numbers.format(check.ledgerBalance) }]
+        ? [{ label: "Balance in the member's account", value: numbers.format(check.ledgerBalance) }]
         : []),
       ...(check.difference
         ? [{ label: 'Difference', value: numbers.format(check.difference) }]
         : []),
-      { label: 'Compared on', value: formatWhen(check.checkedAt) },
+      { label: 'Checked', value: formatWhen(check.checkedAt) },
     ],
     ids: account,
     explorer: account[0] ?? null,
@@ -546,9 +558,7 @@ export function balanceEvidence(
     parties: {
       from: memberParty(
         context,
-        check.creditAccountId
-          ? 'Holds the balance on their own ledger account'
-          : 'No ledger account yet',
+        check.creditAccountId ? 'Holds the balance in their own account' : 'No account yet',
       ),
     },
   };
@@ -566,9 +576,9 @@ export function voucherTermsEvidence(
   if (!record) return null;
   const state = stateOfRecord(record);
   const terms: LedgerId[] = ledger.termsObjectId
-    ? [{ label: 'Frozen terms', id: ledger.termsObjectId, kind: 'object' }]
+    ? [{ label: 'Terms object on Sui', id: ledger.termsObjectId, kind: 'object' }]
     : [];
-  const ids = [...terms, ...transactionId('Publishing transaction', record.digest)];
+  const ids = [...terms, ...transactionId('Sui transaction', record.digest)];
   return {
     subject: 'Voucher terms',
     state,
@@ -578,18 +588,16 @@ export function voucherTermsEvidence(
         : `“${voucher.title}” went live with these terms`,
     proves:
       state === 'confirmed'
-        ? 'These terms were frozen on a public ledger when the voucher went live. Neither the store nor OctaP can change them, so every member who claims it is held to exactly these terms.'
+        ? 'These terms were locked when the voucher went live. Neither the store nor OctaP can change them.'
         : state === 'pending'
-          ? `${WAITING} The voucher goes live once its terms are on the ledger.`
-          : 'The terms never reached the public ledger, so the voucher did not go live and no member could claim it.',
+          ? `${WAITING} The voucher goes live once its terms are verified.`
+          : 'The terms were not verified, so the voucher did not go live.',
     status: writeStatus(state, record.confirmedAt),
     at: record.confirmedAt,
-    steps: [stepOf('Terms frozen on the ledger', record)],
+    steps: [stepOf('Terms locked', record)],
     receipt: [
       ...(voucher.terms ?? []),
-      ...(record.confirmedAt
-        ? [{ label: 'Frozen on', value: formatWhen(record.confirmedAt) }]
-        : []),
+      ...(record.confirmedAt ? [{ label: 'Locked', value: formatWhen(record.confirmedAt) }] : []),
     ],
     ids,
     explorer: terms[0] ?? ids[0] ?? null,
@@ -641,16 +649,16 @@ export function voucherOwnershipEvidence(
     state === 'pending'
       ? WAITING
       : stateOfRecord(issued) === 'failed'
-        ? 'Issuing it never reached the public ledger, so the member never held this voucher and nothing was charged.'
+        ? 'Not verified, so the member never held this voucher and nothing was charged.'
         : refunded?.status === 'FAILED'
-          ? "OctaP refunded this voucher, but the public ledger didn't record the refund, so the two now differ. Contact OctaP support with this page."
-          : `${LEDGER_PROMISE} The member's own account on the ledger holds this voucher under the terms frozen when it went live, and records every use and refund.`;
+          ? 'OctaP refunded this voucher, but the refund was not verified, so the two now differ. Contact OctaP support with this page.'
+          : 'The member holds this voucher under the terms locked when it went live. Every use and refund is recorded.';
 
   const terms: LedgerId[] = ledger.termsObjectId
-    ? [{ label: 'Frozen terms', id: ledger.termsObjectId, kind: 'object' }]
+    ? [{ label: 'Terms object on Sui', id: ledger.termsObjectId, kind: 'object' }]
     : [];
   const account: LedgerId[] = ledger.creditAccountId
-    ? [{ label: "Member's ledger account", id: ledger.creditAccountId, kind: 'object' }]
+    ? [{ label: "Member's Sui account", id: ledger.creditAccountId, kind: 'object' }]
     : [];
   const writes = [
     ...transactionId(paid ? 'Claim transaction' : 'Grant transaction', issued.digest),
@@ -677,6 +685,9 @@ export function voucherOwnershipEvidence(
       { label: 'Voucher', value: owned.voucherTitle },
       { label: 'Serial', value: owned.serialCode },
       ...(owned.memberName ? [{ label: 'Member', value: owned.memberName }] : []),
+      // Why the business gave it (a gift from the console, or a reissue). OctaP keeps it on the
+      // copy; it never goes on chain.
+      ...(ledger.reason ? [{ label: 'Reason', value: ledger.reason }] : []),
       ...steps
         .filter((step) => step.at)
         .map((step) => ({ label: step.label, value: formatWhen(step.at!) })),
@@ -699,7 +710,7 @@ export function voucherOwnershipEvidence(
       from: storeParty(context, 'Issued the voucher'),
       to: memberParty(
         { ...context, memberName: owned.memberName ?? context.memberName },
-        'Holds it on their own ledger account',
+        'Holds it in their own account',
       ),
       moved: paid ? `Claimed for ${points(owned.pointsCost!)}` : 'Given for free',
     },
@@ -735,16 +746,16 @@ export function programEvidence(
     context: policy?.publishedAt ? `In force since ${formatWhen(policy.publishedAt)}` : undefined,
     proves:
       state === 'matches'
-        ? `These rules are published on a public ledger as version ${policy!.version}. They can't be edited in place: a change publishes a new version, so anyone can see which rules applied when.`
+        ? `Version ${policy!.version} is verified. A change publishes a new version, so anyone can see which rules applied when.`
         : state === 'mismatch'
-          ? 'The rules OctaP applies differ from the version published on the public ledger. Contact OctaP support with this page.'
-          : "The public ledger couldn't be reached just now, so the rules weren't checked. This says nothing about the rules themselves.",
+          ? 'The rules OctaP applies differ from the verified version. Contact OctaP support with this page.'
+          : "Couldn't verify just now. This says nothing about the rules themselves.",
     status:
       state === 'unavailable'
         ? 'Not checked just now.'
         : policy?.publishedAt
-          ? `Published on the ledger on ${formatWhen(policy.publishedAt)}.`
-          : 'Published on the ledger.',
+          ? `Verified on ${formatWhen(policy.publishedAt)}.`
+          : 'Verified.',
     at: policy?.publishedAt ?? null,
     steps: [
       { label: 'Program set up', state: 'confirmed', at: program.provisionedAt },
@@ -789,24 +800,24 @@ export function topUpEvidence(topUp: IssuanceBudgetTopUp, context: EvidenceConte
     happened: `${amount} added to the points budget`,
     proves:
       state === 'confirmed'
-        ? `${LEDGER_PROMISE} The program's budget on the ledger grew by ${amount}.`
+        ? `The budget grew by ${amount}.`
         : state === 'pending'
           ? WAITING
-          : 'This never reached the public ledger, so the budget did not grow.',
+          : 'Not verified, so the budget did not grow.',
     status: writeStatus(state, topUp.ledger.confirmedAt),
     at: topUp.ledger.confirmedAt,
     steps: [
       { label: 'Requested', state: 'confirmed', at: topUp.createdAt },
-      stepOf('Added on the ledger', topUp.ledger),
+      stepOf('Verified', topUp.ledger),
     ],
     receipt: [
       { label: 'Points added', value: numbers.format(topUp.amount) },
       { label: 'Requested', value: formatWhen(topUp.createdAt) },
       ...(topUp.ledger.confirmedAt
         ? [
-            { label: 'Added on the ledger', value: formatWhen(topUp.ledger.confirmedAt) },
+            { label: 'Verified', value: formatWhen(topUp.ledger.confirmedAt) },
             {
-              label: 'Confirmed within',
+              label: 'Verified within',
               value: confirmedWithin(topUp.createdAt, topUp.ledger.confirmedAt),
             },
           ]
@@ -818,7 +829,7 @@ export function topUpEvidence(topUp: IssuanceBudgetTopUp, context: EvidenceConte
       : null,
     figure: { value: `+${numbers.format(topUp.amount)}`, unit: 'points', direction: 'in' },
     parties: {
-      from: { role: 'octap', name: 'OctaP', detail: 'Wrote the top-up to the ledger' },
+      from: { role: 'octap', name: 'OctaP', detail: 'Recorded the top-up' },
       to: storeParty(context, 'Points budget'),
       moved: amount,
     },
@@ -845,8 +856,8 @@ export function budgetEvidence(
     state: 'confirmed',
     happened: `Out of ${points(budget.capacity)} allowed in total`,
     proves:
-      "The program's points budget lives on a public ledger. Every point earned is taken from it, and when it runs out earning stops: neither the store nor OctaP can issue points beyond it.",
-    status: `Read from the ledger on ${formatWhen(budget.observedAt)}.`,
+      'Every point earned comes out of this budget. When it runs out, earning stops: neither the store nor OctaP can issue more.',
+    status: `Verified on ${formatWhen(budget.observedAt)}.`,
     at: budget.observedAt,
     steps: [
       { label: `Started with ${points(budget.initialBudget)}`, state: 'confirmed', at: null },
@@ -872,7 +883,7 @@ export function budgetEvidence(
     parties: {
       from: storeParty(
         context,
-        `Points budget, ${budget.shards.length} ${budget.shards.length === 1 ? 'part' : 'parts'} on the ledger`,
+        `Points budget, ${budget.shards.length} ${budget.shards.length === 1 ? 'part' : 'parts'}`,
       ),
     },
   };

@@ -93,7 +93,13 @@ export function visibleNotifications<T extends Pick<Notification, 'type' | 'data
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
 const number = (value: unknown) => (typeof value === 'number' ? value : 0);
-const vnd = (value: number) => `${new Intl.NumberFormat('en-US').format(value)} VND`;
+/** Money in ₫ reads the console's way everywhere: `1.470.000 ₫`. */
+const vndFormat = new Intl.NumberFormat('vi-VN', {
+  style: 'currency',
+  currency: 'VND',
+  maximumFractionDigits: 0,
+});
+const vnd = (value: number) => vndFormat.format(value);
 const points = (value: number) => new Intl.NumberFormat('en-US').format(value);
 const quoted = (value: unknown) => `"${text(value) || 'A voucher'}"`;
 const withReason = (lead: string, reason: unknown) =>
@@ -110,6 +116,9 @@ const REQUEST_LABELS: Record<GovernanceRequestType, string> = {
   UPDATE_EARN_RATE: 'Earn rate change',
   PROVISION_PROGRAM: 'Program set-up',
   PROGRAM_CAP_CHANGE: 'Budget cap change',
+  UPDATE_POINT_VALUE: 'Point value change',
+  UPDATE_POINT_EXPIRY: 'Point expiry change',
+  UPDATE_NOTICE_PERIOD: 'Notice period change',
 };
 
 /** A readable name for a change request's type. */
@@ -307,6 +316,8 @@ export function openItemTitle(item: OpenItem): string {
       return `${quoted(item.voucherTitle)} is waiting for approval`;
     case 'voucherPublishFailed':
       return `${quoted(item.voucherTitle)} couldn't be published`;
+    case 'campaignApproval':
+      return `${quoted(item.campaignName)} is waiting for you to activate it`;
     case 'licenseRenewal':
       return item.state === 'GRACE'
         ? `${item.planName} is in its grace period`
@@ -328,6 +339,7 @@ export function openItemTitle(item: OpenItem): string {
 export const OPEN_ITEM_ACTIONS: Record<OpenItemKind, string> = {
   voucherApproval: 'Review',
   voucherPublishFailed: 'Fix and republish',
+  campaignApproval: 'Review campaign',
   licenseRenewal: 'Renew license',
   paymentUnderpaid: 'Pay the rest',
   organizationApplication: 'Review application',

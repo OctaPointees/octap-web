@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNow } from 'date-fns';
 import { ArrowClockwise, Buildings, Clock, ListChecks, Warning } from 'phosphor-react';
@@ -10,6 +10,9 @@ import { useAuth } from '@octap/shared/authentication';
 
 import type { OrganizationList } from '../../partners/types';
 import type { ChangeRequest } from '../../requests/types';
+import { useChangeRequests } from '../../requests/hooks';
+import { requestTypeLabel } from '../../requests/labels';
+import { requestsPath } from '../../requests/queue';
 
 type OrganizationListSuccess = Extract<OrganizationList, { error: null }>;
 type Organization = NonNullable<NonNullable<OrganizationList['data']>['items']>[number];
@@ -17,6 +20,7 @@ type Organization = NonNullable<NonNullable<OrganizationList['data']>['items']>[
 export function DashboardOverview() {
   const { api: client } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [lastLoadedAt, setLastLoadedAt] = useState(() => new Date());
 
   const organizationsQuery = useQuery({
@@ -37,23 +41,7 @@ export function DashboardOverview() {
     staleTime: 5 * 60 * 1000,
   });
 
-  const requestsQuery = useQuery({
-    queryKey: ['requests', 'change-requests'],
-    queryFn: async (): Promise<ChangeRequest[]> => {
-      const requests: ChangeRequest[] = [];
-      let cursor: string | undefined;
-
-      do {
-        const response = await client.platform.listChangeRequests({ limit: 100, cursor });
-        if (response.error) throw response.error;
-        requests.push(...response.data.items);
-        cursor = response.data.nextCursor ?? undefined;
-      } while (cursor);
-
-      return requests;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
+  const requestsQuery = useChangeRequests();
 
   const organizations = organizationsQuery.data?.data.items ?? [];
   const requests = requestsQuery.data ?? [];
@@ -180,12 +168,24 @@ export function DashboardOverview() {
                 <h2 className="text-lg font-bold">Requests awaiting review</h2>
                 <p className="text-sm text-base-content/60">Oldest pending requests first.</p>
               </div>
-              <Link className="btn btn-sm btn-outline" to="/requests">
-                All requests
+              <Link className="btn btn-sm btn-outline" to={requestsPath()}>
+                Review queue
               </Link>
             </div>
             <Table<ChangeRequest>
               data={pendingRequests.slice(0, 6)}
+              // A row opens that request's review in the queue.
+              rowProps={(request) => ({
+                tabIndex: 0,
+                className: 'cursor-pointer hover:bg-primary/5',
+                onClick: () => navigate(requestsPath({ id: request.id })),
+                onKeyDown: (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    navigate(requestsPath({ id: request.id }));
+                  }
+                },
+              })}
               emptyMessage="No change requests are waiting for review."
               columns={[
                 {
@@ -193,8 +193,8 @@ export function DashboardOverview() {
                   header: () => 'Request',
                   cell: ({ row }) => (
                     <div className="py-1 space-y-1">
-                      <div className="font-semibold capitalize">
-                        {row.original.requestType.toLowerCase().replaceAll('_', ' ')}
+                      <div className="font-semibold">
+                        {requestTypeLabel(row.original.requestType)}
                       </div>
                       <div className="text-xs text-base-content/60">
                         {row.original.organizationName || 'Organization not assigned'}

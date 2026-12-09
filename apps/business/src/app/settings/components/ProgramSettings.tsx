@@ -28,13 +28,11 @@ import {
   PACE_DAYS,
   refusalMessage,
   salesForPoints,
-  suggestedBudgets,
   suggestedCap,
   suggestedTopUp,
   SUGGESTED_CAP_MONTHS,
   canResend,
   isOpen,
-  LIMITS,
   percentFromBps,
   pointsForPurchase,
   proposalPayload,
@@ -46,6 +44,7 @@ import {
   type ProgramRequestType,
   type RequestTone,
 } from '../domain/program';
+import { ProgramSetupWizard } from './ProgramSetupWizard';
 import {
   useEarnPace,
   useProgramRequests,
@@ -72,13 +71,17 @@ const DOT_CLASS: Record<RequestTone, string> = {
   muted: 'bg-base-content/40',
 };
 
-/** "A 100,000 ₫ purchase earns 5,000 points", for a valid rate. */
-function EarnExample({ bps }: { bps: number | null }) {
+/**
+ * "A 100,000 ₫ purchase earns 1,500 points, worth 15,000 ₫ off", for a valid rate: counted on whole
+ * point-values, as Core earns.
+ */
+function EarnExample({ bps, pointValueVnd }: { bps: number | null; pointValueVnd: number }) {
   if (bps === null) return null;
+  const points = pointsForPurchase(EXAMPLE_PURCHASE, bps, pointValueVnd);
   return (
     <>
-      A {fmtVnd(EXAMPLE_PURCHASE)} purchase earns{' '}
-      {fmtNumber(pointsForPurchase(EXAMPLE_PURCHASE, bps))} points.
+      A {fmtVnd(EXAMPLE_PURCHASE)} purchase earns {fmtNumber(points)} points, worth{' '}
+      {fmtVnd(points * pointValueVnd)} off.
     </>
   );
 }
@@ -116,211 +119,22 @@ function ReasonField({
  * "≈ 120,000,000 ₫ of member purchases at a 1% earn rate": what a number of points means in sales, since Owners
  * think in sales and the budget is in points (core #153). Nothing at a 0% rate or without a figure.
  */
-function SalesLine({ points, bps }: { points: number | null; bps: number | null }) {
+function SalesLine({
+  points,
+  bps,
+  pointValueVnd,
+}: {
+  points: number | null;
+  bps: number | null;
+  pointValueVnd: number;
+}) {
   if (points === null || bps === null) return null;
-  const sales = salesForPoints(points, bps);
+  const sales = salesForPoints(points, bps, pointValueVnd);
   if (sales === null) return null;
   return (
     <>
       ≈ {fmtVnd(sales)} of member purchases at a {percentFromBps(bps)} earn rate.
     </>
-  );
-}
-
-/** A points field with its unit. */
-function PointsInput({
-  value,
-  onChange,
-  placeholder,
-  autoFocus,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-  autoFocus?: boolean;
-}) {
-  return (
-    <label className="input w-full">
-      <TextInput
-        className="h-full min-w-0 grow !border-0 !bg-transparent !p-0 !shadow-none !outline-none"
-        inputMode="numeric"
-        autoFocus={autoFocus}
-        placeholder={placeholder}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-      <span className="opacity-60">points</span>
-    </label>
-  );
-}
-
-/**
- * The Owner sets up the program: earn rate, how long points last, the budget and its cap. The
- * sales they expect a month fill in a budget of about a month of points and a cap of about a year
- * (core #153); they can change both, and each shows what it means in sales.
- */
-function SetupForm() {
-  const propose = useProposeProgramChange();
-  const [percent, setPercent] = useState('');
-  const [expiry, setExpiry] = useState('365');
-  const [sales, setSales] = useState('');
-  const [budget, setBudget] = useState('');
-  const [cap, setCap] = useState('');
-  // Once the Owner types a budget or cap, the suggestion no longer overwrites it.
-  const [edited, setEdited] = useState({ budget: false, cap: false });
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState('');
-  const bps = bpsFromPercent(percent);
-  const expiryDays = wholeNumber(expiry, LIMITS.expiryDays.min, LIMITS.expiryDays.max);
-  const totalBudget = wholeNumber(budget);
-  // Left empty, Core sets the cap to the budget: then every top-up needs a higher cap first.
-  const budgetCap = cap.trim() ? wholeNumber(cap) : undefined;
-
-  /** Fills in the budget and cap the Owner hasn't typed, from the sales and the rate. */
-  const suggest = (nextSales: string, nextPercent: string) => {
-    const monthly = wholeNumber(nextSales);
-    const rate = bpsFromPercent(nextPercent);
-    const suggestion = monthly && rate ? suggestedBudgets(monthly, rate) : null;
-    if (!suggestion) return;
-    if (!edited.budget) setBudget(fmtNumber(suggestion.totalBudget));
-    if (!edited.cap) setCap(fmtNumber(suggestion.budgetCap));
-  };
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (bps === null)
-      return setError('Enter an earn rate from 0% to 100%, with at most two decimals.');
-    if (expiryDays === null)
-      return setError(
-        `Points must last from ${LIMITS.expiryDays.min} to ${fmtNumber(LIMITS.expiryDays.max)} days.`,
-      );
-    if (totalBudget === null) return setError('Enter a budget of at least 1 point.');
-    if (budgetCap === null || (budgetCap !== undefined && budgetCap < totalBudget))
-      return setError('The budget cap must be a whole number of points, at least the budget.');
-    if (reason.trim().length < 3) return setError('Add a reason so a System Admin can review it.');
-    setError('');
-    propose.mutate({
-      requestType: 'PROVISION_PROGRAM',
-      reason: reason.trim(),
-      payload: { earnBps: bps, expiryDays, totalBudget, ...(budgetCap ? { budgetCap } : {}) },
-    });
-  };
-
-  return (
-    <Card>
-      <form className="flex flex-col gap-5" onSubmit={submit}>
-        <div>
-          <h3 className="font-semibold">Set up your loyalty program</h3>
-          <p className="mt-1 text-sm opacity-65">
-            Choose how members earn points and how far the budget may grow. A System Admin reviews
-            it, then OctaP creates the program on the blockchain.
-          </p>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FormField
-            label="Earn rate"
-            hint={
-              bps === null ? 'Points members earn per purchase amount.' : <EarnExample bps={bps} />
-            }
-          >
-            <label className="input w-full">
-              <TextInput
-                className="h-full min-w-0 grow !border-0 !bg-transparent !p-0 !shadow-none !outline-none"
-                inputMode="decimal"
-                placeholder="5"
-                value={percent}
-                onChange={(event) => {
-                  setPercent(event.target.value);
-                  suggest(sales, event.target.value);
-                }}
-              />
-              <span className="opacity-60">%</span>
-            </label>
-          </FormField>
-          <FormField label="Points last" hint="Can't be changed once the program is set up.">
-            <label className="input w-full">
-              <TextInput
-                className="h-full min-w-0 grow !border-0 !bg-transparent !p-0 !shadow-none !outline-none"
-                inputMode="numeric"
-                value={expiry}
-                onChange={(event) => setExpiry(event.target.value)}
-              />
-              <span className="opacity-60">days</span>
-            </label>
-          </FormField>
-          <FormField
-            label="Expected member sales a month"
-            hint="Purchases by members only, since only they earn points. OctaP doesn't save this: it only suggests the budget and cap below, which you can change."
-          >
-            <label className="input w-full">
-              <TextInput
-                className="h-full min-w-0 grow !border-0 !bg-transparent !p-0 !shadow-none !outline-none"
-                inputMode="numeric"
-                placeholder="100,000,000"
-                value={sales}
-                onChange={(event) => {
-                  setSales(event.target.value);
-                  suggest(event.target.value, percent);
-                }}
-              />
-              <span className="opacity-60">₫</span>
-            </label>
-          </FormField>
-          <div className="hidden sm:block" />
-          <FormField
-            label="Budget"
-            hint={
-              <>
-                The most points it can issue before a top-up. About a month of points is a good
-                start: a mistake can&apos;t issue more than that, and the 80% warning comes about a
-                week before it runs out, time to top up.{' '}
-                <SalesLine points={totalBudget} bps={bps} />
-              </>
-            }
-          >
-            <PointsInput
-              placeholder="1,000,000"
-              value={budget}
-              onChange={(value) => {
-                setBudget(value);
-                setEdited((now) => ({ ...now, budget: true }));
-              }}
-            />
-          </FormField>
-          <FormField
-            label="Budget cap"
-            hint={
-              <>
-                The most the budget can ever grow to. Top-ups up to it apply without review, so
-                about a year of points means you top up on your own and come back to OctaP about
-                once a year. Empty means the budget.{' '}
-                <SalesLine points={budgetCap ?? totalBudget} bps={bps} />
-              </>
-            }
-          >
-            <PointsInput
-              placeholder={totalBudget ? fmtNumber(totalBudget) : '12,000,000'}
-              value={cap}
-              onChange={(value) => {
-                setCap(value);
-                setEdited((now) => ({ ...now, cap: true }));
-              }}
-            />
-          </FormField>
-        </div>
-        <ReasonField value={reason} onChange={setReason} />
-        {error && (
-          <p role="alert" className="text-sm text-error">
-            {error}
-          </p>
-        )}
-        <div className="flex justify-end">
-          <Button type="submit" className="btn-primary" loading={propose.isPending}>
-            Send for review
-          </Button>
-        </div>
-      </form>
-    </Card>
   );
 }
 
@@ -379,6 +193,7 @@ function ChangeDialog({
   dialog,
   slug,
   currentBps,
+  pointValueVnd,
   figures,
   remaining,
   pace,
@@ -387,6 +202,8 @@ function ChangeDialog({
   dialog: Dialog | null;
   slug: string;
   currentBps: number;
+  /** What one point is worth now, in ₫: points and sales convert through it. */
+  pointValueVnd: number;
   figures: ReturnType<typeof capFigures> | null;
   /** Points left in the budget now, from the chain. */
   remaining: number | null;
@@ -422,7 +239,7 @@ function ChangeDialog({
   > = {
     EARN_RATE: {
       title: REQUEST_TITLES.UPDATE_EARN_RATE,
-      description: `Now ${percentFromBps(currentBps)}. Applies without review once you confirm: OctaP publishes the new rate on the blockchain, and points earned after that use it.`,
+      description: `Now ${percentFromBps(currentBps)}. Applies without review once you confirm. Points earned after that use it.`,
       label: 'New earn rate',
       submit: 'Change earn rate',
     },
@@ -505,7 +322,7 @@ function ChangeDialog({
       : null;
   const hint: ReactNode = rate ? (
     <>
-      <EarnExample bps={bps} />
+      <EarnExample bps={bps} pointValueVnd={pointValueVnd} />
       {bps !== null &&
         bps !== currentBps &&
         daysAt(bps) !== null &&
@@ -524,7 +341,7 @@ function ChangeDialog({
         ? `Suggested: about a month of points at the last ${PACE_DAYS} days' pace (≈ ${fmtNumber(Math.round(pace!))} a day), added to what is left. `
         : ''}
       {figures && `Up to ${fmtNumber(figures.headroom)} points fit under the cap. `}
-      <SalesLine points={number} bps={currentBps} />
+      <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   ) : kind === 'RAISE_CAP' ? (
     <>
@@ -533,13 +350,13 @@ function ChangeDialog({
         : pace && figures
           ? `At the last ${PACE_DAYS} days' pace, the current cap already leaves about ${fmtNumber(monthsOfHeadroom(figures.headroom, pace))} months of top-ups, so a higher cap isn't needed yet. `
           : `No points were earned in the last ${PACE_DAYS} days to suggest a figure from. `}
-      <SalesLine points={number} bps={currentBps} />
+      <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   ) : (
     <>
       {figures &&
         `At least ${fmtNumber(figures.funded)} points, what the program is funded with: points already funded stay, a lower cap only limits how far you can top up on your own. `}
-      <SalesLine points={number} bps={currentBps} />
+      <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   );
 
@@ -627,7 +444,9 @@ function Terms({
   const daysLeft = budget.data
     ? daysUntilCap(budget.data.remaining, budget.data.topUpHeadroom, pace)
     : null;
-  const headroomSales = figures ? salesForPoints(figures.headroom, program.earnBps) : null;
+  const headroomSales = figures
+    ? salesForPoints(figures.headroom, program.earnBps, program.pointValueVnd)
+    : null;
   const rateOpen = open('UPDATE_EARN_RATE');
   const topUpOpen = open('BUDGET_TOP_UP');
   // A higher cap waiting for review blocks another cap change of either kind (409 on Core).
@@ -639,19 +458,31 @@ function Terms({
       {settingUp && (
         <p role="status" className="alert alert-info alert-soft mb-4 text-sm">
           <Loader size="sm" label="Setting up" className="text-info" />
-          OctaP is setting the program up on the blockchain. Members can earn once it&apos;s ready.
+          Setting the program up. Members can earn once it&apos;s ready.
         </p>
       )}
       <dl className="grid gap-5 sm:grid-cols-2">
         <Term
           label="Earn rate"
           value={percentFromBps(program.earnBps)}
-          hint={<EarnExample bps={program.earnBps} />}
+          hint={<EarnExample bps={program.earnBps} pointValueVnd={program.pointValueVnd} />}
+        />
+        <Term
+          label="1 point is worth"
+          value={fmtVnd(program.pointValueVnd)}
+          hint="Off a later purchase."
         />
         <Term
           label="Points last"
-          value={`${fmtNumber(program.expiryDays)} days`}
-          hint="Set when the program was created."
+          // Both null: points never expire. Days only for a program set up before months.
+          value={
+            program.expiryMonths !== null
+              ? `${program.expiryMonths} months`
+              : program.expiryDays !== null
+                ? `${fmtNumber(program.expiryDays)} days`
+                : 'Never expire'
+          }
+          hint="Points already earned keep the expiry they were earned with."
         />
         <Term
           label="Starting budget"
@@ -688,8 +519,7 @@ function Terms({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box bg-base-200 px-3 py-2 text-xs">
           <p className="flex items-center gap-2">
             <Scales size={16} className="shrink-0" aria-hidden />
-            The earn rate and how long points last are published on a public ledger, and the budget
-            lives there.
+            The earn rate, how long points last and the budget are verified.
           </p>
           <div className="flex gap-1">
             <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'program' })}>
@@ -746,6 +576,7 @@ function Terms({
         dialog={dialog}
         slug={slug}
         currentBps={program.earnBps}
+        pointValueVnd={program.pointValueVnd}
         figures={figures}
         remaining={budget.data?.remaining ?? null}
         pace={pace}
@@ -797,7 +628,10 @@ function RequestHistory({
               {state.detail && <p className="text-xs opacity-70">{state.detail}</p>}
               <p className="text-xs opacity-55">
                 Sent {fmtDate(request.createdAt)}
-                {request.requestReason && `: "${request.requestReason}"`}
+                {/* A set-up's reason is the summary the console wrote: the line above says it. */}
+                {request.requestReason &&
+                  type !== 'PROVISION_PROGRAM' &&
+                  `: "${request.requestReason}"`}
               </p>
               {request.reviewReason &&
                 (appliedWithoutReview(request) ? (
@@ -855,6 +689,9 @@ export function ProgramSettings({
   if (!requests.data) return <Loader label="Loading the program" block />;
 
   const setupOpen = open('PROVISION_PROGRAM');
+  // The latest set-up, when OctaP rejected it: the wizard starts from it, with the reason on top.
+  const lastSetup = requests.data.find((request) => request.requestType === 'PROVISION_PROGRAM');
+  const rejected = lastSetup?.status === 'REJECTED' ? lastSetup : undefined;
   return (
     <div className="flex flex-col gap-4">
       {program ? (
@@ -870,7 +707,7 @@ export function ProgramSettings({
           />
         </Card>
       ) : owner ? (
-        <SetupForm />
+        <ProgramSetupWizard key={rejected?.id ?? 'new'} rejected={rejected} />
       ) : (
         <Card>
           <EmptyState

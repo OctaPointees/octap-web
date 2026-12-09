@@ -8,12 +8,17 @@ import {
   actionTone,
   actorLabel,
   changeLines,
+  TARGET_TYPE_LABELS,
   targetName,
 } from '@octap/shared/audit-log';
 import { apiCallSearch } from '@octap/shared/request-log';
 import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
+import { EntityLink } from '@/components/shared/EntityLink';
 import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
+import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
+import { useRewards } from '@/app/rewards/hooks/useRewards';
+import { useMemberNames } from '@/app/transactions/hooks/useTransactions';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
 import { useTeam } from '@/app/team/hooks/useTeam';
@@ -33,6 +38,51 @@ function ApiCallLink({ entry }: { entry: AuditLogEntry }) {
     <Link className="btn btn-ghost btn-xs" to={`${organizationPath(slug, 'request-log')}${search}`}>
       View API call
     </Link>
+  );
+}
+
+/** The item's name when the console knows it: a member, a voucher, a campaign or an API key. */
+function useItemName({ type, id }: AuditLogEntry['target']): string | null | undefined {
+  const members = useMemberNames(type === 'member' && id ? [id] : []);
+  const vouchers = useRewards();
+  const campaigns = useCampaigns(true, type === 'campaign');
+  const keys = useApiKeys();
+  if (!id) return undefined;
+  switch (type) {
+    case 'member':
+      return members.get(id);
+    case 'voucher':
+      return vouchers.data?.find((voucher) => voucher.id === id)?.title;
+    case 'campaign':
+      return campaigns.data?.find((campaign) => campaign.id === id)?.name;
+    case 'api_key':
+      return keys.data?.find((key) => key.id === id)?.name;
+    default:
+      return undefined;
+  }
+}
+
+/** What the action was done to: its name where known, opening it where the console can. */
+function AuditItem({ target }: { target: AuditLogEntry['target'] }) {
+  const name = useItemName(target);
+  const label = TARGET_TYPE_LABELS[target.type] ?? target.type;
+  // The organization is the one this log belongs to: its ID says nothing more.
+  if (target.type === 'organization')
+    return (
+      <EntityLink entity={target} className="block truncate text-xs">
+        Organization settings
+      </EntityLink>
+    );
+  return (
+    <EntityLink entity={target} className="block truncate text-xs">
+      {name ? (
+        <>
+          <span className="opacity-60">{label}</span> {name}
+        </>
+      ) : (
+        <span className="font-mono">{targetName(target)}</span>
+      )}
+    </EntityLink>
   );
 }
 
@@ -65,7 +115,7 @@ const columns = [
     id: 'item',
     header: 'Item',
     size: 200,
-    cell: ({ getValue }) => <span className="truncate font-mono text-xs">{getValue()}</span>,
+    cell: ({ row }) => <AuditItem target={row.original.target} />,
   }),
   column.accessor('changes', {
     header: 'Changed',
@@ -183,9 +233,13 @@ export function ActionHistory({
   const history = useActionHistory(filters);
   const rows = history.data?.pages.flatMap((page) => page.items);
   const filtered = Object.values(filters).some(Boolean);
-  const item = filters.targetType
-    ? targetName({ type: filters.targetType, id: filters.targetId || null })
-    : null;
+  // The item's name where the console knows it, like the rows: an ID says little to the Owner.
+  const itemName = useItemName({ type: filters.targetType, id: filters.targetId || null });
+  const item = !filters.targetType
+    ? null
+    : itemName
+      ? `${TARGET_TYPE_LABELS[filters.targetType] ?? filters.targetType} “${itemName}”`
+      : targetName({ type: filters.targetType, id: filters.targetId || null });
 
   return (
     <div className="flex flex-col gap-4">

@@ -7,6 +7,7 @@ An npm-workspaces monorepo using React, TypeScript, Vite and Tailwind CSS v4.
 | Landing page                   | `apps/landing`         | http://localhost:3000   | Marketing site                                                  |
 | Business / Developer dashboard | `apps/business`        | http://localhost:4000   | Google login and Core organization/access workflows             |
 | System Admin dashboard         | `apps/admin`           | http://localhost:5000   | Google login and Core organization request review               |
+| Member app (customers)         | `apps/member`          | http://localhost:5300   | Public receipts (`/r/:serial`, `/r/t/:token`), no sign-in       |
 | Shared modules                 | `packages/shared`      | ?                       | Theme, utilities, portal authentication and reusable components |
 
 The business and admin apps reuse their existing dashboard layouts. Their default mode
@@ -70,7 +71,6 @@ run business elsewhere. Explicit CLI port overrides take precedence.
 | `CORE_API_URL`             | business/admin | Development proxy target, default `http://127.0.0.1:3000`               |
 | `VITE_CORE_API_URL`        | business/admin | Optional direct API origin; otherwise use the proxy                     |
 | `VITE_ENABLE_DEMO_AUTH`    | business/admin | Exact value `true` shows sample data on a few pages; no demo sign-in    |
-| `VITE_ADMIN_PORTAL_URL`    | business       | System Admin application URL                                            |
 | `VITE_BUSINESS_PORTAL_URL` | admin          | Business application URL; link appears only for tenant members          |
 
 Keep Google client secrets, merchant credentials and Core encryption keys out of Vite

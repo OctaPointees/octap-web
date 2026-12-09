@@ -1,0 +1,56 @@
+/**
+ * What the dashboards read from the request log and the budget, kept free of imports so
+ * `node --test` can check it.
+ */
+
+/** Core's route template for an earn, as the request log groups calls. */
+export const EARN_ROUTE = '/v1/credits/earn';
+
+interface RouteStats {
+  method: string;
+  route: string;
+  succeeded: number;
+}
+
+interface CallStats {
+  clientErrors: number;
+  serverErrors: number;
+}
+
+/**
+ * The "first API call" step: done once the server has earned points through OctaP, not when any key
+ * made any call (a balance read or a refused earn proves nothing about the integration). The request
+ * log keeps 30 days, which is the window this looks at.
+ */
+export function firstEarnState(summary: { byRoute: RouteStats[] } | undefined) {
+  if (!summary) return 'unknown' as const;
+  const earned = summary.byRoute.some(
+    (row) => row.method === 'POST' && row.route === EARN_ROUTE && row.succeeded > 0,
+  );
+  return earned ? ('done' as const) : ('todo' as const);
+}
+
+/** Calls OctaP refused or failed on, or null before the request log answers. */
+export const failedCalls = (totals: CallStats | undefined) =>
+  totals ? totals.clientErrors + totals.serverErrors : null;
+
+/**
+ * What the Owner can do about the budget. A top-up within the cap applies at once, with no review;
+ * only raising the cap goes to OctaP.
+ */
+export const budgetAction = (topUpHeadroom: number) =>
+  topUpHeadroom > 0
+    ? { label: 'Top up budget', reviewed: false }
+    : { label: 'Raise the cap (reviewed by OctaP)', reviewed: true };
+
+/** The budget warning's advice, by how urgent it is and whether a top-up still fits. */
+export function budgetAdvice(critical: boolean, topUpHeadroom: number) {
+  const state = critical
+    ? 'Some points may soon be refused.'
+    : 'Part of the budget is running low.';
+  const next =
+    topUpHeadroom > 0
+      ? 'An Owner can top it up in Settings, up to the cap.'
+      : 'The cap is reached: an Owner can ask to raise it, and OctaP reviews it.';
+  return `${state} ${next}`;
+}

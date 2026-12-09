@@ -1,0 +1,354 @@
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router';
+import { Gift, MagnifyingGlass, Receipt, ShieldCheck, Ticket } from 'phosphor-react';
+import type { VoucherCopyDto } from '@octap/internal-sdk';
+import { explorerUrl, useEvidenceLink, useLedgerNetwork } from '@octap/shared/evidence';
+import { Button, createColumnHelper, Table, useRowFlash } from '@octap/shared/components';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { memberPath } from '@/app/organization/utils';
+import { EmptyState, ErrorState } from '@/components/shared/Display';
+import { Loader } from '@/components/shared/Loader';
+import { cn } from '@/utils/cn';
+import { fmtDate, fmtNumber } from '@/utils/format';
+import {
+  changedCopies,
+  chainMarks,
+  COPY_FILTER_LABELS,
+  COPY_STATUSES,
+  copyStatusLabel,
+  countOf,
+  issuedViaLabel,
+  totalCopies,
+  type CopyStatus,
+} from '../domain/copies';
+import type { Reward } from '../domain/draft';
+import { giveBlockedReason } from '../domain/give';
+import { useVoucherCopies } from '../hooks/useVoucherCopies';
+import { GiveDialog } from './GiveDialog';
+
+const column = createColumnHelper<VoucherCopyDto>();
+
+const STATUS_TONE: Record<CopyStatus, string> = {
+  RESERVED: 'badge-warning',
+  AVAILABLE: 'badge-success',
+  REDEEMED: 'badge-info',
+  EXPIRED: 'badge-ghost',
+  CANCELLED: 'badge-error',
+};
+
+/**
+ * Every copy members hold of this voucher: who has it, how they got it, whether they used it and on
+ * which order, and the ledger records of both steps. A copy that changes while it is on screen (live
+ * updates) is tinted for a moment.
+ */
+export function VoucherCopies({ reward }: { reward: Reward }) {
+  const { slug, owner } = useOrganization();
+  const [giving, setGiving] = useState(false);
+  const blocked = giveBlockedReason(reward);
+  const network = useLedgerNetwork();
+  const evidence = useEvidenceLink();
+  const [status, setStatus] = useState<CopyStatus | null>(null);
+  const [search, setSearch] = useState('');
+  const serial = useDeferredValue(search);
+  const copies = useVoucherCopies(reward.id, { statuses: status ? [status] : [], serial });
+  const rows = useMemo(() => copies.data?.pages.flatMap((page) => page.items) ?? [], [copies.data]);
+  const { flashRow, isFlashing } = useRowFlash();
+
+  // After a refresh with the same filters, point at the copy that just changed.
+  const shown = useRef<{ key: string; rows: VoucherCopyDto[] }>(undefined);
+  const key = `${status ?? ''}|${serial}`;
+  useEffect(() => {
+    if (!copies.data || copies.isPlaceholderData) return;
+    const before = shown.current?.key === key ? shown.current.rows : undefined;
+    const [changed] = changedCopies(before, rows);
+    shown.current = { key, rows };
+    if (changed) flashRow(changed);
+  }, [copies.data, copies.isPlaceholderData, rows, key, flashRow]);
+
+  const counts = reward.copyCounts;
+  const columns = useMemo(
+    () => [
+      column.accessor('serialCode', {
+        header: 'Serial',
+        size: 170,
+        cell: ({ getValue }) => <span className="font-mono text-xs break-all">{getValue()}</span>,
+      }),
+      column.accessor((copy) => copy.member.displayName ?? copy.member.externalMemberId ?? '', {
+        id: 'member',
+        header: 'Member',
+        size: 180,
+        cell: ({ row }) => {
+          const { member } = row.original;
+          return (
+            <Link
+              to={memberPath(slug, member.id)}
+              className="flex min-w-0 flex-col hover:underline"
+            >
+              <span className="truncate font-medium">{member.displayName ?? 'Unnamed member'}</span>
+              {member.externalMemberId && (
+                <span className="truncate font-mono text-xs opacity-60">
+                  {member.externalMemberId}
+                </span>
+              )}
+            </Link>
+          );
+        },
+      }),
+      column.accessor('claimedAt', {
+        header: 'Got it',
+        size: 130,
+        cell: ({ row }) => (
+          <span className="flex min-w-0 flex-col">
+            <span className="tabular-nums">{fmtDate(row.original.claimedAt)}</span>
+            <span className="text-xs opacity-60">
+              {issuedViaLabel(row.original.issuedVia)}
+              {row.original.pointsPaid > 0 && ` · ${fmtNumber(row.original.pointsPaid)} pts`}
+            </span>
+            {/* Why the business gave it: kept by OctaP, never on the ledger. */}
+            {row.original.reason && (
+              <span className="truncate text-xs italic opacity-60" title={row.original.reason}>
+                “{row.original.reason}”
+              </span>
+            )}
+          </span>
+        ),
+      }),
+      column.accessor('status', {
+        header: 'Status',
+        size: 140,
+        cell: ({ row }) => (
+          <span className={cn('badge badge-soft badge-sm', STATUS_TONE[row.original.status])}>
+            {copyStatusLabel(row.original.status, row.original.issuedVia)}
+          </span>
+        ),
+      }),
+      column.accessor((copy) => copy.expiresAt ?? '', {
+        id: 'useBy',
+        header: 'Use by',
+        size: 110,
+        cell: ({ getValue }) =>
+          getValue() ? (
+            <span className="tabular-nums">{fmtDate(getValue())}</span>
+          ) : (
+            <span className="opacity-50">No date</span>
+          ),
+      }),
+      column.accessor((copy) => copy.redeemedAt ?? '', {
+        id: 'used',
+        header: 'Used',
+        size: 140,
+        cell: ({ row }) =>
+          row.original.redeemedAt ? (
+            <span className="flex flex-col">
+              <span className="tabular-nums">{fmtDate(row.original.redeemedAt)}</span>
+              {row.original.orderReference && (
+                <span className="truncate font-mono text-xs opacity-60">
+                  {row.original.orderReference}
+                </span>
+              )}
+            </span>
+          ) : (
+            <span className="opacity-50">Not yet</span>
+          ),
+      }),
+      column.display({
+        id: 'chain',
+        header: 'Verified',
+        size: 150,
+        enableSorting: false,
+        cell: ({ row }) => {
+          const marks = chainMarks(row.original);
+          return (
+            <span className="flex flex-wrap gap-1">
+              {marks.claimed === 'pending' ? (
+                <span className="badge badge-ghost badge-sm gap-1 opacity-70">
+                  <span className="loading loading-spinner size-2.5" aria-hidden /> Verifying…
+                </span>
+              ) : (
+                marks.claimed && (
+                  <ChainLink
+                    href={explorerUrl(network, {
+                      label: 'Claimed',
+                      kind: 'transaction',
+                      id: marks.claimed,
+                    })}
+                    label="Claimed"
+                    title="Verified: the member received this voucher"
+                  />
+                )
+              )}
+              {marks.used && (
+                <ChainLink
+                  href={explorerUrl(network, {
+                    label: 'Used',
+                    kind: 'transaction',
+                    id: marks.used,
+                  })}
+                  label="Used"
+                  title="Verified: the member used this voucher"
+                />
+              )}
+            </span>
+          );
+        },
+      }),
+      column.display({
+        id: 'receipt',
+        size: 50,
+        enableSorting: false,
+        cell: ({ row }) => (
+          <Button
+            className="btn-ghost btn-xs btn-square"
+            aria-label={`Evidence for ${row.original.serialCode}`}
+            title="Show the evidence"
+            onClick={() =>
+              evidence.open({
+                kind: 'memberVoucher',
+                memberId: row.original.member.id,
+                voucherOwnershipId: row.original.id,
+              })
+            }
+          >
+            <Receipt size={16} />
+          </Button>
+        ),
+      }),
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [slug, network],
+  );
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div role="radiogroup" aria-label="Status" className="flex flex-wrap gap-1.5">
+          <FilterChip
+            label="All"
+            count={counts ? totalCopies(counts) : undefined}
+            active={status === null}
+            onClick={() => setStatus(null)}
+          />
+          {COPY_STATUSES.map((value) => (
+            <FilterChip
+              key={value}
+              label={COPY_FILTER_LABELS[value]}
+              count={countOf(counts, value)}
+              active={status === value}
+              onClick={() => setStatus(value)}
+            />
+          ))}
+        </div>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <label className="input input-sm w-full sm:w-64">
+            <MagnifyingGlass size={14} className="opacity-50" aria-hidden />
+            <input
+              type="search"
+              placeholder="Serial starts with…"
+              aria-label="Search by serial"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+          {/* Core lets only the Owner give a voucher from the console. */}
+          {owner && (
+            <span title={blocked ?? undefined}>
+              <Button
+                className="btn-primary btn-sm"
+                disabled={!!blocked}
+                onClick={() => setGiving(true)}
+              >
+                <Gift size={16} className="mr-1.5" /> Give to a member
+              </Button>
+            </span>
+          )}
+        </div>
+      </div>
+      {owner && blocked && <p className="-mt-1 text-right text-xs opacity-60">{blocked}</p>}
+      {owner && <GiveDialog reward={reward} open={giving} onClose={() => setGiving(false)} />}
+
+      {copies.error ? (
+        <ErrorState error={copies.error} onRetry={() => void copies.refetch()} />
+      ) : !copies.data ? (
+        <Loader variant="loading2" size="lg" label="Loading copies" block className="min-h-48" />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          icon={Ticket}
+          title={status || serial ? 'No copies match' : 'No copies yet'}
+          description={
+            status || serial
+              ? 'Change the status or the serial search.'
+              : 'Copies appear here as members claim it, or as you give it to them.'
+          }
+        />
+      ) : (
+        <>
+          <Table
+            className={cn(copies.isPlaceholderData && 'opacity-60')}
+            data={rows}
+            columns={columns}
+            highlightRow={(copy) => isFlashing(copy.id)}
+          />
+          {copies.hasNextPage && (
+            <Button
+              className="btn-ghost btn-sm self-center"
+              loading={copies.isFetchingNextPage}
+              onClick={() => void copies.fetchNextPage()}
+            >
+              Show more
+            </Button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function FilterChip({
+  label,
+  count,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number | undefined;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={active}
+      onClick={onClick}
+      className={cn('btn btn-sm gap-1.5', active ? 'btn-primary btn-soft' : 'btn-ghost')}
+    >
+      {label}
+      {count !== undefined && <span className="tabular-nums opacity-70">{fmtNumber(count)}</span>}
+    </button>
+  );
+}
+
+/** A verified mark that opens the transaction on the Sui explorer, or plain text without one. */
+function ChainLink({ href, label, title }: { href: string | null; label: string; title: string }) {
+  const content = (
+    <>
+      <ShieldCheck size={12} weight="bold" aria-hidden /> {label}
+    </>
+  );
+  const className = 'badge badge-soft badge-success badge-sm gap-1 whitespace-nowrap';
+  return href ? (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      title={title}
+      className={cn(className, 'hover:brightness-95')}
+    >
+      {content}
+    </a>
+  ) : (
+    <span title={title} className={className}>
+      {content}
+    </span>
+  );
+}

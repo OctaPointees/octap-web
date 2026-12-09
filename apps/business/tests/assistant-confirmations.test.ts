@@ -346,7 +346,7 @@ describe('what a confirmation card shows (OCT-422)', () => {
     ]);
   });
 
-  it('follows an activation until its terms are on-chain, and hides what only Core needs (OCT-422)', () => {
+  it('follows an activation until it is live, and hides what only Core needs (OCT-422)', () => {
     const voucher = `/v1/console/organizations/${ORG}/vouchers/v-5`;
     const activate = {
       ...TAY,

@@ -12,6 +12,7 @@ import {
   detailOf,
   groupByDay,
   liveEffectOf,
+  OPEN_ITEM_ACTIONS,
   openItemTitle,
   shortAgo,
   titleOf,
@@ -60,7 +61,7 @@ describe('detailOf', () => {
       [
         'license.payment_needs_attention',
         { reason: 'UNDERPAID', expectedVnd: 500000, receivedVnd: 200000 },
-        'Received 200,000 VND of 500,000 VND.',
+        'Received 200.000 ₫ of 500.000 ₫.',
       ],
       [
         'organization.change_request.decided',
@@ -181,7 +182,7 @@ describe('titleOf', () => {
       [
         'license.payment_needs_attention',
         { paymentCode: 'OCT123', reason: 'UNDERPAID', expectedVnd: 500000, receivedVnd: 200000 },
-        'Transfer for OCT123 is 300,000 VND short',
+        'Transfer for OCT123 is 300.000 ₫ short',
       ],
       [
         'license.payment_needs_attention',
@@ -356,7 +357,7 @@ describe('openItemTitle', () => {
         receivedVnd: 400_000,
         orderExpiresAt: '2026-12-08T10:00:00Z',
       }),
-      'Transfer for OCT9 is 600,000 VND short',
+      'Transfer for OCT9 is 600.000 ₫ short',
     );
     assert.equal(
       openItemTitle({ ...base, kind: 'changeRequest', requestType: 'PROVISION_PROGRAM' }),
@@ -372,7 +373,23 @@ describe('openItemTitle', () => {
         amountVnd: 250_000,
         owedRefundVnd: 0,
       }),
-      'Transfer of 250,000 VND matches no order: NO_CODE',
+      'Transfer of 250.000 ₫ matches no order: NO_CODE',
     );
+  });
+
+  it("names a Business Developer's draft campaign waiting for the Owner, and the button to review it", () => {
+    assert.equal(
+      openItemTitle({
+        id: 'c1',
+        organizationId: 'org',
+        createdAt: '2026-12-01T10:00:00Z',
+        kind: 'campaignApproval',
+        campaignName: 'Tết double points',
+        startsAt: '2026-12-20T00:00:00Z',
+        endsAt: '2027-01-05T00:00:00Z',
+      }),
+      '"Tết double points" is waiting for you to activate it',
+    );
+    assert.equal(OPEN_ITEM_ACTIONS.campaignApproval, 'Review campaign');
   });
 });

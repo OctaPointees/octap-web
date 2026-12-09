@@ -1,23 +1,14 @@
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query';
-import type {
-  ConsoleLedgerTransactionsResponse,
-  LoyaltyTxStatus,
-  LoyaltyTxType,
-} from '@octap/internal-sdk';
+import type { ConsoleLedgerTransactionsResponse } from '@octap/internal-sdk';
 import { unwrap, useAuth } from '@octap/shared/authentication';
-import { rangeBounds, type TransactionRange } from '../domain/transactions';
+import { transactionQuery, type TransactionFilters } from '../domain/transactions';
 import { memberKeys } from '@/app/members/hooks/useMembers';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { maskPhone } from '@octap/shared/utils';
 
 export type Transaction = ConsoleLedgerTransactionsResponse['items'][number];
 
-/** What Core filters the list by. An empty value means any. */
-export interface TransactionFilters {
-  type: LoyaltyTxType | '';
-  status: LoyaltyTxStatus | '';
-  range: TransactionRange;
-}
+export type { TransactionFilters };
 
 export const PAGE_SIZE = 25;
 
@@ -29,25 +20,28 @@ export const transactionKeys = {
 };
 
 /**
- * One page of the organization's transactions, newest first, across every member. The previous
- * page stays on screen while the next one loads. Owners and Developers can read it.
+ * One page of the organization's transactions, newest first, across every member: the live
+ * history, or the sandbox one (`filters.sandbox`), which Core keeps apart. The previous page stays
+ * on screen while the next one loads. Owners and Developers can read both.
  */
 export function useTransactions(filters: TransactionFilters, cursor: string) {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   return useQuery({
     queryKey: transactionKeys.list(organizationId, filters, cursor),
-    queryFn: () =>
-      unwrap(
-        api.console.transactionsLedger({
-          organizationId,
-          limit: String(PAGE_SIZE),
-          cursor: cursor || undefined,
-          type: filters.type || undefined,
-          status: filters.status || undefined,
-          ...rangeBounds(filters.range),
-        }),
-      ),
+    queryFn: () => {
+      const query = {
+        organizationId,
+        limit: String(PAGE_SIZE),
+        cursor: cursor || undefined,
+        ...transactionQuery(filters),
+      };
+      return unwrap(
+        filters.sandbox
+          ? api.console.transactionsSandbox(query)
+          : api.console.transactionsLedger(query),
+      );
+    },
     placeholderData: keepPreviousData,
   });
 }

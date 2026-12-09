@@ -27,8 +27,8 @@ export function AuditExplainer() {
     <div role="note" className="alert alert-info alert-soft items-start text-sm">
       <ShieldCheck size={22} weight="duotone" aria-hidden />
       <p>
-        Every day OctaP seals your records on a public ledger. If anything changes afterwards, a
-        check shows it. Give the file to your auditor; they can check it without trusting OctaP.
+        Every day OctaP seals your records. If anything changes afterwards, a check shows it. Give
+        the file to your auditor: they can check it without trusting OctaP.
       </p>
       <button
         type="button"

@@ -15,6 +15,7 @@ import { useTransfers, useUnmatchedCount, type TransferFilter } from '../hooks';
 import { BillingLayout, ControlGroup, FilterButton, PageTitle } from '../components/Bits';
 import { TableCard, Right } from '@/components/shared/TableCard';
 import { TransferActionDialogs, type TransferAction } from './TransferActions';
+import { useOrganizations } from '../../observability/hooks';
 import { openRow } from '../components/rows';
 
 const FILTERS: Array<{ value: TransferFilter; label: string }> = [
@@ -26,6 +27,19 @@ const FILTERS: Array<{ value: TransferFilter; label: string }> = [
 ];
 
 const column = createColumnHelper<PaymentTransferDto>();
+
+/** An organization by name, once the list of organizations has loaded; its ID's start until then. */
+function OrganizationName({ id }: { id: string }) {
+  const organizations = useOrganizations();
+  const name = organizations.data?.find((organization) => organization.id === id)?.name;
+  return name ? (
+    <span className="block truncate" title={name}>
+      {name}
+    </span>
+  ) : (
+    <span className="font-mono text-xs">{id.slice(0, 8)}</span>
+  );
+}
 
 /**
  * Bank transfers SePay reported (OCT-330). Unmatched ones wait here for a System Admin: a wrong
@@ -55,12 +69,12 @@ export function TransfersPage() {
     return [
       column.accessor('transactionAt', {
         header: 'Received',
-        size: 140,
+        size: 120,
         cell: ({ getValue }) => <span className="text-sm">{fmtMoment(getValue())}</span>,
       }),
       column.accessor('amountVnd', {
         header: () => <Right>Amount</Right>,
-        size: 140,
+        size: 120,
         cell: ({ row, getValue }) => (
           <Right
             className={cn('font-semibold', row.original.transferType === 'out' && 'opacity-60')}
@@ -72,7 +86,7 @@ export function TransfersPage() {
       }),
       column.accessor('content', {
         header: 'Transfer content',
-        size: 300,
+        size: 220,
         cell: ({ row, getValue }) => (
           <span className="block min-w-0">
             <span className="inline-block max-w-full truncate rounded-field bg-base-200 px-2 py-1 align-middle font-mono text-sm">
@@ -86,7 +100,7 @@ export function TransfersPage() {
       }),
       column.accessor('status', {
         header: 'Status',
-        size: 150,
+        size: 140,
         cell: ({ row, getValue }) => (
           <span className="block">
             <span
@@ -108,10 +122,10 @@ export function TransfersPage() {
       column.accessor((t) => t.organizationId ?? '', {
         id: 'organization',
         header: 'Organization',
-        size: 130,
+        size: 150,
         cell: ({ getValue }) =>
           getValue() ? (
-            <span className="font-mono text-xs">{getValue().slice(0, 8)}</span>
+            <OrganizationName id={getValue()} />
           ) : (
             <span className="opacity-60">Unknown</span>
           ),
@@ -119,7 +133,8 @@ export function TransfersPage() {
       column.display({
         id: 'actions',
         header: () => <Right>Actions</Right>,
-        size: 260,
+        // Wide enough for Match order, Refund and Ignore side by side.
+        size: 290,
         cell: ({ row }) => {
           const transfer = row.original;
           const unmatched = transfer.status === 'UNMATCHED';

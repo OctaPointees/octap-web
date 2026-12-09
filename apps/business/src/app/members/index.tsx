@@ -8,15 +8,20 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
 import { fmtDate } from '@/utils/format';
 import { MemberPanel } from './components/MemberPanel';
+import { NoMembers } from './components/NoMembers';
 import { initials } from './components/initials';
 import { PAGE_SIZE, useMemberList, type MemberFilters, type MemberRow } from './hooks/useMembers';
 import { Loader } from '@/components/shared/Loader';
 import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { maskPhone } from '@octap/shared/utils';
+import { useUrlFilters } from '@/utils/useUrlFilters';
 
 const column = createColumnHelper<MemberRow>();
 
 const noFilters: MemberFilters = { q: '', externalMemberId: '', levelId: '' };
+
+/** The `?` parameters the search keeps its filters in, so a level or a search can be linked. */
+const MEMBER_PARAMS = ['q', 'external', 'level'] as const;
 
 /** Remembered per browser; storage can be unavailable, so then it only stays closed this visit. */
 const teamNoteKey = 'octap.business.membersTeamNoteDismissed';
@@ -66,14 +71,27 @@ function TeamPageNote() {
 }
 
 /**
- * The organization's loyalty members. Search and external ID go to Core, which pages the list;
- * the table sorts and filters the page on screen. Opening a member shows their balance and
- * activity in a side panel.
+ * The organization's loyalty members. Search, external ID and level go to Core, which pages the
+ * list; they live in the URL (`?q=`, `?external=`, `?level=`). The table sorts and filters the page
+ * on screen. Opening a member shows their balance and activity in a side panel.
  */
 export default function MembersPage() {
-  const [filters, setFilters] = useState<MemberFilters>(noFilters);
-  const [draft, setDraft] = useState<MemberFilters>(noFilters);
-  const [cursors, setCursors] = useState<string[]>(['']);
+  const url = useUrlFilters(MEMBER_PARAMS);
+  const filters: MemberFilters = {
+    q: url.values.q,
+    externalMemberId: url.values.external,
+    levelId: url.values.level,
+  };
+  // The search box follows the URL when a link changes it; typing only changes the draft.
+  const filterKey = JSON.stringify(filters);
+  const [draftState, setDraftState] = useState({ key: filterKey, draft: filters });
+  const draft = draftState.key === filterKey ? draftState.draft : filters;
+  const setDraft = (next: MemberFilters) => setDraftState({ key: filterKey, draft: next });
+  // Pages belong to one search: a new one starts again at the first page.
+  const [paging, setPaging] = useState({ key: filterKey, cursors: [''] });
+  const cursors = paging.key === filterKey ? paging.cursors : [''];
+  const setCursors = (change: (stack: string[]) => string[]) =>
+    setPaging({ key: filterKey, cursors: change(cursors) });
   // The panel keeps the last member while it slides away; `panelOpen` alone closes it.
   const [selected, setSelected] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
@@ -90,6 +108,8 @@ export default function MembersPage() {
     setOpenedId(openId);
     setOpen(openId);
   }
+  // Gone from the URL (closed, or another link): the same member can be opened again.
+  if (!openId && openedId) setOpenedId(null);
   const closePanel = () => {
     setPanelOpen(false);
     if (openId)
@@ -120,7 +140,7 @@ export default function MembersPage() {
         (row) => row.displayName ?? row.email ?? maskPhone(row.phoneNumber) ?? row.id,
         {
           id: 'customer',
-          header: 'Customer',
+          header: 'Member',
           size: 320,
           cell: ({ row }) => {
             const member = row.original;
@@ -196,19 +216,14 @@ export default function MembersPage() {
 
   const search = (next: MemberFilters) => {
     setTrigger('search');
-    setFilters({
-      ...next,
-      q: next.q.trim(),
-      externalMemberId: next.externalMemberId.trim(),
-    });
-    setCursors(['']);
+    url.set({ q: next.q, external: next.externalMemberId, level: next.levelId });
   };
 
   return (
     <>
       <PageHeader
         title="Members"
-        description="Customers enrolled in this organization's loyalty program"
+        description="Members enrolled in this organization's loyalty program"
         actions={<ExportButton dataset="members" />}
       />
       <TeamPageNote />
@@ -284,6 +299,8 @@ export default function MembersPage() {
           showLabel
           label="Fetching members latest info"
         />
+      ) : !rows.length && !filtered && cursors.length === 1 ? (
+        <NoMembers />
       ) : (
         <div className="animate-reveal">
           <Table
