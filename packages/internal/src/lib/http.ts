@@ -13,6 +13,12 @@ export interface RequestConfig {
   headers?: Record<string, string>;
   /** JSON request body. */
   data?: unknown;
+  /**
+   * A public route that never asks who is calling, such as `/health`: sent with no token, no
+   * cookie and no console header. Core answers an origin outside `CONSOLE_ORIGINS` with `*` and no
+   * credentials, and the browser refuses a credentialed request that gets that answer.
+   */
+  anonymous?: boolean;
 }
 
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -35,7 +41,8 @@ export class HttpClient {
 
   /** Sends a request and converts success or failure to the common result shape. */
   async request<T>(config: RequestConfig): Promise<OctapResponse<T>> {
-    const token = this.getAccessToken();
+    const anonymous = config.anonymous === true;
+    const token = anonymous ? null : this.getAccessToken();
     let response: Response;
     try {
       response = await fetch(this.buildUrl(config), {
@@ -44,15 +51,17 @@ export class HttpClient {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         // With a token, the bearer header proves who is signed in. Without one, the console session
         // cookie Core set at sign-in does (OCT-432): sent to Core's origin with the console header,
-        // which Core requires of every cookie request.
-        credentials: token !== null ? 'same-origin' : 'include',
+        // which Core requires of every cookie request. A public route gets neither.
+        credentials: anonymous ? 'omit' : token !== null ? 'same-origin' : 'include',
         headers: {
           Accept: 'application/json',
           ...(config.data !== undefined ? { 'Content-Type': 'application/json' } : {}),
           ...config.headers,
-          ...(token !== null
-            ? { Authorization: `Bearer ${token}` }
-            : { [CONSOLE_REQUEST_HEADER]: '1' }),
+          ...(anonymous
+            ? {}
+            : token !== null
+              ? { Authorization: `Bearer ${token}` }
+              : { [CONSOLE_REQUEST_HEADER]: '1' }),
         },
         ...(config.data !== undefined ? { body: JSON.stringify(config.data) } : {}),
       });

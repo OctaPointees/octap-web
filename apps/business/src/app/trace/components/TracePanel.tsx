@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowSquareOut, CheckCircle, Path } from 'phosphor-react';
 import { Link } from 'react-router';
 import { Button, SidePanel } from '@octap/shared/components';
-import { explorerUrl, useLedgerNetwork } from '@octap/shared/evidence';
+import { EvidenceStateBadge, explorerUrl, useLedgerNetwork } from '@octap/shared/evidence';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import {
   memberPath,
@@ -13,11 +13,12 @@ import {
   webhooksPath,
 } from '@/app/organization/utils';
 import { COPY_FILTER_LABELS } from '@/app/rewards/domain/copies';
-import { TX_STATUS_LABEL } from '@/app/transactions/domain/transactions';
 import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
+  recordState,
   traceView,
+  writeTitle,
   type StepState,
   type Trace,
   type TraceLedgerRecord,
@@ -34,29 +35,27 @@ const STATE_CLASS: Record<StepState, string> = {
   absent: 'bg-base-300',
 };
 
-const VERIFY_LABEL: Record<StepState, string | undefined> = {
-  done: 'Verified',
-  pending: 'Verifying…',
-  failed: 'Not verified',
-  absent: undefined,
+/** A write's verification as the console's shared badge; nothing when there is nothing to verify. */
+const VERIFY_BADGE: Record<StepState, 'confirmed' | 'pending' | 'failed' | null> = {
+  done: 'confirmed',
+  pending: 'pending',
+  failed: 'failed',
+  absent: null,
 };
 
-/** Words for a write's step, as Core names them. */
-const WRITE_LABEL: Record<string, string> = {
-  earn: 'Earn',
-  redeem: 'Redeem',
-  reversal: 'Reversal',
-  transfer: 'Transfer',
-  expiry: 'Expiry',
-  adjustment: 'Adjustment',
-  claim: 'Claim',
-  grant: 'Grant',
-  use: 'Use',
-  refund: 'Refund',
-};
-
-const writeLabel = (step: string) =>
-  WRITE_LABEL[step] ?? `${step.charAt(0).toUpperCase()}${step.slice(1)}`;
+/** A plain status that is not a verification: a copy's state, a reversal, a call's answer. */
+function WordBadge({ children, tone }: { children: ReactNode; tone?: 'error' }) {
+  return (
+    <span
+      className={cn(
+        'badge badge-soft badge-sm whitespace-nowrap',
+        tone === 'error' ? 'badge-error' : 'badge-ghost',
+      )}
+    >
+      {children}
+    </span>
+  );
+}
 
 /**
  * Where a person checks a write themselves: its id and the explorer link, the only place the trace
@@ -118,14 +117,14 @@ function StepLink({
 function Step({
   title,
   step,
-  state,
+  badge,
   children,
   last,
 }: {
   title: string;
   step: TraceViewStep;
   /** Shown beside the title. */
-  state?: string;
+  badge?: ReactNode;
   children?: ReactNode;
   last?: boolean;
 }) {
@@ -137,9 +136,9 @@ function Step({
         aria-hidden
       />
       <div className="min-w-0 flex-1 text-sm">
-        <p className="font-medium">
+        <p className="flex flex-wrap items-center gap-2 font-medium">
           {title}
-          {state && <span className="ml-2 font-normal opacity-70">{state}</span>}
+          {badge}
         </p>
         {step.absent ? <p className="opacity-70">{step.absent}</p> : children}
         {pageLinks(step).length > 0 && (
@@ -165,7 +164,7 @@ const pageLinks = (step: TraceViewStep) =>
 function verifyText(state: StepState, record: TraceLedgerRecord | null): string | null {
   if (state === 'done')
     return record?.confirmedAt ? `Verified on ${fmtDateTime(record.confirmedAt)}.` : 'Verified.';
-  if (state === 'pending') return 'Sent, not confirmed yet. This updates by itself.';
+  if (state === 'pending') return 'Not verified yet. This updates by itself.';
   if (state === 'failed') return 'It was not recorded. Nothing changed for the member.';
   return null;
 }
@@ -174,6 +173,7 @@ function verifyText(state: StepState, record: TraceLedgerRecord | null): string 
 function Timeline({ trace }: { trace: Trace }) {
   const view = traceView(trace);
   const { transaction, voucherCopy } = trace;
+  const recorded = recordState(trace);
   return (
     <>
       <p
@@ -198,20 +198,23 @@ function Timeline({ trace }: { trace: Trace }) {
         <Step
           title="Recorded by OctaP"
           step={view.recorded}
-          state={
-            transaction
-              ? (TX_STATUS_LABEL[transaction.status as keyof typeof TX_STATUS_LABEL] ??
-                transaction.status)
-              : voucherCopy
-                ? (COPY_FILTER_LABELS[voucherCopy.status as keyof typeof COPY_FILTER_LABELS] ??
-                  voucherCopy.status)
-                : undefined
+          badge={
+            recorded === null ? undefined : 'evidence' in recorded ? (
+              <EvidenceStateBadge state={recorded.evidence} className="badge-sm" />
+            ) : 'word' in recorded ? (
+              <WordBadge>{recorded.word}</WordBadge>
+            ) : (
+              <WordBadge>
+                {COPY_FILTER_LABELS[recorded.copy as keyof typeof COPY_FILTER_LABELS] ??
+                  recorded.copy}
+              </WordBadge>
+            )
           }
         >
           {transaction && (
             <p className="opacity-80">
-              {writeLabel(transaction.transactionType.toLowerCase())}
-              {` ${fmtNumber(transaction.pointsAmount)} points`}
+              {writeTitle(transaction.transactionType.toLowerCase())}
+              {`: ${fmtNumber(transaction.pointsAmount)} points`}
               {transaction.receiptReference && ` · order ${transaction.receiptReference}`} ·{' '}
               {fmtDateTime(transaction.createdAt)}
             </p>
@@ -228,26 +231,44 @@ function Timeline({ trace }: { trace: Trace }) {
           const source = trace.ledger[index];
           return (
             <li key={`${write.step}-${index}`} className="list-none">
+              <p className="mb-2 ml-[23px] text-xs font-semibold tracking-wide uppercase opacity-60">
+                {writeTitle(write.step)}
+              </p>
               <ol>
                 <Step
-                  title={`${writeLabel(write.step)}: API call`}
+                  title="The shop's request"
                   step={write.request}
-                  state={source.request ? String(source.request.statusCode) : undefined}
+                  badge={
+                    source.request &&
+                    (source.request.statusCode < 400 ? (
+                      <WordBadge>Accepted</WordBadge>
+                    ) : (
+                      <WordBadge tone="error">Refused</WordBadge>
+                    ))
+                  }
                 >
                   {source.request && (
                     <p className="opacity-80">
                       <span className="font-mono">
                         {source.request.method} {source.request.path}
                       </span>{' '}
-                      · {fmtNumber(source.request.latencyMs)} ms · key “
-                      {source.request.credential.name}” · {fmtDateTime(source.request.createdAt)}
+                      · HTTP {source.request.statusCode} · {fmtNumber(source.request.latencyMs)} ms
+                      · key “{source.request.credential.name}” ·{' '}
+                      {fmtDateTime(source.request.createdAt)}
                     </p>
                   )}
                 </Step>
                 <Step
-                  title={`${writeLabel(write.step)}: verification`}
+                  title="Verification"
                   step={write.verify}
-                  state={VERIFY_LABEL[write.verify.state]}
+                  badge={
+                    VERIFY_BADGE[write.verify.state] && (
+                      <EvidenceStateBadge
+                        state={VERIFY_BADGE[write.verify.state]!}
+                        className="badge-sm"
+                      />
+                    )
+                  }
                 >
                   {verifyText(write.verify.state, source.record) && (
                     <p className="opacity-80">{verifyText(write.verify.state, source.record)}</p>
@@ -343,8 +364,8 @@ export function TracePanel({
         <div className="py-5 text-sm">
           <p>Nothing in this organization matches it.</p>
           <p className="mt-2 opacity-70">
-            Paste an API call&apos;s request ID, a transaction ID, a voucher serial, a Sui digest or
-            an order reference.
+            Paste an API call&apos;s request ID, a transaction ID, a voucher serial or an order
+            number.
           </p>
         </div>
       ) : result.status === 'CHOOSE' ? (
