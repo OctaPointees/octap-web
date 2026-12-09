@@ -21,7 +21,7 @@ function markSeen() {
 }
 
 /**
- * "What is the public ledger?" Open the first time a browser shows evidence, folded away after
+ * "How is this verified?" Open the first time a browser shows evidence, folded away after
  * that, and always one click away. It doesn't repeat itself on every screen.
  */
 export function LedgerExplainer() {
@@ -35,7 +35,7 @@ export function LedgerExplainer() {
     >
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-medium">
         <Info size={16} aria-hidden />
-        What is the public ledger?
+        How is this verified?
         <CaretDown
           size={14}
           className="ml-auto transition-transform group-open:rotate-180"
@@ -44,14 +44,10 @@ export function LedgerExplainer() {
       </summary>
       <div className="flex flex-col gap-2 px-3 pb-3 opacity-80">
         <p>
-          OctaP keeps points, vouchers and program rules on Sui, a public ledger: a shared record
-          that anyone can read and that no single company runs.
+          OctaP records points, vouchers and program rules on Sui, a public chain that no single
+          company runs. Nobody can change a record there, not the store and not OctaP.
         </p>
-        <p>
-          Once something is written there, nobody can change or delete it, not the store and not
-          OctaP. So you don&apos;t have to take our word for it: you can look the record up
-          yourself.
-        </p>
+        <p>Anyone can look a record up there themselves.</p>
       </div>
     </details>
   );

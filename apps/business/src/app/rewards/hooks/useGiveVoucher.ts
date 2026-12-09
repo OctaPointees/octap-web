@@ -57,8 +57,7 @@ export function useGiveVoucher(voucherId: string) {
 }
 
 /**
- * The given copy, read again every two seconds until the ledger records it (or it is cancelled),
- * so the dialog can show the chain step finish.
+ * The given copy, read again every two seconds until it is verified (or cancelled).
  */
 export function useGivenCopy(voucherId: string, serialCode: string | null) {
   const { api } = useAuth();

@@ -245,7 +245,7 @@ test('an unknown voucher says so, with the way back', async ({ page }) => {
   await expect(page).toHaveURL(/\/organizations\/coffee\/vouchers$/);
 });
 
-test('the Owner gives one member a copy with a reason, and follows it until the ledger records it', async ({
+test('the Owner gives one member a copy with a reason, and follows it until it is verified', async ({
   page,
 }) => {
   await signIn(page, '');
@@ -287,7 +287,7 @@ test('the Owner gives one member a copy with a reason, and follows it until the 
       },
     });
   });
-  // The given copy: issuing on the first read, recorded on the ledger after that.
+  // The given copy: being issued on the first read, verified after that.
   let reads = 0;
   await page.route(`**/v1/console/organizations/${ORG}/vouchers/${ID}/copies?**`, (route) => {
     const query = new URL(route.request().url()).searchParams;
@@ -318,7 +318,7 @@ test('the Owner gives one member a copy with a reason, and follows it until the 
   // A reason is required.
   await dialog.getByLabel('Reason').focus();
   await page.keyboard.press('Tab');
-  await expect(dialog).toContainText('Write a reason for this gift.');
+  await expect(dialog).toContainText('Add a reason.');
   await expect(dialog.getByRole('button', { name: 'Give' })).toBeDisabled();
   await expect(dialog).toContainText("Visible to your team. Don't include contact details.");
   await dialog.getByLabel('Reason').fill('  Birthday treat  ');
@@ -329,7 +329,9 @@ test('the Owner gives one member a copy with a reason, and follows it until the 
   const give = dialog.getByRole('button', { name: 'Give' });
   await expect(async () => {
     await give.click();
-    await expect(dialog.getByRole('alert')).toContainText('never given twice', { timeout: 1000 });
+    await expect(dialog.getByRole('alert')).toContainText('No response. Try again.', {
+      timeout: 1000,
+    });
   }).toPass();
   await expect(async () => {
     await give.click();
@@ -344,7 +346,7 @@ test('the Owner gives one member a copy with a reason, and follows it until the 
   expect(gives[1].idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
 
   await expect(dialog).toContainText('FREE-LATTE-0099');
-  await expect(dialog).toContainText('Recorded on Sui', { timeout: 10_000 });
+  await expect(dialog).toContainText('Verified', { timeout: 10_000 });
   await dialog.getByRole('button', { name: 'Done' }).click();
   await expect(dialog).toBeHidden();
 });
@@ -356,5 +358,5 @@ test('a paused voucher cannot be given, and says why', async ({ page }) => {
   );
   await page.goto(`/organizations/coffee/vouchers/${ID}?tab=copies`);
   await expect(page.getByRole('button', { name: 'Give to a member' })).toBeDisabled();
-  await expect(page.getByText('It is paused. Resume it to give it.')).toBeVisible();
+  await expect(page.getByText('Paused. Resume it to give it.')).toBeVisible();
 });

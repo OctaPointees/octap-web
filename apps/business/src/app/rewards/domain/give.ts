@@ -31,32 +31,30 @@ export function giveBlockedReason(voucher: GivenVoucher, now = Date.now()): stri
     case 'ACTIVE':
       break;
     case 'PAUSED':
-      return 'It is paused. Resume it to give it.';
+      return 'Paused. Resume it to give it.';
     case 'DEPLETED':
-      return 'No stock left. Add stock to give more.';
+      return 'Out of stock.';
     case 'EXPIRED':
-      return 'Claims have closed, so it can no longer be given.';
+      return 'Claims closed.';
     case 'ARCHIVED':
-      return 'Its import was archived, so it can no longer be given.';
+      return 'Archived.';
     default:
-      return 'Only a live voucher can be given. Activate it first.';
+      return 'Not live yet.';
   }
-  if (voucher.publishStatus !== 'PUBLISHED')
-    return 'It is still being recorded on the ledger. Try again in a moment.';
-  if (voucher.startsAt && Date.parse(voucher.startsAt) > now)
-    return 'Members can get it once it starts.';
+  if (voucher.publishStatus !== 'PUBLISHED') return 'Not verified yet. Try again in a moment.';
+  if (voucher.startsAt && Date.parse(voucher.startsAt) > now) return 'Not started yet.';
   if (voucher.expiresAt && Date.parse(voucher.expiresAt) - now < MIN_OPEN_MS)
-    return 'Claims close within 24 hours, too soon to give it.';
+    return 'Claims close within 24 hours.';
   if (voucher.totalSupply != null && voucher.claimedCount >= voucher.totalSupply)
-    return 'No stock left. Add stock to give more.';
+    return 'Out of stock.';
   return null;
 }
 
 /** The reason field's error, or `undefined` when Core will take it. */
 export function giveReasonError(reason: string): string | undefined {
   const text = reason.trim();
-  if (!text) return 'Write a reason for this gift.';
-  if (text.length > GIVE_REASON_MAX) return `Keep the reason to ${GIVE_REASON_MAX} characters.`;
+  if (!text) return 'Add a reason.';
+  if (text.length > GIVE_REASON_MAX) return `At most ${GIVE_REASON_MAX} characters.`;
   return undefined;
 }
 
@@ -108,7 +106,7 @@ export function givePicks(byName: FoundMember[], byExternalId: FoundMember[]): G
         name: member.displayName ?? member.email ?? member.externalMemberId ?? 'Unnamed member',
         detail: detail || undefined,
         disabled: blocked,
-        note: blocked ? 'Blocked: can’t receive vouchers' : undefined,
+        note: blocked ? 'Blocked' : undefined,
       };
     });
 }
@@ -129,27 +127,25 @@ export function giveErrorMessage(
   error: unknown,
   { memberName, perMemberLimit }: { memberName: string; perMemberLimit?: number | null },
 ): string {
-  if (unknownOutcome(error))
-    return 'OctaP did not answer. Try again: the same gift is picked up, never given twice.';
+  if (unknownOutcome(error)) return 'No response. Try again.';
   const { status, message } = error as OctapError;
   if (status === 409)
     return perMemberLimit
-      ? `${memberName} already has ${perMemberLimit} of this voucher, the most one member may hold. Used copies count, cancelled ones don't.`
-      : `${memberName} already has as many of this voucher as one member may hold.`;
-  if (status === 403) return `${memberName} is blocked, so they can't receive vouchers.`;
-  if (status === 404) return 'This member or voucher was not found. Reload the page.';
-  if (/depleted/i.test(message)) return 'No stock left. Add stock to give more.';
-  if (/not active/i.test(message))
-    return 'Only a live voucher can be given. It may have been paused.';
-  if (/not started/i.test(message)) return 'This voucher has not started yet.';
-  if (/too soon/i.test(message)) return 'Claims close within 24 hours, too soon to give it.';
-  if (/not published/i.test(message)) return 'This voucher is not recorded on the ledger yet.';
+      ? `${memberName} already has ${perMemberLimit}, the limit per member.`
+      : `${memberName} already has the limit per member.`;
+  if (status === 403) return `${memberName} is blocked.`;
+  if (status === 404) return 'Not found. Reload the page.';
+  if (/depleted/i.test(message)) return 'Out of stock.';
+  if (/not active/i.test(message)) return 'Not live. It may have been paused.';
+  if (/not started/i.test(message)) return 'Not started yet.';
+  if (/too soon/i.test(message)) return 'Claims close within 24 hours.';
+  if (/not published/i.test(message)) return 'Not verified yet. Try again in a moment.';
   if (/Sui address/i.test(message))
-    return `${memberName}'s account can't hold vouchers yet. They need to sign in once first.`;
+    return `${memberName} hasn't signed in yet, so they can't receive vouchers.`;
   return message;
 }
 
-/** Where a given copy is: still being issued, recorded on the ledger, or cancelled before that. */
+/** Where a given copy is: still being issued, verified, or cancelled before that. */
 export type GiveProgress = 'issuing' | 'recorded' | 'failed';
 
 export function giveProgress(

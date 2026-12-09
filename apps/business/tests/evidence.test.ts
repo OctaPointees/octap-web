@@ -74,12 +74,13 @@ describe('evidence states (OCT-328)', () => {
 });
 
 describe('evidence words (OCT-328)', () => {
-  it('says what a confirmed earn proves and links its ledger transaction', () => {
+  it('says a confirmed earn is verified, and links its Sui transaction only under Details', () => {
     const evidence = transactionEvidence(tx(), { memberName: 'Lan' })!;
     assert.equal(evidence.happened, '120 points earned for order ORD-7');
-    assert.match(evidence.proves, /public ledger/);
+    assert.match(evidence.proves, /^Verified\./);
+    assert.doesNotMatch(evidence.proves, /Sui|ledger|chain/);
     assert.deepEqual(evidence.explorer, {
-      label: 'Ledger transaction',
+      label: 'Sui transaction',
       id: DIGEST,
       kind: 'transaction',
     });
@@ -109,7 +110,7 @@ describe('evidence words (OCT-328)', () => {
 
   it('never claims proof while waiting, and says nothing was charged when it failed', () => {
     const waiting = transactionEvidence(tx({ ledger: pending }))!;
-    assert.match(waiting.proves, /proves nothing until then/);
+    assert.match(waiting.proves, /^Not verified yet/);
     assert.equal(waiting.explorer, null);
     const redeem = transactionEvidence(tx({ transactionType: 'REDEEM', ledger: failed }))!;
     assert.match(redeem.proves, /nothing was charged/);
@@ -119,7 +120,7 @@ describe('evidence words (OCT-328)', () => {
     const failedTx = (failureCode: unknown, transactionType = 'EARN') =>
       tx({ transactionType, status: 'FAILED', ledger: failed, failureCode });
     assert.equal(failureReason(failedTx('BUDGET_EXHAUSTED'))!.label, 'Budget ran out');
-    assert.match(failureReason(failedTx('REJECTED'))!.detail, /refused to record these points/);
+    assert.match(failureReason(failedTx('REJECTED'))!.detail, /These points were refused/);
     assert.match(failureReason(failedTx('REJECTED', 'REDEEM'))!.detail, /signed spend/);
     assert.equal(failureReason(failedTx('NOT_SIGNED', 'REDEEM'))!.label, 'Not approved in time');
     // Failed before Core kept the reason.
@@ -186,7 +187,7 @@ describe('evidence words (OCT-328)', () => {
       evidence.steps.map((step) => step.label),
       ['Claimed for 200 points', 'Refunded'],
     );
-    assert.match(evidence.proves, /didn't record the refund/);
+    assert.match(evidence.proves, /refund was not verified/);
   });
 
   it('shows why the business gave a copy, as something OctaP keeps and the ledger does not', () => {
@@ -203,8 +204,8 @@ describe('evidence words (OCT-328)', () => {
     const owned = { voucherTitle: 'Free coffee', serialCode: 'FC-1', pointsCost: 0 };
     const given = voucherOwnershipEvidence({ ...ledger, reason: 'Birthday treat' }, owned)!;
     assert.deepEqual(
-      given.receipt.find((fact) => fact.label === 'Reason, kept by OctaP'),
-      { label: 'Reason, kept by OctaP', value: 'Birthday treat' },
+      given.receipt.find((fact) => fact.label === 'Reason'),
+      { label: 'Reason', value: 'Birthday treat' },
     );
     const claimed = voucherOwnershipEvidence({ ...ledger, reason: null }, owned)!;
     assert.equal(
