@@ -11,6 +11,7 @@ All notable changes to this package are documented in this file.
 
 ### Fixed
 
+- `health.check()` no longer sends the session cookie, the token or the `X-OctaP-Console` header. Signed out, the client used to send it with `credentials: 'include'`, and a browser on an origin outside Core's `CONSOLE_ORIGINS` (a local app pointed at staging, or a domain not yet registered) blocked it as a CORS error. The generator marks it `anonymous`, a new request option for public routes that never ask who is calling.
 - The generator types a parameter Core documents with no schema as `string` (it is text in the URL either way), not `unknown`, which the request's query type refused. Core's `GET /v1/identity/signer` has one, so the package didn't build after a regeneration.
 - Regenerated from Core after #194 and #197: `platform.listPending` (`GET /v1/platform/license-orders`, the license orders waiting for payment), the console's sandbox reads (`GET /v1/console/organizations/:id/sandbox/transactions`, `…/sandbox/members/:memberId/balance`) and `campaignId` on the console's transaction list.
 
