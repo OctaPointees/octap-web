@@ -1,5 +1,19 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import type { ConsoleChangeRequest } from '@octap/internal-sdk';
+import {
+  checkProgramTerms,
+  daysCovered,
+  monthlyPointsFor,
+  NOTICE_DAYS,
+  POINT_EXPIRY_MONTHS,
+  pointsForPurchaseAmount,
+  programSummaryLines,
+  type ProgramFlagReasons,
+  type ProgramTerm,
+  type ProgramTermsDraft,
+  type ProgramTermWarning,
+  type ProgramTermWarningCode,
+} from '@octap/contracts';
 
 /**
  * The loyalty program's terms and the requests that change them (OCT-348). The Owner proposes
@@ -31,11 +45,9 @@ export const REQUEST_TITLES: Record<ProgramRequestType, string> = {
   PROGRAM_CAP_CHANGE: 'Change the budget cap',
 };
 
-/** Core's limits for each term (`program-terms.ts`). */
+/** The earn rate as a percent typed by the Owner: 0 to 100, in steps of 0.01 (one basis point). */
 export const LIMITS = {
-  /** The earn rate as a percent of the purchase: 0 to 100, in steps of 0.01 (one basis point). */
   percent: { min: 0, max: 100 },
-  expiryDays: { min: 1, max: 3650 },
 };
 
 const points = new Intl.NumberFormat('en-US');
@@ -87,11 +99,18 @@ export function requestSummary(type: ProgramRequestType, payload: unknown): stri
   const earnBps = number('earnBps');
   const rate = earnBps === null ? null : `${percentFromBps(earnBps)} earn rate`;
   if (type === 'UPDATE_EARN_RATE') return rate ? `New ${rate}` : 'New earn rate';
+  const pointValue = number('pointValueVnd');
+  const months = number('expiryMonths');
   const parts = [
     rate,
-    number('expiryDays') === null
-      ? null
-      : `points last ${points.format(number('expiryDays')!)} days`,
+    pointValue === null ? null : `1 point = ${points.format(pointValue)} ₫`,
+    value.expiryMonths === null
+      ? 'points never expire'
+      : months !== null
+        ? `points last ${months} months`
+        : number('expiryDays') === null
+          ? null
+          : `points last ${points.format(number('expiryDays')!)} days`,
     number('totalBudget') === null ? null : `${points.format(number('totalBudget')!)} point budget`,
     number('budgetCap') === null ? null : `capped at ${points.format(number('budgetCap')!)} points`,
   ].filter(Boolean);
@@ -153,7 +172,17 @@ export function requestState(request: ChangeRequest): RequestState {
 
 /** The fields Core takes when each request is proposed. */
 const PROPOSAL_FIELDS: Record<ProgramRequestType, readonly string[]> = {
-  PROVISION_PROGRAM: ['earnBps', 'expiryDays', 'totalBudget', 'budgetCap'],
+  PROVISION_PROGRAM: [
+    'earnBps',
+    'pointValueVnd',
+    'expiryMonths',
+    'expiryDays',
+    'noticeDays',
+    'totalBudget',
+    'budgetCap',
+    'expectedMonthlySales',
+    'flagReasons',
+  ],
   UPDATE_EARN_RATE: ['earnBps'],
   BUDGET_TOP_UP: ['amount'],
   PROGRAM_CAP_CHANGE: ['budgetCap'],
@@ -162,7 +191,14 @@ const PROPOSAL_FIELDS: Record<ProgramRequestType, readonly string[]> = {
 /** What a program request sends as its payload. */
 export interface ProgramPayload {
   earnBps?: number;
+  pointValueVnd?: number;
+  /** `null`: points never expire. */
+  expiryMonths?: number | null;
+  /** Only on a set-up sent before months; Core reads it as the nearest whole months. */
   expiryDays?: number;
+  noticeDays?: number;
+  expectedMonthlySales?: number;
+  flagReasons?: ProgramFlagReasons;
   totalBudget?: number;
   budgetCap?: number;
   amount?: number;
@@ -174,11 +210,11 @@ export interface ProgramPayload {
  */
 export function proposalPayload(type: ProgramRequestType, payload: unknown): ProgramPayload {
   const value = (payload ?? {}) as Record<string, unknown>;
-  return Object.fromEntries(
-    PROPOSAL_FIELDS[type]
-      .filter((key) => typeof value[key] === 'number')
-      .map((key) => [key, value[key]]),
-  );
+  const kept = (key: string) =>
+    typeof value[key] === 'number' ||
+    (key === 'expiryMonths' && value[key] === null) ||
+    (key === 'flagReasons' && !!value[key] && typeof value[key] === 'object');
+  return Object.fromEntries(PROPOSAL_FIELDS[type].filter(kept).map((key) => [key, value[key]]));
 }
 
 /**
@@ -327,16 +363,6 @@ export function roundUpNicely(value: number): number {
   return Math.ceil(value / step) * step;
 }
 
-/**
- * What the set-up form fills in from the sales the Owner expects a month: a budget for about one
- * month of points and a cap for about twelve. The Owner can still change both.
- */
-export function suggestedBudgets(monthlySales: number, bps: number) {
-  const month = pointsForSales(monthlySales, bps);
-  if (month <= 0) return null;
-  return { totalBudget: roundUpNicely(month), budgetCap: roundUpNicely(month * 12) };
-}
-
 /** How many days the earned points are averaged over for the pace. */
 export const PACE_DAYS = 30;
 
@@ -408,4 +434,295 @@ export function refusalMessage(error: unknown): string {
   if (status === 402) return `${sentence} See Plan & Billing.`;
   if (status === 404) return 'The program was not found. Reload the page and try again.';
   return "OctaP couldn't be reached, so nothing changed. Try again in a moment.";
+}
+
+/**
+ * The Owner's program set-up as four steps (program-setup plan §4.2, §7.1–7.4): what a point is worth
+ * and the % back, how long points last and the notice period, the expected scale with the budget and
+ * cap it suggests, then a review that reads as the System Admin will read it. The bands are Core's
+ * own (`checkProgramTerms` in `@octap/contracts`), so the console, the admin review and Core never
+ * disagree. Plain functions with no React, so `node --test` can check them.
+ */
+
+export const SETUP_STEPS = ['points', 'expiry', 'scale', 'review'] as const;
+export type SetupStep = (typeof SETUP_STEPS)[number];
+
+export const STEP_LABELS: Record<SetupStep, string> = {
+  points: 'Points',
+  expiry: 'Expiry',
+  scale: 'Scale',
+  review: 'Review',
+};
+
+/** Which step asks for each number, so a flag or a refusal shows where it can be fixed. */
+const STEP_OF: Record<ProgramTerm, SetupStep> = {
+  earnRate: 'points',
+  topLevelEarnRate: 'points',
+  pointValue: 'points',
+  pointExpiry: 'expiry',
+  noticeDays: 'expiry',
+  budget: 'scale',
+  budgetCap: 'scale',
+  expectedMonthlySales: 'scale',
+};
+
+/** Points that never expire, as the expiry field holds it. */
+export const NEVER = 'never';
+
+/** What the Owner has typed, as text. `budget` and `cap` left empty take the suggestion. */
+export interface SetupDraft {
+  pointValue: string;
+  percent: string;
+  /** Whole months, or `NEVER`. */
+  expiry: string;
+  noticeDays: string;
+  /** Members' orders a month. */
+  orders: string;
+  /** A member's average order, in ₫. */
+  averageOrder: string;
+  budget: string;
+  cap: string;
+  /** The Owner's reason for each flag, by its code. */
+  reasons: ProgramFlagReasons;
+}
+
+export const EMPTY_DRAFT: SetupDraft = {
+  pointValue: '1',
+  percent: '',
+  expiry: String(POINT_EXPIRY_MONTHS.default),
+  noticeDays: String(NOTICE_DAYS.default),
+  orders: '',
+  averageOrder: '',
+  budget: '',
+  cap: '',
+  reasons: {},
+};
+
+/** The draft read as numbers: `undefined` where the text isn't a number of that kind. */
+export interface SetupNumbers {
+  pointValueVnd?: number;
+  earnBps?: number;
+  /** `null`: never expire. */
+  expiryMonths?: number | null;
+  noticeDays?: number;
+  expectedMonthlySales?: number;
+  totalBudget?: number;
+  budgetCap?: number;
+}
+
+const orUndefined = (value: number | null) => value ?? undefined;
+
+/** A budget of about a month of points and a cap of about a year, from the Owner's scale. */
+export function suggestedScale(
+  expectedMonthlySales: number | undefined,
+  earnBps: number | undefined,
+  pointValueVnd: number | undefined,
+): { totalBudget: number; budgetCap: number } | null {
+  if (!expectedMonthlySales || !earnBps || !pointValueVnd) return null;
+  const month = monthlyPointsFor(expectedMonthlySales, earnBps, pointValueVnd);
+  if (month <= 0) return null;
+  return { totalBudget: roundUpNicely(month), budgetCap: roundUpNicely(month * 12) };
+}
+
+/** Reads the draft; an empty budget or cap is the suggestion. */
+export function setupNumbers(draft: SetupDraft): SetupNumbers {
+  const orders = wholeNumber(draft.orders);
+  const averageOrder = wholeNumber(draft.averageOrder);
+  const sales =
+    orders !== null && averageOrder !== null && Number.isSafeInteger(orders * averageOrder)
+      ? orders * averageOrder
+      : undefined;
+  const pointValueVnd = orUndefined(wholeNumber(draft.pointValue));
+  const earnBps = orUndefined(bpsFromPercent(draft.percent));
+  const suggestion = suggestedScale(sales, earnBps, pointValueVnd);
+  const expiry = draft.expiry.trim();
+  return {
+    pointValueVnd,
+    earnBps,
+    expiryMonths: expiry === NEVER ? null : orUndefined(wholeNumber(expiry)),
+    noticeDays: orUndefined(wholeNumber(draft.noticeDays)),
+    expectedMonthlySales: sales,
+    totalBudget: draft.budget.trim()
+      ? orUndefined(wholeNumber(draft.budget))
+      : suggestion?.totalBudget,
+    budgetCap: draft.cap.trim() ? orUndefined(wholeNumber(draft.cap)) : suggestion?.budgetCap,
+  };
+}
+
+/** What the Owner has to fix on a step before going on, in the order the step asks. */
+export function stepProblems(step: SetupStep, numbers: SetupNumbers): string[] {
+  const missing: string[] = [];
+  if (step === 'points') {
+    if (numbers.pointValueVnd === undefined) missing.push('Enter what one point is worth in ₫.');
+    if (numbers.earnBps === undefined)
+      missing.push('Enter a % back, such as 3, with at most two decimals.');
+  }
+  if (step === 'expiry') {
+    if (numbers.expiryMonths === undefined) missing.push('Choose how long points last.');
+    if (numbers.noticeDays === undefined) missing.push('Enter the notice period in days.');
+  }
+  if (step === 'scale') {
+    if (numbers.expectedMonthlySales === undefined)
+      missing.push("Enter members' orders a month and their average order.");
+    else if (numbers.totalBudget === undefined) missing.push('Enter a budget of at least 1 point.');
+    else if (numbers.budgetCap === undefined)
+      missing.push('Enter a budget cap of at least 1 point.');
+  }
+  const blocks = checkProgramTerms(termsDraft(numbers)).blocks.filter(
+    (block) => STEP_OF[block.term] === step,
+  );
+  return [...missing, ...blocks.map((block) => `${block.message}.`)];
+}
+
+/** The numbers Core checks, leaving out what isn't filled in yet. */
+export function termsDraft(numbers: SetupNumbers): ProgramTermsDraft {
+  return Object.fromEntries(
+    Object.entries(numbers).filter(([, value]) => value !== undefined),
+  ) as ProgramTermsDraft;
+}
+
+/** The flags raised so far, each with the step that asks for its number. */
+export function setupFlags(numbers: SetupNumbers): (ProgramTermWarning & { step: SetupStep })[] {
+  return checkProgramTerms(termsDraft(numbers)).warnings.map((warning) => ({
+    ...warning,
+    step: STEP_OF[warning.term],
+  }));
+}
+
+/** Core takes a flag reason of 1–500 characters. */
+export const FLAG_REASON_MAX = 500;
+
+const hasReason = (reasons: ProgramFlagReasons, code: ProgramTermWarningCode) => {
+  const reason = reasons[code]?.trim() ?? '';
+  return reason.length > 0 && reason.length <= FLAG_REASON_MAX;
+};
+
+/** Whether the Owner may go on from `step`: nothing to fix, and a reason for each flag on it. */
+export function stepReady(step: SetupStep, draft: SetupDraft): boolean {
+  const numbers = setupNumbers(draft);
+  const steps = step === 'review' ? SETUP_STEPS : [step];
+  return steps.every(
+    (each) =>
+      stepProblems(each, numbers).length === 0 &&
+      setupFlags(numbers)
+        .filter((flag) => flag.step === each)
+        .every((flag) => hasReason(draft.reasons, flag.code)),
+  );
+}
+
+/** "A 100,000 ₫ purchase earns 3,000 points, worth 3,000 ₫ off", for the points step. */
+export function earnExample(
+  numbers: SetupNumbers,
+  purchase = 100_000,
+): { points: number; worth: number } | null {
+  if (numbers.earnBps === undefined || numbers.pointValueVnd === undefined) return null;
+  const points = pointsForPurchaseAmount(purchase, numbers.earnBps, numbers.pointValueVnd);
+  return { points, worth: points * numbers.pointValueVnd };
+}
+
+/** How many days a number of points lasts at the Owner's scale, or null without one. */
+export function daysOfPoints(points: number | undefined, numbers: SetupNumbers): number | null {
+  if (
+    points === undefined ||
+    numbers.expectedMonthlySales === undefined ||
+    numbers.earnBps === undefined ||
+    numbers.pointValueVnd === undefined
+  )
+    return null;
+  return daysCovered(
+    points,
+    monthlyPointsFor(numbers.expectedMonthlySales, numbers.earnBps, numbers.pointValueVnd),
+  );
+}
+
+/** The plain-language summary, the same lines the System Admin reads. Empty until it is complete. */
+export function setupSummary(numbers: SetupNumbers): string[] {
+  if (
+    numbers.earnBps === undefined ||
+    numbers.pointValueVnd === undefined ||
+    numbers.expiryMonths === undefined
+  )
+    return [];
+  return programSummaryLines({
+    earnBps: numbers.earnBps,
+    pointValueVnd: numbers.pointValueVnd,
+    expiryMonths: numbers.expiryMonths,
+    noticeDays: numbers.noticeDays,
+    totalBudget: numbers.totalBudget,
+    budgetCap: numbers.budgetCap,
+    expectedMonthlySales: numbers.expectedMonthlySales,
+  });
+}
+
+/** Core takes a request reason of 1–1000 characters. */
+const REASON_MAX = 1000;
+
+/**
+ * What the set-up request sends: the numbers, a reason for each flag they raise (and no other), and
+ * a request reason the console writes itself, the summary and one line per flag (plan §7.1).
+ */
+export function setupRequest(draft: SetupDraft) {
+  const numbers = setupNumbers(draft);
+  const flags = setupFlags(numbers);
+  const flagReasons = Object.fromEntries(
+    flags.map((flag) => [flag.code, draft.reasons[flag.code]!.trim()]),
+  ) as ProgramFlagReasons;
+  const lines = [
+    ...setupSummary(numbers),
+    ...flags.map((flag) => `Flag: ${flag.message}. Owner's reason: ${flagReasons[flag.code]}`),
+  ].join('\n');
+  return {
+    requestType: 'PROVISION_PROGRAM' as const,
+    reason: lines.length > REASON_MAX ? `${lines.slice(0, REASON_MAX - 1)}…` : lines,
+    payload: {
+      earnBps: numbers.earnBps!,
+      pointValueVnd: numbers.pointValueVnd!,
+      expiryMonths: numbers.expiryMonths!,
+      noticeDays: numbers.noticeDays!,
+      totalBudget: numbers.totalBudget!,
+      budgetCap: numbers.budgetCap!,
+      expectedMonthlySales: numbers.expectedMonthlySales!,
+      ...(flags.length ? { flagReasons } : {}),
+    },
+  };
+}
+
+const groupedNumber = new Intl.NumberFormat('en-US');
+
+/**
+ * A draft from a set-up the System Admin rejected, so the Owner changes what was asked and sends it
+ * again. The scale is asked again: Core keeps only the monthly sales, not orders × average order. The
+ * budget and cap are kept as typed figures.
+ */
+export function draftFromRequest(payload: unknown): SetupDraft {
+  const value = (payload ?? {}) as Record<string, unknown>;
+  const number = (key: string) => (typeof value[key] === 'number' ? (value[key] as number) : null);
+  const text = (key: string, fallback: string) => {
+    const n = number(key);
+    return n === null ? fallback : groupedNumber.format(n);
+  };
+  const months = number('expiryMonths');
+  const days = number('expiryDays');
+  const reasons =
+    value.flagReasons && typeof value.flagReasons === 'object'
+      ? (value.flagReasons as ProgramFlagReasons)
+      : {};
+  return {
+    pointValue: text('pointValueVnd', EMPTY_DRAFT.pointValue),
+    percent: number('earnBps') === null ? '' : percentFromBps(number('earnBps')!).replace('%', ''),
+    expiry:
+      value.expiryMonths === null
+        ? NEVER
+        : months !== null
+          ? String(months)
+          : days !== null
+            ? String(Math.round(days / 30.4375))
+            : EMPTY_DRAFT.expiry,
+    noticeDays: text('noticeDays', EMPTY_DRAFT.noticeDays),
+    orders: '',
+    averageOrder: '',
+    budget: text('totalBudget', ''),
+    cap: text('budgetCap', ''),
+    reasons: { ...reasons },
+  };
 }
