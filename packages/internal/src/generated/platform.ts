@@ -340,7 +340,7 @@ export class PlatformApi extends ApiGroup {
     cursor?: string;
     from?: string;
     to?: string;
-    actorType?: 'CREDENTIAL' | 'SYSTEM' | 'USER';
+    actorType?: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
     actorId?: string;
     action?: string;
     targetType?: string;

@@ -189,6 +189,30 @@ describe('evidence words (OCT-328)', () => {
     assert.match(evidence.proves, /didn't record the refund/);
   });
 
+  it('shows why the business gave a copy, as something OctaP keeps and the ledger does not', () => {
+    const ledger = {
+      voucherOwnershipId: ID,
+      voucherId: ID2,
+      organizationEndUserId: ID2,
+      creditAccountId: '0xacc',
+      termsObjectId: '0xterms',
+      issued: confirmed,
+      used: null,
+      refunded: null,
+    };
+    const owned = { voucherTitle: 'Free coffee', serialCode: 'FC-1', pointsCost: 0 };
+    const given = voucherOwnershipEvidence({ ...ledger, reason: 'Birthday treat' }, owned)!;
+    assert.deepEqual(
+      given.receipt.find((fact) => fact.label === 'Reason, kept by OctaP'),
+      { label: 'Reason, kept by OctaP', value: 'Birthday treat' },
+    );
+    const claimed = voucherOwnershipEvidence({ ...ledger, reason: null }, owned)!;
+    assert.equal(
+      claimed.receipt.some((fact) => fact.label.startsWith('Reason')),
+      false,
+    );
+  });
+
   it('names the published rules version and their ledger objects', () => {
     const evidence = programEvidence({
       programId: ID,

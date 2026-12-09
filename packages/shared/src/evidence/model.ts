@@ -693,6 +693,9 @@ export function voucherOwnershipEvidence(
       { label: 'Voucher', value: owned.voucherTitle },
       { label: 'Serial', value: owned.serialCode },
       ...(owned.memberName ? [{ label: 'Member', value: owned.memberName }] : []),
+      // Why the business gave it (a gift from the console, or a reissue). OctaP keeps it on the
+      // copy; it never goes on the ledger, so the label says so.
+      ...(ledger.reason ? [{ label: 'Reason, kept by OctaP', value: ledger.reason }] : []),
       ...steps
         .filter((step) => step.at)
         .map((step) => ({ label: step.label, value: formatWhen(step.at!) })),

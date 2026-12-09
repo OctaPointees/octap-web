@@ -6,6 +6,7 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core `dev` after #207 and #208: `console.give` (`POST /v1/console/organizations/:id/vouchers/:id/give`, the Owner gives one member a copy with a reason), `reason` on voucher copies and on a member voucher's ledger evidence, and the audit actor type `MEMBER` (a customer acting through the member portal).
 - Regenerated from Core `dev` after #203 and #204: the console's `listDeliveries` takes `endpointId`, `eventType`, `status` and `limit` (1–200). It also brings `GET /v1/identity/signer` and the other routes Core added since the last regeneration.
 
 ### Fixed

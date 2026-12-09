@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { LinkSimple, MagnifyingGlass, Receipt, Ticket } from 'phosphor-react';
+import { Gift, LinkSimple, MagnifyingGlass, Receipt, Ticket } from 'phosphor-react';
 import type { VoucherCopyDto } from '@octap/internal-sdk';
 import { explorerUrl, useEvidenceLink, useLedgerNetwork } from '@octap/shared/evidence';
 import { Button, createColumnHelper, Table, useRowFlash } from '@octap/shared/components';
@@ -22,7 +22,9 @@ import {
   type CopyStatus,
 } from '../domain/copies';
 import type { Reward } from '../domain/draft';
+import { giveBlockedReason } from '../domain/give';
 import { useVoucherCopies } from '../hooks/useVoucherCopies';
+import { GiveDialog } from './GiveDialog';
 
 const column = createColumnHelper<VoucherCopyDto>();
 
@@ -40,7 +42,9 @@ const STATUS_TONE: Record<CopyStatus, string> = {
  * updates) is tinted for a moment.
  */
 export function VoucherCopies({ reward }: { reward: Reward }) {
-  const { slug } = useOrganization();
+  const { slug, owner } = useOrganization();
+  const [giving, setGiving] = useState(false);
+  const blocked = giveBlockedReason(reward);
   const network = useLedgerNetwork();
   const evidence = useEvidenceLink();
   const [status, setStatus] = useState<CopyStatus | null>(null);
@@ -94,12 +98,18 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         header: 'Got it',
         size: 130,
         cell: ({ row }) => (
-          <span className="flex flex-col">
+          <span className="flex min-w-0 flex-col">
             <span className="tabular-nums">{fmtDate(row.original.claimedAt)}</span>
             <span className="text-xs opacity-60">
               {issuedViaLabel(row.original.issuedVia)}
               {row.original.pointsPaid > 0 && ` · ${fmtNumber(row.original.pointsPaid)} pts`}
             </span>
+            {/* Why the business gave it: kept by OctaP, never on the ledger. */}
+            {row.original.reason && (
+              <span className="truncate text-xs italic opacity-60" title={row.original.reason}>
+                “{row.original.reason}”
+              </span>
+            )}
           </span>
         ),
       }),
@@ -228,17 +238,33 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
             />
           ))}
         </div>
-        <label className="input input-sm w-full sm:w-64">
-          <MagnifyingGlass size={14} className="opacity-50" aria-hidden />
-          <input
-            type="search"
-            placeholder="Serial starts with…"
-            aria-label="Search by serial"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </label>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <label className="input input-sm w-full sm:w-64">
+            <MagnifyingGlass size={14} className="opacity-50" aria-hidden />
+            <input
+              type="search"
+              placeholder="Serial starts with…"
+              aria-label="Search by serial"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+          {/* Core lets only the Owner give a voucher from the console. */}
+          {owner && (
+            <span title={blocked ?? undefined}>
+              <Button
+                className="btn-primary btn-sm"
+                disabled={!!blocked}
+                onClick={() => setGiving(true)}
+              >
+                <Gift size={16} className="mr-1.5" /> Give to a member
+              </Button>
+            </span>
+          )}
+        </div>
       </div>
+      {owner && blocked && <p className="-mt-1 text-right text-xs opacity-60">{blocked}</p>}
+      {owner && <GiveDialog reward={reward} open={giving} onClose={() => setGiving(false)} />}
 
       {copies.error ? (
         <ErrorState error={copies.error} onRetry={() => void copies.refetch()} />

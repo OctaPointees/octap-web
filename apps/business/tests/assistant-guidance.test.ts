@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { MAX_SHOWING_CHARS, openPage, pageOf } from '../src/app/assistant/domain/openPage.ts';
 import { fallbackFollowUps } from '../src/app/assistant/domain/followUps.ts';
-import { startersFor } from '../src/app/assistant/domain/starters.ts';
+import { CAMPAIGN_SUGGESTION, startersFor } from '../src/app/assistant/domain/starters.ts';
 import {
   chartQuestions,
   drawnSeries,
@@ -100,5 +100,17 @@ describe('what the assistant is told and offers', () => {
     assert.ok(fallbackFollowUps(['rank_vouchers'], []).every((text) => /vouchers/.test(text)));
     const [first] = fallbackFollowUps(['top_members'], []);
     assert.ok(!fallbackFollowUps(['top_members'], [first.toUpperCase()]).includes(first));
+  });
+});
+
+describe('Suggest with Assistant on Campaigns (W-9)', () => {
+  it('asks for a campaign the Owner or a Business Developer can draft, from what the business did', () => {
+    assert.match(CAMPAIGN_SUGGESTION, /campaign/i);
+    assert.match(CAMPAIGN_SUGGESTION, /draft/i);
+  });
+
+  it('is also a starter on the Campaigns page, for both roles', () => {
+    assert.ok(startersFor('campaigns', true).includes(CAMPAIGN_SUGGESTION));
+    assert.ok(startersFor('campaigns', false).includes(CAMPAIGN_SUGGESTION));
   });
 });

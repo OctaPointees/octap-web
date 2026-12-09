@@ -72,6 +72,7 @@ const copy = (n: number, overrides: Record<string, unknown> = {}) => ({
   orderReference: null,
   claimDigest: `claim-digest-${n}`,
   useDigest: null,
+  reason: null,
   ...overrides,
 });
 
@@ -83,7 +84,7 @@ const firstPage = [
     orderReference: 'ORDER-778',
     useDigest: 'use-digest-2',
   }),
-  copy(3, { issuedVia: 'GRANT', pointsPaid: 0 }),
+  copy(3, { issuedVia: 'GRANT', pointsPaid: 0, reason: 'Birthday treat' }),
 ];
 const secondPage = [copy(4)];
 
@@ -182,7 +183,8 @@ test('a live voucher opens its page; the copies page through Core and filter by 
 }) => {
   const queries = await signIn(page, '');
   await page.getByRole('link', { name: /^Vouchers/ }).click();
-  await page.getByText('A free latte').first().click();
+  await expect(page).toHaveURL(/\/organizations\/coffee\/vouchers$/);
+  await page.getByRole('button', { name: 'Open A free latte' }).click();
   await expect(page).toHaveURL(/\/organizations\/coffee\/vouchers\/voucher-1$/);
   await expect(page.getByRole('heading', { name: 'A free latte' })).toBeVisible();
   await expect(page.getByRole('tab', { name: /Overview/ })).toHaveAttribute(
@@ -206,6 +208,8 @@ test('a live voucher opens its page; the copies page through Core and filter by 
   await expect(rows.nth(1)).toContainText('Used ⛓');
   await expect(rows.nth(2)).toContainText('Gift');
   await expect(rows.nth(2)).toContainText('Ready');
+  // Why the business gave it, kept by OctaP with the copy.
+  await expect(rows.nth(2)).toContainText('Birthday treat');
   await expect(rows.nth(2).getByRole('link', { name: /Member 3/ })).toHaveAttribute(
     'href',
     /members\?open=member-3/,
@@ -239,4 +243,118 @@ test('an unknown voucher says so, with the way back', async ({ page }) => {
   await expect(page.getByText('Voucher not found')).toBeVisible();
   await page.getByRole('link', { name: 'Vouchers', exact: true }).last().click();
   await expect(page).toHaveURL(/\/organizations\/coffee\/vouchers$/);
+});
+
+test('the Owner gives one member a copy with a reason, and follows it until the ledger records it', async ({
+  page,
+}) => {
+  await signIn(page, '');
+  const lan = {
+    id: 'member-lan',
+    endUserId: 'eu-lan',
+    displayName: 'Lan Nguyen',
+    email: 'lan@example.com',
+    phoneNumber: null,
+    phoneVerifiedAt: null,
+    status: 'ACTIVE',
+    externalMemberId: 'CUS-77',
+    metadata: null,
+    joinedAt: '2026-11-01T03:00:00.000Z',
+    level: null,
+  };
+  const bao = { ...lan, id: 'member-bao', displayName: 'Lan Bao', status: 'BLOCKED' };
+  await page.route(`**/v1/console/organizations/${ORG}/members?**`, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    return route.fulfill({
+      json: { items: query.get('q') ? [lan, bao] : [], nextCursor: null },
+    });
+  });
+  const gives: Record<string, string>[] = [];
+  await page.route(`**/v1/console/organizations/${ORG}/vouchers/${ID}/give`, (route) => {
+    gives.push(route.request().postDataJSON());
+    // The first try gets no answer from Core; the retry goes through.
+    if (gives.length === 1) return route.fulfill({ status: 503, json: { message: 'Unavailable' } });
+    return route.fulfill({
+      status: 201,
+      json: {
+        voucherOwnershipId: 'copy-99',
+        voucherId: ID,
+        organizationEndUserId: lan.id,
+        serialCode: 'FREE-LATTE-0099',
+        status: 'RESERVED',
+        pointsDeducted: 0,
+        claimedAt: '2026-12-09T03:00:00.000Z',
+      },
+    });
+  });
+  // The given copy: issuing on the first read, recorded on the ledger after that.
+  let reads = 0;
+  await page.route(`**/v1/console/organizations/${ORG}/vouchers/${ID}/copies?**`, (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    if (query.get('serial') !== 'FREE-LATTE-0099') return route.fallback();
+    reads += 1;
+    const given = copy(99, {
+      member: { id: lan.id, externalMemberId: 'CUS-77', displayName: 'Lan Nguyen' },
+      issuedVia: 'GRANT',
+      pointsPaid: 0,
+      reason: 'Birthday treat',
+      ...(reads === 1 ? { status: 'RESERVED', claimDigest: null } : {}),
+    });
+    return route.fulfill({ json: { items: [given], nextCursor: null } });
+  });
+
+  await page.goto(`/organizations/coffee/vouchers/${ID}?tab=copies`);
+  await page.getByRole('button', { name: 'Give to a member' }).click();
+  const dialog = page.getByRole('dialog');
+  // Stock left and the per-member limit, before anything is given.
+  await expect(dialog).toContainText('88 of 100 left · Up to 2 per member');
+
+  await dialog.getByPlaceholder('Name or external id').fill('Lan');
+  // A blocked member is listed, so the Owner sees why, but can't be picked.
+  await expect(dialog.getByRole('option', { name: /Lan Bao/ })).toBeDisabled();
+  await dialog.getByRole('option', { name: /Lan Nguyen/ }).click();
+  await expect(dialog).toContainText('CUS-77');
+
+  // A reason is required.
+  await dialog.getByLabel('Reason').focus();
+  await page.keyboard.press('Tab');
+  await expect(dialog).toContainText('Write a reason for this gift.');
+  await expect(dialog.getByRole('button', { name: 'Give' })).toBeDisabled();
+  await expect(dialog).toContainText("Visible to your team. Don't include contact details.");
+  await dialog.getByLabel('Reason').fill('  Birthday treat  ');
+  await expect(dialog).toContainText("Visible to your team. Don't include contact details.");
+
+  // No answer: the retry sends the same key, so Core resumes rather than giving twice. (The
+  // button ignores a click within 400 ms of the last one, so each click retries until it lands.)
+  const give = dialog.getByRole('button', { name: 'Give' });
+  await expect(async () => {
+    await give.click();
+    await expect(dialog.getByRole('alert')).toContainText('never given twice', { timeout: 1000 });
+  }).toPass();
+  await expect(async () => {
+    await give.click();
+    await expect(dialog).toContainText('Voucher given', { timeout: 1000 });
+  }).toPass();
+  expect(gives).toHaveLength(2);
+  expect(gives[1]).toEqual({
+    organizationEndUserId: lan.id,
+    reason: 'Birthday treat',
+    idempotencyKey: gives[0].idempotencyKey,
+  });
+  expect(gives[1].idempotencyKey).toMatch(/^[0-9a-f-]{36}$/);
+
+  await expect(dialog).toContainText('FREE-LATTE-0099');
+  await expect(dialog).toContainText('Recorded on Sui', { timeout: 10_000 });
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test('a paused voucher cannot be given, and says why', async ({ page }) => {
+  await signIn(page, '');
+  await page.route(`**/v1/console/organizations/${ORG}/vouchers`, (route) =>
+    route.fulfill({ json: [{ ...voucher, status: 'PAUSED' }] }),
+  );
+  await page.goto(`/organizations/coffee/vouchers/${ID}?tab=copies`);
+  await expect(page.getByRole('button', { name: 'Give to a member' })).toBeDisabled();
+  await expect(page.getByText('It is paused. Resume it to give it.')).toBeVisible();
 });
