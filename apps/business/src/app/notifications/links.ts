@@ -1,6 +1,7 @@
 import { evidenceSearch, type EvidenceRef } from '@octap/shared/evidence';
 import type { Notification, OpenItem } from '@octap/shared/notifications';
 import {
+  campaignPath,
   checkoutPath,
   organizationPath,
   programSettingsPath,
@@ -65,6 +66,8 @@ export function openItemHref(slug: string, item: OpenItem): string | null {
       return voucherLink(slug, item.voucherId);
     case 'voucherPublishFailed':
       return voucherLink(slug, item.id);
+    case 'campaignApproval':
+      return campaignPath(slug, item.id);
     case 'licenseRenewal':
       return checkoutPath(slug, { renew: true });
     case 'paymentUnderpaid':

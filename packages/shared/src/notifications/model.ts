@@ -313,6 +313,8 @@ export function openItemTitle(item: OpenItem): string {
       return `${quoted(item.voucherTitle)} is waiting for approval`;
     case 'voucherPublishFailed':
       return `${quoted(item.voucherTitle)} couldn't be published`;
+    case 'campaignApproval':
+      return `${quoted(item.campaignName)} is waiting for you to activate it`;
     case 'licenseRenewal':
       return item.state === 'GRACE'
         ? `${item.planName} is in its grace period`
@@ -334,6 +336,7 @@ export function openItemTitle(item: OpenItem): string {
 export const OPEN_ITEM_ACTIONS: Record<OpenItemKind, string> = {
   voucherApproval: 'Review',
   voucherPublishFailed: 'Fix and republish',
+  campaignApproval: 'Review campaign',
   licenseRenewal: 'Renew license',
   paymentUnderpaid: 'Pay the rest',
   organizationApplication: 'Review application',
