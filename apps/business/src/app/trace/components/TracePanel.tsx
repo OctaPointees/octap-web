@@ -252,6 +252,13 @@ function Timeline({ trace }: { trace: Trace }) {
                   {verifyText(write.verify.state, source.record) && (
                     <p className="opacity-80">{verifyText(write.verify.state, source.record)}</p>
                   )}
+                  {write.signedBy && (
+                    <p className="opacity-80">
+                      {write.signedBy === 'customer'
+                        ? 'Signed by the customer.'
+                        : 'Signed by OctaP.'}
+                    </p>
+                  )}
                   {source.record?.digest && <VerifyDetails digest={source.record.digest} />}
                 </Step>
               </ol>

@@ -189,7 +189,13 @@ export interface TraceView {
   /** What OctaP recorded: the transaction or the member's voucher. */
   recorded: TraceViewStep;
   /** Each write to the chain, in order, with the call that asked for it. */
-  writes: Array<{ step: string; request: TraceViewStep; verify: TraceViewStep }>;
+  writes: Array<{
+    step: string;
+    request: TraceViewStep;
+    verify: TraceViewStep;
+    /** Who signed the write on the chain; set only once it is verified. */
+    signedBy: Signer | null;
+  }>;
   webhooks: TraceViewStep;
   /** Every write the fact needs is verified. Never true with nothing to verify. */
   verified: boolean;
@@ -222,6 +228,26 @@ function requestStep(write: TraceWrite): TraceViewStep {
     ],
   };
 }
+
+export type Signer = 'customer' | 'OctaP';
+
+/**
+ * Who signs each kind of write, which the chain itself enforces (`credit_account.move`):
+ * `use_voucher`, `claim_voucher` and `redeem` assert that the sender is the account's beneficiary,
+ * the member's own address, so only the customer can sign a use, a paid claim or a points redeem.
+ * `earn`, `grant_voucher`, `reverse_earn` and `reverse_redeem` take OctaP's `IssuerCap`, so OctaP
+ * signs an earn, a grant, a reversal and a refund. Expiry, adjustment and transfer have no signed
+ * write of their own here, so they name no signer.
+ */
+const SIGNER: Partial<Record<string, Signer>> = {
+  use: 'customer',
+  claim: 'customer',
+  redeem: 'customer',
+  earn: 'OctaP',
+  grant: 'OctaP',
+  reversal: 'OctaP',
+  refund: 'OctaP',
+};
 
 function verifyStep(record: TraceLedgerRecord | null): TraceViewStep {
   if (!record) return { state: 'absent', absent: 'Nothing to verify for this step.', links: [] };
@@ -273,11 +299,16 @@ function webhooksStep(trace: Trace): TraceViewStep {
 }
 
 export function traceView(trace: Trace): TraceView {
-  const writes = trace.ledger.map((write) => ({
-    step: write.step,
-    request: requestStep(write),
-    verify: verifyStep(write.record),
-  }));
+  const writes = trace.ledger.map((write) => {
+    const verify = verifyStep(write.record);
+    return {
+      step: write.step,
+      request: requestStep(write),
+      verify,
+      // Only once the chain has it: a use still waiting may not be signed yet.
+      signedBy: verify.state === 'done' ? (SIGNER[write.step] ?? null) : null,
+    };
+  });
   return {
     recorded: recordedStep(trace),
     writes,
