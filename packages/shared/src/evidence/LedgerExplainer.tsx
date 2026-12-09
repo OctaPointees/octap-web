@@ -47,7 +47,7 @@ export function LedgerExplainer() {
           OctaP records points, vouchers and program rules on Sui, a public chain that no single
           company runs. Nobody can change a record there, not the store and not OctaP.
         </p>
-        <p>To look it up yourself, open Details below.</p>
+        <p>Anyone can look a record up there themselves.</p>
       </div>
     </details>
   );
