@@ -44,7 +44,7 @@ import { ExportMenu } from '@/app/exports/ExportControls';
 import { AttentionCard } from './AttentionCard';
 import { SetupChecklist } from './SetupChecklist';
 import { MemberInsights } from './MemberInsights';
-import { ActivityPart, FlowPart, NetPointsPart } from './PointsActivity';
+import { ActivityPart, FlowPart } from './PointsActivity';
 import { Loader } from '@/components/shared/Loader';
 
 /** The points left to issue, with how much of the budget is used. */
@@ -470,8 +470,8 @@ export function BusinessDashboard() {
         </Card>
       ),
     },
-    // Points activity. Each is its own part, so it can be hidden or shown from Arrange. All three
-    // share one request for the organization's daily totals.
+    // Points activity. Each is its own part, so it can be hidden or shown from Arrange. Both share
+    // one request for the organization's daily totals.
     {
       id: 'activity',
       title: 'Recent activity',
@@ -479,22 +479,16 @@ export function BusinessDashboard() {
       node: <ActivityPart />,
     },
     {
-      id: 'flow',
-      title: 'Earned and redeemed',
-      ...sizing(BUSINESS_PARTS.flow),
-      node: <FlowPart />,
-    },
-    {
-      id: 'candles',
-      title: 'Net points',
-      ...sizing(BUSINESS_PARTS.candles),
-      node: <NetPointsPart />,
-    },
-    {
       id: 'campaigns',
       title: 'Active campaigns',
       ...sizing(BUSINESS_PARTS.campaigns),
       node: <ActiveCampaigns />,
+    },
+    {
+      id: 'flow',
+      title: 'Earned and redeemed',
+      ...sizing(BUSINESS_PARTS.flow),
+      node: <FlowPart />,
     },
   ];
   const layout = useDashboardLayout('business', parts);

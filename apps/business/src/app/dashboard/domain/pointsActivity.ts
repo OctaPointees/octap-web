@@ -1,4 +1,4 @@
-import type { FlowPoint, LinePoint } from '@octap/shared/components/charts';
+import type { LinePoint } from '@octap/shared/components/charts';
 import type { DayActivity } from '@/app/transactions/hooks/useDailyActivity';
 
 /** How many days the bar and line charts cover: the end of the activity the heatmap loads. */
@@ -15,16 +15,6 @@ const fullDay = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
   timeZone: 'UTC',
 });
-
-/** Each day's points earned (in) and redeemed (out). */
-export function flowPoints(days: DayActivity[]): FlowPoint[] {
-  return days.map((day) => ({
-    label: axisDay.format(day.time),
-    detail: fullDay.format(day.time),
-    inflow: day.earned,
-    outflow: day.redeemed,
-  }));
-}
 
 /**
  * How far points outstanding have moved since the first day shown, at the end of each day: the

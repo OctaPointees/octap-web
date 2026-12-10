@@ -51,6 +51,11 @@ export interface LineChartProps extends ChartStateProps {
   /** What the line measures, such as "Balance". */
   label: string;
   formatValue?: (value: number) => string;
+  /**
+   * The point under the pointer, by its index in `data`, or null once it leaves. With it, the
+   * chart draws no tooltip of its own: the caller shows the point's figures.
+   */
+  onHover?: (index: number | null) => void;
 }
 
 /** One period in a candlestick chart. */

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { DonutChart, FlowChart, LineChart, type SharePoint } from '@octap/shared/components/charts';
+import { DonutChart, LineChart, type SharePoint } from '@octap/shared/components/charts';
 import { Card } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -12,7 +12,15 @@ import {
   type DayActivity,
 } from '@/app/transactions/hooks/useDailyActivity';
 import { cn } from '@/utils/cn';
-import { CHART_DAYS, flowPoints, netLine } from '../domain/pointsActivity';
+import { fmtNumber } from '@/utils/format';
+import { CHART_DAYS, netLine } from '../domain/pointsActivity';
+
+const fullDay = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 
 function ChartLoader() {
   return <Loader label="Loading points activity" block className="h-full min-h-0" />;
@@ -133,66 +141,77 @@ export function ActivityPart() {
   );
 }
 
-/** Points earned above the axis and redeemed below it, per day, with the net as a line. */
+/** One figure beside the overview chart, such as "Earned +1,200". */
+function OverviewFigure({
+  label,
+  value,
+  className,
+}: {
+  label: string;
+  value: string;
+  className?: string;
+}) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-sm opacity-70">{label}</dt>
+      <dd className={cn('truncate text-2xl font-bold tracking-tight tabular-nums', className)}>
+        {value}
+      </dd>
+    </div>
+  );
+}
+
+const signed = (value: number) =>
+  `${value > 0 ? '+' : value < 0 ? '-' : ''}${fmtNumber(Math.abs(value))}`;
+
+/**
+ * Points earned and redeemed: how far points outstanding moved over the period, as a stepped line,
+ * with the period's earned, redeemed and net beside it. Hovering a day shows that day's instead.
+ */
 export function FlowPart() {
   const activity = useDailyActivity();
   const days = activity.days(CHART_DAYS);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const day = hovered === null ? undefined : days?.[hovered];
+  const earned = day ? day.earned : (days?.reduce((sum, each) => sum + each.earned, 0) ?? 0);
+  const redeemed = day ? day.redeemed : (days?.reduce((sum, each) => sum + each.redeemed, 0) ?? 0);
   return (
     <Card
       title="Earned and redeemed"
       actions={<TransactionsLink />}
       className="flex h-full flex-col"
-      bodyClassName="flex min-h-0 flex-1 flex-col"
-    >
-      <p className="-mt-2 mb-3 text-xs opacity-60">Points per day, last {CHART_DAYS} days</p>
-      {/* Takes the rest of the part's height. */}
-      <div className="min-h-0 flex-1">
-        <FlowChart
-          data={days ? flowPoints(days) : []}
-          label="Points earned and redeemed"
-          inflowLabel="Earned"
-          outflowLabel="Redeemed"
-          height="fill"
-          loading={!days && !activity.error}
-          error={activity.error}
-          retrying={activity.isFetching}
-          onRetry={() => void activity.refetch()}
-          placeholder={<ChartLoader />}
-        />
-      </div>
-    </Card>
-  );
-}
-
-/**
- * How points outstanding moved since the first day shown, as a line. Rising steadily means points
- * pile up unspent. A line rather than candles: candles read as a traded price, which points aren't.
- */
-export function NetPointsPart() {
-  const activity = useDailyActivity();
-  const days = activity.days(CHART_DAYS);
-  return (
-    <Card
-      title="Net points"
-      actions={<TransactionsLink />}
-      className="flex h-full flex-col"
-      bodyClassName="flex min-h-0 flex-1 flex-col"
+      bodyClassName="@container flex min-h-0 flex-1 flex-col"
     >
       <p className="-mt-2 mb-3 text-xs opacity-60">
-        Change in points outstanding since {CHART_DAYS} days ago, earned minus redeemed
+        Change in points outstanding, last {CHART_DAYS} days
       </p>
-      {/* Takes the rest of the part's height. */}
-      <div className="min-h-0 flex-1">
-        <LineChart
-          data={days ? netLine(days) : []}
-          label="Net points"
-          height="fill"
-          loading={!days && !activity.error}
-          error={activity.error}
-          retrying={activity.isFetching}
-          onRetry={() => void activity.refetch()}
-          placeholder={<ChartLoader />}
-        />
+      <div className="flex min-h-0 flex-1 flex-col gap-4 @lg:flex-row">
+        {/* Takes the rest of the part's height. */}
+        <div className="min-h-0 min-w-0 flex-1">
+          <LineChart
+            data={days ? netLine(days) : []}
+            label="Change in points outstanding"
+            height="fill"
+            onHover={setHovered}
+            loading={!days && !activity.error}
+            error={activity.error}
+            retrying={activity.isFetching}
+            onRetry={() => void activity.refetch()}
+            placeholder={<ChartLoader />}
+          />
+        </div>
+        {days && (
+          <div className="flex shrink-0 flex-col gap-3 @lg:w-36">
+            <p className="text-xs font-medium opacity-60">
+              {day ? fullDay.format(day.time) : `Last ${CHART_DAYS} days`}
+            </p>
+            <dl className="grid grid-cols-3 gap-3 @lg:grid-cols-1">
+              <OverviewFigure label="Earned" value={signed(earned)} className="text-primary" />
+              <OverviewFigure label="Redeemed" value={signed(-redeemed)} className="text-accent" />
+              <OverviewFigure label="Net" value={signed(earned - redeemed)} />
+            </dl>
+          </div>
+        )}
       </div>
     </Card>
   );

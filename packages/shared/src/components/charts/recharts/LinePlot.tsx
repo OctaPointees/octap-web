@@ -17,7 +17,7 @@ const AXIS_TEXT = {
   fontSize: 12,
 };
 
-type LinePlotProps = Pick<LineChartProps, 'data' | 'label'> & {
+type LinePlotProps = Pick<LineChartProps, 'data' | 'label' | 'onHover'> & {
   formatValue: (value: number) => string;
 };
 
@@ -25,7 +25,7 @@ type LinePlotProps = Pick<LineChartProps, 'data' | 'label'> & {
  * The Recharts drawing behind LineChart: a stepped line, since a balance holds its value until the
  * next change, over a faint fill. Loaded on demand, so only pages with charts pay for it.
  */
-export default function LinePlot({ data, label, formatValue }: LinePlotProps) {
+export default function LinePlot({ data, label, formatValue, onHover }: LinePlotProps) {
   const values = data.map((point) => point.value);
   const top = countAxisTop(Math.max(0, ...values));
   const bottom = Math.min(0, ...values);
@@ -37,6 +37,14 @@ export default function LinePlot({ data, label, formatValue }: LinePlotProps) {
       title={label}
       margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
       style={{ width: '100%', height: '100%' }}
+      onMouseMove={
+        onHover &&
+        (({ activeTooltipIndex }) => {
+          const index = Number(activeTooltipIndex);
+          onHover(activeTooltipIndex == null || Number.isNaN(index) ? null : index);
+        })
+      }
+      onMouseLeave={onHover && (() => onHover(null))}
     >
       <defs>
         <linearGradient id="line-chart-fill" x1="0" y1="0" x2="0" y2="1">
@@ -68,6 +76,8 @@ export default function LinePlot({ data, label, formatValue }: LinePlotProps) {
         isAnimationActive={false}
         cursor={{ stroke: chartTheme.ink, strokeOpacity: 0.2 }}
         content={({ active, payload }: TooltipContentProps) => {
+          // The caller shows the hovered point's figures in place of a tooltip.
+          if (onHover) return null;
           const point = payload?.[0]?.payload as LinePoint | undefined;
           if (!active || !point) return null;
           return (
