@@ -717,6 +717,30 @@ export interface ConsoleMcpConnectionsSignOutResponse {
   signedOut: number;
 }
 
+export interface ConsoleMcpSettingsGetMcpSettingsResponse {
+  enabled: boolean;
+  writesEnabled: boolean;
+}
+
+export interface ConsoleMcpSettingsListTeamMcpConnectionsResponse {
+  items: Array<McpTeamConnection>;
+}
+
+export interface ConsoleMcpSettingsSignOutTeamMcpConnectionResponse {
+  signedOut: number;
+}
+
+export interface ConsoleMcpSettingsUpdateMcpSettingsInput {
+  enabled?: boolean;
+  writesEnabled?: boolean;
+}
+
+export interface ConsoleMcpSettingsUpdateMcpSettingsResponse {
+  signedOut: number;
+  enabled: boolean;
+  writesEnabled: boolean;
+}
+
 export interface ConsoleMcpTokenTokenResponse {
   active: boolean;
   clientId: string;
@@ -741,6 +765,33 @@ export interface ConsoleMcpToolCallsListParams {
 export interface ConsoleMcpToolCallsListResponse {
   items: Array<McpToolCallEntry>;
   nextCursor: null | string;
+}
+
+export interface ConsoleMcpToolCallsMcpToolCallSummaryParams {
+  from?: string;
+  to?: string;
+}
+
+export interface ConsoleMcpToolCallsMcpToolCallSummaryResponse {
+  from: string;
+  to: string;
+  totals: McpToolCallCounts;
+  days: Array<
+    McpToolCallCounts & {
+      day: string;
+    }
+  >;
+  tools: Array<
+    McpToolCallCounts & {
+      tool: string;
+    }
+  >;
+  users: Array<
+    McpToolCallCounts & {
+      id: string;
+      label: null | string;
+    }
+  >;
 }
 
 export interface ConsoleMembershipMemberLevelHistoryParams {
@@ -2181,6 +2232,7 @@ export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
 export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'TEST';
 
 export type OrganizationEventType =
+  | 'activity.unrecognised'
   | 'budget.low'
   | 'budget.top_up.failed'
   | 'budget.topped_up'
@@ -2209,6 +2261,7 @@ export type OrganizationEventType =
   | 'program.rules.changed'
   | 'program.rules.failed'
   | 'program.rules.scheduled'
+  | 'signer.refused_repeatedly'
   | 'voucher.activated'
   | 'voucher.archived'
   | 'voucher.created'
@@ -3036,7 +3089,9 @@ export type ReceiptStepKind =
   | 'POINTS_EARNED'
   | 'POINTS_EXPIRED'
   | 'POINTS_RETURNED'
+  | 'POINTS_RETURNED_BY_OCTAP'
   | 'POINTS_SPENT'
+  | 'POINTS_SPENT_UNPREPARED'
   | 'POINTS_TAKEN_BACK'
   | 'VOUCHER_CANCELLED'
   | 'VOUCHER_CLAIMED'
@@ -3243,6 +3298,7 @@ export interface SepayWebhookReceiveResponse {
 export interface SignerApproveInput {
   organizationId?: unknown;
   transactionBytes?: unknown;
+  origin?: unknown;
 }
 
 export interface SignerApproveResponse {
@@ -3984,6 +4040,26 @@ export interface McpConnection {
   expiresAt: string;
 }
 
+export interface McpTeamConnection {
+  user: {
+    id: string;
+    label: null | string;
+  };
+  expiresAt: string;
+  id: string;
+  clientName: string;
+  persona: OrganizationPersona;
+  canMakeChanges: boolean;
+  signedInAt: string;
+}
+
+export interface McpToolCallCounts {
+  total: number;
+  success: number;
+  denied: number;
+  error: number;
+}
+
 export interface McpToolCallEntry {
   callId: string;
   occurredAt: string;
@@ -3992,6 +4068,7 @@ export interface McpToolCallEntry {
     label: null | string;
   };
   clientId: string;
+  clientName: string;
   persona: OrganizationPersona;
   tool: string;
   outcome: McpToolCallOutcome;

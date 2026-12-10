@@ -8,7 +8,7 @@ const links: Array<[label: string, href: string]> = [
   ['Backend quickstart', DOCS.quickstart],
   ['API keys and scopes', DOCS.apiKeys],
   ['Receive webhooks', DOCS.webhooks],
-  ['Connect an MCP app', DOCS.mcp],
+  ['Use OctaP from your AI app', DOCS.mcpGuide],
 ];
 
 /** Help in the top bar: the public docs, opened in a new tab. */

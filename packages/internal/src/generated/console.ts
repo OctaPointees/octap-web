@@ -519,6 +519,60 @@ export class ConsoleApi extends ApiGroup {
       },
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/mcp-tool-calls/summary. */
+  mcpToolCallSummary(input: {
+    organizationId: string;
+    from?: string;
+    to?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpToolCallsMcpToolCallSummaryResponse>> {
+    return this.request<OpenApi.ConsoleMcpToolCallsMcpToolCallSummaryResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp-tool-calls/summary`,
+      params: {
+        from: input.from,
+        to: input.to,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/mcp-settings. */
+  getMcpSettings(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpSettingsGetMcpSettingsResponse>> {
+    return this.request<OpenApi.ConsoleMcpSettingsGetMcpSettingsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp-settings`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/mcp-settings. */
+  updateMcpSettings(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleMcpSettingsUpdateMcpSettingsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpSettingsUpdateMcpSettingsResponse>> {
+    return this.request<OpenApi.ConsoleMcpSettingsUpdateMcpSettingsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp-settings`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/mcp/connections. */
+  listTeamMcpConnections(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpSettingsListTeamMcpConnectionsResponse>> {
+    return this.request<OpenApi.ConsoleMcpSettingsListTeamMcpConnectionsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp/connections`,
+    });
+  }
+  /** Sends a DELETE request to /v1/console/organizations/{organizationId}/mcp/connections/{connectionId}. */
+  signOutTeamMcpConnection(input: {
+    organizationId: string;
+    connectionId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpSettingsSignOutTeamMcpConnectionResponse>> {
+    return this.request<OpenApi.ConsoleMcpSettingsSignOutTeamMcpConnectionResponse>({
+      method: 'delete',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp/connections/${encodeURIComponent(input.connectionId)}`,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence. */
   listEvidence(input: {
     organizationId: string;

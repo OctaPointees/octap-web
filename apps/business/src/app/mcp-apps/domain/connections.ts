@@ -19,6 +19,24 @@ export interface McpConnection {
 /** The command that connects Claude Code to OctaP's MCP server, for the empty state. */
 export const CONNECT_COMMAND = 'claude mcp add --transport http octap https://mcp.octap.biz/mcp';
 
+/** One live connection in the organization, whoever signed in (Core's `McpTeamConnection`, OCT-437). */
+export interface McpTeamConnection extends Omit<McpConnection, 'organization'> {
+  user: { id: string; label: string | null };
+}
+
+/** Whose connection it is, in words. */
+export const personLabel = (connection: Pick<McpTeamConnection, 'user'>) =>
+  connection.user.label ?? 'A removed user';
+
+/** What turning MCP settings off does, for the confirmation. */
+export function settingsChangeSummary(change: { enabled?: boolean; writesEnabled?: boolean }) {
+  if (change.enabled === false)
+    return 'Every MCP connection to this organization is signed out now, and nobody can sign in until you turn MCP back on.';
+  if (change.writesEnabled === false)
+    return 'Every MCP connection becomes read-only on its next request, including those allowed to make changes.';
+  return null;
+}
+
 /** The connections still signed in at `now`, newest sign-in first. */
 export function liveConnections<T extends Pick<McpConnection, 'signedInAt' | 'expiresAt'>>(
   connections: T[],
