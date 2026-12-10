@@ -1,7 +1,16 @@
-import { useState, type ReactNode } from 'react';
+import { Children, cloneElement, isValidElement, useState, type ReactNode } from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Check, Copy } from 'phosphor-react';
+import {
+  Check,
+  Copy,
+  Info,
+  Lightbulb,
+  Warning,
+  WarningOctagon,
+  WarningCircle,
+  type Icon,
+} from 'phosphor-react';
 import { anchorOf } from './headings';
 
 /** The plain text inside a rendered node, for the copy button and heading anchors. */
@@ -41,6 +50,78 @@ function CodeBlock({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * GitHub's alert syntax, so a page can call out a note: `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`,
+ * `> [!WARNING]` or `> [!CAUTION]` on the first line of a quote. A plain quote stays a note.
+ */
+const CALLOUTS: Record<string, { title: string; icon: Icon; box: string; head: string }> = {
+  NOTE: { title: 'Note', icon: Info, box: 'border-info/30 bg-info/5', head: 'text-info' },
+  TIP: {
+    title: 'Tip',
+    icon: Lightbulb,
+    box: 'border-success/30 bg-success/5',
+    head: 'text-success',
+  },
+  IMPORTANT: {
+    title: 'Important',
+    icon: WarningCircle,
+    box: 'border-primary/30 bg-primary/5',
+    head: 'text-primary',
+  },
+  WARNING: {
+    title: 'Warning',
+    icon: Warning,
+    box: 'border-warning/40 bg-warning/5',
+    head: 'text-warning',
+  },
+  CAUTION: {
+    title: 'Caution',
+    icon: WarningOctagon,
+    box: 'border-error/30 bg-error/5',
+    head: 'text-error',
+  },
+};
+const MARKER = /^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/;
+
+/** The quote's kind from its first line, and its children without that marker. */
+function calloutOf(children: ReactNode): { kind: string | null; body: ReactNode } {
+  let kind: string | null = null;
+  let seen = false;
+  const body = Children.map(children, (child) => {
+    if (seen || !isValidElement<{ children?: ReactNode }>(child)) return child;
+    seen = true;
+    const parts = Children.toArray(child.props.children);
+    const first = parts[0];
+    const match = typeof first === 'string' ? MARKER.exec(first) : null;
+    if (!match) return child;
+    kind = match[1]!;
+    const rest = (first as string).slice(match[0].length);
+    const remaining = rest ? [rest, ...parts.slice(1)] : parts.slice(1);
+    return remaining.length ? cloneElement(child, {}, ...remaining) : null;
+  });
+  return { kind, body };
+}
+
+function Callout({ children }: { children: ReactNode }) {
+  const { kind, body } = calloutOf(children);
+  if (!kind)
+    return (
+      <div role="note" className="alert alert-info alert-soft my-4 block [&>p]:my-0">
+        {children}
+      </div>
+    );
+  const { title, icon: Glyph, box, head } = CALLOUTS[kind]!;
+  return (
+    <div role="note" className={`my-5 rounded-box border px-4 py-3 ${box}`}>
+      <p className={`mb-1 flex items-center gap-2 text-sm font-semibold ${head}`}>
+        <Glyph size={16} weight="fill" aria-hidden />
+        {title}
+      </p>
+      <div className="text-[0.95em] [&>p]:my-1 [&>ul]:my-1">{body}</div>
+    </div>
+  );
+}
+
 const components: Components = {
   h2: ({ children }) => (
     <h2
@@ -57,7 +138,8 @@ const components: Components = {
   ),
   p: ({ children }) => <p className="my-3 leading-relaxed">{children}</p>,
   ul: ({ children }) => <ul className="my-3 list-disc space-y-1.5 pl-6">{children}</ul>,
-  ol: ({ children }) => <ol className="my-3 list-decimal space-y-1.5 pl-6">{children}</ol>,
+  // Numbered lists are steps: a number in a circle, joined by a line (`.guide-steps` in index.css).
+  ol: ({ children }) => <ol className="guide-steps my-5">{children}</ol>,
   li: ({ children }) => <li className="leading-relaxed">{children}</li>,
   a: ({ href, children }) => {
     const external = Boolean(href && /^https?:/.test(href));
@@ -71,11 +153,7 @@ const components: Components = {
       </a>
     );
   },
-  blockquote: ({ children }) => (
-    <div role="note" className="alert alert-info alert-soft my-4 block [&>p]:my-0">
-      {children}
-    </div>
-  ),
+  blockquote: ({ children }) => <Callout>{children}</Callout>,
   pre: ({ children }) => <CodeBlock>{children}</CodeBlock>,
   // A fenced block, with or without a language, always ends in a newline; inline code never holds one.
   // Telling them apart by the language alone styled a plain fence (a diagram) as inline code.

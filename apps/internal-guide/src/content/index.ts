@@ -50,14 +50,14 @@ export const CATEGORIES: GuideCategory[] = [
         slug: 'use-octap-with-claude',
         title: 'Use OctaP with Claude: claude.ai, Claude Desktop and Claude Code',
         summary:
-          'Connect Claude to your organization, ask about your program in plain words, and create vouchers you confirm: the set-up for each Claude app, the /octap commands, and what to ask.',
+          'Ask Claude about your program and create vouchers you confirm, from claude.ai, Claude Desktop or Claude Code.',
         body: useOctapWithClaude,
       },
       {
         slug: 'use-the-console-assistant',
         title: 'Use the Assistant in the console',
         summary:
-          'Open the chat in the console, ask about members, vouchers and campaigns, and confirm the changes it prepares on a card.',
+          'Ask about your program inside the console, and confirm the changes it prepares on a card.',
         body: useTheConsoleAssistant,
       },
     ],

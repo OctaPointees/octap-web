@@ -1,115 +1,126 @@
-Ask Claude about your loyalty program in plain words: "how did this week go?", "find Lan Nguyen", "create 30 vouchers of 20,000 ₫ for 500 points". Claude reads your organization with your own access and answers from its data. It can also **prepare** changes, such as a voucher, a batch or a campaign. Nothing changes until you confirm.
+> [!NOTE]
+> **You need:** a plan that includes MCP (Trial, Growth or Enterprise, not Starter), the Owner or Business Developer role, and the Google account you use on the console.
 
-You can use it from three Claude apps. They all talk to the same OctaP server, `https://mcp.octap.biz/mcp`:
+## Choose your app
+
+Every Claude app connects to the same OctaP server. Pick the one you already use, or both.
 
 ```
 ┌────── OctaP MCP server (mcp.octap.biz) ──────┐
 │ members, vouchers, campaigns, reports, logs  │
 └───────▲─────────────────────────────▲────────┘
-        │ connector:                  │ plugin:
-        │ paste the server URL        │ paste the GitHub repo
+        │ connector                   │ plugin
+        │                             │
  claude.ai, Claude Desktop        Claude Code
- + OctaP card, Confirm button     + /octap:… commands
 ```
 
-| You use | Set it up with | What you get |
-| --- | --- | --- |
-| **claude.ai** in the browser, or **Claude Desktop** | A **connector**: paste the server URL once (section A) | An **OctaP card** under the answer: a member card that opens the member in the console, and for a change, its details with **Confirm** and **Cancel** buttons |
-| **Claude Code** (in a terminal or an IDE) | The **OctaP plugin**: paste the GitHub repo (section B) | Names that link to the console, `/octap:…` commands, and Claude Code asks you before every change it makes |
+|                 | claude.ai and Claude Desktop                 | Claude Code                                 |
+| --------------- | -------------------------------------------- | ------------------------------------------- |
+| **Best for**    | Owners and their teams                       | Developers, or anyone working in a terminal |
+| **Set up with** | A connector: paste a URL                     | The OctaP plugin: two commands              |
+| **Changes**     | **Confirm** and **Cancel** buttons on a card | Claude Code asks before each one            |
+| **Extras**      | Member cards that open the console           | `/octap:…` commands                         |
 
-You can use both: the connector on claude.ai and the plugin in Claude Code, on the same organization.
+## Set up claude.ai and Claude Desktop
 
-## Before you start
+1. **Add the connector.** On [claude.ai](https://claude.ai), go to **Settings → Connectors → Add custom connector**. On a Team or Enterprise Claude plan, an admin may need to allow custom connectors first.
+2. **Enter the server.** Name it `OctaP` and paste this URL, then click **Add**:
+   ```
+   https://mcp.octap.biz/mcp
+   ```
+3. **Sign in.** Click **Connect**. On OctaP's page, sign in with Google and choose your organization. Tick **Also allow it to make changes** if Claude may prepare vouchers, then click **Allow**.
+4. **Turn it on.** In a new chat, open the **+** menu and check that **OctaP** is on.
 
-- **Your plan includes MCP.** The Trial, Growth and Enterprise plans do; Starter doesn't. See **Plan & Billing** in the console.
-- **Your role** is Owner or Business Developer in the organization. Claude can do what your role can do in the console, nothing more.
-- **Sign in with the Google account you use on the console.**
+Claude Desktop uses the same connectors as claude.ai. Quit it completely and open it again to load OctaP.
 
-## A. claude.ai and Claude Desktop
+> [!TIP]
+> Check the connection by asking: `Which OctaP organization am I connected to?`
 
-1. On [claude.ai](https://claude.ai), open **Settings → Connectors → Add custom connector**. On a Team or Enterprise Claude plan, an owner of your Claude organization may have to allow custom connectors first.
-2. Name: `OctaP`. URL: `https://mcp.octap.biz/mcp`. Click **Add**.
-3. Click **Connect** next to OctaP. OctaP's sign-in page opens:
-   - sign in with Google;
-   - choose the organization;
-   - tick **Also allow it to make changes** if you want Claude to prepare vouchers and other changes. Leave it off to only read;
-   - click **Allow**.
-4. Start a new chat. In the tools menu (**+**), check that **OctaP** is on.
-5. **Claude Desktop** uses the same connectors as your claude.ai account: quit it completely and open it again.
+## Set up Claude Code
 
-Check it: ask `Which OctaP organization am I connected to, and as which role?`
-
-## B. Claude Code
-
-1. Install [Claude Code](https://claude.com/claude-code) and sign in. On Windows, Claude Code needs [Git for Windows](https://git-scm.com/download/win).
-2. In Claude Code, add OctaP's plugin from its GitHub repository and install it:
+1. **Install Claude Code** and sign in. On Windows, install [Git for Windows](https://git-scm.com/download/win) first.
+2. **Install the plugin.** In Claude Code, run:
    ```
    /plugin marketplace add OctaPointees/octap-claude-plugin
    /plugin install octap@octap
    ```
-   Choose **Install for you (user scope)**. In a terminal, the same commands are `claude plugin marketplace add OctaPointees/octap-claude-plugin` and `claude plugin install octap@octap`.
-3. Quit Claude Code and start it again (`claude`), from any folder.
-4. Sign in: type `/mcp`, choose **plugin:octap:octap**, then **Authenticate**. The same OctaP sign-in page opens as in A.3.
-5. Check it: `/octap:connect-check`.
+   Choose **Install for you (user scope)**, then restart Claude Code.
+3. **Sign in.** Run `/mcp`, choose **plugin:octap:octap** and select **Authenticate**. Sign in the same way as on claude.ai.
+4. **Check it.** Run `/octap:connect-check`.
 
-If you added OctaP earlier with `claude mcp add`, remove it (`claude mcp remove octap`) so the tools don't show twice. Update the plugin with `claude plugin update octap@octap`; remove it with `/plugin uninstall octap@octap`.
+> [!IMPORTANT]
+> If you added OctaP earlier with `claude mcp add`, remove it with `claude mcp remove octap`. Otherwise every tool shows twice.
 
-### The commands
+### Commands
 
-You don't have to type them: asking in plain words works, and Claude picks the right one. They are shortcuts.
+Commands are shortcuts. Asking in plain words works too.
 
-| Command | What it does | Try |
-| --- | --- | --- |
-| `/octap:connect-check` | Which organization and role you're connected as, when the sign-in ends, and whether changes are allowed | `/octap:connect-check` |
-| `/octap:vouchers` | Create, change, activate and check vouchers, batches and campaigns the way OctaP expects | `/octap:vouchers 30 vouchers G20K, 20,000 ₫ off, 500 points` |
-| `/octap:owner-report` | A short report for the owner: points, members, vouchers, campaigns, budget, and what to do next | `/octap:owner-report last 7 days` |
-| `/octap:debug-integration` | Why your store's calls to OctaP fail or webhooks don't arrive, from the real request log | `/octap:debug-integration earns failing today` |
-| `/octap:safe-changes` | The rules Claude follows for any change: prepare, show you, confirm only after your yes, read it again | Used by Claude on its own |
+| Command                    | What it does                                                       |
+| -------------------------- | ------------------------------------------------------------------ |
+| `/octap:connect-check`     | Shows your organization, your role and whether changes are allowed |
+| `/octap:vouchers`          | Creates, changes and activates vouchers, batches and campaigns     |
+| `/octap:owner-report`      | Writes a short report on points, members, vouchers and budget      |
+| `/octap:debug-integration` | Explains failed API calls and webhooks from the request log        |
+| `/octap:safe-changes`      | The confirmation rules Claude follows. It runs on its own          |
 
-## Signing in
+To update the plugin, run `claude plugin update octap@octap`. To remove it, run `/plugin uninstall octap@octap`.
 
-- A sign-in lasts **one hour**. After that, click **Connect** again (claude.ai) or `/mcp` → **Authenticate** (Claude Code).
-- One connection reaches **one organization**. To work on another, sign in again and choose it.
-- To make changes, the sign-in must have **Also allow it to make changes** ticked. Sign in again to change it.
-- The console lists every app signed in as you under **Connected MCP apps**, where you can sign any of them out.
+## What you can ask
 
-## What to ask
+| Goal                 | Example                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| Check performance    | `How did my program do in the last 7 days?`                                        |
+| Spot problems        | `Which vouchers does nobody use?`                                                  |
+| Find a customer      | `Find the member Lan Nguyen`                                                       |
+| Create a voucher     | `Create a voucher: 30,000 ₫ off orders from 150,000 ₫, 1,500 points, code SALE30K` |
+| Create many vouchers | `Create 5 vouchers, 10% off up to 40,000 ₫, 800 points each, code B10`             |
+| Go live              | `Activate voucher SALE30K`                                                         |
+| Plan a promotion     | `Suggest a campaign from last month's activity, as a draft`                        |
+| Fix an integration   | `Why did my store's API calls fail today?`                                         |
 
-| You want to | Ask, for example |
-| --- | --- |
-| Know how the program is doing | `How did my loyalty program do in the last 7 days?` · `Which vouchers does nobody use?` · `How many days of points budget are left?` |
-| Find a customer | `Find the member Lan Nguyen` · `Find the customer with phone 0901234567` |
-| Create a voucher | `Create a voucher: 30,000 ₫ off orders from 150,000 ₫, 1,500 points, 100 of them, at most 2 per member, code SALE30K` |
-| Create many vouchers | `Create 5 vouchers, 10% off up to 40,000 ₫, 800 points each, code B10` (a batch: B10-001 … B10-005) |
-| Put a voucher live | `Activate voucher SALE30K`, then `Is SALE30K live yet?` |
-| Plan a promotion | `Suggest a campaign from how my members earned and spent lately, and prepare it as a draft` |
-| Fix your integration (developers) | `Why did my store's API calls fail today?` · `Are my webhooks delivering?` |
+### How Claude reads voucher requests
 
-### Every kind of voucher
+| You say                        | OctaP creates                             |
+| ------------------------------ | ----------------------------------------- |
+| "5 vouchers, code B10"         | A batch of 5 vouchers: B10-001 to B10-005 |
+| "quantity 100"                 | One voucher that 100 members can claim    |
+| "free delivery up to 20,000 ₫" | A free-delivery voucher with a cap        |
+| "combo for a special price"    | Claude asks for the price first           |
 
-Claude makes every kind the console's voucher form offers: an amount or a percent off (with a cap), a free item, buy X get Y, free delivery, a special price, or a custom reward, with a minimum order and what it applies to.
+Every kind on the console's voucher form works: amount or percent off, free item, buy X get Y, free delivery, special price and custom reward.
 
-- **"5 vouchers, code X"** is a batch of five separate vouchers, X-001 to X-005. **"Quantity 100"** is one voucher that 100 members can claim.
-- A kind that needs a value you didn't give (the special price, the item) makes Claude ask for it. It never switches to another kind to do without it.
+## Confirm a change
 
-## How changes work
+1. **Claude prepares the change.** You see its details on a card, or as a summary in Claude Code.
+2. **You confirm it.** Click **Confirm**, or say yes and allow it in Claude Code. The request expires after 5 minutes.
+3. **OctaP makes it.** A new voucher starts as a draft, which customers can't see until you activate it.
 
-1. Claude **prepares** the change and shows it: on claude.ai and Claude Desktop as a card with its details, in Claude Code as a summary.
-2. **Nothing has changed yet.** You confirm: **Confirm** on the card, or answer yes in Claude Code, which then asks your permission once more. A prepared change expires after 5 minutes.
-3. A new voucher is a **draft**: customers don't see it until it's activated. Activating puts its terms on the blockchain, where they can never change, and it goes live a few seconds later.
+> [!WARNING]
+> Activating a voucher writes its terms to the blockchain. They can't be changed afterwards.
 
-A Business Developer's vouchers need an Owner's approval when the organization requires it: Claude prepares **submit for approval** instead of activating.
+When your organization requires approval, a Business Developer's voucher goes to an Owner instead of going live.
+
+## Sign-in and access
+
+| Topic            | How it works                                          |
+| ---------------- | ----------------------------------------------------- |
+| **Duration**     | One hour. Then connect again.                         |
+| **Organization** | One per connection. Sign in again to switch.          |
+| **Changes**      | Only if you ticked **Also allow it to make changes**. |
+| **Sign out**     | In the console, under **Connected MCP apps**.         |
 
 ## Privacy
 
-- Claude never sees customers' or staff's **email addresses and phone numbers**: they show as `[hidden]`. It can still find a customer by email or phone. To see a contact, open the member in the console.
-- What Claude reads from OctaP (names, balances, vouchers…) goes to Anthropic, under your Claude account's terms.
+- Claude never sees email addresses or phone numbers. They appear as `[hidden]`, but Claude can still find a customer by them.
+- Everything else Claude reads goes to Anthropic, under your Claude account's terms.
 
-## If something goes wrong
+## Troubleshooting
 
-- **No OctaP tools in the chat.** claude.ai: turn OctaP on in the tools menu, or click **Connect** again. Claude Code: `/mcp`, then sign in to **plugin:octap:octap**.
-- **"The sign-in expired."** It lasts an hour: connect again.
-- **"The organization's license doesn't allow this."** Your plan doesn't include MCP, or a limit is used up. An Owner can upgrade in **Plan & Billing**.
-- **"This connection was allowed to read only."** Sign in again and tick **Also allow it to make changes**.
-- **A change was refused because of your role.** Some things are an Owner's only: staff, invitations, the refund policy, approving vouchers.
-- **Claude says a change wasn't made, but you pressed Confirm.** Ask it to check again: it reads the record and tells you what's there.
+| Problem                                    | Fix                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------- |
+| No OctaP tools in the chat                 | Turn on OctaP in the **+** menu, or run `/mcp` in Claude Code             |
+| "The sign-in expired"                      | Connect again. Each sign-in lasts one hour                                |
+| "The license doesn't allow this"           | Your plan doesn't include MCP. An Owner can upgrade in **Plan & Billing** |
+| "Allowed to read only"                     | Sign in again and tick **Also allow it to make changes**                  |
+| A change is refused                        | Your role can't make it. Ask an Owner                                     |
+| Claude says a confirmed change wasn't made | Ask it to check again. It reads the record                                |
