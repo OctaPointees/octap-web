@@ -1,4 +1,4 @@
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { Fingerprint, Moon, ShieldCheck, Stack, Sun } from 'phosphor-react';
 import { GoogleSignInForm, useAuth } from '@octap/shared/authentication';
 import { useTheme } from '@octap/shared/components';
@@ -9,6 +9,7 @@ import {
 } from '@/app/organization/hooks/useInvitationToken';
 import { dashboardPath } from '@/app/organization/utils';
 import { StatusBar } from '@/app/status/components/StatusBar';
+import { returnPathOf } from './returnTo';
 
 /** The brand's magenta into violet, for the lines behind the page. */
 const WAVE_COLORS = ['#9f0261', '#d6338a', '#7c3aed'] as const;
@@ -70,6 +71,7 @@ function AuthenticationBrandPanel() {
 export default function AuthenticationEntryPoint() {
   const { identity } = useAuth();
   const { dark, toggle } = useTheme();
+  const location = useLocation();
   // Invitation links point here (`/?invitation=…`); the token goes on to onboarding in router
   // state, never in the URL.
   const invitation = useInvitationToken({ redirecting: !!identity });
@@ -77,6 +79,9 @@ export default function AuthenticationEntryPoint() {
     if (invitation) {
       return <Navigate to="/onboarding" state={{ invitation } satisfies InvitationState} replace />;
     }
+    // Back to the page the sign-in interrupted, such as a member an AI app linked to.
+    const back = returnPathOf(location.state);
+    if (back) return <Navigate to={back} replace />;
     const organizations = identity.organizations;
     const to =
       organizations.length === 1
