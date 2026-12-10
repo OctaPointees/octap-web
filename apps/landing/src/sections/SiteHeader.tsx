@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BUSINESS_URL, DOCS_URL } from '../config';
+import { LanguageToggle } from '@octap/shared/i18n';
 
 const links = [
   ['Features', '#features'],
@@ -40,6 +41,7 @@ export default function SiteHeader() {
           </a>
         </nav>
         <div className="flex items-center gap-4">
+          <LanguageToggle />
           <a
             href={BUSINESS_URL}
             className="hidden text-sm font-semibold text-muted hover:text-brand sm:block"

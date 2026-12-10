@@ -1,0 +1,82 @@
+import { currentLanguage } from './language';
+
+/**
+ * Numbers, money and dates written the way the page's language reads them. The values never change:
+ * money stays in đồng. English keeps the console's current forms (`1,500`, `11 Dec 2026`); Vietnamese
+ * reads `1.500`, `30.000 ₫`, `11 thg 12, 2026`.
+ */
+const vietnamese = () => currentLanguage() === 'vi';
+export const numberLocale = () => (vietnamese() ? 'vi-VN' : 'en-US');
+export const dateLocale = () => (vietnamese() ? 'vi-VN' : 'en-GB');
+
+const numberFormats = new Map<string, Intl.NumberFormat>();
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** An `Intl.NumberFormat` for the page's language, made once per language and options. */
+export function numberFormat(options: Intl.NumberFormatOptions = {}, locale = numberLocale()) {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let format = numberFormats.get(key);
+  if (!format) numberFormats.set(key, (format = new Intl.NumberFormat(locale, options)));
+  return format;
+}
+
+/** An `Intl.DateTimeFormat` for the page's language, made once per language and options. */
+export function dateFormat(options: Intl.DateTimeFormatOptions = {}, locale = dateLocale()) {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let format = dateFormats.get(key);
+  if (!format) dateFormats.set(key, (format = new Intl.DateTimeFormat(locale, options)));
+  return format;
+}
+
+/** Money in đồng, written the Vietnamese way in both languages (`30.000 ₫`). */
+const vnd = new Intl.NumberFormat('vi-VN', {
+  style: 'currency',
+  currency: 'VND',
+  maximumFractionDigits: 0,
+});
+
+export const fmt = {
+  number: (n: number) => numberFormat().format(Math.round(n)),
+  decimal: (n: number, digits = 1) => numberFormat({ maximumFractionDigits: digits }).format(n),
+  compact: (n: number) => numberFormat({ notation: 'compact', maximumFractionDigits: 1 }).format(n),
+  vnd: (n: number) => vnd.format(n),
+  percent: (n: number, digits = 1) =>
+    numberFormat({
+      style: 'percent',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    }).format(n),
+  date: (iso: string | number | Date) =>
+    dateFormat({ day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(iso)),
+  dateTime: (iso: string | number | Date) =>
+    dateFormat({ day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(
+      new Date(iso),
+    ),
+};
+
+/**
+ * How long ago (or how soon) a moment is: `5m ago`, `in 2h` in English as before, `5 phút trước`,
+ * `2 giờ nữa` in Vietnamese. After a month, the date.
+ */
+export function fmtRelative(iso: string | number | Date, now = Date.now()) {
+  const diff = now - new Date(iso).getTime();
+  const abs = Math.abs(diff);
+  const min = 60_000;
+  const hour = 60 * min;
+  const day = 24 * hour;
+  if (abs >= 30 * day) return fmt.date(iso);
+  if (vietnamese()) {
+    if (abs < min) return 'vừa xong';
+    const [value, unit] =
+      abs < hour ? [abs / min, 'minute'] : abs < day ? [abs / hour, 'hour'] : [abs / day, 'day'];
+    return new Intl.RelativeTimeFormat('vi', { numeric: 'always' }).format(
+      (diff >= 0 ? -1 : 1) * Math.round(value),
+      unit as Intl.RelativeTimeFormatUnit,
+    );
+  }
+  const suffix = diff >= 0 ? 'ago' : 'from now';
+  if (abs < min) return 'just now';
+  if (abs < hour) return `${Math.round(abs / min)}m ${suffix}`;
+  if (abs < day) return `${Math.round(abs / hour)}h ${suffix}`;
+  return `${Math.round(abs / day)}d ${suffix}`;
+}

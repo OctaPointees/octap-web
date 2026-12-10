@@ -8,6 +8,10 @@ import { ToasterProvider } from '@octap/shared/components';
 import './index.css';
 import App from './app';
 import { PortalSessionProvider } from './app/portal/session';
+import { initI18n, LanguageBoundary } from '@octap/shared/i18n';
+import { en, vi } from './locales';
+
+initI18n({ en, vi });
 
 const queryClient = new QueryClient({
   // A 404 or a rate limit won't change by asking again at once.
@@ -21,7 +25,9 @@ createRoot(document.getElementById('root')!).render(
         <EvidenceProvider network={ledgerNetworkOf(import.meta.env.VITE_SUI_NETWORK)}>
           <PortalSessionProvider>
             <ToasterProvider>
-              <App />
+              <LanguageBoundary>
+                <App />
+              </LanguageBoundary>
             </ToasterProvider>
           </PortalSessionProvider>
         </EvidenceProvider>

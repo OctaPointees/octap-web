@@ -4,6 +4,7 @@ import { useTheme } from '@octap/shared/components';
 import { CATEGORIES, hrefOf, locate } from './content';
 import { headingsOf } from './headings';
 import { Markdown } from './Markdown';
+import { LanguageToggle } from '@octap/shared/i18n';
 
 /** The guide's address lives in the hash (`#/developers/<slug>`), so any static host serves it. */
 const subscribe = (onChange: () => void) => {
@@ -64,10 +65,11 @@ export default function App() {
             <span className="font-bold">OctaP internal guide</span>
           </a>
           <span className="badge badge-soft badge-primary badge-sm">{category.title}</span>
+          <LanguageToggle className="ml-auto" />
           <button
             type="button"
             onClick={toggle}
-            className="btn btn-ghost btn-sm btn-square ml-auto"
+            className="btn btn-ghost btn-sm btn-square"
             aria-label={dark ? 'Use the light theme' : 'Use the dark theme'}
           >
             {dark ? <Sun size={18} /> : <Moon size={18} />}

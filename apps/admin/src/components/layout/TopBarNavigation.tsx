@@ -8,6 +8,7 @@ import { Input, Menu } from '@base-ui/react';
 
 import { useRef, useState } from 'react';
 import { useAuth } from '@octap/shared/authentication';
+import { LanguageToggle } from '@octap/shared/i18n';
 
 const NAV_CLSS = {
   nav: 'btn btn-block btn-soft text-right h-full overflow-hidden px-3 2xl:px-4 py-1 gap-2 2xl:gap-4 group-hover:translate-y-0 transition-all',
@@ -72,6 +73,7 @@ export function TopBarNavigation(props: Props) {
       </nav>
 
       <SearchBar />
+      <LanguageToggle />
     </div>
   );
 }

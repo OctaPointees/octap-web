@@ -4,6 +4,7 @@ import { Button } from '@octap/shared/components';
 import { useDeliveryStatus } from './hooks';
 import { Messages } from './Messages';
 import { SendCode } from './SendCode';
+import { LanguageToggle } from '@octap/shared/i18n';
 
 const ENVIRONMENT = import.meta.env.VITE_ENVIRONMENT ?? 'local';
 
@@ -18,7 +19,10 @@ function Shell({ children, signedIn }: { children: React.ReactNode; signedIn: bo
             <p className="text-xs opacity-60">OctaP internal · {ENVIRONMENT}</p>
           </div>
         </div>
-        {signedIn && <AccountControls />}
+        <div className="flex items-center gap-3">
+          <LanguageToggle />
+          {signedIn && <AccountControls />}
+        </div>
       </header>
       {children}
     </div>

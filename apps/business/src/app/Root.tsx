@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router';
 import { AuthProvider, ResumeGate } from '@octap/shared/authentication';
 import { EvidenceProvider } from '@octap/shared/evidence';
+import { LanguageBoundary } from '@octap/shared/i18n';
 import { queryClient } from '../queries/client';
 import { clearAllChats } from './assistant/data/conversation';
 import { suiNetwork } from './status/domain/status';
@@ -30,7 +31,9 @@ export default function BusinessRoot() {
     >
       <EvidenceProvider network={suiNetwork()}>
         <ResumeGate>
-          <Outlet />
+          <LanguageBoundary>
+            <Outlet />
+          </LanguageBoundary>
         </ResumeGate>
       </EvidenceProvider>
     </AuthProvider>
