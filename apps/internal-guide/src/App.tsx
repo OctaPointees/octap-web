@@ -75,7 +75,8 @@ export default function App() {
         </header>
 
         <div className="mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 py-8 md:px-8 xl:grid-cols-[minmax(0,1fr)_14rem]">
-          <main>
+          {/* min-w-0: a grid item is as wide as its widest code block otherwise, wider than a phone. */}
+          <main className="min-w-0">
             {!found && (
               <div role="alert" className="alert alert-warning alert-soft mb-6">
                 That page doesn't exist. Here is the first guide instead.
