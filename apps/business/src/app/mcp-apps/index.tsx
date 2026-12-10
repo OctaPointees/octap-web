@@ -141,32 +141,25 @@ export default function McpAppsPage() {
             description="MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. Connect one, then sign in when it asks:"
             action={
               <div className="flex w-full max-w-md flex-col items-stretch gap-3 text-left">
-                <ConnectStep
-                  title="Claude app (web or desktop)"
-                  hint="Settings → Connectors → Add custom connector, with this URL:"
-                  value={MCP_SERVER_URL}
-                />
-                <ConnectStep
-                  title="Claude Code"
-                  hint="Install the OctaP plugin, in Claude Code:"
-                  value={PLUGIN_COMMANDS}
-                />
-                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-                  <DocsLink href={GUIDE.useWithClaude}>Use OctaP with Claude</DocsLink>
-                  <DocsLink href={DOCS.mcp}>Connect an MCP app</DocsLink>
-                </div>
+                <ConnectWays />
               </div>
             }
           />
         </Card>
       ) : (
-        <div className="animate-reveal">
+        <div className="flex animate-reveal flex-col gap-4">
           <Table
             data={live}
             columns={columns}
             emptyMessage="No apps connected."
             initialState={{ sorting: [{ id: 'expires', desc: true }] }}
           />
+          {/* The ways to connect stay on the page once one app is: a team member may add another. */}
+          <Card title="Connect another app">
+            <div className="grid gap-4 md:grid-cols-2">
+              <ConnectWays />
+            </div>
+          </Card>
         </div>
       )}
 
@@ -176,6 +169,28 @@ export default function McpAppsPage() {
         count={live.length}
         onClose={() => setSigningOutAll(false)}
       />
+    </>
+  );
+}
+
+/** Both ways to connect, then the guide (for business teams) and the docs (for developers). */
+function ConnectWays() {
+  return (
+    <>
+      <ConnectStep
+        title="Claude app (web or desktop)"
+        hint="Settings → Connectors → Add custom connector, with this URL:"
+        value={MCP_SERVER_URL}
+      />
+      <ConnectStep
+        title="Claude Code"
+        hint="Install the OctaP plugin, in Claude Code:"
+        value={PLUGIN_COMMANDS}
+      />
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 md:col-span-2">
+        <DocsLink href={GUIDE.useWithClaude}>Use OctaP with Claude</DocsLink>
+        <DocsLink href={DOCS.mcp}>Connect an MCP app</DocsLink>
+      </div>
     </>
   );
 }
