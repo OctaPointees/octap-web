@@ -1,0 +1,194 @@
+{
+  "activityRow": {
+    "includesPointsLevelnameMemberBonus": "Includes {{points}} {{levelName}} member bonus",
+    "ifYouExpectedPointsHereContact": "If you expected points here, contact {{shop}}."
+  },
+  "portalStates": {
+    "weCantLoadYourRewardsRight": "We can't load your rewards right now.",
+    "pleaseTryAgainInAMoment": "Please try again in a moment.",
+    "tryAgain": "Try again",
+    "youreOffline": "You're offline.",
+    "youreOfflineShowingWhatWeLoaded": "You're offline. Showing what we loaded at {{value}}."
+  },
+  "balanceCheck": {
+    "tellName": "Tell {{name}}",
+    "suiNetworkFromYourBrowser": "Sui {{network}}, from your browser",
+    "theRecordShowsADifferentBalance": "The record shows a different balance.",
+    "checkedOn": "Checked on",
+    "account": "Account",
+    "checkItOnSuiYourself": "Check it on Sui yourself",
+    "verifying": "Verifying…",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "cantVerifyNow": "Can't verify now"
+  },
+  "portalShell": {
+    "portal": "Portal",
+    "myShops": "My shops",
+    "vouchers": "Vouchers",
+    "account": "Account"
+  },
+  "shopParts": {
+    "useYourPointsAtName": "Use your points at {{name}}.",
+    "goToNameSWebsite": "Go to {{name}}'s website",
+    "verifiedBusiness": "Verified business"
+  },
+  "helpPage": {
+    "pointsAreGivenAndTakenBack": "Points are given and taken back by {{shopName}}, not by OctaP. Contact them first.",
+    "copiedPasteItIntoYourMessage": "Copied. Paste it into your message to {{shopName}}.",
+    "somethingWrong": "Something wrong?",
+    "somePointsAreStillBeingVerified": "Some points are still being verified. Check again in a minute.",
+    "pointsFromAPurchaseUsuallyAppear": "Points from a purchase usually appear within a minute.",
+    "shareDetails": "Share details",
+    "stillStuckWriteToOctapSupport": "Still stuck? Write to OctaP support at",
+    "loading": "Loading",
+    "pointsShownPoints": "Points shown: {{points}}",
+    "rewardsAtShopname": "Rewards at {{shopName}}",
+    "share": {
+      "shop": "Shop: {{shop}}",
+      "date": "Date: {{date}}",
+      "voucher": "Voucher: {{title}}",
+      "reference": "Reference: {{reference}}",
+      "receipt": "Receipt: {{url}}"
+    }
+  },
+  "accountPage": {
+    "account": "Account",
+    "signOut": "Sign out",
+    "yourPhoneNumber": "Your phone number",
+    "sharedWith": "Shared with",
+    "youHaventSharedYourPhoneNumber": "You haven't shared your phone number with any shop.",
+    "stopSharing": "Stop sharing",
+    "loadingYourAccount": "Loading your account",
+    "stopSharingYourPhoneNumber": "Stop sharing your phone number?",
+    "yourGoogleAccount": "Your Google account",
+    "noPhoneNumberAdded": "No phone number added.",
+    "weCouldntStopSharingRightNow": "We couldn't stop sharing right now.",
+    "pleaseTryAgainInAMoment": "Please try again in a moment.",
+    "shopCanNoLongerSeeYour": "{{shop}} can no longer see your phone number.",
+    "toShareItAgainDoIt": "To share it again, do it at {{shop}}.",
+    "nameWillNoLongerSeeYour": "{{name}} will no longer see your phone number. Your points stay the same."
+  },
+  "homePage": {
+    "nameNoLongerRunsRewardsWith": "{{name}} no longer runs rewards with OctaP.",
+    "yourHistoryStaysHerePointsCould": "Your history stays here. Points could only be used at {{name}}.",
+    "earnPointsWhenYouBuyAt": "Earn points when you buy at {{name}}.",
+    "levelnameMember": "{{levelName}} member",
+    "pointsExpireExpiresat": "{{points}} expire {{expiresAt}}",
+    "yourPointsAndVouchersShopBy": "Your points and vouchers, shop by shop.",
+    "myShops": "My shops",
+    "noPointsYet": "No points yet",
+    "history": "History",
+    "seeAll": "See all",
+    "loadingYourShops": "Loading your shops",
+    "hi": "Hi",
+    "s1VoucherReadyToUse": "1 voucher ready to use",
+    "lengthVouchersReadyToUse": "{{length}} vouchers ready to use",
+    "hiName": "Hi, {{name}}"
+  },
+  "shopPage": {
+    "levelnameMember": "{{levelName}} member",
+    "nameNoLongerRunsRewardsWith": "{{name}} no longer runs rewards with OctaP.",
+    "yourHistoryStaysHerePointsCould": "Your history stays here. Points could only be used at {{name}}.",
+    "yourPoints": "Your points",
+    "expiringSoon": "Expiring soon",
+    "yourVouchersHere": "Your vouchers here",
+    "allVouchersHere": "All vouchers here",
+    "somethingWrong": "Something wrong?",
+    "history": "History",
+    "weCantLoadYourHistoryRight": "We can't load your history right now. Please try again in a moment.",
+    "tryAgain": "Try again",
+    "nothingHereYet": "Nothing here yet.",
+    "showEarlier": "Show earlier",
+    "loadingTheShop": "Loading the shop",
+    "loadingYourHistory": "Loading your history"
+  },
+  "notFound": {
+    "backToMyShops": "Back to my shops",
+    "title": {
+      "page": "We couldn't find this page",
+      "shop": "We couldn't find this shop",
+      "voucher": "We couldn't find this voucher"
+    }
+  },
+  "signInPage": {
+    "allYourRewardsInOnePlace": "All your rewards in one place",
+    "seeYourPointsAndVouchersAt": "See your points and vouchers at every shop that uses OctaP.",
+    "pleaseSignInAgain": "Please sign in again.",
+    "continueWithGoogle": "Continue with Google",
+    "onlyYouCanSeeThisPage": "Only you can see this page. It's read-only: nothing here spends your points.",
+    "useTheSameGoogleAccountYou": "Use the same Google account you use at the shop.",
+    "noRewardsYet": "No rewards yet",
+    "whenYouJoinAShopsRewards": "When you join a shop's rewards with this Google account, it shows up here.",
+    "useADifferentGoogleAccount": "Use a different Google account",
+    "yourBrowserBlockedTheSignIn": "Your browser blocked the sign-in window. Allow pop-ups for this page and try again."
+  },
+  "voucherPage": {
+    "issuedByName": "Issued by {{name}}",
+    "openNameSAppOrWebsite": "Open {{name}}'s app or website and pick this voucher at checkout.",
+    "youGotThisForPointsOn": "You got this for {{points}} on {{at}}",
+    "shopGaveYouThisOnAt": "{{shop}} gave you this on {{at}}",
+    "noCashValue": "No cash value",
+    "howToUse": "How to use",
+    "somethingWrong": "Something wrong?",
+    "gettingYourVoucherReady": "Getting your voucher ready…",
+    "youCanUseItInA": "You can use it in a moment.",
+    "voucherNo": "Voucher no.",
+    "copied": "Copied",
+    "loadingTheVoucher": "Loading the voucher",
+    "copyTheVoucherNumber": "Copy the voucher number",
+    "verifying": "Verifying…",
+    "readyToUse": "Ready to use",
+    "verified": "Verified",
+    "didntGoThrough": "Didn't go through",
+    "usedOnAt": "Used on {{at}}",
+    "expiredOnExpiresat": "Expired on {{expiresAt}}",
+    "cancelledBy": "Cancelled by {{shop}}",
+    "cancelledByReturned": "Cancelled by {{shop}} · {{points}} returned",
+    "used": "Used",
+    "expired": "Expired"
+  },
+  "vouchersPage": {
+    "vouchers": "Vouchers",
+    "noVouchersYetVouchersYouGet": "No vouchers yet. Vouchers you get at a shop show up here.",
+    "loadingYourVouchers": "Loading your vouchers",
+    "shop": "Shop",
+    "readyToUse": "Ready to use",
+    "used": "Used",
+    "expired": "Expired",
+    "allShops": "All shops"
+  },
+  "words": {
+    "pointValue": "1 point = {{value}} off at {{shop}} · No cash value",
+    "arriving": "{{amount}} from recent purchases, arriving soon",
+    "onDay": "on {{day}}",
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "inDays_one": "in {{count}} day",
+    "inDays_other": "in {{count}} days",
+    "useBy": "Use by {{day}}",
+    "noEndDate": "No end date",
+    "order": "Order {{reference}}",
+    "purchase": "Purchase",
+    "pointsEarned": "Points earned",
+    "usedAt": "Used at {{shop}}",
+    "returnedBy": "Returned by {{shop}}",
+    "takenBackBy": "Taken back by {{shop}}",
+    "refunded": "{{order}} refunded",
+    "expired": "Expired",
+    "adjustedBy": "Adjusted by {{shop}}",
+    "changeAt": "A change at {{shop}}",
+    "lineState": {
+      "verifying": "Verifying…",
+      "slow": "Taking longer than usual",
+      "failed": "Didn't go through"
+    }
+  },
+  "voucherCard": {
+    "verifying": "Verifying…",
+    "expiredOnExpiresat": "Expired on {{expiresAt}}",
+    "cancelledByShopname": "Cancelled by {{shopName}}",
+    "expired": "Expired",
+    "used": "Used"
+  }
+}

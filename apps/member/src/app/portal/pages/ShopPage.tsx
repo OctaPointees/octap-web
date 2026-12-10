@@ -13,6 +13,7 @@ import { GoToShop, ShopLogo, VerifiedBusiness } from '../components/ShopParts';
 import { VoucherCard } from '../components/VoucherCard';
 import { arrivingLine, formatShortDay, pointValueLine } from '../portal-words';
 import { NotFound } from './NotFound';
+import { t } from '@octap/shared/i18n';
 
 /**
  * M2: one shop. On a desktop the balance and what to do with it sit on the left, the history on the
@@ -30,7 +31,7 @@ export default function ShopPage() {
   if (!programs.data)
     return (
       <PortalShell>
-        <PortalSkeleton label="Loading the shop" />
+        <PortalSkeleton label={t('portal.shopPage.loadingTheShop')} />
       </PortalShell>
     );
   const program = programs.data.programs.find((item) => item.membershipId === membershipId);
@@ -68,13 +69,19 @@ function Shop({ program }: { program: MemberPortalProgram }) {
           <Card>
             {open ? (
               <div className="flex flex-col gap-1">
-                <p className="text-sm font-medium text-base-content/70">Your points</p>
+                <p className="text-sm font-medium text-base-content/70">
+                  {t('portal.shopPage.yourPoints')}
+                </p>
                 <p className="text-4xl font-semibold tracking-tight">{points(program.points)}</p>
                 <p className="text-sm text-base-content/70">
                   {pointValueLine(shop.name, program.pointValueVnd)}
                 </p>
                 {program.levelName && (
-                  <p className="text-sm font-medium">{program.levelName} member</p>
+                  <p className="text-sm font-medium">
+                    {t('portal.shopPage.levelnameMember', {
+                      levelName: program.levelName,
+                    })}
+                  </p>
                 )}
                 {program.pointsOnTheWay > 0 && (
                   <p className="text-sm text-base-content/70">
@@ -87,9 +94,15 @@ function Shop({ program }: { program: MemberPortalProgram }) {
             ) : (
               <div className="flex flex-col gap-1">
                 <p className="text-2xl font-semibold">{points(program.points)}</p>
-                <p className="font-medium">{shop.name} no longer runs rewards with OctaP.</p>
+                <p className="font-medium">
+                  {t('portal.shopPage.nameNoLongerRunsRewardsWith', {
+                    name: shop.name,
+                  })}
+                </p>
                 <p className="text-sm text-base-content/70">
-                  Your history stays here. Points could only be used at {shop.name}.
+                  {t('portal.shopPage.yourHistoryStaysHerePointsCould', {
+                    name: shop.name,
+                  })}
                 </p>
               </div>
             )}
@@ -99,7 +112,7 @@ function Shop({ program }: { program: MemberPortalProgram }) {
             <Card>
               <h2 className="flex items-center gap-2 font-semibold">
                 <Clock size={18} aria-hidden />
-                Expiring soon
+                {t('portal.shopPage.expiringSoon')}
               </h2>
               <ul className="flex flex-col gap-1 text-sm">
                 {program.expiring.map((bucket, index) => (
@@ -116,13 +129,13 @@ function Shop({ program }: { program: MemberPortalProgram }) {
             <section className="flex flex-col gap-3" aria-labelledby="vouchers-here">
               <div className="flex items-center justify-between gap-3">
                 <h2 id="vouchers-here" className="font-semibold">
-                  Your vouchers here
+                  {t('portal.shopPage.yourVouchersHere')}
                 </h2>
                 <Link
                   to={`/vouchers?shop=${program.membershipId}`}
                   className="link min-h-11 content-center text-sm"
                 >
-                  All vouchers here
+                  {t('portal.shopPage.allVouchersHere')}
                 </Link>
               </div>
               {here.map((voucher) => (
@@ -135,7 +148,7 @@ function Shop({ program }: { program: MemberPortalProgram }) {
             to={`/help?shop=${program.membershipId}`}
             className="link min-h-11 content-center self-start text-sm"
           >
-            Something wrong?
+            {t('portal.shopPage.somethingWrong')}
           </Link>
         </div>
 
@@ -157,22 +170,26 @@ function History({ program }: { program: MemberPortalProgram }) {
   const lines = activity.data?.pages.flatMap((page) => page.items) ?? [];
   return (
     <Card className="lg:col-span-2">
-      <h2 className="font-semibold">History</h2>
+      <h2 className="font-semibold">{t('portal.shopPage.history')}</h2>
       {activity.isError ? (
         <div className="flex flex-col items-start gap-2 text-sm" role="alert">
-          <p>We can&apos;t load your history right now. Please try again in a moment.</p>
+          <p>{t('portal.shopPage.weCantLoadYourHistoryRight')}</p>
           <button
             type="button"
             className="btn btn-sm min-h-11"
             onClick={() => void activity.refetch()}
           >
-            Try again
+            {t('portal.shopPage.tryAgain')}
           </button>
         </div>
       ) : !activity.data ? (
-        <div className="skeleton h-24 w-full" aria-busy="true" aria-label="Loading your history" />
+        <div
+          className="skeleton h-24 w-full"
+          aria-busy="true"
+          aria-label={t('portal.shopPage.loadingYourHistory')}
+        />
       ) : lines.length === 0 ? (
-        <p className="text-sm text-base-content/70">Nothing here yet.</p>
+        <p className="text-sm text-base-content/70">{t('portal.shopPage.nothingHereYet')}</p>
       ) : (
         <ul className="-my-2">
           {lines.map((line, index) => (
@@ -187,7 +204,7 @@ function History({ program }: { program: MemberPortalProgram }) {
           onClick={() => void activity.fetchNextPage()}
           disabled={activity.isFetchingNextPage}
         >
-          Show earlier
+          {t('portal.shopPage.showEarlier')}
         </button>
       )}
     </Card>

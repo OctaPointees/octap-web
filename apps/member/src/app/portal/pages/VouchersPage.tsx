@@ -6,11 +6,30 @@ import { useVouchers } from '@/queries/portal';
 import { PortalShell } from '../components/PortalShell';
 import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { VoucherCard } from '../components/VoucherCard';
+import { t } from '@octap/shared/i18n';
 
 const GROUPS: { title: string; holds: MemberPortalVoucher['status'][] }[] = [
-  { title: 'Ready to use', holds: ['ISSUING', 'AVAILABLE', 'IN_USE'] },
-  { title: 'Used', holds: ['USED'] },
-  { title: 'Expired', holds: ['EXPIRED', 'CANCELLED'] },
+  {
+    get title() {
+      return t('portal.vouchersPage.readyToUse');
+    },
+
+    holds: ['ISSUING', 'AVAILABLE', 'IN_USE'],
+  },
+  {
+    get title() {
+      return t('portal.vouchersPage.used');
+    },
+
+    holds: ['USED'],
+  },
+  {
+    get title() {
+      return t('portal.vouchersPage.expired');
+    },
+
+    holds: ['EXPIRED', 'CANCELLED'],
+  },
 ];
 
 /** Ending soonest first; a voucher with no end date after every dated one. */
@@ -33,7 +52,7 @@ export default function VouchersPage() {
   if (!vouchers.data)
     return (
       <PortalShell>
-        <PortalSkeleton label="Loading your vouchers" />
+        <PortalSkeleton label={t('portal.vouchersPage.loadingYourVouchers')} />
       </PortalShell>
     );
   // Shops the customer holds vouchers at, in the order their vouchers come.
@@ -45,14 +64,14 @@ export default function VouchersPage() {
   const pick = (id: string | null) => setParams(id ? { shop: id } : {}, { replace: true });
   return (
     <PortalShell>
-      <h1 className="text-2xl font-semibold tracking-tight">Vouchers</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t('portal.vouchersPage.vouchers')}</h1>
       {shops.length > 1 && (
         <div
           role="group"
-          aria-label="Shop"
+          aria-label={t('portal.vouchersPage.shop')}
           className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
         >
-          {[[null, 'All shops'] as const, ...shops].map(([id, name]) => (
+          {[[null, t('portal.vouchersPage.allShops')] as const, ...shops].map(([id, name]) => (
             <button
               key={id ?? 'all'}
               type="button"
@@ -71,7 +90,7 @@ export default function VouchersPage() {
       {all.length === 0 ? (
         <Card>
           <p className="py-4 text-center text-sm text-base-content/70">
-            No vouchers yet. Vouchers you get at a shop show up here.
+            {t('portal.vouchersPage.noVouchersYetVouchersYouGet')}
           </p>
         </Card>
       ) : (

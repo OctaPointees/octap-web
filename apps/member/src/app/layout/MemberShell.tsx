@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { Moon, Sun } from 'phosphor-react';
 import { useTheme } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
-import { LanguageToggle } from '@octap/shared/i18n';
+import { LanguageToggle, t } from '@octap/shared/i18n';
 
 /**
  * The member app's frame: a full-width top bar (OctaP, the portal's navigation when signed in, the
@@ -42,7 +42,9 @@ export function MemberShell({
             type="button"
             className="btn btn-ghost btn-sm btn-square size-11"
             onClick={toggle}
-            aria-label={dark ? 'Use light theme' : 'Use dark theme'}
+            aria-label={
+              dark ? t('layout.memberShell.useLightTheme') : t('layout.memberShell.useDarkTheme')
+            }
           >
             {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}
           </button>

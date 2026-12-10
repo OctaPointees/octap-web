@@ -7,6 +7,7 @@ import { PortalShell } from '../components/PortalShell';
 import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { ShopLogo } from '../components/ShopParts';
 import { usePortalSession } from '../session';
+import { t } from '@octap/shared/i18n';
 
 /**
  * M4 Account. "Stop sharing" is the portal's only write: it takes back one shop's view of the
@@ -34,7 +35,7 @@ export default function AccountPage() {
   if (!profile.data || !programs.data)
     return (
       <PortalShell>
-        <PortalSkeleton label="Loading your account" />
+        <PortalSkeleton label={t('portal.accountPage.loadingYourAccount')} />
       </PortalShell>
     );
 
@@ -47,20 +48,27 @@ export default function AccountPage() {
       onSuccess: () => {
         setAsking(null);
         notify.success(
-          `${shop} can no longer see your phone number.`,
-          `To share it again, do it at ${shop}.`,
+          t('portal.accountPage.shopCanNoLongerSeeYour', {
+            shop: shop,
+          }),
+          t('portal.accountPage.toShareItAgainDoIt', {
+            shop: shop,
+          }),
         );
       },
       onError: () => {
         setAsking(null);
-        notify.warning("We couldn't stop sharing right now.", 'Please try again in a moment.');
+        notify.warning(
+          t('portal.accountPage.weCouldntStopSharingRightNow'),
+          t('portal.accountPage.pleaseTryAgainInAMoment'),
+        );
       },
     });
   }
 
   return (
     <PortalShell>
-      <h1 className="text-2xl font-semibold tracking-tight">Account</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">{t('portal.accountPage.account')}</h1>
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-4">
           <Card>
@@ -74,7 +82,9 @@ export default function AccountPage() {
                 />
               )}
               <div className="min-w-0">
-                <p className="font-semibold">{profile.data.displayName ?? 'Your Google account'}</p>
+                <p className="font-semibold">
+                  {profile.data.displayName ?? t('portal.accountPage.yourGoogleAccount')}
+                </p>
                 {profile.data.email && (
                   <p className="truncate text-sm text-base-content/70">{profile.data.email}</p>
                 )}
@@ -82,20 +92,22 @@ export default function AccountPage() {
             </div>
           </Card>
           <button type="button" className="btn btn-ghost min-h-11 self-start" onClick={signOut}>
-            Sign out
+            {t('portal.accountPage.signOut')}
           </button>
         </div>
 
         <Card className="lg:col-span-2">
           <div className="flex flex-col gap-1">
-            <h2 className="font-semibold">Your phone number</h2>
-            <p className="text-sm">{profile.data.phoneNumber ?? 'No phone number added.'}</p>
+            <h2 className="font-semibold">{t('portal.accountPage.yourPhoneNumber')}</h2>
+            <p className="text-sm">
+              {profile.data.phoneNumber ?? t('portal.accountPage.noPhoneNumberAdded')}
+            </p>
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="text-sm font-semibold">Shared with</h3>
+            <h3 className="text-sm font-semibold">{t('portal.accountPage.sharedWith')}</h3>
             {sharing.length === 0 ? (
               <p className="text-sm text-base-content/70">
-                You haven&apos;t shared your phone number with any shop.
+                {t('portal.accountPage.youHaventSharedYourPhoneNumber')}
               </p>
             ) : (
               <ul className="flex flex-col">
@@ -111,7 +123,7 @@ export default function AccountPage() {
                       className="btn btn-outline btn-sm min-h-11"
                       onClick={() => setAsking(program)}
                     >
-                      Stop sharing
+                      {t('portal.accountPage.stopSharing')}
                     </button>
                   </li>
                 ))}
@@ -124,13 +136,15 @@ export default function AccountPage() {
       <ConfirmDialog
         open={!!asking}
         onOpenChange={(open) => !open && !stop.isPending && setAsking(null)}
-        title="Stop sharing your phone number?"
+        title={t('portal.accountPage.stopSharingYourPhoneNumber')}
         description={
           asking
-            ? `${asking.shop.name} will no longer see your phone number. Your points stay the same.`
+            ? t('portal.accountPage.nameWillNoLongerSeeYour', {
+                name: asking.shop.name,
+              })
             : ''
         }
-        confirmLabel="Stop sharing"
+        confirmLabel={t('portal.accountPage.stopSharing')}
         tone="error"
         loading={stop.isPending}
         onConfirm={confirm}

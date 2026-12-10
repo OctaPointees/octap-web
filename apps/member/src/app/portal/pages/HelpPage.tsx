@@ -8,6 +8,7 @@ import { PortalShell } from '../components/PortalShell';
 import { PortalSkeleton } from '../components/PortalStates';
 import { GoToShop } from '../components/ShopParts';
 import { formatShortDay } from '../portal-words';
+import { t } from '@octap/shared/i18n';
 
 /** OctaP support's address, set per deployment; the line is left out until there is one. */
 const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL as string | undefined;
@@ -25,7 +26,7 @@ export default function HelpPage() {
   if (!programs.data)
     return (
       <PortalShell>
-        <PortalSkeleton label="Loading" />
+        <PortalSkeleton label={t('portal.helpPage.loading')} />
       </PortalShell>
     );
 
@@ -35,22 +36,33 @@ export default function HelpPage() {
 
   async function share() {
     const lines = [
-      `Shop: ${shopName}`,
-      `Date: ${formatShortDay(new Date().toISOString())}`,
+      t('portal.helpPage.share.shop', { shop: shopName }),
+      t('portal.helpPage.share.date', { date: formatShortDay(new Date().toISOString()) }),
       ...(voucher
         ? [
-            `Voucher: ${voucher.title}`,
-            `Reference: ${voucher.serialCode}`,
-            `Receipt: ${window.location.origin}${voucher.receiptPath}`,
+            t('portal.helpPage.share.voucher', { title: voucher.title }),
+            t('portal.helpPage.share.reference', { reference: voucher.serialCode }),
+            t('portal.helpPage.share.receipt', {
+              url: `${window.location.origin}${voucher.receiptPath}`,
+            }),
           ]
         : program
-          ? [`Points shown: ${points(program.points)}`]
+          ? [
+              t('portal.helpPage.pointsShownPoints', {
+                points: points(program.points),
+              }),
+            ]
           : []),
     ];
     const text = lines.join('\n');
     try {
       if (navigator.share) {
-        await navigator.share({ title: `Rewards at ${shopName}`, text });
+        await navigator.share({
+          title: t('portal.helpPage.rewardsAtShopname', {
+            shopName: shopName,
+          }),
+          text,
+        });
         return;
       }
       await navigator.clipboard.writeText(text);
@@ -63,36 +75,40 @@ export default function HelpPage() {
   return (
     <PortalShell>
       <div className="flex w-full max-w-2xl flex-col gap-6">
-        <h1 className="text-2xl font-semibold tracking-tight">Something wrong?</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {t('portal.helpPage.somethingWrong')}
+        </h1>
         <Card>
           {program && program.pointsOnTheWay > 0 ? (
-            <p className="text-sm">
-              Some points are still being verified. Check again in a minute.
-            </p>
+            <p className="text-sm">{t('portal.helpPage.somePointsAreStillBeingVerified')}</p>
           ) : (
-            <p className="text-sm">Points from a purchase usually appear within a minute.</p>
+            <p className="text-sm">{t('portal.helpPage.pointsFromAPurchaseUsuallyAppear')}</p>
           )}
         </Card>
         <Card>
           <p className="text-sm">
-            Points are given and taken back by {shopName}, not by OctaP. Contact them first.
+            {t('portal.helpPage.pointsAreGivenAndTakenBack', {
+              shopName: shopName,
+            })}
           </p>
           <div className="flex flex-wrap gap-3">
             {program && <GoToShop shop={program.shop} className="sm:w-auto" />}
             <button type="button" className="btn btn-outline min-h-11" onClick={share}>
               <ShareNetwork size={16} aria-hidden />
-              Share details
+              {t('portal.helpPage.shareDetails')}
             </button>
           </div>
           {copied && (
             <p className="text-sm" role="status">
-              Copied. Paste it into your message to {shopName}.
+              {t('portal.helpPage.copiedPasteItIntoYourMessage', {
+                shopName: shopName,
+              })}
             </p>
           )}
         </Card>
         {SUPPORT_EMAIL && (
           <p className="text-sm text-base-content/70">
-            Still stuck? Write to OctaP support at{' '}
+            {t('portal.helpPage.stillStuckWriteToOctapSupport')}{' '}
             <a className="link" href={`mailto:${SUPPORT_EMAIL}`}>
               {SUPPORT_EMAIL}
             </a>

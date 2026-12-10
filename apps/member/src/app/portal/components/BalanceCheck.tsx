@@ -11,12 +11,41 @@ import type { MemberPortalProgram } from '@octap/internal-sdk';
 import { explorerUrl, shortId } from '@octap/shared/evidence';
 import { cn } from '@octap/shared/utils';
 import type { BalanceCheck } from '@/queries/balance-check';
+import { t } from '@octap/shared/i18n';
 
 const STATUS: Record<BalanceCheck, { icon: typeof CheckCircle; text: string; tone: string }> = {
-  verifying: { icon: HourglassMedium, text: 'Verifying…', tone: 'text-info' },
-  verified: { icon: CheckCircle, text: 'Verified', tone: 'text-success' },
-  'not-verified': { icon: WarningOctagon, text: 'Not verified', tone: 'text-error' },
-  'cant-verify': { icon: CloudSlash, text: "Can't verify now", tone: 'text-base-content/70' },
+  verifying: {
+    icon: HourglassMedium,
+    get text() {
+      return t('portal.balanceCheck.verifying');
+    },
+
+    tone: 'text-info',
+  },
+  verified: {
+    icon: CheckCircle,
+    get text() {
+      return t('portal.balanceCheck.verified');
+    },
+
+    tone: 'text-success',
+  },
+  'not-verified': {
+    icon: WarningOctagon,
+    get text() {
+      return t('portal.balanceCheck.notVerified');
+    },
+
+    tone: 'text-error',
+  },
+  'cant-verify': {
+    icon: CloudSlash,
+    get text() {
+      return t('portal.balanceCheck.cantVerifyNow');
+    },
+
+    tone: 'text-base-content/70',
+  },
 };
 
 /**
@@ -34,7 +63,11 @@ export function BalanceStatus({
   const { icon: Icon, text, tone } = STATUS[check];
   const accountId = program.chain.creditAccountId;
   const href = accountId
-    ? explorerUrl(program.chain.network, { label: 'Account', id: accountId, kind: 'object' })
+    ? explorerUrl(program.chain.network, {
+        label: t('portal.balanceCheck.account'),
+        id: accountId,
+        kind: 'object',
+      })
     : null;
   return (
     <div className="flex flex-col gap-2 text-sm">
@@ -54,27 +87,33 @@ export function BalanceStatus({
       </button>
       {check === 'not-verified' && (
         <p className="text-base-content/80">
-          The record shows a different balance.{' '}
+          {t('portal.balanceCheck.theRecordShowsADifferentBalance')}{' '}
           <Link to={`/help?shop=${program.membershipId}`} className="link">
-            Tell {program.shop.name}
+            {t('portal.balanceCheck.tellName', {
+              name: program.shop.name,
+            })}
           </Link>
           .
         </p>
       )}
       {open && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-field bg-base-200 p-3 text-xs">
-          <dt className="text-base-content/60">Checked on</dt>
-          <dd>Sui {program.chain.network}, from your browser</dd>
+          <dt className="text-base-content/60">{t('portal.balanceCheck.checkedOn')}</dt>
+          <dd>
+            {t('portal.balanceCheck.suiNetworkFromYourBrowser', {
+              network: program.chain.network,
+            })}
+          </dd>
           {accountId && (
             <>
-              <dt className="text-base-content/60">Account</dt>
+              <dt className="text-base-content/60">{t('portal.balanceCheck.account')}</dt>
               <dd className="min-w-0 font-mono break-all">{shortId(accountId, 10, 6)}</dd>
             </>
           )}
           {href && (
             <dd className="col-span-2">
               <a className="link" href={href} target="_blank" rel="noreferrer">
-                Check it on Sui yourself
+                {t('portal.balanceCheck.checkItOnSuiYourself')}
               </a>
             </dd>
           )}
