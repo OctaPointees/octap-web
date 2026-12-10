@@ -12,11 +12,12 @@ import { CopyButton } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { DocsLink } from '@/components/shared/DocsLink';
-import { DOCS } from '@/components/layout/docs';
+import { DOCS, GUIDE } from '@/components/layout/docs';
 import { fmtRelative } from '@/utils/format';
 import {
   accessLabel,
-  CONNECT_COMMAND,
+  MCP_SERVER_URL,
+  PLUGIN_COMMANDS,
   liveConnections,
   roleLabel,
   signOutAllSummary,
@@ -137,14 +138,23 @@ export default function McpAppsPage() {
           <EmptyState
             icon={PlugsConnected}
             title="No apps connected"
-            description="MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. Connect Claude Code with this command, then sign in when it asks:"
+            description="MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. Connect one, then sign in when it asks:"
             action={
-              <div className="flex flex-col items-center gap-2">
-                <div className="flex max-w-full items-center gap-2 rounded-field bg-base-200 px-3 py-2">
-                  <code className="truncate font-mono text-xs">{CONNECT_COMMAND}</code>
-                  <CopyButton value={CONNECT_COMMAND} />
+              <div className="flex w-full max-w-md flex-col items-stretch gap-3 text-left">
+                <ConnectStep
+                  title="claude.ai or Claude Desktop"
+                  hint="Settings → Connectors → Add custom connector, with this URL:"
+                  value={MCP_SERVER_URL}
+                />
+                <ConnectStep
+                  title="Claude Code"
+                  hint="Install the OctaP plugin, in Claude Code:"
+                  value={PLUGIN_COMMANDS}
+                />
+                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+                  <DocsLink href={GUIDE.useWithClaude}>Use OctaP with Claude</DocsLink>
+                  <DocsLink href={DOCS.mcp}>Connect an MCP app</DocsLink>
                 </div>
-                <DocsLink href={DOCS.mcp}>Connect an MCP app</DocsLink>
               </div>
             }
           />
@@ -167,6 +177,22 @@ export default function McpAppsPage() {
         onClose={() => setSigningOutAll(false)}
       />
     </>
+  );
+}
+
+/** One way to connect: the app, where to put the value, and the value to copy. */
+function ConnectStep({ title, hint, value }: { title: string; hint: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <span className="text-sm font-medium">{title}</span>
+      <span className="text-xs opacity-60">{hint}</span>
+      <div className="flex items-start gap-2 rounded-field bg-base-200 px-3 py-2">
+        <code className="min-w-0 flex-1 font-mono text-xs break-all whitespace-pre-wrap">
+          {value}
+        </code>
+        <CopyButton value={value} />
+      </div>
+    </div>
   );
 }
 

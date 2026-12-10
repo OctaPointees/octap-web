@@ -1,6 +1,6 @@
 import { Menu } from '@base-ui/react/menu';
 import { ArrowSquareOut, BookOpen, Question } from 'phosphor-react';
-import { DOCS } from './docs';
+import { DOCS, GUIDE } from './docs';
 import { item, popup, separator } from './menuStyles';
 
 const links: Array<[label: string, href: string]> = [
@@ -9,9 +9,11 @@ const links: Array<[label: string, href: string]> = [
   ['API keys and scopes', DOCS.apiKeys],
   ['Receive webhooks', DOCS.webhooks],
   ['Connect an MCP app', DOCS.mcp],
+  ['Use the Assistant', GUIDE.useTheAssistant],
+  ['Use OctaP with Claude', GUIDE.useWithClaude],
 ];
 
-/** Help in the top bar: the public docs, opened in a new tab. */
+/** Help in the top bar: the public docs and the guide, opened in a new tab. */
 export function HelpMenu() {
   return (
     <Menu.Root>

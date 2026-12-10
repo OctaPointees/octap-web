@@ -1,4 +1,6 @@
 import buildWithClaude from './developers/build-with-claude-and-mcp.md?raw';
+import useOctapWithClaude from './business/use-octap-with-claude.md?raw';
+import useTheConsoleAssistant from './business/use-the-console-assistant.md?raw';
 import connectToStagingDatabase from './team/connect-to-the-staging-database.md?raw';
 import runConsoleAppLocally from './team/run-a-console-app-locally.md?raw';
 import organizationOnboardingAndEkyc from './team/organization-onboarding-and-ekyc.md?raw';
@@ -36,6 +38,27 @@ export const CATEGORIES: GuideCategory[] = [
         summary:
           'Connect a Claude Code session to the OctaP MCP server, then build a loyalty web app that runs locally with a live API key and real members.',
         body: buildWithClaude,
+      },
+    ],
+  },
+  {
+    id: 'business',
+    title: 'Business',
+    audience: 'For business owners and their teams',
+    pages: [
+      {
+        slug: 'use-octap-with-claude',
+        title: 'Use OctaP with Claude: claude.ai, Claude Desktop and Claude Code',
+        summary:
+          'Connect Claude to your organization, ask about your program in plain words, and create vouchers you confirm: the set-up for each Claude app, the /octap commands, and what to ask.',
+        body: useOctapWithClaude,
+      },
+      {
+        slug: 'use-the-console-assistant',
+        title: 'Use the Assistant in the console',
+        summary:
+          'Open the chat in the console, ask about members, vouchers and campaigns, and confirm the changes it prepares on a card.',
+        body: useTheConsoleAssistant,
       },
     ],
   },
