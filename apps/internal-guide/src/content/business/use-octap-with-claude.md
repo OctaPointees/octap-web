@@ -1,9 +1,9 @@
 > [!NOTE]
 > **You need:** a plan that includes MCP (Trial, Growth or Enterprise, not Starter), the Owner or Business Developer role, and the Google account you use on the console.
 
-## Choose your app
+## Choose where to use it
 
-Every Claude app connects to the same OctaP server. Pick the one you already use, or both.
+The **Claude app** (on the web at [claude.ai](https://claude.ai), or Claude Desktop) and **Claude Code** connect to the same OctaP server. Use either, or both.
 
 ```
 ┌────── OctaP MCP server (mcp.octap.biz) ──────┐
@@ -11,19 +11,19 @@ Every Claude app connects to the same OctaP server. Pick the one you already use
 └───────▲─────────────────────────────▲────────┘
         │ connector                   │ plugin
         │                             │
- claude.ai, Claude Desktop        Claude Code
+ Claude app (web, desktop)        Claude Code
 ```
 
-|                 | claude.ai and Claude Desktop                 | Claude Code                                 |
+|                 | Claude app                                   | Claude Code                                 |
 | --------------- | -------------------------------------------- | ------------------------------------------- |
 | **Best for**    | Owners and their teams                       | Developers, or anyone working in a terminal |
 | **Set up with** | A connector: paste a URL                     | The OctaP plugin: two commands              |
 | **Changes**     | **Confirm** and **Cancel** buttons on a card | Claude Code asks before each one            |
 | **Extras**      | Member cards that open the console           | `/octap:…` commands                         |
 
-## Set up claude.ai and Claude Desktop
+## Set up the Claude app
 
-1. **Add the connector.** On [claude.ai](https://claude.ai), go to **Settings → Connectors → Add custom connector**. On a Team or Enterprise Claude plan, an admin may need to allow custom connectors first.
+1. **Add the connector.** In the Claude app, go to **Settings → Connectors → Add custom connector**. On a Team or Enterprise Claude plan, an admin may need to allow custom connectors first.
 2. **Enter the server.** Name it `OctaP` and paste this URL, then click **Add**:
    ```
    https://mcp.octap.biz/mcp
@@ -31,7 +31,7 @@ Every Claude app connects to the same OctaP server. Pick the one you already use
 3. **Sign in.** Click **Connect**. On OctaP's page, sign in with Google and choose your organization. Tick **Also allow it to make changes** if Claude may prepare vouchers, then click **Allow**.
 4. **Turn it on.** In a new chat, open the **+** menu and check that **OctaP** is on.
 
-Claude Desktop uses the same connectors as claude.ai. Quit it completely and open it again to load OctaP.
+Claude Desktop shares your connectors with the web app. Quit it completely and reopen it to load OctaP.
 
 > [!TIP]
 > Check the connection by asking: `Which OctaP organization am I connected to?`
@@ -45,7 +45,7 @@ Claude Desktop uses the same connectors as claude.ai. Quit it completely and ope
    /plugin install octap@octap
    ```
    Choose **Install for you (user scope)**, then restart Claude Code.
-3. **Sign in.** Run `/mcp`, choose **plugin:octap:octap** and select **Authenticate**. Sign in the same way as on claude.ai.
+3. **Sign in.** Run `/mcp`, choose **plugin:octap:octap** and select **Authenticate**. Sign in the same way as in the Claude app.
 4. **Check it.** Run `/octap:connect-check`.
 
 > [!IMPORTANT]
@@ -78,7 +78,7 @@ To update the plugin, run `claude plugin update octap@octap`. To remove it, run 
 | Plan a promotion     | `Suggest a campaign from last month's activity, as a draft`                        |
 | Fix an integration   | `Why did my store's API calls fail today?`                                         |
 
-### How Claude reads voucher requests
+### How voucher requests are read
 
 | You say                        | OctaP creates                             |
 | ------------------------------ | ----------------------------------------- |
@@ -100,7 +100,7 @@ Every kind on the console's voucher form works: amount or percent off, free item
 
 When your organization requires approval, a Business Developer's voucher goes to an Owner instead of going live.
 
-## Sign-in and access
+## Sign-in and permissions
 
 | Topic            | How it works                                          |
 | ---------------- | ----------------------------------------------------- |

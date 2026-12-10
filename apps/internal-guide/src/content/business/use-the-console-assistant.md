@@ -37,7 +37,7 @@ The Assistant can create every kind of voucher on the console's voucher form. "3
 > [!WARNING]
 > Activating a voucher writes its terms to the blockchain. They can't be changed afterwards.
 
-### What the card's badge means
+### Card badges
 
 | Badge               | Meaning                                                                                     |
 | ------------------- | ------------------------------------------------------------------------------------------- |
@@ -64,12 +64,12 @@ When your organization requires approval, a Business Developer's voucher waits f
 - Answers come from OpenAI. What the Assistant reads, including member details, is sent to OpenAI.
 - The Assistant never sees email addresses or phone numbers. It can still find a customer by them.
 
-## Assistant or Claude?
+## Assistant or Claude
 
 Both read the same data with your access, and neither changes anything without your confirmation.
 
 |                 | Console Assistant  | Claude                                                                               |
 | --------------- | ------------------ | ------------------------------------------------------------------------------------ |
-| **Where**       | Inside the console | claude.ai, Claude Desktop or Claude Code                                             |
+| **Where**       | Inside the console | The Claude app or Claude Code                                                        |
 | **Setup**       | None               | A connector or plugin. See [Use OctaP with Claude](#/business/use-octap-with-claude) |
 | **AI provider** | OpenAI             | Anthropic                                                                            |

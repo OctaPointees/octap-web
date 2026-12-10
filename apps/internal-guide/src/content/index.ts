@@ -48,14 +48,14 @@ export const CATEGORIES: GuideCategory[] = [
     pages: [
       {
         slug: 'use-octap-with-claude',
-        title: 'Use OctaP with Claude: claude.ai, Claude Desktop and Claude Code',
+        title: 'Use OctaP with Claude',
         summary:
-          'Ask Claude about your program and create vouchers you confirm, from claude.ai, Claude Desktop or Claude Code.',
+          'Ask Claude about your program and create vouchers you confirm, in the Claude app or in Claude Code.',
         body: useOctapWithClaude,
       },
       {
         slug: 'use-the-console-assistant',
-        title: 'Use the Assistant in the console',
+        title: 'Use the console Assistant',
         summary:
           'Ask about your program inside the console, and confirm the changes it prepares on a card.',
         body: useTheConsoleAssistant,

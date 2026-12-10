@@ -9,7 +9,7 @@ const links: Array<[label: string, href: string]> = [
   ['API keys and scopes', DOCS.apiKeys],
   ['Receive webhooks', DOCS.webhooks],
   ['Connect an MCP app', DOCS.mcp],
-  ['Use the Assistant', GUIDE.useTheAssistant],
+  ['Use the console Assistant', GUIDE.useTheAssistant],
   ['Use OctaP with Claude', GUIDE.useWithClaude],
 ];
 

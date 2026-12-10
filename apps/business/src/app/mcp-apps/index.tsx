@@ -142,7 +142,7 @@ export default function McpAppsPage() {
             action={
               <div className="flex w-full max-w-md flex-col items-stretch gap-3 text-left">
                 <ConnectStep
-                  title="claude.ai or Claude Desktop"
+                  title="Claude app (web or desktop)"
                   hint="Settings → Connectors → Add custom connector, with this URL:"
                   value={MCP_SERVER_URL}
                 />
