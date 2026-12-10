@@ -16,13 +16,6 @@ export interface McpConnection {
   expiresAt: string;
 }
 
-/** OctaP's MCP server: the URL claude.ai and Claude Desktop take as a custom connector. */
-export const MCP_SERVER_URL = 'https://mcp.octap.biz/mcp';
-
-/** The commands that install OctaP's plugin in Claude Code, which connects it to that server. */
-export const PLUGIN_COMMANDS =
-  '/plugin marketplace add OctaPointees/octap-claude-plugin\n/plugin install octap@octap';
-
 /** The connections still signed in at `now`, newest sign-in first. */
 export function liveConnections<T extends Pick<McpConnection, 'signedInAt' | 'expiresAt'>>(
   connections: T[],

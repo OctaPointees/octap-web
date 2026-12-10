@@ -26,5 +26,7 @@ export const GUIDE_URL = (
 /** The guide pages the console links to. */
 export const GUIDE = {
   useWithClaude: `${GUIDE_URL}/#/business/use-octap-with-claude`,
+  setUpClaudeApp: `${GUIDE_URL}/#/business/use-octap-with-claude#set-up-the-claude-app`,
+  setUpClaudeCode: `${GUIDE_URL}/#/business/use-octap-with-claude#set-up-claude-code`,
   useTheAssistant: `${GUIDE_URL}/#/business/use-the-console-assistant`,
 } as const;

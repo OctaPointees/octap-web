@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Eye, PencilSimpleLine, PlugsConnected } from 'phosphor-react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { ArrowSquareOut, Eye, PencilSimpleLine, PlugsConnected } from 'phosphor-react';
 import {
   Button,
   ConfirmDialog,
@@ -8,16 +8,12 @@ import {
   useExitValue,
 } from '@octap/shared/components';
 import { useNow } from '@octap/shared/notifications';
-import { CopyButton } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
-import { DocsLink } from '@/components/shared/DocsLink';
-import { DOCS, GUIDE } from '@/components/layout/docs';
+import { GUIDE } from '@/components/layout/docs';
 import { fmtRelative } from '@/utils/format';
 import {
   accessLabel,
-  MCP_SERVER_URL,
-  PLUGIN_COMMANDS,
   liveConnections,
   roleLabel,
   signOutAllSummary,
@@ -119,7 +115,7 @@ export default function McpAppsPage() {
     <>
       <PageHeader
         title="Connected MCP apps"
-        description="AI apps such as Claude Code that you signed in to OctaP's MCP server. Each one acts as you, in one organization, for up to an hour."
+        description="AI apps, such as Claude, that you signed in to OctaP. Each one acts as you, in one organization, for up to an hour."
         actions={
           live.length > 0 && (
             <Button className="btn-outline btn-error" onClick={() => setSigningOutAll(true)}>
@@ -138,10 +134,13 @@ export default function McpAppsPage() {
           <EmptyState
             icon={PlugsConnected}
             title="No apps connected"
-            description="MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. Connect one, then sign in when it asks:"
+            description="Connect Claude to ask about your program and prepare changes you confirm. It works with your access, in one organization."
             action={
-              <div className="flex w-full max-w-md flex-col items-stretch gap-3 text-left">
-                <ConnectWays />
+              <div className="flex flex-wrap justify-center gap-2">
+                <GuideLink href={GUIDE.setUpClaudeApp} primary>
+                  Set up the Claude app
+                </GuideLink>
+                <GuideLink href={GUIDE.setUpClaudeCode}>Set up Claude Code</GuideLink>
               </div>
             }
           />
@@ -154,12 +153,16 @@ export default function McpAppsPage() {
             emptyMessage="No apps connected."
             initialState={{ sorting: [{ id: 'expires', desc: true }] }}
           />
-          {/* The ways to connect stay on the page once one app is: a team member may add another. */}
-          <Card title="Connect another app">
-            <div className="grid gap-4 md:grid-cols-2">
-              <ConnectWays />
-            </div>
-          </Card>
+          {/* The way to connect stays on the page once one app is: a team member may add another. */}
+          <p className="flex flex-wrap items-center gap-x-1 text-sm opacity-70">
+            Connect another app:
+            <GuideLink href={GUIDE.setUpClaudeApp} quiet>
+              Claude app
+            </GuideLink>
+            <GuideLink href={GUIDE.setUpClaudeCode} quiet>
+              Claude Code
+            </GuideLink>
+          </p>
         </div>
       )}
 
@@ -173,41 +176,33 @@ export default function McpAppsPage() {
   );
 }
 
-/** Both ways to connect, then the guide (for business teams) and the docs (for developers). */
-function ConnectWays() {
+/** A how-to in OctaP's guide, opened in a new tab: a button, or a quiet link in a line of text. */
+function GuideLink({
+  href,
+  primary,
+  quiet,
+  children,
+}: {
+  href: string;
+  primary?: boolean;
+  quiet?: boolean;
+  children: ReactNode;
+}) {
+  const style = quiet
+    ? 'link link-primary'
+    : primary
+      ? 'btn btn-primary btn-sm'
+      : 'btn btn-outline btn-sm';
   return (
-    <>
-      <ConnectStep
-        title="Claude app (web or desktop)"
-        hint="Settings → Connectors → Add custom connector, with this URL:"
-        value={MCP_SERVER_URL}
-      />
-      <ConnectStep
-        title="Claude Code"
-        hint="Install the OctaP plugin, in Claude Code:"
-        value={PLUGIN_COMMANDS}
-      />
-      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 md:col-span-2">
-        <DocsLink href={GUIDE.useWithClaude}>Use OctaP with Claude</DocsLink>
-        <DocsLink href={DOCS.mcp}>Connect an MCP app</DocsLink>
-      </div>
-    </>
-  );
-}
-
-/** One way to connect: the app, where to put the value, and the value to copy. */
-function ConnectStep({ title, hint, value }: { title: string; hint: string; value: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="text-sm font-medium">{title}</span>
-      <span className="text-xs opacity-60">{hint}</span>
-      <div className="flex items-start gap-2 rounded-field bg-base-200 px-3 py-2">
-        <code className="min-w-0 flex-1 font-mono text-xs break-all whitespace-pre-wrap">
-          {value}
-        </code>
-        <CopyButton value={value} />
-      </div>
-    </div>
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className={`${style} inline-flex items-center gap-1`}
+    >
+      {children}
+      <ArrowSquareOut size={quiet ? 12 : 14} aria-hidden />
+    </a>
   );
 }
 
