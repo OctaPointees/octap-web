@@ -41,22 +41,15 @@ function Sidebar({ activeHref }: { activeHref: string }) {
 
 export default function App() {
   const path = useSyncExternalStore(subscribe, currentPath);
-  // `#/<category>/<slug>#<heading>` opens the page at that heading, so another app can link a section.
-  const [pagePath, section] = path.split('#');
-  const { category, page, found } = locate(pagePath ?? '');
+  const { category, page, found } = locate(path.split('#')[0]);
   const activeHref = hrefOf(category, page);
   const headings = headingsOf(page.body);
   const { dark, toggle } = useTheme();
 
   useEffect(() => {
     document.title = `${page.title} · OctaP internal guide`;
+    window.scrollTo({ top: 0 });
   }, [page.title]);
-
-  useEffect(() => {
-    const target = section ? window.document.getElementById(section) : null;
-    if (target) target.scrollIntoView();
-    else window.scrollTo({ top: 0 });
-  }, [page.title, section]);
 
   return (
     <div className="drawer lg:drawer-open">

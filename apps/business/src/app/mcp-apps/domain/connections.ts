@@ -16,6 +16,9 @@ export interface McpConnection {
   expiresAt: string;
 }
 
+/** The command that connects Claude Code to OctaP's MCP server, for the empty state. */
+export const CONNECT_COMMAND = 'claude mcp add --transport http octap https://mcp.octap.biz/mcp';
+
 /** The connections still signed in at `now`, newest sign-in first. */
 export function liveConnections<T extends Pick<McpConnection, 'signedInAt' | 'expiresAt'>>(
   connections: T[],

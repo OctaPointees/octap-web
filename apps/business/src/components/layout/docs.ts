@@ -17,16 +17,3 @@ export const DOCS = {
   concepts: `${DOCS_URL}/concepts/how-octap-works/`,
   verifySealedDay: `${DOCS_URL}/guides/verify-a-sealed-day/`,
 } as const;
-
-/** OctaP's guide site (apps/internal-guide), for how-tos written for business teams. */
-export const GUIDE_URL = (
-  import.meta.env.VITE_GUIDE_URL || 'https://guide.internal.octap.biz'
-).replace(/\/$/, '');
-
-/** The guide pages the console links to. */
-export const GUIDE = {
-  useWithClaude: `${GUIDE_URL}/#/business/use-octap-with-claude`,
-  setUpClaudeApp: `${GUIDE_URL}/#/business/use-octap-with-claude#set-up-the-claude-app`,
-  setUpClaudeCode: `${GUIDE_URL}/#/business/use-octap-with-claude#set-up-claude-code`,
-  useTheAssistant: `${GUIDE_URL}/#/business/use-the-console-assistant`,
-} as const;

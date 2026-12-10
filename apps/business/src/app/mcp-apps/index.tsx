@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { ArrowSquareOut, Eye, PencilSimpleLine, PlugsConnected } from 'phosphor-react';
+import { useMemo, useState } from 'react';
+import { Eye, PencilSimpleLine, PlugsConnected } from 'phosphor-react';
 import {
   Button,
   ConfirmDialog,
@@ -8,12 +8,15 @@ import {
   useExitValue,
 } from '@octap/shared/components';
 import { useNow } from '@octap/shared/notifications';
+import { CopyButton } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
-import { GUIDE } from '@/components/layout/docs';
+import { DocsLink } from '@/components/shared/DocsLink';
+import { DOCS } from '@/components/layout/docs';
 import { fmtRelative } from '@/utils/format';
 import {
   accessLabel,
+  CONNECT_COMMAND,
   liveConnections,
   roleLabel,
   signOutAllSummary,
@@ -115,7 +118,7 @@ export default function McpAppsPage() {
     <>
       <PageHeader
         title="Connected MCP apps"
-        description="AI apps, such as Claude, that you signed in to OctaP. Each one acts as you, in one organization, for up to an hour."
+        description="AI apps such as Claude Code that you signed in to OctaP's MCP server. Each one acts as you, in one organization, for up to an hour."
         actions={
           live.length > 0 && (
             <Button className="btn-outline btn-error" onClick={() => setSigningOutAll(true)}>
@@ -134,35 +137,26 @@ export default function McpAppsPage() {
           <EmptyState
             icon={PlugsConnected}
             title="No apps connected"
-            description="Connect Claude to ask about your program and prepare changes you confirm. It works with your access, in one organization."
+            description="MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. Connect Claude Code with this command, then sign in when it asks:"
             action={
-              <div className="flex flex-wrap justify-center gap-2">
-                <GuideLink href={GUIDE.setUpClaudeApp} primary>
-                  Set up the Claude app
-                </GuideLink>
-                <GuideLink href={GUIDE.setUpClaudeCode}>Set up Claude Code</GuideLink>
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex max-w-full items-center gap-2 rounded-field bg-base-200 px-3 py-2">
+                  <code className="truncate font-mono text-xs">{CONNECT_COMMAND}</code>
+                  <CopyButton value={CONNECT_COMMAND} />
+                </div>
+                <DocsLink href={DOCS.mcp}>Connect an MCP app</DocsLink>
               </div>
             }
           />
         </Card>
       ) : (
-        <div className="flex animate-reveal flex-col gap-4">
+        <div className="animate-reveal">
           <Table
             data={live}
             columns={columns}
             emptyMessage="No apps connected."
             initialState={{ sorting: [{ id: 'expires', desc: true }] }}
           />
-          {/* The way to connect stays on the page once one app is: a team member may add another. */}
-          <p className="flex flex-wrap items-center gap-x-1 text-sm opacity-70">
-            Connect another app:
-            <GuideLink href={GUIDE.setUpClaudeApp} quiet>
-              Claude app
-            </GuideLink>
-            <GuideLink href={GUIDE.setUpClaudeCode} quiet>
-              Claude Code
-            </GuideLink>
-          </p>
         </div>
       )}
 
@@ -173,36 +167,6 @@ export default function McpAppsPage() {
         onClose={() => setSigningOutAll(false)}
       />
     </>
-  );
-}
-
-/** A how-to in OctaP's guide, opened in a new tab: a button, or a quiet link in a line of text. */
-function GuideLink({
-  href,
-  primary,
-  quiet,
-  children,
-}: {
-  href: string;
-  primary?: boolean;
-  quiet?: boolean;
-  children: ReactNode;
-}) {
-  const style = quiet
-    ? 'link link-primary'
-    : primary
-      ? 'btn btn-primary btn-sm'
-      : 'btn btn-outline btn-sm';
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className={`${style} inline-flex items-center gap-1`}
-    >
-      {children}
-      <ArrowSquareOut size={quiet ? 12 : 14} aria-hidden />
-    </a>
   );
 }
 
