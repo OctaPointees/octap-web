@@ -19,23 +19,19 @@ Two pieces work together:
 
 ## 1. Create the project and install the OctaP plugin
 
-The OctaP plugin connects Claude Code to the MCP server and adds OctaP's rules and `/octap:…` commands. Install it once; it works in every project:
-
 ```sh
 mkdir my-loyalty-app && cd my-loyalty-app
 claude
 ```
 
-In the session:
+In the session, install the OctaP plugin, which connects Claude Code to the MCP server:
 
 ```
 /plugin marketplace add OctaPointees/octap-claude-plugin
 /plugin install octap@octap
 ```
 
-Choose **Install for you (user scope)**, quit and start `claude` again. Then run `/mcp`, choose `plugin:octap:octap`, **Authenticate** and sign in with Google. You can leave **Also allow it to make changes** off: with a live key, you make changes yourself (section 5). Check the connection with `/octap:connect-check`.
-
-If you added OctaP earlier with `claude mcp add`, remove it (`claude mcp remove octap`) so the tools don't show twice. The plugin's commands and its other uses are in [Use OctaP with Claude](#/business/use-octap-with-claude).
+Restart Claude Code, run `/mcp`, choose `plugin:octap:octap` and sign in with Google. The full set-up and the `/octap:…` commands are in [Use OctaP with Claude](https://docs.octap.biz/business/use-octap-with-claude/). You can leave **Allow changes** off: with a live key, you make changes yourself (section 5).
 
 ## 2. Give the project a CLAUDE.md
 
@@ -63,7 +59,7 @@ This is the most useful step. Claude reads `CLAUDE.md` in every session, so you 
 
 > Use the `integrate_sdk` prompt from octap to check my setup. Then plan a small web app for my coffee shop that runs on localhost:3002: customers sign in with OctaP, see their points, earn points when I record a purchase on an admin page, and redeem points for a discount. It uses my LIVE key and real members. Read the OctaP docs you need and show me the plan before writing code.
 
-In Claude Code, MCP prompts are also slash commands: type `/` and pick `integrate_sdk`. When a call fails later, `/octap:debug-integration` reads the request log and explains it. Claude checks your key, program, budget and webhook, reads the docs, then proposes the routes and files. Fix the plan before you say "go".
+In Claude Code, MCP prompts are also slash commands: type `/` and pick `integrate_sdk`. Claude checks your key, program, budget and webhook, reads the docs, then proposes the routes and files. Fix the plan before you say "go".
 
 ## 4. Build one feature at a time, with real members
 
