@@ -1,7 +1,7 @@
 import { Fragment, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../utils';
-import { currentLanguage, onLanguageChange, setLanguage, type Language } from './language';
+import { currentLanguage, onLanguageChange, setLanguage, type Language } from '../i18n/language';
 
 /** The page's language, kept in step with the user's choice (here or in another tab). */
 export function useLanguage() {

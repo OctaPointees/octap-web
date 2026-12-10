@@ -3,7 +3,7 @@ import { Outlet, useLocation } from 'react-router';
 import { cn } from '../../utils/cn';
 import MainToolbar, { type SearchResult } from './MainToolbar';
 import SidePanel, { type NavOption } from './SidePanel';
-import { LanguageToggle } from '@octap/shared/i18n';
+import { LanguageToggle } from '@octap/shared/language';
 import { AccountMenu } from './ToolbarMenus';
 
 type Props = {

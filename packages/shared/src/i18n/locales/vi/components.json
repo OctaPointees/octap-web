@@ -1,0 +1,38 @@
+{
+  "dateField": {
+    "optional": "không bắt buộc",
+    "clear": "Xóa",
+    "pickADate": "Chọn ngày",
+    "openCalendar": "Mở lịch",
+    "calendar": "Lịch"
+  },
+  "modal": {
+    "cancel": "Hủy",
+    "close": "Đóng"
+  },
+  "table": {
+    "filterValues": "Lọc giá trị",
+    "clear": "Xóa",
+    "noValuesAvailable": "Không có giá trị nào",
+    "activeFilterValues": "Giá trị đang lọc",
+    "dragToResizeDoubleClickTo": "Kéo để đổi độ rộng; nhấp đúp để đặt lại",
+    "toggleSorting": "Đổi thứ tự sắp xếp",
+    "noResults": "Không có kết quả."
+  },
+  "candleChart": {
+    "openedOpenClosedCloseHighHigh": "mở {{open}}, đóng {{close}}, cao nhất {{high}}, thấp nhất {{low}}"
+  },
+  "chartFrame": {
+    "couldntLoadThisChart": "Không tải được biểu đồ này.",
+    "tryAgain": "Thử lại",
+    "noDataToShowYet": "Chưa có dữ liệu để hiển thị."
+  },
+  "toaster": {
+    "dismiss": "Đóng"
+  },
+  "notify": {
+    "somethingWentWrong": "Đã có lỗi xảy ra",
+    "titleNotInYourPlan": "{{title}}: không có trong gói của bạn",
+    "seePlanAndBilling": "{{message}} Xem Gói & Thanh toán."
+  }
+}

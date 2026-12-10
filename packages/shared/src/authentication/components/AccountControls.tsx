@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { notify } from '../../components/toast';
 import { useAuth } from '../hooks/useAuth';
+import { t } from '../../i18n';
 
 /** Refresh access and sign out, for screens that block the signed-in user (no access, errors). */
 export function AccountControls() {
@@ -10,7 +11,9 @@ export function AccountControls() {
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-xs hidden xl:block">
-        {auth.identity.user.systemRole === 'SYSTEM_ADMIN' ? 'System Admin' : 'System User'}
+        {auth.identity.user.systemRole === 'SYSTEM_ADMIN'
+          ? t('authentication.accountControls.systemAdmin')
+          : t('authentication.accountControls.systemUser')}
       </span>
       <button
         type="button"
@@ -20,15 +23,17 @@ export function AccountControls() {
           setBusy(true);
           auth
             .refresh()
-            .then(() => notify.success('Access refreshed'))
-            .catch((cause) => notify.error(cause, 'That did not work'))
+            .then(() => notify.success(t('authentication.accountControls.accessRefreshed')))
+            .catch((cause) =>
+              notify.error(cause, t('authentication.accountControls.thatDidNotWork')),
+            )
             .finally(() => setBusy(false));
         }}
       >
-        Refresh access
+        {t('authentication.accountControls.refreshAccess')}
       </button>
       <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={auth.signOut}>
-        Sign out
+        {t('authentication.accountControls.signOut')}
       </button>
     </div>
   );

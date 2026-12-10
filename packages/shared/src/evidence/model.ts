@@ -21,6 +21,7 @@ import type {
   VoucherOwnershipStatus,
   VoucherPublishStatus,
 } from '@octap/internal-sdk';
+import { dateFormat, numberFormat, t } from '../i18n';
 
 export type { LedgerRecord };
 
@@ -43,22 +44,71 @@ export const EVIDENCE_STATES: Record<
   EvidenceState,
   { label: string; tone: EvidenceTone; proven: boolean }
 > = {
-  confirmed: { label: 'Verified', tone: 'success', proven: true },
-  matches: { label: 'Verified', tone: 'success', proven: true },
-  pending: { label: 'Verifying…', tone: 'info', proven: false },
-  failed: { label: 'Not verified', tone: 'error', proven: false },
-  mismatch: { label: 'Not verified', tone: 'error', proven: false },
-  unavailable: { label: "Can't verify now", tone: 'warning', proven: false },
-  sandbox: { label: 'Test data', tone: 'neutral', proven: false },
+  confirmed: {
+    get label() {
+      return t('evidence.model.verified');
+    },
+
+    tone: 'success',
+    proven: true,
+  },
+  matches: {
+    get label() {
+      return t('evidence.model.verified');
+    },
+
+    tone: 'success',
+    proven: true,
+  },
+  pending: {
+    get label() {
+      return t('evidence.model.verifying');
+    },
+
+    tone: 'info',
+    proven: false,
+  },
+  failed: {
+    get label() {
+      return t('evidence.model.notVerified');
+    },
+
+    tone: 'error',
+    proven: false,
+  },
+  mismatch: {
+    get label() {
+      return t('evidence.model.notVerified');
+    },
+
+    tone: 'error',
+    proven: false,
+  },
+  unavailable: {
+    get label() {
+      return t('evidence.model.cantVerifyNow');
+    },
+
+    tone: 'warning',
+    proven: false,
+  },
+  sandbox: {
+    get label() {
+      return t('evidence.model.testData');
+    },
+
+    tone: 'neutral',
+    proven: false,
+  },
 };
 
 /** The promise behind every confirmed record. */
-export const LEDGER_PROMISE = 'Verified. Neither the store nor OctaP can change it.';
+export const ledgerPromise = () => t('evidence.model.verifiedNeitherTheStoreNorOctap');
 
 /** Said while a record is being verified. The view updates by itself when it is. */
-const WAITING = 'Not verified yet. This page updates by itself.';
+const waiting = () => t('evidence.model.notVerifiedYetThisPageUpdates');
 
-const SANDBOX = 'Made with a sandbox key, for testing. Test data is never verified.';
+const sandbox = () => t('evidence.model.madeWithASandboxKeyFor');
 
 /** What a ledger identifier points at, for the explorer. */
 export type LedgerIdKind = 'transaction' | 'object';
@@ -158,19 +208,19 @@ export interface EvidenceContext {
 
 /* ------------------------------------------------------------------ Formatting */
 
-const numbers = new Intl.NumberFormat('en-US');
-const points = (amount: number) => `${numbers.format(amount)} ${amount === 1 ? 'point' : 'points'}`;
-const dateTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const points = (amount: number) =>
+  t('evidence.model.pointsCount', { count: amount, amount: numberFormat().format(amount) });
 
 /** A time as the evidence view shows it, in the viewer's own time zone. */
-export const formatWhen = (iso: string) => dateTime.format(new Date(iso));
+export const formatWhen = (iso: string) =>
+  dateFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 
 const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 
 /** How long the ledger took to accept something, in words: "under a minute", "3 minutes". */
 export function confirmedWithin(from: string, to: string): string {
   const minutes = Math.round((Date.parse(to) - Date.parse(from)) / 60_000);
-  if (minutes < 1) return 'under a minute';
+  if (minutes < 1) return t('evidence.model.underAMinute');
   if (minutes < 120) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
   const hours = Math.round(minutes / 60);
   return `${hours} hours`;
@@ -178,12 +228,12 @@ export function confirmedWithin(from: string, to: string): string {
 
 const memberParty = (context: EvidenceContext, detail: string): EvidenceParty => ({
   role: 'member',
-  name: context.memberName || 'The member',
+  name: context.memberName || t('evidence.model.theMember'),
   detail,
 });
 const storeParty = (context: EvidenceContext, detail: string): EvidenceParty => ({
   role: 'store',
-  name: context.storeName || 'The store',
+  name: context.storeName || t('evidence.model.theStore'),
   detail,
 });
 
@@ -233,26 +283,27 @@ export function failureReason(tx: FailedTransaction): { label: string; detail: s
   switch (tx.failureCode) {
     case 'BUDGET_EXHAUSTED':
       return {
-        label: 'Budget ran out',
-        detail:
-          "The program's points budget ran out, so no points were written. Top up the budget, then send the earn again with a new key.",
+        label: t('evidence.model.budgetRanOut'),
+        detail: t('evidence.model.theProgramsPointsBudgetRanOut'),
       };
     case 'REJECTED':
       return {
-        label: 'Refused',
+        label: t('evidence.model.refused'),
         detail:
           tx.transactionType === 'EARN'
-            ? 'These points were refused. Send the earn again with a new key. If it fails again, contact OctaP support.'
-            : "The customer's signed spend was refused. The customer can try again.",
+            ? t('evidence.model.thesePointsWereRefusedSendThe')
+            : t('evidence.model.theCustomersSignedSpendWasRefused'),
       };
     case 'NOT_SIGNED':
       return {
-        label: 'Not approved in time',
-        detail:
-          "The customer didn't approve it in time, so the held points went back to their balance.",
+        label: t('evidence.model.notApprovedInTime'),
+        detail: t('evidence.model.theCustomerDidntApproveItIn'),
       };
     default:
-      return { label: 'Reason not recorded', detail: 'OctaP has no reason recorded for this one.' };
+      return {
+        label: t('evidence.model.reasonNotRecorded'),
+        detail: t('evidence.model.octapHasNoReasonRecordedFor'),
+      };
   }
 }
 
@@ -325,9 +376,14 @@ const transactionId = (label: string, digest: string | null): LedgerId[] =>
 
 /** The status sentence for a write. */
 function writeStatus(state: EvidenceState, at: string | null): string {
-  if (state === 'confirmed') return at ? `Verified on ${formatWhen(at)}.` : 'Verified.';
-  if (state === 'pending') return 'Verifying…';
-  if (state === 'failed') return 'Not verified.';
+  if (state === 'confirmed')
+    return at
+      ? t('evidence.model.verifiedOnAt', {
+          at: formatWhen(at),
+        })
+      : t('evidence.model.verified2');
+  if (state === 'pending') return t('evidence.model.verifying');
+  if (state === 'failed') return t('evidence.model.notVerified2');
   return EVIDENCE_STATES[state].label;
 }
 
@@ -342,12 +398,24 @@ const stepOf = (label: string, record: LedgerRecord, note?: string): EvidenceSte
 /* ------------------------------------------------------------------ Points history */
 
 const TX_SUBJECT: Record<LoyaltyTransactionDto['transactionType'], string> = {
-  EARN: 'Points earned',
-  REDEEM: 'Points redeemed',
-  REVERSAL: 'Points given back',
-  EXPIRY: 'Points expired',
-  TRANSFER: 'Points moved',
-  ADJUSTMENT: 'Points adjusted',
+  get EARN() {
+    return t('evidence.model.pointsEarned');
+  },
+  get REDEEM() {
+    return t('evidence.model.pointsRedeemed');
+  },
+  get REVERSAL() {
+    return t('evidence.model.pointsGivenBack');
+  },
+  get EXPIRY() {
+    return t('evidence.model.pointsExpired');
+  },
+  get TRANSFER() {
+    return t('evidence.model.pointsMoved');
+  },
+  get ADJUSTMENT() {
+    return t('evidence.model.pointsAdjusted');
+  },
 };
 
 /**
@@ -393,19 +461,27 @@ export function transactionEvidence(
   const state = transactionState(tx);
   if (!state) return null;
   const amount = tx.pointsAmount ?? tx.estimatedPoints ?? null;
-  const howMany = amount === null ? 'Points' : points(amount);
-  const order = tx.receiptReference ? ` for order ${tx.receiptReference}` : '';
+  const howMany = amount === null ? t('evidence.model.points') : points(amount);
+  const order = tx.receiptReference;
   const reversedType = (tx.metadata as { reversedTransactionType?: string } | null | undefined)
     ?.reversedTransactionType;
   const happened =
     tx.transactionType === 'EARN'
-      ? `${howMany} earned${order}`
+      ? order
+        ? t('evidence.model.earnedForOrder', { howMany, order })
+        : t('evidence.model.earned', { howMany })
       : tx.transactionType === 'REDEEM'
-        ? `${howMany} redeemed${order}`
+        ? order
+          ? t('evidence.model.redeemedForOrder', { howMany, order })
+          : t('evidence.model.redeemed', { howMany })
         : tx.transactionType === 'REVERSAL'
           ? reversedType === 'EARN'
-            ? `${howMany} taken back from an earlier earn`
-            : `${howMany} given back from an earlier redemption`
+            ? t('evidence.model.howmanyTakenBackFromAnEarlier', {
+                howMany: howMany,
+              })
+            : t('evidence.model.howmanyGivenBackFromAnEarlier', {
+                howMany: howMany,
+              })
           : `${TX_SUBJECT[tx.transactionType]}: ${howMany}`;
   const record = tx.ledger;
   const at = record?.confirmedAt ?? null;
@@ -413,31 +489,35 @@ export function transactionEvidence(
   const toMember =
     tx.transactionType === 'EARN' || (tx.transactionType === 'REVERSAL' && reversedType !== 'EARN');
   const moves = ['EARN', 'REDEEM', 'REVERSAL'].includes(tx.transactionType);
-  const member = memberParty(context, 'Their own account');
-  const store = storeParty(context, 'Points budget');
+  const member = memberParty(context, t('evidence.model.theirOwnAccount'));
+  const store = storeParty(context, t('evidence.model.pointsBudget'));
 
   const proves =
     state === 'sandbox'
-      ? SANDBOX
+      ? sandbox()
       : state === 'pending'
-        ? WAITING
+        ? waiting()
         : state === 'failed'
           ? [
               tx.transactionType === 'EARN'
-                ? 'Not verified, so nothing changed. The member got no points.'
+                ? t('evidence.model.notVerifiedSoNothingChangedThe')
                 : tx.transactionType === 'REDEEM'
-                  ? 'Not verified, so nothing was charged. The member kept their points.'
-                  : 'OctaP gave these points back, but it was not verified, so the two now differ. Contact OctaP support with this page.',
+                  ? t('evidence.model.notVerifiedSoNothingWasCharged')
+                  : t('evidence.model.octapGaveThesePointsBackBut'),
               failureReason(tx)?.detail,
             ]
               .filter(Boolean)
               .join(' ')
-          : `${LEDGER_PROMISE} ${
+          : `${ledgerPromise()} ${
               tx.transactionType === 'EARN'
-                ? `The member's own account received these ${howMany.toLowerCase()}.`
+                ? t('evidence.model.theMembersOwnAccountReceivedThese', {
+                    value: howMany.toLowerCase(),
+                  })
                 : tx.transactionType === 'REDEEM'
-                  ? `These ${howMany.toLowerCase()} left the member's own account.`
-                  : "The member's own account shows the same change."
+                  ? t('evidence.model.theseValueLeftTheMembersOwn', {
+                      value: howMany.toLowerCase(),
+                    })
+                  : t('evidence.model.theMembersOwnAccountShowsThe')
             }`;
 
   return {
@@ -445,39 +525,49 @@ export function transactionEvidence(
     state,
     happened,
     proves,
-    status: state === 'sandbox' ? 'Test data only.' : writeStatus(state, at),
+    status: state === 'sandbox' ? t('evidence.model.testDataOnly') : writeStatus(state, at),
     at,
     steps:
       record && state !== 'sandbox'
         ? [
-            { label: 'Recorded by OctaP', state: 'confirmed', at: tx.createdAt },
+            { label: t('evidence.model.recordedByOctap'), state: 'confirmed', at: tx.createdAt },
             stepOf('Verified', record),
           ]
         : [],
     receipt: [
-      ...(context.memberName ? [{ label: 'Member', value: context.memberName }] : []),
-      ...(amount !== null ? [{ label: 'Points', value: numbers.format(amount) }] : []),
-      ...(tx.transactionType === 'EARN' && extraPointsLabel(tx)
-        ? [{ label: 'Extra points', value: extraPointsLabel(tx)! }]
+      ...(context.memberName
+        ? [{ label: t('evidence.model.member'), value: context.memberName }]
         : []),
-      ...(tx.receiptReference ? [{ label: 'Order', value: tx.receiptReference }] : []),
-      ...(tx.purchaseAmount ? [{ label: 'Purchase', value: vnd.format(tx.purchaseAmount) }] : []),
-      { label: 'Recorded by OctaP', value: formatWhen(tx.createdAt) },
+      ...(amount !== null
+        ? [{ label: t('evidence.model.points'), value: numberFormat().format(amount) }]
+        : []),
+      ...(tx.transactionType === 'EARN' && extraPointsLabel(tx)
+        ? [{ label: t('evidence.model.extraPoints'), value: extraPointsLabel(tx)! }]
+        : []),
+      ...(tx.receiptReference
+        ? [{ label: t('evidence.model.order'), value: tx.receiptReference }]
+        : []),
+      ...(tx.purchaseAmount
+        ? [{ label: t('evidence.model.purchase'), value: vnd.format(tx.purchaseAmount) }]
+        : []),
+      { label: t('evidence.model.recordedByOctap'), value: formatWhen(tx.createdAt) },
       ...(at
         ? [
-            { label: 'Verified', value: formatWhen(at) },
-            { label: 'Verified within', value: confirmedWithin(tx.createdAt, at) },
+            { label: t('evidence.model.verified'), value: formatWhen(at) },
+            { label: t('evidence.model.verifiedWithin'), value: confirmedWithin(tx.createdAt, at) },
           ]
         : []),
     ],
-    ids: transactionId('Sui transaction', record?.digest ?? null),
-    explorer: record?.digest ? transactionId('Sui transaction', record.digest)[0] : null,
+    ids: transactionId(t('evidence.model.suiTransaction'), record?.digest ?? null),
+    explorer: record?.digest
+      ? transactionId(t('evidence.model.suiTransaction'), record.digest)[0]
+      : null,
     figure:
       amount === null
         ? undefined
         : {
-            value: `${toMember ? '+' : '−'}${numbers.format(amount)}`,
-            unit: amount === 1 ? 'point' : 'points',
+            value: `${toMember ? '+' : '−'}${numberFormat().format(amount)}`,
+            unit: t('evidence.model.unitPoints', { count: amount }),
             direction: toMember ? 'in' : 'out',
           },
     parties: moves
@@ -486,9 +576,9 @@ export function transactionEvidence(
           to: toMember ? member : store,
           moved:
             state === 'failed'
-              ? 'Nothing moved'
+              ? t('evidence.model.nothingMoved')
               : state === 'pending'
-                ? 'On the way'
+                ? t('evidence.model.onTheWay')
                 : amount === null
                   ? undefined
                   : points(amount),
@@ -507,58 +597,82 @@ export function balanceEvidence(
   const state = balanceState(check);
   const recorded = points(check.recordedBalance);
   const account: LedgerId[] = check.creditAccountId
-    ? [{ label: "Member's Sui account", id: check.creditAccountId, kind: 'object' }]
+    ? [{ label: t('evidence.model.membersSuiAccount'), id: check.creditAccountId, kind: 'object' }]
     : [];
   const proves =
     state === 'matches'
       ? check.creditAccountId
-        ? `The member's own account holds exactly ${recorded}.`
-        : "The member hasn't earned yet. Both sides hold 0 points."
+        ? t('evidence.model.theMembersOwnAccountHoldsExactly', {
+            recorded: recorded,
+          })
+        : t('evidence.model.theMemberHasntEarnedYetBoth')
       : state === 'mismatch'
-        ? `OctaP shows ${recorded}, but the member's own account holds ${points(check.ledgerBalance ?? 0)}. The account is the final word. Contact OctaP support with this page.`
+        ? t('evidence.model.octapShowsRecordedButTheMembers', {
+            recorded: recorded,
+            value: points(check.ledgerBalance ?? 0),
+          })
         : state === 'pending'
-          ? 'Some points are still being verified. Check again in a moment.'
-          : "Couldn't verify just now. This says nothing about the balance itself.";
+          ? t('evidence.model.somePointsAreStillBeingVerified')
+          : t('evidence.model.couldntVerifyJustNowThisSays');
 
   return {
-    subject: 'Member balance',
+    subject: t('evidence.model.memberBalance'),
     state,
     happened:
       state === 'matches'
-        ? 'The balance is verified'
+        ? t('evidence.model.theBalanceIsVerified')
         : state === 'mismatch'
-          ? "The balance doesn't match"
+          ? t('evidence.model.theBalanceDoesntMatch')
           : state === 'pending'
-            ? 'Some points are still being verified'
-            : 'The balance was not checked just now',
+            ? t('evidence.model.somePointsAreStillBeingVerified2')
+            : t('evidence.model.theBalanceWasNotCheckedJust'),
     proves,
     status:
       state === 'unavailable'
-        ? `Tried on ${formatWhen(check.checkedAt)}.`
-        : `Verified on ${formatWhen(check.checkedAt)}.`,
+        ? t('evidence.model.triedOnCheckedat', {
+            checkedAt: formatWhen(check.checkedAt),
+          })
+        : t('evidence.model.verifiedOnCheckedat', {
+            checkedAt: formatWhen(check.checkedAt),
+          }),
     at: check.checkedAt,
     steps: [],
     receipt: [
-      { label: 'Balance in OctaP', value: numbers.format(check.recordedBalance) },
+      {
+        label: t('evidence.model.balanceInOctap'),
+        value: numberFormat().format(check.recordedBalance),
+      },
       ...(check.ledgerBalance !== null
-        ? [{ label: "Balance in the member's account", value: numbers.format(check.ledgerBalance) }]
+        ? [
+            {
+              label: t('evidence.model.balanceInTheMembersAccount'),
+              value: numberFormat().format(check.ledgerBalance),
+            },
+          ]
         : []),
       ...(check.difference
-        ? [{ label: 'Difference', value: numbers.format(check.difference) }]
+        ? [
+            {
+              label: t('evidence.model.difference'),
+              value: numberFormat().format(check.difference),
+            },
+          ]
         : []),
-      { label: 'Checked', value: formatWhen(check.checkedAt) },
+      { label: t('evidence.model.checked'), value: formatWhen(check.checkedAt) },
     ],
     ids: account,
     explorer: account[0] ?? null,
     figure: {
-      value: numbers.format(check.recordedBalance),
-      unit: check.recordedBalance === 1 ? 'point' : 'points',
+      value: numberFormat().format(check.recordedBalance),
+      unit: t('evidence.model.unitPoints', { count: check.recordedBalance }),
       direction: 'none',
     },
     parties: {
       from: memberParty(
         context,
-        check.creditAccountId ? 'Holds the balance in their own account' : 'No account yet',
+        check.creditAccountId
+          ? t('evidence.model.holdsTheBalanceInTheirOwn')
+          : t('evidence.model.noAccountYet'),
       ),
     },
   };
@@ -576,33 +690,41 @@ export function voucherTermsEvidence(
   if (!record) return null;
   const state = stateOfRecord(record);
   const terms: LedgerId[] = ledger.termsObjectId
-    ? [{ label: 'Terms object on Sui', id: ledger.termsObjectId, kind: 'object' }]
+    ? [{ label: t('evidence.model.termsObjectOnSui'), id: ledger.termsObjectId, kind: 'object' }]
     : [];
-  const ids = [...terms, ...transactionId('Sui transaction', record.digest)];
+  const ids = [...terms, ...transactionId(t('evidence.model.suiTransaction'), record.digest)];
   return {
-    subject: 'Voucher terms',
+    subject: t('evidence.model.voucherTerms'),
     state,
     happened:
       state === 'failed'
-        ? `“${voucher.title}” could not go live`
-        : `“${voucher.title}” went live with these terms`,
+        ? t('evidence.model.titleCouldNotGoLive', {
+            title: voucher.title,
+          })
+        : t('evidence.model.titleWentLiveWithTheseTerms', {
+            title: voucher.title,
+          }),
     proves:
       state === 'confirmed'
-        ? 'These terms were locked when the voucher went live. Neither the store nor OctaP can change them.'
+        ? t('evidence.model.theseTermsWereLockedWhenThe')
         : state === 'pending'
-          ? `${WAITING} The voucher goes live once its terms are verified.`
-          : 'The terms were not verified, so the voucher did not go live.',
+          ? t('evidence.model.waitingTheVoucherGoesLiveOnce', {
+              WAITING: waiting(),
+            })
+          : t('evidence.model.theTermsWereNotVerifiedSo'),
     status: writeStatus(state, record.confirmedAt),
     at: record.confirmedAt,
-    steps: [stepOf('Terms locked', record)],
+    steps: [stepOf(t('evidence.model.termsLocked'), record)],
     receipt: [
       ...(voucher.terms ?? []),
-      ...(record.confirmedAt ? [{ label: 'Locked', value: formatWhen(record.confirmedAt) }] : []),
+      ...(record.confirmedAt
+        ? [{ label: t('evidence.model.locked'), value: formatWhen(record.confirmedAt) }]
+        : []),
     ],
     ids,
     explorer: terms[0] ?? ids[0] ?? null,
     voucher: voucher.face && { title: voucher.title, ...voucher.face },
-    parties: { from: storeParty(context, 'Issued the voucher and set its terms') },
+    parties: { from: storeParty(context, t('evidence.model.issuedTheVoucherAndSetIts')) },
   };
 }
 
@@ -623,15 +745,20 @@ export function voucherOwnershipEvidence(
   if (!issued) return null;
   const paid = !!owned.pointsCost;
   const steps: EvidenceStep[] = [
-    stepOf(paid ? `Claimed for ${points(owned.pointsCost!)}` : 'Given for free', issued),
+    stepOf(
+      paid
+        ? t('evidence.model.claimedForValue', {
+            value: points(owned.pointsCost!),
+          })
+        : t('evidence.model.givenForFree'),
+      issued,
+    ),
     ...(used
       ? [
           stepOf(
             'Used',
             used,
-            used.status === 'FAILED'
-              ? "This use didn't go through; the voucher stayed unused."
-              : undefined,
+            used.status === 'FAILED' ? t('evidence.model.thisUseDidntGoThroughThe') : undefined,
           ),
         ]
       : []),
@@ -647,29 +774,32 @@ export function voucherOwnershipEvidence(
 
   const proves =
     state === 'pending'
-      ? WAITING
+      ? waiting()
       : stateOfRecord(issued) === 'failed'
-        ? 'Not verified, so the member never held this voucher and nothing was charged.'
+        ? t('evidence.model.notVerifiedSoTheMemberNever')
         : refunded?.status === 'FAILED'
-          ? 'OctaP refunded this voucher, but the refund was not verified, so the two now differ. Contact OctaP support with this page.'
-          : 'The member holds this voucher under the terms locked when it went live. Every use and refund is recorded.';
+          ? t('evidence.model.octapRefundedThisVoucherButThe')
+          : t('evidence.model.theMemberHoldsThisVoucherUnder');
 
   const terms: LedgerId[] = ledger.termsObjectId
-    ? [{ label: 'Terms object on Sui', id: ledger.termsObjectId, kind: 'object' }]
+    ? [{ label: t('evidence.model.termsObjectOnSui'), id: ledger.termsObjectId, kind: 'object' }]
     : [];
   const account: LedgerId[] = ledger.creditAccountId
-    ? [{ label: "Member's Sui account", id: ledger.creditAccountId, kind: 'object' }]
+    ? [{ label: t('evidence.model.membersSuiAccount'), id: ledger.creditAccountId, kind: 'object' }]
     : [];
   const writes = [
-    ...transactionId(paid ? 'Claim transaction' : 'Grant transaction', issued.digest),
-    ...transactionId('Use transaction', used?.digest ?? null),
-    ...transactionId('Refund transaction', refunded?.digest ?? null),
+    ...transactionId(
+      paid ? t('evidence.model.claimTransaction') : t('evidence.model.grantTransaction'),
+      issued.digest,
+    ),
+    ...transactionId(t('evidence.model.useTransaction'), used?.digest ?? null),
+    ...transactionId(t('evidence.model.refundTransaction'), refunded?.digest ?? null),
   ];
 
   return {
-    subject: "Member's voucher",
+    subject: t('evidence.model.membersVoucher'),
     state,
-    happened: `${owned.memberName ?? 'The member'} ${
+    happened: `${owned.memberName ?? t('evidence.model.theMember')} ${
       refunded?.status === 'CONFIRMED'
         ? 'was refunded'
         : used?.status === 'CONFIRMED'
@@ -682,12 +812,12 @@ export function voucherOwnershipEvidence(
     at: latest,
     steps,
     receipt: [
-      { label: 'Voucher', value: owned.voucherTitle },
-      { label: 'Serial', value: owned.serialCode },
-      ...(owned.memberName ? [{ label: 'Member', value: owned.memberName }] : []),
+      { label: t('evidence.model.voucher'), value: owned.voucherTitle },
+      { label: t('evidence.model.serial'), value: owned.serialCode },
+      ...(owned.memberName ? [{ label: t('evidence.model.member'), value: owned.memberName }] : []),
       // Why the business gave it (a gift from the console, or a reissue). OctaP keeps it on the
       // copy; it never goes on chain.
-      ...(ledger.reason ? [{ label: 'Reason', value: ledger.reason }] : []),
+      ...(ledger.reason ? [{ label: t('evidence.model.reason'), value: ledger.reason }] : []),
       ...steps
         .filter((step) => step.at)
         .map((step) => ({ label: step.label, value: formatWhen(step.at!) })),
@@ -697,22 +827,26 @@ export function voucherOwnershipEvidence(
     voucher: {
       stamp:
         refunded?.status === 'CONFIRMED'
-          ? 'Refunded'
+          ? t('evidence.model.refunded')
           : used?.status === 'CONFIRMED'
-            ? 'Used'
+            ? t('evidence.model.used')
             : undefined,
-      price: paid ? points(owned.pointsCost!) : 'Free',
+      price: paid ? points(owned.pointsCost!) : t('evidence.model.free'),
       ...owned.face,
       title: owned.voucherTitle,
       serial: owned.serialCode,
     },
     parties: {
-      from: storeParty(context, 'Issued the voucher'),
+      from: storeParty(context, t('evidence.model.issuedTheVoucher')),
       to: memberParty(
         { ...context, memberName: owned.memberName ?? context.memberName },
-        'Holds it in their own account',
+        t('evidence.model.holdsItInTheirOwnAccount'),
       ),
-      moved: paid ? `Claimed for ${points(owned.pointsCost!)}` : 'Given for free',
+      moved: paid
+        ? t('evidence.model.claimedForValue', {
+            value: points(owned.pointsCost!),
+          })
+        : t('evidence.model.givenForFree'),
     },
   };
 }
@@ -722,7 +856,10 @@ export function voucherOwnershipEvidence(
 const percent = (bps: number) =>
   `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(bps / 100)}%`;
 const DAY_MS = 86_400_000;
-const days = (ms: number) => `${numbers.format(Math.round(ms / DAY_MS))} days`;
+const days = (ms: number) => {
+  const count = Math.round(ms / DAY_MS);
+  return t('evidence.model.daysCount', { count, amount: numberFormat().format(count) });
+};
 
 /** The program's rules: which published version applies right now, and since when? */
 export function programEvidence(
@@ -731,38 +868,64 @@ export function programEvidence(
 ): Evidence {
   const state = programState(program);
   const policy = program.policy;
-  const rules = `members earn ${percent(program.earnBps)} of each purchase in points, and points last ${days(program.expiryMs)}`;
+  const rules = t('evidence.model.membersEarnEarnbpsOfEachPurchase', {
+    earnBps: percent(program.earnBps),
+    expiryMs: days(program.expiryMs),
+  });
   const ids: LedgerId[] = [
     ...(policy
-      ? [{ label: 'Published rules', id: policy.policyVersionId, kind: 'object' as const }]
+      ? [
+          {
+            label: t('evidence.model.publishedRules'),
+            id: policy.policyVersionId,
+            kind: 'object' as const,
+          },
+        ]
       : []),
-    ...transactionId('Publishing transaction', policy?.publishedDigest ?? null),
-    { label: 'Loyalty program', id: program.programControlId, kind: 'object' },
+    ...transactionId(t('evidence.model.publishingTransaction'), policy?.publishedDigest ?? null),
+    { label: t('evidence.model.loyaltyProgram'), id: program.programControlId, kind: 'object' },
   ];
   return {
-    subject: 'Loyalty program rules',
+    subject: t('evidence.model.loyaltyProgramRules'),
     state,
-    happened: policy ? `Rules version ${policy.version}: ${rules}` : `Current rules: ${rules}`,
-    context: policy?.publishedAt ? `In force since ${formatWhen(policy.publishedAt)}` : undefined,
+    happened: policy
+      ? t('evidence.model.rulesVersionVersionRules', {
+          version: policy.version,
+          rules: rules,
+        })
+      : t('evidence.model.currentRulesRules', {
+          rules: rules,
+        }),
+    context: policy?.publishedAt
+      ? t('evidence.model.inForceSincePublishedat', {
+          publishedAt: formatWhen(policy.publishedAt),
+        })
+      : undefined,
     proves:
       state === 'matches'
-        ? `Version ${policy!.version} is verified. A change publishes a new version, so anyone can see which rules applied when.`
+        ? t('evidence.model.versionVersionIsVerifiedAChange', {
+            version: policy!.version,
+          })
         : state === 'mismatch'
-          ? 'The rules OctaP applies differ from the verified version. Contact OctaP support with this page.'
-          : "Couldn't verify just now. This says nothing about the rules themselves.",
+          ? t('evidence.model.theRulesOctapAppliesDifferFrom')
+          : t('evidence.model.couldntVerifyJustNowThisSays2'),
     status:
       state === 'unavailable'
-        ? 'Not checked just now.'
+        ? t('evidence.model.notCheckedJustNow')
         : policy?.publishedAt
-          ? `Verified on ${formatWhen(policy.publishedAt)}.`
-          : 'Verified.',
+          ? t('evidence.model.verifiedOnPublishedat', {
+              publishedAt: formatWhen(policy.publishedAt),
+            })
+          : t('evidence.model.verified2'),
     at: policy?.publishedAt ?? null,
     steps: [
-      { label: 'Program set up', state: 'confirmed', at: program.provisionedAt },
+      { label: t('evidence.model.programSetUp'), state: 'confirmed', at: program.provisionedAt },
       ...(policy
         ? [
             {
-              label: `Rules version ${policy.version} published`,
+              label: t('evidence.model.rulesVersionVersionPublished', {
+                version: policy.version,
+              }),
               state: 'confirmed' as const,
               at: policy.publishedAt,
             },
@@ -770,11 +933,11 @@ export function programEvidence(
         : []),
     ],
     receipt: [
-      { label: 'Earn rate', value: percent(policy?.earnBps ?? program.earnBps) },
-      { label: 'Points last', value: days(policy?.expiryMs ?? program.expiryMs) },
-      ...(policy ? [{ label: 'Version', value: String(policy.version) }] : []),
+      { label: t('evidence.model.earnRate'), value: percent(policy?.earnBps ?? program.earnBps) },
+      { label: t('evidence.model.pointsLast'), value: days(policy?.expiryMs ?? program.expiryMs) },
+      ...(policy ? [{ label: t('evidence.model.version'), value: String(policy.version) }] : []),
       ...(policy?.publishedAt
-        ? [{ label: 'Published', value: formatWhen(policy.publishedAt) }]
+        ? [{ label: t('evidence.model.published'), value: formatWhen(policy.publishedAt) }]
         : []),
     ],
     ids,
@@ -782,7 +945,11 @@ export function programEvidence(
     parties: {
       from: storeParty(
         context,
-        policy ? `Runs the program, rules version ${policy.version}` : 'Runs the program',
+        policy
+          ? t('evidence.model.runsTheProgramRulesVersionVersion', {
+              version: policy.version,
+            })
+          : t('evidence.model.runsTheProgram'),
       ),
     },
   };
@@ -795,42 +962,50 @@ export function topUpEvidence(topUp: IssuanceBudgetTopUp, context: EvidenceConte
   const state = stateOfRecord(topUp.ledger);
   const amount = points(topUp.amount);
   return {
-    subject: 'Budget top-up',
+    subject: t('evidence.model.budgetTopUp'),
     state,
-    happened: `${amount} added to the points budget`,
+    happened: t('evidence.model.amountAddedToThePointsBudget', {
+      amount: amount,
+    }),
     proves:
       state === 'confirmed'
-        ? `The budget grew by ${amount}.`
+        ? t('evidence.model.theBudgetGrewByAmount', {
+            amount: amount,
+          })
         : state === 'pending'
-          ? WAITING
-          : 'Not verified, so the budget did not grow.',
+          ? waiting()
+          : t('evidence.model.notVerifiedSoTheBudgetDid'),
     status: writeStatus(state, topUp.ledger.confirmedAt),
     at: topUp.ledger.confirmedAt,
     steps: [
-      { label: 'Requested', state: 'confirmed', at: topUp.createdAt },
+      { label: t('evidence.model.requested'), state: 'confirmed', at: topUp.createdAt },
       stepOf('Verified', topUp.ledger),
     ],
     receipt: [
-      { label: 'Points added', value: numbers.format(topUp.amount) },
-      { label: 'Requested', value: formatWhen(topUp.createdAt) },
+      { label: t('evidence.model.pointsAdded'), value: numberFormat().format(topUp.amount) },
+      { label: t('evidence.model.requested'), value: formatWhen(topUp.createdAt) },
       ...(topUp.ledger.confirmedAt
         ? [
-            { label: 'Verified', value: formatWhen(topUp.ledger.confirmedAt) },
+            { label: t('evidence.model.verified'), value: formatWhen(topUp.ledger.confirmedAt) },
             {
-              label: 'Verified within',
+              label: t('evidence.model.verifiedWithin'),
               value: confirmedWithin(topUp.createdAt, topUp.ledger.confirmedAt),
             },
           ]
         : []),
     ],
-    ids: transactionId('Top-up transaction', topUp.ledger.digest),
+    ids: transactionId(t('evidence.model.topUpTransaction'), topUp.ledger.digest),
     explorer: topUp.ledger.digest
-      ? transactionId('Top-up transaction', topUp.ledger.digest)[0]
+      ? transactionId(t('evidence.model.topUpTransaction'), topUp.ledger.digest)[0]
       : null,
-    figure: { value: `+${numbers.format(topUp.amount)}`, unit: 'points', direction: 'in' },
+    figure: {
+      value: `+${numberFormat().format(topUp.amount)}`,
+      unit: t('evidence.model.unitPoints', { count: topUp.amount }),
+      direction: 'in',
+    },
     parties: {
-      from: { role: 'octap', name: 'OctaP', detail: 'Recorded the top-up' },
-      to: storeParty(context, 'Points budget'),
+      from: { role: 'octap', name: 'OctaP', detail: t('evidence.model.recordedTheTopUp') },
+      to: storeParty(context, t('evidence.model.pointsBudget')),
       moved: amount,
     },
   };
@@ -846,44 +1021,63 @@ export function budgetEvidence(
   context: EvidenceContext = {},
 ): Evidence {
   const ids: LedgerId[] = budget.shards.map((shard, index) => ({
-    label: budget.shards.length > 1 ? `Budget part ${index + 1}` : 'Budget',
+    label:
+      budget.shards.length > 1
+        ? t('evidence.model.budgetPartValue', {
+            value: index + 1,
+          })
+        : t('evidence.model.budget'),
     id: shard.shardId,
     kind: 'object',
   }));
   const topUps = [...budget.recentTopUps].reverse();
   return {
-    subject: 'Points budget',
+    subject: t('evidence.model.pointsBudget'),
     state: 'confirmed',
-    happened: `Out of ${points(budget.capacity)} allowed in total`,
-    proves:
-      'Every point earned comes out of this budget. When it runs out, earning stops: neither the store nor OctaP can issue more.',
-    status: `Verified on ${formatWhen(budget.observedAt)}.`,
+    happened: t('evidence.model.outOfCapacityAllowedInTotal', {
+      capacity: points(budget.capacity),
+    }),
+    proves: t('evidence.model.everyPointEarnedComesOutOf'),
+    status: t('evidence.model.verifiedOnObservedat', {
+      observedAt: formatWhen(budget.observedAt),
+    }),
     at: budget.observedAt,
     steps: [
-      { label: `Started with ${points(budget.initialBudget)}`, state: 'confirmed', at: null },
+      {
+        label: t('evidence.model.startedWithInitialbudget', {
+          initialBudget: points(budget.initialBudget),
+        }),
+        state: 'confirmed',
+        at: null,
+      },
       ...topUps.map((topUp) => stepOf(`${points(topUp.amount)} added`, topUp.ledger)),
     ],
     receipt: [
-      { label: 'Left to issue', value: numbers.format(budget.remaining) },
-      { label: 'Allowed in total', value: numbers.format(budget.capacity) },
-      { label: 'Read on', value: formatWhen(budget.observedAt) },
+      { label: t('evidence.model.leftToIssue'), value: numberFormat().format(budget.remaining) },
+      { label: t('evidence.model.allowedInTotal'), value: numberFormat().format(budget.capacity) },
+      { label: t('evidence.model.readOn'), value: formatWhen(budget.observedAt) },
     ],
     ids: [
       ...ids,
       ...topUps.flatMap((topUp) =>
-        transactionId(`Top-up of ${points(topUp.amount)}`, topUp.ledger.digest),
+        transactionId(
+          t('evidence.model.topUpOfAmount', {
+            amount: points(topUp.amount),
+          }),
+          topUp.ledger.digest,
+        ),
       ),
     ],
     explorer: ids[0] ?? null,
     figure: {
-      value: numbers.format(budget.remaining),
-      unit: 'points left to issue',
+      value: numberFormat().format(budget.remaining),
+      unit: t('evidence.model.pointsLeftToIssue'),
       direction: 'none',
     },
     parties: {
       from: storeParty(
         context,
-        `Points budget, ${budget.shards.length} ${budget.shards.length === 1 ? 'part' : 'parts'}`,
+        t('evidence.model.pointsBudgetParts', { count: budget.shards.length }),
       ),
     },
   };

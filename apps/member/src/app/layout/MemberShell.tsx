@@ -3,7 +3,8 @@ import { Link } from 'react-router';
 import { Moon, Sun } from 'phosphor-react';
 import { useTheme } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
-import { LanguageToggle, t } from '@octap/shared/i18n';
+import { t } from '@octap/shared/i18n';
+import { LanguageToggle } from '@octap/shared/language';
 
 /**
  * The member app's frame: a full-width top bar (OctaP, the portal's navigation when signed in, the

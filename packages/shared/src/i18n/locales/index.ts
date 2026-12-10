@@ -13,5 +13,23 @@ function collect(files: Record<string, { default: ResourceLanguage }>) {
   );
 }
 
-export const sharedEn = collect(import.meta.glob('./en/*.json', { eager: true }));
-export const sharedVi = collect(import.meta.glob('./vi/*.json', { eager: true }));
+export const sharedEn = collect(
+  (() => {
+    // Vite inlines the files; elsewhere (node --test) there is no glob, and the tests load English.
+    try {
+      return import.meta.glob('./en/*.json', { eager: true });
+    } catch {
+      return {};
+    }
+  })() as Record<string, { default: ResourceLanguage }>,
+);
+export const sharedVi = collect(
+  (() => {
+    // Vite inlines the files; elsewhere (node --test) there is no glob, and the tests load English.
+    try {
+      return import.meta.glob('./vi/*.json', { eager: true });
+    } catch {
+      return {};
+    }
+  })() as Record<string, { default: ResourceLanguage }>,
+);

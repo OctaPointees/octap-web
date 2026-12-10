@@ -1,0 +1,38 @@
+{
+  "dateField": {
+    "optional": "optional",
+    "clear": "Clear",
+    "pickADate": "Pick a date",
+    "openCalendar": "Open calendar",
+    "calendar": "Calendar"
+  },
+  "modal": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "table": {
+    "filterValues": "Filter values",
+    "clear": "Clear",
+    "noValuesAvailable": "No values available",
+    "activeFilterValues": "Active filter values",
+    "dragToResizeDoubleClickTo": "Drag to resize; double-click to reset",
+    "toggleSorting": "Toggle sorting",
+    "noResults": "No results."
+  },
+  "candleChart": {
+    "openedOpenClosedCloseHighHigh": "opened {{open}}, closed {{close}}, high {{high}}, low {{low}}"
+  },
+  "chartFrame": {
+    "couldntLoadThisChart": "Couldn't load this chart.",
+    "tryAgain": "Try again",
+    "noDataToShowYet": "No data to show yet."
+  },
+  "toaster": {
+    "dismiss": "Dismiss"
+  },
+  "notify": {
+    "somethingWentWrong": "Something went wrong",
+    "titleNotInYourPlan": "{{title}}: not in your plan",
+    "seePlanAndBilling": "{{message}} See Plan & Billing."
+  }
+}

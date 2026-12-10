@@ -2,6 +2,7 @@ import { Toast } from '@base-ui/react/toast';
 import { CheckCircle, Info, WarningCircle, X } from 'phosphor-react';
 import { cn } from '../../utils';
 import { toastManager } from './notify';
+import { t } from '../../i18n';
 
 const TONE: Record<string, { icon: typeof Info; className: string }> = {
   success: { icon: CheckCircle, className: 'text-success' },
@@ -37,7 +38,10 @@ function ToastList() {
             <Toast.Title className="text-sm font-bold" />
             <Toast.Description className="text-sm opacity-75 break-words" />
           </div>
-          <Toast.Close className="btn btn-ghost btn-xs btn-square" aria-label="Dismiss">
+          <Toast.Close
+            className="btn btn-ghost btn-xs btn-square"
+            aria-label={t('components.toaster.dismiss')}
+          >
             <X />
           </Toast.Close>
         </Toast.Content>

@@ -4,7 +4,7 @@ import { Button } from '@octap/shared/components';
 import { useDeliveryStatus } from './hooks';
 import { Messages } from './Messages';
 import { SendCode } from './SendCode';
-import { LanguageToggle } from '@octap/shared/i18n';
+import { LanguageToggle } from '@octap/shared/language';
 
 const ENVIRONMENT = import.meta.env.VITE_ENVIRONMENT ?? 'local';
 

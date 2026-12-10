@@ -4,7 +4,7 @@ import { useTheme } from '@octap/shared/components';
 import { CATEGORIES, hrefOf, locate } from './content';
 import { headingsOf } from './headings';
 import { Markdown } from './Markdown';
-import { LanguageToggle } from '@octap/shared/i18n';
+import { LanguageToggle } from '@octap/shared/language';
 
 /** The guide's address lives in the hash (`#/developers/<slug>`), so any static host serves it. */
 const subscribe = (onChange: () => void) => {

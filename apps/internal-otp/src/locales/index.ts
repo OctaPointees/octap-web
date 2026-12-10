@@ -10,5 +10,23 @@ function collect(files: Record<string, { default: ResourceLanguage }>) {
   );
 }
 
-export const en = collect(import.meta.glob('./en/*.json', { eager: true }));
-export const vi = collect(import.meta.glob('./vi/*.json', { eager: true }));
+export const en = collect(
+  (() => {
+    // Vite inlines the files; elsewhere (node --test) there is no glob, and the tests load English.
+    try {
+      return import.meta.glob('./en/*.json', { eager: true });
+    } catch {
+      return {};
+    }
+  })() as Record<string, { default: ResourceLanguage }>,
+);
+export const vi = collect(
+  (() => {
+    // Vite inlines the files; elsewhere (node --test) there is no glob, and the tests load English.
+    try {
+      return import.meta.glob('./vi/*.json', { eager: true });
+    } catch {
+      return {};
+    }
+  })() as Record<string, { default: ResourceLanguage }>,
+);

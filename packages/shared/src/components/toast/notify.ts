@@ -1,4 +1,5 @@
 import { Toast } from '@base-ui/react/toast';
+import { t } from '../../i18n';
 
 /** The one toast queue for an app: `ToasterProvider` renders it, `notify` adds to it. */
 export const toastManager = Toast.createToastManager();
@@ -17,14 +18,18 @@ export const notify = {
     toastManager.add({ title, description, type: 'info' }),
   warning: (title: string, description?: string) =>
     toastManager.add({ title, description, type: 'warning' }),
-  error: (error: unknown, title = 'Something went wrong') => {
+  error: (error: unknown, title = t('components.notify.somethingWentWrong')) => {
     const status = statusOf(error);
     // 402: the organization's license refuses it (OCT-329). Core's message says which limit or
     // feature; it's a plan to change, not a fault.
     if (status === 402)
       return toastManager.add({
-        title: `${title}: not in your plan`,
-        description: `${error instanceof Error ? error.message : String(error)} See Plan & Billing.`,
+        title: t('components.notify.titleNotInYourPlan', {
+          title: title,
+        }),
+        description: t('components.notify.seePlanAndBilling', {
+          message: error instanceof Error ? error.message : String(error),
+        }),
         type: 'warning',
         priority: 'high',
       });

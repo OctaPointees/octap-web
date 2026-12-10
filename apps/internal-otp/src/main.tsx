@@ -6,7 +6,8 @@ import { ToasterProvider } from '@octap/shared/components';
 
 import './index.css';
 import App from './App';
-import { initI18n, LanguageBoundary } from '@octap/shared/i18n';
+import { initI18n } from '@octap/shared/i18n';
+import { LanguageBoundary } from '@octap/shared/language';
 import { en, vi } from './locales';
 
 initI18n({ en, vi });

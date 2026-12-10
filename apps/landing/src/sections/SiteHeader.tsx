@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BUSINESS_URL, DOCS_URL } from '../config';
-import { LanguageToggle } from '@octap/shared/i18n';
+import { LanguageToggle } from '@octap/shared/language';
 
 const links = [
   ['Features', '#features'],

@@ -47,10 +47,19 @@ export const i18n = i18next.createInstance();
  */
 export function initI18n(app: { en: ResourceLanguage; vi: ResourceLanguage }) {
   const language = initialLanguage();
-  const resources: Resource = {
-    en: { app: app.en, shared: sharedEn },
-    vi: { app: app.vi, shared: sharedVi },
-  };
+  startI18n(
+    {
+      en: { app: app.en, shared: sharedEn },
+      vi: { app: app.vi, shared: sharedVi },
+    },
+    language,
+  );
+  document.documentElement.lang = htmlLang(language);
+  return i18n;
+}
+
+/** Starts the instance with these resources, without the page: for `initI18n`, and for tests. */
+export function startI18n(resources: Resource, language: Language = 'en') {
   i18n
     .use(initReactI18next)
     .use(pseudo)
@@ -67,7 +76,6 @@ export function initI18n(app: { en: ResourceLanguage; vi: ResourceLanguage }) {
       returnNull: false,
       initAsync: false,
     });
-  document.documentElement.lang = htmlLang(language);
   return i18n;
 }
 

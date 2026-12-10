@@ -3,6 +3,7 @@ import type { ConsoleIdentity } from '../lib/core';
 import { assertLoginNonce, loadGoogleIdentity, newLoginNonce } from '../lib/google';
 import { verifyGoogleCredential } from '../lib/identity';
 import { useAuth } from './useAuth';
+import { t } from '../../i18n';
 
 /** Google renders its button between 200 and 400 pixels wide. */
 const buttonWidth = (available: number) => Math.round(Math.max(200, Math.min(400, available)));
@@ -52,7 +53,11 @@ export function useGoogleSignInButton({
                 signedIn.current?.(identity);
               } catch (cause) {
                 if (active)
-                  setError(cause instanceof Error ? cause.message : 'Sign-in failed. Try again.');
+                  setError(
+                    cause instanceof Error
+                      ? cause.message
+                      : t('authentication.useGoogleSignInButton.signInFailedTryAgain'),
+                  );
               } finally {
                 if (active) {
                   submitting = false;
@@ -92,7 +97,11 @@ export function useGoogleSignInButton({
       })
       .catch((cause) => {
         if (active)
-          setError(cause instanceof Error ? cause.message : 'Google sign-in could not load.');
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : t('authentication.useGoogleSignInButton.googleSignInCouldNotLoad'),
+          );
       });
     return () => {
       active = false;

@@ -18,6 +18,7 @@ import {
 import { ArrowDown, ArrowUp, DotsThree } from 'phosphor-react';
 import { Menu } from '@base-ui/react/menu';
 import { cn } from '../utils';
+import { t } from '../i18n';
 
 const CLSS = {
   wrapper: 'w-full overflow-x-auto rounded-box border border-base-300 bg-base-100',
@@ -109,14 +110,14 @@ function ColumnFilter<TData extends RowData>({
         <Menu.Positioner className={CLSS.menuPositioner} sideOffset={6}>
           <Menu.Popup className={CLSS.menu}>
             <div className={CLSS.menuHeading}>
-              <span className={CLSS.menuTitle}>Filter values</span>
+              <span className={CLSS.menuTitle}>{t('components.table.filterValues')}</span>
               <button
                 type="button"
                 className={CLSS.clearButton}
                 disabled={!hasActiveFilter}
                 onClick={() => onSelectionChange([])}
               >
-                Clear
+                {t('components.table.clear')}
               </button>
             </div>
             {values.length ? (
@@ -147,7 +148,7 @@ function ColumnFilter<TData extends RowData>({
                 );
               })
             ) : (
-              <div className={CLSS.noValues}>No values available</div>
+              <div className={CLSS.noValues}>{t('components.table.noValuesAvailable')}</div>
             )}
           </Menu.Popup>
         </Menu.Positioner>
@@ -160,7 +161,7 @@ export function Table<TData extends RowData>({
   data,
   columns,
   className,
-  emptyMessage = 'No results.',
+  emptyMessage = t('components.table.noResults'),
   initialState,
   rowProps,
   highlightRow,
@@ -225,7 +226,11 @@ export function Table<TData extends RowData>({
                             header.column.getCanSort() && CLSS.sortButtonActive,
                           )}
                           onClick={header.column.getToggleSortingHandler()}
-                          title={header.column.getCanSort() ? 'Toggle sorting' : undefined}
+                          title={
+                            header.column.getCanSort()
+                              ? t('components.table.toggleSorting')
+                              : undefined
+                          }
                         >
                           <span className={CLSS.headerLabel}>
                             {flexRender(header.column.columnDef.header, header.getContext())}
@@ -236,7 +241,10 @@ export function Table<TData extends RowData>({
 
                         <div className={CLSS.headerActions}>
                           {header.column.getIsFiltered() && (
-                            <span className={CLSS.activeFilterBadge} title="Active filter values">
+                            <span
+                              className={CLSS.activeFilterBadge}
+                              title={t('components.table.activeFilterValues')}
+                            >
                               {Array.isArray(header.column.getFilterValue())
                                 ? (header.column.getFilterValue() as unknown[]).length
                                 : 1}
@@ -276,7 +284,7 @@ export function Table<TData extends RowData>({
                           CLSS.resizer,
                           header.column.getIsResizing() && CLSS.resizerActive,
                         )}
-                        title="Drag to resize; double-click to reset"
+                        title={t('components.table.dragToResizeDoubleClickTo')}
                       />
                     )}
                   </th>

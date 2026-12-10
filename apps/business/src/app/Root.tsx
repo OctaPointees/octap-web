@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router';
 import { AuthProvider, ResumeGate } from '@octap/shared/authentication';
 import { EvidenceProvider } from '@octap/shared/evidence';
-import { LanguageBoundary } from '@octap/shared/i18n';
+import { LanguageBoundary } from '@octap/shared/language';
 import { queryClient } from '../queries/client';
 import { clearAllChats } from './assistant/data/conversation';
 import { suiNetwork } from './status/domain/status';

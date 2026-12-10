@@ -3,24 +3,39 @@
  * on the platform. Labels and pure rules; no React.
  */
 import type { AuditActorRef, AuditActorType } from '@octap/internal-sdk';
+import { t } from '../i18n';
 
 export const ACTOR_TYPE_LABELS: Record<AuditActorType, string> = {
-  USER: 'User',
-  CREDENTIAL: 'API key',
-  // A customer acting for themselves through the member portal.
-  MEMBER: 'Member',
-  SYSTEM: 'System',
+  get USER() {
+    return t('audit-log.model.user');
+  },
+  get CREDENTIAL() {
+    return t('audit-log.model.apiKey');
+  },
+  get MEMBER() {
+    return t('audit-log.model.member');
+  },
+  get SYSTEM() {
+    return t('audit-log.model.system');
+  },
 };
 
 /**
  * Who acted, in words: the user's name or email, the key's name, the member, or the platform itself.
  */
 export function actorLabel(actor: AuditActorRef): string {
-  if (actor.type === 'SYSTEM') return 'OctaP (system)';
+  if (actor.type === 'SYSTEM') return t('audit-log.model.octapSystem');
   if (actor.label) return actor.label;
   const id = actor.id ? ` ${actor.id.slice(0, 8)}` : '';
-  if (actor.type === 'CREDENTIAL') return `API key${id}`;
-  return actor.type === 'MEMBER' ? `Member${id}` : `Removed user${id}`;
+  if (actor.type === 'CREDENTIAL')
+    return t('audit-log.model.apiKeyId', {
+      id: id,
+    });
+  return actor.type === 'MEMBER'
+    ? `Member${id}`
+    : t('audit-log.model.removedUserId', {
+        id: id,
+      });
 }
 
 /**
@@ -28,22 +43,102 @@ export function actorLabel(actor: AuditActorRef): string {
  * family covers every action that starts with it.
  */
 export const ACTION_FILTERS = [
-  { value: '', label: 'Every action' },
-  { value: 'change_request.', label: 'Change requests' },
-  { value: 'program.', label: 'Program' },
-  { value: 'budget.', label: 'Budget' },
-  { value: 'credits.', label: 'Points' },
-  { value: 'voucher.', label: 'Vouchers' },
-  { value: 'campaign.', label: 'Campaigns' },
-  { value: 'member.', label: 'Members' },
-  { value: 'membership.', label: 'Membership levels' },
-  { value: 'staff.', label: 'Team' },
-  { value: 'invitation.', label: 'Invitations' },
-  { value: 'api_key.', label: 'API keys' },
-  { value: 'webhook_endpoint.', label: 'Webhooks' },
-  { value: 'webhook_delivery.', label: 'Webhook replays' },
-  { value: 'organization.', label: 'Organization' },
-  { value: 'platform.', label: 'OctaP reads' },
+  {
+    value: '',
+    get label() {
+      return t('audit-log.model.everyAction');
+    },
+  },
+  {
+    value: 'change_request.',
+    get label() {
+      return t('audit-log.model.changeRequests');
+    },
+  },
+  {
+    value: 'program.',
+    get label() {
+      return t('audit-log.model.program');
+    },
+  },
+  {
+    value: 'budget.',
+    get label() {
+      return t('audit-log.model.budget');
+    },
+  },
+  {
+    value: 'credits.',
+    get label() {
+      return t('audit-log.model.points');
+    },
+  },
+  {
+    value: 'voucher.',
+    get label() {
+      return t('audit-log.model.vouchers');
+    },
+  },
+  {
+    value: 'campaign.',
+    get label() {
+      return t('audit-log.model.campaigns');
+    },
+  },
+  {
+    value: 'member.',
+    get label() {
+      return t('audit-log.model.members');
+    },
+  },
+  {
+    value: 'membership.',
+    get label() {
+      return t('audit-log.model.membershipLevels');
+    },
+  },
+  {
+    value: 'staff.',
+    get label() {
+      return t('audit-log.model.team');
+    },
+  },
+  {
+    value: 'invitation.',
+    get label() {
+      return t('audit-log.model.invitations');
+    },
+  },
+  {
+    value: 'api_key.',
+    get label() {
+      return t('audit-log.model.apiKeys');
+    },
+  },
+  {
+    value: 'webhook_endpoint.',
+    get label() {
+      return t('audit-log.model.webhooks');
+    },
+  },
+  {
+    value: 'webhook_delivery.',
+    get label() {
+      return t('audit-log.model.webhookReplays');
+    },
+  },
+  {
+    value: 'organization.',
+    get label() {
+      return t('audit-log.model.organization');
+    },
+  },
+  {
+    value: 'platform.',
+    get label() {
+      return t('audit-log.model.octapReads');
+    },
+  },
 ] as const;
 
 /**
@@ -100,22 +195,54 @@ function changeValue(value: unknown): string {
 
 /** The things an action is done to, in words, for the ones people open a history of. */
 export const TARGET_TYPE_LABELS: Record<string, string> = {
-  voucher: 'Voucher',
-  member: 'Member',
-  api_key: 'API key',
-  webhook_endpoint: 'Webhook endpoint',
-  campaign: 'Campaign',
-  voucher_ownership: "Member's voucher",
-  webhook_delivery: 'Webhook delivery',
-  export: 'Export',
-  export_job: 'Export',
-  license: 'Plan',
-  payment_transfer: 'Payment',
-  refund_policy: 'Refund policy',
-  sandbox: 'Sandbox',
-  invitation: 'Invitation',
-  organization: 'Organization',
-  change_request: 'Change request',
+  get voucher() {
+    return t('audit-log.model.voucher');
+  },
+  get member() {
+    return t('audit-log.model.member');
+  },
+  get api_key() {
+    return t('audit-log.model.apiKey');
+  },
+  get webhook_endpoint() {
+    return t('audit-log.model.webhookEndpoint');
+  },
+  get campaign() {
+    return t('audit-log.model.campaign');
+  },
+  get voucher_ownership() {
+    return t('audit-log.model.membersVoucher');
+  },
+  get webhook_delivery() {
+    return t('audit-log.model.webhookDelivery');
+  },
+  get export() {
+    return t('audit-log.model.export');
+  },
+  get export_job() {
+    return t('audit-log.model.export');
+  },
+  get license() {
+    return t('audit-log.model.plan');
+  },
+  get payment_transfer() {
+    return t('audit-log.model.payment');
+  },
+  get refund_policy() {
+    return t('audit-log.model.refundPolicy');
+  },
+  get sandbox() {
+    return t('audit-log.model.sandbox');
+  },
+  get invitation() {
+    return t('audit-log.model.invitation');
+  },
+  get organization() {
+    return t('audit-log.model.organization');
+  },
+  get change_request() {
+    return t('audit-log.model.changeRequest');
+  },
 };
 
 /** "Voucher 3f2a1b9c…", or the raw type when it has no label. */
