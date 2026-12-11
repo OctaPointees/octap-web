@@ -78,6 +78,7 @@ export default function PortalLayout({
   const feature = useLocation().pathname.split('/').slice(0, 4).join('/');
   return (
     <PortalFrame
+      outlined
       {...frame}
       nav={nav}
       pageKey={feature}

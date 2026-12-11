@@ -1,5 +1,5 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
-import type { Icon } from 'phosphor-react';
+import { SidebarSimple, type Icon } from 'phosphor-react';
 import { NavLink, useLocation } from 'react-router';
 import UseAnimations, { type Animation } from 'react-useanimations';
 import chevronsLeft from 'react-useanimations/lib/chevronsLeft';
@@ -37,6 +37,8 @@ type Props = {
    * long as that page is open; the user's own choice comes back after.
    */
   autoRetract?: boolean;
+  /** The collapse toggle as a small icon button with room around it, instead of a full-width row. */
+  iconToggle?: boolean;
 } & React.ComponentProps<'aside'>;
 
 /**
@@ -149,6 +151,7 @@ export default function SidePanel({
   header,
   footer,
   autoRetract = false,
+  iconToggle = false,
   className,
 }: Props) {
   const pages = options.filter((opt) => !opt.external);
@@ -191,35 +194,59 @@ export default function SidePanel({
       // }}
     >
       {/* Below lg the panel is always a rail, so the toggle only shows on larger screens. */}
-      <UseAnimations
-        // Remounts on toggle, so the new chevrons start from their first frame.
-        key={String(retracted)}
-        animation={retracted ? chevronsRight : chevronsLeft}
-        interaction={HOVER}
-        render={(eventProps, animationProps) => (
+      {iconToggle ? (
+        <div
+          className={cn(
+            'flex px-3 pt-3 pb-2 max-lg:hidden',
+            retracted ? 'justify-center px-0' : 'justify-end',
+          )}
+        >
           <button
-            {...eventProps}
             type="button"
             onClick={toggle}
             aria-expanded={!retracted}
+            aria-label={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
             title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
             className={cn(
-              row(retracted),
-              'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-xs text-base-content/70 hover:bg-base-300/60 hover:text-base-content max-lg:hidden',
+              'btn btn-ghost btn-sm text-xs font-medium text-base-content/70 hover:bg-base-300/60 hover:text-base-content',
+              retracted ? 'btn-square' : 'w-full justify-between px-3',
             )}
           >
-            <span className={label(retracted)}>
-              {retracted ? 'Expand sidebar' : 'Collapse sidebar'}
-            </span>
-            <span
-              {...animationProps}
-              aria-hidden
-              className="shrink-0"
-              style={{ ...animationProps.style, width: '1.6em', height: '1.6em' }}
-            />
+            {!retracted && <span className="truncate whitespace-nowrap">Collapse sidebar</span>}
+            <SidebarSimple size={18} aria-hidden />
           </button>
-        )}
-      />
+        </div>
+      ) : (
+        <UseAnimations
+          // Remounts on toggle, so the new chevrons start from their first frame.
+          key={String(retracted)}
+          animation={retracted ? chevronsRight : chevronsLeft}
+          interaction={HOVER}
+          render={(eventProps, animationProps) => (
+            <button
+              {...eventProps}
+              type="button"
+              onClick={toggle}
+              aria-expanded={!retracted}
+              title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+              className={cn(
+                row(retracted),
+                'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-xs text-base-content/70 hover:bg-base-300/60 hover:text-base-content max-lg:hidden',
+              )}
+            >
+              <span className={label(retracted)}>
+                {retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+              </span>
+              <span
+                {...animationProps}
+                aria-hidden
+                className="shrink-0"
+                style={{ ...animationProps.style, width: '1.6em', height: '1.6em' }}
+              />
+            </button>
+          )}
+        />
+      )}
 
       {header && <div className="border-b border-base-300">{header(retracted)}</div>}
       <nav ref={navRef} aria-label="Pages" className="relative flex flex-col">

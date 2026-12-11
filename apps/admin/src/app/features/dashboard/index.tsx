@@ -116,6 +116,7 @@ export default function AdminDashboard() {
 
   return (
     <PortalFrame
+      outlined
       nav={nav}
       // A new area fades in; its own sub-pages don't.
       pageKey={pathname.split('/')[1]}
