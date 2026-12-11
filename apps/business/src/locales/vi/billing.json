@@ -49,7 +49,8 @@
     "upgradeFromValue": "Nâng cấp từ {{value}}",
     "changeFromValue": "Đổi từ {{value}}",
     "startsAfterYourCurrentLicenseAnd": "Bắt đầu sau license hiện tại và các lần gia hạn bạn đã mua: vào {{startsAt}} nếu chưa có lần gia hạn nào. Không mất ngày nào.",
-    "startsAsSoonAsWeReceive2": "Bắt đầu ngay khi chúng tôi nhận được tiền chuyển khoản.{{value}}"
+    "startsAsSoonAsWeReceive2": "Bắt đầu ngay khi chúng tôi nhận được tiền chuyển khoản.{{value}}",
+    "perMonth": "/ tháng"
   },
   "checkoutNavbar": {
     "backToPlanBilling": "Về Gói & Thanh toán",
@@ -71,7 +72,10 @@
     "endsToday": "Hết hạn hôm nay",
     "included": "(có)",
     "notIncluded": "(không có)",
-    "sinceGraceendsat": "Từ {{graceEndsAt}}"
+    "sinceGraceendsat": "Từ {{graceEndsAt}}",
+    "usedUnlimited": "{{used}}, không giới hạn",
+    "usedOf": "{{used}} trên {{allowed}}",
+    "usedUnlimitedShort": "{{used}} · Không giới hạn"
   },
   "planLock": {
     "featureIsntInYourPlan": "Gói của bạn không có {{feature}}.",
@@ -140,7 +144,13 @@
     "noPaymentsYet": "Chưa có thanh toán",
     "plansYouBuyOrRenewShow": "Các gói bạn mua hoặc gia hạn sẽ hiện ở đây, kèm nội dung chuyển khoản đã dùng.",
     "noPaymentsYet2": "Chưa có thanh toán.",
-    "transferContent2": "Nội dung chuyển khoản"
+    "transferContent2": "Nội dung chuyển khoản",
+    "date": "Ngày",
+    "plan": "Gói",
+    "amount": "Số tiền",
+    "status": "Trạng thái",
+    "records_one": "{{n}} bản ghi",
+    "records_other": "{{n}} bản ghi"
   },
   "license": {
     "gracePeriod": "Thời gian ân hạn",
@@ -180,7 +190,8 @@
     "tpbank": "TPBank",
     "sacombank": "Sacombank",
     "agribank": "Agribank",
-    "hdbank": "HDBank"
+    "hdbank": "HDBank",
+    "bought": "Đã mua"
   },
   "useLicense": {
     "couldNotCreateThePayment": "Không tạo được thanh toán",

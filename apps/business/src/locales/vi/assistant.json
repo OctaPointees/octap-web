@@ -196,13 +196,23 @@
     "quantity": "Số lượng",
     "opens": "Mở nhận",
     "ends": "Kết thúc",
-    "campaign": "Chiến dịch"
+    "campaign": "Chiến dịch",
+    "unlimited": "Không giới hạn",
+    "discount": "Giảm giá",
+    "campaignVerb": {
+      "activate": "Kích hoạt chiến dịch",
+      "pause": "Tạm dừng chiến dịch",
+      "resume": "Tiếp tục chiến dịch",
+      "end": "Kết thúc chiến dịch",
+      "archive": "Lưu trữ chiến dịch"
+    }
   },
   "stream": {
     "theAssistantIsNotAvailableRight": "Assistant hiện không khả dụng. Hãy thử lại sau.",
     "youDontHaveAccessToThe": "Bạn không có quyền dùng Assistant trong tổ chức này. Nếu quyền của bạn vừa thay đổi, hãy đăng nhập lại.",
     "theAssistantCouldNotAnswerCheck": "Assistant không trả lời được. Hãy kiểm tra kết nối và thử lại.",
-    "theAssistantCouldNotAnswerRight": "Assistant hiện không trả lời được."
+    "theAssistantCouldNotAnswerRight": "Assistant hiện không trả lời được.",
+    "notInYourPlan": "Gói của bạn không có: {{message}} Xem Gói & Thanh toán để đổi license."
   },
   "followUps": {
     "whatChangedComparedWithBefore": "So với trước thì có gì thay đổi?",
@@ -259,5 +269,11 @@
     "whyAreDeliveriesFailing": "Vì sao gửi webhook bị lỗi?",
     "whyDidThisCallFail": "Vì sao lệnh gọi này lỗi?",
     "whichCallsFailMostOften": "Lệnh gọi nào lỗi nhiều nhất?"
+  },
+  "timeAgo": {
+    "justNow": "vừa xong"
+  },
+  "chatStore": {
+    "thinking": "Đang suy nghĩ"
   }
 }

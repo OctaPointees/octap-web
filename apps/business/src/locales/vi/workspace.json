@@ -30,7 +30,9 @@
     "youHaveLiveUpdatesOpenIn": "Bạn đang mở cập nhật trực tiếp ở quá nhiều tab (tối đa 5 tab cùng lúc). Hãy đóng bớt những tab không cần.",
     "yourSignInForLiveUpdates": "Phiên đăng nhập cho cập nhật trực tiếp đã kết thúc. Hãy tải lại trang hoặc đăng nhập lại.",
     "octapDidntAllowLiveUpdatesFor": "OctaP không cho phép cập nhật trực tiếp cho tổ chức này. Có thể vai trò của bạn đã thay đổi.",
-    "tryingAgainInSecondsS": "Thử lại sau {{seconds}} giây."
+    "tryingAgainInSecondsS": "Thử lại sau {{seconds}} giây.",
+    "publishing_one": "Đang phát hành {{n}} voucher",
+    "publishing_other": "Đang phát hành {{n}} voucher"
   },
   "focus": {
     "runProgram": "Vận hành chương trình",

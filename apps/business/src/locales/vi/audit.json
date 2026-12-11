@@ -17,7 +17,10 @@
     "actionsShowHereAsYourTeam": "Thao tác sẽ hiện ở đây khi nhóm của bạn, API key hoặc OctaP thực hiện.",
     "anyone": "Bất kỳ ai",
     "octapSystem": "OctaP (hệ thống)",
-    "apiKeyNameKeyprefix": "API key: {{name}} ({{keyPrefix}}…)"
+    "apiKeyNameKeyprefix": "API key: {{name}} ({{keyPrefix}}…)",
+    "when": "Thời điểm",
+    "item": "Mục",
+    "changed": "Thay đổi"
   },
   "auditExplainer": {
     "everyDayOctapSealsYourRecords": "Mỗi ngày OctaP niêm phong các bản ghi của bạn. Nếu có gì thay đổi sau đó, việc kiểm tra sẽ phát hiện. Hãy gửi tệp cho kiểm toán viên: họ có thể kiểm tra mà không cần tin OctaP.",
@@ -94,7 +97,12 @@
     "showEarlierDays": "Xem các ngày trước",
     "nothingSealedYet": "Chưa có gì được niêm phong",
     "yourFirstDayIsSealedShortly": "Ngày đầu tiên của bạn được niêm phong ngay sau khi kết thúc lúc nửa đêm UTC.",
-    "nothingSealedYet2": "Chưa có gì được niêm phong."
+    "nothingSealedYet2": "Chưa có gì được niêm phong.",
+    "sealedUpTo": "Đã niêm phong đến {{at}}.",
+    "day": "Ngày",
+    "transactions": "Giao dịch",
+    "actions": "Thao tác",
+    "status": "Trạng thái"
   },
   "useAudit": {
     "thisDayIsNotSealedYet": "Ngày này chưa được niêm phong."

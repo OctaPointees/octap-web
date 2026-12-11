@@ -37,6 +37,7 @@ import {
 } from '../domain/program';
 import { useProposeProgramChange } from '../hooks/useProgramRequests';
 import { t } from '@octap/shared/i18n';
+import { Trans } from '@octap/shared/language';
 
 /** A text field with its unit after it. */
 function UnitInput({
@@ -279,16 +280,15 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
             </FormField>
             {example && (
               <Example>
-                {t('settings.programSetupWizard.aValuePurchaseEarns', {
-                  value: formatVnd(100_000),
-                })}{' '}
-                <b>
-                  {t('settings.programSetupWizard.pointsPoints', {
+                <Trans
+                  i18nKey="settings.programSetupWizard.earnExample"
+                  values={{
+                    purchase: formatVnd(100_000),
                     points: fmtNumber(example.points),
-                  })}
-                </b>
-                {t('settings.programSetupWizard.worth')} <b>{formatVnd(example.worth)}</b>{' '}
-                {t('settings.programSetupWizard.offALaterPurchase')}
+                    worth: formatVnd(example.worth),
+                  }}
+                  components={{ b: <b /> }}
+                />
               </Example>
             )}
           </div>
@@ -330,8 +330,11 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
             ) : (
               expiresOn && (
                 <Example>
-                  {t('settings.programSetupWizard.pointsEarnedTodayExpireOn')}{' '}
-                  <b>{fmtDate(expiresOn)}</b>.
+                  <Trans
+                    i18nKey="settings.programSetupWizard.expiresOnExample"
+                    values={{ date: fmtDate(expiresOn) }}
+                    components={{ b: <b /> }}
+                  />
                 </Example>
               )
             )}
@@ -379,15 +382,14 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
             </div>
             {numbers.expectedMonthlySales !== undefined && suggestion && (
               <Example>
-                {t('settings.programSetupWizard.expectedmonthlysalesOfMemberPurchasesAMo', {
-                  expectedMonthlySales: formatVnd(numbers.expectedMonthlySales),
-                })}
-                <b>
-                  {t('settings.programSetupWizard.totalbudgetPoints', {
-                    totalBudget: fmtNumber(suggestion.totalBudget),
-                  })}
-                </b>{' '}
-                {t('settings.programSetupWizard.aMonth')}
+                <Trans
+                  i18nKey="settings.programSetupWizard.budgetExample"
+                  values={{
+                    sales: formatVnd(numbers.expectedMonthlySales),
+                    points: fmtNumber(suggestion.totalBudget),
+                  }}
+                  components={{ b: <b /> }}
+                />
               </Example>
             )}
             <p className="text-sm opacity-70">

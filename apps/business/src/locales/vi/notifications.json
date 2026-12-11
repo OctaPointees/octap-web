@@ -13,7 +13,9 @@
     "nothingNewSinceYouJoined": "Chưa có gì mới kể từ khi bạn tham gia.",
     "youreAllCaughtUp": "Bạn đã xem hết thông báo.",
     "loading": "Đang tải…",
-    "loadMore": "Tải thêm"
+    "loadMore": "Tải thêm",
+    "itemsNeedAction_one": "{{n}} mục cần xử lý",
+    "itemsNeedAction_other": "{{n}} mục cần xử lý"
   },
   "useNotificationLive": {
     "needsYourAction": "Cần bạn xử lý"

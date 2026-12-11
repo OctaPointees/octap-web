@@ -16,7 +16,11 @@
     "signOutThisApp": "Đăng xuất ứng dụng này?",
     "countInEveryOrganizationUntilYou": "{{count}}, trong mọi tổ chức, cho đến khi bạn đăng nhập lại.",
     "signOutAppFrom": "Đăng xuất {{app}} khỏi {{name}}",
-    "signOutThisAppFrom": "Đăng xuất ứng dụng này khỏi {{name}}"
+    "signOutThisAppFrom": "Đăng xuất ứng dụng này khỏi {{name}}",
+    "app": "Ứng dụng",
+    "organization": "Tổ chức",
+    "access": "Quyền truy cập",
+    "expires": "Hết hạn"
   },
   "connections": {
     "owner": "Chủ sở hữu",

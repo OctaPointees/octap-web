@@ -76,7 +76,8 @@
     "unnamedMember": "Thành viên chưa có tên",
     "balance": "Số dư",
     "noPointsActivityYet": "Chưa có hoạt động điểm.",
-    "verifiedWithACodeOnPhoneverifiedat": "Đã xác minh bằng mã lúc {{phoneVerifiedAt}}"
+    "verifiedWithACodeOnPhoneverifiedat": "Đã xác minh bằng mã lúc {{phoneVerifiedAt}}",
+    "drawnFromTheLatest": "Lấy từ {{n}} giao dịch gần nhất."
   },
   "noMembers": {
     "signInOrigins": "Nguồn đăng nhập",
@@ -120,7 +121,10 @@
     "noMembersHaveEnrolledYet": "Chưa có thành viên nào tham gia.",
     "unnamedMember": "Thành viên chưa có tên",
     "externalId": "ID bên ngoài",
-    "openValue": "Mở {{value}}"
+    "openValue": "Mở {{value}}",
+    "member": "Thành viên",
+    "status": "Trạng thái",
+    "joined": "Ngày tham gia"
   },
   "useMembers": {
     "couldNotSaveTheMember": "Không lưu được thành viên",

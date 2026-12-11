@@ -29,5 +29,10 @@
     "changesWontSaveUntilYouReconnect": "Thay đổi sẽ không được lưu cho đến khi bạn kết nối lại.",
     "statusUnavailable": "Không xem được trạng thái",
     "theStatusCheckDidntAnswerEverything": "Kiểm tra trạng thái không phản hồi. Mọi thứ khác có thể vẫn hoạt động."
+  },
+  "ago": {
+    "justNow": "vừa xong",
+    "minutes": "{{n}} phút trước",
+    "hours": "{{n}} giờ trước"
   }
 }

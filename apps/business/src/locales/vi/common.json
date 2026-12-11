@@ -47,6 +47,16 @@
     "item_one": "{{n}} mục",
     "item_other": "{{n}} mục",
     "boostedEarn_one": "{{n}} lượt tích điểm được tăng thưởng",
-    "boostedEarn_other": "{{n}} lượt tích điểm được tăng thưởng"
+    "boostedEarn_other": "{{n}} lượt tích điểm được tăng thưởng",
+    "field_one": "{{n}} trường",
+    "field_other": "{{n}} trường",
+    "notification_one": "{{n}} thông báo",
+    "notification_other": "{{n}} thông báo"
+  },
+  "offer": {
+    "percentOff": "Giảm {{value}}%",
+    "amountOff": "Giảm {{value}}",
+    "free": "Miễn phí",
+    "itemFor": "{{item}} giá {{price}}"
   }
 }

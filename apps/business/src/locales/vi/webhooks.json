@@ -38,7 +38,8 @@
     "thisIsTheOnlyTimeIt2": "Đây là lần duy nhất secret được hiển thị. Secret cũ vẫn ký sự kiện đến {{previousSecretExpiresAt}}.",
     "queuedAgain_one": "Đã xếp hàng gửi lại {{n}} lần gửi.",
     "queuedAgain_other": "Đã xếp hàng gửi lại {{n}} lần gửi.",
-    "moreAreLeft": "Vẫn còn: OctaP xếp hàng tối đa {{limit}} lần gửi mỗi lượt."
+    "moreAreLeft": "Vẫn còn: OctaP xếp hàng tối đa {{limit}} lần gửi mỗi lượt.",
+    "chooseATimeInThePast": "Hãy chọn một thời điểm trong quá khứ."
   },
   "eventTypePicker": {
     "events": "Sự kiện",
@@ -181,7 +182,12 @@
     "nextTry": "Lần thử tiếp",
     "eventId": "ID sự kiện",
     "noValueDeliveriesAmongTheLatest": "Không có lần gửi {{value}} nào trong {{length}} lần gần nhất.",
-    "attemptcountOfMaxAttemptsTries": ", lần thử {{attemptCount}}/{{MAX_ATTEMPTS}}"
+    "attemptcountOfMaxAttemptsTries": ", lần thử {{attemptCount}}/{{MAX_ATTEMPTS}}",
+    "status": "Trạng thái",
+    "attempts": "Số lần thử",
+    "attemptsOf": "{{n}}/{{max}}",
+    "created": "Ngày tạo",
+    "about": "Liên quan"
   },
   "useWebhooks": {
     "couldNotAddTheEndpoint": "Không thêm được endpoint",

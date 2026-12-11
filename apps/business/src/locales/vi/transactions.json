@@ -48,7 +48,15 @@
     "pending": "Đang chờ",
     "confirmed": "Đã xác nhận",
     "failed": "Thất bại",
-    "typeType": "Loại {{type}}"
+    "typeType": "Loại {{type}}",
+    "statusIs": "trạng thái {{status}}",
+    "allStatusesLower": "mọi trạng thái",
+    "onDayUtc": "ngày {{day}} (UTC)",
+    "member2": "Thành viên",
+    "points": "Điểm",
+    "date": "Ngày",
+    "verified": "Đã xác minh",
+    "live": "Live"
   },
   "activityHeatmap": {
     "lastDaysDays": ", {{DAYS}} ngày qua",

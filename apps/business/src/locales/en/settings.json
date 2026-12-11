@@ -76,20 +76,12 @@
     "reachCapIn": "At the last {{days}} days' pace, members reach the cap in about {{left}} days."
   },
   "programSetupWizard": {
-    "aValuePurchaseEarns": "A {{value}} purchase earns",
-    "pointsPoints": "{{points}} points",
-    "expectedmonthlysalesOfMemberPurchasesAMo": "≈ {{expectedMonthlySales}} of member purchases a month, so about",
-    "totalbudgetPoints": "{{totalBudget}} points",
     "reasonRequiredOctapReadsIt": "Reason (required, OctaP reads it)",
     "setYourPointsRules": "Set your points rules",
     "fourStepsOctapReviewsThemThen": "Four steps. OctaP reviews them, then sets your program up.",
     "octapAskedForChanges": "OctaP asked for changes",
     "changeWhatWasAskedAndSend": "Change what was asked and send it again.",
-    "worth": ", worth",
-    "offALaterPurchase": "off a later purchase.",
     "pointsNeverExpire": "Points never expire.",
-    "pointsEarnedTodayExpireOn": "Points earned today expire on",
-    "aMonth": "a month.",
     "suggestedABudgetOfAboutOne": "Suggested: a budget of about one month of points, so a mistake can't issue more than that, and a cap of about a year. Top-ups up to the cap need no review.",
     "whatMembersGetAsOctapWill": "What members get, as OctaP will read it:",
     "back": "Back",
@@ -116,17 +108,14 @@
     "capdaysDaysOfPoints": "≈ {{capDays}} days of points",
     "neverExpire": "Never expire",
     "addAReasonForEachFlag": "Add a reason for each flag.",
-    "monthsN": "{{n}} months"
+    "monthsN": "{{n}} months",
+    "earnExample": "A {{purchase}} purchase earns <b>{{points}} points</b>, worth <b>{{worth}}</b> off a later purchase.",
+    "expiresOnExample": "Points earned today expire on <b>{{date}}</b>.",
+    "budgetExample": "≈ {{sales}} of member purchases a month, so about <b>{{points}} points</b> a month."
   },
   "refundPolicyForm": {
-    "refundsArentMadeInTheConsole": "Refunds aren't made in the console. When an order is cancelled, your server refunds it with a",
-    "write": "write",
-    "apiKey": "API key (",
-    "andTheseRulesDecideWhatIt": "), and these rules decide what it can refund. A refund always returns the points the customer paid. Each voucher keeps the version it was activated with.",
     "whichVouchersCanBeRefunded": "Which vouchers can be refunded",
     "customersCanGetTheirPointsBack": "Customers can get their points back and keep the benefit they already received.",
-    "forABookingCancelledInTime": "For a booking cancelled in time, your server can reissue a used voucher instead (",
-    "theCustomerGetsANewVoucher": "): the customer gets a new voucher of the same kind. A voucher is either refunded or reissued, never both.",
     "refundWindow": "Refund window",
     "loadingRefundPolicy": "Loading refund policy",
     "reviewAndPublish": "Review and publish",
@@ -143,7 +132,9 @@
     "s1ToMaxRefundWindowDays": "1 to {{MAX_REFUND_WINDOW_DAYS}}. Refunds close when this many days have passed.",
     "appliesFromNowOn": "Applies to vouchers activated from now on. Live vouchers keep their terms.",
     "noLimit": "No limit",
-    "limited": "Limited"
+    "limited": "Limited",
+    "refundsAreMadeByYourServer": "Refunds aren't made in the console. When an order is cancelled, your server refunds it with a <code>{{scope}}</code> API key (<code>{{route}}</code>), and these rules decide what it can refund. A refund always returns the points the customer paid. Each voucher keeps the version it was activated with.",
+    "reissueInstead": "For a booking cancelled in time, your server can reissue a used voucher instead (<code>{{route}}</code>): the customer gets a new voucher of the same kind. A voucher is either refunded or reissued, never both."
   },
   "publishRefundPolicyDialog": {
     "customersCanGetTheirPointsBack": "Customers can get their points back and keep the benefit they already received.",
@@ -179,13 +170,12 @@
     "aFormerTeamMember": "A former team member"
   },
   "slugChangeDialog": {
-    "keepWorkingForSlugRedirectDays": "keep working for {{SLUG_REDIRECT_DAYS}} days. The slug can change {{SLUG_CHANGES_PER_WINDOW}} times in {{SLUG_CHANGE_WINDOW_DAYS}} days.",
     "cancel": "Cancel",
     "changeSlug": "Change slug",
     "newSlug": "New slug",
-    "theChangeAppliesAtOnceLinks": "The change applies at once. Links with",
     "slugChangedToSlug": "Slug changed to {{slug}}",
-    "nowCurrentslug": "Now: {{currentSlug}}"
+    "nowCurrentslug": "Now: {{currentSlug}}",
+    "slugChangeNotice": "The change applies at once. Links with <code>{{slug}}</code> keep working for {{redirectDays}} days. The slug can change {{changes}} times in {{windowDays}} days."
   },
   "settings": {
     "youCanChangeTheSignIn": "You can change the sign-in origins. Only the organization's Owner can change the other settings.",

@@ -29,7 +29,8 @@
     "pendingReview_one": "{{count}} đang chờ duyệt.",
     "pendingReview_other": "{{count}} đang chờ duyệt.",
     "openName": "Mở {{name}}",
-    "representativeRepresentative": "Người đại diện: {{representative}}"
+    "representativeRepresentative": "Người đại diện: {{representative}}",
+    "company": "Công ty"
   },
   "organizationRequestList": {
     "requestedCreated": "Yêu cầu lúc {{created}}",
@@ -125,7 +126,12 @@
     "step2CompleteTheRegistrationForm": "Bước 2: Điền biểu mẫu đăng ký",
     "step3ReviewYourInformation": "Bước 3: Xem lại thông tin",
     "organizationRequestSubmittedForApproval": "Đã gửi yêu cầu tạo tổ chức để chờ duyệt",
-    "valueNotVerified": "••••••••{{value}} (chưa xác minh)"
+    "valueNotVerified": "••••••••{{value}} (chưa xác minh)",
+    "audienceIndividualOwners": "Chủ kinh doanh cá nhân",
+    "audienceHouseholds": "Hộ kinh doanh",
+    "audienceStartups": "Startup chưa có pháp nhân",
+    "audienceStudents": "Sinh viên và nhà phát triển tìm hiểu OctaP",
+    "audienceCompanies": "Công ty có giấy chứng nhận đăng ký kinh doanh"
   },
   "useOrganizationAction": {
     "thatDidNotWork": "Không thực hiện được"

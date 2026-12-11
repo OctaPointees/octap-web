@@ -98,9 +98,13 @@
     "compareWithThePeriodBefore": "So với kỳ trước",
     "showNameByWeek": "Xem {{name}} theo tuần",
     "showNameByMonth": "Xem {{name}} theo tháng",
-    "compareNameWithThePeriodBefore": "So sánh {{name}} với kỳ trước"
+    "compareNameWithThePeriodBefore": "So sánh {{name}} với kỳ trước",
+    "value": "Giá trị"
   },
   "controls": {
     "copyValue": "Sao chép {{value}}"
+  },
+  "loader": {
+    "loading": "Đang tải"
   }
 }

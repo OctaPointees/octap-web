@@ -95,7 +95,10 @@
     "itMustEndInTheFuture": "Thời điểm kết thúc phải ở tương lai.",
     "enterABoostAbove1xAnd": "Nhập hệ số lớn hơn 1x và tối đa {{maxBoost}}x.",
     "membersEarnBpsTheUsualPoints": "Thành viên tích gấp {{bps}} số điểm thường. Lớn hơn 1x, tối đa {{maxBoost}}x.",
-    "above1xUpToMaxboostX": "Lớn hơn 1x, tối đa {{maxBoost}}x, ví dụ 2 hoặc 1.5."
+    "above1xUpToMaxboostX": "Lớn hơn 1x, tối đa {{maxBoost}}x, ví dụ 2 hoặc 1.5.",
+    "groupVouchers": "Gom voucher",
+    "boostPoints": "Tăng điểm",
+    "boostSuffix": " (điểm {{boost}})"
   },
   "campaigns": {
     "draft": "Bản nháp",
@@ -124,7 +127,8 @@
     "thisCampaignCantDoThatNow": "Chiến dịch không thực hiện được thao tác này lúc này: có thể đã kết thúc hoặc bị lưu trữ trong lúc đó. {{message}}",
     "theEarnBoostCantApplyThe": "Không áp dụng được tăng thưởng tích điểm: chương trình khách hàng thân thiết hoặc chiến dịch chưa sẵn sàng. {{message}}",
     "boosted": "{{earns}}, {{points}}",
-    "inTheLast12Months": "{{text}} trong 12 tháng gần nhất"
+    "inTheLast12Months": "{{text}} trong 12 tháng gần nhất",
+    "window": "{{start}} đến {{end}}"
   },
   "useCampaigns": {
     "campaignCreatedAsADraft": "Đã tạo chiến dịch dưới dạng bản nháp",

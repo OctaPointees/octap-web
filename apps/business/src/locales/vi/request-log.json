@@ -10,7 +10,10 @@
     "apiKey": "API key",
     "liveAndSandbox": "Live và sandbox",
     "live": "Live",
-    "sandbox": "Sandbox"
+    "sandbox": "Sandbox",
+    "everyArea": "Mọi nhóm",
+    "everyKey": "Mọi key",
+    "any": "Bất kỳ"
   },
   "overview": {
     "oneBarEveryIntervalInYour": "Mỗi cột ứng với {{interval}}, theo múi giờ của bạn.",
@@ -29,12 +32,20 @@
     "noCalls": "Không có lệnh gọi.",
     "noErrorCode": "Không có mã lỗi",
     "apiKey": "API key",
-    "valueOfCalls": "{{value}} số lệnh gọi"
+    "valueOfCalls": "{{value}} số lệnh gọi",
+    "calls": "Lệnh gọi",
+    "latency": "Độ trễ",
+    "endpoint": "Endpoint"
   },
   "logError": {
     "youCantReadWhat": "Bạn không đọc được {{what}}",
     "octapNoLongerHasWhatCalls": "OctaP không còn lưu {{what}}. Lệnh gọi được lưu 30 ngày.",
-    "onlyThisOrganizationsOwnerAndDevelopers": "Chỉ Chủ sở hữu và Nhà phát triển của tổ chức này mới xem được. Nếu vai trò của bạn vừa thay đổi, hãy tải lại trang."
+    "onlyThisOrganizationsOwnerAndDevelopers": "Chỉ Chủ sở hữu và Nhà phát triển của tổ chức này mới xem được. Nếu vai trò của bạn vừa thay đổi, hãy tải lại trang.",
+    "thisCall": "lệnh gọi này",
+    "theCalls": "các lệnh gọi",
+    "newCalls": "lệnh gọi mới",
+    "theErrors": "các lỗi",
+    "theRequestLog": "nhật ký request"
   },
   "requestLog": {
     "goToApiKeys": "Tới API key",
@@ -80,6 +91,12 @@
     "calls": "Lệnh gọi",
     "apiKey": "API key",
     "inThisPeriod": "Trong khoảng thời gian này",
-    "live": "Trực tiếp"
+    "live": "Trực tiếp",
+    "soFar": " · đã có {{n}}",
+    "when": "Thời điểm",
+    "call": "Lệnh gọi",
+    "status": "Trạng thái",
+    "latency": "Độ trễ",
+    "error": "Lỗi"
   }
 }

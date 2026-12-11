@@ -18,6 +18,7 @@ import { RefundPolicyHistory } from './RefundPolicyHistory';
 import { SettingsForm } from './SettingsForms';
 import { Loader } from '@/components/shared/Loader';
 import { t } from '@octap/shared/i18n';
+import { Trans } from '@octap/shared/language';
 
 /** The Owner's refund policy: the current rules and every version published before them. */
 export function RefundPolicySection() {
@@ -104,11 +105,11 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
         <p className="flex items-start gap-2 text-sm opacity-70">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
           <span>
-            {t('settings.refundPolicyForm.refundsArentMadeInTheConsole')}{' '}
-            <code className="font-mono text-xs">{t('settings.refundPolicyForm.write')}</code>{' '}
-            {t('settings.refundPolicyForm.apiKey')}
-            <code className="font-mono text-xs">POST /v1/credits/transactions/:id/reverse</code>
-            {t('settings.refundPolicyForm.andTheseRulesDecideWhatIt')}
+            <Trans
+              i18nKey="settings.refundPolicyForm.refundsAreMadeByYourServer"
+              values={{ scope: 'write', route: 'POST /v1/credits/transactions/:id/reverse' }}
+              components={{ code: <code className="font-mono text-xs" /> }}
+            />
           </span>
         </p>
 
@@ -150,9 +151,11 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
             </p>
           )}
           <p className="text-sm opacity-70">
-            {t('settings.refundPolicyForm.forABookingCancelledInTime')}
-            <code className="font-mono text-xs">POST /v1/rewards/claims/:id/reissue</code>
-            {t('settings.refundPolicyForm.theCustomerGetsANewVoucher')}
+            <Trans
+              i18nKey="settings.refundPolicyForm.reissueInstead"
+              values={{ route: 'POST /v1/rewards/claims/:id/reissue' }}
+              components={{ code: <code className="font-mono text-xs" /> }}
+            />
           </p>
         </div>
 

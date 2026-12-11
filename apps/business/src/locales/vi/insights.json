@@ -39,6 +39,27 @@
     "reversalsAreReversedOfPointsEarned": "Số điểm bị đảo bằng {{reversed}}% số điểm đã tích. Hãy kiểm tra cách phát điểm.",
     "expiredOfClaimedVouchersExpiredUnused": "{{expired}}% voucher đã nhận bị hết hạn mà chưa dùng. Thời hạn dài hơn hoặc nhắc nhở có thể giúp ích.",
     "onlyRedeemedOfPointsEarnedWere": "Chỉ {{redeemed}}% số điểm đã tích được đổi. Điểm đang tích tụ thay vì được dùng.",
-    "onlyActiveOfEnrolledMembersWere": "Chỉ {{active}}% thành viên đã tham gia có hoạt động. Lượt đăng ký chưa chuyển thành lượt sử dụng."
+    "onlyActiveOfEnrolledMembersWere": "Chỉ {{active}}% thành viên đã tham gia có hoạt động. Lượt đăng ký chưa chuyển thành lượt sử dụng.",
+    "pointsQuestion": "Điểm có được dùng, hay chỉ được phát ra?",
+    "earnedExplanation": "Điểm thành viên nhận được khi mua hàng.",
+    "redeemedExplanation": "Điểm thành viên đã dùng. Bằng chứng điểm có giá trị với họ.",
+    "netExplanation": "Mức tăng điểm chưa dùng của thành viên. Luôn tăng nghĩa là điểm đang tồn đọng.",
+    "reversedExplanation": "Điểm bị hoàn tác để sửa sai sót. Tỷ lệ cao cho thấy có vấn đề khi phát điểm.",
+    "membersQuestion": "Thành viên có hoạt động, hay chỉ đăng ký?",
+    "activeExplanation": "Thành viên đã tích hoặc đổi điểm ít nhất một lần trong khoảng thời gian này.",
+    "enrolledExplanation": "Tất cả những người từng tham gia, không phụ thuộc khoảng thời gian. Chênh lệch lớn so với Hoạt động nghĩa là người đăng ký chưa sử dụng.",
+    "vouchersQuestion": "Voucher có được dùng, hay nhận rồi bỏ quên?",
+    "claimedExplanation": "Voucher thành viên đã nhận, bằng điểm hoặc miễn phí.",
+    "voucherRedeemedExplanation": "Voucher đã dùng tại cửa hàng. Bằng chứng duy nhất cho thấy voucher phát huy tác dụng.",
+    "expiredExplanation": "Voucher đã nhận nhưng hết hạn trước khi dùng: thành viên mất giá trị, bạn lãng phí ngân sách.",
+    "ofPointsEarned": "{{percent}}% số điểm đã tích",
+    "ofEveryoneEnrolled": "{{percent}}% số người đã tham gia",
+    "ofClaimed": "{{share}} số đã nhận",
+    "custom": "Tùy chọn",
+    "presetDays7": "7 ngày",
+    "presetDays30": "30 ngày",
+    "presetDays90": "90 ngày",
+    "presetYear1": "1 năm",
+    "periodRange": "{{from}} đến {{to}}"
   }
 }

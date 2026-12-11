@@ -14,7 +14,10 @@
     "noLargeExports2": "Chưa có bản xuất lớn.",
     "askedFor": "Yêu cầu lúc",
     "keptUntil": "Giữ đến",
-    "downloadFilename": "Tải {{filename}}"
+    "downloadFilename": "Tải {{filename}}",
+    "file": "Tệp",
+    "status": "Trạng thái",
+    "rows": "Số dòng"
   },
   "jobs": {
     "voucherClaims": "Lượt nhận voucher",

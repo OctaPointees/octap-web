@@ -18,6 +18,7 @@ import {
 } from '@/app/organization/slug';
 import { organizationPath } from '@/app/organization/utils';
 import { t } from '@octap/shared/i18n';
+import { Trans } from '@octap/shared/language';
 
 /**
  * An Owner changes the slug (OCT-404), applied at once with no review (OCT-367). The console's
@@ -110,13 +111,16 @@ export function SlugChangeDialog({
         <p className="flex items-start gap-2 text-sm opacity-70">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
           <span>
-            {t('settings.slugChangeDialog.theChangeAppliesAtOnceLinks')}{' '}
-            <code className="font-mono">{currentSlug}</code>
-            {t('settings.slugChangeDialog.keepWorkingForSlugRedirectDays', {
-              SLUG_REDIRECT_DAYS: SLUG_REDIRECT_DAYS,
-              SLUG_CHANGES_PER_WINDOW: SLUG_CHANGES_PER_WINDOW,
-              SLUG_CHANGE_WINDOW_DAYS: SLUG_CHANGE_WINDOW_DAYS,
-            })}
+            <Trans
+              i18nKey="settings.slugChangeDialog.slugChangeNotice"
+              values={{
+                slug: currentSlug,
+                redirectDays: SLUG_REDIRECT_DAYS,
+                changes: SLUG_CHANGES_PER_WINDOW,
+                windowDays: SLUG_CHANGE_WINDOW_DAYS,
+              }}
+              components={{ code: <code className="font-mono" /> }}
+            />
           </span>
         </p>
       </div>

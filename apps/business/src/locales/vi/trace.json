@@ -35,7 +35,9 @@
     "verified": "Đã xác minh.",
     "notVerifiedYetThisUpdatesBy": "Chưa xác minh. Mục này sẽ tự cập nhật.",
     "itWasNotRecordedNothingChanged": "Không được ghi nhận. Thành viên không có thay đổi gì.",
-    "verifiedOnConfirmedat": "Xác minh lúc {{confirmedAt}}."
+    "verifiedOnConfirmedat": "Xác minh lúc {{confirmedAt}}.",
+    "member": "Thành viên",
+    "orderRef": "đơn {{ref}}"
   },
   "trace": {
     "requestIdTransactionIdSerialDigest": "Request ID, ID giao dịch, số seri, digest hoặc mã đơn",
@@ -59,6 +61,7 @@
     "voucherGiven": "Tặng voucher",
     "voucherUsed": "Dùng voucher",
     "pointsRefunded": "Hoàn điểm",
-    "traceKey": "Truy vết “{{key}}”"
+    "traceKey": "Truy vết “{{key}}”",
+    "reversed": "Đã đảo"
   }
 }

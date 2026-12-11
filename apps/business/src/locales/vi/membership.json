@@ -100,7 +100,11 @@
     "morePurchasesFor_one": "Còn {{left}} lần mua nữa để lên {{name}}",
     "morePurchasesFor_other": "Còn {{left}} lần mua nữa để lên {{name}}",
     "morePointsFor_one": "Còn {{left}} điểm nữa để lên {{name}}",
-    "morePointsFor_other": "Còn {{left}} điểm nữa để lên {{name}}"
+    "morePointsFor_other": "Còn {{left}} điểm nữa để lên {{name}}",
+    "amountSpent": "đã chi {{n}} ₫",
+    "amountPointsEarned_one": "đã tích {{n}} điểm",
+    "amountPointsEarned_other": "đã tích {{n}} điểm",
+    "xPoints": "Điểm gấp {{x}}"
   },
   "useMembership": {
     "couldNotSaveTheLevels": "Không lưu được các hạng",

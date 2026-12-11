@@ -70,7 +70,9 @@
     "keyFigures": "Số liệu chính",
     "lengthInTotal": "Tổng cộng {{length}}",
     "deliveredOfSettledRecent": "{{delivered}}/{{settled}} lần gần đây",
-    "notUsedInTheLastStale": "Không được dùng trong {{STALE_KEY_DAYS}} ngày qua. Hãy thu hồi nếu không còn cần."
+    "notUsedInTheLastStale": "Không được dùng trong {{STALE_KEY_DAYS}} ngày qua. Hãy thu hồi nếu không còn cần.",
+    "retrying_one": ", {{n}} lần gửi đang thử lại",
+    "retrying_other": ", {{n}} lần gửi đang thử lại"
   },
   "memberInsights": {
     "lastLengthWeeks": "{{length}} tuần qua",
@@ -95,7 +97,8 @@
     "newMembersInSample": "Thành viên mới trong mẫu",
     "newMembers": "Thành viên mới",
     "ofSampledMembers": "số thành viên trong mẫu",
-    "countOfMembers": "{{count}} số thành viên"
+    "countOfMembers": "{{count}} số thành viên",
+    "weekRange": "{{from}} đến {{to}}"
   },
   "programNotLiveBanner": {
     "setPointsRules": "Đặt quy định điểm",
@@ -138,7 +141,9 @@
     "netPoints": "Điểm ròng",
     "claimedOfTotalClaimed": "Đã nhận {{claimed}}/{{total}}",
     "scheduledOfThemStartingLater": "{{scheduled}} voucher bắt đầu sau",
-    "pendingApprovalAwaitingApproval": "{{pending_approval}} đang chờ duyệt"
+    "pendingApprovalAwaitingApproval": "{{pending_approval}} đang chờ duyệt",
+    "claimedNoLimit": "Đã nhận {{claimed}}, không giới hạn",
+    "closesIn": "Đóng {{when}}"
   },
   "setupChecklist": {
     "pointsCantBeIssuedUntilYour": "Chưa phát được điểm cho đến khi quy định điểm có hiệu lực. {{REVIEW_REASON}}",
