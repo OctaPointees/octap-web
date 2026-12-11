@@ -244,7 +244,6 @@ function Busiest({
           description={`The 20 with the most calls. Error rates of ${fmtRate(ERROR_RATE_WATCH)} or more are red. Open one to narrow every view to it.`}
         >
           <TableCard
-            className="h-full overflow-y-scroll"
             data={summary.byOrganization}
             columns={orgColumns}
             emptyMessage="No calls in this period."
@@ -264,7 +263,6 @@ function Busiest({
         description="The 20 keys with the most calls, by name and prefix only."
       >
         <TableCard
-          className="h-full overflow-y-scroll"
           data={summary.byCredential}
           columns={keyColumns}
           emptyMessage="No calls in this period."
