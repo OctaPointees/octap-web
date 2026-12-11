@@ -9,6 +9,7 @@ import OrganizationLayout from './organization';
 import { OrganizationProvider } from './organization/context/OrganizationProvider';
 import OrganizationsPage from './organization/pages/OrganizationsPage';
 import OnboardingPage from './organization/pages/OnboardingPage';
+import VerificationPage from './organization/pages/VerificationPage';
 
 import WorkspaceLayout from './workspace';
 import { LegacyPanelRedirect } from './workspace/LegacyPanelRedirect';
@@ -113,6 +114,7 @@ const routes: RouteObject[] = [
         children: [
           { path: '/organizations', element: <OrganizationsPage /> },
           { path: '/onboarding', element: <OnboardingPage /> },
+          { path: '/verify/:organizationId', element: <VerificationPage /> },
         ],
       },
       {

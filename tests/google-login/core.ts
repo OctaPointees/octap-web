@@ -45,3 +45,20 @@ export async function mockMe(page: Page, identity: unknown | (() => unknown)) {
     return route.fulfill({ json: typeof identity === 'function' ? identity() : identity });
   });
 }
+
+/**
+ * Core's onboarding state for the signed-in user: a verified phone and room for more
+ * organizations, so the create form shows. Without it the request would reach a real Core.
+ */
+export async function mockOnboarding(page: Page) {
+  await page.route('**/v1/console/me/onboarding', (route) =>
+    route.fulfill({
+      json: {
+        phoneNumber: '+84912345678',
+        phoneVerifiedAt: '2026-01-01T00:00:00.000Z',
+        organizationCount: 0,
+        organizationLimit: 5,
+      },
+    }),
+  );
+}

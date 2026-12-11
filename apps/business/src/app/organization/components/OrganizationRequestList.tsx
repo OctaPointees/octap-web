@@ -1,10 +1,16 @@
 import { Menu } from '@base-ui/react/menu';
 import { format, formatDistanceToNow } from 'date-fns';
-import { ArrowSquareOut, Buildings, Copy, DotsThreeCircle } from 'phosphor-react';
+import {
+  ArrowSquareOut,
+  Buildings,
+  Copy,
+  DotsThreeCircle,
+  IdentificationCard,
+} from 'phosphor-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/utils/cn';
 import { useAuth } from '@octap/shared/authentication';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { dashboardPath } from '../utils';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import type { ConsoleOrganizationsApplicationsResponse } from '@octap/internal-sdk';
@@ -17,6 +23,12 @@ const STATUS: Record<OrganizationApplication['status'], { label: string; badge: 
   APPROVED: { label: 'Approved', badge: 'badge-success' },
   REJECTED: { label: 'Rejected', badge: 'badge-error' },
   CANCELLED: { label: 'Cancelled', badge: 'badge-neutral' },
+};
+const VERIFICATION: Record<OrganizationApplication['verificationStatus'], string | null> = {
+  NOT_VERIFIED: 'Identity not verified',
+  IN_REVIEW: 'Identity in review',
+  VERIFIED: 'Identity verified',
+  REJECTED: 'Identity not accepted',
 };
 const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-field px-3 py-2 text-sm outline-none data-highlighted:bg-base-200';
@@ -117,7 +129,16 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
           ) : (
             'Requested'
           )}
+          {request.status === 'PENDING' && ` · ${VERIFICATION[request.verificationStatus]}`}
         </p>
+        {request.status === 'PENDING' && request.verificationStatus === 'NOT_VERIFIED' && (
+          <Link
+            to={`/verify/${request.organizationId}`}
+            className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+          >
+            <IdentificationCard size={14} /> Verify your identity to get approved
+          </Link>
+        )}
       </div>
 
       {request.organizationId && (
@@ -140,6 +161,14 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
                     onClick={() => membership && navigate(dashboardPath(membership))}
                   >
                     <ArrowSquareOut size={16} className="opacity-70" /> Open organization
+                  </Menu.Item>
+                )}
+                {request.status === 'PENDING' && (
+                  <Menu.Item
+                    className={menuItem}
+                    onClick={() => navigate(`/verify/${request.organizationId}`)}
+                  >
+                    <IdentificationCard size={16} className="opacity-70" /> Identity verification
                   </Menu.Item>
                 )}
                 <Menu.Item
