@@ -666,6 +666,42 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/platform/verifications. */
+  listVerifications(): Promise<OctapResponse<OpenApi.PlatformVerificationsListResponse>> {
+    return this.request<OpenApi.PlatformVerificationsListResponse>({
+      method: 'get',
+      url: `/v1/platform/verifications`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/verifications/{organizationId}/photos/{name}. */
+  photo(input: { organizationId: string; name: string }): Promise<OctapResponse<unknown>> {
+    return this.request<unknown>({
+      method: 'get',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}/photos/${encodeURIComponent(input.name)}`,
+    });
+  }
+  /** Sends a POST request to /v1/platform/verifications/{organizationId}/approve. */
+  approveVerifications(input: {
+    organizationId: string;
+    body: OpenApi.PlatformVerificationsApproveInput;
+  }): Promise<OctapResponse<OpenApi.PlatformVerificationsApproveResponse>> {
+    return this.request<OpenApi.PlatformVerificationsApproveResponse>({
+      method: 'post',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}/approve`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/platform/verifications/{organizationId}/reject. */
+  rejectVerifications(input: {
+    organizationId: string;
+    body: OpenApi.PlatformVerificationsRejectInput;
+  }): Promise<OctapResponse<OpenApi.PlatformVerificationsRejectResponse>> {
+    return this.request<OpenApi.PlatformVerificationsRejectResponse>({
+      method: 'post',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}/reject`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/platform/organizations/{organizationId}/owner. */
   bootstrap(input: {
     organizationId: string;

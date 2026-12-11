@@ -392,6 +392,7 @@ export interface ConsoleChangeRequestsProposeResponse {
   createdAt: string;
   updatedAt: string;
   organizationId: null | string;
+  reason: null | string;
   requestedById: string;
   reviewedById: null | string;
   requestType:
@@ -410,7 +411,6 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
-  reason: null | string;
   reviewedAt: string | null;
 }
 
@@ -951,6 +951,66 @@ export interface ConsoleNotificationsSummaryResponse {
   lastReadSequence: number;
 }
 
+export interface ConsoleOnboardingOnboardingResponse {
+  phoneNumber: null | string;
+  phoneVerifiedAt: null | string;
+  organizationCount: number;
+  organizationLimit: number;
+}
+
+export interface ConsoleOnboardingSendPhoneCodeInput {
+  phoneNumber: string;
+}
+
+export interface ConsoleOnboardingSendPhoneCodeResponse {
+  phoneNumber: string;
+  expiresAt: string;
+  resendAfter: string;
+}
+
+export interface ConsoleOnboardingSubmitVerificationInput {
+  token: string;
+  mirrored?: string;
+  nationalId?: string;
+}
+
+export interface ConsoleOnboardingSubmitVerificationResponse {
+  organizationId: string;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  reviewReason: null | string;
+}
+
+export interface ConsoleOnboardingVerificationChallengeResponse {
+  challengeId: string;
+  actions: Array<string>;
+  expiresAt: string;
+  token: string;
+}
+
+export interface ConsoleOnboardingVerificationStateResponse {
+  organizationId: string;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  reviewReason: null | string;
+}
+
+export interface ConsoleOnboardingVerifyPhoneInput {
+  phoneNumber: string;
+  code: string;
+}
+
+export interface ConsoleOnboardingVerifyPhoneResponse {
+  phoneNumber: string;
+  phoneVerifiedAt: string;
+}
+
 export interface ConsoleOrganizationSlugsCheckSlugParams {
   slug?: string;
   name?: string;
@@ -982,6 +1042,9 @@ export type ConsoleOrganizationsApplicationsResponse = Array<{
   legalName: null | string;
   taxId: null | string;
   nationalIdLast4: null | string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+  termsUrl: null | string;
+  description: null | string;
   initialOwnerName: null | string;
   initialOwnerEmail: null | string;
 }>;
@@ -990,6 +1053,8 @@ export interface ConsoleOrganizationsApplyInput {
   name: string;
   slug: string;
   organizationType: OrganizationType;
+  termsUrl: string;
+  description: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -1045,6 +1110,9 @@ export interface ConsoleOrganizationsOrganizationResponse {
   organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
   representativeName: null | string;
   logoUrl: null | string;
+  termsUrl: null | string;
+  description: null | string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
   voucherApprovalRequired: boolean;
   timeZone: string;
   currency: string;
@@ -1053,6 +1121,8 @@ export interface ConsoleOrganizationsOrganizationResponse {
 export interface ConsoleOrganizationsProfileInput {
   name?: string;
   logoUrl?: null | string;
+  termsUrl?: string;
+  description?: string;
 }
 
 export interface ConsoleOrganizationsProfileResponse {
@@ -2305,6 +2375,8 @@ export interface OrganizationResolutionResolveResponse {
 
 export type OrganizationType = 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
 
+export type OrganizationVerificationStatus = 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+
 export type PaymentTransferAction = 'IGNORE' | 'PAY' | 'REFUND';
 
 export type PaymentTransferSource = 'RECONCILE' | 'WEBHOOK';
@@ -2425,6 +2497,7 @@ export interface PlatformChangeRequestsProposeResponse {
   createdAt: string;
   updatedAt: string;
   organizationId: null | string;
+  reason: null | string;
   requestedById: string;
   reviewedById: null | string;
   requestType:
@@ -2443,7 +2516,6 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
-  reason: null | string;
   reviewedAt: string | null;
 }
 
@@ -2808,6 +2880,9 @@ export type PlatformOrganizationRequestsListResponse = Array<{
   legalName: null | string;
   taxId: null | string;
   nationalIdLast4: null | string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+  termsUrl: null | string;
+  description: null | string;
   initialOwnerName: null | string;
   initialOwnerEmail: null | string;
 }>;
@@ -2825,6 +2900,8 @@ export interface PlatformOrganizationsCreateInput {
   name: string;
   slug: string;
   organizationType: OrganizationType;
+  termsUrl: string;
+  description: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -3064,6 +3141,26 @@ export interface PlatformTestMessagesVerifyTestCodeInput {
 
 export interface PlatformTestMessagesVerifyTestCodeResponse {
   valid: boolean;
+}
+
+export interface PlatformVerificationsApproveInput {
+  reason: string;
+}
+
+export interface PlatformVerificationsApproveResponse {
+  organizationId: string;
+  verificationStatus: 'REJECTED' | 'VERIFIED';
+}
+
+export type PlatformVerificationsListResponse = Array<PlatformVerification>;
+
+export interface PlatformVerificationsRejectInput {
+  reason: string;
+}
+
+export interface PlatformVerificationsRejectResponse {
+  organizationId: string;
+  verificationStatus: 'REJECTED' | 'VERIFIED';
 }
 
 export type ProgramRuleChange =
@@ -3348,6 +3445,8 @@ export type TraceStep =
   | 'reversal'
   | 'transfer'
   | 'use';
+
+export type VerificationOutcome = 'FAILED' | 'PASSED' | 'REVIEW';
 
 export type VoucherApprovalStatus = 'APPROVED' | 'PENDING' | 'REJECTED' | 'WITHDRAWN';
 
@@ -4402,6 +4501,45 @@ export interface PlatformOpenItemGroup {
   organizationId: null | string;
   organizationName: null | string;
   items: Array<OpenItem>;
+}
+
+export interface PlatformVerification {
+  organizationId: string;
+  organizationName: string;
+  organizationSlug: string;
+  organizationStatus: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  legalName: null | string;
+  taxId: null | string;
+  representativeName: null | string;
+  nationalIdLast4: null | string;
+  verificationStatus: OrganizationVerificationStatus;
+  applicantName: string;
+  applicantEmail: string;
+  attempt: VerificationAttempt;
+  photos: Array<string>;
+  actions: Array<string>;
+  photosExpireAt: null | string;
+  attempts: number;
+}
+
+export interface VerificationAttempt {
+  id: string;
+  outcome: VerificationOutcome;
+  reasons: Array<string>;
+  idCard: VerificationIdCard | null;
+  faceMatchScore: null | number;
+  liveScore: null | number;
+  createdAt: string;
+}
+
+export interface VerificationIdCard {
+  nationalIdLast4: null | string;
+  fullName: null | string;
+  dateOfBirth: null | string;
+  expiryDate: null | string;
+  sources: Array<string>;
+  conflicts: Array<string>;
 }
 
 export interface TestMessage {
