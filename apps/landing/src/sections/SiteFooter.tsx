@@ -1,6 +1,6 @@
 import { DOCS_URL } from '../config';
 import { t } from '@octap/shared/i18n';
-import { LanguageToggle } from '@octap/shared/language';
+import LanguageSwitch from './LanguageSwitch';
 
 export default function SiteFooter() {
   return (
@@ -96,7 +96,7 @@ export default function SiteFooter() {
               </li>
               <li className="flex items-center gap-1.5">
                 <i className="ri-global-line"></i>
-                <LanguageToggle />
+                <LanguageSwitch />
               </li>
             </ul>
           </div>
