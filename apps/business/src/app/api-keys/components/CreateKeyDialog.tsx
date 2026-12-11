@@ -123,7 +123,7 @@ function OptionCard<Value extends string>({
 }
 
 /** Says "Copied" only once the clipboard has really taken the secret. */
-export function CopySecret({ value, noun = 'key' }: { value: string; noun?: string }) {
+export function CopySecret({ value, noun }: { value: string; noun?: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -134,7 +134,7 @@ export function CopySecret({ value, noun = 'key' }: { value: string; noun?: stri
       notify.error(
         cause,
         t('api-keys.createKeyDialog.couldNotCopyTheNounSelect', {
-          noun: noun,
+          noun: noun ?? t('api-keys.createKeyDialog.keyNoun'),
         }),
       );
     }

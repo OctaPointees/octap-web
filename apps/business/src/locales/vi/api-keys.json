@@ -69,7 +69,8 @@
     "readAndWrite": "Đọc và ghi",
     "alsoEarnAndRedeemPointsAnd": "Thêm quyền tích, đổi điểm và đảo giao dịch.",
     "couldNotCopyTheNounSelect": "Không sao chép được {{noun}}. Hãy chọn và sao chép thủ công.",
-    "nameIsReadyThisIsThe": "“{{name}}” đã sẵn sàng. Đây là lần duy nhất key đầy đủ được hiển thị."
+    "nameIsReadyThisIsThe": "“{{name}}” đã sẵn sàng. Đây là lần duy nhất key đầy đủ được hiển thị.",
+    "keyNoun": "key"
   },
   "apiKeys": {
     "keysAndScopes": "Key và phạm vi quyền",

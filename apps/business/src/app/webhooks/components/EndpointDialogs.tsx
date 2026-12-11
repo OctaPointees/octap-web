@@ -54,7 +54,7 @@ function SecretReveal({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3 rounded-field border border-primary/30 bg-primary/5 p-4">
         <code className="min-w-0 flex-1 font-mono text-sm break-all select-all">{secret}</code>
-        <CopySecret value={secret} noun="secret" />
+        <CopySecret value={secret} noun={t('webhooks.endpointDialogs.secretNoun')} />
       </div>
       <p className="flex items-start gap-2 text-sm opacity-75">
         <Warning size={16} className="mt-0.5 shrink-0" aria-hidden />

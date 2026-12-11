@@ -426,7 +426,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                   {draft.expiry !== NEVER && (
                     <UnitInput
                       label={t('settings.programSetupWizard.monthsPointsLast')}
-                      unit="months"
+                      unit={t('settings.programSetupWizard.unitMonths')}
                       value={draft.expiry}
                       onChange={(expiry) => set({ expiry })}
                     />
@@ -456,7 +456,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                 <div className={pickRow}>
                   <UnitInput
                     label={t('settings.programSetupWizard.noticeForChanges')}
-                    unit="days"
+                    unit={t('settings.programSetupWizard.unitDays')}
                     value={draft.noticeDays}
                     onChange={(noticeDays) => set({ noticeDays })}
                   />
@@ -475,7 +475,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                 >
                   <UnitInput
                     label={t('settings.programSetupWizard.memberOrdersAMonth')}
-                    unit="orders"
+                    unit={t('settings.programSetupWizard.unitOrders')}
                     placeholder="2,000"
                     value={draft.orders}
                     onChange={(orders) => set({ orders })}
@@ -519,7 +519,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                 >
                   <UnitInput
                     label={t('settings.programSetupWizard.budget')}
-                    unit="points"
+                    unit={t('settings.programSetupWizard.unitPoints')}
                     value={draft.budget || (suggestion ? fmtNumber(suggestion.totalBudget) : '')}
                     onChange={(budget) => set({ budget })}
                   />
@@ -536,7 +536,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                 >
                   <UnitInput
                     label={t('settings.programSetupWizard.budgetCap')}
-                    unit="points"
+                    unit={t('settings.programSetupWizard.unitPoints')}
                     value={draft.cap || (suggestion ? fmtNumber(suggestion.budgetCap) : '')}
                     onChange={(cap) => set({ cap })}
                   />

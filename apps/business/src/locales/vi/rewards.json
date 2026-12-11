@@ -174,7 +174,9 @@
     "aCampaign": "Một chiến dịch",
     "noCampaign": "Không thuộc chiến dịch",
     "removeFilterLabel": "Bỏ lọc: {{label}}",
-    "hiddenMoreFilters": "{{hidden}} bộ lọc khác"
+    "hiddenMoreFilters": "{{hidden}} bộ lọc khác",
+    "unitPoints": "điểm",
+    "unitClaimed": "lượt nhận"
   },
   "rewardActions": {
     "actionsForTitle": "Thao tác cho {{title}}"

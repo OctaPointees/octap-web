@@ -13,19 +13,21 @@ export default function LanguageSwitch() {
     <div
       role="group"
       aria-label={t('shared:language.label')}
-      className="inline-flex items-center rounded-full border border-purple/15 bg-white p-0.5 text-xs font-bold"
+      className="inline-flex items-center gap-1 rounded-full border border-purple/15 bg-white p-0.5 text-xs font-bold shadow-xs"
     >
+      <i className="ri-global-line ml-1.5 text-sm text-muted" aria-hidden></i>
       {CHOICES.map((choice) => (
         <button
           key={choice.value}
           type="button"
           lang={choice.value}
           aria-pressed={language === choice.value}
+          title={choice.value === 'vi' ? 'Tiếng Việt' : 'English'}
           onClick={() => setLanguage(choice.value)}
           className={
             language === choice.value
-              ? 'rounded-full bg-purple px-2.5 py-1 text-white'
-              : 'rounded-full px-2.5 py-1 text-muted hover:text-purple'
+              ? 'min-w-8 cursor-pointer rounded-full bg-purple px-2 py-1 tracking-wide text-white shadow-sm transition-colors'
+              : 'min-w-8 cursor-pointer rounded-full px-2 py-1 tracking-wide text-muted transition-colors hover:bg-purple/8 hover:text-purple'
           }
         >
           {choice.short}

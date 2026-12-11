@@ -1,14 +1,38 @@
 import type { RequestLogPeriod } from '@octap/shared/request-log';
-import { dateFormat } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 const HOUR_MS = 3_600_000;
 
 /** The windows to pick from. Calls are kept 30 days, so none reaches further. */
 export const PERIODS = [
-  { value: '1h', label: '1 hour', ms: HOUR_MS },
-  { value: '24h', label: '24 hours', ms: 24 * HOUR_MS },
-  { value: '7d', label: '7 days', ms: 7 * 24 * HOUR_MS },
-  { value: '30d', label: '30 days', ms: 30 * 24 * HOUR_MS },
+  {
+    value: '1h',
+    get label() {
+      return t('request-log.requestLog.periodHour1');
+    },
+    ms: HOUR_MS,
+  },
+  {
+    value: '24h',
+    get label() {
+      return t('request-log.requestLog.periodHours24');
+    },
+    ms: 24 * HOUR_MS,
+  },
+  {
+    value: '7d',
+    get label() {
+      return t('request-log.requestLog.periodDays7');
+    },
+    ms: 7 * 24 * HOUR_MS,
+  },
+  {
+    value: '30d',
+    get label() {
+      return t('request-log.requestLog.periodDays30');
+    },
+    ms: 30 * 24 * HOUR_MS,
+  },
 ] as const;
 
 export type PeriodValue = (typeof PERIODS)[number]['value'];

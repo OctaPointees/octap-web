@@ -208,14 +208,14 @@ function FilterPanel({
         <div className="flex flex-col gap-5">
           <RangeField
             label={t('rewards.filterBar.points')}
-            unit="points"
+            unit={t('rewards.filterBar.unitPoints')}
             bounds={boundsOf(rewards, (reward) => reward.pointsCost)}
             value={filters.points}
             onCommit={(points) => set({ points })}
           />
           <RangeField
             label={t('rewards.filterBar.claimed')}
-            unit="claimed"
+            unit={t('rewards.filterBar.unitClaimed')}
             bounds={boundsOf(rewards, (reward) => reward.claimedCount)}
             value={filters.claimed}
             onCommit={(claimed) => set({ claimed })}

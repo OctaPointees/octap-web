@@ -114,7 +114,11 @@
     "whatMembersGetAsOctapWill2": "What members get, as OctaP will read it",
     "checkEveryRuleBelowBeforeYou": "Check every rule below before you send your program for OctaP review.",
     "monthsN": "{{n}} months",
-    "neverExpire": "Never expire"
+    "neverExpire": "Never expire",
+    "unitMonths": "months",
+    "unitDays": "days",
+    "unitOrders": "orders",
+    "unitPoints": "points"
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Which vouchers can be refunded",

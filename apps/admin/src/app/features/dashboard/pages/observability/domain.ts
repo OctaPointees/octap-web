@@ -66,7 +66,13 @@ export const ANALYTICS_PERIODS = {
 /** Request logs: kept 30 days; Core's default is the last 24 hours. */
 export const REQUEST_LOG_PERIODS = {
   presets: [
-    { value: '1h', label: '1 hour', ms: HOUR_MS },
+    {
+      value: '1h',
+      get label() {
+        return t('observability.domain.hour1');
+      },
+      ms: HOUR_MS,
+    },
     {
       value: '24h',
       get label() {

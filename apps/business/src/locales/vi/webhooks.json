@@ -39,7 +39,8 @@
     "queuedAgain_one": "Đã xếp hàng gửi lại {{n}} lần gửi.",
     "queuedAgain_other": "Đã xếp hàng gửi lại {{n}} lần gửi.",
     "moreAreLeft": "Vẫn còn: OctaP xếp hàng tối đa {{limit}} lần gửi mỗi lượt.",
-    "chooseATimeInThePast": "Hãy chọn một thời điểm trong quá khứ."
+    "chooseATimeInThePast": "Hãy chọn một thời điểm trong quá khứ.",
+    "secretNoun": "secret"
   },
   "eventTypePicker": {
     "events": "Sự kiện",

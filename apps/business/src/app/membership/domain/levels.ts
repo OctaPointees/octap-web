@@ -60,7 +60,9 @@ export const RULES: Record<MembershipRule, { label: string; description: string;
       return t('membership.levels.membersMoveUpAsTheyEarn');
     },
 
-    unit: 'points',
+    get unit() {
+      return t('membership.levels.unitPoints');
+    },
   },
   MONEY_SPENT: {
     get label() {
@@ -80,7 +82,9 @@ export const RULES: Record<MembershipRule, { label: string; description: string;
       return t('membership.levels.membersMoveUpWithEachPurchase');
     },
 
-    unit: 'purchases',
+    get unit() {
+      return t('membership.levels.unitPurchases');
+    },
   },
   MANUAL: {
     get label() {

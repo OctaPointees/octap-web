@@ -57,7 +57,11 @@
     "noCallsInThisPeriod": "Không có lệnh gọi trong khoảng thời gian này",
     "pickALongerPeriodOrWatch": "Chọn khoảng thời gian dài hơn, hoặc xem lệnh gọi đến trực tiếp bên dưới.",
     "calls": "Lệnh gọi",
-    "busiest": "Nhiều nhất"
+    "busiest": "Nhiều nhất",
+    "periodHour1": "1 giờ",
+    "periodHours24": "24 giờ",
+    "periodDays7": "7 ngày",
+    "periodDays30": "30 ngày"
   },
   "callPanel": {
     "whatStatuscodeMeansAndHowTo": "Ý nghĩa của {{statusCode}} và cách xử lý",

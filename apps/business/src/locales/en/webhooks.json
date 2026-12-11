@@ -39,7 +39,8 @@
     "queuedAgain_one": "{{n}} delivery queued again.",
     "queuedAgain_other": "{{n}} deliveries queued again.",
     "moreAreLeft": "More are left: OctaP queues up to {{limit}} at a time.",
-    "chooseATimeInThePast": "Choose a time in the past."
+    "chooseATimeInThePast": "Choose a time in the past.",
+    "secretNoun": "secret"
   },
   "eventTypePicker": {
     "events": "Events",

@@ -114,7 +114,11 @@
     "whatMembersGetAsOctapWill2": "Những gì thành viên nhận được, theo cách OctaP sẽ đọc",
     "checkEveryRuleBelowBeforeYou": "Hãy kiểm tra mọi quy định bên dưới trước khi gửi chương trình để OctaP xét duyệt.",
     "monthsN": "{{n}} tháng",
-    "neverExpire": "Không bao giờ hết hạn"
+    "neverExpire": "Không bao giờ hết hạn",
+    "unitMonths": "tháng",
+    "unitDays": "ngày",
+    "unitOrders": "đơn",
+    "unitPoints": "điểm"
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Voucher nào được hoàn điểm",

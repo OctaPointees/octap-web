@@ -57,7 +57,11 @@
     "noCallsInThisPeriod": "No calls in this period",
     "pickALongerPeriodOrWatch": "Pick a longer period, or watch calls arrive live below.",
     "calls": "Calls",
-    "busiest": "Busiest"
+    "busiest": "Busiest",
+    "periodHour1": "1 hour",
+    "periodHours24": "24 hours",
+    "periodDays7": "7 days",
+    "periodDays30": "30 days"
   },
   "callPanel": {
     "whatStatuscodeMeansAndHowTo": "What {{statusCode}} means and how to fix it",

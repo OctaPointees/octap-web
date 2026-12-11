@@ -200,7 +200,8 @@
     "days90": "90 ngày",
     "year1": "1 năm",
     "hours24": "24 giờ",
-    "periodRange": "{{from}} đến {{to}}"
+    "periodRange": "{{from}} đến {{to}}",
+    "hour1": "1 giờ"
   },
   "errorState": {
     "organizationsFigures": "số liệu các tổ chức",

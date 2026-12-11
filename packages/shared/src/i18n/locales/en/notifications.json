@@ -154,6 +154,8 @@
       "yours": "Your next plan starts on {{endsAt}}. What you've set up keeps working, but new uses of these features are refused."
     },
     "read": "Read",
-    "review": "Review"
+    "review": "Review",
+    "bell": "Notifications",
+    "unread": "{{count}} unread"
   }
 }

@@ -28,7 +28,8 @@
     "noDataToShowYet": "No data to show yet."
   },
   "toaster": {
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "notifications": "Notifications"
   },
   "notify": {
     "somethingWentWrong": "Something went wrong",

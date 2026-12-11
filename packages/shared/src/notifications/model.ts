@@ -657,8 +657,11 @@ export function toastKeyOf(type: string, occurredAt: string): string | null {
 /** The words a screen reader says for the bell. */
 export const bellLabel = (unread: number, openItems: number) =>
   [
-    'Notifications',
-    unread > 0 && (unread >= NOTIFICATION_UNREAD_CAP ? '99+ unread' : `${unread} unread`),
+    t('notifications.model.bell'),
+    unread > 0 &&
+      t('notifications.model.unread', {
+        count: unread >= NOTIFICATION_UNREAD_CAP ? '99+' : String(unread),
+      }),
     openItems > 0 &&
       t('notifications.model.openitemsNeedAction', {
         openItems: badgeCount(openItems),

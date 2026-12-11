@@ -211,7 +211,8 @@
     "immutableAuditTrail": "Immutable audit trail",
     "walletlessZklogin": "Walletless zkLogin",
     "write": "write",
-    "verify": "verify"
+    "verify": "verify",
+    "channels": "CHANNELS"
   },
   "siteFooter": {
     "creditAsAServiceLoyaltyInfrastructure": "Credit-as-a-Service loyalty infrastructure on Sui.",

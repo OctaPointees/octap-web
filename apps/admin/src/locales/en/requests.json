@@ -200,7 +200,9 @@
     "vPolicyversionVValueOnApproval": "v{{policyVersion}} → v{{value}} on approval",
     "estimateOfMemberPurchasesAMonth": "{{estimate}} of member purchases a month",
     "ownerlabelUserId": "{{ownerLabel}} (user ID)",
-    "company": "Company"
+    "company": "Company",
+    "percentBack": "% back",
+    "onePointIsWorth": "1 point is worth"
   },
   "features": {
     "request": "Request",

@@ -60,7 +60,10 @@ export function ToasterProvider({ children }: { children: React.ReactNode }) {
       {children}
       <Toast.Portal>
         {/* Full width less the 1rem gutters on phones. z-100 keeps toasts above dialogs (z-50). */}
-        <Toast.Viewport className="fixed top-(--size-main-toolbar,1rem) right-4 z-100 w-[calc(100vw-2rem)] sm:w-96">
+        <Toast.Viewport
+          aria-label={t('components.toaster.notifications')}
+          className="fixed top-(--size-main-toolbar,1rem) right-4 z-100 w-[calc(100vw-2rem)] sm:w-96"
+        >
           <ToastList />
         </Toast.Viewport>
       </Toast.Portal>

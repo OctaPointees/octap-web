@@ -174,7 +174,9 @@
     "aCampaign": "A campaign",
     "noCampaign": "No campaign",
     "removeFilterLabel": "Remove filter: {{label}}",
-    "hiddenMoreFilters": "{{hidden}} more filters"
+    "hiddenMoreFilters": "{{hidden}} more filters",
+    "unitPoints": "points",
+    "unitClaimed": "claimed"
   },
   "rewardActions": {
     "actionsForTitle": "Actions for {{title}}"

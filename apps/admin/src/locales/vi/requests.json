@@ -200,7 +200,9 @@
     "vPolicyversionVValueOnApproval": "v{{policyVersion}} → v{{value}} khi duyệt",
     "estimateOfMemberPurchasesAMonth": "{{estimate}} doanh số thành viên mỗi tháng",
     "ownerlabelUserId": "{{ownerLabel}} (user ID)",
-    "company": "Công ty"
+    "company": "Công ty",
+    "percentBack": "% hoàn điểm",
+    "onePointIsWorth": "1 điểm có giá trị"
   },
   "features": {
     "request": "Yêu cầu",

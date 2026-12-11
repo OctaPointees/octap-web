@@ -95,7 +95,6 @@ export default function SiteFooter() {
                 </a>
               </li>
               <li className="flex items-center gap-1.5">
-                <i className="ri-global-line"></i>
                 <LanguageSwitch />
               </li>
             </ul>

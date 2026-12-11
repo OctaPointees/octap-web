@@ -450,8 +450,14 @@ export function reviewLayout(
         summary: setup.summary,
         flags: setup.flags,
         rows: rows(
-          { label: '% back', value: text(earnRate(bps), { requested: true }) },
-          { label: '1 point is worth', value: text(vnd.format(pointValue)) },
+          {
+            label: translate('requests.review.percentBack'),
+            value: text(earnRate(bps), { requested: true }),
+          },
+          {
+            label: translate('requests.review.onePointIsWorth'),
+            value: text(vnd.format(pointValue)),
+          },
           {
             label: translate('requests.review.pointsLast'),
             value: text(

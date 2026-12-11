@@ -28,7 +28,8 @@
     "noDataToShowYet": "Chưa có dữ liệu để hiển thị."
   },
   "toaster": {
-    "dismiss": "Đóng"
+    "dismiss": "Đóng",
+    "notifications": "Thông báo"
   },
   "notify": {
     "somethingWentWrong": "Đã có lỗi xảy ra",

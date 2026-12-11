@@ -26,7 +26,9 @@
     "oneOfTheseNounIsGone": "Một trong các {{noun}} này không còn, hoặc bạn không xem được.",
     "andHiddenMore": "và {{hidden}} mục khác",
     "tryAgain": "Thử lại",
-    "loadingNoun": "Đang tải {{noun}}"
+    "loadingNoun": "Đang tải {{noun}}",
+    "campaignsNoun": "chiến dịch",
+    "vouchersNoun": "voucher"
   },
   "membersBlock": {
     "andHiddenMoreOnTheMembers": "và {{hidden}} người khác trên trang Thành viên"
@@ -113,5 +115,42 @@
   },
   "loader": {
     "loading": "Đang tải"
+  },
+  "status": {
+    "active": "Hoạt động",
+    "operational": "Hoạt động",
+    "confirmed": "Đã xác nhận",
+    "issued": "Đã phát",
+    "earn": "Tích điểm",
+    "approve": "Duyệt",
+    "scheduled": "Đã lên lịch",
+    "provisioning": "Đang thiết lập",
+    "pending": "Đang chờ",
+    "pending_review": "Chờ duyệt",
+    "invited": "Đã mời",
+    "paused": "Tạm dừng",
+    "degraded": "Suy giảm",
+    "warning": "Cảnh báo",
+    "adjust": "Điều chỉnh",
+    "redeem": "Đổi điểm",
+    "info": "Thông tin",
+    "draft": "Bản nháp",
+    "ended": "Đã kết thúc",
+    "used": "Đã dùng",
+    "expired": "Hết hạn",
+    "expire": "Hết hạn",
+    "revoked": "Đã thu hồi",
+    "disabled": "Đã tắt",
+    "suspended": "Tạm ngưng",
+    "rejected": "Bị từ chối",
+    "failed": "Thất bại",
+    "critical": "Nghiêm trọng",
+    "down": "Không hoạt động",
+    "blocked": "Bị chặn",
+    "accepted": "Đã chấp nhận",
+    "archived": "Đã lưu trữ",
+    "cancelled": "Đã hủy",
+    "canceled": "Đã hủy",
+    "live": "Đang phát hành"
   }
 }

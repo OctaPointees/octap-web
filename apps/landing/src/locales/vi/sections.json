@@ -99,7 +99,7 @@
   "press": {
     "whatThePressIsSaying": "Báo chí nói gì",
     "fictionalForIllustration": "(hư cấu, để minh họa)",
-    "viettechWeeklyARefreshinglyHonestApproac": "VietTech Weekly — \"Một cách tiếp cận minh bạch đáng chú ý cho loyalty trên blockchain\"",
+    "viettechWeeklyARefreshinglyHonestApproac": "VietTech Weekly — \"Một cách tiếp cận minh bạch đáng chú ý cho điểm thưởng trên blockchain\"",
     "saasReviewVnTheMcpServer": "SaaS Review VN — \"MCP server mà mọi nền tảng CaaS sẽ học theo\"",
     "retailAsiaDigestMerchantIsolatedLedgers": "Retail Asia Digest — \"Sổ cái tách biệt theo doanh nghiệp, cuối cùng đã làm đúng\""
   },
@@ -211,10 +211,11 @@
     "immutableAuditTrail": "Nhật ký kiểm toán không thể sửa đổi",
     "walletlessZklogin": "zkLogin không cần ví",
     "write": "ghi",
-    "verify": "xác minh"
+    "verify": "xác minh",
+    "channels": "KÊNH"
   },
   "siteFooter": {
-    "creditAsAServiceLoyaltyInfrastructure": "Hạ tầng loyalty dạng Credit-as-a-Service trên Sui.",
+    "creditAsAServiceLoyaltyInfrastructure": "Hạ tầng điểm thưởng dạng Credit-as-a-Service trên Sui.",
     "helloOctapExample": "hello@octap.example",
     "product": "Sản phẩm",
     "features": "Tính năng",

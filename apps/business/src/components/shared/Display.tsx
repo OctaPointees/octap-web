@@ -178,7 +178,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
         className,
       )}
     >
-      {toTitle(status)}
+      {t(`components.status.${status}`, { defaultValue: toTitle(status) })}
     </span>
   );
 }

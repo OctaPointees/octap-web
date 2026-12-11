@@ -1,5 +1,9 @@
 {
   "app": {
     "skipToContent": "Skip to content"
+  },
+  "head": {
+    "title": "OctaP — Loyalty points your customers can trust",
+    "description": "OctaP lets businesses run their own loyalty points and vouchers on the Sui blockchain — recorded on a ledger customers can verify, with no crypto wallet."
   }
 }

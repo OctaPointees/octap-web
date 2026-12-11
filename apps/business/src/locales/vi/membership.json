@@ -101,7 +101,9 @@
     "amountSpent": "đã chi {{n}} ₫",
     "amountPointsEarned_one": "đã tích {{n}} điểm",
     "amountPointsEarned_other": "đã tích {{n}} điểm",
-    "xPoints": "Điểm gấp {{x}}"
+    "xPoints": "Điểm gấp {{x}}",
+    "unitPoints": "điểm",
+    "unitPurchases": "lần mua"
   },
   "useMembership": {
     "couldNotSaveTheLevels": "Không lưu được các hạng",

@@ -154,6 +154,8 @@
       "yours": "Gói tiếp theo bắt đầu từ {{endsAt}}. Những gì bạn đã thiết lập vẫn hoạt động, nhưng lượt dùng mới của các tính năng này sẽ bị từ chối."
     },
     "read": "Đã đọc",
-    "review": "Xem xét"
+    "review": "Xem xét",
+    "bell": "Thông báo",
+    "unread": "{{count}} chưa đọc"
   }
 }

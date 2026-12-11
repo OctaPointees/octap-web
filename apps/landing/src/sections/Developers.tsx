@@ -65,7 +65,7 @@ console.log(result.pointsIssued, result.ledgerRecordId);`}</code>
               {/* Channels */}
               <div className="flex flex-col gap-2.5">
                 <span className="text-xs font-mono font-bold tracking-wider text-muted">
-                  CHANNELS
+                  {t('sections.developers.channels')}
                 </span>
                 <div className="bg-tint rounded-md p-3 flex-1">
                   <i className="ri-store-2-line text-purple text-sm"></i>

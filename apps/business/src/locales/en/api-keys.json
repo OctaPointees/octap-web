@@ -69,7 +69,8 @@
     "readAndWrite": "Read and write",
     "alsoEarnAndRedeemPointsAnd": "Also earn and redeem points, and reverse transactions.",
     "couldNotCopyTheNounSelect": "Could not copy the {{noun}}. Select it and copy it by hand.",
-    "nameIsReadyThisIsThe": "“{{name}}” is ready. This is the only time the full key is shown."
+    "nameIsReadyThisIsThe": "“{{name}}” is ready. This is the only time the full key is shown.",
+    "keyNoun": "key"
   },
   "apiKeys": {
     "keysAndScopes": "Keys and scopes",

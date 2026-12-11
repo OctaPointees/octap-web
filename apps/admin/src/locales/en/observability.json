@@ -200,7 +200,8 @@
     "days90": "90 days",
     "year1": "1 year",
     "hours24": "24 hours",
-    "periodRange": "{{from}} to {{to}}"
+    "periodRange": "{{from}} to {{to}}",
+    "hour1": "1 hour"
   },
   "errorState": {
     "organizationsFigures": "the organizations' figures",

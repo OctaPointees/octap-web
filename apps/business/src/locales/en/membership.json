@@ -101,7 +101,9 @@
     "amountSpent": "{{n}} ₫ spent",
     "amountPointsEarned_one": "{{n}} point earned",
     "amountPointsEarned_other": "{{n}} points earned",
-    "xPoints": "{{x}}x points"
+    "xPoints": "{{x}}x points",
+    "unitPoints": "points",
+    "unitPurchases": "purchases"
   },
   "useMembership": {
     "couldNotSaveTheLevels": "Could not save the levels",

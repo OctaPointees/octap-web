@@ -26,7 +26,9 @@
     "oneOfTheseNounIsGone": "One of these {{noun}} is gone, or you can't see it.",
     "andHiddenMore": "and {{hidden}} more",
     "tryAgain": "Try again",
-    "loadingNoun": "Loading {{noun}}"
+    "loadingNoun": "Loading {{noun}}",
+    "campaignsNoun": "campaigns",
+    "vouchersNoun": "vouchers"
   },
   "membersBlock": {
     "andHiddenMoreOnTheMembers": "and {{hidden}} more on the Members page"
@@ -113,5 +115,42 @@
   },
   "loader": {
     "loading": "Loading"
+  },
+  "status": {
+    "active": "Active",
+    "operational": "Operational",
+    "confirmed": "Confirmed",
+    "issued": "Issued",
+    "earn": "Earn",
+    "approve": "Approve",
+    "scheduled": "Scheduled",
+    "provisioning": "Provisioning",
+    "pending": "Pending",
+    "pending_review": "Pending Review",
+    "invited": "Invited",
+    "paused": "Paused",
+    "degraded": "Degraded",
+    "warning": "Warning",
+    "adjust": "Adjust",
+    "redeem": "Redeem",
+    "info": "Info",
+    "draft": "Draft",
+    "ended": "Ended",
+    "used": "Used",
+    "expired": "Expired",
+    "expire": "Expire",
+    "revoked": "Revoked",
+    "disabled": "Disabled",
+    "suspended": "Suspended",
+    "rejected": "Rejected",
+    "failed": "Failed",
+    "critical": "Critical",
+    "down": "Down",
+    "blocked": "Blocked",
+    "accepted": "Accepted",
+    "archived": "Archived",
+    "cancelled": "Cancelled",
+    "canceled": "Canceled",
+    "live": "Live"
   }
 }
