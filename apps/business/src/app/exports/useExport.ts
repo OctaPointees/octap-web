@@ -4,7 +4,7 @@ import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { isTooLarge, type ExportDataset, type ExportJob } from './domain/jobs';
 import { exportJobKeys } from './hooks/useExportJobs';
-import { t } from '@octap/shared/i18n';
+import { fmt, t } from '@octap/shared/i18n';
 
 export { OWNER_ONLY, type ExportDataset } from './domain/jobs';
 
@@ -42,7 +42,7 @@ export function useExport() {
         notify.info(
           t('exports.useExport.preparingALargeExport'),
           t('exports.useExport.valueRowsIsTooManyTo', {
-            value: result.job.rows.toLocaleString(),
+            value: fmt.number(result.job.rows),
           }),
         );
         return;
@@ -51,7 +51,7 @@ export function useExport() {
       notify.success(
         t('exports.useExport.downloadStarted'),
         t('exports.useExport.valueRowsTheLinkWorksOnce', {
-          value: result.rows.toLocaleString(),
+          value: fmt.number(result.rows),
         }),
       );
     },

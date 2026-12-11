@@ -89,7 +89,9 @@ function AuditItem({ target }: { target: AuditLogEntry['target'] }) {
 
 const columns = [
   column.accessor('occurredAt', {
-    header: 'When',
+    get header() {
+      return t('audit.actionHistory.when');
+    },
     size: 160,
     cell: ({ getValue }) => (
       <time dateTime={getValue()} className="whitespace-nowrap tabular-nums">
@@ -99,12 +101,16 @@ const columns = [
   }),
   column.accessor((row) => actorLabel(row.actor), {
     id: 'who',
-    header: 'Who',
+    get header() {
+      return t('audit.actionHistory.who');
+    },
     size: 190,
     cell: ({ getValue }) => <span className="truncate">{getValue()}</span>,
   }),
   column.accessor('action', {
-    header: 'Action',
+    get header() {
+      return t('audit.actionHistory.action');
+    },
     size: 230,
     cell: ({ getValue }) => (
       <span className={cn('badge badge-soft badge-sm font-mono', actionTone(getValue()))}>
@@ -114,12 +120,16 @@ const columns = [
   }),
   column.accessor((row) => targetName(row.target), {
     id: 'item',
-    header: 'Item',
+    get header() {
+      return t('audit.actionHistory.item');
+    },
     size: 200,
     cell: ({ row }) => <AuditItem target={row.original.target} />,
   }),
   column.accessor('changes', {
-    header: 'Changed',
+    get header() {
+      return t('audit.actionHistory.changed');
+    },
     size: 320,
     cell: ({ getValue }) => {
       const lines = changeLines(getValue());

@@ -4,7 +4,7 @@ import {
   type CampaignPerformanceRow,
   type CampaignStatus,
 } from '@octap/internal-sdk';
-import { fmt, t } from '@octap/shared/i18n';
+import { dateFormat, fmt, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 
 /**
@@ -149,19 +149,23 @@ export const takesVouchers = (campaign: Pick<Campaign, 'status' | 'endsAt'>, now
 /** A boost in basis points as the merchant reads it: 20000 is "2x", 15000 is "1.5x". */
 export const boostLabel = (bps: number) => `${Number((bps / 10_000).toFixed(2))}x`;
 
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
-const dayYear = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
+const day = () => dateFormat({ day: 'numeric', month: 'short' });
+const dayYear = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 
 /** "1 Dec to 7 Dec 2026": the year once, unless the window spans two. */
 export function describeWindow(campaign: Pick<Campaign, 'startsAt' | 'endsAt'>): string {
   const start = new Date(campaign.startsAt);
   const end = new Date(campaign.endsAt);
   const sameYear = start.getFullYear() === end.getFullYear();
-  return `${(sameYear ? day : dayYear).format(start)} to ${dayYear.format(end)}`;
+  return t('campaigns.campaigns.window', {
+    start: (sameYear ? day : dayYear)().format(start),
+    end: dayYear().format(end),
+  });
 }
 
 /** "2x points from 1 Dec to 7 Dec 2026", or that it only groups vouchers. */

@@ -391,7 +391,7 @@ function PlanStep({
                 <span className="text-2xl font-bold tabular-nums">
                   {fmtVnd(plan.monthlyPriceVnd)}
                 </span>
-                <span className="text-sm opacity-70"> / month</span>
+                <span className="text-sm opacity-70"> {t('billing.checkout.perMonth')}</span>
               </div>
               <ul className="mt-4 space-y-2 border-t border-base-300 pt-4 text-sm">
                 {LIMIT_KEYS.map((key) => (
@@ -478,7 +478,7 @@ function TermStep({
                   })}
                 </span>
                 <span className="block text-xs opacity-70">
-                  {fmtVnd(plan.monthlyPriceVnd)} / month
+                  {fmtVnd(plan.monthlyPriceVnd)} {t('billing.checkout.perMonth')}
                 </span>
               </span>
               <span className="text-xl font-bold tabular-nums">

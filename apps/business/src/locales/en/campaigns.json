@@ -4,7 +4,6 @@
     "startsatToEndsat": "{{startsAt}} to {{endsAt}}",
     "resumeAllResumable": "Resume all ({{resumable}})",
     "pauseAllPausable": "Pause all ({{pausable}})",
-    "confirmedActivity": "Confirmed activity",
     "campaigns": "Campaigns",
     "status": "Status",
     "window": "Window",
@@ -30,8 +29,6 @@
     "pause": "Pause",
     "membersCanClaimThemAgain": "Members can claim them again.",
     "resume": "Resume",
-    "inTheLast12Months": "in the last 12 months",
-    "sinceTheCampaignStarted": "since the campaign started",
     "boostedEarnsOpenOnTransactions": "Boosted earns open on Transactions.",
     "applyingNow": "Applying now.",
     "notApplyingRightNow": "Not applying right now.",
@@ -57,7 +54,9 @@
     "failedNotDoneSeeTheList": "{{failed}} not done: see the list",
     "submitForApprovalDrafts": "Submit for approval ({{drafts}})",
     "activateAllToactivate": "Activate all ({{toActivate}})",
-    "activateToactivate": "Activate {{toActivate}}"
+    "activateToactivate": "Activate {{toActivate}}",
+    "confirmedActivityLast12Months": "Confirmed activity in the last 12 months.",
+    "confirmedActivitySinceStart": "Confirmed activity since the campaign started."
   },
   "campaignsPage": {
     "suggestWithAssistant": "Suggest with Assistant",
@@ -96,7 +95,10 @@
     "itMustEndInTheFuture": "It must end in the future.",
     "enterABoostAbove1xAnd": "Enter a boost above 1x and up to {{maxBoost}}x.",
     "membersEarnBpsTheUsualPoints": "Members earn {{bps}} the usual points. Above 1x, up to {{maxBoost}}x.",
-    "above1xUpToMaxboostX": "Above 1x, up to {{maxBoost}}x, such as 2 or 1.5."
+    "above1xUpToMaxboostX": "Above 1x, up to {{maxBoost}}x, such as 2 or 1.5.",
+    "groupVouchers": "Group vouchers",
+    "boostPoints": "Boost points",
+    "boostSuffix": " ({{boost}} points)"
   },
   "campaigns": {
     "draft": "Draft",
@@ -125,7 +127,8 @@
     "thisCampaignCantDoThatNow": "This campaign can't do that now: it may have ended or been archived meanwhile. {{message}}",
     "theEarnBoostCantApplyThe": "The earn boost can't apply: the loyalty program or the campaign isn't ready. {{message}}",
     "boosted": "{{earns}}, {{points}}",
-    "inTheLast12Months": "{{text}} in the last 12 months"
+    "inTheLast12Months": "{{text}} in the last 12 months",
+    "window": "{{start}} to {{end}}"
   },
   "useCampaigns": {
     "campaignCreatedAsADraft": "Campaign created as a draft",

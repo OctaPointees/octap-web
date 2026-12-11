@@ -105,7 +105,7 @@ export default function RequestLogPage() {
           {summary.error ? (
             <LogError
               error={summary.error}
-              what="the request log"
+              what={t('request-log.logError.theRequestLog')}
               onRetry={() => void summary.refetch()}
             />
           ) : !summary.data || summary.isPlaceholderData ? (

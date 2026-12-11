@@ -25,7 +25,10 @@
     "viewCallsMadeWithName": "View calls made with {{name}}",
     "notUsedInTheLastStale": "Not used in the last {{STALE_KEY_DAYS}} days. Revoke it if nothing needs it.",
     "renameName": "Rename {{name}}",
-    "revokeName": "Revoke {{name}}"
+    "revokeName": "Revoke {{name}}",
+    "key": "Key",
+    "access": "Access",
+    "created": "Created"
   },
   "sandboxBadge": {
     "sandbox": "Sandbox",
@@ -77,7 +80,9 @@
     "noApiKeysYet": "No API keys yet",
     "createAKeyToConnectYour": "Create a key to connect your server to OctaP, then follow the quickstart to send your first earn.",
     "noActiveKeysCreateOneTo": "No active keys. Create one to connect your server.",
-    "noRevokedKeys": "No revoked keys."
+    "noRevokedKeys": "No revoked keys.",
+    "active": "Active",
+    "revoked": "Revoked"
   },
   "useApiKeys": {
     "couldNotCreateTheKey": "Could not create the key",

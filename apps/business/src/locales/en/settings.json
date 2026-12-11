@@ -2,16 +2,8 @@
   "programSettings": {
     "sentCreatedat": "Sent {{createdAt}}",
     "systemAdminReviewreason": "System Admin: “{{reviewReason}}”",
-    "purchaseEarns": "purchase earns",
-    "pointsWorth": "points, worth",
-    "off": "off.",
-    "ofMemberPurchasesAtA": "of member purchases at a",
-    "earnRate": "earn rate.",
     "type": "Type",
     "toConfirm": "to confirm",
-    "withTheSameMemberPurchasesThe": "With the same member purchases, the",
-    "pointsStillAvailableLeftInThe": "points still available (left in the budget plus room under the cap) last about",
-    "daysInsteadOf": "days instead of",
     "cancel": "Cancel",
     "settingTheProgramUpMembersCan": "Setting the program up. Members can earn once it's ready.",
     "theBudgetIsSplitIntoParts": "The budget is split into parts so many purchases can earn at once. So an earn can be refused shortly before the whole budget runs out. Top up when the low-budget warning appears.",
@@ -70,7 +62,18 @@
     "enterMoreThanTheCurrentCap": "Enter more than the current {{cap}} points.",
     "enterLessThanCapAndAt": "Enter less than {{cap}} and at least {{funded}} points.",
     "typeSlugExactlyToConfirm": "Type {{slug}} exactly to confirm.",
-    "headroomPointsLeftToTopUp": "{{headroom}} points left to top up without review{{value}}."
+    "headroomPointsLeftToTopUp": "{{headroom}} points left to top up without review{{value}}.",
+    "earnExample": "A {{purchase}} purchase earns {{points}} points, worth {{worth}} off.",
+    "salesLine": "≈ {{sales}} of member purchases at a {{rate}} earn rate.",
+    "daysAtNewRate": "With the same member purchases, the {{available}} points still available (left in the budget plus room under the cap) last about {{days}} days instead of {{current}}.",
+    "suggestTopUp": "Suggested: about a month of points at the last {{days}} days' pace (≈ {{perDay}} a day), added to what is left.",
+    "upToFitUnderCap": "Up to {{headroom}} points fit under the cap.",
+    "suggestCap": "Suggested: what is funded ({{funded}}) plus {{months}} months of points at the last {{days}} days' pace (≈ {{perDay}} a day), so you can top up on your own for about {{months}} months. A System Admin reviews it against that pace.",
+    "capEnough": "At the last {{days}} days' pace, the current cap already leaves about {{months}} months of top-ups, so a higher cap isn't needed yet.",
+    "noPace": "No points were earned in the last {{days}} days to suggest a figure from.",
+    "lowerCapHint": "At least {{funded}} points, what the program is funded with: points already funded stay, a lower cap only limits how far you can top up on your own.",
+    "ofMemberPurchases": " (≈ {{sales}} of member purchases)",
+    "reachCapIn": "At the last {{days}} days' pace, members reach the cap in about {{left}} days."
   },
   "programSetupWizard": {
     "aValuePurchaseEarns": "A {{value}} purchase earns",
@@ -110,18 +113,19 @@
     "minToMaxMonthsOrNever": "{{min}} to {{max}} months, or never. Points already earned keep the expiry they were earned with.",
     "minToMaxDaysAChange": "{{min}} to {{max}} days. A change that gives members less (lower % back or point value, shorter expiry) applies this many days after you announce it. A change that gives them more applies at once.",
     "budgetdaysDaysOfPoints": "≈ {{budgetDays}} days of points",
-    "capdaysDaysOfPoints": "≈ {{capDays}} days of points"
+    "capdaysDaysOfPoints": "≈ {{capDays}} days of points",
+    "neverExpire": "Never expire",
+    "addAReasonForEachFlag": "Add a reason for each flag.",
+    "monthsN": "{{n}} months"
   },
   "refundPolicyForm": {
     "refundsArentMadeInTheConsole": "Refunds aren't made in the console. When an order is cancelled, your server refunds it with a",
     "write": "write",
     "apiKey": "API key (",
-    "postV1CreditsTransactionsIdReverse": "POST /v1/credits/transactions/:id/reverse",
     "andTheseRulesDecideWhatIt": "), and these rules decide what it can refund. A refund always returns the points the customer paid. Each voucher keeps the version it was activated with.",
     "whichVouchersCanBeRefunded": "Which vouchers can be refunded",
     "customersCanGetTheirPointsBack": "Customers can get their points back and keep the benefit they already received.",
     "forABookingCancelledInTime": "For a booking cancelled in time, your server can reissue a used voucher instead (",
-    "postV1RewardsClaimsIdReissue": "POST /v1/rewards/claims/:id/reissue",
     "theCustomerGetsANewVoucher": "): the customer gets a new voucher of the same kind. A voucher is either refunded or reissued, never both.",
     "refundWindow": "Refund window",
     "loadingRefundPolicy": "Loading refund policy",
@@ -136,7 +140,10 @@
     "anExceptionForPuttingRightA": "An exception, for putting right a benefit delivered incorrectly. Returns the points; the voucher stays used and never returns to stock.",
     "daysAfterClaiming": "Days after claiming",
     "anotherOwnerPublishedVersionVersionRevie": "Another Owner published version {{version}}. Review it and make your changes again.",
-    "s1ToMaxRefundWindowDays": "1 to {{MAX_REFUND_WINDOW_DAYS}}. Refunds close when this many days have passed."
+    "s1ToMaxRefundWindowDays": "1 to {{MAX_REFUND_WINDOW_DAYS}}. Refunds close when this many days have passed.",
+    "appliesFromNowOn": "Applies to vouchers activated from now on. Live vouchers keep their terms.",
+    "noLimit": "No limit",
+    "limited": "Limited"
   },
   "publishRefundPolicyDialog": {
     "customersCanGetTheirPointsBack": "Customers can get their points back and keep the benefit they already received.",
@@ -157,7 +164,8 @@
     "save": "Save",
     "signInOrigins": "Sign-in origins",
     "addASite": "Add a site",
-    "removeOrigin": "Remove {{origin}}"
+    "removeOrigin": "Remove {{origin}}",
+    "hint": "The address only, with no path. http:// works for localhost and 127.0.0.1. {{used}} of {{max}} sites used."
   },
   "refundPolicyHistory": {
     "versionVersion": "Version {{version}}",
@@ -278,7 +286,10 @@
     "expiry": "Expiry",
     "scale": "Scale",
     "review": "Review",
-    "newRate": "New {{rate}}"
+    "newRate": "New {{rate}}",
+    "approved": "Approved",
+    "onePointEquals": "1 point = {{value}} ₫",
+    "seePlanBilling": "{{sentence}} See Plan & Billing."
   },
   "useRefundPolicy": {
     "refundPolicyPublished": "Refund policy published",

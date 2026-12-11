@@ -57,7 +57,7 @@ function JoinsChart({ weeks, capped }: Pick<MemberStats, 'weeks' | 'capped'>) {
         formatValue={fmtNumber}
         data={weeks.map((week) => ({
           label: week.from,
-          detail: `${week.from} to ${week.to}`,
+          detail: t('dashboard.memberInsights.weekRange', { from: week.from, to: week.to }),
           value: week.count,
         }))}
       />

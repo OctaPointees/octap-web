@@ -18,10 +18,11 @@ import { memberKeys } from '@/app/members/hooks/useMembers';
 import { rewardKeys } from '@/app/rewards/hooks/useRewards';
 import { describeBenefit, describeValidity } from '@/app/rewards/domain/describe';
 import { fromReward } from '@/app/rewards/domain/draft';
-import { fmtDate, fmtNumber } from '@/utils/format';
+import { fmtDate } from '@/utils/format';
 import type { VoucherOwnershipDto } from '@octap/internal-sdk';
 import { maskPhone } from '@octap/shared/utils';
 import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /** A member's voucher as the member sees it: what it gives, and until when it can be used. */
 function ownershipFace(ownership: VoucherOwnershipDto | undefined) {
@@ -123,7 +124,7 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
         const draft = fromReward(reward);
         const face = {
           benefit: describeBenefit(draft),
-          price: reward.pointsCost ? `${fmtNumber(reward.pointsCost)} points` : 'Free',
+          price: reward.pointsCost ? countOf(reward.pointsCost, 'point') : t('common.offer.free'),
           validity: describeValidity(draft),
           code: reward.code,
         };

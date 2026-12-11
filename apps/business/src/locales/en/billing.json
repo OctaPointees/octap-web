@@ -49,7 +49,8 @@
     "upgradeFromValue": "Upgrade from {{value}}",
     "changeFromValue": "Change from {{value}}",
     "startsAfterYourCurrentLicenseAnd": "Starts after your current license and any renewal you've already bought: on {{startsAt}} if there's none. No days are lost.",
-    "startsAsSoonAsWeReceive2": "Starts as soon as we receive your transfer.{{value}}"
+    "startsAsSoonAsWeReceive2": "Starts as soon as we receive your transfer.{{value}}",
+    "perMonth": "/ month"
   },
   "checkoutNavbar": {
     "backToPlanBilling": "Back to Plan & Billing",
@@ -71,7 +72,10 @@
     "endsToday": "Ends today",
     "included": "(included)",
     "notIncluded": "(not included)",
-    "sinceGraceendsat": "Since {{graceEndsAt}}"
+    "sinceGraceendsat": "Since {{graceEndsAt}}",
+    "usedUnlimited": "{{used}}, unlimited",
+    "usedOf": "{{used}} of {{allowed}}",
+    "usedUnlimitedShort": "{{used}} · Unlimited"
   },
   "planLock": {
     "featureIsntInYourPlan": "{{feature}} isn't in your plan.",
@@ -129,7 +133,6 @@
   "ordersCard": {
     "plannameTermmonthsMonths": "{{planName}} · {{termMonths}} months",
     "termmonthsMonths": "{{termMonths}} months",
-    "lengthRecord": "{{length}} record",
     "paymentWaiting": "Payment waiting",
     "expiresIn": "Expires in",
     "timeLeftToPayAfterThat": "Time left to pay. After that, this QR code stops working.",
@@ -141,7 +144,13 @@
     "noPaymentsYet": "No payments yet",
     "plansYouBuyOrRenewShow": "Plans you buy or renew show up here, with the transfer content you used.",
     "noPaymentsYet2": "No payments yet.",
-    "transferContent2": "Transfer content"
+    "transferContent2": "Transfer content",
+    "date": "Date",
+    "plan": "Plan",
+    "amount": "Amount",
+    "status": "Status",
+    "records_one": "{{n}} record",
+    "records_other": "{{n}} records"
   },
   "license": {
     "gracePeriod": "Grace period",
@@ -181,7 +190,8 @@
     "tpbank": "TPBank",
     "sacombank": "Sacombank",
     "agribank": "Agribank",
-    "hdbank": "HDBank"
+    "hdbank": "HDBank",
+    "bought": "Bought"
   },
   "useLicense": {
     "couldNotCreateThePayment": "Could not create the payment",

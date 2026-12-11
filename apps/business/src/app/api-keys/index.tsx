@@ -89,7 +89,10 @@ export default function ApiKeysPage() {
             <Segmented
               value={shownView}
               onValueChange={setView}
-              options={[tab('active', 'Active'), tab('revoked', 'Revoked')]}
+              options={[
+                tab('active', t('api-keys.apiKeys.active')),
+                tab('revoked', t('api-keys.apiKeys.revoked')),
+              ]}
             />
           )}
           <KeyTable

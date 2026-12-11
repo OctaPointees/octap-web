@@ -7,7 +7,8 @@ import type {
   MembershipRule,
   MembershipTemplateDto,
 } from '@octap/internal-sdk';
-import { t } from '@octap/shared/i18n';
+import { fmt, t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 export type MembershipSettings = ConsoleMembershipMembershipSettingsResponse;
 export type MembershipInput = ConsoleMembershipUpdateMembershipInput;
@@ -114,12 +115,11 @@ export const DOWNGRADES: { value: MembershipDowngrade; label: string; descriptio
   },
 ];
 
-/** What a plan without membership levels shows. The levels stay readable. */
 /** Shown on the Levels page while the license lacks `membership.levels`, before anything is tried. */
-export const PLAN_LACKS_LEVELS_NOTICE = t(
-  'membership.levels.yourPlanDoesntIncludeMembershipLevels',
-);
+export const PLAN_LACKS_LEVELS_NOTICE = () =>
+  t('membership.levels.yourPlanDoesntIncludeMembershipLevels');
 
+/** What a plan without membership levels shows. The levels stay readable. */
 export const PLAN_LACKS_LEVELS = () =>
   t('membership.levels.yourPlanDoesntIncludeMembershipLevels2');
 
@@ -180,7 +180,7 @@ export function parseMultiplier(text: string): number | null {
 export const describeMultiplier = (bps: number): string =>
   bps <= BASE_MULTIPLIER_BPS
     ? t('membership.levels.noExtraPoints')
-    : `${bps / BASE_MULTIPLIER_BPS}x points`;
+    : t('membership.levels.xPoints', { x: bps / BASE_MULTIPLIER_BPS });
 
 export const toDraft = (settings: MembershipSettings): MembershipDraft => ({
   mode: settings.mode,
@@ -280,7 +280,7 @@ export function draftErrors(draft: MembershipDraft): DraftErrors {
         if (below && target <= below.target)
           problems.target = t('membership.levels.mustBeMoreThanValueValue2', {
             value: below.name || t('membership.levels.theLevelBelow'),
-            value2: below.target.toLocaleString('en-US'),
+            value2: fmt.number(below.target),
           });
         below = { name, target };
       }
@@ -409,8 +409,10 @@ const CAUSES: Record<MembershipLevelChangeDto['cause'], string> = {
 
 const amount = (rule: MembershipRule, value: number) =>
   rule === 'MONEY_SPENT'
-    ? `${value.toLocaleString('en-US')} ₫ spent`
-    : `${value.toLocaleString('en-US')} ${rule === 'POINTS_EARNED' ? 'points earned' : 'purchases'}`;
+    ? t('membership.levels.amountSpent', { n: fmt.number(value) })
+    : rule === 'POINTS_EARNED'
+      ? t('membership.levels.amountPointsEarned', { count: value, n: fmt.number(value) })
+      : countOf(value, 'purchase');
 
 /** One line on why a customer's level changed. */
 export function describeChange(change: MembershipLevelChangeDto): string {
@@ -426,7 +428,7 @@ export function describeNext(
   next: { name: string; remaining: number } | null,
 ): string {
   if (!next) return t('membership.levels.highestLevel');
-  const left = next.remaining.toLocaleString('en-US');
+  const left = fmt.number(next.remaining);
   if (rule === 'MONEY_SPENT')
     return t('membership.levels.leftMoreForName', {
       left: left,

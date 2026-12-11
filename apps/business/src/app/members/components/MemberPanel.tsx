@@ -47,6 +47,7 @@ import { Loader } from '@/components/shared/Loader';
 import { TX_LABEL } from '@/app/transactions/domain/transactions';
 import { useEvidence } from '@/app/evidence/useEvidence';
 import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /** A titled block in the panel. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -304,9 +305,7 @@ function MetadataRow({ member, owner }: { member: Member; owner: boolean }) {
   return (
     <Row icon={BracketsCurly} label={t('members.memberPanel.metadata')}>
       <span className={cn(!keys && 'opacity-50')}>
-        {keys
-          ? `${fmtNumber(keys)} ${keys === 1 ? 'field' : 'fields'}`
-          : t('members.memberPanel.none')}
+        {keys ? countOf(keys, 'field') : t('members.memberPanel.none')}
       </span>
       <RowAction
         icon={owner ? PencilSimple : Eye}
@@ -565,7 +564,7 @@ function BalanceHistory({ member }: { member: Member }) {
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs opacity-60">
           {history.data?.truncated &&
-            `Drawn from the latest ${fmtNumber(HISTORY_LIMIT)} transactions. `}
+            `${t('members.memberPanel.drawnFromTheLatest', { n: fmtNumber(HISTORY_LIMIT) })} `}
           {t('members.memberPanel.reversalsAreMadeByYourSystem')}
         </p>
         <Link className="btn btn-ghost btn-sm" to={transactionsPath(slug, { member: member.id })}>

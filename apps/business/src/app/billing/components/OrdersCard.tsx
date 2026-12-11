@@ -97,12 +97,12 @@ export function OrdersCard({
     () => [
       column.accessor((order) => Date.parse(order.createdAt), {
         id: 'created',
-        header: 'Date',
+        header: t('billing.ordersCard.date'),
         size: 130,
         cell: ({ row }) => <span className="text-sm">{fmtDate(row.original.createdAt)}</span>,
       }),
       column.accessor('planName', {
-        header: 'Plan',
+        header: t('billing.ordersCard.plan'),
         size: 140,
         cell: ({ row }) => (
           <span className="text-sm">
@@ -116,7 +116,7 @@ export function OrdersCard({
         ),
       }),
       column.accessor('amountVnd', {
-        header: 'Amount',
+        header: t('billing.ordersCard.amount'),
         size: 150,
         cell: ({ getValue }) => (
           <span className="text-sm font-medium tabular-nums">{fmtVnd(getValue())}</span>
@@ -129,7 +129,7 @@ export function OrdersCard({
       }),
       column.accessor((order) => orderStateAt(order, now), {
         id: 'state',
-        header: 'Status',
+        header: t('billing.ordersCard.status'),
         size: 170,
         cell: ({ row, getValue }) => {
           const state = getValue();
@@ -173,10 +173,7 @@ export function OrdersCard({
       actions={
         orders?.length ? (
           <span className="text-sm opacity-60">
-            {t('billing.ordersCard.lengthRecord', {
-              length: orders.length,
-            })}
-            {orders.length === 1 ? '' : 's'}
+            {t('billing.ordersCard.records', { count: orders.length, n: orders.length })}
           </span>
         ) : null
       }

@@ -6,10 +6,7 @@ import { t } from '@octap/shared/i18n';
 const PART_CLASSES: Record<CodePartKind, string> = {
   plain: '',
   string: 'text-success',
-  get comment() {
-    return t('components.codeBlock.italicOpacity60');
-  },
-
+  comment: 'italic opacity-60',
   number: 'text-info',
   keyword: 'font-semibold text-primary',
 };

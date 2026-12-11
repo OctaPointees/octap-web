@@ -275,39 +275,20 @@ export function withoutOpenAnswer(turns: AssistantTurn[]): AssistantTurn[] {
  * end so the request stays within Core's limits.
  */
 const OUTCOMES: Record<ConfirmationState, string> = {
-  get pending() {
-    return t('assistant.conversation.theUserHasNotConfirmedThis');
-  },
-  get done() {
-    return t('assistant.conversation.theUserConfirmedThisChangeAnd');
-  },
-  get cancelled() {
-    return t('assistant.conversation.theUserCancelledThisChangeIt');
-  },
-  get expired() {
-    return t('assistant.conversation.thisChangeExpiredBeforeTheUser');
-  },
-  get failed() {
-    return t('assistant.conversation.thisChangeCouldNotBeMade');
-  },
-  get unknown() {
-    return t('assistant.conversation.itIsNotKnownWhetherThis');
-  },
+  pending: 'The user has not confirmed this change yet',
+  done: 'The user confirmed this change and it was made',
+  cancelled: 'The user cancelled this change; it was not made',
+  expired: 'This change expired before the user confirmed it; it was not made',
+  failed: 'This change could not be made',
+  unknown:
+    'It is not known whether this change was made (a Confirm got no clear answer); check whether it exists before preparing it again',
 };
 
 const CHAIN_NOTES: Record<ChainState, string> = {
-  get publishing() {
-    return t('assistant.conversation.stillPublishingMembersCanClaimIt');
-  },
-  get live() {
-    return t('assistant.conversation.publishedTheVoucherIsLive');
-  },
-  get failed() {
-    return t('assistant.conversation.publishingFailedSoTheVoucherIs');
-  },
-  get waiting_approval() {
-    return t('assistant.conversation.notPublishedItWaitsForAn');
-  },
+  publishing: 'still publishing; members can claim it only once it is live',
+  live: 'published, the voucher is live',
+  failed: 'publishing failed, so the voucher is not live and members cannot claim it',
+  waiting_approval: 'not published; it waits for an Owner to approve it',
 };
 
 function withOutcomes(

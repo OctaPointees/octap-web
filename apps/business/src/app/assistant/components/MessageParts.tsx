@@ -12,14 +12,14 @@ import {
 import { notify } from '@octap/shared/components';
 import { cn } from '@/utils/cn';
 import { timeAgo } from '../domain/timeAgo';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 
-const fullTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+const fullTime = () => dateFormat({ dateStyle: 'medium', timeStyle: 'short' });
 
 /** A time as distance to now, with the exact time on hover. */
 export function TimeAgo({ at, now, className }: { at: number; now: number; className?: string }) {
   return (
-    <time dateTime={new Date(at).toISOString()} title={fullTime.format(at)} className={className}>
+    <time dateTime={new Date(at).toISOString()} title={fullTime().format(at)} className={className}>
       {timeAgo(at, now)}
     </time>
   );

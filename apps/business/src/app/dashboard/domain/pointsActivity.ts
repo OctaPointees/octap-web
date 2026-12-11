@@ -1,26 +1,29 @@
 import type { CandlePoint, FlowPoint } from '@octap/shared/components/charts';
 import type { DayActivity } from '@/app/transactions/hooks/useDailyActivity';
+import { dateFormat } from '@octap/shared/i18n';
 
 /** How many days the bar and candle charts cover: the end of the activity the heatmap loads. */
 export const CHART_DAYS = 30;
 
-const axisDay = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-const fullDay = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const axisDay = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+const fullDay = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 /** Each day's points earned (in) and redeemed (out). */
 export function flowPoints(days: DayActivity[]): FlowPoint[] {
   return days.map((day) => ({
-    label: axisDay.format(day.time),
-    detail: fullDay.format(day.time),
+    label: axisDay().format(day.time),
+    detail: fullDay().format(day.time),
     inflow: day.earned,
     outflow: day.redeemed,
   }));
@@ -38,8 +41,8 @@ export function netCandles(days: DayActivity[]): CandlePoint[] {
     const open = running;
     running += day.earned - day.redeemed;
     return {
-      label: axisDay.format(day.time),
-      detail: fullDay.format(day.time),
+      label: axisDay().format(day.time),
+      detail: fullDay().format(day.time),
       open,
       close: running,
       high: Math.max(open, running),

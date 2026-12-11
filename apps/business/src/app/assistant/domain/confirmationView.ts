@@ -1,5 +1,6 @@
 import type { AssistantConfirmation } from '../data/conversation';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, numberFormat, t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * What a confirmation card shows (OCT-422): a title for the change and its fields, read from the request
@@ -12,14 +13,15 @@ const money = new Intl.NumberFormat('vi-VN', {
   currency: 'VND',
   maximumFractionDigits: 0,
 });
-const count = new Intl.NumberFormat('en-US');
-const when = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-});
+const count = () => numberFormat();
+const when = () =>
+  dateFormat({
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
 const ACTIONS: { pattern: RegExp; method: string; title: string }[] = [
   {
@@ -100,8 +102,7 @@ export function changeTitle(card: AssistantConfirmation): string {
     const match = action.pattern.exec(path);
     if (!match) continue;
     if (action.title) return action.title;
-    const verb = match[1];
-    return `${verb[0].toUpperCase()}${verb.slice(1)} a campaign`;
+    return t(`assistant.confirmationView.campaignVerb.${match[1]}`);
   }
   const opening = card.summary.split(/[:.;]/)[0].trim();
   return opening.length > 0 && opening.length <= 60
@@ -178,9 +179,11 @@ function discountOf(body: Record<string, unknown>): string | null {
   const value = Number(body.discountValue);
   switch (body.discountType) {
     case 'FIXED_AMOUNT':
-      return Number.isFinite(value) ? `${money.format(value)} off` : null;
+      return Number.isFinite(value)
+        ? t('common.offer.amountOff', { value: money.format(value) })
+        : null;
     case 'PERCENTAGE':
-      return Number.isFinite(value) ? `${value}% off` : null;
+      return Number.isFinite(value) ? t('common.offer.percentOff', { value }) : null;
     case 'FREE_ITEM':
       return t('assistant.confirmationView.aFreeItem');
     default:
@@ -191,21 +194,21 @@ function discountOf(body: Record<string, unknown>): string | null {
 function valueOf(key: string, value: unknown): string | null {
   if (value === null || value === undefined || value === '') {
     // An unset limit reads as no limit; anything else unset is left out.
-    if (key === 'totalSupply') return 'Unlimited';
+    if (key === 'totalSupply') return t('assistant.confirmationView.unlimited');
     return null;
   }
   switch (key) {
     case 'pointsCost':
-      return Number(value) === 0 ? 'Free' : `${count.format(Number(value))} points`;
+      return Number(value) === 0 ? t('common.offer.free') : countOf(Number(value), 'point');
     case 'totalSupply':
-      return count.format(Number(value));
+      return count().format(Number(value));
     case 'perMemberLimit':
       return t('assistant.confirmationView.valuePerMember', {
-        value: count.format(Number(value)),
+        value: count().format(Number(value)),
       });
     case 'validForDays':
       return t('assistant.confirmationView.valueDaysAfterClaiming', {
-        value: count.format(Number(value)),
+        value: count().format(Number(value)),
       });
     case 'multiplierBps':
       return `×${Number(value) / 10_000}`;
@@ -213,7 +216,7 @@ function valueOf(key: string, value: unknown): string | null {
     case 'expiresAt':
     case 'endsAt': {
       const time = Date.parse(String(value));
-      return Number.isNaN(time) ? String(value) : when.format(time);
+      return Number.isNaN(time) ? String(value) : when().format(time);
     }
     default:
       return typeof value === 'object' ? null : String(value);
@@ -244,7 +247,7 @@ function offerOf(body: Record<string, unknown>): string | null {
     case 'PERCENT_OFF':
       parts.push(
         known
-          ? `${value}% off`
+          ? t('common.offer.percentOff', { value })
           : kept
             ? t('assistant.confirmationView.samePercentOff')
             : t('assistant.confirmationView.percentOff'),
@@ -259,7 +262,7 @@ function offerOf(body: Record<string, unknown>): string | null {
     case 'AMOUNT_OFF':
       parts.push(
         known
-          ? `${money.format(value)} off`
+          ? t('common.offer.amountOff', { value: money.format(value) })
           : kept
             ? t('assistant.confirmationView.sameAmountOff')
             : t('assistant.confirmationView.amountOff'),
@@ -329,7 +332,10 @@ function batchRows(body: Record<string, unknown>): ChangeRow[] | null {
   const rows: ChangeRow[] = [];
   if (typeof body.name === 'string' && body.name)
     rows.push({ label: t('assistant.confirmationView.batch'), value: body.name });
-  rows.push({ label: t('assistant.confirmationView.vouchers'), value: count.format(items.length) });
+  rows.push({
+    label: t('assistant.confirmationView.vouchers'),
+    value: count().format(items.length),
+  });
   if (codes.length)
     rows.push({
       label: t('assistant.confirmationView.codes'),
@@ -349,7 +355,7 @@ function batchRows(body: Record<string, unknown>): ChangeRow[] | null {
     rows.push({
       label: t('assistant.confirmationView.pointsToClaim'),
       value: t('assistant.confirmationView.valuePointsEach', {
-        value: count.format(costs[0]),
+        value: count().format(costs[0]),
       }),
     });
   return rows;
@@ -364,7 +370,13 @@ export function changeRows(card: AssistantConfirmation): ChangeRow[] {
   // The terms say the whole offer (kind, cap, minimum order…); without them, the discount fields do.
   const offer = offerOf(body);
   const discount = offer ?? discountOf(body);
-  if (discount) rows.set('discount', { label: offer ? 'Offer' : 'Discount', value: discount });
+  if (discount)
+    rows.set('discount', {
+      label: offer
+        ? t('assistant.confirmationView.offer')
+        : t('assistant.confirmationView.discount'),
+      value: discount,
+    });
   for (const [key, raw] of Object.entries(body)) {
     if (
       key === 'discountType' ||
@@ -378,7 +390,10 @@ export function changeRows(card: AssistantConfirmation): ChangeRow[] {
     if (value !== null) rows.set(key, { label: LABELS[key] ?? humanize(key), value });
   }
   if (card.method === 'POST' && /\/vouchers$/.test(card.path) && !('totalSupply' in body))
-    rows.set('totalSupply', { label: 'Quantity', value: 'Unlimited' });
+    rows.set('totalSupply', {
+      label: t('assistant.confirmationView.quantity'),
+      value: t('assistant.confirmationView.unlimited'),
+    });
   const known = ORDER.filter((key) => rows.has(key)).map((key) => rows.get(key) as ChangeRow);
   const rest = [...rows.entries()].filter(([key]) => !ORDER.includes(key)).map(([, row]) => row);
   return [...known, ...rest];

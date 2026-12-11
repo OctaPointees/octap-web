@@ -1,0 +1,18 @@
+{
+  "evidenceHost": {
+    "openTheMember": "Mở thành viên",
+    "openTheVoucher": "Mở voucher",
+    "openTheLoyaltyProgram": "Mở chương trình khách hàng thân thiết",
+    "openItsSealedDay": "Mở ngày đã niêm phong"
+  },
+  "useEvidence": {
+    "noEndDate": "Không có ngày hết hạn",
+    "thisVoucherWasNotFound": "Không tìm thấy voucher này.",
+    "benefit": "Ưu đãi",
+    "costs": "Giá",
+    "valid": "Hiệu lực",
+    "code": "Mã",
+    "thisTopUpIsNotAmong": "Lượt nạp này không nằm trong các lượt gần đây.",
+    "useByExpiresat": "Dùng trước {{expiresAt}}"
+  }
+}

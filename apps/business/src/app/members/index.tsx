@@ -141,7 +141,7 @@ export default function MembersPage() {
         (row) => row.displayName ?? row.email ?? maskPhone(row.phoneNumber) ?? row.id,
         {
           id: 'customer',
-          header: 'Member',
+          header: t('members.members.member'),
           size: 320,
           cell: ({ row }) => {
             const member = row.original;
@@ -168,7 +168,7 @@ export default function MembersPage() {
         },
       ),
       column.accessor('status', {
-        header: 'Status',
+        header: t('members.members.status'),
         size: 140,
         enableColumnFilter: true,
         cell: ({ getValue }) => <StatusBadge status={getValue().toLowerCase()} />,
@@ -177,7 +177,7 @@ export default function MembersPage() {
         ? [
             column.accessor((row) => row.level?.name ?? '', {
               id: 'level',
-              header: 'Level',
+              header: t('members.members.level'),
               size: 140,
               cell: ({ getValue }) =>
                 getValue() ? (
@@ -199,7 +199,7 @@ export default function MembersPage() {
           ),
       }),
       column.accessor('joinedAt', {
-        header: 'Joined',
+        header: t('members.members.joined'),
         size: 140,
         cell: ({ getValue }) => <span className="text-sm">{fmtDate(getValue())}</span>,
       }),

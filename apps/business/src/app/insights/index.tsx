@@ -36,19 +36,21 @@ import {
   type ProgramSummary,
 } from './domain/insights';
 import { useProgramInsights } from './hooks/useProgramInsights';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 
-const dayLabel = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-const fullDay = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const dayLabel = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+const fullDay = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 
 /** "12%", or a dash when there is nothing to compare with. */
@@ -160,7 +162,7 @@ function PeriodPicker({
         }}
         options={[
           ...PERIOD_PRESETS.map(({ value, label }) => ({ value, label })),
-          { value: 'custom', label: 'Custom' },
+          { value: 'custom', label: t('insights.insights.custom') },
         ]}
       />
       {custom && (
@@ -224,8 +226,8 @@ function Insights({
   const activeShare = share(engagement.activeMembers, engagement.enrolledMembers);
   const watch = whatToWatch(summary);
   const trend = summary.dailyTrend.map((day) => ({
-    label: dayLabel.format(Date.parse(day.start)),
-    detail: fullDay.format(Date.parse(day.start)),
+    label: dayLabel().format(Date.parse(day.start)),
+    detail: fullDay().format(Date.parse(day.start)),
     inflow: day.earned,
     outflow: day.redeemed,
   }));
@@ -236,83 +238,99 @@ function Insights({
         <Group
           icon={Coins}
           title={t('insights.insights.points')}
-          question="Are points being used, or only handed out?"
+          question={t('insights.insights.pointsQuestion')}
         >
           <Figure
             label={t('insights.insights.earned')}
             value={fmtNumber(circulation.earned)}
             to={confirmed('earn')}
-            explanation="Points members received for purchases."
+            explanation={t('insights.insights.earnedExplanation')}
           />
           <Figure
             label={t('insights.insights.redeemed')}
             value={fmtNumber(circulation.redeemed)}
             to={confirmed('redeem')}
-            note={redeemedShare === null ? undefined : `${redeemedShare}% of points earned`}
-            explanation="Points members spent. Proof the points are worth something to them."
+            note={
+              redeemedShare === null
+                ? undefined
+                : t('insights.insights.ofPointsEarned', { percent: redeemedShare })
+            }
+            explanation={t('insights.insights.redeemedExplanation')}
           />
           <Figure
             label={t('insights.insights.netChange')}
             value={`${circulation.net > 0 ? '+' : ''}${fmtNumber(circulation.net)}`}
             to={confirmed()}
-            explanation="How much members' unspent points grew. Always rising means points pile up unused."
+            explanation={t('insights.insights.netExplanation')}
           />
           <Figure
             label={t('insights.insights.reversed')}
             value={fmtNumber(circulation.reversed)}
             to={confirmed('reversal')}
-            note={reversalShare === null ? undefined : `${reversalShare}% of points earned`}
+            note={
+              reversalShare === null
+                ? undefined
+                : t('insights.insights.ofPointsEarned', { percent: reversalShare })
+            }
             tone={
               reversalShare !== null && reversalShare >= WATCH.reversalPercent
                 ? 'warning'
                 : undefined
             }
-            explanation="Points undone to correct a mistake. A high share points to issuing problems."
+            explanation={t('insights.insights.reversedExplanation')}
           />
         </Group>
 
         <Group
           icon={UsersThree}
           title={t('insights.insights.members')}
-          question="Are members active, or did they only sign up?"
+          question={t('insights.insights.membersQuestion')}
         >
           <Figure
             label={t('insights.insights.active')}
             value={fmtNumber(engagement.activeMembers)}
-            note={activeShare === null ? undefined : `${activeShare}% of everyone enrolled`}
-            explanation="Members who earned or redeemed at least once in this period."
+            note={
+              activeShare === null
+                ? undefined
+                : t('insights.insights.ofEveryoneEnrolled', { percent: activeShare })
+            }
+            explanation={t('insights.insights.activeExplanation')}
           />
           <Figure
             label={t('insights.insights.enrolled')}
             value={fmtNumber(engagement.enrolledMembers)}
             to={membersPath(slug)}
-            explanation="Everyone who ever joined, whatever the period. A wide gap to Active means sign-ups aren't using it."
+            explanation={t('insights.insights.enrolledExplanation')}
           />
         </Group>
 
         <Group
           icon={Ticket}
           title={t('insights.insights.vouchers')}
-          question="Are vouchers redeemed, or claimed and forgotten?"
+          question={t('insights.insights.vouchersQuestion')}
         >
           <Figure
             label={t('insights.insights.claimed')}
             value={fmtNumber(vouchers.claimed)}
-            explanation="Vouchers members took, with points or for free."
+            explanation={t('insights.insights.claimedExplanation')}
           />
           <Figure
             label={t('insights.insights.redeemed')}
             value={fmtNumber(vouchers.redeemed)}
-            note={percent(share(vouchers.redeemed, vouchers.claimed)) + ' of claimed'}
+            note={t('insights.insights.ofClaimed', {
+              share: percent(share(vouchers.redeemed, vouchers.claimed)),
+            })}
             tone="good"
-            explanation="Vouchers used at your shop. The only proof a voucher did its job."
+            explanation={t('insights.insights.voucherRedeemedExplanation')}
           />
           <Figure
             label={t('insights.insights.expiredUnused')}
             value={fmtNumber(vouchers.expiredUnused)}
-            note={percent(share(vouchers.expiredUnused, vouchers.claimed)) + ' of claimed'}
+            note={t('insights.insights.ofClaimed', {
+              share: percent(share(vouchers.expiredUnused, vouchers.claimed)),
+            })}
             tone={vouchers.expiredUnused > 0 ? 'warning' : undefined}
-            explanation="Claimed vouchers that ran out before use: lost value for members, wasted budget for you."
+            explanation={t('insights.insights.expiredExplanation')}
           />
         </Group>
       </div>
@@ -390,7 +408,10 @@ export default function InsightsPage() {
       from: period.from,
       to: period.to,
     }),
-    `${fullDay.format(Date.parse(period.from))} to ${fullDay.format(Date.parse(period.to) - 1)}`,
+    t('insights.insights.periodRange', {
+      from: fullDay().format(Date.parse(period.from)),
+      to: fullDay().format(Date.parse(period.to) - 1),
+    }),
   );
   // Core's summary answers whatever the program's state, with zeros when nothing happened. The
   // budget read answers 404 when there is no *active* program: none yet, a paused one, or one
@@ -407,8 +428,8 @@ export default function InsightsPage() {
         description={
           summary
             ? t('insights.insights.isYourLoyaltyProgramWorkingConfirmed2', {
-                value: fullDay.format(Date.parse(summary.from)),
-                value2: fullDay.format(Date.parse(summary.to) - 1),
+                value: fullDay().format(Date.parse(summary.from)),
+                value2: fullDay().format(Date.parse(summary.to) - 1),
               })
             : t('insights.insights.isYourLoyaltyProgramWorkingConfirmed')
         }

@@ -12,7 +12,7 @@ export function describeOffer(draft: RewardDraft): string {
   const parts: string[] = [];
   switch (draft.kind) {
     case 'PERCENT_OFF':
-      parts.push(`${draft.value || '…'}% off`);
+      parts.push(t('common.offer.percentOff', { value: draft.value || '…' }));
       if (draft.maxDiscountVnd)
         parts.push(
           t('rewards.describe.upToMaxdiscountvnd', {
@@ -21,7 +21,7 @@ export function describeOffer(draft: RewardDraft): string {
         );
       break;
     case 'AMOUNT_OFF':
-      parts.push(`${vnd(draft.value)} off`);
+      parts.push(t('common.offer.amountOff', { value: vnd(draft.value) }));
       break;
     case 'FREE_ITEM':
       parts.push(
@@ -49,7 +49,12 @@ export function describeOffer(draft: RewardDraft): string {
         );
       break;
     case 'FIXED_PRICE':
-      parts.push(`${draft.item || t('rewards.describe.specialOffer')} for ${vnd(draft.priceVnd)}`);
+      parts.push(
+        t('common.offer.itemFor', {
+          item: draft.item || t('rewards.describe.specialOffer'),
+          price: vnd(draft.priceVnd),
+        }),
+      );
       break;
     case 'CUSTOM':
       parts.push(draft.benefit || t('rewards.describe.customVoucher'));
@@ -127,7 +132,7 @@ export function describeValidity(draft: Pick<RewardDraft, 'expiry' | 'validForDa
 export function describeClaimDates(draft: Pick<RewardDraft, 'startsOn' | 'closesOn'>) {
   const opens = draft.startsOn ? fmtDate(`${draft.startsOn}T00:00:00`) : '';
   const closes = draft.closesOn ? endOf(draft.closesOn) : '';
-  if (opens && closes) return `${opens} to ${closes}`;
+  if (opens && closes) return t('rewards.describe.fromTo', { opens, closes });
   if (closes)
     return t('rewards.describe.untilCloses', {
       closes: closes,
@@ -174,13 +179,13 @@ export function describeSupply(reward: Pick<Reward, 'totalSupply' | 'claimedCoun
 
 /** "Free", or "500 points". */
 export const describePoints = (points: number) =>
-  points === 0
-    ? t('rewards.describe.free')
-    : `${fmtNumber(points)} point${points === 1 ? '' : 's'}`;
+  points === 0 ? t('rewards.describe.free') : countOf(points, 'point');
 
 /** The ticket stub's price: points for an exchange, otherwise how the member gets it for free. */
 export function ticketPrice(draft: Pick<RewardDraft, 'useCase' | 'pointsCost'>): string {
   if (draft.useCase === 'gift') return t('rewards.describe.gift');
   if (draft.useCase === 'giveaway') return t('rewards.describe.free');
-  return draft.pointsCost.trim() ? describePoints(Number(draft.pointsCost)) : '… points';
+  return draft.pointsCost.trim()
+    ? describePoints(Number(draft.pointsCost))
+    : t('rewards.describe.unknownPoints');
 }

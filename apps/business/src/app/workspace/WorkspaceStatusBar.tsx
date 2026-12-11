@@ -12,6 +12,7 @@ import { StatusBar } from '@/app/status/components/StatusBar';
 import { cn } from '@/utils/cn';
 import { useFocus } from './focus';
 import { t } from '@octap/shared/i18n';
+import { fmtNumber } from '@/utils/format';
 
 /** Rewards still publishing on-chain, so they can be followed from any page. */
 function PublishingNote() {
@@ -26,10 +27,7 @@ function PublishingNote() {
       className="flex shrink-0 items-center gap-1.5 hover:underline"
     >
       <span className="loading loading-spinner loading-xs" aria-hidden />
-      {t('workspace.workspaceStatusBar.publishingCountVoucher', {
-        count: count,
-      })}
-      {count === 1 ? '' : 's'}
+      {t('workspace.workspaceStatusBar.publishing', { count, n: fmtNumber(count) })}
     </Link>
   );
 }

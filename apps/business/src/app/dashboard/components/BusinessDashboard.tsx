@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import { formatDistanceToNow } from 'date-fns';
 import { Coins, Flag, Lightning, NotePencil, Ticket } from 'phosphor-react';
 import { Link } from 'react-router';
 import { Button } from '@octap/shared/components';
@@ -47,6 +46,7 @@ import { MemberInsights } from './MemberInsights';
 import { ActivityPart, FlowPart, NetCandlesPart } from './PointsActivity';
 import { Loader } from '@/components/shared/Loader';
 import { t } from '@octap/shared/i18n';
+import { fmtRelative } from '@octap/shared/i18n';
 
 /** The points left to issue, with how much of the budget is used. */
 function BudgetCard() {
@@ -393,8 +393,13 @@ export function BusinessDashboard() {
                       reward={reward}
                       detail={
                         reward.totalSupply == null
-                          ? `${fmtNumber(reward.claimedCount)} claimed, no limit`
-                          : `${fmtNumber(reward.claimedCount)} of ${fmtNumber(reward.totalSupply)} claimed`
+                          ? t('dashboard.businessDashboard.claimedNoLimit', {
+                              claimed: fmtNumber(reward.claimedCount),
+                            })
+                          : t('dashboard.businessDashboard.claimedOfTotalClaimed', {
+                              claimed: fmtNumber(reward.claimedCount),
+                              total: fmtNumber(reward.totalSupply),
+                            })
                       }
                       trailing={
                         reward.totalSupply != null && (
@@ -488,7 +493,9 @@ export function BusinessDashboard() {
                   <li key={reward.id}>
                     <RewardLine
                       reward={reward}
-                      detail={`Closes ${formatDistanceToNow(new Date(reward.expiresAt!), { addSuffix: true })}`}
+                      detail={t('dashboard.businessDashboard.closesIn', {
+                        when: fmtRelative(reward.expiresAt!),
+                      })}
                     />
                   </li>
                 ))}

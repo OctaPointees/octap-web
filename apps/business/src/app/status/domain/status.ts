@@ -91,9 +91,9 @@ export function systemState({
 /** How long ago, for the status bar. `now` is passed in so it can tick. */
 export function ago(time: number, now: number) {
   const minutes = Math.floor((now - time) / 60_000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
-  return `${Math.floor(minutes / 60)}h ago`;
+  if (minutes < 1) return t('status.ago.justNow');
+  if (minutes < 60) return t('status.ago.minutes', { n: minutes });
+  return t('status.ago.hours', { n: Math.floor(minutes / 60) });
 }
 
 /** Which Sui network this deployment is on. Core doesn't report it, so it is set per deployment. */

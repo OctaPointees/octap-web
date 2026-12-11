@@ -35,7 +35,9 @@
     "verified": "Verified.",
     "notVerifiedYetThisUpdatesBy": "Not verified yet. This updates by itself.",
     "itWasNotRecordedNothingChanged": "It was not recorded. Nothing changed for the member.",
-    "verifiedOnConfirmedat": "Verified on {{confirmedAt}}."
+    "verifiedOnConfirmedat": "Verified on {{confirmedAt}}.",
+    "member": "Member",
+    "orderRef": "order {{ref}}"
   },
   "trace": {
     "requestIdTransactionIdSerialDigest": "Request ID, transaction ID, serial, digest or order",
@@ -59,6 +61,7 @@
     "voucherGiven": "Voucher given",
     "voucherUsed": "Voucher used",
     "pointsRefunded": "Points refunded",
-    "traceKey": "Trace “{{key}}”"
+    "traceKey": "Trace “{{key}}”",
+    "reversed": "Reversed"
   }
 }

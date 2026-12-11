@@ -51,6 +51,7 @@ import {
   useProposeProgramChange,
 } from '../hooks/useProgramRequests';
 import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 type Organization = ConsoleOrganizationsOrganizationResponse;
 
@@ -81,9 +82,11 @@ function EarnExample({ bps, pointValueVnd }: { bps: number | null; pointValueVnd
   const points = pointsForPurchase(EXAMPLE_PURCHASE, bps, pointValueVnd);
   return (
     <>
-      A {fmtVnd(EXAMPLE_PURCHASE)} {t('settings.programSettings.purchaseEarns')} {fmtNumber(points)}{' '}
-      {t('settings.programSettings.pointsWorth')} {fmtVnd(points * pointValueVnd)}{' '}
-      {t('settings.programSettings.off')}
+      {t('settings.programSettings.earnExample', {
+        purchase: fmtVnd(EXAMPLE_PURCHASE),
+        points: fmtNumber(points),
+        worth: fmtVnd(points * pointValueVnd),
+      })}
     </>
   );
 }
@@ -137,8 +140,10 @@ function SalesLine({
   if (sales === null) return null;
   return (
     <>
-      ≈ {fmtVnd(sales)} {t('settings.programSettings.ofMemberPurchasesAtA')} {percentFromBps(bps)}{' '}
-      {t('settings.programSettings.earnRate')}
+      {t('settings.programSettings.salesLine', {
+        sales: fmtVnd(sales),
+        rate: percentFromBps(bps),
+      })}
     </>
   );
 }
@@ -363,33 +368,47 @@ function ChangeDialog({
         daysAt(currentBps) !== null && (
           <>
             {' '}
-            {t('settings.programSettings.withTheSameMemberPurchasesThe')} {fmtNumber(available!)}{' '}
-            {t('settings.programSettings.pointsStillAvailableLeftInThe')} {fmtNumber(daysAt(bps)!)}{' '}
-            {t('settings.programSettings.daysInsteadOf')} {fmtNumber(daysAt(currentBps)!)}.
+            {t('settings.programSettings.daysAtNewRate', {
+              available: fmtNumber(available!),
+              days: fmtNumber(daysAt(bps)!),
+              current: fmtNumber(daysAt(currentBps)!),
+            })}
           </>
         )}
     </>
   ) : kind === 'TOP_UP' ? (
     <>
       {suggestion
-        ? `Suggested: about a month of points at the last ${PACE_DAYS} days' pace (≈ ${fmtNumber(Math.round(pace!))} a day), added to what is left. `
+        ? `${t('settings.programSettings.suggestTopUp', {
+            days: PACE_DAYS,
+            perDay: fmtNumber(Math.round(pace!)),
+          })} `
         : ''}
-      {figures && `Up to ${fmtNumber(figures.headroom)} points fit under the cap. `}
+      {figures &&
+        `${t('settings.programSettings.upToFitUnderCap', { headroom: fmtNumber(figures.headroom) })} `}
       <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   ) : kind === 'RAISE_CAP' ? (
     <>
       {suggestion
-        ? `Suggested: what is funded (${fmtNumber(figures!.funded)}) plus ${SUGGESTED_CAP_MONTHS} months of points at the last ${PACE_DAYS} days' pace (≈ ${fmtNumber(Math.round(pace!))} a day), so you can top up on your own for about ${SUGGESTED_CAP_MONTHS} months. A System Admin reviews it against that pace. `
+        ? `${t('settings.programSettings.suggestCap', {
+            funded: fmtNumber(figures!.funded),
+            months: SUGGESTED_CAP_MONTHS,
+            days: PACE_DAYS,
+            perDay: fmtNumber(Math.round(pace!)),
+          })} `
         : pace && figures
-          ? `At the last ${PACE_DAYS} days' pace, the current cap already leaves about ${fmtNumber(monthsOfHeadroom(figures.headroom, pace))} months of top-ups, so a higher cap isn't needed yet. `
-          : `No points were earned in the last ${PACE_DAYS} days to suggest a figure from. `}
+          ? `${t('settings.programSettings.capEnough', {
+              days: PACE_DAYS,
+              months: fmtNumber(monthsOfHeadroom(figures.headroom, pace)),
+            })} `
+          : `${t('settings.programSettings.noPace', { days: PACE_DAYS })} `}
       <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   ) : (
     <>
       {figures &&
-        `At least ${fmtNumber(figures.funded)} points, what the program is funded with: points already funded stay, a lower cap only limits how far you can top up on your own. `}
+        `${t('settings.programSettings.lowerCapHint', { funded: fmtNumber(figures.funded) })} `}
       <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   );
@@ -520,12 +539,12 @@ function Terms({
         />
         <Term
           label={t('settings.programSettings.startingBudget')}
-          value={`${fmtNumber(program.initialBudget)} points`}
+          value={countOf(program.initialBudget, 'point')}
           hint={t('settings.programSettings.beforeAnyTopUpTheLive')}
         />
         <Term
           label={t('settings.programSettings.budgetCap')}
-          value={`${fmtNumber(program.budgetCap)} points`}
+          value={countOf(program.budgetCap, 'point')}
           hint={
             figures ? (
               <>
@@ -535,12 +554,14 @@ function Terms({
 
                       value:
                         headroomSales !== null
-                          ? ` (≈ ${fmtVnd(headroomSales)} of member purchases)`
+                          ? t('settings.programSettings.ofMemberPurchases', {
+                              sales: fmtVnd(headroomSales),
+                            })
                           : '',
                     })
                   : t('settings.programSettings.fullyFundedRaiseTheCapTo')}
                 {daysLeft !== null &&
-                  ` At the last ${PACE_DAYS} days' pace, members reach the cap in about ${fmtNumber(daysLeft)} days.`}
+                  ` ${t('settings.programSettings.reachCapIn', { days: PACE_DAYS, left: fmtNumber(daysLeft) })}`}
               </>
             ) : (
               t('settings.programSettings.theMostTheBudgetCanGrow')

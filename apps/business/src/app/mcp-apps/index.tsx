@@ -48,7 +48,7 @@ export default function McpAppsPage() {
   const columns = useMemo(
     () => [
       column.accessor('clientName', {
-        header: 'App',
+        header: t('mcp-apps.mcpApps.app'),
         size: 260,
         cell: ({ row }) => (
           <span className="block min-w-0">
@@ -66,7 +66,7 @@ export default function McpAppsPage() {
       }),
       column.accessor((c) => c.organization.name, {
         id: 'organization',
-        header: 'Organization',
+        header: t('mcp-apps.mcpApps.organization'),
         size: 220,
         cell: ({ row }) => (
           <span className="block min-w-0">
@@ -81,7 +81,7 @@ export default function McpAppsPage() {
       }),
       column.accessor(accessLabel, {
         id: 'access',
-        header: 'Access',
+        header: t('mcp-apps.mcpApps.access'),
         size: 180,
         cell: ({ row, getValue }) => {
           const AccessIcon = row.original.canMakeChanges ? PencilSimpleLine : Eye;
@@ -95,7 +95,7 @@ export default function McpAppsPage() {
       }),
       column.accessor((c) => Date.parse(c.expiresAt), {
         id: 'expires',
-        header: 'Expires',
+        header: t('mcp-apps.mcpApps.expires'),
         size: 140,
         cell: ({ row }) => <span className="text-sm">{fmtRelative(row.original.expiresAt)}</span>,
       }),

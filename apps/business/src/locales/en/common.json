@@ -47,6 +47,16 @@
     "item_one": "{{n}} item",
     "item_other": "{{n}} items",
     "boostedEarn_one": "{{n}} boosted earn",
-    "boostedEarn_other": "{{n}} boosted earns"
+    "boostedEarn_other": "{{n}} boosted earns",
+    "field_one": "{{n}} field",
+    "field_other": "{{n}} fields",
+    "notification_one": "{{n}} notification",
+    "notification_other": "{{n}} notifications"
+  },
+  "offer": {
+    "percentOff": "{{value}}% off",
+    "amountOff": "{{value}} off",
+    "free": "Free",
+    "itemFor": "{{item}} for {{price}}"
   }
 }

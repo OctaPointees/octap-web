@@ -6,7 +6,7 @@ import type { ProgramAnalyticsDay } from '@octap/internal-sdk';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
 import { ACTIVITY_DAYS, dayKey, lastDays, useDailyActivity } from '../hooks/useDailyActivity';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 /** Sixteen columns by four rows, oldest at the top left, today at the bottom right. */
 const COLUMNS = 16;
@@ -33,19 +33,21 @@ const MODES: { value: Mode; label: string }[] = [
 const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-field px-3 py-2 text-sm outline-none data-highlighted:bg-base-200';
 
-const dayLabel = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
+const dayLabel = () =>
+  dateFormat({
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
 /** The tooltip's heading, such as "12 Aug 2026". */
-const tooltipDate = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const tooltipDate = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 /**
  * Where the hovered or focused square is on screen. The tooltip is drawn over the whole page, so
@@ -201,7 +203,7 @@ export function ActivityHeatmap({
                   transform: `translate(${hovered.alignEnd ? 'calc(-100% + 0.75rem)' : '-0.75rem'}, ${below ? '0' : '-100%'})`,
                 }}
               >
-                <p className="mb-1.5 text-sm font-semibold">{tooltipDate.format(hovered.time)}</p>
+                <p className="mb-1.5 text-sm font-semibold">{tooltipDate().format(hovered.time)}</p>
                 <TooltipRow
                   label={t('transactions.activityHeatmap.earned')}
                   value={signed('+', hoveredDay?.earned ?? 0)}
@@ -228,7 +230,7 @@ export function ActivityHeatmap({
                   ? 'var(--color-error)'
                   : 'var(--color-success)';
             const summary = t('transactions.activityHeatmap.timeEarnedValueRedeemedValue2', {
-              time: dayLabel.format(time),
+              time: dayLabel().format(time),
               value: fmtNumber(day?.earned ?? 0),
               value2: fmtNumber(day?.redeemed ?? 0),
             });

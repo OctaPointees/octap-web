@@ -13,7 +13,9 @@
     "nothingNewSinceYouJoined": "Nothing new since you joined.",
     "youreAllCaughtUp": "You're all caught up.",
     "loading": "Loading…",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "itemsNeedAction_one": "{{n}} item needs action",
+    "itemsNeedAction_other": "{{n}} items need action"
   },
   "useNotificationLive": {
     "needsYourAction": "Needs your action"

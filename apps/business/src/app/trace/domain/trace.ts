@@ -396,7 +396,7 @@ export function recordState(trace: Trace): RecordState {
   if (status === 'CONFIRMED') return { evidence: 'confirmed' };
   if (status === 'PENDING') return { evidence: 'pending' };
   if (status === 'FAILED') return { evidence: 'failed' };
-  if (status === 'REVERSED') return { word: 'Reversed' };
+  if (status === 'REVERSED') return { word: t('trace.trace.reversed') };
   if (trace.voucherCopy) return { copy: trace.voucherCopy.status };
   return null;
 }

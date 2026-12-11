@@ -16,7 +16,11 @@
     "signOutThisApp": "Sign out this app?",
     "countInEveryOrganizationUntilYou": "{{count}}, in every organization, until you sign in again.",
     "signOutAppFrom": "Sign out {{app}} from {{name}}",
-    "signOutThisAppFrom": "Sign out this app from {{name}}"
+    "signOutThisAppFrom": "Sign out this app from {{name}}",
+    "app": "App",
+    "organization": "Organization",
+    "access": "Access",
+    "expires": "Expires"
   },
   "connections": {
     "owner": "Owner",

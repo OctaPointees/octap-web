@@ -14,7 +14,10 @@
     "noLargeExports2": "No large exports.",
     "askedFor": "Asked for",
     "keptUntil": "Kept until",
-    "downloadFilename": "Download {{filename}}"
+    "downloadFilename": "Download {{filename}}",
+    "file": "File",
+    "status": "Status",
+    "rows": "Rows"
   },
   "jobs": {
     "voucherClaims": "Voucher claims",

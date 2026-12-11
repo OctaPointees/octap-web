@@ -171,8 +171,8 @@ export function CreateCampaignDialog({
             value={kind}
             onValueChange={setKind}
             options={[
-              { value: 'group', label: 'Group vouchers' },
-              { value: 'boost', label: 'Boost points' },
+              { value: 'group', label: t('campaigns.campaignParts.groupVouchers') },
+              { value: 'boost', label: t('campaigns.campaignParts.boostPoints') },
             ]}
           />
           <p className="text-xs opacity-60">
@@ -250,7 +250,11 @@ export function CampaignSelect({
         {options.map((campaign) => (
           <option key={campaign.id} value={campaign.id}>
             {campaign.name}
-            {campaign.multiplierBps ? ` (${boostLabel(campaign.multiplierBps)} points)` : ''}
+            {campaign.multiplierBps
+              ? t('campaigns.campaignParts.boostSuffix', {
+                  boost: boostLabel(campaign.multiplierBps),
+                })
+              : ''}
           </option>
         ))}
       </select>

@@ -14,9 +14,7 @@ const consoleCredentials = (
     ? {
         credentials: 'same-origin',
         headers: {
-          Authorization: t('assistant.stream.bearerToken', {
-            token: token,
-          }),
+          Authorization: `Bearer ${token}`,
         },
       }
     : { credentials: 'include', headers: { 'X-OctaP-Console': '1' } };
@@ -78,7 +76,7 @@ export function assistantErrorMessage(cause: unknown): string {
   if (cause instanceof AssistantRequestError) {
     if (cause.status === 503) return t('assistant.stream.theAssistantIsNotAvailableRight');
     if (cause.status === 402)
-      return `Not in your plan: ${cause.message} See Plan & Billing to change your license.`;
+      return t('assistant.stream.notInYourPlan', { message: cause.message });
     if (cause.status === 403) return t('assistant.stream.youDontHaveAccessToThe');
     if (cause.status === 429 || cause.status === 400) return cause.message;
   }

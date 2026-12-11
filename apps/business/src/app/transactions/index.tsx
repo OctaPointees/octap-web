@@ -101,9 +101,13 @@ function describeFilters({
           type: TX_LABEL[type],
         })
       : t('transactions.transactions.allTypes'),
-    status ? `status ${TX_STATUS_LABEL[status]}` : 'all statuses',
+    status
+      ? t('transactions.transactions.statusIs', { status: TX_STATUS_LABEL[status] })
+      : t('transactions.transactions.allStatusesLower'),
     'day' in range
-      ? `on ${new Date(range.day).toISOString().slice(0, 10)} (UTC)`
+      ? t('transactions.transactions.onDayUtc', {
+          day: new Date(range.day).toISOString().slice(0, 10),
+        })
       : 'from' in range
         ? `${rangeSpanLabel(range)} (UTC)`
         : RANGE_PRESETS.find(({ value }) => value === range.preset)?.label.toLowerCase(),
@@ -196,7 +200,7 @@ export default function TransactionsPage() {
     () => [
       column.accessor((tx) => TX_LABEL[tx.transactionType] ?? tx.transactionType, {
         id: 'type',
-        header: 'Type',
+        header: t('transactions.transactions.type'),
         size: 160,
         cell: ({ row, getValue }) => (
           <span className="flex items-center gap-2">
@@ -212,7 +216,7 @@ export default function TransactionsPage() {
       }),
       column.accessor((tx) => names.get(tx.organizationEndUserId) ?? tx.organizationEndUserId, {
         id: 'member',
-        header: 'Member',
+        header: t('transactions.transactions.member2'),
         size: 260,
         cell: ({ row }) => {
           const name = names.get(row.original.organizationEndUserId);
@@ -227,7 +231,7 @@ export default function TransactionsPage() {
       }),
       column.accessor((tx) => tx.pointsAmount ?? tx.estimatedPoints ?? 0, {
         id: 'points',
-        header: 'Points',
+        header: t('transactions.transactions.points'),
         // Room for a boost line with its campaign's name.
         size: 200,
         cell: ({ row }) => {
@@ -261,7 +265,7 @@ export default function TransactionsPage() {
         },
       }),
       column.accessor('status', {
-        header: 'Status',
+        header: t('transactions.transactions.status'),
         size: 160,
         cell: ({ row, getValue }) => {
           const failure = failureReason(row.original);
@@ -279,13 +283,13 @@ export default function TransactionsPage() {
       }),
       column.accessor((tx) => Date.parse(tx.createdAt), {
         id: 'created',
-        header: 'Date',
+        header: t('transactions.transactions.date'),
         size: 180,
         cell: ({ row }) => <span className="text-sm">{fmtDateTime(row.original.createdAt)}</span>,
       }),
       column.display({
         id: 'ledger',
-        header: 'Verified',
+        header: t('transactions.transactions.verified'),
         size: 200,
         enableSorting: false,
         cell: ({ row }) => {
@@ -376,8 +380,8 @@ export default function TransactionsPage() {
               })
             }
             options={[
-              { value: 'live', label: 'Live' },
-              { value: 'sandbox', label: 'Sandbox' },
+              { value: 'live', label: t('transactions.transactions.live') },
+              { value: 'sandbox', label: t('transactions.transactions.sandbox') },
             ]}
           />
         </div>
@@ -440,7 +444,7 @@ export default function TransactionsPage() {
               </option>
             ))}
             {/* A day picked on the activity heatmap. */}
-            {pickedDay !== null && <option value="day">{rangeDayLabel.format(pickedDay)}</option>}
+            {pickedDay !== null && <option value="day">{rangeDayLabel().format(pickedDay)}</option>}
             {/* A span of days a link asked for, such as an Insights period. */}
             {'from' in filters.range && (
               <option value="span">{rangeSpanLabel(filters.range)}</option>

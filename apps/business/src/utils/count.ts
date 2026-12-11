@@ -26,7 +26,9 @@ export type CountNoun =
   | 'event'
   | 'transaction'
   | 'item'
-  | 'boostedEarn';
+  | 'boostedEarn'
+  | 'field'
+  | 'notification';
 
 export const countOf = (n: number, noun: CountNoun) =>
   t(`common.count.${noun}`, { count: n, n: fmt.number(n) });

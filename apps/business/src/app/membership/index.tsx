@@ -184,7 +184,7 @@ function MembershipForm({
         {!levelsIncluded && (
           <p role="note" className="alert alert-warning alert-soft text-sm">
             <Warning size={16} aria-hidden />
-            {PLAN_LACKS_LEVELS_NOTICE}
+            {PLAN_LACKS_LEVELS_NOTICE()}
           </p>
         )}
         {levelsIncluded && planLacksLevels(save.error) && (

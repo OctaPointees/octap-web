@@ -61,7 +61,9 @@ export const KINDS: Record<BenefitKind, { label: string; hint: string; icon: Ico
       return t('rewards.kinds.freeItem');
     },
 
-    hint: 'e.g. a free drink or a free upsize',
+    get hint() {
+      return t('rewards.kinds.eGAFreeDrink');
+    },
     icon: Coffee,
   },
   BUY_X_GET_Y: {
@@ -69,7 +71,9 @@ export const KINDS: Record<BenefitKind, { label: string; hint: string; icon: Ico
       return t('rewards.kinds.buyXGetY');
     },
 
-    hint: 'e.g. buy 1 get 1 free',
+    get hint() {
+      return t('rewards.kinds.eGBuy1Get1');
+    },
     icon: ShoppingBag,
   },
   FREE_SHIPPING: {

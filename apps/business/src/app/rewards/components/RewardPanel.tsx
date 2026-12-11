@@ -328,7 +328,7 @@ export function RewardPanel({
             <section aria-label={t('rewards.rewardPanel.summary')} className="flex flex-col gap-2">
               <VoucherTicket
                 voucher={{
-                  title: draft.title || 'Voucher title',
+                  title: draft.title || t('rewards.rewardPanel.voucherTitlePlaceholder'),
                   benefit: describeBenefit(draft),
                   validity: describeValidity(draft),
                   code: draft.code || undefined,
@@ -627,7 +627,7 @@ export function RewardPanel({
                 )}
                 <div className="grid gap-4 sm:grid-cols-2">
                   <DateField
-                    label={`${useCase.window} from`}
+                    label={t('rewards.rewardPanel.windowFrom', { window: useCase.window })}
                     optional
                     clearable
                     {...date('startsOn')}
@@ -672,7 +672,7 @@ export function RewardPanel({
                     <Input
                       label={t('rewards.rewardPanel.daysAfterTheyGetIt')}
                       inputMode="numeric"
-                      hint={`1 to ${fmtNumber(MAX_VALID_FOR_DAYS)}.`}
+                      hint={t('rewards.rewardPanel.oneTo', { max: fmtNumber(MAX_VALID_FOR_DAYS) })}
                       className="sm:max-w-xs"
                       {...input('validForDays')}
                     />
@@ -788,7 +788,11 @@ function pointsHint(
     offerVnd: offerVnd(draft),
   });
   const parts = [
-    worthVnd !== null && `${fmtNumber(points)} points = ${fmtVnd(worthVnd)} off`,
+    worthVnd !== null &&
+      t('rewards.rewardPanel.pointsWorthOff', {
+        points: fmtNumber(points),
+        worth: fmtVnd(worthVnd),
+      }),
     spendVnd !== null &&
       t('rewards.rewardPanel.aMemberSpendsSpendvndToEarn', {
         spendVnd: fmtVnd(spendVnd),

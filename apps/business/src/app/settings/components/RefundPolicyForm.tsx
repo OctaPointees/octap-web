@@ -83,7 +83,7 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
         busy={publish.isPending}
         savedAt={savedAt}
         submitLabel={t('settings.refundPolicyForm.reviewAndPublish')}
-        note="Applies to vouchers activated from now on. Live vouchers keep their terms."
+        note={t('settings.refundPolicyForm.appliesFromNowOn')}
         onCancel={() => {
           setDraft(toRefundDraft(base));
           setShowErrors(false);
@@ -107,9 +107,7 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
             {t('settings.refundPolicyForm.refundsArentMadeInTheConsole')}{' '}
             <code className="font-mono text-xs">{t('settings.refundPolicyForm.write')}</code>{' '}
             {t('settings.refundPolicyForm.apiKey')}
-            <code className="font-mono text-xs">
-              {t('settings.refundPolicyForm.postV1CreditsTransactionsIdReverse')}
-            </code>
+            <code className="font-mono text-xs">POST /v1/credits/transactions/:id/reverse</code>
             {t('settings.refundPolicyForm.andTheseRulesDecideWhatIt')}
           </span>
         </p>
@@ -153,9 +151,7 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
           )}
           <p className="text-sm opacity-70">
             {t('settings.refundPolicyForm.forABookingCancelledInTime')}
-            <code className="font-mono text-xs">
-              {t('settings.refundPolicyForm.postV1RewardsClaimsIdReissue')}
-            </code>
+            <code className="font-mono text-xs">POST /v1/rewards/claims/:id/reissue</code>
             {t('settings.refundPolicyForm.theCustomerGetsANewVoucher')}
           </p>
         </div>
@@ -166,8 +162,8 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
             value={draft.limited ? 'days' : 'none'}
             onValueChange={(value) => set({ limited: value === 'days' })}
             options={[
-              { value: 'none', label: 'No limit' },
-              { value: 'days', label: 'Limited' },
+              { value: 'none', label: t('settings.refundPolicyForm.noLimit') },
+              { value: 'days', label: t('settings.refundPolicyForm.limited') },
             ]}
           />
           {draft.limited && (

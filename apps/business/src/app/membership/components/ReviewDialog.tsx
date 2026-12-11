@@ -107,11 +107,9 @@ export function ReviewDialog({
         {held.map((level) => (
           <label key={level.id} className="flex flex-col gap-1 text-sm">
             <span className="font-medium">
-              {fmtNumber(level.customers)}{' '}
-              {level.customers === 1
-                ? t('membership.reviewDialog.memberHas')
-                : t('membership.reviewDialog.membersHave')}
-              {t('membership.reviewDialog.nameWhichYouRemovedWhichLevel', {
+              {t('membership.reviewDialog.heldLevelRemoved', {
+                count: level.customers,
+                n: fmtNumber(level.customers),
                 name: level.name,
               })}
             </span>

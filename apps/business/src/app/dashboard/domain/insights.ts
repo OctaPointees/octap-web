@@ -6,7 +6,7 @@ import { budgetAdvice } from './signals';
 import type { MemberRow } from '@/app/members/hooks/useMembers';
 import type { Reward } from '@/app/rewards/domain/draft';
 import { STAGES, stageOf, type Stage } from '@/app/rewards/domain/stage';
-import { t } from '@octap/shared/i18n';
+import { currentLanguage, dateFormat, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 
 const DAY_MS = 86_400_000;
@@ -226,6 +226,12 @@ export interface MemberStats {
   weeks: { from: string; to: string; count: number }[];
 }
 
+/** A day in a week's label: "Dec 1" in English, "1/12" in Vietnamese. */
+const weekDay = (date: Date) =>
+  currentLanguage() === 'vi'
+    ? dateFormat({ day: 'numeric', month: 'numeric' }).format(date)
+    : format(date, 'MMM d');
+
 export function emptyMemberStats(now = new Date()): MemberStats {
   return {
     counted: 0,
@@ -240,8 +246,8 @@ export function emptyMemberStats(now = new Date()): MemberStats {
     weeks: Array.from({ length: JOIN_WEEKS }, (_, index) => {
       const to = subDays(now, (JOIN_WEEKS - 1 - index) * 7);
       return {
-        from: format(subDays(to, 6), t('dashboard.insights.mmmD')),
-        to: format(to, t('dashboard.insights.mmmD')),
+        from: weekDay(subDays(to, 6)),
+        to: weekDay(to),
         count: 0,
       };
     }),

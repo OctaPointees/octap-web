@@ -39,6 +39,27 @@
     "reversalsAreReversedOfPointsEarned": "Reversals are {{reversed}}% of points earned. Check how points are being issued.",
     "expiredOfClaimedVouchersExpiredUnused": "{{expired}}% of claimed vouchers expired unused. Longer validity or reminders may help.",
     "onlyRedeemedOfPointsEarnedWere": "Only {{redeemed}}% of points earned were redeemed. Points are piling up rather than being used.",
-    "onlyActiveOfEnrolledMembersWere": "Only {{active}}% of enrolled members were active. Sign-ups aren't turning into use."
+    "onlyActiveOfEnrolledMembersWere": "Only {{active}}% of enrolled members were active. Sign-ups aren't turning into use.",
+    "pointsQuestion": "Are points being used, or only handed out?",
+    "earnedExplanation": "Points members received for purchases.",
+    "redeemedExplanation": "Points members spent. Proof the points are worth something to them.",
+    "netExplanation": "How much members' unspent points grew. Always rising means points pile up unused.",
+    "reversedExplanation": "Points undone to correct a mistake. A high share points to issuing problems.",
+    "membersQuestion": "Are members active, or did they only sign up?",
+    "activeExplanation": "Members who earned or redeemed at least once in this period.",
+    "enrolledExplanation": "Everyone who ever joined, whatever the period. A wide gap to Active means sign-ups aren't using it.",
+    "vouchersQuestion": "Are vouchers redeemed, or claimed and forgotten?",
+    "claimedExplanation": "Vouchers members took, with points or for free.",
+    "voucherRedeemedExplanation": "Vouchers used at your shop. The only proof a voucher did its job.",
+    "expiredExplanation": "Claimed vouchers that ran out before use: lost value for members, wasted budget for you.",
+    "ofPointsEarned": "{{percent}}% of points earned",
+    "ofEveryoneEnrolled": "{{percent}}% of everyone enrolled",
+    "ofClaimed": "{{share}} of claimed",
+    "custom": "Custom",
+    "presetDays7": "7 days",
+    "presetDays30": "30 days",
+    "presetDays90": "90 days",
+    "presetYear1": "1 year",
+    "periodRange": "{{from}} to {{to}}"
   }
 }

@@ -78,7 +78,7 @@ function TrafficChart({ source, scope }: { source: RequestLogSource; scope: Requ
       <SeriesChart
         data={data}
         series={[
-          { name: 'Succeeded', type: 'bar' },
+          { name: t('request-log.overview.succeeded'), type: 'bar' },
           { name: '4xx', type: 'bar' },
           { name: '5xx', type: 'bar' },
         ]}
@@ -116,7 +116,11 @@ function ErrorGroups({
         {t('request-log.overview.failedCallsByEndpointAndError')}
       </p>
       {errors.error ? (
-        <LogError error={errors.error} what="the errors" onRetry={() => void errors.refetch()} />
+        <LogError
+          error={errors.error}
+          what={t('request-log.logError.theErrors')}
+          onRetry={() => void errors.refetch()}
+        />
       ) : !errors.data ? (
         <Loader variant="loading2" size="md" block className="min-h-32" />
       ) : errors.data.length === 0 ? (
@@ -170,16 +174,16 @@ const right = (text: string, className?: string) => (
 function Busiest({ summary }: { summary: RequestLogSummaryBase }) {
   const shared = useMemo(
     () => ({
-      requests: { header: () => right('Calls'), size: 80 },
-      errorRate: { header: () => right('Errors'), size: 80 },
-      latency: { header: () => right('Latency'), size: 170 },
+      requests: { header: () => right(t('request-log.overview.calls')), size: 80 },
+      errorRate: { header: () => right(t('request-log.overview.errors')), size: 80 },
+      latency: { header: () => right(t('request-log.overview.latency')), size: 170 },
     }),
     [],
   );
   const routeColumns = useMemo(
     () => [
       routeColumn.accessor('route', {
-        header: 'Endpoint',
+        header: t('request-log.overview.endpoint'),
         size: 260,
         cell: ({ row }) => (
           <span className="font-mono text-xs">

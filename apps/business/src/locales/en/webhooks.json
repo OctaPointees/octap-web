@@ -38,7 +38,8 @@
     "thisIsTheOnlyTimeIt2": "This is the only time it is shown. The old secret also signs events until {{previousSecretExpiresAt}}.",
     "queuedAgain_one": "{{n}} delivery queued again.",
     "queuedAgain_other": "{{n}} deliveries queued again.",
-    "moreAreLeft": "More are left: OctaP queues up to {{limit}} at a time."
+    "moreAreLeft": "More are left: OctaP queues up to {{limit}} at a time.",
+    "chooseATimeInThePast": "Choose a time in the past."
   },
   "eventTypePicker": {
     "events": "Events",
@@ -181,7 +182,12 @@
     "nextTry": "Next try",
     "eventId": "Event ID",
     "noValueDeliveriesAmongTheLatest": "No {{value}} deliveries among the latest {{length}}.",
-    "attemptcountOfMaxAttemptsTries": ", {{attemptCount}} of {{MAX_ATTEMPTS}} tries"
+    "attemptcountOfMaxAttemptsTries": ", {{attemptCount}} of {{MAX_ATTEMPTS}} tries",
+    "status": "Status",
+    "attempts": "Attempts",
+    "attemptsOf": "{{n}} of {{max}}",
+    "created": "Created",
+    "about": "About"
   },
   "useWebhooks": {
     "couldNotAddTheEndpoint": "Could not add the endpoint",

@@ -366,7 +366,10 @@ export function DeveloperDashboard() {
                   length: fmtNumber(endpoints.data.length),
                 })}
                 {delivery?.retrying
-                  ? `, ${fmtNumber(delivery.retrying)} ${delivery.retrying === 1 ? 'delivery' : 'deliveries'} retrying`
+                  ? t('dashboard.developerDashboard.retrying', {
+                      count: delivery.retrying,
+                      n: fmtNumber(delivery.retrying),
+                    })
                   : ''}
               </p>
               {delivery?.failed.length ? (

@@ -1,5 +1,6 @@
 import type { SetupStage } from '../../settings/domain/program';
 import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * The trial step of the set-up checklist (O-6): how long the free trial has left, or null when the
@@ -17,7 +18,7 @@ export function trialStep(
         ? t('dashboard.setup.chooseAPlanToKeepIssuing')
         : t('dashboard.setup.askYourOwnerToChooseA'),
     };
-  const days = license.daysLeft === 1 ? '1 day' : `${license.daysLeft} days`;
+  const days = countOf(license.daysLeft, 'day');
   return {
     title: t('dashboard.setup.freeTrialDaysLeft', {
       days: days,

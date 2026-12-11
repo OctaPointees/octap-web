@@ -265,13 +265,19 @@ export function filterChips(
     chips.push({
       id: 'points',
       keys: ['points'],
-      label: `${fmtNumber(filters.points[0])} – ${fmtNumber(filters.points[1])} points`,
+      label: t('rewards.filters.pointsRange', {
+        from: fmtNumber(filters.points[0]),
+        to: fmtNumber(filters.points[1]),
+      }),
     });
   if (filters.claimed)
     chips.push({
       id: 'claimed',
       keys: ['claimed'],
-      label: `${fmtNumber(filters.claimed[0])} – ${fmtNumber(filters.claimed[1])} claimed`,
+      label: t('rewards.filters.claimedRange', {
+        from: fmtNumber(filters.claimed[0]),
+        to: fmtNumber(filters.claimed[1]),
+      }),
     });
   if (filters.closesFrom || filters.closesTo)
     chips.push({

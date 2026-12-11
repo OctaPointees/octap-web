@@ -47,12 +47,13 @@ const groupOf = (type: string) =>
   t('webhooks.eventTypePicker.other');
 
 /** The groups in order, each with its events; a type no group names falls under "Other". */
-const GROUPED = [...GROUPS.map((group) => group.label), 'Other']
-  .map((label) => ({
-    label,
-    events: SUBSCRIBABLE_EVENT_TYPES.filter(({ type }) => groupOf(type) === label),
-  }))
-  .filter((group) => group.events.length > 0);
+const grouped = () =>
+  [...GROUPS.map((group) => group.label), t('webhooks.eventTypePicker.other')]
+    .map((label) => ({
+      label,
+      events: SUBSCRIBABLE_EVENT_TYPES.filter(({ type }) => groupOf(type) === label),
+    }))
+    .filter((group) => group.events.length > 0);
 
 /**
  * Every event, or only some, grouped as the guide lists them. A test event always goes through, so
@@ -110,7 +111,7 @@ export function EventTypePicker({
             error ? 'border-error' : 'border-base-300',
           )}
         >
-          {GROUPED.map((group) => (
+          {grouped().map((group) => (
             <div key={group.label} className="flex flex-col gap-1">
               <span className="text-xs font-semibold opacity-70">{group.label}</span>
               {group.events.map(({ type, meaning }) => (

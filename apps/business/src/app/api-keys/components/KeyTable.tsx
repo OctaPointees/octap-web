@@ -58,7 +58,7 @@ export function KeyTable({
   const columns = useMemo(
     () => [
       column.accessor('name', {
-        header: 'Key',
+        header: t('api-keys.keyTable.key'),
         size: 340,
         cell: ({ row }) => (
           <span className="block min-w-0">
@@ -74,7 +74,7 @@ export function KeyTable({
       }),
       column.accessor(accessLabel, {
         id: 'access',
-        header: 'Access',
+        header: t('api-keys.keyTable.access'),
         size: 180,
         enableColumnFilter: true,
         cell: ({ row, getValue }) => {
@@ -112,7 +112,7 @@ export function KeyTable({
       }),
       column.accessor((key) => timeOf(key.createdAt), {
         id: 'created',
-        header: 'Created',
+        header: t('api-keys.keyTable.created'),
         size: 130,
         cell: ({ row }) => (
           <span className="text-sm">

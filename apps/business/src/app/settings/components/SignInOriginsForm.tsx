@@ -121,7 +121,10 @@ function SignInOriginsForm({ saved }: { saved: string[] }) {
       <FormField
         label={t('settings.signInOriginsForm.addASite')}
         error={error}
-        hint={`The address only, with no path. http:// works for localhost and 127.0.0.1. ${origins.length} of ${MAX_SIGN_IN_ORIGINS} sites used.`}
+        hint={t('settings.signInOriginsForm.hint', {
+          used: origins.length,
+          max: MAX_SIGN_IN_ORIGINS,
+        })}
       >
         <div className="flex gap-2">
           <TextInput

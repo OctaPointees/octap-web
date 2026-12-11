@@ -547,7 +547,7 @@ export function ReplayFailedDialog({
         {endpoint && <code className="font-mono text-sm break-all opacity-70">{endpoint.url}</code>}
         <FormField
           label={t('webhooks.endpointDialogs.failedSince')}
-          error={since && invalid ? 'Choose a time in the past.' : undefined}
+          error={since && invalid ? t('webhooks.endpointDialogs.chooseATimeInThePast') : undefined}
         >
           <input
             type="datetime-local"

@@ -43,6 +43,7 @@ import { Loader } from '@/components/shared/Loader';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { t } from '@octap/shared/i18n';
+import { fmtNumber } from '@/utils/format';
 
 type View = 'cards' | 'table';
 const viewKey = 'octap.business.rewardsView';
@@ -141,7 +142,7 @@ export default function RewardsPage() {
   const columns = useMemo(
     () => [
       column.accessor('title', {
-        header: 'Voucher',
+        header: t('rewards.rewards.voucher'),
         size: 300,
         cell: ({ row }) => {
           const reward = row.original;
@@ -161,12 +162,12 @@ export default function RewardsPage() {
       }),
       column.accessor((reward) => KINDS[fromReward(reward).kind].label, {
         id: 'type',
-        header: 'Type',
+        header: t('rewards.rewards.type'),
         size: 140,
       }),
       column.accessor((reward) => STAGES[stageOf(reward)].label, {
         id: 'stage',
-        header: 'Stage',
+        header: t('rewards.rewards.stage'),
         size: 160,
         cell: ({ row }) => {
           const stage = stageOf(row.original);
@@ -216,12 +217,12 @@ export default function RewardsPage() {
         },
       }),
       column.accessor('pointsCost', {
-        header: 'Points',
+        header: t('rewards.rewards.points'),
         size: 110,
         cell: ({ getValue }) => <span className="tabular-nums">{describePoints(getValue())}</span>,
       }),
       column.accessor('claimedCount', {
-        header: 'Claimed',
+        header: t('rewards.rewards.claimed'),
         size: 120,
         cell: ({ row }) => (
           <span className="tabular-nums">
@@ -229,7 +230,7 @@ export default function RewardsPage() {
             <span className="opacity-50">
               {row.original.totalSupply == null
                 ? t('rewards.rewards.ofUnlimited')
-                : ` of ${row.original.totalSupply}`}
+                : t('rewards.rewards.ofTotal', { total: fmtNumber(row.original.totalSupply) })}
             </span>
           </span>
         ),
@@ -340,8 +341,8 @@ export default function RewardsPage() {
           <div role="radiogroup" aria-label={t('rewards.rewards.display')} className="join">
             {(
               [
-                ['cards', 'Cards', SquaresFour],
-                ['table', 'Table', Rows],
+                ['cards', t('rewards.rewards.cards'), SquaresFour],
+                ['table', t('rewards.rewards.table'), Rows],
               ] as const
             ).map(([value, label, ViewIcon]) => (
               <button

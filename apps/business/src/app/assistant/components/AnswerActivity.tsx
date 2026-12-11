@@ -3,10 +3,10 @@ import { CaretRight, CheckCircle, XCircle } from 'phosphor-react';
 import { cn } from '@/utils/cn';
 import type { AssistantToolUse, AssistantTurn } from '../data/conversation';
 import { toolLabel } from '../domain/labels';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 
-const clock = new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium' });
-const fullTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium' });
+const clock = () => dateFormat({ timeStyle: 'medium' });
+const fullTime = () => dateFormat({ dateStyle: 'medium', timeStyle: 'medium' });
 
 /** Seconds, or minutes and seconds past a minute: "4s", "1m 12s". */
 function formatDuration(ms: number) {
@@ -134,13 +134,13 @@ interface LookupTimeProps {
 /** How long a lookup took, or has run so far, and when it started: "00m 24s (14:32:07)". */
 function LookupTime({ tool, now }: LookupTimeProps) {
   const duration = tool.durationMs ?? (now === undefined ? undefined : Math.max(0, now - tool.at));
-  const started = clock.format(tool.at);
+  const started = clock().format(tool.at);
 
   return (
     <time
       dateTime={new Date(tool.at).toISOString()}
       title={t('assistant.answerActivity.startedAt', {
-        at: fullTime.format(tool.at),
+        at: fullTime().format(tool.at),
       })}
       className="opacity-60"
     >

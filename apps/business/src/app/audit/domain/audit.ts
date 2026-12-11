@@ -4,7 +4,7 @@ import type {
   EvidencePeriodSummary,
 } from '@octap/internal-sdk';
 import type { MismatchedPart } from '@octap/verify';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 /** The page's two tabs, as `?tab=`. */
 export type AuditTab = 'history' | 'sealed';
@@ -69,8 +69,8 @@ export function historyParams(
 /** `YYYY-MM-DD` of an instant, in UTC: the day whose seal holds it. */
 export const utcDay = (iso: string) => new Date(iso).toISOString().slice(0, 10);
 
-const dayFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' });
-const timeFormat = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZone: 'UTC' });
+const dayFormat = () => dateFormat({ dateStyle: 'medium', timeZone: 'UTC' });
+const timeFormat = () => dateFormat({ timeStyle: 'short', timeZone: 'UTC' });
 
 /**
  * A sealed period in words. Core seals whole UTC days, so a day reads "5 Dec 2026"; a shorter period
@@ -79,9 +79,9 @@ const timeFormat = new Intl.DateTimeFormat('en-GB', { timeStyle: 'short', timeZo
 export function periodLabel(period: { periodStart: string; periodEnd: string }): string {
   const start = new Date(period.periodStart);
   const end = new Date(period.periodEnd);
-  const day = dayFormat.format(start);
+  const day = dayFormat().format(start);
   if (end.getTime() - start.getTime() >= DAY_MS) return day;
-  return `${day}, ${timeFormat.format(start)}–${timeFormat.format(end)} UTC`;
+  return `${day}, ${timeFormat().format(start)}–${timeFormat().format(end)} UTC`;
 }
 
 /** Whether `at` falls in the period: its start included, its end not, as Core builds it. */

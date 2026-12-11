@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import { ArrowDown, ArrowUp, Plus, Trash } from 'phosphor-react';
 import { Button } from '@octap/shared/components';
-import { fmtNumber } from '@/utils/format';
 import { cn } from '@/utils/cn';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { membersPath } from '@/app/organization/utils';
@@ -15,6 +14,7 @@ import {
   type MembershipSettings,
 } from '../domain/levels';
 import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /** The levels, lowest first: name, target (with a rule that counts), extra points, order, remove and add. */
 export function LevelsEditor({
@@ -119,17 +119,11 @@ export function LevelsEditor({
                       className="link min-w-24 text-right text-xs opacity-60 hover:opacity-100"
                       to={membersPath(slug, { level: level.id })}
                     >
-                      {fmtNumber(customers)}{' '}
-                      {customers === 1
-                        ? t('membership.levelsEditor.member')
-                        : t('membership.levelsEditor.members')}
+                      {countOf(customers, 'member')}
                     </Link>
                   ) : (
                     <span className="min-w-24 text-right text-xs opacity-60">
-                      {fmtNumber(customers)}{' '}
-                      {customers === 1
-                        ? t('membership.levelsEditor.member')
-                        : t('membership.levelsEditor.members')}
+                      {countOf(customers, 'member')}
                     </span>
                   )}
                   {!readOnly && (

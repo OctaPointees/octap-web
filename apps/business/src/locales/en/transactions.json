@@ -48,7 +48,15 @@
     "pending": "Pending",
     "confirmed": "Confirmed",
     "failed": "Failed",
-    "typeType": "Type {{type}}"
+    "typeType": "Type {{type}}",
+    "statusIs": "status {{status}}",
+    "allStatusesLower": "all statuses",
+    "onDayUtc": "on {{day}} (UTC)",
+    "member2": "Member",
+    "points": "Points",
+    "date": "Date",
+    "verified": "Verified",
+    "live": "Live"
   },
   "activityHeatmap": {
     "lastDaysDays": ", last {{DAYS}} days",

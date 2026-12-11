@@ -26,22 +26,22 @@ export function SealedRecords({
   const columns = useMemo(
     () => [
       column.accessor('periodStart', {
-        header: 'Day',
+        header: t('audit.sealedRecords.day'),
         size: 150,
         cell: ({ row }) => <span className="font-medium">{periodLabel(row.original)}</span>,
       }),
       column.accessor('ledgerCount', {
-        header: 'Transactions',
+        header: t('audit.sealedRecords.transactions'),
         size: 120,
         cell: ({ getValue }) => <span className="tabular-nums">{fmtNumber(getValue())}</span>,
       }),
       column.accessor('auditCount', {
-        header: 'Actions',
+        header: t('audit.sealedRecords.actions'),
         size: 110,
         cell: ({ getValue }) => <span className="tabular-nums">{fmtNumber(getValue())}</span>,
       }),
       column.accessor('status', {
-        header: 'Status',
+        header: t('audit.sealedRecords.status'),
         size: 170,
         cell: ({ row }) => <DayStatus day={row.original} />,
       }),
@@ -63,14 +63,10 @@ export function SealedRecords({
     <div className="flex flex-col gap-4">
       <p className="text-sm opacity-70">
         {t('audit.sealedRecords.eachDayClosesAtMidnightUtc')}
-        {sealedThrough && ` Sealed up to ${fmtDateTime(sealedThrough)}.`}{' '}
+        {sealedThrough &&
+          ` ${t('audit.sealedRecords.sealedUpTo', { at: fmtDateTime(sealedThrough) })}`}{' '}
         {t('audit.sealedRecords.yourAuditorChecksADownloadedDay')}{' '}
-        <code className="font-mono">
-          {t('audit.sealedRecords.verifyCommandFile', {
-            VERIFY_COMMAND: VERIFY_COMMAND,
-          })}
-        </code>
-        .{' '}
+        <code className="font-mono">{VERIFY_COMMAND} &lt;file&gt;</code>.{' '}
         <button type="button" className="link link-primary" onClick={onHowTo}>
           {t('audit.sealedRecords.howItWorks')}
         </button>

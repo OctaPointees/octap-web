@@ -14,10 +14,34 @@ const DAY_MS = 86_400_000;
 export const MAX_DAYS = 366;
 
 export const PERIOD_PRESETS = [
-  { value: '7d', label: '7 days', days: 7 },
-  { value: '30d', label: '30 days', days: 30 },
-  { value: '90d', label: '90 days', days: 90 },
-  { value: '365d', label: '1 year', days: 365 },
+  {
+    value: '7d',
+    get label() {
+      return t('insights.insights.presetDays7');
+    },
+    days: 7,
+  },
+  {
+    value: '30d',
+    get label() {
+      return t('insights.insights.presetDays30');
+    },
+    days: 30,
+  },
+  {
+    value: '90d',
+    get label() {
+      return t('insights.insights.presetDays90');
+    },
+    days: 90,
+  },
+  {
+    value: '365d',
+    get label() {
+      return t('insights.insights.presetYear1');
+    },
+    days: 365,
+  },
 ] as const;
 
 export type PeriodPreset = (typeof PERIOD_PRESETS)[number]['value'];

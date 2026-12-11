@@ -3,7 +3,7 @@ import { ArrowLeft, FileArrowUp, Stack } from 'phosphor-react';
 import { Link, useNavigate } from 'react-router';
 import { Button } from '@octap/shared/components';
 import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
-import { fmtDateTime, fmtNumber } from '@/utils/format';
+import { fmtDateTime } from '@/utils/format';
 import { batchProgress, batchTitle, describeProgress } from '../domain/batches';
 import { ImportDialog } from '../components/ImportDialog';
 import { useBatches } from '../hooks/useBatches';
@@ -12,6 +12,7 @@ import { Loader } from '@/components/shared/Loader';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /** Every import batch of the organization (OCT-304), newest first, with how far each one is live. */
 export default function ImportHistoryPage() {
@@ -93,12 +94,7 @@ export default function ImportHistoryPage() {
                     {creator}
                   </span>
                   <div className="flex flex-wrap items-center gap-3 text-sm">
-                    <span>
-                      {t('rewards.importHistory.totalVoucher', {
-                        total: fmtNumber(progress.total),
-                      })}
-                      {progress.total === 1 ? '' : 's'}
-                    </span>
+                    <span>{countOf(progress.total, 'voucher')}</span>
                     <progress
                       className="progress progress-success h-1.5 w-40 max-w-full"
                       value={progress.live}

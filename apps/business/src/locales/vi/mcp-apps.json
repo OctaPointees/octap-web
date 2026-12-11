@@ -1,0 +1,37 @@
+{
+  "mcpApps": {
+    "signedInSignedinat": "Đăng nhập {{signedInAt}}",
+    "asPersona": "với vai trò {{persona}}",
+    "signOut": "Đăng xuất",
+    "signOutAll": "Đăng xuất tất cả",
+    "connectAnMcpApp": "Kết nối ứng dụng MCP",
+    "connectedMcpApps": "Ứng dụng MCP đã kết nối",
+    "aiAppsSuchAsClaudeCode": "Các ứng dụng AI như Claude Code mà bạn đã đăng nhập vào MCP server của OctaP. Mỗi ứng dụng hành động thay bạn, trong một tổ chức, tối đa một giờ.",
+    "noAppsConnected": "Chưa có ứng dụng nào kết nối",
+    "mcpLetsAnAiAppRead": "MCP cho phép ứng dụng AI đọc dữ liệu tổ chức và, nếu bạn cho phép, thực hiện thay đổi, theo quyền của bạn. Kết nối Claude Code bằng lệnh này, rồi đăng nhập khi được hỏi:",
+    "noAppsConnected2": "Chưa có ứng dụng nào kết nối.",
+    "itsNextRequestFailsAndIt": "Yêu cầu tiếp theo của ứng dụng sẽ thất bại, và ứng dụng phải đăng nhập lại để tiếp tục. Các ứng dụng khác vẫn giữ đăng nhập.",
+    "signOutAllApps": "Đăng xuất tất cả ứng dụng?",
+    "unnamedApp": "Ứng dụng không tên",
+    "signOutThisApp": "Đăng xuất ứng dụng này?",
+    "countInEveryOrganizationUntilYou": "{{count}}, trong mọi tổ chức, cho đến khi bạn đăng nhập lại.",
+    "signOutAppFrom": "Đăng xuất {{app}} khỏi {{name}}",
+    "signOutThisAppFrom": "Đăng xuất ứng dụng này khỏi {{name}}"
+  },
+  "connections": {
+    "owner": "Chủ sở hữu",
+    "developer": "Nhà phát triển",
+    "canMakeChanges": "Được thay đổi",
+    "readOnly": "Chỉ đọc",
+    "theConnectedAppStopsWorkingOn": "Ứng dụng đã kết nối ngừng hoạt động ở yêu cầu tiếp theo",
+    "allCountConnectedAppsStopWorking": "Cả {{count}} ứng dụng đã kết nối ngừng hoạt động ở yêu cầu tiếp theo"
+  },
+  "useMcpConnections": {
+    "theApp": "Ứng dụng",
+    "couldNotSignTheAppOut": "Không đăng xuất được ứng dụng",
+    "signedOut1App": "Đã đăng xuất 1 ứng dụng",
+    "couldNotSignTheAppsOut": "Không đăng xuất được các ứng dụng",
+    "valueIsSignedOut": "Đã đăng xuất {{value}}",
+    "signedOutSignedoutApps": "Đã đăng xuất {{signedOut}} ứng dụng"
+  }
+}

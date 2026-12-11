@@ -21,9 +21,7 @@ export function HowToCheck({ open, onClose }: { open: boolean; onClose: () => vo
         <li>
           {t('audit.howToCheck.onAnyComputerWithNodeJs')}
           <pre className="mt-1 overflow-x-auto rounded-box bg-base-200 p-3 font-mono text-xs">
-            {t('audit.howToCheck.verifyCommandOctapRecordsJson', {
-              VERIFY_COMMAND: VERIFY_COMMAND,
-            })}
+            {VERIFY_COMMAND} octap-records-….json
           </pre>
         </li>
         <li>

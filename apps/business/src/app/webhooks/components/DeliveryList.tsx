@@ -150,7 +150,7 @@ function RelatedRow({
   ].filter((link): link is { to: string; label: string } => !!link);
   if (!links.length) return null;
   return row(
-    'About',
+    t('webhooks.deliveryList.about'),
     <span className="flex flex-wrap gap-x-3 gap-y-1">
       {links.map((link) => (
         <Link key={link.label} className="link" to={link.to}>
@@ -210,16 +210,22 @@ function DeliveryDetails({
         <div className="flex flex-col gap-4 text-sm">
           <dl>
             {row(
-              'Status',
+              t('webhooks.deliveryList.status'),
               <span className={cn('badge badge-soft badge-sm', state.tone)}>{state.label}</span>,
             )}
             {row(
-              'Endpoint',
+              t('webhooks.deliveryList.endpoint'),
               <code className="font-mono">
                 {endpoint?.url ?? t('webhooks.deliveryList.unknown')}
               </code>,
             )}
-            {row('Attempts', `${fmtNumber(delivery.attemptCount)} of ${MAX_ATTEMPTS}`)}
+            {row(
+              t('webhooks.deliveryList.attempts'),
+              t('webhooks.deliveryList.attemptsOf', {
+                n: fmtNumber(delivery.attemptCount),
+                max: MAX_ATTEMPTS,
+              }),
+            )}
             {row(t('webhooks.deliveryList.lastResult'), lastResult(delivery))}
             {delivery.status === 'PENDING' &&
               row(t('webhooks.deliveryList.nextTry'), fmtRelative(delivery.nextAttemptAt))}
@@ -228,7 +234,7 @@ function DeliveryDetails({
               t('webhooks.deliveryList.eventId'),
               <code className="font-mono text-xs">{delivery.eventId}</code>,
             )}
-            {row('Created', fmtDateTime(delivery.createdAt))}
+            {row(t('webhooks.deliveryList.created'), fmtDateTime(delivery.createdAt))}
           </dl>
           <Attempts delivery={delivery} />
           <div className="flex flex-col gap-1">

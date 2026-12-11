@@ -1,0 +1,40 @@
+{
+  "workspace": {
+    "searchPagesAndMembersOrTrace": "Tìm trang và thành viên, hoặc truy vết một key…",
+    "dashboard": "Tổng quan",
+    "assistant": "Assistant",
+    "insights": "Phân tích",
+    "vouchers": "Voucher",
+    "campaigns": "Chiến dịch",
+    "members": "Thành viên",
+    "membershipLevels": "Hạng thành viên",
+    "transactions": "Giao dịch",
+    "apiKeys": "API key",
+    "webhooks": "Webhook",
+    "requestLog": "Nhật ký request",
+    "team": "Nhóm",
+    "audit": "Kiểm toán",
+    "settings": "Cài đặt",
+    "planBilling": "Gói & Thanh toán",
+    "mcpApps": "Ứng dụng MCP",
+    "exports": "Xuất dữ liệu"
+  },
+  "workspaceStatusBar": {
+    "pointsBudgetOverThresholdUsed": "Ngân sách điểm đã dùng hơn {{threshold}}%",
+    "liveUpdatesPaused": "Đã tạm dừng cập nhật trực tiếp",
+    "liveUpdatesShowYourTeamsChanges": "Cập nhật trực tiếp hiển thị ngay thay đổi của nhóm bạn, như voucher được gửi, duyệt hay được nhận, mà không cần tải lại trang.",
+    "everythingYouSaveGoesThroughScreens": "Mọi thứ bạn lưu vẫn được ghi nhận. Màn hình sẽ làm mới khi bạn quay lại tab này hoặc tải lại trang, nên có thể chậm một chút cho đến lúc đó.",
+    "tryNow": "Thử ngay",
+    "tryingAgainNow": "Đang thử lại.",
+    "theConnectionToOctapDroppedOr": "Kết nối tới OctaP bị gián đoạn, hoặc OctaP không phản hồi. Điều này xảy ra khi mạng chập chờn hoặc lúc OctaP khởi động lại.",
+    "youHaveLiveUpdatesOpenIn": "Bạn đang mở cập nhật trực tiếp ở quá nhiều tab (tối đa 5 tab cùng lúc). Hãy đóng bớt những tab không cần.",
+    "yourSignInForLiveUpdates": "Phiên đăng nhập cho cập nhật trực tiếp đã kết thúc. Hãy tải lại trang hoặc đăng nhập lại.",
+    "octapDidntAllowLiveUpdatesFor": "OctaP không cho phép cập nhật trực tiếp cho tổ chức này. Có thể vai trò của bạn đã thay đổi.",
+    "tryingAgainInSecondsS": "Thử lại sau {{seconds}} giây."
+  },
+  "focus": {
+    "runProgram": "Vận hành chương trình",
+    "build": "Tích hợp",
+    "organization": "Tổ chức"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "statusBar": {
+    "latencyMs": "{{latency}} ms",
+    "lastCheckedCheckedat": "Kiểm tra lần cuối {{checkedAt}}",
+    "apiRoundtripmsMs": "API {{roundTripMs}} ms",
+    "verificationBlockchainmsMs": "Xác minh {{blockchainMs}} ms",
+    "updatedUpdatedat": "Cập nhật {{updatedAt}}",
+    "viewDetails": "Xem chi tiết",
+    "testnet": "Testnet",
+    "mainnet": "Mainnet",
+    "octapServices": "Dịch vụ OctaP",
+    "verification": "Xác minh",
+    "systemStatus": "Trạng thái hệ thống",
+    "testNetworkPointsAndVouchersHere": "Mạng thử nghiệm: điểm và voucher ở đây không có thật.",
+    "portalBuild": "Phiên bản cổng",
+    "working": "Hoạt động",
+    "notResponding": "Không phản hồi"
+  },
+  "status": {
+    "checkingStatus": "Đang kiểm tra trạng thái",
+    "askingOctapHowItIsDoing": "Đang hỏi OctaP tình trạng hoạt động.",
+    "allSystemsNormal": "Mọi hệ thống bình thường",
+    "allServicesAreResponding": "Mọi dịch vụ đều đang phản hồi.",
+    "verificationDelayed": "Xác minh bị chậm",
+    "newVouchersAndPointsMayTake": "Voucher và điểm mới có thể mất nhiều thời gian hơn để xác minh.",
+    "octapIsUnavailable": "OctaP không khả dụng",
+    "someActionsWontWorkUntilIts": "Một số thao tác sẽ không hoạt động cho đến khi OctaP hoạt động lại.",
+    "youreOffline": "Bạn đang ngoại tuyến",
+    "changesWontSaveUntilYouReconnect": "Thay đổi sẽ không được lưu cho đến khi bạn kết nối lại.",
+    "statusUnavailable": "Không xem được trạng thái",
+    "theStatusCheckDidntAnswerEverything": "Kiểm tra trạng thái không phản hồi. Mọi thứ khác có thể vẫn hoạt động."
+  }
+}

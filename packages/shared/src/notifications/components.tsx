@@ -110,11 +110,9 @@ const SEVERITY_TONES: Partial<Record<NotificationSeverity, string>> = {
   WARNING: 'border border-warning/30 bg-warning/10 text-warning',
 };
 
-// The cast: CATEGORIES lists every category once, so the map has them all.
-const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.value, c.label])) as Record<
-  NotificationCategory,
-  string
->;
+/** A category's name, read when shown so it follows the chosen language. */
+const categoryLabel = (category: NotificationCategory) =>
+  CATEGORIES.find((c) => c.value === category)?.label ?? category;
 
 /**
  * The page: the tabs and filters on the left, the list in a panel on the right. `sidebar` adds
@@ -379,7 +377,7 @@ function RowBadge({ notification: n }: { notification: Notification }) {
     <span
       className={cn('badge badge-soft badge-sm shrink-0 font-semibold', CATEGORY_BADGES[category])}
     >
-      {CATEGORY_LABELS[category]}
+      {categoryLabel(category)}
     </span>
   );
 }

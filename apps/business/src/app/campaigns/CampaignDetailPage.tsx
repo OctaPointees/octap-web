@@ -114,11 +114,9 @@ function CampaignResults({
       {figure(t('campaigns.campaignDetailPage.vouchersClaimed'), row.vouchersClaimed)}
       {figure(t('campaigns.campaignDetailPage.vouchersUsed'), row.vouchersRedeemed)}
       <p className="text-xs opacity-60 sm:col-span-4">
-        {t('campaigns.campaignDetailPage.confirmedActivity')}
         {partial
-          ? t('campaigns.campaignDetailPage.inTheLast12Months')
-          : t('campaigns.campaignDetailPage.sinceTheCampaignStarted')}
-        .
+          ? t('campaigns.campaignDetailPage.confirmedActivityLast12Months')
+          : t('campaigns.campaignDetailPage.confirmedActivitySinceStart')}{' '}
         {campaign.multiplierBps !== null &&
           t('campaigns.campaignDetailPage.boostedEarnsOpenOnTransactions')}
       </p>

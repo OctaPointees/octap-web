@@ -1,5 +1,5 @@
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 /** Readable names for Core's transaction types. */
 export const TX_LABEL: Record<LoyaltyTxType, string> = {
@@ -124,12 +124,13 @@ export function rangeBounds(range: TransactionRange, now = Date.now()) {
   return days === null ? {} : { from: new Date(now - days * DAY_MS).toISOString() };
 }
 
-export const rangeDayLabel = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
+export const rangeDayLabel = () =>
+  dateFormat({
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
 
 /** What Core filters the list by. An empty value means any. */
 export interface TransactionFilters {
@@ -179,16 +180,17 @@ const readDay = (value: string | undefined) =>
 
 const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-const spanDay = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const spanDay = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 /** How a span reads in the Range select and to the assistant: "1 Nov 2026 – 30 Nov 2026". */
 export const rangeSpanLabel = (range: { from: number; to: number }) =>
-  `${spanDay.format(range.from)} – ${spanDay.format(range.to)}`;
+  `${spanDay().format(range.from)} – ${spanDay().format(range.to)}`;
 
 /**
  * The filters a link asks for. Values are Core's, in any case (`?status=failed`); one the page

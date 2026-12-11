@@ -29,7 +29,8 @@
     "pendingReview_one": "{{count}} pending review.",
     "pendingReview_other": "{{count}} pending review.",
     "openName": "Open {{name}}",
-    "representativeRepresentative": "Representative: {{representative}}"
+    "representativeRepresentative": "Representative: {{representative}}",
+    "company": "Company"
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",
@@ -116,8 +117,6 @@
     "individualHouseholdBusiness": "Individual / Household business",
     "cccdCanBeAddedOrUpdated": "CCCD can be added or updated; verification comes later.",
     "companyRegisteredLegalEntity": "Company (registered legal entity)",
-    "name": "name",
-    "slug": "slug",
     "organizationType": "Organization type",
     "slug2": "Slug",
     "legalName": "Legal name",
@@ -127,7 +126,12 @@
     "step2CompleteTheRegistrationForm": "Step 2: Complete the registration form",
     "step3ReviewYourInformation": "Step 3: Review your information",
     "organizationRequestSubmittedForApproval": "Organization request submitted for approval",
-    "valueNotVerified": "••••••••{{value}} (not verified)"
+    "valueNotVerified": "••••••••{{value}} (not verified)",
+    "audienceIndividualOwners": "Individual business owners",
+    "audienceHouseholds": "Household businesses",
+    "audienceStartups": "Startups without a legal entity",
+    "audienceStudents": "Students and developers researching OctaP",
+    "audienceCompanies": "Companies with a business registration certificate"
   },
   "useOrganizationAction": {
     "thatDidNotWork": "That did not work"

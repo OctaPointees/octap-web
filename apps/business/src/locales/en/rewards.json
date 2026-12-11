@@ -1,6 +1,5 @@
 {
   "importHistory": {
-    "totalVoucher": "{{total}} voucher",
     "vouchers": "Vouchers",
     "importCsv": "Import CSV",
     "showArchived": "Show archived",
@@ -75,7 +74,9 @@
     "waitingWithdrawn_other": "Its {{n}} vouchers waiting for approval are withdrawn.",
     "liveStaysLive_one": "Its {{n}} live voucher stays live: use Pause all to stop claims.",
     "liveStaysLive_other": "Its {{n}} live vouchers stay live: use Pause all to stop claims.",
-    "activateToactivate": "Activate {{toActivate}}"
+    "activateToactivate": "Activate {{toActivate}}",
+    "submitBatchForApproval": "Submit batch for approval ({{n}})",
+    "activateAllN": "Activate all ({{n}})"
   },
   "rejectionNotice": {
     "onReviewedat": "on {{reviewedAt}}",
@@ -257,7 +258,11 @@
     "theOfferReturnsValueReturnrateOf": "the offer returns {{value}} {{returnRate}} of that",
     "canaffordpointscostOfMembersMembersHaveE": "{{canAffordPointsCost}} of {{members}} members have enough points now",
     "pastVouchersRedeemrateOfThoseTaken": "Past vouchers: {{redeemRate}} of those taken were used (last {{days}} days)",
-    "theMostItCanCostValue": "The most it can cost: {{value}}"
+    "theMostItCanCostValue": "The most it can cost: {{value}}",
+    "voucherTitlePlaceholder": "Voucher title",
+    "windowFrom": "{{window}} from",
+    "oneTo": "1 to {{max}}.",
+    "pointsWorthOff": "{{points}} points = {{worth}} off"
   },
   "giveDialog": {
     "noMemberMatchesQuery": "No member matches “{{query}}”.",
@@ -302,7 +307,10 @@
     "copiesAppearHereAsMembersClaim": "Copies appear here as members claim it, or as you give it to them.",
     "gotIt": "Got it",
     "useBy": "Use by",
-    "evidenceForSerialcode": "Evidence for {{serialCode}}"
+    "evidenceForSerialcode": "Evidence for {{serialCode}}",
+    "serial": "Serial",
+    "member": "Member",
+    "verified": "Verified"
   },
   "voucherOverview": {
     "stockAndLimits": "Stock and limits",
@@ -417,7 +425,9 @@
     "overview": "Overview",
     "copies": "Copies",
     "performance": "Performance",
-    "history": "History"
+    "history": "History",
+    "activatedTermsLocked": "Activated: its terms were locked",
+    "created": "Created"
   },
   "rewards": {
     "byName": "by {{name}}",
@@ -441,7 +451,15 @@
     "lengthImportsHaveWaitingdraftsDraftsWait": "{{length}} imports have {{waitingDrafts}} drafts waiting to go live.",
     "noneOfYourValueVouchersMatch": "None of your {{value}} vouchers match. Change or clear the filters.",
     "batchHasDraftsWaiting_one": "“{{value}}” has {{count}} draft waiting to go live.",
-    "batchHasDraftsWaiting_other": "“{{value}}” has {{count}} drafts waiting to go live."
+    "batchHasDraftsWaiting_other": "“{{value}}” has {{count}} drafts waiting to go live.",
+    "voucher": "Voucher",
+    "type": "Type",
+    "stage": "Stage",
+    "points": "Points",
+    "claimed": "Claimed",
+    "cards": "Cards",
+    "table": "Table",
+    "ofTotal": " of {{total}}"
   },
   "copies": {
     "pendingSignature": "Pending signature",
@@ -551,7 +569,9 @@
     "freeValue": "Free {{value}}",
     "freeValueValue2": "Free {{value}}{{value2}}",
     "untilCloses": "Until {{closes}}",
-    "claimsValueValue2": "Claims {{value}}{{value2}}"
+    "claimsValueValue2": "Claims {{value}}{{value2}}",
+    "fromTo": "{{opens}} to {{closes}}",
+    "unknownPoints": "… points"
   },
   "filters": {
     "draft": "Draft",
@@ -565,7 +585,9 @@
     "aCampaign": "A campaign",
     "closesFromClosesfrom": "Closes from {{closesFrom}}",
     "closesByValue": "Closes by {{value}}",
-    "closesClosesfromClosesto": "Closes {{closesFrom}} – {{closesTo}}"
+    "closesClosesfromClosesto": "Closes {{closesFrom}} – {{closesTo}}",
+    "pointsRange": "{{from}} – {{to}} points",
+    "claimedRange": "{{from}} – {{to}} claimed"
   },
   "give": {
     "pausedResumeItToGiveIt": "Paused. Resume it to give it.",
@@ -604,7 +626,9 @@
     "eG20OffUpTo": "e.g. 20% off, up to {{value}}",
     "eGValueOffAnOrder": "e.g. {{value}} off an order",
     "eGFreeDeliveryUpTo": "e.g. free delivery up to {{value}}",
-    "eGAComboForValue": "e.g. a combo for {{value}}"
+    "eGAComboForValue": "e.g. a combo for {{value}}",
+    "eGAFreeDrink": "e.g. a free drink or a free upsize",
+    "eGBuy1Get1": "e.g. buy 1 get 1 free"
   },
   "useCase": {
     "exchangeForPoints": "Exchange for points",

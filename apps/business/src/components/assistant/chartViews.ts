@@ -58,7 +58,7 @@ export function tableOf(
 ): { columns: string[]; rows: (string | number)[][] } {
   if (chart.kind === 'single')
     return {
-      columns: ['', 'Value'],
+      columns: ['', t('components.chartViews.value')],
       rows: chart.data.map(({ label, value }) => [label, value]),
     };
   const { series, data } = drawnSeries(chart, 'table', hidden);

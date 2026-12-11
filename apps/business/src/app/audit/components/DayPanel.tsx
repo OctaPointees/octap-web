@@ -171,11 +171,7 @@ export function DayPanel({
                 )}
                 <p className="text-sm opacity-70">
                   {t('audit.dayPanel.theyCheckItWith')}{' '}
-                  <code className="font-mono text-xs">
-                    {t('audit.dayPanel.verifyCommandFile', {
-                      VERIFY_COMMAND: VERIFY_COMMAND,
-                    })}
-                  </code>
+                  <code className="font-mono text-xs">{VERIFY_COMMAND} &lt;file&gt;</code>
                   {t('audit.dayPanel.withoutAnOctapAccount')}{' '}
                   <button type="button" className="link link-primary" onClick={onHowTo}>
                     {t('audit.dayPanel.howToCheckIt')}

@@ -16,8 +16,7 @@
   },
   "codeBlock": {
     "code": "code",
-    "text": "text",
-    "italicOpacity60": "italic opacity-60"
+    "text": "text"
   },
   "followUpsBlock": {
     "questionsToAskNext": "Questions to ask next"
@@ -99,9 +98,13 @@
     "compareWithThePeriodBefore": "Compare with the period before",
     "showNameByWeek": "Show {{name}} by week",
     "showNameByMonth": "Show {{name}} by month",
-    "compareNameWithThePeriodBefore": "Compare {{name}} with the period before"
+    "compareNameWithThePeriodBefore": "Compare {{name}} with the period before",
+    "value": "Value"
   },
   "controls": {
     "copyValue": "Copy {{value}}"
+  },
+  "loader": {
+    "loading": "Loading"
   }
 }

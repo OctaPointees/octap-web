@@ -145,10 +145,10 @@ export function OrganizationSetup() {
                       title={t('organization.organizationSetup.individualHouseholdBusiness')}
                       subtitle={t('organization.organizationSetup.cccdCanBeAddedOrUpdated')}
                       audience={[
-                        'Individual business owners',
-                        'Household businesses',
-                        'Startups without a legal entity',
-                        'Students and developers researching OctaP',
+                        t('organization.organizationSetup.audienceIndividualOwners'),
+                        t('organization.organizationSetup.audienceHouseholds'),
+                        t('organization.organizationSetup.audienceStartups'),
+                        t('organization.organizationSetup.audienceStudents'),
                       ]}
                     />
                     <TypeCard
@@ -156,7 +156,7 @@ export function OrganizationSetup() {
                       onSelect={() => select('COMPANY')}
                       title={t('organization.organizationSetup.companyRegisteredLegalEntity')}
                       subtitle={t('organization.organizationSetup.businessRegistrationTaxNumber')}
-                      audience={['Companies with a business registration certificate']}
+                      audience={[t('organization.organizationSetup.audienceCompanies')]}
                     />
                   </div>
                   <Actions>
@@ -180,7 +180,7 @@ export function OrganizationSetup() {
                       {t('organization.organizationSetup.organizationName')}
                       <input
                         className={input}
-                        name={t('organization.organizationSetup.name')}
+                        name="name"
                         required
                         minLength={2}
                         maxLength={160}
@@ -196,7 +196,7 @@ export function OrganizationSetup() {
                           hint.tone === 'error' && 'input-error',
                           hint.tone === 'ok' && 'input-success',
                         )}
-                        name={t('organization.organizationSetup.slug')}
+                        name="slug"
                         required
                         maxLength={SLUG_MAX_LENGTH + 10}
                         autoComplete="off"

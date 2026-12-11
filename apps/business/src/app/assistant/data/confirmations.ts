@@ -13,9 +13,7 @@ const consoleCredentials = (
     ? {
         credentials: 'same-origin',
         headers: {
-          Authorization: t('assistant.confirmations.bearerToken', {
-            token: token,
-          }),
+          Authorization: `Bearer ${token}`,
         },
       }
     : { credentials: 'include', headers: { 'X-OctaP-Console': '1' } };

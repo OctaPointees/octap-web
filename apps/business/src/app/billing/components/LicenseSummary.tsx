@@ -16,6 +16,7 @@ import {
   type Meter,
 } from '../domain/license';
 import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 export function LicenseStateBadge({ state }: { state: LicenseStateOrNone }) {
   return (
@@ -51,7 +52,9 @@ export function LicenseCard({
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className="text-2xl font-bold tracking-tight">{license.planName}</span>
         {monthlyPriceVnd !== undefined && (
-          <span className="text-sm tabular-nums opacity-70">{fmtVnd(monthlyPriceVnd)} / month</span>
+          <span className="text-sm tabular-nums opacity-70">
+            {fmtVnd(monthlyPriceVnd)} {t('billing.checkout.perMonth')}
+          </span>
         )}
       </div>
 
@@ -70,7 +73,7 @@ export function LicenseCard({
             {license.state === 'ACTIVE'
               ? days <= 0
                 ? t('billing.licenseSummary.endsToday')
-                : `${days} day${days === 1 ? '' : 's'}`
+                : countOf(days, 'day')
               : license.state === 'GRACE'
                 ? fmtDate(license.graceEndsAt)
                 : t('billing.licenseSummary.sinceGraceendsat', {
@@ -161,8 +164,11 @@ function UsageGauge({ meter, order }: { meter: Meter; order: number }) {
         aria-valuenow={used}
         aria-valuetext={
           allowed === null
-            ? `${fmtNumber(used)}, unlimited`
-            : `${fmtNumber(used)} of ${fmtNumber(allowed)}`
+            ? t('billing.licenseSummary.usedUnlimited', { used: fmtNumber(used) })
+            : t('billing.licenseSummary.usedOf', {
+                used: fmtNumber(used),
+                allowed: fmtNumber(allowed),
+              })
         }
         className="relative w-full max-w-40"
       >
@@ -229,7 +235,7 @@ function UsageGauge({ meter, order }: { meter: Meter; order: number }) {
       <span className="mt-1 text-sm font-medium">{label}</span>
       <span className="text-xs tabular-nums opacity-60">
         {allowed === null
-          ? `${fmtNumber(used)} · Unlimited`
+          ? t('billing.licenseSummary.usedUnlimitedShort', { used: fmtNumber(used) })
           : `${fmtNumber(used)} / ${fmtNumber(allowed)}`}
       </span>
     </div>

@@ -1,0 +1,21 @@
+{
+  "notificationsPage": {
+    "markAllAsRead": "Đánh dấu tất cả là đã đọc",
+    "nothingIsWaitingForYou": "Không có việc nào đang chờ bạn.",
+    "beforeYouJoined": "Trước khi bạn tham gia",
+    "noEarlierNotificationsMatchTheseFilters": "Không có thông báo cũ hơn khớp với bộ lọc.",
+    "showEarlierNotifications": "Xem thông báo cũ hơn",
+    "notifications": "Thông báo",
+    "whatHappenedInThisOrganizationAnd": "Những gì đã diễn ra trong tổ chức này, và những gì vẫn đang chờ người xử lý.",
+    "nothingNeedsAction": "Không có việc cần xử lý",
+    "oldestFirstEachLeavesOnceResolved": "Cũ nhất trước · mỗi mục tự biến mất khi đã xử lý",
+    "noNotificationsMatchTheseFilters": "Không có thông báo khớp với bộ lọc.",
+    "nothingNewSinceYouJoined": "Chưa có gì mới kể từ khi bạn tham gia.",
+    "youreAllCaughtUp": "Bạn đã xem hết thông báo.",
+    "loading": "Đang tải…",
+    "loadMore": "Tải thêm"
+  },
+  "useNotificationLive": {
+    "needsYourAction": "Cần bạn xử lý"
+  }
+}

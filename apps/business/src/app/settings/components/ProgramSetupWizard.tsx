@@ -308,9 +308,9 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                   options={[
                     ...POINT_EXPIRY_MONTH_CHOICES.map((months) => ({
                       value: String(months),
-                      label: `${months} months`,
+                      label: t('settings.programSetupWizard.monthsN', { n: months }),
                     })),
-                    { value: NEVER, label: 'Never expire' },
+                    { value: NEVER, label: t('settings.programSetupWizard.neverExpire') },
                   ]}
                   value={draft.expiry.trim()}
                   onPick={(expiry) => set({ expiry })}
@@ -458,7 +458,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
             items={[
               ...problems,
               ...(flagsHere.some((flag) => !draft.reasons[flag.code]?.trim())
-                ? ['Add a reason for each flag.']
+                ? [t('settings.programSetupWizard.addAReasonForEachFlag')]
                 : []),
             ]}
           />

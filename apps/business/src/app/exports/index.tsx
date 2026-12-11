@@ -17,7 +17,7 @@ import {
   type ExportJob,
 } from './domain/jobs';
 import { useDownloadExportJob, useExportJobs } from './hooks/useExportJobs';
-import { t } from '@octap/shared/i18n';
+import { fmt, t } from '@octap/shared/i18n';
 
 const column = createColumnHelper<ExportJob>();
 
@@ -35,7 +35,7 @@ export default function ExportsPage() {
     () => [
       column.accessor((job) => DATASET_LABELS[job.dataset] ?? job.dataset, {
         id: 'file',
-        header: 'File',
+        header: t('exports.exports.file'),
         size: 260,
         cell: ({ row, getValue }) => (
           <span className="block min-w-0">
@@ -48,7 +48,7 @@ export default function ExportsPage() {
       }),
       column.accessor((job) => statusOf(job, now), {
         id: 'status',
-        header: 'Status',
+        header: t('exports.exports.status'),
         size: 200,
         cell: ({ row, getValue }) => {
           const status = getValue();
@@ -70,11 +70,11 @@ export default function ExportsPage() {
         },
       }),
       column.accessor('rows', {
-        header: 'Rows',
+        header: t('exports.exports.rows'),
         size: 130,
         cell: ({ row, getValue }) => (
           <span className="block text-sm">
-            {getValue().toLocaleString('en-US')}
+            {fmt.number(getValue())}
             {row.original.sizeBytes !== null && (
               <span className="block text-xs opacity-60">
                 {formatBytes(row.original.sizeBytes)}

@@ -165,8 +165,8 @@ export default function BatchDetailPage() {
                 }}
               >
                 {submits
-                  ? `Submit batch for approval (${counts.drafts})`
-                  : `Activate all (${toActivate})`}
+                  ? t('rewards.batchDetail.submitBatchForApproval', { n: counts.drafts })
+                  : t('rewards.batchDetail.activateAllN', { n: toActivate })}
               </Button>
             )}
           </>

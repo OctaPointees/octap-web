@@ -1,6 +1,5 @@
 {
   "reviewDialog": {
-    "nameWhichYouRemovedWhichLevel": "{{name}}, which you removed. Which level do they get?",
     "cancel": "Cancel",
     "choose": "Choose",
     "noLevel": "No level",
@@ -13,15 +12,15 @@
     "turnOff": "Turn off",
     "saveAndTurnOn": "Save and turn on",
     "save": "Save",
-    "memberHas": "member has",
-    "membersHave": "members have",
     "turnLevelsOff": "Turn levels off?",
     "membersStopSeeingLevelsAndNothing": "Members stop seeing levels and nothing moves. Turn them on again and everyone gets the same level back.",
     "reviewYourLevels": "Review your levels",
     "checkHowManyMembersEachLevel": "Check how many members each level would have. Nothing changes until you save.",
     "useYourOwnCode": "Use your own code?",
     "octapStopsMovingMembersYourServer": "OctaP stops moving members. Your server sends each level, and you can no longer change one here.",
-    "newLevelForMembersWithName": "New level for members with {{name}}"
+    "newLevelForMembersWithName": "New level for members with {{name}}",
+    "heldLevelRemoved_one": "{{n}} member has {{name}}, which you removed. Which level do they get?",
+    "heldLevelRemoved_other": "{{n}} members have {{name}}, which you removed. Which level do they get?"
   },
   "levelsEditor": {
     "noLevelsYet": "No levels yet.",
@@ -31,8 +30,6 @@
     "levelName": "Level name",
     "target": "Target",
     "extraPointsOnEveryPurchaseOf": "Extra points on every purchase of a member at this level. Leave empty for none.",
-    "member": "member",
-    "members": "members",
     "nameOfLevelValue": "Name of level {{value}}",
     "targetOfLabel": "Target of {{label}}",
     "extraPointsOfLabel": "Extra points of {{label}}",
@@ -103,7 +100,11 @@
     "morePurchasesFor_one": "{{left}} more purchase for {{name}}",
     "morePurchasesFor_other": "{{left}} more purchases for {{name}}",
     "morePointsFor_one": "{{left}} more point for {{name}}",
-    "morePointsFor_other": "{{left}} more points for {{name}}"
+    "morePointsFor_other": "{{left}} more points for {{name}}",
+    "amountSpent": "{{n}} ₫ spent",
+    "amountPointsEarned_one": "{{n}} point earned",
+    "amountPointsEarned_other": "{{n}} points earned",
+    "xPoints": "{{x}}x points"
   },
   "useMembership": {
     "couldNotSaveTheLevels": "Could not save the levels",

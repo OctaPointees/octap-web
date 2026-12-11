@@ -1,4 +1,4 @@
-import { t } from '@octap/shared/i18n';
+import { dateFormat, fmt, t } from '@octap/shared/i18n';
 /**
  * Background exports (OCT-403): a file over Core's streaming limit, written in the background and kept
  * for a day (Core's OCT-402). Pure helpers for the Exports page and the export buttons.
@@ -100,14 +100,15 @@ export const STATUS_TONES: Record<ExportJobStatus, string> = {
   EXPIRED: 'badge-ghost',
 };
 
-const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const DAY = () => dateFormat({ day: 'numeric', month: 'short', year: 'numeric' });
 
 /** The filters in words: the dates (in the viewer's time zone), then the rest. */
 export function filtersSummary(job: Pick<ExportJob, 'dataset' | 'filters'>): string {
   const { from, to, type, status, memberId, action } = job.filters;
   const parts: string[] = [];
   if (job.dataset === 'members') parts.push(t('exports.jobs.everyMember'));
-  else if (from && to) parts.push(`${DAY.format(new Date(from))} – ${DAY.format(new Date(to))}`);
+  else if (from && to)
+    parts.push(`${DAY().format(new Date(from))} – ${DAY().format(new Date(to))}`);
   if (type) parts.push(capitalize(type));
   if (status) parts.push(capitalize(status));
   if (memberId) parts.push(t('exports.jobs.oneMember'));
@@ -123,7 +124,7 @@ export function filtersSummary(job: Pick<ExportJob, 'dataset' | 'filters'>): str
 /** 1,234 B, 12.3 KB, 4.5 MB. */
 export function formatBytes(bytes: number | null): string {
   if (bytes === null) return '—';
-  if (bytes < 1024) return `${bytes.toLocaleString('en-US')} B`;
+  if (bytes < 1024) return `${fmt.number(bytes)} B`;
   const units = ['KB', 'MB', 'GB'];
   let value = bytes / 1024;
   let unit = 0;

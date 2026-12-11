@@ -24,7 +24,9 @@ const column = createColumnHelper<RequestLogEntry>();
 
 const columns = [
   column.accessor('createdAt', {
-    header: 'When',
+    get header() {
+      return t('request-log.calls.when');
+    },
     size: 150,
     cell: ({ getValue }) => (
       <time dateTime={getValue()} className="whitespace-nowrap tabular-nums">
@@ -33,7 +35,9 @@ const columns = [
     ),
   }),
   column.accessor('route', {
-    header: 'Call',
+    get header() {
+      return t('request-log.calls.call');
+    },
     size: 300,
     cell: ({ row }) => (
       <span className="font-mono text-xs">
@@ -42,14 +46,18 @@ const columns = [
     ),
   }),
   column.accessor('statusCode', {
-    header: 'Status',
+    get header() {
+      return t('request-log.calls.status');
+    },
     size: 80,
     cell: ({ getValue }) => (
       <span className={cn('badge badge-soft badge-sm', statusTone(getValue()))}>{getValue()}</span>
     ),
   }),
   column.accessor('latencyMs', {
-    header: 'Latency',
+    get header() {
+      return t('request-log.calls.latency');
+    },
     size: 90,
     cell: ({ getValue }) => <span className="tabular-nums">{fmtLatency(getValue())}</span>,
   }),
@@ -70,7 +78,9 @@ const columns = [
   }),
   column.accessor((row) => row.errorCode ?? '', {
     id: 'error',
-    header: 'Error',
+    get header() {
+      return t('request-log.calls.error');
+    },
     size: 190,
     cell: ({ row }) =>
       row.original.errorCode ? (
@@ -109,7 +119,13 @@ function CallList({
   const calls = useRequestLogs(source, scope, page);
 
   if (calls.error)
-    return <LogError error={calls.error} what="the calls" onRetry={() => void calls.refetch()} />;
+    return (
+      <LogError
+        error={calls.error}
+        what={t('request-log.logError.theCalls')}
+        onRetry={() => void calls.refetch()}
+      />
+    );
   if (!calls.data) return <Loader variant="loading2" size="md" block className="min-h-40" />;
   if (!calls.data.items.length)
     return (
@@ -175,12 +191,16 @@ function LiveTail({
   return (
     <div className="flex flex-col gap-3">
       {tail.error ? (
-        <LogError error={tail.error} what="new calls" onRetry={tail.retry} />
+        <LogError
+          error={tail.error}
+          what={t('request-log.logError.newCalls')}
+          onRetry={tail.retry}
+        />
       ) : (
         <p role="status" className="flex items-center gap-2 text-sm opacity-70">
           <span className="status status-success animate-pulse" aria-hidden />
           {t('request-log.calls.listeningForNewCallsNewestOn')}
-          {tail.rows.length ? ` · ${tail.rows.length} so far` : ''}
+          {tail.rows.length ? t('request-log.calls.soFar', { n: tail.rows.length }) : ''}
           {t('request-log.calls.pausedWhileThisTabIsHidden')}
         </p>
       )}

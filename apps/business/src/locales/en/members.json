@@ -76,7 +76,8 @@
     "unnamedMember": "Unnamed member",
     "balance": "Balance",
     "noPointsActivityYet": "No points activity yet.",
-    "verifiedWithACodeOnPhoneverifiedat": "Verified with a code on {{phoneVerifiedAt}}"
+    "verifiedWithACodeOnPhoneverifiedat": "Verified with a code on {{phoneVerifiedAt}}",
+    "drawnFromTheLatest": "Drawn from the latest {{n}} transactions."
   },
   "noMembers": {
     "signInOrigins": "Sign-in origins",
@@ -85,8 +86,6 @@
     "customersBecomeMembersWhenTheySign": "Customers become members when they sign in from your site. Add your site to Sign-in origins, then add sign-in to it with the frontend quickstart."
   },
   "sandboxSection": {
-    "sandboxPoints": "sandbox points,",
-    "earnedInTotal": "earned in total.",
     "couldntLoadTheSandboxBalance": "Couldn't load the sandbox balance.",
     "loadingTheSandboxBalance": "Loading the sandbox balance…",
     "separateFromTheirRealPoints": "Separate from their real points.",
@@ -94,7 +93,8 @@
     "tryASandboxEarn": "Try a sandbox earn",
     "sandboxHistory": "Sandbox history",
     "usesYourNewestSandboxWriteKey": "Uses your newest sandbox write key, from",
-    "apiKeys": "API keys"
+    "apiKeys": "API keys",
+    "sandboxPointsEarnedInTotal": "sandbox points, {{earned}} earned in total."
   },
   "members": {
     "pageLengthPageSizePerPage": "Page {{length}}, {{PAGE_SIZE}} per page",
@@ -121,7 +121,10 @@
     "noMembersHaveEnrolledYet": "No members have enrolled yet.",
     "unnamedMember": "Unnamed member",
     "externalId": "External ID",
-    "openValue": "Open {{value}}"
+    "openValue": "Open {{value}}",
+    "member": "Member",
+    "status": "Status",
+    "joined": "Joined"
   },
   "useMembers": {
     "couldNotSaveTheMember": "Could not save the member",

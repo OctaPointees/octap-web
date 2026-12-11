@@ -55,7 +55,11 @@ export function CallPanel({
       }
     >
       {call.error ? (
-        <LogError error={call.error} what="this call" onRetry={() => void call.refetch()} />
+        <LogError
+          error={call.error}
+          what={t('request-log.logError.thisCall')}
+          onRetry={() => void call.refetch()}
+        />
       ) : !data ? (
         <Loader variant="loading2" size="md" block className="min-h-40" />
       ) : (

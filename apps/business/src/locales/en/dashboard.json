@@ -14,7 +14,6 @@
     "titleWOfColumnsColumnsWide": "{{title}}, {{w}} of {{columns}} columns wide, {{h}} rows tall",
     "moveTitleEarlier": "Move {{title}} earlier",
     "moveTitleLater": "Move {{title}} later",
-    "repeatColumnsMinmax01fr": "repeat({{columns}}, minmax(0, 1fr))",
     "dragTitle": "Drag {{title}}",
     "hideTitle": "Hide {{title}}",
     "resizeLabel": "Resize {{label}}"
@@ -71,7 +70,9 @@
     "keyFigures": "Key figures",
     "lengthInTotal": "{{length}} in total",
     "deliveredOfSettledRecent": "{{delivered}} of {{settled}} recent",
-    "notUsedInTheLastStale": "Not used in the last {{STALE_KEY_DAYS}} days. Revoke it if nothing needs it."
+    "notUsedInTheLastStale": "Not used in the last {{STALE_KEY_DAYS}} days. Revoke it if nothing needs it.",
+    "retrying_one": ", {{n}} delivery retrying",
+    "retrying_other": ", {{n}} deliveries retrying"
   },
   "memberInsights": {
     "lastLengthWeeks": "Last {{length}} weeks",
@@ -96,7 +97,8 @@
     "newMembersInSample": "New members in sample",
     "newMembers": "New members",
     "ofSampledMembers": "of sampled members",
-    "countOfMembers": "{{count}} of members"
+    "countOfMembers": "{{count}} of members",
+    "weekRange": "{{from}} to {{to}}"
   },
   "programNotLiveBanner": {
     "setPointsRules": "Set points rules",
@@ -139,7 +141,9 @@
     "netPoints": "Net points",
     "claimedOfTotalClaimed": "{{claimed}} of {{total}} claimed",
     "scheduledOfThemStartingLater": "{{scheduled}} of them starting later",
-    "pendingApprovalAwaitingApproval": "{{pending_approval}} awaiting approval"
+    "pendingApprovalAwaitingApproval": "{{pending_approval}} awaiting approval",
+    "claimedNoLimit": "{{claimed}} claimed, no limit",
+    "closesIn": "Closes {{when}}"
   },
   "setupChecklist": {
     "pointsCantBeIssuedUntilYour": "Points can't be issued until your points rules are live. {{REVIEW_REASON}}",
@@ -195,7 +199,6 @@
     "raiseTheNumberAvailableToReopen": "Raise the number available to reopen claims.",
     "theOwnerCanRaiseTheNumber": "The Owner can raise the number available to reopen claims.",
     "claimsEndOnTheClosingDate": "Claims end on the closing date and it can't be extended once published.",
-    "mmmD": "MMM d",
     "yourVoucherTitleWasRejected": "Your voucher “{{title}}” was rejected",
     "ownersReasonReason": "Owner's reason: {{reason}}",
     "failedFailedToPublish": "{{failed}} failed to publish",

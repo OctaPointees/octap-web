@@ -10,7 +10,10 @@
     "apiKey": "API key",
     "liveAndSandbox": "Live and sandbox",
     "live": "Live",
-    "sandbox": "Sandbox"
+    "sandbox": "Sandbox",
+    "everyArea": "Every area",
+    "everyKey": "Every key",
+    "any": "Any"
   },
   "overview": {
     "oneBarEveryIntervalInYour": "One bar every {{interval}}, in your time zone.",
@@ -29,12 +32,20 @@
     "noCalls": "No calls.",
     "noErrorCode": "No error code",
     "apiKey": "API key",
-    "valueOfCalls": "{{value}} of calls"
+    "valueOfCalls": "{{value}} of calls",
+    "calls": "Calls",
+    "latency": "Latency",
+    "endpoint": "Endpoint"
   },
   "logError": {
     "youCantReadWhat": "You can't read {{what}}",
     "octapNoLongerHasWhatCalls": "OctaP no longer has {{what}}. Calls are kept 30 days.",
-    "onlyThisOrganizationsOwnerAndDevelopers": "Only this organization's Owner and Developers can. If your role just changed, reload the page."
+    "onlyThisOrganizationsOwnerAndDevelopers": "Only this organization's Owner and Developers can. If your role just changed, reload the page.",
+    "thisCall": "this call",
+    "theCalls": "the calls",
+    "newCalls": "new calls",
+    "theErrors": "the errors",
+    "theRequestLog": "the request log"
   },
   "requestLog": {
     "goToApiKeys": "Go to API keys",
@@ -80,6 +91,12 @@
     "calls": "Calls",
     "apiKey": "API key",
     "inThisPeriod": "In this period",
-    "live": "Live"
+    "live": "Live",
+    "soFar": " · {{n}} so far",
+    "when": "When",
+    "call": "Call",
+    "status": "Status",
+    "latency": "Latency",
+    "error": "Error"
   }
 }

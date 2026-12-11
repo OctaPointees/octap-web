@@ -32,6 +32,8 @@ import {
   useOpenItems,
 } from './hooks/useNotifications';
 import { t } from '@octap/shared/i18n';
+import { fmtNumber } from '@/utils/format';
+import { countOf } from '@/utils/count';
 
 /**
  * The organization's notifications (OCT-395, on Core's OCT-30): the Inbox, what happened, and
@@ -136,12 +138,15 @@ function PanelHeader({
           }
         />
         {openCount
-          ? `${openCount} ${openCount === 1 ? 'item needs' : 'items need'} action`
+          ? t('notifications.notificationsPage.itemsNeedAction', {
+              count: openCount,
+              n: fmtNumber(openCount),
+            })
           : t('notifications.notificationsPage.nothingNeedsAction')}
       </span>
       <span className="text-sm text-base-content/60">
         {tab === 'inbox'
-          ? `${shown} ${shown === 1 ? 'notification' : 'notifications'}`
+          ? countOf(shown, 'notification')
           : t('notifications.notificationsPage.oldestFirstEachLeavesOnceResolved')}
       </span>
     </>

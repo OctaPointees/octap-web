@@ -1,4 +1,5 @@
 import type { RequestLogPeriod } from '@octap/shared/request-log';
+import { dateFormat } from '@octap/shared/i18n';
 
 const HOUR_MS = 3_600_000;
 
@@ -18,19 +19,20 @@ export function periodOf(value: PeriodValue, now = Date.now()): RequestLogPeriod
   return { from: new Date(now - ms).toISOString(), to: new Date(now).toISOString() };
 }
 
-const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
-const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
-const momentFormat = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-});
+const timeFormat = () => dateFormat({ hour: '2-digit', minute: '2-digit' });
+const dayFormat = () => dateFormat({ day: 'numeric', month: 'short' });
+const momentFormat = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
 
 /** A chart bucket's label: the time for short windows, the day for long ones. */
 export const fmtBucket = (iso: string, interval: string) =>
-  (interval === '1d' ? dayFormat : timeFormat).format(Date.parse(iso));
+  (interval === '1d' ? dayFormat : timeFormat)().format(Date.parse(iso));
 
 /** "5 Dec, 14:02:09", to the second: calls come close together. */
-export const fmtMoment = (iso: string) => momentFormat.format(Date.parse(iso));
+export const fmtMoment = (iso: string) => momentFormat().format(Date.parse(iso));

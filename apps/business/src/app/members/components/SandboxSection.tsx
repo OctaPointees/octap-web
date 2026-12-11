@@ -28,8 +28,9 @@ export function SandboxSection({ memberId }: { memberId: string }) {
             <span className="font-bold tabular-nums">
               {fmtNumber(balance.data.confirmedBalance)}
             </span>{' '}
-            {t('members.sandboxSection.sandboxPoints')} {fmtNumber(balance.data.lifetimeEarned)}{' '}
-            {t('members.sandboxSection.earnedInTotal')}
+            {t('members.sandboxSection.sandboxPointsEarnedInTotal', {
+              earned: fmtNumber(balance.data.lifetimeEarned),
+            })}
           </>
         ) : balance.error ? (
           <span className="opacity-60">

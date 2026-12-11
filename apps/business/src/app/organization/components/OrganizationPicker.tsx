@@ -47,7 +47,9 @@ interface Entry {
 }
 
 const typeLabel: Record<OrganizationType, string> = {
-  COMPANY: 'Company',
+  get COMPANY() {
+    return t('organization.organizationPicker.company');
+  },
   get INDIVIDUAL_HOUSEHOLD() {
     return t('organization.organizationPicker.individualOrHousehold');
   },

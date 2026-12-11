@@ -305,9 +305,7 @@ export function ArrangeableParts({
   const active = dragging ? byId.get(dragging) : undefined;
   const sized = columns > 1;
   const template = {
-    gridTemplateColumns: t('dashboard.arrangeableParts.repeatColumnsMinmax01fr', {
-      columns: columns,
-    }),
+    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
     gridAutoRows: sized ? 'var(--dash-row)' : 'auto',
   };
 

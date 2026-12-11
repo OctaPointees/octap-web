@@ -68,7 +68,9 @@ export const SOURCE_LABELS: Record<LicenseDto['source'], string> = {
     return t('billing.license.grantedAtLaunch');
   },
 
-  PURCHASE: 'Bought',
+  get PURCHASE() {
+    return t('billing.license.bought');
+  },
   get ADMIN() {
     return t('billing.license.grantedByOctap');
   },
@@ -156,7 +158,7 @@ export const FEATURES: LicenseFeature[] = [
 ];
 
 import { FEATURE_LABELS as FEATURE_LABELS_LOCAL } from '@octap/shared/license';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 export { FEATURE_LABELS } from '@octap/shared/license';
 
@@ -216,20 +218,23 @@ export const PURCHASE_KIND_WORDS: Record<PurchaseKind, string | null> = {
   UPGRADE: 'upgrade',
 };
 
-const dayMonth = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short' });
-const dayMonthYear = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-});
+const dayMonth = () => dateFormat({ day: '2-digit', month: 'short' });
+const dayMonthYear = () =>
+  dateFormat({
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 
 /** `26 Jun → 26 Dec 2026`, with the year once when both ends share it. */
 export function termRange(startsAt: string, endsAt: string): string {
   const start = new Date(startsAt);
   const end = new Date(endsAt);
   const from =
-    start.getFullYear() === end.getFullYear() ? dayMonth.format(start) : dayMonthYear.format(start);
-  return `${from} → ${dayMonthYear.format(end)}`;
+    start.getFullYear() === end.getFullYear()
+      ? dayMonth().format(start)
+      : dayMonthYear().format(start);
+  return `${from} → ${dayMonthYear().format(end)}`;
 }
 
 /** Which of the current usage the plan's limits are below (R15): adds will be refused there. */

@@ -70,13 +70,13 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
   const columns = useMemo(
     () => [
       column.accessor('serialCode', {
-        header: 'Serial',
+        header: t('rewards.voucherCopies.serial'),
         size: 170,
         cell: ({ getValue }) => <span className="font-mono text-xs break-all">{getValue()}</span>,
       }),
       column.accessor((copy) => copy.member.displayName ?? copy.member.externalMemberId ?? '', {
         id: 'member',
-        header: 'Member',
+        header: t('rewards.voucherCopies.member'),
         size: 180,
         cell: ({ row }) => {
           const { member } = row.original;
@@ -117,7 +117,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         ),
       }),
       column.accessor('status', {
-        header: 'Status',
+        header: t('rewards.voucherCopies.status'),
         size: 140,
         cell: ({ row }) => (
           <span className={cn('badge badge-soft badge-sm', STATUS_TONE[row.original.status])}>
@@ -138,7 +138,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       }),
       column.accessor((copy) => copy.redeemedAt ?? '', {
         id: 'used',
-        header: 'Used',
+        header: t('rewards.voucherCopies.used'),
         size: 140,
         cell: ({ row }) =>
           row.original.redeemedAt ? (
@@ -156,7 +156,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       }),
       column.display({
         id: 'chain',
-        header: 'Verified',
+        header: t('rewards.voucherCopies.verified'),
         size: 150,
         enableSorting: false,
         cell: ({ row }) => {

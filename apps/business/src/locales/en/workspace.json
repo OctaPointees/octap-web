@@ -20,7 +20,6 @@
     "exports": "Exports"
   },
   "workspaceStatusBar": {
-    "publishingCountVoucher": "Publishing {{count}} voucher",
     "pointsBudgetOverThresholdUsed": "Points budget over {{threshold}}% used",
     "liveUpdatesPaused": "Live updates paused",
     "liveUpdatesShowYourTeamsChanges": "Live updates show your team's changes as they happen, like vouchers submitted, approved or claimed, without reloading.",
@@ -31,7 +30,9 @@
     "youHaveLiveUpdatesOpenIn": "You have live updates open in too many tabs (up to 5 at once). Close a few you no longer need.",
     "yourSignInForLiveUpdates": "Your sign-in for live updates ended. Reload the page, or sign in again.",
     "octapDidntAllowLiveUpdatesFor": "OctaP didn't allow live updates for this organization. Your role may have changed.",
-    "tryingAgainInSecondsS": "Trying again in {{seconds}}s."
+    "tryingAgainInSecondsS": "Trying again in {{seconds}}s.",
+    "publishing_one": "Publishing {{n}} voucher",
+    "publishing_other": "Publishing {{n}} vouchers"
   },
   "focus": {
     "runProgram": "Run program",

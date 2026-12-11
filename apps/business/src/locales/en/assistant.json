@@ -147,21 +147,10 @@
     "notInYourPlanSeePlan": "Not in your plan. See Plan & Billing.",
     "youCantMakeThisChange": "You can't make this change.",
     "theChangeCouldNotBeMade": "The change could not be made. Ask the assistant again.",
-    "noAnswerFromOctapCheckYour": "No answer from OctaP. Check your connection and press Confirm again.",
-    "bearerToken": "Bearer {{token}}"
+    "noAnswerFromOctapCheckYour": "No answer from OctaP. Check your connection and press Confirm again."
   },
   "conversation": {
-    "newChat": "New chat",
-    "theUserHasNotConfirmedThis": "The user has not confirmed this change yet",
-    "theUserConfirmedThisChangeAnd": "The user confirmed this change and it was made",
-    "theUserCancelledThisChangeIt": "The user cancelled this change; it was not made",
-    "thisChangeExpiredBeforeTheUser": "This change expired before the user confirmed it; it was not made",
-    "thisChangeCouldNotBeMade": "This change could not be made",
-    "itIsNotKnownWhetherThis": "It is not known whether this change was made (a Confirm got no clear answer); check whether it exists before preparing it again",
-    "stillPublishingMembersCanClaimIt": "still publishing; members can claim it only once it is live",
-    "publishedTheVoucherIsLive": "published, the voucher is live",
-    "publishingFailedSoTheVoucherIs": "publishing failed, so the voucher is not live and members cannot claim it",
-    "notPublishedItWaitsForAn": "not published; it waits for an Owner to approve it"
+    "newChat": "New chat"
   },
   "confirmationView": {
     "createADraftVoucher": "Create a draft voucher",
@@ -207,14 +196,23 @@
     "quantity": "Quantity",
     "opens": "Opens",
     "ends": "Ends",
-    "campaign": "Campaign"
+    "campaign": "Campaign",
+    "unlimited": "Unlimited",
+    "discount": "Discount",
+    "campaignVerb": {
+      "activate": "Activate a campaign",
+      "pause": "Pause a campaign",
+      "resume": "Resume a campaign",
+      "end": "End a campaign",
+      "archive": "Archive a campaign"
+    }
   },
   "stream": {
     "theAssistantIsNotAvailableRight": "The assistant is not available right now. Try again later.",
     "youDontHaveAccessToThe": "You don't have access to the assistant in this organization. If your access changed, sign in again.",
     "theAssistantCouldNotAnswerCheck": "The assistant could not answer. Check your connection and try again.",
     "theAssistantCouldNotAnswerRight": "The assistant could not answer right now.",
-    "bearerToken": "Bearer {{token}}"
+    "notInYourPlan": "Not in your plan: {{message}} See Plan & Billing to change your license."
   },
   "followUps": {
     "whatChangedComparedWithBefore": "What changed compared with before?",
@@ -271,5 +269,11 @@
     "whyAreDeliveriesFailing": "Why are deliveries failing?",
     "whyDidThisCallFail": "Why did this call fail?",
     "whichCallsFailMostOften": "Which calls fail most often?"
+  },
+  "timeAgo": {
+    "justNow": "just now"
+  },
+  "chatStore": {
+    "thinking": "Thinking"
   }
 }

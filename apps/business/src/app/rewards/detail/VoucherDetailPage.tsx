@@ -246,7 +246,11 @@ function VoucherHistory({ reward }: { reward: Reward }) {
   const terms = voucherTermsState(reward.publishStatus);
   const approval = reward.approval;
   const steps: { when: string; what: string; who?: string | null; extra?: ReactNode }[] = [
-    { when: reward.createdAt, what: 'Created', who: people.actor(reward.createdBy)?.name },
+    {
+      when: reward.createdAt,
+      what: t('rewards.voucherDetailPage.created'),
+      who: people.actor(reward.createdBy)?.name,
+    },
   ];
   if (approval) {
     steps.push({
@@ -270,7 +274,7 @@ function VoucherHistory({ reward }: { reward: Reward }) {
   if (reward.activatedAt)
     steps.push({
       when: reward.activatedAt,
-      what: 'Activated: its terms were locked',
+      what: t('rewards.voucherDetailPage.activatedTermsLocked'),
       who: people.actor(reward.activatedBy)?.name,
       extra: terms && (
         <EvidenceMarker

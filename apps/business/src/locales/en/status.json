@@ -29,5 +29,10 @@
     "changesWontSaveUntilYouReconnect": "Changes won't save until you reconnect.",
     "statusUnavailable": "Status unavailable",
     "theStatusCheckDidntAnswerEverything": "The status check didn't answer. Everything else may still be working."
+  },
+  "ago": {
+    "justNow": "just now",
+    "minutes": "{{n}}m ago",
+    "hours": "{{n}}h ago"
   }
 }

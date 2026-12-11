@@ -102,14 +102,17 @@ export function Filters({
       <Choice
         label={t('request-log.filters.method')}
         value={value.method}
-        options={[{ value: '', label: 'Any' }, ...METHODS.map((m) => ({ value: m, label: m }))]}
+        options={[
+          { value: '', label: t('request-log.filters.any') },
+          ...METHODS.map((m) => ({ value: m, label: m })),
+        ]}
         onChange={(method) => onChange({ ...value, method })}
       />
       <Choice
         label={t('request-log.filters.area')}
         value={value.category}
         options={[
-          { value: '', label: 'Every area' },
+          { value: '', label: t('request-log.filters.everyArea') },
           ...(Object.keys(CATEGORY_LABELS) as RequestLogCategory[]).map((category) => ({
             value: category,
             label: CATEGORY_LABELS[category],
@@ -129,7 +132,7 @@ export function Filters({
         label={t('request-log.filters.apiKey')}
         value={value.credentialId}
         options={[
-          { value: '', label: 'Every key' },
+          { value: '', label: t('request-log.filters.everyKey') },
           ...keys.map((key) => ({
             value: key.id,
             label: keyLabel(key),

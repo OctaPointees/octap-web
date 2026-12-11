@@ -14,7 +14,7 @@ import {
   type ProgramTermWarning,
   type ProgramTermWarningCode,
 } from '@octap/contracts';
-import { t } from '@octap/shared/i18n';
+import { numberFormat, t } from '@octap/shared/i18n';
 
 /**
  * The loyalty program's terms and the requests that change them (OCT-348). The Owner proposes
@@ -59,7 +59,7 @@ export const LIMITS = {
   percent: { min: 0, max: 100 },
 };
 
-const points = new Intl.NumberFormat('en-US');
+const points = () => numberFormat();
 
 /** Basis points as a percent, such as 500 as "5%" and 125 as "1.25%". */
 export function percentFromBps(bps: number): string {
@@ -108,7 +108,7 @@ export function requestSummary(type: ProgramRequestType, payload: unknown): stri
     return amount === null
       ? t('settings.program.addToTheBudget')
       : t('settings.program.addAmountPoints', {
-          amount: points.format(amount),
+          amount: points().format(amount),
         });
   }
   if (type === 'PROGRAM_CAP_CHANGE') {
@@ -123,7 +123,7 @@ export function requestSummary(type: ProgramRequestType, payload: unknown): stri
           : t('settings.program.lower');
     return t('settings.program.verbTheBudgetCapToCap', {
       verb: verb,
-      cap: points.format(cap),
+      cap: points().format(cap),
     });
   }
   const earnBps = number('earnBps');
@@ -143,7 +143,9 @@ export function requestSummary(type: ProgramRequestType, payload: unknown): stri
   const months = number('expiryMonths');
   const parts = [
     rate,
-    pointValue === null ? null : `1 point = ${points.format(pointValue)} ₫`,
+    pointValue === null
+      ? null
+      : t('settings.program.onePointEquals', { value: points().format(pointValue) }),
     value.expiryMonths === null
       ? t('settings.program.pointsNeverExpire')
       : months !== null
@@ -153,17 +155,17 @@ export function requestSummary(type: ProgramRequestType, payload: unknown): stri
         : number('expiryDays') === null
           ? null
           : t('settings.program.pointsLastValueDays', {
-              value: points.format(number('expiryDays')!),
+              value: points().format(number('expiryDays')!),
             }),
     number('totalBudget') === null
       ? null
       : t('settings.program.valuePointBudget', {
-          value: points.format(number('totalBudget')!),
+          value: points().format(number('totalBudget')!),
         }),
     number('budgetCap') === null
       ? null
       : t('settings.program.cappedAtValuePoints', {
-          value: points.format(number('budgetCap')!),
+          value: points().format(number('budgetCap')!),
         }),
   ].filter(Boolean);
   return parts.length ? parts.join(', ') : t('settings.program.programTerms');
@@ -194,7 +196,10 @@ export function requestState(request: ChangeRequest): RequestState {
   // A cap change has no chain step: approved (or confirmed by the Owner) means it is in force.
   if (!command)
     return {
-      label: request.requestType === 'PROGRAM_CAP_CHANGE' ? 'Applied' : 'Approved',
+      label:
+        request.requestType === 'PROGRAM_CAP_CHANGE'
+          ? t('settings.program.applied')
+          : t('settings.program.approved'),
       tone: 'done',
     };
   switch (command.status) {
@@ -494,12 +499,12 @@ const ACTIONABLE = /program|budget|cap|top-up|earn rate|earn-rate|funded|slug|re
 export function refusalMessage(error: unknown): string {
   const status = (error as { status?: unknown } | null)?.status;
   const raw = error instanceof Error ? error.message.trim() : '';
-  const grouped = raw.replace(/\d{4,}/g, (digits) => points.format(Number(digits)));
+  const grouped = raw.replace(/\d{4,}/g, (digits) => points().format(Number(digits)));
   const sentence = grouped && !/[.!?]$/.test(grouped) ? `${grouped}.` : grouped;
   if (status === 409 || (status === 400 && ACTIONABLE.test(raw))) return sentence;
   if (status === 400) return t('settings.program.octapCouldNotAcceptTheseFigures');
   if (status === 403) return t('settings.program.onlyTheOrganizationsOwnerCanChange');
-  if (status === 402) return `${sentence} See Plan & Billing.`;
+  if (status === 402) return t('settings.program.seePlanBilling', { sentence });
   if (status === 404) return t('settings.program.theProgramWasNotFoundReload');
   return t('settings.program.octapCouldntBeReachedSoNothing');
 }
@@ -771,7 +776,7 @@ export function setupRequest(draft: SetupDraft) {
   };
 }
 
-const groupedNumber = new Intl.NumberFormat('en-US');
+const groupedNumber = () => numberFormat();
 
 /**
  * A draft from a set-up the System Admin rejected, so the Owner changes what was asked and sends it
@@ -783,7 +788,7 @@ export function draftFromRequest(payload: unknown): SetupDraft {
   const number = (key: string) => (typeof value[key] === 'number' ? (value[key] as number) : null);
   const text = (key: string, fallback: string) => {
     const n = number(key);
-    return n === null ? fallback : groupedNumber.format(n);
+    return n === null ? fallback : groupedNumber().format(n);
   };
   const months = number('expiryMonths');
   const days = number('expiryDays');

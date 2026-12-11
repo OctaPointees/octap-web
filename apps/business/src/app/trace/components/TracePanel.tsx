@@ -28,6 +28,7 @@ import {
   type TraceViewStep,
 } from '../domain/trace';
 import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 const STATE_CLASS: Record<StepState, string> = {
   done: 'bg-success',
@@ -109,7 +110,7 @@ function StepLink({
         requestLogPath(slug, { credentialId: link.id }),
         t('trace.tracePanel.callsWithThisKey'),
       ],
-      member: [memberPath(slug, link.id), 'Member'],
+      member: [memberPath(slug, link.id), t('trace.tracePanel.member')],
       memberTransactions: [
         transactionsPath(slug, { member: link.id }),
         t('trace.tracePanel.membersTransactions'),
@@ -229,9 +230,10 @@ function Timeline({ trace }: { trace: Trace }) {
           {transaction && (
             <p className="opacity-80">
               {writeTitle(transaction.transactionType.toLowerCase())}
-              {`: ${fmtNumber(transaction.pointsAmount)} points`}
-              {transaction.receiptReference && ` · order ${transaction.receiptReference}`} ·{' '}
-              {fmtDateTime(transaction.createdAt)}
+              {`: ${countOf(transaction.pointsAmount, 'point')}`}
+              {transaction.receiptReference &&
+                ` · ${t('trace.tracePanel.orderRef', { ref: transaction.receiptReference })}`}{' '}
+              · {fmtDateTime(transaction.createdAt)}
             </p>
           )}
           {voucherCopy && (
