@@ -82,7 +82,7 @@ export function LicenseDetailPage() {
       )}
 
       <section className="rounded-box border border-base-300">
-        <header className="flex items-center justify-between gap-2 p-4">
+        <header className="flex items-center justify-between gap-2 p-3">
           <div>
             <h2 className="font-semibold">History</h2>
             <p className="text-xs opacity-60">
@@ -112,10 +112,10 @@ export function LicenseDetailPage() {
 function LicenseOverview({ license, usage }: { license: LicenseDto; usage: LicenseUsage | null }) {
   const included = new Set(license.entitlements.features);
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <section className="flex flex-col gap-3 rounded-box border border-base-300 p-4">
+    <div className="grid gap-3 lg:grid-cols-2">
+      <section className="flex flex-col gap-2 rounded-box border border-base-300 p-3">
         <div className="flex items-center gap-2">
-          <span className="text-lg font-bold">{license.planName}</span>
+          <span className="text-base font-bold">{license.planName}</span>
           <LicenseStateBadge state={license.state} />
         </div>
         <dl className="grid grid-cols-2 gap-2 text-sm">
@@ -144,7 +144,7 @@ function LicenseOverview({ license, usage }: { license: LicenseDto; usage: Licen
           ))}
         </ul>
       </section>
-      <section className="flex flex-col gap-3 rounded-box border border-base-300 p-4">
+      <section className="flex flex-col gap-2 rounded-box border border-base-300 p-3">
         <h2 className="font-semibold">
           Usage
           {usage && (

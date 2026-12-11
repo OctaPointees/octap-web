@@ -6,5 +6,6 @@
 @import './tokens.css';
 @import './motion.css';
 @import './utilities.css';
+@import './frame.css';
 
 @source "../";

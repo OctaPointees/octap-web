@@ -21,14 +21,14 @@ export function OverviewCard({
   return (
     <section
       className={cn(
-        'flex min-w-0 flex-col gap-4 rounded-box border border-base-300 bg-base-100 p-5',
+        'flex min-w-0 flex-col gap-3 rounded-box border border-base-300 bg-base-100 p-4',
         className,
       )}
     >
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-semibold">{title}</h2>
+            <h2 className="text-base font-semibold">{title}</h2>
             {badges}
           </div>
           {subtitle && <p className="mt-0.5 text-sm text-base-content/60">{subtitle}</p>}
@@ -53,7 +53,7 @@ export function OverviewFigure({
   return (
     <div className="min-w-0">
       <dt className="text-sm text-base-content/60">{label}</dt>
-      <dd className="mt-1 text-xl font-bold tabular-nums">{value}</dd>
+      <dd className="mt-0.5 text-lg font-bold tabular-nums">{value}</dd>
       {note && <dd className="mt-0.5 text-xs text-base-content/60">{note}</dd>}
     </div>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { PageHeading } from '@octap/shared/frame';
 import { Buildings, Checks } from 'phosphor-react';
 import { useSearchParams } from 'react-router';
 import {
@@ -96,13 +97,11 @@ export function NotificationsPage() {
     scope.kind === 'all' ? (summary.data?.openItems.total ?? items.length) : items.length;
 
   return (
-    <div className="flex flex-col gap-4 p-2">
-      <header>
-        <h1 className="text-xl font-bold">Notifications</h1>
-        <p className="text-sm text-base-content/60">
-          What happened across organizations, and what is waiting for a System Admin.
-        </p>
-      </header>
+    <div className="flex flex-col gap-3">
+      <PageHeading
+        title="Notifications"
+        description="What happened across organizations, and what is waiting for a System Admin."
+      />
       <NotificationsLayout
         tab={tab}
         onTab={(next) => update('tab', next === 'inbox' ? null : next)}
@@ -153,8 +152,8 @@ export function NotificationsPage() {
             <InboxToolbar canMark={scope.kind === 'all'} />
           ) : (
             <span className="text-sm text-base-content/60">
-              {openCount ? `${openCount} waiting, oldest first` : 'Nothing waiting'} · each leaves
-              once it's resolved
+              {openCount ? `${openCount} waiting, oldest first.` : 'Nothing waiting.'} Each leaves
+              once it's resolved.
             </span>
           )
         }
@@ -183,6 +182,7 @@ export function NotificationsPage() {
           <OpenItemList
             items={[...items].sort((a, b) => a.createdAt.localeCompare(b.createdAt))}
             hrefOf={openItemHref}
+            voice="platform"
             describe={(item) => nameOf(item.organizationId)}
             now={now}
           />
@@ -266,7 +266,13 @@ function Inbox({
   return (
     <>
       {items.length ? (
-        <NotificationList items={items} hrefOf={notificationHref} describe={describe} now={now} />
+        <NotificationList
+          items={items}
+          hrefOf={notificationHref}
+          describe={describe}
+          now={now}
+          voice="platform"
+        />
       ) : (
         <NotificationsEmpty>
           {filtered
@@ -296,6 +302,7 @@ function Inbox({
                 hrefOf={notificationHref}
                 describe={describe}
                 now={now}
+                voice="platform"
               />
             ) : (
               <NotificationsEmpty>No earlier notifications match these filters.</NotificationsEmpty>

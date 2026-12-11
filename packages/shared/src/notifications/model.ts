@@ -126,15 +126,27 @@ export const requestLabel = (type: unknown) =>
   REQUEST_LABELS[type as GovernanceRequestType] ?? 'Change';
 
 /**
+ * Who reads a notification: the organization it is about, or a System Admin looking at every
+ * organization, who is told what happened to them rather than what to do.
+ */
+export type NotificationVoice = 'organization' | 'platform';
+
+/**
  * What a notification says, from its latest event's payload. `null` for a type this build doesn't
  * know (a newer Core): the list skips it rather than show it raw.
  */
-export function titleOf(notification: Pick<Notification, 'type' | 'data'>): string | null {
+export function titleOf(
+  notification: Pick<Notification, 'type' | 'data'>,
+  voice: NotificationVoice = 'organization',
+): string | null {
   const data = notification.data;
+  const platform = voice === 'platform';
   // As text: `platform.announcement` isn't in the published contracts' event types yet (see LOCAL_RULES).
   switch (notification.type as string) {
     case 'voucher.submitted':
-      return `${quoted(data.title)} is waiting for your approval`;
+      return platform
+        ? `${quoted(data.title)} is waiting for an Owner's approval`
+        : `${quoted(data.title)} is waiting for your approval`;
     case 'voucher.returned':
       return data.outcome === 'WITHDRAWN'
         ? `${quoted(data.title)} was withdrawn from approval`
@@ -156,27 +168,27 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
     case 'license.usage_threshold':
       return `${number(data.threshold)}% of this month's transactions used`;
     case 'license.expiry_notice': {
-      const plan = text(data.planName) || 'Your plan';
+      const plan = text(data.planName) || (platform ? 'Their plan' : 'Your plan');
       if (data.stage === 'GRACE') return `${plan} is in its grace period`;
       if (data.stage === 'EXPIRED') return `${plan} has expired`;
       const days = number(data.daysLeft);
       const ends = `${plan} ends in ${days} ${days === 1 ? 'day' : 'days'}`;
       const lost = lostFeatures(data);
       if (lost.length === 0) return ends;
-      return `${ends}: ${text(data.nextPlanName) || 'your next plan'} doesn't include ${listOf(lost)}`;
+      return `${ends}: ${text(data.nextPlanName) || (platform ? 'their next plan' : 'your next plan')} doesn't include ${listOf(lost)}`;
     }
     case 'license.payment_needs_attention':
       return data.reason === 'UNDERPAID'
         ? `Transfer for ${text(data.paymentCode)} is ${vnd(number(data.expectedVnd) - number(data.receivedVnd))} short`
-        : `Transfer for ${text(data.paymentCode)} needs OctaP's review`;
+        : `Transfer for ${text(data.paymentCode)} needs ${platform ? 'your' : "OctaP's"} review`;
     case 'license.activated':
-      return `${text(data.planName) || 'Your'} license activated`;
+      return `${text(data.planName) || (platform ? 'A' : 'Your')} license activated`;
     case 'license.renewed':
-      return `${text(data.planName) || 'Your'} license renewed`;
+      return `${text(data.planName) || (platform ? 'A' : 'Your')} license renewed`;
     case 'license.upgraded':
-      return `${text(data.planName) || 'Your'} license upgraded`;
+      return `${text(data.planName) || (platform ? 'A' : 'Your')} license upgraded`;
     case 'program.provisioned':
-      return 'Your loyalty program is live';
+      return platform ? 'Loyalty program is live' : 'Your loyalty program is live';
     case 'program.provision.failed':
       return 'Program set-up failed';
     case 'budget.topped_up':
@@ -216,24 +228,39 @@ const reasonOr = (reason: unknown, fallback: string | null) => text(reason) || f
  * The line under a notification's title: why it happened, or what it means for this organization.
  * `null` when the title says it all.
  */
-export function detailOf(notification: Pick<Notification, 'type' | 'data'>): string | null {
+export function detailOf(
+  notification: Pick<Notification, 'type' | 'data'>,
+  voice: NotificationVoice = 'organization',
+): string | null {
   const data = notification.data;
+  const platform = voice === 'platform';
   switch (notification.type as string) {
     case 'voucher.submitted':
-      return 'Review it before it goes live for members.';
+      return platform
+        ? 'An Owner reviews it before it goes live for members.'
+        : 'Review it before it goes live for members.';
     case 'voucher.returned':
       return data.outcome === 'WITHDRAWN'
         ? 'It is back to draft.'
-        : reasonOr(data.reason, 'It is back to draft. Edit it and submit it again.');
+        : reasonOr(
+            data.reason,
+            platform
+              ? 'It is back to draft for them to edit and submit again.'
+              : 'It is back to draft. Edit it and submit it again.',
+          );
     case 'voucher.publish.failed':
-      return "It didn't go live. Fix it and publish it again.";
+      return platform
+        ? "It didn't go live. They need to fix it and publish it again."
+        : "It didn't go live. Fix it and publish it again.";
     case 'voucher.activated':
       return 'Members can receive and redeem it now.';
     case 'voucher.expired':
       return 'Members can no longer redeem it.';
     case 'credits.earn.failed':
       return data.failureCode === 'BUDGET_EXHAUSTED'
-        ? 'The issuance budget has no points left. Top it up so earns go through.'
+        ? platform
+          ? 'Their issuance budget has no points left, so earns fail until it is topped up.'
+          : 'The issuance budget has no points left. Top it up so earns go through.'
         : `${points(number(data.estimatedPoints))} points weren't issued to the member.`;
     case 'budget.low':
       return `${points(number(data.remaining))} of ${points(number(data.capacity))} points left.`;
@@ -241,16 +268,22 @@ export function detailOf(notification: Pick<Notification, 'type' | 'data'>): str
       return `${points(number(data.used))} of ${points(number(data.allowed))} transactions this license month. New ones stop at 110%.`;
     case 'license.expiry_notice':
       if (data.stage === 'GRACE')
-        return `New transactions stop on ${day(data.graceEndsAt)} unless you renew.`;
+        return `New transactions stop on ${day(data.graceEndsAt)} unless ${platform ? 'they' : 'you'} renew.`;
       if (data.stage === 'EXPIRED')
-        return 'New earns and paid voucher claims are refused until you renew.';
+        return `New earns and paid voucher claims are refused until ${platform ? 'they' : 'you'} renew.`;
       if (lostFeatures(data).length > 0)
-        return `${text(data.nextPlanName) || 'Your next plan'} starts on ${day(data.endsAt)}. What you've set up keeps working, but new uses of these features are refused.`;
-      return `It ends on ${day(data.endsAt)}. Renew to keep new transactions working.`;
+        return platform
+          ? `${text(data.nextPlanName) || 'Their next plan'} starts on ${day(data.endsAt)}. What they've set up keeps working, but new uses of these features are refused.`
+          : `${text(data.nextPlanName) || 'Your next plan'} starts on ${day(data.endsAt)}. What you've set up keeps working, but new uses of these features are refused.`;
+      return platform
+        ? `It ends on ${day(data.endsAt)}. They need to renew to keep new transactions working.`
+        : `It ends on ${day(data.endsAt)}. Renew to keep new transactions working.`;
     case 'license.payment_needs_attention':
       return data.reason === 'UNDERPAID'
         ? `Received ${vnd(number(data.receivedVnd))} of ${vnd(number(data.expectedVnd))}.`
-        : 'OctaP will review the transfer and get back to you.';
+        : platform
+          ? 'Match it to an order or refund it in Billing.'
+          : 'OctaP will review the transfer and get back to you.';
     case 'license.activated':
     case 'license.renewed':
     case 'license.upgraded':
@@ -266,7 +299,9 @@ export function detailOf(notification: Pick<Notification, 'type' | 'data'>): str
     case 'organization.change_request.decided':
       return data.outcome === 'REJECTED' ? reasonOr(data.reason, null) : null;
     case 'webhook.endpoint.auto_disabled': {
-      const lead = `Its deliveries failed since ${day(data.failingSince)} with no success. Fix your server, turn it back on, then resend what failed.`;
+      const lead = platform
+        ? `Its deliveries failed since ${day(data.failingSince)} with no success. They need to fix their server, turn it back on, then resend what failed.`
+        : `Its deliveries failed since ${day(data.failingSince)} with no success. Fix your server, turn it back on, then resend what failed.`;
       return text(data.lastError) ? `${lead} Last error: ${text(data.lastError)}` : lead;
     }
     default:
@@ -284,6 +319,12 @@ export const NOTIFICATION_ACTIONS: Record<NotificationCategory, string> = {
   webhooks: 'Open webhooks',
   announcements: 'Read',
 };
+
+/** For a System Admin every notification leads to the organization it is about. */
+export const notificationAction = (category: NotificationCategory, voice: NotificationVoice) =>
+  voice === 'platform' && category !== 'announcements'
+    ? 'Open organization'
+    : NOTIFICATION_ACTIONS[category];
 
 /** How many notifications each category has, for the sidebar. */
 export function categoryCounts(items: Pick<Notification, 'type' | 'data' | 'severity'>[]) {
@@ -310,14 +351,17 @@ export function severityCounts(
 }
 
 /** What an open item is waiting for, in a sentence. */
-export function openItemTitle(item: OpenItem): string {
+export function openItemTitle(item: OpenItem, voice: NotificationVoice = 'organization'): string {
+  const platform = voice === 'platform';
   switch (item.kind) {
     case 'voucherApproval':
       return `${quoted(item.voucherTitle)} is waiting for approval`;
     case 'voucherPublishFailed':
       return `${quoted(item.voucherTitle)} couldn't be published`;
     case 'campaignApproval':
-      return `${quoted(item.campaignName)} is waiting for you to activate it`;
+      return platform
+        ? `${quoted(item.campaignName)} is waiting for the organization to activate it`
+        : `${quoted(item.campaignName)} is waiting for you to activate it`;
     case 'licenseRenewal':
       return item.state === 'GRACE'
         ? `${item.planName} is in its grace period`

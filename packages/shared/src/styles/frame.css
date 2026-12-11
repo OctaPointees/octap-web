@@ -1,0 +1,124 @@
+/* The portal frame's sizes and backgrounds, shared by every portal built on `@octap/shared/frame`. */
+
+:root {
+  --size-article: 1400px;
+  /* Width of the side panel when it is retracted to an icon rail. */
+  --size-sidebar-retract: 4.5rem;
+
+  /* Height of the main toolbar (top navigation bar). */
+  --size-main-toolbar: 3.67rem;
+
+  /* Height of the status bar along the bottom of the window. */
+  --size-status-bar: 1.75rem;
+
+  --size-sidebar-thumb: 4Q;
+}
+
+@utility bg-pattern-grid {
+  background-image:
+    linear-gradient(to right, #000 1Q, transparent 1Q),
+    linear-gradient(to bottom, #000 1Q, transparent 1Q);
+  background-size: 40px 40px;
+}
+
+/*
+ * A soft glow from the top center. It is the element's own background, so it needs no extra layer
+ * or z-index, and a fixed height keeps it the same size on short and long pages.
+ */
+/*
+ * The soft wash at the top of a page: two tones, one from each top corner. A page area sets them
+ * with `--glow-a` and `--glow-b`, and how strong with `--glow-strength`; the brand's magenta and
+ * indigo otherwise.
+ */
+/* A light page shows the same tint far more strongly than a dark one, so it gets less of it. */
+:root {
+  --glow-scale: 0.55;
+}
+[data-theme='octap-dark'] {
+  --glow-scale: 1;
+}
+
+@utility bg-pattern-top-glow {
+  background-image:
+    radial-gradient(
+      ellipse 60% 100% at 10% 0%,
+      color-mix(
+        in oklab,
+        var(--glow-a, var(--color-primary)) calc(var(--glow-strength, 9%) * var(--glow-scale)),
+        transparent
+      ),
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 60% 100% at 90% 0%,
+      color-mix(
+        in oklab,
+        var(--glow-b, var(--color-accent)) calc(var(--glow-strength, 9%) * var(--glow-scale)),
+        transparent
+      ),
+      transparent 75%
+    );
+  background-repeat: no-repeat;
+  background-size: 100% var(--glow-height, 28rem);
+}
+
+/*
+ * A diagonal grid that fades out from a corner. It sits on a layer behind the element, because a
+ * mask on the element itself would fade its content too. `--pattern-size` sets the grid's scale.
+ */
+@utility bg-pattern-left-corner-grid {
+  --c: var(--color-base-200);
+
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(45deg, transparent 49%, var(--c) 49%, var(--c) 51%, transparent 51%),
+      linear-gradient(-45deg, transparent 49%, var(--c) 49%, var(--c) 51%, transparent 51%);
+    background-size: var(--pattern-size, 40px) var(--pattern-size, 40px);
+    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 100% 100%, #000 50%, transparent 90%);
+    mask-image: radial-gradient(ellipse 80% 80% at 100% 100%, #000 50%, transparent 90%);
+  }
+}
+
+/*
+ * The page is a lighter sheet set into the toolbar and sidebar, its top-left corner rounded like
+ * Google Cloud's console. The corner is drawn as a quarter circle cut out of the frame's colour, so
+ * it stays in place while the window scrolls the page under it.
+ */
+:root {
+  --size-frame-radius: 1rem;
+}
+
+@utility rounded-tl-frame {
+  border-top-left-radius: var(--size-frame-radius);
+}
+
+@utility frame-corner {
+  width: var(--size-frame-radius);
+  height: var(--size-frame-radius);
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent calc(var(--size-frame-radius) - 0.5px),
+    var(--color-base-200) var(--size-frame-radius)
+  );
+}
+
+/* The same corner with a hairline along its curve, for a sheet drawn with an outline. */
+@utility frame-corner-outlined {
+  width: var(--size-frame-radius);
+  height: var(--size-frame-radius);
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent calc(var(--size-frame-radius) - 1.5px),
+    var(--color-base-300) calc(var(--size-frame-radius) - 1px)
+      calc(var(--size-frame-radius) - 0.5px),
+    var(--color-base-200) var(--size-frame-radius)
+  );
+}

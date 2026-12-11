@@ -1,9 +1,29 @@
 import { Routes, Route, Navigate, useLocation } from 'react-router';
-
-import { Bell, ChartLineUp, CreditCard, Layout, ListChecks, Users } from 'phosphor-react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  Activity,
+  Bank,
+  Bell,
+  ChartLineUp,
+  ClockCounterClockwise,
+  IdentificationCard,
+  Layout,
+  ListChecks,
+  Tag,
+  Users,
+} from 'phosphor-react';
+import { useAuth } from '@octap/shared/authentication';
+import {
+  AccountMenu,
+  MainToolbar,
+  PageHeading,
+  PortalFrame,
+  Slash,
+  type NavOption,
+  type SearchResult,
+} from '@octap/shared/frame';
 
 import { NotFoundTemplate } from '@/components/pages/NotFoundTemplate';
-import { TopBarNavigation } from '@/components/layout/TopBarNavigation';
 import { RequestsPage } from './pages/requests';
 import { ObservabilityPages } from './pages/observability';
 import { IndexPages } from './pages/index/index';
@@ -14,63 +34,138 @@ import { NotificationsPage } from './pages/notifications';
 import { usePlatformNotificationSummary } from './pages/notifications/hooks';
 import { StatusBar } from '@/components/layout/StatusBar';
 
+/** Organizations whose name or slug matches what was typed, for the toolbar's search. */
+function useOrganizationSearch(q: string) {
+  const { api } = useAuth();
+  const query = q.trim();
+  return useQuery({
+    queryKey: ['search', 'organizations', query],
+    queryFn: async (): Promise<SearchResult[]> => {
+      const response = await api.platform.listOrganizations({ q: query, limit: 8 });
+      if (response.error) throw response.error;
+      return (response.data.items ?? []).map((organization) => ({
+        id: organization.id,
+        title: organization.name,
+        subtitle: organization.slug,
+        type: 'org',
+        to: `/partners/${organization.id}`,
+      }));
+    },
+    enabled: query.length >= 2,
+    staleTime: 30_000,
+  });
+}
+
 export default function AdminDashboard() {
-  const { pathname } = useLocation();
-  // Polled here, so the bell in the bar stays current on every page.
+  const { pathname, search } = useLocation();
+  // The organization chosen on an Observability page carries to the other two.
+  const organization = new URLSearchParams(search).get('organization');
+  const scoped = (path: string) =>
+    organization ? `${path}?${new URLSearchParams({ organization })}` : path;
+  const auth = useAuth();
+  // Polled here, so the badges in the sidebar stay current on every page.
   const notifications = usePlatformNotificationSummary();
   // Transfers waiting for a System Admin, read again every minute.
   const unmatched = useUnmatchedCount();
 
-  const nav = [
+  // Grouped by the job: what waits for a decision, the organizations, money, the platform itself.
+  const nav: NavOption[] = [
     { label: 'Dashboard', path: '/dashboard', icon: Layout, end: true },
     {
       label: 'Requests',
       path: '/requests',
       icon: ListChecks,
+      group: 'Review',
       // Applications and change requests waiting for a System Admin, from the notifications poll.
       badge:
         (notifications.data?.openItems.byKind.organizationApplication ?? 0) +
           (notifications.data?.openItems.byKind.changeRequest ?? 0) || undefined,
     },
-    { label: 'Organizations', path: '/partners', icon: Users },
-    {
-      label: 'Billing',
-      path: '/billing',
-      icon: CreditCard,
-      badge: unmatched.count || undefined,
-    },
-    { label: 'Observability', path: '/observability', icon: ChartLineUp },
     {
       label: 'Notifications',
       path: '/notifications',
       icon: Bell,
-      badge: notifications.data?.openItems.total,
-      dot: (notifications.data?.unread ?? 0) > 0,
+      badge: notifications.data?.openItems.total || undefined,
+      adornment: (notifications.data?.unread ?? 0) > 0 && (
+        <span aria-hidden className="size-2 rounded-full bg-primary ring-2 ring-base-100" />
+      ),
     },
+    { label: 'Organizations', path: '/partners', icon: Users, group: 'Organizations' },
+    { label: 'Licenses', path: '/billing/licenses', icon: IdentificationCard, group: 'Billing' },
+    {
+      label: 'Transfers',
+      path: '/billing/transfers',
+      icon: Bank,
+      // Bank transfers no license order matched, waiting for a System Admin.
+      badge: unmatched.count || undefined,
+    },
+    { label: 'Plans', path: '/billing/plans', icon: Tag },
+    {
+      label: 'Analytics',
+      path: scoped('/observability/analytics'),
+      icon: ChartLineUp,
+      group: 'Platform',
+    },
+    {
+      label: 'Audit log',
+      path: scoped('/observability/audit-log'),
+      icon: ClockCounterClockwise,
+    },
+    { label: 'Request log', path: scoped('/observability/requests'), icon: Activity },
   ];
 
   return (
-    <div className="flex flex-col screen-wrapper">
-      <TopBarNavigation options={nav} subtitle="Back-office" />
+    <PortalFrame
+      outlined
+      nav={nav}
+      // A new area fades in; its own sub-pages don't.
+      pageKey={pathname.split('/')[1]}
+      toolbar={
+        <MainToolbar
+          nav={nav}
+          home="/dashboard"
+          useResults={useOrganizationSearch}
+          placeholder="Search organizations…"
+          breadcrumb={
+            <>
+              <Slash />
+              <span className="px-2 text-sm font-semibold">Back-office</span>
+            </>
+          }
+          actions={
+            <AccountMenu
+              roles={auth.identity?.user.systemRole === 'SYSTEM_ADMIN' ? ['System Admin'] : []}
+            />
+          }
+        />
+      }
+      statusBar={<StatusBar />}
+    >
+      <Routes>
+        <Route
+          path="/requests/*"
+          element={
+            <>
+              <PageHeading
+                title="Requests"
+                description="Applications and change requests from organizations, waiting for a decision."
+              />
+              <RequestsPage />
+            </>
+          }
+        />
+        <Route path="/observability/*" element={<ObservabilityPages />} />
+        {/* The old System Audit page's address. */}
+        <Route path="/audit/*" element={<Navigate to="/observability/audit-log" replace />} />
+        <Route path="/partners/*" element={<PartnersPages />} />
+        <Route path="/billing/*" element={<BillingPages />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
 
-      <div className="z-0 flex-1 min-h-0 m-4 mt-0 overflow-y-auto" key={pathname}>
-        <Routes>
-          <Route path="/requests/*" element={<RequestsPage />} />
-          <Route path="/observability/*" element={<ObservabilityPages />} />
-          {/* The old System Audit page's address. */}
-          <Route path="/audit/*" element={<Navigate to="/observability/audit-log" replace />} />
-          <Route path="/partners/*" element={<PartnersPages />} />
-          <Route path="/billing/*" element={<BillingPages />} />
-          <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/dashboard" element={<IndexPages />} />
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-          <Route path="/dashboard" element={<IndexPages />} />
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
-
-          <Route path="/*" element={<NotFoundTemplate />} />
-        </Routes>
-      </div>
-
-      <StatusBar />
-    </div>
+        <Route path="/*" element={<NotFoundTemplate />} />
+      </Routes>
+    </PortalFrame>
   );
 }

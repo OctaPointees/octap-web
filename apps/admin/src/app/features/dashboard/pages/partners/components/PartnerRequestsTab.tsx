@@ -4,7 +4,8 @@ import { format } from 'date-fns';
 import { ArrowClockwise, Check, DotsThree, XCircle } from 'phosphor-react';
 
 import { useAuth } from '@octap/shared/authentication';
-import { Button, Modal, Table } from '@octap/shared/components';
+import { Button, Modal } from '@octap/shared/components';
+import { TableCard } from '@/components/shared/TableCard';
 import { cn } from '@octap/shared/utils';
 
 import { ChangeRequestActions } from '../../requests/components/ChangeRequestActions';
@@ -39,15 +40,15 @@ export function PartnerRequestsTab({ organizationId }: { organizationId: string 
   const sorted = [...(requests.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       {!!applications.data?.length && (
         <ApplicationsSection organizationId={organizationId} applications={applications.data} />
       )}
 
-      <section className="rounded-box border border-base-300 bg-base-100 p-5">
+      <section className="rounded-box border border-base-300 bg-base-100 p-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">Change requests</h2>
+            <h2 className="text-base font-semibold">Change requests</h2>
             <p className="text-sm text-base-content/60">
               What the Owner proposed, and how each was decided.
             </p>
@@ -74,7 +75,7 @@ export function PartnerRequestsTab({ organizationId }: { organizationId: string 
               : 'Could not load change requests.'}
           </p>
         ) : (
-          <Table<ChangeRequest>
+          <TableCard<ChangeRequest>
             data={sorted}
             emptyMessage="No change requests for this organization."
             columns={[
@@ -134,9 +135,9 @@ function ApplicationsSection({
   applications: OrganizationRequest[];
 }) {
   return (
-    <section className="rounded-box border border-base-300 bg-base-100 p-5">
-      <h2 className="mb-4 text-lg font-semibold">Application</h2>
-      <Table<OrganizationRequest>
+    <section className="rounded-box border border-base-300 bg-base-100 p-4">
+      <h2 className="mb-3 text-base font-semibold">Application</h2>
+      <TableCard<OrganizationRequest>
         data={applications}
         emptyMessage="No application for this organization."
         columns={[

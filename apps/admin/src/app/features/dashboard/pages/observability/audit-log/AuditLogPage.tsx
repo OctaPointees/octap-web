@@ -276,7 +276,6 @@ export function AuditLogPage() {
         </EmptyState>
       ) : (
         <TableCard
-          className="h-full overflow-y-scroll"
           data={rows}
           columns={columns}
           emptyMessage="Nothing recorded."

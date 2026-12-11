@@ -16,8 +16,8 @@ import {
   XCircle,
 } from 'phosphor-react';
 
-import { Button } from '@octap/shared/components';
-import { Table } from '@octap/shared/components';
+import { Button, useExitValue } from '@octap/shared/components';
+import { TableCard } from '@/components/shared/TableCard';
 
 import { ChangeRequestActions } from './components/ChangeRequestActions';
 import type { ChangeRequest } from './types';
@@ -27,6 +27,7 @@ import { appliedWithoutReview, isProgramRequestType, programSummary } from './pr
 import { cn } from '@octap/shared/utils';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ColumnMenu } from '@/components/shared/ColumnMenu';
+import { StickyBar } from '@/components/shared/StickyBar';
 import { StatFilter } from '@/components/shared/StatFilter';
 
 /**
@@ -96,6 +97,8 @@ export function RequestsPage() {
   // row, so its dialog has somewhere to open.
   const opened = requests.find((request) => request.id === openedId);
   if (opened && !filteredRequests.includes(opened)) filteredRequests.unshift(opened);
+  // The dialog keeps its request while it closes.
+  const lastOpened = useExitValue(opened);
 
   const applySearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -275,22 +278,6 @@ export function RequestsPage() {
         );
       },
     },
-    {
-      id: 'actions',
-      header: () => 'Actions',
-      name: 'Actions',
-      enableSorting: false,
-      cell: ({ row }) => (
-        <ChangeRequestActions
-          request={row.original}
-          open={row.original.id === openedId}
-          onOpenChange={(open) => setOpened(open ? row.original.id : null)}
-        />
-      ),
-      // Wide enough for the "Actions" button.
-      maxSize: 120,
-      minSize: 120,
-    },
   ];
 
   const FILTER_COLUMNS = COLUMNS.filter((_) => !disabledCols.has(_.name));
@@ -303,14 +290,10 @@ export function RequestsPage() {
   };
 
   return (
-    <div className="flex gap-4 screen-wrapper">
-      <aside className="flex flex-col p-1 overflow-hidden w-80 shrink-0 rounded-box">
-        <div className="p-3 font-bold rounded-t-box bg-primary text-primary-content">
-          Change Requests
-        </div>
-
-        <form onSubmit={applySearch}>
-          <label className="w-full rounded-t-none input">
+    <div className="flex flex-col gap-3">
+      <StickyBar className="flex flex-wrap items-center gap-2">
+        <form onSubmit={applySearch} className="flex min-w-0 flex-1 sm:max-w-md">
+          <label className="input input-sm w-full">
             <MagnifyingGlass />
             <input
               type="search"
@@ -324,88 +307,88 @@ export function RequestsPage() {
           </label>
         </form>
 
-        <div className="*:btn-block space-y-2 my-2 flex-1">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {requestsQuery.dataUpdatedAt > 0 && (
+            <span className="text-xs text-base-content/60 max-md:hidden">
+              Updated {formatDistanceToNow(requestsQuery.dataUpdatedAt, { addSuffix: true })}
+            </span>
+          )}
           <ColumnMenu
             columns={COLUMNS.map((column) => column.name)}
             hidden={disabledCols}
             onToggle={TOGGLE_COLUMN}
           />
-
           <Button
             type="button"
+            className="btn-sm"
             icon={isCompact ? ListBullets : Rows}
             aria-pressed={isCompact}
             title={isCompact ? 'Switch to detailed table' : 'Switch to compact table'}
             onClick={() => setIsCompact((current) => !current)}
           >
-            View mode: {isCompact ? 'Compact' : 'Detailed'}
+            {isCompact ? 'Compact' : 'Detailed'}
           </Button>
           <Button
+            className="btn-sm"
             icon={ArrowClockwise}
             loading={requestsQuery.isFetching}
             onClick={() => void requestsQuery.refetch()}
           >
             Reload
           </Button>
-
-          {requestsQuery.dataUpdatedAt > 0 && (
-            <div className="py-2 text-sm italic text-center opacity-67">
-              Updated {formatDistanceToNow(requestsQuery.dataUpdatedAt, { addSuffix: true })}
-            </div>
-          )}
         </div>
+      </StickyBar>
 
-        <div className="mt-auto flex flex-col divide-y divide-base-300 border-t border-base-300">
-          <StatFilter
-            icon={Clock}
-            title="Pending"
-            value={count('pending')}
-            note="Awaiting review, oldest first"
-            tone="warning"
-            active={view === 'pending'}
-            onClick={() => setView('pending')}
-          />
-          <StatFilter
-            icon={CheckCircle}
-            title="Approved"
-            value={count('approved')}
-            note="Approved by a System Admin"
-            tone="success"
-            active={view === 'approved'}
-            onClick={() => setView('approved')}
-          />
-          <StatFilter
-            icon={XCircle}
-            title="Rejected"
-            value={count('rejected')}
-            note="Rejected, with the reason"
-            tone="primary"
-            active={view === 'rejected'}
-            onClick={() => setView('rejected')}
-          />
-          <StatFilter
-            icon={Lightning}
-            title="Applied without review"
-            value={count('auto')}
-            note="Top-ups within the cap, rate changes the Owner confirmed"
-            tone="primary"
-            active={view === 'auto'}
-            onClick={() => setView('auto')}
-          />
-          <StatFilter
-            icon={CheckSquareOffset}
-            title="All requests"
-            value={count('all')}
-            note="Every organization, less those applied without review"
-            tone="primary"
-            active={view === 'all'}
-            onClick={() => setView('all')}
-          />
-        </div>
-      </aside>
+      <div className="grid divide-y divide-base-300 overflow-clip rounded-box border border-base-300 sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-5">
+        <StatFilter
+          icon={Clock}
+          title="Pending"
+          value={count('pending')}
+          note="Awaiting review, oldest first"
+          tone="warning"
+          active={view === 'pending'}
+          onClick={() => setView('pending')}
+        />
+        <StatFilter
+          icon={CheckCircle}
+          title="Approved"
+          value={count('approved')}
+          note="Approved by a System Admin"
+          tone="success"
+          active={view === 'approved'}
+          onClick={() => setView('approved')}
+        />
+        <StatFilter
+          icon={XCircle}
+          title="Rejected"
+          value={count('rejected')}
+          note="Rejected, with the reason"
+          tone="primary"
+          active={view === 'rejected'}
+          onClick={() => setView('rejected')}
+        />
+        <StatFilter
+          icon={Lightning}
+          title="Applied without review"
+          value={count('auto')}
+          note="Top-ups within the cap, rate changes the Owner confirmed"
+          tone="primary"
+          active={view === 'auto'}
+          onClick={() => setView('auto')}
+        />
+        <StatFilter
+          icon={CheckSquareOffset}
+          title="All requests"
+          value={count('all')}
+          note="Every organization, less those applied without review"
+          tone="primary"
+          active={view === 'all'}
+          onClick={() => setView('all')}
+        />
+      </div>
 
-      <section className="flex-1 min-w-0">
-        <Table<ChangeRequest>
+      <section className="min-w-0">
+        <TableCard<ChangeRequest>
           // Each view starts in its own order: the queue oldest first, history newest first.
           key={view}
           data={filteredRequests}
@@ -418,9 +401,33 @@ export function RequestsPage() {
               : 'No requests match the current filters.'
           }
           columns={FILTER_COLUMNS}
-          className="h-full overflow-y-scroll"
+          rowProps={(request) => ({
+            className: 'cursor-pointer hover:bg-primary/5',
+            tabIndex: 0,
+            'aria-label': `Open request ${request.requestType} from ${request.organizationName ?? 'an organization'}`,
+            onClick: (event) => {
+              // A link or button inside the row does its own thing.
+              if ((event.target as HTMLElement).closest('a, button')) return;
+              setOpened(request.id);
+            },
+            onKeyDown: (event) => {
+              if (event.target !== event.currentTarget) return;
+              if (event.key !== 'Enter' && event.key !== ' ') return;
+              event.preventDefault();
+              setOpened(request.id);
+            },
+          })}
         />
       </section>
+
+      {lastOpened && (
+        <ChangeRequestActions
+          request={lastOpened}
+          open={!!opened}
+          onOpenChange={(open) => !open && setOpened(null)}
+          hideTrigger
+        />
+      )}
     </div>
   );
 }
