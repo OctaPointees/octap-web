@@ -8,6 +8,7 @@ import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { periodLabel, VERIFY_COMMAND } from '../domain/audit';
 import { useSealedDays } from '../hooks/useAudit';
 import { DayStatus } from './DayStatus';
+import { t } from '@octap/shared/i18n';
 
 const column = createColumnHelper<EvidencePeriodSummary>();
 
@@ -50,7 +51,7 @@ export function SealedRecords({
         size: 120,
         cell: ({ row }) => (
           <Button className="btn-ghost btn-xs" onClick={() => onOpen(row.original.id)}>
-            Open <ArrowRight size={12} aria-hidden className="ml-1" />
+            {t('audit.sealedRecords.open')} <ArrowRight size={12} aria-hidden className="ml-1" />
           </Button>
         ),
       }),
@@ -61,11 +62,17 @@ export function SealedRecords({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm opacity-70">
-        Each day closes at midnight UTC and is sealed shortly after.
-        {sealedThrough && ` Sealed up to ${fmtDateTime(sealedThrough)}.`} Your auditor checks a
-        downloaded day with <code className="font-mono">{VERIFY_COMMAND} &lt;file&gt;</code>.{' '}
+        {t('audit.sealedRecords.eachDayClosesAtMidnightUtc')}
+        {sealedThrough && ` Sealed up to ${fmtDateTime(sealedThrough)}.`}{' '}
+        {t('audit.sealedRecords.yourAuditorChecksADownloadedDay')}{' '}
+        <code className="font-mono">
+          {t('audit.sealedRecords.verifyCommandFile', {
+            VERIFY_COMMAND: VERIFY_COMMAND,
+          })}
+        </code>
+        .{' '}
         <button type="button" className="link link-primary" onClick={onHowTo}>
-          How it works
+          {t('audit.sealedRecords.howItWorks')}
         </button>
       </p>
       {days.error ? (
@@ -76,8 +83,8 @@ export function SealedRecords({
         <Card>
           <EmptyState
             icon={ShieldCheck}
-            title="Nothing sealed yet"
-            description="Your first day is sealed shortly after it ends at midnight UTC."
+            title={t('audit.sealedRecords.nothingSealedYet')}
+            description={t('audit.sealedRecords.yourFirstDayIsSealedShortly')}
           />
         </Card>
       ) : (
@@ -85,7 +92,7 @@ export function SealedRecords({
           <Table
             data={rows}
             columns={columns}
-            emptyMessage="Nothing sealed yet."
+            emptyMessage={t('audit.sealedRecords.nothingSealedYet2')}
             rowProps={(row) => ({
               tabIndex: 0,
               className: 'cursor-pointer hover:bg-primary/5 focus-visible:outline-primary',
@@ -101,7 +108,7 @@ export function SealedRecords({
               loading={days.isFetchingNextPage}
               onClick={() => void days.fetchNextPage()}
             >
-              Show earlier days
+              {t('audit.sealedRecords.showEarlierDays')}
             </Button>
           )}
         </div>

@@ -21,13 +21,18 @@ import { fromReward } from '@/app/rewards/domain/draft';
 import { fmtDate, fmtNumber } from '@/utils/format';
 import type { VoucherOwnershipDto } from '@octap/internal-sdk';
 import { maskPhone } from '@octap/shared/utils';
+import { t } from '@octap/shared/i18n';
 
 /** A member's voucher as the member sees it: what it gives, and until when it can be used. */
 function ownershipFace(ownership: VoucherOwnershipDto | undefined) {
   if (!ownership?.voucher) return undefined;
   return {
     benefit: describeBenefit(fromReward(ownership.voucher)),
-    validity: ownership.expiresAt ? `Use by ${fmtDate(ownership.expiresAt)}` : 'No end date',
+    validity: ownership.expiresAt
+      ? t('evidence.useEvidence.useByExpiresat', {
+          expiresAt: fmtDate(ownership.expiresAt),
+        })
+      : t('evidence.useEvidence.noEndDate'),
     code: ownership.voucher.code,
   };
 }
@@ -114,7 +119,7 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
           }),
         ]);
         const reward = rewards.find((item) => item.id === ref.voucherId);
-        if (!reward) throw new Error('This voucher was not found.');
+        if (!reward) throw new Error(t('evidence.useEvidence.thisVoucherWasNotFound'));
         const draft = fromReward(reward);
         const face = {
           benefit: describeBenefit(draft),
@@ -127,10 +132,10 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
           {
             title: reward.title,
             terms: [
-              { label: 'Benefit', value: face.benefit },
-              { label: 'Costs', value: face.price },
-              { label: 'Valid', value: face.validity },
-              { label: 'Code', value: reward.code },
+              { label: t('evidence.useEvidence.benefit'), value: face.benefit },
+              { label: t('evidence.useEvidence.costs'), value: face.price },
+              { label: t('evidence.useEvidence.valid'), value: face.validity },
+              { label: t('evidence.useEvidence.code'), value: reward.code },
             ],
             face,
           },
@@ -198,7 +203,7 @@ export function useEvidence(ref: EvidenceRef | null, { enabled = true } = {}) {
       case 'topUp': {
         const budget = await unwrap(api.console.readIssuanceBudget({ organizationId }));
         const topUp = budget.recentTopUps.find((item) => item.operationId === ref.topUpId);
-        if (!topUp) throw new Error('This top-up is not among the recent ones.');
+        if (!topUp) throw new Error(t('evidence.useEvidence.thisTopUpIsNotAmong'));
         return { evidence: topUpEvidence(topUp, { storeName }), related: { program: true } };
       }
     }

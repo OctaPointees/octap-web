@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 /**
  * Background exports (OCT-403): a file over Core's streaming limit, written in the background and kept
  * for a day (Core's OCT-402). Pure helpers for the Exports page and the export buttons.
@@ -27,11 +28,23 @@ export interface ExportJob {
 export const OWNER_ONLY: ReadonlySet<ExportDataset> = new Set(['members', 'audit-log']);
 
 export const DATASET_LABELS: Record<ExportDataset, string> = {
-  transactions: 'Transactions',
-  members: 'Members',
-  vouchers: 'Voucher claims',
-  'program-report': 'Daily program report',
-  'audit-log': 'Audit log',
+  get transactions() {
+    return t('exports.jobs.transactions');
+  },
+  get members() {
+    return t('exports.jobs.members');
+  },
+  get vouchers() {
+    return t('exports.jobs.voucherClaims');
+  },
+
+  get 'program-report'() {
+    return t('exports.jobs.dailyProgramReport');
+  },
+
+  get 'audit-log'() {
+    return t('exports.jobs.auditLog');
+  },
 };
 
 /** Core's code for a file too large to stream: run it in the background instead. */
@@ -62,11 +75,21 @@ export const isActive = (job: Pick<ExportJob, 'status'>) =>
   job.status === 'QUEUED' || job.status === 'RUNNING';
 
 export const STATUS_LABELS: Record<ExportJobStatus, string> = {
-  QUEUED: 'Waiting',
-  RUNNING: 'Preparing',
-  READY: 'Ready',
-  FAILED: 'Failed',
-  EXPIRED: 'Expired',
+  get QUEUED() {
+    return t('exports.jobs.waiting');
+  },
+  get RUNNING() {
+    return t('exports.jobs.preparing');
+  },
+  get READY() {
+    return t('exports.jobs.ready');
+  },
+  get FAILED() {
+    return t('exports.jobs.failed');
+  },
+  get EXPIRED() {
+    return t('exports.jobs.expired');
+  },
 };
 
 export const STATUS_TONES: Record<ExportJobStatus, string> = {
@@ -83,13 +106,18 @@ const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', y
 export function filtersSummary(job: Pick<ExportJob, 'dataset' | 'filters'>): string {
   const { from, to, type, status, memberId, action } = job.filters;
   const parts: string[] = [];
-  if (job.dataset === 'members') parts.push('Every member');
+  if (job.dataset === 'members') parts.push(t('exports.jobs.everyMember'));
   else if (from && to) parts.push(`${DAY.format(new Date(from))} – ${DAY.format(new Date(to))}`);
   if (type) parts.push(capitalize(type));
   if (status) parts.push(capitalize(status));
-  if (memberId) parts.push('One member');
-  if (action) parts.push(`Action ${action}`);
-  return parts.join(' · ') || 'No filters';
+  if (memberId) parts.push(t('exports.jobs.oneMember'));
+  if (action)
+    parts.push(
+      t('exports.jobs.actionAction', {
+        action: action,
+      }),
+    );
+  return parts.join(' · ') || t('exports.jobs.noFilters');
 }
 
 /** 1,234 B, 12.3 KB, 4.5 MB. */

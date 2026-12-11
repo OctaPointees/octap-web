@@ -1,0 +1,107 @@
+{
+  "answerBlock": {
+    "preparing": "Preparing"
+  },
+  "chartBlock": {
+    "change": "Change",
+    "showAs": "Show as",
+    "barsAndLine": "Bars and line",
+    "bars": "Bars",
+    "line": "Line",
+    "partsOfAWhole": "Parts of a whole",
+    "table": "Table",
+    "chart": "Chart",
+    "showName": "Show {{name}}",
+    "hideName": "Hide {{name}}"
+  },
+  "codeBlock": {
+    "code": "code",
+    "text": "text",
+    "italicOpacity60": "italic opacity-60"
+  },
+  "followUpsBlock": {
+    "questionsToAskNext": "Questions to ask next"
+  },
+  "itemList": {
+    "couldntLoadTheseNoun": "Couldn't load these {{noun}}.",
+    "oneOfTheseNounIsGone": "One of these {{noun}} is gone, or you can't see it.",
+    "andHiddenMore": "and {{hidden}} more",
+    "tryAgain": "Try again",
+    "loadingNoun": "Loading {{noun}}"
+  },
+  "membersBlock": {
+    "andHiddenMoreOnTheMembers": "and {{hidden}} more on the Members page"
+  },
+  "helpMenu": {
+    "documentation": "Documentation",
+    "octapTerms": "OctaP Terms",
+    "helpAndDocs": "Help and docs",
+    "howOctapWorks": "How OctaP works",
+    "backendQuickstart": "Backend quickstart",
+    "apiKeysAndScopes": "API keys and scopes",
+    "receiveWebhooks": "Receive webhooks",
+    "connectAnMcpApp": "Connect an MCP app"
+  },
+  "notificationBell": {
+    "unreadUnread": "{{unread}} unread",
+    "notifications": "Notifications",
+    "markAllRead": "Mark all read",
+    "all": "All",
+    "needsAction": "Needs action",
+    "youreAllCaughtUp": "You're all caught up.",
+    "nothingIsWaitingForYou": "Nothing is waiting for you.",
+    "viewAllNotifications": "View all notifications"
+  },
+  "sidePanel": {
+    "pages": "Pages",
+    "otherApps": "Other apps",
+    "expandSidebar": "Expand sidebar",
+    "collapseSidebar": "Collapse sidebar"
+  },
+  "mainToolbar": {
+    "openNavigation": "Open navigation",
+    "breadcrumb": "Breadcrumb",
+    "octapConsoleHome": "OctaP Console home",
+    "search": "Search",
+    "ctrlK": "Ctrl K",
+    "searching": "Searching…",
+    "noMatches": "No matches",
+    "search2": "Search…",
+    "goToPage": "Go to page"
+  },
+  "toolbarMenus": {
+    "darkMode": "Dark mode",
+    "connectedMcpApps": "Connected MCP apps",
+    "refreshAccess": "Refresh access",
+    "signOut": "Sign out",
+    "organizations": "Organizations",
+    "allOrganizations": "All organizations",
+    "organizationOnboarding": "Organization onboarding",
+    "pages": "Pages",
+    "accountMenu": "Account menu",
+    "owner": "Owner",
+    "developer": "Developer",
+    "refreshingAccess": "Refreshing access. . .",
+    "accessRefreshed": "Access refreshed",
+    "thatDidNotWork": "That did not work",
+    "systemAdmin": "System Admin",
+    "switchOrganizationCurrentName": "Switch organization (current: {{name}})",
+    "switchPageCurrentLabel": "Switch page (current: {{label}})"
+  },
+  "display": {
+    "couldntLoadThisData": "Couldn't load this data",
+    "retry": "Retry",
+    "unknownError": "Unknown error"
+  },
+  "chartViews": {
+    "byWeek": "By week",
+    "byMonth": "By month",
+    "compareWithThePeriodBefore": "Compare with the period before",
+    "showNameByWeek": "Show {{name}} by week",
+    "showNameByMonth": "Show {{name}} by month",
+    "compareNameWithThePeriodBefore": "Compare {{name}} with the period before"
+  },
+  "controls": {
+    "copyValue": "Copy {{value}}"
+  }
+}

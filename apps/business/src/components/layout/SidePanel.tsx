@@ -6,6 +6,7 @@ import chevronsLeft from 'react-useanimations/lib/chevronsLeft';
 import chevronsRight from 'react-useanimations/lib/chevronsRight';
 import externalLink from 'react-useanimations/lib/externalLink';
 import { cn } from '../../utils/cn';
+import { t } from '@octap/shared/i18n';
 
 export type NavOption = {
   label: string;
@@ -190,7 +191,11 @@ export default function SidePanel({
       // }}
     >
       {header && <div className="border-b border-base-300">{header(retracted)}</div>}
-      <nav ref={navRef} aria-label="Pages" className="relative flex flex-col">
+      <nav
+        ref={navRef}
+        aria-label={t('components.sidePanel.pages')}
+        className="relative flex flex-col"
+      >
         <span
           ref={lineRef}
           aria-hidden
@@ -273,7 +278,10 @@ export default function SidePanel({
       {footer}
 
       {external.length > 0 && (
-        <nav aria-label="Other apps" className="flex flex-col border-t border-base-300">
+        <nav
+          aria-label={t('components.sidePanel.otherApps')}
+          className="flex flex-col border-t border-base-300"
+        >
           {external.map((opt) => (
             <UseAnimations
               key={opt.path}
@@ -328,14 +336,20 @@ export default function SidePanel({
             type="button"
             onClick={toggle}
             aria-expanded={!retracted}
-            title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={
+              retracted
+                ? t('components.sidePanel.expandSidebar')
+                : t('components.sidePanel.collapseSidebar')
+            }
             className={cn(
               row(retracted),
               'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-sm text-base-content/70 hover:bg-base-200 hover:text-base-content max-lg:hidden',
             )}
           >
             <span className={label(retracted)}>
-              {retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+              {retracted
+                ? t('components.sidePanel.expandSidebar')
+                : t('components.sidePanel.collapseSidebar')}
             </span>
             <span
               {...animationProps}

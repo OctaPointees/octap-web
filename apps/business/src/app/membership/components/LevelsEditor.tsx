@@ -14,6 +14,7 @@ import {
   type LevelDraft,
   type MembershipSettings,
 } from '../domain/levels';
+import { t } from '@octap/shared/i18n';
 
 /** The levels, lowest first: name, target (with a rule that counts), extra points, order, remove and add. */
 export function LevelsEditor({
@@ -38,9 +39,14 @@ export function LevelsEditor({
 
   return (
     <div className="flex flex-col gap-3">
-      {levels.length === 0 && <p className="text-sm opacity-60">No levels yet.</p>}
+      {levels.length === 0 && (
+        <p className="text-sm opacity-60">{t('membership.levelsEditor.noLevelsYet')}</p>
+      )}
       {levels.length > 0 && (
-        <ol className="flex flex-col gap-2" aria-label="Levels, lowest first">
+        <ol
+          className="flex flex-col gap-2"
+          aria-label={t('membership.levelsEditor.levelsLowestFirst')}
+        >
           {levels.map((level, index) => {
             const problems = errors[level.key];
             const label = level.name.trim() || `level ${index + 1}`;
@@ -53,7 +59,9 @@ export function LevelsEditor({
                     {index + 1}
                   </span>
                   <input
-                    aria-label={`Name of level ${index + 1}`}
+                    aria-label={t('membership.levelsEditor.nameOfLevelValue', {
+                      value: index + 1,
+                    })}
                     aria-invalid={!!problems?.name || undefined}
                     className={cn(
                       'input input-sm min-w-36 flex-1',
@@ -61,7 +69,7 @@ export function LevelsEditor({
                     )}
                     value={level.name}
                     maxLength={MAX_LEVEL_NAME_LENGTH}
-                    placeholder="Level name"
+                    placeholder={t('membership.levelsEditor.levelName')}
                     readOnly={readOnly}
                     onChange={(event) => edit(level.key, { name: event.target.value })}
                   />
@@ -73,11 +81,13 @@ export function LevelsEditor({
                       )}
                     >
                       <input
-                        aria-label={`Target of ${label}`}
+                        aria-label={t('membership.levelsEditor.targetOfLabel', {
+                          label: label,
+                        })}
                         aria-invalid={!!problems?.target || undefined}
                         inputMode="numeric"
                         value={level.target}
-                        placeholder="Target"
+                        placeholder={t('membership.levelsEditor.target')}
                         readOnly={readOnly}
                         onChange={(event) => edit(level.key, { target: event.target.value })}
                       />
@@ -86,10 +96,12 @@ export function LevelsEditor({
                   )}
                   <label
                     className={cn('input input-sm w-32', problems?.multiplier && 'input-error')}
-                    title="Extra points on every purchase of a member at this level. Leave empty for none."
+                    title={t('membership.levelsEditor.extraPointsOnEveryPurchaseOf')}
                   >
                     <input
-                      aria-label={`Extra points of ${label}`}
+                      aria-label={t('membership.levelsEditor.extraPointsOfLabel', {
+                        label: label,
+                      })}
                       aria-invalid={!!problems?.multiplier || undefined}
                       inputMode="decimal"
                       value={level.multiplier}
@@ -97,7 +109,9 @@ export function LevelsEditor({
                       readOnly={readOnly}
                       onChange={(event) => edit(level.key, { multiplier: event.target.value })}
                     />
-                    <span className="text-xs opacity-60">x points</span>
+                    <span className="text-xs opacity-60">
+                      {t('membership.levelsEditor.xPoints')}
+                    </span>
                   </label>
                   {/* A saved level with members opens them on the Members page. */}
                   {customers > 0 && level.id ? (
@@ -105,18 +119,26 @@ export function LevelsEditor({
                       className="link min-w-24 text-right text-xs opacity-60 hover:opacity-100"
                       to={membersPath(slug, { level: level.id })}
                     >
-                      {fmtNumber(customers)} {customers === 1 ? 'member' : 'members'}
+                      {fmtNumber(customers)}{' '}
+                      {customers === 1
+                        ? t('membership.levelsEditor.member')
+                        : t('membership.levelsEditor.members')}
                     </Link>
                   ) : (
                     <span className="min-w-24 text-right text-xs opacity-60">
-                      {fmtNumber(customers)} {customers === 1 ? 'member' : 'members'}
+                      {fmtNumber(customers)}{' '}
+                      {customers === 1
+                        ? t('membership.levelsEditor.member')
+                        : t('membership.levelsEditor.members')}
                     </span>
                   )}
                   {!readOnly && (
                     <span className="flex">
                       <Button
                         className="btn-ghost btn-sm btn-square min-w-0"
-                        aria-label={`Move ${label} lower`}
+                        aria-label={t('membership.levelsEditor.moveLabelLower', {
+                          label: label,
+                        })}
                         disabled={index === 0}
                         onClick={() => onChange(movedLevel(levels, index, -1))}
                       >
@@ -124,7 +146,9 @@ export function LevelsEditor({
                       </Button>
                       <Button
                         className="btn-ghost btn-sm btn-square min-w-0"
-                        aria-label={`Move ${label} higher`}
+                        aria-label={t('membership.levelsEditor.moveLabelHigher', {
+                          label: label,
+                        })}
                         disabled={index === levels.length - 1}
                         onClick={() => onChange(movedLevel(levels, index, 1))}
                       >
@@ -132,7 +156,9 @@ export function LevelsEditor({
                       </Button>
                       <Button
                         className="btn-ghost btn-sm btn-square min-w-0"
-                        aria-label={`Remove ${label}`}
+                        aria-label={t('membership.levelsEditor.removeLabel', {
+                          label: label,
+                        })}
                         onClick={() => onChange(levels.filter((other) => other.key !== level.key))}
                       >
                         <Trash aria-hidden />
@@ -158,7 +184,7 @@ export function LevelsEditor({
           disabled={levels.length >= MAX_LEVELS}
           onClick={() => onChange([...levels, newLevel()])}
         >
-          <Plus className="mr-1" aria-hidden /> Add level
+          <Plus className="mr-1" aria-hidden /> {t('membership.levelsEditor.addLevel')}
         </Button>
       )}
     </div>

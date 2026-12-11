@@ -28,6 +28,7 @@ import {
   useSignOutAllMcpConnections,
   useSignOutMcpConnection,
 } from './hooks/useMcpConnections';
+import { t } from '@octap/shared/i18n';
 
 const column = createColumnHelper<McpConnection>();
 
@@ -53,10 +54,12 @@ export default function McpAppsPage() {
           <span className="block min-w-0">
             {/* The host picks its own name: React renders it as text, never as markup. */}
             <span className="block truncate font-medium">
-              {row.original.clientName.trim() || 'Unnamed app'}
+              {row.original.clientName.trim() || t('mcp-apps.mcpApps.unnamedApp')}
             </span>
             <span className="block truncate text-xs opacity-60">
-              Signed in {fmtRelative(row.original.signedInAt)}
+              {t('mcp-apps.mcpApps.signedInSignedinat', {
+                signedInAt: fmtRelative(row.original.signedInAt),
+              })}
             </span>
           </span>
         ),
@@ -69,7 +72,9 @@ export default function McpAppsPage() {
           <span className="block min-w-0">
             <span className="block truncate">{row.original.organization.name}</span>
             <span className="block truncate text-xs opacity-60">
-              as {roleLabel(row.original.persona)}
+              {t('mcp-apps.mcpApps.asPersona', {
+                persona: roleLabel(row.original.persona),
+              })}
             </span>
           </span>
         ),
@@ -102,10 +107,19 @@ export default function McpAppsPage() {
           <span className="flex justify-end">
             <Button
               className="btn-ghost btn-xs min-w-0 text-error"
-              aria-label={`Sign out ${row.original.clientName.trim() || 'this app'} from ${row.original.organization.name}`}
+              aria-label={
+                row.original.clientName.trim()
+                  ? t('mcp-apps.mcpApps.signOutAppFrom', {
+                      app: row.original.clientName.trim(),
+                      name: row.original.organization.name,
+                    })
+                  : t('mcp-apps.mcpApps.signOutThisAppFrom', {
+                      name: row.original.organization.name,
+                    })
+              }
               onClick={() => setSigningOut(row.original)}
             >
-              Sign out
+              {t('mcp-apps.mcpApps.signOut')}
             </Button>
           </span>
         ),
@@ -117,12 +131,12 @@ export default function McpAppsPage() {
   return (
     <>
       <PageHeader
-        title="Connected MCP apps"
-        description="AI apps such as Claude Code that you signed in to OctaP's MCP server. Each one acts as you, in one organization, for up to an hour."
+        title={t('mcp-apps.mcpApps.connectedMcpApps')}
+        description={t('mcp-apps.mcpApps.aiAppsSuchAsClaudeCode')}
         actions={
           live.length > 0 && (
             <Button className="btn-outline btn-error" onClick={() => setSigningOutAll(true)}>
-              Sign out all
+              {t('mcp-apps.mcpApps.signOutAll')}
             </Button>
           )
         }
@@ -136,15 +150,15 @@ export default function McpAppsPage() {
         <Card className="animate-reveal">
           <EmptyState
             icon={PlugsConnected}
-            title="No apps connected"
-            description="MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. Connect Claude Code with this command, then sign in when it asks:"
+            title={t('mcp-apps.mcpApps.noAppsConnected')}
+            description={t('mcp-apps.mcpApps.mcpLetsAnAiAppRead')}
             action={
               <div className="flex flex-col items-center gap-2">
                 <div className="flex max-w-full items-center gap-2 rounded-field bg-base-200 px-3 py-2">
                   <code className="truncate font-mono text-xs">{CONNECT_COMMAND}</code>
                   <CopyButton value={CONNECT_COMMAND} />
                 </div>
-                <DocsLink href={DOCS.mcp}>Connect an MCP app</DocsLink>
+                <DocsLink href={DOCS.mcp}>{t('mcp-apps.mcpApps.connectAnMcpApp')}</DocsLink>
               </div>
             }
           />
@@ -154,7 +168,7 @@ export default function McpAppsPage() {
           <Table
             data={live}
             columns={columns}
-            emptyMessage="No apps connected."
+            emptyMessage={t('mcp-apps.mcpApps.noAppsConnected2')}
             initialState={{ sorting: [{ id: 'expires', desc: true }] }}
           />
         </div>
@@ -182,9 +196,9 @@ function SignOutDialog({
   return (
     <ConfirmDialog
       open={!!connection}
-      title={shown ? signOutTitle(shown) : 'Sign out this app?'}
-      description="Its next request fails, and it has to sign in again to keep working. Your other apps stay signed in."
-      confirmLabel="Sign out"
+      title={shown ? signOutTitle(shown) : t('mcp-apps.mcpApps.signOutThisApp')}
+      description={t('mcp-apps.mcpApps.itsNextRequestFailsAndIt')}
+      confirmLabel={t('mcp-apps.mcpApps.signOut')}
       tone="error"
       loading={signOut.isPending}
       onOpenChange={(next) => !next && onClose()}
@@ -206,9 +220,11 @@ function SignOutAllDialog({
   return (
     <ConfirmDialog
       open={open}
-      title="Sign out all apps?"
-      description={`${signOutAllSummary(count)}, in every organization, until you sign in again.`}
-      confirmLabel="Sign out all"
+      title={t('mcp-apps.mcpApps.signOutAllApps')}
+      description={t('mcp-apps.mcpApps.countInEveryOrganizationUntilYou', {
+        count: signOutAllSummary(count),
+      })}
+      confirmLabel={t('mcp-apps.mcpApps.signOutAll')}
       tone="error"
       loading={signOutAll.isPending}
       onOpenChange={(next) => !next && onClose()}

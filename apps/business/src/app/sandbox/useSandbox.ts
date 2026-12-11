@@ -4,6 +4,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { transactionKeys } from '@/app/transactions/hooks/useTransactions';
 import { fmtNumber } from '@/utils/format';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The organization's sandbox, driven from the console (OCT-433): test earns for a member and a
@@ -51,11 +52,13 @@ export function useSandboxEarn(memberId: string) {
       refresh();
       notify.success(
         result.pointsEarned === null
-          ? 'Sandbox earn recorded'
-          : `${fmtNumber(result.pointsEarned)} sandbox points earned`,
+          ? t('sandbox.useSandbox.sandboxEarnRecorded')
+          : t('sandbox.useSandbox.pointsearnedSandboxPointsEarned', {
+              pointsEarned: fmtNumber(result.pointsEarned),
+            }),
       );
     },
-    onError: (cause) => notify.error(cause, 'Could not earn in the sandbox'),
+    onError: (cause) => notify.error(cause, t('sandbox.useSandbox.couldNotEarnInTheSandbox')),
   });
 }
 
@@ -69,9 +72,12 @@ export function useResetSandbox() {
     onSuccess: (result) => {
       refresh();
       notify.success(
-        `Sandbox cleared: ${fmtNumber(result.transactionsCleared)} transactions, ${fmtNumber(result.balancesCleared)} balances`,
+        t('sandbox.useSandbox.sandboxClearedTransactionsclearedTransac', {
+          transactionsCleared: fmtNumber(result.transactionsCleared),
+          balancesCleared: fmtNumber(result.balancesCleared),
+        }),
       );
     },
-    onError: (cause) => notify.error(cause, 'Could not reset the sandbox'),
+    onError: (cause) => notify.error(cause, t('sandbox.useSandbox.couldNotResetTheSandbox')),
   });
 }

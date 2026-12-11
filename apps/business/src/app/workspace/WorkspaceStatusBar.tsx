@@ -11,6 +11,7 @@ import { useRewards } from '@/app/rewards/hooks/useRewards';
 import { StatusBar } from '@/app/status/components/StatusBar';
 import { cn } from '@/utils/cn';
 import { useFocus } from './focus';
+import { t } from '@octap/shared/i18n';
 
 /** Rewards still publishing on-chain, so they can be followed from any page. */
 function PublishingNote() {
@@ -25,7 +26,10 @@ function PublishingNote() {
       className="flex shrink-0 items-center gap-1.5 hover:underline"
     >
       <span className="loading loading-spinner loading-xs" aria-hidden />
-      Publishing {count} voucher{count === 1 ? '' : 's'}
+      {t('workspace.workspaceStatusBar.publishingCountVoucher', {
+        count: count,
+      })}
+      {count === 1 ? '' : 's'}
     </Link>
   );
 }
@@ -50,26 +54,40 @@ function BudgetNote() {
         className={cn({ 'text-error': critical, 'text-warning': !critical })}
         aria-hidden
       />
-      Points budget over {threshold}% used
+      {t('workspace.workspaceStatusBar.pointsBudgetOverThresholdUsed', {
+        threshold: threshold,
+      })}
     </Link>
   );
 }
 
 const PAUSE_REASONS: Record<PauseReason, { why: string; retries: boolean }> = {
   unreachable: {
-    why: "The connection to OctaP dropped, or OctaP didn't answer. This happens on a shaky network or while OctaP restarts.",
+    get why() {
+      return t('workspace.workspaceStatusBar.theConnectionToOctapDroppedOr');
+    },
+
     retries: true,
   },
   busy: {
-    why: 'You have live updates open in too many tabs (up to 5 at once). Close a few you no longer need.',
+    get why() {
+      return t('workspace.workspaceStatusBar.youHaveLiveUpdatesOpenIn');
+    },
+
     retries: true,
   },
   signedOut: {
-    why: 'Your sign-in for live updates ended. Reload the page, or sign in again.',
+    get why() {
+      return t('workspace.workspaceStatusBar.yourSignInForLiveUpdates');
+    },
+
     retries: false,
   },
   noAccess: {
-    why: "OctaP didn't allow live updates for this organization. Your role may have changed.",
+    get why() {
+      return t('workspace.workspaceStatusBar.octapDidntAllowLiveUpdatesFor');
+    },
+
     retries: false,
   },
 };
@@ -78,7 +96,15 @@ const PAUSE_REASONS: Record<PauseReason, { why: string; retries: boolean }> = {
 function NextTry({ at }: { at: number }) {
   const now = useNow(1000);
   const seconds = Math.max(0, Math.ceil((at - now) / 1000));
-  return <>{seconds > 0 ? `Trying again in ${seconds}s.` : 'Trying again now.'}</>;
+  return (
+    <>
+      {seconds > 0
+        ? t('workspace.workspaceStatusBar.tryingAgainInSecondsS', {
+            seconds: seconds,
+          })
+        : t('workspace.workspaceStatusBar.tryingAgainNow')}
+    </>
+  );
 }
 
 /**
@@ -95,32 +121,28 @@ function LiveNote() {
     <Popover.Root>
       <Popover.Trigger className="flex h-full shrink-0 cursor-pointer items-center gap-1.5 rounded-field px-1 outline-none hover:bg-base-content/5 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary">
         <WifiSlash size={14} className="text-warning" aria-hidden />
-        Live updates paused
+        {t('workspace.workspaceStatusBar.liveUpdatesPaused')}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="top" align="start" sideOffset={6} className="z-40">
           <Popover.Popup className="w-80 origin-(--transform-origin) rounded-box border border-base-300 bg-base-100 p-3 text-sm shadow-lg outline-none transition-[scale,opacity] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0">
             <Popover.Title className="flex items-center gap-2 font-semibold">
               <WifiSlash size={16} className="text-warning" aria-hidden />
-              Live updates paused
+              {t('workspace.workspaceStatusBar.liveUpdatesPaused')}
             </Popover.Title>
             <Popover.Description className="mt-1 text-xs opacity-70">
-              Live updates show your team's changes as they happen, like vouchers submitted,
-              approved or claimed, without reloading.
+              {t('workspace.workspaceStatusBar.liveUpdatesShowYourTeamsChanges')}
             </Popover.Description>
             <div className="mt-3 flex flex-col gap-2 border-t border-base-300 pt-3 text-xs opacity-70">
               <p>
                 {why} {retries && retryAt && <NextTry at={retryAt} />}
               </p>
-              <p>
-                Everything you save goes through. Screens refresh when you come back to this tab or
-                reload, so they may be a little behind until then.
-              </p>
+              <p>{t('workspace.workspaceStatusBar.everythingYouSaveGoesThroughScreens')}</p>
             </div>
             <div className="mt-3 flex justify-end">
               <Button className="btn-xs btn-outline" onClick={retryLiveNow}>
                 <ArrowClockwise size={12} className="mr-1" aria-hidden />
-                Try now
+                {t('workspace.workspaceStatusBar.tryNow')}
               </Button>
             </div>
           </Popover.Popup>

@@ -2,17 +2,67 @@ import { fmtDate, fmtNumber } from '@/utils/format';
 import { kindOf, type Reward } from './draft';
 import { KIND_ORDER, KINDS, type BenefitKind } from './kinds';
 import { stageOf, type Stage } from './stage';
+import { t } from '@octap/shared/i18n';
 
 /** The statuses people filter by. Each covers one or more stages that mean the same to them. */
 export const STATUS_OPTIONS = [
-  { value: 'draft', label: 'Draft', stages: ['draft', 'failed'] },
-  { value: 'rejected', label: 'Rejected', stages: ['rejected'] },
-  { value: 'awaiting', label: 'Awaiting approval', stages: ['pending_approval'] },
-  { value: 'live', label: 'Live', stages: ['publishing', 'scheduled', 'live'] },
-  { value: 'paused', label: 'Paused', stages: ['paused'] },
-  { value: 'ended', label: 'Ended', stages: ['claims_closed', 'sold_out', 'expired'] },
+  {
+    value: 'draft',
+    get label() {
+      return t('rewards.filters.draft');
+    },
+
+    stages: ['draft', 'failed'],
+  },
+  {
+    value: 'rejected',
+    get label() {
+      return t('rewards.filters.rejected');
+    },
+
+    stages: ['rejected'],
+  },
+  {
+    value: 'awaiting',
+    get label() {
+      return t('rewards.filters.awaitingApproval');
+    },
+
+    stages: ['pending_approval'],
+  },
+  {
+    value: 'live',
+    get label() {
+      return t('rewards.filters.live');
+    },
+
+    stages: ['publishing', 'scheduled', 'live'],
+  },
+  {
+    value: 'paused',
+    get label() {
+      return t('rewards.filters.paused');
+    },
+
+    stages: ['paused'],
+  },
+  {
+    value: 'ended',
+    get label() {
+      return t('rewards.filters.ended');
+    },
+
+    stages: ['claims_closed', 'sold_out', 'expired'],
+  },
   // Drafts of an archived import (OCT-303): they never went live and can't any more.
-  { value: 'archived', label: 'Archived', stages: ['archived'] },
+  {
+    value: 'archived',
+    get label() {
+      return t('rewards.filters.archived');
+    },
+
+    stages: ['archived'],
+  },
 ] as const satisfies readonly { value: string; label: string; stages: readonly Stage[] }[];
 export type StatusOption = (typeof STATUS_OPTIONS)[number]['value'];
 
@@ -205,7 +255,9 @@ export function filterChips(
       keys: ['campaigns'],
       label: listLabel(
         filters.campaigns.map((id) =>
-          id === NO_CAMPAIGN ? 'No campaign' : (campaignName(id) ?? 'A campaign'),
+          id === NO_CAMPAIGN
+            ? t('rewards.filters.noCampaign')
+            : (campaignName(id) ?? t('rewards.filters.aCampaign')),
         ),
       ),
     });
@@ -227,10 +279,17 @@ export function filterChips(
       keys: ['closesFrom', 'closesTo'],
       label:
         filters.closesFrom && filters.closesTo
-          ? `Closes ${dayLabel(filters.closesFrom)} – ${dayLabel(filters.closesTo)}`
+          ? t('rewards.filters.closesClosesfromClosesto', {
+              closesFrom: dayLabel(filters.closesFrom),
+              closesTo: dayLabel(filters.closesTo),
+            })
           : filters.closesFrom
-            ? `Closes from ${dayLabel(filters.closesFrom)}`
-            : `Closes by ${dayLabel(filters.closesTo!)}`,
+            ? t('rewards.filters.closesFromClosesfrom', {
+                closesFrom: dayLabel(filters.closesFrom),
+              })
+            : t('rewards.filters.closesByValue', {
+                value: dayLabel(filters.closesTo!),
+              }),
     });
   return chips;
 }

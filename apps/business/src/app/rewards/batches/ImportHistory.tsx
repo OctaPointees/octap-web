@@ -11,6 +11,7 @@ import { usePeople } from '../hooks/usePeople';
 import { Loader } from '@/components/shared/Loader';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
+import { t } from '@octap/shared/i18n';
 
 /** Every import batch of the organization (OCT-304), newest first, with how far each one is live. */
 export default function ImportHistoryPage() {
@@ -24,19 +25,19 @@ export default function ImportHistoryPage() {
   return (
     <>
       <Link to=".." relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
-        <ArrowLeft /> Vouchers
+        <ArrowLeft /> {t('rewards.importHistory.vouchers')}
       </Link>
       <PageHeader
-        title="Import history"
-        description="Each CSV import is one batch of drafts. Open one to check it, then activate it at once."
+        title={t('rewards.importHistory.importHistory')}
+        description={t('rewards.importHistory.eachCsvImportIsOneBatch')}
         actions={
           batchesIncluded ? (
             <Button className="btn-primary btn-sm" onClick={() => setImporting(true)}>
-              <FileArrowUp size={16} className="mr-1.5" /> Import CSV
+              <FileArrowUp size={16} className="mr-1.5" /> {t('rewards.importHistory.importCsv')}
             </Button>
           ) : (
             <PlanLockedButton feature="voucher.batches" className="btn-sm">
-              Import CSV
+              {t('rewards.importHistory.importCsv')}
             </PlanLockedButton>
           )
         }
@@ -48,7 +49,7 @@ export default function ImportHistoryPage() {
           checked={showArchived}
           onChange={(event) => setShowArchived(event.target.checked)}
         />
-        Show archived
+        {t('rewards.importHistory.showArchived')}
       </label>
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
@@ -57,15 +58,21 @@ export default function ImportHistoryPage() {
       ) : list.data.length === 0 ? (
         <EmptyState
           icon={Stack}
-          title={showArchived ? 'No imports yet' : 'No open imports'}
-          description="Import a CSV to create many vouchers at once."
+          title={
+            showArchived
+              ? t('rewards.importHistory.noImportsYet')
+              : t('rewards.importHistory.noOpenImports')
+          }
+          description={t('rewards.importHistory.importACsvToCreateMany')}
         />
       ) : (
         <ul className="animate-reveal flex flex-col gap-3">
           {list.data.map((batch) => {
             const progress = batchProgress(batch);
             const active = progress.total - progress.archived;
-            const creator = people.actor(batch.createdBy)?.name ?? 'Someone no longer in the team';
+            const creator =
+              people.actor(batch.createdBy)?.name ??
+              t('rewards.importHistory.someoneNoLongerInTheTeam');
             return (
               <li key={batch.id}>
                 <Link
@@ -75,22 +82,31 @@ export default function ImportHistoryPage() {
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-semibold">{batchTitle(batch)}</span>
                     {batch.archivedAt && (
-                      <span className="badge badge-soft badge-sm">Archived</span>
+                      <span className="badge badge-soft badge-sm">
+                        {t('rewards.importHistory.archived')}
+                      </span>
                     )}
                   </div>
                   <span className="text-xs opacity-70">
-                    {fmtDateTime(batch.createdAt)} · {batch.source === 'API' ? 'API' : 'Console'} ·{' '}
+                    {fmtDateTime(batch.createdAt)} ·{' '}
+                    {batch.source === 'API' ? 'API' : t('rewards.importHistory.console')} ·{' '}
                     {creator}
                   </span>
                   <div className="flex flex-wrap items-center gap-3 text-sm">
                     <span>
-                      {fmtNumber(progress.total)} voucher{progress.total === 1 ? '' : 's'}
+                      {t('rewards.importHistory.totalVoucher', {
+                        total: fmtNumber(progress.total),
+                      })}
+                      {progress.total === 1 ? '' : 's'}
                     </span>
                     <progress
                       className="progress progress-success h-1.5 w-40 max-w-full"
                       value={progress.live}
                       max={active || 1}
-                      aria-label={`${progress.live} of ${active} live`}
+                      aria-label={t('rewards.importHistory.liveOfActiveLive', {
+                        live: progress.live,
+                        active: active,
+                      })}
                     />
                     <span className="text-xs opacity-75">{describeProgress(progress)}</span>
                   </div>

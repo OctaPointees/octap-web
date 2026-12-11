@@ -15,6 +15,7 @@ import { Loader } from '@/components/shared/Loader';
 import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { maskPhone } from '@octap/shared/utils';
 import { useUrlFilters } from '@/utils/useUrlFilters';
+import { t } from '@octap/shared/i18n';
 
 const column = createColumnHelper<MemberRow>();
 
@@ -51,17 +52,17 @@ function TeamPageNote() {
     <div role="status" className="alert alert-info alert-soft mb-4 text-sm">
       <Info size={18} aria-hidden />
       <span>
-        Looking for your staff? They're on the{' '}
+        {t('members.members.lookingForYourStaffTheyreOn')}{' '}
         <Link className="link" to={organizationPath(slug, 'team')}>
-          Team page
+          {t('members.members.teamPage')}
         </Link>
         .
       </span>
       <button
         type="button"
         className="btn btn-ghost btn-xs btn-square"
-        aria-label="Dismiss"
-        title="Dismiss"
+        aria-label={t('members.members.dismiss')}
+        title={t('members.members.dismiss')}
         onClick={dismiss}
       >
         <X size={14} aria-hidden />
@@ -144,7 +145,7 @@ export default function MembersPage() {
           size: 320,
           cell: ({ row }) => {
             const member = row.original;
-            const name = member.displayName ?? member.email ?? 'Unnamed member';
+            const name = member.displayName ?? member.email ?? t('members.members.unnamedMember');
             return (
               <span className="flex items-center gap-3">
                 <span
@@ -156,7 +157,9 @@ export default function MembersPage() {
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{name}</span>
                   <span className="block truncate text-xs opacity-60">
-                    {member.email ?? maskPhone(member.phoneNumber) ?? 'No contact details'}
+                    {member.email ??
+                      maskPhone(member.phoneNumber) ??
+                      t('members.members.noContactDetails')}
                   </span>
                 </span>
               </span>
@@ -180,19 +183,19 @@ export default function MembersPage() {
                 getValue() ? (
                   <span className="text-sm font-medium">{getValue()}</span>
                 ) : (
-                  <span className="text-sm opacity-50">No level</span>
+                  <span className="text-sm opacity-50">{t('members.members.noLevel')}</span>
                 ),
             }),
           ]
         : []),
       column.accessor('externalMemberId', {
-        header: 'External ID',
+        header: t('members.members.externalId'),
         size: 200,
         cell: ({ getValue }) =>
           getValue() ? (
             <span className="font-mono text-sm">{getValue()}</span>
           ) : (
-            <span className="text-sm opacity-50">Not linked</span>
+            <span className="text-sm opacity-50">{t('members.members.notLinked')}</span>
           ),
       }),
       column.accessor('joinedAt', {
@@ -206,7 +209,12 @@ export default function MembersPage() {
         enableSorting: false,
         cell: ({ row }) => (
           <span className="flex justify-end pr-2 opacity-50">
-            <CaretRight size={16} aria-label={`Open ${row.original.displayName ?? 'member'}`} />
+            <CaretRight
+              size={16}
+              aria-label={t('members.members.openValue', {
+                value: row.original.displayName ?? 'member',
+              })}
+            />
           </span>
         ),
       }),
@@ -222,8 +230,8 @@ export default function MembersPage() {
   return (
     <>
       <PageHeader
-        title="Members"
-        description="Members enrolled in this organization's loyalty program"
+        title={t('members.members.members')}
+        description={t('members.members.membersEnrolledInThisOrganizationsLoyalt')}
         actions={<ExportButton dataset="members" />}
       />
       <TeamPageNote />
@@ -239,22 +247,22 @@ export default function MembersPage() {
           <MagnifyingGlass size={16} className="opacity-50" aria-hidden />
           <input
             type="search"
-            aria-label="Search members"
-            placeholder="Search by name, email, phone or POS ID"
+            aria-label={t('members.members.searchMembers')}
+            placeholder={t('members.members.searchByNameEmailPhoneOr')}
             value={draft.q}
             onChange={(event) => setDraft({ ...draft, q: event.target.value })}
           />
         </label>
         <input
-          aria-label="External member ID"
+          aria-label={t('members.members.externalMemberId')}
           className="input w-56 font-mono"
-          placeholder="External member ID"
+          placeholder={t('members.members.externalMemberId')}
           value={draft.externalMemberId}
           onChange={(event) => setDraft({ ...draft, externalMemberId: event.target.value })}
         />
         {levels && levels.length > 0 && (
           <select
-            aria-label="Level"
+            aria-label={t('members.members.level')}
             className="select w-44"
             value={draft.levelId}
             onChange={(event) => {
@@ -263,7 +271,7 @@ export default function MembersPage() {
               search(next);
             }}
           >
-            <option value="">All levels</option>
+            <option value="">{t('members.members.allLevels')}</option>
             {levels.map((level) => (
               <option key={level.id} value={level.id}>
                 {level.name}
@@ -272,7 +280,7 @@ export default function MembersPage() {
           </select>
         )}
         <Button type="submit" className="btn-primary" loading={loadingBy('search')}>
-          Search
+          {t('members.members.search')}
         </Button>
         {filtered && (
           <button
@@ -283,7 +291,7 @@ export default function MembersPage() {
               search(noFilters);
             }}
           >
-            Clear
+            {t('members.members.clear')}
           </button>
         )}
       </form>
@@ -297,7 +305,7 @@ export default function MembersPage() {
           block
           className="min-h-64"
           showLabel
-          label="Fetching members latest info"
+          label={t('members.members.fetchingMembersLatestInfo')}
         />
       ) : !rows.length && !filtered && cursors.length === 1 ? (
         <NoMembers />
@@ -307,7 +315,9 @@ export default function MembersPage() {
             data={rows}
             columns={columns}
             emptyMessage={
-              filtered ? 'No members match this search.' : 'No members have enrolled yet.'
+              filtered
+                ? t('members.members.noMembersMatchThisSearch')
+                : t('members.members.noMembersHaveEnrolledYet')
             }
             rowProps={(member) => ({
               tabIndex: 0,
@@ -325,9 +335,15 @@ export default function MembersPage() {
       )}
 
       {rows && (cursors.length > 1 || list.data?.nextCursor) && (
-        <nav aria-label="Member pages" className="flex items-center justify-between gap-3">
+        <nav
+          aria-label={t('members.members.memberPages')}
+          className="flex items-center justify-between gap-3"
+        >
           <span className="text-sm opacity-60">
-            Page {cursors.length}, {PAGE_SIZE} per page
+            {t('members.members.pageLengthPageSizePerPage', {
+              length: cursors.length,
+              PAGE_SIZE: PAGE_SIZE,
+            })}
           </span>
           <div className="flex gap-2">
             <Button
@@ -339,7 +355,7 @@ export default function MembersPage() {
                 setCursors((stack) => stack.slice(0, -1));
               }}
             >
-              Previous
+              {t('members.members.previous')}
             </Button>
             <Button
               className="btn-sm"
@@ -350,7 +366,7 @@ export default function MembersPage() {
                 setCursors((stack) => [...stack, list.data!.nextCursor!]);
               }}
             >
-              Next
+              {t('members.members.next')}
             </Button>
           </div>
         </nav>

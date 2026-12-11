@@ -11,6 +11,7 @@ import {
   VoucherApprovalForm,
 } from './components/SettingsForms';
 import { SignInOriginsSection } from './components/SignInOriginsForm';
+import { t } from '@octap/shared/i18n';
 
 /** One settings topic: its title and explanation on the left, its card on the right. */
 function SettingsSection({
@@ -70,24 +71,23 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader
-        title="Organization settings"
+        title={t('settings.settings.organizationSettings')}
         description={
           owner
-            ? "Your organization's name, loyalty program, legal identity, voucher approval, sign-in origins and refund rules."
-            : "Your organization's name, the legal identity OctaP holds for it, and the sites customers sign in from."
+            ? t('settings.settings.yourOrganizationsNameLoyaltyProgramLegal')
+            : t('settings.settings.yourOrganizationsNameTheLegalIdentity')
         }
       />
       {readOnly && (
         <p role="note" className="mb-6 flex items-start gap-2 text-sm opacity-75">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          You can change the sign-in origins. Only the organization's Owner can change the other
-          settings.
+          {t('settings.settings.youCanChangeTheSignIn')}
         </p>
       )}
       <div className="flex flex-col gap-10">
         <SettingsSection
-          title="General"
-          description="How the organization appears in OctaP. The name saves straight away."
+          title={t('settings.settings.general')}
+          description={t('settings.settings.howTheOrganizationAppearsInOctap')}
         >
           <OrganizationGeneralForm
             key={keys.general}
@@ -97,14 +97,14 @@ export default function SettingsPage() {
         </SettingsSection>
         <SettingsSection
           id="loyalty-program"
-          title="Loyalty program"
-          description="How members earn points, how long points last and how many OctaP can issue. OctaP reviews the set-up and a higher budget cap; top-ups within the cap, earn-rate changes and a lower cap apply without review."
+          title={t('settings.settings.loyaltyProgram')}
+          description={t('settings.settings.howMembersEarnPointsHowLong')}
         >
           <ProgramSettings organization={organization} owner={owner} />
         </SettingsSection>
         <SettingsSection
-          title="Legal identity"
-          description="Who the organization is legally. OctaP approves every change."
+          title={t('settings.settings.legalIdentity')}
+          description={t('settings.settings.whoTheOrganizationIsLegallyOctap')}
         >
           <OrganizationIdentityForm
             key={keys.identity}
@@ -113,8 +113,8 @@ export default function SettingsPage() {
           />
         </SettingsSection>
         <SettingsSection
-          title="Voucher approval"
-          description="Whether vouchers a Developer creates wait for the Owner before members can claim them. Owners always activate their own."
+          title={t('settings.settings.voucherApproval')}
+          description={t('settings.settings.whetherVouchersADeveloperCreatesWait')}
         >
           <VoucherApprovalForm
             key={keys.approval}
@@ -124,8 +124,8 @@ export default function SettingsPage() {
         </SettingsSection>
         <SettingsSection
           id="sign-in-origins"
-          title="Sign-in origins"
-          description="The sites where your customers can sign in with OctaP, such as your online store."
+          title={t('settings.settings.signInOrigins')}
+          description={t('settings.settings.theSitesWhereYourCustomersCan')}
         >
           <SignInOriginsSection />
         </SettingsSection>
@@ -133,8 +133,8 @@ export default function SettingsPage() {
         {owner && (
           <SettingsSection
             id="refund-policy"
-            title="Refund policy"
-            description="When customers can get points back on a claimed voucher. Each change is a new version and applies to vouchers activated afterwards."
+            title={t('settings.settings.refundPolicy')}
+            description={t('settings.settings.whenCustomersCanGetPointsBack')}
           >
             <RefundPolicySection />
           </SettingsSection>

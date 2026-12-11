@@ -16,6 +16,7 @@ import { cn } from '@/utils/cn';
 import { fmtDate, fmtDateTime } from '@/utils/format';
 import { eventsLabel, type DeliveryFilter } from '../domain/webhooks';
 import type { WebhookDeliveryRecord, WebhookEndpoint } from '../hooks/useWebhooks';
+import { t } from '@octap/shared/i18n';
 
 /**
  * Why an endpoint needs a look: OctaP turned it off after its deliveries kept failing, or they are
@@ -23,9 +24,14 @@ import type { WebhookDeliveryRecord, WebhookEndpoint } from '../hooks/useWebhook
  */
 function failureNote(endpoint: WebhookEndpoint) {
   if (endpoint.status === 'DISABLED' && endpoint.disabledReason === 'FAILING')
-    return `Turned off by OctaP: its deliveries failed for ${WEBHOOK_AUTO_DISABLE_AFTER_HOURS} hours with no success. Fix your server, turn it back on, then send the failed deliveries again.`;
+    return t('webhooks.endpointList.turnedOffByOctapItsDeliveries', {
+      WEBHOOK_AUTO_DISABLE_AFTER_HOURS: WEBHOOK_AUTO_DISABLE_AFTER_HOURS,
+    });
   if (endpoint.status === 'ACTIVE' && endpoint.failingSince)
-    return `Failing since ${fmtDateTime(endpoint.failingSince)}. OctaP turns it off if nothing gets through for ${WEBHOOK_AUTO_DISABLE_AFTER_HOURS} hours.`;
+    return t('webhooks.endpointList.failingSinceFailingsinceOctapTurnsIt', {
+      failingSince: fmtDateTime(endpoint.failingSince),
+      WEBHOOK_AUTO_DISABLE_AFTER_HOURS: WEBHOOK_AUTO_DISABLE_AFTER_HOURS,
+    });
   return null;
 }
 
@@ -68,7 +74,7 @@ export function EndpointList({
     deliveries.filter((item) => item.endpointId === id && item.status === 'DEAD_LETTER').length;
 
   return (
-    <Card title="Endpoints" bodyClassName="p-0 pt-3">
+    <Card title={t('webhooks.endpointList.endpoints')} bodyClassName="p-0 pt-3">
       <ul className="divide-y divide-base-300 border-t border-base-300">
         {sorted.map((endpoint) => {
           const active = endpoint.status === 'ACTIVE';
@@ -101,8 +107,10 @@ export function EndpointList({
                 </div>
                 <p className="truncate text-xs opacity-60">
                   {endpoint.description ? `${endpoint.description}, ` : ''}
-                  {eventsLabel(endpoint.eventTypes).toLowerCase()}, added{' '}
-                  {fmtDate(endpoint.createdAt)}
+                  {t('webhooks.endpointList.valueAddedCreatedat', {
+                    value: eventsLabel(endpoint.eventTypes).toLowerCase(),
+                    createdAt: fmtDate(endpoint.createdAt),
+                  })}
                 </p>
                 {note && (
                   <p className="mt-1 flex items-start gap-1.5 text-xs text-warning">
@@ -118,51 +126,62 @@ export function EndpointList({
                     active ? 'badge-success' : 'badge-ghost',
                   )}
                 >
-                  {active ? 'On' : endpoint.disabledReason === 'FAILING' ? 'Off: failing' : 'Off'}
+                  {active
+                    ? t('webhooks.endpointList.on')
+                    : endpoint.disabledReason === 'FAILING'
+                      ? t('webhooks.endpointList.offFailing')
+                      : t('webhooks.endpointList.off')}
                 </span>
                 {failed > 0 && (
                   <button
                     type="button"
                     className="badge badge-soft badge-error badge-sm cursor-pointer hover:underline"
-                    title="Deliveries that gave up after every retry, among the latest 100: show them"
+                    title={t('webhooks.endpointList.deliveriesThatGaveUpAfterEvery')}
                     onClick={() => onShowDeliveries(endpoint, 'failed')}
                   >
-                    {failed} failed
+                    {t('webhooks.endpointList.failedFailed', {
+                      failed: failed,
+                    })}
                   </button>
                 )}
                 <Button
                   className="btn-ghost btn-sm"
-                  title="Show only this endpoint's deliveries"
+                  title={t('webhooks.endpointList.showOnlyThisEndpointsDeliveries')}
                   onClick={() => onShowDeliveries(endpoint)}
                 >
-                  <ListBullets size={16} className="mr-1.5" aria-hidden /> Deliveries
+                  <ListBullets size={16} className="mr-1.5" aria-hidden />{' '}
+                  {t('webhooks.endpointList.deliveries')}
                 </Button>
                 {active && (
                   <Button
                     className="btn-ghost btn-sm"
-                    title="Send a signed webhook.test event to this endpoint only"
+                    title={t('webhooks.endpointList.sendASignedWebhookTestEvent')}
                     onClick={() => onTest(endpoint)}
                   >
-                    <PaperPlaneTilt size={16} className="mr-1.5" aria-hidden /> Send test
+                    <PaperPlaneTilt size={16} className="mr-1.5" aria-hidden />{' '}
+                    {t('webhooks.endpointList.sendTest')}
                   </Button>
                 )}
                 {active && (
                   <Button
                     className="btn-ghost btn-sm"
-                    title="Send every failed delivery to this endpoint again, since a time you choose"
+                    title={t('webhooks.endpointList.sendEveryFailedDeliveryToThis')}
                     onClick={() => onReplay(endpoint)}
                   >
-                    <ArrowCounterClockwise size={16} className="mr-1.5" aria-hidden /> Resend failed
+                    <ArrowCounterClockwise size={16} className="mr-1.5" aria-hidden />{' '}
+                    {t('webhooks.endpointList.resendFailed')}
                   </Button>
                 )}
                 <HistoryLink targetType="webhook_endpoint" targetId={endpoint.id} />
                 {owner && (
                   <>
                     <Button className="btn-ghost btn-sm" onClick={() => onEdit(endpoint)}>
-                      <PencilSimple size={16} className="mr-1.5" aria-hidden /> Edit
+                      <PencilSimple size={16} className="mr-1.5" aria-hidden />{' '}
+                      {t('webhooks.endpointList.edit')}
                     </Button>
                     <Button className="btn-ghost btn-sm" onClick={() => onRotate(endpoint)}>
-                      <ArrowsClockwise size={16} className="mr-1.5" aria-hidden /> New secret
+                      <ArrowsClockwise size={16} className="mr-1.5" aria-hidden />{' '}
+                      {t('webhooks.endpointList.newSecret')}
                     </Button>
                     <Button
                       className={cn('btn-sm', active ? 'btn-ghost' : 'btn-outline')}
@@ -170,7 +189,9 @@ export function EndpointList({
                       onClick={() => onToggle(endpoint)}
                     >
                       <Power size={16} className="mr-1.5" aria-hidden />{' '}
-                      {active ? 'Turn off' : 'Turn on'}
+                      {active
+                        ? t('webhooks.endpointList.turnOff')
+                        : t('webhooks.endpointList.turnOn')}
                     </Button>
                   </>
                 )}

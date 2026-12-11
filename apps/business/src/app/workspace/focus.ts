@@ -1,5 +1,6 @@
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import type { OrganizationPage } from '@/app/organization/utils';
+import { t } from '@octap/shared/i18n';
 
 /**
  * Which side of the work a page or the dashboard leans to. It follows the role and is no longer a
@@ -21,11 +22,26 @@ export function useFocus(): Focus {
 export const NAV_GROUPS: Array<{ label?: string; pages: Array<OrganizationPage | ''> }> = [
   { pages: ['', 'chat'] },
   {
-    label: 'Run program',
+    get label() {
+      return t('workspace.focus.runProgram');
+    },
+
     pages: ['insights', 'members', 'transactions', 'vouchers', 'campaigns', 'membership'],
   },
-  { label: 'Build', pages: ['api-keys', 'webhooks', 'request-log', 'mcp-apps'] },
-  { label: 'Organization', pages: ['team', 'audit', 'settings', 'billing'] },
+  {
+    get label() {
+      return t('workspace.focus.build');
+    },
+
+    pages: ['api-keys', 'webhooks', 'request-log', 'mcp-apps'],
+  },
+  {
+    get label() {
+      return t('workspace.focus.organization');
+    },
+
+    pages: ['team', 'audit', 'settings', 'billing'],
+  },
 ];
 
 /** Pages only the Owner can open, left out of everyone else's menu. */

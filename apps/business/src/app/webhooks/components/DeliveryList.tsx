@@ -25,19 +25,42 @@ import {
   type WebhookDeliveryRecord,
   type WebhookEndpoint,
 } from '../hooks/useWebhooks';
+import { t } from '@octap/shared/i18n';
 
 const FILTERS: { value: DeliveryFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'failed', label: 'Failed' },
-  { value: 'retrying', label: 'Retrying' },
-  { value: 'delivered', label: 'Delivered' },
+  {
+    value: 'all',
+    get label() {
+      return t('webhooks.deliveryList.all');
+    },
+  },
+  {
+    value: 'failed',
+    get label() {
+      return t('webhooks.deliveryList.failed');
+    },
+  },
+  {
+    value: 'retrying',
+    get label() {
+      return t('webhooks.deliveryList.retrying');
+    },
+  },
+  {
+    value: 'delivered',
+    get label() {
+      return t('webhooks.deliveryList.delivered');
+    },
+  },
 ];
 
 /** One HTTP attempt: what came back, how long it took, and the start of the answer. */
 function AttemptRow({ attempt }: { attempt: WebhookDeliveryAttempt }) {
   // Core sets `error` on every failure: why no answer came, or `HTTP <status>`.
   const ok = !attempt.error;
-  const result = attempt.responseStatus ? `HTTP ${attempt.responseStatus}` : 'No response';
+  const result = attempt.responseStatus
+    ? `HTTP ${attempt.responseStatus}`
+    : t('webhooks.deliveryList.noResponse');
   return (
     <li className="flex flex-col gap-1 py-2">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -45,7 +68,11 @@ function AttemptRow({ attempt }: { attempt: WebhookDeliveryAttempt }) {
         <span className={cn('badge badge-soft badge-sm', ok ? 'badge-success' : 'badge-error')}>
           {result}
         </span>
-        <span className="text-xs opacity-60 tabular-nums">{fmtNumber(attempt.durationMs)} ms</span>
+        <span className="text-xs opacity-60 tabular-nums">
+          {t('webhooks.deliveryList.durationmsMs', {
+            durationMs: fmtNumber(attempt.durationMs),
+          })}
+        </span>
         <span className="ml-auto text-xs opacity-60">{fmtDateTime(attempt.attemptedAt)}</span>
       </div>
       {attempt.responseStatus === null && attempt.error && (
@@ -65,18 +92,18 @@ function Attempts({ delivery }: { delivery: WebhookDeliveryRecord }) {
   const attempts = useDeliveryAttempts(delivery);
   return (
     <div className="flex flex-col gap-1">
-      <span className="font-medium">Attempt history</span>
+      <span className="font-medium">{t('webhooks.deliveryList.attemptHistory')}</span>
       {attempts.isPending ? (
-        <p className="text-xs opacity-60">Loading attempts…</p>
+        <p className="text-xs opacity-60">{t('webhooks.deliveryList.loadingAttempts')}</p>
       ) : attempts.isError ? (
         <p className="text-xs text-error">
-          Couldn't load the attempts.{' '}
+          {t('webhooks.deliveryList.couldntLoadTheAttempts')}{' '}
           <button type="button" className="link" onClick={() => void attempts.refetch()}>
-            Try again
+            {t('webhooks.deliveryList.tryAgain')}
           </button>
         </p>
       ) : !attempts.data.length ? (
-        <p className="text-xs opacity-60">Not tried yet.</p>
+        <p className="text-xs opacity-60">{t('webhooks.deliveryList.notTriedYet')}</p>
       ) : (
         <ul className="divide-y divide-base-300">
           {attempts.data.map((attempt) => (
@@ -102,15 +129,24 @@ function RelatedRow({
   // Over this dialog: closing the trace comes back to it.
   const traceKey = traceKeyOfEvent(payload);
   const links = [
-    about.memberId && { to: memberPath(slug, about.memberId), label: 'Member' },
+    about.memberId && {
+      to: memberPath(slug, about.memberId),
+      label: t('webhooks.deliveryList.member'),
+    },
     about.memberId &&
       about.transactionId && {
         to: transactionsPath(slug, { member: about.memberId }),
-        label: "Member's transactions",
+        label: t('webhooks.deliveryList.membersTransactions'),
       },
-    about.voucherId && { to: voucherPath(slug, about.voucherId), label: 'Voucher' },
-    about.campaignId && { to: campaignPath(slug, about.campaignId), label: 'Campaign' },
-    traceKey && { to: traceTo(traceKey), label: 'Trace this event' },
+    about.voucherId && {
+      to: voucherPath(slug, about.voucherId),
+      label: t('webhooks.deliveryList.voucher'),
+    },
+    about.campaignId && {
+      to: campaignPath(slug, about.campaignId),
+      label: t('webhooks.deliveryList.campaign'),
+    },
+    traceKey && { to: traceTo(traceKey), label: t('webhooks.deliveryList.traceThisEvent') },
   ].filter((link): link is { to: string; label: string } => !!link);
   if (!links.length) return null;
   return row(
@@ -154,17 +190,18 @@ function DeliveryDetails({
     <Modal
       open={!!requested}
       onOpenChange={(open) => !open && onClose()}
-      title={delivery?.eventType ?? 'Delivery'}
-      description="What OctaP sent, and what came back."
+      title={delivery?.eventType ?? t('webhooks.deliveryList.delivery')}
+      description={t('webhooks.deliveryList.whatOctapSentAndWhatCame')}
       footer={
         <>
           {delivery?.status === 'DEAD_LETTER' && (
             <Button className="btn-primary" loading={replaying} onClick={() => onReplay(delivery)}>
-              <ArrowCounterClockwise size={16} className="mr-1.5" aria-hidden /> Send again
+              <ArrowCounterClockwise size={16} className="mr-1.5" aria-hidden />{' '}
+              {t('webhooks.deliveryList.sendAgain')}
             </Button>
           )}
           <Button className="btn-ghost" onClick={onClose}>
-            Close
+            {t('webhooks.deliveryList.close')}
           </Button>
         </>
       }
@@ -176,18 +213,27 @@ function DeliveryDetails({
               'Status',
               <span className={cn('badge badge-soft badge-sm', state.tone)}>{state.label}</span>,
             )}
-            {row('Endpoint', <code className="font-mono">{endpoint?.url ?? 'Unknown'}</code>)}
+            {row(
+              'Endpoint',
+              <code className="font-mono">
+                {endpoint?.url ?? t('webhooks.deliveryList.unknown')}
+              </code>,
+            )}
             {row('Attempts', `${fmtNumber(delivery.attemptCount)} of ${MAX_ATTEMPTS}`)}
-            {row('Last result', lastResult(delivery))}
-            {delivery.status === 'PENDING' && row('Next try', fmtRelative(delivery.nextAttemptAt))}
+            {row(t('webhooks.deliveryList.lastResult'), lastResult(delivery))}
+            {delivery.status === 'PENDING' &&
+              row(t('webhooks.deliveryList.nextTry'), fmtRelative(delivery.nextAttemptAt))}
             <RelatedRow payload={delivery.payload} row={row} />
-            {row('Event ID', <code className="font-mono text-xs">{delivery.eventId}</code>)}
+            {row(
+              t('webhooks.deliveryList.eventId'),
+              <code className="font-mono text-xs">{delivery.eventId}</code>,
+            )}
             {row('Created', fmtDateTime(delivery.createdAt))}
           </dl>
           <Attempts delivery={delivery} />
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-medium">Payload</span>
+              <span className="font-medium">{t('webhooks.deliveryList.payload')}</span>
               <CopyButton value={payload} />
             </div>
             <pre className="max-h-80 overflow-auto rounded-field bg-base-200 p-3 font-mono text-xs">
@@ -248,7 +294,7 @@ export function DeliveryList({
 
   return (
     <Card
-      title="Recent deliveries"
+      title={t('webhooks.deliveryList.recentDeliveries')}
       bodyClassName="p-0 pt-3"
       actions={
         (deliveries.length > 0 || narrowed) && (
@@ -271,7 +317,7 @@ export function DeliveryList({
       {(deliveries.length > 0 || narrowed) && (
         <div className="flex flex-wrap items-end gap-3 px-5 pb-3">
           <label className="flex flex-col gap-1 text-xs">
-            Endpoint
+            {t('webhooks.deliveryList.endpoint')}
             <select
               className="select select-sm w-64"
               value={filters.endpointId}
@@ -279,7 +325,7 @@ export function DeliveryList({
                 onFilter({ ...filters, endpointId: event.target.value, deliveryId: '' })
               }
             >
-              <option value="">All endpoints</option>
+              <option value="">{t('webhooks.deliveryList.allEndpoints')}</option>
               {endpoints.map((endpoint) => (
                 <option key={endpoint.id} value={endpoint.id}>
                   {endpoint.description
@@ -290,7 +336,7 @@ export function DeliveryList({
             </select>
           </label>
           <label className="flex flex-col gap-1 text-xs">
-            Event
+            {t('webhooks.deliveryList.event')}
             <select
               className="select select-sm w-56"
               value={filters.eventType}
@@ -298,7 +344,7 @@ export function DeliveryList({
                 onFilter({ ...filters, eventType: event.target.value, deliveryId: '' })
               }
             >
-              <option value="">All events</option>
+              <option value="">{t('webhooks.deliveryList.allEvents')}</option>
               {eventChoices.map(({ type }) => (
                 <option key={type} value={type}>
                   {type}
@@ -314,7 +360,7 @@ export function DeliveryList({
                 onFilter({ ...filters, endpointId: '', eventType: '', deliveryId: '' })
               }
             >
-              Clear
+              {t('webhooks.deliveryList.clear')}
             </button>
           )}
           {loading && <span className="loading loading-spinner loading-xs mb-2 opacity-60" />}
@@ -323,16 +369,19 @@ export function DeliveryList({
       {!deliveries.length && !narrowed ? (
         <EmptyState
           icon={ShareNetwork}
-          title="No deliveries yet"
-          description="Each event OctaP sends to your endpoints shows here, with what came back."
+          title={t('webhooks.deliveryList.noDeliveriesYet')}
+          description={t('webhooks.deliveryList.eachEventOctapSendsToYour')}
         />
       ) : !shown.length ? (
         <p className="border-t border-base-300 px-5 py-8 text-center text-sm opacity-60">
           {loading
-            ? 'Loading deliveries…'
+            ? t('webhooks.deliveryList.loadingDeliveries')
             : !deliveries.length
-              ? 'No deliveries match these filters.'
-              : `No ${FILTERS.find((item) => item.value === filter)!.label.toLowerCase()} deliveries among the latest ${fmtNumber(deliveries.length)}.`}
+              ? t('webhooks.deliveryList.noDeliveriesMatchTheseFilters')
+              : t('webhooks.deliveryList.noValueDeliveriesAmongTheLatest', {
+                  value: FILTERS.find((item) => item.value === filter)!.label.toLowerCase(),
+                  length: fmtNumber(deliveries.length),
+                })}
         </p>
       ) : (
         <ul className="divide-y divide-base-300 border-t border-base-300">
@@ -355,9 +404,13 @@ export function DeliveryList({
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-mono text-sm">{delivery.eventType}</span>
                     <span className="block truncate text-xs opacity-60">
-                      {endpoint ? hostOf(endpoint.url) : 'Unknown endpoint'}, {lastResult(delivery)}
+                      {endpoint ? hostOf(endpoint.url) : t('webhooks.deliveryList.unknownEndpoint')}
+                      , {lastResult(delivery)}
                       {delivery.attemptCount > 1 &&
-                        `, ${fmtNumber(delivery.attemptCount)} of ${MAX_ATTEMPTS} tries`}
+                        t('webhooks.deliveryList.attemptcountOfMaxAttemptsTries', {
+                          attemptCount: fmtNumber(delivery.attemptCount),
+                          MAX_ATTEMPTS: MAX_ATTEMPTS,
+                        })}
                     </span>
                   </span>
                   <span className="hidden w-24 shrink-0 text-right text-xs opacity-60 sm:block">
@@ -370,7 +423,7 @@ export function DeliveryList({
                     loading={replay.isPending && replay.variables === delivery.id}
                     onClick={() => sendAgain(delivery)}
                   >
-                    Send again
+                    {t('webhooks.deliveryList.sendAgain')}
                   </Button>
                 ) : (
                   <CaretRight size={14} className="shrink-0 opacity-40" aria-hidden />

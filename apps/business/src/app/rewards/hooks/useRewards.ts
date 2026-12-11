@@ -14,6 +14,7 @@ import {
   stageOf,
   STAGES,
 } from '../domain/stage';
+import { t } from '@octap/shared/i18n';
 
 /** How often the list is read again while a reward publishes on-chain. */
 const PUBLISH_POLL_MS = 3000;
@@ -65,8 +66,10 @@ function announcePublished(before: Reward[] | undefined, after: Reward[]) {
     const stage = stageOf(reward);
     if (stage === 'failed')
       notify.error(
-        new Error('Open the voucher and activate it again.'),
-        `Could not publish ${reward.title}`,
+        new Error(t('rewards.useRewards.openTheVoucherAndActivateIt')),
+        t('rewards.useRewards.couldNotPublishTitle', {
+          title: reward.title,
+        }),
       );
     else notify.success('Live', `${reward.title}: ${STAGES[stage].label}`);
   }
@@ -137,7 +140,10 @@ export function useSaveReward(editing: Reward | undefined, report: RewardReport)
       ),
     onSuccess: (saved) => {
       store(saved);
-      report(saved, editing ? 'Draft saved' : 'Draft created');
+      report(
+        saved,
+        editing ? t('rewards.useRewards.draftSaved') : t('rewards.useRewards.draftCreated'),
+      );
     },
   });
 }
@@ -146,13 +152,27 @@ export type RewardAction =
   'activate' | 'pause' | 'resume' | 'submit' | 'withdraw' | 'approve' | 'reject';
 
 const DONE: Record<RewardAction, string> = {
-  activate: 'Activating',
-  pause: 'Voucher paused',
-  resume: 'Voucher resumed',
-  submit: 'Sent for approval',
-  withdraw: 'Taken back to draft',
-  approve: 'Approved',
-  reject: 'Sent back to draft',
+  get activate() {
+    return t('rewards.useRewards.activating');
+  },
+  get pause() {
+    return t('rewards.useRewards.voucherPaused');
+  },
+  get resume() {
+    return t('rewards.useRewards.voucherResumed');
+  },
+  get submit() {
+    return t('rewards.useRewards.sentForApproval');
+  },
+  get withdraw() {
+    return t('rewards.useRewards.takenBackToDraft');
+  },
+  get approve() {
+    return t('rewards.useRewards.approved');
+  },
+  get reject() {
+    return t('rewards.useRewards.sentBackToDraft');
+  },
 };
 
 /** Moves a reward through its life: activate, pause and resume, and the approval steps. */
@@ -178,7 +198,7 @@ export function useRewardAction(report: RewardReport) {
       const approvalRequestId = reward.approval?.id ?? '';
       // The dialog blocks this too; never send Core an empty id.
       if ((action === 'approve' || action === 'reject') && !approvalRequestId)
-        throw new Error(MISSING_APPROVAL);
+        throw new Error(MISSING_APPROVAL());
       if (action === 'activate')
         return unwrap(
           api.console.updateRewards({
@@ -205,7 +225,10 @@ export function useRewardAction(report: RewardReport) {
     },
     onSuccess: (saved, { action }) => {
       store(saved);
-      report(saved, stageOf(saved) === 'publishing' ? 'Publishing…' : DONE[action]);
+      report(
+        saved,
+        stageOf(saved) === 'publishing' ? t('rewards.useRewards.publishing') : DONE[action],
+      );
     },
     onError: (error) => {
       if (error instanceof OctapError && [403, 404, 409].includes(error.status ?? 0)) {
@@ -221,7 +244,7 @@ export function useRewardAction(report: RewardReport) {
       }
       notify.error(
         new Error(approvalChangeMessage(error) ?? coreMessage(error)),
-        'Could not update the voucher',
+        t('rewards.useRewards.couldNotUpdateTheVoucher'),
       );
     },
   });
@@ -252,8 +275,9 @@ export function useRewardAvailability(report: RewardReport) {
       ),
     onSuccess: (saved) => {
       store(saved);
-      report(saved, 'Availability saved');
+      report(saved, t('rewards.useRewards.availabilitySaved'));
     },
-    onError: (error) => notify.error(new Error(coreMessage(error)), 'Could not save availability'),
+    onError: (error) =>
+      notify.error(new Error(coreMessage(error)), t('rewards.useRewards.couldNotSaveAvailability')),
   });
 }

@@ -46,6 +46,7 @@ import { SetupChecklist } from './SetupChecklist';
 import { MemberInsights } from './MemberInsights';
 import { ActivityPart, FlowPart, NetCandlesPart } from './PointsActivity';
 import { Loader } from '@/components/shared/Loader';
+import { t } from '@octap/shared/i18n';
 
 /** The points left to issue, with how much of the budget is used. */
 function BudgetCard() {
@@ -57,7 +58,7 @@ function BudgetCard() {
   return (
     <div className="flex h-full flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-4">
       <div className="flex items-center justify-between text-sm opacity-70">
-        <span>Points budget</span>
+        <span>{t('dashboard.businessDashboard.pointsBudget')}</span>
         <span className="flex items-center gap-2">
           {/* Read from the ledger, where the budget lives. */}
           {data && (
@@ -71,14 +72,18 @@ function BudgetCard() {
         </span>
       </div>
       {budget.isPending ? (
-        <Loader size="md" label="Loading budget" />
+        <Loader size="md" label={t('dashboard.businessDashboard.loadingBudget')} />
       ) : data ? (
         <>
           <div className="text-2xl font-bold tracking-tight tabular-nums">
             {fmtNumber(data.remaining)}
           </div>
           <UsageBar value={data.capacity - data.remaining} max={data.capacity} className="w-full" />
-          <div className="text-xs opacity-60">left of {fmtNumber(data.capacity)}</div>
+          <div className="text-xs opacity-60">
+            {t('dashboard.businessDashboard.leftOfCapacity', {
+              capacity: fmtNumber(data.capacity),
+            })}
+          </div>
           {owner && (
             <Link className="link mt-auto w-fit text-xs" to={programSettingsPath(slug)}>
               {budgetAction(data.topUpHeadroom).label}
@@ -87,18 +92,24 @@ function BudgetCard() {
         </>
       ) : isNoProgram(budget.error) ? (
         <>
-          <div className="text-2xl font-bold tracking-tight">Not set up</div>
-          <div className="text-xs opacity-60">It comes with your points rules.</div>
+          <div className="text-2xl font-bold tracking-tight">
+            {t('dashboard.businessDashboard.notSetUp')}
+          </div>
+          <div className="text-xs opacity-60">
+            {t('dashboard.businessDashboard.itComesWithYourPointsRules')}
+          </div>
         </>
       ) : (
         <>
-          <div className="text-2xl font-bold tracking-tight">Unavailable</div>
+          <div className="text-2xl font-bold tracking-tight">
+            {t('dashboard.businessDashboard.unavailable')}
+          </div>
           <Button
             className="btn-ghost btn-xs w-fit min-w-0"
             loading={budget.isFetching}
             onClick={() => void budget.refetch()}
           >
-            Try again
+            {t('dashboard.businessDashboard.tryAgain')}
           </Button>
         </>
       )}
@@ -160,7 +171,10 @@ function ClaimRing({ claimed, total }: { claimed: number; total: number }) {
   return (
     <span
       role="progressbar"
-      aria-label={`${fmtNumber(claimed)} of ${fmtNumber(total)} claimed`}
+      aria-label={t('dashboard.businessDashboard.claimedOfTotalClaimed', {
+        claimed: fmtNumber(claimed),
+        total: fmtNumber(total),
+      })}
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={claimed}
@@ -205,17 +219,21 @@ function ActiveCampaigns() {
   );
   return (
     <Card
-      title="Active campaigns"
+      title={t('dashboard.businessDashboard.activeCampaigns')}
       actions={
         <Link className="link text-sm font-normal" to={organizationPath(slug, 'campaigns')}>
-          All campaigns
+          {t('dashboard.businessDashboard.allCampaigns')}
         </Link>
       }
     >
       {campaigns.error ? (
         <ErrorState error={campaigns.error} onRetry={() => void campaigns.refetch()} />
       ) : !campaigns.data ? (
-        <Loader label="Loading campaigns" block className="min-h-24" />
+        <Loader
+          label={t('dashboard.businessDashboard.loadingCampaigns')}
+          block
+          className="min-h-24"
+        />
       ) : active.length ? (
         <ul className="flex flex-col gap-3">
           {active.map((campaign) => (
@@ -237,7 +255,9 @@ function ActiveCampaigns() {
           ))}
         </ul>
       ) : (
-        <p className="text-sm opacity-60">No campaign is running now.</p>
+        <p className="text-sm opacity-60">
+          {t('dashboard.businessDashboard.noCampaignIsRunningNow')}
+        </p>
       )}
     </Card>
   );
@@ -259,26 +279,26 @@ export function BusinessDashboard() {
   const pipelineTotal = rewards.data?.length ?? 0;
   const allRewards = (
     <Link className="link text-sm font-normal" to={rewardsPath}>
-      All vouchers
+      {t('dashboard.businessDashboard.allVouchers')}
     </Link>
   );
   // Each voucher part shows the same thing while the list loads or if it fails.
   const rewardsFallback = rewards.error ? (
     <ErrorState error={rewards.error} onRetry={() => void rewards.refetch()} />
   ) : !summary ? (
-    <Loader label="Loading vouchers" block className="min-h-40" />
+    <Loader label={t('dashboard.businessDashboard.loadingVouchers')} block className="min-h-40" />
   ) : null;
 
   const parts: DashboardPart[] = [
     {
       id: 'stats',
-      title: 'Key figures',
+      title: t('dashboard.businessDashboard.keyFigures'),
       ...sizing(BUSINESS_PARTS.stats),
       node: (
         <div className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
           <BudgetCard />
           <StatCard
-            label="Live vouchers"
+            label={t('dashboard.businessDashboard.liveVouchers')}
             icon={Lightning}
             value={
               summary ? (
@@ -292,10 +312,15 @@ export function BusinessDashboard() {
                 <Loader size="sm" />
               )
             }
-            hint={summary && `${fmtNumber(summary.stages.scheduled)} of them starting later`}
+            hint={
+              summary &&
+              t('dashboard.businessDashboard.scheduledOfThemStartingLater', {
+                scheduled: fmtNumber(summary.stages.scheduled),
+              })
+            }
           />
           <StatCard
-            label="Vouchers claimed"
+            label={t('dashboard.businessDashboard.vouchersClaimed')}
             icon={Ticket}
             value={
               summary ? (
@@ -309,10 +334,10 @@ export function BusinessDashboard() {
                 <Loader size="sm" />
               )
             }
-            hint="Across all vouchers"
+            hint={t('dashboard.businessDashboard.acrossAllVouchers')}
           />
           <StatCard
-            label="Drafts"
+            label={t('dashboard.businessDashboard.drafts')}
             icon={NotePencil}
             value={
               summary ? (
@@ -326,32 +351,37 @@ export function BusinessDashboard() {
                 <Loader size="sm" />
               )
             }
-            hint={summary && `${fmtNumber(summary.stages.pending_approval)} awaiting approval`}
+            hint={
+              summary &&
+              t('dashboard.businessDashboard.pendingApprovalAwaitingApproval', {
+                pending_approval: fmtNumber(summary.stages.pending_approval),
+              })
+            }
           />
         </div>
       ),
     },
     {
       id: 'members',
-      title: 'Members',
+      title: t('dashboard.businessDashboard.members'),
       ...sizing(BUSINESS_PARTS.members),
       node: <MemberInsights />,
     },
     {
       id: 'top',
-      title: 'Top vouchers',
+      title: t('dashboard.businessDashboard.topVouchers'),
       ...sizing(BUSINESS_PARTS.top),
       node: (
-        <Card title="Top vouchers" actions={allRewards}>
+        <Card title={t('dashboard.businessDashboard.topVouchers')} actions={allRewards}>
           {rewardsFallback ??
             (pipelineTotal === 0 ? (
               <EmptyState
                 icon={Ticket}
-                title="No vouchers yet"
-                description="Create your first voucher so members have something to spend their points on."
+                title={t('dashboard.businessDashboard.noVouchersYet2')}
+                description={t('dashboard.businessDashboard.createYourFirstVoucherSoMembers')}
                 action={
                   <Link className="btn btn-primary btn-sm" to={rewardsPath}>
-                    Go to Vouchers
+                    {t('dashboard.businessDashboard.goToVouchers')}
                   </Link>
                 }
               />
@@ -377,7 +407,7 @@ export function BusinessDashboard() {
               </ol>
             ) : (
               <p className="py-6 text-center text-sm opacity-60">
-                No vouchers claimed yet. Your most claimed vouchers will show here.
+                {t('dashboard.businessDashboard.noVouchersClaimedYetYourMost')}
               </p>
             ))}
         </Card>
@@ -385,13 +415,13 @@ export function BusinessDashboard() {
     },
     {
       id: 'pipeline',
-      title: 'Voucher pipeline',
+      title: t('dashboard.businessDashboard.voucherPipeline'),
       ...sizing(BUSINESS_PARTS.pipeline),
       node: (
-        <Card title="Voucher pipeline">
+        <Card title={t('dashboard.businessDashboard.voucherPipeline')}>
           {rewardsFallback ??
             (pipelineTotal === 0 ? (
-              <p className="text-sm opacity-60">No vouchers yet.</p>
+              <p className="text-sm opacity-60">{t('dashboard.businessDashboard.noVouchersYet')}</p>
             ) : (
               <>
                 <div className="mb-4 flex h-2 overflow-hidden rounded-full bg-base-200" aria-hidden>
@@ -435,18 +465,18 @@ export function BusinessDashboard() {
     },
     {
       id: 'closing',
-      title: 'Closing soon',
+      title: t('dashboard.businessDashboard.closingSoon'),
       ...sizing(BUSINESS_PARTS.closing),
       node: (
         <Card
-          title="Closing soon"
+          title={t('dashboard.businessDashboard.closingSoon')}
           actions={
             summary && (
               <Link
                 className="link text-sm font-normal"
                 to={vouchersPath(slug, { status: 'live', closesTo: summary.closingSoonUntil })}
               >
-                All
+                {t('dashboard.businessDashboard.all')}
               </Link>
             )
           }
@@ -464,7 +494,9 @@ export function BusinessDashboard() {
                 ))}
               </ul>
             ) : (
-              <p className="text-sm opacity-60">No live vouchers close in the next 7 days.</p>
+              <p className="text-sm opacity-60">
+                {t('dashboard.businessDashboard.noLiveVouchersCloseInThe')}
+              </p>
             ))}
         </Card>
       ),
@@ -473,25 +505,25 @@ export function BusinessDashboard() {
     // share one request for the organization's daily totals.
     {
       id: 'activity',
-      title: 'Recent activity',
+      title: t('dashboard.businessDashboard.recentActivity'),
       ...sizing(BUSINESS_PARTS.activity),
       node: <ActivityPart />,
     },
     {
       id: 'flow',
-      title: 'Earned and redeemed',
+      title: t('dashboard.businessDashboard.earnedAndRedeemed'),
       ...sizing(BUSINESS_PARTS.flow),
       node: <FlowPart />,
     },
     {
       id: 'candles',
-      title: 'Net points',
+      title: t('dashboard.businessDashboard.netPoints'),
       ...sizing(BUSINESS_PARTS.candles),
       node: <NetCandlesPart />,
     },
     {
       id: 'campaigns',
-      title: 'Active campaigns',
+      title: t('dashboard.businessDashboard.activeCampaigns'),
       ...sizing(BUSINESS_PARTS.campaigns),
       node: <ActiveCampaigns />,
     },
@@ -502,8 +534,8 @@ export function BusinessDashboard() {
   return (
     <>
       <PageHeader
-        title="Dashboard"
-        description="What needs attention in your loyalty program, and how your members and vouchers are doing."
+        title={t('dashboard.businessDashboard.dashboard')}
+        description={t('dashboard.businessDashboard.whatNeedsAttentionInYourLoyalty')}
         actions={
           <>
             <ExportMenu />

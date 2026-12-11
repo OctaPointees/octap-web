@@ -1,18 +1,50 @@
 import { useId } from 'react';
 import { cn } from '@/utils/cn';
 import { SUBSCRIBABLE_EVENT_TYPES, type EventChoice } from '../domain/webhooks';
+import { t } from '@octap/shared/i18n';
 
 /** The picker's groups, by the first part of an event's type. */
 const GROUPS: { label: string; prefixes: string[] }[] = [
-  { label: 'Points', prefixes: ['credits'] },
-  { label: 'Vouchers', prefixes: ['voucher'] },
-  { label: 'Members', prefixes: ['member', 'membership'] },
-  { label: 'Program and budget', prefixes: ['program', 'budget'] },
-  { label: 'License', prefixes: ['license'] },
+  {
+    get label() {
+      return t('webhooks.eventTypePicker.points');
+    },
+
+    prefixes: ['credits'],
+  },
+  {
+    get label() {
+      return t('webhooks.eventTypePicker.vouchers');
+    },
+
+    prefixes: ['voucher'],
+  },
+  {
+    get label() {
+      return t('webhooks.eventTypePicker.members');
+    },
+
+    prefixes: ['member', 'membership'],
+  },
+  {
+    get label() {
+      return t('webhooks.eventTypePicker.programAndBudget');
+    },
+
+    prefixes: ['program', 'budget'],
+  },
+  {
+    get label() {
+      return t('webhooks.eventTypePicker.license');
+    },
+
+    prefixes: ['license'],
+  },
 ];
 
 const groupOf = (type: string) =>
-  GROUPS.find((group) => group.prefixes.includes(type.split('.')[0]))?.label ?? 'Other';
+  GROUPS.find((group) => group.prefixes.includes(type.split('.')[0]))?.label ??
+  t('webhooks.eventTypePicker.other');
 
 /** The groups in order, each with its events; a type no group names falls under "Other". */
 const GROUPED = [...GROUPS.map((group) => group.label), 'Other']
@@ -45,7 +77,7 @@ export function EventTypePicker({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm font-medium">Events</legend>
+      <legend className="mb-1 text-sm font-medium">{t('webhooks.eventTypePicker.events')}</legend>
       <label className="flex cursor-pointer items-start gap-2 text-sm">
         <input
           type="radio"
@@ -55,8 +87,10 @@ export function EventTypePicker({
           onChange={() => onChange({ ...value, all: true })}
         />
         <span>
-          Every event
-          <span className="block text-xs opacity-65">Including ones OctaP adds later.</span>
+          {t('webhooks.eventTypePicker.everyEvent')}
+          <span className="block text-xs opacity-65">
+            {t('webhooks.eventTypePicker.includingOnesOctapAddsLater')}
+          </span>
         </span>
       </label>
       <label className="flex cursor-pointer items-start gap-2 text-sm">
@@ -67,7 +101,7 @@ export function EventTypePicker({
           checked={!value.all}
           onChange={() => onChange({ ...value, all: false })}
         />
-        Only the events I choose
+        {t('webhooks.eventTypePicker.onlyTheEventsIChoose')}
       </label>
       {!value.all && (
         <div

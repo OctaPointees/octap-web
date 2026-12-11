@@ -5,6 +5,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath, transactionsPath } from '@/app/organization/utils';
 import { useSandboxBalance, useSandboxEarn } from '@/app/sandbox/useSandbox';
 import { fmtNumber } from '@/utils/format';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The member in the sandbox (OCT-433): their sandbox balance, kept apart from the real one, and a
@@ -27,14 +28,19 @@ export function SandboxSection({ memberId }: { memberId: string }) {
             <span className="font-bold tabular-nums">
               {fmtNumber(balance.data.confirmedBalance)}
             </span>{' '}
-            sandbox points, {fmtNumber(balance.data.lifetimeEarned)} earned in total.
+            {t('members.sandboxSection.sandboxPoints')} {fmtNumber(balance.data.lifetimeEarned)}{' '}
+            {t('members.sandboxSection.earnedInTotal')}
           </>
         ) : balance.error ? (
-          <span className="opacity-60">Couldn&apos;t load the sandbox balance.</span>
+          <span className="opacity-60">
+            {t('members.sandboxSection.couldntLoadTheSandboxBalance')}
+          </span>
         ) : (
-          <span className="opacity-60">Loading the sandbox balance…</span>
+          <span className="opacity-60">{t('members.sandboxSection.loadingTheSandboxBalance')}</span>
         )}{' '}
-        <span className="opacity-60">Separate from their real points.</span>
+        <span className="opacity-60">
+          {t('members.sandboxSection.separateFromTheirRealPoints')}
+        </span>
       </p>
       <form
         className="flex flex-wrap items-end gap-2"
@@ -44,7 +50,7 @@ export function SandboxSection({ memberId }: { memberId: string }) {
         }}
       >
         <label className="flex flex-col gap-1 text-xs">
-          Purchase amount (₫)
+          {t('members.sandboxSection.purchaseAmount')}
           <input
             className="input input-sm w-44"
             inputMode="numeric"
@@ -54,19 +60,19 @@ export function SandboxSection({ memberId }: { memberId: string }) {
           />
         </label>
         <Button type="submit" className="btn-sm" loading={earn.isPending} disabled={!valid}>
-          Try a sandbox earn
+          {t('members.sandboxSection.tryASandboxEarn')}
         </Button>
         <Link
           className="btn btn-ghost btn-sm"
           to={transactionsPath(slug, { member: memberId, env: 'sandbox' })}
         >
-          Sandbox history
+          {t('members.sandboxSection.sandboxHistory')}
         </Link>
       </form>
       <p className="text-xs opacity-60">
-        Uses your newest sandbox write key, from{' '}
+        {t('members.sandboxSection.usesYourNewestSandboxWriteKey')}{' '}
         <Link className="link" to={organizationPath(slug, 'api-keys')}>
-          API keys
+          {t('members.sandboxSection.apiKeys')}
         </Link>
         .
       </p>

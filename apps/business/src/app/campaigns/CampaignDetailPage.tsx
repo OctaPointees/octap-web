@@ -39,18 +39,26 @@ import {
   useCampaignVoucherAction,
   type CampaignVoucherAction,
 } from './hooks/useCampaigns';
-
-const plural = (n: number, word: string) => `${fmtNumber(n)} ${word}${n === 1 ? '' : 's'}`;
+import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /** What each Owner transition does, said in its confirm. */
 const TRANSITION_NOTES: Record<CampaignTransition, string> = {
-  activate:
-    'Activating approves it. Its earn boost applies during its window, when your system names the campaign on an earn.',
-  pause: 'The earn boost stops until you resume. Its vouchers keep their own state.',
-  resume: 'The earn boost applies again until the campaign ends.',
-  end: 'It ends now and can never run again. Live vouchers keep their own dates.',
-  archive:
-    'It takes no new vouchers and none of its vouchers can go live. Live vouchers keep their own dates. There is no undo.',
+  get activate() {
+    return t('campaigns.campaignDetailPage.activatingApprovesItItsEarnBoost');
+  },
+  get pause() {
+    return t('campaigns.campaignDetailPage.theEarnBoostStopsUntilYou');
+  },
+  get resume() {
+    return t('campaigns.campaignDetailPage.theEarnBoostAppliesAgainUntil');
+  },
+  get end() {
+    return t('campaigns.campaignDetailPage.itEndsNowAndCanNever');
+  },
+  get archive() {
+    return t('campaigns.campaignDetailPage.itTakesNoNewVouchersAnd');
+  },
 };
 
 /**
@@ -94,20 +102,25 @@ function CampaignResults({
   );
   return (
     <section
-      aria-label="Results"
+      aria-label={t('campaigns.campaignDetailPage.results')}
       className="mb-4 grid gap-4 rounded-box border border-base-300 bg-base-100 p-5 sm:grid-cols-4"
     >
       {campaign.multiplierBps !== null && (
         <>
-          {figure('Boosted earns', row.boostedEarns, earns)}
-          {figure('Points from them', row.boostedPoints, earns)}
+          {figure(t('campaigns.campaignDetailPage.boostedEarns'), row.boostedEarns, earns)}
+          {figure(t('campaigns.campaignDetailPage.pointsFromThem'), row.boostedPoints, earns)}
         </>
       )}
-      {figure('Vouchers claimed', row.vouchersClaimed)}
-      {figure('Vouchers used', row.vouchersRedeemed)}
+      {figure(t('campaigns.campaignDetailPage.vouchersClaimed'), row.vouchersClaimed)}
+      {figure(t('campaigns.campaignDetailPage.vouchersUsed'), row.vouchersRedeemed)}
       <p className="text-xs opacity-60 sm:col-span-4">
-        Confirmed activity{partial ? ' in the last 12 months' : ' since the campaign started'}.
-        {campaign.multiplierBps !== null && ' Boosted earns open on Transactions.'}
+        {t('campaigns.campaignDetailPage.confirmedActivity')}
+        {partial
+          ? t('campaigns.campaignDetailPage.inTheLast12Months')
+          : t('campaigns.campaignDetailPage.sinceTheCampaignStarted')}
+        .
+        {campaign.multiplierBps !== null &&
+          t('campaigns.campaignDetailPage.boostedEarnsOpenOnTransactions')}
       </p>
     </section>
   );
@@ -121,7 +134,14 @@ export default function CampaignDetailPage() {
   const permissionsOf = useRewardPermissions();
   const detail = useCampaign(campaignId);
   // The id only: a name is text someone wrote, and this goes in as the user's own words.
-  useTellAssistant(detail.data ? `Campaign with id ${detail.data.id}` : null, detail.data?.name);
+  useTellAssistant(
+    detail.data
+      ? t('campaigns.campaignDetailPage.campaignWithIdId', {
+          id: detail.data.id,
+        })
+      : null,
+    detail.data?.name,
+  );
   const transition = useCampaignTransition(campaignId);
   const run = useCampaignVoucherAction(campaignId);
   const [confirming, setConfirming] = useState<CampaignTransition | null>(null);
@@ -144,26 +164,31 @@ export default function CampaignDetailPage() {
           (v) => v.outcome !== 'skipped' && v.outcome !== 'failed',
         ).length;
         const failed = response.vouchers.filter((v) => v.outcome === 'failed').length;
-        const summary = {
-          activate: submits ? 'sent for approval' : 'publishing',
-          pause: 'paused',
-          resume: 'resumed',
-          archive: 'archived',
-        }[action];
-        const text = `${plural(done, 'voucher')} ${summary}`;
+        const outcome = action === 'activate' ? (submits ? 'submitted' : 'publishing') : action;
+        const text = t(`rewards.batchDetail.done.${outcome}`, { count: done, n: fmtNumber(done) });
         if (failed)
-          notify.error(new Error(`${plural(failed, 'voucher')} not done: see the list`), text);
+          notify.error(
+            new Error(
+              t('campaigns.campaignDetailPage.failedNotDoneSeeTheList', {
+                failed: countOf(failed, 'voucher'),
+              }),
+            ),
+            text,
+          );
         else notify.success(text);
       },
       onError: (error) => {
         setBulk(null);
-        notify.error(new Error(campaignMessage(error)), 'Could not update the vouchers');
+        notify.error(
+          new Error(campaignMessage(error)),
+          t('campaigns.campaignDetailPage.couldNotUpdateTheVouchers'),
+        );
       },
     });
 
   const back = (
     <Link to=".." relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
-      <ArrowLeft /> Campaigns
+      <ArrowLeft /> {t('campaigns.campaignDetailPage.campaigns')}
     </Link>
   );
   if (detail.error)
@@ -180,7 +205,7 @@ export default function CampaignDetailPage() {
         <Loader
           variant="loading2"
           size="lg"
-          label="Loading the campaign"
+          label={t('campaigns.campaignDetailPage.loadingTheCampaign')}
           block
           className="min-h-64"
         />
@@ -227,26 +252,35 @@ export default function CampaignDetailPage() {
 
       <section className="mb-4 grid gap-4 rounded-box border border-base-300 bg-base-100 p-5 sm:grid-cols-3">
         <div>
-          <p className="text-sm opacity-60">Status</p>
+          <p className="text-sm opacity-60">{t('campaigns.campaignDetailPage.status')}</p>
           <CampaignBadge campaign={campaign} className="mt-1" />
           {campaign.approvedAt && (
-            <p className="mt-1 text-xs opacity-60">Approved {fmtDateTime(campaign.approvedAt)}</p>
+            <p className="mt-1 text-xs opacity-60">
+              {t('campaigns.campaignDetailPage.approvedApprovedat', {
+                approvedAt: fmtDateTime(campaign.approvedAt),
+              })}
+            </p>
           )}
         </div>
         <div>
-          <p className="text-sm opacity-60">Window</p>
+          <p className="text-sm opacity-60">{t('campaigns.campaignDetailPage.window')}</p>
           <p className="mt-1 font-medium">{describeWindow(campaign)}</p>
           <p className="text-xs opacity-60">
-            {fmtDateTime(campaign.startsAt)} to {fmtDateTime(campaign.endsAt)}
+            {t('campaigns.campaignDetailPage.startsatToEndsat', {
+              startsAt: fmtDateTime(campaign.startsAt),
+              endsAt: fmtDateTime(campaign.endsAt),
+            })}
           </p>
         </div>
         <div>
-          <p className="text-sm opacity-60">Earn boost</p>
+          <p className="text-sm opacity-60">{t('campaigns.campaignDetailPage.earnBoost')}</p>
           <p className="mt-1 font-medium">{describeBoost(campaign)}</p>
           {campaign.multiplierBps !== null && (
             <p className="text-xs opacity-60">
-              {campaign.earnBoostLive ? 'Applying now.' : 'Not applying right now.'} Limited by your
-              points budget.
+              {campaign.earnBoostLive
+                ? t('campaigns.campaignDetailPage.applyingNow')
+                : t('campaigns.campaignDetailPage.notApplyingRightNow')}{' '}
+              {t('campaigns.campaignDetailPage.limitedByYourPointsBudget')}
             </p>
           )}
         </div>
@@ -256,50 +290,49 @@ export default function CampaignDetailPage() {
 
       {view === 'DRAFT' && !owner && (
         <p role="note" className="alert alert-soft mb-4 text-sm">
-          Only your Owner can activate it.
+          {t('campaigns.campaignDetailPage.onlyYourOwnerCanActivateIt')}
         </p>
       )}
 
       {view === 'EXPIRED' && (
         <p role="note" className="alert alert-soft mb-4 text-sm">
-          Its window passed while it was a draft, so it can only be archived.
-          {owner ? '' : ' Ask your Owner to archive it.'}
+          {t('campaigns.campaignDetailPage.itsWindowPassedWhileItWas')}
+          {owner ? '' : t('campaigns.campaignDetailPage.askYourOwnerToArchiveIt')}
         </p>
       )}
       {!open && view !== 'EXPIRED' && (
         <p role="note" className="alert alert-soft mb-4 text-sm">
-          This campaign has closed: it takes no new vouchers and none of its vouchers can go live.
-          Live vouchers keep their own dates.
+          {t('campaigns.campaignDetailPage.thisCampaignHasClosedItTakes')}
         </p>
       )}
 
       <section className="mb-4 flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-4 text-sm">
         <h2 className="flex items-center gap-2 font-semibold">
-          <Code size={18} aria-hidden /> Developers
+          <Code size={18} aria-hidden /> {t('campaigns.campaignDetailPage.developers')}
         </h2>
         <p className="opacity-70">
-          The earn boost only applies when your system sends this campaign ID with an earn. Earns
-          without it get the usual points.
+          {t('campaigns.campaignDetailPage.theEarnBoostOnlyAppliesWhen')}
         </p>
         <div className="flex flex-wrap items-center gap-2">
           <code className="rounded-field bg-base-200 px-2 py-1 font-mono text-xs break-all">
             {campaign.id}
           </code>
-          <CopyButton value={campaign.id} label="Copy ID" />
+          <CopyButton value={campaign.id} label={t('campaigns.campaignDetailPage.copyId')} />
         </div>
       </section>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="font-semibold">
-            Vouchers <span className="font-normal opacity-60">({campaign.vouchers.length})</span>
+            {t('campaigns.campaignDetailPage.vouchers')}{' '}
+            <span className="font-normal opacity-60">({campaign.vouchers.length})</span>
           </h2>
           {campaign.vouchers.length > 0 && (
             <Link
               to={campaignVouchersPath(slug, campaign.id)}
               className="link link-primary text-sm"
             >
-              Open in Vouchers
+              {t('campaigns.campaignDetailPage.openInVouchers')}
             </Link>
           )}
         </div>
@@ -311,7 +344,8 @@ export default function CampaignDetailPage() {
                 disabled={busy}
                 onClick={() => setImporting(true)}
               >
-                <FileArrowUp size={16} className="mr-1.5" /> Import CSV
+                <FileArrowUp size={16} className="mr-1.5" />{' '}
+                {t('campaigns.campaignDetailPage.importCsv')}
               </Button>
               <Button
                 className="btn-outline btn-sm"
@@ -321,13 +355,13 @@ export default function CampaignDetailPage() {
                   setPanelOpen(true);
                 }}
               >
-                <Plus size={16} className="mr-1.5" /> New voucher
+                <Plus size={16} className="mr-1.5" /> {t('campaigns.campaignDetailPage.newVoucher')}
               </Button>
             </>
           )}
           {counts.drafts + counts.waiting + counts.live > 0 && (
             <Button className="btn-ghost btn-sm" disabled={busy} onClick={() => setBulk('archive')}>
-              Archive all
+              {t('campaigns.campaignDetailPage.archiveAll')}
             </Button>
           )}
           {owner && counts.resumable > 0 && (
@@ -336,12 +370,18 @@ export default function CampaignDetailPage() {
               disabled={busy}
               onClick={() => setBulk('resume')}
             >
-              <Play size={16} className="mr-1.5" /> Resume all ({counts.resumable})
+              <Play size={16} className="mr-1.5" />{' '}
+              {t('campaigns.campaignDetailPage.resumeAllResumable', {
+                resumable: counts.resumable,
+              })}
             </Button>
           )}
           {owner && counts.pausable > 0 && (
             <Button className="btn-outline btn-sm" disabled={busy} onClick={() => setBulk('pause')}>
-              <Pause size={16} className="mr-1.5" /> Pause all ({counts.pausable})
+              <Pause size={16} className="mr-1.5" />{' '}
+              {t('campaigns.campaignDetailPage.pauseAllPausable', {
+                pausable: counts.pausable,
+              })}
             </Button>
           )}
           {open && (submits ? counts.drafts : toActivate) > 0 && (
@@ -353,7 +393,13 @@ export default function CampaignDetailPage() {
                 setBulk('activate');
               }}
             >
-              {submits ? `Submit for approval (${counts.drafts})` : `Activate all (${toActivate})`}
+              {submits
+                ? t('campaigns.campaignDetailPage.submitForApprovalDrafts', {
+                    drafts: counts.drafts,
+                  })
+                : t('campaigns.campaignDetailPage.activateAllToactivate', {
+                    toActivate: toActivate,
+                  })}
             </Button>
           )}
         </div>
@@ -361,11 +407,11 @@ export default function CampaignDetailPage() {
 
       {campaign.vouchers.length === 0 ? (
         <EmptyState
-          title="No vouchers in this campaign"
+          title={t('campaigns.campaignDetailPage.noVouchersInThisCampaign')}
           description={
             open
-              ? 'Add vouchers here: a voucher joins a campaign only when it is created.'
-              : 'It has closed, so it takes no new vouchers.'
+              ? t('campaigns.campaignDetailPage.addVouchersHereAVoucherJoins')
+              : t('campaigns.campaignDetailPage.itHasClosedSoItTakes')
           }
         />
       ) : (
@@ -399,7 +445,9 @@ export default function CampaignDetailPage() {
                       setPanelOpen(true);
                     }}
                   >
-                    {editable ? 'Edit' : 'View'}
+                    {editable
+                      ? t('campaigns.campaignDetailPage.edit')
+                      : t('campaigns.campaignDetailPage.view')}
                   </Button>
                 </div>
                 {last && last.outcome !== 'skipped' && (
@@ -448,24 +496,36 @@ export default function CampaignDetailPage() {
         onOpenChange={(next) => !next && setBulk(null)}
         title={
           submits
-            ? `Submit ${plural(counts.drafts, 'voucher')}?`
-            : `Activate ${plural(toActivate, 'voucher')}?`
+            ? t('rewards.batchDetail.submitCount', {
+                count: counts.drafts,
+                n: fmtNumber(counts.drafts),
+              })
+            : t('rewards.batchDetail.activateCount', {
+                count: toActivate,
+                n: fmtNumber(toActivate),
+              })
         }
         description={
           submits
-            ? 'An Owner checks them before they go live. Once approved, everything under “Locked” can never change.'
-            : 'Everything under “Locked” can never change once it goes live. Only the vouchers as listed here go live: one changed by a teammate meanwhile is left out.'
+            ? t('campaigns.campaignDetailPage.anOwnerChecksThemBeforeThey')
+            : t('campaigns.campaignDetailPage.everythingUnderLockedCanNeverChange')
         }
-        confirmLabel={submits ? 'Submit' : `Activate ${fmtNumber(toActivate)}`}
+        confirmLabel={
+          submits
+            ? t('campaigns.campaignDetailPage.submit')
+            : t('campaigns.campaignDetailPage.activateToactivate', {
+                toActivate: fmtNumber(toActivate),
+              })
+        }
         loading={run.isPending}
         onConfirm={() => act('activate')}
       />
       <ConfirmDialog
         open={bulk === 'archive'}
         onOpenChange={(next) => !next && setBulk(null)}
-        title="Archive all its vouchers?"
-        description="Drafts are frozen and vouchers waiting for approval are withdrawn. Live vouchers stay live: use Pause all to stop claims. There is no undo."
-        confirmLabel="Archive all"
+        title={t('campaigns.campaignDetailPage.archiveAllItsVouchers')}
+        description={t('campaigns.campaignDetailPage.draftsAreFrozenAndVouchersWaiting')}
+        confirmLabel={t('campaigns.campaignDetailPage.archiveAll')}
         tone="error"
         loading={run.isPending}
         onConfirm={() => act('archive')}
@@ -473,9 +533,12 @@ export default function CampaignDetailPage() {
       <ConfirmDialog
         open={bulk === 'pause'}
         onOpenChange={(next) => !next && setBulk(null)}
-        title={`Pause ${plural(counts.pausable, 'voucher')}?`}
-        description="Members can't claim them until you resume. Vouchers already claimed stay usable."
-        confirmLabel="Pause"
+        title={t('rewards.batchDetail.pauseCount', {
+          count: counts.pausable,
+          n: fmtNumber(counts.pausable),
+        })}
+        description={t('campaigns.campaignDetailPage.membersCantClaimThemUntilYou')}
+        confirmLabel={t('campaigns.campaignDetailPage.pause')}
         tone="warning"
         loading={run.isPending}
         onConfirm={() => act('pause')}
@@ -483,9 +546,12 @@ export default function CampaignDetailPage() {
       <ConfirmDialog
         open={bulk === 'resume'}
         onOpenChange={(next) => !next && setBulk(null)}
-        title={`Resume ${plural(counts.resumable, 'voucher')}?`}
-        description="Members can claim them again."
-        confirmLabel="Resume"
+        title={t('rewards.batchDetail.resumeCount', {
+          count: counts.resumable,
+          n: fmtNumber(counts.resumable),
+        })}
+        description={t('campaigns.campaignDetailPage.membersCanClaimThemAgain')}
+        confirmLabel={t('campaigns.campaignDetailPage.resume')}
         loading={run.isPending}
         onConfirm={() => act('resume')}
       />

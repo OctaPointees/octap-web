@@ -12,6 +12,7 @@ import { KINDS } from '../domain/kinds';
 import { STAGES, stageOf, type RewardPermissions } from '../domain/stage';
 import { primaryIntent, type RewardIntent } from './intents';
 import { RewardActions, RewardPrimaryAction } from './RewardActions';
+import { t } from '@octap/shared/i18n';
 
 /** One reward in the card view: what it gives, its price, how much is left, and what's next. */
 export function RewardCard({
@@ -46,7 +47,9 @@ export function RewardCard({
       <button
         type="button"
         data-open
-        aria-label={`Open ${reward.title}`}
+        aria-label={t('rewards.rewardCard.openTitle', {
+          title: reward.title,
+        })}
         onClick={open}
         className="absolute inset-0 cursor-pointer rounded-box outline-none"
       />
@@ -86,7 +89,7 @@ export function RewardCard({
         <p className="text-xs opacity-60">{describeValidity(draft)}</p>
         {stage === 'archived' && (
           <p className="text-xs opacity-70">
-            Its import was archived. Import its code again to use it.
+            {t('rewards.rewardCard.itsImportWasArchivedImportIts')}
           </p>
         )}
       </div>

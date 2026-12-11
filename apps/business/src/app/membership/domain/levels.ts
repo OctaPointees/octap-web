@@ -7,6 +7,7 @@ import type {
   MembershipRule,
   MembershipTemplateDto,
 } from '@octap/internal-sdk';
+import { t } from '@octap/shared/i18n';
 
 export type MembershipSettings = ConsoleMembershipMembershipSettingsResponse;
 export type MembershipInput = ConsoleMembershipUpdateMembershipInput;
@@ -20,39 +21,74 @@ export const BASE_MULTIPLIER_BPS = 10_000;
 export const MAX_MULTIPLIER_BPS = 100_000;
 
 export const MODES: { value: MembershipMode; label: string; description: string }[] = [
-  { value: 'OFF', label: 'Off', description: 'Members have no levels.' },
+  {
+    value: 'OFF',
+    get label() {
+      return t('membership.levels.off');
+    },
+    get description() {
+      return t('membership.levels.membersHaveNoLevels');
+    },
+  },
   {
     value: 'OCTAP',
-    label: 'OctaP runs the levels',
-    description:
-      'You set the levels and the rules. OctaP moves your members by the rule, or you move them by hand.',
+    get label() {
+      return t('membership.levels.octapRunsTheLevels');
+    },
+    get description() {
+      return t('membership.levels.youSetTheLevelsAndThe');
+    },
   },
   {
     value: 'OWN_CODE',
-    label: 'Your own code',
-    description: "Your server decides each member's level and sends it. OctaP only shows it.",
+    get label() {
+      return t('membership.levels.yourOwnCode');
+    },
+    get description() {
+      return t('membership.levels.yourServerDecidesEachMembersLevel');
+    },
   },
 ];
 
 export const RULES: Record<MembershipRule, { label: string; description: string; unit: string }> = {
   POINTS_EARNED: {
-    label: 'Points earned',
-    description: 'Members move up as they earn points. Spending points never lowers a level.',
+    get label() {
+      return t('membership.levels.pointsEarned');
+    },
+    get description() {
+      return t('membership.levels.membersMoveUpAsTheyEarn');
+    },
+
     unit: 'points',
   },
   MONEY_SPENT: {
-    label: 'Money spent',
-    description: 'Members move up as they spend money with you.',
+    get label() {
+      return t('membership.levels.moneySpent');
+    },
+    get description() {
+      return t('membership.levels.membersMoveUpAsTheySpend');
+    },
+
     unit: '₫',
   },
   PURCHASE_COUNT: {
-    label: 'Number of purchases',
-    description: 'Members move up with each purchase.',
+    get label() {
+      return t('membership.levels.numberOfPurchases');
+    },
+    get description() {
+      return t('membership.levels.membersMoveUpWithEachPurchase');
+    },
+
     unit: 'purchases',
   },
   MANUAL: {
-    label: 'By hand',
-    description: 'Nothing moves by itself. You choose who gets which level.',
+    get label() {
+      return t('membership.levels.byHand');
+    },
+    get description() {
+      return t('membership.levels.nothingMovesByItselfYouChoose');
+    },
+
     unit: '',
   },
 };
@@ -60,24 +96,32 @@ export const RULES: Record<MembershipRule, { label: string; description: string;
 export const DOWNGRADES: { value: MembershipDowngrade; label: string; description: string }[] = [
   {
     value: 'NEVER',
-    label: 'Never',
-    description: 'Every purchase counts, and members keep the highest level they reach.',
+    get label() {
+      return t('membership.levels.never');
+    },
+    get description() {
+      return t('membership.levels.everyPurchaseCountsAndMembersKeep');
+    },
   },
   {
     value: 'YEARLY',
-    label: 'Every 12 months',
-    description:
-      'Purchases from the last 12 months count. Every 12 months, a member who earned less moves down one level, never more.',
+    get label() {
+      return t('membership.levels.every12Months');
+    },
+    get description() {
+      return t('membership.levels.purchasesFromTheLast12Months');
+    },
   },
 ];
 
 /** What a plan without membership levels shows. The levels stay readable. */
 /** Shown on the Levels page while the license lacks `membership.levels`, before anything is tried. */
-export const PLAN_LACKS_LEVELS_NOTICE =
-  "Your plan doesn't include membership levels. Members keep their levels, but earns get no extra points.";
+export const PLAN_LACKS_LEVELS_NOTICE = t(
+  'membership.levels.yourPlanDoesntIncludeMembershipLevels',
+);
 
-export const PLAN_LACKS_LEVELS =
-  "Your plan doesn't include membership levels. You can still see them, but you can't change them until you upgrade your license.";
+export const PLAN_LACKS_LEVELS = () =>
+  t('membership.levels.yourPlanDoesntIncludeMembershipLevels2');
 
 /** Whether Core refused because the license doesn't include membership levels (402). */
 export function planLacksLevels(error: unknown): boolean {
@@ -134,7 +178,9 @@ export function parseMultiplier(text: string): number | null {
 
 /** "1.5x points", or "No extra points" at 1x. */
 export const describeMultiplier = (bps: number): string =>
-  bps <= BASE_MULTIPLIER_BPS ? 'No extra points' : `${bps / BASE_MULTIPLIER_BPS}x points`;
+  bps <= BASE_MULTIPLIER_BPS
+    ? t('membership.levels.noExtraPoints')
+    : `${bps / BASE_MULTIPLIER_BPS}x points`;
 
 export const toDraft = (settings: MembershipSettings): MembershipDraft => ({
   mode: settings.mode,
@@ -202,10 +248,14 @@ export function draftErrors(draft: MembershipDraft): DraftErrors {
   const errors: DraftErrors = { levels: {} };
   // Nothing but the mode changes while levels are off.
   if (draft.mode === 'OFF') return errors;
-  if (draft.mode === 'OCTAP' && draft.rule === null) errors.form = 'Pick how members move up.';
+  if (draft.mode === 'OCTAP' && draft.rule === null)
+    errors.form = t('membership.levels.pickHowMembersMoveUp');
   else if (draft.mode === 'OCTAP' && draft.levels.length === 0)
-    errors.form = 'Add at least one level.';
-  else if (draft.levels.length > MAX_LEVELS) errors.form = `Keep at most ${MAX_LEVELS} levels.`;
+    errors.form = t('membership.levels.addAtLeastOneLevel');
+  else if (draft.levels.length > MAX_LEVELS)
+    errors.form = t('membership.levels.keepAtMostMaxLevelsLevels', {
+      MAX_LEVELS: MAX_LEVELS,
+    });
 
   const counting = draft.mode === 'OCTAP' && isCounting(draft.rule);
   const names = new Set<string>();
@@ -213,24 +263,30 @@ export function draftErrors(draft: MembershipDraft): DraftErrors {
   for (const level of draft.levels) {
     const problems: { name?: string; target?: string; multiplier?: string } = {};
     const name = level.name.trim();
-    if (!name) problems.name = 'Give this level a name.';
+    if (!name) problems.name = t('membership.levels.giveThisLevelAName');
     else if (name.length > MAX_LEVEL_NAME_LENGTH)
-      problems.name = `Use at most ${MAX_LEVEL_NAME_LENGTH} characters.`;
-    else if (names.has(name.toLowerCase())) problems.name = 'Another level has this name.';
+      problems.name = t('membership.levels.useAtMostMaxLevelName', {
+        MAX_LEVEL_NAME_LENGTH: MAX_LEVEL_NAME_LENGTH,
+      });
+    else if (names.has(name.toLowerCase()))
+      problems.name = t('membership.levels.anotherLevelHasThisName');
     names.add(name.toLowerCase());
 
     if (counting) {
       const target = parseTarget(level.target);
-      if (!level.target.trim()) problems.target = 'Add a target.';
-      else if (target === null) problems.target = 'Use a whole number, 0 or more.';
+      if (!level.target.trim()) problems.target = t('membership.levels.addATarget');
+      else if (target === null) problems.target = t('membership.levels.useAWholeNumber0Or');
       else {
         if (below && target <= below.target)
-          problems.target = `Must be more than ${below.name || 'the level below'} (${below.target.toLocaleString('en-US')}).`;
+          problems.target = t('membership.levels.mustBeMoreThanValueValue2', {
+            value: below.name || t('membership.levels.theLevelBelow'),
+            value2: below.target.toLocaleString('en-US'),
+          });
         below = { name, target };
       }
     }
     if (parseMultiplier(level.multiplier) === null)
-      problems.multiplier = 'Extra points go from 1x to 10x, such as 1.5.';
+      problems.multiplier = t('membership.levels.extraPointsGoFrom1xTo');
     if (problems.name || problems.target || problems.multiplier)
       errors.levels[level.key] = problems;
   }
@@ -331,12 +387,24 @@ export function editsReplaced(
 }
 
 const CAUSES: Record<MembershipLevelChangeDto['cause'], string> = {
-  MOVED_UP: 'Moved up',
-  MOVED_DOWN: 'Moved down',
-  SET_BY_OWNER: 'Set by hand',
-  SET_BY_SERVER: 'Set by your server',
-  MANUAL_REMOVED: 'Handed back to the rules',
-  LEVEL_REMOVED: 'Level removed',
+  get MOVED_UP() {
+    return t('membership.levels.movedUp');
+  },
+  get MOVED_DOWN() {
+    return t('membership.levels.movedDown');
+  },
+  get SET_BY_OWNER() {
+    return t('membership.levels.setByHand');
+  },
+  get SET_BY_SERVER() {
+    return t('membership.levels.setByYourServer');
+  },
+  get MANUAL_REMOVED() {
+    return t('membership.levels.handedBackToTheRules');
+  },
+  get LEVEL_REMOVED() {
+    return t('membership.levels.levelRemoved');
+  },
 };
 
 const amount = (rule: MembershipRule, value: number) =>
@@ -357,10 +425,18 @@ export function describeNext(
   rule: MembershipRule,
   next: { name: string; remaining: number } | null,
 ): string {
-  if (!next) return 'Highest level';
+  if (!next) return t('membership.levels.highestLevel');
   const left = next.remaining.toLocaleString('en-US');
-  if (rule === 'MONEY_SPENT') return `${left} ₫ more for ${next.name}`;
+  if (rule === 'MONEY_SPENT')
+    return t('membership.levels.leftMoreForName', {
+      left: left,
+      name: next.name,
+    });
   if (rule === 'PURCHASE_COUNT')
-    return `${left} more ${next.remaining === 1 ? 'purchase' : 'purchases'} for ${next.name}`;
-  return `${left} more ${next.remaining === 1 ? 'point' : 'points'} for ${next.name}`;
+    return t('membership.levels.morePurchasesFor', {
+      count: next.remaining,
+      left,
+      name: next.name,
+    });
+  return t('membership.levels.morePointsFor', { count: next.remaining, left, name: next.name });
 }

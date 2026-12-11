@@ -8,6 +8,7 @@ import { fmtNumber } from '@/utils/format';
 import type { MemberStats } from '../domain/insights';
 import { MEMBER_SAMPLE, useMemberStats } from '../hooks/useDashboardData';
 import { Loader } from '@/components/shared/Loader';
+import { t } from '@octap/shared/i18n';
 
 /** A whole percent that never rounds a few members away to 0%, or up to 100%. */
 function share(part: number, whole: number) {
@@ -32,14 +33,27 @@ function JoinsChart({ weeks, capped }: Pick<MemberStats, 'weeks' | 'capped'>) {
   return (
     <figure className="flex min-w-0 flex-col gap-4 @4xl:col-span-3">
       <figcaption>
-        <h3 className="text-sm font-semibold">New members per week</h3>
+        <h3 className="text-sm font-semibold">{t('dashboard.memberInsights.newMembersPerWeek')}</h3>
         <p className="text-xs opacity-60">
-          Last {weeks.length} weeks{capped ? ', from the sample' : ''}
+          {t('dashboard.memberInsights.lastLengthWeeks', {
+            length: weeks.length,
+          })}
+          {capped ? t('dashboard.memberInsights.fromTheSample') : ''}
         </p>
       </figcaption>
       <CountChart
-        placeholder={<Loader label="Loading chart" block className="h-full min-h-0" />}
-        label={capped ? 'New members in sample' : 'New members'}
+        placeholder={
+          <Loader
+            label={t('dashboard.memberInsights.loadingChart')}
+            block
+            className="h-full min-h-0"
+          />
+        }
+        label={
+          capped
+            ? t('dashboard.memberInsights.newMembersInSample')
+            : t('dashboard.memberInsights.newMembers')
+        }
         formatValue={fmtNumber}
         data={weeks.map((week) => ({
           label: week.from,
@@ -73,49 +87,75 @@ function MemberFigures({ stats }: { stats: MemberStats }) {
   // A sample can't give a true count of anything, only how common it is.
   const amount = (count: number) => (capped ? share(count, counted) : fmtNumber(count));
   const ofMembers = (count: number) =>
-    capped ? 'of sampled members' : `${share(count, counted)} of members`;
+    capped
+      ? t('dashboard.memberInsights.ofSampledMembers')
+      : t('dashboard.memberInsights.countOfMembers', {
+          count: share(count, counted),
+        });
 
   return (
     <div className="animate-reveal flex flex-col gap-6">
       {capped && (
         <p className="flex items-start gap-2 text-sm opacity-70">
           <Info size={16} className="mt-0.5 shrink-0" aria-hidden />
-          You have more than {fmtNumber(MEMBER_SAMPLE)} members, so these figures come from a sample
-          of {fmtNumber(MEMBER_SAMPLE)}.
+          {t('dashboard.memberInsights.youHaveMoreThanMemberSample', {
+            MEMBER_SAMPLE: fmtNumber(MEMBER_SAMPLE),
+            MEMBER_SAMPLE2: fmtNumber(MEMBER_SAMPLE),
+          })}
         </p>
       )}
 
       <dl className="grid grid-cols-2 gap-4 @2xl:grid-cols-4">
         <Figure
-          label="Total members"
+          label={t('dashboard.memberInsights.totalMembers')}
           value={capped ? `${fmtNumber(counted)}+` : fmtNumber(counted)}
           hint={
             capped ? `${share(stats.active, counted)} active` : `${fmtNumber(stats.active)} active`
           }
         />
         <Figure
-          label="New in 30 days"
+          label={t('dashboard.memberInsights.newIn30Days')}
           value={amount(stats.newLast30Days)}
           hint={ofMembers(stats.newLast30Days)}
         />
         <Figure
-          label="New in 7 days"
+          label={t('dashboard.memberInsights.newIn7Days')}
           value={amount(stats.newLast7Days)}
           hint={ofMembers(stats.newLast7Days)}
         />
-        <Figure label="Blocked" value={amount(stats.blocked)} hint={ofMembers(stats.blocked)} />
+        <Figure
+          label={t('dashboard.memberInsights.blocked')}
+          value={amount(stats.blocked)}
+          hint={ofMembers(stats.blocked)}
+        />
       </dl>
 
       <div className="grid gap-6 border-t border-base-300 pt-5 @4xl:grid-cols-5">
         <JoinsChart weeks={stats.weeks} capped={capped} />
         <div className="flex flex-col gap-4 @4xl:col-span-2">
           <div>
-            <h3 className="text-sm font-semibold">Member profiles</h3>
-            <p className="text-xs opacity-60">How complete your member records are</p>
+            <h3 className="text-sm font-semibold">
+              {t('dashboard.memberInsights.memberProfiles')}
+            </h3>
+            <p className="text-xs opacity-60">
+              {t('dashboard.memberInsights.howCompleteYourMemberRecordsAre')}
+            </p>
           </div>
-          <Coverage label="Linked to your system" count={stats.linked} total={counted} />
-          <Coverage label="Has an email" count={stats.withEmail} total={counted} />
-          <Coverage label="Has a phone number" count={stats.withPhone} total={counted} />
+          <Coverage
+            label={t('dashboard.memberInsights.linkedToYourSystem')}
+            count={stats.linked}
+            total={counted}
+          />
+          <Coverage
+            label={t('dashboard.memberInsights.hasAnEmail')}
+            count={stats.withEmail}
+            total={counted}
+          />
+          <Coverage
+            label={t('dashboard.memberInsights.hasAPhoneNumber')}
+            count={stats.withPhone}
+            total={counted}
+          />
         </div>
       </div>
     </div>
@@ -129,22 +169,22 @@ export function MemberInsights() {
 
   return (
     <Card
-      title="Members"
+      title={t('dashboard.memberInsights.members')}
       actions={
         <Link className="link text-sm font-normal" to={organizationPath(slug, 'members')}>
-          All members
+          {t('dashboard.memberInsights.allMembers')}
         </Link>
       }
     >
       {stats.error ? (
         <ErrorState error={stats.error} onRetry={() => void stats.refetch()} />
       ) : !stats.data ? (
-        <Loader label="Loading members" block className="min-h-80" />
+        <Loader label={t('dashboard.memberInsights.loadingMembers')} block className="min-h-80" />
       ) : stats.data.counted === 0 ? (
         <EmptyState
           icon={Users}
-          title="No members yet"
-          description="Statistics will appear here once members join your loyalty program."
+          title={t('dashboard.memberInsights.noMembersYet')}
+          description={t('dashboard.memberInsights.statisticsWillAppearHereOnceMembers')}
         />
       ) : (
         <MemberFigures stats={stats.data} />

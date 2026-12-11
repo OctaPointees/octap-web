@@ -12,6 +12,7 @@ import {
 import { notify } from '@octap/shared/components';
 import { cn } from '@/utils/cn';
 import { timeAgo } from '../domain/timeAgo';
+import { t } from '@octap/shared/i18n';
 
 const fullTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -36,15 +37,17 @@ export function CopyButton({ text }: { text: string }) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch (cause) {
-      notify.error(cause, 'Could not copy the message');
+      notify.error(cause, t('assistant.messageParts.couldNotCopyTheMessage'));
     }
   };
   return (
     <button
       type="button"
       className={iconButton}
-      aria-label={copied ? 'Copied' : 'Copy message'}
-      title={copied ? 'Copied' : 'Copy'}
+      aria-label={
+        copied ? t('assistant.messageParts.copied') : t('assistant.messageParts.copyMessage')
+      }
+      title={copied ? t('assistant.messageParts.copied') : t('assistant.messageParts.copy')}
       onClick={() => void copy()}
     >
       {copied ? <Check className="text-success" aria-hidden /> : <Copy aria-hidden />}
@@ -81,8 +84,8 @@ export function UserMessage({
         <button
           type="button"
           className={iconButton}
-          aria-label="Ask this again"
-          title="Ask this again"
+          aria-label={t('assistant.messageParts.askThisAgain')}
+          title={t('assistant.messageParts.askThisAgain')}
           disabled={!canRewind}
           onClick={onRewind}
         >
@@ -122,8 +125,8 @@ export function AnswerActions({
       <button
         type="button"
         className={iconButton}
-        aria-label="Regenerate answer"
-        title="Regenerate"
+        aria-label={t('assistant.messageParts.regenerateAnswer')}
+        title={t('assistant.messageParts.regenerate')}
         disabled={!canRegenerate}
         onClick={onRegenerate}
       >
@@ -132,8 +135,8 @@ export function AnswerActions({
       <button
         type="button"
         className={iconButton}
-        aria-label="Fork the chat from here"
-        title="Fork from here"
+        aria-label={t('assistant.messageParts.forkTheChatFromHere')}
+        title={t('assistant.messageParts.forkFromHere')}
         disabled={!canFork}
         onClick={onFork}
       >

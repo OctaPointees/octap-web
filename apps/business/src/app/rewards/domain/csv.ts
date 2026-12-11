@@ -1,5 +1,6 @@
 import { emptyDraft, suggestCode, type RewardDraft } from './draft';
 import type { BenefitKind } from './kinds';
+import { t } from '@octap/shared/i18n';
 
 /** At most this many rows per file: Core takes at most this many in one import batch. */
 export const MAX_IMPORT_ROWS = 100;
@@ -92,7 +93,9 @@ export function csvDate(cell: string): { day: string } | { problem: string } {
   const ok = (y: number, m: number, d: number) =>
     real(y, m, d) ? { day: `${y}-${pad(m)}-${pad(d)}` } : undefined;
   const unreadable = {
-    problem: `"${cell}" is not a date; write it as YYYY-MM-DD, e.g. 2027-12-31`,
+    problem: t('rewards.csv.cellIsNotADateWrite', {
+      cell: cell,
+    }),
   };
   const iso = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(cell);
   if (iso) return ok(Number(iso[1]), Number(iso[2]), Number(iso[3])) ?? unreadable;
@@ -103,7 +106,11 @@ export function csvDate(cell: string): { day: string } | { problem: string } {
   const monthFirst = ok(year, a, b);
   if (dayFirst && monthFirst && a !== b)
     return {
-      problem: `"${cell}" could be ${dayFirst.day} or ${monthFirst.day}; write it as YYYY-MM-DD`,
+      problem: t('rewards.csv.cellCouldBeDayOrDay2', {
+        cell: cell,
+        day: dayFirst.day,
+        day2: monthFirst.day,
+      }),
     };
   return dayFirst ?? monthFirst ?? unreadable;
 }
@@ -148,18 +155,26 @@ export type ImportRow = { line: number; draft: RewardDraft; problem?: string };
 /** Turns a CSV file into reward drafts; a row it cannot read carries a `problem`. */
 export function draftsFromCsv(text: string): { rows: ImportRow[]; error?: string } {
   const [header, ...body] = parseCsv(text);
-  if (!header) return { rows: [], error: 'The file is empty.' };
+  if (!header) return { rows: [], error: t('rewards.csv.theFileIsEmpty') };
   const index = header.map((h) => {
     const name = h.trim().toLowerCase();
     return LEGACY_HEADERS[name] ?? name;
   });
   const missing = ['type', 'title', 'points_cost'].filter((h) => !index.includes(h));
   if (missing.length)
-    return { rows: [], error: `Missing column(s): ${missing.join(', ')}. Use the template.` };
+    return {
+      rows: [],
+      error: t('rewards.csv.missingColumnSValueUseThe', {
+        value: missing.join(', '),
+      }),
+    };
   if (body.length > MAX_IMPORT_ROWS)
     return {
       rows: [],
-      error: `At most ${MAX_IMPORT_ROWS} vouchers per file; this one has ${body.length}.`,
+      error: t('rewards.csv.atMostMaxImportRowsVouchers', {
+        MAX_IMPORT_ROWS: MAX_IMPORT_ROWS,
+        length: body.length,
+      }),
     };
   const rows = body.map((cells, i): ImportRow => {
     const value = (header: string) => (cells[index.indexOf(header)] ?? '').trim();
@@ -167,7 +182,13 @@ export function draftsFromCsv(text: string): { rows: ImportRow[]; error?: string
       KIND_ALIASES[value('type').toLowerCase()] ??
       KIND_ALIASES[value('type').toLowerCase().replace(/\s+/g, '_')];
     const draft = emptyDraft(kind ?? 'CUSTOM');
-    const problems: string[] = kind ? [] : [`Unknown type "${value('type')}"`];
+    const problems: string[] = kind
+      ? []
+      : [
+          t('rewards.csv.unknownTypeValue', {
+            value: value('type'),
+          }),
+        ];
     for (const { header: column, field } of COLUMNS) {
       if (field === 'kind' || index.indexOf(column) < 0) continue;
       const cell = value(column);

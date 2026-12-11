@@ -17,6 +17,7 @@ import {
   type ExportJob,
 } from './domain/jobs';
 import { useDownloadExportJob, useExportJobs } from './hooks/useExportJobs';
+import { t } from '@octap/shared/i18n';
 
 const column = createColumnHelper<ExportJob>();
 
@@ -84,14 +85,16 @@ export default function ExportsPage() {
       }),
       column.accessor((job) => Date.parse(job.createdAt), {
         id: 'created',
-        header: 'Asked for',
+        header: t('exports.exports.askedFor'),
         size: 170,
         cell: ({ row }) => (
           <span className="block min-w-0 text-sm">
             {fmtRelative(row.original.createdAt)}
             {row.original.requestedBy?.name && (
               <span className="block truncate text-xs opacity-60">
-                by {row.original.requestedBy.name}
+                {t('exports.exports.byName', {
+                  name: row.original.requestedBy.name,
+                })}
               </span>
             )}
           </span>
@@ -99,7 +102,7 @@ export default function ExportsPage() {
       }),
       column.accessor((job) => (job.expiresAt ? Date.parse(job.expiresAt) : 0), {
         id: 'expires',
-        header: 'Kept until',
+        header: t('exports.exports.keptUntil'),
         size: 140,
         cell: ({ row }) =>
           statusOf(row.original, now) === 'READY' && row.original.expiresAt ? (
@@ -118,10 +121,12 @@ export default function ExportsPage() {
               <Button
                 className="btn-primary btn-xs"
                 loading={download.isPending && download.variables?.id === row.original.id}
-                aria-label={`Download ${row.original.filename}`}
+                aria-label={t('exports.exports.downloadFilename', {
+                  filename: row.original.filename,
+                })}
                 onClick={() => download.mutate(row.original)}
               >
-                <DownloadSimple size={14} aria-hidden /> Download
+                <DownloadSimple size={14} aria-hidden /> {t('exports.exports.download')}
               </Button>
             </span>
           ) : null,
@@ -133,8 +138,8 @@ export default function ExportsPage() {
   return (
     <>
       <PageHeader
-        title="Exports"
-        description="Files too large to download at once are prepared here, then kept for a day. Each download link works once."
+        title={t('exports.exports.exports')}
+        description={t('exports.exports.filesTooLargeToDownloadAt')}
         actions={<ExportMenu />}
       />
 
@@ -146,8 +151,8 @@ export default function ExportsPage() {
         <Card className="animate-reveal">
           <EmptyState
             icon={FileCsv}
-            title="No large exports"
-            description="An export over 100,000 rows is prepared in the background and shows up here. Smaller ones download straight away."
+            title={t('exports.exports.noLargeExports')}
+            description={t('exports.exports.anExportOver100000Rows')}
           />
         </Card>
       ) : (
@@ -155,7 +160,7 @@ export default function ExportsPage() {
           <Table
             data={jobs.data}
             columns={columns}
-            emptyMessage="No large exports."
+            emptyMessage={t('exports.exports.noLargeExports2')}
             initialState={{ sorting: [{ id: 'created', desc: true }] }}
           />
         </div>

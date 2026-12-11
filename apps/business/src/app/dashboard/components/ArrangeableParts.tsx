@@ -28,6 +28,7 @@ import {
   type PartSpec,
 } from '../hooks/useDashboardLayout';
 import { GRID } from '../grid';
+import { t } from '@octap/shared/i18n';
 
 /** One part of a dashboard that its viewer can move, resize or hide. */
 export interface DashboardPart extends PartSpec {
@@ -49,16 +50,17 @@ export function ArrangeControls({
   if (!arranging)
     return (
       <Button className="btn-ghost btn-sm" onClick={() => onArrangingChange(true)}>
-        <SquaresFour size={16} className="mr-1.5" /> Arrange
+        <SquaresFour size={16} className="mr-1.5" /> {t('dashboard.arrangeableParts.arrange')}
       </Button>
     );
   return (
     <>
       <Button className="btn-ghost btn-sm" disabled={layout.isDefault} onClick={layout.reset}>
-        <ArrowCounterClockwise size={16} className="mr-1.5" /> Reset
+        <ArrowCounterClockwise size={16} className="mr-1.5" />{' '}
+        {t('dashboard.arrangeableParts.reset')}
       </Button>
       <Button className="btn-primary btn-sm" onClick={() => onArrangingChange(false)}>
-        <Check size={16} className="mr-1.5" /> Done
+        <Check size={16} className="mr-1.5" /> {t('dashboard.arrangeableParts.done')}
       </Button>
     </>
   );
@@ -122,7 +124,12 @@ function SortablePart({
       height: next.h * cell.row + (next.h - 1) * cell.gap,
     };
   };
-  const label = `${part.title}, ${Math.min(size.w, columns)} of ${columns} columns wide, ${size.h} rows tall`;
+  const label = t('dashboard.arrangeableParts.titleWOfColumnsColumnsWide', {
+    title: part.title,
+    w: Math.min(size.w, columns),
+    columns: columns,
+    h: size.h,
+  });
 
   return (
     <div
@@ -160,8 +167,10 @@ function SortablePart({
             ref={setActivatorNodeRef}
             type="button"
             className={cn(tool, 'cursor-grab touch-none active:cursor-grabbing')}
-            aria-label={`Drag ${part.title}`}
-            title="Drag to move"
+            aria-label={t('dashboard.arrangeableParts.dragTitle', {
+              title: part.title,
+            })}
+            title={t('dashboard.arrangeableParts.dragToMove')}
             {...attributes}
             {...listeners}
           >
@@ -171,8 +180,10 @@ function SortablePart({
             type="button"
             className={tool}
             disabled={first}
-            aria-label={`Move ${part.title} earlier`}
-            title="Move earlier"
+            aria-label={t('dashboard.arrangeableParts.moveTitleEarlier', {
+              title: part.title,
+            })}
+            title={t('dashboard.arrangeableParts.moveEarlier')}
             onClick={() => layout.step(part.id, -1)}
           >
             <CaretUp size={16} />
@@ -181,8 +192,10 @@ function SortablePart({
             type="button"
             className={tool}
             disabled={last}
-            aria-label={`Move ${part.title} later`}
-            title="Move later"
+            aria-label={t('dashboard.arrangeableParts.moveTitleLater', {
+              title: part.title,
+            })}
+            title={t('dashboard.arrangeableParts.moveLater')}
             onClick={() => layout.step(part.id, 1)}
           >
             <CaretDown size={16} />
@@ -190,8 +203,10 @@ function SortablePart({
           <button
             type="button"
             className={tool}
-            aria-label={`Hide ${part.title}`}
-            title="Hide"
+            aria-label={t('dashboard.arrangeableParts.hideTitle', {
+              title: part.title,
+            })}
+            title={t('dashboard.arrangeableParts.hide')}
             onClick={() => layout.hide(part.id)}
           >
             <EyeSlash size={16} />
@@ -217,8 +232,10 @@ function SortablePart({
         // down for height.
         <button
           type="button"
-          aria-label={`Resize ${label}`}
-          title="Drag to resize"
+          aria-label={t('dashboard.arrangeableParts.resizeLabel', {
+            label: label,
+          })}
+          title={t('dashboard.arrangeableParts.dragToResize')}
           className="absolute right-0 bottom-0 z-10 flex size-6 cursor-nwse-resize touch-none items-end justify-end rounded-br-box p-1 text-base-content/60 outline-none hover:text-primary focus-visible:text-primary focus-visible:ring-2 focus-visible:ring-primary"
           onPointerDown={(event) => {
             event.preventDefault();
@@ -288,7 +305,9 @@ export function ArrangeableParts({
   const active = dragging ? byId.get(dragging) : undefined;
   const sized = columns > 1;
   const template = {
-    gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+    gridTemplateColumns: t('dashboard.arrangeableParts.repeatColumnsMinmax01fr', {
+      columns: columns,
+    }),
     gridAutoRows: sized ? 'var(--dash-row)' : 'auto',
   };
 
@@ -296,7 +315,7 @@ export function ArrangeableParts({
     <>
       {!visible.length && !arranging && (
         <p className="rounded-box border border-dashed border-base-300 p-6 text-center text-sm opacity-65">
-          Every part of this dashboard is hidden. Choose Arrange to show them again.
+          {t('dashboard.arrangeableParts.everyPartOfThisDashboardIs')}
         </p>
       )}
 
@@ -366,10 +385,10 @@ export function ArrangeableParts({
 
       {arranging && hidden.length > 0 && (
         <section
-          aria-label="Hidden parts"
+          aria-label={t('dashboard.arrangeableParts.hiddenParts')}
           className="flex flex-wrap items-center gap-2 rounded-box border border-dashed border-base-300 p-4"
         >
-          <span className="mr-1 text-sm opacity-65">Hidden</span>
+          <span className="mr-1 text-sm opacity-65">{t('dashboard.arrangeableParts.hidden')}</span>
           {hidden.map((part) => (
             <Button
               key={part.id}

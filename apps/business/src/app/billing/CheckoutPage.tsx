@@ -11,6 +11,7 @@ import { pendingOrder } from './domain/license';
 import { useLicense, useLicenseOrders } from './hooks/useLicense';
 import { Checkout, type CheckoutStart } from './components/Checkout';
 import { CheckoutNavbar } from './components/CheckoutNavbar';
+import { t } from '@octap/shared/i18n';
 
 const statusOf = (error: unknown) => (error as { status?: unknown } | null)?.status;
 
@@ -34,7 +35,7 @@ export default function CheckoutPage() {
   const exit = () => navigate(billingPath(slug));
   const back = (
     <Button className="btn-primary" onClick={exit}>
-      Back to Plan & Billing
+      {t('billing.checkoutPage.backToPlanBilling')}
     </Button>
   );
   const current = license.data?.license ?? null;
@@ -59,16 +60,16 @@ export default function CheckoutPage() {
     organization.status !== 'ACTIVE' ? (
       <EmptyState
         icon={CreditCard}
-        title="Plans can't be bought right now"
-        description="Your organization isn't active. Contact OctaP about your license."
+        title={t('billing.checkoutPage.plansCantBeBoughtRightNow')}
+        description={t('billing.checkoutPage.yourOrganizationIsntActiveContactOctap')}
         action={back}
       />
     ) : statusOf(orders.error) === 503 ? (
       // Core answers 503 until SePay's bank account is set: there is nothing to pay into yet.
       <EmptyState
         icon={CreditCard}
-        title="Online payment isn't available yet"
-        description="Contact OctaP to renew or change your license."
+        title={t('billing.checkoutPage.onlinePaymentIsntAvailableYet')}
+        description={t('billing.checkoutPage.contactOctapToRenewOrChange')}
         action={back}
       />
     ) : error ? (

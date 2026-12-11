@@ -30,6 +30,7 @@ import {
   usePlaceOrder,
 } from '../hooks/useLicense';
 import { PaymentDetails } from './PaymentDetails';
+import { t } from '@octap/shared/i18n';
 
 export type CheckoutStart =
   { step: 'plan' } | { step: 'term'; planId: string } | { step: 'pay'; order: LicenseOrderDto };
@@ -37,13 +38,40 @@ export type CheckoutStart =
 type Step = 'plan' | 'term' | 'review' | 'pay';
 
 const STEPS: Array<{ step: Step; label: string }> = [
-  { step: 'plan', label: 'Plan' },
-  { step: 'term', label: 'Term' },
-  { step: 'review', label: 'Review' },
-  { step: 'pay', label: 'Pay' },
+  {
+    step: 'plan',
+    get label() {
+      return t('billing.checkout.plan');
+    },
+  },
+  {
+    step: 'term',
+    get label() {
+      return t('billing.checkout.term');
+    },
+  },
+  {
+    step: 'review',
+    get label() {
+      return t('billing.checkout.review');
+    },
+  },
+  {
+    step: 'pay',
+    get label() {
+      return t('billing.checkout.pay');
+    },
+  },
 ];
 
-const NEXT_LABEL: Partial<Record<Step, string>> = { plan: 'Term', term: 'Review' };
+const NEXT_LABEL: Partial<Record<Step, string>> = {
+  get plan() {
+    return t('billing.checkout.term');
+  },
+  get term() {
+    return t('billing.checkout.review');
+  },
+};
 
 /**
  * The Owner buys or renews in four steps: a plan, a term, a review of when it starts and what
@@ -115,7 +143,11 @@ export function Checkout({
     });
 
   const title =
-    step === 'pay' ? 'Pay by bank transfer' : license ? 'Renew or change plan' : 'Choose a plan';
+    step === 'pay'
+      ? t('billing.checkout.payByBankTransfer')
+      : license
+        ? t('billing.checkout.renewOrChangePlan')
+        : t('billing.checkout.chooseAPlan');
 
   const body =
     step === 'pay' ? (
@@ -144,8 +176,8 @@ export function Checkout({
       <Loader variant="loading2" size="lg" block className="min-h-64" />
     ) : !buyable.length ? (
       <EmptyState
-        title="No plans on sale right now"
-        description="Contact OctaP to renew or change your license."
+        title={t('billing.checkout.noPlansOnSaleRightNow')}
+        description={t('billing.checkout.contactOctapToRenewOrChange')}
       />
     ) : step === 'plan' ? (
       <PlanStep
@@ -159,7 +191,10 @@ export function Checkout({
         }}
       />
     ) : !plan ? (
-      <EmptyState title="That plan is no longer on sale" description="Go back and pick another." />
+      <EmptyState
+        title={t('billing.checkout.thatPlanIsNoLongerOn')}
+        description={t('billing.checkout.goBackAndPickAnother')}
+      />
     ) : step === 'term' ? (
       <TermStep plan={plan} term={term} onTerm={setTerm} />
     ) : (
@@ -195,11 +230,11 @@ export function Checkout({
         <footer className="flex flex-wrap items-center gap-2 border-t border-base-300 px-4 py-4 sm:px-6">
           {step !== 'plan' && (
             <Button className="btn-ghost" onClick={() => go(step === 'review' ? 'term' : 'plan')}>
-              <ArrowLeft size={16} className="mr-2" aria-hidden /> Back
+              <ArrowLeft size={16} className="mr-2" aria-hidden /> {t('billing.checkout.back')}
             </Button>
           )}
           <Button className="btn-ghost ml-auto" onClick={onExit}>
-            Cancel
+            {t('billing.checkout.cancel')}
           </Button>
           {step === 'review' && plan && term ? (
             <Button
@@ -208,7 +243,9 @@ export function Checkout({
               onClick={() => placeOrder({ planId: plan.id, termMonths: term }, plan.tier)}
             >
               <QrCode size={18} className="mr-2" aria-hidden />
-              {replacesPending ? 'Cancel the earlier payment and continue' : 'Create payment'}
+              {replacesPending
+                ? t('billing.checkout.cancelTheEarlierPaymentAndContinue')
+                : t('billing.checkout.createPayment')}
             </Button>
           ) : (
             <Button
@@ -216,7 +253,9 @@ export function Checkout({
               disabled={step === 'plan' ? !plan : !term}
               onClick={() => go(step === 'plan' ? 'term' : 'review')}
             >
-              Continue to {NEXT_LABEL[step]}
+              {t('billing.checkout.continueToStep', {
+                step: NEXT_LABEL[step],
+              })}
               <ArrowRight
                 size={16}
                 className="ml-2 transition-transform duration-(--motion-fast) ease-enter group-hover:translate-x-0.5"
@@ -230,9 +269,9 @@ export function Checkout({
       <ConfirmDialog
         open={confirmingCancel}
         onOpenChange={setConfirmingCancel}
-        title="Cancel this payment?"
-        description="Its QR code stops working. Don't transfer money for it after this."
-        confirmLabel="Cancel payment"
+        title={t('billing.checkout.cancelThisPayment')}
+        description={t('billing.checkout.itsQrCodeStopsWorkingDont')}
+        confirmLabel={t('billing.checkout.cancelPayment')}
         tone="error"
         loading={cancel.isPending}
         onConfirm={() =>
@@ -250,7 +289,10 @@ export function Checkout({
 function Stepper({ current }: { current: Step }) {
   const index = STEPS.findIndex((s) => s.step === current);
   return (
-    <ol className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" aria-label="Steps">
+    <ol
+      className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm"
+      aria-label={t('billing.checkout.steps')}
+    >
       {STEPS.map((s, i) => {
         const done = i < index;
         const now = i === index;
@@ -276,7 +318,7 @@ function Stepper({ current }: { current: Step }) {
               {done ? <Check size={12} weight="bold" className="animate-pop" aria-hidden /> : i + 1}
             </span>
             {s.label}
-            {done && <span className="sr-only">(done)</span>}
+            {done && <span className="sr-only">{t('billing.checkout.done')}</span>}
             {i < STEPS.length - 1 && (
               <span aria-hidden className="ml-1 font-normal text-base-content opacity-40">
                 ›
@@ -290,7 +332,7 @@ function Stepper({ current }: { current: Step }) {
 }
 
 function limitText(value: number | null) {
-  return value === null ? 'Unlimited' : fmtNumber(value);
+  return value === null ? t('billing.checkout.unlimited') : fmtNumber(value);
 }
 
 function PlanStep({
@@ -310,7 +352,7 @@ function PlanStep({
     <div className="flex flex-col gap-4">
       <div
         role="radiogroup"
-        aria-label="Plan"
+        aria-label={t('billing.checkout.plan')}
         // The cards share the row between them: two plans take half each, three a third.
         className={cn('grid gap-4', plans.length >= 3 ? 'md:grid-cols-3' : 'sm:grid-cols-2')}
       >
@@ -337,11 +379,11 @@ function PlanStep({
                 <span className="text-lg font-bold">{plan.name}</span>
                 {current ? (
                   <span className="badge badge-soft badge-sm badge-primary font-semibold">
-                    Current
+                    {t('billing.checkout.current')}
                   </span>
                 ) : timing.kind === 'UPGRADE' ? (
                   <span className="badge badge-soft badge-sm badge-success font-semibold">
-                    Upgrade
+                    {t('billing.checkout.upgrade')}
                   </span>
                 ) : null}
               </div>
@@ -364,11 +406,12 @@ function PlanStep({
               <p className="mt-4 border-t border-base-300 pt-4 text-sm opacity-80">
                 {plan.entitlements.features.length
                   ? plan.entitlements.features.map((f) => FEATURE_LABELS[f]).join(' · ')
-                  : 'Core features only'}
+                  : t('billing.checkout.coreFeaturesOnly')}
               </p>
               {short && (
                 <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-warning">
-                  <Warning size={14} weight="bold" aria-hidden /> Below what you use today
+                  <Warning size={14} weight="bold" aria-hidden />{' '}
+                  {t('billing.checkout.belowWhatYouUseToday')}
                 </p>
               )}
             </button>
@@ -376,8 +419,7 @@ function PlanStep({
         })}
       </div>
       <p className="mx-auto max-w-2xl text-center text-sm text-balance opacity-75">
-        Prices are in VND, paid once for the whole term by bank transfer. Nothing renews by itself.
-        Need a custom plan? Contact OctaP.
+        {t('billing.checkout.pricesAreInVndPaidOnce')}
       </p>
     </div>
   );
@@ -396,7 +438,9 @@ function TermStep({
   return (
     <div className="flex flex-col gap-4">
       <h2 id="term-question" className="text-xl font-semibold">
-        How long do you want {plan.name} for?
+        {t('billing.checkout.howLongDoYouWantName', {
+          name: plan.name,
+        })}
       </h2>
       <div role="radiogroup" aria-labelledby="term-question" className="flex flex-col gap-3">
         {terms.map((months) => {
@@ -428,7 +472,11 @@ function TermStep({
                 />
               </span>
               <span className="flex-1">
-                <span className="block font-semibold">{months} months</span>
+                <span className="block font-semibold">
+                  {t('billing.checkout.monthsMonths', {
+                    months: months,
+                  })}
+                </span>
                 <span className="block text-xs opacity-70">
                   {fmtVnd(plan.monthlyPriceVnd)} / month
                 </span>
@@ -447,12 +495,22 @@ function TermStep({
 /** What this purchase is, beside the summary's title. */
 function kindBadge(timing: PurchaseTiming, plan: LicensePlanDto, license: LicenseDto | null) {
   if (timing.kind === 'UPGRADE')
-    return { label: `Upgrade from ${license?.planName}`, tone: 'badge-success' };
+    return {
+      label: t('billing.checkout.upgradeFromValue', {
+        value: license?.planName,
+      }),
+      tone: 'badge-success',
+    };
   if (timing.kind === 'RENEWAL')
     return license?.planId === plan.id
-      ? { label: 'Renewal', tone: 'badge-info' }
-      : { label: `Change from ${license?.planName}`, tone: 'badge-warning' };
-  return { label: 'New license', tone: 'badge-info' };
+      ? { label: t('billing.checkout.renewal'), tone: 'badge-info' }
+      : {
+          label: t('billing.checkout.changeFromValue', {
+            value: license?.planName,
+          }),
+          tone: 'badge-warning',
+        };
+  return { label: t('billing.checkout.newLicense'), tone: 'badge-info' };
 }
 
 function ReviewStep({
@@ -474,26 +532,47 @@ function ReviewStep({
   const badge = kindBadge(timing, plan, license);
   const starts =
     timing.kind === 'RENEWAL' && timing.startsAt
-      ? `Starts after your current license and any renewal you've already bought: on ${fmtDate(timing.startsAt)} if there's none. No days are lost.`
+      ? t('billing.checkout.startsAfterYourCurrentLicenseAnd', {
+          startsAt: fmtDate(timing.startsAt),
+        })
       : timing.kind === 'UPGRADE'
-        ? `Starts as soon as we receive your transfer.${timing.bonusDays ? ` The unused time on ${license?.planName} becomes extra days of ${plan.name}.` : ''}`
-        : 'Starts as soon as we receive your transfer.';
+        ? t('billing.checkout.startsAsSoonAsWeReceive2', {
+            value: timing.bonusDays
+              ? ` The unused time on ${license?.planName} becomes extra days of ${plan.name}.`
+              : '',
+          })
+        : t('billing.checkout.startsAsSoonAsWeReceive');
   return (
     <div className="flex flex-col gap-4">
       <section className="rounded-box border border-base-300 bg-base-100 px-6 py-5">
         <header className="flex items-center justify-between gap-2 border-b border-base-300 pb-4">
-          <h2 className="text-lg font-semibold">Order summary</h2>
+          <h2 className="text-lg font-semibold">{t('billing.checkout.orderSummary')}</h2>
           <span className={cn('badge badge-soft badge-sm font-semibold', badge.tone)}>
             {badge.label}
           </span>
         </header>
         <dl className="divide-y divide-base-300">
-          <Row label="Plan" value={<span className="font-semibold">{plan.name}</span>} />
-          <Row label="Term" value={<span className="font-semibold">{term} months</span>} />
-          <Row label="Price" value={`${fmtVnd(plan.monthlyPriceVnd)} × ${term}`} />
+          <Row
+            label={t('billing.checkout.plan')}
+            value={<span className="font-semibold">{plan.name}</span>}
+          />
+          <Row
+            label={t('billing.checkout.term')}
+            value={
+              <span className="font-semibold">
+                {t('billing.checkout.termMonths', {
+                  term: term,
+                })}
+              </span>
+            }
+          />
+          <Row
+            label={t('billing.checkout.price')}
+            value={`${fmtVnd(plan.monthlyPriceVnd)} × ${term}`}
+          />
           <Row
             strong
-            label="Total"
+            label={t('billing.checkout.total')}
             value={<span className="text-2xl font-bold">{fmtVnd(orderTotal(plan, term))}</span>}
           />
         </dl>
@@ -503,7 +582,7 @@ function ReviewStep({
         <Info size={18} className="mt-0.5" aria-hidden />
         <div>
           <p className="font-semibold">{starts}</p>
-          <p className="mt-1">The next step shows a VietQR code. You have 24 hours to pay it.</p>
+          <p className="mt-1">{t('billing.checkout.theNextStepShowsAVietqr')}</p>
         </div>
       </div>
       {(shortfalls.length > 0 || lost.length > 0) && (
@@ -512,8 +591,12 @@ function ReviewStep({
           <div>
             {shortfalls.map((s) => (
               <p key={s.key}>
-                You have {fmtNumber(s.used)} {s.label.toLowerCase()}; {plan.name} allows{' '}
-                {fmtNumber(s.allowed)}. New ones will be refused once it starts.
+                {t('billing.checkout.youHaveUsedValueNameAllows', {
+                  used: fmtNumber(s.used),
+                  value: s.label.toLowerCase(),
+                  name: plan.name,
+                  allowed: fmtNumber(s.allowed),
+                })}
               </p>
             ))}
             {lost.map((feature) => (
@@ -525,7 +608,7 @@ function ReviewStep({
       {replacesPending && (
         <div role="alert" className="alert alert-warning alert-soft items-start text-sm">
           <Warning size={18} className="mt-0.5" aria-hidden />
-          You have another payment waiting. Continuing cancels it: don't pay its QR code after this.
+          {t('billing.checkout.youHaveAnotherPaymentWaitingContinuing')}
         </div>
       )}
     </div>

@@ -3,6 +3,7 @@ import { EmptyState, StatCard, UsageBar } from '@/components/shared/Display';
 import { fmtNumber, fmtPercent } from '@/utils/format';
 import { performanceOf } from '../domain/copies';
 import type { Reward } from '../domain/draft';
+import { t } from '@octap/shared/i18n';
 
 /** Lifetime figures from the voucher's copy counts: how much was taken, used and paid for. */
 export function VoucherPerformance({ reward }: { reward: Reward }) {
@@ -11,8 +12,8 @@ export function VoucherPerformance({ reward }: { reward: Reward }) {
     return (
       <EmptyState
         icon={ChartLineUp}
-        title="No figures yet"
-        description="Figures appear once OctaP counts this voucher's copies."
+        title={t('rewards.voucherPerformance.noFiguresYet')}
+        description={t('rewards.voucherPerformance.figuresAppearOnceOctapCountsThis')}
       />
     );
   const figures = performanceOf(counts, reward.pointsCost);
@@ -22,52 +23,65 @@ export function VoucherPerformance({ reward }: { reward: Reward }) {
     <div className="flex flex-col gap-4">
       <section className="rounded-box border border-base-300 bg-base-100 p-4 text-sm">
         <div className="mb-2 flex items-baseline justify-between gap-2">
-          <h2 className="font-semibold">Stock taken</h2>
+          <h2 className="font-semibold">{t('rewards.voucherPerformance.stockTaken')}</h2>
           <span className="tabular-nums opacity-70">
             {fmtNumber(reward.claimedCount)}
-            {stock == null ? ' taken, no stock limit' : ` / ${fmtNumber(stock)} taken`}
+            {stock == null
+              ? t('rewards.voucherPerformance.takenNoStockLimit')
+              : ` / ${fmtNumber(stock)} taken`}
           </span>
         </div>
         {stock != null && <UsageBar value={reward.claimedCount} max={stock} className="w-full" />}
         <p className="mt-2 text-xs opacity-60">
-          Stock counts what was taken from it: a copy given back for a used one takes none.
+          {t('rewards.voucherPerformance.stockCountsWhatWasTakenFrom')}
         </p>
       </section>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
-          label="Used"
+          label={t('rewards.voucherPerformance.used')}
           value={fmtNumber(figures.used)}
           hint={
             figures.useRate === null
-              ? 'Of the copies members received'
-              : `${fmtPercent(figures.useRate, 0)} of the copies members received`
+              ? t('rewards.voucherPerformance.ofTheCopiesMembersReceived')
+              : t('rewards.voucherPerformance.userateOfTheCopiesMembersReceived', {
+                  useRate: fmtPercent(figures.useRate, 0),
+                })
           }
         />
-        <StatCard label="Ready, not used yet" value={fmtNumber(figures.held)} />
         <StatCard
-          label="Expiring within 7 days"
-          value={fmtNumber(figures.expiringSoon)}
-          hint="Ready copies close to their use-by date"
+          label={t('rewards.voucherPerformance.readyNotUsedYet')}
+          value={fmtNumber(figures.held)}
         />
         <StatCard
-          label="Points taken in"
+          label={t('rewards.voucherPerformance.expiringWithin7Days')}
+          value={fmtNumber(figures.expiringSoon)}
+          hint={t('rewards.voucherPerformance.readyCopiesCloseToTheirUse')}
+        />
+        <StatCard
+          label={t('rewards.voucherPerformance.pointsTakenIn')}
           value={fmtNumber(figures.pointsTakenIn)}
           hint={
             reward.pointsCost > 0
-              ? `${fmtNumber(counts.paid)} paid copies × ${fmtNumber(reward.pointsCost)} points, refunds left out`
-              : 'Free voucher'
+              ? t('rewards.voucherPerformance.paidPaidCopiesPointscostPointsRefunds', {
+                  paid: fmtNumber(counts.paid),
+                  pointsCost: fmtNumber(reward.pointsCost),
+                })
+              : t('rewards.voucherPerformance.freeVoucher')
           }
         />
         <StatCard
-          label="Expired unused"
+          label={t('rewards.voucherPerformance.expiredUnused')}
           value={fmtNumber(figures.expiredUnused)}
-          hint="Members got these but never used them"
+          hint={t('rewards.voucherPerformance.membersGotTheseButNeverUsed')}
         />
         <StatCard
-          label="Copies issued"
+          label={t('rewards.voucherPerformance.copiesIssued')}
           value={fmtNumber(figures.issued)}
-          hint={`${fmtNumber(counts.cancelled)} cancelled, ${fmtNumber(counts.reserved)} pending`}
+          hint={t('rewards.voucherPerformance.cancelledCancelledReservedPending', {
+            cancelled: fmtNumber(counts.cancelled),
+            reserved: fmtNumber(counts.reserved),
+          })}
         />
       </div>
     </div>

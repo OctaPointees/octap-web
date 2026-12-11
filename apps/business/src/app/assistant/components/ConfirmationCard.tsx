@@ -19,6 +19,7 @@ import {
 } from '../data/confirmations';
 import { useAssistant } from '../hooks/useAssistant';
 import { changeRows, changeTitle } from '../domain/confirmationView';
+import { t } from '@octap/shared/i18n';
 
 interface ConfirmationCardProps {
   chatId: string;
@@ -28,27 +29,95 @@ interface ConfirmationCardProps {
 }
 
 const BADGES: Record<ConfirmationState, { label: string; tone: string }> = {
-  pending: { label: 'Waiting for you', tone: 'badge-primary' },
-  done: { label: 'Done', tone: 'badge-success' },
-  cancelled: { label: 'Cancelled', tone: 'badge-neutral' },
-  expired: { label: 'Expired', tone: 'badge-neutral' },
-  failed: { label: 'Not made', tone: 'badge-error' },
-  unknown: { label: 'Check first', tone: 'badge-warning' },
+  pending: {
+    get label() {
+      return t('assistant.confirmationCard.waitingForYou');
+    },
+
+    tone: 'badge-primary',
+  },
+  done: {
+    get label() {
+      return t('assistant.confirmationCard.done');
+    },
+
+    tone: 'badge-success',
+  },
+  cancelled: {
+    get label() {
+      return t('assistant.confirmationCard.cancelled');
+    },
+
+    tone: 'badge-neutral',
+  },
+  expired: {
+    get label() {
+      return t('assistant.confirmationCard.expired');
+    },
+
+    tone: 'badge-neutral',
+  },
+  failed: {
+    get label() {
+      return t('assistant.confirmationCard.notMade');
+    },
+
+    tone: 'badge-error',
+  },
+  unknown: {
+    get label() {
+      return t('assistant.confirmationCard.checkFirst');
+    },
+
+    tone: 'badge-warning',
+  },
 };
 
 /** A confirmed change that takes a voucher live is done only once it is: what the badge says until then. */
 const CHAIN_BADGES: Record<ChainState, { label: string; tone: string }> = {
-  publishing: { label: 'Publishing…', tone: 'badge-warning' },
-  live: { label: 'Live', tone: 'badge-success' },
-  failed: { label: 'Publish failed', tone: 'badge-error' },
-  waiting_approval: { label: 'Waiting for an Owner', tone: 'badge-warning' },
+  publishing: {
+    get label() {
+      return t('assistant.confirmationCard.publishing');
+    },
+
+    tone: 'badge-warning',
+  },
+  live: {
+    get label() {
+      return t('assistant.confirmationCard.live');
+    },
+
+    tone: 'badge-success',
+  },
+  failed: {
+    get label() {
+      return t('assistant.confirmationCard.publishFailed');
+    },
+
+    tone: 'badge-error',
+  },
+  waiting_approval: {
+    get label() {
+      return t('assistant.confirmationCard.waitingForAnOwner');
+    },
+
+    tone: 'badge-warning',
+  },
 };
 
 const CHAIN_NOTES: Record<ChainState, string> = {
-  publishing: 'Done. The voucher goes live once its terms are verified, usually in seconds.',
-  live: 'Live. Members can claim it.',
-  failed: "It didn't go live. Open the voucher to try again.",
-  waiting_approval: 'An Owner has to approve it before it goes live.',
+  get publishing() {
+    return t('assistant.confirmationCard.doneTheVoucherGoesLiveOnce');
+  },
+  get live() {
+    return t('assistant.confirmationCard.liveMembersCanClaimIt');
+  },
+  get failed() {
+    return t('assistant.confirmationCard.itDidntGoLiveOpenThe');
+  },
+  get waiting_approval() {
+    return t('assistant.confirmationCard.anOwnerHasToApproveIt');
+  },
 };
 
 /**
@@ -111,7 +180,7 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
 
   const badge = chain
     ? chain === 'publishing' && !watching
-      ? { label: 'Still publishing', tone: 'badge-warning' }
+      ? { label: t('assistant.confirmationCard.stillPublishing'), tone: 'badge-warning' }
       : CHAIN_BADGES[chain]
     : BADGES[state];
   const Icon = {
@@ -125,7 +194,7 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
   const left = minutesLeft(card, now);
   const title = changeTitle(card);
   // Maybe made: say so, whatever an earlier press left on the card, and point where to check.
-  const message = state === 'unknown' ? MAY_HAVE_BEEN_MADE : card.message;
+  const message = state === 'unknown' ? MAY_HAVE_BEEN_MADE() : card.message;
   const check = checkPageOf(card);
   const rows = changeRows(card);
   return (
@@ -183,7 +252,7 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
             disabled={busy !== null}
             onClick={() => void run('confirm')}
           >
-            Confirm
+            {t('assistant.confirmationCard.confirm')}
           </Button>
           <Button
             className="btn-ghost btn-sm"
@@ -191,10 +260,14 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
             disabled={busy !== null}
             onClick={() => void run('cancel')}
           >
-            Cancel
+            {t('assistant.confirmationCard.cancel')}
           </Button>
           <span className="ml-auto text-xs text-base-content/60">
-            {left <= 1 ? 'Expires within a minute' : `Expires in ${left} min`}
+            {left <= 1
+              ? t('assistant.confirmationCard.expiresWithinAMinute')
+              : t('assistant.confirmationCard.expiresInLeftMin', {
+                  left: left,
+                })}
           </span>
         </footer>
       ) : (
@@ -203,40 +276,42 @@ export function ConfirmationCard({ chatId, card, now }: ConfirmationCardProps) {
             <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className={cn({ 'text-error': chain === 'failed' })}>
                 {chain === 'publishing' && !watching
-                  ? 'Not live yet. Members can claim it once it is.'
+                  ? t('assistant.confirmationCard.notLiveYetMembersCanClaim')
                   : CHAIN_NOTES[chain]}
               </span>
               {chain === 'publishing' && !watching && (
                 <Button className="btn-ghost btn-xs" onClick={() => setWatching(true)}>
-                  Check again
+                  {t('assistant.confirmationCard.checkAgain')}
                 </Button>
               )}
               {voucherId && (
                 <Link className="link link-primary" to={voucherPath(slug, voucherId)}>
-                  Open the voucher
+                  {t('assistant.confirmationCard.openTheVoucher')}
                 </Link>
               )}
             </span>
           ) : state === 'done' && card.resultId ? (
             <Link className="link link-primary" to={voucherPath(slug, card.resultId)}>
-              Open the voucher
+              {t('assistant.confirmationCard.openTheVoucher')}
             </Link>
           ) : state === 'done' ? (
-            'The change was made.'
+            t('assistant.confirmationCard.theChangeWasMade')
           ) : state === 'unknown' ? (
             check?.voucherId ? (
               <Link className="link link-primary" to={voucherPath(slug, check.voucherId)}>
-                Open the voucher
+                {t('assistant.confirmationCard.openTheVoucher')}
               </Link>
             ) : check ? (
               <Link className="link link-primary" to={organizationPath(slug, check.page)}>
-                {check.page === 'campaigns' ? 'Open Campaigns' : 'Open Vouchers'}
+                {check.page === 'campaigns'
+                  ? t('assistant.confirmationCard.openCampaigns')
+                  : t('assistant.confirmationCard.openVouchers')}
               </Link>
             ) : null
           ) : state === 'expired' ? (
-            'Nothing was changed. Ask the assistant again to prepare it.'
+            t('assistant.confirmationCard.nothingWasChangedAskTheAssistant')
           ) : state === 'cancelled' ? (
-            'Nothing was changed.'
+            t('assistant.confirmationCard.nothingWasChanged')
           ) : null}
         </footer>
       )}

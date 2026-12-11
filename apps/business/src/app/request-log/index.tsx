@@ -25,6 +25,7 @@ import { Overview, Totals } from './components/Overview';
 import { PERIODS, periodOf, type PeriodValue } from './domain/requestLog';
 import { useRequestLogSource } from './hooks/useRequestLogSource';
 import { useUrlFilters } from '@/utils/useUrlFilters';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The organization's API calls (OCT-344 part 2, on Core's OCT-298): what its servers asked OctaP,
@@ -54,8 +55,8 @@ export default function RequestLogPage() {
   return (
     <>
       <PageHeader
-        title="Request log"
-        description="Every call your servers made to OctaP's API, how it answered and how fast. Calls are kept 30 days."
+        title={t('request-log.requestLog.requestLog')}
+        description={t('request-log.requestLog.everyCallYourServersMadeTo')}
         actions={
           !noKeys && (
             <>
@@ -67,8 +68,8 @@ export default function RequestLogPage() {
               />
               <Button
                 className="btn-ghost btn-square"
-                aria-label="Read the latest calls"
-                title="Read the latest calls"
+                aria-label={t('request-log.requestLog.readTheLatestCalls')}
+                title={t('request-log.requestLog.readTheLatestCalls')}
                 loading={summary.isFetching}
                 onClick={() => pick(choice.value)}
               >
@@ -83,11 +84,11 @@ export default function RequestLogPage() {
         <Card className="animate-reveal">
           <EmptyState
             icon={Activity}
-            title="No API calls yet"
-            description="Calls show here once your server uses an API key. Create one to connect it to OctaP."
+            title={t('request-log.requestLog.noApiCallsYet')}
+            description={t('request-log.requestLog.callsShowHereOnceYourServer')}
             action={
               <Link className="btn btn-primary btn-sm" to={organizationPath(slug, 'api-keys')}>
-                Go to API keys
+                {t('request-log.requestLog.goToApiKeys')}
               </Link>
             }
           />
@@ -116,8 +117,8 @@ export default function RequestLogPage() {
                 <Card>
                   <EmptyState
                     icon={Activity}
-                    title="No calls in this period"
-                    description="Pick a longer period, or watch calls arrive live below."
+                    title={t('request-log.requestLog.noCallsInThisPeriod')}
+                    description={t('request-log.requestLog.pickALongerPeriodOrWatch')}
                   />
                 </Card>
               ) : (

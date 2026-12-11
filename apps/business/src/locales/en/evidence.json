@@ -1,0 +1,18 @@
+{
+  "evidenceHost": {
+    "openTheMember": "Open the member",
+    "openTheVoucher": "Open the voucher",
+    "openTheLoyaltyProgram": "Open the loyalty program",
+    "openItsSealedDay": "Open its sealed day"
+  },
+  "useEvidence": {
+    "noEndDate": "No end date",
+    "thisVoucherWasNotFound": "This voucher was not found.",
+    "benefit": "Benefit",
+    "costs": "Costs",
+    "valid": "Valid",
+    "code": "Code",
+    "thisTopUpIsNotAmong": "This top-up is not among the recent ones.",
+    "useByExpiresat": "Use by {{expiresAt}}"
+  }
+}

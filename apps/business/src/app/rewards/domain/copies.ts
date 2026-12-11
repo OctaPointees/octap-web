@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 /**
  * A voucher's copies: the vouchers members hold of one voucher (Core `GET …/vouchers/:id/copies`)
  * and the counts on the catalog (`copyCounts`). Plain functions with no React and no `@/` imports,
@@ -48,40 +49,52 @@ export const totalCopies = (counts: CopyCounts) =>
 export function copyStatusLabel(status: CopyStatus, issuedVia: IssuedVia | null): string {
   switch (status) {
     case 'RESERVED':
-      return issuedVia === 'PAID_CLAIM' ? 'Pending signature' : 'Issuing';
+      return issuedVia === 'PAID_CLAIM'
+        ? t('rewards.copies.pendingSignature')
+        : t('rewards.copies.issuing');
     case 'AVAILABLE':
-      return 'Ready';
+      return t('rewards.copies.ready');
     case 'REDEEMED':
-      return 'Used';
+      return t('rewards.copies.used');
     case 'EXPIRED':
-      return 'Expired';
+      return t('rewards.copies.expired');
     case 'CANCELLED':
-      return 'Cancelled';
+      return t('rewards.copies.cancelled');
   }
 }
 
 /** The filter chip's label for a status: RESERVED covers both kinds of waiting. */
 export const COPY_FILTER_LABELS: Record<CopyStatus, string> = {
-  AVAILABLE: 'Ready',
-  REDEEMED: 'Used',
-  RESERVED: 'Pending',
-  EXPIRED: 'Expired',
-  CANCELLED: 'Cancelled',
+  get AVAILABLE() {
+    return t('rewards.copies.ready');
+  },
+  get REDEEMED() {
+    return t('rewards.copies.used');
+  },
+  get RESERVED() {
+    return t('rewards.copies.pending');
+  },
+  get EXPIRED() {
+    return t('rewards.copies.expired');
+  },
+  get CANCELLED() {
+    return t('rewards.copies.cancelled');
+  },
 };
 
 /** How the member got it. Older copies of a free voucher don't say whether it was a gift. */
 export function issuedViaLabel(issuedVia: IssuedVia | null): string {
   switch (issuedVia) {
     case 'PAID_CLAIM':
-      return 'Exchanged';
+      return t('rewards.copies.exchanged');
     case 'FREE_CLAIM':
-      return 'Free';
+      return t('rewards.copies.free');
     case 'GRANT':
-      return 'Gift';
+      return t('rewards.copies.gift');
     case 'REISSUE':
-      return 'Reissued';
+      return t('rewards.copies.reissued');
     default:
-      return 'Free or gift';
+      return t('rewards.copies.freeOrGift');
   }
 }
 

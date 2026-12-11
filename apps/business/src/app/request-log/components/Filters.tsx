@@ -11,6 +11,7 @@ import {
   STATUS_FILTERS,
   type RequestLogFilters,
 } from '@octap/shared/request-log';
+import { t } from '@octap/shared/i18n';
 
 function Choice({
   label,
@@ -53,9 +54,24 @@ const keyLabel = (key: ConsoleCredential) =>
 
 /** Live keys' calls, or sandbox keys' (OCT-433). */
 const ENVIRONMENTS = [
-  { value: '', label: 'Live and sandbox' },
-  { value: 'LIVE', label: 'Live' },
-  { value: 'SANDBOX', label: 'Sandbox' },
+  {
+    value: '',
+    get label() {
+      return t('request-log.filters.liveAndSandbox');
+    },
+  },
+  {
+    value: 'LIVE',
+    get label() {
+      return t('request-log.filters.live');
+    },
+  },
+  {
+    value: 'SANDBOX',
+    get label() {
+      return t('request-log.filters.sandbox');
+    },
+  },
 ] as const;
 
 /** Narrows every view on the page: by status, method, area, environment, API key and route. */
@@ -78,19 +94,19 @@ export function Filters({
       }}
     >
       <Choice
-        label="Status"
+        label={t('request-log.filters.status')}
         value={value.status}
         options={STATUS_FILTERS}
         onChange={(status) => onChange({ ...value, status })}
       />
       <Choice
-        label="Method"
+        label={t('request-log.filters.method')}
         value={value.method}
         options={[{ value: '', label: 'Any' }, ...METHODS.map((m) => ({ value: m, label: m }))]}
         onChange={(method) => onChange({ ...value, method })}
       />
       <Choice
-        label="Area"
+        label={t('request-log.filters.area')}
         value={value.category}
         options={[
           { value: '', label: 'Every area' },
@@ -102,7 +118,7 @@ export function Filters({
         onChange={(category) => onChange({ ...value, category: category as RequestLogCategory })}
       />
       <Choice
-        label="Environment"
+        label={t('request-log.filters.environment')}
         value={value.environment}
         options={ENVIRONMENTS}
         onChange={(environment) =>
@@ -110,7 +126,7 @@ export function Filters({
         }
       />
       <Choice
-        label="API key"
+        label={t('request-log.filters.apiKey')}
         value={value.credentialId}
         options={[
           { value: '', label: 'Every key' },
@@ -122,7 +138,7 @@ export function Filters({
         onChange={(credentialId) => onChange({ ...value, credentialId })}
       />
       <label className="col-span-2 flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80 md:col-span-1 xl:col-span-2 2xl:col-span-1">
-        Route
+        {t('request-log.filters.route')}
         <span className="flex gap-2">
           <input
             className="input input-sm w-full font-mono font-normal"
@@ -131,7 +147,7 @@ export function Filters({
             onChange={(event) => setRoute(event.target.value)}
           />
           <Button type="submit" className="btn-sm btn-soft">
-            Filter
+            {t('request-log.filters.filter')}
           </Button>
         </span>
       </label>
@@ -143,7 +159,7 @@ export function Filters({
             onChange(NO_REQUEST_FILTERS);
           }}
         >
-          Clear filters
+          {t('request-log.filters.clearFilters')}
         </Button>
       )}
     </form>

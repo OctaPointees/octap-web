@@ -6,6 +6,7 @@ import { StatusBadge } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import { useRevokeInvitation, type Invitation } from '../hooks/useTeam';
 import { TeamCard, TeamCardMessage, TeamCardLoader } from './TeamCard';
+import { t } from '@octap/shared/i18n';
 
 /** Pending invitations up front, with revoke; accepted, revoked and expired ones folded away. */
 export function InvitationsCard({
@@ -29,16 +30,19 @@ export function InvitationsCard({
   const busyWith = revoke.isPending ? revoke.variables.id : null;
 
   return (
-    <TeamCard title="Pending invitations" count={invitations ? pending.length : undefined}>
+    <TeamCard
+      title={t('team.invitationsCard.pendingInvitations')}
+      count={invitations ? pending.length : undefined}
+    >
       {loading ? (
-        <TeamCardLoader label="Loading invitations" />
+        <TeamCardLoader label={t('team.invitationsCard.loadingInvitations')} />
       ) : error ? (
         <TeamCardMessage error={error} onRetry={onRetry} />
       ) : (
         <>
           {pending.length === 0 ? (
             <p className="px-5 py-6 text-center text-sm opacity-60">
-              No pending invitations. Invite a Developer to give them access.
+              {t('team.invitationsCard.noPendingInvitationsInviteADeveloper')}
             </p>
           ) : (
             <ul className="animate-reveal divide-y divide-base-300">
@@ -61,8 +65,9 @@ export function InvitationsCard({
                       className="text-sm opacity-65"
                       title={format(new Date(invite.expiresAt), 'PPpp')}
                     >
-                      Developer, expires{' '}
-                      {formatDistanceToNow(new Date(invite.expiresAt), { addSuffix: true })}
+                      {t('team.invitationsCard.developerExpiresValue', {
+                        value: formatDistanceToNow(new Date(invite.expiresAt), { addSuffix: true }),
+                      })}
                     </p>
                   </div>
                   <StatusBadge status="pending" />
@@ -73,7 +78,7 @@ export function InvitationsCard({
                       disabled={!!busyWith}
                       onClick={() => setRevoking(invite)}
                     >
-                      Revoke
+                      {t('team.invitationsCard.revoke')}
                     </Button>
                   </div>
                 </li>
@@ -84,9 +89,13 @@ export function InvitationsCard({
           {past.length > 0 && (
             <details className="group border-t border-base-300">
               <summary className="cursor-pointer list-none px-5 py-3 text-sm opacity-70 hover:opacity-100">
-                <span className="group-open:hidden">Show</span>
-                <span className="hidden group-open:inline">Hide</span> past invitations (
-                {past.length})
+                <span className="group-open:hidden">{t('team.invitationsCard.show')}</span>
+                <span className="hidden group-open:inline">
+                  {t('team.invitationsCard.hide')}
+                </span>{' '}
+                {t('team.invitationsCard.pastInvitationsLength', {
+                  length: past.length,
+                })}
               </summary>
               <ul className="divide-y divide-base-300 border-t border-base-300">
                 {past.map((invite) => (
@@ -108,9 +117,13 @@ export function InvitationsCard({
       <ConfirmDialog
         open={!!revoking}
         onOpenChange={(open) => !open && setRevoking(null)}
-        title="Revoke this invitation?"
-        description={`The link sent to ${revokingShown?.email ?? 'this address'} stops working. You can invite them again later.`}
-        confirmLabel="Revoke"
+        title={t('team.invitationsCard.revokeThisInvitation')}
+        description={
+          revokingShown?.email
+            ? t('team.invitationsCard.theLinkSentToValueStops', { value: revokingShown.email })
+            : t('team.invitationsCard.theLinkSentToThisAddressStops')
+        }
+        confirmLabel={t('team.invitationsCard.revoke')}
         tone="error"
         loading={revoke.isPending}
         onConfirm={() =>

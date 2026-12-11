@@ -18,6 +18,7 @@ import {
 import { fromReward, type Reward } from '../domain/draft';
 import { isLocked, type RewardPermissions } from '../domain/stage';
 import { catalogSnippet, claimSnippet, grantSnippet, redeemedSnippet } from '../domain/snippets';
+import { t } from '@octap/shared/i18n';
 
 const DOCS = 'https://docs.octap.biz/reference/node/vouchers/';
 
@@ -53,15 +54,22 @@ export function VoucherOverview({
         />
         <section className="rounded-box border border-base-300 bg-base-100 p-4 text-sm">
           <h2 className="mb-1 flex items-center gap-2 font-semibold">
-            <SlidersHorizontal size={16} className="text-success" aria-hidden /> Stock and limits
+            <SlidersHorizontal size={16} className="text-success" aria-hidden />{' '}
+            {t('rewards.voucherOverview.stockAndLimits')}
           </h2>
-          <p className="mb-2 text-xs opacity-60">These can change while it runs.</p>
+          <p className="mb-2 text-xs opacity-60">
+            {t('rewards.voucherOverview.theseCanChangeWhileItRuns')}
+          </p>
           <dl>
-            <SummaryRow label="Stock">{describeSupply(reward)}</SummaryRow>
-            <SummaryRow label="Per member">
+            <SummaryRow label={t('rewards.voucherOverview.stock')}>
+              {describeSupply(reward)}
+            </SummaryRow>
+            <SummaryRow label={t('rewards.voucherOverview.perMember')}>
               {reward.perMemberLimit == null
-                ? 'No limit'
-                : `Up to ${fmtNumber(reward.perMemberLimit)}`}
+                ? t('rewards.voucherOverview.noLimit')
+                : t('rewards.voucherOverview.upToPermemberlimit', {
+                    perMemberLimit: fmtNumber(reward.perMemberLimit),
+                  })}
             </SummaryRow>
           </dl>
           {permissions.availability && (
@@ -70,7 +78,7 @@ export function VoucherOverview({
               icon={PencilSimple}
               onClick={() => onIntent('availability', reward)}
             >
-              Edit stock and limits
+              {t('rewards.voucherOverview.editStockAndLimits')}
             </Button>
           )}
         </section>
@@ -80,22 +88,40 @@ export function VoucherOverview({
         <section className="rounded-box border border-base-300 bg-base-100 p-4 text-sm">
           <h2 className="mb-1 flex items-center gap-2 font-semibold">
             <LockSimple size={16} weight="fill" className="text-warning" aria-hidden />
-            {locked ? 'Locked' : 'Locked once live'}
+            {locked
+              ? t('rewards.voucherOverview.locked')
+              : t('rewards.voucherOverview.lockedOnceLive')}
           </h2>
           <p className="mb-2 text-xs opacity-60">
             {locked
-              ? 'Members were promised these terms, so they can never change. For different terms, duplicate it as a new voucher.'
-              : "Can't change after it goes live."}
+              ? t('rewards.voucherOverview.membersWerePromisedTheseTermsSo')
+              : t('rewards.voucherOverview.cantChangeAfterItGoesLive')}
           </p>
           <dl>
-            <SummaryRow label="Offer">{describeOffer(draft)}</SummaryRow>
+            <SummaryRow label={t('rewards.voucherOverview.offer')}>
+              {describeOffer(draft)}
+            </SummaryRow>
             {draft.minOrderVnd && (
-              <SummaryRow label="Minimum order">{fmtVnd(Number(draft.minOrderVnd))}</SummaryRow>
+              <SummaryRow label={t('rewards.voucherOverview.minimumOrder')}>
+                {fmtVnd(Number(draft.minOrderVnd))}
+              </SummaryRow>
             )}
-            {draft.appliesTo && <SummaryRow label="Applies to">{draft.appliesTo}</SummaryRow>}
-            {draft.description && <SummaryRow label="Description">{draft.description}</SummaryRow>}
-            <SummaryRow label="Claims">{describeClaimDates(draft)}</SummaryRow>
-            <SummaryRow label="Validity">{describeValidity(draft)}</SummaryRow>
+            {draft.appliesTo && (
+              <SummaryRow label={t('rewards.voucherOverview.appliesTo')}>
+                {draft.appliesTo}
+              </SummaryRow>
+            )}
+            {draft.description && (
+              <SummaryRow label={t('rewards.voucherOverview.description')}>
+                {draft.description}
+              </SummaryRow>
+            )}
+            <SummaryRow label={t('rewards.voucherOverview.claims')}>
+              {describeClaimDates(draft)}
+            </SummaryRow>
+            <SummaryRow label={t('rewards.voucherOverview.validity')}>
+              {describeValidity(draft)}
+            </SummaryRow>
             {policy &&
               describeRefundRules(policy).map((row) => (
                 <SummaryRow key={row.label} label={row.label}>
@@ -109,7 +135,7 @@ export function VoucherOverview({
               icon={Copy}
               onClick={() => onIntent('duplicate', reward)}
             >
-              Duplicate as a new voucher
+              {t('rewards.voucherOverview.duplicateAsANewVoucher')}
             </Button>
           )}
         </section>
@@ -120,28 +146,28 @@ export function VoucherOverview({
           open={!owner}
         >
           <summary className="collapse-title flex items-center gap-2 text-sm font-semibold">
-            <Code size={16} aria-hidden /> For developers
+            <Code size={16} aria-hidden /> {t('rewards.voucherOverview.forDevelopers')}
           </summary>
           <div className="collapse-content flex flex-col gap-2 text-sm">
             <p className="opacity-70">
-              Your developer connects this voucher to your app. Show the live vouchers:
+              {t('rewards.voucherOverview.yourDeveloperConnectsThisVoucherTo')}
             </p>
             <CodeBlock language="ts" code={catalogSnippet()} />
             <p className="opacity-70">
               {draft.useCase === 'gift'
-                ? 'Give it to a member from your server:'
+                ? t('rewards.voucherOverview.giveItToAMemberFrom')
                 : draft.useCase === 'exchange'
-                  ? 'A member exchanges points for it, then signs in your app:'
-                  : 'A member claims it while stock lasts; OctaP issues it, with nothing to sign:'}
+                  ? t('rewards.voucherOverview.aMemberExchangesPointsForIt')
+                  : t('rewards.voucherOverview.aMemberClaimsItWhileStock')}
             </p>
             <CodeBlock
               language="ts"
               code={draft.useCase === 'gift' ? grantSnippet(reward.id) : claimSnippet(reward.id)}
             />
-            <p className="opacity-70">Hear when a member uses it at your checkout:</p>
+            <p className="opacity-70">{t('rewards.voucherOverview.hearWhenAMemberUsesIt')}</p>
             <CodeBlock language="ts" code={redeemedSnippet()} />
             <a href={DOCS} target="_blank" rel="noreferrer" className="link link-primary text-xs">
-              Voucher reference
+              {t('rewards.voucherOverview.voucherReference')}
             </a>
           </div>
         </details>

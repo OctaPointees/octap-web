@@ -5,6 +5,7 @@ import { Check, Copy } from 'phosphor-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@octap/shared/components';
 import { cn } from '../../utils/cn';
+import { t } from '@octap/shared/i18n';
 
 /* ---------------------------------------------------------------- Segmented */
 
@@ -154,7 +155,9 @@ export function CopyButton({
         setCopied(true);
         setTimeout(() => setCopied(false), 1200);
       }}
-      aria-label={`Copy ${label ?? 'value'}`}
+      aria-label={t('components.controls.copyValue', {
+        value: label ?? 'value',
+      })}
     >
       <span className="flex items-center gap-1">
         {copied ? <Check className="text-success" /> : <Copy />}

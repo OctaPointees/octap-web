@@ -1,0 +1,9 @@
+{
+  "useSandbox": {
+    "sandboxEarnRecorded": "Sandbox earn recorded",
+    "couldNotEarnInTheSandbox": "Could not earn in the sandbox",
+    "couldNotResetTheSandbox": "Could not reset the sandbox",
+    "pointsearnedSandboxPointsEarned": "{{pointsEarned}} sandbox points earned",
+    "sandboxClearedTransactionsclearedTransac": "Sandbox cleared: {{transactionsCleared}} transactions, {{balancesCleared}} balances"
+  }
+}

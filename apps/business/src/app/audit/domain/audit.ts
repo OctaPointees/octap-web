@@ -4,6 +4,7 @@ import type {
   EvidencePeriodSummary,
 } from '@octap/internal-sdk';
 import type { MismatchedPart } from '@octap/verify';
+import { t } from '@octap/shared/i18n';
 
 /** The page's two tabs, as `?tab=`. */
 export type AuditTab = 'history' | 'sealed';
@@ -95,10 +96,18 @@ export type DayCheck =
 
 /** What differs, said without ledger jargon. */
 export const CHANGED_PART: Record<MismatchedPart, string> = {
-  ledger: "The day's points transactions changed after sealing.",
-  audit: "The day's action history changed after sealing.",
-  manifest: "OctaP's record of this day doesn't match its seal.",
-  seal: 'No genuine seal of this day was found where OctaP says it is.',
+  get ledger() {
+    return t('audit.audit.theDaysPointsTransactionsChangedAfter');
+  },
+  get audit() {
+    return t('audit.audit.theDaysActionHistoryChangedAfter');
+  },
+  get manifest() {
+    return t('audit.audit.octapsRecordOfThisDayDoesnt');
+  },
+  get seal() {
+    return t('audit.audit.noGenuineSealOfThisDay');
+  },
 };
 
 /** The command an auditor runs on the downloaded file. */
@@ -108,7 +117,9 @@ export const VERIFY_COMMAND = 'npx @octap/verify';
 export function dayStatus(
   day: Pick<EvidencePeriodSummary, 'status' | 'ledgerCount' | 'auditCount'>,
 ): { label: string; tone: string } {
-  if (day.status === 'SEALING') return { label: 'Waiting to be sealed', tone: 'badge-warning' };
-  if (day.ledgerCount + day.auditCount === 0) return { label: 'No activity', tone: 'badge-ghost' };
-  return { label: 'Sealed', tone: 'badge-success' };
+  if (day.status === 'SEALING')
+    return { label: t('audit.audit.waitingToBeSealed'), tone: 'badge-warning' };
+  if (day.ledgerCount + day.auditCount === 0)
+    return { label: t('audit.audit.noActivity'), tone: 'badge-ghost' };
+  return { label: t('audit.audit.sealed'), tone: 'badge-success' };
 }

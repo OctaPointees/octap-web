@@ -4,6 +4,7 @@ import { cn } from '../../utils/cn';
 import { fmtPercent, toTitle } from '../../utils/format';
 import { Sparkline } from '../charts/Sparkline';
 import { Button } from '@octap/shared/components';
+import { t } from '@octap/shared/i18n';
 
 /* --------------------------------------------------------------- PageHeader */
 
@@ -166,12 +167,14 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
     <div role="alert" className="alert alert-error alert-soft">
       <Warning size={20} />
       <div>
-        <div className="font-semibold">Couldn't load this data</div>
-        <div className="text-sm">{error instanceof Error ? error.message : 'Unknown error'}</div>
+        <div className="font-semibold">{t('components.display.couldntLoadThisData')}</div>
+        <div className="text-sm">
+          {error instanceof Error ? error.message : t('components.display.unknownError')}
+        </div>
       </div>
       {onRetry && (
         <Button className="btn-sm" onClick={onRetry}>
-          Retry
+          {t('components.display.retry')}
         </Button>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 /**
  * Trace by one key (trust T-W4): one business fact followed from the API call that made it to the
  * chain and its webhooks, each step linked to its object. Core finds the fact
@@ -124,8 +125,10 @@ export function traceHit(query: string, where: { pathname: string; search: strin
   if (key.length < TRACE_HIT_MIN || key.length > TRACE_KEY_MAX) return null;
   return {
     id: 'trace',
-    title: `Trace “${key}”`,
-    subtitle: 'Request ID, transaction ID, serial, digest or order',
+    title: t('trace.trace.traceKey', {
+      key: key,
+    }),
+    subtitle: t('trace.trace.requestIdTransactionIdSerialDigest'),
     type: 'Trace',
     to: `${where.pathname}${traceSearch(where.search, key)}`,
   };
@@ -202,15 +205,27 @@ export interface TraceView {
 }
 
 const REQUEST_ABSENT: Record<TraceRequestAbsent, string> = {
-  CONSOLE: 'No API call: this was done from the console.',
-  PORTAL: 'No API call: the member did this in the member portal.',
-  WORKER: "No API call: OctaP's worker did this.",
-  EXPIRED: 'No API call shown: it is older than the request log keeps.',
-  NOT_LOGGED: 'No API call is linked to this step.',
+  get CONSOLE() {
+    return t('trace.trace.noApiCallThisWasDone');
+  },
+  get PORTAL() {
+    return t('trace.trace.noApiCallTheMemberDid');
+  },
+  get WORKER() {
+    return t('trace.trace.noApiCallOctapsWorkerDid');
+  },
+  get EXPIRED() {
+    return t('trace.trace.noApiCallShownItIs');
+  },
+  get NOT_LOGGED() {
+    return t('trace.trace.noApiCallIsLinkedTo');
+  },
 };
 
 const DELIVERIES_ABSENT: Record<TraceDeliveriesAbsent, string> = {
-  NO_ENDPOINT: 'No webhook endpoint takes this event.',
+  get NO_ENDPOINT() {
+    return t('trace.trace.noWebhookEndpointTakesThisEvent');
+  },
 };
 
 function requestStep(write: TraceWrite): TraceViewStep {
@@ -250,7 +265,8 @@ const SIGNER: Partial<Record<string, Signer>> = {
 };
 
 function verifyStep(record: TraceLedgerRecord | null): TraceViewStep {
-  if (!record) return { state: 'absent', absent: 'Nothing to verify for this step.', links: [] };
+  if (!record)
+    return { state: 'absent', absent: t('trace.trace.nothingToVerifyForThisStep'), links: [] };
   const links: TraceLink[] = record.digest ? [{ type: 'suiTransaction', id: record.digest }] : [];
   if (record.status === 'PENDING') return { state: 'pending', links };
   return { state: record.status === 'CONFIRMED' ? 'done' : 'failed', links };
@@ -275,7 +291,7 @@ function recordedStep(trace: Trace): TraceViewStep {
         { type: 'member', id: trace.voucherCopy.organizationEndUserId },
       ],
     };
-  return { state: 'absent', absent: 'OctaP has no record of this.', links: [] };
+  return { state: 'absent', absent: t('trace.trace.octapHasNoRecordOfThis'), links: [] };
 }
 
 function webhooksStep(trace: Trace): TraceViewStep {
@@ -285,13 +301,13 @@ function webhooksStep(trace: Trace): TraceViewStep {
     trace.deliveries.length === 0 &&
     trace.ledger.some((write) => write.record?.status === 'PENDING')
   )
-    return { state: 'pending', absent: 'Webhooks are sent once it is verified.', links: [] };
+    return { state: 'pending', absent: t('trace.trace.webhooksAreSentOnceItIs'), links: [] };
   if (trace.deliveries.length === 0)
     return {
       state: 'absent',
       absent: trace.deliveriesAbsent
         ? DELIVERIES_ABSENT[trace.deliveriesAbsent]
-        : 'No webhook was sent for this.',
+        : t('trace.trace.noWebhookWasSentForThis'),
       links: [],
     };
   const statuses = trace.deliveries.map((delivery) => delivery.status);
@@ -326,16 +342,36 @@ export function traceView(trace: Trace): TraceView {
 
 /** A write in a shop owner's words: what happened, not Core's step name. */
 const WRITE_TITLE: Record<string, string> = {
-  earn: 'Points earned',
-  redeem: 'Points redeemed',
-  reversal: 'Points reversed',
-  transfer: 'Points transferred',
-  expiry: 'Points expired',
-  adjustment: 'Points adjusted',
-  claim: 'Voucher claimed',
-  grant: 'Voucher given',
-  use: 'Voucher used',
-  refund: 'Points refunded',
+  get earn() {
+    return t('trace.trace.pointsEarned');
+  },
+  get redeem() {
+    return t('trace.trace.pointsRedeemed');
+  },
+  get reversal() {
+    return t('trace.trace.pointsReversed');
+  },
+  get transfer() {
+    return t('trace.trace.pointsTransferred');
+  },
+  get expiry() {
+    return t('trace.trace.pointsExpired');
+  },
+  get adjustment() {
+    return t('trace.trace.pointsAdjusted');
+  },
+  get claim() {
+    return t('trace.trace.voucherClaimed');
+  },
+  get grant() {
+    return t('trace.trace.voucherGiven');
+  },
+  get use() {
+    return t('trace.trace.voucherUsed');
+  },
+  get refund() {
+    return t('trace.trace.pointsRefunded');
+  },
 };
 
 export function writeTitle(step: string): string {

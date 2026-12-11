@@ -1,4 +1,5 @@
 import type { ChartData } from './readers';
+import { t } from '@octap/shared/i18n';
 
 /**
  * How a chart in an answer can be looked at, whatever the assistant picked. Every view draws the data
@@ -76,8 +77,23 @@ export function chartQuestions(chart: ChartData): { label: string; question: str
     return [];
   const name = `"${chart.title}"`;
   return [
-    { label: 'By week', question: `Show ${name} by week` },
-    { label: 'By month', question: `Show ${name} by month` },
-    { label: 'Compare with the period before', question: `Compare ${name} with the period before` },
+    {
+      label: t('components.chartViews.byWeek'),
+      question: t('components.chartViews.showNameByWeek', {
+        name: name,
+      }),
+    },
+    {
+      label: t('components.chartViews.byMonth'),
+      question: t('components.chartViews.showNameByMonth', {
+        name: name,
+      }),
+    },
+    {
+      label: t('components.chartViews.compareWithThePeriodBefore'),
+      question: t('components.chartViews.compareNameWithThePeriodBefore', {
+        name: name,
+      }),
+    },
   ];
 }

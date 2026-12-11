@@ -1,0 +1,16 @@
+{
+  "terms": {
+    "octapConsole": "OctaP Console",
+    "octapTerms": "OctaP Terms",
+    "theShortVersionOfHowResponsibility": "The short version of how responsibility is shared between your business and OctaP.",
+    "whoDoesWhat": "Who does what",
+    "yourBusinessIssuesThePointsAnd": "Your business issues the points and vouchers in your loyalty program to your own customers. You decide the rules, and you are responsible for honouring them.",
+    "octapProvidesTheTechnologyThatRecords": "OctaP provides the technology that records them. OctaP is not a party to the promise between your business and your customers.",
+    "whatOctapIsResponsibleFor": "What OctaP is responsible for",
+    "recordingEachInstructionYourBusinessSend": "Recording each instruction your business sends exactly as it was sent: points earned, spent, taken back and vouchers given or used.",
+    "keepingTheKeysThatSignThose": "Keeping the keys that sign those records secure.",
+    "protectingThePersonalDataItProcesses": "Protecting the personal data it processes on your behalf, and using it only to run your program.",
+    "pointsAndVouchers": "Points and vouchers",
+    "pointsAndVouchersHaveNoCash": "Points and vouchers have no cash value. They cannot be exchanged for money or moved between businesses."
+  }
+}

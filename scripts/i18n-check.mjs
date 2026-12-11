@@ -4,7 +4,8 @@
  *
  * 1. English and Vietnamese have the same keys, and no value is empty.
  * 2. A translation keeps the English string's placeholders (`{{count}}`) and tags (`<1>…</1>`).
- * 3. Every key the code asks for (`t('vouchers.title')`, `i18nKey="…"`) exists in English.
+ * 3. Every key the code asks for (`t('vouchers.title')`, `i18nKey="…"`) exists in English, and every
+ *    English key is used by the code (or sits under a prefix the code builds at run time).
  *
  * Exit code 1 lists every problem. `--untranslated` also lists Vietnamese values left identical to
  * English (often fine for names such as "OctaP" or "API key", worth a look otherwise).
@@ -112,6 +113,25 @@ for (const target of targets) {
 
   // Keys the code asks for, written as plain strings. App code may also use the shared strings.
   const known = new Set([...en.keys()].map((key) => key.replace(PLURAL, '')));
+  const used = new Set();
+  const prefixes = [];
+  const sources = (
+    target.ns === 'shared' ? target.code : [...target.code, 'packages/shared/src']
+  ).flatMap((dir) => files(dir));
+  for (const file of sources) {
+    const source = readFileSync(join(root, file), 'utf8');
+    for (const match of source.matchAll(
+      /'([a-zA-Z][\w-]*(?:\.[\w-]+)+)'|"([a-zA-Z][\w-]*(?:\.[\w-]+)+)"/g,
+    ))
+      used.add(match[1] ?? match[2]);
+    // A key built at run time, t(`area.file.${kind}`), keeps every key under its prefix.
+    for (const match of source.matchAll(/`([a-zA-Z][\w.-]*\.)\$\{/g)) prefixes.push(match[1]);
+  }
+  for (const key of en.keys()) {
+    const bare = key.replace(PLURAL, '');
+    if (!used.has(bare) && !prefixes.some((prefix) => bare.startsWith(prefix)))
+      problems.push(`${target.name}: "${key}" is not used by the code`);
+  }
   for (const file of target.code.flatMap((dir) => files(dir))) {
     const source = readFileSync(join(root, file), 'utf8');
     for (const match of source.matchAll(

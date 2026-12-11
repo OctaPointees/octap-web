@@ -31,6 +31,7 @@ import {
   useNotificationSummary,
   useOpenItems,
 } from './hooks/useNotifications';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The organization's notifications (OCT-395, on Core's OCT-30): the Inbox, what happened, and
@@ -62,11 +63,12 @@ export default function NotificationsPage() {
   return (
     <>
       <PageHeader
-        title="Notifications"
-        description="What happened in this organization, and what is still waiting for someone."
+        title={t('notifications.notificationsPage.notifications')}
+        description={t('notifications.notificationsPage.whatHappenedInThisOrganizationAnd')}
         actions={
           <Button className="border-base-300 bg-base-100" disabled={!canMark} onClick={markAll}>
-            <Checks size={16} className="mr-2" aria-hidden /> Mark all as read
+            <Checks size={16} className="mr-2" aria-hidden />{' '}
+            {t('notifications.notificationsPage.markAllAsRead')}
           </Button>
         }
       />
@@ -105,7 +107,9 @@ export default function NotificationsPage() {
             now={now}
           />
         ) : (
-          <NotificationsEmpty>Nothing is waiting for you.</NotificationsEmpty>
+          <NotificationsEmpty>
+            {t('notifications.notificationsPage.nothingIsWaitingForYou')}
+          </NotificationsEmpty>
         )}
       </NotificationsLayout>
     </>
@@ -133,12 +137,12 @@ function PanelHeader({
         />
         {openCount
           ? `${openCount} ${openCount === 1 ? 'item needs' : 'items need'} action`
-          : 'Nothing needs action'}
+          : t('notifications.notificationsPage.nothingNeedsAction')}
       </span>
       <span className="text-sm text-base-content/60">
         {tab === 'inbox'
           ? `${shown} ${shown === 1 ? 'notification' : 'notifications'}`
-          : 'Oldest first · each leaves once resolved'}
+          : t('notifications.notificationsPage.oldestFirstEachLeavesOnceResolved')}
       </span>
     </>
   );
@@ -185,10 +189,10 @@ function Inbox({ filter, slug, now }: { filter: NotificationFilter; slug: string
       ) : (
         <NotificationsEmpty>
           {filtered
-            ? 'No notifications match these filters.'
+            ? t('notifications.notificationsPage.noNotificationsMatchTheseFilters')
             : hasEarlier
-              ? 'Nothing new since you joined.'
-              : "You're all caught up."}
+              ? t('notifications.notificationsPage.nothingNewSinceYouJoined')
+              : t('notifications.notificationsPage.youreAllCaughtUp')}
         </NotificationsEmpty>
       )}
       {feed.hasNextPage && (
@@ -200,7 +204,7 @@ function Inbox({ filter, slug, now }: { filter: NotificationFilter; slug: string
           {showEarlier ? (
             <>
               <div className="divider my-0 px-4 text-xs text-base-content/60">
-                Before you joined
+                {t('notifications.notificationsPage.beforeYouJoined')}
               </div>
               {earlier.isPending ? (
                 <Loader />
@@ -210,7 +214,7 @@ function Inbox({ filter, slug, now }: { filter: NotificationFilter; slug: string
                 <NotificationList items={earlierItems} hrefOf={hrefOf} onOpen={onOpen} now={now} />
               ) : (
                 <NotificationsEmpty>
-                  No earlier notifications match these filters.
+                  {t('notifications.notificationsPage.noEarlierNotificationsMatchTheseFilters')}
                 </NotificationsEmpty>
               )}
               {earlier.hasNextPage && (
@@ -227,7 +231,7 @@ function Inbox({ filter, slug, now }: { filter: NotificationFilter; slug: string
                 className="btn btn-link btn-sm"
                 onClick={() => setShowEarlier(true)}
               >
-                Show earlier notifications
+                {t('notifications.notificationsPage.showEarlierNotifications')}
               </button>
             </div>
           )}
@@ -242,7 +246,9 @@ function LoadMore({ loading, onClick }: { loading: boolean; onClick: () => void 
   return (
     <div className="border-t border-base-300 px-4 py-3 text-center">
       <button type="button" className="btn btn-ghost btn-sm" disabled={loading} onClick={onClick}>
-        {loading ? 'Loading…' : 'Load more'}
+        {loading
+          ? t('notifications.notificationsPage.loading')
+          : t('notifications.notificationsPage.loadMore')}
       </button>
     </div>
   );

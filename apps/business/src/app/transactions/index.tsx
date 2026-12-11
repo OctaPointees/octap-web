@@ -47,6 +47,7 @@ import {
 } from './hooks/useTransactions';
 import { Loader } from '@/components/shared/Loader';
 import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
+import { t } from '@octap/shared/i18n';
 
 const column = createColumnHelper<Transaction>();
 
@@ -57,19 +58,16 @@ function SandboxNotice() {
   return (
     <div role="status" className="alert alert-info alert-soft text-sm">
       <Flask size={18} aria-hidden />
-      <span className="flex-1">
-        What your sandbox API keys and the console&apos;s test buttons did. Nothing here reaches a
-        member&apos;s real balance or your webhooks, and none of it is verified.
-      </span>
+      <span className="flex-1">{t('transactions.transactions.whatYourSandboxApiKeysAnd')}</span>
       <Button className="btn-sm" onClick={() => setConfirm(true)}>
-        Reset sandbox
+        {t('transactions.transactions.resetSandbox')}
       </Button>
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}
-        title="Reset the sandbox?"
-        description="Every sandbox balance and transaction is deleted, for every member. Live points are not touched. The reset is recorded in your audit log."
-        confirmLabel="Reset sandbox"
+        title={t('transactions.transactions.resetTheSandbox')}
+        description={t('transactions.transactions.everySandboxBalanceAndTransactionIs')}
+        confirmLabel={t('transactions.transactions.resetSandbox')}
         tone="warning"
         loading={reset.isPending}
         onConfirm={() => reset.mutate(undefined, { onSuccess: () => setConfirm(false) })}
@@ -88,10 +86,21 @@ function describeFilters({
   sandbox,
 }: TransactionFilters): string {
   return [
-    sandbox && 'Sandbox history (test activity, not real balances)',
-    memberId && `one member (${memberId})`,
-    campaignId && !sandbox && `earns boosted by one campaign (${campaignId})`,
-    type ? `Type ${TX_LABEL[type]}` : 'All types',
+    sandbox && t('transactions.transactions.sandboxHistoryTestActivityNotReal'),
+    memberId &&
+      t('transactions.transactions.oneMemberMemberid', {
+        memberId: memberId,
+      }),
+    campaignId &&
+      !sandbox &&
+      t('transactions.transactions.earnsBoostedByOneCampaignCampaignid', {
+        campaignId: campaignId,
+      }),
+    type
+      ? t('transactions.transactions.typeType', {
+          type: TX_LABEL[type],
+        })
+      : t('transactions.transactions.allTypes'),
     status ? `status ${TX_STATUS_LABEL[status]}` : 'all statuses',
     'day' in range
       ? `on ${new Date(range.day).toISOString().slice(0, 10)} (UTC)`
@@ -108,9 +117,11 @@ function Points({ tx }: { tx: Transaction }) {
   if (tx.pointsAmount !== null) return <>{fmtNumber(tx.pointsAmount)}</>;
   if (tx.estimatedPoints != null)
     return (
-      <span title="Estimated until the chain confirms it">~{fmtNumber(tx.estimatedPoints)}</span>
+      <span title={t('transactions.transactions.estimatedUntilTheChainConfirmsIt')}>
+        ~{fmtNumber(tx.estimatedPoints)}
+      </span>
     );
-  return <span className="opacity-50">Unknown</span>;
+  return <span className="opacity-50">{t('transactions.transactions.unknown')}</span>;
 }
 
 /** The member the list is narrowed to, by name once known, with a way back to everyone. */
@@ -119,13 +130,13 @@ function MemberFilter({ memberId, onClear }: { memberId: string; onClear: () => 
   const name = useMemberNames([memberId]).get(memberId);
   return (
     <span className="badge badge-soft badge-primary h-auto gap-1 py-1">
-      Member:{' '}
+      {t('transactions.transactions.member')}{' '}
       <Link className="link font-medium" to={memberPath(slug, memberId)}>
         {name ?? `${memberId.slice(0, 8)}…`}
       </Link>
       <button
         type="button"
-        aria-label="Show every member"
+        aria-label={t('transactions.transactions.showEveryMember')}
         className="ml-1 cursor-pointer"
         onClick={onClear}
       >
@@ -192,7 +203,9 @@ export default function TransactionsPage() {
             <span className="font-medium">{getValue()}</span>
             {/* In the Sandbox view the whole list is sandbox: no badge on every row. */}
             {row.original.isSandbox && !filters.sandbox && (
-              <span className="badge badge-soft badge-info badge-sm">Sandbox</span>
+              <span className="badge badge-soft badge-info badge-sm">
+                {t('transactions.transactions.sandbox')}
+              </span>
             )}
           </span>
         ),
@@ -225,7 +238,7 @@ export default function TransactionsPage() {
               {boost && (
                 <span
                   className="block truncate font-sans text-xs"
-                  title="Extra points from the member's level or a campaign"
+                  title={t('transactions.transactions.extraPointsFromTheMembersLevel')}
                 >
                   <span className="opacity-60">{boost.text}</span>
                   {boost.campaignId && (
@@ -236,7 +249,8 @@ export default function TransactionsPage() {
                         to={campaignPath(slug, boost.campaignId)}
                         onClick={(event) => event.stopPropagation()}
                       >
-                        {campaignNames.get(boost.campaignId) ?? 'Campaign'}
+                        {campaignNames.get(boost.campaignId) ??
+                          t('transactions.transactions.campaign2')}
                       </Link>
                     </>
                   )}
@@ -284,8 +298,8 @@ export default function TransactionsPage() {
                 to={traceTo(row.original.id)}
                 onClick={(event) => event.stopPropagation()}
                 className="btn btn-ghost btn-xs btn-square min-w-0"
-                aria-label="Trace this transaction"
-                title="Trace this transaction"
+                aria-label={t('transactions.transactions.traceThisTransaction')}
+                title={t('transactions.transactions.traceThisTransaction')}
               >
                 <Path size={14} aria-hidden />
               </Link>
@@ -324,11 +338,11 @@ export default function TransactionsPage() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-x-10 gap-y-6">
         <PageHeader
-          title="Transactions"
+          title={t('transactions.transactions.transactions')}
           description={
             filters.sandbox
-              ? 'Test activity from your sandbox keys and the console, newest first.'
-              : 'Every time members earn, redeem or lose points, newest first.'
+              ? t('transactions.transactions.testActivityFromYourSandboxKeys')
+              : t('transactions.transactions.everyTimeMembersEarnRedeemOr')
           }
           // The export is the live history: the sandbox has none.
           actions={!filters.sandbox && <ExportButton dataset="transactions" />}
@@ -349,7 +363,7 @@ export default function TransactionsPage() {
 
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1 text-sm">
-          History
+          {t('transactions.transactions.history')}
           <Segmented
             size="md"
             value={filters.sandbox ? 'sandbox' : 'live'}
@@ -368,7 +382,7 @@ export default function TransactionsPage() {
           />
         </div>
         <label className="flex flex-col gap-1 text-sm">
-          Type
+          {t('transactions.transactions.type')}
           <select
             className="select w-48"
             value={filters.type}
@@ -376,7 +390,7 @@ export default function TransactionsPage() {
               filter({ ...filters, type: event.target.value as LoyaltyTxType | '' })
             }
           >
-            <option value="">All types</option>
+            <option value="">{t('transactions.transactions.allTypes')}</option>
             {TX_TYPES.map((type) => (
               <option key={type} value={type}>
                 {TX_LABEL[type]}
@@ -385,7 +399,7 @@ export default function TransactionsPage() {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Status
+          {t('transactions.transactions.status')}
           <select
             className="select w-48"
             value={filters.status}
@@ -393,7 +407,7 @@ export default function TransactionsPage() {
               filter({ ...filters, status: event.target.value as LoyaltyTxStatus | '' })
             }
           >
-            <option value="">All statuses</option>
+            <option value="">{t('transactions.transactions.allStatuses')}</option>
             {TX_STATUSES.map((status) => (
               <option key={status} value={status}>
                 {TX_STATUS_LABEL[status]}
@@ -402,7 +416,7 @@ export default function TransactionsPage() {
           </select>
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          Range
+          {t('transactions.transactions.range')}
           <select
             className="select w-auto min-w-48"
             value={
@@ -439,7 +453,7 @@ export default function TransactionsPage() {
             className="btn btn-ghost"
             onClick={() => filter({ ...NO_TRANSACTION_FILTERS, sandbox: filters.sandbox })}
           >
-            Clear
+            {t('transactions.transactions.clear')}
           </button>
         )}
       </div>
@@ -455,13 +469,13 @@ export default function TransactionsPage() {
           {/* The sandbox keeps no campaign: the chip and the filter are the live history's. */}
           {filters.campaignId && !filters.sandbox && (
             <span className="badge badge-soft badge-primary h-auto gap-1 py-1">
-              Campaign:{' '}
+              {t('transactions.transactions.campaign')}{' '}
               <Link className="link font-medium" to={campaignPath(slug, filters.campaignId)}>
                 {campaignNames.get(filters.campaignId) ?? `${filters.campaignId.slice(0, 8)}…`}
               </Link>
               <button
                 type="button"
-                aria-label="Show every campaign's transactions"
+                aria-label={t('transactions.transactions.showEveryCampaignsTransactions')}
                 className="ml-1 cursor-pointer"
                 onClick={() => filter({ ...filters, campaignId: '' })}
               >
@@ -481,7 +495,7 @@ export default function TransactionsPage() {
           block
           className="min-h-64"
           showLabel
-          label="Fetching the latest transactions for you"
+          label={t('transactions.transactions.fetchingTheLatestTransactionsForYou')}
         />
       ) : (
         <div className="animate-reveal">
@@ -490,10 +504,10 @@ export default function TransactionsPage() {
             columns={columns}
             emptyMessage={
               filtered
-                ? 'No transactions match these filters.'
+                ? t('transactions.transactions.noTransactionsMatchTheseFilters')
                 : filters.sandbox
-                  ? "The sandbox is empty. Try a sandbox earn from a member's panel, or call the API with a sandbox key."
-                  : 'No points activity yet.'
+                  ? t('transactions.transactions.theSandboxIsEmptyTryA')
+                  : t('transactions.transactions.noPointsActivityYet')
             }
             rowProps={(tx) => ({
               tabIndex: 0,
@@ -511,9 +525,15 @@ export default function TransactionsPage() {
       )}
 
       {rows && (cursors.length > 1 || list.data?.nextCursor) && (
-        <nav aria-label="Transaction pages" className="flex items-center justify-between gap-3">
+        <nav
+          aria-label={t('transactions.transactions.transactionPages')}
+          className="flex items-center justify-between gap-3"
+        >
           <span className="text-sm opacity-60">
-            Page {cursors.length}, {PAGE_SIZE} per page
+            {t('transactions.transactions.pageLengthPageSizePerPage', {
+              length: cursors.length,
+              PAGE_SIZE: PAGE_SIZE,
+            })}
           </span>
           <div className="flex gap-2">
             <Button
@@ -525,7 +545,7 @@ export default function TransactionsPage() {
                 setCursors((stack) => stack.slice(0, -1));
               }}
             >
-              Previous
+              {t('transactions.transactions.previous')}
             </Button>
             <Button
               className="btn-sm"
@@ -536,7 +556,7 @@ export default function TransactionsPage() {
                 setCursors((stack) => [...stack, list.data!.nextCursor!]);
               }}
             >
-              Next
+              {t('transactions.transactions.next')}
             </Button>
           </div>
         </nav>

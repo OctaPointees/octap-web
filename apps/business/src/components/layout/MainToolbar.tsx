@@ -7,6 +7,7 @@ import { Link, useNavigate } from 'react-router';
 import { cn } from '../../utils/cn';
 import type { NavOption } from './SidePanel';
 import { OrganizationMenu, PageMenu } from './ToolbarMenus';
+import { t as translate } from '@octap/shared/i18n';
 
 export type SearchResult = {
   id: string;
@@ -50,7 +51,7 @@ const Slash = ({ className }: { className?: string }) => (
 
 export default function MainToolbar({
   nav,
-  placeholder = 'Search…',
+  placeholder = translate('components.mainToolbar.search2'),
   useResults,
   actions,
   subtitle,
@@ -84,7 +85,7 @@ export default function MainToolbar({
         .map((n) => ({
           id: n.path,
           title: n.label,
-          subtitle: 'Go to page',
+          subtitle: translate('components.mainToolbar.goToPage'),
           type: 'page',
           to: n.path,
         }))
@@ -103,7 +104,7 @@ export default function MainToolbar({
       <Menu.Root>
         <Menu.Trigger
           className="btn btn-ghost btn-square btn-sm -ml-1 md:hidden"
-          aria-label="Open navigation"
+          aria-label={translate('components.mainToolbar.openNavigation')}
         >
           <List size={20} />
         </Menu.Trigger>
@@ -124,10 +125,13 @@ export default function MainToolbar({
         </Menu.Portal>
       </Menu.Root>
 
-      <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1">
+      <nav
+        aria-label={translate('components.mainToolbar.breadcrumb')}
+        className="flex min-w-0 flex-1 items-center gap-1"
+      >
         <Link
           to={home}
-          aria-label="OctaP Console home"
+          aria-label={translate('components.mainToolbar.octapConsoleHome')}
           className="flex shrink-0 items-center justify-center rounded-field hover:bg-base-200 w-(--size-sidebar-retract)"
         >
           <img src="/favicon.svg" className="h-10" alt="" />
@@ -162,14 +166,16 @@ export default function MainToolbar({
               }
             }}
             role="combobox"
-            aria-label="Search"
+            aria-label={translate('components.mainToolbar.search')}
             aria-expanded={open && !!q}
             aria-controls="global-search-results"
           />
           {isFetching ? (
             <span className="loading loading-spinner loading-xs opacity-50" />
           ) : (
-            <kbd className="kbd kbd-xs shrink-0 opacity-70">{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
+            <kbd className="kbd kbd-xs shrink-0 opacity-70">
+              {isMac ? '⌘ K' : translate('components.mainToolbar.ctrlK')}
+            </kbd>
           )}
         </label>
         {open && q.trim().length > 0 && (
@@ -180,7 +186,9 @@ export default function MainToolbar({
           >
             {results.length === 0 && (
               <li className="px-3 py-4 text-center text-sm opacity-60">
-                {isFetching || q !== debounced ? 'Searching…' : 'No matches'}
+                {isFetching || q !== debounced
+                  ? translate('components.mainToolbar.searching')
+                  : translate('components.mainToolbar.noMatches')}
               </li>
             )}
             {results.map((r, i) => (

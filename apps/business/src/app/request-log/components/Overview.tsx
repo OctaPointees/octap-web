@@ -21,6 +21,7 @@ import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
 import { fmtBucket, fmtMoment } from '../domain/requestLog';
 import { LogError } from './LogError';
+import { t } from '@octap/shared/i18n';
 
 type Totals = RequestLogSummaryBase['totals'];
 type RouteStats = RequestLogSummaryBase['byRoute'][number];
@@ -32,23 +33,31 @@ const rateClass = (rate: number) => (rate >= ERROR_RATE_WATCH ? 'font-semibold t
 export function Totals({ totals }: { totals: Totals }) {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatCard label="Requests" value={fmtNumber(totals.requests)} icon={Lightning} />
       <StatCard
-        label="Succeeded"
+        label={t('request-log.overview.requests')}
+        value={fmtNumber(totals.requests)}
+        icon={Lightning}
+      />
+      <StatCard
+        label={t('request-log.overview.succeeded')}
         value={fmtNumber(totals.succeeded)}
         icon={CheckCircle}
         hint={
-          totals.requests ? `${fmtRate(totals.succeeded / totals.requests)} of calls` : undefined
+          totals.requests
+            ? t('request-log.overview.valueOfCalls', {
+                value: fmtRate(totals.succeeded / totals.requests),
+              })
+            : undefined
         }
       />
       <StatCard
-        label="Error rate"
+        label={t('request-log.overview.errorRate')}
         value={<span className={rateClass(totals.errorRate)}>{fmtRate(totals.errorRate)}</span>}
         icon={WarningOctagon}
         hint={`${fmtNumber(totals.clientErrors)} 4xx · ${fmtNumber(totals.serverErrors)} 5xx`}
       />
       <StatCard
-        label="Latency p95"
+        label={t('request-log.overview.latencyP95')}
         value={fmtLatency(totals.latencyMs.p95)}
         icon={Gauge}
         hint={`p50 ${fmtLatency(totals.latencyMs.p50)} · p99 ${fmtLatency(totals.latencyMs.p99)}`}
@@ -65,7 +74,7 @@ function TrafficChart({ source, scope }: { source: RequestLogSource; scope: Requ
       values: [bucket.succeeded, bucket.clientErrors, bucket.serverErrors],
     })) ?? [];
   return (
-    <Card title="Calls over time" className="min-w-0 lg:col-span-2">
+    <Card title={t('request-log.overview.callsOverTime')} className="min-w-0 lg:col-span-2">
       <SeriesChart
         data={data}
         series={[
@@ -73,16 +82,18 @@ function TrafficChart({ source, scope }: { source: RequestLogSource; scope: Requ
           { name: '4xx', type: 'bar' },
           { name: '5xx', type: 'bar' },
         ]}
-        label="Calls over time"
+        label={t('request-log.overview.callsOverTime')}
         height={240}
         loading={!series.data}
         error={series.error}
         onRetry={() => void series.refetch()}
-        emptyMessage="No calls in this period."
+        emptyMessage={t('request-log.overview.noCallsInThisPeriod')}
       />
       {series.data && (
         <p className="mt-2 text-xs opacity-60">
-          One bar every {series.data.interval}, in your time zone.
+          {t('request-log.overview.oneBarEveryIntervalInYour', {
+            interval: series.data.interval,
+          })}
         </p>
       )}
     </Card>
@@ -100,16 +111,18 @@ function ErrorGroups({
 }) {
   const errors = useRequestLogErrors(source, scope);
   return (
-    <Card title="Errors" className="min-w-0">
+    <Card title={t('request-log.overview.errors')} className="min-w-0">
       <p className="-mt-3 mb-3 text-xs opacity-60">
-        Failed calls by endpoint and error, most frequent first. Open one for its latest call.
+        {t('request-log.overview.failedCallsByEndpointAndError')}
       </p>
       {errors.error ? (
         <LogError error={errors.error} what="the errors" onRetry={() => void errors.refetch()} />
       ) : !errors.data ? (
         <Loader variant="loading2" size="md" block className="min-h-32" />
       ) : errors.data.length === 0 ? (
-        <p className="py-8 text-center text-sm opacity-60">No failed calls in this period.</p>
+        <p className="py-8 text-center text-sm opacity-60">
+          {t('request-log.overview.noFailedCallsInThisPeriod')}
+        </p>
       ) : (
         <ul className="-mx-2 flex max-h-72 flex-col divide-y divide-base-200 overflow-y-auto">
           {errors.data.map((group: RequestLogErrorGroup) => (
@@ -131,9 +144,13 @@ function ErrorGroups({
                   </span>
                 </span>
                 <span className="truncate font-mono text-xs opacity-70">
-                  {group.errorCode ?? group.errorMessage ?? 'No error code'}
+                  {group.errorCode ?? group.errorMessage ?? t('request-log.overview.noErrorCode')}
                 </span>
-                <span className="text-xs opacity-50">Last {fmtMoment(group.lastSeenAt)}</span>
+                <span className="text-xs opacity-50">
+                  {t('request-log.overview.lastLastseenat', {
+                    lastSeenAt: fmtMoment(group.lastSeenAt),
+                  })}
+                </span>
               </button>
             </li>
           ))}
@@ -190,7 +207,7 @@ function Busiest({ summary }: { summary: RequestLogSummaryBase }) {
     () => [
       keyColumn.accessor((row) => row.credential.name, {
         id: 'key',
-        header: 'API key',
+        header: t('request-log.overview.apiKey'),
         size: 260,
         cell: ({ row }) => (
           <span className="truncate">
@@ -220,12 +237,20 @@ function Busiest({ summary }: { summary: RequestLogSummaryBase }) {
   return (
     <div className="grid gap-4 xl:grid-cols-2">
       <section className="flex min-w-0 flex-col gap-2">
-        <h2 className="font-semibold">Busiest endpoints</h2>
-        <Table data={summary.byRoute} columns={routeColumns} emptyMessage="No calls." />
+        <h2 className="font-semibold">{t('request-log.overview.busiestEndpoints')}</h2>
+        <Table
+          data={summary.byRoute}
+          columns={routeColumns}
+          emptyMessage={t('request-log.overview.noCalls')}
+        />
       </section>
       <section className="flex min-w-0 flex-col gap-2">
-        <h2 className="font-semibold">Busiest API keys</h2>
-        <Table data={summary.byCredential} columns={keyColumns} emptyMessage="No calls." />
+        <h2 className="font-semibold">{t('request-log.overview.busiestApiKeys')}</h2>
+        <Table
+          data={summary.byCredential}
+          columns={keyColumns}
+          emptyMessage={t('request-log.overview.noCalls')}
+        />
       </section>
     </div>
   );

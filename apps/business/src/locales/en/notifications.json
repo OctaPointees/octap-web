@@ -1,0 +1,21 @@
+{
+  "notificationsPage": {
+    "markAllAsRead": "Mark all as read",
+    "nothingIsWaitingForYou": "Nothing is waiting for you.",
+    "beforeYouJoined": "Before you joined",
+    "noEarlierNotificationsMatchTheseFilters": "No earlier notifications match these filters.",
+    "showEarlierNotifications": "Show earlier notifications",
+    "notifications": "Notifications",
+    "whatHappenedInThisOrganizationAnd": "What happened in this organization, and what is still waiting for someone.",
+    "nothingNeedsAction": "Nothing needs action",
+    "oldestFirstEachLeavesOnceResolved": "Oldest first · each leaves once resolved",
+    "noNotificationsMatchTheseFilters": "No notifications match these filters.",
+    "nothingNewSinceYouJoined": "Nothing new since you joined.",
+    "youreAllCaughtUp": "You're all caught up.",
+    "loading": "Loading…",
+    "loadMore": "Load more"
+  },
+  "useNotificationLive": {
+    "needsYourAction": "Needs your action"
+  }
+}

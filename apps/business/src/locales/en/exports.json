@@ -1,0 +1,45 @@
+{
+  "exportControls": {
+    "export": "Export",
+    "largeExports": "Large exports",
+    "exportCsv": "Export CSV"
+  },
+  "exports": {
+    "byName": "by {{name}}",
+    "download": "Download",
+    "exports": "Exports",
+    "filesTooLargeToDownloadAt": "Files too large to download at once are prepared here, then kept for a day. Each download link works once.",
+    "noLargeExports": "No large exports",
+    "anExportOver100000Rows": "An export over 100,000 rows is prepared in the background and shows up here. Smaller ones download straight away.",
+    "noLargeExports2": "No large exports.",
+    "askedFor": "Asked for",
+    "keptUntil": "Kept until",
+    "downloadFilename": "Download {{filename}}"
+  },
+  "jobs": {
+    "voucherClaims": "Voucher claims",
+    "dailyProgramReport": "Daily program report",
+    "auditLog": "Audit log",
+    "everyMember": "Every member",
+    "oneMember": "One member",
+    "noFilters": "No filters",
+    "waiting": "Waiting",
+    "preparing": "Preparing",
+    "ready": "Ready",
+    "failed": "Failed",
+    "expired": "Expired",
+    "actionAction": "Action {{action}}",
+    "transactions": "Transactions",
+    "members": "Members"
+  },
+  "useExportJobs": {
+    "couldNotDownloadTheExport": "Could not download the export"
+  },
+  "useExport": {
+    "preparingALargeExport": "Preparing a large export",
+    "downloadStarted": "Download started",
+    "couldNotExport": "Could not export",
+    "valueRowsIsTooManyTo": "{{value}} rows is too many to download at once. It will appear under Exports, ready to download, in a few minutes.",
+    "valueRowsTheLinkWorksOnce": "{{value}} rows. The link works once, for 5 minutes."
+  }
+}

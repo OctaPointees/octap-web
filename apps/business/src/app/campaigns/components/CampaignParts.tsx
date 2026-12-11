@@ -15,6 +15,7 @@ import {
   type Campaign,
 } from '../domain/campaigns';
 import { useCampaigns, useCreateCampaign } from '../hooks/useCampaigns';
+import { t } from '@octap/shared/i18n';
 
 /** The campaign's status as it stands now, so one past its end reads Ended without a reload. */
 export function CampaignBadge({
@@ -81,13 +82,18 @@ export function CreateCampaignDialog({
     const bps = kind === 'boost' ? boostFromText(boost) : null;
     const start = new Date(startsAt);
     const end = new Date(endsAt);
-    if (!name.trim()) return setError('Give the campaign a name.');
+    if (!name.trim()) return setError(t('campaigns.campaignParts.giveTheCampaignAName'));
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()))
-      return setError('Pick when it starts and ends.');
-    if (end <= start) return setError('It must end after it starts.');
-    if (end.getTime() <= Date.now()) return setError('It must end in the future.');
+      return setError(t('campaigns.campaignParts.pickWhenItStartsAndEnds'));
+    if (end <= start) return setError(t('campaigns.campaignParts.itMustEndAfterItStarts'));
+    if (end.getTime() <= Date.now())
+      return setError(t('campaigns.campaignParts.itMustEndInTheFuture'));
     if (!bps && kind === 'boost')
-      return setError(`Enter a boost above 1x and up to ${CAMPAIGN_LIMITS.maxBoost}x.`);
+      return setError(
+        t('campaigns.campaignParts.enterABoostAbove1xAnd', {
+          maxBoost: CAMPAIGN_LIMITS.maxBoost,
+        }),
+      );
     setError('');
     create.mutate(
       {
@@ -108,31 +114,32 @@ export function CreateCampaignDialog({
       onOpenChange={(next) => !next && close()}
       onExited={reset}
       size="lg"
-      title="New campaign"
-      description="Saved as a draft. The Owner activates it. A draft can't be edited: to change one, archive it and create another."
+      title={t('campaigns.campaignParts.newCampaign')}
+      description={t('campaigns.campaignParts.savedAsADraftTheOwner')}
       footer={
         <>
           <Button className="btn-ghost" disabled={create.isPending} onClick={close}>
-            Cancel
+            {t('campaigns.campaignParts.cancel')}
           </Button>
           <Button type="submit" form={formId} className="btn-primary" loading={create.isPending}>
-            Create draft
+            {t('campaigns.campaignParts.createDraft')}
           </Button>
         </>
       }
     >
       <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-4">
-        <FormField label="Name">
+        <FormField label={t('campaigns.campaignParts.name')}>
           <TextInput
             value={name}
             maxLength={CAMPAIGN_LIMITS.name}
-            placeholder="For example: Year-end double points"
+            placeholder={t('campaigns.campaignParts.forExampleYearEndDoublePoints')}
             onChange={(event) => setName(event.target.value)}
           />
         </FormField>
         <Field.Root className="flex flex-col gap-1">
           <Field.Label className="text-sm font-medium">
-            Description <span className="font-normal opacity-50">optional</span>
+            {t('campaigns.campaignParts.description')}{' '}
+            <span className="font-normal opacity-50">{t('campaigns.campaignParts.optional')}</span>
           </Field.Label>
           <textarea
             className="textarea w-full"
@@ -143,17 +150,22 @@ export function CreateCampaignDialog({
           />
         </Field.Root>
         <div className="grid gap-4 sm:grid-cols-2">
-          <DateField label="Starts" withTime value={startsAt} onValueChange={setStartsAt} />
           <DateField
-            label="Ends"
-            hint="It ends by itself at this time."
+            label={t('campaigns.campaignParts.starts')}
+            withTime
+            value={startsAt}
+            onValueChange={setStartsAt}
+          />
+          <DateField
+            label={t('campaigns.campaignParts.ends')}
+            hint={t('campaigns.campaignParts.itEndsByItselfAtThis')}
             withTime
             value={endsAt}
             onValueChange={setEndsAt}
           />
         </div>
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium">What it does</span>
+          <span className="text-sm font-medium">{t('campaigns.campaignParts.whatItDoes')}</span>
           <Segmented
             size="md"
             value={kind}
@@ -165,17 +177,22 @@ export function CreateCampaignDialog({
           />
           <p className="text-xs opacity-60">
             {kind === 'group'
-              ? 'Puts vouchers together for the campaign. Members earn the usual points.'
-              : 'Members earn more points during the campaign, within your budget. It can hold vouchers too.'}
+              ? t('campaigns.campaignParts.putsVouchersTogetherForTheCampaign')
+              : t('campaigns.campaignParts.membersEarnMorePointsDuringThe')}
           </p>
         </div>
         {kind === 'boost' && (
           <FormField
-            label="Points multiplier"
+            label={t('campaigns.campaignParts.pointsMultiplier')}
             hint={
               bps
-                ? `Members earn ${boostLabel(bps)} the usual points. Above 1x, up to ${CAMPAIGN_LIMITS.maxBoost}x.`
-                : `Above 1x, up to ${CAMPAIGN_LIMITS.maxBoost}x, such as 2 or 1.5.`
+                ? t('campaigns.campaignParts.membersEarnBpsTheUsualPoints', {
+                    bps: boostLabel(bps),
+                    maxBoost: CAMPAIGN_LIMITS.maxBoost,
+                  })
+                : t('campaigns.campaignParts.above1xUpToMaxboostX', {
+                    maxBoost: CAMPAIGN_LIMITS.maxBoost,
+                  })
             }
           >
             <TextInput
@@ -220,7 +237,8 @@ export function CampaignSelect({
   return (
     <Field.Root className="flex min-w-0 flex-col gap-1">
       <Field.Label className="text-sm font-medium">
-        Campaign <span className="font-normal opacity-50">optional</span>
+        {t('campaigns.campaignParts.campaign')}{' '}
+        <span className="font-normal opacity-50">{t('campaigns.campaignParts.optional')}</span>
       </Field.Label>
       <select
         className="select w-full"
@@ -228,7 +246,7 @@ export function CampaignSelect({
         disabled={disabled || campaigns.isPending}
         onChange={(event) => onChange(event.target.value)}
       >
-        <option value="">No campaign</option>
+        <option value="">{t('campaigns.campaignParts.noCampaign')}</option>
         {options.map((campaign) => (
           <option key={campaign.id} value={campaign.id}>
             {campaign.name}
@@ -238,8 +256,8 @@ export function CampaignSelect({
       </select>
       <Field.Description className="text-xs opacity-60">
         {picked && !takesVouchers(picked, now)
-          ? 'This campaign has closed, so it takes no new vouchers. Pick another or none.'
-          : 'A voucher joins a campaign only when it is created, never later.'}
+          ? t('campaigns.campaignParts.thisCampaignHasClosedSoIt')
+          : t('campaigns.campaignParts.aVoucherJoinsACampaignOnly')}
       </Field.Description>
     </Field.Root>
   );

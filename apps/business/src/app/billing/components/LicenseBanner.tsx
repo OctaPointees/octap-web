@@ -8,6 +8,7 @@ import { checkoutPath, organizationPath } from '@/app/organization/utils';
 import { fmtDate } from '@/utils/format';
 import { bannerFor, type BannerTone } from '../domain/license';
 import { useLicense } from '../hooks/useLicense';
+import { t } from '@octap/shared/i18n';
 
 /** Which banners this browser has closed. Per viewer only: losing it shows a banner again. */
 const STORAGE_KEY = 'octap.licenseBanner.dismissed';
@@ -50,10 +51,13 @@ export function LicenseBanner() {
   const { className, icon: Icon } = TONES[banner.tone];
   const link =
     banner.action === 'usage'
-      ? { to: `${organizationPath(slug, 'billing')}#usage`, label: 'See usage' }
+      ? {
+          to: `${organizationPath(slug, 'billing')}#usage`,
+          label: t('billing.licenseBanner.seeUsage'),
+        }
       : owner
-        ? { to: checkoutPath(slug, { renew: true }), label: 'Renew' }
-        : { to: organizationPath(slug, 'billing'), label: 'Details' };
+        ? { to: checkoutPath(slug, { renew: true }), label: t('billing.licenseBanner.renew') }
+        : { to: organizationPath(slug, 'billing'), label: t('billing.licenseBanner.details') };
 
   return (
     <div role="status" className={cn('alert alert-soft mt-4 text-sm', className)}>
@@ -61,7 +65,7 @@ export function LicenseBanner() {
       <div>
         <span>{banner.title}</span>
         {banner.action === 'renew' && !owner && (
-          <span className="opacity-80"> Ask your Owner to renew it.</span>
+          <span className="opacity-80"> {t('billing.licenseBanner.askYourOwnerToRenewIt')}</span>
         )}
       </div>
       <div className="flex items-center gap-1">
@@ -71,7 +75,7 @@ export function LicenseBanner() {
         {banner.dismissible && (
           <Button
             className="btn-ghost btn-sm btn-square"
-            aria-label="Dismiss"
+            aria-label={t('billing.licenseBanner.dismiss')}
             onClick={() => {
               const next = [...dismissed, banner.id];
               setDismissed(next);

@@ -1,21 +1,58 @@
 import { OctapError, type HealthCheckResponse } from '@octap/internal-sdk';
 import { ledgerNetworkOf, type LedgerNetwork } from '@octap/shared/evidence';
+import { t } from '@octap/shared/i18n';
 
 export type SystemState = 'checking' | 'ok' | 'degraded' | 'down' | 'offline' | 'unknown';
 
 /** In plain words: merchants don't need to know which piece of infrastructure is involved. */
 export const SYSTEM_STATES: Record<SystemState, { title: string; detail: string }> = {
-  checking: { title: 'Checking status', detail: 'Asking OctaP how it is doing.' },
-  ok: { title: 'All systems normal', detail: 'All services are responding.' },
-  degraded: {
-    title: 'Verification delayed',
-    detail: 'New vouchers and points may take longer to verify.',
+  checking: {
+    get title() {
+      return t('status.status.checkingStatus');
+    },
+    get detail() {
+      return t('status.status.askingOctapHowItIsDoing');
+    },
   },
-  down: { title: 'OctaP is unavailable', detail: "Some actions won't work until it's back." },
-  offline: { title: "You're offline", detail: "Changes won't save until you reconnect." },
+  ok: {
+    get title() {
+      return t('status.status.allSystemsNormal');
+    },
+    get detail() {
+      return t('status.status.allServicesAreResponding');
+    },
+  },
+  degraded: {
+    get title() {
+      return t('status.status.verificationDelayed');
+    },
+    get detail() {
+      return t('status.status.newVouchersAndPointsMayTake');
+    },
+  },
+  down: {
+    get title() {
+      return t('status.status.octapIsUnavailable');
+    },
+    get detail() {
+      return t('status.status.someActionsWontWorkUntilIts');
+    },
+  },
+  offline: {
+    get title() {
+      return t('status.status.youreOffline');
+    },
+    get detail() {
+      return t('status.status.changesWontSaveUntilYouReconnect');
+    },
+  },
   unknown: {
-    title: 'Status unavailable',
-    detail: "The status check didn't answer. Everything else may still be working.",
+    get title() {
+      return t('status.status.statusUnavailable');
+    },
+    get detail() {
+      return t('status.status.theStatusCheckDidntAnswerEverything');
+    },
   },
 };
 

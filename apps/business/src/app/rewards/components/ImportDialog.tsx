@@ -31,6 +31,8 @@ import { buildXlsxTemplate } from '../domain/xlsxTemplate';
 import { CampaignSelect } from '@/app/campaigns/components/CampaignParts';
 import { useBatches, useImportBatch, type ImportResponse } from '../hooks/useBatches';
 import { useRewards } from '../hooks/useRewards';
+import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /** A CSV of 100 vouchers is a few kilobytes; anything near this is not a voucher file. */
 const MAX_FILE_BYTES = 1024 * 1024;
@@ -43,7 +45,6 @@ const fileSize = (bytes: number) =>
     : bytes < 1024 * 1024
       ? `${(bytes / 1024).toFixed(1)} KB`
       : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** A row of the file after the checks made in the browser: `input` is what Core is sent. */
 interface FileRow {
@@ -77,11 +78,16 @@ function checkRows(text: string): { rows: FileRow[]; error?: string } {
     const code = input?.code ?? row.draft.code;
     const earlier = seen.get(code);
     if (earlier && !problems.length)
-      problems.push(`code: ${code} is already used by row ${earlier}`);
+      problems.push(
+        t('rewards.importDialog.codeCodeIsAlreadyUsedBy', {
+          code: code,
+          earlier: earlier,
+        }),
+      );
     // Only a row that will be sent holds its code: a corrected copy after a bad row is not a repeat.
     if (!earlier && !problems.length && input) seen.set(code, row.line);
     return problems.length || !input
-      ? { ...row, problem: problems.join('; ') || 'This row could not be read' }
+      ? { ...row, problem: problems.join('; ') || t('rewards.importDialog.thisRowCouldNotBeRead') }
       : { ...row, input };
   });
   return { rows, error: parsed.error };
@@ -176,9 +182,13 @@ export function ImportDialog({
     reset();
     if (!next) return;
     if (!/\.csv$/i.test(next.name) && next.type !== 'text/csv')
-      return setFileError('Choose a .csv file. From Excel, save as "CSV UTF-8".');
+      return setFileError(t('rewards.importDialog.chooseACsvFileFromExcel'));
     if (next.size > MAX_FILE_BYTES)
-      return setFileError(`That file is ${fileSize(next.size)}; the limit is 1 MB.`);
+      return setFileError(
+        t('rewards.importDialog.thatFileIsSizeTheLimit', {
+          size: fileSize(next.size),
+        }),
+      );
     const checked = checkRows(await next.text());
     setFileError(checked.error ?? '');
     setFile({ name: next.name, size: next.size, rows: checked.rows });
@@ -189,7 +199,7 @@ export function ImportDialog({
     step === 'upload' ? (
       <>
         <Button className="btn-ghost" disabled={running} onClick={close}>
-          Cancel
+          {t('rewards.importDialog.cancel')}
         </Button>
         <Button
           className="btn-primary"
@@ -197,13 +207,15 @@ export function ImportDialog({
           loading={check.isPending}
           onClick={() => check.mutate(body(true), { onSuccess: () => setStep('review') })}
         >
-          {check.isPending ? `Checking ${plural(clean.length, 'voucher')}…` : 'Check file'}
+          {check.isPending
+            ? t('rewards.importDialog.checking', { count: clean.length, n: clean.length })
+            : t('rewards.importDialog.checkFile')}
         </Button>
       </>
     ) : step === 'review' ? (
       <div className="flex w-full flex-wrap items-center justify-between gap-3">
         <Button className="btn-ghost" disabled={running} onClick={reset}>
-          Choose another file
+          {t('rewards.importDialog.chooseAnotherFile')}
         </Button>
         <div className="flex flex-col items-end gap-1">
           <Button
@@ -212,26 +224,30 @@ export function ImportDialog({
             loading={create.isPending}
             onClick={() => create.mutate(body(false), { onSuccess: () => setStep('done') })}
           >
-            {`Create ${plural(writable, 'draft')}`}
-            {skipped > 0 && `, skip ${plural(skipped, 'row')}`}
+            {skipped > 0
+              ? t('rewards.importDialog.createAndSkip', {
+                  drafts: countOf(writable, 'draft'),
+                  rows: countOf(skipped, 'row'),
+                })
+              : t('rewards.importDialog.create', { drafts: countOf(writable, 'draft') })}
           </Button>
           <span className="text-xs opacity-70">
             {writable === 0
-              ? 'No row can be created: fix the file and choose it again.'
+              ? t('rewards.importDialog.noRowCanBeCreatedFix')
               : skipped > 0
-                ? 'Skipped rows are not written; fix them and import again later.'
-                : 'Nothing goes live until you activate the batch.'}
+                ? t('rewards.importDialog.skippedRowsAreNotWrittenFix')
+                : t('rewards.importDialog.nothingGoesLiveUntilYouActivate')}
           </span>
         </div>
       </div>
     ) : (
       <>
         <Button className="btn-ghost" onClick={close}>
-          Close
+          {t('rewards.importDialog.close')}
         </Button>
         {create.data?.batch && (
           <Button className="btn-primary" onClick={() => onOpenBatch(create.data.batch!.id)}>
-            Open the batch
+            {t('rewards.importDialog.openTheBatch')}
           </Button>
         )}
       </>
@@ -245,11 +261,15 @@ export function ImportDialog({
         reset();
         setCampaignId(presetCampaign ?? '');
       }}
-      title="Import vouchers"
+      title={t('rewards.importDialog.importVouchers')}
       description={
         file && step !== 'upload'
-          ? `File: ${file.name}`
-          : `Each row becomes a draft (at most ${MAX_IMPORT_ROWS}). Nothing goes live until you activate the batch.`
+          ? t('rewards.importDialog.fileName', {
+              name: file.name,
+            })
+          : t('rewards.importDialog.eachRowBecomesADraftAt', {
+              MAX_IMPORT_ROWS: MAX_IMPORT_ROWS,
+            })
       }
       size="lg"
       footer={footer}
@@ -287,7 +307,7 @@ export function ImportDialog({
               <input
                 type="file"
                 accept=".csv,text/csv"
-                aria-label="CSV file"
+                aria-label={t('rewards.importDialog.csvFile')}
                 className="sr-only"
                 disabled={running}
                 onChange={(event) => {
@@ -296,10 +316,14 @@ export function ImportDialog({
                 }}
               />
               <PlusCircle size={30} className="opacity-60" aria-hidden />
-              <span className="text-sm opacity-70">Drag & drop or click to choose a CSV file</span>
+              <span className="text-sm opacity-70">
+                {t('rewards.importDialog.dragDropOrClickToChoose')}
+              </span>
               <span className="flex items-center gap-1 text-xs opacity-60">
-                <Info size={14} aria-hidden /> Up to 1 MB and {MAX_IMPORT_ROWS} vouchers per file.
-                From Excel: File › Save as › CSV UTF-8.
+                <Info size={14} aria-hidden />{' '}
+                {t('rewards.importDialog.upTo1MbAndMax', {
+                  MAX_IMPORT_ROWS: MAX_IMPORT_ROWS,
+                })}
               </span>
             </label>
 
@@ -315,12 +339,20 @@ export function ImportDialog({
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{file.name.replace(/\.csv$/i, '')}</p>
                   <p className="text-xs opacity-60">
-                    .csv | {fileSize(file.size)} | {clean.length} ready to check
-                    {local.length > 0 && `, ${local.length} to fix in the file`}
+                    {t('rewards.importDialog.csvSizeLengthReadyToCheck', {
+                      size: fileSize(file.size),
+                      length: clean.length,
+                    })}
+                    {local.length > 0 &&
+                      t('rewards.importDialog.lengthToFixInTheFile', {
+                        length: local.length,
+                      })}
                   </p>
                 </div>
                 <Button
-                  aria-label={`Remove ${file.name}`}
+                  aria-label={t('rewards.importDialog.removeName', {
+                    name: file.name,
+                  })}
                   disabled={running}
                   onClick={reset}
                   className="btn-ghost btn-sm btn-circle min-w-0 border border-base-300"
@@ -333,28 +365,34 @@ export function ImportDialog({
             {/* One download, the Excel template; its CSV twin stays available as a small link. */}
             <div className="flex flex-col gap-1">
               <Button className="btn-soft btn-sm w-full font-medium" onClick={downloadXlsxTemplate}>
-                <DownloadSimple size={16} /> Download the template (Excel)
+                <DownloadSimple size={16} /> {t('rewards.importDialog.downloadTheTemplateExcel')}
               </Button>
               <p className="text-center text-xs opacity-60">
-                Fill it in, save it as CSV, then choose it here. Or use the{' '}
+                {t('rewards.importDialog.fillItInSaveItAs')}{' '}
                 <a
                   className="link"
                   download="octap-vouchers-template.csv"
                   href={`data:text/csv;charset=utf-8,${encodeURIComponent(CSV_TEMPLATE)}`}
                 >
-                  CSV version
+                  {t('rewards.importDialog.csvVersion')}
                 </a>
                 .
               </p>
             </div>
 
             {local.length > 0 && (
-              <ul className="flex flex-col gap-1 text-sm" aria-label="Rows to fix">
+              <ul
+                className="flex flex-col gap-1 text-sm"
+                aria-label={t('rewards.importDialog.rowsToFix')}
+              >
                 {local.map((row) => (
                   <li key={row.line} className="flex gap-2 text-error">
                     <Warning size={16} className="mt-0.5 shrink-0" />
                     <span>
-                      Row {row.line}: {row.problem}
+                      {t('rewards.importDialog.rowLineProblem', {
+                        line: row.line,
+                        problem: row.problem,
+                      })}
                     </span>
                   </li>
                 ))}
@@ -373,13 +411,16 @@ export function ImportDialog({
 
 function Steps({ step }: { step: Step }) {
   const steps: { id: Step; label: string }[] = [
-    { id: 'upload', label: 'Upload' },
-    { id: 'review', label: 'Review' },
-    { id: 'done', label: 'Done' },
+    { id: 'upload', label: t('rewards.importDialog.upload') },
+    { id: 'review', label: t('rewards.importDialog.review') },
+    { id: 'done', label: t('rewards.importDialog.done') },
   ];
   const at = steps.findIndex((s) => s.id === step);
   return (
-    <ul className="steps steps-horizontal w-full text-xs" aria-label="Import steps">
+    <ul
+      className="steps steps-horizontal w-full text-xs"
+      aria-label={t('rewards.importDialog.importSteps')}
+    >
       {steps.map((s, i) => (
         <li
           key={s.id}
@@ -396,20 +437,37 @@ function Steps({ step }: { step: Step }) {
 const GROUPS: { id: ReviewGroup; label: string; icon: ReactNode; open: boolean }[] = [
   {
     id: 'attention',
-    label: 'Needs attention',
+    get label() {
+      return t('rewards.importDialog.needsAttention');
+    },
+
     icon: <Warning className="text-warning" />,
     open: true,
   },
   {
     id: 'revived',
-    label: 'Will bring back an archived draft',
+    get label() {
+      return t('rewards.importDialog.willBringBackAnArchivedDraft3');
+    },
+
     icon: <ArrowCounterClockwise className="text-info" />,
     open: false,
   },
-  { id: 'fresh', label: 'New', icon: <CheckCircle className="text-success" />, open: false },
+  {
+    id: 'fresh',
+    get label() {
+      return t('rewards.importDialog.new');
+    },
+
+    icon: <CheckCircle className="text-success" />,
+    open: false,
+  },
   {
     id: 'saved',
-    label: 'Already saved, nothing to do',
+    get label() {
+      return t('rewards.importDialog.alreadySavedNothingToDo');
+    },
+
     icon: <Circle className="opacity-50" />,
     open: false,
   },
@@ -429,8 +487,11 @@ function Review({
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm font-medium" role="status">
-        {plural(writable, 'voucher')} can be created.
-        {skipped > 0 && ` ${plural(skipped, 'row')} need attention.`}
+        {t('rewards.importDialog.writableCanBeCreated', {
+          writable: countOf(writable, 'voucher'),
+        })}
+        {skipped > 0 && ' '}
+        {skipped > 0 && t('rewards.importDialog.needAttention', { count: skipped, n: skipped })}
       </p>
       {GROUPS.map((group) => {
         const members = rows.filter((row) => row.group === group.id);
@@ -493,10 +554,16 @@ function ReviewItem({ row, edited }: { row: ReviewRow; edited: boolean }) {
     <li className="flex flex-col gap-1.5 p-3 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="min-w-0">
-          <span className="opacity-60">Row {row.line} · </span>
+          <span className="opacity-60">
+            {t('rewards.importDialog.rowLine', {
+              line: row.line,
+            })}
+          </span>
           <span className="font-mono text-xs">{row.draft.code || '—'}</span>
           <span className="opacity-60"> · </span>
-          <span className="font-medium">{row.draft.title || '(no title)'}</span>
+          <span className="font-medium">
+            {row.draft.title || t('rewards.importDialog.noTitle')}
+          </span>
           {row.draft.title && (
             <span className="opacity-60">
               {' '}
@@ -512,9 +579,13 @@ function ReviewItem({ row, edited }: { row: ReviewRow; edited: boolean }) {
         <table className="table table-xs w-auto">
           <thead>
             <tr>
-              <th>Field</th>
-              <th>{result?.status === 'conflict' ? 'Saved now' : 'Archived draft'}</th>
-              <th>In this file</th>
+              <th>{t('rewards.importDialog.field')}</th>
+              <th>
+                {result?.status === 'conflict'
+                  ? t('rewards.importDialog.savedNow')
+                  : t('rewards.importDialog.archivedDraft')}
+              </th>
+              <th>{t('rewards.importDialog.inThisFile')}</th>
             </tr>
           </thead>
           <tbody>
@@ -533,8 +604,8 @@ function ReviewItem({ row, edited }: { row: ReviewRow; edited: boolean }) {
       )}
       {result?.status === 'conflict' && (
         <p className="text-xs opacity-75">
-          {edited && 'Someone edited the saved one after the last import; this file is older. '}
-          Kept as it is. To offer this, give the row a new code.
+          {edited && t('rewards.importDialog.someoneEditedTheSavedOneAfter')}
+          {t('rewards.importDialog.keptAsItIsToOffer')}
         </p>
       )}
     </li>
@@ -543,30 +614,40 @@ function ReviewItem({ row, edited }: { row: ReviewRow; edited: boolean }) {
 
 function verdict(row: ReviewRow): ReactNode {
   const result = row.result;
-  if (!result) return <span className="text-error">✗ Needs fixing: {row.problem}</span>;
+  if (!result)
+    return (
+      <span className="text-error">
+        {t('rewards.importDialog.needsFixingProblem', {
+          problem: row.problem,
+        })}
+      </span>
+    );
   switch (result.status) {
     case 'error': {
       const column = columnOfCoreField(result.error.field);
       return (
         <span className="text-error">
-          ✗ Needs fixing{column ? ` (${column})` : ''}: {result.error.message}
+          {t('rewards.importDialog.needsFixing')}
+          {column ? ` (${column})` : ''}: {result.error.message}
         </span>
       );
     }
     case 'conflict':
-      return <span className="text-warning">⚠ Different from the saved one</span>;
+      return (
+        <span className="text-warning">{t('rewards.importDialog.differentFromTheSavedOne')}</span>
+      );
     case 'replaced':
       return (
-        <span className="text-info">↻ Will bring back an archived draft, with these values</span>
+        <span className="text-info">{t('rewards.importDialog.willBringBackAnArchivedDraft')}</span>
       );
     case 'unchanged':
       return result.movedToBatch ? (
-        <span className="text-info">↻ Will bring back an archived draft</span>
+        <span className="text-info">{t('rewards.importDialog.willBringBackAnArchivedDraft2')}</span>
       ) : (
-        <span className="opacity-60">○ Already saved</span>
+        <span className="opacity-60">{t('rewards.importDialog.alreadySaved')}</span>
       );
     case 'created':
-      return <span className="text-success">● New draft</span>;
+      return <span className="text-success">{t('rewards.importDialog.newDraft')}</span>;
   }
 }
 
@@ -578,7 +659,7 @@ function Done({ response }: { response: ImportResponse }) {
   if (!response.batch)
     return (
       <p role="status" className="alert alert-info alert-soft text-sm">
-        Nothing was added: every row is already saved or needs attention.
+        {t('rewards.importDialog.nothingWasAddedEveryRowIs')}
       </p>
     );
   return (
@@ -587,11 +668,12 @@ function Done({ response }: { response: ImportResponse }) {
       className="flex flex-col gap-2 rounded-box border border-success/40 p-4 text-sm"
     >
       <p className="font-semibold">
-        {plural(landed, 'draft')} in “{batchTitle(response.batch)}”.
+        {t('rewards.importDialog.landedInBatch', {
+          landed: countOf(landed, 'draft'),
+          batch: batchTitle(response.batch),
+        })}
       </p>
-      <p className="opacity-75">
-        Check them in the batch, edit any one you need, then activate the whole batch at once.
-      </p>
+      <p className="opacity-75">{t('rewards.importDialog.checkThemInTheBatchEdit')}</p>
     </div>
   );
 }

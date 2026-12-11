@@ -9,6 +9,7 @@ import type { ChatMeta } from '../data/conversation';
 import { HistoryRow } from './HistoryRow';
 import { useNow } from '../hooks/useNow';
 import { useAssistant, useChats, useDraftIds, useRunningIds } from '../hooks/useAssistant';
+import { t } from '@octap/shared/i18n';
 
 interface HistoryListProps {
   currentId: string | null;
@@ -36,14 +37,21 @@ export function HistoryList({ currentId, onOpen }: HistoryListProps) {
   const handleFork = (chat: ChatMeta) => {
     const fork = store.fork(chat.id);
     if (!fork) return;
-    notify.success('Chat forked', 'You are in the copy now.');
+    notify.success(
+      t('assistant.historyList.chatForked'),
+      t('assistant.historyList.youAreInTheCopyNow'),
+    );
     navigate(chatPath(slug, fork));
     onOpen?.();
   };
 
   const handleArchive = (chat: ChatMeta) => {
     store.setArchived(chat.id, !chat.archived);
-    notify.success(chat.archived ? 'Chat unarchived' : 'Chat archived');
+    notify.success(
+      chat.archived
+        ? t('assistant.historyList.chatUnarchived')
+        : t('assistant.historyList.chatArchived'),
+    );
     if (!chat.archived && chat.id === currentId) navigate(chatPath(slug));
   };
 
@@ -53,7 +61,7 @@ export function HistoryList({ currentId, onOpen }: HistoryListProps) {
     // Leave it first: the page has nothing to show for a chat that is gone.
     if (deleting.id === currentId) navigate(chatPath(slug), { replace: true });
     store.remove(deleting.id);
-    notify.success('Chat deleted');
+    notify.success(t('assistant.historyList.chatDeleted'));
   };
 
   const row = (chat: ChatMeta) => (
@@ -80,7 +88,7 @@ export function HistoryList({ currentId, onOpen }: HistoryListProps) {
     <>
       {chats.length === 0 && (
         <p className="px-3 py-6 text-center text-sm opacity-60">
-          No chats yet. The ones you start show up here.
+          {t('assistant.historyList.noChatsYetTheOnesYou')}
         </p>
       )}
       <ul className="flex flex-col gap-1">{active.map(row)}</ul>
@@ -99,7 +107,9 @@ export function HistoryList({ currentId, onOpen }: HistoryListProps) {
                 'rotate-90': showArchived,
               })}
             />
-            Archived ({archived.length})
+            {t('assistant.historyList.archivedLength', {
+              length: archived.length,
+            })}
           </button>
           {showArchived && <ul className="mt-1 flex flex-col gap-1">{archived.map(row)}</ul>}
         </>
@@ -107,9 +117,11 @@ export function HistoryList({ currentId, onOpen }: HistoryListProps) {
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Delete this chat?"
-        description={`"${deleting?.title ?? ''}" is removed from this browser for good. Archive it instead to keep it out of the way.`}
-        confirmLabel="Delete"
+        title={t('assistant.historyList.deleteThisChat')}
+        description={t('assistant.historyList.valueIsRemovedFromThisBrowser', {
+          value: deleting?.title ?? '',
+        })}
+        confirmLabel={t('assistant.historyList.delete')}
         tone="error"
         onConfirm={handleDelete}
       />

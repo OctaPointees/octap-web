@@ -5,6 +5,7 @@ import { InvitationForm } from '../components/InvitationForm';
 import { OrganizationRequestList } from '../components/OrganizationRequestList';
 import { OrganizationSetup } from '../components/OrganizationSetup';
 import { useInvitationToken } from '../hooks/useInvitationToken';
+import { t } from '@octap/shared/i18n';
 
 /**
  * `/onboarding`: create an organization, or accept the invitation that the login page passed
@@ -32,12 +33,11 @@ export default function OnboardingPage() {
       <div className="grid gap-8 xl:grid-cols-[minmax(0,900px)_minmax(18rem,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
           <BackToOrganizations />
-          <h1 className="text-2xl font-bold">Create an organization</h1>
+          <h1 className="text-2xl font-bold">
+            {t('organization.onboardingPage.createAnOrganization')}
+          </h1>
           {identity.organizations.length === 0 && (
-            <p>
-              Your account has no active organization access. Request a new organization or accept
-              an invitation.
-            </p>
+            <p>{t('organization.onboardingPage.yourAccountHasNoActiveOrganization')}</p>
           )}
 
           <OrganizationSetup />
@@ -54,7 +54,7 @@ function BackToOrganizations() {
       to="/organizations"
       className="inline-flex w-fit items-center gap-1.5 text-sm opacity-70 hover:opacity-100 hover:underline"
     >
-      <ArrowLeft size={14} /> Back to organizations
+      <ArrowLeft size={14} /> {t('organization.onboardingPage.backToOrganizations')}
     </Link>
   );
 }

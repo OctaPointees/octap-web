@@ -27,6 +27,7 @@ import {
   useOpenItems,
 } from '@/app/notifications/hooks/useNotifications';
 import { notificationHref, notificationsPath, openItemHref } from '@/app/notifications/links';
+import { t } from '@octap/shared/i18n';
 
 /** How many the bell shows before "View all notifications". */
 const PREVIEW_SIZE = 5;
@@ -92,10 +93,14 @@ function BellPanel({
   return (
     <>
       <header className="flex items-center gap-3 px-5 pt-4 pb-3">
-        <Popover.Title className="text-lg font-bold">Notifications</Popover.Title>
+        <Popover.Title className="text-lg font-bold">
+          {t('components.notificationBell.notifications')}
+        </Popover.Title>
         {unread > 0 && (
           <span className="badge badge-soft badge-warning badge-sm border-warning/30 font-semibold">
-            {badgeCount(unread)} unread
+            {t('components.notificationBell.unreadUnread', {
+              unread: badgeCount(unread),
+            })}
           </span>
         )}
         <button
@@ -104,7 +109,8 @@ function BellPanel({
           disabled={!canMark}
           onClick={markAll}
         >
-          <Checks size={16} className="mr-1" aria-hidden /> Mark all read
+          <Checks size={16} className="mr-1" aria-hidden />{' '}
+          {t('components.notificationBell.markAllRead')}
         </button>
       </header>
 
@@ -116,13 +122,14 @@ function BellPanel({
       >
         <Tabs.List
           className="relative flex gap-6 border-y border-base-300 bg-base-200 px-5"
-          aria-label="Notifications"
+          aria-label={t('components.notificationBell.notifications')}
         >
           <Tabs.Tab value="inbox" className={tabClass}>
-            All {feed.data && <span className="text-sm">({all.length})</span>}
+            {t('components.notificationBell.all')}{' '}
+            {feed.data && <span className="text-sm">({all.length})</span>}
           </Tabs.Tab>
           <Tabs.Tab value="action" className={tabClass}>
-            Needs action
+            {t('components.notificationBell.needsAction')}
             {openCount > 0 && <span className="text-sm text-warning">{badgeCount(openCount)}</span>}
           </Tabs.Tab>
           <Tabs.Indicator className="absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-full bg-primary transition-[translate,width] duration-(--motion-base) ease-move" />
@@ -142,7 +149,9 @@ function BellPanel({
                 now={now}
               />
             ) : (
-              <NotificationsEmpty>You&apos;re all caught up.</NotificationsEmpty>
+              <NotificationsEmpty>
+                {t('components.notificationBell.youreAllCaughtUp')}
+              </NotificationsEmpty>
             )}
           </Tabs.Panel>
           <Tabs.Panel value="action">
@@ -158,7 +167,9 @@ function BellPanel({
                 now={now}
               />
             ) : (
-              <NotificationsEmpty>Nothing is waiting for you.</NotificationsEmpty>
+              <NotificationsEmpty>
+                {t('components.notificationBell.nothingIsWaitingForYou')}
+              </NotificationsEmpty>
             )}
           </Tabs.Panel>
         </div>
@@ -169,7 +180,7 @@ function BellPanel({
         onClick={onClose}
         className="group flex items-center justify-center gap-2 border-t border-base-300 bg-base-200 px-5 py-3.5 font-semibold text-primary hover:bg-base-300/60"
       >
-        View all notifications
+        {t('components.notificationBell.viewAllNotifications')}
         <ArrowRight
           size={16}
           className="transition-transform duration-(--motion-fast) ease-enter group-hover:translate-x-0.5"

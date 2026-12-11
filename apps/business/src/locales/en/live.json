@@ -1,0 +1,6 @@
+{
+  "useLiveUpdates": {
+    "theEventStreamWasRefused": "The event stream was refused",
+    "theEventStreamIsUnavailable": "The event stream is unavailable"
+  }
+}

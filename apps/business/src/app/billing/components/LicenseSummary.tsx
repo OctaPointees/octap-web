@@ -15,6 +15,7 @@ import {
   type LicenseStateOrNone,
   type Meter,
 } from '../domain/license';
+import { t } from '@octap/shared/i18n';
 
 export function LicenseStateBadge({ state }: { state: LicenseStateOrNone }) {
   return (
@@ -41,7 +42,9 @@ export function LicenseCard({
   return (
     <section className="animate-rise flex flex-col rounded-box border border-base-300 bg-base-100 p-6">
       <header className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-medium opacity-70">Current license</h2>
+        <h2 className="text-sm font-medium opacity-70">
+          {t('billing.licenseSummary.currentLicense')}
+        </h2>
         <LicenseStateBadge state={license.state} />
       </header>
 
@@ -54,43 +57,51 @@ export function LicenseCard({
 
       <dl className="mt-4 grid gap-x-6 gap-y-3 border-y border-base-300 py-4 text-sm sm:grid-cols-3">
         <div>
-          <dt className="opacity-70">Term</dt>
+          <dt className="opacity-70">{t('billing.licenseSummary.term')}</dt>
           <dd className="mt-0.5 tabular-nums">{termRange(license.startsAt, license.endsAt)}</dd>
         </div>
         <div>
           <dt className="opacity-70">
-            {license.state === 'ACTIVE' ? 'Time left' : 'New transactions stop'}
+            {license.state === 'ACTIVE'
+              ? t('billing.licenseSummary.timeLeft')
+              : t('billing.licenseSummary.newTransactionsStop')}
           </dt>
           <dd className="mt-0.5 font-bold tabular-nums">
             {license.state === 'ACTIVE'
               ? days <= 0
-                ? 'Ends today'
+                ? t('billing.licenseSummary.endsToday')
                 : `${days} day${days === 1 ? '' : 's'}`
               : license.state === 'GRACE'
                 ? fmtDate(license.graceEndsAt)
-                : `Since ${fmtDate(license.graceEndsAt)}`}
+                : t('billing.licenseSummary.sinceGraceendsat', {
+                    graceEndsAt: fmtDate(license.graceEndsAt),
+                  })}
           </dd>
         </div>
         <div>
-          <dt className="opacity-70">How you got it</dt>
+          <dt className="opacity-70">{t('billing.licenseSummary.howYouGotIt')}</dt>
           <dd className="mt-0.5">{SOURCE_LABELS[license.source]}</dd>
         </div>
       </dl>
 
       {license.state === 'GRACE' && (
         <p className="mt-3 text-sm text-warning">
-          Nothing is refused during the 7-day grace period. Renew before{' '}
-          {fmtDate(license.graceEndsAt)} so new transactions keep working.
+          {t('billing.licenseSummary.nothingIsRefusedDuringThe7', {
+            graceEndsAt: fmtDate(license.graceEndsAt),
+          })}
         </p>
       )}
       {license.state === 'EXPIRED' && (
         <p className="mt-3 text-sm text-error">
-          New earns and paid voucher claims are refused. Members keep their points and vouchers, and
-          everything else keeps working.
+          {t('billing.licenseSummary.newEarnsAndPaidVoucherClaims')}
         </p>
       )}
 
-      <h3 className="mt-4 text-xs font-medium opacity-70">Included in {license.planName}</h3>
+      <h3 className="mt-4 text-xs font-medium opacity-70">
+        {t('billing.licenseSummary.includedInPlanname', {
+          planName: license.planName,
+        })}
+      </h3>
       <ul className="mt-2 flex flex-wrap gap-1.5">
         {FEATURES.map((feature) => {
           const on = included.has(feature);
@@ -108,7 +119,11 @@ export function LicenseCard({
                 <Minus size={12} weight="bold" aria-hidden />
               )}
               {FEATURE_LABELS[feature]}
-              <span className="sr-only">{on ? '(included)' : '(not included)'}</span>
+              <span className="sr-only">
+                {on
+                  ? t('billing.licenseSummary.included')
+                  : t('billing.licenseSummary.notIncluded')}
+              </span>
             </li>
           );
         })}
@@ -229,10 +244,13 @@ export function UsageCard({ license, usage }: { license: LicenseDto; usage: Lice
   const meters = metersOf(license.entitlements.limits, usage);
   return (
     <Card
-      title="Usage"
+      title={t('billing.licenseSummary.usage')}
       actions={
         <span className="text-xs opacity-60">
-          License month {fmtDate(usage.periodStart)} → {fmtDate(usage.periodEnd)}
+          {t('billing.licenseSummary.licenseMonthPeriodstartPeriodend', {
+            periodStart: fmtDate(usage.periodStart),
+            periodEnd: fmtDate(usage.periodEnd),
+          })}
         </span>
       }
       className="animate-rise [animation-delay:120ms]"
@@ -243,8 +261,7 @@ export function UsageCard({ license, usage }: { license: LicenseDto; usage: Lice
         ))}
       </div>
       <p className="mt-4 text-xs opacity-60">
-        Transactions reset each license month and stop at 110% of the limit. Members, API keys and
-        team members stop at the limit.
+        {t('billing.licenseSummary.transactionsResetEachLicenseMonthAnd')}
       </p>
     </Card>
   );

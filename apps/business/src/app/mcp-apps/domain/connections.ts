@@ -1,3 +1,4 @@
+import { t as translate } from '@octap/shared/i18n';
 /**
  * Connected MCP apps (OCT-401): the MCP hosts signed in as the user, from Core's
  * `GET /v1/console/mcp/connections` (OCT-305). Plain functions with no imports but types, so
@@ -40,11 +41,15 @@ export function nextExpiry(connections: Pick<McpConnection, 'expiresAt'>[], now:
 
 /** The role a connection acts with in its organization. */
 export const roleLabel = (persona: McpConnection['persona']) =>
-  persona === 'BUSINESS_OWNER' ? 'Owner' : 'Developer';
+  persona === 'BUSINESS_OWNER'
+    ? translate('mcp-apps.connections.owner')
+    : translate('mcp-apps.connections.developer');
 
 /** What a connection may do. */
 export const accessLabel = (connection: Pick<McpConnection, 'canMakeChanges'>) =>
-  connection.canMakeChanges ? 'Can make changes' : 'Read only';
+  connection.canMakeChanges
+    ? translate('mcp-apps.connections.canMakeChanges')
+    : translate('mcp-apps.connections.readOnly');
 
 /** The title of the dialog that signs one host out. */
 export const signOutTitle = (connection: Pick<McpConnection, 'clientName' | 'organization'>) =>
@@ -53,5 +58,7 @@ export const signOutTitle = (connection: Pick<McpConnection, 'clientName' | 'org
 /** What "Sign out all" does, in words. */
 export const signOutAllSummary = (count: number) =>
   count === 1
-    ? 'The connected app stops working on its next request'
-    : `All ${count} connected apps stop working on their next request`;
+    ? translate('mcp-apps.connections.theConnectedAppStopsWorkingOn')
+    : translate('mcp-apps.connections.allCountConnectedAppsStopWorking', {
+        count: count,
+      });

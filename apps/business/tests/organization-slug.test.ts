@@ -40,7 +40,10 @@ describe('slug shape', () => {
 describe('slugHint', () => {
   it('says nothing for an empty field, and refuses a bad shape without asking Core', () => {
     assert.deepEqual(slugHint('', undefined), { tone: 'idle' });
-    assert.deepEqual(slugHint('a--b', undefined), { tone: 'error', message: INVALID_SLUG_MESSAGE });
+    assert.deepEqual(slugHint('a--b', undefined), {
+      tone: 'error',
+      message: INVALID_SLUG_MESSAGE(),
+    });
   });
 
   it('waits for the answer about this slug, not an older one', () => {

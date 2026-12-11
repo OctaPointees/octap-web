@@ -165,14 +165,17 @@ describe('confirmation cards (OCT-422)', () => {
 
   it('never says "nothing was changed" when the change may have been made (OCT-422 review)', () => {
     // A 5xx: Core keeps the change used and no answer, so pressing again can't help.
-    assert.deepEqual(outcomeOf(503, undefined), { kind: 'unknown', message: MAY_HAVE_BEEN_MADE });
+    assert.deepEqual(outcomeOf(503, undefined), { kind: 'unknown', message: MAY_HAVE_BEEN_MADE() });
     assert.deepEqual(outcomeOf(500, 'Internal server error'), {
       kind: 'unknown',
-      message: MAY_HAVE_BEEN_MADE,
+      message: MAY_HAVE_BEEN_MADE(),
     });
     // "Already made" after a press that may have reached Core: maybe made, not expired.
     const used = 'This change was already made, or its confirmation expired. Prepare it again.';
-    assert.deepEqual(outcomeOf(409, used, true), { kind: 'unknown', message: MAY_HAVE_BEEN_MADE });
+    assert.deepEqual(outcomeOf(409, used, true), {
+      kind: 'unknown',
+      message: MAY_HAVE_BEEN_MADE(),
+    });
     assert.equal(outcomeOf(409, used, false).kind, 'expired');
     // A route's own refusal is still its reason, sent or not.
     assert.equal(outcomeOf(409, 'A voucher with code DEC50 already exists', true).kind, 'failed');
@@ -242,7 +245,7 @@ describe('confirmChange (OCT-422)', () => {
     respond(409, { message: 'This change was already made, or its confirmation expired.' });
     assert.deepEqual(
       await confirmChange({ apiBaseUrl: '', token: 't', card: { ...CARD, sent: true } }),
-      { kind: 'unknown', message: MAY_HAVE_BEEN_MADE },
+      { kind: 'unknown', message: MAY_HAVE_BEEN_MADE() },
     );
     assert.equal(readConfirmation({ ...CARD, sent: true })?.sent, true);
     assert.equal(readConfirmation({ ...CARD, sent: 'yes' })?.sent, undefined);
@@ -519,6 +522,6 @@ describe('what a confirmation card shows (OCT-422)', () => {
     assert.deepEqual(at('POST', '/campaigns'), { page: 'campaigns' });
     assert.deepEqual(at('POST', '/campaigns/c-1/activate'), { page: 'campaigns' });
     assert.equal(at('PATCH', '/settings'), undefined);
-    assert.doesNotMatch(MAY_HAVE_BEEN_MADE, /Vouchers/);
+    assert.doesNotMatch(MAY_HAVE_BEEN_MADE(), /Vouchers/);
   });
 });

@@ -25,6 +25,7 @@ import type { Reward } from '../domain/draft';
 import { giveBlockedReason } from '../domain/give';
 import { useVoucherCopies } from '../hooks/useVoucherCopies';
 import { GiveDialog } from './GiveDialog';
+import { t } from '@octap/shared/i18n';
 
 const column = createColumnHelper<VoucherCopyDto>();
 
@@ -84,7 +85,9 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
               to={memberPath(slug, member.id)}
               className="flex min-w-0 flex-col hover:underline"
             >
-              <span className="truncate font-medium">{member.displayName ?? 'Unnamed member'}</span>
+              <span className="truncate font-medium">
+                {member.displayName ?? t('rewards.voucherCopies.unnamedMember')}
+              </span>
               {member.externalMemberId && (
                 <span className="truncate font-mono text-xs opacity-60">
                   {member.externalMemberId}
@@ -95,7 +98,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         },
       }),
       column.accessor('claimedAt', {
-        header: 'Got it',
+        header: t('rewards.voucherCopies.gotIt'),
         size: 130,
         cell: ({ row }) => (
           <span className="flex min-w-0 flex-col">
@@ -124,13 +127,13 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       }),
       column.accessor((copy) => copy.expiresAt ?? '', {
         id: 'useBy',
-        header: 'Use by',
+        header: t('rewards.voucherCopies.useBy'),
         size: 110,
         cell: ({ getValue }) =>
           getValue() ? (
             <span className="tabular-nums">{fmtDate(getValue())}</span>
           ) : (
-            <span className="opacity-50">No date</span>
+            <span className="opacity-50">{t('rewards.voucherCopies.noDate')}</span>
           ),
       }),
       column.accessor((copy) => copy.redeemedAt ?? '', {
@@ -148,7 +151,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
               )}
             </span>
           ) : (
-            <span className="opacity-50">Not yet</span>
+            <span className="opacity-50">{t('rewards.voucherCopies.notYet')}</span>
           ),
       }),
       column.display({
@@ -162,30 +165,31 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
             <span className="flex flex-wrap gap-1">
               {marks.claimed === 'pending' ? (
                 <span className="badge badge-ghost badge-sm gap-1 opacity-70">
-                  <span className="loading loading-spinner size-2.5" aria-hidden /> Verifying…
+                  <span className="loading loading-spinner size-2.5" aria-hidden />{' '}
+                  {t('rewards.voucherCopies.verifying')}
                 </span>
               ) : (
                 marks.claimed && (
                   <ChainLink
                     href={explorerUrl(network, {
-                      label: 'Claimed',
+                      label: t('rewards.voucherCopies.claimed'),
                       kind: 'transaction',
                       id: marks.claimed,
                     })}
-                    label="Claimed"
-                    title="Verified: the member received this voucher"
+                    label={t('rewards.voucherCopies.claimed')}
+                    title={t('rewards.voucherCopies.verifiedTheMemberReceivedThisVoucher')}
                   />
                 )
               )}
               {marks.used && (
                 <ChainLink
                   href={explorerUrl(network, {
-                    label: 'Used',
+                    label: t('rewards.voucherCopies.used'),
                     kind: 'transaction',
                     id: marks.used,
                   })}
-                  label="Used"
-                  title="Verified: the member used this voucher"
+                  label={t('rewards.voucherCopies.used')}
+                  title={t('rewards.voucherCopies.verifiedTheMemberUsedThisVoucher')}
                 />
               )}
             </span>
@@ -199,8 +203,10 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         cell: ({ row }) => (
           <Button
             className="btn-ghost btn-xs btn-square"
-            aria-label={`Evidence for ${row.original.serialCode}`}
-            title="Show the evidence"
+            aria-label={t('rewards.voucherCopies.evidenceForSerialcode', {
+              serialCode: row.original.serialCode,
+            })}
+            title={t('rewards.voucherCopies.showTheEvidence')}
             onClick={() =>
               evidence.open({
                 kind: 'memberVoucher',
@@ -221,9 +227,13 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="radiogroup" aria-label="Status" className="flex flex-wrap gap-1.5">
+        <div
+          role="radiogroup"
+          aria-label={t('rewards.voucherCopies.status')}
+          className="flex flex-wrap gap-1.5"
+        >
           <FilterChip
-            label="All"
+            label={t('rewards.voucherCopies.all')}
             count={counts ? totalCopies(counts) : undefined}
             active={status === null}
             onClick={() => setStatus(null)}
@@ -243,8 +253,8 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
             <MagnifyingGlass size={14} className="opacity-50" aria-hidden />
             <input
               type="search"
-              placeholder="Serial starts with…"
-              aria-label="Search by serial"
+              placeholder={t('rewards.voucherCopies.serialStartsWith')}
+              aria-label={t('rewards.voucherCopies.searchBySerial')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -257,7 +267,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
                 disabled={!!blocked}
                 onClick={() => setGiving(true)}
               >
-                <Gift size={16} className="mr-1.5" /> Give to a member
+                <Gift size={16} className="mr-1.5" /> {t('rewards.voucherCopies.giveToAMember')}
               </Button>
             </span>
           )}
@@ -269,15 +279,25 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       {copies.error ? (
         <ErrorState error={copies.error} onRetry={() => void copies.refetch()} />
       ) : !copies.data ? (
-        <Loader variant="loading2" size="lg" label="Loading copies" block className="min-h-48" />
+        <Loader
+          variant="loading2"
+          size="lg"
+          label={t('rewards.voucherCopies.loadingCopies')}
+          block
+          className="min-h-48"
+        />
       ) : rows.length === 0 ? (
         <EmptyState
           icon={Ticket}
-          title={status || serial ? 'No copies match' : 'No copies yet'}
+          title={
+            status || serial
+              ? t('rewards.voucherCopies.noCopiesMatch')
+              : t('rewards.voucherCopies.noCopiesYet')
+          }
           description={
             status || serial
-              ? 'Change the status or the serial search.'
-              : 'Copies appear here as members claim it, or as you give it to them.'
+              ? t('rewards.voucherCopies.changeTheStatusOrTheSerial')
+              : t('rewards.voucherCopies.copiesAppearHereAsMembersClaim')
           }
         />
       ) : (
@@ -294,7 +314,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
               loading={copies.isFetchingNextPage}
               onClick={() => void copies.fetchNextPage()}
             >
-              Show more
+              {t('rewards.voucherCopies.showMore')}
             </Button>
           )}
         </>

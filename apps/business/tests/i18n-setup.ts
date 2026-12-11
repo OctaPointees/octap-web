@@ -6,10 +6,17 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-// `@octap/shared` is TypeScript source written for Vite, which finds `./language` and `../i18n`
-// without their extensions. Node doesn't: try `.ts`, then `/index.ts`, for relative imports.
+// `@octap/shared` and the console are TypeScript source written for Vite, which finds `./language`
+// and `../i18n` without their extensions and reads the `@/` alias. Node doesn't: try `.ts`, then
+// `/index.ts`, for relative imports, and map `@/` to `src`.
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    // The console's `@/` alias (Vite) points at its `src`.
+    if (specifier.startsWith('@/')) {
+      const base = new URL(`../src/${specifier.slice(2)}`, import.meta.url);
+      for (const candidate of [`${base.href}.ts`, `${base.href}/index.ts`, base.href])
+        if (existsSync(fileURLToPath(candidate))) return nextResolve(candidate, context);
+    }
     if (
       (specifier.startsWith('./') || specifier.startsWith('../')) &&
       !/\.[cm]?[jt]sx?$|\.json$/.test(specifier) &&

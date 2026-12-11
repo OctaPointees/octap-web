@@ -9,6 +9,7 @@ import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { fmtDate, fmtVnd } from '@/utils/format';
 import { countdown, ORDER_STATE_LABELS, ORDER_STATE_TONES, orderStateAt } from '../domain/license';
+import { t } from '@octap/shared/i18n';
 
 /** The payment waiting, beside the license, so an unfinished one is never missed. */
 export function PendingOrderCard({
@@ -27,7 +28,7 @@ export function PendingOrderCard({
   return (
     <section className="animate-rise flex flex-col rounded-box border border-warning/40 [animation-delay:60ms] bg-[color-mix(in_oklab,var(--color-warning)_7%,var(--color-base-100))] p-6">
       <header className="flex items-center justify-between gap-2 text-warning">
-        <h2 className="text-sm font-semibold">Payment waiting</h2>
+        <h2 className="text-sm font-semibold">{t('billing.ordersCard.paymentWaiting')}</h2>
         <Tooltip.Root>
           <Tooltip.Trigger
             render={<span />}
@@ -35,13 +36,13 @@ export function PendingOrderCard({
             className="flex items-center gap-1.5 rounded-field font-mono text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-warning"
           >
             <Clock size={16} weight="bold" aria-hidden />
-            <span className="sr-only">Expires in </span>
+            <span className="sr-only">{t('billing.ordersCard.expiresIn')} </span>
             {countdown(order.expiresAt, now)}
           </Tooltip.Trigger>
           <Tooltip.Portal>
             <Tooltip.Positioner sideOffset={6} className="z-50">
               <Tooltip.Popup className="max-w-64 rounded-field bg-neutral px-3 py-2 text-xs text-neutral-content shadow-lg">
-                Time left to pay. After that, this QR code stops working.
+                {t('billing.ordersCard.timeLeftToPayAfterThat')}
               </Tooltip.Popup>
             </Tooltip.Positioner>
           </Tooltip.Portal>
@@ -50,22 +51,27 @@ export function PendingOrderCard({
 
       <div className="my-auto py-5">
         <p className="text-sm text-warning">
-          {order.planName} · {order.termMonths} months{kind && ` ${kind}`}
+          {t('billing.ordersCard.plannameTermmonthsMonths', {
+            planName: order.planName,
+            termMonths: order.termMonths,
+          })}
+          {kind && ` ${kind}`}
         </p>
         <p className="mt-1 text-4xl font-bold tracking-tight tabular-nums">
           {fmtVnd(order.amountVnd)}
         </p>
         <p className="mt-2 text-xs text-warning">
-          Transfer content: <span className="font-mono">{order.paymentCode}</span>
+          {t('billing.ordersCard.transferContent')}{' '}
+          <span className="font-mono">{order.paymentCode}</span>
         </p>
       </div>
 
       <div className="flex items-center gap-2">
         <Button className="btn-primary flex-1" onClick={onShow}>
-          <QrCode size={18} className="mr-2" aria-hidden /> Show QR code
+          <QrCode size={18} className="mr-2" aria-hidden /> {t('billing.ordersCard.showQrCode')}
         </Button>
         <Button className="btn-ghost text-warning" onClick={onCancel}>
-          Cancel
+          {t('billing.ordersCard.cancel')}
         </Button>
       </div>
     </section>
@@ -101,7 +107,11 @@ export function OrdersCard({
         cell: ({ row }) => (
           <span className="text-sm">
             <span className="font-semibold">{row.original.planName}</span>
-            <span className="block text-xs opacity-60">{row.original.termMonths} months</span>
+            <span className="block text-xs opacity-60">
+              {t('billing.ordersCard.termmonthsMonths', {
+                termMonths: row.original.termMonths,
+              })}
+            </span>
           </span>
         ),
       }),
@@ -113,7 +123,7 @@ export function OrdersCard({
         ),
       }),
       column.accessor('paymentCode', {
-        header: 'Transfer content',
+        header: t('billing.ordersCard.transferContent2'),
         size: 160,
         cell: ({ getValue }) => <span className="font-mono text-xs opacity-80">{getValue()}</span>,
       }),
@@ -148,7 +158,7 @@ export function OrdersCard({
                 className="btn-sm border-base-300 bg-base-100 text-primary"
                 onClick={() => onOpen(row.original)}
               >
-                View QR
+                {t('billing.ordersCard.viewQr')}
               </Button>
             </span>
           ) : null,
@@ -159,11 +169,14 @@ export function OrdersCard({
 
   return (
     <Card
-      title="Payments"
+      title={t('billing.ordersCard.payments')}
       actions={
         orders?.length ? (
           <span className="text-sm opacity-60">
-            {orders.length} record{orders.length === 1 ? '' : 's'}
+            {t('billing.ordersCard.lengthRecord', {
+              length: orders.length,
+            })}
+            {orders.length === 1 ? '' : 's'}
           </span>
         ) : null
       }
@@ -179,14 +192,14 @@ export function OrdersCard({
       ) : !orders.length ? (
         <EmptyState
           icon={Receipt}
-          title="No payments yet"
-          description="Plans you buy or renew show up here, with the transfer content you used."
+          title={t('billing.ordersCard.noPaymentsYet')}
+          description={t('billing.ordersCard.plansYouBuyOrRenewShow')}
         />
       ) : (
         <Table
           data={orders}
           columns={columns}
-          emptyMessage="No payments yet."
+          emptyMessage={t('billing.ordersCard.noPaymentsYet2')}
           initialState={{ sorting: [{ id: 'created', desc: true }] }}
         />
       )}

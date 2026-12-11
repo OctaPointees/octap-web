@@ -10,6 +10,7 @@ import { maskPhone } from '@octap/shared/utils';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { memberPath, membersPath } from '@/app/organization/utils';
 import { rankMemberHits } from '../domain/search';
+import { t } from '@octap/shared/i18n';
 
 export type MemberRow = MembersListResponse['items'][number];
 export type Member = MembersDetailResponse;
@@ -102,7 +103,9 @@ export function useMemberSearch(q: string) {
             ...hits,
             {
               id: 'all-members',
-              title: `All members matching "${query}"`,
+              title: t('members.useMembers.allMembersMatchingQuery', {
+                query: query,
+              }),
               type: 'Members',
               to: membersPath(slug, { q: query }),
             },
@@ -190,6 +193,6 @@ export function useUpdateMember(member: Member) {
       if (body.status !== undefined || body.externalMemberId !== undefined)
         void cache.invalidateQueries({ queryKey: memberKeys.stats(organizationId) });
     },
-    onError: (cause) => notify.error(cause, 'Could not save the member'),
+    onError: (cause) => notify.error(cause, t('members.useMembers.couldNotSaveTheMember')),
   });
 }

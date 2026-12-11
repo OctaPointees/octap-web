@@ -2,6 +2,7 @@ import { Modal } from '@octap/shared/components';
 import { DOCS } from '@/components/layout/docs';
 import { DocsLink } from '@/components/shared/DocsLink';
 import { VERIFY_COMMAND } from '../domain/audit';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The short how-to an Owner shows their auditor: the file needs no OctaP account to check, only
@@ -12,29 +13,27 @@ export function HowToCheck({ open, onClose }: { open: boolean; onClose: () => vo
     <Modal
       open={open}
       onOpenChange={(next) => !next && onClose()}
-      title="How your auditor checks a day"
-      description="They need no OctaP account, and they don't have to trust OctaP."
+      title={t('audit.howToCheck.howYourAuditorChecksADay')}
+      description={t('audit.howToCheck.theyNeedNoOctapAccountAnd')}
     >
       <ol className="flex list-decimal flex-col gap-3 pl-5 text-sm">
-        <li>Download the day from Sealed records and send them the file.</li>
+        <li>{t('audit.howToCheck.downloadTheDayFromSealedRecords')}</li>
         <li>
-          On any computer with Node.js, they run:
+          {t('audit.howToCheck.onAnyComputerWithNodeJs')}
           <pre className="mt-1 overflow-x-auto rounded-box bg-base-200 p-3 font-mono text-xs">
-            {VERIFY_COMMAND} octap-records-….json
+            {t('audit.howToCheck.verifyCommandOctapRecordsJson', {
+              VERIFY_COMMAND: VERIFY_COMMAND,
+            })}
           </pre>
         </li>
         <li>
-          The tool rebuilds the day from the records in the file and reads the seal from Sui itself.
-          It answers <strong>MATCH</strong> when the records are the ones sealed, or says which part
-          changed.
+          {t('audit.howToCheck.theToolRebuildsTheDayFrom')} <strong>MATCH</strong>{' '}
+          {t('audit.howToCheck.whenTheRecordsAreTheOnes')}
         </li>
       </ol>
-      <p className="mt-4 text-sm opacity-70">
-        Each day is chained to the one before, so a day can't be swapped for another without the
-        check showing it.
-      </p>
+      <p className="mt-4 text-sm opacity-70">{t('audit.howToCheck.eachDayIsChainedToThe')}</p>
       <div className="mt-2">
-        <DocsLink href={DOCS.verifySealedDay}>Auditor guide</DocsLink>
+        <DocsLink href={DOCS.verifySealedDay}>{t('audit.howToCheck.auditorGuide')}</DocsLink>
       </div>
     </Modal>
   );

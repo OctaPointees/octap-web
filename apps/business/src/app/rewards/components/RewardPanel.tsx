@@ -51,6 +51,7 @@ import { useSaveReward, type RewardReport } from '../hooks/useRewards';
 import { CampaignSelect } from '@/app/campaigns/components/CampaignParts';
 import { ApprovalNotice, RejectionNotice } from './RejectionNotice';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { t } from '@octap/shared/i18n';
 
 /** What the panel is for: a new reward (maybe from a copy), editing a draft, or viewing one. */
 export type RewardPanelMode =
@@ -84,7 +85,9 @@ function Section({
             )}
           >
             {locked ? <LockSimple size={13} /> : <PencilSimple size={13} />}
-            {locked ? 'Locked once activated' : 'Can change after activation'}
+            {locked
+              ? t('rewards.rewardPanel.lockedOnceActivated')
+              : t('rewards.rewardPanel.canChangeAfterActivation')}
           </span>
         )}
       </header>
@@ -111,7 +114,10 @@ function Input({
   return (
     <Field.Root className={cn('flex min-w-0 flex-col gap-1', className)} invalid={!!error}>
       <Field.Label className="text-sm font-medium">
-        {label} {optional && <span className="font-normal opacity-50">optional</span>}
+        {label}{' '}
+        {optional && (
+          <span className="font-normal opacity-50">{t('rewards.rewardPanel.optional')}</span>
+        )}
       </Field.Label>
       <Field.Control
         {...props}
@@ -238,20 +244,20 @@ export function RewardPanel({
   const kindLocked = (kind: typeof draft.kind) => !!reward?.discountType && !hasDiscountType(kind);
 
   const title = readOnly
-    ? 'Voucher details'
+    ? t('rewards.rewardPanel.voucherDetails')
     : mode.type === 'edit'
-      ? 'Edit draft'
+      ? t('rewards.rewardPanel.editDraft')
       : mode.type === 'create' && mode.from
-        ? 'Duplicate voucher'
-        : 'New voucher';
+        ? t('rewards.rewardPanel.duplicateVoucher')
+        : t('rewards.rewardPanel.newVoucher');
   const description =
     reward && isLocked(reward)
-      ? 'Its terms are locked and never change. To offer something different, duplicate it.'
+      ? t('rewards.rewardPanel.itsTermsAreLockedAndNever')
       : readOnly
-        ? 'You can view this voucher. Only its draft can be edited.'
+        ? t('rewards.rewardPanel.youCanViewThisVoucherOnly')
         : submits
-          ? 'Saved as a draft until you submit it for approval. Once the Owner approves it, the locked parts can never change. Leave out personal information.'
-          : 'Saved as a draft until it is activated. The locked parts can never change after it goes live. Leave out personal information.';
+          ? t('rewards.rewardPanel.savedAsADraftUntilYou')
+          : t('rewards.rewardPanel.savedAsADraftUntilIt');
 
   const useCase = draft.useCase ? USE_CASES[draft.useCase] : undefined;
   const checked = toRewardInput(draft, { metadata: reward?.metadata });
@@ -279,12 +285,12 @@ export function RewardPanel({
       footer={
         readOnly ? (
           <Button className="btn-ghost" onClick={close}>
-            Close
+            {t('rewards.rewardPanel.close')}
           </Button>
         ) : (
           <>
             <Button className="btn-ghost" onClick={close}>
-              Cancel
+              {t('rewards.rewardPanel.cancel')}
             </Button>
             <Button
               type="submit"
@@ -292,7 +298,9 @@ export function RewardPanel({
               className="btn-primary"
               loading={save.isPending}
             >
-              {mode.type === 'edit' ? 'Save draft' : 'Save as draft'}
+              {mode.type === 'edit'
+                ? t('rewards.rewardPanel.saveDraft')
+                : t('rewards.rewardPanel.saveAsDraft')}
             </Button>
           </>
         )
@@ -317,7 +325,7 @@ export function RewardPanel({
         <fieldset disabled={readOnly} className="contents">
           {/* Stays at the top while the form scrolls, so every change shows as members will see it. */}
           <div className="sticky top-0 z-10 -mx-6 bg-base-100 px-6 pt-1 pb-3">
-            <section aria-label="Summary" className="flex flex-col gap-2">
+            <section aria-label={t('rewards.rewardPanel.summary')} className="flex flex-col gap-2">
               <VoucherTicket
                 voucher={{
                   title: draft.title || 'Voucher title',
@@ -333,8 +341,10 @@ export function RewardPanel({
                 {useCase && ' · '}
                 {describeMemberLimit(draft)} ·{' '}
                 {draft.totalSupply.trim()
-                  ? `${fmtNumber(Number(draft.totalSupply))} in stock`
-                  : 'no stock limit'}
+                  ? t('rewards.rewardPanel.valueInStock', {
+                      value: fmtNumber(Number(draft.totalSupply)),
+                    })
+                  : t('rewards.rewardPanel.noStockLimit')}
               </p>
             </section>
           </div>
@@ -348,10 +358,10 @@ export function RewardPanel({
             </p>
           )}
 
-          <Section title="How will members get it?">
+          <Section title={t('rewards.rewardPanel.howWillMembersGetIt')}>
             <div
               role="radiogroup"
-              aria-label="How will members get it?"
+              aria-label={t('rewards.rewardPanel.howWillMembersGetIt')}
               className="grid gap-2 sm:grid-cols-3"
             >
               {USE_CASE_ORDER.map((option) => {
@@ -391,11 +401,11 @@ export function RewardPanel({
                 open={!owner}
               >
                 <summary className="collapse-title min-h-0 py-2 text-sm font-medium">
-                  For developers
+                  {t('rewards.rewardPanel.forDevelopers')}
                 </summary>
                 <div className="collapse-content flex flex-col gap-2 text-xs">
                   <p className="opacity-70">
-                    Your developer connects this to your app. Your server gives it to a member:
+                    {t('rewards.rewardPanel.yourDeveloperConnectsThisToYour')}
                   </p>
                   <CodeBlock language="ts" code={grantSnippet(reward?.id)} />
                 </div>
@@ -406,18 +416,17 @@ export function RewardPanel({
             )}
             {draft.useCase === 'giveaway' && mode.type === 'create' && !campaignId && (
               <p className="text-xs opacity-60">
-                A giveaway usually runs with a campaign: pick one to group it with the
-                campaign&apos;s other offers.
+                {t('rewards.rewardPanel.aGiveawayUsuallyRunsWithA')}
               </p>
             )}
           </Section>
 
           {useCase && (
             <>
-              <Section title="Offer" locked>
+              <Section title={t('rewards.rewardPanel.offer')} locked>
                 {mode.type === 'create' && !mode.from && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm opacity-60">Start from</span>
+                    <span className="text-sm opacity-60">{t('rewards.rewardPanel.startFrom')}</span>
                     {TEMPLATES.map((template) => (
                       <Button
                         key={template.id}
@@ -432,8 +441,14 @@ export function RewardPanel({
                   </div>
                 )}
 
-                <div role="radiogroup" aria-label="Voucher type" className="flex flex-col gap-2">
-                  <span className="text-sm font-medium">Voucher type</span>
+                <div
+                  role="radiogroup"
+                  aria-label={t('rewards.rewardPanel.voucherType')}
+                  className="flex flex-col gap-2"
+                >
+                  <span className="text-sm font-medium">
+                    {t('rewards.rewardPanel.voucherType')}
+                  </span>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     {KIND_ORDER.map((option) => {
                       const { label, icon: KindIcon } = KINDS[option];
@@ -446,9 +461,7 @@ export function RewardPanel({
                           aria-checked={selected}
                           disabled={locked}
                           title={
-                            locked
-                              ? 'Saved as a money-off voucher: duplicate it to make another kind'
-                              : undefined
+                            locked ? t('rewards.rewardPanel.savedAsAMoneyOffVoucher') : undefined
                           }
                           onClick={() => set('kind', option)}
                           className={cn(
@@ -472,7 +485,11 @@ export function RewardPanel({
                 <div className="grid gap-4 sm:grid-cols-2">
                   {showValue && (
                     <Input
-                      label={draft.kind === 'PERCENT_OFF' ? 'Percent off' : 'Amount off (VND)'}
+                      label={
+                        draft.kind === 'PERCENT_OFF'
+                          ? t('rewards.rewardPanel.percentOff')
+                          : t('rewards.rewardPanel.amountOffVnd')
+                      }
                       inputMode="decimal"
                       hint={draft.kind === 'AMOUNT_OFF' ? vndEcho(draft.value) : undefined}
                       {...input('value')}
@@ -480,7 +497,7 @@ export function RewardPanel({
                   )}
                   {showMaxDiscount && (
                     <Input
-                      label="Up to (VND)"
+                      label={t('rewards.rewardPanel.upToVnd')}
                       optional
                       inputMode="numeric"
                       hint={vndEcho(draft.maxDiscountVnd)}
@@ -489,24 +506,36 @@ export function RewardPanel({
                   )}
                   {draft.kind === 'BUY_X_GET_Y' && (
                     <>
-                      <Input label="Buy" inputMode="numeric" {...input('buyQuantity')} />
-                      <Input label="Get free" inputMode="numeric" {...input('getQuantity')} />
+                      <Input
+                        label={t('rewards.rewardPanel.buy')}
+                        inputMode="numeric"
+                        {...input('buyQuantity')}
+                      />
+                      <Input
+                        label={t('rewards.rewardPanel.getFree')}
+                        inputMode="numeric"
+                        {...input('getQuantity')}
+                      />
                     </>
                   )}
                   {showItem && (
                     <Input
-                      label={draft.kind === 'FIXED_PRICE' ? 'What it is for' : 'Item'}
+                      label={
+                        draft.kind === 'FIXED_PRICE'
+                          ? t('rewards.rewardPanel.whatItIsFor')
+                          : t('rewards.rewardPanel.item')
+                      }
                       placeholder={
                         draft.kind === 'FIXED_PRICE'
-                          ? 'e.g. Breakfast combo'
-                          : 'e.g. Any drink, size M'
+                          ? t('rewards.rewardPanel.eGBreakfastCombo')
+                          : t('rewards.rewardPanel.eGAnyDrinkSizeM')
                       }
                       {...input('item')}
                     />
                   )}
                   {draft.kind === 'FIXED_PRICE' && (
                     <Input
-                      label="Special price (VND)"
+                      label={t('rewards.rewardPanel.specialPriceVnd')}
                       inputMode="numeric"
                       hint={vndEcho(draft.priceVnd)}
                       {...input('priceVnd')}
@@ -514,32 +543,34 @@ export function RewardPanel({
                   )}
                   {draft.kind === 'CUSTOM' && (
                     <Input
-                      label="What the member gets"
+                      label={t('rewards.rewardPanel.whatTheMemberGets')}
                       className="sm:col-span-2"
-                      placeholder="e.g. A private tasting for two"
+                      placeholder={t('rewards.rewardPanel.eGAPrivateTastingFor')}
                       {...input('benefit')}
                     />
                   )}
                   <Input
-                    label="Minimum order (VND)"
+                    label={t('rewards.rewardPanel.minimumOrderVnd')}
                     optional
                     inputMode="numeric"
                     hint={vndEcho(draft.minOrderVnd)}
                     {...input('minOrderVnd')}
                   />
                   <Input
-                    label="Applies to"
+                    label={t('rewards.rewardPanel.appliesTo')}
                     optional
-                    placeholder="e.g. Drinks only"
-                    hint="Shown to members as written. Your checkout applies it."
+                    placeholder={t('rewards.rewardPanel.eGDrinksOnly')}
+                    hint={t('rewards.rewardPanel.shownToMembersAsWrittenYour')}
                     {...input('appliesTo')}
                   />
                 </div>
 
                 <Input
-                  label="Title"
-                  placeholder="e.g. Free signature drink"
-                  hint={titleTouched ? undefined : 'Filled in from the offer until you change it.'}
+                  label={t('rewards.rewardPanel.title')}
+                  placeholder={t('rewards.rewardPanel.eGFreeSignatureDrink')}
+                  hint={
+                    titleTouched ? undefined : t('rewards.rewardPanel.filledInFromTheOfferUntil')
+                  }
                   {...input('title')}
                   onChange={(event) => {
                     setTitleTouched(true);
@@ -548,21 +579,26 @@ export function RewardPanel({
                 />
                 <Field.Root className="flex flex-col gap-1" invalid={!!errors.description}>
                   <Field.Label className="text-sm font-medium">
-                    Description <span className="font-normal opacity-50">optional</span>
+                    {t('rewards.rewardPanel.description')}{' '}
+                    <span className="font-normal opacity-50">
+                      {t('rewards.rewardPanel.optional')}
+                    </span>
                   </Field.Label>
                   <Field.Control
                     render={<textarea rows={3} />}
                     className={cn('textarea w-full', errors.description && 'textarea-error')}
-                    placeholder="Conditions, or how to use it"
+                    placeholder={t('rewards.rewardPanel.conditionsOrHowToUseIt')}
                     value={draft.description}
                     onChange={(event) => set('description', event.target.value)}
                   />
                   {errors.description && <p className="text-xs text-error">{errors.description}</p>}
                 </Field.Root>
                 <Input
-                  label="Code"
+                  label={t('rewards.rewardPanel.code')}
                   className="sm:max-w-sm"
-                  hint={`Unique in your catalog and printed on every member's serial, e.g. ${draft.code || 'CODE'}-3F9A…`}
+                  hint={t('rewards.rewardPanel.uniqueInYourCatalogAndPrinted', {
+                    value: draft.code || 'CODE',
+                  })}
                   {...input('code')}
                   onChange={(event) => {
                     setCodeTouched(true);
@@ -571,10 +607,17 @@ export function RewardPanel({
                 />
               </Section>
 
-              <Section title={useCase.free ? 'Dates' : 'Price and dates'} locked>
+              <Section
+                title={
+                  useCase.free
+                    ? t('rewards.rewardPanel.dates')
+                    : t('rewards.rewardPanel.priceAndDates')
+                }
+                locked
+              >
                 {!useCase.free && (
                   <Input
-                    label="Points to exchange"
+                    label={t('rewards.rewardPanel.pointsToExchange')}
                     inputMode="numeric"
                     placeholder="e.g. 4000"
                     hint={pointsHint(draft, organization.program)}
@@ -598,17 +641,17 @@ export function RewardPanel({
                 </div>
                 <div className="flex flex-col gap-2">
                   <span className="text-sm font-medium">
-                    Each member&apos;s voucher can be used
+                    {t('rewards.rewardPanel.eachMembersVoucherCanBeUsed')}
                   </span>
                   <div
                     role="radiogroup"
-                    aria-label="Each member's voucher can be used"
+                    aria-label={t('rewards.rewardPanel.eachMembersVoucherCanBeUsed')}
                     className="join"
                   >
                     {(
                       [
-                        ['closes', 'Until the closing date'],
-                        ['days', 'For a number of days after they get it'],
+                        ['closes', t('rewards.rewardPanel.untilTheClosingDate')],
+                        ['days', t('rewards.rewardPanel.forANumberOfDaysAfter')],
                       ] as const
                     ).map(([value, label]) => (
                       <Button
@@ -627,7 +670,7 @@ export function RewardPanel({
                   </div>
                   {draft.expiry === 'days' ? (
                     <Input
-                      label="Days after they get it"
+                      label={t('rewards.rewardPanel.daysAfterTheyGetIt')}
                       inputMode="numeric"
                       hint={`1 to ${fmtNumber(MAX_VALID_FOR_DAYS)}.`}
                       className="sm:max-w-xs"
@@ -635,15 +678,14 @@ export function RewardPanel({
                     />
                   ) : (
                     <p className="text-xs opacity-60">
-                      Every voucher expires at the end of the closing day, or never if there is
-                      none.
+                      {t('rewards.rewardPanel.everyVoucherExpiresAtTheEnd')}
                     </p>
                   )}
                 </div>
               </Section>
 
               {reward?.refundPolicy && isLocked(reward) && (
-                <Section title="Refund terms" locked>
+                <Section title={t('rewards.rewardPanel.refundTerms')} locked>
                   <dl className="flex flex-col gap-1 text-sm">
                     {describeRefundRules(reward.refundPolicy).map((row) => (
                       <div key={row.label} className="grid grid-cols-[8rem_minmax(0,1fr)] gap-3">
@@ -654,34 +696,36 @@ export function RewardPanel({
                   </dl>
                   <p className="text-xs opacity-60">
                     {reward.refundPolicy.version === 0
-                      ? 'From the default refund policy.'
-                      : `From refund policy version ${reward.refundPolicy.version}.`}
+                      ? t('rewards.rewardPanel.fromTheDefaultRefundPolicy')
+                      : t('rewards.rewardPanel.fromRefundPolicyVersionVersion', {
+                          version: reward.refundPolicy.version,
+                        })}
                   </p>
                 </Section>
               )}
 
-              <Section title="Stock and limits" locked={false}>
+              <Section title={t('rewards.rewardPanel.stockAndLimits')} locked={false}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input
-                    label="Stock (total)"
+                    label={t('rewards.rewardPanel.stockTotal')}
                     optional={draft.useCase !== 'giveaway'}
                     inputMode="numeric"
-                    placeholder="No limit"
+                    placeholder={t('rewards.rewardPanel.noLimit')}
                     {...input('totalSupply')}
                   />
                   <Input
-                    label="Per member"
+                    label={t('rewards.rewardPanel.perMember')}
                     optional
                     inputMode="numeric"
-                    placeholder="No limit"
-                    hint="Used vouchers count, cancelled ones don't."
+                    placeholder={t('rewards.rewardPanel.noLimit')}
+                    hint={t('rewards.rewardPanel.usedVouchersCountCancelledOnesDont')}
                     {...input('perMemberLimit')}
                   />
                 </div>
                 {useCase.free && !draft.totalSupply.trim() && (
                   <p className="flex items-start gap-2 text-sm text-warning-content">
                     <WarningCircle size={18} className="mt-0.5 shrink-0 text-warning" />
-                    No stock limit on a free voucher: its cost has no cap.
+                    {t('rewards.rewardPanel.noStockLimitOnAFree')}
                   </p>
                 )}
               </Section>
@@ -695,9 +739,9 @@ export function RewardPanel({
       <ConfirmDialog
         open={!!pendingTemplate}
         onOpenChange={(open) => !open && setPendingTemplate(null)}
-        title="Replace what you've entered?"
-        description="The template fills the offer from scratch. Points stay as they are."
-        confirmLabel="Use template"
+        title={t('rewards.rewardPanel.replaceWhatYouveEntered')}
+        description={t('rewards.rewardPanel.theTemplateFillsTheOfferFrom')}
+        confirmLabel={t('rewards.rewardPanel.useTemplate')}
         onConfirm={() => pendingTemplate && applyTemplate(pendingTemplate)}
       />
     </SidePanel>
@@ -745,9 +789,15 @@ function pointsHint(
   });
   const parts = [
     worthVnd !== null && `${fmtNumber(points)} points = ${fmtVnd(worthVnd)} off`,
-    spendVnd !== null && `a member spends ≈ ${fmtVnd(spendVnd)} to earn them`,
+    spendVnd !== null &&
+      t('rewards.rewardPanel.aMemberSpendsSpendvndToEarn', {
+        spendVnd: fmtVnd(spendVnd),
+      }),
     returnRate !== null &&
-      `the offer returns ${draft.kind === 'AMOUNT_OFF' ? '≈' : 'up to ≈'} ${fmtPercent(returnRate)} of that`,
+      t('rewards.rewardPanel.theOfferReturnsValueReturnrateOf', {
+        value: draft.kind === 'AMOUNT_OFF' ? '≈' : 'up to ≈',
+        returnRate: fmtPercent(returnRate),
+      }),
   ].filter(Boolean);
   return parts.length ? parts.join(' · ') : undefined;
 }
@@ -758,17 +808,26 @@ type VoucherPlan = NonNullable<ReturnType<typeof useVoucherPlan>['data']>;
 function PlanBox({ plan }: { plan: VoucherPlan }) {
   const { audience, history, cost } = plan;
   const rows = [
-    `${fmtNumber(audience.canAffordPointsCost)} of ${fmtNumber(audience.members)} members have enough points now`,
+    t('rewards.rewardPanel.canaffordpointscostOfMembersMembersHaveE', {
+      canAffordPointsCost: fmtNumber(audience.canAffordPointsCost),
+      members: fmtNumber(audience.members),
+    }),
     history.redeemRate !== null &&
-      `Past vouchers: ${fmtPercent(history.redeemRate, 0)} of those taken were used (last ${history.days} days)`,
-    cost.maxCost !== null && `The most it can cost: ${fmtVnd(Number(cost.maxCost))}`,
+      t('rewards.rewardPanel.pastVouchersRedeemrateOfThoseTaken', {
+        redeemRate: fmtPercent(history.redeemRate, 0),
+        days: history.days,
+      }),
+    cost.maxCost !== null &&
+      t('rewards.rewardPanel.theMostItCanCostValue', {
+        value: fmtVnd(Number(cost.maxCost)),
+      }),
   ].filter(Boolean) as string[];
   return (
     <section
-      aria-label="Before you activate"
+      aria-label={t('rewards.rewardPanel.beforeYouActivate')}
       className="mt-2 flex flex-col gap-2 rounded-box bg-base-200 p-4 text-sm"
     >
-      <h3 className="font-semibold">Before you activate</h3>
+      <h3 className="font-semibold">{t('rewards.rewardPanel.beforeYouActivate')}</h3>
       <ul className="flex flex-col gap-1">
         {rows.map((row) => (
           <li key={row}>{row}</li>

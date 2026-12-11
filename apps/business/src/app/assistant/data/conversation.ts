@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 /**
  * The dashboard assistant's chats, kept in the browser (OCT-309). Core stores no conversation: every
  * message sends the history with it (`POST .../assistant/messages`, OCT-308), so resuming a chat
@@ -241,7 +242,7 @@ export function clearAllChats(storage: ChatStorage | null): void {
 /** A title from a question or from what someone typed: one line, short enough to keep. */
 export function titleFrom(text: string): string {
   const line = text.trim().replace(/\s+/g, ' ');
-  if (line.length <= MAX_TITLE_CHARS) return line || 'New chat';
+  if (line.length <= MAX_TITLE_CHARS) return line || t('assistant.conversation.newChat');
   return `${line.slice(0, MAX_TITLE_CHARS - 3).trimEnd()}...`;
 }
 
@@ -274,20 +275,39 @@ export function withoutOpenAnswer(turns: AssistantTurn[]): AssistantTurn[] {
  * end so the request stays within Core's limits.
  */
 const OUTCOMES: Record<ConfirmationState, string> = {
-  pending: 'The user has not confirmed this change yet',
-  done: 'The user confirmed this change and it was made',
-  cancelled: 'The user cancelled this change; it was not made',
-  expired: 'This change expired before the user confirmed it; it was not made',
-  failed: 'This change could not be made',
-  unknown:
-    'It is not known whether this change was made (a Confirm got no clear answer); check whether it exists before preparing it again',
+  get pending() {
+    return t('assistant.conversation.theUserHasNotConfirmedThis');
+  },
+  get done() {
+    return t('assistant.conversation.theUserConfirmedThisChangeAnd');
+  },
+  get cancelled() {
+    return t('assistant.conversation.theUserCancelledThisChangeIt');
+  },
+  get expired() {
+    return t('assistant.conversation.thisChangeExpiredBeforeTheUser');
+  },
+  get failed() {
+    return t('assistant.conversation.thisChangeCouldNotBeMade');
+  },
+  get unknown() {
+    return t('assistant.conversation.itIsNotKnownWhetherThis');
+  },
 };
 
 const CHAIN_NOTES: Record<ChainState, string> = {
-  publishing: 'still publishing; members can claim it only once it is live',
-  live: 'published, the voucher is live',
-  failed: 'publishing failed, so the voucher is not live and members cannot claim it',
-  waiting_approval: 'not published; it waits for an Owner to approve it',
+  get publishing() {
+    return t('assistant.conversation.stillPublishingMembersCanClaimIt');
+  },
+  get live() {
+    return t('assistant.conversation.publishedTheVoucherIsLive');
+  },
+  get failed() {
+    return t('assistant.conversation.publishingFailedSoTheVoucherIs');
+  },
+  get waiting_approval() {
+    return t('assistant.conversation.notPublishedItWaitsForAn');
+  },
 };
 
 function withOutcomes(

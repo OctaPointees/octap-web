@@ -1,4 +1,5 @@
 import type { ConsoleAnalyticsSummaryResponse } from '@octap/internal-sdk';
+import { t } from '@octap/shared/i18n';
 
 /**
  * Program insights (OCT-351): the period the figures cover, the figures derived from Core's
@@ -45,11 +46,16 @@ export function customPeriod(
 ): { period: Period; error: null } | { period: null; error: string } {
   const from = Date.parse(`${first}T00:00:00Z`);
   const to = Date.parse(`${last}T00:00:00Z`) + DAY_MS;
-  if (Number.isNaN(from) || Number.isNaN(to)) return { period: null, error: 'Pick both dates.' };
-  if (to <= from)
-    return { period: null, error: 'The start date must be on or before the end date.' };
+  if (Number.isNaN(from) || Number.isNaN(to))
+    return { period: null, error: t('insights.insights.pickBothDates') };
+  if (to <= from) return { period: null, error: t('insights.insights.theStartDateMustBeOn') };
   if (to - from > MAX_DAYS * DAY_MS)
-    return { period: null, error: `Pick at most ${MAX_DAYS} days.` };
+    return {
+      period: null,
+      error: t('insights.insights.pickAtMostMaxDaysDays', {
+        MAX_DAYS: MAX_DAYS,
+      }),
+    };
   return {
     period: { from: new Date(from).toISOString(), to: new Date(to).toISOString() },
     error: null,
@@ -117,25 +123,33 @@ export function whatToWatch({ circulation, engagement, vouchers }: ProgramSummar
   if (reversed !== null && reversed >= WATCH.reversalPercent)
     watch.push({
       tone: 'warning',
-      text: `Reversals are ${reversed}% of points earned. Check how points are being issued.`,
+      text: t('insights.insights.reversalsAreReversedOfPointsEarned', {
+        reversed: reversed,
+      }),
     });
   const expired = share(vouchers.expiredUnused, vouchers.claimed);
   if (expired !== null && expired >= WATCH.expiredPercent)
     watch.push({
       tone: 'warning',
-      text: `${expired}% of claimed vouchers expired unused. Longer validity or reminders may help.`,
+      text: t('insights.insights.expiredOfClaimedVouchersExpiredUnused', {
+        expired: expired,
+      }),
     });
   const redeemed = share(circulation.redeemed, circulation.earned);
   if (redeemed !== null && redeemed < WATCH.redeemedPercent)
     watch.push({
       tone: 'info',
-      text: `Only ${redeemed}% of points earned were redeemed. Points are piling up rather than being used.`,
+      text: t('insights.insights.onlyRedeemedOfPointsEarnedWere', {
+        redeemed: redeemed,
+      }),
     });
   const active = share(engagement.activeMembers, engagement.enrolledMembers);
   if (active !== null && active < WATCH.activePercent)
     watch.push({
       tone: 'info',
-      text: `Only ${active}% of enrolled members were active. Sign-ups aren't turning into use.`,
+      text: t('insights.insights.onlyActiveOfEnrolledMembersWere', {
+        active: active,
+      }),
     });
   return watch;
 }

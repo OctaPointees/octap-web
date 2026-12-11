@@ -21,10 +21,18 @@ export type { LicenseDto, LicenseOrderDto, LicensePlanDto, LicenseUsage };
 export type LicenseStateOrNone = LicenseState | 'NONE';
 
 export const STATE_LABELS: Record<LicenseStateOrNone, string> = {
-  ACTIVE: 'Active',
-  GRACE: 'Grace period',
-  EXPIRED: 'Expired',
-  NONE: 'No license',
+  get ACTIVE() {
+    return t('billing.license.active');
+  },
+  get GRACE() {
+    return t('billing.license.gracePeriod');
+  },
+  get EXPIRED() {
+    return t('billing.license.expired');
+  },
+  get NONE() {
+    return t('billing.license.noLicense');
+  },
 };
 
 export const STATE_TONES: Record<LicenseStateOrNone, string> = {
@@ -35,20 +43,35 @@ export const STATE_TONES: Record<LicenseStateOrNone, string> = {
 };
 
 export const TIER_LABELS: Record<LicenseTier, string> = {
-  TRIAL: 'Trial',
-  STARTER: 'Starter',
-  GROWTH: 'Growth',
-  ENTERPRISE: 'Enterprise',
+  get TRIAL() {
+    return t('billing.license.trial');
+  },
+  get STARTER() {
+    return t('billing.license.starter');
+  },
+  get GROWTH() {
+    return t('billing.license.growth');
+  },
+  get ENTERPRISE() {
+    return t('billing.license.enterprise');
+  },
 };
 
 /** Core's tier order: a higher tier than the license in force is an upgrade. */
 const TIER_RANK: Record<LicenseTier, number> = { TRIAL: 0, STARTER: 1, GROWTH: 2, ENTERPRISE: 3 };
 
 export const SOURCE_LABELS: Record<LicenseDto['source'], string> = {
-  TRIAL: 'Free trial',
-  MIGRATION: 'Granted at launch',
+  get TRIAL() {
+    return t('billing.license.freeTrial');
+  },
+  get MIGRATION() {
+    return t('billing.license.grantedAtLaunch');
+  },
+
   PURCHASE: 'Bought',
-  ADMIN: 'Granted by OctaP',
+  get ADMIN() {
+    return t('billing.license.grantedByOctap');
+  },
 };
 
 /* ------------------------------------------------------------------------ Usage */
@@ -59,10 +82,18 @@ export type LimitKey = keyof LicenseLimits;
 export const LIMIT_KEYS: LimitKey[] = ['transactionsMonthly', 'members', 'apiKeys', 'teamMembers'];
 
 export const LIMIT_LABELS: Record<LimitKey, string> = {
-  transactionsMonthly: 'Transactions',
-  members: 'Members',
-  apiKeys: 'API keys',
-  teamMembers: 'Team members',
+  get transactionsMonthly() {
+    return t('billing.license.transactions');
+  },
+  get members() {
+    return t('billing.license.members');
+  },
+  get apiKeys() {
+    return t('billing.license.apiKeys');
+  },
+  get teamMembers() {
+    return t('billing.license.teamMembers');
+  },
 };
 
 /** Transactions stop at 110% of the limit; members, API keys and the team at exactly 100%. */
@@ -125,6 +156,7 @@ export const FEATURES: LicenseFeature[] = [
 ];
 
 import { FEATURE_LABELS as FEATURE_LABELS_LOCAL } from '@octap/shared/license';
+import { t } from '@octap/shared/i18n';
 
 export { FEATURE_LABELS } from '@octap/shared/license';
 
@@ -229,17 +261,30 @@ export function featuresLost(
 /** What changes for a feature the new plan lacks, said before the Owner pays. */
 export function featureLostMessage(planName: string, feature: LicenseFeature): string {
   if (feature === 'membership.levels')
-    return `${planName} doesn't include Membership levels. When it starts, customers keep their levels, but earns get no extra points and the level settings are locked.`;
-  return `${planName} doesn't include ${FEATURE_LABELS_LOCAL[feature]}: what exists keeps working, new ones are refused.`;
+    return t('billing.license.plannameDoesntIncludeMembershipLevelsWhe', {
+      planName: planName,
+    });
+  return t('billing.license.plannameDoesntIncludeFeatureWhatExists', {
+    planName: planName,
+    feature: FEATURE_LABELS_LOCAL[feature],
+  });
 }
 
 /* ------------------------------------------------------------------ Orders */
 
 export const ORDER_STATE_LABELS: Record<LicenseOrderState, string> = {
-  PENDING: 'Waiting for payment',
-  PAID: 'Paid',
-  CANCELED: 'Canceled',
-  EXPIRED: 'Expired',
+  get PENDING() {
+    return t('billing.license.waitingForPayment');
+  },
+  get PAID() {
+    return t('billing.license.paid');
+  },
+  get CANCELED() {
+    return t('billing.license.canceled');
+  },
+  get EXPIRED() {
+    return t('billing.license.expired');
+  },
 };
 
 export const ORDER_STATE_TONES: Record<LicenseOrderState, string> = {
@@ -271,27 +316,66 @@ export function countdown(expiresAt: string, now: number): string {
 
 /** VietQR bank codes SePay uses, as people know the banks. Unknown codes show as they are. */
 const BANK_NAMES: Record<string, string> = {
-  VCB: 'Vietcombank',
-  Vietcombank: 'Vietcombank',
-  MB: 'MB Bank',
-  MBBank: 'MB Bank',
-  TCB: 'Techcombank',
-  Techcombank: 'Techcombank',
+  get VCB() {
+    return t('billing.license.vietcombank');
+  },
+  get Vietcombank() {
+    return t('billing.license.vietcombank');
+  },
+  get MB() {
+    return t('billing.license.mbBank');
+  },
+  get MBBank() {
+    return t('billing.license.mbBank');
+  },
+  get TCB() {
+    return t('billing.license.techcombank');
+  },
+  get Techcombank() {
+    return t('billing.license.techcombank');
+  },
+
   ACB: 'ACB',
   BIDV: 'BIDV',
-  ICB: 'VietinBank',
-  VietinBank: 'VietinBank',
-  VPB: 'VPBank',
-  VPBank: 'VPBank',
-  TPB: 'TPBank',
-  TPBank: 'TPBank',
-  STB: 'Sacombank',
-  Sacombank: 'Sacombank',
-  VBA: 'Agribank',
-  Agribank: 'Agribank',
+  get ICB() {
+    return t('billing.license.vietinbank');
+  },
+  get VietinBank() {
+    return t('billing.license.vietinbank');
+  },
+  get VPB() {
+    return t('billing.license.vpbank');
+  },
+  get VPBank() {
+    return t('billing.license.vpbank');
+  },
+  get TPB() {
+    return t('billing.license.tpbank');
+  },
+  get TPBank() {
+    return t('billing.license.tpbank');
+  },
+  get STB() {
+    return t('billing.license.sacombank');
+  },
+  get Sacombank() {
+    return t('billing.license.sacombank');
+  },
+  get VBA() {
+    return t('billing.license.agribank');
+  },
+  get Agribank() {
+    return t('billing.license.agribank');
+  },
+
   OCB: 'OCB',
-  HDB: 'HDBank',
-  HDBank: 'HDBank',
+  get HDB() {
+    return t('billing.license.hdbank');
+  },
+  get HDBank() {
+    return t('billing.license.hdbank');
+  },
+
   SHB: 'SHB',
   VIB: 'VIB',
   MSB: 'MSB',
@@ -333,7 +417,9 @@ export function bannerFor(
     return {
       id: `${license.id}:expired`,
       tone: 'error',
-      title: `Your ${name} license has expired. New earns and paid voucher claims are refused; members keep their points and vouchers.`,
+      title: t('billing.license.yourNameLicenseHasExpiredNew', {
+        name: name,
+      }),
       dismissible: false,
       action: 'renew',
     };
@@ -341,7 +427,11 @@ export function bannerFor(
     return {
       id: `${license.id}:grace`,
       tone: 'warning',
-      title: `Your ${name} license ended on ${formatDate(license.endsAt)}. New transactions stop on ${formatDate(license.graceEndsAt)} unless it's renewed.`,
+      title: t('billing.license.yourNameLicenseEndedOnEndsat', {
+        name: name,
+        endsAt: formatDate(license.endsAt),
+        graceEndsAt: formatDate(license.graceEndsAt),
+      }),
       dismissible: true,
       action: 'renew',
     };
@@ -351,7 +441,9 @@ export function bannerFor(
     return {
       id: `${license.id}:${period}:tx100`,
       tone: 'error',
-      title: `This month's transactions are over your plan's limit (${transactions.percent}%). New ones stop at 110%.`,
+      title: t('billing.license.thisMonthsTransactionsAreOverYour', {
+        percent: transactions.percent,
+      }),
       dismissible: true,
       action: 'usage',
     };
@@ -363,8 +455,14 @@ export function bannerFor(
       tone: stage === 30 ? 'info' : 'warning',
       title:
         days <= 0
-          ? `Your ${name} license ends today.`
-          : `Your ${name} license ends in ${days} day${days === 1 ? '' : 's'}, on ${formatDate(license.endsAt)}.`,
+          ? t('billing.license.yourNameLicenseEndsToday', {
+              name: name,
+            })
+          : t('billing.license.licenseEndsIn', {
+              name,
+              count: days,
+              endsAt: formatDate(license.endsAt),
+            }),
       dismissible: true,
       action: 'renew',
     };
@@ -377,8 +475,15 @@ export function bannerFor(
     id: `${license.id}:${period}:${high.key}:${full ? 100 : 80}`,
     tone: full ? 'error' : 'warning',
     title: full
-      ? `${high.label} have reached your plan's limit. New ones are refused.`
-      : `You've used ${high.percent}% of your plan's ${high.label.toLowerCase()}${high.key === 'transactionsMonthly' ? ' this month' : ''}.`,
+      ? t('billing.license.labelHaveReachedYourPlansLimit', {
+          label: high.label,
+        })
+      : t(
+          high.key === 'transactionsMonthly'
+            ? 'billing.license.usedPercentThisMonth'
+            : 'billing.license.usedPercent',
+          { percent: high.percent, label: high.label.toLowerCase() },
+        ),
     dismissible: true,
     action: 'usage',
   };

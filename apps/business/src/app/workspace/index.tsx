@@ -53,29 +53,148 @@ import { WorkspaceStatusBar } from './WorkspaceStatusBar';
 import { useSearchWithTrace } from '@/app/trace/hooks/useSearchWithTrace';
 import { EvidenceHost } from '@/app/evidence/EvidenceHost';
 import { TraceHost } from '@/app/trace/TraceHost';
+import { t } from '@octap/shared/i18n';
 
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
 const PAGES: Record<OrganizationPage | '', { label: string; icon: Icon; animation?: Animation }> = {
-  '': { label: 'Dashboard', icon: Layout, animation: layoutAnimation },
-  chat: { label: 'Assistant', icon: ChatCircleDots, animation: messageAnimation },
-  insights: { label: 'Insights', icon: ChartLineUp, animation: trendingUpAnimation },
-  vouchers: { label: 'Vouchers', icon: Ticket, animation: tagAnimation },
-  campaigns: { label: 'Campaigns', icon: Megaphone, animation: flagAnimation },
-  members: { label: 'Members', icon: UsersThree, animation: usersAnimation },
-  membership: { label: 'Membership levels', icon: Medal, animation: awardAnimation },
-  transactions: { label: 'Transactions', icon: ArrowsLeftRight, animation: repeatAnimation },
-  'api-keys': { label: 'API keys', icon: Key, animation: keyAnimation },
-  webhooks: { label: 'Webhooks', icon: ShareNetwork, animation: shareAnimation },
-  'request-log': { label: 'Request log', icon: Activity, animation: activityAnimation },
-  team: { label: 'Team', icon: UsersFour, animation: userCheckAnimation },
-  audit: { label: 'Audit', icon: ShieldCheck, animation: lockAnimation },
-  settings: { label: 'Settings', icon: Gear, animation: settingsAnimation },
-  billing: { label: 'Plan & Billing', icon: CreditCard, animation: creditCardAnimation },
+  '': {
+    get label() {
+      return t('workspace.workspace.dashboard');
+    },
+
+    icon: Layout,
+    animation: layoutAnimation,
+  },
+  chat: {
+    get label() {
+      return t('workspace.workspace.assistant');
+    },
+
+    icon: ChatCircleDots,
+    animation: messageAnimation,
+  },
+  insights: {
+    get label() {
+      return t('workspace.workspace.insights');
+    },
+
+    icon: ChartLineUp,
+    animation: trendingUpAnimation,
+  },
+  vouchers: {
+    get label() {
+      return t('workspace.workspace.vouchers');
+    },
+
+    icon: Ticket,
+    animation: tagAnimation,
+  },
+  campaigns: {
+    get label() {
+      return t('workspace.workspace.campaigns');
+    },
+
+    icon: Megaphone,
+    animation: flagAnimation,
+  },
+  members: {
+    get label() {
+      return t('workspace.workspace.members');
+    },
+
+    icon: UsersThree,
+    animation: usersAnimation,
+  },
+  membership: {
+    get label() {
+      return t('workspace.workspace.membershipLevels');
+    },
+
+    icon: Medal,
+    animation: awardAnimation,
+  },
+  transactions: {
+    get label() {
+      return t('workspace.workspace.transactions');
+    },
+
+    icon: ArrowsLeftRight,
+    animation: repeatAnimation,
+  },
+  'api-keys': {
+    get label() {
+      return t('workspace.workspace.apiKeys');
+    },
+
+    icon: Key,
+    animation: keyAnimation,
+  },
+  webhooks: {
+    get label() {
+      return t('workspace.workspace.webhooks');
+    },
+
+    icon: ShareNetwork,
+    animation: shareAnimation,
+  },
+  'request-log': {
+    get label() {
+      return t('workspace.workspace.requestLog');
+    },
+
+    icon: Activity,
+    animation: activityAnimation,
+  },
+  team: {
+    get label() {
+      return t('workspace.workspace.team');
+    },
+
+    icon: UsersFour,
+    animation: userCheckAnimation,
+  },
+  audit: {
+    get label() {
+      return t('workspace.workspace.audit');
+    },
+
+    icon: ShieldCheck,
+    animation: lockAnimation,
+  },
+  settings: {
+    get label() {
+      return t('workspace.workspace.settings');
+    },
+
+    icon: Gear,
+    animation: settingsAnimation,
+  },
+  billing: {
+    get label() {
+      return t('workspace.workspace.planBilling');
+    },
+
+    icon: CreditCard,
+    animation: creditCardAnimation,
+  },
   // In Build, and in the account menu: the connections are the user's own.
   // No animation of its own: Webhooks' share icon beside it would read as the same page.
-  'mcp-apps': { label: 'MCP apps', icon: PlugsConnected },
+  'mcp-apps': {
+    get label() {
+      return t('workspace.workspace.mcpApps');
+    },
+
+    icon: PlugsConnected,
+  },
   // Reached from the export menus: large files prepared in the background (OCT-403).
-  exports: { label: 'Exports', icon: FileCsv, animation: layoutAnimation },
+  exports: {
+    get label() {
+      return t('workspace.workspace.exports');
+    },
+
+    icon: FileCsv,
+    animation: layoutAnimation,
+  },
 };
 
 /**
@@ -110,7 +229,7 @@ export default function WorkspaceLayout() {
         subtitle={membership.name}
         nav={nav}
         useSearch={useSearchWithTrace}
-        searchPlaceholder="Search pages and members, or trace a key…"
+        searchPlaceholder={t('workspace.workspace.searchPagesAndMembersOrTrace')}
         immersive={!!chat}
         crumb={chat && <ChatCrumb chatId={chat.params.chatId ?? null} />}
         statusBar={<WorkspaceStatusBar />}

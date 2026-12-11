@@ -4,6 +4,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
 import { cn } from '@/utils/cn';
 import type { AttentionItem } from '../domain/insights';
+import { t } from '@octap/shared/i18n';
 
 const TONES: Record<AttentionItem['tone'], { icon: Icon; className: string }> = {
   error: { icon: WarningCircle, className: 'bg-error/10 text-error' },
@@ -50,11 +51,11 @@ export function AttentionCard({ items }: { items: AttentionItem[] }) {
   if (!items.length) return null;
   return (
     <section
-      aria-label="Needs attention"
+      aria-label={t('dashboard.attentionCard.needsAttention')}
       className="overflow-hidden rounded-box border border-base-300 bg-base-100"
     >
       <header className="flex items-center gap-2 border-b border-base-300 px-5 py-3">
-        <h2 className="font-semibold">Needs attention</h2>
+        <h2 className="font-semibold">{t('dashboard.attentionCard.needsAttention')}</h2>
         <span className="badge badge-ghost badge-sm">{items.length}</span>
       </header>
       <ul className="divide-y divide-base-300">

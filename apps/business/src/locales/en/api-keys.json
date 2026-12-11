@@ -1,0 +1,92 @@
+{
+  "renameKeyDialog": {
+    "cancel": "Cancel",
+    "saveName": "Save name",
+    "keyName": "Key name",
+    "renameApiKey": "Rename API key",
+    "theNewNameOnlyChangesHow": "The new name only changes how the key appears here. The key itself keeps working."
+  },
+  "revokeKeyDialog": {
+    "thisKeyWasUsedLastusedatSo": "This key was used {{lastUsedAt}}, so something may still depend on it.",
+    "anythingUsingThisKeyStopsWorking": "Anything using this key stops working on its next request. You can't undo this.",
+    "revokeKey": "Revoke key",
+    "revokeValue": "Revoke “{{value}}”?"
+  },
+  "keyTable": {
+    "viewCalls": "View calls",
+    "idle": "Idle",
+    "revoke": "Revoke",
+    "onlyTheOwnerCanManageA": "Only the Owner can manage a live key with write access",
+    "onlyTheOwnerCanManageThis": "Only the Owner can manage this key",
+    "rename": "Rename",
+    "never": "Never",
+    "unknown": "Unknown",
+    "lastUsed": "Last used",
+    "viewCallsMadeWithName": "View calls made with {{name}}",
+    "notUsedInTheLastStale": "Not used in the last {{STALE_KEY_DAYS}} days. Revoke it if nothing needs it.",
+    "renameName": "Rename {{name}}",
+    "revokeName": "Revoke {{name}}"
+  },
+  "sandboxBadge": {
+    "sandbox": "Sandbox",
+    "forTestingNeverTouchesRealPoints": "For testing. Never touches real points"
+  },
+  "createKeyDialog": {
+    "done": "Done",
+    "cancel": "Cancel",
+    "createKey": "Create key",
+    "keepItOnYourServerNever": "Keep it on your server. Never put it in a browser or mobile app.",
+    "thisIsASandboxKeyIts": "This is a sandbox key. Its points live on a separate test ledger, so nothing it does reaches your members, the chain or your webhooks.",
+    "next": "Next:",
+    "setItAs": "set it as",
+    "onYourServerAndSendRequests": "on your server and send requests to",
+    "backendQuickstart": "Backend quickstart",
+    "iveStoredThisKeySomewhereSafe": "I've stored this key somewhere safe",
+    "storeTheKeyBeforeClosingIt": "Store the key before closing. It can't be shown again.",
+    "keyName": "Key name",
+    "environment": "Environment",
+    "access": "Access",
+    "copied": "Copied",
+    "copy": "Copy",
+    "copyYourApiKey": "Copy your API key",
+    "createApiKey": "Create API key",
+    "nameItAfterWhereItWill": "Name it after where it will run, and give it only the access it needs. The environment can't be changed later.",
+    "eGLocalDevelopment": "e.g. Local development",
+    "eGProductionBackend": "e.g. Production backend",
+    "sandboxKeysArentInYourPlan": "Sandbox keys aren't in your plan. See Plan & billing to add them.",
+    "sandboxKeysArentInYourPlan2": "Sandbox keys aren't in your plan. Ask your Owner to add sandbox or create a live write key.",
+    "onlyTheOwnerCanCreateA": "Only the Owner can create a live key with write access. Sandbox keys can have it.",
+    "onlyTheOwnerCanCreateA2": "Only the Owner can create a live key with write access. Ask your Owner to create one or to add sandbox.",
+    "live": "Live",
+    "earnsAndRedeemsRealPointsFor": "Earns and redeems real points for your members.",
+    "sandbox": "Sandbox",
+    "forTestingNeverTouchesRealPoints": "For testing. Never touches real points.",
+    "readOnly": "Read only",
+    "checkBalancesTransactionsAndThePoints": "Check balances, transactions and the points budget.",
+    "readAndWrite": "Read and write",
+    "alsoEarnAndRedeemPointsAnd": "Also earn and redeem points, and reverse transactions.",
+    "couldNotCopyTheNounSelect": "Could not copy the {{noun}}. Select it and copy it by hand.",
+    "nameIsReadyThisIsThe": "“{{name}}” is ready. This is the only time the full key is shown."
+  },
+  "apiKeys": {
+    "keysAndScopes": "Keys and scopes",
+    "createKey": "Create key",
+    "backendQuickstart": "Backend quickstart",
+    "apiKeys": "API keys",
+    "yourServerUsesTheseKeysTo": "Your server uses these keys to call OctaP. Keep them out of browsers and mobile apps.",
+    "noApiKeysYet": "No API keys yet",
+    "createAKeyToConnectYour": "Create a key to connect your server to OctaP, then follow the quickstart to send your first earn.",
+    "noActiveKeysCreateOneTo": "No active keys. Create one to connect your server.",
+    "noRevokedKeys": "No revoked keys."
+  },
+  "useApiKeys": {
+    "couldNotCreateTheKey": "Could not create the key",
+    "couldNotRenameTheKey": "Could not rename the key",
+    "apiKeyRevoked": "API key revoked",
+    "couldNotRevokeTheKey": "Could not revoke the key"
+  },
+  "keys": {
+    "readAndWrite": "Read and write",
+    "readOnly": "Read only"
+  }
+}
