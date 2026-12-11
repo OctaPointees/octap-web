@@ -1,0 +1,14 @@
+{
+  "authentication": {
+    "version100": "Phiên bản 1.0.0 |"
+  },
+  "components": {
+    "signInWithGoogle": "Đăng nhập bằng Google",
+    "useYourGoogleAccountYourPermissions": "Dùng tài khoản Google của bạn. Quyền truy cập do OctaP Core cấp.",
+    "signInTo": "Đăng nhập vào",
+    "octapBackOffice": "OctaP back-office",
+    "systemDashboardLoginAreYouA": "Đăng nhập trang quản trị hệ thống. Bạn là chủ doanh nghiệp hoặc nhà phát triển?",
+    "logInHere": "Đăng nhập tại đây",
+    "lookingForTheCustomerPortal": ". Bạn đang tìm cổng khách hàng?"
+  }
+}

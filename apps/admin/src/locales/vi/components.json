@@ -1,0 +1,61 @@
+{
+  "statusBar": {
+    "latencymsMs": "{{latencyMs}} ms",
+    "checkAgain": "Kiểm tra lại",
+    "oldestPendingOperation": "Thao tác chờ lâu nhất",
+    "webhooksDue": "Webhook đến hạn gửi",
+    "webhooksFailedForGood": "Webhook thất bại hẳn",
+    "systemStatus": "Trạng thái hệ thống",
+    "working": "Hoạt động",
+    "notResponding": "Không phản hồi",
+    "notCheckedYet": "Chưa kiểm tra",
+    "checkingStatus": "Đang kiểm tra trạng thái",
+    "askingOctapHowItIsDoing": "Đang hỏi OctaP tình trạng hoạt động.",
+    "allSystemsNormal": "Mọi hệ thống bình thường",
+    "everyServiceOctapDependsOnIs": "Mọi dịch vụ OctaP phụ thuộc đều đang phản hồi.",
+    "someServicesAreSlow": "Một số dịch vụ đang chậm",
+    "everythingWorksButSomeActionsMay": "Mọi thứ vẫn hoạt động, nhưng một số thao tác có thể lâu hơn bình thường.",
+    "octapIsPartlyUnavailable": "OctaP không khả dụng một phần",
+    "someActionsWontWorkUntilIts": "Một số thao tác sẽ không hoạt động cho đến khi dịch vụ hoạt động lại.",
+    "youreOffline": "Bạn đang ngoại tuyến",
+    "changesWontSaveUntilYouReconnect": "Thay đổi sẽ không được lưu cho đến khi bạn kết nối lại.",
+    "statusUnavailable": "Không xem được trạng thái",
+    "theHealthCheckDidntAnswerEverything": "Kiểm tra tình trạng không phản hồi. Mọi thứ khác có thể vẫn hoạt động.",
+    "none": "Không có",
+    "indexerStreamname": "Indexer {{streamName}}",
+    "notRespondingValueDetail": "Không phản hồi: {{value}}. {{detail}}",
+    "checkedCheckedat": "Kiểm tra lúc {{checkedAt}}",
+    "database": "Cơ sở dữ liệu",
+    "redis": "Redis",
+    "verification": "Xác minh"
+  },
+  "sidebarPanel": {
+    "autheticatedAdmin": "Đã xác thực · Quản trị",
+    "johnSmith": "John Smith",
+    "smithJonOctapCloud": "smith.jon@octap.cloud",
+    "logOut": "Đăng xuất"
+  },
+  "topBarNavigation": {
+    "fontSizeMinMax": "Cỡ chữ ({{MIN}} - {{MAX}})",
+    "darkMode": "Chế độ tối",
+    "logOut": "Đăng xuất",
+    "search": "Tìm kiếm…"
+  },
+  "notFoundTemplate": {
+    "sorryButWeCouldntFindWhat": "Xin lỗi, chúng tôi không tìm thấy trang bạn cần!",
+    "pleaseTryAgainLater": "Vui lòng thử lại sau",
+    "returnToDashboard": "Về trang tổng quan"
+  },
+  "columnMenu": {
+    "displayColumns": "Hiển thị cột"
+  },
+  "select": {
+    "choose": "Chọn…"
+  },
+  "pageLogo": {
+    "backOffice": "Back-office"
+  },
+  "statFilter": {
+    "showing": "Đang hiển thị"
+  }
+}

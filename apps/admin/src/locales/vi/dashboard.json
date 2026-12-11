@@ -1,0 +1,11 @@
+{
+  "dashboard": {
+    "backOffice": "Back-office",
+    "dashboard": "Tổng quan",
+    "requests": "Yêu cầu",
+    "organizations": "Tổ chức",
+    "billing": "Thanh toán",
+    "observability": "Giám sát",
+    "notifications": "Thông báo"
+  }
+}
