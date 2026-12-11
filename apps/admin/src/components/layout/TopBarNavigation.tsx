@@ -73,8 +73,8 @@ export function TopBarNavigation(props: Props) {
         })}
       </nav>
 
-      <SearchBar />
       <LanguageToggle />
+      <SearchBar />
     </div>
   );
 }
