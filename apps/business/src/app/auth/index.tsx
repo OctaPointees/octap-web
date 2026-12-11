@@ -9,6 +9,7 @@ import { dashboardPath } from '@/app/organization/utils';
 import { StatusBar } from '@/app/status/components/StatusBar';
 import { returnPathOf } from './returnTo';
 import { t } from '@octap/shared/i18n';
+import { LanguageToggle } from '@octap/shared/language';
 
 const PILLARS = [
   {
@@ -103,7 +104,8 @@ export default function AuthenticationEntryPoint() {
       <div className="grid min-h-0 flex-1 lg:grid-cols-5">
         <AuthenticationBrandPanel />
 
-        <section className="flex place-center overflow-y-auto p-6 col-span-2">
+        <section className="relative flex place-center overflow-y-auto p-6 col-span-2">
+          <LanguageToggle className="absolute top-6 right-6" />
           <div className="w-full max-w-md flex flex-col gap-6 scale-110">
             <div className="mb-6">
               <p className="text-xs font-semibold uppercase tracking-widest text-primary">

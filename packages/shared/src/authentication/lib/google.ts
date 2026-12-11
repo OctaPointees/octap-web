@@ -21,7 +21,7 @@ export interface GoogleIdentity {
   }): void;
   renderButton(
     element: HTMLElement,
-    options: { theme: string; size: string; text: string; width: number },
+    options: { theme: string; size: string; text: string; width: number; locale?: string },
   ): void;
   prompt?(listener?: (moment: PromptMoment) => void): void;
   cancel?(): void;

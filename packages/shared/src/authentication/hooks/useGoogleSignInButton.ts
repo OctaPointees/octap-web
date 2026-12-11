@@ -3,7 +3,7 @@ import type { ConsoleIdentity } from '../lib/core';
 import { assertLoginNonce, loadGoogleIdentity, newLoginNonce } from '../lib/google';
 import { verifyGoogleCredential } from '../lib/identity';
 import { useAuth } from './useAuth';
-import { t } from '../../i18n';
+import { currentLanguage, t } from '../../i18n';
 
 /** Google renders its button between 200 and 400 pixels wide. */
 const buttonWidth = (available: number) => Math.round(Math.max(200, Math.min(400, available)));
@@ -82,6 +82,8 @@ export function useGoogleSignInButton({
             size: 'large',
             text: 'signin_with',
             width: next,
+            // Google writes the button in the page's language, not the browser's.
+            locale: currentLanguage() === 'vi' ? 'vi' : 'en',
           });
         };
         render();
