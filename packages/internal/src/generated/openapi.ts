@@ -392,6 +392,7 @@ export interface ConsoleChangeRequestsProposeResponse {
   createdAt: string;
   updatedAt: string;
   organizationId: null | string;
+  reason: null | string;
   requestedById: string;
   reviewedById: null | string;
   requestType:
@@ -410,18 +411,10 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
-  reason: null | string;
   reviewedAt: string | null;
 }
 
-export interface ConsoleEvidenceBundleResponse {
-  format: string;
-  manifest: EvidenceManifest;
-  manifestHash: string;
-  seal: EvidenceSealReference;
-  ledger: Array<EvidenceLedgerFact>;
-  audit: Array<EvidenceAuditFact>;
-}
+export type ConsoleEvidenceBundleResponse = EvidenceBundleV1 | EvidenceBundleV2;
 
 export interface ConsoleEvidenceDetailResponse {
   manifestHash: string;
@@ -437,6 +430,7 @@ export interface ConsoleEvidenceDetailResponse {
   periodEnd: string;
   ledgerCount: number;
   auditCount: number;
+  voucherCount: null | number;
   status: EvidencePeriodStatus;
   archiveStatus: EvidenceArchiveStatus;
 }
@@ -630,6 +624,7 @@ export interface ConsoleLedgerTransactionsParams {
   status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
   campaignId?: string;
+  credentialId?: string;
   from?: string;
   to?: string;
 }
@@ -890,6 +885,66 @@ export interface ConsoleNotificationsSummaryResponse {
   lastReadSequence: number;
 }
 
+export interface ConsoleOnboardingOnboardingResponse {
+  phoneNumber: null | string;
+  phoneVerifiedAt: null | string;
+  organizationCount: number;
+  organizationLimit: number;
+}
+
+export interface ConsoleOnboardingSendPhoneCodeInput {
+  phoneNumber: string;
+}
+
+export interface ConsoleOnboardingSendPhoneCodeResponse {
+  phoneNumber: string;
+  expiresAt: string;
+  resendAfter: string;
+}
+
+export interface ConsoleOnboardingSubmitVerificationInput {
+  token: string;
+  mirrored?: string;
+  nationalId?: string;
+}
+
+export interface ConsoleOnboardingSubmitVerificationResponse {
+  organizationId: string;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  reviewReason: null | string;
+}
+
+export interface ConsoleOnboardingVerificationChallengeResponse {
+  challengeId: string;
+  actions: Array<string>;
+  expiresAt: string;
+  token: string;
+}
+
+export interface ConsoleOnboardingVerificationStateResponse {
+  organizationId: string;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  reviewReason: null | string;
+}
+
+export interface ConsoleOnboardingVerifyPhoneInput {
+  phoneNumber: string;
+  code: string;
+}
+
+export interface ConsoleOnboardingVerifyPhoneResponse {
+  phoneNumber: string;
+  phoneVerifiedAt: string;
+}
+
 export interface ConsoleOrganizationSlugsCheckSlugParams {
   slug?: string;
   name?: string;
@@ -921,6 +976,9 @@ export type ConsoleOrganizationsApplicationsResponse = Array<{
   legalName: null | string;
   taxId: null | string;
   nationalIdLast4: null | string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+  termsUrl: null | string;
+  description: null | string;
   initialOwnerName: null | string;
   initialOwnerEmail: null | string;
 }>;
@@ -929,6 +987,8 @@ export interface ConsoleOrganizationsApplyInput {
   name: string;
   slug: string;
   organizationType: OrganizationType;
+  termsUrl: string;
+  description: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -984,6 +1044,9 @@ export interface ConsoleOrganizationsOrganizationResponse {
   organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
   representativeName: null | string;
   logoUrl: null | string;
+  termsUrl: null | string;
+  description: null | string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
   voucherApprovalRequired: boolean;
   timeZone: string;
   currency: string;
@@ -992,6 +1055,8 @@ export interface ConsoleOrganizationsOrganizationResponse {
 export interface ConsoleOrganizationsProfileInput {
   name?: string;
   logoUrl?: null | string;
+  termsUrl?: string;
+  description?: string;
 }
 
 export interface ConsoleOrganizationsProfileResponse {
@@ -1654,6 +1719,7 @@ export interface CreditsGetOrganizationTransactionsParams {
   status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
   campaignId?: string;
+  credentialId?: string;
   from?: string;
   to?: string;
 }
@@ -1804,6 +1870,8 @@ export type EventsListResponse =
 export type EvidenceArchiveStatus = 'ARCHIVED' | 'DISABLED' | 'PENDING' | 'SKIPPED';
 
 export type EvidencePeriodStatus = 'SEALED' | 'SEALING';
+
+export type EvidenceVoucherFactKind = 'CLAIM' | 'GRANT' | 'REFUND' | 'USE';
 
 export type Exclude = 'EXPIRED' | 'GRACE';
 
@@ -2183,6 +2251,7 @@ export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
 export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'TEST';
 
 export type OrganizationEventType =
+  | 'activity.unrecognised'
   | 'budget.low'
   | 'budget.top_up.failed'
   | 'budget.topped_up'
@@ -2211,6 +2280,7 @@ export type OrganizationEventType =
   | 'program.rules.changed'
   | 'program.rules.failed'
   | 'program.rules.scheduled'
+  | 'signer.refused_repeatedly'
   | 'voucher.activated'
   | 'voucher.archived'
   | 'voucher.created'
@@ -2236,6 +2306,8 @@ export interface OrganizationResolutionResolveResponse {
 }
 
 export type OrganizationType = 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
+
+export type OrganizationVerificationStatus = 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 
 export type PaymentTransferAction = 'IGNORE' | 'PAY' | 'REFUND';
 
@@ -2357,6 +2429,7 @@ export interface PlatformChangeRequestsProposeResponse {
   createdAt: string;
   updatedAt: string;
   organizationId: null | string;
+  reason: null | string;
   requestedById: string;
   reviewedById: null | string;
   requestType:
@@ -2375,7 +2448,6 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
-  reason: null | string;
   reviewedAt: string | null;
 }
 
@@ -2740,6 +2812,9 @@ export type PlatformOrganizationRequestsListResponse = Array<{
   legalName: null | string;
   taxId: null | string;
   nationalIdLast4: null | string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+  termsUrl: null | string;
+  description: null | string;
   initialOwnerName: null | string;
   initialOwnerEmail: null | string;
 }>;
@@ -2757,6 +2832,8 @@ export interface PlatformOrganizationsCreateInput {
   name: string;
   slug: string;
   organizationType: OrganizationType;
+  termsUrl: string;
+  description: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -2998,6 +3075,26 @@ export interface PlatformTestMessagesVerifyTestCodeResponse {
   valid: boolean;
 }
 
+export interface PlatformVerificationsApproveInput {
+  reason: string;
+}
+
+export interface PlatformVerificationsApproveResponse {
+  organizationId: string;
+  verificationStatus: 'REJECTED' | 'VERIFIED';
+}
+
+export type PlatformVerificationsListResponse = Array<PlatformVerification>;
+
+export interface PlatformVerificationsRejectInput {
+  reason: string;
+}
+
+export interface PlatformVerificationsRejectResponse {
+  organizationId: string;
+  verificationStatus: 'REJECTED' | 'VERIFIED';
+}
+
 export type ProgramRuleChange =
   'EARN_RATE' | 'NOTICE_PERIOD' | 'POINT_EXPIRY' | 'POINT_VALUE' | 'SET_UP';
 
@@ -3038,7 +3135,9 @@ export type ReceiptStepKind =
   | 'POINTS_EARNED'
   | 'POINTS_EXPIRED'
   | 'POINTS_RETURNED'
+  | 'POINTS_RETURNED_BY_OCTAP'
   | 'POINTS_SPENT'
+  | 'POINTS_SPENT_UNPREPARED'
   | 'POINTS_TAKEN_BACK'
   | 'VOUCHER_CANCELLED'
   | 'VOUCHER_CLAIMED'
@@ -3245,6 +3344,7 @@ export interface SepayWebhookReceiveResponse {
 export interface SignerApproveInput {
   organizationId?: unknown;
   transactionBytes?: unknown;
+  origin?: unknown;
 }
 
 export interface SignerApproveResponse {
@@ -3277,6 +3377,8 @@ export type TraceStep =
   | 'reversal'
   | 'transfer'
   | 'use';
+
+export type VerificationOutcome = 'FAILED' | 'PASSED' | 'REVIEW';
 
 export type VoucherApprovalStatus = 'APPROVED' | 'PENDING' | 'REJECTED' | 'WITHDRAWN';
 
@@ -3577,6 +3679,25 @@ export interface EvidenceAuditFact {
   changes: Record_string_unknown | null;
 }
 
+export interface EvidenceBundleV1 {
+  format: string;
+  manifest: EvidenceManifestV1;
+  manifestHash: string;
+  seal: EvidenceSealReference;
+  ledger: Array<EvidenceLedgerFact>;
+  audit: Array<EvidenceAuditFact>;
+}
+
+export interface EvidenceBundleV2 {
+  format: string;
+  manifest: EvidenceManifestV2;
+  vouchers: Array<EvidenceVoucherFact>;
+  ledger: Array<EvidenceLedgerFact>;
+  audit: Array<EvidenceAuditFact>;
+  manifestHash: string;
+  seal: EvidenceSealReference;
+}
+
 export interface EvidenceLedgerFact {
   id: string;
   type: string;
@@ -3589,8 +3710,21 @@ export interface EvidenceLedgerFact {
   confirmedAt: string;
 }
 
-export interface EvidenceManifest {
+export type EvidenceManifest = EvidenceManifestV1 | EvidenceManifestV2;
+
+export interface EvidenceManifestV1 {
   format: string;
+  organizationId: string;
+  periodStart: string;
+  periodEnd: string;
+  ledger: EvidenceSection;
+  audit: EvidenceSection;
+  previousManifestHash: null | string;
+}
+
+export interface EvidenceManifestV2 {
+  format: string;
+  vouchers: EvidenceSection;
   organizationId: string;
   periodStart: string;
   periodEnd: string;
@@ -3605,6 +3739,7 @@ export interface EvidencePeriodSummary {
   periodEnd: string;
   ledgerCount: number;
   auditCount: number;
+  voucherCount: null | number;
   status: EvidencePeriodStatus;
   archiveStatus: EvidenceArchiveStatus;
 }
@@ -3620,6 +3755,16 @@ export interface EvidenceSealReference {
 export interface EvidenceSection {
   count: number;
   sha256: string;
+}
+
+export interface EvidenceVoucherFact {
+  kind: EvidenceVoucherFactKind;
+  voucherCopyId: string;
+  voucherId: string;
+  memberId: string;
+  transactionId: null | string;
+  digest: string;
+  confirmedAt: string;
 }
 
 export interface ExportJob {
@@ -4259,6 +4404,45 @@ export interface PlatformOpenItemGroup {
   items: Array<OpenItem>;
 }
 
+export interface PlatformVerification {
+  organizationId: string;
+  organizationName: string;
+  organizationSlug: string;
+  organizationStatus: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  legalName: null | string;
+  taxId: null | string;
+  representativeName: null | string;
+  nationalIdLast4: null | string;
+  verificationStatus: OrganizationVerificationStatus;
+  applicantName: string;
+  applicantEmail: string;
+  attempt: VerificationAttempt;
+  photos: Array<string>;
+  actions: Array<string>;
+  photosExpireAt: null | string;
+  attempts: number;
+}
+
+export interface VerificationAttempt {
+  id: string;
+  outcome: VerificationOutcome;
+  reasons: Array<string>;
+  idCard: VerificationIdCard | null;
+  faceMatchScore: null | number;
+  liveScore: null | number;
+  createdAt: string;
+}
+
+export interface VerificationIdCard {
+  nationalIdLast4: null | string;
+  fullName: null | string;
+  dateOfBirth: null | string;
+  expiryDate: null | string;
+  sources: Array<string>;
+  conflicts: Array<string>;
+}
+
 export interface TestMessage {
   id: string;
   channel: OneTimeCodeChannel;
@@ -4735,6 +4919,16 @@ export interface TraceDelivery {
   createdAt: string;
 }
 
+export interface TraceExpiredRequest {
+  requestId: string;
+  credential: {
+    id: string;
+    name: string;
+    keyPrefix: string;
+  };
+  occurredAt: string;
+}
+
 export interface TraceRequest {
   requestId: string;
   method: string;
@@ -4747,6 +4941,13 @@ export interface TraceRequest {
     keyPrefix: string;
   };
   createdAt: string;
+}
+
+export interface TraceSealedIn {
+  periodId: string;
+  periodStart: string;
+  periodEnd: string;
+  status: EvidencePeriodStatus;
 }
 
 export type TraceSubject =
@@ -4785,6 +4986,9 @@ export interface TraceWrite {
   record: LedgerRecord | null;
   request: TraceRequest | null;
   requestAbsent: 'CONSOLE' | 'EXPIRED' | 'NOT_LOGGED' | 'PORTAL' | 'WORKER' | null;
+  expiredRequest: TraceExpiredRequest | null;
+  sealedIn: TraceSealedIn | null;
+  sealedAbsent: 'NOT_CONFIRMED' | 'NOT_IN_LEDGER' | 'NOT_SEALED_YET' | null;
 }
 
 export interface VoucherPlanIssue {

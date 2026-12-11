@@ -10,6 +10,7 @@ import {
   Layout,
   ListChecks,
   Tag,
+  UserFocus,
   Users,
 } from 'phosphor-react';
 import { useAuth } from '@octap/shared/authentication';
@@ -31,6 +32,8 @@ import { PartnersPages } from './pages/partners';
 import { BillingPages } from './pages/billing';
 import { useUnmatchedCount } from './pages/billing/hooks';
 import { NotificationsPage } from './pages/notifications';
+import { VerificationsPage } from './pages/verifications';
+import { useVerificationQueue } from './pages/verifications/hooks';
 import { usePlatformNotificationSummary } from './pages/notifications/hooks';
 import { StatusBar } from '@/components/layout/StatusBar';
 
@@ -67,6 +70,8 @@ export default function AdminDashboard() {
   const notifications = usePlatformNotificationSummary();
   // Transfers waiting for a System Admin, read again every minute.
   const unmatched = useUnmatchedCount();
+  // eKYC attempts waiting for a System Admin.
+  const verifications = useVerificationQueue();
 
   // Grouped by the job: what waits for a decision, the organizations, money, the platform itself.
   const nav: NavOption[] = [
@@ -80,6 +85,12 @@ export default function AdminDashboard() {
       badge:
         (notifications.data?.openItems.byKind.organizationApplication ?? 0) +
           (notifications.data?.openItems.byKind.changeRequest ?? 0) || undefined,
+    },
+    {
+      label: 'Identity checks',
+      path: '/verifications',
+      icon: UserFocus,
+      badge: verifications.data?.length || undefined,
     },
     {
       label: 'Notifications',
@@ -151,6 +162,18 @@ export default function AdminDashboard() {
                 description="Applications and change requests from organizations, waiting for a decision."
               />
               <RequestsPage />
+            </>
+          }
+        />
+        <Route
+          path="/verifications"
+          element={
+            <>
+              <PageHeading
+                title="Identity checks"
+                description="eKYC attempts the automatic check could not decide, and applicants who ran out of tries."
+              />
+              <VerificationsPage />
             </>
           }
         />

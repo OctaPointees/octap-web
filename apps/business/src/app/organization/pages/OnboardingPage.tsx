@@ -5,6 +5,9 @@ import { InvitationForm } from '../components/InvitationForm';
 import { OrganizationRequestList } from '../components/OrganizationRequestList';
 import { OrganizationSetup } from '../components/OrganizationSetup';
 import { useInvitationToken } from '../hooks/useInvitationToken';
+import { PhoneVerification } from '../components/PhoneVerification';
+import { useOnboarding } from '../hooks/useOnboarding';
+import { Loader } from '@/components/shared/Loader';
 
 /**
  * `/onboarding`: create an organization, or accept the invitation that the login page passed
@@ -15,6 +18,7 @@ import { useInvitationToken } from '../hooks/useInvitationToken';
 export default function OnboardingPage() {
   const { identity } = useAuth();
   const invitation = useInvitationToken();
+  const onboarding = useOnboarding();
   if (!identity) return null;
 
   if (invitation)
@@ -40,7 +44,25 @@ export default function OnboardingPage() {
             </p>
           )}
 
-          <OrganizationSetup />
+          {onboarding.isPending ? (
+            <Loader label="Loading" block />
+          ) : !onboarding.data?.phoneVerifiedAt ? (
+            // Applying needs a verified phone; without the answer, the form still shows and Core
+            // says why it refuses.
+            onboarding.isError ? (
+              <OrganizationSetup />
+            ) : (
+              <PhoneVerification />
+            )
+          ) : onboarding.data.organizationCount >= onboarding.data.organizationLimit ? (
+            <p role="status" className="rounded-box border border-base-300 p-5 text-sm">
+              Your account already holds {onboarding.data.organizationCount} organizations, counting
+              requests waiting for approval. An account can hold at most{' '}
+              {onboarding.data.organizationLimit}.
+            </p>
+          ) : (
+            <OrganizationSetup />
+          )}
         </div>
         <OrganizationRequestList />
       </div>

@@ -388,6 +388,7 @@ export class ConsoleApi extends ApiGroup {
     status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
     campaignId?: string;
+    credentialId?: string;
     from?: string;
     to?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleLedgerTransactionsResponse>> {
@@ -401,6 +402,7 @@ export class ConsoleApi extends ApiGroup {
         status: input.status,
         memberId: input.memberId,
         campaignId: input.campaignId,
+        credentialId: input.credentialId,
         from: input.from,
         to: input.to,
       },
@@ -1758,6 +1760,60 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOrganizationsAcceptResponse>({
       method: 'post',
       url: `/v1/console/invitations/${encodeURIComponent(input.token)}/accept`,
+    });
+  }
+  /** Sends a GET request to /v1/console/me/onboarding. */
+  onboarding(): Promise<OctapResponse<OpenApi.ConsoleOnboardingOnboardingResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingOnboardingResponse>({
+      method: 'get',
+      url: `/v1/console/me/onboarding`,
+    });
+  }
+  /** Sends a POST request to /v1/console/me/phone/code. */
+  sendPhoneCode(
+    input: OpenApi.ConsoleOnboardingSendPhoneCodeInput,
+  ): Promise<OctapResponse<OpenApi.ConsoleOnboardingSendPhoneCodeResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingSendPhoneCodeResponse>({
+      method: 'post',
+      url: `/v1/console/me/phone/code`,
+      data: input,
+    });
+  }
+  /** Sends a POST request to /v1/console/me/phone. */
+  verifyPhone(
+    input: OpenApi.ConsoleOnboardingVerifyPhoneInput,
+  ): Promise<OctapResponse<OpenApi.ConsoleOnboardingVerifyPhoneResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingVerifyPhoneResponse>({
+      method: 'post',
+      url: `/v1/console/me/phone`,
+      data: input,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/verification. */
+  verificationState(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingVerificationStateResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingVerificationStateResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification. */
+  submitVerification(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingSubmitVerificationResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingSubmitVerificationResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification/challenge. */
+  verificationChallenge(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingVerificationChallengeResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingVerificationChallengeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/challenge`,
     });
   }
 }

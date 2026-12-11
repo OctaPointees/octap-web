@@ -19,6 +19,7 @@ import {
   SLUG_MAX_LENGTH,
 } from '../slug';
 import { SlugHintLine } from './SlugHintLine';
+import { onboardingKey } from '../hooks/useOnboarding';
 import { Button } from '@octap/shared/components';
 
 const initialDetails = (fullName: string) => ({
@@ -28,6 +29,8 @@ const initialDetails = (fullName: string) => ({
   legalName: '',
   taxId: '',
   nationalId: '',
+  termsUrl: '',
+  description: '',
 });
 
 const STEPS = [
@@ -90,22 +93,33 @@ export function OrganizationSetup() {
       name: details.name.trim(),
       slug,
       organizationType: type,
+      termsUrl: details.termsUrl.trim(),
+      description: details.description.trim(),
       ...(type === 'COMPANY'
-        ? { legalName: details.legalName.trim(), taxId: details.taxId.trim() }
+        ? {
+            legalName: details.legalName.trim(),
+            taxId: details.taxId.trim(),
+            representativeName: details.representativeName.trim(),
+          }
         : {
             representativeName: details.representativeName.trim(),
             ...(details.nationalId ? { nationalId: details.nationalId } : {}),
           }),
     };
+    let organizationId: string | undefined;
     run(
       async (api) => {
-        await unwrap(api.console.apply(input));
+        const { id } = await unwrap(api.console.apply(input));
+        const requests = await unwrap(api.console.applications());
+        organizationId = requests.find((request) => request.id === id)?.organizationId;
       },
-      'Organization request submitted for approval',
-      // run() shows its success toast, which stays up across the redirect.
+      'Organization request submitted. Next, verify your identity.',
+      // run() shows its success toast, which stays up across the redirect. Verifying approves the
+      // request without waiting for OctaP; it can also be done later from the request list.
       () => {
         void queryClient.invalidateQueries({ queryKey: organizationRequestsKey });
-        navigate('/organizations');
+        void queryClient.invalidateQueries({ queryKey: onboardingKey });
+        navigate(organizationId ? `/verify/${organizationId}` : '/organizations');
       },
     );
   }
@@ -138,7 +152,7 @@ export function OrganizationSetup() {
                       selected={type === 'INDIVIDUAL_HOUSEHOLD'}
                       onSelect={() => select('INDIVIDUAL_HOUSEHOLD')}
                       title="Individual / Household business"
-                      subtitle="CCCD can be added or updated; verification comes later."
+                      subtitle="CCCD and a short camera check (eKYC)"
                       audience={[
                         'Individual business owners',
                         'Household businesses',
@@ -219,6 +233,37 @@ export function OrganizationSetup() {
                         ))}
                       </div>
                     )}
+                    <label className={field}>
+                      Terms of use (URL)
+                      <input
+                        className={input}
+                        name="termsUrl"
+                        type="url"
+                        required
+                        pattern="https://.+"
+                        maxLength={2048}
+                        placeholder="https://your-business.vn/terms"
+                        title="An https link to your business's terms of use"
+                        value={details.termsUrl}
+                        onChange={(event) => set('termsUrl', event.target.value)}
+                      />
+                    </label>
+                    <label className={field}>
+                      Business description
+                      <textarea
+                        className="textarea w-full font-normal"
+                        name="description"
+                        required
+                        rows={3}
+                        maxLength={1000}
+                        placeholder="What your business does"
+                        value={details.description}
+                        onChange={(event) => set('description', event.target.value)}
+                      />
+                      <span className="text-xs font-normal opacity-60">
+                        {details.description.length}/1000
+                      </span>
+                    </label>
                     {type === 'COMPANY' ? (
                       <>
                         <label className={field}>
@@ -244,6 +289,21 @@ export function OrganizationSetup() {
                             value={details.taxId}
                             onChange={(event) => set('taxId', event.target.value)}
                           />
+                        </label>
+                        <label className={field}>
+                          Legal representative full name
+                          <input
+                            className={input}
+                            name="representativeName"
+                            required
+                            minLength={2}
+                            maxLength={160}
+                            value={details.representativeName}
+                            onChange={(event) => set('representativeName', event.target.value)}
+                          />
+                          <span className="text-xs font-normal opacity-60">
+                            As on their CCCD: they verify the company with eKYC.
+                          </span>
                         </label>
                       </>
                     ) : (
@@ -274,8 +334,8 @@ export function OrganizationSetup() {
                           />
                         </label>
                         <p className="text-sm opacity-65">
-                          You can add or update CCCD later in organization settings. Saving it does
-                          not verify your identity.
+                          Next you verify your identity with this CCCD and your face (eKYC). Without
+                          it here, you type it during the check.
                         </p>
                       </>
                     )}
@@ -302,25 +362,31 @@ export function OrganizationSetup() {
                     <Row label="Organization type">{organizationTypeLabel(type)}</Row>
                     <Row label="Organization name">{details.name}</Row>
                     <Row label="Slug">{details.slug}</Row>
+                    <Row label="Terms of use">{details.termsUrl}</Row>
+                    <Row label="Description">{details.description.trim()}</Row>
                     {type === 'COMPANY' ? (
                       <>
                         <Row label="Legal name">{details.legalName}</Row>
                         <Row label="Business registration / tax number">{details.taxId}</Row>
+                        <Row label="Legal representative">{details.representativeName}</Row>
                       </>
                     ) : (
                       <>
                         <Row label="Owner / representative">{details.representativeName}</Row>
                         <Row label="CCCD">
                           {details.nationalId
-                            ? `••••••••${details.nationalId.slice(-4)} (not verified)`
+                            ? `••••••••${details.nationalId.slice(-4)}`
                             : 'Not provided'}
                         </Row>
                       </>
                     )}
                   </dl>
                   <p className="mt-4 text-sm opacity-80">
-                    OctaP must approve this request before you become its Owner. Google login
-                    verifies your account email; it does not verify CCCD or company registration.
+                    After you submit, verify your identity: photos of both sides of the CCCD and a
+                    short camera check. When it passes, the organization is approved at once and you
+                    become its Owner; otherwise OctaP reviews it.
+                    {type === 'COMPANY' &&
+                      ' For a company, the person checked is its legal representative.'}
                   </p>
                   <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
                     <input
