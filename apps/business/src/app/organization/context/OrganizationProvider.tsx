@@ -67,7 +67,7 @@ export function OrganizationProvider() {
 function OrganizationLoading({ error }: { error: Error | null }) {
   return (
     <div className="flex min-h-dvh flex-col place-center gap-6 p-4">
-      <div className="flex w-full max-w-md flex-col place-center gap-8 rounded-box bg-base-200/58 p-8 text-center backdrop-blur-2xl">
+      <div className="flex w-full max-w-md flex-col place-center gap-8 rounded-box p-8 text-center backdrop-blur-2xl">
         <img src="/favicon.svg" className="size-24" alt="" />
         {error ? (
           <div role="alert" className="flex flex-col gap-3">

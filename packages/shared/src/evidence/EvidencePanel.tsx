@@ -243,7 +243,7 @@ function Seal({ evidence }: { evidence: Evidence }) {
       </div>
       <Figure evidence={evidence} />
       <div className="flex flex-col gap-0.5">
-        <p className="text-lg leading-snug font-semibold text-balance">{evidence.happened}</p>
+        <p className="leading-snug font-semibold text-balance">{evidence.happened}</p>
         {evidence.context && <p className="text-sm opacity-70">{evidence.context}</p>}
       </div>
     </div>
@@ -275,7 +275,7 @@ function Receipt({ facts }: { facts: EvidenceFact[] }) {
           key={index}
           className="flex items-baseline justify-between gap-4 border-b border-dashed border-base-300 py-2 last:border-b-0"
         >
-          <dt className="shrink-0 opacity-60">{fact.label}</dt>
+          <dt className="shrink-0 opacity-60 min-w-40">{fact.label}</dt>
           <dd className="min-w-0 text-right font-medium break-words tabular-nums">{fact.value}</dd>
         </div>
       ))}
@@ -340,7 +340,7 @@ export function EvidencePanel({
     <SidePanel
       open={open}
       onOpenChange={onOpenChange}
-      className="md:max-w-xl"
+      className="md:max-w-3xl"
       title={
         <span className="flex items-center gap-3">
           <Scales size={24} aria-hidden />

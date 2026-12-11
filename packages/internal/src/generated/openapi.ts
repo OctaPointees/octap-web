@@ -547,6 +547,7 @@ export interface ConsoleIdentityLoginResponse {
     persona: OrganizationPersona;
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
+    logoUrl: null | string;
   }>;
   expiresAt: string;
 }
@@ -566,6 +567,7 @@ export interface ConsoleIdentityMeResponse {
     persona: OrganizationPersona;
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
+    logoUrl: null | string;
   }>;
   expiresAt: string;
 }

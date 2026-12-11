@@ -22,7 +22,7 @@ export const NAV_GROUPS: Array<{ label?: string; pages: Array<OrganizationPage |
   { pages: ['', 'chat'] },
   {
     label: 'Run program',
-    pages: ['insights', 'members', 'transactions', 'vouchers', 'campaigns', 'membership'],
+    pages: ['insights', 'members', 'transactions', 'vouchers', 'campaigns'],
   },
   { label: 'Build', pages: ['api-keys', 'webhooks', 'request-log', 'mcp-apps'] },
   { label: 'Organization', pages: ['team', 'audit', 'settings', 'billing'] },

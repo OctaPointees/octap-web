@@ -43,9 +43,9 @@ export const EVIDENCE_STATES: Record<
   EvidenceState,
   { label: string; tone: EvidenceTone; proven: boolean }
 > = {
-  confirmed: { label: 'Verified', tone: 'success', proven: true },
-  matches: { label: 'Verified', tone: 'success', proven: true },
-  pending: { label: 'Verifying…', tone: 'info', proven: false },
+  confirmed: { label: 'Verified', tone: 'info', proven: true },
+  matches: { label: 'Verified', tone: 'info', proven: true },
+  pending: { label: 'Verifying…', tone: 'neutral', proven: false },
   failed: { label: 'Not verified', tone: 'error', proven: false },
   mismatch: { label: 'Not verified', tone: 'error', proven: false },
   unavailable: { label: "Can't verify now", tone: 'warning', proven: false },

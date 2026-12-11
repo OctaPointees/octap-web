@@ -6,6 +6,7 @@ import { isActiveKey } from '@/app/api-keys/domain/keys';
 import { budgetAdvice } from './signals';
 import type { MemberRow } from '@/app/members/hooks/useMembers';
 import type { Reward } from '@/app/rewards/domain/draft';
+import { NO_FILTERS, writeFilters, type RewardFilters } from '@/app/rewards/domain/filters';
 import { STAGES, stageOf, type Stage } from '@/app/rewards/domain/stage';
 
 const DAY_MS = 86_400_000;
@@ -22,7 +23,16 @@ export interface AttentionItem {
   rewards?: boolean;
   /** With `rewards`, opens this one reward on the page. */
   rewardId?: string;
+  /** With `rewards`, the Vouchers page's filters to open it with (see `vouchersQuery`). */
+  queryString?: string;
 }
+
+/** The Vouchers page's URL query for these filters, the same one its filter bar writes. */
+const vouchersQuery = (filters: Partial<RewardFilters>) =>
+  writeFilters(new URLSearchParams(), { ...NO_FILTERS, ...filters }).toString();
+
+/** A closing date as the Vouchers page's date filters take it: the viewer's own day. */
+const filterDay = (iso: string) => format(new Date(iso), 'yyyy-MM-dd');
 
 /** Most urgent first. */
 const URGENCY: AttentionItem['tone'][] = ['error', 'warning', 'info'];
@@ -122,6 +132,8 @@ export function rewardAttention(
       title: `${rewardCount(stages.failed)} failed to publish`,
       detail: 'Open Vouchers and try activating again.',
       rewards: true,
+      // Failed publishes are listed under Draft: there's no filter for them alone.
+      queryString: vouchersQuery({ status: ['draft'] }),
     });
   if (stages.pending_approval)
     items.push({
@@ -130,6 +142,7 @@ export function rewardAttention(
       title: `${rewardCount(stages.pending_approval)} awaiting ${owner ? 'your' : "the Owner's"} approval`,
       detail: "Members can't claim a voucher until it's approved.",
       rewards: true,
+      queryString: vouchersQuery({ status: ['awaiting'] }),
     });
   if (stages.sold_out)
     items.push({
@@ -140,6 +153,7 @@ export function rewardAttention(
         ? 'Raise the number available to reopen claims.'
         : 'The Owner can raise the number available to reopen claims.',
       rewards: true,
+      queryString: vouchersQuery({ status: ['sold_out'] }),
     });
   if (closingSoon.length)
     items.push({
@@ -148,6 +162,12 @@ export function rewardAttention(
       title: `${rewardCount(closingSoon.length)} closing within ${CLOSING_SOON_DAYS} days`,
       detail: "Claims end on the closing date and it can't be extended once published.",
       rewards: true,
+      // Live ones closing between the first and the last of them: exactly these.
+      queryString: vouchersQuery({
+        status: ['live'],
+        closesFrom: filterDay(closingSoon[0]!.expiresAt!),
+        closesTo: filterDay(closingSoon.at(-1)!.expiresAt!),
+      }),
     });
   return items;
 }

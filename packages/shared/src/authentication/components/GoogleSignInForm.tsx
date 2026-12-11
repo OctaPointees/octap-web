@@ -26,10 +26,13 @@ export function GoogleSignInForm({
       )}
       {configured ? (
         <>
+          {/* Google's button is a frame with a light colour scheme. On a dark page the browser
+              paints a frame of another scheme on an opaque white backdrop; giving its container
+              the same scheme keeps the frame transparent around the button. */}
           <div
             ref={ref}
             aria-label="Sign in with Google"
-            className={cn('w-full', busy && 'pointer-events-none opacity-50')}
+            className={cn('w-full scheme-light', busy && 'pointer-events-none opacity-50')}
           />
         </>
       ) : (
