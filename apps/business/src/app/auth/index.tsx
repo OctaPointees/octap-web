@@ -113,9 +113,7 @@ export default function AuthenticationEntryPoint() {
                 OctaP Console
               </p>
               <h1 className="text-3xl font-bold mt-3">Sign in with Google</h1>
-              <p className="text-sm opacity-70 mt-4">
-                Sign-in to OctaP Core with your Google Account
-              </p>
+              <p className="text-sm opacity-70 mt-4">Sign in to OctaP with your Google account</p>
             </div>
 
             <GoogleSignInForm />

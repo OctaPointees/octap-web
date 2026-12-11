@@ -243,7 +243,7 @@ function Seal({ evidence }: { evidence: Evidence }) {
       </div>
       <Figure evidence={evidence} />
       <div className="flex flex-col gap-0.5">
-        <p className="leading-snug font-semibold text-balance">{evidence.ids.map((c) => c.id)}</p>
+        <p className="leading-snug font-semibold text-balance">{evidence.happened}</p>
         {evidence.context && <p className="text-sm opacity-70">{evidence.context}</p>}
       </div>
     </div>

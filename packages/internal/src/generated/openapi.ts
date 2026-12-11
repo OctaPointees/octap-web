@@ -890,29 +890,6 @@ export interface ConsoleNotificationsSummaryResponse {
   lastReadSequence: number;
 }
 
-export interface ConsoleNotificationsOverviewListParams {
-  organizationIds?: string;
-  announcements?: boolean;
-  beforeSequence?: number;
-  limit?: number;
-}
-
-export interface ConsoleNotificationsOverviewListResponse {
-  items: Array<Notification>;
-  nextBeforeSequence: null | number;
-  hasEarlier: boolean;
-}
-
-export interface ConsoleNotificationsOverviewSummaryResponse {
-  organizations: Array<{
-    organizationId: string;
-    unread: number;
-  }>;
-  announcements: {
-    unread: number;
-  };
-}
-
 export interface ConsoleOrganizationSlugsCheckSlugParams {
   slug?: string;
   name?: string;

@@ -1372,33 +1372,6 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
-  /** Sends a GET request to /v1/console/notifications/summary. */
-  summaryNotificationsOverview(): Promise<
-    OctapResponse<OpenApi.ConsoleNotificationsOverviewSummaryResponse>
-  > {
-    return this.request<OpenApi.ConsoleNotificationsOverviewSummaryResponse>({
-      method: 'get',
-      url: `/v1/console/notifications/summary`,
-    });
-  }
-  /** Sends a GET request to /v1/console/notifications. */
-  listNotificationsOverview(input: {
-    organizationIds?: string;
-    announcements?: boolean;
-    beforeSequence?: number;
-    limit?: number;
-  }): Promise<OctapResponse<OpenApi.ConsoleNotificationsOverviewListResponse>> {
-    return this.request<OpenApi.ConsoleNotificationsOverviewListResponse>({
-      method: 'get',
-      url: `/v1/console/notifications`,
-      params: {
-        organizationIds: input.organizationIds,
-        announcements: input.announcements,
-        beforeSequence: input.beforeSequence,
-        limit: input.limit,
-      },
-    });
-  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/analytics/summary. */
   summaryAnalytics(input: {
     organizationId: string;
