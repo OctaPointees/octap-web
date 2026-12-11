@@ -58,6 +58,12 @@ export function stepSentence(step: ReceiptStep, shop: string): string {
       return amount ? `${amount} expired` : 'Points expired';
     case 'POINTS_ADJUSTED':
       return amount ? `${shop} adjusted your points by ${amount}` : `${shop} adjusted your points`;
+    case 'POINTS_SPENT_UNPREPARED':
+      return amount
+        ? `${amount} left your account without OctaP preparing it`
+        : 'Points left your account without OctaP preparing it';
+    case 'POINTS_RETURNED_BY_OCTAP':
+      return amount ? `OctaP gave back ${amount}` : 'OctaP gave back your points';
   }
 }
 
