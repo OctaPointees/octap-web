@@ -14,7 +14,7 @@ export const DOCS = {
   verifyWebhooks: `${DOCS_URL}/guides/receive-webhooks/#2-verify-and-handle-events`,
   errors: `${DOCS_URL}/reference/node/errors/#status-codes`,
   mcp: `${DOCS_URL}/mcp/connect-an-mcp-host/`,
-  mcpGuide: `${DOCS_URL}/mcp/use-octap-from-your-ai-app/`,
+  mcpGuide: `${DOCS_URL}/business/use-octap-with-claude/`,
   mcpTools: `${DOCS_URL}/mcp/tools-and-prompts/`,
   concepts: `${DOCS_URL}/concepts/how-octap-works/`,
   verifySealedDay: `${DOCS_URL}/guides/verify-a-sealed-day/`,

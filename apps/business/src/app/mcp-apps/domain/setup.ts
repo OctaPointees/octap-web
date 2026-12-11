@@ -1,6 +1,6 @@
 /**
  * Setting up an AI app with OctaP's MCP server (OCT-438): the steps for each app, with what to copy.
- * Kept in step with docs.octap.biz, "Use OctaP from your AI app". No imports, for `node --test`.
+ * Kept in step with docs.octap.biz, "Use OctaP with Claude". No imports, for `node --test`.
  */
 
 /** OctaP's hosted MCP server. */
@@ -21,21 +21,26 @@ export const SETUP_APPS: SetupApp[] = [
     id: 'claude-code',
     name: 'Claude Code',
     steps: [
-      'Run this once in a terminal.',
-      'Start claude, type /mcp, choose octap, then Authenticate.',
-      'Sign in with Google and pick the organization.',
+      'In Claude Code, run these two commands. Choose Install for you, then restart Claude Code.',
+      'Run /mcp, choose plugin:octap:octap, then Authenticate.',
+      'Sign in with Google and pick the organization. Tick Also allow it to make changes if Claude may prepare changes.',
+      'Run /octap:connect-check to check it. If you added OctaP before with claude mcp add, remove it with claude mcp remove octap, or every tool shows twice.',
     ],
-    snippet: { label: 'Terminal', code: `claude mcp add --transport http octap ${MCP_URL}` },
-    commands: 'Type /mcp__octap__ and pick a command, for example /mcp__octap__check_budget.',
+    snippet: {
+      label: 'Claude Code',
+      code: '/plugin marketplace add OctaPointees/octap-claude-plugin\n/plugin install octap@octap',
+    },
+    commands:
+      'Type /octap: for the plugin commands: connect-check, vouchers, owner-report and debug-integration.',
   },
   {
     id: 'claude-ai',
-    name: 'claude.ai and Claude Desktop',
+    name: 'Claude app (web and desktop)',
     steps: [
-      'Open Settings → Connectors and choose Add custom connector.',
-      'Name it OctaP and paste this URL.',
-      'Choose Connect, then sign in with Google and pick the organization.',
-      'In a chat, open the tools menu and make sure OctaP is on.',
+      'Open Settings → Connectors and choose Add custom connector. On a Team or Enterprise Claude plan, an admin may need to allow custom connectors first.',
+      'Name it OctaP, paste this URL and choose Add.',
+      'Choose Connect, sign in with Google and pick the organization. Tick Also allow it to make changes if Claude may prepare changes.',
+      'In a new chat, open the + menu and make sure OctaP is on. Claude Desktop shares these connectors: quit it completely and reopen it.',
     ],
     snippet: { label: 'Connector URL', code: MCP_URL },
     commands: 'Open the + menu in a chat, then OctaP.',

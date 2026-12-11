@@ -16,13 +16,13 @@ import { DOCS } from '@/components/layout/docs';
 import { fmtRelative } from '@/utils/format';
 import {
   accessLabel,
-  CONNECT_COMMAND,
   liveConnections,
   roleLabel,
   signOutAllSummary,
   signOutTitle,
   type McpConnection,
 } from '../domain/connections';
+import { MCP_URL } from '../domain/setup';
 import {
   useMcpConnections,
   useSignOutAllMcpConnections,
@@ -135,18 +135,18 @@ export function MyApps({ onSetUp }: { onSetUp: () => void }) {
           <EmptyState
             icon={PlugsConnected}
             title="No apps connected"
-            description="MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. Connect Claude Code with this command, then sign in when it asks:"
+            description="MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. In the Claude app, add a custom connector with this URL, then sign in when it asks:"
             action={
               <div className="flex flex-col items-center gap-2">
                 <div className="flex max-w-full items-center gap-2 rounded-field bg-base-200 px-3 py-2">
-                  <code className="truncate font-mono text-xs">{CONNECT_COMMAND}</code>
-                  <CopyButton value={CONNECT_COMMAND} />
+                  <code className="truncate font-mono text-xs">{MCP_URL}</code>
+                  <CopyButton value={MCP_URL} />
                 </div>
                 <div className="flex items-center gap-3">
                   <Button className="btn-ghost btn-sm" onClick={onSetUp}>
-                    Other apps
+                    Claude Code and other apps
                   </Button>
-                  <DocsLink href={DOCS.mcpGuide}>Use OctaP from your AI app</DocsLink>
+                  <DocsLink href={DOCS.mcpGuide}>Use OctaP with Claude</DocsLink>
                 </div>
               </div>
             }

@@ -90,8 +90,14 @@ describe('MCP settings and team', () => {
 });
 
 describe('MCP setup', () => {
-  it('gives every app the hosted server, ready to copy', () => {
-    for (const app of SETUP_APPS) assert.ok(app.snippet.code.includes(MCP_URL), app.name);
+  it('gives every app the hosted server, ready to copy, and Claude Code the plugin', () => {
+    for (const app of SETUP_APPS.filter((app) => app.id !== 'claude-code'))
+      assert.ok(app.snippet.code.includes(MCP_URL), app.name);
+    const claudeCode = SETUP_APPS.find((app) => app.id === 'claude-code')!;
+    assert.deepEqual(claudeCode.snippet.code.split('\n'), [
+      '/plugin marketplace add OctaPointees/octap-claude-plugin',
+      '/plugin install octap@octap',
+    ]);
     const cursor = SETUP_APPS.find((app) => app.id === 'cursor')!;
     assert.deepEqual(JSON.parse(cursor.snippet.code), { mcpServers: { octap: { url: MCP_URL } } });
     const vscode = SETUP_APPS.find((app) => app.id === 'vscode')!;

@@ -8,7 +8,7 @@ import { promptAudience, promptsFor, SETUP_APPS, type SetupApp } from '../domain
 
 /**
  * Set up (OCT-438): how to connect each AI app, with what to copy, and the slash commands OctaP
- * gives them. The same steps as docs.octap.biz, "Use OctaP from your AI app".
+ * gives them. The same steps as docs.octap.biz, "Use OctaP with Claude".
  */
 export function SetupGuide() {
   const { owner } = useOrganization();
@@ -81,7 +81,7 @@ export function SetupGuide() {
           </table>
         </div>
         <div className="flex flex-wrap gap-4">
-          <DocsLink href={DOCS.mcpGuide}>Use OctaP from your AI app</DocsLink>
+          <DocsLink href={DOCS.mcpGuide}>Use OctaP with Claude</DocsLink>
           <DocsLink href={DOCS.mcpTools}>Every tool and prompt</DocsLink>
         </div>
       </Card>
