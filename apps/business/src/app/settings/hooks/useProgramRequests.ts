@@ -60,7 +60,8 @@ export function useProgramRequests() {
 }
 
 /**
- * The Owner proposes a program change. A set-up and a higher cap wait for a System Admin; a top-up
+ * The Owner proposes a program change. A set-up and a higher cap wait for a System Admin (a higher
+ * cap within twice the current one applies at once with a code from the Owner's email); a top-up
  * within the cap applies at once, and so do an earn-rate change and a lower cap, which carry the
  * organization's slug as `confirmation` (OCT-407). Core answers which happened, so the message
  * follows its answer. The budget and the program terms are reloaded too, since a top-up or a cap
@@ -88,6 +89,8 @@ export function useProposeProgramChange({
       reason: string;
       payload: ProgramPayload;
       confirmation?: string;
+      /** The code from the Owner's sign-in email: a higher cap within the bounds applies at once. */
+      verificationCode?: string;
     }) => unwrap(api.console.propose({ organizationId, body: input })),
     onSuccess: (request, input) =>
       notify.success(

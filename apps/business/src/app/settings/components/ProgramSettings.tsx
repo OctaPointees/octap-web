@@ -11,6 +11,8 @@ import {
 } from 'phosphor-react';
 import type { ConsoleOrganizationsOrganizationResponse } from '@octap/internal-sdk';
 import { Button, Modal } from '@octap/shared/components';
+import { unwrap, useAuth } from '@octap/shared/authentication';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useEvidenceLink } from '@octap/shared/evidence';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
@@ -28,6 +30,8 @@ import {
   PACE_DAYS,
   refusalMessage,
   salesForPoints,
+  selfServeRaise,
+  SELF_SERVE_CAP_RAISE_FACTOR,
   suggestedCap,
   suggestedTopUp,
   SUGGESTED_CAP_MONTHS,
@@ -186,6 +190,87 @@ function ConfirmSlugField({
 }
 
 /**
+ * Raise the cap at once instead of waiting for review: the Owner asks for a code at their own
+ * sign-in email and types it. Offered up to twice the current cap; Core also allows it once a day
+ * per program, and says so if this is the second. Without a code the raise goes to a System Admin.
+ */
+function RaiseNowField({
+  cap,
+  available,
+  sentTo,
+  onSent,
+  code,
+  onCode,
+}: {
+  cap: number;
+  available: boolean;
+  sentTo: string | null;
+  onSent: (sentTo: string) => void;
+  code: string;
+  onCode: (code: string) => void;
+}) {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState('');
+  const limit = cap * SELF_SERVE_CAP_RAISE_FACTOR;
+
+  async function send() {
+    setSending(true);
+    setFailure('');
+    try {
+      const sent = await unwrap(api.console.capRaiseCode({ organizationId }));
+      onSent(sent.sentTo);
+    } catch (cause) {
+      setFailure(
+        cause instanceof Error && cause.message ? cause.message : 'The code could not be sent.',
+      );
+    } finally {
+      setSending(false);
+    }
+  }
+
+  if (!available)
+    return (
+      <p className="rounded-box bg-base-200 px-3 py-2 text-xs">
+        Up to {fmtNumber(limit)} points ({SELF_SERVE_CAP_RAISE_FACTOR}× the cap), you can raise it
+        at once with a code from your email. Above that, a System Admin reviews it.
+      </p>
+    );
+  return (
+    <div className="flex flex-col gap-2 rounded-box bg-base-200 px-3 py-3 text-sm">
+      <p className="font-medium">Raise it now, without review</p>
+      <p className="text-xs opacity-70">
+        Up to {fmtNumber(limit)} points, once a day. We send a code to your sign-in email to check
+        it is you. Without a code, the raise goes to a System Admin.
+      </p>
+      {sentTo ? (
+        <FormField label={`Code sent to ${sentTo}`}>
+          <TextInput
+            className="w-40 font-mono tracking-widest"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChange={(event) => onCode(event.target.value.replace(/\D/g, ''))}
+          />
+        </FormField>
+      ) : null}
+      <div>
+        <Button className="btn-sm" loading={sending} onClick={() => void send()}>
+          {sentTo ? 'Send a new code' : 'Email me a code'}
+        </Button>
+      </div>
+      {failure && (
+        <p role="alert" className="text-xs text-error">
+          {failure}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
  * One program change in a dialog: a new earn rate (applies once confirmed), a top-up (applies within
  * the cap), a higher cap (waits for a System Admin) or a lower cap (applies once confirmed).
  */
@@ -218,6 +303,9 @@ function ChangeDialog({
   const [reason, setReason] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState('');
+  // A raise within twice the cap applies at once with a code sent to the Owner's own email.
+  const [code, setCode] = useState('');
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const kind = dialog ?? 'EARN_RATE';
   // A higher cap and a top-up start from a figure worked out from the real pace (core #153).
   const suggestion =
@@ -229,9 +317,11 @@ function ChangeDialog({
   const value = typed ?? (suggestion ? fmtNumber(suggestion) : '');
   const rate = kind === 'EARN_RATE';
   const confirmed = kind === 'EARN_RATE' || kind === 'LOWER_CAP';
-  const reviewed = kind === 'RAISE_CAP';
   const bps = rate ? bpsFromPercent(value) : null;
   const number = rate ? null : wholeNumber(value);
+  const canRaiseNow = kind === 'RAISE_CAP' && !!figures && selfServeRaise(number, figures.cap);
+  const raiseNow = canRaiseNow && /^\d{6}$/.test(code);
+  const reviewed = kind === 'RAISE_CAP' && !raiseNow;
 
   const copy: Record<
     Dialog,
@@ -254,10 +344,10 @@ function ChangeDialog({
     RAISE_CAP: {
       title: 'Raise the budget cap',
       description: figures
-        ? `Now ${fmtNumber(figures.cap)} points. A System Admin reviews a higher cap, since top-ups within it need no review.`
-        : 'A System Admin reviews a higher cap, since top-ups within it need no review.',
+        ? `Now ${fmtNumber(figures.cap)} points. Top-ups within the cap need no review, so a higher cap needs a code from your email, or a System Admin's review.`
+        : "Top-ups within the cap need no review, so a higher cap needs a code from your email, or a System Admin's review.",
       label: 'New budget cap',
-      submit: 'Send for review',
+      submit: raiseNow ? 'Raise now' : 'Send for review',
     },
     LOWER_CAP: {
       title: 'Lower the budget cap',
@@ -307,6 +397,7 @@ function ChangeDialog({
             ? { amount: number! }
             : { budgetCap: number! },
         ...(confirmed ? { confirmation } : {}),
+        ...(raiseNow ? { verificationCode: code } : {}),
       },
       { onSuccess: onClose },
     );
@@ -370,6 +461,8 @@ function ChangeDialog({
         setReason('');
         setConfirmation('');
         setError('');
+        setCode('');
+        setSentTo(null);
       }}
       size="sm"
       title={text.title}
@@ -404,6 +497,16 @@ function ChangeDialog({
             <span className="opacity-60">{rate ? '%' : 'points'}</span>
           </label>
         </FormField>
+        {kind === 'RAISE_CAP' && figures && (
+          <RaiseNowField
+            cap={figures.cap}
+            available={canRaiseNow}
+            sentTo={sentTo}
+            onSent={setSentTo}
+            code={code}
+            onCode={setCode}
+          />
+        )}
         <ReasonField value={reason} onChange={setReason} reviewed={reviewed} />
         {confirmed && (
           <ConfirmSlugField slug={slug} value={confirmation} onChange={setConfirmation} />

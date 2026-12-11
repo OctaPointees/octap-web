@@ -16,6 +16,7 @@ import {
   requestState,
   setupStage,
   requestSummary,
+  selfServeRaise,
   wholeNumber,
   type ChangeRequest,
 } from '../src/app/settings/domain/program.ts';
@@ -287,6 +288,16 @@ describe('program refusals', () => {
     );
   });
 
+  it('passes on what is wrong with an email code', async () => {
+    const { refusalMessage } = await import('../src/app/settings/domain/program.ts');
+    assert.equal(
+      refusalMessage(
+        refused(400, 'That code is wrong or has expired. Check it, or ask for a new code.'),
+      ),
+      'That code is wrong or has expired. Check it, or ask for a new code.',
+    );
+  });
+
   it('says something plain for technical or unexpected failures', async () => {
     const { refusalMessage } = await import('../src/app/settings/domain/program.ts');
     assert.match(refusalMessage(refused(400, 'Unexpected request fields')), /could not accept/);
@@ -332,5 +343,19 @@ describe('a program request closing', () => {
     assert.equal(stale(keys.budget), true);
     assert.equal(stale(keys.requests), false);
     assert.equal(stale(keys.vouchers), false);
+  });
+});
+
+describe('raising the cap without review', () => {
+  it('is offered for a raise up to twice the current cap', () => {
+    assert.equal(selfServeRaise(2_000_000, 1_000_000), true);
+    assert.equal(selfServeRaise(1_000_001, 1_000_000), true);
+    assert.equal(selfServeRaise(2_000_001, 1_000_000), false);
+  });
+
+  it('is not offered for the same cap, a lower one or no figure', () => {
+    assert.equal(selfServeRaise(1_000_000, 1_000_000), false);
+    assert.equal(selfServeRaise(500_000, 1_000_000), false);
+    assert.equal(selfServeRaise(null, 1_000_000), false);
   });
 });
