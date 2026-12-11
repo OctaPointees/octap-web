@@ -16437,6 +16437,64 @@
         "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
       }
     },
+    "/v1/console/organizations/{organizationId}/invitations/{id}/resend": {
+      "post": {
+        "operationId": "ConsoleOrganizationsController_resendInvitation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOrganizationsController_resendInvitation_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Organizations"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
     "/v1/console/organizations/{organizationId}/invitations/{id}/revoke": {
       "post": {
         "operationId": "ConsoleOrganizationsController_revoke",
@@ -20940,6 +20998,21 @@
               "type": "string",
               "const": "BUSINESS_DEVELOPER"
             },
+            "emailDelivery": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "FAILED",
+                    "SENDING",
+                    "SENT"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "id": {
               "type": "string"
             },
@@ -20949,6 +21022,7 @@
           },
           "required": [
             "email",
+            "emailDelivery",
             "expiresAt",
             "id",
             "persona",
@@ -20982,12 +21056,6 @@
             "type": "string"
           },
           "status": {
-            "enum": [
-              "ACCEPTED",
-              "EXPIRED",
-              "PENDING",
-              "REVOKED"
-            ],
             "type": "string"
           },
           "expiresAt": {
@@ -20997,12 +21065,28 @@
             "type": "string",
             "const": "BUSINESS_DEVELOPER"
           },
+          "emailDelivery": {
+            "anyOf": [
+              {
+                "enum": [
+                  "FAILED",
+                  "SENDING",
+                  "SENT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "token": {
             "type": "string"
           }
         },
         "required": [
           "email",
+          "emailDelivery",
           "expiresAt",
           "id",
           "persona",
@@ -21141,6 +21225,54 @@
         },
         "required": [
           "updated"
+        ]
+      },
+      "ConsoleOrganizationsController_resendInvitation_Response": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "persona": {
+            "type": "string",
+            "const": "BUSINESS_DEVELOPER"
+          },
+          "emailDelivery": {
+            "anyOf": [
+              {
+                "enum": [
+                  "FAILED",
+                  "SENDING",
+                  "SENT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "emailDelivery",
+          "expiresAt",
+          "id",
+          "persona",
+          "status",
+          "token"
         ]
       },
       "ConsoleOrganizationsController_revoke_Response": {
@@ -29463,13 +29595,14 @@
         ]
       },
       "PlatformTestMessagesController_testMessagesStatus_Response": {
-        "description": "Whether codes are mock-delivered here, so the test-message page has anything to show.",
+        "description": "How codes are delivered here. `mock`: every code is a test message. `smtp`: email codes are\nemailed and only SMS codes show as test messages. `off`: no codes.",
         "type": "object",
         "properties": {
           "delivery": {
             "enum": [
               "mock",
-              "off"
+              "off",
+              "smtp"
             ],
             "type": "string"
           }

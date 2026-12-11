@@ -5,9 +5,20 @@ import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
 import { useInviteDeveloper } from '../hooks/useTeam';
 
 /**
- * Invites a Developer by email, then shows the one-time invitation link to send them. Core does
- * not email it, and the link is shown only here, so it is shown until the dialog closes.
+ * Invites a Developer by email, then shows the one-time invitation link. Where email is set up,
+ * Core also emails it, and says whether it went out yet; the link is still shown, only here, until
+ * the dialog closes, so the Owner can send it another way.
  */
+/** What happened to the link: emailed, on its way, or only here to send by hand. */
+function sentLine(email: string, delivery: 'SENDING' | 'SENT' | 'FAILED' | null): string {
+  if (delivery === 'SENT')
+    return `We emailed this link to ${email}. You can also send it yourself.`;
+  if (delivery === 'SENDING')
+    return `We're emailing this link to ${email}; the list shows when it's sent. You can also send it yourself.`;
+  if (delivery === 'FAILED') return `The email to ${email} failed. Send them this link yourself.`;
+  return `Send this link to ${email}.`;
+}
+
 export function InviteDialog({
   open,
   onOpenChange,
@@ -38,10 +49,16 @@ export function InviteDialog({
       open={open}
       onOpenChange={close}
       onExited={reset}
-      title={created ? 'Invitation created' : 'Invite a Developer'}
+      title={
+        created
+          ? created.emailDelivery
+            ? 'Invitation sent'
+            : 'Invitation created'
+          : 'Invite a Developer'
+      }
       description={
         created
-          ? `Send this link to ${created.email}. It works once, for that Google account, until ${format(new Date(created.expiresAt), 'PP')}.`
+          ? `${sentLine(created.email, created.emailDelivery)} It works once, for that Google account, until ${format(new Date(created.expiresAt), 'PP')}.`
           : 'They join as a Developer: API keys and integrations, read-only vouchers and members.'
       }
       footer={

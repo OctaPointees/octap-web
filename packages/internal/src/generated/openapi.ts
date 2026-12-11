@@ -955,6 +955,7 @@ export type ConsoleOrganizationsInvitationsResponse = Array<{
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
   persona: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
   id: string;
   email: string;
 }>;
@@ -967,9 +968,10 @@ export interface ConsoleOrganizationsInviteInput {
 export interface ConsoleOrganizationsInviteResponse {
   id: string;
   email: string;
-  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  status: string;
   expiresAt: string;
   persona: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
   token: string;
 }
 
@@ -998,6 +1000,16 @@ export interface ConsoleOrganizationsProfileInput {
 
 export interface ConsoleOrganizationsProfileResponse {
   updated: boolean;
+}
+
+export interface ConsoleOrganizationsResendInvitationResponse {
+  id: string;
+  email: string;
+  status: string;
+  expiresAt: string;
+  persona: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
+  token: string;
 }
 
 export interface ConsoleOrganizationsRevokeResponse {
@@ -2993,7 +3005,7 @@ export interface PlatformTestMessagesSendTestCodeResponse {
 }
 
 export interface PlatformTestMessagesTestMessagesStatusResponse {
-  delivery: 'mock' | 'off';
+  delivery: 'mock' | 'off' | 'smtp';
 }
 
 export interface PlatformTestMessagesVerifyTestCodeInput {

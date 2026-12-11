@@ -1752,6 +1752,16 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/invitations`,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/invitations/{id}/resend. */
+  resendInvitation(input: {
+    organizationId: string;
+    id: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsResendInvitationResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsResendInvitationResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/invitations/${encodeURIComponent(input.id)}/resend`,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/invitations/{id}/revoke. */
   revokeOrganizations(input: {
     organizationId: string;
