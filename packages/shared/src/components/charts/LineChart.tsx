@@ -11,6 +11,7 @@ export function LineChart({
   label,
   formatValue = formatCount,
   onHover,
+  brand,
   ...state
 }: LineChartProps) {
   return (
@@ -22,7 +23,13 @@ export function LineChart({
       }))}
       {...state}
     >
-      <LinePlot data={data} label={label} formatValue={formatValue} onHover={onHover} />
+      <LinePlot
+        data={data}
+        label={label}
+        formatValue={formatValue}
+        onHover={onHover}
+        brand={brand}
+      />
     </ChartFrame>
   );
 }

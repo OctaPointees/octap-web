@@ -21,6 +21,7 @@ import { membersPath, transactionsPath, type TransactionsLink } from '@/app/orga
 import { isNoProgram, useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
+import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
 import {
   customPeriod,
   DEFAULT_PRESET,
@@ -60,13 +61,16 @@ const percent = (value: number | null) => (value === null ? '-' : `${value}%`);
 function Figure({
   label,
   value,
+  signed,
   note,
   explanation,
   tone,
   to,
 }: {
   label: string;
-  value: string;
+  value: number;
+  /** Show "+" on a gain as well as "-" on a loss. */
+  signed?: boolean;
   note?: string;
   explanation: string;
   tone?: 'good' | 'warning';
@@ -87,10 +91,10 @@ function Figure({
             className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
             title={`Show the ${label.toLowerCase()} list`}
           >
-            {value}
+            <AnimatedNumber value={value} signed={signed} />
           </Link>
         ) : (
-          value
+          <AnimatedNumber value={value} signed={signed} />
         )}
       </dd>
       {note && <dd className="text-xs tabular-nums opacity-70">{note}</dd>}
@@ -335,26 +339,27 @@ function Insights({
         >
           <Figure
             label="Earned"
-            value={fmtNumber(circulation.earned)}
+            value={circulation.earned}
             to={confirmed('earn')}
             explanation="Points members received for purchases."
           />
           <Figure
             label="Redeemed"
-            value={fmtNumber(circulation.redeemed)}
+            value={circulation.redeemed}
             to={confirmed('redeem')}
             note={redeemedShare === null ? undefined : `${redeemedShare}% of points earned`}
             explanation="Points members spent. Proof the points are worth something to them."
           />
           <Figure
             label="Net change"
-            value={`${circulation.net > 0 ? '+' : ''}${fmtNumber(circulation.net)}`}
+            value={circulation.net}
+            signed
             to={confirmed()}
             explanation="How much members' unspent points grew. Always rising means points pile up unused."
           />
           <Figure
             label="Reversed"
-            value={fmtNumber(circulation.reversed)}
+            value={circulation.reversed}
             to={confirmed('reversal')}
             note={reversalShare === null ? undefined : `${reversalShare}% of points earned`}
             tone={
@@ -380,13 +385,13 @@ function Insights({
         >
           <Figure
             label="Active"
-            value={fmtNumber(engagement.activeMembers)}
+            value={engagement.activeMembers}
             note={activeShare === null ? undefined : `${activeShare}% of everyone enrolled`}
             explanation="Members who earned or redeemed at least once in this period."
           />
           <Figure
             label="Enrolled"
-            value={fmtNumber(engagement.enrolledMembers)}
+            value={engagement.enrolledMembers}
             to={membersPath(slug)}
             explanation="Everyone who ever joined, whatever the period. A wide gap to Active means sign-ups aren't using it."
           />
@@ -418,19 +423,19 @@ function Insights({
         >
           <Figure
             label="Claimed"
-            value={fmtNumber(vouchers.claimed)}
+            value={vouchers.claimed}
             explanation="Vouchers members took, with points or for free."
           />
           <Figure
             label="Redeemed"
-            value={fmtNumber(vouchers.redeemed)}
+            value={vouchers.redeemed}
             note={percent(share(vouchers.redeemed, vouchers.claimed)) + ' of claimed'}
             tone="good"
             explanation="Vouchers used at your shop. The only proof a voucher did its job."
           />
           <Figure
             label="Expired unused"
-            value={fmtNumber(vouchers.expiredUnused)}
+            value={vouchers.expiredUnused}
             note={percent(share(vouchers.expiredUnused, vouchers.claimed)) + ' of claimed'}
             tone={vouchers.expiredUnused > 0 ? 'warning' : undefined}
             explanation="Claimed vouchers that ran out before use: lost value for members, wasted budget for you."

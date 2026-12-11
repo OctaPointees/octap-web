@@ -56,6 +56,12 @@ export interface LineChartProps extends ChartStateProps {
    * chart draws no tooltip of its own: the caller shows the point's figures.
    */
   onHover?: (index: number | null) => void;
+  /**
+   * Draw it in the brand's magenta into indigo, with a dashed guide on hover and the hovered point
+   * coloured by whether it rose (magenta) or fell (indigo). For a headline chart, such as the
+   * dashboard's overview.
+   */
+  brand?: boolean;
 }
 
 /** One period in a candlestick chart. */

@@ -29,6 +29,7 @@ import { useRewards } from '@/app/rewards/hooks/useRewards';
 import { useAuth } from '@octap/shared/authentication';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
+import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
 import {
   budgetAttention,
   collectAttention,
@@ -75,7 +76,7 @@ function BudgetCard() {
       ) : data ? (
         <>
           <div className="text-2xl font-bold tracking-tight tabular-nums">
-            {fmtNumber(data.remaining)}
+            <AnimatedNumber value={data.remaining} />
           </div>
           <UsageBar value={data.capacity - data.remaining} max={data.capacity} className="w-full" />
           <div className="text-xs opacity-60">left of {fmtNumber(data.capacity)}</div>
@@ -282,7 +283,7 @@ export function BusinessDashboard() {
                   className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
                   to={vouchersPath(slug, { status: 'live' })}
                 >
-                  {fmtNumber(summary.live)}
+                  <AnimatedNumber value={summary.live} />
                 </Link>
               ) : (
                 <Loader size="sm" />
@@ -299,7 +300,7 @@ export function BusinessDashboard() {
                   className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
                   to={rewardsPath}
                 >
-                  {fmtNumber(summary.claimed)}
+                  <AnimatedNumber value={summary.claimed} />
                 </Link>
               ) : (
                 <Loader size="sm" />
@@ -316,7 +317,7 @@ export function BusinessDashboard() {
                   className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
                   to={vouchersPath(slug, { status: 'draft,rejected' })}
                 >
-                  {fmtNumber(summary.drafts)}
+                  <AnimatedNumber value={summary.drafts} />
                 </Link>
               ) : (
                 <Loader size="sm" />

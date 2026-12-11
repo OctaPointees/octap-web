@@ -20,6 +20,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
 import { campaignPath, memberPath } from '@/app/organization/utils';
 import { useUrlFilters } from '@/utils/useUrlFilters';
+import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { ActivityHeatmap } from './components/ActivityHeatmap';
 import {
@@ -176,6 +177,11 @@ export default function TransactionsPage() {
     setMemberId(id);
     setPanelOpen(true);
   };
+  // A row opens its proof of points. One with nothing to prove (an expiry, the sandbox) opens its member.
+  const openRow = (tx: Transaction) =>
+    transactionState(tx)
+      ? openEvidence({ kind: 'transaction', transactionId: tx.id })
+      : openMember(tx.organizationEndUserId);
   const filter = (next: TransactionFilters) => {
     setTrigger(null);
     url.set(transactionParams(next));
@@ -203,12 +209,21 @@ export default function TransactionsPage() {
         size: 260,
         cell: ({ row }) => {
           const name = names.get(row.original.organizationEndUserId);
-          return name ? (
-            <span className="block truncate">{name}</span>
-          ) : (
-            <span className="block truncate font-mono text-xs opacity-60">
-              {row.original.organizationEndUserId}
-            </span>
+          // The row opens the proof, so the member is its own target.
+          return (
+            <button
+              type="button"
+              className={cn(
+                'link block max-w-full truncate text-left link-hover',
+                !name && 'font-mono text-xs opacity-60',
+              )}
+              onClick={(event) => {
+                event.stopPropagation();
+                openMember(row.original.organizationEndUserId);
+              }}
+            >
+              {name ?? row.original.organizationEndUserId}
+            </button>
           );
         },
       }),
@@ -279,7 +294,7 @@ export default function TransactionsPage() {
           // An expiry never goes to the ledger: nothing to show, rather than a "no".
           return (
             <span className="flex items-center gap-1">
-              {/* The row opens the member: the trace is its own target. */}
+              {/* The row opens the proof: the trace is its own target. */}
               <Link
                 to={traceTo(row.original.id)}
                 onClick={(event) => event.stopPropagation()}
@@ -498,11 +513,11 @@ export default function TransactionsPage() {
             rowProps={(tx) => ({
               tabIndex: 0,
               className: 'cursor-pointer hover:bg-primary/5 focus-visible:outline-primary',
-              onClick: () => openMember(tx.organizationEndUserId),
+              onClick: () => openRow(tx),
               onKeyDown: (event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault();
-                  openMember(tx.organizationEndUserId);
+                  openRow(tx);
                 }
               },
             })}

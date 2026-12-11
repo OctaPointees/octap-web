@@ -174,3 +174,15 @@ body {
     mask-image: radial-gradient(ellipse 80% 80% at 100% 100%, #000 50%, transparent 90%);
   }
 }
+
+/*
+ * A torn-paper bottom edge, like a till receipt: the mask cuts small triangles out of the last
+ * 8px. Lengths are the tooth size, not spacing tokens.
+ */
+@utility receipt-edge {
+  --tooth: 8px;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom /
+      calc(var(--tooth) * 2) var(--tooth) repeat-x,
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat;
+}

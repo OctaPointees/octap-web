@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import {
   Area,
   AreaChart,
@@ -17,7 +18,7 @@ const AXIS_TEXT = {
   fontSize: 12,
 };
 
-type LinePlotProps = Pick<LineChartProps, 'data' | 'label' | 'onHover'> & {
+type LinePlotProps = Pick<LineChartProps, 'data' | 'label' | 'onHover' | 'brand'> & {
   formatValue: (value: number) => string;
 };
 
@@ -25,8 +26,15 @@ type LinePlotProps = Pick<LineChartProps, 'data' | 'label' | 'onHover'> & {
  * The Recharts drawing behind LineChart: a stepped line, since a balance holds its value until the
  * next change, over a faint fill. Loaded on demand, so only pages with charts pay for it.
  */
-export default function LinePlot({ data, label, formatValue, onHover }: LinePlotProps) {
+const RISE = 'var(--color-primary)';
+const FALL = 'var(--color-accent)';
+
+export default function LinePlot({ data, label, formatValue, onHover, brand }: LinePlotProps) {
+  // One chart's gradients never pick up another's on the same page.
+  const id = useId().replace(/:/g, '');
   const values = data.map((point) => point.value);
+  const rose = (index: number) =>
+    index === 0 ? values[0] >= 0 : values[index] >= values[index - 1];
   const top = countAxisTop(Math.max(0, ...values));
   const bottom = Math.min(0, ...values);
 
@@ -47,9 +55,17 @@ export default function LinePlot({ data, label, formatValue, onHover }: LinePlot
       onMouseLeave={onHover && (() => onHover(null))}
     >
       <defs>
-        <linearGradient id="line-chart-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={chartTheme.mark} stopOpacity={0.2} />
-          <stop offset="100%" stopColor={chartTheme.mark} stopOpacity={0} />
+        <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={chartTheme.mark} stopOpacity={brand ? 0.3 : 0.2} />
+          <stop
+            offset="100%"
+            stopColor={brand ? FALL : chartTheme.mark}
+            stopOpacity={brand ? 0.02 : 0}
+          />
+        </linearGradient>
+        <linearGradient id={`${id}-stroke`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor={RISE} />
+          <stop offset="100%" stopColor={FALL} />
         </linearGradient>
       </defs>
       <CartesianGrid vertical={false} stroke={chartTheme.grid} />
@@ -74,7 +90,11 @@ export default function LinePlot({ data, label, formatValue, onHover }: LinePlot
       />
       <Tooltip
         isAnimationActive={false}
-        cursor={{ stroke: chartTheme.ink, strokeOpacity: 0.2 }}
+        cursor={{
+          stroke: chartTheme.ink,
+          strokeOpacity: brand ? 0.35 : 0.2,
+          strokeDasharray: brand ? '4 4' : undefined,
+        }}
         content={({ active, payload }: TooltipContentProps) => {
           // The caller shows the hovered point's figures in place of a tooltip.
           if (onHover) return null;
@@ -93,11 +113,30 @@ export default function LinePlot({ data, label, formatValue, onHover }: LinePlot
         type="stepAfter"
         dataKey="value"
         name={label}
-        stroke={chartTheme.mark}
+        stroke={brand ? `url(#${id}-stroke)` : chartTheme.mark}
         strokeWidth={2}
-        fill="url(#line-chart-fill)"
+        fill={`url(#${id}-fill)`}
         dot={false}
-        activeDot={{ r: 4, fill: chartTheme.mark, strokeWidth: 0 }}
+        activeDot={
+          brand
+            ? ({ cx, cy, index }: { cx?: number; cy?: number; index?: number }) => {
+                const color = rose(index ?? 0) ? RISE : FALL;
+                return (
+                  <g>
+                    <circle cx={cx} cy={cy} r={11} fill={color} fillOpacity={0.18} />
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={5}
+                      fill={color}
+                      stroke="var(--color-base-100)"
+                      strokeWidth={2}
+                    />
+                  </g>
+                );
+              }
+            : { r: 4, fill: chartTheme.mark, strokeWidth: 0 }
+        }
         isAnimationActive={false}
       />
     </AreaChart>

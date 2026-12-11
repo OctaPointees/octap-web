@@ -12,7 +12,7 @@ import {
   type DayActivity,
 } from '@/app/transactions/hooks/useDailyActivity';
 import { cn } from '@/utils/cn';
-import { fmtNumber } from '@/utils/format';
+import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
 import { CHART_DAYS, netLine } from '../domain/pointsActivity';
 
 const fullDay = new Intl.DateTimeFormat('en-GB', {
@@ -146,23 +146,23 @@ function OverviewFigure({
   label,
   value,
   className,
+  tileClassName,
 }: {
   label: string;
-  value: string;
+  value: number;
   className?: string;
+  /** The tile's tint, matching the figure's colour in the chart. */
+  tileClassName?: string;
 }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-sm opacity-70">{label}</dt>
+    <div className={cn('min-w-0 rounded-box px-3 py-2', tileClassName)}>
+      <dt className="text-xs font-medium opacity-70">{label}</dt>
       <dd className={cn('truncate text-2xl font-bold tracking-tight tabular-nums', className)}>
-        {value}
+        <AnimatedNumber value={value} signed />
       </dd>
     </div>
   );
 }
-
-const signed = (value: number) =>
-  `${value > 0 ? '+' : value < 0 ? '-' : ''}${fmtNumber(Math.abs(value))}`;
 
 /**
  * Points earned and redeemed: how far points outstanding moved over the period, as a stepped line,
@@ -193,6 +193,7 @@ export function FlowPart() {
             label="Change in points outstanding"
             height="fill"
             onHover={setHovered}
+            brand
             loading={!days && !activity.error}
             error={activity.error}
             retrying={activity.isFetching}
@@ -206,9 +207,19 @@ export function FlowPart() {
               {day ? fullDay.format(day.time) : `Last ${CHART_DAYS} days`}
             </p>
             <dl className="grid grid-cols-3 gap-3 @lg:grid-cols-1">
-              <OverviewFigure label="Earned" value={signed(earned)} className="text-primary" />
-              <OverviewFigure label="Redeemed" value={signed(-redeemed)} className="text-accent" />
-              <OverviewFigure label="Net" value={signed(earned - redeemed)} />
+              <OverviewFigure
+                label="Earned"
+                value={earned}
+                className="text-primary"
+                tileClassName="bg-primary/8"
+              />
+              <OverviewFigure
+                label="Redeemed"
+                value={-redeemed}
+                className="text-accent"
+                tileClassName="bg-accent/8"
+              />
+              <OverviewFigure label="Net" value={earned - redeemed} tileClassName="bg-base-200" />
             </dl>
           </div>
         )}
