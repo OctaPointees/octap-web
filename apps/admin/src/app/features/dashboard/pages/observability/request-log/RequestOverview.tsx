@@ -244,7 +244,6 @@ function Busiest({
           description={`The 20 with the most calls. Error rates of ${fmtRate(ERROR_RATE_WATCH)} or more are red. Open one to narrow every view to it.`}
         >
           <TableCard
-            className="h-full overflow-y-scroll"
             data={summary.byOrganization}
             columns={orgColumns}
             emptyMessage="No calls in this period."
@@ -264,7 +263,6 @@ function Busiest({
         description="The 20 keys with the most calls, by name and prefix only."
       >
         <TableCard
-          className="h-full overflow-y-scroll"
           data={summary.byCredential}
           columns={keyColumns}
           emptyMessage="No calls in this period."
@@ -296,8 +294,8 @@ export function RequestOverview({
   if (!summary.data || summary.isPlaceholderData)
     return <Loading label="Loading the request log" />;
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 2xl:grid-cols-3">
+    <div className="flex flex-col gap-3">
+      <div className="grid gap-3 2xl:grid-cols-3">
         <TrafficChart scope={scope} />
         <ErrorGroups scope={scope} onOpen={onOpen} />
       </div>

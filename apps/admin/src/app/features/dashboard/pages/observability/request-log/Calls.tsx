@@ -115,7 +115,6 @@ function CallList({
     );
   return (
     <TableCard
-      className="h-full overflow-y-scroll"
       data={calls.data.items}
       columns={columns}
       emptyMessage="No calls."
@@ -156,7 +155,6 @@ function LiveTail({
       )}
       {tail.rows.length ? (
         <TableCard
-          className="h-full overflow-y-scroll"
           data={tail.rows}
           columns={columns}
           emptyMessage="Waiting for calls…"

@@ -86,13 +86,13 @@ export function PartnerDetailsPage() {
   const organization = detailsQuery.data!;
 
   return (
-    <div className="screen-wrapper flex flex-col gap-4 lg:flex-row">
-      <aside className="flex w-full shrink-0 flex-col gap-4 p-1 lg:w-80 lg:overflow-y-auto">
+    <div className="screen-wrapper flex flex-col gap-3 lg:flex-row">
+      <aside className="flex w-full shrink-0 flex-col gap-3 p-1 lg:sticky-panel lg:w-72">
         <PartnerTabs organizationId={organization.id} period={period} />
         <PartnerActionsPanel org={organization} />
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-5 p-1 lg:overflow-y-auto">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 p-1">
         <OrganizationBanner org={organization} />
         <Routes>
           <Route index element={<PartnerOverview org={organization} period={period} />} />
@@ -165,7 +165,7 @@ function OrganizationBanner({ org }: PropsWithOrg) {
     org.id.slice(0, 8),
   ].filter(Boolean);
 
-  const CLSS = 'flex gap-4 bg-primary text-primary-content rounded-box items-center p-4';
+  const CLSS = 'flex gap-4 bg-primary text-primary-content rounded-box items-center p-3';
 
   return (
     <div className={CLSS}>
@@ -176,8 +176,8 @@ function OrganizationBanner({ org }: PropsWithOrg) {
 
       <div className="min-w-0 flex-1">
         <div>Organization details</div>
-        <h1 className="text-2xl font-bold">{org.name}</h1>
-        <p className="truncate text-sm opacity-80">{meta.join(' · ')}</p>
+        <h1 className="text-xl font-bold">{org.name}</h1>
+        <p className="truncate text-sm opacity-80">{meta.join(', ')}</p>
       </div>
 
       <StatusBadge status={org.status} />

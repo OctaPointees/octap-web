@@ -1,11 +1,10 @@
 import { useState, type ReactNode } from 'react';
+import { PageHeading } from '@octap/shared/frame';
+import { StickyBar } from '@/components/shared/StickyBar';
 import type { LicenseLimitUsage, PlatformLicenseState } from '@octap/internal-sdk';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
-import { CreditCard } from 'phosphor-react';
-import { TabSwitch } from '@/components/shared/TabSwitch';
 import { fmtNumber, MIN_REASON, STATE_LABELS, STATE_TONES, usageTone } from '../domain';
-import { useUnmatchedCount } from '../hooks';
 
 export function LicenseStateBadge({ state }: { state: PlatformLicenseState }) {
   return (
@@ -124,8 +123,8 @@ export function UsageGauge({
 }
 
 /**
- * The Observability layout: a column on the left with the switch and the page's filters, the page
- * on the right, scrolling on its own. Stacked at phone width.
+ * The Billing layout: the page's filters in a row across the top, kept in view under the toolbar
+ * while the window scrolls; the page under them at full width.
  */
 export function BillingLayout({
   controls,
@@ -134,43 +133,27 @@ export function BillingLayout({
   controls?: ReactNode;
   children: ReactNode;
 }) {
-  const unmatched = useUnmatchedCount();
-  const count = unmatched.count ? `${unmatched.count}${unmatched.more ? '+' : ''}` : null;
-  const tabs = [
-    { to: '/billing/licenses', label: 'Licenses' },
-    {
-      to: '/billing/transfers',
-      label: 'Transfers',
-      badge: count && (
-        <span className="badge badge-warning badge-sm" aria-label={`${count} unmatched`}>
-          {count}
-        </span>
-      ),
-    },
-    { to: '/billing/plans', label: 'Plans' },
-  ];
   return (
-    <div className="flex flex-col gap-4 lg:h-full lg:flex-row">
-      <aside className="flex w-full shrink-0 flex-col gap-4 p-1 lg:w-80 lg:overflow-y-auto">
-        <TabSwitch title="Billing" icon={CreditCard} tabs={tabs} />
-        {controls && <div className="flex flex-col gap-4">{controls}</div>}
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col gap-5 p-1 lg:overflow-y-auto">{children}</div>
+    <div className="flex flex-col gap-3">
+      {controls && (
+        <StickyBar className="flex flex-wrap items-end gap-x-6 gap-y-2">{controls}</StickyBar>
+      )}
+      <div className="flex min-w-0 flex-col gap-3">{children}</div>
     </div>
   );
 }
 
-/** A labelled group of filters in the left column. */
+/** A labelled group of filters, its choices side by side. */
 export function ControlGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-sm font-medium opacity-70">{label}</legend>
-      {children}
+    <fieldset className="flex min-w-0 flex-col gap-1">
+      <legend className="mb-1 text-xs font-medium opacity-70">{label}</legend>
+      <div className="flex flex-wrap gap-1">{children}</div>
     </fieldset>
   );
 }
 
-/** One filter in a list of them, as in the left column: the chosen one filled in. */
+/** One filter in a row of them: the chosen one filled in. */
 export function FilterButton({
   active,
   onClick,
@@ -185,7 +168,7 @@ export function FilterButton({
       type="button"
       aria-pressed={active}
       className={cn(
-        'flex w-full cursor-pointer items-center justify-between gap-2 rounded-field px-3 py-2.5 text-left text-sm transition-colors',
+        'flex cursor-pointer items-center gap-2 rounded-field px-3 py-1 text-sm whitespace-nowrap transition-colors',
         active
           ? 'bg-primary font-semibold text-primary-content'
           : 'text-base-content/70 hover:bg-base-200 hover:text-base-content',
@@ -208,13 +191,10 @@ export function PageTitle({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-bold">{title}</h1>
-        <p className="text-sm text-base-content/60">{description}</p>
-      </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-    </header>
+    <>
+      <PageHeading title={title} description={description} />
+      {actions && <div className="flex flex-wrap justify-end gap-2">{actions}</div>}
+    </>
   );
 }
 

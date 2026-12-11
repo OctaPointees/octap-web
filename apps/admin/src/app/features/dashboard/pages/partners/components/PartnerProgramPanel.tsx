@@ -109,7 +109,7 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
       )}
 
       {program && (
-        <dl className="grid grid-cols-3 gap-4">
+        <dl className="grid grid-cols-3 gap-3">
           <Term
             label="Earn rate"
             value={percentFromBps(program.earnBps)}
@@ -142,7 +142,7 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-sm text-base-content/60">Remaining to issue</span>
             <span className="tabular-nums">
-              <span className="text-lg font-bold">{pts(data.remaining)}</span>
+              <span className="text-base font-bold">{pts(data.remaining)}</span>
               <span className="text-sm text-base-content/60"> of {pts(data.capacity)}</span>
             </span>
           </div>

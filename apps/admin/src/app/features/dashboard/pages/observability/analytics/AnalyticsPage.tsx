@@ -272,7 +272,6 @@ function OrganizationTable({
         <Loading label="Loading organizations' figures" />
       ) : (
         <TableCard
-          className="h-full overflow-y-scroll"
           data={rows}
           columns={columns}
           emptyMessage={

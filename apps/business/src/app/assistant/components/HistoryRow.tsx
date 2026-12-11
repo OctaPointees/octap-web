@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { Link } from 'react-router';
 import { Archive, ArchiveTray, DotsThree, GitFork, PencilSimple, Trash } from 'phosphor-react';
-import { item, popup, separator } from '@/components/layout/menuStyles';
+import { item, popup, separator } from '@octap/shared/frame';
 import { cn } from '@/utils/cn';
 import { MAX_TITLE_CHARS, type ChatMeta } from '../data/conversation';
 import { timeAgo } from '../domain/timeAgo';
