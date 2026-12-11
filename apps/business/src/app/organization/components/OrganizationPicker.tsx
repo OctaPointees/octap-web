@@ -1,6 +1,7 @@
 import { Menu } from '@base-ui/react/menu';
 import {
   Archive,
+  ArrowRight,
   Buildings,
   Code,
   Copy,
@@ -15,8 +16,10 @@ import {
 } from 'phosphor-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/utils/cn';
+import MagnetLines from '@/components/shared/MagnetLines';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '@octap/shared/authentication';
+import { initials } from '@/app/members/components/initials';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import { organizationPath } from '../utils';
 import type { ConsoleIdentity } from '@octap/shared/authentication';
@@ -38,6 +41,8 @@ interface Entry {
   slug?: string;
   organizationType?: OrganizationType | null;
   representativeName?: string | null;
+  /** The display logo the Owner set, if any. Requests have none. */
+  logoUrl?: string | null;
   status: Status;
   /** Only for organizations you can open: your role there. */
   persona?: OrganizationPersona;
@@ -65,6 +70,7 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
     slug: org.slug,
     organizationType: org.organizationType,
     representativeName: org.representativeName,
+    logoUrl: org.logoUrl,
     status: 'ACTIVE',
     persona: org.persona,
   }));
@@ -93,6 +99,14 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
   );
 }
 
+/** "Good morning" and so on, by the hour on the viewer's own clock. */
+function greeting(hour = new Date().getHours()) {
+  if (hour >= 5 && hour < 12) return 'Good morning';
+  if (hour >= 12 && hour < 17) return 'Good afternoon';
+  if (hour >= 17 && hour < 22) return 'Good evening';
+  return 'Good night';
+}
+
 /** The organization list: every organization you belong to or asked to create. */
 export function OrganizationPicker() {
   const { identity } = useAuth();
@@ -104,60 +118,178 @@ export function OrganizationPicker() {
   const pending = list.filter((entry) => entry.status === 'PENDING_REVIEW').length;
 
   return (
-    <div className="mx-auto flex w-full max-w-(--size-article) flex-col gap-6 pt-4">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Choose an organization</h1>
-          <p className="mt-1 text-sm opacity-70">
-            {active
-              ? `You have access to ${active} ${active === 1 ? 'organization' : 'organizations'}. Pick one to open its dashboard.`
-              : 'Your account has no active organization access yet.'}
-            {pending > 0 && ` ${pending} pending review.`}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Link className="btn btn-primary btn-sm" to="/onboarding">
-            New organization
-          </Link>
-        </div>
-      </header>
+    <>
+      <PickerBackground />
+      <div className="relative z-1 mx-auto flex w-full max-w-(--size-article) flex-col gap-6 pt-4">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">
+              {greeting()}, {identity.user.fullName}
+            </h1>
+            <p className="mt-1 text-sm opacity-70">
+              {active
+                ? `You have access to ${active} ${active === 1 ? 'organization' : 'organizations'}. Pick one to open its dashboard.`
+                : 'Your account has no active organization access yet.'}
+              {pending > 0 && ` ${pending} pending review.`}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link className="btn btn-primary btn-sm" to="/onboarding">
+              New organization
+            </Link>
+          </div>
+        </header>
 
-      {list.length === 0 ? (
-        <section className="flex flex-col items-center gap-3 rounded-box border border-dashed border-base-300 bg-base-100 px-6 py-16 text-center">
-          <h2 className="text-lg font-semibold">No organizations yet</h2>
-          <p className="max-w-md text-sm opacity-70">
-            Request a new organization, or ask an Owner to invite you and open the invitation link.
+        <div className="">
+          {/* <AccountPanel identity={identity} active={active} pending={pending} /> */}
+        </div>
+
+        {list.length === 0 ? (
+          <section className="flex flex-col items-center gap-3 rounded-box border border-dashed border-base-300 bg-base-100 px-6 py-16 text-center">
+            <h2 className="text-lg font-semibold">No organizations yet</h2>
+            <p className="max-w-md text-sm opacity-70">
+              Request a new organization, or ask an Owner to invite you and open the invitation
+              link.
+            </p>
+            <Link className="btn btn-primary btn-sm mt-2" to="/onboarding">
+              Create an organization
+            </Link>
+          </section>
+        ) : (
+          <ul
+            aria-label="Organizations"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            {list.map((entry) => (
+              <li key={entry.key}>
+                <OrganizationCard
+                  entry={entry}
+                  onOpen={
+                    entry.persona && entry.slug
+                      ? () => navigate(organizationPath(entry.slug!))
+                      : undefined
+                  }
+                  onSettings={
+                    // Every member can read the settings; only the Owner can change them.
+                    entry.persona && entry.slug
+                      ? () => navigate(organizationPath(entry.slug!, 'settings'))
+                      : undefined
+                  }
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+}
+
+/**
+ * Who is signed in: their Google profile, how many organizations they can open and have waiting
+ * for review, and the way to request a new one. Not shown for now; kept for when it returns.
+ */
+export function AccountPanel({
+  identity,
+  active,
+  pending,
+}: {
+  identity: ConsoleIdentity;
+  active: number;
+  pending: number;
+}) {
+  const { user } = identity;
+  const [broken, setBroken] = useState(false);
+  const stats = [
+    { label: active === 1 ? 'Active organization' : 'Active organizations', value: active },
+    { label: 'Pending review', value: pending },
+  ];
+
+  return (
+    <aside
+      aria-label="Your account"
+      className="flex flex-col rounded-box border border-base-300 bg-base-100 lg:self-start"
+    >
+      <div className="flex min-w-0 items-center gap-4 p-5">
+        {user.avatarUrl && !broken ? (
+          <img
+            src={user.avatarUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setBroken(true)}
+            className="size-16 shrink-0 rounded-full border border-base-300 object-cover"
+          />
+        ) : (
+          <span
+            aria-hidden
+            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary"
+          >
+            {initials(user.fullName)}
+          </span>
+        )}
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="truncate font-semibold" title={user.fullName}>
+            {user.fullName}
           </p>
-          <Link className="btn btn-primary btn-sm mt-2" to="/onboarding">
-            Create an organization
-          </Link>
-        </section>
-      ) : (
-        <ul
-          aria-label="Organizations"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-        >
-          {list.map((entry) => (
-            <li key={entry.key}>
-              <OrganizationCard
-                entry={entry}
-                onOpen={
-                  entry.persona && entry.slug
-                    ? () => navigate(organizationPath(entry.slug!))
-                    : undefined
-                }
-                onSettings={
-                  // Every member can read the settings; only the Owner can change them.
-                  entry.persona && entry.slug
-                    ? () => navigate(organizationPath(entry.slug!, 'settings'))
-                    : undefined
-                }
-              />
-            </li>
-          ))}
-        </ul>
+          <p className="truncate text-sm opacity-65" title={user.email}>
+            {user.email}
+          </p>
+          <span className="badge badge-soft badge-sm">
+            {user.systemRole === 'SYSTEM_ADMIN' ? 'System Admin' : 'Business account'}
+          </span>
+        </div>
+      </div>
+
+      <dl className="flex flex-col gap-3 border-y border-base-300 px-5 py-4">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex items-baseline justify-between gap-4">
+            <dt className="text-sm opacity-70">{stat.label}</dt>
+            <dd className="text-2xl font-semibold tabular-nums">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="p-5">
+        <Link className="btn btn-primary w-full" to="/onboarding">
+          New organization
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
+/** The organization's logo, or its initials when it has none or the image fails to load. */
+function OrganizationAvatar({
+  name,
+  logoUrl,
+  muted,
+}: {
+  name: string;
+  logoUrl?: string | null;
+  muted?: boolean;
+}) {
+  const [broken, setBroken] = useState(false);
+  const box = cn('size-11 shrink-0 rounded-field border border-base-300', muted && 'opacity-60');
+  if (logoUrl && !broken)
+    return (
+      <img
+        src={logoUrl}
+        alt=""
+        referrerPolicy="no-referrer"
+        onError={() => setBroken(true)}
+        className={cn(box, 'bg-base-100 object-contain p-1')}
+      />
+    );
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        box,
+        'flex items-center justify-center bg-primary/10 text-sm font-semibold text-primary',
       )}
-    </div>
+    >
+      {initials(name)}
+    </span>
   );
 }
 
@@ -176,7 +308,7 @@ const ownerTip = 'Owners manage organization settings, the team, vouchers and AP
 const developerTip = 'Developers manage API keys, webhooks and integrations for this organization.';
 
 /**
- * One organization, laid out like a Supabase project card: name and slug, chips for its
+ * One organization, laid out like a Supabase project card: logo, name and slug, chips for its
  * profile, its state at the bottom, and a menu in the corner. An organization you can open
  * opens through a full-size button behind the content; the menu and the info tip sit above
  * that button so they stay clickable. Others (pending review, suspended, archived) do not open.
@@ -203,9 +335,6 @@ function OrganizationCard({
   const StateIcon = status ? status.icon : owner ? ShieldCheck : Code;
   const stateLabel = status ? status.label : owner ? 'Owner access' : 'Developer access';
   const tip = status ? entry.note : owner ? ownerTip : developerTip;
-  // Core does not return the profile for organizations you belong to yet, so an active card
-  // without it shows no profile chips rather than a misleading "Profile not set".
-  const profileUnknown = entry.status === 'ACTIVE' && !type && !representative;
 
   const copyId = () =>
     void navigator.clipboard
@@ -218,8 +347,15 @@ function OrganizationCard({
     <article
       className={cn(
         'relative flex h-full min-h-48 flex-col rounded-box border border-base-300 bg-base-200/40 p-5',
-        onOpen &&
-          'bg-base-100 transition-[border-color,box-shadow] hover:border-base-content/25 hover:shadow-sm has-[button[data-open]:focus-visible]:outline-2 has-[button[data-open]:focus-visible]:outline-offset-2 has-[button[data-open]:focus-visible]:outline-primary',
+        onOpen && [
+          'group bg-base-100 transition-[translate,border-color,box-shadow] duration-200 ease-out',
+          // Pointed at, or reached by keyboard: the card lifts, takes the brand colour and glows.
+          'hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10',
+          'has-[button[data-open]:focus-visible]:-translate-y-1 has-[button[data-open]:focus-visible]:outline-2 has-[button[data-open]:focus-visible]:outline-offset-2 has-[button[data-open]:focus-visible]:outline-primary',
+          'motion-reduce:translate-y-0!',
+          // A wash of the brand colour rising from the bottom, faded in.
+          'before:pointer-events-none before:absolute before:inset-0 before:rounded-box before:bg-linear-to-t before:from-primary/5 before:to-transparent before:to-60% before:opacity-0 before:transition-opacity before:duration-200 hover:before:opacity-100 has-[button[data-open]:focus-visible]:before:opacity-100',
+        ],
         status?.card,
       )}
     >
@@ -234,35 +370,44 @@ function OrganizationCard({
       )}
 
       <div className="pointer-events-none relative flex min-w-0 flex-1 flex-col">
-        <div className={cn('flex min-w-0 items-center gap-2', hasMenu && 'pr-8')}>
-          <h2 className={cn('truncate font-semibold', status && 'opacity-75')} title={entry.name}>
-            {entry.name}
-          </h2>
-        </div>
-        {entry.slug && <p className="mt-0.5 truncate text-sm opacity-60">{entry.slug}</p>}
-
-        {!profileUnknown && (
-          <div className="mt-4 flex min-w-0 flex-wrap gap-2">
-            {type || representative ? (
-              <>
-                {type && (
-                  <span className={chip}>
-                    <Buildings size={14} className="shrink-0 opacity-70" />
-                    <span className="truncate">{type}</span>
-                  </span>
-                )}
-                {representative && (
-                  <span className={chip} title={`Representative: ${representative}`}>
-                    <User size={14} className="shrink-0 opacity-70" />
-                    <span className="truncate">{representative}</span>
-                  </span>
-                )}
-              </>
-            ) : (
-              <span className={cn(chip, 'opacity-60')}>Profile not set</span>
-            )}
+        <div className={cn('flex min-w-0 items-center gap-3', hasMenu && 'pr-8')}>
+          <span className="shrink-0 transition-transform duration-200 ease-out group-hover:scale-110 motion-reduce:scale-100!">
+            <OrganizationAvatar name={entry.name} logoUrl={entry.logoUrl} muted={!!status} />
+          </span>
+          <div className="min-w-0">
+            <h2
+              className={cn(
+                'truncate font-semibold transition-colors group-hover:text-primary',
+                status && 'opacity-75',
+              )}
+              title={entry.name}
+            >
+              {entry.name}
+            </h2>
+            {entry.slug && <p className="truncate text-sm opacity-60">{entry.slug}</p>}
           </div>
-        )}
+        </div>
+
+        <div className="mt-4 flex min-w-0 flex-wrap gap-2">
+          {type || representative ? (
+            <>
+              {type && (
+                <span className={chip}>
+                  <Buildings size={14} className="shrink-0 opacity-70" />
+                  <span className="truncate">{type}</span>
+                </span>
+              )}
+              {representative && (
+                <span className={chip} title={`Representative: ${representative}`}>
+                  <User size={14} className="shrink-0 opacity-70" />
+                  <span className="truncate">{representative}</span>
+                </span>
+              )}
+            </>
+          ) : (
+            <span className={cn(chip, 'opacity-60')}>Profile not set</span>
+          )}
+        </div>
 
         <div className="mt-auto flex items-center gap-2 pt-6 text-sm">
           <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-base-300">
@@ -280,10 +425,18 @@ function OrganizationCard({
               <Info size={15} />
             </span>
           )}
-          {copied && (
+          {copied ? (
             <span role="status" className="ml-auto text-xs text-success">
               ID copied
             </span>
+          ) : (
+            onOpen && (
+              <ArrowRight
+                size={18}
+                aria-hidden
+                className="ml-auto -translate-x-2 text-primary opacity-0 transition duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100 group-has-[button[data-open]:focus-visible]:translate-x-0 group-has-[button[data-open]:focus-visible]:opacity-100"
+              />
+            )
           )}
         </div>
       </div>
@@ -315,5 +468,24 @@ function OrganizationCard({
         </div>
       )}
     </article>
+  );
+}
+
+/**
+ * Magnet Lines behind the picker, between the toolbar and the status bar: a field of short lines
+ * that turn toward the pointer, tinted with the brand's magenta near it. Kept faint so the cards
+ * above stay easy to read.
+ */
+function PickerBackground() {
+  return (
+    <MagnetLines
+      lineColor="#3d3548"
+      accentColor="#d6338a"
+      spacing={36}
+      lineWidth={2}
+      lineHeight={16}
+      edgeFade={0.3}
+      className="pointer-events-none fixed! inset-x-0 top-(--size-main-toolbar) bottom-(--size-status-bar) h-auto! opacity-15"
+    />
   );
 }

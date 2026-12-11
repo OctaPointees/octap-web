@@ -110,5 +110,5 @@ export function dayStatus(
 ): { label: string; tone: string } {
   if (day.status === 'SEALING') return { label: 'Waiting to be sealed', tone: 'badge-warning' };
   if (day.ledgerCount + day.auditCount === 0) return { label: 'No activity', tone: 'badge-ghost' };
-  return { label: 'Sealed', tone: 'badge-success' };
+  return { label: 'Sealed', tone: 'badge-info' };
 }

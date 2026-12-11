@@ -17,15 +17,21 @@ Two pieces work together:
 
 > The assistant can't create API keys, on purpose: a key's secret never goes through the chat. Keys are made in the console only.
 
-## 1. Create the project and connect MCP
+## 1. Create the project and install the OctaP plugin
 
 ```sh
 mkdir my-loyalty-app && cd my-loyalty-app
-claude mcp add --transport http octap https://mcp.octap.biz/mcp
 claude
 ```
 
-In the session, run `/mcp`, choose `octap` and sign in with Google. You can leave **Allow changes** off: with a live key, you make changes yourself (section 5).
+In the session, install the OctaP plugin, which connects Claude Code to the MCP server:
+
+```
+/plugin marketplace add OctaPointees/octap-claude-plugin
+/plugin install octap@octap
+```
+
+Restart Claude Code, run `/mcp`, choose `plugin:octap:octap` and sign in with Google. The full set-up and the `/octap:…` commands are in [Use OctaP with Claude](https://docs.octap.biz/business/use-octap-with-claude/). You can leave **Allow changes** off: with a live key, you make changes yourself (section 5).
 
 ## 2. Give the project a CLAUDE.md
 

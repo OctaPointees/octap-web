@@ -375,3 +375,179 @@ export function stillVerifying(result: TraceResult | undefined): boolean {
     result.trace.ledger.some((write) => write.record?.status === 'PENDING')
   );
 }
+
+/* ------------------------------------------------------------------ Waterfall */
+
+/**
+ * The trace on a time axis, for the Waterfall tab: one row per stage, the call with its latency, the
+ * verification from the call until the chain confirmed it, each webhook at the time it was queued.
+ * Core gives no spans inside a call, so a row is a stage, not a function.
+ */
+export type SpanKind = 'recorded' | 'request' | 'verify' | 'delivery';
+
+export interface TraceSpan {
+  id: string;
+  kind: SpanKind;
+  label: string;
+  /** The write a request or verification belongs to, in words; null for the others. */
+  group: string | null;
+  state: StepState;
+  start: number;
+  end: number;
+  /** Still running: a verification not confirmed yet, drawn up to now. */
+  open: boolean;
+  /** The ledger entry a request or verification comes from. */
+  writeIndex?: number;
+  deliveryId?: string;
+}
+
+const DELIVERY_STATE: Record<'DELIVERED' | 'PENDING' | 'DEAD_LETTER', StepState> = {
+  DELIVERED: 'done',
+  PENDING: 'pending',
+  DEAD_LETTER: 'failed',
+};
+
+const ms = (iso: string) => new Date(iso).getTime();
+
+export function traceSpans(trace: Trace, now = Date.now()): TraceSpan[] {
+  const view = traceView(trace);
+  const spans: TraceSpan[] = [];
+  const recordedAt = trace.transaction?.createdAt ?? trace.voucherCopy?.claimedAt ?? null;
+  if (recordedAt)
+    spans.push({
+      id: 'recorded',
+      kind: 'recorded',
+      label: 'Recorded by OctaP',
+      group: null,
+      state: view.recorded.state,
+      start: ms(recordedAt),
+      end: ms(recordedAt),
+      open: false,
+    });
+  trace.ledger.forEach((write, index) => {
+    const group = writeTitle(write.step);
+    const steps = view.writes[index];
+    let callEnd: number | null = null;
+    if (write.request) {
+      const start = ms(write.request.createdAt);
+      callEnd = start + write.request.latencyMs;
+      spans.push({
+        id: `request-${index}`,
+        kind: 'request',
+        label: "The shop's request",
+        group,
+        state: steps.request.state,
+        start,
+        end: callEnd,
+        open: false,
+        writeIndex: index,
+      });
+    }
+    if (write.record) {
+      const confirmed = write.record.confirmedAt ? ms(write.record.confirmedAt) : null;
+      const start = callEnd ?? (recordedAt ? ms(recordedAt) : confirmed);
+      if (start === null) return;
+      const open = write.record.status === 'PENDING';
+      spans.push({
+        id: `verify-${index}`,
+        kind: 'verify',
+        label: 'Verification',
+        group,
+        state: steps.verify.state,
+        start,
+        end: Math.max(start, confirmed ?? (open ? now : start)),
+        open,
+        writeIndex: index,
+      });
+    }
+  });
+  for (const delivery of trace.deliveries)
+    spans.push({
+      id: `delivery-${delivery.id}`,
+      kind: 'delivery',
+      label: `Webhook ${delivery.eventType}`,
+      group: null,
+      state: DELIVERY_STATE[delivery.status],
+      start: ms(delivery.createdAt),
+      end: ms(delivery.createdAt),
+      open: false,
+      deliveryId: delivery.id,
+    });
+  return spans;
+}
+
+export interface TraceSummary {
+  start: number;
+  end: number;
+  durationMs: number;
+  /** Something is still running, so the duration is "so far". */
+  open: boolean;
+  problems: number;
+}
+
+export function traceSummary(spans: TraceSpan[]): TraceSummary | null {
+  if (spans.length === 0) return null;
+  const start = Math.min(...spans.map((span) => span.start));
+  const end = Math.max(...spans.map((span) => span.end));
+  return {
+    start,
+    end,
+    durationMs: end - start,
+    open: spans.some((span) => span.open),
+    problems: spans.filter((span) => span.state === 'failed').length,
+  };
+}
+
+/** A wait longer than this is drawn as a break, so a 100 ms call stays visible beside a 4 min wait. */
+export const BREAK_MS = 2_000;
+/** How wide a break draws, as a share of the waits that are drawn to scale. */
+const BREAK_SHARE = 0.15;
+
+export interface WaterfallAxis {
+  /** Where a time falls, from 0 to 100. */
+  at: (time: number) => number;
+  breaks: Array<{ from: number; to: number; waitedMs: number }>;
+}
+
+/**
+ * A time axis that keeps short stages readable: each gap between two moments draws to scale, except
+ * a gap over `BREAK_MS`, which draws at a fixed width and is labelled with how long it was.
+ */
+export function waterfallAxis(spans: TraceSpan[]): WaterfallAxis {
+  const times = [...new Set(spans.flatMap((span) => [span.start, span.end]))].sort((a, b) => a - b);
+  if (times.length < 2) return { at: () => 0, breaks: [] };
+  const gaps = times.slice(1).map((time, index) => time - times[index]);
+  const scaled = gaps.filter((gap) => gap <= BREAK_MS).reduce((sum, gap) => sum + gap, 0);
+  // With nothing to scale (only long waits), every break draws the same width.
+  const breakWidth = scaled > 0 ? scaled * BREAK_SHARE : 1;
+  const widths = gaps.map((gap) => (gap > BREAK_MS ? breakWidth : gap));
+  const positions = [0];
+  for (const width of widths) positions.push(positions[positions.length - 1] + width);
+  const total = positions[positions.length - 1];
+  const pct = (position: number) => (position / total) * 100;
+  const at = (time: number) => {
+    if (time <= times[0]) return 0;
+    const index = times.findIndex((point) => point >= time);
+    if (index === -1) return 100;
+    if (times[index] === time) return pct(positions[index]);
+    const share = (time - times[index - 1]) / (times[index] - times[index - 1]);
+    return pct(positions[index - 1] + share * widths[index - 1]);
+  };
+  const breaks = gaps.flatMap((gap, index) =>
+    gap > BREAK_MS
+      ? [{ from: pct(positions[index]), to: pct(positions[index + 1]), waitedMs: gap }]
+      : [],
+  );
+  return { at, breaks };
+}
+
+/** A duration in the largest unit that reads naturally: 182 ms, 4.2 s, 4 min, 2 h 5 min, 3 d. */
+export function fmtDuration(durationMs: number): string {
+  if (durationMs < 1_000) return `${Math.round(durationMs)} ms`;
+  if (durationMs < 60_000) return `${(durationMs / 1_000).toFixed(1)} s`;
+  const minutes = Math.round(durationMs / 60_000);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return minutes % 60 ? `${hours} h ${minutes % 60} min` : `${hours} h`;
+  return `${Math.round(hours / 24)} d`;
+}

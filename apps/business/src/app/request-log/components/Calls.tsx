@@ -211,10 +211,7 @@ export function Calls({
     [],
   );
   return (
-    <Card
-      title="Calls"
-      actions={<Segmented value={view} onValueChange={setView} options={options} />}
-    >
+    <Card actions={<Segmented value={view} onValueChange={setView} options={options} />}>
       <p className="-mt-3 mb-3 text-xs opacity-60">Newest first. Open a call for its error.</p>
       {view === 'live' ? (
         <LiveTail source={source} scope={scope} onOpen={onOpen} />

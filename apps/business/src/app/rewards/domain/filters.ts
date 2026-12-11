@@ -10,7 +10,8 @@ export const STATUS_OPTIONS = [
   { value: 'awaiting', label: 'Awaiting approval', stages: ['pending_approval'] },
   { value: 'live', label: 'Live', stages: ['publishing', 'scheduled', 'live'] },
   { value: 'paused', label: 'Paused', stages: ['paused'] },
-  { value: 'ended', label: 'Ended', stages: ['claims_closed', 'sold_out', 'expired'] },
+  { value: 'ended', label: 'Ended', stages: ['claims_closed', 'expired'] },
+  { value: 'sold_out', label: 'Sold Out', stages: ['sold_out'] },
   // Drafts of an archived import (OCT-303): they never went live and can't any more.
   { value: 'archived', label: 'Archived', stages: ['archived'] },
 ] as const satisfies readonly { value: string; label: string; stages: readonly Stage[] }[];

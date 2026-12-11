@@ -1,19 +1,18 @@
 import { EvidenceMarker, useEvidenceLink, voucherTermsState } from '@octap/shared/evidence';
 import { UsageBar } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
-import {
-  describeBenefit,
-  describePoints,
-  describeSupply,
-  describeValidity,
-} from '../domain/describe';
+import { fmtNumber } from '@/utils/format';
+import { describeBenefit, describePoints, describeValidity } from '../domain/describe';
 import { fromReward, type Reward } from '../domain/draft';
 import { KINDS } from '../domain/kinds';
 import { STAGES, stageOf, type RewardPermissions } from '../domain/stage';
 import { primaryIntent, type RewardIntent } from './intents';
 import { RewardActions, RewardPrimaryAction } from './RewardActions';
 
-/** One reward in the card view: what it gives, its price, how much is left, and what's next. */
+/**
+ * One reward in the card view: its kind, code and stage on top, what it gives, how much is left, then
+ * its price beside what's next.
+ */
 export function RewardCard({
   reward,
   permissions,
@@ -51,39 +50,42 @@ export function RewardCard({
         className="absolute inset-0 cursor-pointer rounded-box outline-none"
       />
 
-      <header className="pointer-events-none relative flex items-start gap-3">
+      <header className="pointer-events-none relative flex items-center gap-3">
         <span
-          className="flex size-10 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary"
+          className="flex size-8 shrink-0 items-center justify-center rounded-box bg-primary/10 text-primary"
           title={kindLabel}
         >
-          <KindIcon size={20} />
+          <KindIcon size={22} weight="bold" />
         </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate font-semibold" title={reward.title}>
-            {reward.title}
-          </h3>
-          <p className="truncate font-mono text-xs opacity-55">{reward.code}</p>
-        </div>
-        <span className={cn('badge badge-soft badge-sm shrink-0', STAGES[stage].tone)}>
-          {stage === 'publishing' && <span className="loading loading-spinner loading-xs" />}
-          {STAGES[stage].label}
+        <span className="truncate rounded-field border border-base-300 bg-base-200 px-2 py-1 font-mono text-sm opacity-80">
+          {reward.code}
         </span>
-        {terms && (
-          <EvidenceMarker
-            state={terms}
-            compact
-            className="pointer-events-auto shrink-0"
-            onOpen={() => evidence.open({ kind: 'voucher', voucherId: reward.id })}
-          />
-        )}
-        <span className="pointer-events-auto -mt-1 -mr-2">
-          <RewardActions reward={reward} permissions={permissions} onIntent={onIntent} />
+        <span className="ml-auto flex shrink-0 items-center gap-1">
+          <span className={cn('badge badge-soft', STAGES[stage].tone)}>
+            {stage === 'publishing' && <span className="loading loading-spinner loading-xs" />}
+            {STAGES[stage].label}
+          </span>
+          {terms && (
+            <EvidenceMarker
+              state={terms}
+              compact
+              className="pointer-events-auto"
+              onOpen={() => evidence.open({ kind: 'voucher', voucherId: reward.id })}
+            />
+          )}
+          <span className="pointer-events-auto -mr-2">
+            <RewardActions reward={reward} permissions={permissions} onIntent={onIntent} />
+          </span>
         </span>
       </header>
 
       <div className="pointer-events-none relative flex flex-1 flex-col gap-1">
-        <p className="text-sm">{describeBenefit(draft)}</p>
-        <p className="text-xs opacity-60">{describeValidity(draft)}</p>
+        <h3 className="text-lg font-bold tracking-tight" title={reward.title}>
+          {reward.title}
+        </h3>
+        <p className="text-sm opacity-70">
+          {describeBenefit(draft)}. {describeValidity(draft)}
+        </p>
         {stage === 'archived' && (
           <p className="text-xs opacity-70">
             Its import was archived. Import its code again to use it.
@@ -93,16 +95,27 @@ export function RewardCard({
 
       <div className="pointer-events-none relative flex flex-col gap-1.5">
         <div className="flex items-baseline justify-between gap-2 text-sm">
-          <span className="font-semibold tabular-nums">{describePoints(reward.pointsCost)}</span>
-          <span className="text-xs opacity-60">{describeSupply(reward)}</span>
+          <span className="opacity-70">
+            {fmtNumber(reward.claimedCount)}
+            {reward.totalSupply != null ? ` of ${fmtNumber(reward.totalSupply)}` : ''} claimed
+          </span>
+          <span className="font-semibold tabular-nums">
+            {reward.totalSupply == null
+              ? 'Unlimited'
+              : `${fmtNumber(Math.max(reward.totalSupply - reward.claimedCount, 0))} left`}
+          </span>
         </div>
         {reward.totalSupply != null && (
           <UsageBar value={reward.claimedCount} max={reward.totalSupply} />
         )}
       </div>
 
-      {primaryIntent(permissions) && (
-        <footer className="pointer-events-none relative flex justify-end">
+      <footer className="pointer-events-none relative flex items-end justify-between gap-3 border-t border-base-300 pt-4">
+        <div>
+          <p className="text-xs font-medium tracking-wide uppercase opacity-60">Cost</p>
+          <p className="text-lg font-bold tabular-nums">{describePoints(reward.pointsCost)}</p>
+        </div>
+        {primaryIntent(permissions) && (
           <span className="pointer-events-auto">
             <RewardPrimaryAction
               reward={reward}
@@ -111,8 +124,8 @@ export function RewardCard({
               onIntent={onIntent}
             />
           </span>
-        </footer>
-      )}
+        )}
+      </footer>
     </article>
   );
 }

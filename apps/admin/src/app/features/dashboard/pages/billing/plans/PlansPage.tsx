@@ -214,7 +214,7 @@ function PlanForm({
       onOpenChange={(open) => !open && onClose()}
       title={existing ? `Edit ${existing.name}` : 'New plan'}
       description="Changes apply to new purchases only. Licenses already granted and orders already placed keep their terms."
-      className="max-w-xl"
+      className="max-w-3xl"
       footer={
         <>
           <Button className="btn-ghost" onClick={onClose}>

@@ -21,7 +21,6 @@ import CampaignsPage from './campaigns/CampaignsPage';
 import CampaignDetailPage from './campaigns/CampaignDetailPage';
 import NotificationsPage from './notifications/NotificationsPage';
 import MembersPage from './members';
-import MembershipPage from './membership';
 import TransactionsPage from './transactions';
 import ChatPage from './assistant';
 import InsightsPage from './insights';
@@ -30,7 +29,15 @@ import WebhooksPage from './webhooks';
 import RequestLogPage from './request-log';
 import TeamPage from './team';
 import AuditPage from './audit';
-import SettingsPage from './settings';
+import SettingsLayout from './settings';
+import {
+  GeneralSettings,
+  IdentitySettings,
+  MembershipSettings,
+  ProgramSettingsPage,
+  SignInSettings,
+  VoucherSettings,
+} from './settings/pages';
 import McpAppsPage from './mcp-apps';
 import ExportsPage from './exports';
 import BillingPage from './billing';
@@ -53,7 +60,11 @@ const organizationRoutes: RouteObject[] = [
       { path: 'campaigns', element: <CampaignsPage /> },
       { path: 'campaigns/:campaignId', element: <CampaignDetailPage /> },
       { path: 'members', element: <MembersPage /> },
-      { path: 'membership', element: <MembershipPage /> },
+      // Membership used to be a page of its own; it is a settings page now.
+      {
+        path: 'membership',
+        element: <Navigate to="../settings/membership" relative="path" replace />,
+      },
       { path: 'transactions', element: <TransactionsPage /> },
       { path: 'insights', element: <InsightsPage /> },
       { path: 'api-keys', element: <ApiKeysPage /> },
@@ -61,7 +72,19 @@ const organizationRoutes: RouteObject[] = [
       { path: 'request-log', element: <RequestLogPage /> },
       { path: 'team', element: <TeamPage /> },
       { path: 'audit', element: <AuditPage /> },
-      { path: 'settings', element: <SettingsPage /> },
+      {
+        path: 'settings',
+        element: <SettingsLayout />,
+        children: [
+          { index: true, element: <GeneralSettings /> },
+          { path: 'identity', element: <IdentitySettings /> },
+          { path: 'program', element: <ProgramSettingsPage /> },
+          { path: 'membership', element: <MembershipSettings /> },
+          { path: 'vouchers', element: <VoucherSettings /> },
+          { path: 'sign-in', element: <SignInSettings /> },
+          { path: '*', element: <Navigate to=".." relative="path" replace /> },
+        ],
+      },
       { path: 'billing', element: <BillingPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'mcp-apps', element: <McpAppsPage /> },

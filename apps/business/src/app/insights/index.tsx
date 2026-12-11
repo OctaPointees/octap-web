@@ -21,6 +21,7 @@ import { membersPath, transactionsPath, type TransactionsLink } from '@/app/orga
 import { isNoProgram, useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
+import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
 import {
   customPeriod,
   DEFAULT_PRESET,
@@ -60,13 +61,16 @@ const percent = (value: number | null) => (value === null ? '-' : `${value}%`);
 function Figure({
   label,
   value,
+  signed,
   note,
   explanation,
   tone,
   to,
 }: {
   label: string;
-  value: string;
+  value: number;
+  /** Show "+" on a gain as well as "-" on a loss. */
+  signed?: boolean;
   note?: string;
   explanation: string;
   tone?: 'good' | 'warning';
@@ -87,10 +91,10 @@ function Figure({
             className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
             title={`Show the ${label.toLowerCase()} list`}
           >
-            {value}
+            <AnimatedNumber value={value} signed={signed} />
           </Link>
         ) : (
-          value
+          <AnimatedNumber value={value} signed={signed} />
         )}
       </dd>
       {note && <dd className="text-xs tabular-nums opacity-70">{note}</dd>}
@@ -105,11 +109,14 @@ function Group({
   title,
   question,
   children,
+  chart,
 }: {
   icon: Icon;
   title: string;
   question: string;
   children: ReactNode;
+  /** A small chart under the figures, showing how they relate. */
+  chart?: ReactNode;
 }) {
   return (
     <Card
@@ -122,7 +129,95 @@ function Group({
     >
       <p className="-mt-2 mb-4 text-sm opacity-60">{question}</p>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-5">{children}</dl>
+      {chart && <div className="mt-5 border-t border-base-300 pt-4">{chart}</div>}
     </Card>
+  );
+}
+
+/**
+ * One share as a bar out of 100%, with a tick where it becomes worth a look (the "What to watch"
+ * rule of thumb). The figures above carry the numbers; this shows at a glance how far along it is.
+ */
+function ShareMeter({
+  label,
+  value,
+  watchBelow,
+}: {
+  label: string;
+  value: number | null;
+  /** Below this percent, "What to watch" flags it. */
+  watchBelow: number;
+}) {
+  if (value === null) return null;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-baseline justify-between gap-2 text-xs">
+        <span className="opacity-70">{label}</span>
+        <span className="font-semibold tabular-nums">{value}%</span>
+      </div>
+      <div
+        role="img"
+        aria-label={`${label}: ${value}%. Worth a look below ${watchBelow}%.`}
+        className="relative h-2 rounded-full bg-base-300"
+      >
+        <div
+          className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out motion-reduce:transition-none"
+          // The share itself, so a dynamic width.
+          style={{ width: `${Math.min(value, 100)}%` }}
+        />
+        <span
+          aria-hidden
+          className="absolute -inset-y-1 w-0.5 rounded-full bg-base-content/45"
+          style={{ left: `${watchBelow}%` }}
+        />
+      </div>
+      <p className="text-xs opacity-55">Worth a look below {watchBelow}%, at the tick.</p>
+    </div>
+  );
+}
+
+/** One part of a {@link SplitBar}. Colours are the status ones the figures already use. */
+interface Part {
+  label: string;
+  value: number;
+  className: string;
+}
+
+/** How a whole splits into a few parts, as one bar with a legend of counts under it. */
+function SplitBar({ label, parts }: { label: string; parts: Part[] }) {
+  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  if (!total) return null;
+  const pct = (value: number) => Math.round((value / total) * 100);
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-xs opacity-70">{label}</p>
+      <div
+        role="img"
+        aria-label={`${label}: ${parts.map((part) => `${part.label} ${fmtNumber(part.value)}`).join(', ')}.`}
+        className="flex h-2 gap-0.5 overflow-hidden rounded-full"
+      >
+        {parts
+          .filter((part) => part.value > 0)
+          .map((part) => (
+            <div
+              key={part.label}
+              title={`${part.label}: ${fmtNumber(part.value)} (${pct(part.value)}%)`}
+              className={cn('h-full transition-[flex-grow] duration-500 ease-out', part.className)}
+              // Each part's share of the bar, so a dynamic size.
+              style={{ flexGrow: part.value }}
+            />
+          ))}
+      </div>
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        {parts.map((part) => (
+          <li key={part.label} className="flex items-center gap-1.5">
+            <span aria-hidden className={cn('size-2 rounded-full', part.className)} />
+            <span className="opacity-70">{part.label}</span>
+            <span className="font-semibold tabular-nums">{pct(part.value)}%</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -230,29 +325,41 @@ function Insights({
   return (
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 xl:grid-cols-3">
-        <Group icon={Coins} title="Points" question="Are points being used, or only handed out?">
+        <Group
+          icon={Coins}
+          title="Points"
+          question="Are points being used, or only handed out?"
+          chart={
+            <ShareMeter
+              label="Points earned that were redeemed"
+              value={redeemedShare}
+              watchBelow={WATCH.redeemedPercent}
+            />
+          }
+        >
           <Figure
             label="Earned"
-            value={fmtNumber(circulation.earned)}
+            value={circulation.earned}
             to={confirmed('earn')}
             explanation="Points members received for purchases."
           />
           <Figure
             label="Redeemed"
-            value={fmtNumber(circulation.redeemed)}
+            value={circulation.redeemed}
             to={confirmed('redeem')}
             note={redeemedShare === null ? undefined : `${redeemedShare}% of points earned`}
             explanation="Points members spent. Proof the points are worth something to them."
           />
           <Figure
             label="Net change"
-            value={`${circulation.net > 0 ? '+' : ''}${fmtNumber(circulation.net)}`}
+            value={circulation.net}
+            signed
             to={confirmed()}
             explanation="How much members' unspent points grew. Always rising means points pile up unused."
           />
           <Figure
             label="Reversed"
-            value={fmtNumber(circulation.reversed)}
+            value={circulation.reversed}
             to={confirmed('reversal')}
             note={reversalShare === null ? undefined : `${reversalShare}% of points earned`}
             tone={
@@ -268,16 +375,23 @@ function Insights({
           icon={UsersThree}
           title="Members"
           question="Are members active, or did they only sign up?"
+          chart={
+            <ShareMeter
+              label="Enrolled members who were active"
+              value={activeShare}
+              watchBelow={WATCH.activePercent}
+            />
+          }
         >
           <Figure
             label="Active"
-            value={fmtNumber(engagement.activeMembers)}
+            value={engagement.activeMembers}
             note={activeShare === null ? undefined : `${activeShare}% of everyone enrolled`}
             explanation="Members who earned or redeemed at least once in this period."
           />
           <Figure
             label="Enrolled"
-            value={fmtNumber(engagement.enrolledMembers)}
+            value={engagement.enrolledMembers}
             to={membersPath(slug)}
             explanation="Everyone who ever joined, whatever the period. A wide gap to Active means sign-ups aren't using it."
           />
@@ -287,22 +401,41 @@ function Insights({
           icon={Ticket}
           title="Vouchers"
           question="Are vouchers redeemed, or claimed and forgotten?"
+          chart={
+            <SplitBar
+              label="What happened to vouchers in this period"
+              parts={[
+                { label: 'Redeemed', value: vouchers.redeemed, className: 'bg-success' },
+                {
+                  label: 'Expired unused',
+                  value: vouchers.expiredUnused,
+                  className: 'bg-warning',
+                },
+                {
+                  label: 'Not used yet',
+                  // Redeemed and expired can include vouchers claimed before the period.
+                  value: Math.max(vouchers.claimed - vouchers.redeemed - vouchers.expiredUnused, 0),
+                  className: 'bg-base-content/20',
+                },
+              ]}
+            />
+          }
         >
           <Figure
             label="Claimed"
-            value={fmtNumber(vouchers.claimed)}
+            value={vouchers.claimed}
             explanation="Vouchers members took, with points or for free."
           />
           <Figure
             label="Redeemed"
-            value={fmtNumber(vouchers.redeemed)}
+            value={vouchers.redeemed}
             note={percent(share(vouchers.redeemed, vouchers.claimed)) + ' of claimed'}
             tone="good"
             explanation="Vouchers used at your shop. The only proof a voucher did its job."
           />
           <Figure
             label="Expired unused"
-            value={fmtNumber(vouchers.expiredUnused)}
+            value={vouchers.expiredUnused}
             note={percent(share(vouchers.expiredUnused, vouchers.claimed)) + ' of claimed'}
             tone={vouchers.expiredUnused > 0 ? 'warning' : undefined}
             explanation="Claimed vouchers that ran out before use: lost value for members, wasted budget for you."
