@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from '../../components/useTheme';
 import type { ConsoleIdentity } from '../lib/core';
 import { assertLoginNonce, loadGoogleIdentity, newLoginNonce } from '../lib/google';
 import { verifyGoogleCredential } from '../lib/identity';
@@ -24,6 +25,15 @@ export function useGoogleSignInButton({
   useEffect(() => {
     signedIn.current = onSignedIn;
   });
+  // Google's button comes in light and dark; it follows the page's theme.
+  const { dark } = useTheme();
+  const darkRef = useRef(dark);
+  /** Draws the button again, once it's on the page. */
+  const redraw = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    darkRef.current = dark;
+    redraw.current?.();
+  }, [dark]);
 
   useEffect(() => {
     if (!clientId) return;
@@ -67,18 +77,20 @@ export function useGoogleSignInButton({
             })();
           },
         });
-        // Google draws the button at a fixed pixel width, so draw it again whenever the
-        // container's width changes.
+        // Google draws the button at a fixed pixel width and in a fixed theme, so draw it again
+        // whenever the container's width or the page's theme changes.
         const container = ref.current;
         let width = 0;
+        let drawnDark: boolean | undefined;
         let frame = 0;
         const render = () => {
           const next = buttonWidth(container.clientWidth);
-          if (!active || next === width) return;
+          if (!active || (next === width && darkRef.current === drawnDark)) return;
           width = next;
+          drawnDark = darkRef.current;
           container.replaceChildren();
           sdk.renderButton(container, {
-            theme: 'outline',
+            theme: drawnDark ? 'filled_black' : 'outline',
             size: 'large',
             text: 'signin_with',
             width: next,
@@ -87,12 +99,14 @@ export function useGoogleSignInButton({
           });
         };
         render();
+        redraw.current = render;
         const observer = new ResizeObserver(() => {
           cancelAnimationFrame(frame);
           frame = requestAnimationFrame(render);
         });
         observer.observe(container);
         stopObserving = () => {
+          redraw.current = null;
           cancelAnimationFrame(frame);
           observer.disconnect();
         };

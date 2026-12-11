@@ -18,8 +18,9 @@ const AXIS_TEXT = {
   fontSize: 12,
 };
 
-const IN = 'var(--color-success)';
-const OUT = 'var(--color-error)';
+// Brand colours, not green and red: redeeming isn't a loss, and points aren't a traded price.
+const IN = 'var(--color-primary)';
+const OUT = 'var(--color-accent)';
 
 type FlowPlotProps = Pick<FlowChartProps, 'data' | 'label' | 'inflowLabel' | 'outflowLabel'> & {
   netLabel: string;

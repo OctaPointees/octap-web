@@ -83,7 +83,6 @@
     "changeWhatWasAskedAndSend": "Change what was asked and send it again.",
     "pointsNeverExpire": "Points never expire.",
     "suggestedABudgetOfAboutOne": "Suggested: a budget of about one month of points, so a mistake can't issue more than that, and a cap of about a year. Top-ups up to the cap need no review.",
-    "whatMembersGetAsOctapWill": "What members get, as OctaP will read it:",
     "back": "Back",
     "next": "Next",
     "forExampleLaunchMonthOnlyBack": "For example: launch month only, back to 5% after",
@@ -106,12 +105,16 @@
     "minToMaxDaysAChange": "{{min}} to {{max}} days. A change that gives members less (lower % back or point value, shorter expiry) applies this many days after you announce it. A change that gives them more applies at once.",
     "budgetdaysDaysOfPoints": "≈ {{budgetDays}} days of points",
     "capdaysDaysOfPoints": "≈ {{capDays}} days of points",
-    "neverExpire": "Never expire",
     "addAReasonForEachFlag": "Add a reason for each flag.",
-    "monthsN": "{{n}} months",
     "earnExample": "A {{purchase}} purchase earns <b>{{points}} points</b>, worth <b>{{worth}}</b> off a later purchase.",
     "expiresOnExample": "Points earned today expire on <b>{{date}}</b>.",
-    "budgetExample": "≈ {{sales}} of member purchases a month, so about <b>{{points}} points</b> a month."
+    "budgetExample": "≈ {{sales}} of member purchases a month, so about <b>{{points}} points</b> a month.",
+    "stepValueOfLength": "Step {{value}} of {{length}}",
+    "done": "(done)",
+    "whatMembersGetAsOctapWill2": "What members get, as OctaP will read it",
+    "checkEveryRuleBelowBeforeYou": "Check every rule below before you send your program for OctaP review.",
+    "monthsN": "{{n}} months",
+    "neverExpire": "Never expire"
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Which vouchers can be refunded",
@@ -180,20 +183,11 @@
   "settings": {
     "youCanChangeTheSignIn": "You can change the sign-in origins. Only the organization's Owner can change the other settings.",
     "organizationSettings": "Organization settings",
-    "general": "General",
-    "howTheOrganizationAppearsInOctap": "How the organization appears in OctaP. The name saves straight away.",
-    "loyaltyProgram": "Loyalty program",
-    "howMembersEarnPointsHowLong": "How members earn points, how long points last and how many OctaP can issue. OctaP reviews the set-up and a higher budget cap; top-ups within the cap, earn-rate changes and a lower cap apply without review.",
-    "legalIdentity": "Legal identity",
-    "whoTheOrganizationIsLegallyOctap": "Who the organization is legally. OctaP approves every change.",
-    "voucherApproval": "Voucher approval",
-    "whetherVouchersADeveloperCreatesWait": "Whether vouchers a Developer creates wait for the Owner before members can claim them. Owners always activate their own.",
-    "signInOrigins": "Sign-in origins",
-    "theSitesWhereYourCustomersCan": "The sites where your customers can sign in with OctaP, such as your online store.",
-    "refundPolicy": "Refund policy",
-    "whenCustomersCanGetPointsBack": "When customers can get points back on a claimed voucher. Each change is a new version and applies to vouchers activated afterwards.",
-    "yourOrganizationsNameLoyaltyProgramLegal": "Your organization's name, loyalty program, legal identity, voucher approval, sign-in origins and refund rules.",
-    "yourOrganizationsNameTheLegalIdentity": "Your organization's name, the legal identity OctaP holds for it, and the sites customers sign in from."
+    "controlsHowYourOrganizationOperates": "Controls how your organization operates",
+    "settings": "Settings",
+    "leaveWithoutSaving": "Leave without saving?",
+    "youHaveChangesOnThisPage": "You have changes on this page that aren't saved. If you leave, they're lost.",
+    "leave": "Leave"
   },
   "settingsForms": {
     "cancel": "Cancel",
@@ -319,5 +313,25 @@
     "aWholeNumberFrom1To": "A whole number from 1 to {{MAX_REFUND_WINDOW_DAYS}}",
     "withinDaysOfClaiming_one": "Within {{count}} day of claiming",
     "withinDaysOfClaiming_other": "Within {{count}} days of claiming"
+  },
+  "pages": {
+    "voucherApproval": "Voucher approval",
+    "whetherVouchersADeveloperCreatesWait": "Whether vouchers a Developer creates wait for the Owner before members can claim them. Owners always activate their own.",
+    "refundPolicy": "Refund policy",
+    "whenCustomersCanGetPointsBack": "When customers can get points back on a claimed voucher. Each change is a new version and applies to vouchers activated afterwards."
+  },
+  "groups": {
+    "general": "General",
+    "howTheOrganizationAppearsInOctap": "How the organization appears in OctaP. The name saves straight away.",
+    "legalIdentity": "Legal identity",
+    "whoTheOrganizationIsLegallyOctap": "Who the organization is legally. OctaP approves every change.",
+    "loyaltyProgram": "Loyalty program",
+    "howMembersEarnPointsHowLong": "How members earn points, how long points last and how many OctaP can issue. OctaP reviews the set-up and a higher budget cap; top-ups within the cap, earn-rate changes and a lower cap apply without review.",
+    "membership": "Membership",
+    "levelsForYourMembersSuchAs": "Levels for your members, such as Silver and Gold: who runs them, and how members move up and down.",
+    "vouchers": "Vouchers",
+    "whoApprovesVouchersBeforeMembersCan": "Who approves vouchers before members can claim them, and when claims can be refunded.",
+    "customerSignIn": "Customer sign-in",
+    "theSitesWhereYourCustomersCan": "The sites where your customers can sign in with OctaP, such as your online store."
   }
 }

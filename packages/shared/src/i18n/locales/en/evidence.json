@@ -20,7 +20,8 @@
     "objectId": "object ID",
     "theNetworkOfThisDeploymentIs": "The network of this deployment is not set, so no explorer link is offered.",
     "labelViewOnSuiExplorerOpens": "{{label}}: view on Sui explorer, opens Suiscan",
-    "suiNetworkSuiscanIsAPublic": "Sui {{network}}. Suiscan is a public explorer run by a third party."
+    "suiNetworkSuiscanIsAPublic": "Sui {{network}}. Suiscan is a public explorer run by a third party.",
+    "copyLabel": "Copy {{label}}"
   },
   "evidenceMarker": {
     "verifying": "Verifying…",
@@ -143,7 +144,7 @@
     "budgetTopUp": "Budget top-up",
     "notVerifiedSoTheBudgetDid": "Not verified, so the budget did not grow.",
     "requested": "Requested",
-    "pointsAdded": "Points added",
+    "pointsAdded": "{{points}} added",
     "topUpTransaction": "Top-up transaction",
     "recordedTheTopUp": "Recorded the top-up",
     "budget": "Budget",
@@ -191,6 +192,10 @@
     "unitPoints_one": "point",
     "unitPoints_other": "points",
     "pointsBudgetParts_one": "Points budget, {{count}} part",
-    "pointsBudgetParts_other": "Points budget, {{count}} parts"
+    "pointsBudgetParts_other": "Points budget, {{count}} parts",
+    "serialSerialcode": "Serial {{serialCode}}",
+    "memberWasRefunded": "{{member}} was refunded “{{title}}”",
+    "memberUsed": "{{member}} used “{{title}}”",
+    "memberHolds": "{{member}} holds “{{title}}”"
   }
 }

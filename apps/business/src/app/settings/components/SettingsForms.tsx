@@ -15,6 +15,7 @@ import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
 import { StatusBadge } from '@/components/shared/Display';
 import { useOrganizationAction } from '@/app/organization/hooks/useOrganizationAction';
 import { formFields, organizationTypeLabel } from '@/app/organization/utils';
+import { useReportUnsaved } from '../hooks/useUnsavedChanges';
 import { SlugChangeDialog } from './SlugChangeDialog';
 import { t } from '@octap/shared/i18n';
 
@@ -47,6 +48,8 @@ export function SettingsForm({
   note?: ReactNode;
   children: ReactNode;
 }) {
+  // Leaving the settings page with this form changed asks first.
+  useReportUnsaved(dirty && !readOnly);
   return (
     <form
       onSubmit={onSubmit}

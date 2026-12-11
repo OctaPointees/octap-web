@@ -5,6 +5,7 @@ import { isActiveKey } from '@/app/api-keys/domain/keys';
 import { budgetAdvice } from './signals';
 import type { MemberRow } from '@/app/members/hooks/useMembers';
 import type { Reward } from '@/app/rewards/domain/draft';
+import { NO_FILTERS, writeFilters, type RewardFilters } from '@/app/rewards/domain/filters';
 import { STAGES, stageOf, type Stage } from '@/app/rewards/domain/stage';
 import { currentLanguage, dateFormat, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
@@ -23,7 +24,16 @@ export interface AttentionItem {
   rewards?: boolean;
   /** With `rewards`, opens this one reward on the page. */
   rewardId?: string;
+  /** With `rewards`, the Vouchers page's filters to open it with (see `vouchersQuery`). */
+  queryString?: string;
 }
+
+/** The Vouchers page's URL query for these filters, the same one its filter bar writes. */
+const vouchersQuery = (filters: Partial<RewardFilters>) =>
+  writeFilters(new URLSearchParams(), { ...NO_FILTERS, ...filters }).toString();
+
+/** A closing date as the Vouchers page's date filters take it: the viewer's own day. */
+const filterDay = (iso: string) => format(new Date(iso), 'yyyy-MM-dd');
 
 /** Most urgent first. */
 const URGENCY: AttentionItem['tone'][] = ['error', 'warning', 'info'];
@@ -134,6 +144,8 @@ export function rewardAttention(
       }),
       detail: t('dashboard.insights.openVouchersAndTryActivatingAgain'),
       rewards: true,
+      // Failed publishes are listed under Draft: there's no filter for them alone.
+      queryString: vouchersQuery({ status: ['draft'] }),
     });
   if (stages.pending_approval)
     items.push({
@@ -147,6 +159,7 @@ export function rewardAttention(
       ),
       detail: t('dashboard.insights.membersCantClaimAVoucherUntil'),
       rewards: true,
+      queryString: vouchersQuery({ status: ['awaiting'] }),
     });
   if (stages.sold_out)
     items.push({
@@ -159,6 +172,7 @@ export function rewardAttention(
         ? t('dashboard.insights.raiseTheNumberAvailableToReopen')
         : t('dashboard.insights.theOwnerCanRaiseTheNumber'),
       rewards: true,
+      queryString: vouchersQuery({ status: ['sold_out'] }),
     });
   if (closingSoon.length)
     items.push({
@@ -170,6 +184,12 @@ export function rewardAttention(
       }),
       detail: t('dashboard.insights.claimsEndOnTheClosingDate'),
       rewards: true,
+      // Live ones closing between the first and the last of them: exactly these.
+      queryString: vouchersQuery({
+        status: ['live'],
+        closesFrom: filterDay(closingSoon[0]!.expiresAt!),
+        closesTo: filterDay(closingSoon.at(-1)!.expiresAt!),
+      }),
     });
   return items;
 }

@@ -1,23 +1,6 @@
 {
   "workspace": {
-    "searchPagesAndMembersOrTrace": "Tìm trang và thành viên, hoặc truy vết một key…",
-    "dashboard": "Tổng quan",
-    "assistant": "Assistant",
-    "insights": "Phân tích",
-    "vouchers": "Voucher",
-    "campaigns": "Chiến dịch",
-    "members": "Thành viên",
-    "membershipLevels": "Hạng thành viên",
-    "transactions": "Giao dịch",
-    "apiKeys": "API key",
-    "webhooks": "Webhook",
-    "requestLog": "Nhật ký request",
-    "team": "Nhóm",
-    "audit": "Kiểm toán",
-    "settings": "Cài đặt",
-    "planBilling": "Gói & Thanh toán",
-    "mcpApps": "Ứng dụng MCP",
-    "exports": "Xuất dữ liệu"
+    "searchPagesAndMembersOrTrace": "Tìm trang và thành viên, hoặc truy vết một key…"
   },
   "workspaceStatusBar": {
     "pointsBudgetOverThresholdUsed": "Ngân sách điểm đã dùng hơn {{threshold}}%",
@@ -38,5 +21,23 @@
     "runProgram": "Vận hành chương trình",
     "build": "Tích hợp",
     "organization": "Tổ chức"
+  },
+  "pages": {
+    "dashboard": "Tổng quan",
+    "assistant": "Assistant",
+    "insights": "Phân tích",
+    "vouchers": "Voucher",
+    "campaigns": "Chiến dịch",
+    "members": "Thành viên",
+    "transactions": "Giao dịch",
+    "apiKeys": "API key",
+    "webhooks": "Webhook",
+    "requestLog": "Nhật ký request",
+    "team": "Nhóm",
+    "audit": "Kiểm toán",
+    "settings": "Cài đặt",
+    "planBilling": "Gói & Thanh toán",
+    "mcpApps": "Ứng dụng MCP",
+    "exports": "Bản xuất dữ liệu"
   }
 }

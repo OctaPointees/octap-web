@@ -93,7 +93,7 @@ function BellPanel({
   return (
     <>
       <header className="flex items-center gap-3 px-5 pt-4 pb-3">
-        <Popover.Title className="text-lg font-bold">
+        <Popover.Title className="text-base font-bold">
           {t('components.notificationBell.notifications')}
         </Popover.Title>
         {unread > 0 && (
@@ -125,12 +125,11 @@ function BellPanel({
           aria-label={t('components.notificationBell.notifications')}
         >
           <Tabs.Tab value="inbox" className={tabClass}>
-            {t('components.notificationBell.all')}{' '}
-            {feed.data && <span className="text-sm">({all.length})</span>}
+            {t('components.notificationBell.all')} {feed.data && <span>({all.length})</span>}
           </Tabs.Tab>
           <Tabs.Tab value="action" className={tabClass}>
             {t('components.notificationBell.needsAction')}
-            {openCount > 0 && <span className="text-sm text-warning">{badgeCount(openCount)}</span>}
+            {openCount > 0 && <span className="text-warning">{badgeCount(openCount)}</span>}
           </Tabs.Tab>
           <Tabs.Indicator className="absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-full bg-primary transition-[translate,width] duration-(--motion-base) ease-move" />
         </Tabs.List>
@@ -138,7 +137,7 @@ function BellPanel({
         <div className="min-h-0 flex-1 overflow-y-auto">
           <Tabs.Panel value="inbox">
             {feed.isPending ? (
-              <Loader />
+              <Loader block />
             ) : feed.isError ? (
               <ErrorState error={feed.error} onRetry={() => void feed.refetch()} />
             ) : all.length ? (
@@ -156,7 +155,7 @@ function BellPanel({
           </Tabs.Panel>
           <Tabs.Panel value="action">
             {openItems.isPending ? (
-              <Loader />
+              <Loader block />
             ) : openItems.isError ? (
               <ErrorState error={openItems.error} onRetry={() => void openItems.refetch()} />
             ) : openItems.data.length ? (
@@ -178,7 +177,7 @@ function BellPanel({
       <Link
         to={notificationsPath(slug, tab === 'action' ? 'action' : undefined)}
         onClick={onClose}
-        className="group flex items-center justify-center gap-2 border-t border-base-300 bg-base-200 px-5 py-3.5 font-semibold text-primary hover:bg-base-300/60"
+        className="group flex items-center justify-center gap-2 border-t border-base-300 bg-base-200 px-5 py-3 text-sm font-semibold text-primary hover:bg-base-300/60"
       >
         {t('components.notificationBell.viewAllNotifications')}
         <ArrowRight
@@ -192,4 +191,4 @@ function BellPanel({
 }
 
 const tabClass =
-  'flex cursor-pointer items-center gap-1.5 py-3 text-base outline-none text-base-content/70 hover:text-base-content focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset data-active:font-semibold data-active:text-primary';
+  'flex cursor-pointer items-center gap-1.5 py-2.5 text-sm outline-none text-base-content/70 hover:text-base-content focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset data-active:font-semibold data-active:text-primary';

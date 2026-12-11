@@ -1,6 +1,5 @@
 {
   "organizationPicker": {
-    "chooseAnOrganization": "Chọn tổ chức",
     "newOrganization": "Tổ chức mới",
     "noOrganizationsYet": "Chưa có tổ chức",
     "requestANewOrganizationOrAsk": "Yêu cầu tạo tổ chức mới, hoặc nhờ Chủ sở hữu mời bạn rồi mở liên kết mời.",
@@ -24,13 +23,24 @@
     "developerAccess": "Quyền Nhà phát triển",
     "requestRejectedReason": "Yêu cầu bị từ chối: {{reason}}",
     "moreActionsForName": "Thao tác khác cho {{name}}",
-    "accessTo_one": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở bảng điều khiển.",
-    "accessTo_other": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở bảng điều khiển.",
     "pendingReview_one": "{{count}} đang chờ duyệt.",
     "pendingReview_other": "{{count}} đang chờ duyệt.",
     "openName": "Mở {{name}}",
     "representativeRepresentative": "Người đại diện: {{representative}}",
-    "company": "Công ty"
+    "company": "Công ty",
+    "yourAccount": "Tài khoản của bạn",
+    "systemAdmin": "Quản trị hệ thống",
+    "businessAccount": "Tài khoản doanh nghiệp",
+    "goodMorning": "Chào buổi sáng",
+    "goodAfternoon": "Chào buổi chiều",
+    "goodEvening": "Chào buổi tối",
+    "goodNight": "Chúc ngủ ngon",
+    "activeOrganization": "Tổ chức đang hoạt động",
+    "activeOrganizations": "Tổ chức đang hoạt động",
+    "youHaveAccessTo_one": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở bảng điều khiển.",
+    "youHaveAccessTo_other": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở bảng điều khiển.",
+    "nPendingReview_one": "{{count}} đang chờ duyệt.",
+    "nPendingReview_other": "{{count}} đang chờ duyệt."
   },
   "organizationRequestList": {
     "requestedCreated": "Yêu cầu lúc {{created}}",

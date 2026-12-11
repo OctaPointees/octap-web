@@ -55,7 +55,9 @@
     "noApiCallsYet": "Chưa có lệnh gọi API",
     "callsShowHereOnceYourServer": "Lệnh gọi sẽ hiện ở đây khi máy chủ của bạn dùng API key. Hãy tạo một key để kết nối với OctaP.",
     "noCallsInThisPeriod": "Không có lệnh gọi trong khoảng thời gian này",
-    "pickALongerPeriodOrWatch": "Chọn khoảng thời gian dài hơn, hoặc xem lệnh gọi đến trực tiếp bên dưới."
+    "pickALongerPeriodOrWatch": "Chọn khoảng thời gian dài hơn, hoặc xem lệnh gọi đến trực tiếp bên dưới.",
+    "calls": "Lệnh gọi",
+    "busiest": "Nhiều nhất"
   },
   "callPanel": {
     "whatStatuscodeMeansAndHowTo": "Ý nghĩa của {{statusCode}} và cách xử lý",
@@ -88,7 +90,6 @@
     "waitingForCalls": "Đang chờ lệnh gọi…",
     "waitingForCalls2": "Đang chờ lệnh gọi",
     "newCallsShowHereAsThey": "Lệnh gọi mới hiện ở đây ngay khi đến. Khoảng thời gian đã chọn không áp dụng cho lệnh gọi trực tiếp.",
-    "calls": "Lệnh gọi",
     "apiKey": "API key",
     "inThisPeriod": "Trong khoảng thời gian này",
     "live": "Trực tiếp",

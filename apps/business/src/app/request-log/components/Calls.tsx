@@ -243,10 +243,7 @@ export function Calls({
     [],
   );
   return (
-    <Card
-      title={t('request-log.calls.calls')}
-      actions={<Segmented value={view} onValueChange={setView} options={options} />}
-    >
+    <Card actions={<Segmented value={view} onValueChange={setView} options={options} />}>
       <p className="-mt-3 mb-3 text-xs opacity-60">
         {t('request-log.calls.newestFirstOpenACallFor')}
       </p>

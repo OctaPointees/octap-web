@@ -20,7 +20,8 @@
     "objectId": "ID đối tượng",
     "theNetworkOfThisDeploymentIs": "Chưa đặt mạng cho bản triển khai này, nên không có liên kết tới explorer.",
     "labelViewOnSuiExplorerOpens": "{{label}}: xem trên Sui explorer, mở Suiscan",
-    "suiNetworkSuiscanIsAPublic": "Sui {{network}}. Suiscan là trình xem dữ liệu công khai do bên thứ ba vận hành."
+    "suiNetworkSuiscanIsAPublic": "Sui {{network}}. Suiscan là trình xem dữ liệu công khai do bên thứ ba vận hành.",
+    "copyLabel": "Sao chép {{label}}"
   },
   "evidenceMarker": {
     "verifying": "Đang xác minh…",
@@ -143,7 +144,7 @@
     "budgetTopUp": "Nạp ngân sách",
     "notVerifiedSoTheBudgetDid": "Chưa xác minh nên ngân sách chưa tăng.",
     "requested": "Đã yêu cầu",
-    "pointsAdded": "Điểm được thêm",
+    "pointsAdded": "Đã nạp thêm {{points}}",
     "topUpTransaction": "Giao dịch nạp",
     "recordedTheTopUp": "Ghi nhận lượt nạp",
     "budget": "Ngân sách",
@@ -191,6 +192,10 @@
     "unitPoints_one": "điểm",
     "unitPoints_other": "điểm",
     "pointsBudgetParts_one": "Ngân sách điểm, {{count}} phần",
-    "pointsBudgetParts_other": "Ngân sách điểm, {{count}} phần"
+    "pointsBudgetParts_other": "Ngân sách điểm, {{count}} phần",
+    "serialSerialcode": "Số seri {{serialCode}}",
+    "memberWasRefunded": "{{member}} đã được hoàn điểm “{{title}}”",
+    "memberUsed": "{{member}} đã dùng “{{title}}”",
+    "memberHolds": "{{member}} đang giữ “{{title}}”"
   }
 }

@@ -11,6 +11,8 @@ type Props = {
   nav: NavOption[];
   useSearch: (q: string) => { data?: SearchResult[]; isFetching: boolean };
   searchPlaceholder?: string;
+  /** Hook-like: gives the search a way to ask the assistant what was typed, in a new chat. */
+  useAsk?: () => (question: string) => void;
   /** Above the sidebar's pages; told whether the sidebar is a rail. */
   sideHeader?: (retracted: boolean) => ReactNode;
   sideFooter?: ReactNode;
@@ -27,6 +29,8 @@ type Props = {
   statusBar: ReactNode;
   /** In the top bar, before the account menu (the notification bell). */
   toolbarActions?: ReactNode;
+  /** The tones of the soft wash at the top of every page; the brand's when left out. */
+  glow?: { a: string; b: string; strength?: string; height?: string };
   /** A notice above every page, such as the license ending. Left out of immersive pages. */
   banner?: ReactNode;
 };
@@ -36,6 +40,7 @@ export default function PortalLayout({
   nav,
   useSearch,
   searchPlaceholder,
+  useAsk,
   sideHeader,
   sideFooter,
   hideSidebar = false,
@@ -44,6 +49,7 @@ export default function PortalLayout({
   statusBar,
   toolbarActions,
   banner,
+  glow,
 }: Props) {
   // `/organizations/:slug/<feature>`: a new feature fades in, its own sub-pages don't.
   const feature = useLocation().pathname.split('/').slice(0, 4).join('/');
@@ -56,6 +62,7 @@ export default function PortalLayout({
           useResults={useSearch}
           subtitle={subtitle}
           placeholder={searchPlaceholder}
+          useAsk={useAsk}
           crumb={crumb}
           actions={
             <>
@@ -84,6 +91,15 @@ export default function PortalLayout({
             'md:pl-6': !immersive && !hideSidebar,
             'h-[calc(100dvh-var(--size-main-toolbar)-var(--size-status-bar))]': immersive,
           })}
+          style={
+            glow &&
+            ({
+              '--glow-a': glow.a,
+              '--glow-b': glow.b,
+              '--glow-strength': glow.strength,
+              '--glow-height': glow.height,
+            } as React.CSSProperties)
+          }
         >
           <div
             key={feature}

@@ -44,7 +44,6 @@ const LIMIT_COLUMNS = {
   get apiKeys() {
     return t('billing.plansPage.apiKeys');
   },
-
   get teamMembers() {
     return t('billing.plansPage.team');
   },
@@ -239,7 +238,7 @@ function PlanForm({
           : t('billing.plansPage.newPlan')
       }
       description={t('billing.plansPage.changesApplyToNewPurchasesOnly')}
-      className="max-w-xl"
+      className="max-w-3xl"
       footer={
         <>
           <Button className="btn-ghost" onClick={onClose}>

@@ -99,7 +99,7 @@ export default function NotificationsPage() {
         {tab === 'inbox' ? (
           <Inbox filter={filter} slug={slug} now={now} />
         ) : openItems.isPending ? (
-          <Loader />
+          <Loader block />
         ) : openItems.isError ? (
           <ErrorState error={openItems.error} onRetry={() => void openItems.refetch()} />
         ) : openItems.data.length ? (
@@ -212,7 +212,7 @@ function Inbox({ filter, slug, now }: { filter: NotificationFilter; slug: string
                 {t('notifications.notificationsPage.beforeYouJoined')}
               </div>
               {earlier.isPending ? (
-                <Loader />
+                <Loader block />
               ) : earlier.isError ? (
                 <ErrorState error={earlier.error} onRetry={() => void earlier.refetch()} />
               ) : earlierItems.length ? (

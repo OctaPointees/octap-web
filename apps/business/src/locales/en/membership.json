@@ -39,11 +39,8 @@
   },
   "membership": {
     "yourLengthLevelsAreKeptValue": "Your {{length}} levels are kept: {{value}}.",
-    "onlyTheOrganizationsOwnerCanChange": "Only the organization's Owner can change the levels.",
     "fillsInTheFormBelowYou": "Fills in the form below. You can change everything before you save.",
     "extraPoints15GivesA": "Extra points: 1.5 gives a member at that level 1.5x the points on every purchase. With a campaign the extras add up (2x and 1.5x give 2.5x), up to 10x. Extra points come out of your issuance budget, so it runs out faster.",
-    "membership": "Membership",
-    "levelsForYourMembersSuchAs": "Levels for your members, such as Silver and Gold",
     "loadingMembershipLevels": "Loading membership levels",
     "reviewAndSave": "Review and save",
     "whoRunsTheLevels": "Who runs the levels",

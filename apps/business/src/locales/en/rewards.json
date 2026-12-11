@@ -181,7 +181,12 @@
   },
   "rewardCard": {
     "itsImportWasArchivedImportIts": "Its import was archived. Import its code again to use it.",
-    "openTitle": "Open {{title}}"
+    "openTitle": "Open {{title}}",
+    "cost": "Cost",
+    "unlimited": "Unlimited",
+    "claimedOf": "{{claimed}} of {{total}} claimed",
+    "claimedCount": "{{claimed}} claimed",
+    "left": "{{left}} left"
   },
   "rewardPanel": {
     "optional": "optional",
@@ -587,7 +592,8 @@
     "closesByValue": "Closes by {{value}}",
     "closesClosesfromClosesto": "Closes {{closesFrom}} – {{closesTo}}",
     "pointsRange": "{{from}} – {{to}} points",
-    "claimedRange": "{{from}} – {{to}} claimed"
+    "claimedRange": "{{from}} – {{to}} claimed",
+    "soldOut": "Sold Out"
   },
   "give": {
     "pausedResumeItToGiveIt": "Paused. Resume it to give it.",

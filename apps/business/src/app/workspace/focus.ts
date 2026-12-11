@@ -19,16 +19,23 @@ export function useFocus(): Focus {
  * The sidebar, one menu for every role, in fixed groups. An empty string is the dashboard. Each
  * page keeps its place whoever is signed in; only `OWNER_PAGES` drop out for a Developer.
  */
-export const NAV_GROUPS: Array<{ label?: string; pages: Array<OrganizationPage | ''> }> = [
-  { pages: ['', 'chat'] },
+export const NAV_GROUPS: Array<{
+  /** The group's name in code; `label` is the name on screen, in the page's language. */
+  id: 'home' | 'program' | 'build' | 'organization';
+  label?: string;
+  pages: Array<OrganizationPage | ''>;
+}> = [
+  { id: 'home', pages: ['', 'chat'] },
   {
+    id: 'program',
     get label() {
       return t('workspace.focus.runProgram');
     },
 
-    pages: ['insights', 'members', 'transactions', 'vouchers', 'campaigns', 'membership'],
+    pages: ['insights', 'members', 'transactions', 'vouchers', 'campaigns'],
   },
   {
+    id: 'build',
     get label() {
       return t('workspace.focus.build');
     },
@@ -36,6 +43,7 @@ export const NAV_GROUPS: Array<{ label?: string; pages: Array<OrganizationPage |
     pages: ['api-keys', 'webhooks', 'request-log', 'mcp-apps'],
   },
   {
+    id: 'organization',
     get label() {
       return t('workspace.focus.organization');
     },

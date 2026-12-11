@@ -21,11 +21,28 @@ import { Calls } from './components/Calls';
 import { CallPanel } from './components/CallPanel';
 import { Filters } from './components/Filters';
 import { LogError } from './components/LogError';
-import { Overview, Totals } from './components/Overview';
+import { Busiest, Overview, Totals } from './components/Overview';
 import { PERIODS, periodOf, type PeriodValue } from './domain/requestLog';
 import { useRequestLogSource } from './hooks/useRequestLogSource';
 import { useUrlFilters } from '@/utils/useUrlFilters';
+import { cn } from '@/utils/cn';
 import { t } from '@octap/shared/i18n';
+
+const LOG_TABS = [
+  {
+    value: 'calls',
+    get label() {
+      return t('request-log.requestLog.calls');
+    },
+  },
+  {
+    value: 'busiest',
+    get label() {
+      return t('request-log.requestLog.busiest');
+    },
+  },
+] as const;
+type LogTab = (typeof LOG_TABS)[number]['value'];
 
 /**
  * The organization's API calls (OCT-344 part 2, on Core's OCT-298): what its servers asked OctaP,
@@ -47,6 +64,7 @@ export default function RequestLogPage() {
   const { opened, open: setOpened, close } = useOpenedCall();
   const scope = { period: choice.period, filters };
   const summary = useRequestLogSummary(source, scope);
+  const [tab, setTab] = useState<LogTab>('calls');
   const pick = (value: PeriodValue) => setChoice({ value, period: periodOf(value) });
 
   // No key has ever been issued, so there is nothing to log yet.
@@ -122,11 +140,47 @@ export default function RequestLogPage() {
                   />
                 </Card>
               ) : (
-                <Overview source={source} scope={scope} summary={summary.data} onOpen={setOpened} />
+                <Overview source={source} scope={scope} onOpen={setOpened} />
               )}
             </>
           )}
-          <Calls source={source} scope={scope} onOpen={setOpened} />
+          {/* Below the overview, the detail: each call, or the busiest endpoints and keys. */}
+          <div className="flex flex-col">
+            <div
+              role="tablist"
+              aria-label={t('request-log.requestLog.requestLog')}
+              className="tabs tabs-border mb-4"
+            >
+              {LOG_TABS.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="tab"
+                  id={`log-tab-${value}`}
+                  aria-selected={tab === value}
+                  aria-controls={`log-panel-${value}`}
+                  className={cn('tab', tab === value && 'tab-active')}
+                  onClick={() => setTab(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <section
+              role="tabpanel"
+              id={`log-panel-${tab}`}
+              aria-labelledby={`log-tab-${tab}`}
+              className="animate-reveal"
+            >
+              {tab === 'calls' ? (
+                <Calls source={source} scope={scope} onOpen={setOpened} />
+              ) : summary.data && !summary.isPlaceholderData ? (
+                <Busiest summary={summary.data} />
+              ) : (
+                !summary.error && <Loader variant="loading2" size="lg" block className="min-h-64" />
+              )}
+            </section>
+          </div>
         </div>
       )}
 

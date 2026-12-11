@@ -19,6 +19,7 @@ import { DocsLink } from '@/components/shared/DocsLink';
 import { DOCS } from '@/components/layout/docs';
 import { cn } from '@/utils/cn';
 import { fmtNumber, fmtRelative } from '@/utils/format';
+import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
 import { useAuth } from '@octap/shared/authentication';
 import { rejectedFor } from '@/app/rewards/domain/stage';
 import { useRewards } from '@/app/rewards/hooks/useRewards';
@@ -159,7 +160,7 @@ export function DeveloperDashboard() {
           <StatCard
             label={t('dashboard.developerDashboard.activeApiKeys')}
             icon={Key}
-            value={keySummary ? fmtNumber(keySummary.active.length) : loadingValue}
+            value={keySummary ? <AnimatedNumber value={keySummary.active.length} /> : loadingValue}
             hint={
               keys.data &&
               t('dashboard.developerDashboard.lengthInTotal', {
@@ -185,18 +186,20 @@ export function DeveloperDashboard() {
           <StatCard
             label={t('dashboard.developerDashboard.liveWriteKeys')}
             icon={PencilSimpleLine}
-            value={keySummary ? fmtNumber(keySummary.write) : loadingValue}
+            value={keySummary ? <AnimatedNumber value={keySummary.write} /> : loadingValue}
             hint={t('dashboard.developerDashboard.keepTheseOnYourServer')}
           />
           <StatCard
             label={t('dashboard.developerDashboard.failedCalls24h')}
             icon={WarningCircle}
             value={
-              dayOfCalls.isPending
-                ? loadingValue
-                : failedToday === null
-                  ? 'No data'
-                  : fmtNumber(failedToday)
+              dayOfCalls.isPending ? (
+                loadingValue
+              ) : failedToday === null ? (
+                'No data'
+              ) : (
+                <AnimatedNumber value={failedToday} />
+              )
             }
             hint={
               dayOfCalls.data && (

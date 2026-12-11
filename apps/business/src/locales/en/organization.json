@@ -1,6 +1,5 @@
 {
   "organizationPicker": {
-    "chooseAnOrganization": "Choose an organization",
     "newOrganization": "New organization",
     "noOrganizationsYet": "No organizations yet",
     "requestANewOrganizationOrAsk": "Request a new organization, or ask an Owner to invite you and open the invitation link.",
@@ -24,13 +23,24 @@
     "developerAccess": "Developer access",
     "requestRejectedReason": "Request rejected: {{reason}}",
     "moreActionsForName": "More actions for {{name}}",
-    "accessTo_one": "You have access to {{count}} organization. Pick one to open its dashboard.",
-    "accessTo_other": "You have access to {{count}} organizations. Pick one to open its dashboard.",
     "pendingReview_one": "{{count}} pending review.",
     "pendingReview_other": "{{count}} pending review.",
     "openName": "Open {{name}}",
     "representativeRepresentative": "Representative: {{representative}}",
-    "company": "Company"
+    "company": "Company",
+    "yourAccount": "Your account",
+    "systemAdmin": "System Admin",
+    "businessAccount": "Business account",
+    "goodMorning": "Good morning",
+    "goodAfternoon": "Good afternoon",
+    "goodEvening": "Good evening",
+    "goodNight": "Good night",
+    "activeOrganization": "Active organization",
+    "activeOrganizations": "Active organizations",
+    "youHaveAccessTo_one": "You have access to {{count}} organization. Pick one to open its dashboard.",
+    "youHaveAccessTo_other": "You have access to {{count}} organizations. Pick one to open its dashboard.",
+    "nPendingReview_one": "{{count}} pending review.",
+    "nPendingReview_other": "{{count}} pending review."
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",

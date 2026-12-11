@@ -14,7 +14,8 @@
     "testNetworkPointsAndVouchersHere": "Test network: points and vouchers here aren't real.",
     "portalBuild": "Portal build",
     "working": "Working",
-    "notResponding": "Not responding"
+    "notResponding": "Not responding",
+    "connectingToValue": "Connecting to {{value}}"
   },
   "status": {
     "checkingStatus": "Checking status",

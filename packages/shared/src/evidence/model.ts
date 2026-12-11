@@ -49,7 +49,7 @@ export const EVIDENCE_STATES: Record<
       return t('evidence.model.verified');
     },
 
-    tone: 'success',
+    tone: 'info',
     proven: true,
   },
   matches: {
@@ -57,7 +57,7 @@ export const EVIDENCE_STATES: Record<
       return t('evidence.model.verified');
     },
 
-    tone: 'success',
+    tone: 'info',
     proven: true,
   },
   pending: {
@@ -65,7 +65,7 @@ export const EVIDENCE_STATES: Record<
       return t('evidence.model.verifying');
     },
 
-    tone: 'info',
+    tone: 'neutral',
     proven: false,
   },
   failed: {
@@ -531,7 +531,7 @@ export function transactionEvidence(
       record && state !== 'sandbox'
         ? [
             { label: t('evidence.model.recordedByOctap'), state: 'confirmed', at: tx.createdAt },
-            stepOf('Verified', record),
+            stepOf(t('evidence.model.verified'), record),
           ]
         : [],
     receipt: [
@@ -756,13 +756,13 @@ export function voucherOwnershipEvidence(
     ...(used
       ? [
           stepOf(
-            'Used',
+            t('evidence.model.used'),
             used,
             used.status === 'FAILED' ? t('evidence.model.thisUseDidntGoThroughThe') : undefined,
           ),
         ]
       : []),
-    ...(refunded ? [stepOf('Refunded', refunded)] : []),
+    ...(refunded ? [stepOf(t('evidence.model.refunded'), refunded)] : []),
   ];
   const states = steps.map((step) => step.state);
   const state: EvidenceState = states.includes('pending')
@@ -799,14 +799,17 @@ export function voucherOwnershipEvidence(
   return {
     subject: t('evidence.model.membersVoucher'),
     state,
-    happened: `${owned.memberName ?? t('evidence.model.theMember')} ${
+    happened: t(
       refunded?.status === 'CONFIRMED'
-        ? 'was refunded'
+        ? 'evidence.model.memberWasRefunded'
         : used?.status === 'CONFIRMED'
-          ? 'used'
-          : 'holds'
-    } “${owned.voucherTitle}”`,
-    context: `Serial ${owned.serialCode}`,
+          ? 'evidence.model.memberUsed'
+          : 'evidence.model.memberHolds',
+      { member: owned.memberName ?? t('evidence.model.theMember'), title: owned.voucherTitle },
+    ),
+    context: t('evidence.model.serialSerialcode', {
+      serialCode: owned.serialCode,
+    }),
     proves,
     status: writeStatus(state, latest),
     at: latest,
@@ -979,7 +982,7 @@ export function topUpEvidence(topUp: IssuanceBudgetTopUp, context: EvidenceConte
     at: topUp.ledger.confirmedAt,
     steps: [
       { label: t('evidence.model.requested'), state: 'confirmed', at: topUp.createdAt },
-      stepOf('Verified', topUp.ledger),
+      stepOf(t('evidence.model.verified'), topUp.ledger),
     ],
     receipt: [
       { label: t('evidence.model.pointsAdded'), value: numberFormat().format(topUp.amount) },
@@ -1050,7 +1053,9 @@ export function budgetEvidence(
         state: 'confirmed',
         at: null,
       },
-      ...topUps.map((topUp) => stepOf(`${points(topUp.amount)} added`, topUp.ledger)),
+      ...topUps.map((topUp) =>
+        stepOf(t('evidence.model.pointsAdded', { points: points(topUp.amount) }), topUp.ledger),
+      ),
     ],
     receipt: [
       { label: t('evidence.model.leftToIssue'), value: numberFormat().format(budget.remaining) },

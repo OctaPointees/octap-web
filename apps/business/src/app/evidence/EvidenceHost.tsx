@@ -13,6 +13,7 @@ import {
   sealedDayPath,
   voucherPath,
 } from '@/app/organization/utils';
+import { TransactionProof } from './TransactionProof';
 import { useEvidence, type EvidenceRelated } from './useEvidence';
 import { t } from '@octap/shared/i18n';
 
@@ -60,6 +61,19 @@ export function EvidenceHost() {
         (link) => new URL(link.to, window.location.origin).pathname !== pathname,
       )
     : [];
+  // A transaction tells its proof step by step, with the call, the record and the webhooks.
+  if (shown?.kind === 'transaction')
+    return (
+      <TransactionProof
+        open={!!ref}
+        onOpenChange={(open) => !open && close()}
+        transactionId={shown.transactionId}
+        evidence={query.data?.evidence}
+        loading={query.isPending}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
+    );
   return (
     <EvidencePanel
       open={!!ref}

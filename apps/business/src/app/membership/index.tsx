@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Info, Warning } from 'phosphor-react';
+import { Warning } from 'phosphor-react';
 import type { MembershipRule } from '@octap/internal-sdk';
 import { notify } from '@octap/shared/components';
-import { ErrorState, PageHeader } from '@/components/shared/Display';
+import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { SettingsForm } from '@/app/settings/components/SettingsForms';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -84,37 +84,20 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** The organization's membership levels. The Owner changes them; a Developer sees them. */
-export default function MembershipPage() {
+/**
+ * The organization's membership levels, as a settings page's card. The Owner changes them; a
+ * Developer sees them.
+ */
+export function MembershipLevels() {
   const { organizationId, owner } = useOrganization();
   const settings = useMembershipSettings();
 
-  return (
-    <>
-      <PageHeader
-        title={t('membership.membership.membership')}
-        description={t('membership.membership.levelsForYourMembersSuchAs')}
-      />
-      {!owner && (
-        <p role="note" className="mb-6 flex items-start gap-2 text-sm opacity-75">
-          <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          {t('membership.membership.onlyTheOrganizationsOwnerCanChange')}
-        </p>
-      )}
-      <div className="max-w-3xl">
-        {settings.isPending ? (
-          <Loader
-            label={t('membership.membership.loadingMembershipLevels')}
-            block
-            className="min-h-64"
-          />
-        ) : settings.isError ? (
-          <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
-        ) : (
-          <MembershipForm key={organizationId} settings={settings.data} readOnly={!owner} />
-        )}
-      </div>
-    </>
+  return settings.isPending ? (
+    <Loader label={t('membership.membership.loadingMembershipLevels')} block className="min-h-64" />
+  ) : settings.isError ? (
+    <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
+  ) : (
+    <MembershipForm key={organizationId} settings={settings.data} readOnly={!owner} />
   );
 }
 

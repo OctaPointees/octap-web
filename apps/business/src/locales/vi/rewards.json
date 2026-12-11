@@ -181,7 +181,12 @@
   },
   "rewardCard": {
     "itsImportWasArchivedImportIts": "Lần nhập chứa voucher này đã được lưu trữ. Hãy nhập lại mã để dùng.",
-    "openTitle": "Mở {{title}}"
+    "openTitle": "Mở {{title}}",
+    "cost": "Giá",
+    "unlimited": "Không giới hạn",
+    "claimedOf": "Đã nhận {{claimed}}/{{total}}",
+    "claimedCount": "Đã nhận {{claimed}}",
+    "left": "Còn {{left}}"
   },
   "rewardPanel": {
     "optional": "không bắt buộc",
@@ -587,7 +592,8 @@
     "closesByValue": "Đóng trước {{value}}",
     "closesClosesfromClosesto": "Đóng {{closesFrom}} – {{closesTo}}",
     "pointsRange": "{{from}} – {{to}} điểm",
-    "claimedRange": "{{from}} – {{to}} lượt nhận"
+    "claimedRange": "{{from}} – {{to}} lượt nhận",
+    "soldOut": "Đã hết"
   },
   "give": {
     "pausedResumeItToGiveIt": "Đang tạm dừng. Hãy tiếp tục để tặng.",

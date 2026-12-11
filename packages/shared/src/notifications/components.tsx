@@ -573,24 +573,24 @@ export function NotificationPreviewList({
         const category = categoryOf(n.type);
         const body = (
           <>
-            <RowIcon notification={n} className={readFade(n)} />
+            <RowIcon notification={n} className={cn('size-10', readFade(n))} />
             <span className={cn('min-w-0 flex-1', readFade(n))}>
               <span className="flex items-start gap-2">
                 <span className="flex min-w-0 flex-1 items-center gap-2 font-semibold">
                   {n.unread && <UnreadDot />}
                   <span className="line-clamp-2">{titleOf(n)}</span>
                 </span>
-                <time dateTime={n.lastAt} className="shrink-0 text-sm text-base-content/60">
+                <time dateTime={n.lastAt} className="shrink-0 text-xs text-base-content/60">
                   {shortAgo(n.lastAt, now)}
                 </time>
               </span>
               {detail && (
-                <span className="mt-1 line-clamp-2 block text-sm text-base-content/70">
+                <span className="mt-0.5 line-clamp-2 block text-xs text-base-content/70">
                   {detail}
                 </span>
               )}
               {n.severity === 'ACTION' && category && (
-                <span aria-hidden className="btn btn-primary btn-sm mt-3">
+                <span aria-hidden className="btn btn-primary btn-xs mt-2">
                   {NOTIFICATION_ACTIONS[category]}
                 </span>
               )}
@@ -598,7 +598,7 @@ export function NotificationPreviewList({
           </>
         );
         const row = cn(
-          'group flex w-full items-start gap-4 px-5 py-4 text-left transition-colors duration-(--motion-fast)',
+          'group flex w-full items-start gap-3 px-5 py-3 text-left text-sm transition-colors duration-(--motion-fast)',
           n.severity === 'INFO' ? 'hover:bg-base-200' : 'bg-warning/5 hover:bg-warning/10',
         );
         return (
@@ -639,26 +639,26 @@ export function OpenItemPreviewList({
           <>
             <span
               aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-box border border-warning/30 bg-warning/10 text-warning"
+              className="grid size-10 shrink-0 place-items-center rounded-box border border-warning/30 bg-warning/10 text-warning"
             >
               <ClipboardText size={20} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{openItemTitle(item)}</span>
-              <span className="mt-1 block text-sm text-base-content/70">
+              <span className="mt-0.5 block text-xs text-base-content/70">
                 {t('notifications.components.waitingSinceCreatedat', {
                   createdAt: agoLabel(item.createdAt, now),
                 })}
               </span>
               {href && (
-                <span aria-hidden className="btn btn-primary btn-sm mt-3">
+                <span aria-hidden className="btn btn-primary btn-xs mt-2">
                   {OPEN_ITEM_ACTIONS[item.kind]}
                 </span>
               )}
             </span>
           </>
         );
-        const row = 'flex items-start gap-4 bg-warning/5 px-5 py-4';
+        const row = 'flex items-start gap-3 bg-warning/5 px-5 py-3 text-sm';
         return (
           <li key={`${item.kind}:${item.id}`}>
             {href ? (

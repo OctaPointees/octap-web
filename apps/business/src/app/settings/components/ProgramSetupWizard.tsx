@@ -1,5 +1,18 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Warning } from 'phosphor-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarBlank,
+  Check,
+  ChartBar,
+  Info,
+  Medal,
+  MegaphoneSimple,
+  Tag,
+  Wallet,
+  Warning,
+  type Icon,
+} from 'phosphor-react';
 import {
   EARN_BPS_CHOICES,
   formatVnd,
@@ -70,6 +83,15 @@ function UnitInput({
   );
 }
 
+/**
+ * Quick picks with the field for any other number: stacked in a narrow card, side by side once the
+ * card has room: the field on the left, the picks on the right in half the row (at most 24rem),
+ * keeping their own size. That way the picks don't leave a wide empty row.
+ */
+const pickRow = 'flex flex-col gap-2 @2xl:flex-row @2xl:items-center @2xl:gap-4';
+/** The picks' side of the row; a field without picks keeps it empty, so every field lines up. */
+const pickSide = 'flex shrink-0 flex-wrap gap-2 @2xl:order-last @2xl:w-1/2 @2xl:max-w-sm';
+
 /** Quick picks for a number; the field beside them takes any other. */
 function Picks<T extends string>({
   options,
@@ -81,7 +103,7 @@ function Picks<T extends string>({
   onPick: (value: T) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={pickSide}>
       {options.map((option) => (
         <button
           key={option.value}
@@ -144,6 +166,85 @@ function Problems({ items }: { items: string[] }) {
   );
 }
 
+/**
+ * An icon for each line of the summary. The lines are Core's own wording, the same text OctaP reads
+ * with the request, so they are matched by how they start.
+ */
+const SUMMARY_ICONS: Array<[start: RegExp, icon: Icon]> = [
+  [/^A member who spends/, Tag],
+  [/back is higher than/, Warning],
+  [/^Up to .* top membership level/, Medal],
+  [/^Points /, CalendarBlank],
+  [/^A change that gives/, MegaphoneSimple],
+  [/^Starting budget/, Wallet],
+  [/^Owner's estimate/, ChartBar],
+];
+const summaryIcon = (line: string) =>
+  SUMMARY_ICONS.find(([start]) => start.test(line))?.[1] ?? Info;
+
+/**
+ * Where the Owner is in the set-up: a bar over each step that fills as it is reached (green once
+ * done, the brand colour for the current one), then its number, or a tick once done, and its name.
+ */
+function SetupSteps({ at }: { at: number }) {
+  return (
+    <ol className="grid grid-cols-4 gap-3" aria-label={t('settings.programSetupWizard.setUpSteps')}>
+      {SETUP_STEPS.map((each, index) => {
+        const done = index < at;
+        const current = index === at;
+        return (
+          <li
+            key={each}
+            aria-current={current ? 'step' : undefined}
+            className="flex min-w-0 flex-col gap-2.5"
+          >
+            <span className="h-1 overflow-hidden rounded-full bg-base-300">
+              <span
+                className={cn(
+                  'block h-full origin-left scale-x-0 rounded-full transition-[scale,background-color] duration-500 ease-enter motion-reduce:transition-none',
+                  done && 'scale-x-100 bg-success',
+                  current && 'scale-x-100 bg-primary',
+                )}
+              />
+            </span>
+            <span className="flex min-w-0 items-center gap-2 text-sm">
+              <span
+                className={cn(
+                  'flex size-5 shrink-0 items-center justify-center rounded-full text-xs tabular-nums transition-colors duration-300',
+                  done && 'bg-success/15 text-success',
+                  current && 'bg-primary text-primary-content',
+                  !done && !current && 'bg-base-200 opacity-75',
+                )}
+              >
+                {done ? (
+                  <Check
+                    size={12}
+                    weight="bold"
+                    aria-hidden
+                    className="animate-pop motion-reduce:animate-none"
+                  />
+                ) : (
+                  index + 1
+                )}
+              </span>
+              <span
+                className={cn(
+                  'truncate font-medium transition-colors duration-300',
+                  current && 'text-primary',
+                  !done && !current && 'opacity-60',
+                )}
+              >
+                {STEP_LABELS[each]}
+                {done && <span className="sr-only"> {t('settings.programSetupWizard.done')}</span>}
+              </span>
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /** One line under a field that reads its number in money. */
 function Example({ children }: { children: ReactNode }) {
   return <p className="rounded-box bg-base-200 px-3 py-2 text-sm">{children}</p>;
@@ -162,6 +263,8 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
     rejected ? draftFromRequest(rejected.payload) : EMPTY_DRAFT,
   );
   const [at, setAt] = useState(0);
+  // Which way the last move went, so the next step comes in from that side.
+  const [back, setBack] = useState(false);
   // The day the example counts from, fixed for the wizard's life.
   const [today] = useState(() => Date.now());
   // Problems show once the Owner tries to go on, not while they type.
@@ -184,6 +287,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
     event.preventDefault();
     if (!stepReady(step, draft)) return setTried(true);
     setTried(false);
+    setBack(false);
     if (step !== 'review') return setAt(at + 1);
     propose.mutate(setupRequest(draft));
   };
@@ -198,13 +302,23 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
 
   return (
     <Card>
-      <form className="flex flex-col gap-5" onSubmit={next} noValidate>
-        <div className="flex flex-col gap-3">
-          <div>
-            <h3 className="font-semibold">{t('settings.programSetupWizard.setYourPointsRules')}</h3>
-            <p className="mt-1 text-sm opacity-65">
-              {t('settings.programSetupWizard.fourStepsOctapReviewsThemThen')}
-            </p>
+      <form className="@container flex flex-col gap-5" onSubmit={next} noValidate>
+        <div className="flex flex-col gap-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h3 className="text-xl font-bold tracking-tight">
+                {t('settings.programSetupWizard.setYourPointsRules')}
+              </h3>
+              <p className="opacity-70">
+                {t('settings.programSetupWizard.fourStepsOctapReviewsThemThen')}
+              </p>
+            </div>
+            <span className="badge shrink-0 rounded-full border-0 bg-base-200 px-3 py-3.5 text-sm font-semibold">
+              {t('settings.programSetupWizard.stepValueOfLength', {
+                value: at + 1,
+                length: SETUP_STEPS.length,
+              })}
+            </span>
           </div>
           {rejected && (
             <p role="status" className="alert alert-error alert-soft text-sm">
@@ -216,236 +330,245 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
               </span>
             </p>
           )}
-          <ul
-            className="steps steps-horizontal w-full text-xs"
-            aria-label={t('settings.programSetupWizard.setUpSteps')}
-          >
-            {SETUP_STEPS.map((each, index) => (
-              <li
-                key={each}
-                className={cn('step', index <= at && 'step-primary')}
-                aria-current={index === at ? 'step' : undefined}
-              >
-                {STEP_LABELS[each]}
-              </li>
-            ))}
-          </ul>
+          <SetupSteps at={at} />
         </div>
 
-        {step === 'points' && (
-          <div className="flex flex-col gap-5">
-            <FormField
-              label={t('settings.programSetupWizard.whatIs1PointWorth')}
-              hint={t('settings.programSetupWizard.whatAMemberGetsOffA')}
-            >
-              <div className="flex flex-col gap-2">
-                <Picks
-                  options={POINT_VALUE_VND_CHOICES.map((vnd) => ({
-                    value: String(vnd),
-                    label: formatVnd(vnd),
-                  }))}
-                  value={draft.pointValue.replace(/,/g, '')}
-                  onPick={(pointValue) => set({ pointValue })}
-                />
-                <UnitInput
-                  label={t('settings.programSetupWizard.pointValue')}
-                  unit="₫"
-                  value={draft.pointValue}
-                  onChange={(pointValue) => set({ pointValue })}
-                />
-              </div>
-            </FormField>
-            <FormField
-              label={t('settings.programSetupWizard.back2')}
-              hint={t('settings.programSetupWizard.ofEachPurchaseGivenBackAs')}
-            >
-              <div className="flex flex-col gap-2">
-                <Picks
-                  options={EARN_BPS_CHOICES.map((bps) => ({
-                    value: percentFromBps(bps).replace('%', ''),
-                    label: percentFromBps(bps),
-                  }))}
-                  value={draft.percent.trim()}
-                  onPick={(percent) => set({ percent })}
-                />
-                <UnitInput
-                  label={t('settings.programSetupWizard.back2')}
-                  unit="%"
-                  inputMode="decimal"
-                  placeholder="3"
-                  value={draft.percent}
-                  onChange={(percent) => set({ percent })}
-                />
-              </div>
-            </FormField>
-            {example && (
-              <Example>
-                <Trans
-                  i18nKey="settings.programSetupWizard.earnExample"
-                  values={{
-                    purchase: formatVnd(100_000),
-                    points: fmtNumber(example.points),
-                    worth: formatVnd(example.worth),
-                  }}
-                  components={{ b: <b /> }}
-                />
-              </Example>
-            )}
-          </div>
-        )}
-
-        {step === 'expiry' && (
-          <div className="flex flex-col gap-5">
-            <FormField
-              label={t('settings.programSetupWizard.pointsLast')}
-              hint={t('settings.programSetupWizard.minToMaxMonthsOrNever', {
-                min: POINT_EXPIRY_MONTHS.min,
-                max: POINT_EXPIRY_MONTHS.max,
-              })}
-            >
-              <div className="flex flex-col gap-2">
-                <Picks
-                  options={[
-                    ...POINT_EXPIRY_MONTH_CHOICES.map((months) => ({
-                      value: String(months),
-                      label: t('settings.programSetupWizard.monthsN', { n: months }),
-                    })),
-                    { value: NEVER, label: t('settings.programSetupWizard.neverExpire') },
-                  ]}
-                  value={draft.expiry.trim()}
-                  onPick={(expiry) => set({ expiry })}
-                />
-                {draft.expiry !== NEVER && (
-                  <UnitInput
-                    label={t('settings.programSetupWizard.monthsPointsLast')}
-                    unit="months"
-                    value={draft.expiry}
-                    onChange={(expiry) => set({ expiry })}
+        <div
+          key={step}
+          className={cn(
+            'mt-4 flex flex-col gap-5 motion-reduce:animate-none',
+            back ? 'animate-step-back' : 'animate-step-forward',
+          )}
+        >
+          {step === 'points' && (
+            <div className="flex flex-col gap-5">
+              <FormField
+                label={t('settings.programSetupWizard.whatIs1PointWorth')}
+                hint={t('settings.programSetupWizard.whatAMemberGetsOffA')}
+              >
+                <div className={pickRow}>
+                  <Picks
+                    options={POINT_VALUE_VND_CHOICES.map((vnd) => ({
+                      value: String(vnd),
+                      label: formatVnd(vnd),
+                    }))}
+                    value={draft.pointValue.replace(/,/g, '')}
+                    onPick={(pointValue) => set({ pointValue })}
                   />
-                )}
-              </div>
-            </FormField>
-            {numbers.expiryMonths === null ? (
-              <Example>{t('settings.programSetupWizard.pointsNeverExpire')}</Example>
-            ) : (
-              expiresOn && (
+                  <UnitInput
+                    label={t('settings.programSetupWizard.pointValue')}
+                    unit="₫"
+                    value={draft.pointValue}
+                    onChange={(pointValue) => set({ pointValue })}
+                  />
+                </div>
+              </FormField>
+              <FormField
+                label={t('settings.programSetupWizard.back2')}
+                hint={t('settings.programSetupWizard.ofEachPurchaseGivenBackAs')}
+              >
+                <div className={pickRow}>
+                  <Picks
+                    options={EARN_BPS_CHOICES.map((bps) => ({
+                      value: percentFromBps(bps).replace('%', ''),
+                      label: percentFromBps(bps),
+                    }))}
+                    value={draft.percent.trim()}
+                    onPick={(percent) => set({ percent })}
+                  />
+                  <UnitInput
+                    label={t('settings.programSetupWizard.back2')}
+                    unit="%"
+                    inputMode="decimal"
+                    placeholder="3"
+                    value={draft.percent}
+                    onChange={(percent) => set({ percent })}
+                  />
+                </div>
+              </FormField>
+              {example && (
                 <Example>
                   <Trans
-                    i18nKey="settings.programSetupWizard.expiresOnExample"
-                    values={{ date: fmtDate(expiresOn) }}
+                    i18nKey="settings.programSetupWizard.earnExample"
+                    values={{
+                      purchase: formatVnd(100_000),
+                      points: fmtNumber(example.points),
+                      worth: formatVnd(example.worth),
+                    }}
                     components={{ b: <b /> }}
                   />
                 </Example>
-              )
-            )}
-            <FormField
-              label={t('settings.programSetupWizard.noticeForChanges')}
-              hint={t('settings.programSetupWizard.minToMaxDaysAChange', {
-                min: NOTICE_DAYS.min,
-                max: NOTICE_DAYS.max,
-              })}
-            >
-              <UnitInput
+              )}
+            </div>
+          )}
+
+          {step === 'expiry' && (
+            <div className="flex flex-col gap-5">
+              <FormField
+                label={t('settings.programSetupWizard.pointsLast')}
+                hint={t('settings.programSetupWizard.minToMaxMonthsOrNever', {
+                  min: POINT_EXPIRY_MONTHS.min,
+                  max: POINT_EXPIRY_MONTHS.max,
+                })}
+              >
+                <div className={pickRow}>
+                  <Picks
+                    options={[
+                      ...POINT_EXPIRY_MONTH_CHOICES.map((months) => ({
+                        value: String(months),
+                        label: t('settings.programSetupWizard.monthsN', { n: months }),
+                      })),
+                      { value: NEVER, label: t('settings.programSetupWizard.neverExpire') },
+                    ]}
+                    value={draft.expiry.trim()}
+                    onPick={(expiry) => set({ expiry })}
+                  />
+                  {draft.expiry !== NEVER && (
+                    <UnitInput
+                      label={t('settings.programSetupWizard.monthsPointsLast')}
+                      unit="months"
+                      value={draft.expiry}
+                      onChange={(expiry) => set({ expiry })}
+                    />
+                  )}
+                </div>
+              </FormField>
+              {numbers.expiryMonths === null ? (
+                <Example>{t('settings.programSetupWizard.pointsNeverExpire')}</Example>
+              ) : (
+                expiresOn && (
+                  <Example>
+                    <Trans
+                      i18nKey="settings.programSetupWizard.expiresOnExample"
+                      values={{ date: fmtDate(expiresOn) }}
+                      components={{ b: <b /> }}
+                    />
+                  </Example>
+                )
+              )}
+              <FormField
                 label={t('settings.programSetupWizard.noticeForChanges')}
-                unit="days"
-                value={draft.noticeDays}
-                onChange={(noticeDays) => set({ noticeDays })}
-              />
-            </FormField>
-          </div>
-        )}
-
-        {step === 'scale' && (
-          <div className="flex flex-col gap-5">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <FormField
-                label={t('settings.programSetupWizard.memberOrdersAMonth')}
-                hint={t('settings.programSetupWizard.onlyMembersEarnPoints')}
+                hint={t('settings.programSetupWizard.minToMaxDaysAChange', {
+                  min: NOTICE_DAYS.min,
+                  max: NOTICE_DAYS.max,
+                })}
               >
-                <UnitInput
+                <div className={pickRow}>
+                  <UnitInput
+                    label={t('settings.programSetupWizard.noticeForChanges')}
+                    unit="days"
+                    value={draft.noticeDays}
+                    onChange={(noticeDays) => set({ noticeDays })}
+                  />
+                  <div aria-hidden className={cn(pickSide, 'max-@2xl:hidden')} />
+                </div>
+              </FormField>
+            </div>
+          )}
+
+          {step === 'scale' && (
+            <div className="flex flex-col gap-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <FormField
                   label={t('settings.programSetupWizard.memberOrdersAMonth')}
-                  unit="orders"
-                  placeholder="2,000"
-                  value={draft.orders}
-                  onChange={(orders) => set({ orders })}
-                />
-              </FormField>
-              <FormField label={t('settings.programSetupWizard.averageOrder')}>
-                <UnitInput
-                  label={t('settings.programSetupWizard.averageOrder')}
-                  unit="₫"
-                  placeholder="100,000"
-                  value={draft.averageOrder}
-                  onChange={(averageOrder) => set({ averageOrder })}
-                />
-              </FormField>
-            </div>
-            {numbers.expectedMonthlySales !== undefined && suggestion && (
-              <Example>
-                <Trans
-                  i18nKey="settings.programSetupWizard.budgetExample"
-                  values={{
-                    sales: formatVnd(numbers.expectedMonthlySales),
-                    points: fmtNumber(suggestion.totalBudget),
-                  }}
-                  components={{ b: <b /> }}
-                />
-              </Example>
-            )}
-            <p className="text-sm opacity-70">
-              {t('settings.programSetupWizard.suggestedABudgetOfAboutOne')}
-            </p>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <FormField
-                label={t('settings.programSetupWizard.budget')}
-                hint={
-                  budgetDays !== null
-                    ? t('settings.programSetupWizard.budgetdaysDaysOfPoints', {
-                        budgetDays: fmtNumber(budgetDays),
-                      })
-                    : undefined
-                }
-              >
-                <UnitInput
+                  hint={t('settings.programSetupWizard.onlyMembersEarnPoints')}
+                >
+                  <UnitInput
+                    label={t('settings.programSetupWizard.memberOrdersAMonth')}
+                    unit="orders"
+                    placeholder="2,000"
+                    value={draft.orders}
+                    onChange={(orders) => set({ orders })}
+                  />
+                </FormField>
+                <FormField label={t('settings.programSetupWizard.averageOrder')}>
+                  <UnitInput
+                    label={t('settings.programSetupWizard.averageOrder')}
+                    unit="₫"
+                    placeholder="100,000"
+                    value={draft.averageOrder}
+                    onChange={(averageOrder) => set({ averageOrder })}
+                  />
+                </FormField>
+              </div>
+              {numbers.expectedMonthlySales !== undefined && suggestion && (
+                <Example>
+                  <Trans
+                    i18nKey="settings.programSetupWizard.budgetExample"
+                    values={{
+                      sales: formatVnd(numbers.expectedMonthlySales),
+                      points: fmtNumber(suggestion.totalBudget),
+                    }}
+                    components={{ b: <b /> }}
+                  />
+                </Example>
+              )}
+              <p className="text-sm opacity-70">
+                {t('settings.programSetupWizard.suggestedABudgetOfAboutOne')}
+              </p>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <FormField
                   label={t('settings.programSetupWizard.budget')}
-                  unit="points"
-                  value={draft.budget || (suggestion ? fmtNumber(suggestion.totalBudget) : '')}
-                  onChange={(budget) => set({ budget })}
-                />
-              </FormField>
-              <FormField
-                label={t('settings.programSetupWizard.budgetCap')}
-                hint={
-                  capDays !== null
-                    ? t('settings.programSetupWizard.capdaysDaysOfPoints', {
-                        capDays: fmtNumber(capDays),
-                      })
-                    : undefined
-                }
-              >
-                <UnitInput
+                  hint={
+                    budgetDays !== null
+                      ? t('settings.programSetupWizard.budgetdaysDaysOfPoints', {
+                          budgetDays: fmtNumber(budgetDays),
+                        })
+                      : undefined
+                  }
+                >
+                  <UnitInput
+                    label={t('settings.programSetupWizard.budget')}
+                    unit="points"
+                    value={draft.budget || (suggestion ? fmtNumber(suggestion.totalBudget) : '')}
+                    onChange={(budget) => set({ budget })}
+                  />
+                </FormField>
+                <FormField
                   label={t('settings.programSetupWizard.budgetCap')}
-                  unit="points"
-                  value={draft.cap || (suggestion ? fmtNumber(suggestion.budgetCap) : '')}
-                  onChange={(cap) => set({ cap })}
-                />
-              </FormField>
+                  hint={
+                    capDays !== null
+                      ? t('settings.programSetupWizard.capdaysDaysOfPoints', {
+                          capDays: fmtNumber(capDays),
+                        })
+                      : undefined
+                  }
+                >
+                  <UnitInput
+                    label={t('settings.programSetupWizard.budgetCap')}
+                    unit="points"
+                    value={draft.cap || (suggestion ? fmtNumber(suggestion.budgetCap) : '')}
+                    onChange={(cap) => set({ cap })}
+                  />
+                </FormField>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {step === 'review' && (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm opacity-70">
-              {t('settings.programSetupWizard.whatMembersGetAsOctapWill')}
-            </p>
-            <ul className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-200/60 p-4 text-sm">
-              {setupSummary(numbers).map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+          {step === 'review' && (
+            <section className="flex flex-col gap-4" aria-labelledby="program-summary">
+              <div>
+                <h4 id="program-summary" className="text-lg font-semibold">
+                  {t('settings.programSetupWizard.whatMembersGetAsOctapWill2')}
+                </h4>
+                <p className="mt-1 text-sm opacity-65">
+                  {t('settings.programSetupWizard.checkEveryRuleBelowBeforeYou')}
+                </p>
+              </div>
+              <ul className="divide-y divide-base-300 rounded-box border border-base-300 bg-base-200/40 text-sm">
+                {setupSummary(numbers).map((line) => {
+                  const LineIcon = summaryIcon(line);
+                  return (
+                    <li key={line} className="flex items-start gap-3 px-4 py-3.5">
+                      <LineIcon size={18} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+                      <span>{line}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+        </div>
 
         {flagsHere.map((flag) => (
           <FlagReason
@@ -474,6 +597,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
               disabled={propose.isPending}
               onClick={() => {
                 setTried(false);
+                setBack(true);
                 setAt(at - 1);
               }}
             >

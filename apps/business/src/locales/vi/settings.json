@@ -83,7 +83,6 @@
     "changeWhatWasAskedAndSend": "Sửa theo yêu cầu và gửi lại.",
     "pointsNeverExpire": "Điểm không bao giờ hết hạn.",
     "suggestedABudgetOfAboutOne": "Gợi ý: ngân sách khoảng một tháng điểm, để một sai sót không phát quá mức đó, và mức trần khoảng một năm. Nạp thêm trong mức trần không cần xét duyệt.",
-    "whatMembersGetAsOctapWill": "Những gì thành viên nhận được, theo cách OctaP sẽ đọc:",
     "back": "Quay lại",
     "next": "Tiếp",
     "forExampleLaunchMonthOnlyBack": "Ví dụ: chỉ trong tháng ra mắt, sau đó về lại 5%",
@@ -106,12 +105,16 @@
     "minToMaxDaysAChange": "Từ {{min}} đến {{max}} ngày. Thay đổi bất lợi cho thành viên (giảm % hoàn điểm hoặc giá trị điểm, rút ngắn thời hạn) sẽ áp dụng sau số ngày này kể từ khi bạn thông báo. Thay đổi có lợi cho thành viên áp dụng ngay.",
     "budgetdaysDaysOfPoints": "≈ {{budgetDays}} ngày điểm",
     "capdaysDaysOfPoints": "≈ {{capDays}} ngày điểm",
-    "neverExpire": "Không bao giờ hết hạn",
     "addAReasonForEachFlag": "Thêm lý do cho từng cảnh báo.",
-    "monthsN": "{{n}} tháng",
     "earnExample": "Một lần mua {{purchase}} được <b>{{points}} điểm</b>, trị giá <b>{{worth}}</b> khi trừ vào lần mua sau.",
     "expiresOnExample": "Điểm tích hôm nay sẽ hết hạn vào <b>{{date}}</b>.",
-    "budgetExample": "≈ {{sales}} doanh số từ thành viên mỗi tháng, tức khoảng <b>{{points}} điểm</b> mỗi tháng."
+    "budgetExample": "≈ {{sales}} doanh số từ thành viên mỗi tháng, tức khoảng <b>{{points}} điểm</b> mỗi tháng.",
+    "stepValueOfLength": "Bước {{value}}/{{length}}",
+    "done": "(xong)",
+    "whatMembersGetAsOctapWill2": "Những gì thành viên nhận được, theo cách OctaP sẽ đọc",
+    "checkEveryRuleBelowBeforeYou": "Hãy kiểm tra mọi quy định bên dưới trước khi gửi chương trình để OctaP xét duyệt.",
+    "monthsN": "{{n}} tháng",
+    "neverExpire": "Không bao giờ hết hạn"
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Voucher nào được hoàn điểm",
@@ -180,20 +183,11 @@
   "settings": {
     "youCanChangeTheSignIn": "Bạn có thể đổi nguồn đăng nhập. Chỉ Chủ sở hữu của tổ chức mới đổi được các cài đặt khác.",
     "organizationSettings": "Cài đặt tổ chức",
-    "general": "Chung",
-    "howTheOrganizationAppearsInOctap": "Cách tổ chức hiển thị trên OctaP. Tên được lưu ngay.",
-    "loyaltyProgram": "Chương trình khách hàng thân thiết",
-    "howMembersEarnPointsHowLong": "Cách thành viên tích điểm, thời hạn điểm và số điểm OctaP được phát. OctaP xét duyệt việc thiết lập và mức trần ngân sách cao hơn; nạp thêm trong mức trần, đổi tỷ lệ tích điểm và giảm mức trần áp dụng không cần xét duyệt.",
-    "legalIdentity": "Thông tin pháp lý",
-    "whoTheOrganizationIsLegallyOctap": "Tổ chức là ai về mặt pháp lý. OctaP duyệt mọi thay đổi.",
-    "voucherApproval": "Duyệt voucher",
-    "whetherVouchersADeveloperCreatesWait": "Voucher do Nhà phát triển tạo có phải chờ Chủ sở hữu duyệt trước khi thành viên nhận được hay không. Chủ sở hữu luôn tự kích hoạt voucher của mình.",
-    "signInOrigins": "Nguồn đăng nhập",
-    "theSitesWhereYourCustomersCan": "Các website nơi khách hàng đăng nhập bằng OctaP, như cửa hàng trực tuyến của bạn.",
-    "refundPolicy": "Chính sách hoàn điểm",
-    "whenCustomersCanGetPointsBack": "Khi nào khách hàng được nhận lại điểm cho voucher đã nhận. Mỗi thay đổi là một phiên bản mới và áp dụng cho voucher được kích hoạt sau đó.",
-    "yourOrganizationsNameLoyaltyProgramLegal": "Tên tổ chức, chương trình khách hàng thân thiết, thông tin pháp lý, duyệt voucher, nguồn đăng nhập và quy tắc hoàn điểm.",
-    "yourOrganizationsNameTheLegalIdentity": "Tên tổ chức, thông tin pháp lý OctaP lưu cho tổ chức, và các website khách hàng đăng nhập."
+    "controlsHowYourOrganizationOperates": "Điều chỉnh cách tổ chức của bạn vận hành",
+    "settings": "Cài đặt",
+    "leaveWithoutSaving": "Rời đi mà không lưu?",
+    "youHaveChangesOnThisPage": "Bạn có thay đổi chưa lưu trên trang này. Nếu rời đi, thay đổi sẽ mất.",
+    "leave": "Rời đi"
   },
   "settingsForms": {
     "cancel": "Hủy",
@@ -319,5 +313,25 @@
     "aWholeNumberFrom1To": "Số nguyên từ 1 đến {{MAX_REFUND_WINDOW_DAYS}}",
     "withinDaysOfClaiming_one": "Trong vòng {{count}} ngày sau khi nhận",
     "withinDaysOfClaiming_other": "Trong vòng {{count}} ngày sau khi nhận"
+  },
+  "pages": {
+    "voucherApproval": "Duyệt voucher",
+    "whetherVouchersADeveloperCreatesWait": "Voucher do Nhà phát triển tạo có phải chờ Chủ sở hữu duyệt trước khi thành viên nhận được hay không. Chủ sở hữu luôn tự kích hoạt voucher của mình.",
+    "refundPolicy": "Chính sách hoàn điểm",
+    "whenCustomersCanGetPointsBack": "Khi nào khách hàng được nhận lại điểm cho voucher đã nhận. Mỗi thay đổi là một phiên bản mới và áp dụng cho voucher được kích hoạt sau đó."
+  },
+  "groups": {
+    "general": "Chung",
+    "howTheOrganizationAppearsInOctap": "Cách tổ chức hiển thị trên OctaP. Tên được lưu ngay.",
+    "legalIdentity": "Thông tin pháp lý",
+    "whoTheOrganizationIsLegallyOctap": "Tổ chức là ai về mặt pháp lý. OctaP duyệt mọi thay đổi.",
+    "loyaltyProgram": "Chương trình khách hàng thân thiết",
+    "howMembersEarnPointsHowLong": "Cách thành viên tích điểm, thời hạn điểm và số điểm OctaP được phát. OctaP xét duyệt việc thiết lập và mức trần ngân sách cao hơn; nạp thêm trong mức trần, đổi tỷ lệ tích điểm và giảm mức trần áp dụng không cần xét duyệt.",
+    "membership": "Hạng thành viên",
+    "levelsForYourMembersSuchAs": "Các hạng cho thành viên, như Bạc và Vàng: ai quản lý, và thành viên lên xuống hạng thế nào.",
+    "vouchers": "Voucher",
+    "whoApprovesVouchersBeforeMembersCan": "Ai duyệt voucher trước khi thành viên nhận được, và khi nào lượt nhận được hoàn điểm.",
+    "customerSignIn": "Đăng nhập của khách hàng",
+    "theSitesWhereYourCustomersCan": "Các website nơi khách hàng đăng nhập bằng OctaP, như cửa hàng trực tuyến của bạn."
   }
 }

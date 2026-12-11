@@ -171,7 +171,7 @@ const right = (text: string, className?: string) => (
 );
 
 /** The busiest endpoints and keys, with their error rate, to spot an integration in trouble. */
-function Busiest({ summary }: { summary: RequestLogSummaryBase }) {
+export function Busiest({ summary }: { summary: RequestLogSummaryBase }) {
   const shared = useMemo(
     () => ({
       requests: { header: () => right(t('request-log.overview.calls')), size: 80 },
@@ -260,25 +260,20 @@ function Busiest({ summary }: { summary: RequestLogSummaryBase }) {
   );
 }
 
-/** The traffic chart, grouped errors and the busiest endpoints and keys. */
+/** The traffic chart and grouped errors, above the page's tabs. */
 export function Overview({
   source,
   scope,
-  summary,
   onOpen,
 }: {
   source: RequestLogSource;
   scope: RequestLogScope;
-  summary: RequestLogSummaryBase;
   onOpen: (requestId: string) => void;
 }) {
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 lg:grid-cols-3">
-        <TrafficChart source={source} scope={scope} />
-        <ErrorGroups source={source} scope={scope} onOpen={onOpen} />
-      </div>
-      <Busiest summary={summary} />
+    <div className="grid gap-4 lg:grid-cols-3">
+      <TrafficChart source={source} scope={scope} />
+      <ErrorGroups source={source} scope={scope} onOpen={onOpen} />
     </div>
   );
 }

@@ -14,7 +14,8 @@
     "testNetworkPointsAndVouchersHere": "Mạng thử nghiệm: điểm và voucher ở đây không có thật.",
     "portalBuild": "Phiên bản cổng",
     "working": "Hoạt động",
-    "notResponding": "Không phản hồi"
+    "notResponding": "Không phản hồi",
+    "connectingToValue": "Đang kết nối tới {{value}}"
   },
   "status": {
     "checkingStatus": "Đang kiểm tra trạng thái",

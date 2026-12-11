@@ -39,11 +39,8 @@
   },
   "membership": {
     "yourLengthLevelsAreKeptValue": "{{length}} hạng hiện có được giữ lại: {{value}}.",
-    "onlyTheOrganizationsOwnerCanChange": "Chỉ Chủ sở hữu của tổ chức mới thay đổi được các hạng.",
     "fillsInTheFormBelowYou": "Điền sẵn biểu mẫu bên dưới. Bạn có thể sửa mọi thứ trước khi lưu.",
     "extraPoints15GivesA": "Điểm thưởng thêm: 1.5 nghĩa là thành viên ở hạng đó nhận gấp 1,5 lần điểm cho mỗi lần mua. Khi có chiến dịch, phần thưởng thêm được cộng dồn (2x và 1.5x thành 2.5x), tối đa 10x. Điểm thưởng thêm lấy từ ngân sách phát điểm, nên ngân sách sẽ hết nhanh hơn.",
-    "membership": "Hạng thành viên",
-    "levelsForYourMembersSuchAs": "Các hạng cho thành viên, như Bạc và Vàng",
     "loadingMembershipLevels": "Đang tải hạng thành viên",
     "reviewAndSave": "Xem lại và lưu",
     "whoRunsTheLevels": "Ai quản lý hạng",

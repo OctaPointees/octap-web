@@ -86,10 +86,19 @@ function SystemIndicator() {
       </span>
       <Popover.Portal>
         <Popover.Positioner side="top" align="start" sideOffset={6} className="z-40">
-          <Popover.Popup className="w-72 origin-(--transform-origin) rounded-box border border-base-300 bg-base-100 p-3 text-sm shadow-lg outline-none transition-[scale,opacity] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0">
-            <Popover.Title className="flex items-center gap-2 font-semibold">
-              <StateIcon state={state} size={16} />
-              {title}
+          <Popover.Popup className="w-90 origin-(--transform-origin) rounded-box border border-base-300 bg-base-100 p-3 text-sm shadow-lg outline-none transition-[scale,opacity] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0">
+            <Popover.Title className="flex gap-2 font-semibold items-center mb-4">
+              <div className="min-w-10 flex place-center">
+                <StateIcon state={state} size={24} />
+              </div>
+              <div>
+                {title}
+                <div className="text-xs opacity-67">
+                  {t('status.statusBar.connectingToValue', {
+                    value: import.meta.env['VITE_CORE_API_URL'],
+                  })}
+                </div>
+              </div>
             </Popover.Title>
             <Popover.Description className="mt-1 text-xs opacity-70">{detail}</Popover.Description>
             {checks && (

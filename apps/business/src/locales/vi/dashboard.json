@@ -138,7 +138,6 @@
     "members": "Thành viên",
     "recentActivity": "Hoạt động gần đây",
     "earnedAndRedeemed": "Đã tích và đã đổi",
-    "netPoints": "Điểm ròng",
     "claimedOfTotalClaimed": "Đã nhận {{claimed}}/{{total}}",
     "scheduledOfThemStartingLater": "{{scheduled}} voucher bắt đầu sau",
     "pendingApprovalAwaitingApproval": "{{pending_approval}} đang chờ duyệt",
@@ -171,8 +170,6 @@
   },
   "pointsActivity": {
     "lastActivityDaysDays": "{{ACTIVITY_DAYS}} ngày qua",
-    "pointsPerDayLastChartDays": "Điểm mỗi ngày, {{CHART_DAYS}} ngày qua",
-    "changeInPointsOutstandingSinceChart": "Thay đổi số điểm đang lưu hành so với {{CHART_DAYS}} ngày trước, điểm tích trừ điểm đổi",
     "allTransactions": "Tất cả giao dịch",
     "loadingPointsActivity": "Đang tải hoạt động điểm",
     "pointsEarnedAndRedeemed": "Điểm đã tích và đã đổi",
@@ -183,7 +180,10 @@
     "earnedAndRedeemed": "Đã tích và đã đổi",
     "earned": "Đã tích",
     "redeemed": "Đã đổi",
-    "netPoints": "Điểm ròng"
+    "changeInPointsOutstandingLastChart": "Thay đổi số điểm đang lưu hành, {{CHART_DAYS}} ngày qua",
+    "changeInPointsOutstanding": "Thay đổi số điểm đang lưu hành",
+    "net": "Ròng",
+    "lastChartDaysDays": "{{CHART_DAYS}} ngày qua"
   },
   "insights": {
     "drafts": "Bản nháp",

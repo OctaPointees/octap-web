@@ -121,5 +121,5 @@ export function dayStatus(
     return { label: t('audit.audit.waitingToBeSealed'), tone: 'badge-warning' };
   if (day.ledgerCount + day.auditCount === 0)
     return { label: t('audit.audit.noActivity'), tone: 'badge-ghost' };
-  return { label: t('audit.audit.sealed'), tone: 'badge-success' };
+  return { label: t('audit.audit.sealed'), tone: 'badge-info' };
 }

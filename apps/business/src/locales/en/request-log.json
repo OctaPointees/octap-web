@@ -55,7 +55,9 @@
     "noApiCallsYet": "No API calls yet",
     "callsShowHereOnceYourServer": "Calls show here once your server uses an API key. Create one to connect it to OctaP.",
     "noCallsInThisPeriod": "No calls in this period",
-    "pickALongerPeriodOrWatch": "Pick a longer period, or watch calls arrive live below."
+    "pickALongerPeriodOrWatch": "Pick a longer period, or watch calls arrive live below.",
+    "calls": "Calls",
+    "busiest": "Busiest"
   },
   "callPanel": {
     "whatStatuscodeMeansAndHowTo": "What {{statusCode}} means and how to fix it",
@@ -88,7 +90,6 @@
     "waitingForCalls": "Waiting for calls…",
     "waitingForCalls2": "Waiting for calls",
     "newCallsShowHereAsThey": "New calls show here as they arrive. The period doesn't apply to live calls.",
-    "calls": "Calls",
     "apiKey": "API key",
     "inThisPeriod": "In this period",
     "live": "Live",

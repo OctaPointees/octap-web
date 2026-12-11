@@ -138,7 +138,6 @@
     "members": "Members",
     "recentActivity": "Recent activity",
     "earnedAndRedeemed": "Earned and redeemed",
-    "netPoints": "Net points",
     "claimedOfTotalClaimed": "{{claimed}} of {{total}} claimed",
     "scheduledOfThemStartingLater": "{{scheduled}} of them starting later",
     "pendingApprovalAwaitingApproval": "{{pending_approval}} awaiting approval",
@@ -171,8 +170,6 @@
   },
   "pointsActivity": {
     "lastActivityDaysDays": "Last {{ACTIVITY_DAYS}} days",
-    "pointsPerDayLastChartDays": "Points per day, last {{CHART_DAYS}} days",
-    "changeInPointsOutstandingSinceChart": "Change in points outstanding since {{CHART_DAYS}} days ago, earned minus redeemed",
     "allTransactions": "All transactions",
     "loadingPointsActivity": "Loading points activity",
     "pointsEarnedAndRedeemed": "Points earned and redeemed",
@@ -183,7 +180,10 @@
     "earnedAndRedeemed": "Earned and redeemed",
     "earned": "Earned",
     "redeemed": "Redeemed",
-    "netPoints": "Net points"
+    "changeInPointsOutstandingLastChart": "Change in points outstanding, last {{CHART_DAYS}} days",
+    "changeInPointsOutstanding": "Change in points outstanding",
+    "net": "Net",
+    "lastChartDaysDays": "Last {{CHART_DAYS}} days"
   },
   "insights": {
     "drafts": "Drafts",

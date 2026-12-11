@@ -52,7 +52,15 @@ export const STATUS_OPTIONS = [
       return t('rewards.filters.ended');
     },
 
-    stages: ['claims_closed', 'sold_out', 'expired'],
+    stages: ['claims_closed', 'expired'],
+  },
+  {
+    value: 'sold_out',
+    get label() {
+      return t('rewards.filters.soldOut');
+    },
+
+    stages: ['sold_out'],
   },
   // Drafts of an archived import (OCT-303): they never went live and can't any more.
   {

@@ -275,5 +275,8 @@
   },
   "chatStore": {
     "thinking": "Đang suy nghĩ"
+  },
+  "answeringDot": {
+    "theAssistantIsWritingAnAnswer": "Assistant đang viết câu trả lời"
   }
 }

@@ -275,5 +275,8 @@
   },
   "chatStore": {
     "thinking": "Thinking"
+  },
+  "answeringDot": {
+    "theAssistantIsWritingAnAnswer": "The assistant is writing an answer"
   }
 }
