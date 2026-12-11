@@ -91,7 +91,7 @@ export default function SiteFooter() {
               </li>
               <li>
                 <a href="#faq" className="hover:text-purple">
-                  FAQ
+                  {t('sections.siteHeader.faq')}
                 </a>
               </li>
               <li className="flex items-center gap-1.5">

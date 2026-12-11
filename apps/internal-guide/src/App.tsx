@@ -48,12 +48,11 @@ export default function App() {
   const headings = headingsOf(page.body);
   const { dark, toggle } = useTheme();
 
+  const title = t('common.app.titleOctapInternalGuide', { title: page.title });
   useEffect(() => {
-    document.title = t('common.app.titleOctapInternalGuide', {
-      title: page.title,
-    });
+    document.title = title;
     window.scrollTo({ top: 0 });
-  }, [page.title]);
+  }, [title]);
 
   return (
     <div className="drawer lg:drawer-open">
