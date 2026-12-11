@@ -9,6 +9,14 @@ export {
   t,
   type Language,
 } from './language';
-export { dateFormat, dateLocale, fmt, fmtRelative, numberFormat, numberLocale } from './format';
+export {
+  dateFnsLocale,
+  dateFormat,
+  dateLocale,
+  fmt,
+  fmtRelative,
+  numberFormat,
+  numberLocale,
+} from './format';
 export { pseudoize } from './pseudo';
 export { sharedEn, sharedVi } from './locales';

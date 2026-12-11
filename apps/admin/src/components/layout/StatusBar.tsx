@@ -20,7 +20,7 @@ import type {
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
-import { t } from '@octap/shared/i18n';
+import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 type SystemState = 'checking' | 'ok' | 'degraded' | 'down' | 'offline' | 'unknown';
 type Health = UseQueryResult<PlatformHealthReportResponse, Error>;
@@ -267,7 +267,10 @@ function Details({ state, health }: { state: SystemState; health: Health }) {
         <p className="opacity-55">
           {report
             ? t('components.statusBar.checkedCheckedat', {
-                checkedAt: formatDistanceToNow(report.checkedAt, { addSuffix: true }),
+                checkedAt: formatDistanceToNow(report.checkedAt, {
+                  addSuffix: true,
+                  locale: dateFnsLocale(),
+                }),
               })
             : t('components.statusBar.notCheckedYet')}
         </p>

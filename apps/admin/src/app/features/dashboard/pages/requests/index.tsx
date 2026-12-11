@@ -29,7 +29,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { ColumnMenu } from '@/components/shared/ColumnMenu';
 import { StickyBar } from '@/components/shared/StickyBar';
 import { StatFilter } from '@/components/shared/StatFilter';
-import { fmt, t } from '@octap/shared/i18n';
+import { dateFnsLocale, fmt, t } from '@octap/shared/i18n';
 
 /**
  * The review queue: every change request across organizations. It opens on Pending, oldest first.
@@ -321,6 +321,7 @@ export function RequestsPage() {
             <span className="text-xs text-base-content/60 max-md:hidden">
               {t('requests.requests.updatedDataupdatedat', {
                 dataUpdatedAt: formatDistanceToNow(requestsQuery.dataUpdatedAt, {
+                  locale: dateFnsLocale(),
                   addSuffix: true,
                 }),
               })}

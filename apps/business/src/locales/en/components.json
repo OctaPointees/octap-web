@@ -120,6 +120,9 @@
     "archived": "Archived",
     "cancelled": "Cancelled",
     "canceled": "Canceled",
-    "live": "Live"
+    "live": "Live",
+    "reversal": "Reversal",
+    "transfer": "Transfer",
+    "refund": "Refund"
   }
 }

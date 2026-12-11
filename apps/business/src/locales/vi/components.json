@@ -120,6 +120,9 @@
     "archived": "Đã lưu trữ",
     "cancelled": "Đã hủy",
     "canceled": "Đã hủy",
-    "live": "Đang phát hành"
+    "live": "Đang phát hành",
+    "reversal": "Đảo điểm",
+    "transfer": "Chuyển điểm",
+    "refund": "Hoàn điểm"
   }
 }

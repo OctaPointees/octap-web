@@ -6,7 +6,7 @@ import { StatusBadge } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import { useRevokeInvitation, type Invitation } from '../hooks/useTeam';
 import { TeamCard, TeamCardMessage, TeamCardLoader } from './TeamCard';
-import { t } from '@octap/shared/i18n';
+import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 /** Pending invitations up front, with revoke; accepted, revoked and expired ones folded away. */
 export function InvitationsCard({
@@ -63,10 +63,15 @@ export function InvitationsCard({
                     <p className="truncate font-medium">{invite.email}</p>
                     <p
                       className="text-sm opacity-65"
-                      title={format(new Date(invite.expiresAt), 'PPpp')}
+                      title={format(new Date(invite.expiresAt), 'PPpp', {
+                        locale: dateFnsLocale(),
+                      })}
                     >
                       {t('team.invitationsCard.developerExpiresValue', {
-                        value: formatDistanceToNow(new Date(invite.expiresAt), { addSuffix: true }),
+                        value: formatDistanceToNow(new Date(invite.expiresAt), {
+                          addSuffix: true,
+                          locale: dateFnsLocale(),
+                        }),
                       })}
                     </p>
                   </div>
@@ -104,7 +109,9 @@ export function InvitationsCard({
                     className="flex items-center gap-4 px-5 py-2.5 text-sm opacity-75"
                   >
                     <span className="min-w-0 flex-1 truncate">{invite.email}</span>
-                    <span className="opacity-70">{format(new Date(invite.expiresAt), 'PP')}</span>
+                    <span className="opacity-70">
+                      {format(new Date(invite.expiresAt), 'PP', { locale: dateFnsLocale() })}
+                    </span>
                     <StatusBadge status={invite.status.toLowerCase()} />
                   </li>
                 ))}

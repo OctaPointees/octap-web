@@ -9,7 +9,7 @@ import { dashboardPath } from '../utils';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import type { ConsoleOrganizationsApplicationsResponse } from '@octap/internal-sdk';
 import { Loader } from '@/components/shared/Loader';
-import { t } from '@octap/shared/i18n';
+import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
 
@@ -147,9 +147,12 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
               {t('organization.organizationRequestList.idCopied')}
             </span>
           ) : created ? (
-            <time dateTime={request.createdAt} title={format(created, 'PPpp')}>
+            <time
+              dateTime={request.createdAt}
+              title={format(created, 'PPpp', { locale: dateFnsLocale() })}
+            >
               {t('organization.organizationRequestList.requestedCreated', {
-                created: formatDistanceToNow(created, { addSuffix: true }),
+                created: formatDistanceToNow(created, { addSuffix: true, locale: dateFnsLocale() }),
               })}
             </time>
           ) : (

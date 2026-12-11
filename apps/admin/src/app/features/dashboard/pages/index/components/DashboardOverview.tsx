@@ -3,7 +3,6 @@ import { PageHeading } from '@octap/shared/frame';
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNow } from 'date-fns';
-import { vi } from 'date-fns/locale';
 import {
   ArrowClockwise,
   ArrowRight,
@@ -51,7 +50,7 @@ import {
   type RequestLogScope,
 } from '../../observability/hooks';
 import { useLicenseCount, usePlatformHealth } from '../hooks';
-import { currentLanguage, t } from '@octap/shared/i18n';
+import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 type Tone = 'error' | 'warning' | 'info';
 
@@ -205,7 +204,7 @@ export function DashboardOverview() {
         <div className="flex items-center gap-3">
           <span className="text-xs text-base-content/60">
             {t('overview.dashboardOverview.updatedLoadedat', {
-              loadedAt: formatDistanceToNow(loadedAt, { addSuffix: true }),
+              loadedAt: formatDistanceToNow(loadedAt, { addSuffix: true, locale: dateFnsLocale() }),
             })}
           </span>
           <Button icon={ArrowClockwise} loading={reloading} onClick={() => void reload()}>
@@ -626,7 +625,7 @@ function PendingRequests() {
             header: () => t('overview.dashboardOverview.waiting'),
             cell: ({ getValue }) =>
               formatDistanceToNow(new Date(getValue<string>()), {
-                ...(currentLanguage() === 'vi' && { locale: vi }),
+                locale: dateFnsLocale(),
               }),
           },
         ]}

@@ -21,7 +21,7 @@ import { StatFilter } from '@/components/shared/StatFilter';
 
 import { usePartnersData } from '../PartnersDataContext';
 import { partnerColumns } from '../types';
-import { fmt, t } from '@octap/shared/i18n';
+import { dateFnsLocale, fmt, t } from '@octap/shared/i18n';
 
 const DefaultFilterValue = { query: '' };
 type FilterTypes = typeof DefaultFilterValue;
@@ -120,7 +120,10 @@ export function PartnerFiltersPanel({ onSubmit: handleSubmit }: ISearchAndFilter
           {updatedAt > 0 && (
             <span className="text-xs text-base-content/60 max-md:hidden">
               {t('partners.partnerFiltersPanel.updatedUpdatedat', {
-                updatedAt: formatDistanceToNow(updatedAt, { addSuffix: true }),
+                updatedAt: formatDistanceToNow(updatedAt, {
+                  addSuffix: true,
+                  locale: dateFnsLocale(),
+                }),
               })}
             </span>
           )}

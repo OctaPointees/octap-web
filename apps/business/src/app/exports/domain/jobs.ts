@@ -109,8 +109,13 @@ export function filtersSummary(job: Pick<ExportJob, 'dataset' | 'filters'>): str
   if (job.dataset === 'members') parts.push(t('exports.jobs.everyMember'));
   else if (from && to)
     parts.push(`${DAY().format(new Date(from))} – ${DAY().format(new Date(to))}`);
-  if (type) parts.push(capitalize(type));
-  if (status) parts.push(capitalize(status));
+  // Core's codes, in the words the status badges use.
+  if (type)
+    parts.push(t(`components.status.${type.toLowerCase()}`, { defaultValue: capitalize(type) }));
+  if (status)
+    parts.push(
+      t(`components.status.${status.toLowerCase()}`, { defaultValue: capitalize(status) }),
+    );
   if (memberId) parts.push(t('exports.jobs.oneMember'));
   if (action)
     parts.push(

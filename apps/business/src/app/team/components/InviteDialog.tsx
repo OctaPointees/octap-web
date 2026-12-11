@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { Button, Modal } from '@octap/shared/components';
 import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
 import { useInviteDeveloper } from '../hooks/useTeam';
-import { t } from '@octap/shared/i18n';
+import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 /**
  * Invites a Developer by email, then shows the one-time invitation link to send them. Core does
@@ -46,7 +46,7 @@ export function InviteDialog({
         created
           ? t('team.inviteDialog.sendThisLinkToEmailIt', {
               email: created.email,
-              value: format(new Date(created.expiresAt), 'PP'),
+              value: format(new Date(created.expiresAt), 'PP', { locale: dateFnsLocale() }),
             })
           : t('team.inviteDialog.theyJoinAsADeveloperApi')
       }

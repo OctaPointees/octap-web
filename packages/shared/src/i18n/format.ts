@@ -1,3 +1,4 @@
+import { vi } from 'date-fns/locale';
 import { currentLanguage } from './language';
 
 /**
@@ -80,3 +81,9 @@ export function fmtRelative(iso: string | number | Date, now = Date.now()) {
   if (abs < day) return `${Math.round(abs / hour)}h ${suffix}`;
   return `${Math.round(abs / day)}d ${suffix}`;
 }
+
+/**
+ * The `locale` option for date-fns (`formatDistanceToNow`, `format` with month or day names), so
+ * "3 days ago" reads "3 ngày trước" in Vietnamese. English is date-fns' default.
+ */
+export const dateFnsLocale = () => (vietnamese() ? vi : undefined);
