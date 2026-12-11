@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { format } from 'date-fns';
 
 import { ArrowClockwise, Copy, Warning } from 'phosphor-react';
 
@@ -12,7 +11,8 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { Right, TableCard } from '@/components/shared/TableCard';
 
 import { usePartnersData } from '../PartnersDataContext';
-import type { OrganizationList, PartnerColumn } from '../types';
+import type { OrganizationList } from '../types';
+import { dateFormat, fmt, t } from '@octap/shared/i18n';
 
 type Organization = NonNullable<
   NonNullable<Extract<OrganizationList, { error: null }>['data']>['items']
@@ -20,11 +20,13 @@ type Organization = NonNullable<
 
 const PAGE_SIZE = 25;
 
-const day = (iso: string) => format(iso, 'd MMM yyyy');
-const shortDay = (iso: string) => format(iso, 'd MMM');
+const day = (iso: string) =>
+  dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+const shortDay = (iso: string) =>
+  dateFormat({ day: 'numeric', month: 'short' }).format(new Date(iso));
 /** Points, or a dash when Core left the figure out (programs set up before it sent one). */
 const points = (value: number | null | undefined) =>
-  typeof value === 'number' ? `${value.toLocaleString('en-US')} pts` : '— pts';
+  typeof value === 'number' ? `${fmt.number(value)} pts` : '— pts';
 /** A long on-chain id with its middle left out: 0x7d3f…a9c1. */
 const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id);
 
@@ -38,7 +40,7 @@ export function PartnerDataTable() {
     return (
       <div className="flex-1 w-auto flex flex-col place-center gap-4">
         <span className="loading loading-spinner"></span>
-        Loading partner organizations
+        {t('partners.partnerDataTable.loadingPartnerOrganizations')}
       </div>
     );
   }
@@ -50,20 +52,24 @@ export function PartnerDataTable() {
 
         <div className="text-center">
           <div className="font-bold">
-            An error has occured while fetching organizations. See below for more details
+            {t('partners.partnerDataTable.anErrorHasOccuredWhileFetching')}
           </div>
-          <div>Timestamp: {timestamp}</div>
+          <div>
+            {t('partners.partnerDataTable.timestampTimestamp', {
+              timestamp: timestamp,
+            })}
+          </div>
         </div>
 
         <div className="*:min-w-40 flex gap-2">
           <Button icon={ArrowClockwise} className="btn-primary" onClick={reload}>
-            Retry
+            {t('partners.partnerDataTable.retry')}
           </Button>
           <Button
             icon={Copy}
             onClick={() => void navigator.clipboard.writeText(JSON.stringify(orgs.error, null, 2))}
           >
-            Copy Content
+            {t('partners.partnerDataTable.copyContent')}
           </Button>
         </div>
 
@@ -103,39 +109,39 @@ export function PartnerDataTable() {
   const first = shownPage * PAGE_SIZE;
   const pageItems = items.slice(first, first + PAGE_SIZE);
 
-  const columns: Array<ColumnDef<Organization> & { name: PartnerColumn }> = [
+  const columns: Array<ColumnDef<Organization> & { name: string }> = [
     {
       accessorKey: 'name',
-      name: 'Organization',
-      header: () => 'Organization',
+      name: t('partners.partnerDataTable.organization'),
+      header: () => t('partners.partnerDataTable.organization'),
       size: 240,
       cell: ({ row }) => <OrganizationCell organization={row.original} compact={isCompact} />,
     },
     {
       accessorKey: 'legalName',
-      name: 'Company information',
-      header: () => 'Company information',
+      name: t('partners.partnerDataTable.companyInformation'),
+      header: () => t('partners.partnerDataTable.companyInformation'),
       size: 250,
       cell: ({ row }) => <CompanyCell organization={row.original} compact={isCompact} />,
     },
     {
       accessorKey: 'createdAt',
-      name: 'Created',
-      header: () => 'Created',
+      name: t('partners.partnerDataTable.created'),
+      header: () => t('partners.partnerDataTable.created'),
       size: 120,
       cell: ({ getValue }) => <span className="text-sm">{day(getValue<string>())}</span>,
     },
     {
       accessorKey: 'programStatus',
-      name: 'Program & provisioning',
-      header: () => 'Program & provisioning',
+      name: t('partners.partnerDataTable.programProvisioning'),
+      header: () => t('partners.partnerDataTable.programProvisioning'),
       size: 340,
       cell: ({ row }) => <ProgramCell organization={row.original} compact={isCompact} />,
     },
     {
       accessorKey: 'status',
-      name: 'Status',
-      header: () => <Right>Status</Right>,
+      name: t('partners.partnerDataTable.status'),
+      header: () => <Right>{t('partners.partnerDataTable.status')}</Right>,
       size: 150,
       cell: ({ getValue }) => (
         <Right>
@@ -151,7 +157,7 @@ export function PartnerDataTable() {
         className="h-full overflow-y-scroll [&_tbody_td]:align-top"
         data={pageItems}
         columns={columns.filter((column) => !hiddenColumns.has(column.name))}
-        emptyMessage="No organizations found."
+        emptyMessage={t('partners.partnerDataTable.noOrganizationsFound')}
         rowProps={(item) => ({
           className: 'hover:bg-base-200 active:bg-base-300 cursor-pointer',
           onClick: () => navigate('/partners/' + item.id),
@@ -160,8 +166,12 @@ export function PartnerDataTable() {
           <div className="flex items-center justify-between text-sm">
             <span className="opacity-60">
               {items.length
-                ? `${first + 1}–${first + pageItems.length} of ${items.length.toLocaleString()} organizations`
-                : 'No organizations'}
+                ? t('partners.partnerDataTable.organizationsRange', {
+                    from: first + 1,
+                    to: first + pageItems.length,
+                    total: fmt.number(items.length),
+                  })
+                : t('partners.partnerDataTable.noOrganizations')}
             </span>
             <div className="flex gap-2">
               <Button
@@ -169,14 +179,14 @@ export function PartnerDataTable() {
                 disabled={shownPage === 0}
                 onClick={() => setPage(shownPage - 1)}
               >
-                Previous
+                {t('partners.partnerDataTable.previous')}
               </Button>
               <Button
                 className="btn-sm"
                 disabled={shownPage >= lastPage}
                 onClick={() => setPage(shownPage + 1)}
               >
-                Next
+                {t('partners.partnerDataTable.next')}
               </Button>
             </div>
           </div>
@@ -244,16 +254,25 @@ function OrganizationCell({
   );
 }
 
-const TYPE_LABELS = { COMPANY: 'Company', INDIVIDUAL_HOUSEHOLD: 'Household' } as const;
+const TYPE_LABELS = {
+  get COMPANY() {
+    return t('partners.partnerDataTable.company');
+  },
+  get INDIVIDUAL_HOUSEHOLD() {
+    return t('partners.partnerDataTable.household');
+  },
+} as const;
 
 function CompanyCell({ organization, compact }: { organization: Organization; compact: boolean }) {
   const { organizationType, legalName, taxId, representativeName } = organization;
   if (!organizationType && !legalName)
     return (
       <div className="min-w-0 whitespace-normal">
-        <div className="text-base-content/60">Not set yet</div>
+        <div className="text-base-content/60">{t('partners.partnerDataTable.notSetYet')}</div>
         {!compact && (
-          <div className="text-xs text-base-content/60">Awaiting legal identity submission</div>
+          <div className="text-xs text-base-content/60">
+            {t('partners.partnerDataTable.awaitingLegalIdentitySubmission')}
+          </div>
         )}
       </div>
     );
@@ -261,13 +280,21 @@ function CompanyCell({ organization, compact }: { organization: Organization; co
   const details = legalName
     ? [
         organizationType && TYPE_LABELS[organizationType],
-        taxId && `Tax ${taxId}`,
+        taxId &&
+          t('partners.partnerDataTable.taxTaxid', {
+            taxId: taxId,
+          }),
         representativeName,
       ]
-    : [organizationType && TYPE_LABELS[organizationType], 'Legal name pending'];
+    : [
+        organizationType && TYPE_LABELS[organizationType],
+        t('partners.partnerDataTable.legalNamePending'),
+      ];
   return (
     <div className="min-w-0 whitespace-normal">
-      <div className="truncate">{legalName ?? representativeName ?? 'Unnamed'}</div>
+      <div className="truncate">
+        {legalName ?? representativeName ?? t('partners.partnerDataTable.unnamed')}
+      </div>
       {!compact && (
         <div className="text-xs text-base-content/60">{details.filter(Boolean).join(' · ')}</div>
       )}
@@ -286,10 +313,34 @@ const TONE_BADGES: Record<Tone, string> = {
 };
 
 const SETUP_LABELS: Record<string, { label: string; tone: Tone }> = {
-  PENDING: { label: 'Provisioning · Pending', tone: 'info' },
-  PROCESSING: { label: 'Provisioning · Processing', tone: 'info' },
-  FAILED: { label: 'Provisioning Failed', tone: 'error' },
-  UNKNOWN: { label: 'Provisioning Unknown', tone: 'warning' },
+  PENDING: {
+    get label() {
+      return t('partners.partnerDataTable.provisioningPending');
+    },
+
+    tone: 'info',
+  },
+  PROCESSING: {
+    get label() {
+      return t('partners.partnerDataTable.provisioningProcessing');
+    },
+
+    tone: 'info',
+  },
+  FAILED: {
+    get label() {
+      return t('partners.partnerDataTable.provisioningFailed');
+    },
+
+    tone: 'error',
+  },
+  UNKNOWN: {
+    get label() {
+      return t('partners.partnerDataTable.provisioningUnknown');
+    },
+
+    tone: 'warning',
+  },
 };
 
 /** The program's state as one badge: set-up trouble first, then whether it runs. */
@@ -300,13 +351,16 @@ function programBadge(organization: Organization): { label: string; tone: Tone }
   }
   switch (organization.programStatus) {
     case 'ACTIVE':
-      return { label: 'Program Active', tone: 'success' };
+      return { label: t('partners.partnerDataTable.programActive'), tone: 'success' };
     case 'PAUSED':
-      return { label: 'Program Paused', tone: 'warning' };
+      return { label: t('partners.partnerDataTable.programPaused'), tone: 'warning' };
     case 'PROVISIONING':
-      return { label: 'Provisioning', tone: 'info' };
+      return { label: t('partners.partnerDataTable.provisioning'), tone: 'info' };
     default:
-      return { label: organization.programStatus ?? 'Unknown', tone: 'neutral' };
+      return {
+        label: organization.programStatus ?? t('partners.partnerDataTable.unknown'),
+        tone: 'neutral',
+      };
   }
 }
 
@@ -315,7 +369,9 @@ function ProgramCell({ organization, compact }: { organization: Organization; co
   if (!program && !organization.programStatus)
     return (
       <span className="text-sm text-base-content/60">
-        {organization.status === 'ARCHIVED' ? 'No program' : 'No program configured yet'}
+        {organization.status === 'ARCHIVED'
+          ? t('partners.partnerDataTable.noProgram')
+          : t('partners.partnerDataTable.noProgramConfiguredYet')}
       </span>
     );
 
@@ -339,8 +395,12 @@ function ProgramCell({ organization, compact }: { organization: Organization; co
   else if (running && program)
     detail = [
       programControlId && <span className="font-mono">{shortId(programControlId)}</span>,
-      `Cap ${points(program.budgetCap)}`,
-      setup === 'SUBMITTED' && organization.programStatus === 'ACTIVE' && 'Submitted',
+      t('partners.partnerDataTable.capBudgetcap', {
+        budgetCap: points(program.budgetCap),
+      }),
+      setup === 'SUBMITTED' &&
+        organization.programStatus === 'ACTIVE' &&
+        t('partners.partnerDataTable.submitted'),
     ]
       .filter(Boolean)
       .map((part, index) => (
@@ -350,9 +410,15 @@ function ProgramCell({ organization, compact }: { organization: Organization; co
         </span>
       ));
   else if (program && setup === 'PENDING')
-    detail = `Cap ${points(program.budgetCap)} · Queued ${shortDay(provisioning!.updatedAt)}`;
+    detail = t('partners.partnerDataTable.capBudgetcapQueuedUpdatedat', {
+      budgetCap: points(program.budgetCap),
+      updatedAt: shortDay(provisioning!.updatedAt),
+    });
   else if (program)
-    detail = `Budget ${points(program.initialBudget)}${provisioning ? ` · Updated ${shortDay(provisioning.updatedAt)}` : ''}`;
+    detail = t('partners.partnerDataTable.budgetInitialbudgetValue', {
+      initialBudget: points(program.initialBudget),
+      value: provisioning ? ` · Updated ${shortDay(provisioning.updatedAt)}` : '',
+    });
 
   return (
     <div className="flex min-w-0 flex-col gap-1 whitespace-normal">
@@ -370,10 +436,34 @@ function ProgramCell({ organization, compact }: { organization: Organization; co
 }
 
 const STATUS_BADGES: Record<Organization['status'], { label: string; tone: Tone }> = {
-  ACTIVE: { label: 'Active', tone: 'success' },
-  PENDING_APPROVAL: { label: 'Pending approval', tone: 'warning' },
-  SUSPENDED: { label: 'Suspended', tone: 'error' },
-  ARCHIVED: { label: 'Archived', tone: 'neutral' },
+  ACTIVE: {
+    get label() {
+      return t('partners.partnerDataTable.active');
+    },
+
+    tone: 'success',
+  },
+  PENDING_APPROVAL: {
+    get label() {
+      return t('partners.partnerDataTable.pendingApproval');
+    },
+
+    tone: 'warning',
+  },
+  SUSPENDED: {
+    get label() {
+      return t('partners.partnerDataTable.suspended');
+    },
+
+    tone: 'error',
+  },
+  ARCHIVED: {
+    get label() {
+      return t('partners.partnerDataTable.archived');
+    },
+
+    tone: 'neutral',
+  },
 };
 
 function StatusBadge({ status }: { status: Organization['status'] }) {

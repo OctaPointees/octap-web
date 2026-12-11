@@ -13,6 +13,7 @@ import type { ChangeRequest } from '../../requests/types';
 import { useChangeRequests } from '../../requests/hooks';
 import { requestTypeLabel } from '../../requests/labels';
 import { requestsPath } from '../../requests/queue';
+import { fmt, t } from '@octap/shared/i18n';
 
 type OrganizationListSuccess = Extract<OrganizationList, { error: null }>;
 type Organization = NonNullable<NonNullable<OrganizationList['data']>['items']>[number];
@@ -70,7 +71,7 @@ export function DashboardOverview() {
     return (
       <div className="flex flex-col gap-4 screen-wrapper place-center">
         <span className="loading loading-spinner" />
-        Loading dashboard overview
+        {t('overview.dashboardOverview.loadingDashboardOverview')}
       </div>
     );
   }
@@ -80,13 +81,15 @@ export function DashboardOverview() {
       <div className="flex flex-col gap-4 screen-wrapper place-center">
         <Warning size={48} className="text-error" />
         <div className="text-center">
-          <h1 className="font-bold">Could not load dashboard data</h1>
+          <h1 className="font-bold">{t('overview.dashboardOverview.couldNotLoadDashboardData')}</h1>
           <p className="mt-1 text-sm text-base-content/70">
-            {error instanceof Error ? error.message : 'An unexpected error occurred.'}
+            {error instanceof Error
+              ? error.message
+              : t('overview.dashboardOverview.anUnexpectedErrorOccurred')}
           </p>
         </div>
         <Button icon={ArrowClockwise} className="btn-primary" onClick={() => void reload()}>
-          Retry
+          {t('overview.dashboardOverview.retry')}
         </Button>
       </div>
     );
@@ -104,44 +107,50 @@ export function DashboardOverview() {
       <main className="flex-1 min-w-0 space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold">Dashboard</h1>
+            <h1 className="text-2xl font-bold">{t('overview.dashboardOverview.dashboard')}</h1>
             <p className="text-sm text-base-content/60">
-              Organization health and change requests that need attention.
+              {t('overview.dashboardOverview.organizationHealthAndChangeRequestsThat')}
             </p>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-xs text-base-content/60">
-              Updated {formatDistanceToNow(lastLoadedAt, { addSuffix: true })}
+              {t('overview.dashboardOverview.updatedLastloadedat', {
+                lastLoadedAt: formatDistanceToNow(lastLoadedAt, { addSuffix: true }),
+              })}
             </span>
             <Button
               icon={ArrowClockwise}
               loading={organizationsQuery.isFetching || requestsQuery.isFetching}
               onClick={() => void reload()}
             >
-              Reload
+              {t('overview.dashboardOverview.reload')}
             </Button>
           </div>
         </header>
 
         <section
           className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-          aria-label="Platform overview"
+          aria-label={t('overview.dashboardOverview.platformOverview')}
         >
-          <OverviewCard title="Organizations" value={organizations.length} icon={Buildings} />
           <OverviewCard
-            title="Active organizations"
+            title={t('overview.dashboardOverview.organizations')}
+            value={organizations.length}
+            icon={Buildings}
+          />
+          <OverviewCard
+            title={t('overview.dashboardOverview.activeOrganizations')}
             value={activeOrganizations.length}
             icon={Buildings}
             tone="success"
           />
           <OverviewCard
-            title="Awaiting approval"
+            title={t('overview.dashboardOverview.awaitingApproval')}
             value={awaitingApproval.length}
             icon={Clock}
             tone="warning"
           />
           <OverviewCard
-            title="Pending change requests"
+            title={t('overview.dashboardOverview.pendingChangeRequests')}
             value={pendingRequests.length}
             icon={ListChecks}
             tone="warning"
@@ -152,11 +161,17 @@ export function DashboardOverview() {
           <section className="alert alert-error" role="status">
             <Warning size={22} />
             <div>
-              <div className="font-semibold">{failedProvisioning.length} provisioning issue(s)</div>
-              <div className="text-sm">Review organizations with failed provisioning status.</div>
+              <div className="font-semibold">
+                {t('overview.dashboardOverview.lengthProvisioningIssueS', {
+                  length: failedProvisioning.length,
+                })}
+              </div>
+              <div className="text-sm">
+                {t('overview.dashboardOverview.reviewOrganizationsWithFailedProvisionin')}
+              </div>
             </div>
             <Link className="ml-auto link" to="/partners">
-              View partners
+              {t('overview.dashboardOverview.viewPartners')}
             </Link>
           </section>
         )}
@@ -165,11 +180,15 @@ export function DashboardOverview() {
           <section className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold">Requests awaiting review</h2>
-                <p className="text-sm text-base-content/60">Oldest pending requests first.</p>
+                <h2 className="text-lg font-bold">
+                  {t('overview.dashboardOverview.requestsAwaitingReview')}
+                </h2>
+                <p className="text-sm text-base-content/60">
+                  {t('overview.dashboardOverview.oldestPendingRequestsFirst')}
+                </p>
               </div>
               <Link className="btn btn-sm btn-outline" to={requestsPath()}>
-                Review queue
+                {t('overview.dashboardOverview.reviewQueue')}
               </Link>
             </div>
             <Table<ChangeRequest>
@@ -186,30 +205,31 @@ export function DashboardOverview() {
                   }
                 },
               })}
-              emptyMessage="No change requests are waiting for review."
+              emptyMessage={t('overview.dashboardOverview.noChangeRequestsAreWaitingFor')}
               columns={[
                 {
                   accessorKey: 'requestType',
-                  header: () => 'Request',
+                  header: () => t('overview.dashboardOverview.request'),
                   cell: ({ row }) => (
                     <div className="py-1 space-y-1">
                       <div className="font-semibold">
                         {requestTypeLabel(row.original.requestType)}
                       </div>
                       <div className="text-xs text-base-content/60">
-                        {row.original.organizationName || 'Organization not assigned'}
+                        {row.original.organizationName ||
+                          t('overview.dashboardOverview.organizationNotAssigned')}
                       </div>
                     </div>
                   ),
                 },
                 {
                   accessorKey: 'requesterEmail',
-                  header: () => 'Requested by',
+                  header: () => t('overview.dashboardOverview.requestedBy'),
                   cell: ({ row }) => row.original.initialOwnerName || row.original.requesterEmail,
                 },
                 {
                   accessorKey: 'createdAt',
-                  header: () => 'Submitted',
+                  header: () => t('overview.dashboardOverview.submitted'),
                   cell: ({ getValue }) => format(new Date(getValue<string>()), 'dd/MM/yyyy'),
                 },
               ]}
@@ -219,22 +239,24 @@ export function DashboardOverview() {
           <section className="space-y-2">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold">Recently added organizations</h2>
+                <h2 className="text-lg font-bold">
+                  {t('overview.dashboardOverview.recentlyAddedOrganizations')}
+                </h2>
                 <p className="text-sm text-base-content/60">
-                  Latest organizations across the platform.
+                  {t('overview.dashboardOverview.latestOrganizationsAcrossThePlatform')}
                 </p>
               </div>
               <Link className="btn btn-sm btn-outline" to="/partners">
-                All partners
+                {t('overview.dashboardOverview.allPartners')}
               </Link>
             </div>
             <Table<Organization>
               data={recentOrganizations}
-              emptyMessage="No organizations found."
+              emptyMessage={t('overview.dashboardOverview.noOrganizationsFound')}
               columns={[
                 {
                   accessorKey: 'name',
-                  header: () => 'Organization',
+                  header: () => t('overview.dashboardOverview.organization'),
                   cell: ({ row }) => (
                     <div>
                       <Link
@@ -243,9 +265,16 @@ export function DashboardOverview() {
                       >
                         {row.original.name}
                       </Link>
-                      <div>{row.original.representativeName ?? 'Self-represnted'}</div>
+                      <div>
+                        {row.original.representativeName ??
+                          t('overview.dashboardOverview.selfRepresnted')}
+                      </div>
                       <div className="mt-2 text-xs opacity-65">
-                        <div>Created {formatDistanceToNow(row.original.createdAt)} ago</div>
+                        <div>
+                          {t('overview.dashboardOverview.createdCreatedatAgo', {
+                            createdAt: formatDistanceToNow(row.original.createdAt),
+                          })}
+                        </div>
                         <div>{row.original.id}</div>
                       </div>
                     </div>
@@ -253,7 +282,7 @@ export function DashboardOverview() {
                 },
                 {
                   accessorKey: 'status',
-                  header: () => 'Status',
+                  header: () => t('overview.dashboardOverview.status'),
                   cell: ({ getValue }) => {
                     const status = getValue<string>();
                     const color =
@@ -302,7 +331,7 @@ function OverviewCard({
     <article className="p-4 border rounded-box border-base-300 bg-base-100">
       <div className="text-sm text-base-content/60">{title}</div>
       <div className={`mt-2 flex items-center justify-between ${toneClass}`}>
-        <div className="text-3xl font-bold">{value.toLocaleString()}</div>
+        <div className="text-3xl font-bold">{fmt.number(value)}</div>
         <Icon size={32} weight="fill" aria-hidden="true" />
       </div>
     </article>

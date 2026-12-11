@@ -10,6 +10,7 @@ import {
 } from '@octap/shared/notifications';
 import { cn } from '@octap/shared/utils';
 import { useActiveOrganizations, useSendAnnouncement } from './hooks';
+import { t } from '@octap/shared/i18n';
 
 const EMPTY: AnnouncementDraft = { title: '', body: '', link: '', severity: 'INFO', target: [] };
 
@@ -37,12 +38,14 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
   const preview = useMemo(() => announcementPreview(draft, new Date().toISOString()), [draft]);
   const sendLabel =
     draft.target === 'ALL'
-      ? 'Send to all'
+      ? t('notifications.announcementForm.sendToAll')
       : picked.length === 1
-        ? 'Send to 1 org'
+        ? t('notifications.announcementForm.sendTo1Org')
         : picked.length
-          ? `Send to ${picked.length} orgs`
-          : 'Send';
+          ? t('notifications.announcementForm.sendToLengthOrgs', {
+              length: picked.length,
+            })
+          : t('notifications.announcementForm.send');
 
   const close = () => {
     setDraft(EMPTY);
@@ -64,22 +67,22 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
       <Modal
         open={open}
         onOpenChange={(next) => !next && close()}
-        title="New announcement"
-        description="Every member of the selected organizations sees this in their notifications. Once sent, it cannot be edited or recalled."
+        title={t('notifications.announcementForm.newAnnouncement')}
+        description={t('notifications.announcementForm.everyMemberOfTheSelectedOrganizations')}
         size="lg"
         footer={
           <>
             <span className="mr-auto self-center text-sm text-base-content/60">
               {draft.target === 'ALL'
                 ? allCount
-                  ? `All ${allCount} active organizations`
-                  : 'All active organizations'
+                  ? t('notifications.announcementForm.allNActive', { n: allCount })
+                  : t('notifications.announcementForm.allActiveOrganizations')
                 : picked.length === 1
-                  ? '1 organization selected'
-                  : `${picked.length} organizations selected`}
+                  ? t('notifications.announcementForm.s1OrganizationSelected')
+                  : t('notifications.announcementForm.nSelected', { n: picked.length })}
             </span>
             <Button className="btn-ghost" onClick={close}>
-              Cancel
+              {t('notifications.announcementForm.cancel')}
             </Button>
             <Button className="btn-primary" loading={send.isPending} onClick={submit}>
               <PaperPlaneRight size={16} weight="fill" aria-hidden />
@@ -90,7 +93,7 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
       >
         <div className="flex flex-col gap-5">
           <Field
-            label="Title"
+            label={t('notifications.announcementForm.title')}
             error={shown.title}
             count={[draft.title.trim().length, ANNOUNCEMENT_LIMITS.title]}
           >
@@ -98,12 +101,12 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
               className={cn('input w-full', shown.title && 'input-error')}
               value={draft.title}
               maxLength={ANNOUNCEMENT_LIMITS.title + 20}
-              placeholder="Staging maintenance tonight at 22:00"
+              placeholder={t('notifications.announcementForm.stagingMaintenanceTonightAt2200')}
               onChange={(e) => set({ title: e.target.value })}
             />
           </Field>
           <Field
-            label="Details"
+            label={t('notifications.announcementForm.details')}
             optional
             error={shown.body}
             count={[draft.body.trim().length, ANNOUNCEMENT_LIMITS.body]}
@@ -111,13 +114,13 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
             <textarea
               className={cn('textarea block min-h-20 w-full', shown.body && 'textarea-error')}
               value={draft.body}
-              placeholder="Share what's changing, expected downtime, or any action members should take…"
+              placeholder={t('notifications.announcementForm.shareWhatsChangingExpectedDowntimeOr')}
               onChange={(e) => set({ body: e.target.value })}
             />
           </Field>
 
           <div className="grid gap-5 sm:grid-cols-[1fr_15rem]">
-            <Field label="Link" optional error={shown.link}>
+            <Field label={t('notifications.announcementForm.link')} optional error={shown.link}>
               <input
                 className={cn('input w-full', shown.link && 'input-error')}
                 value={draft.link}
@@ -127,7 +130,9 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
               />
             </Field>
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1.5 text-sm font-semibold">Urgency</legend>
+              <legend className="mb-1.5 text-sm font-semibold">
+                {t('notifications.announcementForm.urgency')}
+              </legend>
               <div className="grid grid-cols-2 gap-1 rounded-field border border-base-300 bg-base-200 p-1">
                 {URGENCIES.map(({ value, label, icon: UrgencyIcon, tone }) => {
                   const active = draft.severity === value;
@@ -154,13 +159,16 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
           </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1.5 text-sm font-semibold">Send to</legend>
+            <legend className="mb-1.5 text-sm font-semibold">
+              {t('notifications.announcementForm.sendTo')}
+            </legend>
             <div className="grid gap-3 sm:grid-cols-2">
               <TargetCard checked={draft.target === 'ALL'} onSelect={() => set({ target: 'ALL' })}>
-                All organizations{allCount ? ` (${allCount} active)` : ''}
+                {t('notifications.announcementForm.allOrganizations')}
+                {allCount ? ` (${allCount} active)` : ''}
               </TargetCard>
               <TargetCard checked={draft.target !== 'ALL'} onSelect={() => set({ target: picked })}>
-                Pick organizations
+                {t('notifications.announcementForm.pickOrganizations')}
               </TargetCard>
             </div>
             {draft.target !== 'ALL' && (
@@ -169,8 +177,8 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
                   <MagnifyingGlass size={14} aria-hidden className="opacity-60" />
                   <input
                     className="grow bg-transparent outline-none"
-                    aria-label="Find an organization"
-                    placeholder="Find an organization…"
+                    aria-label={t('notifications.announcementForm.findAnOrganization')}
+                    placeholder={t('notifications.announcementForm.findAnOrganization2')}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
@@ -178,11 +186,11 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
                 <ul className="max-h-48 divide-y divide-base-300 overflow-y-auto">
                   {organizations.isPending ? (
                     <li className="px-3 py-2.5 text-sm text-base-content/60">
-                      Loading organizations…
+                      {t('notifications.announcementForm.loadingOrganizations')}
                     </li>
                   ) : organizations.isError ? (
                     <li className="px-3 py-2.5 text-sm text-error">
-                      Organizations could not be loaded.
+                      {t('notifications.announcementForm.organizationsCouldNotBeLoaded')}
                     </li>
                   ) : matches.length ? (
                     matches.map((o) => (
@@ -203,7 +211,7 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
                     ))
                   ) : (
                     <li className="px-3 py-2.5 text-sm text-base-content/60">
-                      No active organization matches.
+                      {t('notifications.announcementForm.noActiveOrganizationMatches')}
                     </li>
                   )}
                 </ul>
@@ -212,8 +220,13 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
             {shown.target && <span className="text-xs text-error">{shown.target}</span>}
           </fieldset>
 
-          <section aria-label="Inbox preview" className="flex flex-col gap-1.5">
-            <h3 className="text-xs font-medium text-base-content/60">Inbox preview</h3>
+          <section
+            aria-label={t('notifications.announcementForm.inboxPreview')}
+            className="flex flex-col gap-1.5"
+          >
+            <h3 className="text-xs font-medium text-base-content/60">
+              {t('notifications.announcementForm.inboxPreview')}
+            </h3>
             <div className="overflow-hidden rounded-box border border-base-300">
               <NotificationList
                 items={[preview]}
@@ -226,9 +239,11 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
       </Modal>
       <ConfirmDialog
         open={confirming}
-        title={`Send to ${allCount || 'all'} organizations?`}
-        description="Every member of every active organization gets it. There is no undo."
-        confirmLabel="Send to all"
+        title={t('notifications.announcementForm.sendToValueOrganizations', {
+          value: allCount || 'all',
+        })}
+        description={t('notifications.announcementForm.everyMemberOfEveryActiveOrganization')}
+        confirmLabel={t('notifications.announcementForm.sendToAll')}
         loading={send.isPending}
         onOpenChange={(next) => !next && setConfirming(false)}
         onConfirm={() =>
@@ -245,8 +260,24 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
 }
 
 const URGENCIES = [
-  { value: 'INFO', label: 'Info', icon: Info, tone: 'text-info' },
-  { value: 'WARNING', label: 'Warning', icon: Warning, tone: 'text-warning' },
+  {
+    value: 'INFO',
+    get label() {
+      return t('notifications.announcementForm.info');
+    },
+
+    icon: Info,
+    tone: 'text-info',
+  },
+  {
+    value: 'WARNING',
+    get label() {
+      return t('notifications.announcementForm.warning');
+    },
+
+    icon: Warning,
+    tone: 'text-warning',
+  },
 ] as const;
 
 /** One choice of who gets it, as a card with a radio. */
@@ -299,7 +330,11 @@ function Field({
       <span className="flex items-baseline justify-between text-sm font-semibold">
         <span>
           {label}
-          {optional && <span className="ml-1 font-normal text-base-content/60">(optional)</span>}
+          {optional && (
+            <span className="ml-1 font-normal text-base-content/60">
+              {t('notifications.announcementForm.optional')}
+            </span>
+          )}
         </span>
         {count && (
           <span

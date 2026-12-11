@@ -26,6 +26,8 @@ import {
   useOrganizationLicense,
 } from '../hooks';
 import { BillingLayout, LicenseStateBadge, PageTitle, UsageGauge } from '../components/Bits';
+import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * One organization's license: what's in force and used, a free grant or renewal, and, when asked,
@@ -42,13 +44,13 @@ export function LicenseDetailPage() {
   return (
     <BillingLayout>
       <Link to=".." relative="path" className="btn btn-ghost btn-sm w-fit">
-        <ArrowLeft size={16} aria-hidden /> Licenses
+        <ArrowLeft size={16} aria-hidden /> {t('billing.licenseDetailPage.licenses')}
       </Link>
       <PageTitle
-        title={current ? current.planName : 'License'}
+        title={current ? current.planName : t('billing.licenseDetailPage.license')}
         description={
           <>
-            Organization{' '}
+            {t('billing.licenseDetailPage.organization')}{' '}
             <Link to={`/partners/${organizationId}`} className="link">
               {organizationId.slice(0, 8)}
             </Link>
@@ -56,25 +58,28 @@ export function LicenseDetailPage() {
         }
         actions={
           <Button className="btn-primary btn-sm" onClick={() => setGranting(true)}>
-            <Gift size={16} aria-hidden /> Grant or renew
+            <Gift size={16} aria-hidden /> {t('billing.licenseDetailPage.grantOrRenew')}
           </Button>
         }
       />
 
       {license.error ? (
         <div role="alert" className="alert alert-error alert-soft">
-          Couldn't load this license.
+          {t('billing.licenseDetailPage.couldntLoadThisLicense')}
           <Button className="btn-sm" onClick={() => void license.refetch()}>
-            Retry
+            {t('billing.licenseDetailPage.retry')}
           </Button>
         </div>
       ) : !license.data ? (
-        <span className="loading loading-spinner loading-lg mx-auto my-12" aria-label="Loading" />
+        <span
+          className="loading loading-spinner loading-lg mx-auto my-12"
+          aria-label={t('billing.licenseDetailPage.loading')}
+        />
       ) : !current ? (
         <div className="rounded-box border border-base-300 p-8 text-center">
-          <p className="font-semibold">No license</p>
+          <p className="font-semibold">{t('billing.licenseDetailPage.noLicense')}</p>
           <p className="text-sm opacity-60">
-            This organization is never limited until it has one. Grant one to start.
+            {t('billing.licenseDetailPage.thisOrganizationIsNeverLimitedUntil')}
           </p>
         </div>
       ) : (
@@ -84,15 +89,14 @@ export function LicenseDetailPage() {
       <section className="rounded-box border border-base-300">
         <header className="flex items-center justify-between gap-2 p-4">
           <div>
-            <h2 className="font-semibold">History</h2>
+            <h2 className="font-semibold">{t('billing.licenseDetailPage.history')}</h2>
             <p className="text-xs opacity-60">
-              Every license, with each license month. Opening it is recorded in the organization's
-              audit log.
+              {t('billing.licenseDetailPage.everyLicenseWithEachLicenseMonth')}
             </p>
           </div>
           {!showHistory && (
             <Button className="btn-sm" onClick={() => setShowHistory(true)}>
-              Show history
+              {t('billing.licenseDetailPage.showHistory')}
             </Button>
           )}
         </header>
@@ -119,15 +123,15 @@ function LicenseOverview({ license, usage }: { license: LicenseDto; usage: Licen
           <LicenseStateBadge state={license.state} />
         </div>
         <dl className="grid grid-cols-2 gap-2 text-sm">
-          <dt className="opacity-60">Term</dt>
+          <dt className="opacity-60">{t('billing.licenseDetailPage.term')}</dt>
           <dd className="tabular-nums">
             {fmtDay(license.startsAt)} → {fmtDay(license.endsAt)}
           </dd>
-          <dt className="opacity-60">Days left</dt>
+          <dt className="opacity-60">{t('billing.licenseDetailPage.daysLeft')}</dt>
           <dd className="tabular-nums">{license.daysLeft}</dd>
-          <dt className="opacity-60">Grace ends</dt>
+          <dt className="opacity-60">{t('billing.licenseDetailPage.graceEnds')}</dt>
           <dd className="tabular-nums">{fmtDay(license.graceEndsAt)}</dd>
-          <dt className="opacity-60">Source</dt>
+          <dt className="opacity-60">{t('billing.licenseDetailPage.source')}</dt>
           <dd>{SOURCE_LABELS[license.source]}</dd>
         </dl>
         <ul className="flex flex-wrap gap-1.5">
@@ -146,7 +150,7 @@ function LicenseOverview({ license, usage }: { license: LicenseDto; usage: Licen
       </section>
       <section className="flex flex-col gap-3 rounded-box border border-base-300 p-4">
         <h2 className="font-semibold">
-          Usage
+          {t('billing.licenseDetailPage.usage')}
           {usage && (
             <span className="ml-2 text-xs font-normal opacity-60">
               {fmtDay(usage.periodStart)} → {fmtDay(usage.periodEnd)}
@@ -168,7 +172,7 @@ function LicenseOverview({ license, usage }: { license: LicenseDto; usage: Licen
             })}
           </div>
         ) : (
-          <p className="text-sm opacity-60">No usage recorded yet.</p>
+          <p className="text-sm opacity-60">{t('billing.licenseDetailPage.noUsageRecordedYet')}</p>
         )}
       </section>
     </div>
@@ -178,11 +182,22 @@ function LicenseOverview({ license, usage }: { license: LicenseDto; usage: Licen
 export function History({ organizationId }: { organizationId: string }) {
   const history = useLicenseHistory(organizationId, true);
   if (history.error)
-    return <p className="px-4 pb-4 text-sm text-error">Couldn't load the history.</p>;
+    return (
+      <p className="px-4 pb-4 text-sm text-error">
+        {t('billing.licenseDetailPage.couldntLoadTheHistory')}
+      </p>
+    );
   if (!history.data)
-    return <span className="loading loading-spinner mx-auto mb-4 block" aria-label="Loading" />;
+    return (
+      <span
+        className="loading loading-spinner mx-auto mb-4 block"
+        aria-label={t('billing.licenseDetailPage.loading')}
+      />
+    );
   if (!history.data.licenses.length)
-    return <p className="px-4 pb-4 text-sm opacity-60">No license yet.</p>;
+    return (
+      <p className="px-4 pb-4 text-sm opacity-60">{t('billing.licenseDetailPage.noLicenseYet')}</p>
+    );
   return (
     <ol className="flex flex-col gap-2 px-4 pb-4">
       {history.data.licenses.map((entry) => (
@@ -206,7 +221,9 @@ function HistoryEntry({ entry }: { entry: LicenseHistoryEntry }) {
           </span>
           <span className="badge badge-ghost badge-sm">{SOURCE_LABELS[entry.source]}</span>
           {replaced ? (
-            <span className="badge badge-ghost badge-sm">Replaced by an upgrade</span>
+            <span className="badge badge-ghost badge-sm">
+              {t('billing.licenseDetailPage.replacedByAnUpgrade')}
+            </span>
           ) : (
             <LicenseStateBadge state={entry.state} />
           )}
@@ -215,11 +232,11 @@ function HistoryEntry({ entry }: { entry: LicenseHistoryEntry }) {
           <table className="table table-sm">
             <thead>
               <tr>
-                <th>License month</th>
-                <th>Transactions</th>
-                <th>80% warned</th>
-                <th>100% warned</th>
-                <th>Refused</th>
+                <th>{t('billing.licenseDetailPage.licenseMonth')}</th>
+                <th>{t('billing.licenseDetailPage.transactions')}</th>
+                <th>{t('billing.licenseDetailPage.s80Warned')}</th>
+                <th>{t('billing.licenseDetailPage.s100Warned')}</th>
+                <th>{t('billing.licenseDetailPage.refused')}</th>
               </tr>
             </thead>
             <tbody>
@@ -236,14 +253,19 @@ function HistoryEntry({ entry }: { entry: LicenseHistoryEntry }) {
                       month.refused.transactions + month.refused.resources > 0 && 'text-error',
                     )}
                   >
-                    {month.refused.transactions} tx · {month.refused.resources} adds
+                    {t('billing.licenseDetailPage.transactionsTxResourcesAdds', {
+                      transactions: month.refused.transactions,
+                      resources: month.refused.resources,
+                    })}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         ) : (
-          <p className="px-3 pb-3 text-sm opacity-60">No transactions counted.</p>
+          <p className="px-3 pb-3 text-sm opacity-60">
+            {t('billing.licenseDetailPage.noTransactionsCounted')}
+          </p>
         )}
       </details>
     </li>
@@ -284,12 +306,12 @@ export function GrantDialog({
         setMonths('12');
         grant.reset();
       }}
-      title="Grant or renew"
-      description="Free of charge. Recorded in the organization's audit log as a license grant."
+      title={t('billing.licenseDetailPage.grantOrRenew')}
+      description={t('billing.licenseDetailPage.freeOfChargeRecordedInThe')}
       footer={
         <>
           <Button className="btn-ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('billing.licenseDetailPage.cancel')}
           </Button>
           <Button
             className="btn-primary"
@@ -303,7 +325,7 @@ export function GrantDialog({
               )
             }
           >
-            Grant {validMonths ? `${monthCount} month${monthCount === 1 ? '' : 's'}` : ''}
+            {t('billing.licenseDetailPage.grant')} {validMonths ? countOf(monthCount, 'month') : ''}
           </Button>
         </>
       }
@@ -311,17 +333,23 @@ export function GrantDialog({
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <Select
-            label="Plan"
+            label={t('billing.licenseDetailPage.plan')}
             value={planId || null}
             options={options.map((p) => ({ value: p.id, label: p.name }))}
             onChange={setPlanId}
-            placeholder={plans.isPending ? 'Loading plans…' : 'Pick a plan'}
+            placeholder={
+              plans.isPending
+                ? t('billing.licenseDetailPage.loadingPlans')
+                : t('billing.licenseDetailPage.pickAPlan')
+            }
             disabled={plans.isPending}
           />
-          <span className="text-xs opacity-60">Active plans only. The trial can't be granted.</span>
+          <span className="text-xs opacity-60">
+            {t('billing.licenseDetailPage.activePlansOnlyTheTrialCant')}
+          </span>
         </div>
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Months</span>
+          <span className="text-sm font-medium">{t('billing.licenseDetailPage.months')}</span>
           <div className="flex flex-wrap items-center gap-2">
             <input
               type="number"
@@ -343,16 +371,23 @@ export function GrantDialog({
             ))}
           </div>
           <span className={cn('text-xs', validMonths ? 'opacity-60' : 'text-error')}>
-            1 to 36 months.
+            {t('billing.licenseDetailPage.s1To36Months')}
           </span>
         </label>
         {preview && plan && (
           <div role="status" className="alert alert-info alert-soft text-sm">
             {preview.kind === 'RENEWAL' && preview.startsAt
-              ? `Renewal: ${plan.name} starts on ${fmtDay(preview.startsAt)}, when the license in force ends (or after a renewal already queued).`
+              ? t('billing.licenseDetailPage.renewalNameStartsOnStartsatWhen', {
+                  name: plan.name,
+                  startsAt: fmtDay(preview.startsAt),
+                })
               : preview.kind === 'UPGRADE'
-                ? `Upgrade: ${plan.name} starts now. Time left on paid licenses is added as extra days; free ones add none.`
-                : `${plan.name} starts now.`}
+                ? t('billing.licenseDetailPage.upgradeNameStartsNowTimeLeft', {
+                    name: plan.name,
+                  })
+                : t('billing.licenseDetailPage.nameStartsNow', {
+                    name: plan.name,
+                  })}
           </div>
         )}
       </div>

@@ -13,6 +13,7 @@ import { useUnmatchedCount } from './pages/billing/hooks';
 import { NotificationsPage } from './pages/notifications';
 import { usePlatformNotificationSummary } from './pages/notifications/hooks';
 import { StatusBar } from '@/components/layout/StatusBar';
+import { t } from '@octap/shared/i18n';
 
 export default function AdminDashboard() {
   const { pathname } = useLocation();
@@ -22,9 +23,9 @@ export default function AdminDashboard() {
   const unmatched = useUnmatchedCount();
 
   const nav = [
-    { label: 'Dashboard', path: '/dashboard', icon: Layout, end: true },
+    { label: t('dashboard.dashboard.dashboard'), path: '/dashboard', icon: Layout, end: true },
     {
-      label: 'Requests',
+      label: t('dashboard.dashboard.requests'),
       path: '/requests',
       icon: ListChecks,
       // Applications and change requests waiting for a System Admin, from the notifications poll.
@@ -32,16 +33,16 @@ export default function AdminDashboard() {
         (notifications.data?.openItems.byKind.organizationApplication ?? 0) +
           (notifications.data?.openItems.byKind.changeRequest ?? 0) || undefined,
     },
-    { label: 'Organizations', path: '/partners', icon: Users },
+    { label: t('dashboard.dashboard.organizations'), path: '/partners', icon: Users },
     {
-      label: 'Billing',
+      label: t('dashboard.dashboard.billing'),
       path: '/billing',
       icon: CreditCard,
       badge: unmatched.count || undefined,
     },
-    { label: 'Observability', path: '/observability', icon: ChartLineUp },
+    { label: t('dashboard.dashboard.observability'), path: '/observability', icon: ChartLineUp },
     {
-      label: 'Notifications',
+      label: t('dashboard.dashboard.notifications'),
       path: '/notifications',
       icon: Bell,
       badge: notifications.data?.openItems.total,
@@ -51,7 +52,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="flex flex-col screen-wrapper">
-      <TopBarNavigation options={nav} subtitle="Back-office" />
+      <TopBarNavigation options={nav} subtitle={t('dashboard.dashboard.backOffice')} />
 
       <div className="z-0 flex-1 min-h-0 m-4 mt-0 overflow-y-auto" key={pathname}>
         <Routes>

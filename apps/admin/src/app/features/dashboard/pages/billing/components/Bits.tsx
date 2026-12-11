@@ -6,6 +6,7 @@ import { CreditCard } from 'phosphor-react';
 import { TabSwitch } from '@/components/shared/TabSwitch';
 import { fmtNumber, MIN_REASON, STATE_LABELS, STATE_TONES, usageTone } from '../domain';
 import { useUnmatchedCount } from '../hooks';
+import { t } from '@octap/shared/i18n';
 
 export function LicenseStateBadge({ state }: { state: PlatformLicenseState }) {
   return (
@@ -60,8 +61,8 @@ export function UsageGauge({
         aria-valuenow={used}
         aria-valuetext={
           allowed === null
-            ? `${fmtNumber(used)}, unlimited`
-            : `${fmtNumber(used)} of ${fmtNumber(allowed)}`
+            ? t('billing.bits.usedUnlimited', { used: fmtNumber(used) })
+            : t('billing.bits.usedOf', { used: fmtNumber(used), allowed: fmtNumber(allowed) })
         }
         className="relative w-full max-w-36"
       >
@@ -116,7 +117,7 @@ export function UsageGauge({
       <span className="mt-1 text-sm font-medium">{label}</span>
       <span className="text-xs tabular-nums opacity-60">
         {allowed === null
-          ? `${fmtNumber(used)} · Unlimited`
+          ? t('billing.bits.usedUnlimitedShort', { used: fmtNumber(used) })
           : `${fmtNumber(used)} / ${fmtNumber(allowed)}`}
       </span>
     </div>
@@ -137,22 +138,22 @@ export function BillingLayout({
   const unmatched = useUnmatchedCount();
   const count = unmatched.count ? `${unmatched.count}${unmatched.more ? '+' : ''}` : null;
   const tabs = [
-    { to: '/billing/licenses', label: 'Licenses' },
+    { to: '/billing/licenses', label: t('billing.bits.licenses') },
     {
       to: '/billing/transfers',
-      label: 'Transfers',
+      label: t('billing.bits.transfers'),
       badge: count && (
         <span className="badge badge-warning badge-sm" aria-label={`${count} unmatched`}>
           {count}
         </span>
       ),
     },
-    { to: '/billing/plans', label: 'Plans' },
+    { to: '/billing/plans', label: t('billing.bits.plans') },
   ];
   return (
     <div className="flex flex-col gap-4 lg:h-full lg:flex-row">
       <aside className="flex w-full shrink-0 flex-col gap-4 p-1 lg:w-80 lg:overflow-y-auto">
-        <TabSwitch title="Billing" icon={CreditCard} tabs={tabs} />
+        <TabSwitch title={t('billing.bits.billing')} icon={CreditCard} tabs={tabs} />
         {controls && <div className="flex flex-col gap-4">{controls}</div>}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col gap-5 p-1 lg:overflow-y-auto">{children}</div>
@@ -262,7 +263,7 @@ export function ReasonDialog({
       footer={
         <>
           <Button className="btn-ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('billing.bits.cancel')}
           </Button>
           <Button
             className={cn({
@@ -285,15 +286,17 @@ export function ReasonDialog({
       <div className="flex flex-col gap-4">
         {children}
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Reason</span>
+          <span className="text-sm font-medium">{t('billing.bits.reason')}</span>
           <textarea
             className={cn('textarea block min-h-20 w-full', touched && short && 'textarea-error')}
             value={reason}
-            placeholder="What happened, and how you checked it"
+            placeholder={t('billing.bits.whatHappenedAndHowYouChecked')}
             onChange={(event) => setReason(event.target.value)}
           />
           <span className={cn('text-xs', touched && short ? 'text-error' : 'opacity-60')}>
-            Required, at least {MIN_REASON} characters. Kept in the audit log with your name.
+            {t('billing.bits.requiredAtLeastMinReasonCharacters', {
+              MIN_REASON: MIN_REASON,
+            })}
           </span>
         </label>
       </div>

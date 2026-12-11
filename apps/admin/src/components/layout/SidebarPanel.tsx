@@ -7,6 +7,7 @@ import { cn } from '@octap/shared/utils';
 import { PageLogo } from '../shared/PageLogo';
 
 import { useAuth } from '@octap/shared/authentication';
+import { t } from '@octap/shared/i18n';
 
 export type NavOption = {
   label: string;
@@ -68,9 +69,11 @@ export function SidePanel({ options, footer, className }: Props & ComponentProps
       <div className="flex items-center gap-4 rounded-box bg-base-200 p-2">
         <img src="/placeholder/avatar.png" className="size-16 rounded-box object-cover" alt="" />
         <div className="min-w-0">
-          <div className="text-sm">Autheticated · Admin</div>
-          <div className="truncate font-bold">John Smith</div>
-          <div className="truncate text-xs italic opacity-67">smith.jon@octap.cloud</div>
+          <div className="text-sm">{t('components.sidebarPanel.autheticatedAdmin')}</div>
+          <div className="truncate font-bold">{t('components.sidebarPanel.johnSmith')}</div>
+          <div className="truncate text-xs italic opacity-67">
+            {t('components.sidebarPanel.smithJonOctapCloud')}
+          </div>
         </div>
       </div>
 
@@ -79,7 +82,7 @@ export function SidePanel({ options, footer, className }: Props & ComponentProps
         icon={SignOut}
         onClick={signOut}
       >
-        Log-out
+        {t('components.sidebarPanel.logOut')}
       </Button>
     </aside>
   );

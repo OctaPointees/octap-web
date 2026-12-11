@@ -1,0 +1,11 @@
+{
+  "dashboard": {
+    "backOffice": "Back-office",
+    "dashboard": "Dashboard",
+    "requests": "Requests",
+    "organizations": "Organizations",
+    "billing": "Billing",
+    "observability": "Observability",
+    "notifications": "Notifications"
+  }
+}

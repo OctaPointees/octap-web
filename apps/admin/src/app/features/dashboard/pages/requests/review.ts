@@ -5,6 +5,8 @@ import type {
 } from '@octap/internal-sdk';
 import type { ChangeRequest } from './types';
 import { capUsage, percentFromBps, programSetupReview, salesForPoints } from './program';
+import { fmt, t as translate } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * What the review dialog shows for each kind of change request: a tag, the details as label and
@@ -46,9 +48,9 @@ export interface ReviewLayout {
 export type Organization = PlatformOrganizationsDetailResponse;
 export type Budget = PlatformIssuanceBudgetReadResponse;
 
-const ADD_MESSAGE = 'Add a message for your decision.';
+const ADD_MESSAGE = () => translate('requests.review.addAMessageForYourDecision');
 
-const points = (n: number) => `${n.toLocaleString('en-US')} points`;
+const points = (n: number) => countOf(n, 'point');
 // The shared formatter, so the rows read like the summary sentences above them: 100,000 ₫.
 const vnd = { format: formatVnd };
 
@@ -61,21 +63,57 @@ const sales = (label: string, value: number | null, bps: number | null | undefin
   !!bps &&
   bps > 0 && {
     label,
-    value: text(`≈ ${vnd.format(salesForPoints(value, bps)!)} of purchases`, { muted: true }),
+    value: text(
+      translate('requests.review.valueOfPurchases', {
+        value: vnd.format(salesForPoints(value, bps)!),
+      }),
+      { muted: true },
+    ),
   };
 const earnRate = (bps: number) =>
-  `${percentFromBps(bps)} of purchase (${bps.toLocaleString('en-US')} bps)`;
+  translate('requests.review.bpsOfPurchaseValueBps', {
+    bps: percentFromBps(bps),
+    value: fmt.number(bps),
+  });
 
 const TYPE_LABELS: Record<string, string> = {
-  COMPANY: 'Company',
-  INDIVIDUAL_HOUSEHOLD: 'Individual household',
+  get COMPANY() {
+    return translate('requests.review.company');
+  },
+  get INDIVIDUAL_HOUSEHOLD() {
+    return translate('requests.review.individualHousehold');
+  },
 };
 
 const STATUS: Record<string, { text: string; tone: Tone }> = {
-  ACTIVE: { text: 'Active', tone: 'success' },
-  PENDING_APPROVAL: { text: 'Pending approval', tone: 'warning' },
-  SUSPENDED: { text: 'Suspended', tone: 'error' },
-  ARCHIVED: { text: 'Archived', tone: 'neutral' },
+  ACTIVE: {
+    get text() {
+      return translate('requests.review.active');
+    },
+
+    tone: 'success',
+  },
+  PENDING_APPROVAL: {
+    get text() {
+      return translate('requests.review.pendingApproval');
+    },
+
+    tone: 'warning',
+  },
+  SUSPENDED: {
+    get text() {
+      return translate('requests.review.suspended');
+    },
+
+    tone: 'error',
+  },
+  ARCHIVED: {
+    get text() {
+      return translate('requests.review.archived');
+    },
+
+    tone: 'neutral',
+  },
 };
 
 const text = (t: string, extra?: { requested?: boolean; muted?: boolean }): ReviewValue => ({
@@ -91,7 +129,7 @@ const mono = (t: string, requested?: boolean): ReviewValue => ({
 const status = (s: string | undefined): ReviewValue =>
   s
     ? { kind: 'status', ...(STATUS[s] ?? { text: s, tone: 'neutral' }) }
-    : text('Loading…', { muted: true });
+    : text(translate('requests.review.loading'), { muted: true });
 /** A long id with its middle left out: u-0005-…0005. */
 const shortId = (id: string) => (id.length > 14 ? `${id.slice(0, 7)}…${id.slice(-4)}` : id);
 
@@ -141,23 +179,27 @@ const lifecycle = (
   effect: string,
   tone: Tone,
 ): Pick<ReviewLayout, 'tag' | 'hint' | 'rows' | 'effect' | 'approveNote'> => ({
-  tag: { label: 'Lifecycle', tone },
-  hint: ADD_MESSAGE,
+  tag: { label: translate('requests.review.lifecycle'), tone },
+  get hint() {
+    return ADD_MESSAGE();
+  },
   rows: rows(
     // The status when proposed, kept by Core; today's only while the request is pending.
     request.status === 'PENDING'
       ? {
-          label: 'Current status',
+          label: translate('requests.review.currentStatus'),
           value: status(str(request, 'expectedStatus') ?? organization?.status),
         }
       : !!str(request, 'expectedStatus') && {
-          label: 'Status before',
+          label: translate('requests.review.statusBefore'),
           value: status(str(request, 'expectedStatus')!),
         },
-    { label: 'Status on approval', value: status(after) },
+    { label: translate('requests.review.statusOnApproval'), value: status(after) },
   ),
   effect,
-  approveNote: `Organization becomes ${STATUS[after]?.text.toLowerCase() ?? after}`,
+  approveNote: translate('requests.review.organizationBecomesValue', {
+    value: STATUS[after]?.text.toLowerCase() ?? after,
+  }),
 });
 
 /** The dialog's layout for this request, or null to show its payload as JSON. */
@@ -175,32 +217,40 @@ export function reviewLayout(
     case 'CREATE_ORGANIZATION': {
       const type = str(request, 'organizationType');
       return {
-        tag: { label: 'New org', tone: 'primary' },
-        hint: ADD_MESSAGE,
+        tag: { label: translate('requests.review.newOrg'), tone: 'primary' },
+        get hint() {
+          return ADD_MESSAGE();
+        },
         rows: rows(
           !!str(request, 'name') && {
-            label: 'Organization name',
+            label: translate('requests.review.organizationName'),
             value: text(str(request, 'name')!),
           },
-          !!type && { label: 'Entity type', value: text(TYPE_LABELS[type] ?? type) },
+          !!type && {
+            label: translate('requests.review.entityType'),
+            value: text(TYPE_LABELS[type] ?? type),
+          },
           !!str(request, 'legalName') && {
-            label: 'Legal name',
+            label: translate('requests.review.legalName'),
             value: text(str(request, 'legalName')!),
           },
-          !!str(request, 'taxId') && { label: 'Tax ID', value: mono(str(request, 'taxId')!) },
+          !!str(request, 'taxId') && {
+            label: translate('requests.review.taxId'),
+            value: mono(str(request, 'taxId')!),
+          },
           !!str(request, 'representativeName') && {
-            label: 'Representative',
+            label: translate('requests.review.representative'),
             value: text(str(request, 'representativeName')!),
           },
           !!(request.initialOwnerEmail ?? request.initialOwnerName) && {
-            label: 'Initial owner',
+            label: translate('requests.review.initialOwner'),
             value: request.initialOwnerEmail
               ? mono(request.initialOwnerEmail)
               : text(request.initialOwnerName!),
           },
         ),
-        effect: 'Approving creates the organization and grants owner access to the initial owner.',
-        approveNote: 'Creates organization',
+        effect: translate('requests.review.approvingCreatesTheOrganizationAndGrants'),
+        approveNote: translate('requests.review.createsOrganization'),
       };
     }
 
@@ -234,23 +284,35 @@ export function reviewLayout(
         const was = before?.[key] ?? null;
         if (!before || was === after)
           return { label, value: isMono ? mono(show(after)) : text(show(after)) };
-        return { label, value: change(was ? show(was) : 'Not set', show(after), isMono) };
+        return {
+          label,
+          value: change(was ? show(was) : translate('requests.review.notSet'), show(after), isMono),
+        };
       };
       return {
-        tag: { label: 'Identity', tone: 'info' },
-        hint: 'Verify legal details before approving.',
+        tag: { label: translate('requests.review.identity'), tone: 'info' },
+        hint: translate('requests.review.verifyLegalDetailsBeforeApproving'),
         rows: rows(
-          row('organizationType', 'Entity type', (type) => TYPE_LABELS[type] ?? type),
-          row('legalName', 'Legal name'),
-          row('taxId', 'Tax ID', undefined, true),
+          row(
+            'organizationType',
+            translate('requests.review.entityType'),
+            (type) => TYPE_LABELS[type] ?? type,
+          ),
+          row('legalName', translate('requests.review.legalName')),
+          row('taxId', translate('requests.review.taxId'), undefined, true),
           row('representativeName', 'Representative'),
-          row('nationalIdLast4', 'National ID', (last4) => `•••• ${last4}`, true),
+          row(
+            'nationalIdLast4',
+            translate('requests.review.nationalId'),
+            (last4) => `•••• ${last4}`,
+            true,
+          ),
         ),
         effect: moved
-          ? 'The legal details changed after this was proposed, so approving will be refused. Reject it and ask for a new request.'
-          : "Replaces the organization's verified legal identity immediately upon approval.",
+          ? translate('requests.review.theLegalDetailsChangedAfterThis')
+          : translate('requests.review.replacesTheOrganizationsVerifiedLegalIde'),
         effectWarning: moved,
-        approveNote: 'Replaces legal identity',
+        approveNote: translate('requests.review.replacesLegalIdentity'),
       };
     }
 
@@ -262,14 +324,24 @@ export function reviewLayout(
         str(request, 'expectedName') ??
         (pending ? (organization?.name ?? request.organizationName) : null);
       return {
-        tag: { label: 'Profile', tone: 'neutral' },
-        hint: ADD_MESSAGE,
-        rows: rows(!!was && { label: pending ? 'Current name' : 'Name before', value: text(was) }, {
-          label: 'Requested name',
-          value: text(name, { requested: true }),
-        }),
-        effect: 'Renames the organization everywhere it appears.',
-        approveNote: 'Renames organization',
+        tag: { label: translate('requests.review.profile'), tone: 'neutral' },
+        get hint() {
+          return ADD_MESSAGE();
+        },
+        rows: rows(
+          !!was && {
+            label: pending
+              ? translate('requests.review.currentName')
+              : translate('requests.review.nameBefore'),
+            value: text(was),
+          },
+          {
+            label: translate('requests.review.requestedName'),
+            value: text(name, { requested: true }),
+          },
+        ),
+        effect: translate('requests.review.renamesTheOrganizationEverywhereItAppear'),
+        approveNote: translate('requests.review.renamesOrganization'),
       };
     }
 
@@ -279,24 +351,36 @@ export function reviewLayout(
       // The rate when proposed, kept by Core; today's rate only while the request is pending.
       const was = num(request, 'previousEarnBps') ?? (pending ? (program?.earnBps ?? null) : null);
       return {
-        tag: { label: 'Policy', tone: 'primary' },
-        hint: ADD_MESSAGE,
+        tag: { label: translate('requests.review.policy'), tone: 'primary' },
+        get hint() {
+          return ADD_MESSAGE();
+        },
         rows: rows(
           was !== null && {
-            label: pending ? 'Current earn rate' : 'Earn rate before',
+            label: pending
+              ? translate('requests.review.currentEarnRate')
+              : translate('requests.review.earnRateBefore'),
             value: text(earnRate(was)),
           },
-          { label: 'Requested earn rate', value: text(earnRate(bps), { requested: true }) },
+          {
+            label: translate('requests.review.requestedEarnRate'),
+            value: text(earnRate(bps), { requested: true }),
+          },
           pending &&
             !!program && {
-              label: 'Policy version',
-              value: text(`v${program.policyVersion} → v${program.policyVersion + 1} on approval`),
+              label: translate('requests.review.policyVersion'),
+              value: text(
+                translate('requests.review.vPolicyversionVValueOnApproval', {
+                  policyVersion: program.policyVersion,
+                  value: program.policyVersion + 1,
+                }),
+              ),
             },
         ),
         effect: program
-          ? 'Approving publishes the new rules. How long points last stays as it is.'
-          : 'Approving publishes the new rules.',
-        approveNote: 'Applies after approval',
+          ? translate('requests.review.approvingPublishesTheNewRulesHow')
+          : translate('requests.review.approvingPublishesTheNewRules'),
+        approveNote: translate('requests.review.appliesAfterApproval'),
       };
     }
 
@@ -309,16 +393,26 @@ export function reviewLayout(
         (pending ? (program?.budgetCap ?? budget?.budgetCap) : undefined) ??
         undefined;
       return {
-        tag: { label: 'Budget cap', tone: 'info' },
-        hint: ADD_MESSAGE,
+        tag: { label: translate('requests.review.budgetCap'), tone: 'info' },
+        get hint() {
+          return ADD_MESSAGE();
+        },
         rows: rows(
           current !== undefined && {
-            label: pending ? 'Current budget cap' : 'Budget cap before',
+            label: pending
+              ? translate('requests.review.currentBudgetCap')
+              : translate('requests.review.budgetCapBefore'),
             value: text(points(current)),
           },
-          { label: 'Requested budget cap', value: text(points(cap), { requested: true }) },
-          !!program && { label: 'Initial budget', value: text(points(program.initialBudget)) },
-          sales('Requested cap in sales', cap, program?.earnBps),
+          {
+            label: translate('requests.review.requestedBudgetCap'),
+            value: text(points(cap), { requested: true }),
+          },
+          !!program && {
+            label: translate('requests.review.initialBudget'),
+            value: text(points(program.initialBudget)),
+          },
+          sales(translate('requests.review.requestedCapInSales'), cap, program?.earnBps),
           // A higher cap lets more top-ups skip review: how the budget is being used, and when
           // each cap would be reached at the recent pace.
           ...(pending && budget && earned !== undefined
@@ -330,9 +424,9 @@ export function reviewLayout(
         ),
         effect:
           current !== undefined && cap < current
-            ? 'Lowers the maximum funding ceiling for future budget top-ups.'
-            : 'Approving raises the cap at once. Top-ups up to it then apply without review.',
-        approveNote: 'Applies at once',
+            ? translate('requests.review.lowersTheMaximumFundingCeilingFor')
+            : translate('requests.review.approvingRaisesTheCapAtOnce'),
+        approveNote: translate('requests.review.appliesAtOnce'),
       };
     }
 
@@ -349,37 +443,44 @@ export function reviewLayout(
       // Points convert to sales at the % back on whole point-values: bps per point value.
       const salesBps = bps / pointValue;
       return {
-        tag: { label: 'Program', tone: 'primary' },
+        tag: { label: translate('requests.review.program'), tone: 'primary' },
         hint: setup.flags.length
-          ? 'Read the reason beside each flag. Reject to ask for changes.'
-          : 'Every number is in the usual range.',
+          ? translate('requests.review.readTheReasonBesideEachFlag')
+          : translate('requests.review.everyNumberIsInTheUsual'),
         summary: setup.summary,
         flags: setup.flags,
         rows: rows(
           { label: '% back', value: text(earnRate(bps), { requested: true }) },
           { label: '1 point is worth', value: text(vnd.format(pointValue)) },
           {
-            label: 'Points last',
+            label: translate('requests.review.pointsLast'),
             value: text(
               field(request, 'expiryMonths') === null
-                ? 'Never expire'
+                ? translate('requests.review.neverExpire')
                 : months !== null
                   ? `${months} months`
                   : `${(days ?? 0).toLocaleString('en-US')} days`,
             ),
           },
-          notice !== null && { label: 'Notice for changes', value: text(`${notice} days`) },
-          { label: 'Budget', value: text(points(total)) },
-          { label: 'Budget cap', value: text(points(cap)) },
-          setup.estimate !== null && {
-            label: "Owner's estimate",
-            value: text(`${vnd.format(setup.estimate)} of member purchases a month`),
+          notice !== null && {
+            label: translate('requests.review.noticeForChanges'),
+            value: text(`${notice} days`),
           },
-          sales('Budget in sales', total, salesBps),
-          sales('Cap in sales', cap, salesBps),
+          { label: translate('requests.review.budget'), value: text(points(total)) },
+          { label: translate('requests.review.budgetCap'), value: text(points(cap)) },
+          setup.estimate !== null && {
+            label: translate('requests.review.ownersEstimate'),
+            value: text(
+              translate('requests.review.estimateOfMemberPurchasesAMonth', {
+                estimate: vnd.format(setup.estimate),
+              }),
+            ),
+          },
+          sales(translate('requests.review.budgetInSales'), total, salesBps),
+          sales(translate('requests.review.capInSales'), cap, salesBps),
         ),
-        effect: 'Approving sets the program up. Members can earn once it is live.',
-        approveNote: 'Applies after approval',
+        effect: translate('requests.review.approvingSetsTheProgramUpMembers'),
+        approveNote: translate('requests.review.appliesAfterApproval'),
       };
     }
 
@@ -387,15 +488,26 @@ export function reviewLayout(
       const amount = num(request, 'amount');
       if (amount === null) return null;
       return {
-        tag: { label: 'Budget', tone: 'info' },
-        hint: ADD_MESSAGE,
+        tag: { label: translate('requests.review.budget'), tone: 'info' },
+        get hint() {
+          return ADD_MESSAGE();
+        },
         rows: rows(
-          !!budget && { label: 'Points left', value: text(points(budget.remaining)) },
-          { label: 'Add to budget', value: text(points(amount), { requested: true }) },
-          !!budget && { label: 'Room under the cap', value: text(points(budget.topUpHeadroom)) },
+          !!budget && {
+            label: translate('requests.review.pointsLeft'),
+            value: text(points(budget.remaining)),
+          },
+          {
+            label: translate('requests.review.addToBudget'),
+            value: text(points(amount), { requested: true }),
+          },
+          !!budget && {
+            label: translate('requests.review.roomUnderTheCap'),
+            value: text(points(budget.topUpHeadroom)),
+          },
         ),
-        effect: 'Adds the points to the budget, up to its cap.',
-        approveNote: 'Applies after approval',
+        effect: translate('requests.review.addsThePointsToTheBudget'),
+        approveNote: translate('requests.review.appliesAfterApproval'),
       };
     }
 
@@ -407,26 +519,40 @@ export function reviewLayout(
       // The Owner when proposed, by Core's `previousOwnerId`. A System Admin can propose a
       // transfer too, so the requester is the owner only when their ids match.
       const ownerId = str(request, 'previousOwnerId');
-      const ownerLabel = pending ? 'Current owner' : 'Owner before';
+      const ownerLabel = pending
+        ? translate('requests.review.currentOwner')
+        : translate('requests.review.ownerBefore');
       return {
-        tag: { label: 'Sensitive', tone: 'warning' },
-        hint: 'Verify target member before approving.',
+        tag: { label: translate('requests.review.sensitive'), tone: 'warning' },
+        hint: translate('requests.review.verifyTargetMemberBeforeApproving'),
         rows: rows(
           !!ownerId &&
             (ownerId === request.requestedById
               ? { label: ownerLabel, value: mono(request.requesterEmail) }
-              : { label: `${ownerLabel} (user ID)`, value: mono(shortId(ownerId)) }),
+              : {
+                  label: translate('requests.review.ownerlabelUserId', {
+                    ownerLabel: ownerLabel,
+                  }),
+                  value: mono(shortId(ownerId)),
+                }),
           targetName || targetEmail
             ? {
-                label: 'New owner',
+                label: translate('requests.review.newOwner'),
                 value: text(targetName ?? targetEmail!, { requested: true }),
               }
-            : { label: 'New owner (user ID)', value: mono(shortId(target), true) },
-          !!targetName && !!targetEmail && { label: 'New owner email', value: mono(targetEmail) },
+            : {
+                label: translate('requests.review.newOwnerUserId'),
+                value: mono(shortId(target), true),
+              },
+          !!targetName &&
+            !!targetEmail && {
+              label: translate('requests.review.newOwnerEmail'),
+              value: mono(targetEmail),
+            },
         ),
-        effect: 'Transfers full billing and organization ownership to the target member.',
+        effect: translate('requests.review.transfersFullBillingAndOrganizationOwner'),
         effectWarning: true,
-        approveNote: 'Transfers ownership',
+        approveNote: translate('requests.review.transfersOwnership'),
       };
     }
 
@@ -436,7 +562,7 @@ export function reviewLayout(
           request,
           organization,
           'ACTIVE',
-          "Lifts the suspension and allows the organization's loyalty program to resume.",
+          translate('requests.review.liftsTheSuspensionAndAllowsThe'),
           'success',
         ),
       };
@@ -446,7 +572,7 @@ export function reviewLayout(
           request,
           organization,
           'SUSPENDED',
-          'Suspends the organization until a reinstate request is approved.',
+          translate('requests.review.suspendsTheOrganizationUntilAReinstate'),
           'warning',
         ),
         effectWarning: true,
@@ -457,7 +583,7 @@ export function reviewLayout(
           request,
           organization,
           'ARCHIVED',
-          'Archives the organization. An archived organization has no further actions.',
+          translate('requests.review.archivesTheOrganizationAnArchivedOrganiz'),
           'error',
         ),
         effectWarning: true,

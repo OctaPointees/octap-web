@@ -28,6 +28,7 @@ import { cn } from '@octap/shared/utils';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ColumnMenu } from '@/components/shared/ColumnMenu';
 import { StatFilter } from '@/components/shared/StatFilter';
+import { fmt, t } from '@octap/shared/i18n';
 
 /**
  * The review queue: every change request across organizations. It opens on Pending, oldest first.
@@ -64,11 +65,13 @@ export function RequestsPage() {
   const [searchInput, setSearchInput] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
   const [isCompact, setIsCompact] = useState(false);
-  const [disabledCols, setDisabledCols] = useState(new Set<string>(['Request Details']));
+  const [disabledCols, setDisabledCols] = useState(
+    new Set<string>([t('requests.requests.requestDetails')]),
+  );
 
   const requests = requestsQuery.data ?? [];
   const count = (of: RequestView) =>
-    requests.filter((request) => inRequestView(request, of)).length.toLocaleString();
+    fmt.number(requests.filter((request) => inRequestView(request, of)).length);
   const normalizedSearch = appliedSearch.trim().toLocaleLowerCase();
   const filteredRequests = requests.filter((request) => {
     const matchesStatus = inRequestView(request, view);
@@ -106,7 +109,7 @@ export function RequestsPage() {
     return (
       <div className="flex flex-col gap-4 screen-wrapper place-center">
         <span className="loading loading-spinner" />
-        Loading change requests
+        {t('requests.requests.loadingChangeRequests')}
       </div>
     );
   }
@@ -116,11 +119,11 @@ export function RequestsPage() {
       <div className="flex flex-col gap-6 screen-wrapper place-center ring ring-base-300 rounded-box">
         <Warning size={60} className="text-error" />
         <div className="text-center">
-          <h1 className="font-bold">Could not load change requests</h1>
+          <h1 className="font-bold">{t('requests.requests.couldNotLoadChangeRequests')}</h1>
           <p className="mt-1 text-sm text-base-content/70">
             {requestsQuery.error instanceof Error
               ? requestsQuery.error.message
-              : 'An unexpected error occurred while fetching requests.'}
+              : t('requests.requests.anUnexpectedErrorOccurredWhileFetching')}
           </p>
         </div>
         <div className="flex gap-2">
@@ -129,7 +132,7 @@ export function RequestsPage() {
             className="btn-primary"
             onClick={() => void requestsQuery.refetch()}
           >
-            Retry
+            {t('requests.requests.retry')}
           </Button>
           <Button
             icon={Copy}
@@ -137,7 +140,7 @@ export function RequestsPage() {
               void navigator.clipboard.writeText(JSON.stringify(requestsQuery.error, null, 2))
             }
           >
-            Copy Error
+            {t('requests.requests.copyError')}
           </Button>
         </div>
       </div>
@@ -148,8 +151,8 @@ export function RequestsPage() {
     {
       enableColumnFilter: true,
       accessorKey: 'requestType',
-      header: () => 'Request',
-      name: 'Request',
+      header: () => t('requests.features.request'),
+      name: t('requests.requests.request'),
       cell: ({ row }) =>
         isCompact ? (
           <div className="py-1 font-semibold truncate">
@@ -172,15 +175,17 @@ export function RequestsPage() {
                 {row.original.organizationName || row.original.organizationId}
               </Link>
             ) : (
-              <div className="text-xs text-base-content/60">Organization not assigned</div>
+              <div className="text-xs text-base-content/60">
+                {t('requests.requests.organizationNotAssigned')}
+              </div>
             )}
           </div>
         ),
     },
     {
       accessorKey: 'requesterEmail',
-      header: () => 'Requester',
-      name: 'Requester',
+      header: () => t('requests.features.requester'),
+      name: t('requests.requests.requester'),
       cell: ({ row }) =>
         isCompact ? (
           <div className="py-1 font-medium truncate">
@@ -194,7 +199,9 @@ export function RequestsPage() {
             <div className="text-xs text-base-content/60">{row.original.requesterEmail}</div>
             {row.original.initialOwnerEmail && (
               <div className="text-xs text-base-content/60">
-                Initial owner: {row.original.initialOwnerEmail}
+                {t('requests.requests.initialOwnerInitialowneremail', {
+                  initialOwnerEmail: row.original.initialOwnerEmail,
+                })}
               </div>
             )}
           </div>
@@ -202,14 +209,14 @@ export function RequestsPage() {
     },
     {
       accessorKey: 'payload',
-      header: () => 'Request Details',
-      name: 'Request Details',
+      header: () => t('requests.requests.requestDetails'),
+      name: t('requests.requests.requestDetails'),
       cell: ({ getValue }) => {
         const payload = getValue<unknown>();
         const details =
           payload && typeof payload === 'object'
             ? JSON.stringify(payload)
-            : String(payload ?? 'No details provided');
+            : String(payload ?? t('requests.requests.noDetailsProvided'));
 
         return (
           <div
@@ -224,14 +231,14 @@ export function RequestsPage() {
     },
     {
       accessorKey: 'createdAt',
-      header: () => 'Submitted',
-      name: 'Submitted',
+      header: () => t('requests.features.submitted'),
+      name: t('requests.requests.submitted'),
       cell: ({ getValue }) => format(new Date(getValue<string>()), 'dd/MM/yyyy - hh:mm:ss aa'),
     },
     {
       accessorKey: 'status',
-      header: () => 'Status & Reason',
-      name: 'Status & Reason',
+      header: () => t('requests.requests.statusReason'),
+      name: t('requests.requests.statusReason'),
       enableColumnFilter: true,
       cell: ({ row }) => {
         const status = row.original.status;
@@ -257,18 +264,20 @@ export function RequestsPage() {
               {status.toLowerCase().replaceAll('_', ' ')}
             </span>
             <div className="text-xs whitespace-normal text-base-content/70">
-              {row.original.reason || 'No reason provided'}
+              {row.original.reason || t('requests.requests.noReasonProvided')}
             </div>
             {row.original.reviewerEmail && (
               <div className="text-xs text-base-content/60">
-                Reviewed by {row.original.reviewerEmail}
+                {t('requests.requests.reviewedByRevieweremail', {
+                  reviewerEmail: row.original.reviewerEmail,
+                })}
               </div>
             )}
             {appliedWithoutReview(row.original) && (
               <div className="text-xs text-base-content/60">
                 {row.original.requestType === 'BUDGET_TOP_UP'
-                  ? 'Auto-approved: within the approved cap'
-                  : 'Auto-approved: confirmed by the Owner'}
+                  ? t('requests.requests.autoApprovedWithinTheApprovedCap')
+                  : t('requests.requests.autoApprovedConfirmedByTheOwner')}
               </div>
             )}
           </div>
@@ -277,8 +286,8 @@ export function RequestsPage() {
     },
     {
       id: 'actions',
-      header: () => 'Actions',
-      name: 'Actions',
+      header: () => t('requests.features.actions'),
+      name: t('requests.requests.actions'),
       enableSorting: false,
       cell: ({ row }) => (
         <ChangeRequestActions
@@ -306,7 +315,7 @@ export function RequestsPage() {
     <div className="flex gap-4 screen-wrapper">
       <aside className="flex flex-col p-1 overflow-hidden w-80 shrink-0 rounded-box">
         <div className="p-3 font-bold rounded-t-box bg-primary text-primary-content">
-          Change Requests
+          {t('requests.requests.changeRequests')}
         </div>
 
         <form onSubmit={applySearch}>
@@ -316,10 +325,10 @@ export function RequestsPage() {
               type="search"
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search requests"
+              placeholder={t('requests.requests.searchRequests')}
               autoComplete="off"
               spellCheck={false}
-              aria-label="Search change requests"
+              aria-label={t('requests.requests.searchChangeRequests')}
             />
           </label>
         </form>
@@ -335,22 +344,31 @@ export function RequestsPage() {
             type="button"
             icon={isCompact ? ListBullets : Rows}
             aria-pressed={isCompact}
-            title={isCompact ? 'Switch to detailed table' : 'Switch to compact table'}
+            title={
+              isCompact
+                ? t('requests.requests.switchToDetailedTable')
+                : t('requests.requests.switchToCompactTable')
+            }
             onClick={() => setIsCompact((current) => !current)}
           >
-            View mode: {isCompact ? 'Compact' : 'Detailed'}
+            {t('requests.requests.viewMode')}{' '}
+            {isCompact ? t('requests.requests.compact') : t('requests.requests.detailed')}
           </Button>
           <Button
             icon={ArrowClockwise}
             loading={requestsQuery.isFetching}
             onClick={() => void requestsQuery.refetch()}
           >
-            Reload
+            {t('requests.requests.reload')}
           </Button>
 
           {requestsQuery.dataUpdatedAt > 0 && (
             <div className="py-2 text-sm italic text-center opacity-67">
-              Updated {formatDistanceToNow(requestsQuery.dataUpdatedAt, { addSuffix: true })}
+              {t('requests.requests.updatedDataupdatedat', {
+                dataUpdatedAt: formatDistanceToNow(requestsQuery.dataUpdatedAt, {
+                  addSuffix: true,
+                }),
+              })}
             </div>
           )}
         </div>
@@ -358,45 +376,45 @@ export function RequestsPage() {
         <div className="mt-auto flex flex-col divide-y divide-base-300 border-t border-base-300">
           <StatFilter
             icon={Clock}
-            title="Pending"
+            title={t('requests.requests.pending')}
             value={count('pending')}
-            note="Awaiting review, oldest first"
+            note={t('requests.features.awaitingReviewOldestFirst')}
             tone="warning"
             active={view === 'pending'}
             onClick={() => setView('pending')}
           />
           <StatFilter
             icon={CheckCircle}
-            title="Approved"
+            title={t('requests.requests.approved')}
             value={count('approved')}
-            note="Approved by a System Admin"
+            note={t('requests.features.approvedByASystemAdmin')}
             tone="success"
             active={view === 'approved'}
             onClick={() => setView('approved')}
           />
           <StatFilter
             icon={XCircle}
-            title="Rejected"
+            title={t('requests.requests.rejected')}
             value={count('rejected')}
-            note="Rejected, with the reason"
+            note={t('requests.requests.rejectedWithReason')}
             tone="primary"
             active={view === 'rejected'}
             onClick={() => setView('rejected')}
           />
           <StatFilter
             icon={Lightning}
-            title="Applied without review"
+            title={t('requests.requests.appliedWithoutReview')}
             value={count('auto')}
-            note="Top-ups within the cap, rate changes the Owner confirmed"
+            note={t('requests.requests.autoApplied')}
             tone="primary"
             active={view === 'auto'}
             onClick={() => setView('auto')}
           />
           <StatFilter
             icon={CheckSquareOffset}
-            title="All requests"
+            title={t('requests.requests.allRequests')}
             value={count('all')}
-            note="Every organization, less those applied without review"
+            note={t('requests.features.everyOrganizationLessThoseAppliedWithout')}
             tone="primary"
             active={view === 'all'}
             onClick={() => setView('all')}
@@ -414,8 +432,8 @@ export function RequestsPage() {
           }}
           emptyMessage={
             view === 'pending' && !normalizedSearch
-              ? 'Nothing is waiting for review.'
-              : 'No requests match the current filters.'
+              ? t('requests.requests.nothingIsWaitingForReview')
+              : t('requests.requests.noRequestsMatchTheCurrentFilters')
           }
           columns={FILTER_COLUMNS}
           className="h-full overflow-y-scroll"

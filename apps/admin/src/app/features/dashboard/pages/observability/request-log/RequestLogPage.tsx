@@ -28,6 +28,7 @@ import {
 import { RequestOverview, Totals } from './RequestOverview';
 import { Calls } from './Calls';
 import { RequestDetailPanel } from './RequestDetailPanel';
+import { t } from '@octap/shared/i18n';
 
 function Filters({
   value,
@@ -41,28 +42,28 @@ function Filters({
     <div className="flex flex-col gap-3">
       <div className="flex gap-3">
         <Select
-          label="Status"
+          label={t('observability.requestLogPage.status')}
           className="flex-1"
           value={value.status}
           options={STATUS_FILTERS}
           onChange={(status) => onChange({ ...value, status })}
         />
         <Select
-          label="Method"
+          label={t('observability.requestLogPage.method')}
           className="flex-1"
           value={value.method}
           options={[
-            { value: '', label: 'Any' },
+            { value: '', label: t('observability.requestLogPage.any') },
             ...METHODS.map((method) => ({ value: method, label: method })),
           ]}
           onChange={(method) => onChange({ ...value, method })}
         />
       </div>
       <Select<RequestLogCategory | ''>
-        label="Area"
+        label={t('observability.requestLogPage.area')}
         value={value.category}
         options={[
-          { value: '', label: 'Every area' },
+          { value: '', label: t('observability.requestLogPage.everyArea') },
           ...(Object.keys(CATEGORY_LABELS) as RequestLogCategory[]).map((category) => ({
             value: category,
             label: CATEGORY_LABELS[category],
@@ -78,7 +79,9 @@ function Filters({
         }}
       >
         <label className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-xs font-medium opacity-70">Route</span>
+          <span className="text-xs font-medium opacity-70">
+            {t('observability.requestLogPage.route')}
+          </span>
           <input
             className="input input-sm w-full font-mono"
             placeholder="/v1/credits/earn"
@@ -87,7 +90,7 @@ function Filters({
           />
         </label>
         <Button type="submit" className="btn-sm btn-soft">
-          Filter
+          {t('observability.requestLogPage.filter')}
         </Button>
       </form>
       {JSON.stringify(value) !== JSON.stringify(NO_REQUEST_FILTERS) && (
@@ -98,7 +101,7 @@ function Filters({
             onChange(NO_REQUEST_FILTERS);
           }}
         >
-          Clear filters
+          {t('observability.requestLogPage.clearFilters')}
         </Button>
       )}
     </div>
@@ -146,15 +149,23 @@ export function RequestLogPage() {
       }
     >
       <PageTitle
-        title={name ? `Request log · ${name}` : 'Request log'}
-        description="API calls from every integration, to spot one in trouble. Kept 30 days."
+        title={
+          name
+            ? t('observability.requestLogPage.requestLogName', {
+                name: name,
+              })
+            : t('observability.requestLogPage.requestLog')
+        }
+        description={t('observability.requestLogPage.apiCallsFromEveryIntegrationTo')}
       />
 
       {organizationId && (
         <RecordedNotice>
-          Reading {name ?? 'this organization'}'s request log is recorded in its audit log as{' '}
-          <code>platform.request_log.read</code>, so they see that OctaP looked. A live tail is
-          recorded once, when it opens.
+          {t('observability.requestLogPage.reading')}{' '}
+          {name ?? t('observability.requestLogPage.thisOrganization')}
+          {t('observability.requestLogPage.sRequestLogIsRecordedIn')}{' '}
+          <code>{t('observability.requestLogPage.platformRequestLogRead')}</code>
+          {t('observability.requestLogPage.soTheySeeThatOctapLooked')}
         </RecordedNotice>
       )}
 

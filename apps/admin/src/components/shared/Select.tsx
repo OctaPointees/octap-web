@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { Menu } from '@base-ui/react';
 import { cn } from '@octap/shared/utils';
 import { CaretDown, Check } from 'phosphor-react';
+import { t } from '@octap/shared/i18n';
 
 export interface SelectOption<T extends string> {
   value: T;
@@ -19,7 +20,7 @@ export function Select<T extends string>({
   options,
   onChange,
   labelHidden = false,
-  placeholder = 'Choose…',
+  placeholder = t('components.select.choose'),
   disabled,
   className,
 }: {

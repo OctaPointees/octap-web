@@ -7,6 +7,7 @@ import { fmtLatency, fmtMoment, statusTone } from '../domain';
 import { PAGE_SIZE, useRequestLogs, useRequestLogTail, type RequestLogScope } from '../hooks';
 import { EmptyState, ErrorState, Loading, Pager, Section } from '../components/Bits';
 import { Right, TableCard } from '@/components/shared/TableCard';
+import { t } from '@octap/shared/i18n';
 
 const column = createColumnHelper<PlatformRequestLogEntry>();
 
@@ -14,7 +15,7 @@ function useCallColumns(platform: boolean) {
   return useMemo(
     () => [
       column.accessor('createdAt', {
-        header: 'When',
+        header: t('observability.calls.when'),
         size: 150,
         cell: ({ getValue }) => (
           <time dateTime={getValue()} className="text-sm whitespace-nowrap tabular-nums">
@@ -25,14 +26,14 @@ function useCallColumns(platform: boolean) {
       ...(platform
         ? [
             column.accessor('organizationName', {
-              header: 'Organization',
+              header: t('observability.calls.organization'),
               size: 170,
               cell: ({ getValue }) => <span className="truncate">{getValue()}</span>,
             }),
           ]
         : []),
       column.accessor('route', {
-        header: 'Call',
+        header: t('observability.calls.call'),
         size: 280,
         cell: ({ row }) => (
           <span className="font-mono text-xs">
@@ -41,7 +42,7 @@ function useCallColumns(platform: boolean) {
         ),
       }),
       column.accessor('statusCode', {
-        header: 'Status',
+        header: t('observability.calls.status'),
         size: 90,
         cell: ({ getValue }) => (
           <span className={cn('badge badge-soft badge-sm', statusTone(getValue()))}>
@@ -50,13 +51,13 @@ function useCallColumns(platform: boolean) {
         ),
       }),
       column.accessor('latencyMs', {
-        header: () => <Right>Latency</Right>,
+        header: () => <Right>{t('observability.calls.latency')}</Right>,
         size: 90,
         cell: ({ getValue }) => <Right>{fmtLatency(getValue())}</Right>,
       }),
       column.accessor((row) => row.credential.name, {
         id: 'key',
-        header: 'API key',
+        header: t('observability.calls.apiKey'),
         size: 190,
         cell: ({ row }) => (
           <span className="truncate">
@@ -67,7 +68,7 @@ function useCallColumns(platform: boolean) {
       }),
       column.accessor((row) => row.errorCode ?? '', {
         id: 'error',
-        header: 'Error',
+        header: t('observability.calls.error'),
         size: 180,
         cell: ({ row }) =>
           row.original.errorCode ? (
@@ -105,12 +106,18 @@ function CallList({
   const columns = useCallColumns(!scope.organizationId);
 
   if (calls.error)
-    return <ErrorState error={calls.error} what="the calls" onRetry={() => void calls.refetch()} />;
-  if (!calls.data) return <Loading label="Loading calls" />;
+    return (
+      <ErrorState
+        error={calls.error}
+        what={t('observability.errorState.theCalls')}
+        onRetry={() => void calls.refetch()}
+      />
+    );
+  if (!calls.data) return <Loading label={t('observability.calls.loadingCalls')} />;
   if (!calls.data.items.length)
     return (
-      <EmptyState icon={ListBullets} title="No calls">
-        No API call matches these filters in this period. Calls are kept 30 days.
+      <EmptyState icon={ListBullets} title={t('observability.calls.noCalls')}>
+        {t('observability.calls.noApiCallMatchesTheseFilters')}
       </EmptyState>
     );
   return (
@@ -118,7 +125,7 @@ function CallList({
       className="h-full overflow-y-scroll"
       data={calls.data.items}
       columns={columns}
-      emptyMessage="No calls."
+      emptyMessage={t('observability.calls.noCalls2')}
       rowProps={(row) => rowOpen(() => onOpen(row.requestId))}
       footer={
         <Pager
@@ -145,13 +152,17 @@ function LiveTail({
   return (
     <div className="flex flex-col gap-2">
       {tail.error ? (
-        <ErrorState error={tail.error} what="the live tail" onRetry={tail.retry} />
+        <ErrorState
+          error={tail.error}
+          what={t('observability.errorState.theLiveTail')}
+          onRetry={tail.retry}
+        />
       ) : (
         <p role="status" className="flex items-center gap-2 text-sm opacity-70">
           <span className="status status-success animate-pulse" aria-hidden />
-          Listening for new calls, newest on top
-          {tail.rows.length ? ` · ${tail.rows.length} so far` : ''}. Paused while this tab is
-          hidden.
+          {t('observability.calls.listeningForNewCallsNewestOn')}
+          {tail.rows.length ? t('observability.calls.soFar', { n: tail.rows.length }) : ''}
+          {t('observability.calls.pausedWhileThisTabIsHidden')}
         </p>
       )}
       {tail.rows.length ? (
@@ -159,12 +170,12 @@ function LiveTail({
           className="h-full overflow-y-scroll"
           data={tail.rows}
           columns={columns}
-          emptyMessage="Waiting for calls…"
+          emptyMessage={t('observability.calls.waitingForCalls')}
           rowProps={(row) => rowOpen(() => onOpen(row.requestId))}
         />
       ) : (
-        <EmptyState icon={Broadcast} title="Waiting for calls">
-          New calls show here as they arrive. The period doesn't apply to the live tail.
+        <EmptyState icon={Broadcast} title={t('observability.calls.waitingForCalls2')}>
+          {t('observability.calls.newCallsShowHereAsThey')}
         </EmptyState>
       )}
     </div>
@@ -185,17 +196,17 @@ export function Calls({
 }) {
   return (
     <Section
-      title="Calls"
-      description="Newest first. Open a call for its error body."
+      title={t('observability.calls.calls')}
+      description={t('observability.calls.newestFirstOpenACallFor')}
       actions={
-        <div role="group" aria-label="Calls view" className="join">
+        <div role="group" aria-label={t('observability.calls.callsView')} className="join">
           <Button
             aria-pressed={!live}
             className={cn('btn-sm join-item', !live ? 'btn-primary' : 'btn-soft')}
             onClick={() => onLive(false)}
           >
             <ListBullets size={16} aria-hidden className="mr-1" />
-            In this period
+            {t('observability.calls.inThisPeriod')}
           </Button>
           <Button
             aria-pressed={live}
@@ -203,7 +214,7 @@ export function Calls({
             onClick={() => onLive(true)}
           >
             <Broadcast size={16} aria-hidden className="mr-1" />
-            Live
+            {t('observability.calls.live')}
           </Button>
         </div>
       }

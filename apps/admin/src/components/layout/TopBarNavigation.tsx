@@ -9,6 +9,7 @@ import { Input, Menu } from '@base-ui/react';
 import { useRef, useState } from 'react';
 import { useAuth } from '@octap/shared/authentication';
 import { LanguageToggle } from '@octap/shared/language';
+import { t } from '@octap/shared/i18n';
 
 const NAV_CLSS = {
   nav: 'btn btn-block btn-soft text-right h-full overflow-hidden px-3 2xl:px-4 py-1 gap-2 2xl:gap-4 group-hover:translate-y-0 transition-all',
@@ -102,7 +103,7 @@ function SearchBar() {
       </Button>
 
       <Input
-        placeholder="Search . . ."
+        placeholder={t('components.topBarNavigation.search')}
         className={cn('min-w-0 w-0 p-0 transition-all rounded-r-field', {
           'px-3 w-64 border border-primary': showInput,
         })}
@@ -206,7 +207,10 @@ function ZoomAdjustMenuItem() {
   return (
     <Menu.Item className={'p-2 flex items-center'} closeOnClick={false}>
       <div className="flex-1">
-        Font Size ({MIN} - {MAX})
+        {t('components.topBarNavigation.fontSizeMinMax', {
+          MIN: MIN,
+          MAX: MAX,
+        })}
       </div>
 
       <div className="*:btn-sm flex items-center">
@@ -228,7 +232,7 @@ function DarkModeMenuItem() {
       onCheckedChange={(dark) => theme.setTheme(dark ? 'octap-dark' : 'octap-light')}
       closeOnClick={false}
     >
-      <div className="flex-1">Dark mode</div>
+      <div className="flex-1">{t('components.topBarNavigation.darkMode')}</div>
       <input
         type="checkbox"
         aria-hidden
@@ -254,7 +258,7 @@ function LogoutButton() {
     <Menu.Item
       render={() => (
         <Button className="btn-error" onClick={logout} icon={SignOut} loading={loading}>
-          Log out
+          {t('components.topBarNavigation.logOut')}
         </Button>
       )}
     ></Menu.Item>

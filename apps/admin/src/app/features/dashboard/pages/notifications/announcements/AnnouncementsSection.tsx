@@ -5,6 +5,7 @@ import { shortAgo, useNow } from '@octap/shared/notifications';
 import { cn } from '@octap/shared/utils';
 import { AnnouncementForm } from './AnnouncementForm';
 import { useSentAnnouncements } from './hooks';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 /**
  * The Announcements tab's header (OCT-397): what it is for, and a way to send a new one. Each
@@ -15,10 +16,10 @@ export function AnnouncementsToolbar() {
   return (
     <>
       <span className="flex-1 text-sm text-base-content/60">
-        Tell organizations something yourself, such as planned maintenance or new prices.
+        {t('notifications.announcementsSection.tellOrganizationsSomethingYourselfSuchAs')}
       </span>
       <Button className="btn-primary btn-sm" onClick={() => setCreating(true)}>
-        <Plus size={16} aria-hidden /> New announcement
+        <Plus size={16} aria-hidden /> {t('notifications.announcementsSection.newAnnouncement')}
       </Button>
       <AnnouncementForm open={creating} onClose={() => setCreating(false)} />
     </>
@@ -35,17 +36,20 @@ export function AnnouncementList() {
     <>
       {sent.isPending ? (
         <div className="flex justify-center py-8">
-          <span className="loading loading-spinner" aria-label="Loading" />
+          <span
+            className="loading loading-spinner"
+            aria-label={t('notifications.announcementsSection.loading')}
+          />
         </div>
       ) : sent.isError ? (
         <div role="alert" className="flex flex-col items-center gap-2 px-4 py-8 text-sm">
           <span className="text-error">
             {sent.error instanceof Error
               ? sent.error.message
-              : 'Announcements could not be loaded.'}
+              : t('notifications.announcementsSection.announcementsCouldNotBeLoaded')}
           </span>
           <Button className="btn-sm" onClick={() => void sent.refetch()}>
-            Try again
+            {t('notifications.announcementsSection.tryAgain')}
           </Button>
         </div>
       ) : items.length ? (
@@ -67,14 +71,21 @@ export function AnnouncementList() {
                 </div>
                 {a.body && <p className="truncate text-base-content/70">{a.body}</p>}
                 <p className="text-xs text-base-content/60">
-                  {a.allOrganizations ? 'All organizations' : 'Picked organizations'} ·{' '}
-                  {a.targetCount === 1 ? '1 organization' : `${a.targetCount} organizations`} ·{' '}
-                  {a.sentBy.name ?? 'A System Admin'}
+                  {a.allOrganizations
+                    ? t('notifications.announcementsSection.allOrganizations')
+                    : t('notifications.announcementsSection.pickedOrganizations')}{' '}
+                  ·{' '}
+                  {a.targetCount === 1
+                    ? t('notifications.announcementsSection.s1Organization')
+                    : `${a.targetCount} organizations`}{' '}
+                  · {a.sentBy.name ?? t('notifications.announcementsSection.aSystemAdmin')}
                 </p>
               </div>
               <time
                 dateTime={a.sentAt}
-                title={new Date(a.sentAt).toLocaleString('en-GB')}
+                title={dateFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(
+                  new Date(a.sentAt),
+                )}
                 className="shrink-0 text-xs text-base-content/60"
               >
                 {shortAgo(a.sentAt, now)}
@@ -84,7 +95,7 @@ export function AnnouncementList() {
         </ul>
       ) : (
         <p className="px-4 py-8 text-center text-sm text-base-content/60">
-          No announcements sent yet.
+          {t('notifications.announcementsSection.noAnnouncementsSentYet')}
         </p>
       )}
       {sent.hasNextPage && (
@@ -94,7 +105,7 @@ export function AnnouncementList() {
             loading={sent.isFetchingNextPage}
             onClick={() => void sent.fetchNextPage()}
           >
-            Load more
+            {t('notifications.announcementsSection.loadMore')}
           </Button>
         </div>
       )}

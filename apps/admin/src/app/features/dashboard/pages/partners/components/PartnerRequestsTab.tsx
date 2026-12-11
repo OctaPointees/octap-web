@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
 import { ArrowClockwise, Check, DotsThree, XCircle } from 'phosphor-react';
 
 import { useAuth } from '@octap/shared/authentication';
@@ -14,6 +13,7 @@ import {
   usePartnerChangeRequests,
   type OrganizationRequest,
 } from '../usePartnerDetails';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 const STATUS_TONES: Record<string, string> = {
   APPROVED: 'badge-success',
@@ -47,9 +47,11 @@ export function PartnerRequestsTab({ organizationId }: { organizationId: string 
       <section className="rounded-box border border-base-300 bg-base-100 p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">Change requests</h2>
+            <h2 className="text-lg font-semibold">
+              {t('partners.partnerRequestsTab.changeRequests')}
+            </h2>
             <p className="text-sm text-base-content/60">
-              What the Owner proposed, and how each was decided.
+              {t('partners.partnerRequestsTab.whatTheOwnerProposedAndHow')}
             </p>
           </div>
           <Button
@@ -58,29 +60,29 @@ export function PartnerRequestsTab({ organizationId }: { organizationId: string 
             loading={requests.isFetching}
             onClick={() => void requests.refetch()}
           >
-            Reload
+            {t('partners.partnerRequestsTab.reload')}
           </Button>
         </div>
 
         {requests.isPending ? (
           <div className="flex items-center gap-3 py-6 text-sm text-base-content/70">
             <span className="loading loading-spinner" />
-            Loading change requests
+            {t('partners.partnerRequestsTab.loadingChangeRequests')}
           </div>
         ) : requests.isError ? (
           <p className="py-3 text-sm text-error">
             {requests.error instanceof Error
               ? requests.error.message
-              : 'Could not load change requests.'}
+              : t('partners.partnerRequestsTab.couldNotLoadChangeRequests')}
           </p>
         ) : (
           <Table<ChangeRequest>
             data={sorted}
-            emptyMessage="No change requests for this organization."
+            emptyMessage={t('partners.partnerRequestsTab.noChangeRequestsForThisOrganization')}
             columns={[
               {
                 accessorKey: 'requestType',
-                header: () => 'Request',
+                header: () => t('partners.partnerRequestsTab.request'),
                 cell: ({ row }) => (
                   <div className="py-1">
                     <div className="font-semibold">{row.original.requestType}</div>
@@ -92,24 +94,32 @@ export function PartnerRequestsTab({ organizationId }: { organizationId: string 
               },
               {
                 accessorKey: 'requesterEmail',
-                header: () => 'Proposed by',
+                header: () => t('partners.partnerRequestsTab.proposedBy'),
                 cell: ({ row }) => (
                   <div className="py-1">
                     <div>{row.original.requesterEmail}</div>
                     <div className="max-w-64 truncate text-xs text-base-content/60">
-                      {row.original.reason || 'No reason given'}
+                      {row.original.reason || t('partners.partnerRequestsTab.noReasonGiven')}
                     </div>
                   </div>
                 ),
               },
               {
                 accessorKey: 'createdAt',
-                header: () => 'Sent',
-                cell: ({ getValue }) => format(new Date(getValue<string>()), 'd MMM yyyy, HH:mm'),
+                header: () => t('partners.partnerRequestsTab.sent'),
+                cell: ({ getValue }) =>
+                  dateFormat({
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hourCycle: 'h23',
+                  }).format(new Date(getValue<string>())),
               },
               {
                 accessorKey: 'status',
-                header: () => 'Status',
+                header: () => t('partners.partnerRequestsTab.status'),
                 cell: ({ row }) => (
                   <div className="flex items-center justify-between gap-3">
                     <RequestStatus status={row.original.status} />
@@ -135,40 +145,52 @@ function ApplicationsSection({
 }) {
   return (
     <section className="rounded-box border border-base-300 bg-base-100 p-5">
-      <h2 className="mb-4 text-lg font-semibold">Application</h2>
+      <h2 className="mb-4 text-lg font-semibold">{t('partners.partnerRequestsTab.application')}</h2>
       <Table<OrganizationRequest>
         data={applications}
-        emptyMessage="No application for this organization."
+        emptyMessage={t('partners.partnerRequestsTab.noApplicationForThisOrganization')}
         columns={[
           {
             accessorKey: 'id',
-            header: () => 'Applicant',
+            header: () => t('partners.partnerRequestsTab.applicant'),
             cell: ({ row }) => (
               <div>
-                <div>{row.original.initialOwnerName || 'Unknown applicant'}</div>
+                <div>
+                  {row.original.initialOwnerName ||
+                    t('partners.partnerRequestsTab.unknownApplicant')}
+                </div>
                 <div className="text-xs text-base-content/60">{row.original.applicantEmail}</div>
               </div>
             ),
           },
           {
             accessorKey: 'organizationType',
-            header: () => 'Organization type',
-            cell: ({ getValue }) => getValue<string | null>() ?? 'Unknown',
+            header: () => t('partners.partnerRequestsTab.organizationType'),
+            cell: ({ getValue }) =>
+              getValue<string | null>() ?? t('partners.partnerRequestsTab.unknown'),
           },
           {
             accessorKey: 'createdAt',
-            header: () => 'Submitted',
-            cell: ({ getValue }) => format(new Date(getValue<string>()), 'd MMM yyyy, HH:mm'),
+            header: () => t('partners.partnerRequestsTab.submitted'),
+            cell: ({ getValue }) =>
+              dateFormat({
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23',
+              }).format(new Date(getValue<string>())),
           },
           {
             accessorKey: 'status',
-            header: () => 'Status & reason',
+            header: () => t('partners.partnerRequestsTab.statusReason'),
             cell: ({ row }) => (
               <div className="flex items-center gap-3">
                 <div className="flex-1">
                   <RequestStatus status={row.original.status} />
                   <div className="mt-1 text-xs text-base-content/70">
-                    {row.original.reason ?? 'Not provided'}
+                    {row.original.reason ?? t('partners.partnerRequestsTab.notProvided')}
                   </div>
                 </div>
                 <OrganizationRequestActions
@@ -250,24 +272,24 @@ function OrganizationRequestActions({
           setIsOpen(true);
         }}
       >
-        Actions
+        {t('partners.partnerRequestsTab.actions')}
       </Button>
 
       <Modal
         open={isOpen}
         onOpenChange={(open) => !open && closeModal()}
         size="xl"
-        title="Review organization request"
+        title={t('partners.partnerRequestsTab.reviewOrganizationRequest')}
         description={
           <>
-            Choose whether to approve or reject the request from{' '}
+            {t('partners.partnerRequestsTab.chooseWhetherToApproveOrReject')}{' '}
             <strong>{request.initialOwnerName || request.applicantEmail}</strong>.
           </>
         }
         footer={
           <>
             <Button type="button" className="btn-ghost" disabled={isPending} onClick={closeModal}>
-              Cancel
+              {t('partners.partnerRequestsTab.cancel')}
             </Button>
             <Button
               type="button"
@@ -280,7 +302,7 @@ function OrganizationRequestActions({
                 reviewMutation.mutate({ action: 'REJECT', message: message.trim() });
               }}
             >
-              Reject
+              {t('partners.partnerRequestsTab.reject')}
             </Button>
             <Button
               type="button"
@@ -293,21 +315,21 @@ function OrganizationRequestActions({
                 reviewMutation.mutate({ action: 'APPROVE', message: message.trim() });
               }}
             >
-              Approve
+              {t('partners.partnerRequestsTab.approve')}
             </Button>
           </>
         }
       >
         <div className="flex flex-col gap-4" aria-busy={isPending}>
           <label className="flex w-full flex-col gap-2">
-            <span className="font-medium">Message</span>
+            <span className="font-medium">{t('partners.partnerRequestsTab.message')}</span>
             <textarea
               className="textarea textarea-bordered min-h-24 w-full"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               disabled={isPending}
               maxLength={1000}
-              placeholder="Add a message explaining your decision"
+              placeholder={t('partners.partnerRequestsTab.addAMessageExplainingYourDecision')}
             />
           </label>
 
@@ -315,7 +337,7 @@ function OrganizationRequestActions({
             <div className="alert alert-error" role="alert">
               {reviewMutation.error instanceof Error
                 ? reviewMutation.error.message
-                : 'Could not review this request. Please try again.'}
+                : t('partners.partnerRequestsTab.couldNotReviewThisRequestPlease')}
             </div>
           )}
         </div>

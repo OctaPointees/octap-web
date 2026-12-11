@@ -1,5 +1,6 @@
 import { StatusBar } from '@/components/layout/StatusBar';
 import { LeftPanel, SignInPanel } from './components';
+import { t } from '@octap/shared/i18n';
 
 export default function AdminAuthentication() {
   return (
@@ -25,7 +26,8 @@ export default function AdminAuthentication() {
 
         <div className="text-base-content/67 text-center py-8">
           <div className="font-bold">
-            Version 1.0.0 | <span>ENV_{import.meta.env['VITE_ENVIRONMENT'] ?? 'UNKNOWN'}</span>
+            {t('authentication.authentication.version100')}{' '}
+            <span>ENV_{import.meta.env['VITE_ENVIRONMENT'] ?? 'UNKNOWN'}</span>
           </div>
         </div>
       </div>

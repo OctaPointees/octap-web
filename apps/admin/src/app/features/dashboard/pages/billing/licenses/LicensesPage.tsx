@@ -29,6 +29,7 @@ import {
 } from '../components/Bits';
 import { TableCard, Right } from '@/components/shared/TableCard';
 import { openRow } from '../components/rows';
+import { t } from '@octap/shared/i18n';
 
 const PAGE_SIZE = 50;
 /** An active license this close to its end is worth a look. */
@@ -36,12 +37,48 @@ const ENDING_SOON_DAYS = 30;
 
 /** The questions a System Admin asks of the list, as one click each. */
 const PRESETS: Array<{ label: string; params: PlatformLicensesListParams }> = [
-  { label: 'All', params: {} },
-  { label: 'Ending in 30 days', params: { state: 'ACTIVE', expiresWithinDays: 30 } },
-  { label: 'In grace', params: { state: 'GRACE' } },
-  { label: 'Expired', params: { state: 'EXPIRED' } },
-  { label: 'Over 80%', params: { minUsagePercent: 80, sort: 'usage' } },
-  { label: 'No license', params: { state: 'NONE' } },
+  {
+    get label() {
+      return t('billing.licensesPage.all');
+    },
+
+    params: {},
+  },
+  {
+    get label() {
+      return t('billing.licensesPage.endingIn30Days');
+    },
+
+    params: { state: 'ACTIVE', expiresWithinDays: 30 },
+  },
+  {
+    get label() {
+      return t('billing.licensesPage.inGrace');
+    },
+
+    params: { state: 'GRACE' },
+  },
+  {
+    get label() {
+      return t('billing.licensesPage.expired');
+    },
+
+    params: { state: 'EXPIRED' },
+  },
+  {
+    get label() {
+      return t('billing.licensesPage.over80');
+    },
+
+    params: { minUsagePercent: 80, sort: 'usage' },
+  },
+  {
+    get label() {
+      return t('billing.licensesPage.noLicense');
+    },
+
+    params: { state: 'NONE' },
+  },
 ];
 
 const column = createColumnHelper<PlatformLicenseListItem>();
@@ -72,23 +109,23 @@ export function LicensesPage() {
   const columns = useMemo(
     () => [
       column.accessor('organizationName', {
-        header: 'Organization',
+        header: t('billing.licensesPage.organization'),
         size: 220,
         cell: ({ getValue }) => <span className="font-semibold">{getValue()}</span>,
       }),
       column.accessor((item) => item.license?.planName ?? '—', {
         id: 'plan',
-        header: 'Plan',
+        header: t('billing.licensesPage.plan'),
         size: 140,
       }),
       column.accessor('state', {
-        header: 'State',
+        header: t('billing.licensesPage.state'),
         size: 150,
         cell: ({ getValue }) => <LicenseStateBadge state={getValue()} />,
       }),
       column.accessor((item) => item.license?.endsAt ?? '', {
         id: 'ends',
-        header: 'Ends',
+        header: t('billing.licensesPage.ends'),
         size: 160,
         cell: ({ row }) => {
           const { license, state } = row.original;
@@ -105,15 +142,19 @@ export function LicensesPage() {
                 })}
               >
                 {license.daysLeft >= 0
-                  ? `${license.daysLeft} days left`
-                  : `${-license.daysLeft} days ago`}
+                  ? t('billing.licensesPage.daysleftDaysLeft', {
+                      daysLeft: license.daysLeft,
+                    })
+                  : t('billing.licensesPage.valueDaysAgo', {
+                      value: -license.daysLeft,
+                    })}
               </span>
             </span>
           );
         },
       }),
       column.accessor('usagePercent', {
-        header: 'Peak usage',
+        header: t('billing.licensesPage.peakUsage'),
         size: 220,
         cell: ({ row }) => {
           const peak = peakOf(row.original);
@@ -152,7 +193,7 @@ export function LicensesPage() {
         (item) => item.refusedThisMonth.transactions + item.refusedThisMonth.resources,
         {
           id: 'refused',
-          header: () => <Right>Refused this month</Right>,
+          header: () => <Right>{t('billing.licensesPage.refusedThisMonth')}</Right>,
           size: 200,
           cell: ({ row }) => {
             const { transactions, resources } = row.original.refusedThisMonth;
@@ -185,7 +226,7 @@ export function LicensesPage() {
     <BillingLayout
       controls={
         <>
-          <ControlGroup label="Show">
+          <ControlGroup label={t('billing.licensesPage.show')}>
             {PRESETS.map((preset) => (
               <FilterButton
                 key={preset.label}
@@ -200,20 +241,20 @@ export function LicensesPage() {
             ))}
           </ControlGroup>
           <Select<LicenseTier | ''>
-            label="Tier"
+            label={t('billing.licensesPage.tier')}
             value={params.tier ?? ''}
             options={[
-              { value: '', label: 'Every tier' },
+              { value: '', label: t('billing.licensesPage.everyTier') },
               ...TIERS.map((tier) => ({ value: tier, label: TIER_LABELS[tier] })),
             ]}
             onChange={(tier) => set({ tier: tier || undefined })}
           />
           <Select<'daysLeft' | 'usage'>
-            label="Sort"
+            label={t('billing.licensesPage.sort')}
             value={params.sort ?? 'daysLeft'}
             options={[
-              { value: 'daysLeft', label: 'Soonest end first' },
-              { value: 'usage', label: 'Highest usage first' },
+              { value: 'daysLeft', label: t('billing.licensesPage.soonestEndFirst') },
+              { value: 'usage', label: t('billing.licensesPage.highestUsageFirst') },
             ]}
             onChange={(sort) => set({ sort })}
           />
@@ -221,20 +262,23 @@ export function LicensesPage() {
       }
     >
       <PageTitle
-        title="Licenses"
-        description="Every organization's license, how much of it is used, and what it refused this month."
+        title={t('billing.licensesPage.licenses')}
+        description={t('billing.licensesPage.everyOrganizationsLicenseHowMuchOf')}
       />
 
       {licenses.error ? (
         <div role="alert" className="alert alert-error alert-soft">
-          Couldn't load licenses.
+          {t('billing.licensesPage.couldntLoadLicenses')}
           <Button className="btn-sm" onClick={() => void licenses.refetch()}>
-            Retry
+            {t('billing.licensesPage.retry')}
           </Button>
         </div>
       ) : !data ? (
         <div className="flex min-h-48 items-center justify-center">
-          <span className="loading loading-spinner loading-lg" aria-label="Loading" />
+          <span
+            className="loading loading-spinner loading-lg"
+            aria-label={t('billing.licensesPage.loading')}
+          />
         </div>
       ) : (
         <TableCard
@@ -242,16 +286,22 @@ export function LicensesPage() {
           columns={columns}
           emptyMessage={
             params.state
-              ? `No organization is ${STATE_LABELS[params.state as PlatformLicenseState].toLowerCase()} with these filters.`
-              : 'No organization matches these filters.'
+              ? t('billing.licensesPage.noOrganizationIsValueWithThese', {
+                  value: STATE_LABELS[params.state as PlatformLicenseState].toLowerCase(),
+                })
+              : t('billing.licensesPage.noOrganizationMatchesTheseFilters')
           }
           rowProps={(row) => openRow(() => navigate(row.organizationId))}
           footer={
             <div className="flex items-center justify-between text-sm">
               <span className="opacity-60">
                 {data.total
-                  ? `${offset + 1}–${offset + data.items.length} of ${fmtNumber(data.total)}`
-                  : 'None'}
+                  ? t('common.range', {
+                      from: offset + 1,
+                      to: offset + data.items.length,
+                      total: fmtNumber(data.total),
+                    })
+                  : t('billing.licensesPage.none')}
               </span>
               <div className="flex gap-2">
                 <Button
@@ -259,14 +309,14 @@ export function LicensesPage() {
                   disabled={offset === 0}
                   onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
                 >
-                  Previous
+                  {t('billing.licensesPage.previous')}
                 </Button>
                 <Button
                   className="btn-sm"
                   disabled={offset + PAGE_SIZE >= data.total}
                   onClick={() => setOffset(offset + PAGE_SIZE)}
                 >
-                  Next
+                  {t('billing.licensesPage.next')}
                 </Button>
               </div>
             </div>
