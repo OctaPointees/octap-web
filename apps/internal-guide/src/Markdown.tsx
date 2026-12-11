@@ -3,6 +3,7 @@ import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Check, Copy } from 'phosphor-react';
 import { anchorOf } from './headings';
+import { t } from '@octap/shared/i18n';
 
 /** The plain text inside a rendered node, for the copy button and heading anchors. */
 function textOf(node: ReactNode): string {
@@ -33,7 +34,7 @@ function CodeBlock({ children }: { children: ReactNode }) {
         type="button"
         onClick={() => void copy()}
         className="btn btn-ghost btn-xs absolute top-2 right-2 text-neutral-content opacity-60 group-hover:opacity-100"
-        aria-label={copied ? 'Copied' : 'Copy code'}
+        aria-label={copied ? t('common.markdown.copied') : t('common.markdown.copyCode')}
       >
         {copied ? <Check size={14} /> : <Copy size={14} />}
       </button>

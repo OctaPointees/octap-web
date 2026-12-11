@@ -5,6 +5,7 @@ import { useDeliveryStatus } from './hooks';
 import { Messages } from './Messages';
 import { SendCode } from './SendCode';
 import { LanguageToggle } from '@octap/shared/language';
+import { t } from '@octap/shared/i18n';
 
 const ENVIRONMENT = import.meta.env.VITE_ENVIRONMENT ?? 'local';
 
@@ -15,8 +16,12 @@ function Shell({ children, signedIn }: { children: React.ReactNode; signedIn: bo
         <div className="flex items-center gap-3">
           <img src="/favicon.svg" className="size-9" alt="" />
           <div>
-            <h1 className="text-xl font-bold">Test messages</h1>
-            <p className="text-xs opacity-60">OctaP internal · {ENVIRONMENT}</p>
+            <h1 className="text-xl font-bold">{t('common.app.testMessages')}</h1>
+            <p className="text-xs opacity-60">
+              {t('common.app.octapInternalEnvironment', {
+                ENVIRONMENT: ENVIRONMENT,
+              })}
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-3">
@@ -35,15 +40,20 @@ function Workspace() {
   if (status.isPending)
     return (
       <div className="flex justify-center py-24">
-        <span className="loading loading-spinner loading-lg" aria-label="Checking Core" />
+        <span
+          className="loading loading-spinner loading-lg"
+          aria-label={t('common.app.checkingCore')}
+        />
       </div>
     );
   if (status.error)
     return (
       <div role="alert" className="alert alert-error alert-soft">
-        <span>{status.error instanceof Error ? status.error.message : "Couldn't reach Core."}</span>
+        <span>
+          {status.error instanceof Error ? status.error.message : t('common.app.couldntReachCore')}
+        </span>
         <Button className="btn-sm" onClick={() => void status.refetch()}>
-          Try again
+          {t('common.app.tryAgain')}
         </Button>
       </div>
     );
@@ -51,10 +61,10 @@ function Workspace() {
     return (
       <div className="card bg-base-100 shadow-xs">
         <div className="card-body items-center py-16 text-center">
-          <h2 className="card-title">Codes aren't mock-delivered on this Core</h2>
+          <h2 className="card-title">{t('common.app.codesArentMockDeliveredOnThis')}</h2>
           <p className="max-w-md text-sm opacity-70">
-            Set <code>OTP_DELIVERY=mock</code> and <code>OTP_CODE_KEY</code> on Core to keep codes
-            as test messages. Core refuses mock delivery on mainnet.
+            {t('common.app.set')} <code>{t('common.app.otpDeliveryMock')}</code>{' '}
+            {t('common.app.and')} <code>OTP_CODE_KEY</code> {t('common.app.onCoreToKeepCodesAs')}
           </p>
         </div>
       </div>
@@ -74,7 +84,10 @@ export default function App() {
     return (
       <Shell signedIn={false}>
         <div className="flex justify-center py-24">
-          <span className="loading loading-spinner loading-lg" aria-label="Signing you in again" />
+          <span
+            className="loading loading-spinner loading-lg"
+            aria-label={t('common.app.signingYouInAgain')}
+          />
         </div>
       </Shell>
     );
@@ -84,8 +97,8 @@ export default function App() {
       <Shell signedIn={false}>
         <div className="card mx-auto w-full max-w-md bg-base-100 shadow-xs">
           <div className="card-body gap-4">
-            <h2 className="card-title">Sign in</h2>
-            <p className="text-sm opacity-70">With the Google account of a System Admin.</p>
+            <h2 className="card-title">{t('common.app.signIn')}</h2>
+            <p className="text-sm opacity-70">{t('common.app.withTheGoogleAccountOfA')}</p>
             <GoogleSignInForm />
           </div>
         </div>
@@ -98,10 +111,10 @@ export default function App() {
         <div className="card mx-auto w-full max-w-md bg-base-100 shadow-xs">
           <div className="card-body items-center gap-3 text-center">
             <Warning size={48} className="text-error" aria-hidden />
-            <h2 className="card-title">System Admins only</h2>
-            <p className="text-sm opacity-70">This account can't read test messages.</p>
+            <h2 className="card-title">{t('common.app.systemAdminsOnly')}</h2>
+            <p className="text-sm opacity-70">{t('common.app.thisAccountCantReadTestMessages')}</p>
             <Button className="btn-primary btn-sm" onClick={signOut}>
-              Sign out
+              {t('common.app.signOut')}
             </Button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 export default function LaunchOffer() {
   return (
     <section className="max-w-320 mx-auto px-8 py-10">
@@ -7,14 +8,13 @@ export default function LaunchOffer() {
             className="inline-block px-3 py-1 rounded-full text-xs font-bold mb-4"
             style={{ background: 'rgba(255,255,255,0.18)' }}
           >
-            Launch offer
+            {t('sections.launchOffer.launchOffer')}
           </span>
           <h3 className="font-head text-3xl font-extrabold mb-3">
-            Points your customers actually want to come back for
+            {t('sections.launchOffer.pointsYourCustomersActuallyWantTo')}
           </h3>
           <p className="text-white/85 leading-relaxed">
-            Launch a pilot loyalty program on OctaP in days, not quarters. Onboarding specialists
-            help you map your first campaign and import your point rules.
+            {t('sections.launchOffer.launchAPilotLoyaltyProgramOn')}
           </p>
         </div>
         <a
@@ -22,7 +22,7 @@ export default function LaunchOffer() {
           className="relative btn-pill text-sm px-7 py-3.5 flex-shrink-0"
           style={{ background: '#fff', color: 'var(--purple)' }}
         >
-          SEE THE OFFER
+          {t('sections.launchOffer.seeTheOffer')}
         </a>
       </div>
     </section>

@@ -19,6 +19,7 @@ import SdkCta from './sections/SdkCta';
 import Faq from './sections/Faq';
 import FinalCta from './sections/FinalCta';
 import SiteFooter from './sections/SiteFooter';
+import { t } from '@octap/shared/i18n';
 
 export default function App() {
   return (
@@ -28,7 +29,7 @@ export default function App() {
     >
       <div className="relative" style={{ zIndex: 1 }}>
         <a href="#main-content" className="skip-link">
-          Skip to content
+          {t('common.app.skipToContent')}
         </a>
         <SiteHeader />
         <main id="main-content" tabIndex={-1}>

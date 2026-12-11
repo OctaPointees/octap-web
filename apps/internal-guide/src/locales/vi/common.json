@@ -1,1 +1,17 @@
-{}
+{
+  "app": {
+    "octapInternalGuide": "Hướng dẫn nội bộ OctaP",
+    "thatPageDoesntExistHereIs": "Trang đó không tồn tại. Đây là hướng dẫn đầu tiên.",
+    "onThisPage": "Trên trang này",
+    "guides": "Hướng dẫn",
+    "openTheGuideList": "Mở danh sách hướng dẫn",
+    "closeTheGuideList": "Đóng danh sách hướng dẫn",
+    "useTheLightTheme": "Dùng giao diện sáng",
+    "useTheDarkTheme": "Dùng giao diện tối",
+    "titleOctapInternalGuide": "{{title}} · Hướng dẫn nội bộ OctaP"
+  },
+  "markdown": {
+    "copied": "Đã sao chép",
+    "copyCode": "Sao chép code"
+  }
+}
