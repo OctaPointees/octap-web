@@ -10,7 +10,15 @@ import {
   rangeTooLong,
   summaryParams,
 } from '../src/app/mcp-apps/domain/activity.ts';
-import { personLabel, settingsChangeSummary } from '../src/app/mcp-apps/domain/connections.ts';
+import {
+  effectiveAccess,
+  personAccessChangeSummary,
+  personAccessLabel,
+  personLabel,
+  settingsChangeSummary,
+  yourAccessNotice,
+  type McpPerson,
+} from '../src/app/mcp-apps/domain/connections.ts';
 import {
   MCP_URL,
   promptAudience,
@@ -116,5 +124,47 @@ describe('MCP setup', () => {
       'Owner, with changes allowed',
     );
     assert.equal(promptAudience({ ownerOnly: false, needsChanges: false }), 'Everyone');
+  });
+});
+
+describe("a person's own MCP access", () => {
+  const person = (connections: number): McpPerson => ({
+    user: { id: 'u', label: 'Lan' },
+    persona: 'BUSINESS_DEVELOPER',
+    access: 'ALLOWED',
+    connections,
+  });
+
+  it('applies the stricter of the organization and the person, as Core does', () => {
+    const on = { enabled: true, writesEnabled: true };
+    assert.equal(effectiveAccess(on, 'ALLOWED'), 'Can make changes');
+    assert.equal(effectiveAccess(on, 'READ_ONLY'), 'Read only');
+    assert.equal(effectiveAccess(on, 'BLOCKED'), 'No MCP');
+    assert.equal(effectiveAccess({ enabled: true, writesEnabled: false }, 'ALLOWED'), 'Read only');
+    assert.equal(effectiveAccess({ enabled: false, writesEnabled: true }, 'ALLOWED'), 'No MCP');
+    assert.equal(effectiveAccess(undefined, 'ALLOWED'), 'No MCP');
+  });
+
+  it('asks before blocking or making read only, saying what happens, and not before allowing', () => {
+    assert.match(
+      personAccessChangeSummary(person(2), 'BLOCKED')!,
+      /^Their 2 open connections are signed out now/,
+    );
+    assert.match(
+      personAccessChangeSummary(person(1), 'BLOCKED')!,
+      /^Their 1 open connection is signed out now/,
+    );
+    assert.match(personAccessChangeSummary(person(0), 'BLOCKED')!, /^They can't sign an AI app in/);
+    assert.match(personAccessChangeSummary(person(0), 'BLOCKED')!, /keep using the dashboard/);
+    assert.match(personAccessChangeSummary(person(1), 'READ_ONLY')!, /no longer make changes/);
+    assert.equal(personAccessChangeSummary(person(1), 'ALLOWED'), null);
+  });
+
+  it('labels the access and tells a blocked or read-only person why', () => {
+    assert.equal(personAccessLabel('READ_ONLY'), 'Read only');
+    assert.match(yourAccessNotice('BLOCKED')!, /blocked you from using MCP/);
+    assert.match(yourAccessNotice('READ_ONLY')!, /read only/);
+    assert.equal(yourAccessNotice('ALLOWED'), null);
+    assert.equal(yourAccessNotice(undefined), null);
   });
 });

@@ -19,6 +19,7 @@ import {
   type McpTeamConnection,
 } from '../domain/connections';
 import { useSignOutTeamConnection, useTeamConnections } from '../hooks/useMcpControls';
+import { People } from './People';
 
 const column = createColumnHelper<McpTeamConnection>();
 
@@ -101,9 +102,12 @@ export function TeamConnections() {
 
   return (
     <>
+      <People />
+      <h2 className="mb-1 text-base font-semibold">Open connections</h2>
       <p className="mb-3 text-sm opacity-70">
-        Everyone on your team who connected an AI app to this organization. Signing one out stops it
-        on its next request; the person can sign in again unless you turn MCP off in Settings.
+        Every AI app signed in to this organization now. Signing one out stops it on its next
+        request; the person can sign in again unless you block them above or turn MCP off in
+        Settings.
       </p>
       {connections.error ? (
         <ErrorState error={connections.error} onRetry={() => void connections.refetch()} />

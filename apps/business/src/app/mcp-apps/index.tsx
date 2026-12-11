@@ -3,6 +3,7 @@ import { Segmented } from '@/components/shared/Controls';
 import { PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { ACTIVITY_PARAMS, NO_ACTIVITY_FILTERS, type ActivityFilters } from './domain/activity';
+import { yourAccessNotice } from './domain/connections';
 import { useMcpSettings } from './hooks/useMcpControls';
 import { Activity } from './components/Activity';
 import { McpSettingsPanel } from './components/McpSettingsPanel';
@@ -14,7 +15,7 @@ type Tab = 'mine' | 'team' | 'activity' | 'settings' | 'setup';
 const OWNER_TABS: Tab[] = ['team', 'activity', 'settings'];
 const TAB_LABELS: Record<Tab, string> = {
   mine: 'My apps',
-  team: 'Team',
+  team: 'People',
   activity: 'Activity',
   settings: 'Settings',
   setup: 'Set up',
@@ -80,6 +81,14 @@ export default function McpAppsPage() {
       {settings.data?.enabled && !settings.data.writesEnabled && tab !== 'settings' && (
         <div role="status" className="alert alert-soft mb-4 text-sm">
           MCP is read only for this organization: AI apps can't make changes.
+        </div>
+      )}
+      {settings.data?.enabled && yourAccessNotice(settings.data.yourAccess) && (
+        <div
+          role="status"
+          className={`alert alert-soft mb-4 text-sm ${settings.data.yourAccess === 'BLOCKED' ? 'alert-warning' : ''}`}
+        >
+          {yourAccessNotice(settings.data.yourAccess)}
         </div>
       )}
       {tab === 'mine' && <MyApps onSetUp={() => setTab('setup')} />}

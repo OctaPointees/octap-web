@@ -414,14 +414,7 @@ export interface ConsoleChangeRequestsProposeResponse {
   reviewedAt: string | null;
 }
 
-export interface ConsoleEvidenceBundleResponse {
-  format: string;
-  manifest: EvidenceManifest;
-  manifestHash: string;
-  seal: EvidenceSealReference;
-  ledger: Array<EvidenceLedgerFact>;
-  audit: Array<EvidenceAuditFact>;
-}
+export type ConsoleEvidenceBundleResponse = EvidenceBundleV1 | EvidenceBundleV2;
 
 export interface ConsoleEvidenceDetailResponse {
   manifestHash: string;
@@ -437,6 +430,7 @@ export interface ConsoleEvidenceDetailResponse {
   periodEnd: string;
   ledgerCount: number;
   auditCount: number;
+  voucherCount: null | number;
   status: EvidencePeriodStatus;
   archiveStatus: EvidenceArchiveStatus;
 }
@@ -630,6 +624,7 @@ export interface ConsoleLedgerTransactionsParams {
   status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
   campaignId?: string;
+  credentialId?: string;
   from?: string;
   to?: string;
 }
@@ -722,10 +717,24 @@ export interface ConsoleMcpConnectionsSignOutResponse {
 export interface ConsoleMcpSettingsGetMcpSettingsResponse {
   enabled: boolean;
   writesEnabled: boolean;
+  yourAccess: McpPersonAccess;
+}
+
+export interface ConsoleMcpSettingsListMcpPeopleResponse {
+  items: Array<McpPerson>;
 }
 
 export interface ConsoleMcpSettingsListTeamMcpConnectionsResponse {
   items: Array<McpTeamConnection>;
+}
+
+export interface ConsoleMcpSettingsSetMcpPersonAccessInput {
+  access: McpPersonAccess;
+}
+
+export interface ConsoleMcpSettingsSetMcpPersonAccessResponse {
+  access: McpPersonAccess;
+  signedOut: number;
 }
 
 export interface ConsoleMcpSettingsSignOutTeamMcpConnectionResponse {
@@ -741,6 +750,7 @@ export interface ConsoleMcpSettingsUpdateMcpSettingsResponse {
   signedOut: number;
   enabled: boolean;
   writesEnabled: boolean;
+  yourAccess: McpPersonAccess;
 }
 
 export interface ConsoleMcpTokenTokenResponse {
@@ -1705,6 +1715,7 @@ export interface CreditsGetOrganizationTransactionsParams {
   status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
   campaignId?: string;
+  credentialId?: string;
   from?: string;
   to?: string;
 }
@@ -1855,6 +1866,8 @@ export type EventsListResponse =
 export type EvidenceArchiveStatus = 'ARCHIVED' | 'DISABLED' | 'PENDING' | 'SKIPPED';
 
 export type EvidencePeriodStatus = 'SEALED' | 'SEALING';
+
+export type EvidenceVoucherFactKind = 'CLAIM' | 'GRANT' | 'REFUND' | 'USE';
 
 export type Exclude = 'EXPIRED' | 'GRACE';
 
@@ -2039,6 +2052,8 @@ export interface McpOAuthTokenResponse {
   expires_in: number;
   scope: string;
 }
+
+export type McpPersonAccess = 'ALLOWED' | 'BLOCKED' | 'READ_ONLY';
 
 export type McpToolCallOutcome = 'DENIED' | 'ERROR' | 'SUCCESS';
 
@@ -3633,6 +3648,25 @@ export interface EvidenceAuditFact {
   changes: Record_string_unknown | null;
 }
 
+export interface EvidenceBundleV1 {
+  format: string;
+  manifest: EvidenceManifestV1;
+  manifestHash: string;
+  seal: EvidenceSealReference;
+  ledger: Array<EvidenceLedgerFact>;
+  audit: Array<EvidenceAuditFact>;
+}
+
+export interface EvidenceBundleV2 {
+  format: string;
+  manifest: EvidenceManifestV2;
+  vouchers: Array<EvidenceVoucherFact>;
+  ledger: Array<EvidenceLedgerFact>;
+  audit: Array<EvidenceAuditFact>;
+  manifestHash: string;
+  seal: EvidenceSealReference;
+}
+
 export interface EvidenceLedgerFact {
   id: string;
   type: string;
@@ -3645,8 +3679,21 @@ export interface EvidenceLedgerFact {
   confirmedAt: string;
 }
 
-export interface EvidenceManifest {
+export type EvidenceManifest = EvidenceManifestV1 | EvidenceManifestV2;
+
+export interface EvidenceManifestV1 {
   format: string;
+  organizationId: string;
+  periodStart: string;
+  periodEnd: string;
+  ledger: EvidenceSection;
+  audit: EvidenceSection;
+  previousManifestHash: null | string;
+}
+
+export interface EvidenceManifestV2 {
+  format: string;
+  vouchers: EvidenceSection;
   organizationId: string;
   periodStart: string;
   periodEnd: string;
@@ -3661,6 +3708,7 @@ export interface EvidencePeriodSummary {
   periodEnd: string;
   ledgerCount: number;
   auditCount: number;
+  voucherCount: null | number;
   status: EvidencePeriodStatus;
   archiveStatus: EvidenceArchiveStatus;
 }
@@ -3676,6 +3724,16 @@ export interface EvidenceSealReference {
 export interface EvidenceSection {
   count: number;
   sha256: string;
+}
+
+export interface EvidenceVoucherFact {
+  kind: EvidenceVoucherFactKind;
+  voucherCopyId: string;
+  voucherId: string;
+  memberId: string;
+  transactionId: null | string;
+  digest: string;
+  confirmedAt: string;
 }
 
 export interface ExportJob {
@@ -4040,6 +4098,16 @@ export interface McpConnection {
   canMakeChanges: boolean;
   signedInAt: string;
   expiresAt: string;
+}
+
+export interface McpPerson {
+  user: {
+    id: string;
+    label: string;
+  };
+  persona: OrganizationPersona;
+  access: McpPersonAccess;
+  connections: number;
 }
 
 export interface McpTeamConnection {
@@ -4812,6 +4880,16 @@ export interface TraceDelivery {
   createdAt: string;
 }
 
+export interface TraceExpiredRequest {
+  requestId: string;
+  credential: {
+    id: string;
+    name: string;
+    keyPrefix: string;
+  };
+  occurredAt: string;
+}
+
 export interface TraceRequest {
   requestId: string;
   method: string;
@@ -4824,6 +4902,13 @@ export interface TraceRequest {
     keyPrefix: string;
   };
   createdAt: string;
+}
+
+export interface TraceSealedIn {
+  periodId: string;
+  periodStart: string;
+  periodEnd: string;
+  status: EvidencePeriodStatus;
 }
 
 export type TraceSubject =
@@ -4862,6 +4947,9 @@ export interface TraceWrite {
   record: LedgerRecord | null;
   request: TraceRequest | null;
   requestAbsent: 'CONSOLE' | 'EXPIRED' | 'NOT_LOGGED' | 'PORTAL' | 'WORKER' | null;
+  expiredRequest: TraceExpiredRequest | null;
+  sealedIn: TraceSealedIn | null;
+  sealedAbsent: 'NOT_CONFIRMED' | 'NOT_IN_LEDGER' | 'NOT_SEALED_YET' | null;
 }
 
 export interface VoucherPlanIssue {

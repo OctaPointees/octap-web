@@ -21,6 +21,61 @@ export interface McpTeamConnection extends Omit<McpConnection, 'organization'> {
   user: { id: string; label: string | null };
 }
 
+/** One person's own MCP access in the organization, on top of its settings (Core's `McpPersonAccess`). */
+export type McpPersonAccess = 'ALLOWED' | 'READ_ONLY' | 'BLOCKED';
+
+/** Someone who could use MCP here, with their own access (Core's `McpPerson`, OCT-437). */
+export interface McpPerson {
+  user: { id: string; label: string };
+  persona: McpConnection['persona'];
+  access: McpPersonAccess;
+  connections: number;
+}
+
+/** The choices an Owner has for one person, in order. */
+export const PERSON_ACCESS_OPTIONS: { value: McpPersonAccess; label: string }[] = [
+  { value: 'ALLOWED', label: 'Allowed' },
+  { value: 'READ_ONLY', label: 'Read only' },
+  { value: 'BLOCKED', label: 'Blocked' },
+];
+
+export const personAccessLabel = (access: McpPersonAccess) =>
+  PERSON_ACCESS_OPTIONS.find((option) => option.value === access)!.label;
+
+/**
+ * What a person can do through MCP: the stricter of the organization's settings and their own
+ * access, the same rule Core applies.
+ */
+export function effectiveAccess(
+  settings: { enabled: boolean; writesEnabled: boolean } | undefined,
+  access: McpPersonAccess,
+): 'Can make changes' | 'Read only' | 'No MCP' {
+  if (!settings?.enabled || access === 'BLOCKED') return 'No MCP';
+  return settings.writesEnabled && access === 'ALLOWED' ? 'Can make changes' : 'Read only';
+}
+
+/** What changing one person's access does, for the confirmation. `null` needs no confirmation. */
+export function personAccessChangeSummary(person: McpPerson, to: McpPersonAccess) {
+  const open =
+    person.connections === 1
+      ? 'Their 1 open connection'
+      : `Their ${person.connections} open connections`;
+  if (to === 'BLOCKED')
+    return `${person.connections ? `${open} ${person.connections === 1 ? 'is' : 'are'} signed out now, and they` : 'They'} can't sign an AI app in to this organization until you allow them again. They keep using the dashboard as before.`;
+  if (to === 'READ_ONLY')
+    return 'Their AI apps can still read, but can no longer make changes, from their next request.';
+  return null;
+}
+
+/** Why MCP doesn't work for the signed-in person, if it doesn't: their own access. */
+export function yourAccessNotice(access: McpPersonAccess | undefined) {
+  if (access === 'BLOCKED')
+    return 'An Owner blocked you from using MCP in this organization. You can still use the dashboard.';
+  if (access === 'READ_ONLY')
+    return 'An Owner made your MCP access read only: your AI apps can’t make changes here.';
+  return null;
+}
+
 /** Whose connection it is, in words. */
 export const personLabel = (connection: Pick<McpTeamConnection, 'user'>) =>
   connection.user.label ?? 'A removed user';
