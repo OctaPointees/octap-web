@@ -69,10 +69,7 @@
   },
   "partnerFiltersPanel": {
     "updatedUpdatedat": "Cập nhật {{updatedAt}}",
-    "partnerOrganization": "Tổ chức đối tác",
     "apply": "Áp dụng",
-    "viewMode": "Chế độ xem:",
-    "reloadData": "Tải lại dữ liệu",
     "searchFilter": "Tìm & lọc",
     "totalOrganizations": "Tổng số tổ chức",
     "active": "Hoạt động",
@@ -83,7 +80,9 @@
     "detailed": "Chi tiết",
     "allStatuses": "Mọi trạng thái",
     "activeOrganizations": "Tổ chức đang hoạt động",
-    "awaitingReview": "Đang chờ duyệt"
+    "awaitingReview": "Đang chờ duyệt",
+    "reload": "Tải lại",
+    "searchOrganizations": "Tìm tổ chức"
   },
   "partnerOverview": {
     "netNet": "Ròng {{net}}",
@@ -220,8 +219,11 @@
     "unknown": "Không rõ",
     "organizationsRange": "{{from}}–{{to}} trên {{total}} tổ chức"
   },
-  "types": {},
   "usePartnerEvidence": {
     "thisTopUpIsNotAmong": "Lần nạp này không nằm trong các lần gần đây."
+  },
+  "partners": {
+    "organizations": "Tổ chức",
+    "everyOrganizationOnOctapFindOne": "Mọi tổ chức trên OctaP: tìm một tổ chức, xem trạng thái và mở ra."
   }
 }

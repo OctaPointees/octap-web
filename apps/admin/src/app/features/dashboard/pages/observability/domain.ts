@@ -228,6 +228,16 @@ export const fmtPeriod = ({ from, to }: Period) =>
     to: fmtFullDay(new Date(Date.parse(to) - 1).toISOString()),
   });
 
+/** The period as a filter chip, such as "Last 7 days" or "1 Nov 2026 to 30 Nov 2026". */
+export function periodLabel(choice: PeriodChoice, presets: readonly PeriodPreset[]) {
+  const preset = presets.find((option) => option.value === choice.preset);
+  return preset
+    ? t('observability.domain.lastValue', {
+        value: preset.label.replace(/^1 /, ''),
+      })
+    : fmtPeriod(choice.period);
+}
+
 /** "12%", or a dash when there is nothing to compare with. */
 export const fmtShare = (value: number | null) => (value === null ? '—' : `${value}%`);
 /** A share as a whole percent, or null when there is nothing to divide by. */

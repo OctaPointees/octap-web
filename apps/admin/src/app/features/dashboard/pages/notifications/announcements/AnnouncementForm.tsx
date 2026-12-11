@@ -91,7 +91,7 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
           </>
         }
       >
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-4">
           <Field
             label={t('notifications.announcementForm.title')}
             error={shown.title}
@@ -119,7 +119,7 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
             />
           </Field>
 
-          <div className="grid gap-5 sm:grid-cols-[1fr_15rem]">
+          <div className="grid gap-4 sm:grid-cols-[1fr_15rem]">
             <Field label={t('notifications.announcementForm.link')} optional error={shown.link}>
               <input
                 className={cn('input w-full', shown.link && 'input-error')}

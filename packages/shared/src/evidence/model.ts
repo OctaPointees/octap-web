@@ -856,8 +856,7 @@ export function voucherOwnershipEvidence(
 
 /* ------------------------------------------------------------------ Program rules */
 
-const percent = (bps: number) =>
-  `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(bps / 100)}%`;
+const percent = (bps: number) => `${numberFormat({ maximumFractionDigits: 2 }).format(bps / 100)}%`;
 const DAY_MS = 86_400_000;
 const days = (ms: number) => {
   const count = Math.round(ms / DAY_MS);

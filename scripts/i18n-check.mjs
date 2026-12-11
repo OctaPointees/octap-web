@@ -124,8 +124,9 @@ for (const target of targets) {
       /'([a-zA-Z][\w-]*(?:\.[\w-]+)+)'|"([a-zA-Z][\w-]*(?:\.[\w-]+)+)"/g,
     ))
       used.add(match[1] ?? match[2]);
-    // A key built at run time, t(`area.file.${kind}`), keeps every key under its prefix.
-    for (const match of source.matchAll(/`([a-zA-Z][\w.-]*\.)\$\{/g)) prefixes.push(match[1]);
+    // A key built at run time keeps every key that starts like it: t(`area.file.${kind}`), and also
+    // t(`area.file.sentence${platform ? 'Platform' : ''}`) for a variant of one sentence.
+    for (const match of source.matchAll(/`([a-zA-Z][\w-]*\.[\w.-]*)\$\{/g)) prefixes.push(match[1]);
   }
   for (const key of en.keys()) {
     const bare = key.replace(PLURAL, '');

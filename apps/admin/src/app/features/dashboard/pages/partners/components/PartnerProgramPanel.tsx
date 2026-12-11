@@ -120,7 +120,7 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
       )}
 
       {program && (
-        <dl className="grid grid-cols-3 gap-4">
+        <dl className="grid grid-cols-3 gap-3">
           <Term
             label={t('partners.partnerProgramPanel.earnRate')}
             value={percentFromBps(program.earnBps)}
@@ -162,7 +162,7 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
               {t('partners.partnerProgramPanel.remainingToIssue')}
             </span>
             <span className="tabular-nums">
-              <span className="text-lg font-bold">{pts(data.remaining)}</span>
+              <span className="text-base font-bold">{pts(data.remaining)}</span>
               <span className="text-sm text-base-content/60">
                 {t('partners.partnerProgramPanel.ofCapacity', {
                   capacity: pts(data.capacity),

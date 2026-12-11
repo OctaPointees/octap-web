@@ -1,7 +1,7 @@
 import { Menu } from '@base-ui/react/menu';
 import { ArrowSquareOut, BookOpen, Question } from 'phosphor-react';
 import { DOCS } from './docs';
-import { item, popup, separator } from './menuStyles';
+import { item, popup, separator } from '@octap/shared/frame';
 import { t } from '@octap/shared/i18n';
 
 const links = (): Array<[label: string, href: string]> => [

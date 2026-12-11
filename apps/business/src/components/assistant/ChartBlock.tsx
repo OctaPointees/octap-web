@@ -10,7 +10,7 @@ import {
   type Icon,
 } from 'phosphor-react';
 import { CountChart, DonutChart, LineChart, SeriesChart } from '@octap/shared/components/charts';
-import { item, popup } from '@/components/layout/menuStyles';
+import { item, popup } from '@octap/shared/frame';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
 import {

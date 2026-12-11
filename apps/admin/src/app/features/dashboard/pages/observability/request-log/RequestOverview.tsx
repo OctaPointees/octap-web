@@ -271,7 +271,6 @@ function Busiest({
           })}
         >
           <TableCard
-            className="h-full overflow-y-scroll"
             data={summary.byOrganization}
             columns={orgColumns}
             emptyMessage={t('observability.requestOverview.noCallsInThisPeriod')}
@@ -291,7 +290,6 @@ function Busiest({
         description={t('observability.requestOverview.the20KeysWithTheMost')}
       >
         <TableCard
-          className="h-full overflow-y-scroll"
           data={summary.byCredential}
           columns={keyColumns}
           emptyMessage={t('observability.requestOverview.noCallsInThisPeriod')}
@@ -323,8 +321,8 @@ export function RequestOverview({
   if (!summary.data || summary.isPlaceholderData)
     return <Loading label={t('observability.requestOverview.loadingTheRequestLog')} />;
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 2xl:grid-cols-3">
+    <div className="flex flex-col gap-3">
+      <div className="grid gap-3 2xl:grid-cols-3">
         <TrafficChart scope={scope} />
         <ErrorGroups scope={scope} onOpen={onOpen} />
       </div>

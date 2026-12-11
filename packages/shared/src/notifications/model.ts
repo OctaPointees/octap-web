@@ -16,7 +16,7 @@ import {
   type OpenItemKind,
 } from '@octap/contracts';
 import { featureLabel, listOf } from '@octap/shared/license';
-import { t } from '../i18n';
+import { dateFormat, numberFormat, t } from '../i18n';
 
 export type { Notification, NotificationSeverity, OpenItem, OpenItemKind };
 
@@ -151,7 +151,7 @@ const vndFormat = new Intl.NumberFormat('vi-VN', {
   maximumFractionDigits: 0,
 });
 const vnd = (value: number) => vndFormat.format(value);
-const points = (value: number) => new Intl.NumberFormat('en-US').format(value);
+const points = (value: number) => numberFormat().format(value);
 const quoted = (value: unknown) => `"${text(value) || t('notifications.model.aVoucher')}"`;
 const withReason = (lead: string, reason: unknown) =>
   text(reason) ? `${lead}: ${text(reason)}` : lead;
@@ -203,15 +203,25 @@ export const requestLabel = (type: unknown) =>
   REQUEST_LABELS[type as GovernanceRequestType] ?? t('notifications.model.change');
 
 /**
+ * Who reads a notification: the organization it is about, or a System Admin looking at every
+ * organization, who is told what happened to them rather than what to do.
+ */
+export type NotificationVoice = 'organization' | 'platform';
+
+/**
  * What a notification says, from its latest event's payload. `null` for a type this build doesn't
  * know (a newer Core): the list skips it rather than show it raw.
  */
-export function titleOf(notification: Pick<Notification, 'type' | 'data'>): string | null {
+export function titleOf(
+  notification: Pick<Notification, 'type' | 'data'>,
+  voice: NotificationVoice = 'organization',
+): string | null {
   const data = notification.data;
+  const platform = voice === 'platform';
   // As text: `platform.announcement` isn't in the published contracts' event types yet (see LOCAL_RULES).
   switch (notification.type as string) {
     case 'voucher.submitted':
-      return t('notifications.model.titleIsWaitingForYourApproval', {
+      return t(`notifications.model.titleIsWaitingForYourApproval${platform ? 'Platform' : ''}`, {
         title: quoted(data.title),
       });
     case 'voucher.returned':
@@ -253,7 +263,7 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
     case 'license.expiry_notice': {
       // Each sentence whole, with or without the plan's name, so a translation reads naturally.
       const plan = text(data.planName);
-      const named = plan ? 'named' : 'yours';
+      const named = plan ? 'named' : platform ? 'theirs' : 'yours';
       if (data.stage === 'GRACE') return t(`notifications.model.planGrace.${named}`, { plan });
       if (data.stage === 'EXPIRED') return t(`notifications.model.planExpired.${named}`, { plan });
       const days = number(data.daysLeft);
@@ -261,11 +271,14 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
       const lost = lostFeatures(data);
       if (lost.length === 0) return ends;
       const next = text(data.nextPlanName);
-      return t(`notifications.model.nextPlanLacks.${next ? 'named' : 'yours'}`, {
-        ends,
-        next,
-        lost: listOf(lost),
-      });
+      return t(
+        `notifications.model.nextPlanLacks.${next ? 'named' : platform ? 'theirs' : 'yours'}`,
+        {
+          ends,
+          next,
+          lost: listOf(lost),
+        },
+      );
     }
     case 'license.payment_needs_attention':
       return data.reason === 'UNDERPAID'
@@ -273,23 +286,26 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
             paymentCode: text(data.paymentCode),
             value: vnd(number(data.expectedVnd) - number(data.receivedVnd)),
           })
-        : t('notifications.model.transferForPaymentcodeNeedsOctapsReview', {
-            paymentCode: text(data.paymentCode),
-          });
+        : t(
+            `notifications.model.transferForPaymentcodeNeedsOctapsReview${platform ? 'Platform' : ''}`,
+            {
+              paymentCode: text(data.paymentCode),
+            },
+          );
     case 'license.activated':
       return text(data.planName)
         ? t('notifications.model.licenseActivated.named', { plan: text(data.planName) })
-        : t('notifications.model.licenseActivated.yours');
+        : t(`notifications.model.licenseActivated.${platform ? 'theirs' : 'yours'}`);
     case 'license.renewed':
       return text(data.planName)
         ? t('notifications.model.licenseRenewed.named', { plan: text(data.planName) })
-        : t('notifications.model.licenseRenewed.yours');
+        : t(`notifications.model.licenseRenewed.${platform ? 'theirs' : 'yours'}`);
     case 'license.upgraded':
       return text(data.planName)
         ? t('notifications.model.licenseUpgraded.named', { plan: text(data.planName) })
-        : t('notifications.model.licenseUpgraded.yours');
+        : t(`notifications.model.licenseUpgraded.${platform ? 'theirs' : 'yours'}`);
     case 'program.provisioned':
-      return t('notifications.model.yourLoyaltyProgramIsLive');
+      return t(`notifications.model.yourLoyaltyProgramIsLive${platform ? 'Platform' : ''}`);
     case 'program.provision.failed':
       return t('notifications.model.programSetUpFailed');
     case 'budget.topped_up':
@@ -327,36 +343,43 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
 
 const day = (value: unknown) =>
   typeof value === 'string' && value
-    ? new Date(value).toLocaleDateString('en-GB', {
+    ? dateFormat({
         day: 'numeric',
         month: 'short',
         year: 'numeric',
-      })
-    : 'soon';
+      }).format(new Date(value))
+    : t('notifications.model.soon');
 const reasonOr = (reason: unknown, fallback: string | null) => text(reason) || fallback;
 
 /**
  * The line under a notification's title: why it happened, or what it means for this organization.
  * `null` when the title says it all.
  */
-export function detailOf(notification: Pick<Notification, 'type' | 'data'>): string | null {
+export function detailOf(
+  notification: Pick<Notification, 'type' | 'data'>,
+  voice: NotificationVoice = 'organization',
+): string | null {
   const data = notification.data;
+  const platform = voice === 'platform';
   switch (notification.type as string) {
     case 'voucher.submitted':
-      return t('notifications.model.reviewItBeforeItGoesLive');
+      return t(`notifications.model.reviewItBeforeItGoesLive${platform ? 'Platform' : ''}`);
     case 'voucher.returned':
       return data.outcome === 'WITHDRAWN'
         ? t('notifications.model.itIsBackToDraft')
-        : reasonOr(data.reason, t('notifications.model.itIsBackToDraftEdit'));
+        : reasonOr(
+            data.reason,
+            t(`notifications.model.itIsBackToDraftEdit${platform ? 'Platform' : ''}`),
+          );
     case 'voucher.publish.failed':
-      return t('notifications.model.itDidntGoLiveFixIt');
+      return t(`notifications.model.itDidntGoLiveFixIt${platform ? 'Platform' : ''}`);
     case 'voucher.activated':
       return t('notifications.model.membersCanReceiveAndRedeemIt');
     case 'voucher.expired':
       return t('notifications.model.membersCanNoLongerRedeemIt');
     case 'credits.earn.failed':
       return data.failureCode === 'BUDGET_EXHAUSTED'
-        ? t('notifications.model.theIssuanceBudgetHasNoPoints')
+        ? t(`notifications.model.theIssuanceBudgetHasNoPoints${platform ? 'Platform' : ''}`)
         : t('notifications.model.valuePointsWerentIssuedToThe', {
             value: points(number(data.estimatedPoints)),
           });
@@ -372,18 +395,24 @@ export function detailOf(notification: Pick<Notification, 'type' | 'data'>): str
       });
     case 'license.expiry_notice':
       if (data.stage === 'GRACE')
-        return t('notifications.model.newTransactionsStopOnGraceendsatUnless', {
-          graceEndsAt: day(data.graceEndsAt),
-        });
-      if (data.stage === 'EXPIRED') return t('notifications.model.newEarnsAndPaidVoucherClaims');
+        return t(
+          `notifications.model.newTransactionsStopOnGraceendsatUnless${platform ? 'Platform' : ''}`,
+          {
+            graceEndsAt: day(data.graceEndsAt),
+          },
+        );
+      if (data.stage === 'EXPIRED')
+        return t(`notifications.model.newEarnsAndPaidVoucherClaims${platform ? 'Platform' : ''}`);
       if (lostFeatures(data).length > 0)
         return text(data.nextPlanName)
-          ? t('notifications.model.nextPlanStarts.named', {
+          ? t(`notifications.model.nextPlanStarts.named${platform ? 'Platform' : ''}`, {
               next: text(data.nextPlanName),
               endsAt: day(data.endsAt),
             })
-          : t('notifications.model.nextPlanStarts.yours', { endsAt: day(data.endsAt) });
-      return t('notifications.model.itEndsOnEndsatRenewTo', {
+          : t(`notifications.model.nextPlanStarts.${platform ? 'theirs' : 'yours'}`, {
+              endsAt: day(data.endsAt),
+            });
+      return t(`notifications.model.itEndsOnEndsatRenewTo${platform ? 'Platform' : ''}`, {
         endsAt: day(data.endsAt),
       });
     case 'license.payment_needs_attention':
@@ -392,7 +421,7 @@ export function detailOf(notification: Pick<Notification, 'type' | 'data'>): str
             value: vnd(number(data.receivedVnd)),
             value2: vnd(number(data.expectedVnd)),
           })
-        : t('notifications.model.octapWillReviewTheTransferAnd');
+        : t(`notifications.model.octapWillReviewTheTransferAnd${platform ? 'Platform' : ''}`);
     case 'license.activated':
     case 'license.renewed':
     case 'license.upgraded':
@@ -414,9 +443,12 @@ export function detailOf(notification: Pick<Notification, 'type' | 'data'>): str
     case 'organization.change_request.decided':
       return data.outcome === 'REJECTED' ? reasonOr(data.reason, null) : null;
     case 'webhook.endpoint.auto_disabled': {
-      const lead = t('notifications.model.itsDeliveriesFailedSinceFailingsinceWith', {
-        failingSince: day(data.failingSince),
-      });
+      const lead = t(
+        `notifications.model.itsDeliveriesFailedSinceFailingsinceWith${platform ? 'Platform' : ''}`,
+        {
+          failingSince: day(data.failingSince),
+        },
+      );
       return text(data.lastError)
         ? t('notifications.model.leadLastErrorLasterror', {
             lead: lead,
@@ -454,6 +486,12 @@ export const NOTIFICATION_ACTIONS: Record<NotificationCategory, string> = {
   },
 };
 
+/** For a System Admin every notification leads to the organization it is about. */
+export const notificationAction = (category: NotificationCategory, voice: NotificationVoice) =>
+  voice === 'platform' && category !== 'announcements'
+    ? t('notifications.model.openOrganization')
+    : NOTIFICATION_ACTIONS[category];
+
 /** How many notifications each category has, for the sidebar. */
 export function categoryCounts(items: Pick<Notification, 'type' | 'data' | 'severity'>[]) {
   const counts: Partial<Record<NotificationCategory, number>> = {};
@@ -479,7 +517,8 @@ export function severityCounts(
 }
 
 /** What an open item is waiting for, in a sentence. */
-export function openItemTitle(item: OpenItem): string {
+export function openItemTitle(item: OpenItem, voice: NotificationVoice = 'organization'): string {
+  const platform = voice === 'platform';
   switch (item.kind) {
     case 'voucherApproval':
       return t('notifications.model.vouchertitleIsWaitingForApproval', {
@@ -490,7 +529,7 @@ export function openItemTitle(item: OpenItem): string {
         voucherTitle: quoted(item.voucherTitle),
       });
     case 'campaignApproval':
-      return t('notifications.model.campaignnameIsWaitingForYouTo', {
+      return t(`notifications.model.campaignnameIsWaitingForYouTo${platform ? 'Platform' : ''}`, {
         campaignName: quoted(item.campaignName),
       });
     case 'licenseRenewal':
@@ -602,17 +641,21 @@ export function groupByDay<T extends { lastAt: string }>(items: T[], now = new D
 /** "just now", "2m", "3h", "4d", then the date. */
 export function shortAgo(iso: string, now = Date.now()) {
   const diff = Math.max(0, now - new Date(iso).getTime());
-  if (diff < 60_000) return 'just now';
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m`;
-  if (diff < DAY_MS) return `${Math.floor(diff / 3_600_000)}h`;
-  if (diff < 7 * DAY_MS) return `${Math.floor(diff / DAY_MS)}d`;
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (diff < 60_000) return t('notifications.model.ago.justNow');
+  if (diff < 3_600_000)
+    return t('notifications.model.ago.minutes', { n: Math.floor(diff / 60_000) });
+  if (diff < DAY_MS) return t('notifications.model.ago.hours', { n: Math.floor(diff / 3_600_000) });
+  if (diff < 7 * DAY_MS) return t('notifications.model.ago.days', { n: Math.floor(diff / DAY_MS) });
+  return dateFormat({ day: 'numeric', month: 'short' }).format(new Date(iso));
 }
 
 /** `shortAgo` as a phrase: "4d ago", but "just now" and dates as they are. */
 export function agoLabel(iso: string, now = Date.now()) {
+  const diff = Math.max(0, now - new Date(iso).getTime());
   const short = shortAgo(iso, now);
-  return /^\d+[mhd]$/.test(short) ? `${short} ago` : short;
+  return diff >= 60_000 && diff < 7 * DAY_MS
+    ? t('notifications.model.ago.phrase', { short })
+    : short;
 }
 
 /* ------------------------------------------------------------------ Live */

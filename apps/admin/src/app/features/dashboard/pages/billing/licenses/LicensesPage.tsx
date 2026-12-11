@@ -241,6 +241,7 @@ export function LicensesPage() {
             ))}
           </ControlGroup>
           <Select<LicenseTier | ''>
+            className="w-48"
             label={t('billing.licensesPage.tier')}
             value={params.tier ?? ''}
             options={[
@@ -250,6 +251,7 @@ export function LicensesPage() {
             onChange={(tier) => set({ tier: tier || undefined })}
           />
           <Select<'daysLeft' | 'usage'>
+            className="w-48"
             label={t('billing.licensesPage.sort')}
             value={params.sort ?? 'daysLeft'}
             options={[

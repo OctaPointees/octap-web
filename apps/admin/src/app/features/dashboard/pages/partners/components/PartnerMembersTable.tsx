@@ -5,7 +5,7 @@ import { format } from 'date-fns';
 import { ArrowClockwise, UsersThree, Warning } from 'phosphor-react';
 
 import { Button } from '@octap/shared/components';
-import { Table } from '@octap/shared/components';
+import { TableCard } from '@/components/shared/TableCard';
 import { useAuth } from '@octap/shared/authentication';
 import type { OctapClient } from '@octap/internal-sdk';
 import { maskPhone } from '@octap/shared/utils';
@@ -64,10 +64,10 @@ export function PartnerMembersTable() {
   );
 
   return (
-    <section className="rounded-box border border-base-300 bg-base-100 p-5">
+    <section className="rounded-box border border-base-300 bg-base-100 p-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <UsersThree size={22} />
-        <h2 className="text-lg font-semibold">{t('partners.partnerMembersTable.members')}</h2>
+        <h2 className="text-base font-semibold">{t('partners.partnerMembersTable.members')}</h2>
         <div className="ml-auto flex flex-1 flex-wrap items-center justify-end gap-2">
           <input
             className="input input-bordered input-sm w-full max-w-xs"
@@ -115,7 +115,7 @@ export function PartnerMembersTable() {
           </Button>
         </div>
       ) : (
-        <Table<OrganizationMember>
+        <TableCard<OrganizationMember>
           data={members}
           emptyMessage={t('partners.partnerMembersTable.noMembersFoundForThisOrganization')}
           columns={[

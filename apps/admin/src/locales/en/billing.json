@@ -172,11 +172,7 @@
     "requiredAtLeastMinReasonCharacters": "Required, at least {{MIN_REASON}} characters. Kept in the audit log with your name.",
     "cancel": "Cancel",
     "reason": "Reason",
-    "billing": "Billing",
     "whatHappenedAndHowYouChecked": "What happened, and how you checked it",
-    "licenses": "Licenses",
-    "transfers": "Transfers",
-    "plans": "Plans",
     "usedUnlimited": "{{used}}, unlimited",
     "usedOf": "{{used}} of {{allowed}}",
     "usedUnlimitedShort": "{{used}} · Unlimited"

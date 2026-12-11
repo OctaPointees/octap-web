@@ -1,15 +1,13 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { Menu } from '@base-ui/react/menu';
-import { useCurrentOrganization } from '@/app/organization/hooks/useOrganization';
-import { dashboardPath } from '@/app/organization/utils';
 import { ArrowElbowDownLeft, List, MagnifyingGlass, Sparkle } from 'phosphor-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { cn } from '../../utils/cn';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { cn } from '../utils';
 import type { NavOption } from './SidePanel';
-import { OrganizationMenu, PageMenu } from './ToolbarMenus';
-import { useTheme } from '@octap/shared/components';
-import { t as translate } from '@octap/shared/i18n';
+import { useTheme } from '../components';
+import { useHeading } from './PageHeading';
+import { t as translate } from '../i18n';
 
 export type SearchResult = {
   id: string;
@@ -27,9 +25,10 @@ type Props = {
   /** Hook-like: asks the assistant what was typed, in a new chat. Left out where there is none. */
   useAsk?: () => ((question: string) => void) | undefined;
   actions?: ReactNode;
-  subtitle: string;
-  /** A last breadcrumb segment, after the page, such as the chat that is open. */
-  crumb?: ReactNode;
+  /** Where the logo goes. */
+  home: string;
+  /** What the portal is, beside the logo: an organization switcher, or the portal's name. */
+  breadcrumb?: ReactNode;
 };
 
 function useDebounced<T>(value: T, ms = 250) {
@@ -43,11 +42,50 @@ function useDebounced<T>(value: T, ms = 250) {
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
+/** The open page's title, with its description under it, as the breadcrumb's last segment. */
+function ToolbarHeading({ nav }: { nav: NavOption[] }) {
+  const heading = useHeading();
+  const { pathname } = useLocation();
+  if (!heading) return null;
+  const PageIcon = heading.icon ?? currentOption(nav, pathname)?.icon;
+  return (
+    <>
+      <Slash className="mx-1.5 max-md:hidden" />
+      {PageIcon && (
+        <span className="grid size-8 shrink-0 place-items-center rounded-field bg-primary/10 text-primary max-md:hidden">
+          <PageIcon size={18} weight="duotone" aria-hidden />
+        </span>
+      )}
+      <div className="ml-1 flex min-w-0 flex-col justify-center leading-tight">
+        <span className="truncate text-sm font-semibold">{heading.title}</span>
+        {heading.description && (
+          <span className="truncate text-xs text-base-content/60 max-md:hidden">
+            {heading.description}
+          </span>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** The page the address is on: the longest matching path, as the sidebar highlights it. */
+function currentOption(nav: NavOption[], pathname: string) {
+  let best: NavOption | undefined;
+  for (const opt of nav) {
+    if (opt.external) continue;
+    const matches = opt.active
+      ? opt.active(opt.path)
+      : pathname === opt.path || (!opt.end && pathname.startsWith(`${opt.path}/`));
+    if (matches && (!best || opt.path.length > best.path.length)) best = opt;
+  }
+  return best;
+}
+
 /** For a toolbar without an assistant. */
 const noAsk = (): ((question: string) => void) | undefined => undefined;
 
 /** A breadcrumb divider, as in Supabase's bar. Decorative only. */
-const Slash = ({ className }: { className?: string }) => (
+export const Slash = ({ className }: { className?: string }) => (
   <span
     aria-hidden
     className={cn('select-none text-lg font-light text-base-content/20', className)}
@@ -58,19 +96,16 @@ const Slash = ({ className }: { className?: string }) => (
 
 export default function MainToolbar({
   nav,
-  placeholder = translate('components.mainToolbar.search2'),
+  placeholder = translate('frame.mainToolbar.search2'),
   useResults,
   useAsk = noAsk,
   actions,
-  subtitle,
-  crumb,
+  home,
+  breadcrumb,
 }: Props) {
-  const organization = useCurrentOrganization();
   const navigate = useNavigate();
   const [searching, setSearching] = useState(false);
   const theme = useTheme();
-
-  const home = organization ? dashboardPath(organization.membership) : '/organizations';
 
   // Ctrl K or ⌘ K opens the search from anywhere, and closes it again.
   useEffect(() => {
@@ -85,11 +120,11 @@ export default function MainToolbar({
   }, []);
 
   return (
-    <div className="shadow-xs flex h-(--size-main-toolbar) items-center gap-2 border-b border-base-300 bg-base-100/70 backdrop-blur-lg backdrop-saturate-150 pr-4 pl-1 bg-pattern-left-corner-grid [--pattern-size:20px]">
+    <div className="flex h-(--size-main-toolbar) items-center gap-2 bg-base-200/85 backdrop-blur-lg backdrop-saturate-150 pr-4 pl-1 bg-pattern-left-corner-grid [--pattern-size:20px]">
       <Menu.Root>
         <Menu.Trigger
           className="btn btn-ghost btn-square btn-sm -ml-1 md:hidden"
-          aria-label={translate('components.mainToolbar.openNavigation')}
+          aria-label={translate('frame.mainToolbar.openNavigation')}
         >
           <List size={20} />
         </Menu.Trigger>
@@ -111,29 +146,28 @@ export default function MainToolbar({
       </Menu.Root>
 
       <nav
-        aria-label={translate('components.mainToolbar.breadcrumb')}
+        aria-label={translate('frame.mainToolbar.breadcrumb')}
         className="flex min-w-0 flex-1 items-center gap-1"
       >
         <Link
           to={home}
-          aria-label={translate('components.mainToolbar.octapConsoleHome')}
+          aria-label={translate('frame.mainToolbar.octapConsoleHome')}
           className="flex shrink-0 items-center justify-center rounded-field w-(--size-sidebar-retract)"
         >
           <img
             src={theme.dark ? '/icons/logo_dark.png' : '/icons/logo_light.png'}
             className="h-8"
-            alt={translate('components.mainToolbar.octapIcon')}
+            alt={translate('frame.mainToolbar.octapIcon')}
           />
         </Link>
-        <Slash />
-        <OrganizationMenu label={subtitle} />
-        <PageBreadcrumb nav={nav} crumb={crumb} />
+        {breadcrumb}
+        <ToolbarHeading nav={nav} />
       </nav>
 
       {/* Phones get pages from the menu button instead: the bar has no room for search. */}
       <button
         type="button"
-        aria-label={translate('components.mainToolbar.openSearch')}
+        aria-label={translate('frame.mainToolbar.openSearch')}
         aria-haspopup="dialog"
         onClick={() => setSearching(true)}
         className="input input-sm h-9 w-56 cursor-pointer gap-2 rounded-field text-base-content/60 hover:border-base-content/30 max-sm:hidden lg:w-72"
@@ -141,7 +175,7 @@ export default function MainToolbar({
         <MagnifyingGlass size={16} className="shrink-0" aria-hidden />
         <span className="flex-1 truncate text-left">{placeholder}</span>
         <kbd className="kbd kbd-xs shrink-0 opacity-70">
-          {isMac ? '⌘ K' : translate('components.mainToolbar.ctrlK')}
+          {isMac ? '⌘ K' : translate('frame.mainToolbar.ctrlK')}
         </kbd>
       </button>
       <SearchPalette
@@ -155,28 +189,6 @@ export default function MainToolbar({
 
       <div className="flex shrink-0 items-center gap-2">{actions}</div>
     </div>
-  );
-}
-
-/**
- * The page segment, and the page's own segment if it has one, shown only inside an
- * organization. Below `md` they hide (the menu button lists pages).
- */
-function PageBreadcrumb({ nav, crumb }: { nav: NavOption[]; crumb?: ReactNode }) {
-  if (!useCurrentOrganization()) return null;
-  return (
-    <>
-      <Slash className="max-md:hidden" />
-      <span className="flex min-w-0 shrink max-md:hidden">
-        <PageMenu pages={nav} />
-      </span>
-      {crumb && (
-        <>
-          <Slash className="max-md:hidden" />
-          <span className="flex min-w-0 shrink max-md:hidden">{crumb}</span>
-        </>
-      )}
-    </>
   );
 }
 
@@ -214,7 +226,7 @@ function SearchPalette({
     .map((n) => ({
       id: n.path,
       title: n.label,
-      subtitle: translate('components.mainToolbar.goToPage'),
+      subtitle: translate('frame.mainToolbar.goToPage'),
       type: 'page',
       to: n.path,
     }));
@@ -252,9 +264,7 @@ function SearchPalette({
           initialFocus={input}
           className="fixed top-[15vh] left-1/2 z-50 flex max-h-[70vh] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-2xl outline-none transition-[scale,opacity] duration-(--motion-base) ease-enter data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
         >
-          <Dialog.Title className="sr-only">
-            {translate('components.mainToolbar.search')}
-          </Dialog.Title>
+          <Dialog.Title className="sr-only">{translate('frame.mainToolbar.search')}</Dialog.Title>
           <label className="flex items-center gap-3 border-b border-base-300 px-4">
             <MagnifyingGlass size={20} className="shrink-0 opacity-60" aria-hidden />
             <input
@@ -277,7 +287,7 @@ function SearchPalette({
                 if (event.key === 'Enter') choose(active);
               }}
               role="combobox"
-              aria-label={translate('components.mainToolbar.search')}
+              aria-label={translate('frame.mainToolbar.search')}
               aria-expanded
               aria-controls="global-search-results"
               aria-activedescendant={active < count ? `search-result-${active}` : undefined}
@@ -285,24 +295,22 @@ function SearchPalette({
             />
             {isFetching && <span className="loading loading-spinner loading-xs opacity-50" />}
             <kbd className="kbd kbd-xs shrink-0 opacity-60">
-              {translate('components.mainToolbar.esc')}
+              {translate('frame.mainToolbar.esc')}
             </kbd>
           </label>
           <ul
             id="global-search-results"
             role="listbox"
             aria-label={
-              query
-                ? translate('components.mainToolbar.results')
-                : translate('components.mainToolbar.pages')
+              query ? translate('frame.mainToolbar.results') : translate('frame.mainToolbar.pages')
             }
             className="min-h-0 flex-1 overflow-y-auto p-2"
           >
             {count === 0 && (
               <li className="px-3 py-8 text-center text-sm opacity-60">
                 {isFetching || q !== debounced
-                  ? translate('components.mainToolbar.searching')
-                  : translate('components.mainToolbar.noMatches')}
+                  ? translate('frame.mainToolbar.searching')
+                  : translate('frame.mainToolbar.noMatches')}
               </li>
             )}
             {results.map((r, i) => (
@@ -356,12 +364,12 @@ function SearchPalette({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">
-                      {translate('components.mainToolbar.askAssistantValue', {
+                      {translate('frame.mainToolbar.askAssistantValue', {
                         value: q.trim(),
                       })}
                     </span>
                     <span className="block truncate text-xs opacity-60">
-                      {translate('components.mainToolbar.inANewChat')}
+                      {translate('frame.mainToolbar.inANewChat')}
                     </span>
                   </span>
                   {active === asking && (

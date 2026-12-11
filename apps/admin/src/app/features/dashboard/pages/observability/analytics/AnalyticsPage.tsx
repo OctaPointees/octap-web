@@ -289,7 +289,6 @@ function OrganizationTable({
         <Loading label={t('observability.analyticsPage.loadingOrganizationsFigures')} />
       ) : (
         <TableCard
-          className="h-full overflow-y-scroll"
           data={rows}
           columns={columns}
           emptyMessage={

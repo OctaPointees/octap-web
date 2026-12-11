@@ -1,4 +1,5 @@
 /** Chart colors, taken from the app's theme so charts follow it. */
+import { numberFormat } from '@octap/shared/i18n';
 export const chartTheme = {
   mark: 'var(--color-primary)',
   /** Opacity of marks that aren't the latest or the one being hovered. */
@@ -9,17 +10,18 @@ export const chartTheme = {
   cursorOpacity: 0.05,
 };
 
-const fullNumber = new Intl.NumberFormat('en-US');
-const compactNumber = new Intl.NumberFormat('en-US', {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-});
+const fullNumber = () => numberFormat();
+const compactNumber = () =>
+  numberFormat({
+    notation: 'compact',
+    maximumFractionDigits: 1,
+  });
 
-export const formatCount = (value: number) => fullNumber.format(value);
+export const formatCount = (value: number) => fullNumber().format(value);
 
 /** Axis labels stay in full below 10,000 and shorten above it. */
 export const formatAxisCount = (value: number) =>
-  value >= 10_000 ? compactNumber.format(value) : fullNumber.format(value);
+  value >= 10_000 ? compactNumber().format(value) : fullNumber().format(value);
 
 /** A round top for a count axis, with a whole number halfway up. */
 export function countAxisTop(value: number) {

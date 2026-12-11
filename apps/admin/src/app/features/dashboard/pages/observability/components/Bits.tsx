@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router';
-import { ChartLineUp, Eye, LockKey, WarningCircle, type Icon } from 'phosphor-react';
+import { PageHeading } from '@octap/shared/frame';
+import { Eye, LockKey, WarningCircle, type Icon } from 'phosphor-react';
 import { Button, DateField } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 import {
@@ -15,64 +15,47 @@ import {
 } from '../domain';
 import { useOrganizations } from '../hooks';
 import { Select, type SelectOption } from '@/components/shared/Select';
-import { TabSwitch } from '@/components/shared/TabSwitch';
+import { StickyBar } from '@/components/shared/StickyBar';
 import { t } from '@octap/shared/i18n';
 
 const CUSTOM = 'custom';
 
-const TABS = [
-  {
-    to: '/observability/analytics',
-    get label() {
-      return t('observability.bits.analytics');
-    },
-  },
-  {
-    to: '/observability/audit-log',
-    get label() {
-      return t('observability.bits.auditLog');
-    },
-  },
-  {
-    to: '/observability/requests',
-    get label() {
-      return t('observability.bits.requestLog');
-    },
-  },
-];
-
 /**
- * The Partners layout: a column on the left with the tabs, the page's controls and, at its foot,
- * the page's figures; the content on the right, scrolling on its own. Stacked at phone width.
+ * The Observability layout: the page's filters in a row across the top, kept in view under the
+ * toolbar while the window scrolls; the page's figures in a row under them; then the content.
  */
 export function ObservabilityLayout({
   controls,
+  filterBar,
   figures,
   children,
 }: {
-  controls: ReactNode;
+  /** Filters laid out side by side in the sticky row. */
+  controls?: ReactNode;
+  /** A `FilterDrawer` in the sticky row, in place of plain controls. */
+  filterBar?: ReactNode;
   figures?: ReactNode;
   children: ReactNode;
 }) {
-  const { search } = useLocation();
   return (
-    <div className="flex flex-col gap-4 lg:h-full lg:flex-row">
-      <aside className="flex w-full shrink-0 flex-col gap-3 p-1 lg:w-80 lg:overflow-y-auto">
-        {/* The chosen organization (`?organization=`) carries from tab to tab. */}
-        <TabSwitch
-          title={t('observability.bits.observability')}
-          icon={ChartLineUp}
-          tabs={TABS}
-          search={search}
-        />
-        <div className="flex flex-col gap-3">{controls}</div>
-        {figures && (
-          <div className="mt-auto flex flex-col divide-y divide-base-300 border-t border-base-300">
-            {figures}
-          </div>
-        )}
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col gap-4 p-1 lg:overflow-y-auto">{children}</div>
+    <div className="flex flex-col gap-3">
+      {(filterBar || controls) && (
+        <StickyBar className="flex flex-col gap-2">
+          {filterBar}
+          {controls && (
+            <div className="flex flex-wrap items-start gap-x-4 gap-y-2 *:w-60 *:max-w-full">
+              {controls}
+            </div>
+          )}
+        </StickyBar>
+      )}
+      {figures && (
+        // As many figure groups to a row as fit at 16rem each, however many the page has.
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-x-8 rounded-box border border-base-300 px-4">
+          {figures}
+        </div>
+      )}
+      <div className="flex min-w-0 flex-col gap-3">{children}</div>
     </div>
   );
 }
@@ -88,13 +71,10 @@ export function PageTitle({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3">
-      <div className="min-w-0">
-        <h1 className="text-xl font-bold">{title}</h1>
-        <p className="text-sm text-base-content/60">{description}</p>
-      </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
-    </header>
+    <>
+      <PageHeading title={title} description={description} />
+      {actions && <div className="flex flex-wrap justify-end gap-2">{actions}</div>}
+    </>
   );
 }
 
@@ -384,7 +364,7 @@ export function FigureGroup({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 py-4">
+    <section className="flex flex-col gap-2 py-3">
       <GroupTitle icon={icon} title={title} />
       <dl className="grid grid-cols-2 gap-x-4 gap-y-4">{children}</dl>
     </section>
@@ -406,13 +386,13 @@ export function FigureHeadline({
   note: string;
 }) {
   return (
-    <section className="flex flex-col gap-2 py-4">
+    <section className="flex flex-col gap-1.5 py-3">
       <div className="flex items-center justify-between gap-3">
         <GroupTitle icon={icon} title={title} />
         <span className="text-sm text-base-content/70">{label}</span>
       </div>
       <div className="flex items-end justify-between gap-3">
-        <span className="text-3xl leading-none font-bold tabular-nums">{value}</span>
+        <span className="text-2xl leading-none font-bold tabular-nums">{value}</span>
         <span className="text-right text-sm text-base-content/60">{note}</span>
       </div>
     </section>
@@ -433,7 +413,7 @@ export function Panel({
 }) {
   return (
     <section
-      className={cn('min-w-0 rounded-box border border-base-300 bg-base-100 p-4', className)}
+      className={cn('min-w-0 rounded-box border border-base-300 bg-base-100 p-3', className)}
     >
       <h2 className="font-semibold">{title}</h2>
       {description && <p className="mb-3 text-xs opacity-60">{description}</p>}

@@ -1,0 +1,35 @@
+{
+  "accountMenu": {
+    "darkMode": "Dark mode",
+    "refreshAccess": "Refresh access",
+    "signOut": "Sign out",
+    "accountMenu": "Account menu",
+    "refreshingRoles": "Refreshing roles. . .",
+    "accessRefreshed": "Access refreshed",
+    "thatDidNotWork": "That did not work"
+  },
+  "mainToolbar": {
+    "askAssistantValue": "Ask Assistant: “{{value}}”",
+    "search": "Search",
+    "esc": "Esc",
+    "inANewChat": "In a new chat",
+    "openNavigation": "Open navigation",
+    "breadcrumb": "Breadcrumb",
+    "octapConsoleHome": "OctaP Console home",
+    "octapIcon": "OctaP Icon",
+    "openSearch": "Open search",
+    "ctrlK": "Ctrl K",
+    "results": "Results",
+    "pages": "Pages",
+    "searching": "Searching…",
+    "noMatches": "No matches",
+    "search2": "Search…",
+    "goToPage": "Go to page"
+  },
+  "sidePanel": {
+    "collapseSidebar": "Collapse sidebar",
+    "pages": "Pages",
+    "otherApps": "Other apps",
+    "expandSidebar": "Expand sidebar"
+  }
+}

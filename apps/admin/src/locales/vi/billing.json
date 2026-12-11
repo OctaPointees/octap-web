@@ -172,11 +172,7 @@
     "requiredAtLeastMinReasonCharacters": "Bắt buộc, ít nhất {{MIN_REASON}} ký tự. Được lưu trong nhật ký kiểm toán kèm tên bạn.",
     "cancel": "Hủy",
     "reason": "Lý do",
-    "billing": "Thanh toán",
     "whatHappenedAndHowYouChecked": "Chuyện gì đã xảy ra, và bạn đã kiểm tra thế nào",
-    "licenses": "License",
-    "transfers": "Chuyển khoản",
-    "plans": "Gói",
     "usedUnlimited": "{{used}}, không giới hạn",
     "usedOf": "{{used}} trên {{allowed}}",
     "usedUnlimitedShort": "{{used}} · Không giới hạn"

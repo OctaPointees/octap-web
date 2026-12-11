@@ -154,7 +154,7 @@ export function PartnerDataTable() {
   return (
     <div className="flex-1 w-auto min-w-0">
       <TableCard
-        className="h-full overflow-y-scroll [&_tbody_td]:align-top"
+        className="[&_tbody_td]:align-top"
         data={pageItems}
         columns={columns.filter((column) => !hiddenColumns.has(column.name))}
         emptyMessage={t('partners.partnerDataTable.noOrganizationsFound')}

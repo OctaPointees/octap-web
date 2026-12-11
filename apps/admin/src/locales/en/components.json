@@ -29,25 +29,13 @@
     "redis": "Redis",
     "verification": "Verification"
   },
-  "sidebarPanel": {
-    "autheticatedAdmin": "Autheticated · Admin",
-    "johnSmith": "John Smith",
-    "smithJonOctapCloud": "smith.jon@octap.cloud",
-    "logOut": "Log-out"
-  },
-  "topBarNavigation": {
-    "fontSizeMinMax": "Font Size ({{MIN}} - {{MAX}})",
-    "darkMode": "Dark mode",
-    "logOut": "Log out",
-    "search": "Search . . ."
-  },
   "notFoundTemplate": {
     "sorryButWeCouldntFindWhat": "Sorry, but we couldn't find what you need!",
     "pleaseTryAgainLater": "Please try again later",
     "returnToDashboard": "Return to Dashboard"
   },
   "columnMenu": {
-    "displayColumns": "Display Columns"
+    "columns": "Columns"
   },
   "select": {
     "choose": "Choose…"
@@ -57,5 +45,14 @@
   },
   "statFilter": {
     "showing": "Showing"
+  },
+  "filterDrawer": {
+    "filter": "Filter",
+    "none": "None",
+    "clear": "Clear",
+    "hideFilters": "Hide filters",
+    "showFilters": "Show filters",
+    "removeFilterLabel": "Remove filter: {{label}}",
+    "hiddenMoreFilters": "{{hidden}} more filters"
   }
 }

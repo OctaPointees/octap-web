@@ -50,7 +50,6 @@
     "onlyASystemAdminCanRead": "Only a System Admin can read it. If your role changed, sign out and in again, or ask another System Admin.",
     "previous": "Previous",
     "next": "Next",
-    "observability": "Observability",
     "organization": "Organization",
     "period": "Period",
     "from": "From",
@@ -58,9 +57,6 @@
     "loadingOrganizations": "Loading organizations…",
     "chooseAnOrganization": "Choose an organization",
     "none": "None",
-    "analytics": "Analytics",
-    "auditLog": "Audit log",
-    "requestLog": "Request log",
     "wholePlatform": "Whole platform",
     "lastValue": "Last {{value}}",
     "couldntFindWhatItMayHave": "Couldn't find {{what}}. It may have been removed.",
@@ -94,7 +90,6 @@
   "requestLogPage": {
     "route": "Route",
     "filter": "Filter",
-    "clearFilters": "Clear filters",
     "reading": "Reading",
     "sRequestLogIsRecordedIn": "'s request log is recorded in its audit log as",
     "platformRequestLogRead": "platform.request_log.read",
@@ -105,9 +100,11 @@
     "apiCallsFromEveryIntegrationTo": "API calls from every integration, to spot one in trouble. Kept 30 days.",
     "requestLog": "Request log",
     "thisOrganization": "this organization",
-    "requestLogName": "Request log · {{name}}",
-    "any": "Any",
-    "everyArea": "Every area"
+    "everyArea": "Every area",
+    "scope": "Scope",
+    "anyMethod": "Any method",
+    "requestLogName2": "Request log: {{name}}",
+    "oneOrganization": "One organization"
   },
   "requestDetailPanel": {
     "openingACallIsRecordedIn": "Opening a call is recorded in {{organizationName}}'s audit log.",
@@ -201,7 +198,8 @@
     "year1": "1 year",
     "hours24": "24 hours",
     "periodRange": "{{from}} to {{to}}",
-    "hour1": "1 hour"
+    "hour1": "1 hour",
+    "lastValue": "Last {{value}}"
   },
   "errorState": {
     "organizationsFigures": "the organizations' figures",

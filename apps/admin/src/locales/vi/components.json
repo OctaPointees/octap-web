@@ -29,25 +29,13 @@
     "redis": "Redis",
     "verification": "Xác minh"
   },
-  "sidebarPanel": {
-    "autheticatedAdmin": "Đã xác thực · Quản trị",
-    "johnSmith": "John Smith",
-    "smithJonOctapCloud": "smith.jon@octap.cloud",
-    "logOut": "Đăng xuất"
-  },
-  "topBarNavigation": {
-    "fontSizeMinMax": "Cỡ chữ ({{MIN}} - {{MAX}})",
-    "darkMode": "Chế độ tối",
-    "logOut": "Đăng xuất",
-    "search": "Tìm kiếm…"
-  },
   "notFoundTemplate": {
     "sorryButWeCouldntFindWhat": "Xin lỗi, chúng tôi không tìm thấy trang bạn cần!",
     "pleaseTryAgainLater": "Vui lòng thử lại sau",
     "returnToDashboard": "Về trang tổng quan"
   },
   "columnMenu": {
-    "displayColumns": "Hiển thị cột"
+    "columns": "Cột"
   },
   "select": {
     "choose": "Chọn…"
@@ -57,5 +45,14 @@
   },
   "statFilter": {
     "showing": "Đang hiển thị"
+  },
+  "filterDrawer": {
+    "filter": "Lọc",
+    "none": "Không có",
+    "clear": "Xóa",
+    "hideFilters": "Ẩn bộ lọc",
+    "showFilters": "Hiện bộ lọc",
+    "removeFilterLabel": "Bỏ lọc: {{label}}",
+    "hiddenMoreFilters": "{{hidden}} bộ lọc khác"
   }
 }

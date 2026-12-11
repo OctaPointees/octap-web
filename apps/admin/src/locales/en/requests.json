@@ -8,8 +8,6 @@
     "retry": "Retry",
     "copyError": "Copy Error",
     "organizationNotAssigned": "Organization not assigned",
-    "changeRequests": "Change Requests",
-    "viewMode": "View mode:",
     "reload": "Reload",
     "searchRequests": "Search requests",
     "searchChangeRequests": "Search change requests",
@@ -34,9 +32,10 @@
     "noDetailsProvided": "No details provided",
     "submitted": "Submitted",
     "statusReason": "Status & Reason",
-    "actions": "Actions",
     "rejectedWithReason": "Rejected, with the reason",
-    "autoApplied": "Top-ups within the cap, rate changes the Owner confirmed"
+    "autoApplied": "Top-ups within the cap, rate changes the Owner confirmed",
+    "openRequestFrom": "Open request {{type}} from {{org}}",
+    "anOrganization": "an organization"
   },
   "changeRequestActions": {
     "requestDetails": "Request details",
@@ -208,7 +207,6 @@
     "request": "Request",
     "requester": "Requester",
     "submitted": "Submitted",
-    "actions": "Actions",
     "awaitingReviewOldestFirst": "Awaiting review, oldest first",
     "approvedByASystemAdmin": "Approved by a System Admin",
     "everyOrganizationLessThoseAppliedWithout": "Every organization, less those applied without review"

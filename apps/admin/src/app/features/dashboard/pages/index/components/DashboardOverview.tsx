@@ -1,339 +1,692 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { PageHeading } from '@octap/shared/frame';
 import { Link, useNavigate } from 'react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { format, formatDistanceToNow } from 'date-fns';
-import { ArrowClockwise, Buildings, Clock, ListChecks, Warning } from 'phosphor-react';
-
+import { vi } from 'date-fns/locale';
+import {
+  ArrowClockwise,
+  ArrowRight,
+  Bank,
+  CheckCircle,
+  ClipboardText,
+  Heartbeat,
+  IdentificationCard,
+  ListChecks,
+  Megaphone,
+  Ticket,
+  WarningOctagon,
+  PaperPlaneTilt,
+  type Icon,
+} from 'phosphor-react';
+import type { OpenItemCountsByKind } from '@octap/internal-sdk';
 import { Button } from '@octap/shared/components';
-import { Table } from '@octap/shared/components';
-import { useAuth } from '@octap/shared/authentication';
+import { TableCard } from '@/components/shared/TableCard';
+import { FlowChart, SeriesChart } from '@octap/shared/components/charts';
+import { NO_REQUEST_FILTERS } from '@octap/shared/request-log';
+import { cn } from '@octap/shared/utils';
 
-import type { OrganizationList } from '../../partners/types';
 import type { ChangeRequest } from '../../requests/types';
 import { useChangeRequests } from '../../requests/hooks';
 import { requestTypeLabel } from '../../requests/labels';
 import { requestsPath } from '../../requests/queue';
-import { fmt, t } from '@octap/shared/i18n';
+import { usePlatformNotificationSummary } from '../../notifications/hooks';
+import { Panel } from '../../observability/components/Bits';
+import {
+  ANALYTICS_PERIODS,
+  ERROR_RATE_WATCH,
+  fmtBucket,
+  fmtDay,
+  fmtFullDay,
+  fmtLatency,
+  fmtNumber,
+  fmtRate,
+  lastPeriod,
+  REQUEST_LOG_PERIODS,
+} from '../../observability/domain';
+import {
+  usePlatformSummary,
+  useRequestLogSummary,
+  useRequestLogTimeseries,
+  type RequestLogScope,
+} from '../../observability/hooks';
+import { useLicenseCount, usePlatformHealth } from '../hooks';
+import { currentLanguage, t } from '@octap/shared/i18n';
 
-type OrganizationListSuccess = Extract<OrganizationList, { error: null }>;
-type Organization = NonNullable<NonNullable<OrganizationList['data']>['items']>[number];
+type Tone = 'error' | 'warning' | 'info';
+
+interface Attention {
+  key: string;
+  icon: Icon;
+  label: string;
+  count: number;
+  to: string;
+  tone: Tone;
+}
+
+const TONE_TEXT: Record<Tone, string> = {
+  error: 'text-error',
+  warning: 'text-warning',
+  info: 'text-info',
+};
+const TONE_TILE: Record<Tone, string> = {
+  error: 'bg-error/10 text-error',
+  warning: 'bg-warning/10 text-warning',
+  info: 'bg-info/10 text-info',
+};
+
+/** Core's open-item kinds, worded for a System Admin, with where each is dealt with. */
+const OPEN_ITEMS: Array<{
+  kind: keyof OpenItemCountsByKind;
+  icon: Icon;
+  label: string;
+  to: string;
+  tone: Tone;
+}> = [
+  {
+    kind: 'organizationApplication',
+    icon: ClipboardText,
+    get label() {
+      return t('overview.dashboardOverview.organizationApplicationsToReview');
+    },
+
+    to: requestsPath(),
+    tone: 'warning',
+  },
+  {
+    kind: 'changeRequest',
+    icon: ListChecks,
+    get label() {
+      return t('overview.dashboardOverview.changeRequestsToReview');
+    },
+
+    to: requestsPath(),
+    tone: 'warning',
+  },
+  {
+    kind: 'paymentTransfer',
+    icon: Bank,
+    get label() {
+      return t('overview.dashboardOverview.bankTransfersToMatch');
+    },
+
+    to: '/billing/transfers',
+    tone: 'warning',
+  },
+  {
+    kind: 'paymentUnderpaid',
+    icon: Bank,
+    get label() {
+      return t('overview.dashboardOverview.licenceOrdersUnderpaid');
+    },
+
+    to: '/billing/transfers',
+    tone: 'warning',
+  },
+  {
+    kind: 'licenseRenewal',
+    icon: IdentificationCard,
+    get label() {
+      return t('overview.dashboardOverview.licenceRenewalsDue');
+    },
+
+    to: '/billing/licenses',
+    tone: 'info',
+  },
+  {
+    kind: 'voucherPublishFailed',
+    icon: Ticket,
+    get label() {
+      return t('overview.dashboardOverview.vouchersThatFailedToPublish');
+    },
+
+    to: '/notifications',
+    tone: 'error',
+  },
+  {
+    kind: 'voucherApproval',
+    icon: Ticket,
+    get label() {
+      return t('overview.dashboardOverview.vouchersWaitingForApproval');
+    },
+
+    to: '/notifications',
+    tone: 'info',
+  },
+  {
+    kind: 'campaignApproval',
+    icon: Megaphone,
+    get label() {
+      return t('overview.dashboardOverview.campaignsWaitingForApproval');
+    },
+
+    to: '/notifications',
+    tone: 'info',
+  },
+];
+
+/** Background work owed for longer than this counts as running behind. */
+const WORKER_BEHIND_SECONDS = 300;
+
+const DAY_MS = 86_400_000;
 
 export function DashboardOverview() {
-  const { api: client } = useAuth();
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const [lastLoadedAt, setLastLoadedAt] = useState(() => new Date());
-
-  const organizationsQuery = useQuery({
-    queryKey: ['partners', 'organizations'],
-    queryFn: async (): Promise<OrganizationListSuccess> => {
-      const items: Organization[] = [];
-      let cursor: string | undefined;
-
-      do {
-        const response = await client.platform.listOrganizations({ limit: 100, cursor });
-        if (response.error) throw response.error;
-        items.push(...(response.data.items ?? []));
-        cursor = response.data.nextCursor ?? undefined;
-      } while (cursor);
-
-      return { data: { items, nextCursor: null }, error: null } as OrganizationListSuccess;
-    },
-    staleTime: 5 * 60 * 1000,
-  });
-
-  const requestsQuery = useChangeRequests();
-
-  const organizations = organizationsQuery.data?.data.items ?? [];
-  const requests = requestsQuery.data ?? [];
-  const pendingRequests = requests
-    .filter((request) => request.status === 'PENDING')
-    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-  const recentOrganizations = [...organizations]
-    .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime())
-    .slice(0, 5);
-  const failedProvisioning = organizations.filter((organization) =>
-    organization.provisioning?.status.toLowerCase().includes('fail'),
-  );
-  const isLoading = organizationsQuery.isPending || requestsQuery.isPending;
-  const error = organizationsQuery.error ?? requestsQuery.error;
+  const [loadedAt, setLoadedAt] = useState(() => new Date());
+  // Fixed when the page opens, so the reads keep one key; Reload moves them on.
+  const [analyticsPeriod, setAnalyticsPeriod] = useState(() => lastPeriod(30 * DAY_MS));
+  const [trafficPeriod, setTrafficPeriod] = useState(() => lastPeriod(DAY_MS));
+  const [reloading, setReloading] = useState(false);
 
   const reload = async () => {
-    const results = await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['partners', 'organizations'] }),
-      queryClient.invalidateQueries({ queryKey: ['requests', 'change-requests'] }),
-    ]);
-    await Promise.all(results);
-    setLastLoadedAt(new Date());
+    setReloading(true);
+    setAnalyticsPeriod(lastPeriod(30 * DAY_MS));
+    setTrafficPeriod(lastPeriod(DAY_MS));
+    await queryClient.invalidateQueries({
+      predicate: (query) => query.queryKey[0] !== 'session',
+    });
+    setLoadedAt(new Date());
+    setReloading(false);
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-4 screen-wrapper place-center">
-        <span className="loading loading-spinner" />
-        {t('overview.dashboardOverview.loadingDashboardOverview')}
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="flex flex-col gap-4 screen-wrapper place-center">
-        <Warning size={48} className="text-error" />
-        <div className="text-center">
-          <h1 className="font-bold">{t('overview.dashboardOverview.couldNotLoadDashboardData')}</h1>
-          <p className="mt-1 text-sm text-base-content/70">
-            {error instanceof Error
-              ? error.message
-              : t('overview.dashboardOverview.anUnexpectedErrorOccurred')}
-          </p>
-        </div>
-        <Button icon={ArrowClockwise} className="btn-primary" onClick={() => void reload()}>
-          {t('overview.dashboardOverview.retry')}
-        </Button>
-      </div>
-    );
-  }
-
-  const activeOrganizations = organizations.filter(
-    (organization) => organization.status === 'ACTIVE',
-  );
-  const awaitingApproval = organizations.filter(
-    (organization) => organization.status === 'PENDING_APPROVAL',
-  );
+  const trafficScope: RequestLogScope = {
+    organizationId: null,
+    period: trafficPeriod,
+    filters: NO_REQUEST_FILTERS,
+  };
 
   return (
-    <div className="flex flex-col gap-4 p-4 overflow-y-auto screen-wrapper xl:flex-row">
-      <main className="flex-1 min-w-0 space-y-5">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold">{t('overview.dashboardOverview.dashboard')}</h1>
-            <p className="text-sm text-base-content/60">
-              {t('overview.dashboardOverview.organizationHealthAndChangeRequestsThat')}
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-base-content/60">
-              {t('overview.dashboardOverview.updatedLastloadedat', {
-                lastLoadedAt: formatDistanceToNow(lastLoadedAt, { addSuffix: true }),
-              })}
-            </span>
-            <Button
-              icon={ArrowClockwise}
-              loading={organizationsQuery.isFetching || requestsQuery.isFetching}
-              onClick={() => void reload()}
-            >
-              {t('overview.dashboardOverview.reload')}
-            </Button>
-          </div>
-        </header>
-
-        <section
-          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-          aria-label={t('overview.dashboardOverview.platformOverview')}
-        >
-          <OverviewCard
-            title={t('overview.dashboardOverview.organizations')}
-            value={organizations.length}
-            icon={Buildings}
-          />
-          <OverviewCard
-            title={t('overview.dashboardOverview.activeOrganizations')}
-            value={activeOrganizations.length}
-            icon={Buildings}
-            tone="success"
-          />
-          <OverviewCard
-            title={t('overview.dashboardOverview.awaitingApproval')}
-            value={awaitingApproval.length}
-            icon={Clock}
-            tone="warning"
-          />
-          <OverviewCard
-            title={t('overview.dashboardOverview.pendingChangeRequests')}
-            value={pendingRequests.length}
-            icon={ListChecks}
-            tone="warning"
-          />
-        </section>
-
-        {failedProvisioning.length > 0 && (
-          <section className="alert alert-error" role="status">
-            <Warning size={22} />
-            <div>
-              <div className="font-semibold">
-                {t('overview.dashboardOverview.lengthProvisioningIssueS', {
-                  length: failedProvisioning.length,
-                })}
-              </div>
-              <div className="text-sm">
-                {t('overview.dashboardOverview.reviewOrganizationsWithFailedProvisionin')}
-              </div>
-            </div>
-            <Link className="ml-auto link" to="/partners">
-              {t('overview.dashboardOverview.viewPartners')}
-            </Link>
-          </section>
-        )}
-
-        <div className="grid gap-5 xl:grid-cols-2">
-          <section className="space-y-2">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold">
-                  {t('overview.dashboardOverview.requestsAwaitingReview')}
-                </h2>
-                <p className="text-sm text-base-content/60">
-                  {t('overview.dashboardOverview.oldestPendingRequestsFirst')}
-                </p>
-              </div>
-              <Link className="btn btn-sm btn-outline" to={requestsPath()}>
-                {t('overview.dashboardOverview.reviewQueue')}
-              </Link>
-            </div>
-            <Table<ChangeRequest>
-              data={pendingRequests.slice(0, 6)}
-              // A row opens that request's review in the queue.
-              rowProps={(request) => ({
-                tabIndex: 0,
-                className: 'cursor-pointer hover:bg-primary/5',
-                onClick: () => navigate(requestsPath({ id: request.id })),
-                onKeyDown: (event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    navigate(requestsPath({ id: request.id }));
-                  }
-                },
-              })}
-              emptyMessage={t('overview.dashboardOverview.noChangeRequestsAreWaitingFor')}
-              columns={[
-                {
-                  accessorKey: 'requestType',
-                  header: () => t('overview.dashboardOverview.request'),
-                  cell: ({ row }) => (
-                    <div className="py-1 space-y-1">
-                      <div className="font-semibold">
-                        {requestTypeLabel(row.original.requestType)}
-                      </div>
-                      <div className="text-xs text-base-content/60">
-                        {row.original.organizationName ||
-                          t('overview.dashboardOverview.organizationNotAssigned')}
-                      </div>
-                    </div>
-                  ),
-                },
-                {
-                  accessorKey: 'requesterEmail',
-                  header: () => t('overview.dashboardOverview.requestedBy'),
-                  cell: ({ row }) => row.original.initialOwnerName || row.original.requesterEmail,
-                },
-                {
-                  accessorKey: 'createdAt',
-                  header: () => t('overview.dashboardOverview.submitted'),
-                  cell: ({ getValue }) => format(new Date(getValue<string>()), 'dd/MM/yyyy'),
-                },
-              ]}
-            />
-          </section>
-
-          <section className="space-y-2">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold">
-                  {t('overview.dashboardOverview.recentlyAddedOrganizations')}
-                </h2>
-                <p className="text-sm text-base-content/60">
-                  {t('overview.dashboardOverview.latestOrganizationsAcrossThePlatform')}
-                </p>
-              </div>
-              <Link className="btn btn-sm btn-outline" to="/partners">
-                {t('overview.dashboardOverview.allPartners')}
-              </Link>
-            </div>
-            <Table<Organization>
-              data={recentOrganizations}
-              emptyMessage={t('overview.dashboardOverview.noOrganizationsFound')}
-              columns={[
-                {
-                  accessorKey: 'name',
-                  header: () => t('overview.dashboardOverview.organization'),
-                  cell: ({ row }) => (
-                    <div>
-                      <Link
-                        className="font-bold text-primary hover:underline"
-                        to={`/partners/${row.original.id}`}
-                      >
-                        {row.original.name}
-                      </Link>
-                      <div>
-                        {row.original.representativeName ??
-                          t('overview.dashboardOverview.selfRepresnted')}
-                      </div>
-                      <div className="mt-2 text-xs opacity-65">
-                        <div>
-                          {t('overview.dashboardOverview.createdCreatedatAgo', {
-                            createdAt: formatDistanceToNow(row.original.createdAt),
-                          })}
-                        </div>
-                        <div>{row.original.id}</div>
-                      </div>
-                    </div>
-                  ),
-                },
-                {
-                  accessorKey: 'status',
-                  header: () => t('overview.dashboardOverview.status'),
-                  cell: ({ getValue }) => {
-                    const status = getValue<string>();
-                    const color =
-                      status === 'ACTIVE'
-                        ? 'badge-success'
-                        : status === 'PENDING_APPROVAL'
-                          ? 'badge-warning'
-                          : 'badge-ghost';
-
-                    return (
-                      <div className={`w-full badge capitalize ${color}`}>
-                        {status.toLowerCase().replaceAll('_', ' ')}
-                      </div>
-                    );
-                  },
-                  size: 50,
-                  enableColumnFilter: true,
-                },
-              ]}
-            />
-          </section>
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-center justify-end gap-3">
+        <PageHeading
+          title={t('overview.dashboardOverview.dashboard')}
+          description={t('overview.dashboardOverview.whatNeedsYouNowThenHow')}
+        />
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-base-content/60">
+            {t('overview.dashboardOverview.updatedLoadedat', {
+              loadedAt: formatDistanceToNow(loadedAt, { addSuffix: true }),
+            })}
+          </span>
+          <Button icon={ArrowClockwise} loading={reloading} onClick={() => void reload()}>
+            {t('overview.dashboardOverview.reload')}
+          </Button>
         </div>
-      </main>
+      </header>
+
+      <NeedsYou trafficScope={trafficScope} />
+
+      <section className="grid gap-3 xl:grid-cols-3">
+        <PlatformActivity period={analyticsPeriod} className="xl:col-span-2" />
+        <Health />
+      </section>
+
+      <section className="grid gap-3 xl:grid-cols-2">
+        <Traffic scope={trafficScope} />
+        <PendingRequests />
+      </section>
     </div>
   );
 }
 
-function OverviewCard({
-  title,
-  value,
-  icon: Icon,
-  tone = 'primary',
-}: {
-  title: string;
-  value: number;
-  icon: typeof Buildings;
-  tone?: 'primary' | 'success' | 'warning';
-}) {
-  const toneClass = {
-    primary: 'text-primary',
-    success: 'text-success',
-    warning: 'text-warning',
-  }[tone];
+/* ------------------------------------------------------------ Needs you now */
+
+function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
+  const summary = usePlatformNotificationSummary();
+  const grace = useLicenseCount({ state: 'GRACE' });
+  const ending = useLicenseCount({ state: 'ACTIVE', expiresWithinDays: 30 });
+  const health = usePlatformHealth();
+  const traffic = useRequestLogSummary(trafficScope);
+
+  const byKind = summary.data?.openItems.byKind ?? {};
+  const lag = health.data?.workerLag;
+  const totals = traffic.data?.totals;
+
+  const items: Attention[] = [
+    ...(health.data && health.data.status !== 'ok'
+      ? [
+          {
+            key: 'health',
+            icon: Heartbeat,
+            label:
+              health.data.status === 'down'
+                ? t('overview.dashboardOverview.coreIsDown')
+                : t('overview.dashboardOverview.coreIsDegraded'),
+            count: 1,
+            to: '/dashboard',
+            tone: 'error' as const,
+          },
+        ]
+      : []),
+    {
+      key: 'server-errors',
+      icon: WarningOctagon,
+      label: t('overview.dashboardOverview.serverErrorsInTheLast24'),
+      count: totals?.serverErrors ?? 0,
+      to: '/observability/request-log',
+      tone: 'error',
+    },
+    {
+      key: 'dead-letters',
+      icon: PaperPlaneTilt,
+      label: t('overview.dashboardOverview.webhookDeliveriesGivenUpOn'),
+      count: lag?.webhookDeliveries.deadLettered ?? 0,
+      to: '/observability/request-log',
+      tone: 'error',
+    },
+    ...OPEN_ITEMS.map(({ kind, ...item }) => ({ ...item, key: kind, count: byKind[kind] ?? 0 })),
+    {
+      key: 'grace',
+      icon: IdentificationCard,
+      label: t('overview.dashboardOverview.licencesInGrace'),
+      count: grace.data ?? 0,
+      to: '/billing/licenses',
+      tone: 'warning',
+    },
+    {
+      key: 'ending',
+      icon: IdentificationCard,
+      label: t('overview.dashboardOverview.licencesEndingWithin30Days'),
+      count: ending.data ?? 0,
+      to: '/billing/licenses',
+      tone: 'info',
+    },
+  ];
+  const shown = items.filter((item) => item.count > 0);
+  const loading = summary.isPending || grace.isPending || ending.isPending;
 
   return (
-    <article className="p-4 border rounded-box border-base-300 bg-base-100">
-      <div className="text-sm text-base-content/60">{title}</div>
-      <div className={`mt-2 flex items-center justify-between ${toneClass}`}>
-        <div className="text-3xl font-bold">{fmt.number(value)}</div>
-        <Icon size={32} weight="fill" aria-hidden="true" />
-      </div>
-    </article>
+    <section aria-labelledby="needs-you" className="flex flex-col gap-3">
+      <SectionTitle id="needs-you" title={t('overview.dashboardOverview.needsYouNow')} />
+      {loading ? (
+        <div className="h-24 animate-pulse rounded-box bg-base-200" />
+      ) : shown.length === 0 ? (
+        <p className="flex items-center gap-2 rounded-box border border-base-300 px-4 py-5 text-sm">
+          <CheckCircle size={20} weight="fill" className="text-success" aria-hidden />
+          {t('overview.dashboardOverview.nothingNeedsYouRightNow')}
+        </p>
+      ) : (
+        <ul className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
+          {shown.map((item) => (
+            <li key={item.key}>
+              <Link
+                to={item.to}
+                className="group flex items-center gap-3 rounded-box border border-base-300 px-3 py-2 transition-colors hover:border-primary/40 hover:bg-primary/5"
+              >
+                <span
+                  className={cn(
+                    'grid size-9 place-items-center rounded-field',
+                    TONE_TILE[item.tone],
+                  )}
+                >
+                  <item.icon size={20} weight="bold" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1 text-sm">{item.label}</span>
+                <span className={cn('text-2xl font-bold tabular-nums', TONE_TEXT[item.tone])}>
+                  {item.key === 'health' ? '' : fmtNumber(item.count)}
+                </span>
+                <ArrowRight
+                  size={16}
+                  className="text-base-content/40 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------- Platform activity */
+
+function PlatformActivity({
+  period,
+  className,
+}: {
+  period: { from: string; to: string };
+  className?: string;
+}) {
+  const summary = usePlatformSummary(period, true);
+  const data = summary.data;
+  return (
+    <Panel
+      className={className}
+      title={
+        <TitleLink
+          to="/observability/analytics"
+          title={t('overview.dashboardOverview.pointsAcrossThePlatform')}
+        />
+      }
+      description={t('overview.dashboardOverview.lastLabelEveryOrganization', {
+        label: ANALYTICS_PERIODS.presets[1].label,
+      })}
+    >
+      <dl className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <Stat
+          label={t('overview.dashboardOverview.activeOrganizations')}
+          value={data?.activeOrganizations}
+        />
+        <Stat
+          label={t('overview.dashboardOverview.pointsEarned')}
+          value={data?.circulation.earned}
+        />
+        <Stat
+          label={t('overview.dashboardOverview.pointsRedeemed')}
+          value={data?.circulation.redeemed}
+        />
+        <Stat
+          label={t('overview.dashboardOverview.activeMembers')}
+          value={data?.engagement.activeMembers}
+          note={
+            data &&
+            t('overview.dashboardOverview.ofEnrolled', {
+              n: fmtNumber(data.engagement.enrolledMembers),
+            })
+          }
+        />
+        <Stat
+          label={t('overview.dashboardOverview.vouchersClaimed')}
+          value={data?.vouchers.claimed}
+          note={data && `${fmtNumber(data.vouchers.redeemed)} redeemed`}
+        />
+      </dl>
+      <FlowChart
+        data={(data?.dailyTrend ?? []).map((day) => ({
+          label: fmtDay(day.start),
+          detail: fmtFullDay(day.start),
+          inflow: day.earned,
+          outflow: day.redeemed,
+        }))}
+        label={t('overview.dashboardOverview.pointsEarnedAndRedeemedPerDay')}
+        inflowLabel={t('overview.dashboardOverview.earned')}
+        outflowLabel={t('overview.dashboardOverview.redeemed')}
+        netLabel={t('overview.dashboardOverview.net')}
+        height={220}
+        loading={summary.isPending}
+        error={summary.error}
+        onRetry={() => void summary.refetch()}
+        emptyMessage={t('overview.dashboardOverview.noPointsMovedInThisPeriod')}
+      />
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------------------- Health */
+
+const fmtAge = (seconds: number | null | undefined) => {
+  if (seconds == null) return t('overview.dashboardOverview.none');
+  if (seconds < 60) return `${Math.round(seconds)} s`;
+  if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
+  return `${Math.round(seconds / 3600)} h`;
+};
+
+function Health() {
+  const health = usePlatformHealth();
+  const data = health.data;
+  const lag = data?.workerLag;
+  const behind = (lag?.operations.oldestWorkerOwedAgeSeconds ?? 0) > WORKER_BEHIND_SECONDS;
+  const status = data?.status;
+
+  return (
+    <Panel
+      title={
+        <span className="flex items-center justify-between gap-2">
+          {t('overview.dashboardOverview.coreHealth')}
+          {status && (
+            <span
+              className={cn(
+                'badge badge-sm gap-1 capitalize',
+                status === 'ok'
+                  ? 'badge-success'
+                  : status === 'down'
+                    ? 'badge-error'
+                    : 'badge-warning',
+              )}
+            >
+              <Heartbeat size={12} weight="bold" aria-hidden />
+              {status === 'ok' ? t('overview.dashboardOverview.allSystemsNormal') : status}
+            </span>
+          )}
+        </span>
+      }
+      description={
+        data
+          ? t('overview.dashboardOverview.checkedValue', {
+              value: format(new Date(data.checkedAt), 'HH:mm:ss'),
+            })
+          : undefined
+      }
+    >
+      {!data ? (
+        <div className="h-48 animate-pulse rounded-field bg-base-200" />
+      ) : (
+        <div className="flex flex-col gap-4">
+          <dl className="grid grid-cols-3 gap-3">
+            {(['database', 'redis', 'sui'] as const).map((name) => {
+              const check = data.checks[name];
+              return (
+                <div key={name} className="flex flex-col gap-0.5">
+                  <dt className="text-xs text-base-content/70 capitalize">{name}</dt>
+                  <dd
+                    className={cn(
+                      'font-semibold tabular-nums',
+                      check.status === 'down' && 'text-error',
+                    )}
+                  >
+                    {check.status === 'down'
+                      ? t('overview.dashboardOverview.down')
+                      : `${check.latencyMs} ms`}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          <div className="divider my-0" />
+          <dl className="grid grid-cols-2 gap-3">
+            <Stat
+              label={t('overview.dashboardOverview.oldestWorkWaiting')}
+              text={fmtAge(lag?.operations.oldestWorkerOwedAgeSeconds)}
+              tone={behind ? 'warning' : undefined}
+            />
+            <Stat
+              label={t('overview.dashboardOverview.webhooksDue')}
+              value={lag?.webhookDeliveries.due}
+            />
+            <Stat
+              label={t('overview.dashboardOverview.oldestWebhookDue')}
+              text={fmtAge(lag?.webhookDeliveries.oldestDueAgeSeconds)}
+            />
+            <Stat
+              label={t('overview.dashboardOverview.givenUpOn')}
+              value={lag?.webhookDeliveries.deadLettered}
+              tone={(lag?.webhookDeliveries.deadLettered ?? 0) > 0 ? 'error' : undefined}
+            />
+          </dl>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------------------ Traffic */
+
+function Traffic({ scope }: { scope: RequestLogScope }) {
+  const summary = useRequestLogSummary(scope);
+  const series = useRequestLogTimeseries(scope);
+  const totals = summary.data?.totals;
+  return (
+    <Panel
+      title={
+        <TitleLink
+          to="/observability/request-log"
+          title={t('overview.dashboardOverview.apiCalls')}
+        />
+      }
+      description={t('overview.dashboardOverview.lastLabelEveryOrganization', {
+        label: REQUEST_LOG_PERIODS.presets[1].label,
+      })}
+    >
+      <dl className="mb-3 grid grid-cols-3 gap-3">
+        <Stat label={t('overview.dashboardOverview.calls')} value={totals?.requests} />
+        <Stat
+          label={t('overview.dashboardOverview.errorRate')}
+          text={totals && fmtRate(totals.errorRate)}
+          tone={totals && totals.errorRate >= ERROR_RATE_WATCH ? 'error' : undefined}
+        />
+        <Stat
+          label={t('overview.dashboardOverview.p95Latency')}
+          text={totals && fmtLatency(totals.latencyMs.p95)}
+        />
+      </dl>
+      <SeriesChart
+        data={
+          series.data?.buckets.map((bucket) => ({
+            label: fmtBucket(bucket.start, series.data.interval),
+            values: [bucket.succeeded, bucket.clientErrors, bucket.serverErrors],
+          })) ?? []
+        }
+        series={[
+          { name: t('overview.dashboardOverview.succeeded'), type: 'bar' },
+          { name: '4xx', type: 'bar' },
+          { name: '5xx', type: 'bar' },
+        ]}
+        label={t('overview.dashboardOverview.apiCallsOverTime')}
+        height={200}
+        loading={!series.data}
+        error={series.error}
+        onRetry={() => void series.refetch()}
+        emptyMessage={t('overview.dashboardOverview.noCallsInThisPeriod')}
+      />
+    </Panel>
+  );
+}
+
+/* --------------------------------------------------------- Pending requests */
+
+function PendingRequests() {
+  const navigate = useNavigate();
+  const requests = useChangeRequests();
+  const pending = (requests.data ?? [])
+    .filter((request) => request.status === 'PENDING')
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+  const open = (id: string) => navigate(requestsPath({ id }));
+
+  return (
+    <Panel
+      title={
+        <TitleLink
+          to={requestsPath()}
+          title={t('overview.dashboardOverview.oldestRequestsWaiting')}
+        />
+      }
+      description={
+        requests.data
+          ? t('overview.dashboardOverview.lengthWaitingForReview', {
+              length: fmtNumber(pending.length),
+            })
+          : t('overview.dashboardOverview.loadingRequests')
+      }
+    >
+      <TableCard<ChangeRequest>
+        data={pending.slice(0, 5)}
+        rowProps={(request) => ({
+          tabIndex: 0,
+          className: 'cursor-pointer hover:bg-primary/5',
+          onClick: () => open(request.id),
+          onKeyDown: (event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              open(request.id);
+            }
+          },
+        })}
+        emptyMessage={t('overview.dashboardOverview.noRequestsAreWaitingForReview')}
+        columns={[
+          {
+            accessorKey: 'requestType',
+            header: () => t('overview.dashboardOverview.request'),
+            cell: ({ row }) => (
+              <div className="flex flex-col">
+                <span className="font-semibold">{requestTypeLabel(row.original.requestType)}</span>
+                <span className="text-xs text-base-content/70">
+                  {row.original.organizationName || t('overview.dashboardOverview.newOrganization')}
+                </span>
+              </div>
+            ),
+          },
+          {
+            accessorKey: 'requesterEmail',
+            header: () => t('overview.dashboardOverview.requestedBy'),
+            cell: ({ row }) => row.original.initialOwnerName || row.original.requesterEmail,
+          },
+          {
+            accessorKey: 'createdAt',
+            header: () => t('overview.dashboardOverview.waiting'),
+            cell: ({ getValue }) =>
+              formatDistanceToNow(new Date(getValue<string>()), {
+                ...(currentLanguage() === 'vi' && { locale: vi }),
+              }),
+          },
+        ]}
+      />
+    </Panel>
+  );
+}
+
+/* ------------------------------------------------------------------- Pieces */
+
+function SectionTitle({ id, title }: { id: string; title: string }) {
+  return (
+    <h2 id={id} className="text-base font-bold">
+      {title}
+    </h2>
+  );
+}
+
+function TitleLink({ to, title }: { to: string; title: string }) {
+  return (
+    <Link to={to} className="group inline-flex items-center gap-1.5 hover:text-primary">
+      {title}
+      <ArrowRight
+        size={14}
+        className="text-base-content/40 transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+        aria-hidden
+      />
+    </Link>
+  );
+}
+
+/** One figure without a box: a label over a number, with an optional note. */
+function Stat({
+  label,
+  value,
+  text,
+  note,
+  tone,
+}: {
+  label: string;
+  value?: number;
+  /** Already formatted, in place of `value`. */
+  text?: string;
+  note?: ReactNode;
+  tone?: 'error' | 'warning';
+}) {
+  const shown = text ?? (value === undefined ? undefined : fmtNumber(value));
+  return (
+    <div className="flex min-w-0 flex-col gap-0.5">
+      <dt className="text-xs text-base-content/70">{label}</dt>
+      <dd
+        className={cn(
+          'text-lg leading-tight font-bold tabular-nums',
+          tone === 'error' && 'text-error',
+          tone === 'warning' && 'text-warning',
+        )}
+      >
+        {shown ?? <span className="inline-block h-6 w-14 animate-pulse rounded bg-base-200" />}
+      </dd>
+      {note && <dd className="text-xs text-base-content/60">{note}</dd>}
+    </div>
   );
 }

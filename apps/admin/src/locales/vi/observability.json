@@ -50,7 +50,6 @@
     "onlyASystemAdminCanRead": "Chỉ Quản trị hệ thống mới xem được. Nếu vai trò của bạn vừa thay đổi, hãy đăng xuất rồi đăng nhập lại, hoặc nhờ một Quản trị hệ thống khác.",
     "previous": "Trước",
     "next": "Sau",
-    "observability": "Giám sát",
     "organization": "Tổ chức",
     "period": "Khoảng thời gian",
     "from": "Từ",
@@ -58,9 +57,6 @@
     "loadingOrganizations": "Đang tải tổ chức…",
     "chooseAnOrganization": "Chọn tổ chức",
     "none": "Không có",
-    "analytics": "Phân tích",
-    "auditLog": "Nhật ký kiểm toán",
-    "requestLog": "Nhật ký request",
     "wholePlatform": "Toàn nền tảng",
     "lastValue": "{{value}} qua",
     "couldntFindWhatItMayHave": "Không tìm thấy {{what}}. Có thể đã bị xóa.",
@@ -94,7 +90,6 @@
   "requestLogPage": {
     "route": "Endpoint",
     "filter": "Lọc",
-    "clearFilters": "Xóa bộ lọc",
     "reading": "Việc đọc nhật ký request của",
     "sRequestLogIsRecordedIn": " được ghi vào nhật ký kiểm toán của tổ chức đó dưới tên",
     "platformRequestLogRead": "platform.request_log.read",
@@ -105,9 +100,11 @@
     "apiCallsFromEveryIntegrationTo": "Lệnh gọi API từ mọi tích hợp, để phát hiện tích hợp gặp sự cố. Lưu 30 ngày.",
     "requestLog": "Nhật ký request",
     "thisOrganization": "tổ chức này",
-    "requestLogName": "Nhật ký request · {{name}}",
-    "any": "Bất kỳ",
-    "everyArea": "Mọi nhóm"
+    "everyArea": "Mọi nhóm",
+    "scope": "Phạm vi",
+    "anyMethod": "Mọi phương thức",
+    "requestLogName2": "Nhật ký request: {{name}}",
+    "oneOrganization": "Một tổ chức"
   },
   "requestDetailPanel": {
     "openingACallIsRecordedIn": "Việc mở một lệnh gọi được ghi vào nhật ký kiểm toán của {{organizationName}}.",
@@ -201,7 +198,8 @@
     "year1": "1 năm",
     "hours24": "24 giờ",
     "periodRange": "{{from}} đến {{to}}",
-    "hour1": "1 giờ"
+    "hour1": "1 giờ",
+    "lastValue": "{{value}} qua"
   },
   "errorState": {
     "organizationsFigures": "số liệu các tổ chức",

@@ -1,6 +1,6 @@
 import { useMatch } from 'react-router';
 import PortalLayout from '@/components/layout/PortalLayout';
-import type { NavOption } from '@/components/layout/SidePanel';
+import type { NavOption } from '@octap/shared/frame';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath, type OrganizationPage } from '@/app/organization/utils';
 import { useRewardsNeedingMe } from '@/app/rewards/hooks/useRewards';

@@ -146,7 +146,7 @@ function Summary({
   settled: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-box border border-base-300 bg-base-200/50 p-4 text-sm">
+    <div className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-200/50 p-3 text-sm">
       {!!layout?.summary?.length && (
         <ul className="flex flex-col gap-1.5 border-b border-base-300 pb-3">
           {layout.summary.map((line) => (
@@ -258,8 +258,11 @@ export function ChangeRequestActions({
   request,
   open,
   onOpenChange,
+  hideTrigger = false,
 }: {
   request: ChangeRequest;
+  /** Leaves out the Actions or View button, when something else opens the dialog (a table row). */
+  hideTrigger?: boolean;
   /** Opens the dialog from outside, such as a `?id=` link; left out, the button alone opens it. */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -353,20 +356,22 @@ export function ChangeRequestActions({
 
   return (
     <>
-      <Button
-        type="button"
-        icon={pending ? DotsThree : Eye}
-        className={cn('btn-sm', pending ? 'btn-outline' : 'btn-ghost')}
-        onClick={() => {
-          reviewMutation.reset();
-          setMessage('');
-          setIsOpen(true);
-        }}
-      >
-        {pending
-          ? t('requests.changeRequestActions.actions')
-          : t('requests.changeRequestActions.view')}
-      </Button>
+      {!hideTrigger && (
+        <Button
+          type="button"
+          icon={pending ? DotsThree : Eye}
+          className={cn('btn-sm', pending ? 'btn-outline' : 'btn-ghost')}
+          onClick={() => {
+            reviewMutation.reset();
+            setMessage('');
+            setIsOpen(true);
+          }}
+        >
+          {pending
+            ? t('requests.changeRequestActions.actions')
+            : t('requests.changeRequestActions.view')}
+        </Button>
+      )}
 
       <Modal
         open={isOpen}

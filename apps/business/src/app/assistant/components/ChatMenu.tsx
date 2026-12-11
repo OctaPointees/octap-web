@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { useNavigate } from 'react-router';
 import { CaretDown, ChatCircleDots, Check, NotePencil } from 'phosphor-react';
-import { item, popup, segment, separator } from '@/components/layout/menuStyles';
+import { item, popup, segment, separator } from '@octap/shared/frame';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { chatPath } from '@/app/organization/utils';
 import { cn } from '@/utils/cn';

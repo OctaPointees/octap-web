@@ -3,7 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowClockwise, Check, DotsThree, XCircle } from 'phosphor-react';
 
 import { useAuth } from '@octap/shared/authentication';
-import { Button, Modal, Table } from '@octap/shared/components';
+import { Button, Modal } from '@octap/shared/components';
+import { TableCard } from '@/components/shared/TableCard';
 import { cn } from '@octap/shared/utils';
 
 import { ChangeRequestActions } from '../../requests/components/ChangeRequestActions';
@@ -39,15 +40,15 @@ export function PartnerRequestsTab({ organizationId }: { organizationId: string 
   const sorted = [...(requests.data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-3">
       {!!applications.data?.length && (
         <ApplicationsSection organizationId={organizationId} applications={applications.data} />
       )}
 
-      <section className="rounded-box border border-base-300 bg-base-100 p-5">
+      <section className="rounded-box border border-base-300 bg-base-100 p-4">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">
+            <h2 className="text-base font-semibold">
               {t('partners.partnerRequestsTab.changeRequests')}
             </h2>
             <p className="text-sm text-base-content/60">
@@ -76,7 +77,7 @@ export function PartnerRequestsTab({ organizationId }: { organizationId: string 
               : t('partners.partnerRequestsTab.couldNotLoadChangeRequests')}
           </p>
         ) : (
-          <Table<ChangeRequest>
+          <TableCard<ChangeRequest>
             data={sorted}
             emptyMessage={t('partners.partnerRequestsTab.noChangeRequestsForThisOrganization')}
             columns={[
@@ -144,9 +145,11 @@ function ApplicationsSection({
   applications: OrganizationRequest[];
 }) {
   return (
-    <section className="rounded-box border border-base-300 bg-base-100 p-5">
-      <h2 className="mb-4 text-lg font-semibold">{t('partners.partnerRequestsTab.application')}</h2>
-      <Table<OrganizationRequest>
+    <section className="rounded-box border border-base-300 bg-base-100 p-4">
+      <h2 className="mb-3 text-base font-semibold">
+        {t('partners.partnerRequestsTab.application')}
+      </h2>
+      <TableCard<OrganizationRequest>
         data={applications}
         emptyMessage={t('partners.partnerRequestsTab.noApplicationForThisOrganization')}
         columns={[

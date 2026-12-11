@@ -49,7 +49,6 @@
     "notifications": "Notifications",
     "whatHappenedAcrossOrganizationsAndWhat": "What happened across organizations, and what is waiting for a System Admin.",
     "allOrganizations": "All organizations",
-    "eachLeavesOnceItsResolved": "· each leaves once it's resolved",
     "notificationsAlwaysBelongToAnOrganizatio": "Notifications always belong to an organization. Unassigned holds only transfers waiting in Needs action.",
     "nothingIsWaitingForASystem": "Nothing is waiting for a System Admin.",
     "markAllAsRead": "Mark all as read",
@@ -61,14 +60,15 @@
     "organizations": "Organizations",
     "loading": "Loading",
     "unassigned": "Unassigned",
-    "nothingWaiting": "Nothing waiting",
     "allCaughtUp": "All caught up",
     "noNotificationsMatchTheseFilters": "No notifications match these filters.",
     "nothingNewSinceYourFirstLook": "Nothing new since your first look.",
     "youreAllCaughtUp": "You're all caught up.",
     "notificationsCouldNotBeLoaded": "Notifications could not be loaded.",
     "organizationValue": "Organization {{value}}",
-    "nWaiting": "{{n}} waiting, oldest first"
+    "eachLeavesOnceItsResolved2": "Each leaves once it's resolved.",
+    "nothingWaiting2": "Nothing waiting.",
+    "nWaitingDot": "{{n}} waiting, oldest first."
   },
   "hooks": {
     "announcementSentTo1Organization": "Announcement sent to 1 organization",

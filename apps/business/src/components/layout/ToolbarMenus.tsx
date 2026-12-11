@@ -1,52 +1,36 @@
 import { Menu } from '@base-ui/react/menu';
 import { useAuth } from '@octap/shared/authentication';
 import {
-  ArrowClockwise,
   Buildings,
   CaretDown,
   Check,
   ListBullets,
-  Moon,
   PlugsConnected,
   PlusCircle,
-  SignOut,
 } from 'phosphor-react';
-import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { notify, useTheme } from '@octap/shared/components';
 import { useCurrentOrganization } from '@/app/organization/hooks/useOrganization';
 import { dashboardPath, organizationPath } from '@/app/organization/utils';
 import { cn } from '../../utils/cn';
-import { item, popup, segment, separator } from './menuStyles';
-import type { NavOption } from './SidePanel';
+import {
+  AccountMenu as SharedAccountMenu,
+  item,
+  popup,
+  segment,
+  separator,
+} from '@octap/shared/frame';
+import type { NavOption } from '@octap/shared/frame';
 import { t } from '@octap/shared/i18n';
 
 const tag =
   'badge badge-outline badge-xs shrink-0 border-base-300 font-semibold uppercase tracking-wider text-base-content/60';
 
-/** The signed-in person: who they are, plus refresh and sign-out. The only sign-out in the shell. */
+/** The signed-in person, with their role here and the organization's MCP apps. */
 export function AccountMenu() {
   const auth = useAuth();
-  const theme = useTheme();
   const organization = useCurrentOrganization();
   const navigate = useNavigate();
-  const [refreshing, setRefreshing] = useState(false);
-  const user = auth.identity?.user;
-  if (!user) return null;
-
-  const refresh = () => {
-    setRefreshing(true);
-    notify.info(t('components.toolbarMenus.refreshingAccess'));
-    auth
-      .refresh()
-      .then(
-        () => notify.success(t('components.toolbarMenus.accessRefreshed')),
-        (cause) => notify.error(cause, t('components.toolbarMenus.thatDidNotWork')),
-      )
-      .finally(() => setRefreshing(false));
-  };
-
-  const access = [
+  const roles = [
     organization
       ? organization.owner
         ? t('components.toolbarMenus.owner')
@@ -56,83 +40,17 @@ export function AccountMenu() {
       ? t('components.toolbarMenus.systemAdmin')
       : null,
   ].filter((role): role is string => !!role);
-
   return (
-    <Menu.Root>
-      <Menu.Trigger
-        className="flex size-9 shrink-0 items-center justify-center rounded-full outline-none ring-offset-2 ring-offset-base-100 hover:ring-2 hover:ring-base-300 focus-visible:ring-2 focus-visible:ring-primary data-popup-open:ring-2 data-popup-open:ring-base-300"
-        aria-label={t('components.toolbarMenus.accountMenu')}
-        title={user.fullName}
-      >
-        <img
-          src={user.avatarUrl || '/icons/logo_light.png'}
-          className="size-8 rounded-full border border-base-300 object-cover"
-          alt=""
-        />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner sideOffset={6} align="end" className="z-50">
-          <Menu.Popup className={popup}>
-            <div className="flex items-center gap-3 px-3 py-2">
-              <img
-                src={user.avatarUrl || '/icons/logo_light.png'}
-                className="size-10 rounded-full object-cover"
-                alt=""
-              />
-              <div className="min-w-0">
-                <div className="truncate font-semibold">{user.fullName}</div>
-                <div className="truncate text-xs opacity-65">{user.email}</div>
-                {access.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    {access.map((role) => (
-                      <span key={role} className="badge badge-primary badge-soft badge-xs">
-                        {role}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-            <div className={separator} />
-            <Menu.CheckboxItem
-              className={item}
-              checked={theme.dark}
-              onCheckedChange={(dark) => theme.setTheme(dark ? 'octap-dark' : 'octap-light')}
-              closeOnClick={false}
-            >
-              <Moon size={16} />
-              <span className="flex-1">{t('components.toolbarMenus.darkMode')}</span>
-              <input
-                type="checkbox"
-                aria-hidden
-                tabIndex={-1}
-                readOnly
-                checked={theme.dark}
-                className="toggle toggle-xs toggle-primary pointer-events-none"
-              />
-            </Menu.CheckboxItem>
-            {organization && (
-              <Menu.Item
-                className={item}
-                onClick={() => navigate(organizationPath(organization.slug, 'mcp-apps'))}
-              >
-                <PlugsConnected size={16} /> {t('components.toolbarMenus.connectedMcpApps')}
-              </Menu.Item>
-            )}
-            <Menu.Item className={item} disabled={refreshing} onClick={refresh}>
-              <ArrowClockwise size={16} /> {t('components.toolbarMenus.refreshAccess')}
-            </Menu.Item>
-            <Menu.Item
-              className={cn(item, 'text-error')}
-              disabled={refreshing}
-              onClick={auth.signOut}
-            >
-              <SignOut size={16} /> {t('components.toolbarMenus.signOut')}
-            </Menu.Item>
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+    <SharedAccountMenu roles={roles}>
+      {organization && (
+        <Menu.Item
+          className={item}
+          onClick={() => navigate(organizationPath(organization.slug, 'mcp-apps'))}
+        >
+          <PlugsConnected size={16} /> {t('components.toolbarMenus.connectedMcpApps')}
+        </Menu.Item>
+      )}
+    </SharedAccountMenu>
   );
 }
 

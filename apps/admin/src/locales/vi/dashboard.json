@@ -4,8 +4,19 @@
     "dashboard": "Tổng quan",
     "requests": "Yêu cầu",
     "organizations": "Tổ chức",
-    "billing": "Thanh toán",
-    "observability": "Giám sát",
-    "notifications": "Thông báo"
+    "notifications": "Thông báo",
+    "searchOrganizations": "Tìm tổ chức…",
+    "applicationsAndChangeRequestsFromOrganiz": "Đơn đăng ký và yêu cầu thay đổi từ các tổ chức, đang chờ quyết định.",
+    "licenses": "License",
+    "transfers": "Chuyển khoản",
+    "plans": "Gói",
+    "analytics": "Phân tích",
+    "auditLog": "Nhật ký kiểm toán",
+    "requestLog": "Nhật ký request",
+    "groupReview": "Xét duyệt",
+    "groupOrganizations": "Tổ chức",
+    "groupBilling": "Thanh toán",
+    "groupPlatform": "Nền tảng",
+    "systemAdmin": "Quản trị hệ thống"
   }
 }

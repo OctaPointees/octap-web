@@ -8,8 +8,6 @@
     "retry": "Thử lại",
     "copyError": "Sao chép lỗi",
     "organizationNotAssigned": "Chưa gắn tổ chức",
-    "changeRequests": "Yêu cầu thay đổi",
-    "viewMode": "Chế độ xem:",
     "reload": "Tải lại",
     "searchRequests": "Tìm yêu cầu",
     "searchChangeRequests": "Tìm yêu cầu thay đổi",
@@ -34,9 +32,10 @@
     "noDetailsProvided": "Không có chi tiết",
     "submitted": "Gửi lúc",
     "statusReason": "Trạng thái & lý do",
-    "actions": "Thao tác",
     "rejectedWithReason": "Bị từ chối, kèm lý do",
-    "autoApplied": "Nạp thêm trong mức trần, đổi tỷ lệ do Chủ sở hữu xác nhận"
+    "autoApplied": "Nạp thêm trong mức trần, đổi tỷ lệ do Chủ sở hữu xác nhận",
+    "openRequestFrom": "Mở yêu cầu {{type}} của {{org}}",
+    "anOrganization": "một tổ chức"
   },
   "changeRequestActions": {
     "requestDetails": "Chi tiết yêu cầu",
@@ -208,7 +207,6 @@
     "request": "Yêu cầu",
     "requester": "Người yêu cầu",
     "submitted": "Gửi lúc",
-    "actions": "Thao tác",
     "awaitingReviewOldestFirst": "Đang chờ duyệt, cũ nhất trước",
     "approvedByASystemAdmin": "Được Quản trị hệ thống duyệt",
     "everyOrganizationLessThoseAppliedWithout": "Mọi tổ chức, trừ các yêu cầu áp dụng không cần duyệt"

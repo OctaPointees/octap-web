@@ -2,7 +2,13 @@ import { useState } from 'react';
 import type { RequestLogCategory } from '@octap/internal-sdk';
 import { Button } from '@octap/shared/components';
 import { useOpenedCall } from '@octap/shared/request-log';
-import { Select } from '@/components/shared/Select';
+import {
+  FilterColumn,
+  FilterColumns,
+  FilterDrawer,
+  FilterRadios,
+  FilterStack,
+} from '@/components/shared/FilterDrawer';
 import {
   CATEGORY_LABELS,
   METHODS,
@@ -11,6 +17,7 @@ import {
   STATUS_FILTERS,
   type RequestLogFilters,
   initialPeriod,
+  periodLabel,
 } from '../domain';
 import {
   useOrganizations,
@@ -30,83 +37,52 @@ import { Calls } from './Calls';
 import { RequestDetailPanel } from './RequestDetailPanel';
 import { t } from '@octap/shared/i18n';
 
-function Filters({
-  value,
-  onChange,
-}: {
-  value: RequestLogFilters;
-  onChange: (filters: RequestLogFilters) => void;
-}) {
-  const [route, setRoute] = useState(value.route);
+/** The exact route to match, applied with Enter or Filter. Remounted when the filter changes. */
+function RouteField({ value, onApply }: { value: string; onApply: (route: string) => void }) {
+  const [route, setRoute] = useState(value);
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex gap-3">
-        <Select
-          label={t('observability.requestLogPage.status')}
-          className="flex-1"
-          value={value.status}
-          options={STATUS_FILTERS}
-          onChange={(status) => onChange({ ...value, status })}
-        />
-        <Select
-          label={t('observability.requestLogPage.method')}
-          className="flex-1"
-          value={value.method}
-          options={[
-            { value: '', label: t('observability.requestLogPage.any') },
-            ...METHODS.map((method) => ({ value: method, label: method })),
-          ]}
-          onChange={(method) => onChange({ ...value, method })}
-        />
-      </div>
-      <Select<RequestLogCategory | ''>
-        label={t('observability.requestLogPage.area')}
-        value={value.category}
-        options={[
-          { value: '', label: t('observability.requestLogPage.everyArea') },
-          ...(Object.keys(CATEGORY_LABELS) as RequestLogCategory[]).map((category) => ({
-            value: category,
-            label: CATEGORY_LABELS[category],
-          })),
-        ]}
-        onChange={(category) => onChange({ ...value, category })}
+    <form
+      className="flex items-end gap-2"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onApply(route.trim());
+      }}
+    >
+      <input
+        aria-label={t('observability.requestLogPage.route')}
+        className="input input-sm min-w-0 flex-1 font-mono"
+        placeholder="/v1/credits/earn"
+        value={route}
+        onChange={(event) => setRoute(event.target.value)}
       />
-      <form
-        className="flex items-end gap-2"
-        onSubmit={(event) => {
-          event.preventDefault();
-          onChange({ ...value, route });
-        }}
-      >
-        <label className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-xs font-medium opacity-70">
-            {t('observability.requestLogPage.route')}
-          </span>
-          <input
-            className="input input-sm w-full font-mono"
-            placeholder="/v1/credits/earn"
-            value={route}
-            onChange={(event) => setRoute(event.target.value)}
-          />
-        </label>
-        <Button type="submit" className="btn-sm btn-soft">
-          {t('observability.requestLogPage.filter')}
-        </Button>
-      </form>
-      {JSON.stringify(value) !== JSON.stringify(NO_REQUEST_FILTERS) && (
-        <Button
-          className="btn-sm btn-ghost btn-block"
-          onClick={() => {
-            setRoute('');
-            onChange(NO_REQUEST_FILTERS);
-          }}
-        >
-          {t('observability.requestLogPage.clearFilters')}
-        </Button>
-      )}
-    </div>
+      <Button type="submit" className="btn-sm btn-soft">
+        {t('observability.requestLogPage.filter')}
+      </Button>
+    </form>
   );
 }
+
+const METHOD_OPTIONS = [
+  {
+    value: '',
+    get label() {
+      return t('observability.requestLogPage.anyMethod');
+    },
+  },
+  ...METHODS.map((method) => ({ value: method, label: method })),
+];
+const AREA_OPTIONS = [
+  {
+    value: '' as const,
+    get label() {
+      return t('observability.requestLogPage.everyArea');
+    },
+  },
+  ...(Object.keys(CATEGORY_LABELS) as RequestLogCategory[]).map((category) => ({
+    value: category,
+    label: CATEGORY_LABELS[category],
+  })),
+];
 
 /**
  * The request log (OCT-345 part 3): API calls across organizations, or one, with grouped errors
@@ -120,6 +96,9 @@ export function RequestLogPage() {
     initialPeriod(REQUEST_LOG_PERIODS.presets, REQUEST_LOG_PERIODS.initial),
   );
   const [filters, setFilters] = useState<RequestLogFilters>(NO_REQUEST_FILTERS);
+  const set = (patch: Partial<RequestLogFilters>) => setFilters((now) => ({ ...now, ...patch }));
+  const resetPeriod = () =>
+    setChoice(initialPeriod(REQUEST_LOG_PERIODS.presets, REQUEST_LOG_PERIODS.initial));
   const [live, setLive] = useState(false);
   // In the link, so an audit entry can open its call here.
   const { opened, open: setOpened, close } = useOpenedCall();
@@ -130,17 +109,98 @@ export function RequestLogPage() {
 
   return (
     <ObservabilityLayout
-      controls={
-        <>
-          <OrganizationPicker value={organizationId} onChange={setOrganizationId} />
-          <PeriodPicker
-            presets={REQUEST_LOG_PERIODS.presets}
-            maxDays={REQUEST_LOG_PERIODS.maxDays}
-            value={choice}
-            onChange={setChoice}
-          />
-          <Filters value={filters} onChange={setFilters} />
-        </>
+      filterBar={
+        <FilterDrawer
+          chips={[
+            ...(organizationId
+              ? [
+                  {
+                    id: 'organization',
+                    label: name ?? t('observability.requestLogPage.oneOrganization'),
+                    onRemove: () => setOrganizationId(null),
+                  },
+                ]
+              : []),
+            {
+              id: 'period',
+              label: periodLabel(choice, REQUEST_LOG_PERIODS.presets),
+              onRemove: choice.preset === REQUEST_LOG_PERIODS.initial ? undefined : resetPeriod,
+            },
+            ...(filters.status
+              ? [
+                  {
+                    id: 'status',
+                    label: STATUS_FILTERS.find((s) => s.value === filters.status)?.label ?? '',
+                    onRemove: () => set({ status: '' }),
+                  },
+                ]
+              : []),
+            ...(filters.method
+              ? [{ id: 'method', label: filters.method, onRemove: () => set({ method: '' }) }]
+              : []),
+            ...(filters.category
+              ? [
+                  {
+                    id: 'area',
+                    label: CATEGORY_LABELS[filters.category],
+                    onRemove: () => set({ category: '' }),
+                  },
+                ]
+              : []),
+            ...(filters.route
+              ? [{ id: 'route', label: filters.route, onRemove: () => set({ route: '' }) }]
+              : []),
+          ]}
+          onClear={() => {
+            setOrganizationId(null);
+            resetPeriod();
+            setFilters(NO_REQUEST_FILTERS);
+          }}
+        >
+          <FilterColumns className="md:grid-cols-[1.3fr_1fr_1fr]">
+            <FilterColumn title={t('observability.requestLogPage.scope')}>
+              <OrganizationPicker value={organizationId} onChange={setOrganizationId} />
+              <PeriodPicker
+                presets={REQUEST_LOG_PERIODS.presets}
+                maxDays={REQUEST_LOG_PERIODS.maxDays}
+                value={choice}
+                onChange={setChoice}
+              />
+            </FilterColumn>
+            <FilterStack>
+              <FilterColumn title={t('observability.requestLogPage.status')}>
+                <FilterRadios
+                  options={STATUS_FILTERS}
+                  value={filters.status}
+                  onChange={(status) => set({ status })}
+                />
+              </FilterColumn>
+              <FilterColumn title={t('observability.requestLogPage.method')}>
+                <FilterRadios
+                  options={METHOD_OPTIONS}
+                  value={filters.method}
+                  onChange={(method) => set({ method })}
+                />
+              </FilterColumn>
+            </FilterStack>
+            <FilterStack>
+              <FilterColumn title={t('observability.requestLogPage.area')}>
+                <FilterRadios
+                  options={AREA_OPTIONS}
+                  value={filters.category}
+                  onChange={(category) => set({ category })}
+                />
+              </FilterColumn>
+              <FilterColumn title={t('observability.requestLogPage.route')}>
+                <RouteField
+                  key={filters.route}
+                  value={filters.route}
+                  onApply={(route) => set({ route })}
+                />
+              </FilterColumn>
+            </FilterStack>
+          </FilterColumns>
+        </FilterDrawer>
       }
       figures={
         summary.data && !summary.isPlaceholderData ? (
@@ -151,7 +211,7 @@ export function RequestLogPage() {
       <PageTitle
         title={
           name
-            ? t('observability.requestLogPage.requestLogName', {
+            ? t('observability.requestLogPage.requestLogName2', {
                 name: name,
               })
             : t('observability.requestLogPage.requestLog')

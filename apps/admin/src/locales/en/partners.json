@@ -69,10 +69,7 @@
   },
   "partnerFiltersPanel": {
     "updatedUpdatedat": "Updated {{updatedAt}}",
-    "partnerOrganization": "Partner Organization",
     "apply": "Apply",
-    "viewMode": "View mode:",
-    "reloadData": "Reload Data",
     "searchFilter": "Search & Filter",
     "totalOrganizations": "Total organizations",
     "active": "Active",
@@ -83,7 +80,9 @@
     "detailed": "Detailed",
     "allStatuses": "All statuses",
     "activeOrganizations": "Active organizations",
-    "awaitingReview": "Awaiting review"
+    "awaitingReview": "Awaiting review",
+    "reload": "Reload",
+    "searchOrganizations": "Search organizations"
   },
   "partnerOverview": {
     "netNet": "Net {{net}}",
@@ -220,8 +219,11 @@
     "unknown": "Unknown",
     "organizationsRange": "{{from}}–{{to}} of {{total}} organizations"
   },
-  "types": {},
   "usePartnerEvidence": {
     "thisTopUpIsNotAmong": "This top-up is not among the recent ones."
+  },
+  "partners": {
+    "organizations": "Organizations",
+    "everyOrganizationOnOctapFindOne": "Every organization on OctaP: find one, check its status and open it."
   }
 }
