@@ -25,6 +25,8 @@ import {
   detailOf,
   groupByDay,
   NOTIFICATION_ACTIONS,
+  notificationAction,
+  type NotificationVoice,
   OPEN_ITEM_ACTIONS,
   openItemTitle,
   SEVERITIES,
@@ -142,10 +144,11 @@ export function NotificationsLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-start">
-      <aside className="flex shrink-0 flex-col gap-5 md:sticky md:top-4 md:w-72">
+    <div className="flex flex-col gap-4 md:flex-row md:items-start">
+      {/* Stays a step below the sticky toolbar while the window scrolls. */}
+      <aside className="flex shrink-0 flex-col gap-3 md:sticky md:top-[calc(var(--size-main-toolbar)+1rem)] md:w-60">
         <Tabs.Root value={tab} onValueChange={(value) => onTab(value as NotificationsTab)}>
-          <Tabs.List className="flex flex-col gap-1" aria-label="Notifications">
+          <Tabs.List className="flex flex-col gap-0.5" aria-label="Notifications">
             <Tabs.Tab value="inbox" className={sideTab}>
               <Tray size={18} aria-hidden /> <span className="flex-1">Inbox</span>
               {unreadCount > 0 && (
@@ -173,9 +176,10 @@ export function NotificationsLayout({
         {sidebar}
       </aside>
 
-      <section className="min-w-0 flex-1 overflow-hidden rounded-box border border-base-300 bg-base-100">
+      {/* Clipped, not hidden: `overflow-hidden` would trap the sticky day headings inside the panel. */}
+      <section className="min-w-0 flex-1 overflow-clip rounded-box border border-base-300 bg-base-100">
         {toolbar && (
-          <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-1 border-b border-base-300 px-6 py-3">
+          <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 border-b border-base-300 px-4 py-2">
             {toolbar}
           </div>
         )}
@@ -186,12 +190,12 @@ export function NotificationsLayout({
 }
 
 const sideTab =
-  'flex w-full cursor-pointer items-center gap-3 rounded-box px-4 py-3 text-left outline-none transition-colors duration-(--motion-fast) hover:bg-base-300/50 focus-visible:ring-2 focus-visible:ring-primary data-active:bg-primary/10 data-active:font-semibold data-active:text-primary';
+  'flex w-full cursor-pointer items-center gap-2.5 rounded-field px-3 py-2 text-left text-sm outline-none transition-colors duration-(--motion-fast) hover:bg-base-300/50 focus-visible:ring-2 focus-visible:ring-primary data-active:bg-primary/10 data-active:font-semibold data-active:text-primary';
 
 /** A titled group in the sidebar, under a line. */
 export function SidebarSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 border-t border-base-300 pt-4">
+    <div className="flex flex-col gap-1 border-t border-base-300 pt-3">
       <h3 className="px-1 text-xs font-semibold tracking-wider text-base-content/60 uppercase">
         {title}
       </h3>
@@ -234,7 +238,7 @@ export function NotificationFilters({
   return (
     <>
       <SidebarSection title="Severity">
-        <div className="flex flex-col gap-1.5" role="group" aria-label="Severity">
+        <div className="flex flex-col gap-1" role="group" aria-label="Severity">
           {pills.map((pill) => {
             const on = pill.value === severity;
             const count = severityCounts?.[pill.value ?? 'total'];
@@ -245,7 +249,7 @@ export function NotificationFilters({
                 aria-pressed={on}
                 onClick={() => onChange({ ...filter, severities: pill.value ? [pill.value] : [] })}
                 className={cn(
-                  'flex w-full cursor-pointer items-center gap-2.5 rounded-full border py-1.5 pr-1.5 pl-4 text-left text-sm transition-colors duration-(--motion-fast) outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  'flex w-full cursor-pointer items-center gap-2.5 rounded-full border py-1 pr-1 pl-3 text-left text-sm transition-colors duration-(--motion-fast) outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   on
                     ? 'border-neutral bg-neutral font-semibold text-neutral-content'
                     : 'border-base-300 bg-base-100 hover:border-base-content/30',
@@ -291,11 +295,11 @@ export function NotificationFilters({
                   })
                 }
                 className={cn(
-                  'flex cursor-pointer items-center gap-3 rounded-field px-3 py-2 text-left transition-colors duration-(--motion-fast) outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  'flex cursor-pointer items-center gap-2.5 rounded-field px-3 py-1.5 text-left text-sm transition-colors duration-(--motion-fast) outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   on ? 'bg-primary/10 font-semibold text-primary' : 'hover:bg-base-300/40',
                 )}
               >
-                <CategoryIcon size={18} className="opacity-70" aria-hidden />
+                <CategoryIcon size={16} className="opacity-70" aria-hidden />
                 <span className="flex-1">{c.label}</span>
                 {count > 0 && (
                   <span className="text-xs font-semibold tabular-nums opacity-70">{count}</span>
@@ -327,13 +331,13 @@ function RowIcon({
     <span
       aria-hidden
       className={cn(
-        'grid size-12 shrink-0 place-items-center rounded-box',
+        'grid size-9 shrink-0 place-items-center rounded-field',
         className,
         SEVERITY_TONES[n.severity] ??
           (category ? CATEGORY_TONES[category] : 'bg-base-200 text-base-content/70'),
       )}
     >
-      <CategoryIcon size={20} />
+      <CategoryIcon size={18} />
     </span>
   );
 }
@@ -378,8 +382,11 @@ export function NotificationList({
   onOpen,
   describe,
   now,
+  voice = 'organization',
 }: {
   items: Notification[];
+  /** Who reads it: a System Admin is told what happened to an organization. */
+  voice?: NotificationVoice;
   /** From `useNow`, so relative times move on. */
   now: number;
   hrefOf: (notification: Notification) => string | null;
@@ -389,7 +396,7 @@ export function NotificationList({
 }) {
   return groupByDay(items, new Date(now)).map((group) => (
     <div key={group.label}>
-      <h3 className="sticky top-0 z-1 border-b border-base-300 bg-base-200/90 px-6 py-2 text-sm font-medium text-base-content/70 backdrop-blur">
+      <h3 className="sticky top-(--size-main-toolbar) z-1 border-b border-base-300 bg-base-200/90 px-4 py-1.5 text-xs font-medium text-base-content/70 backdrop-blur">
         {group.label}
       </h3>
       <ul className="divide-y divide-base-300 border-b border-base-300 last:border-b-0">
@@ -400,6 +407,7 @@ export function NotificationList({
             href={hrefOf(n)}
             onOpen={onOpen && (() => onOpen(n))}
             now={now}
+            voice={voice}
           >
             {describe?.(n)}
           </NotificationRow>
@@ -414,8 +422,10 @@ function NotificationRow({
   href,
   onOpen,
   now,
+  voice,
   children,
 }: {
+  voice: NotificationVoice;
   notification: Notification;
   href: string | null;
   onOpen?: () => void;
@@ -423,8 +433,8 @@ function NotificationRow({
   children?: ReactNode;
 }) {
   const category = categoryOf(n.type);
-  const detail = detailOf(n);
-  const label = category ? NOTIFICATION_ACTIONS[category] : 'Open';
+  const detail = detailOf(n, voice);
+  const label = category ? notificationAction(category, voice) : 'Open';
   const button = cn(
     'btn btn-sm shrink-0',
     n.severity === 'ACTION' ? 'btn-primary' : 'border-base-300 bg-base-100 font-medium',
@@ -432,7 +442,7 @@ function NotificationRow({
   return (
     <li
       className={cn(
-        'group flex items-start gap-4 px-6 py-5 transition-colors duration-(--motion-fast)',
+        'group flex items-start gap-3 px-4 py-3 transition-colors duration-(--motion-fast)',
         {
           'bg-warning/5': n.severity === 'WARNING',
           'bg-error/5': n.severity === 'ACTION',
@@ -444,17 +454,17 @@ function NotificationRow({
         <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           {n.unread && <UnreadDot />}
           <span className="font-semibold">
-            {titleOf(n)}
+            {titleOf(n, voice)}
             {n.count > 1 && (
               <span className="ml-1.5 font-normal text-base-content/60">×{n.count}</span>
             )}
           </span>
           <RowBadge notification={n} />
         </p>
-        {detail && <p className="mt-1 text-sm text-base-content/70">{detail}</p>}
-        {children && <p className="mt-1 truncate text-xs text-base-content/60">{children}</p>}
+        {detail && <p className="mt-0.5 text-sm text-base-content/70">{detail}</p>}
+        {children && <p className="mt-0.5 truncate text-xs text-base-content/60">{children}</p>}
       </div>
-      <div className="flex shrink-0 items-center gap-4 self-center max-sm:flex-col max-sm:items-end max-sm:gap-2">
+      <div className="flex shrink-0 items-center gap-3 self-center max-sm:flex-col max-sm:items-end max-sm:gap-2">
         <time
           dateTime={n.lastAt}
           title={new Date(n.lastAt).toLocaleString('en-GB')}
@@ -485,11 +495,13 @@ export function OpenItemList({
   hrefOf,
   describe,
   now,
+  voice = 'organization',
 }: {
   items: OpenItem[];
   now: number;
   hrefOf: (item: OpenItem) => string | null;
   describe?: (item: OpenItem) => ReactNode;
+  voice?: NotificationVoice;
 }) {
   return (
     <ul className="divide-y divide-base-300">
@@ -499,17 +511,17 @@ export function OpenItemList({
         return (
           <li
             key={`${item.kind}:${item.id}`}
-            className="flex items-start gap-4 bg-warning/5 px-6 py-5"
+            className="flex items-start gap-3 bg-warning/5 px-4 py-3"
           >
             <span
               aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-box border border-warning/30 bg-warning/10 text-warning"
+              className="grid size-9 shrink-0 place-items-center rounded-field border border-warning/30 bg-warning/10 text-warning"
             >
-              <ClipboardText size={20} />
+              <ClipboardText size={18} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">{openItemTitle(item)}</p>
-              <p className="mt-1 text-sm text-base-content/70">
+              <p className="font-semibold">{openItemTitle(item, voice)}</p>
+              <p className="mt-0.5 text-sm text-base-content/70">
                 Waiting since {agoLabel(item.createdAt, now)}
                 {extra && <> · {extra}</>}
               </p>
@@ -653,7 +665,7 @@ export function OpenItemPreviewList({
 /** A quiet message in place of a list. */
 export function NotificationsEmpty({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-4 py-12 text-center text-sm text-base-content/60">
+    <div className="flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-base-content/60">
       <Tray size={28} className="opacity-50" aria-hidden />
       {children}
     </div>

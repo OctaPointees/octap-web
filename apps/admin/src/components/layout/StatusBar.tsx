@@ -258,7 +258,10 @@ export function StatusBar({
   return (
     <footer
       aria-label="System status"
-      className={cn('flex h-10 text-sm font-medium transition-colors', TONES[state].bar)}
+      className={cn(
+        'sticky bottom-0 z-30 flex h-(--size-status-bar) shrink-0 border-t border-base-300 text-xs font-medium transition-colors',
+        TONES[state].bar,
+      )}
     >
       {state === 'checking' ? (
         <div className={cn(triggerClass, 'pointer-events-none')} role="status">

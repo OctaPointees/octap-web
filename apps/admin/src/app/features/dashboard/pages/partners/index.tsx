@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router';
+import { PageHeading } from '@octap/shared/frame';
 
 import { PartnersDataProvider } from './PartnersDataContext';
 import { PartnerDataTable } from './components/PartnerDataTable';
@@ -19,7 +20,11 @@ export function PartnersPages() {
 
 function PartnerListPage() {
   return (
-    <div className="screen-wrapper flex gap-4">
+    <div className="flex flex-col gap-3">
+      <PageHeading
+        title="Organizations"
+        description="Every organization on OctaP: find one, check its status and open it."
+      />
       <PartnerFiltersPanel />
       <PartnerDataTable />
     </div>

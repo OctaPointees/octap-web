@@ -39,7 +39,7 @@ const TYPE_LABELS: Record<string, string> = {
 /** The partner at a glance: its program and budget, license, legal identity and last month. */
 export function PartnerOverview({ org, period }: { org: Organization; period: Period }) {
   return (
-    <div className="grid gap-5 xl:grid-cols-2">
+    <div className="grid gap-3 xl:grid-cols-2">
       <PartnerProgramPanel org={org} />
       <LicenseCard organizationId={org.id} />
       <IdentityCard org={org} />
@@ -152,7 +152,7 @@ function IdentityRow({
   mono?: boolean;
 }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-2.5">
+    <div className="flex items-baseline justify-between gap-4 py-2">
       <dt className="shrink-0 text-sm text-base-content/60">{label}</dt>
       <dd
         className={cn('min-w-0 text-right break-words', {

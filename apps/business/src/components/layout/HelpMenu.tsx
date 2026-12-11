@@ -1,7 +1,7 @@
 import { Menu } from '@base-ui/react/menu';
 import { ArrowSquareOut, BookOpen, Question } from 'phosphor-react';
 import { DOCS } from './docs';
-import { item, popup, separator } from './menuStyles';
+import { item, popup, separator } from '@octap/shared/frame';
 
 const links: Array<[label: string, href: string]> = [
   ['How OctaP works', DOCS.concepts],

@@ -296,8 +296,8 @@ export function RequestOverview({
   if (!summary.data || summary.isPlaceholderData)
     return <Loading label="Loading the request log" />;
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 2xl:grid-cols-3">
+    <div className="flex flex-col gap-3">
+      <div className="grid gap-3 2xl:grid-cols-3">
         <TrafficChart scope={scope} />
         <ErrorGroups scope={scope} onOpen={onOpen} />
       </div>

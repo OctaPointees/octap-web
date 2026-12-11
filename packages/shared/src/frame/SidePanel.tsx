@@ -5,7 +5,7 @@ import UseAnimations, { type Animation } from 'react-useanimations';
 import chevronsLeft from 'react-useanimations/lib/chevronsLeft';
 import chevronsRight from 'react-useanimations/lib/chevronsRight';
 import externalLink from 'react-useanimations/lib/externalLink';
-import { cn } from '../../utils/cn';
+import { cn } from '../utils';
 
 export type NavOption = {
   label: string;
@@ -182,7 +182,7 @@ export default function SidePanel({
     <aside
       className={cn(
         // Background turned off for now: 'bg-primary'
-        'flex w-52 shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-base-300 bg-base-100 text-base-content transition-[width] duration-200 max-md:hidden max-lg:w-(--size-sidebar-retract) shadow-md',
+        'flex w-52 shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-base-200 text-base-content transition-[width] duration-200 max-md:hidden max-lg:w-(--size-sidebar-retract)',
         retracted && 'w-(--size-sidebar-retract)',
         className,
       )}
@@ -205,7 +205,7 @@ export default function SidePanel({
             title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
             className={cn(
               row(retracted),
-              'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-xs text-base-content/70 hover:bg-base-200 hover:text-base-content max-lg:hidden',
+              'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-xs text-base-content/70 hover:bg-base-300/60 hover:text-base-content max-lg:hidden',
             )}
           >
             <span className={label(retracted)}>
@@ -258,7 +258,7 @@ export default function SidePanel({
                       opt.adornment && 'relative',
                       isActive
                         ? 'border-none bg-primary/10 text-primary'
-                        : 'btn-ghost border-none text-base-content/80 hover:bg-base-200 hover:text-base-content',
+                        : 'btn-ghost border-none text-base-content/80 hover:bg-base-300/60 hover:text-base-content',
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2">
@@ -322,7 +322,7 @@ export default function SidePanel({
                   title={opt.label}
                   className={cn(
                     row(retracted),
-                    'btn-ghost border-none text-sm text-base-content/70 hover:bg-base-200 hover:text-base-content',
+                    'btn-ghost border-none text-sm text-base-content/70 hover:bg-base-300/60 hover:text-base-content',
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-2">

@@ -87,8 +87,8 @@ function TransferView({
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-box border border-base-300 p-4">
+      <div className="grid gap-3 lg:grid-cols-2">
+        <section className="rounded-box border border-base-300 p-3">
           <dl className="grid grid-cols-[9rem_1fr] gap-x-3 gap-y-2 text-sm">
             <dt className="opacity-60">Status</dt>
             <dd>
@@ -131,7 +131,7 @@ function TransferView({
           </dl>
         </section>
 
-        <section className="flex flex-col gap-3 rounded-box border border-base-300 p-4">
+        <section className="flex flex-col gap-2 rounded-box border border-base-300 p-3">
           <h2 className="font-semibold">What was done</h2>
           {transfer.actions.length ? (
             <ol className="flex flex-col gap-2 text-sm">

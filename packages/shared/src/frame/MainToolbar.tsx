@@ -1,14 +1,12 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { Menu } from '@base-ui/react/menu';
-import { useCurrentOrganization } from '@/app/organization/hooks/useOrganization';
-import { dashboardPath } from '@/app/organization/utils';
 import { ArrowElbowDownLeft, List, MagnifyingGlass, Sparkle } from 'phosphor-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { cn } from '../../utils/cn';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { cn } from '../utils';
 import type { NavOption } from './SidePanel';
-import { OrganizationMenu, PageMenu } from './ToolbarMenus';
-import { useTheme } from '@octap/shared/components';
+import { useTheme } from '../components';
+import { useHeading } from './PageHeading';
 
 export type SearchResult = {
   id: string;
@@ -26,9 +24,10 @@ type Props = {
   /** Hook-like: asks the assistant what was typed, in a new chat. Left out where there is none. */
   useAsk?: () => ((question: string) => void) | undefined;
   actions?: ReactNode;
-  subtitle: string;
-  /** A last breadcrumb segment, after the page, such as the chat that is open. */
-  crumb?: ReactNode;
+  /** Where the logo goes. */
+  home: string;
+  /** What the portal is, beside the logo: an organization switcher, or the portal's name. */
+  breadcrumb?: ReactNode;
 };
 
 function useDebounced<T>(value: T, ms = 250) {
@@ -42,11 +41,50 @@ function useDebounced<T>(value: T, ms = 250) {
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
+/** The open page's title, with its description under it, as the breadcrumb's last segment. */
+function ToolbarHeading({ nav }: { nav: NavOption[] }) {
+  const heading = useHeading();
+  const { pathname } = useLocation();
+  if (!heading) return null;
+  const PageIcon = heading.icon ?? currentOption(nav, pathname)?.icon;
+  return (
+    <>
+      <Slash className="mx-1.5 max-md:hidden" />
+      {PageIcon && (
+        <span className="grid size-8 shrink-0 place-items-center rounded-field bg-primary/10 text-primary max-md:hidden">
+          <PageIcon size={18} weight="duotone" aria-hidden />
+        </span>
+      )}
+      <div className="ml-1 flex min-w-0 flex-col justify-center leading-tight">
+        <span className="truncate text-sm font-semibold">{heading.title}</span>
+        {heading.description && (
+          <span className="truncate text-xs text-base-content/60 max-md:hidden">
+            {heading.description}
+          </span>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** The page the address is on: the longest matching path, as the sidebar highlights it. */
+function currentOption(nav: NavOption[], pathname: string) {
+  let best: NavOption | undefined;
+  for (const opt of nav) {
+    if (opt.external) continue;
+    const matches = opt.active
+      ? opt.active(opt.path)
+      : pathname === opt.path || (!opt.end && pathname.startsWith(`${opt.path}/`));
+    if (matches && (!best || opt.path.length > best.path.length)) best = opt;
+  }
+  return best;
+}
+
 /** For a toolbar without an assistant. */
 const noAsk = (): ((question: string) => void) | undefined => undefined;
 
 /** A breadcrumb divider, as in Supabase's bar. Decorative only. */
-const Slash = ({ className }: { className?: string }) => (
+export const Slash = ({ className }: { className?: string }) => (
   <span
     aria-hidden
     className={cn('select-none text-lg font-light text-base-content/20', className)}
@@ -61,15 +99,12 @@ export default function MainToolbar({
   useResults,
   useAsk = noAsk,
   actions,
-  subtitle,
-  crumb,
+  home,
+  breadcrumb,
 }: Props) {
-  const organization = useCurrentOrganization();
   const navigate = useNavigate();
   const [searching, setSearching] = useState(false);
   const theme = useTheme();
-
-  const home = organization ? dashboardPath(organization.membership) : '/organizations';
 
   // Ctrl K or ⌘ K opens the search from anywhere, and closes it again.
   useEffect(() => {
@@ -84,7 +119,7 @@ export default function MainToolbar({
   }, []);
 
   return (
-    <div className="shadow-xs flex h-(--size-main-toolbar) items-center gap-2 border-b border-base-300 bg-base-100/70 backdrop-blur-lg backdrop-saturate-150 pr-4 pl-1 bg-pattern-left-corner-grid [--pattern-size:20px]">
+    <div className="flex h-(--size-main-toolbar) items-center gap-2 bg-base-200/85 backdrop-blur-lg backdrop-saturate-150 pr-4 pl-1 bg-pattern-left-corner-grid [--pattern-size:20px]">
       <Menu.Root>
         <Menu.Trigger
           className="btn btn-ghost btn-square btn-sm -ml-1 md:hidden"
@@ -121,9 +156,8 @@ export default function MainToolbar({
             alt="OctaP Icon"
           />
         </Link>
-        <Slash />
-        <OrganizationMenu label={subtitle} />
-        <PageBreadcrumb nav={nav} crumb={crumb} />
+        {breadcrumb}
+        <ToolbarHeading nav={nav} />
       </nav>
 
       {/* Phones get pages from the menu button instead: the bar has no room for search. */}
@@ -149,28 +183,6 @@ export default function MainToolbar({
 
       <div className="flex shrink-0 items-center gap-2">{actions}</div>
     </div>
-  );
-}
-
-/**
- * The page segment, and the page's own segment if it has one, shown only inside an
- * organization. Below `md` they hide (the menu button lists pages).
- */
-function PageBreadcrumb({ nav, crumb }: { nav: NavOption[]; crumb?: ReactNode }) {
-  if (!useCurrentOrganization()) return null;
-  return (
-    <>
-      <Slash className="max-md:hidden" />
-      <span className="flex min-w-0 shrink max-md:hidden">
-        <PageMenu pages={nav} />
-      </span>
-      {crumb && (
-        <>
-          <Slash className="max-md:hidden" />
-          <span className="flex min-w-0 shrink max-md:hidden">{crumb}</span>
-        </>
-      )}
-    </>
   );
 }
 

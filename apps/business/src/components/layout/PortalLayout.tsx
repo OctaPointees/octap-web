@@ -1,9 +1,15 @@
 import type { ReactNode } from 'react';
-import { Outlet, useLocation } from 'react-router';
-import { cn } from '../../utils/cn';
-import MainToolbar, { type SearchResult } from './MainToolbar';
-import SidePanel, { type NavOption } from './SidePanel';
-import { AccountMenu } from './ToolbarMenus';
+import { useLocation } from 'react-router';
+import {
+  MainToolbar,
+  PortalFrame,
+  Slash,
+  type NavOption,
+  type SearchResult,
+} from '@octap/shared/frame';
+import { useCurrentOrganization } from '@/app/organization/hooks/useOrganization';
+import { dashboardPath } from '@/app/organization/utils';
+import { AccountMenu, OrganizationMenu, PageMenu } from './ToolbarMenus';
 
 type Props = {
   subtitle: string;
@@ -34,35 +40,61 @@ type Props = {
   banner?: ReactNode;
 };
 
+/**
+ * The page segment, and the page's own segment if it has one, shown only inside an
+ * organization. Below `md` they hide (the menu button lists pages).
+ */
+function PageBreadcrumb({ nav, crumb }: { nav: NavOption[]; crumb?: ReactNode }) {
+  if (!useCurrentOrganization()) return null;
+  return (
+    <>
+      <Slash className="max-md:hidden" />
+      <span className="flex min-w-0 shrink max-md:hidden">
+        <PageMenu pages={nav} />
+      </span>
+      {crumb && (
+        <>
+          <Slash className="max-md:hidden" />
+          <span className="flex min-w-0 shrink max-md:hidden">{crumb}</span>
+        </>
+      )}
+    </>
+  );
+}
+
+/** The business console in the shared portal frame: organization switcher, pages and search. */
 export default function PortalLayout({
   subtitle,
   nav,
   useSearch,
   searchPlaceholder,
   useAsk,
-  sideHeader,
-  sideFooter,
-  hideSidebar = false,
-  immersive = false,
   crumb,
-  statusBar,
   toolbarActions,
-  banner,
-  glow,
+  ...frame
 }: Props) {
+  const organization = useCurrentOrganization();
   // `/organizations/:slug/<feature>`: a new feature fades in, its own sub-pages don't.
   const feature = useLocation().pathname.split('/').slice(0, 4).join('/');
-
   return (
-    <div className="flex min-h-dvh flex-col bg-base-200">
-      <header className="sticky top-0 z-30 select-none">
+    <PortalFrame
+      {...frame}
+      nav={nav}
+      pageKey={feature}
+      toolbar={
         <MainToolbar
           nav={nav}
           useResults={useSearch}
-          subtitle={subtitle}
           placeholder={searchPlaceholder}
           useAsk={useAsk}
-          crumb={crumb}
+          home={organization ? dashboardPath(organization.membership) : '/organizations'}
+          breadcrumb={
+            <>
+              <Slash />
+              <OrganizationMenu label={subtitle} />
+              <PageBreadcrumb nav={nav} crumb={crumb} />
+            </>
+          }
           actions={
             <>
               {toolbarActions}
@@ -70,49 +102,7 @@ export default function PortalLayout({
             </>
           }
         />
-      </header>
-
-      <div className="flex flex-1 min-h-0">
-        {!hideSidebar && (
-          <SidePanel
-            options={nav}
-            header={sideHeader}
-            footer={sideFooter}
-            autoRetract={immersive}
-            className="sticky top-(--size-main-toolbar) h-[calc(100dvh-var(--size-main-toolbar)-var(--size-status-bar))]"
-          />
-        )}
-
-        <main
-          className={cn('min-w-0 flex-1 bg-pattern-top-glow', {
-            'p-4': !immersive,
-            'md:pl-6': !immersive && !hideSidebar,
-            'h-[calc(100dvh-var(--size-main-toolbar)-var(--size-status-bar))]': immersive,
-          })}
-          style={
-            glow &&
-            ({
-              '--glow-a': glow.a,
-              '--glow-b': glow.b,
-              '--glow-strength': glow.strength,
-              '--glow-height': glow.height,
-            } as React.CSSProperties)
-          }
-        >
-          <div
-            key={feature}
-            className={cn('animate-page-in', {
-              'mx-auto flex max-w-(--size-article) flex-col gap-4': !immersive,
-              'h-full': immersive,
-            })}
-          >
-            {!immersive && banner}
-            <Outlet />
-          </div>
-        </main>
-      </div>
-
-      {statusBar}
-    </div>
+      }
+    />
   );
 }
