@@ -43,6 +43,7 @@ export const ACTION_FILTERS = [
   { value: 'webhook_endpoint.', label: 'Webhooks' },
   { value: 'webhook_delivery.', label: 'Webhook replays' },
   { value: 'organization.', label: 'Organization' },
+  { value: 'mcp.', label: 'AI apps (MCP)' },
   { value: 'platform.', label: 'OctaP reads' },
 ] as const;
 
@@ -116,6 +117,9 @@ export const TARGET_TYPE_LABELS: Record<string, string> = {
   invitation: 'Invitation',
   organization: 'Organization',
   change_request: 'Change request',
+  organization_membership: 'Team member',
+  mcp_tool_call: 'AI app call',
+  mcp_connection: 'AI app connection',
 };
 
 /** "Voucher 3f2a1b9c…", or the raw type when it has no label. */
