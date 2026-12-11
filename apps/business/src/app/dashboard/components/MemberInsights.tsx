@@ -109,9 +109,9 @@ function MemberFigures({ stats }: { stats: MemberStats }) {
         <Figure
           label={t('dashboard.memberInsights.totalMembers')}
           value={capped ? `${fmtNumber(counted)}+` : fmtNumber(counted)}
-          hint={
-            capped ? `${share(stats.active, counted)} active` : `${fmtNumber(stats.active)} active`
-          }
+          hint={t('dashboard.memberInsights.valueActive', {
+            value: capped ? share(stats.active, counted) : fmtNumber(stats.active),
+          })}
         />
         <Figure
           label={t('dashboard.memberInsights.newIn30Days')}

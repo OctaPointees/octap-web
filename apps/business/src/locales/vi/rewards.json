@@ -91,7 +91,8 @@
     "theOwnerRejectedThisVoucher": "Chủ sở hữu đã từ chối voucher này",
     "theOwnerRejectedLengthOfYour": "Chủ sở hữu đã từ chối {{length}} voucher của bạn",
     "rejectedByName": "Bị {{name}} từ chối",
-    "reasonReason": "Lý do: {{reason}}"
+    "reasonReason": "Lý do: {{reason}}",
+    "onDate": " vào {{date}}"
   },
   "importDialog": {
     "upTo1MbAndMax": "Tối đa 1 MB và {{MAX_IMPORT_ROWS}} voucher mỗi tệp. Từ Excel: Tệp › Lưu thành › CSV UTF-8.",
@@ -269,7 +270,9 @@
     "voucherTitlePlaceholder": "Tiêu đề voucher",
     "windowFrom": "{{window}} từ",
     "oneTo": "Từ 1 đến {{max}}.",
-    "pointsWorthOff": "{{points}} điểm = giảm {{worth}}"
+    "pointsWorthOff": "{{points}} điểm = giảm {{worth}}",
+    "upToApprox": "tới ≈",
+    "windowUntil": "{{window}} đến"
   },
   "giveDialog": {
     "noMemberMatchesQuery": "Không có thành viên nào khớp “{{query}}”.",
@@ -317,7 +320,8 @@
     "evidenceForSerialcode": "Bằng chứng cho {{serialCode}}",
     "serial": "Số seri",
     "member": "Thành viên",
-    "verified": "Đã xác minh"
+    "verified": "Đã xác minh",
+    "nPts": "{{n}} điểm"
   },
   "voucherOverview": {
     "stockAndLimits": "Số lượng và giới hạn",
@@ -411,7 +415,8 @@
     "freeVoucher": "Voucher miễn phí",
     "userateOfTheCopiesMembersReceived": "{{useRate}} số bản thành viên đã nhận",
     "paidPaidCopiesPointscostPointsRefunds": "{{paid}} bản trả phí × {{pointsCost}} điểm, không tính hoàn điểm",
-    "cancelledCancelledReservedPending": "{{cancelled}} đã hủy, {{reserved}} đang chờ"
+    "cancelledCancelledReservedPending": "{{cancelled}} đã hủy, {{reserved}} đang chờ",
+    "ofStockTaken": " / {{n}} đã lấy"
   },
   "voucherDetailPage": {
     "byNameCreatedat": "bởi {{name}}, {{createdAt}}",
@@ -514,7 +519,11 @@
     "points": "Điểm",
     "type": "Loại",
     "value2": "Giá trị",
-    "metadata": "Metadata"
+    "metadata": "Metadata",
+    "nLive": "{{n}} đang phát hành",
+    "nWaiting": "{{n}} đang chờ duyệt",
+    "nDraft": "{{n}} bản nháp",
+    "nArchived": "{{n}} đã lưu trữ"
   },
   "csv": {
     "theFileIsEmpty": "Tệp trống.",

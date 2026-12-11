@@ -6,6 +6,7 @@ import { cn } from '@octap/shared/utils';
 import { AnnouncementForm } from './AnnouncementForm';
 import { useSentAnnouncements } from './hooks';
 import { dateFormat, t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * The Announcements tab's header (OCT-397): what it is for, and a way to send a new one. Each
@@ -74,11 +75,8 @@ export function AnnouncementList() {
                   {a.allOrganizations
                     ? t('notifications.announcementsSection.allOrganizations')
                     : t('notifications.announcementsSection.pickedOrganizations')}{' '}
-                  ·{' '}
-                  {a.targetCount === 1
-                    ? t('notifications.announcementsSection.s1Organization')
-                    : `${a.targetCount} organizations`}{' '}
-                  · {a.sentBy.name ?? t('notifications.announcementsSection.aSystemAdmin')}
+                  · {countOf(a.targetCount, 'organization')} ·{' '}
+                  {a.sentBy.name ?? t('notifications.announcementsSection.aSystemAdmin')}
                 </p>
               </div>
               <time

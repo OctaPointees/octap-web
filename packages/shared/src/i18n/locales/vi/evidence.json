@@ -196,6 +196,10 @@
     "serialSerialcode": "Số seri {{serialCode}}",
     "memberWasRefunded": "{{member}} đã được hoàn điểm “{{title}}”",
     "memberUsed": "{{member}} đã dùng “{{title}}”",
-    "memberHolds": "{{member}} đang giữ “{{title}}”"
+    "memberHolds": "{{member}} đang giữ “{{title}}”",
+    "nMinutes_one": "{{n}} phút",
+    "nMinutes_other": "{{n}} phút",
+    "nHours_one": "{{n}} giờ",
+    "nHours_other": "{{n}} giờ"
   }
 }

@@ -165,7 +165,7 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
             <div className="grid gap-3 sm:grid-cols-2">
               <TargetCard checked={draft.target === 'ALL'} onSelect={() => set({ target: 'ALL' })}>
                 {t('notifications.announcementForm.allOrganizations')}
-                {allCount ? ` (${allCount} active)` : ''}
+                {allCount ? t('notifications.announcementForm.nActive', { n: allCount }) : ''}
               </TargetCard>
               <TargetCard checked={draft.target !== 'ALL'} onSelect={() => set({ target: picked })}>
                 {t('notifications.announcementForm.pickOrganizations')}

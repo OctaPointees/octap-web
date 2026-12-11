@@ -22,6 +22,7 @@ import { fmtNumber } from '@/utils/format';
 import { fmtBucket, fmtMoment } from '../domain/requestLog';
 import { LogError } from './LogError';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 type Totals = RequestLogSummaryBase['totals'];
 type RouteStats = RequestLogSummaryBase['byRoute'][number];
@@ -172,13 +173,15 @@ const right = (text: string, className?: string) => (
 
 /** The busiest endpoints and keys, with their error rate, to spot an integration in trouble. */
 export function Busiest({ summary }: { summary: RequestLogSummaryBase }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const shared = useMemo(
     () => ({
       requests: { header: () => right(t('request-log.overview.calls')), size: 80 },
       errorRate: { header: () => right(t('request-log.overview.errors')), size: 80 },
       latency: { header: () => right(t('request-log.overview.latency')), size: 170 },
     }),
-    [],
+    [t],
   );
   const routeColumns = useMemo(
     () => [
@@ -205,7 +208,7 @@ export function Busiest({ summary }: { summary: RequestLogSummaryBase }) {
         cell: ({ row }) => right(fmtPercentiles(row.original.latencyMs), 'text-xs'),
       }),
     ],
-    [shared],
+    [shared, t],
   );
   const keyColumns = useMemo(
     () => [
@@ -236,7 +239,7 @@ export function Busiest({ summary }: { summary: RequestLogSummaryBase }) {
         cell: ({ row }) => right(fmtPercentiles(row.original.latencyMs), 'text-xs'),
       }),
     ],
-    [shared],
+    [shared, t],
   );
   return (
     <div className="grid gap-4 xl:grid-cols-2">

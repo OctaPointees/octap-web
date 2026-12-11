@@ -77,7 +77,7 @@ export function RejectionNotice({ reward }: { reward: Reward | undefined }) {
                 name: reviewer.name,
               })
             : t('rewards.rejectionNotice.theOwnerRejectedThisVoucher')}
-          {reviewedAt ? ` on ${fmtDate(reviewedAt)}` : ''}
+          {reviewedAt ? t('rewards.rejectionNotice.onDate', { date: fmtDate(reviewedAt) }) : ''}
         </p>
         <p>
           {reason

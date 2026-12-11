@@ -205,7 +205,8 @@
       "resume": "Resume a campaign",
       "end": "End a campaign",
       "archive": "Archive a campaign"
-    }
+    },
+    "itemForPrice": "{{item}} for {{price}}"
   },
   "stream": {
     "theAssistantIsNotAvailableRight": "The assistant is not available right now. Try again later.",

@@ -18,6 +18,7 @@ import {
 } from '../domain/keys';
 import { SandboxBadge } from './SandboxBadge';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<ConsoleCredential>();
 
@@ -55,6 +56,8 @@ export function KeyTable({
   onRename: (key: ConsoleCredential) => void;
   onRevoke: (key: ConsoleCredential) => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const columns = useMemo(
     () => [
       column.accessor('name', {
@@ -183,7 +186,7 @@ export function KeyTable({
         },
       }),
     ],
-    [owner, onRename, onRevoke],
+    [owner, onRename, onRevoke, t],
   );
 
   return (

@@ -72,7 +72,8 @@
     "appliedOnOnWithNoReview": "Applied on {{on}}, with no review needed",
     "byValueOnOn": "By {{value}} on {{on}}",
     "withdrawnByTheRequesterOnOn": "Withdrawn by the requester on {{on}}",
-    "sentCreatedat": "Sent {{createdAt}}."
+    "sentCreatedat": "Sent {{createdAt}}.",
+    "aSystemAdmin": "a System Admin"
   },
   "labels": {
     "newOrganization": "New organization",

@@ -633,7 +633,7 @@ export function RewardPanel({
                     {...date('startsOn')}
                   />
                   <DateField
-                    label={`${useCase.window} until`}
+                    label={t('rewards.rewardPanel.windowUntil', { window: useCase.window })}
                     optional
                     clearable
                     {...date('closesOn')}
@@ -799,7 +799,7 @@ function pointsHint(
       }),
     returnRate !== null &&
       t('rewards.rewardPanel.theOfferReturnsValueReturnrateOf', {
-        value: draft.kind === 'AMOUNT_OFF' ? '≈' : 'up to ≈',
+        value: draft.kind === 'AMOUNT_OFF' ? '≈' : t('rewards.rewardPanel.upToApprox'),
         returnRate: fmtPercent(returnRate),
       }),
   ].filter(Boolean);

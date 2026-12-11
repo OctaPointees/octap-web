@@ -26,6 +26,7 @@ import {
 import { ErrorState, Figure, FigureGroup, Loading, Panel, Section } from '../components/Bits';
 import { Right, TableCard } from '@/components/shared/TableCard';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 type Summary = PlatformObservabilityRequestLogSummaryResponse;
 type OrganizationStats = Summary['byOrganization'][number];
@@ -195,6 +196,8 @@ function Busiest({
   platform: boolean;
   onOrganization: (organizationId: string) => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const orgColumns = useMemo(
     () => [
       orgColumn.accessor('organizationName', {
@@ -220,7 +223,7 @@ function Busiest({
         ),
       }),
     ],
-    [],
+    [t],
   );
   const keyColumns = useMemo(
     () => [
@@ -258,7 +261,7 @@ function Busiest({
         ),
       }),
     ],
-    [],
+    [t],
   );
 
   return (

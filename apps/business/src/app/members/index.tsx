@@ -16,6 +16,7 @@ import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { maskPhone } from '@octap/shared/utils';
 import { useUrlFilters } from '@/utils/useUrlFilters';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<MemberRow>();
 
@@ -77,6 +78,8 @@ function TeamPageNote() {
  * on screen. Opening a member shows their balance and activity in a side panel.
  */
 export default function MembersPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const url = useUrlFilters(MEMBER_PARAMS);
   const filters: MemberFilters = {
     q: url.values.q,
@@ -219,7 +222,7 @@ export default function MembersPage() {
         ),
       }),
     ],
-    [levelsOn],
+    [levelsOn, t],
   );
 
   const search = (next: MemberFilters) => {

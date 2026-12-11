@@ -20,5 +20,6 @@
     "organization_one": "{{n}} organization",
     "organization_other": "{{n}} organizations"
   },
-  "range": "{{from}}–{{to}} of {{total}}"
+  "range": "{{from}}–{{to}} of {{total}}",
+  "pts": "{{n}} pts"
 }

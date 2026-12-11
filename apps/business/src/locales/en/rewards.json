@@ -91,7 +91,8 @@
     "theOwnerRejectedThisVoucher": "The Owner rejected this voucher",
     "theOwnerRejectedLengthOfYour": "The Owner rejected {{length}} of your vouchers",
     "rejectedByName": "Rejected by {{name}}",
-    "reasonReason": "Reason: {{reason}}"
+    "reasonReason": "Reason: {{reason}}",
+    "onDate": " on {{date}}"
   },
   "importDialog": {
     "upTo1MbAndMax": "Up to 1 MB and {{MAX_IMPORT_ROWS}} vouchers per file. From Excel: File › Save as › CSV UTF-8.",
@@ -269,7 +270,9 @@
     "voucherTitlePlaceholder": "Voucher title",
     "windowFrom": "{{window}} from",
     "oneTo": "1 to {{max}}.",
-    "pointsWorthOff": "{{points}} points = {{worth}} off"
+    "pointsWorthOff": "{{points}} points = {{worth}} off",
+    "upToApprox": "up to ≈",
+    "windowUntil": "{{window}} until"
   },
   "giveDialog": {
     "noMemberMatchesQuery": "No member matches “{{query}}”.",
@@ -317,7 +320,8 @@
     "evidenceForSerialcode": "Evidence for {{serialCode}}",
     "serial": "Serial",
     "member": "Member",
-    "verified": "Verified"
+    "verified": "Verified",
+    "nPts": "{{n}} pts"
   },
   "voucherOverview": {
     "stockAndLimits": "Stock and limits",
@@ -411,7 +415,8 @@
     "freeVoucher": "Free voucher",
     "userateOfTheCopiesMembersReceived": "{{useRate}} of the copies members received",
     "paidPaidCopiesPointscostPointsRefunds": "{{paid}} paid copies × {{pointsCost}} points, refunds left out",
-    "cancelledCancelledReservedPending": "{{cancelled}} cancelled, {{reserved}} pending"
+    "cancelledCancelledReservedPending": "{{cancelled}} cancelled, {{reserved}} pending",
+    "ofStockTaken": " / {{n}} taken"
   },
   "voucherDetailPage": {
     "byNameCreatedat": "by {{name}}, {{createdAt}}",
@@ -514,7 +519,11 @@
     "points": "Points",
     "type": "Type",
     "value2": "Value",
-    "metadata": "Metadata"
+    "metadata": "Metadata",
+    "nLive": "{{n}} live",
+    "nWaiting": "{{n}} waiting",
+    "nDraft": "{{n}} draft",
+    "nArchived": "{{n}} archived"
   },
   "csv": {
     "theFileIsEmpty": "The file is empty.",

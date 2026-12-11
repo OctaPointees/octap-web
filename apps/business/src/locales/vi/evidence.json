@@ -48,13 +48,16 @@
     "notDelivered": "không gửi được",
     "stillTrying": "vẫn đang thử",
     "goesIntoASealedRecordOnce": "Sẽ vào bản ghi niêm phong khi được xác minh.",
-    "signedByValue": ", ký bởi {{value}}",
-    "verifiedValueNoOneCanChange": "Đã xác minh.{{value}} Không ai thay đổi được nữa.",
     "deliveryValue": "Lần gửi {{value}}",
     "inTheSealedRecordOfSealday": "Nằm trong bản ghi niêm phong ngày {{sealDay}}.",
     "goesIntoTheSealedRecordOf": "Sẽ vào bản ghi niêm phong ngày {{sealDay}}.",
     "attemptCount_one": "{{n}} lần thử",
     "attemptCount_other": "{{n}} lần thử",
-    "figureForMember": "{{figure}} cho {{member}}"
+    "figureForMember": "{{figure}} cho {{member}}",
+    "signedByCustomer": ", do khách hàng ký",
+    "signedByOctap": ", do OctaP ký",
+    "verifiedNoOneCanChange": "Đã xác minh. Không ai thay đổi được nữa.",
+    "verifiedSignedByCustomer": "Đã xác minh. Do khách hàng ký. Không ai thay đổi được nữa.",
+    "verifiedSignedByOctap": "Đã xác minh. Do OctaP ký. Không ai thay đổi được nữa."
   }
 }

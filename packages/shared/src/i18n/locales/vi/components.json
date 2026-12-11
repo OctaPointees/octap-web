@@ -4,7 +4,8 @@
     "clear": "Xóa",
     "pickADate": "Chọn ngày",
     "openCalendar": "Mở lịch",
-    "calendar": "Lịch"
+    "calendar": "Lịch",
+    "labelTime": "{{label}} (giờ)"
   },
   "modal": {
     "cancel": "Hủy",
@@ -17,7 +18,9 @@
     "activeFilterValues": "Giá trị đang lọc",
     "dragToResizeDoubleClickTo": "Kéo để đổi độ rộng; nhấp đúp để đặt lại",
     "toggleSorting": "Đổi thứ tự sắp xếp",
-    "noResults": "Không có kết quả."
+    "noResults": "Không có kết quả.",
+    "filterColumn": "Lọc {{column}}",
+    "empty": "(trống)"
   },
   "candleChart": {
     "openedOpenClosedCloseHighHigh": "mở {{open}}, đóng {{close}}, cao nhất {{high}}, thấp nhất {{low}}"
@@ -35,5 +38,14 @@
     "somethingWentWrong": "Đã có lỗi xảy ra",
     "titleNotInYourPlan": "{{title}}: không có trong gói của bạn",
     "seePlanAndBilling": "{{message}} Xem Gói & Thanh toán."
+  },
+  "donutPlot": {
+    "percentOfTotal": "{{percent}} trên {{total}}"
+  },
+  "candlePlot": {
+    "open": "Mở cửa",
+    "close": "Đóng cửa",
+    "high": "Cao nhất",
+    "low": "Thấp nhất"
   }
 }

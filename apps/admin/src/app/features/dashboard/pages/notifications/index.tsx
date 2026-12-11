@@ -213,7 +213,9 @@ function InboxToolbar({ canMark }: { canMark: boolean }) {
   return (
     <>
       <span className="flex-1 text-sm text-base-content/60">
-        {unread ? `${badgeCount(unread)} unread` : t('notifications.notifications.allCaughtUp')}
+        {unread
+          ? t('notifications.notifications.nUnread', { n: badgeCount(unread) })
+          : t('notifications.notifications.allCaughtUp')}
       </span>
       {canMark && (
         <Button

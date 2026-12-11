@@ -30,6 +30,7 @@ import {
 import { TableCard, Right } from '@/components/shared/TableCard';
 import { openRow } from '../components/rows';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const PAGE_SIZE = 50;
 /** An active license this close to its end is worth a look. */
@@ -96,6 +97,8 @@ function peakOf(item: PlatformLicenseListItem) {
  * a limit. Filters and sorting are Core's, so they cover every page, not only the one shown.
  */
 export function LicensesPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [params, setParams] = useState<PlatformLicensesListParams>({});
   const [offset, setOffset] = useState(0);
@@ -202,8 +205,9 @@ export function LicensesPage() {
               <Right>
                 <span className="badge badge-soft badge-error badge-sm font-semibold">
                   {[
-                    transactions && `${fmtNumber(transactions)} transactions`,
-                    resources && `${fmtNumber(resources)} adds`,
+                    transactions &&
+                      t('billing.licensesPage.nTransactions', { n: fmtNumber(transactions) }),
+                    resources && t('billing.licensesPage.nAdds', { n: fmtNumber(resources) }),
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -214,7 +218,7 @@ export function LicensesPage() {
         },
       ),
     ],
-    [],
+    [t],
   );
 
   const data = licenses.data;

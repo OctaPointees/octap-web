@@ -48,7 +48,7 @@ export function useCreatePlan() {
       unwrap(api.platform.createLicensePlans(input)),
     onSuccess: (plan) => {
       void cache.invalidateQueries({ queryKey: billingKeys.plans() });
-      notify.success(`${plan.name} created`);
+      notify.success(t('billing.hooks.planCreated', { name: plan.name }));
     },
     onError: (error) => notify.error(error, t('billing.hooks.couldNotCreateThePlan')),
   });
@@ -63,7 +63,7 @@ export function useUpdatePlan() {
       unwrap(api.platform.updateLicensePlans({ id, body })),
     onSuccess: (plan) => {
       void cache.invalidateQueries({ queryKey: billingKeys.plans() });
-      notify.success(`${plan.name} saved`);
+      notify.success(t('billing.hooks.planSaved', { name: plan.name }));
     },
     onError: (error) => notify.error(error, t('billing.hooks.couldNotSaveThePlan')),
   });

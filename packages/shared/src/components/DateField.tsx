@@ -8,12 +8,13 @@ import {
 } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { DayPicker, type Matcher } from '@daypicker/react';
+import { vi } from '@daypicker/react/locale/vi';
 import { addYears, format, isValid, parseISO } from 'date-fns';
 import { CalendarBlank } from 'phosphor-react';
 import { Button } from './Button';
 import { cn } from '../utils';
 import { parseDate } from '../utils/parseDate';
-import { t } from '../i18n';
+import { currentLanguage, t } from '../i18n';
 
 /** How many years before and after today the calendar goes when there is no `min` or `max`. */
 const YEARS_AROUND = 10;
@@ -82,6 +83,8 @@ function Calendar({ selected, from, to, onSelect }: CalendarProps) {
       {...monthBounds(selected, from, to)}
       disabled={outside}
       captionLayout="dropdown"
+      // Month and weekday names in the page's language (English is the default).
+      locale={currentLanguage() === 'vi' ? vi : undefined}
       weekStartsOn={1}
       className="react-day-picker border-0"
       classNames={{
@@ -300,7 +303,7 @@ export function DateField({
         {withTime && (
           <input
             type="time"
-            aria-label={`${label} time`}
+            aria-label={t('components.dateField.labelTime', { label })}
             className={cn('input w-32 shrink-0', { 'input-error': error })}
             value={time}
             disabled={disabled}

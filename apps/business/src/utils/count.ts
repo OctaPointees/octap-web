@@ -15,6 +15,7 @@ export type CountNoun =
   | 'lookup'
   | 'time'
   | 'day'
+  | 'month'
   | 'member'
   | 'copy'
   | 'row'

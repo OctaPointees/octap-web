@@ -10,7 +10,8 @@
     "thisKeyWasUsedLastusedatSo": "Key này được dùng {{lastUsedAt}}, nên có thể vẫn còn hệ thống phụ thuộc vào nó.",
     "anythingUsingThisKeyStopsWorking": "Mọi thứ đang dùng key này sẽ ngừng hoạt động ở yêu cầu tiếp theo. Không thể hoàn tác.",
     "revokeKey": "Thu hồi key",
-    "revokeValue": "Thu hồi “{{value}}”?"
+    "revokeValue": "Thu hồi “{{value}}”?",
+    "thisKey": "key này"
   },
   "keyTable": {
     "viewCalls": "Xem lệnh gọi",

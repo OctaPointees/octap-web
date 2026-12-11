@@ -422,7 +422,12 @@ const amount = (rule: MembershipRule, value: number) =>
 export function describeChange(change: MembershipLevelChangeDto): string {
   const cause = CAUSES[change.cause];
   if (change.rule)
-    return `${cause}${change.rule.reversedTransactionId ? ' after a refund' : ''}: ${amount(change.rule.rule, change.rule.total)}`;
+    return change.rule.reversedTransactionId
+      ? t('membership.levels.causeAfterRefund', {
+          cause,
+          amount: amount(change.rule.rule, change.rule.total),
+        })
+      : `${cause}: ${amount(change.rule.rule, change.rule.total)}`;
   return change.reason ? `${cause}: ${change.reason}` : cause;
 }
 

@@ -28,7 +28,7 @@ export function VoucherPerformance({ reward }: { reward: Reward }) {
             {fmtNumber(reward.claimedCount)}
             {stock == null
               ? t('rewards.voucherPerformance.takenNoStockLimit')
-              : ` / ${fmtNumber(stock)} taken`}
+              : t('rewards.voucherPerformance.ofStockTaken', { n: fmtNumber(stock) })}
           </span>
         </div>
         {stock != null && <UsageBar value={reward.claimedCount} max={stock} className="w-full" />}

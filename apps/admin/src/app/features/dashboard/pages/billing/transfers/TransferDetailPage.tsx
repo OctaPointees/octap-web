@@ -79,7 +79,12 @@ function TransferView({
     <>
       <PageTitle
         title={fmtVnd(transfer.amountVnd)}
-        description={`${transfer.transferType === 'in' ? t('billing.transferDetailPage.received') : t('billing.transferDetailPage.sent')} ${fmtMoment(transfer.transactionAt)} through ${transfer.gateway}`}
+        description={t(
+          transfer.transferType === 'in'
+            ? 'billing.transferDetailPage.receivedAtThrough'
+            : 'billing.transferDetailPage.sentAtThrough',
+          { at: fmtMoment(transfer.transactionAt), gateway: transfer.gateway },
+        )}
         actions={
           <>
             {unmatched && (

@@ -128,7 +128,9 @@
   },
   "useMembers": {
     "couldNotSaveTheMember": "Could not save the member",
-    "allMembersMatchingQuery": "All members matching \"{{query}}\""
+    "allMembersMatchingQuery": "All members matching \"{{query}}\"",
+    "typeMember": "Member",
+    "typeMembers": "Members"
   },
   "balanceHistory": {
     "beforeAt": "Before {{at}}"

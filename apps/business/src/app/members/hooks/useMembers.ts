@@ -93,7 +93,7 @@ export function useMemberSearch(q: string) {
           title: member.displayName ?? member.email ?? maskPhone(member.phoneNumber) ?? member.id,
           subtitle:
             (member.displayName && (member.email ?? maskPhone(member.phoneNumber))) || undefined,
-          type: 'Member',
+          type: t('members.useMembers.typeMember'),
           to: memberPath(slug, member.id),
         }));
       // More matched than fit: the Members page lists them all.
@@ -106,7 +106,7 @@ export function useMemberSearch(q: string) {
               title: t('members.useMembers.allMembersMatchingQuery', {
                 query: query,
               }),
-              type: 'Members',
+              type: t('members.useMembers.typeMembers'),
               to: membersPath(slug, { q: query }),
             },
           ]

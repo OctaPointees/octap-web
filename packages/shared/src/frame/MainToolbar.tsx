@@ -227,7 +227,7 @@ function SearchPalette({
       id: n.path,
       title: n.label,
       subtitle: translate('frame.mainToolbar.goToPage'),
-      type: 'page',
+      type: translate('frame.mainToolbar.typePage'),
       to: n.path,
     }));
   const results = [...pageHits, ...(query ? (data ?? []) : [])];

@@ -205,7 +205,8 @@
       "resume": "Tiếp tục chiến dịch",
       "end": "Kết thúc chiến dịch",
       "archive": "Lưu trữ chiến dịch"
-    }
+    },
+    "itemForPrice": "{{item}} giá {{price}}"
   },
   "stream": {
     "theAssistantIsNotAvailableRight": "Assistant hiện không khả dụng. Hãy thử lại sau.",

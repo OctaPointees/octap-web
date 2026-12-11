@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
-import { noLiteralText } from '../../eslint.i18n.js';
+import { noLiteralText } from '../../eslint.i18n.mjs';
 
 export default defineConfig([
   globalIgnores(['dist']),

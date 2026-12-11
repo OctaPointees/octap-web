@@ -7,6 +7,7 @@ import {
 } from '@octap/contracts';
 import type { WebhookDeliveryRecord } from '../hooks/useWebhooks';
 import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * What each event OctaP delivers means. Typed by Core's `WebhookEventType`, so a type a newer
@@ -179,7 +180,7 @@ export const SUBSCRIBABLE_EVENT_TYPES = EVENT_TYPES.filter(({ type }) => type !=
 export function eventsLabel(eventTypes: readonly string[] | null) {
   if (!eventTypes) return t('webhooks.webhooks.allEvents');
   const chosen = eventTypes.filter((type) => type !== 'webhook.test').length;
-  return chosen === 1 ? '1 event' : `${chosen} events`;
+  return countOf(chosen, 'event');
 }
 
 /**

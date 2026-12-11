@@ -67,7 +67,12 @@
     "recordedByOctap": "Recorded by OctaP",
     "theShopsRequest": "The shop's request",
     "verification": "Verification",
-    "webhookEventtype": "Webhook {{eventType}}"
+    "webhookEventtype": "Webhook {{eventType}}",
+    "nSeconds": "{{n}} s",
+    "nMinutes": "{{n}} min",
+    "nHoursMinutes": "{{h}} h {{m}} min",
+    "nHours": "{{n}} h",
+    "nDays": "{{n}} d"
   },
   "traceParts": {
     "details": "Details",

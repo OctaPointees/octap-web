@@ -51,7 +51,9 @@
     "field_one": "{{n}} trường",
     "field_other": "{{n}} trường",
     "notification_one": "{{n}} thông báo",
-    "notification_other": "{{n}} thông báo"
+    "notification_other": "{{n}} thông báo",
+    "month_one": "{{n}} tháng",
+    "month_other": "{{n}} tháng"
   },
   "offer": {
     "percentOff": "Giảm {{value}}%",

@@ -530,10 +530,10 @@ function Terms({
           // Both null: points never expire. Days only for a program set up before months.
           value={
             program.expiryMonths !== null
-              ? `${program.expiryMonths} months`
+              ? countOf(program.expiryMonths, 'month')
               : program.expiryDays !== null
-                ? `${fmtNumber(program.expiryDays)} days`
-                : 'Never expire'
+                ? countOf(program.expiryDays, 'day')
+                : t('settings.programSetupWizard.neverExpire')
           }
           hint={t('settings.programSettings.pointsAlreadyEarnedKeepTheExpiry')}
         />

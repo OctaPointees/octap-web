@@ -113,7 +113,7 @@ export function onLanguageChange(listener: () => void) {
 /**
  * Translates a key, anywhere: in a component, a column definition, a toast or a plain function. Call
  * it while rendering or handling an event, never at module scope (that would freeze the language the
- * module loaded in). `LanguageBoundary` draws the page again when the language changes.
+ * module loaded in). `LanguageBoundary` renders the page again, in place, when the language changes.
  */
 export const t: typeof i18n.t = ((...args: Parameters<typeof i18n.t>) =>
   i18n.t(...args)) as typeof i18n.t;

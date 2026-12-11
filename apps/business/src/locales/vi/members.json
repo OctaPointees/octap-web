@@ -128,7 +128,9 @@
   },
   "useMembers": {
     "couldNotSaveTheMember": "Không lưu được thành viên",
-    "allMembersMatchingQuery": "Mọi thành viên khớp \"{{query}}\""
+    "allMembersMatchingQuery": "Mọi thành viên khớp \"{{query}}\"",
+    "typeMember": "Thành viên",
+    "typeMembers": "Thành viên"
   },
   "balanceHistory": {
     "beforeAt": "Trước {{at}}"

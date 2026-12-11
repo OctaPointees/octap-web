@@ -31,7 +31,7 @@ import {
   RecordedNotice,
 } from '../components/Bits';
 import { TableCard } from '@/components/shared/TableCard';
-import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const ACTOR_ICONS = { USER: User, CREDENTIAL: Key, MEMBER: UserCircle, SYSTEM: Cpu } as const;
 
@@ -59,6 +59,8 @@ function Changes({ changes }: { changes: AuditLogEntry['changes'] }) {
  * chosen; every page read is recorded in that log.
  */
 export function AuditLogPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const [organizationId, setOrganizationId] = useOrganizationScope();
   const organizations = useOrganizations();
   const [choice, setChoice] = useState(() =>
@@ -173,7 +175,7 @@ export function AuditLogPage() {
         },
       }),
     ],
-    [organizationId],
+    [organizationId, t],
   );
 
   return (

@@ -67,7 +67,12 @@
     "recordedByOctap": "OctaP ghi nhận",
     "theShopsRequest": "Yêu cầu của cửa hàng",
     "verification": "Xác minh",
-    "webhookEventtype": "Webhook {{eventType}}"
+    "webhookEventtype": "Webhook {{eventType}}",
+    "nSeconds": "{{n}} giây",
+    "nMinutes": "{{n}} phút",
+    "nHoursMinutes": "{{h}} giờ {{m}} phút",
+    "nHours": "{{n}} giờ",
+    "nDays": "{{n}} ngày"
   },
   "traceParts": {
     "details": "Chi tiết",

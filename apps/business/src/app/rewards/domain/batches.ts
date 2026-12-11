@@ -165,10 +165,10 @@ export function batchProgress(batch: Pick<VoucherBatchDto, 'statusCounts'>) {
 
 export function describeProgress(progress: ReturnType<typeof batchProgress>): string {
   const parts = [
-    progress.live && `${fmtNumber(progress.live)} live`,
-    progress.waiting && `${fmtNumber(progress.waiting)} waiting`,
-    progress.draft && `${fmtNumber(progress.draft)} draft`,
-    progress.archived && `${fmtNumber(progress.archived)} archived`,
+    progress.live && t('rewards.batches.nLive', { n: fmtNumber(progress.live) }),
+    progress.waiting && t('rewards.batches.nWaiting', { n: fmtNumber(progress.waiting) }),
+    progress.draft && t('rewards.batches.nDraft', { n: fmtNumber(progress.draft) }),
+    progress.archived && t('rewards.batches.nArchived', { n: fmtNumber(progress.archived) }),
   ].filter(Boolean);
   return parts.join(' · ') || t('rewards.batches.empty');
 }

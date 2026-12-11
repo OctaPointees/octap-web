@@ -27,7 +27,10 @@
     "checkedCheckedat": "Checked {{checkedAt}}",
     "database": "Database",
     "redis": "Redis",
-    "verification": "Verification"
+    "verification": "Verification",
+    "dueOfPending": "{{due}} of {{pending}} pending",
+    "updatedAgo": "updated {{age}} ago",
+    "checkpointsBehind": "{{n}} behind"
   },
   "notFoundTemplate": {
     "sorryButWeCouldntFindWhat": "Sorry, but we couldn't find what you need!",

@@ -35,7 +35,8 @@
     "extraPointsOfLabel": "Extra points of {{label}}",
     "moveLabelLower": "Move {{label}} lower",
     "moveLabelHigher": "Move {{label}} higher",
-    "removeLabel": "Remove {{label}}"
+    "removeLabel": "Remove {{label}}",
+    "levelN": "level {{n}}"
   },
   "membership": {
     "yourLengthLevelsAreKeptValue": "Your {{length}} levels are kept: {{value}}.",
@@ -103,7 +104,8 @@
     "amountPointsEarned_other": "{{n}} points earned",
     "xPoints": "{{x}}x points",
     "unitPoints": "points",
-    "unitPurchases": "purchases"
+    "unitPurchases": "purchases",
+    "causeAfterRefund": "{{cause}} after a refund: {{amount}}"
   },
   "useMembership": {
     "couldNotSaveTheLevels": "Could not save the levels",

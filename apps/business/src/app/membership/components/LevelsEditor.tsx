@@ -49,7 +49,8 @@ export function LevelsEditor({
         >
           {levels.map((level, index) => {
             const problems = errors[level.key];
-            const label = level.name.trim() || `level ${index + 1}`;
+            const label =
+              level.name.trim() || t('membership.levelsEditor.levelN', { n: index + 1 });
             const customers =
               settings.levels.find((saved) => saved.id === level.id)?.customers ?? 0;
             return (

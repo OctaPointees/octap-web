@@ -32,7 +32,7 @@ export function actorLabel(actor: AuditActorRef): string {
       id: id,
     });
   return actor.type === 'MEMBER'
-    ? `Member${id}`
+    ? t('audit-log.model.memberId', { id })
     : t('audit-log.model.removedUserId', {
         id: id,
       });

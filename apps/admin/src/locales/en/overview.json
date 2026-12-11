@@ -56,6 +56,10 @@
     "lengthWaitingForReview": "{{length}} waiting for review.",
     "ofEnrolled": "of {{n}} enrolled",
     "succeeded": "Succeeded",
-    "waiting": "Waiting"
+    "waiting": "Waiting",
+    "nRedeemed": "{{n}} redeemed",
+    "nSeconds": "{{n}} s",
+    "nMinutes": "{{n}} min",
+    "nHours": "{{n}} h"
   }
 }

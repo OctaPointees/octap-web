@@ -70,7 +70,11 @@ function LicenseCard({ organizationId }: { organizationId: string }) {
 
   return (
     <OverviewCard
-      title={current ? `${current.planName} license` : t('partners.partnerOverview.license')}
+      title={
+        current
+          ? t('partners.partnerOverview.planLicense', { plan: current.planName })
+          : t('partners.partnerOverview.license')
+      }
       badges={current && <LicenseStateBadge state={current.state} />}
       subtitle={
         current
@@ -266,7 +270,7 @@ function ActivityCard({ organizationId, period }: { organizationId: string; peri
           <OverviewFigure
             label={t('partners.partnerOverview.vouchersClaimed')}
             value={fmtNumber(data.vouchers.claimed)}
-            note={`${fmtNumber(data.vouchers.redeemed)} redeemed`}
+            note={t('partners.partnerOverview.nRedeemed', { n: fmtNumber(data.vouchers.redeemed) })}
           />
         </dl>
       )}

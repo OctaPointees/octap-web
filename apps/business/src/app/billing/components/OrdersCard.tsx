@@ -10,6 +10,7 @@ import { Loader } from '@/components/shared/Loader';
 import { fmtDate, fmtVnd } from '@/utils/format';
 import { countdown, ORDER_STATE_LABELS, ORDER_STATE_TONES, orderStateAt } from '../domain/license';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 /** The payment waiting, beside the license, so an unfinished one is never missed. */
 export function PendingOrderCard({
@@ -92,6 +93,8 @@ export function OrdersCard({
   onRetry: () => void;
   onOpen: (order: LicenseOrderDto) => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const now = useNow();
   const columns = useMemo(
     () => [
@@ -164,7 +167,7 @@ export function OrdersCard({
           ) : null,
       }),
     ],
-    [now, onOpen],
+    [now, onOpen, t],
   );
 
   return (

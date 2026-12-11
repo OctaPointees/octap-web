@@ -99,8 +99,8 @@ function ColumnFilter<TData extends RowData>({
   return (
     <Menu.Root>
       <Menu.Trigger
-        aria-label={`Filter ${column.id}`}
-        title={`Filter ${column.id}`}
+        aria-label={t('components.table.filterColumn', { column: column.id })}
+        title={t('components.table.filterColumn', { column: column.id })}
         className={cn(CLSS.filterButton, hasActiveFilter && CLSS.filterButtonActive)}
         onClick={(event) => event.stopPropagation()}
       >
@@ -122,7 +122,7 @@ function ColumnFilter<TData extends RowData>({
             </div>
             {values.length ? (
               values.map(([value, count]) => {
-                const label = value == null ? '(empty)' : String(value);
+                const label = value == null ? t('components.table.empty') : String(value);
                 const selected = selectedValues.some((selectedValue) =>
                   Object.is(selectedValue, value),
                 );

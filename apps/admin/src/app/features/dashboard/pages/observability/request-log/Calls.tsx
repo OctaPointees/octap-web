@@ -8,10 +8,13 @@ import { PAGE_SIZE, useRequestLogs, useRequestLogTail, type RequestLogScope } fr
 import { EmptyState, ErrorState, Loading, Pager, Section } from '../components/Bits';
 import { Right, TableCard } from '@/components/shared/TableCard';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<PlatformRequestLogEntry>();
 
 function useCallColumns(platform: boolean) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   return useMemo(
     () => [
       column.accessor('createdAt', {
@@ -78,7 +81,7 @@ function useCallColumns(platform: boolean) {
           ),
       }),
     ],
-    [platform],
+    [platform, t],
   );
 }
 

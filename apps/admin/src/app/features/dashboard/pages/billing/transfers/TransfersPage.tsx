@@ -18,6 +18,7 @@ import { TransferActionDialogs, type TransferAction } from './TransferActions';
 import { useOrganizations } from '../../observability/hooks';
 import { openRow } from '../components/rows';
 import { t as translate } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const FILTERS: Array<{ value: TransferFilter; label: string }> = [
   {
@@ -72,6 +73,8 @@ function OrganizationName({ id }: { id: string }) {
  * code, too little, paid late, or not OctaP's at all.
  */
 export function TransfersPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t: translate } = useTranslation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const status = (FILTERS.find((f) => f.value === params.get('status'))?.value ??
@@ -195,7 +198,7 @@ export function TransfersPage() {
         },
       }),
     ];
-  }, []);
+  }, [translate]);
 
   return (
     <BillingLayout

@@ -72,7 +72,9 @@
     "deliveredOfSettledRecent": "{{delivered}} of {{settled}} recent",
     "notUsedInTheLastStale": "Not used in the last {{STALE_KEY_DAYS}} days. Revoke it if nothing needs it.",
     "retrying_one": ", {{n}} delivery retrying",
-    "retrying_other": ", {{n}} deliveries retrying"
+    "retrying_other": ", {{n}} deliveries retrying",
+    "noData": "No data",
+    "never": "Never"
   },
   "memberInsights": {
     "lastLengthWeeks": "Last {{length}} weeks",
@@ -98,7 +100,8 @@
     "newMembers": "New members",
     "ofSampledMembers": "of sampled members",
     "countOfMembers": "{{count}} of members",
-    "weekRange": "{{from}} to {{to}}"
+    "weekRange": "{{from}} to {{to}}",
+    "valueActive": "{{value}} active"
   },
   "programNotLiveBanner": {
     "setPointsRules": "Set points rules",

@@ -3,6 +3,7 @@ import { CheckCircle, Info, WarningCircle, X } from 'phosphor-react';
 import { cn } from '../../utils';
 import { toastManager } from './notify';
 import { t } from '../../i18n';
+import { useLanguage } from '../../language/components';
 
 const TONE: Record<string, { icon: typeof Info; className: string }> = {
   success: { icon: CheckCircle, className: 'text-success' },
@@ -55,6 +56,8 @@ function ToastList() {
  * (`--size-main-toolbar`, or 1rem from the top in an app without one). Wrap the app once.
  */
 export function ToasterProvider({ children }: { children: React.ReactNode }) {
+  // Sits above `LanguageBoundary` in some apps, so it follows the language on its own.
+  useLanguage();
   return (
     <Toast.Provider toastManager={toastManager} limit={4}>
       {children}

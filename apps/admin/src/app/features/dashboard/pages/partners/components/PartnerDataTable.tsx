@@ -12,7 +12,7 @@ import { Right, TableCard } from '@/components/shared/TableCard';
 
 import { usePartnersData } from '../PartnersDataContext';
 import type { OrganizationList } from '../types';
-import { dateFormat, fmt, t } from '@octap/shared/i18n';
+import { dateFormat, fmt, numberFormat, t } from '@octap/shared/i18n';
 
 type Organization = NonNullable<
   NonNullable<Extract<OrganizationList, { error: null }>['data']>['items']
@@ -26,7 +26,7 @@ const shortDay = (iso: string) =>
   dateFormat({ day: 'numeric', month: 'short' }).format(new Date(iso));
 /** Points, or a dash when Core left the figure out (programs set up before it sent one). */
 const points = (value: number | null | undefined) =>
-  typeof value === 'number' ? `${fmt.number(value)} pts` : '— pts';
+  t('common.pts', { n: typeof value === 'number' ? fmt.number(value) : '—' });
 /** A long on-chain id with its middle left out: 0x7d3f…a9c1. */
 const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 6)}…${id.slice(-4)}` : id);
 
@@ -377,8 +377,10 @@ function ProgramCell({ organization, compact }: { organization: Organization; co
 
   const badge = programBadge(organization);
   const terms = program && [
-    `${Number((program.earnBps / 100).toFixed(2))}% earn`,
-    `${program.expiryDays}d`,
+    t('partners.partnerDataTable.percentEarn', {
+      rate: numberFormat({ maximumFractionDigits: 2 }).format(program.earnBps / 100),
+    }),
+    t('partners.partnerDataTable.nDays', { n: program.expiryDays }),
     program.policyVersion > 1 && `v${program.policyVersion}`,
   ];
   const setup = provisioning?.status;

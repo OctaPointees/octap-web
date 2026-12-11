@@ -17,7 +17,8 @@ import {
   type ExportJob,
 } from './domain/jobs';
 import { useDownloadExportJob, useExportJobs } from './hooks/useExportJobs';
-import { fmt, t } from '@octap/shared/i18n';
+import { fmt } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<ExportJob>();
 
@@ -27,6 +28,8 @@ const column = createColumnHelper<ExportJob>();
  * Developer doesn't see members or audit-log files: Core leaves them out.
  */
 export default function ExportsPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const jobs = useExportJobs();
   const download = useDownloadExportJob();
   const now = useNow();
@@ -132,7 +135,7 @@ export default function ExportsPage() {
           ) : null,
       }),
     ],
-    [download, now],
+    [download, now, t],
   );
 
   return (

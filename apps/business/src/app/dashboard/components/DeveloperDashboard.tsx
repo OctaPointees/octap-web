@@ -175,7 +175,7 @@ export function DeveloperDashboard() {
               keySummary
                 ? keySummary.latest
                   ? fmtRelative(keySummary.latest.lastUsedAt!)
-                  : 'Never'
+                  : t('dashboard.developerDashboard.never')
                 : loadingValue
             }
             hint={
@@ -196,7 +196,7 @@ export function DeveloperDashboard() {
               dayOfCalls.isPending ? (
                 loadingValue
               ) : failedToday === null ? (
-                'No data'
+                t('dashboard.developerDashboard.noData')
               ) : (
                 <AnimatedNumber value={failedToday} />
               )
@@ -219,7 +219,7 @@ export function DeveloperDashboard() {
                 ? loadingValue
                 : delivery?.rate != null
                   ? `${delivery.rate}%`
-                  : 'No data'
+                  : t('dashboard.developerDashboard.noData')
             }
             hint={
               delivery?.settled

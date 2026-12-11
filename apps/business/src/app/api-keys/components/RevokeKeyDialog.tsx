@@ -22,7 +22,7 @@ export function RevokeKeyDialog({
     <ConfirmDialog
       open={!!apiKey}
       title={t('api-keys.revokeKeyDialog.revokeValue', {
-        value: shown?.name ?? 'this key',
+        value: shown?.name ?? t('api-keys.revokeKeyDialog.thisKey'),
       })}
       description={t('api-keys.revokeKeyDialog.anythingUsingThisKeyStopsWorking')}
       confirmLabel={t('api-keys.revokeKeyDialog.revokeKey')}

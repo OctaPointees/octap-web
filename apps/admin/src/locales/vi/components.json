@@ -27,7 +27,10 @@
     "checkedCheckedat": "Kiểm tra lúc {{checkedAt}}",
     "database": "Cơ sở dữ liệu",
     "redis": "Redis",
-    "verification": "Xác minh"
+    "verification": "Xác minh",
+    "dueOfPending": "{{due}}/{{pending}} đang chờ",
+    "updatedAgo": "cập nhật {{age}} trước",
+    "checkpointsBehind": "chậm {{n}}"
   },
   "notFoundTemplate": {
     "sorryButWeCouldntFindWhat": "Xin lỗi, chúng tôi không tìm thấy trang bạn cần!",

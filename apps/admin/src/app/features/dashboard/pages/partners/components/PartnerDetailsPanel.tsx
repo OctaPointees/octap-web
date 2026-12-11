@@ -155,7 +155,11 @@ function PartnerTabs({ organizationId, period }: { organizationId: string; perio
           to: `${base}/requests`,
           label: t('partners.partnerDetailsPanel.requests'),
           badge: waiting > 0 && (
-            <CountBadge count={waiting} tone="badge-warning" label={`${waiting} waiting`} />
+            <CountBadge
+              count={waiting}
+              tone="badge-warning"
+              label={t('partners.partnerDetailsPanel.nWaiting', { n: waiting })}
+            />
           ),
         },
       ]}

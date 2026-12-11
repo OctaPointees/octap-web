@@ -49,8 +49,8 @@
     "upgradeFromValue": "Nâng cấp từ {{value}}",
     "changeFromValue": "Đổi từ {{value}}",
     "startsAfterYourCurrentLicenseAnd": "Bắt đầu sau license hiện tại và các lần gia hạn bạn đã mua: vào {{startsAt}} nếu chưa có lần gia hạn nào. Không mất ngày nào.",
-    "startsAsSoonAsWeReceive2": "Bắt đầu ngay khi chúng tôi nhận được tiền chuyển khoản.{{value}}",
-    "perMonth": "/ tháng"
+    "perMonth": "/ tháng",
+    "startsOnTransferWithBonusDays": "Bắt đầu ngay khi chúng tôi nhận được tiền chuyển khoản. Thời gian chưa dùng của gói {{planName}} được đổi thành ngày dùng thêm của gói {{newPlan}}."
   },
   "checkoutNavbar": {
     "backToPlanBilling": "Về Gói & Thanh toán",

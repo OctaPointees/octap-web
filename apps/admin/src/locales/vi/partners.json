@@ -43,7 +43,8 @@
     "company": "Công ty",
     "overview": "Tổng quan",
     "members": "Thành viên",
-    "requests": "Yêu cầu"
+    "requests": "Yêu cầu",
+    "nWaiting": "{{n}} đang chờ"
   },
   "partnerMembersTable": {
     "memberIdId": "ID thành viên: {{id}}",
@@ -118,7 +119,9 @@
     "transactions": "Giao dịch",
     "members": "Thành viên",
     "company": "Công ty",
-    "ofEnrolled": "trên {{n}} người đã tham gia{{share}}"
+    "ofEnrolled": "trên {{n}} người đã tham gia{{share}}",
+    "planLicense": "License {{plan}}",
+    "nRedeemed": "{{n}} đã dùng"
   },
   "partnerProgramPanel": {
     "warningthresholdUsed": "Đã dùng ≥{{warningThreshold}}%",
@@ -144,7 +147,8 @@
     "budgetLeftToIssue": "Ngân sách còn có thể phát",
     "noProgramYetTheOwnerProposes": "Chưa có chương trình. Chủ sở hữu đề xuất điều khoản, và đề xuất hiện trong mục Yêu cầu.",
     "loadingTheBudget": "Đang tải ngân sách…",
-    "theBudgetIsUnavailableRightNow": "Hiện không xem được ngân sách."
+    "theBudgetIsUnavailableRightNow": "Hiện không xem được ngân sách.",
+    "never": "Không bao giờ"
   },
   "partnerRequestsTab": {
     "changeRequests": "Yêu cầu thay đổi",
@@ -217,7 +221,9 @@
     "company": "Công ty",
     "household": "Hộ kinh doanh",
     "unknown": "Không rõ",
-    "organizationsRange": "{{from}}–{{to}} trên {{total}} tổ chức"
+    "organizationsRange": "{{from}}–{{to}} trên {{total}} tổ chức",
+    "percentEarn": "tích {{rate}}%",
+    "nDays": "{{n}} ngày"
   },
   "usePartnerEvidence": {
     "thisTopUpIsNotAmong": "Lần nạp này không nằm trong các lần gần đây."

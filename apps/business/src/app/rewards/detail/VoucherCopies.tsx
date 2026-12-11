@@ -25,7 +25,7 @@ import type { Reward } from '../domain/draft';
 import { giveBlockedReason } from '../domain/give';
 import { useVoucherCopies } from '../hooks/useVoucherCopies';
 import { GiveDialog } from './GiveDialog';
-import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<VoucherCopyDto>();
 
@@ -43,6 +43,8 @@ const STATUS_TONE: Record<CopyStatus, string> = {
  * updates) is tinted for a moment.
  */
 export function VoucherCopies({ reward }: { reward: Reward }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const { slug, owner } = useOrganization();
   const [giving, setGiving] = useState(false);
   const blocked = giveBlockedReason(reward);
@@ -105,7 +107,8 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
             <span className="tabular-nums">{fmtDate(row.original.claimedAt)}</span>
             <span className="text-xs opacity-60">
               {issuedViaLabel(row.original.issuedVia)}
-              {row.original.pointsPaid > 0 && ` · ${fmtNumber(row.original.pointsPaid)} pts`}
+              {row.original.pointsPaid > 0 &&
+                ` · ${t('rewards.voucherCopies.nPts', { n: fmtNumber(row.original.pointsPaid) })}`}
             </span>
             {/* Why the business gave it: kept by OctaP, never on the ledger. */}
             {row.original.reason && (
@@ -221,7 +224,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [slug, network],
+    [slug, network, t],
   );
 
   return (

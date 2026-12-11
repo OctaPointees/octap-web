@@ -28,6 +28,7 @@ import { TableCard, Right } from '@/components/shared/TableCard';
 import { openRow } from '../components/rows';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<LicensePlanDto>();
 
@@ -54,6 +55,8 @@ const LIMIT_COLUMNS = {
  * changes nothing for licenses already granted or orders already placed.
  */
 export function PlansPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const plans = useLicensePlans();
   // `opened` starts each opening with a fresh form, even for the same plan.
   const [editing, setEditing] = useState<{ plan: LicensePlanDto | 'new'; opened: number } | null>(
@@ -143,7 +146,7 @@ export function PlansPage() {
         ),
       }),
     ],
-    [],
+    [t],
   );
 
   return (

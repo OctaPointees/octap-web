@@ -536,11 +536,12 @@ function ReviewStep({
           startsAt: fmtDate(timing.startsAt),
         })
       : timing.kind === 'UPGRADE'
-        ? t('billing.checkout.startsAsSoonAsWeReceive2', {
-            value: timing.bonusDays
-              ? ` The unused time on ${license?.planName} becomes extra days of ${plan.name}.`
-              : '',
-          })
+        ? timing.bonusDays
+          ? t('billing.checkout.startsOnTransferWithBonusDays', {
+              planName: license?.planName,
+              newPlan: plan.name,
+            })
+          : t('billing.checkout.startsAsSoonAsWeReceive')
         : t('billing.checkout.startsAsSoonAsWeReceive');
   return (
     <div className="flex flex-col gap-4">

@@ -29,7 +29,9 @@
     "ends": "Ends",
     "everyTier": "Every tier",
     "soonestEndFirst": "Soonest end first",
-    "highestUsageFirst": "Highest usage first"
+    "highestUsageFirst": "Highest usage first",
+    "nTransactions": "{{n}} transactions",
+    "nAdds": "{{n}} adds"
   },
   "licenseDetailPage": {
     "transactionsTxResourcesAdds": "{{transactions}} tx · {{resources}} adds",
@@ -138,8 +140,8 @@
     "dailyReconciliation": "Daily reconciliation",
     "paidAnOrder": "Paid an order",
     "recordedARefund": "Recorded a refund",
-    "received": "Received",
-    "sent": "Sent"
+    "receivedAtThrough": "Received {{at}} through {{gateway}}",
+    "sentAtThrough": "Sent {{at}} through {{gateway}}"
   },
   "transferActions": {
     "atMostMaxEmptyMeansAll": "At most {{max}}. Empty means all of it.",
@@ -211,7 +213,9 @@
     "orderPaidAndLicenseGranted": "Order paid and license granted",
     "refundRecorded": "Refund recorded",
     "transferSetAside": "Transfer set aside",
-    "couldNotUpdateTheTransfer": "Could not update the transfer"
+    "couldNotUpdateTheTransfer": "Could not update the transfer",
+    "planCreated": "{{name}} created",
+    "planSaved": "{{name}} saved"
   },
   "domain": {
     "noLicense": "No license",

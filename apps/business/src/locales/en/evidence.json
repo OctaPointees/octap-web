@@ -48,13 +48,16 @@
     "notDelivered": "not delivered",
     "stillTrying": "still trying",
     "goesIntoASealedRecordOnce": "Goes into a sealed record once it is verified.",
-    "signedByValue": ", signed by {{value}}",
-    "verifiedValueNoOneCanChange": "Verified.{{value}} No one can change it now.",
     "deliveryValue": "Delivery {{value}}",
     "inTheSealedRecordOfSealday": "In the sealed record of {{sealDay}}.",
     "goesIntoTheSealedRecordOf": "Goes into the sealed record of {{sealDay}}.",
     "attemptCount_one": "{{n}} attempt",
     "attemptCount_other": "{{n}} attempts",
-    "figureForMember": "{{figure}} for {{member}}"
+    "figureForMember": "{{figure}} for {{member}}",
+    "signedByCustomer": ", signed by the customer",
+    "signedByOctap": ", signed by OctaP",
+    "verifiedNoOneCanChange": "Verified. No one can change it now.",
+    "verifiedSignedByCustomer": "Verified. Signed by the customer. No one can change it now.",
+    "verifiedSignedByOctap": "Verified. Signed by OctaP. No one can change it now."
   }
 }

@@ -29,7 +29,9 @@
     "ends": "Hết hạn",
     "everyTier": "Mọi hạng gói",
     "soonestEndFirst": "Sắp hết hạn trước",
-    "highestUsageFirst": "Dùng nhiều nhất trước"
+    "highestUsageFirst": "Dùng nhiều nhất trước",
+    "nTransactions": "{{n}} giao dịch",
+    "nAdds": "{{n}} lượt thêm"
   },
   "licenseDetailPage": {
     "transactionsTxResourcesAdds": "{{transactions}} giao dịch · {{resources}} lượt thêm",
@@ -138,8 +140,8 @@
     "dailyReconciliation": "Đối soát hằng ngày",
     "paidAnOrder": "Đã thanh toán một đơn",
     "recordedARefund": "Đã ghi nhận hoàn tiền",
-    "received": "Đã nhận",
-    "sent": "Đã gửi"
+    "receivedAtThrough": "Nhận lúc {{at}} qua {{gateway}}",
+    "sentAtThrough": "Gửi lúc {{at}} qua {{gateway}}"
   },
   "transferActions": {
     "atMostMaxEmptyMeansAll": "Tối đa {{max}}. Để trống nghĩa là toàn bộ.",
@@ -211,7 +213,9 @@
     "orderPaidAndLicenseGranted": "Đã thanh toán đơn và cấp license",
     "refundRecorded": "Đã ghi nhận hoàn tiền",
     "transferSetAside": "Đã để riêng khoản chuyển khoản",
-    "couldNotUpdateTheTransfer": "Không cập nhật được khoản chuyển khoản"
+    "couldNotUpdateTheTransfer": "Không cập nhật được khoản chuyển khoản",
+    "planCreated": "Đã tạo {{name}}",
+    "planSaved": "Đã lưu {{name}}"
   },
   "domain": {
     "noLicense": "Chưa có license",

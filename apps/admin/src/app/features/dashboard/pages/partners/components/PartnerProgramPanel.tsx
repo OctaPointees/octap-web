@@ -15,10 +15,11 @@ import { percentFromBps } from '../../requests/program';
 import { usePartnerBudget } from '../usePartnerBudget';
 import { OverviewCard } from './OverviewCard';
 import { dateFormat, numberFormat, t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 const fmt = () => numberFormat();
 const pts = (value: number | null | undefined) =>
-  typeof value === 'number' ? `${fmt().format(value)} pts` : '— pts';
+  t('common.pts', { n: typeof value === 'number' ? fmt().format(value) : '—' });
 const when = (iso: string) =>
   dateFormat({
     day: 'numeric',
@@ -130,7 +131,9 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
             label={t('partners.partnerProgramPanel.pointsExpire')}
             // `null`: Core keeps the points with no expiry.
             value={
-              program.expiryDays === null ? 'Never' : `${fmt().format(program.expiryDays)} days`
+              program.expiryDays === null
+                ? t('partners.partnerProgramPanel.never')
+                : countOf(program.expiryDays, 'day')
             }
             hint={t('partners.partnerProgramPanel.fixedOnceSetUp')}
           />

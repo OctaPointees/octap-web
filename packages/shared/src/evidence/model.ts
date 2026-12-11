@@ -221,9 +221,9 @@ const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' 
 export function confirmedWithin(from: string, to: string): string {
   const minutes = Math.round((Date.parse(to) - Date.parse(from)) / 60_000);
   if (minutes < 1) return t('evidence.model.underAMinute');
-  if (minutes < 120) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+  if (minutes < 120) return t('evidence.model.nMinutes', { count: minutes, n: minutes });
   const hours = Math.round(minutes / 60);
-  return `${hours} hours`;
+  return t('evidence.model.nHours', { count: hours, n: hours });
 }
 
 const memberParty = (context: EvidenceContext, detail: string): EvidenceParty => ({

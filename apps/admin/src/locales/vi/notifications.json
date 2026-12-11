@@ -30,7 +30,8 @@
     "sendToLengthOrgs": "Gửi tới {{length}} tổ chức",
     "sendToValueOrganizations": "Gửi tới {{value}} tổ chức?",
     "allNActive": "Cả {{n}} tổ chức đang hoạt động",
-    "nSelected": "Đã chọn {{n}} tổ chức"
+    "nSelected": "Đã chọn {{n}} tổ chức",
+    "nActive": " ({{n}} đang hoạt động)"
   },
   "announcementsSection": {
     "tellOrganizationsSomethingYourselfSuchAs": "Tự gửi thông báo cho các tổ chức, như lịch bảo trì hay bảng giá mới.",
@@ -42,7 +43,6 @@
     "announcementsCouldNotBeLoaded": "Không tải được các thông báo.",
     "allOrganizations": "Tất cả tổ chức",
     "pickedOrganizations": "Tổ chức được chọn",
-    "s1Organization": "1 tổ chức",
     "aSystemAdmin": "Một Quản trị hệ thống"
   },
   "notifications": {
@@ -68,7 +68,8 @@
     "organizationValue": "Tổ chức {{value}}",
     "eachLeavesOnceItsResolved2": "Mỗi mục tự biến mất khi đã xử lý.",
     "nothingWaiting2": "Không có việc đang chờ.",
-    "nWaitingDot": "{{n}} mục đang chờ, cũ nhất trước."
+    "nWaitingDot": "{{n}} mục đang chờ, cũ nhất trước.",
+    "nUnread": "{{n}} chưa đọc"
   },
   "hooks": {
     "announcementSentTo1Organization": "Đã gửi thông báo tới 1 tổ chức",

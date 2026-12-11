@@ -1,4 +1,4 @@
-import { t } from '@octap/shared/i18n';
+import { numberFormat, t } from '@octap/shared/i18n';
 /**
  * Trace by one key (trust T-W4): one business fact followed from the API call that made it to the
  * chain and its webhooks, each step linked to its object. Core finds the fact
@@ -582,10 +582,18 @@ export function waterfallAxis(spans: TraceSpan[]): WaterfallAxis {
 /** A duration in the largest unit that reads naturally: 182 ms, 4.2 s, 4 min, 2 h 5 min, 3 d. */
 export function fmtDuration(durationMs: number): string {
   if (durationMs < 1_000) return `${Math.round(durationMs)} ms`;
-  if (durationMs < 60_000) return `${(durationMs / 1_000).toFixed(1)} s`;
+  if (durationMs < 60_000)
+    return t('trace.trace.nSeconds', {
+      n: numberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+        durationMs / 1_000,
+      ),
+    });
   const minutes = Math.round(durationMs / 60_000);
-  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 60) return t('trace.trace.nMinutes', { n: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return minutes % 60 ? `${hours} h ${minutes % 60} min` : `${hours} h`;
-  return `${Math.round(hours / 24)} d`;
+  if (hours < 24)
+    return minutes % 60
+      ? t('trace.trace.nHoursMinutes', { h: hours, m: minutes % 60 })
+      : t('trace.trace.nHours', { n: hours });
+  return t('trace.trace.nDays', { n: Math.round(hours / 24) });
 }

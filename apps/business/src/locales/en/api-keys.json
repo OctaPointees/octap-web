@@ -10,7 +10,8 @@
     "thisKeyWasUsedLastusedatSo": "This key was used {{lastUsedAt}}, so something may still depend on it.",
     "anythingUsingThisKeyStopsWorking": "Anything using this key stops working on its next request. You can't undo this.",
     "revokeKey": "Revoke key",
-    "revokeValue": "Revoke “{{value}}”?"
+    "revokeValue": "Revoke “{{value}}”?",
+    "thisKey": "this key"
   },
   "keyTable": {
     "viewCalls": "View calls",

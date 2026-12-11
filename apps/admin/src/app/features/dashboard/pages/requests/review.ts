@@ -464,13 +464,13 @@ export function reviewLayout(
               field(request, 'expiryMonths') === null
                 ? translate('requests.review.neverExpire')
                 : months !== null
-                  ? `${months} months`
-                  : `${(days ?? 0).toLocaleString('en-US')} days`,
+                  ? countOf(months, 'month')
+                  : countOf(days ?? 0, 'day'),
             ),
           },
           notice !== null && {
             label: translate('requests.review.noticeForChanges'),
-            value: text(`${notice} days`),
+            value: text(countOf(notice, 'day')),
           },
           { label: translate('requests.review.budget'), value: text(points(total)) },
           { label: translate('requests.review.budgetCap'), value: text(points(cap)) },

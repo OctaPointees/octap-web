@@ -24,7 +24,8 @@
     "searching": "Đang tìm…",
     "noMatches": "Không có kết quả",
     "search2": "Tìm kiếm…",
-    "goToPage": "Tới trang"
+    "goToPage": "Tới trang",
+    "typePage": "trang"
   },
   "sidePanel": {
     "collapseSidebar": "Thu gọn thanh bên",

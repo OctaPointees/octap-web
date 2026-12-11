@@ -27,6 +27,7 @@ import { fmtDateTime } from '@/utils/format';
 import { NO_HISTORY_FILTERS, type HistoryFilters } from '../domain/audit';
 import { useActionHistory } from '../hooks/useAudit';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<AuditLogEntry>();
 
@@ -152,6 +153,8 @@ const columns = [
 
 /** Who: anyone, OctaP itself, one person on the team, or one API key, as `type:id`. */
 function useWhoOptions() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const { staff } = useTeam();
   const keys = useApiKeys();
   return useMemo(
@@ -170,7 +173,7 @@ function useWhoOptions() {
         }),
       })),
     ],
-    [staff.data, keys.data],
+    [staff.data, keys.data, t],
   );
 }
 

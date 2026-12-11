@@ -196,6 +196,10 @@
     "serialSerialcode": "Serial {{serialCode}}",
     "memberWasRefunded": "{{member}} was refunded “{{title}}”",
     "memberUsed": "{{member}} used “{{title}}”",
-    "memberHolds": "{{member}} holds “{{title}}”"
+    "memberHolds": "{{member}} holds “{{title}}”",
+    "nMinutes_one": "{{n}} minute",
+    "nMinutes_other": "{{n}} minutes",
+    "nHours_one": "{{n}} hour",
+    "nHours_other": "{{n}} hours"
   }
 }

@@ -8,7 +8,7 @@ import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { periodLabel, VERIFY_COMMAND } from '../domain/audit';
 import { useSealedDays } from '../hooks/useAudit';
 import { DayStatus } from './DayStatus';
-import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<EvidencePeriodSummary>();
 
@@ -20,6 +20,8 @@ export function SealedRecords({
   onOpen: (periodId: string) => void;
   onHowTo: () => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const days = useSealedDays();
   const rows = days.data?.pages.flatMap((page) => page.items);
   const sealedThrough = days.data?.pages[0]?.sealedThrough;
@@ -56,7 +58,7 @@ export function SealedRecords({
         ),
       }),
     ],
-    [onOpen],
+    [onOpen, t],
   );
 
   return (

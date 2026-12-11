@@ -17,6 +17,7 @@
     "groupOrganizations": "Tổ chức",
     "groupBilling": "Thanh toán",
     "groupPlatform": "Nền tảng",
-    "systemAdmin": "Quản trị hệ thống"
+    "systemAdmin": "Quản trị hệ thống",
+    "typeOrg": "tổ chức"
   }
 }

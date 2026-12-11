@@ -19,6 +19,7 @@ import { fmtNumber } from '@/utils/format';
 import { fmtMoment } from '../domain/requestLog';
 import { LogError } from './LogError';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<RequestLogEntry>();
 
@@ -234,13 +235,15 @@ export function Calls({
   scope: RequestLogScope;
   onOpen: (requestId: string) => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const [view, setView] = useState<View>('period');
   const options = useMemo(
     () => [
       { value: 'period' as const, label: t('request-log.calls.inThisPeriod') },
       { value: 'live' as const, label: t('request-log.calls.live') },
     ],
-    [],
+    [t],
   );
   return (
     <Card actions={<Segmented value={view} onValueChange={setView} options={options} />}>

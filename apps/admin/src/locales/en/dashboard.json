@@ -17,6 +17,7 @@
     "groupOrganizations": "Organizations",
     "groupBilling": "Billing",
     "groupPlatform": "Platform",
-    "systemAdmin": "System Admin"
+    "systemAdmin": "System Admin",
+    "typeOrg": "org"
   }
 }

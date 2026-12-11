@@ -204,7 +204,10 @@ function WorkerRows({ lag }: { lag: WorkerLag }) {
       />
       <LagRow
         label={t('components.statusBar.webhooksDue')}
-        value={`${webhooks.due} of ${webhooks.pending} pending`}
+        value={t('components.statusBar.dueOfPending', {
+          due: webhooks.due,
+          pending: webhooks.pending,
+        })}
       />
       <LagRow
         label={t('components.statusBar.webhooksFailedForGood')}
@@ -219,8 +222,8 @@ function WorkerRows({ lag }: { lag: WorkerLag }) {
           })}
           value={
             stream.checkpointsBehind == null
-              ? `updated ${age(stream.sinceUpdateSeconds)} ago`
-              : `${stream.checkpointsBehind} behind`
+              ? t('components.statusBar.updatedAgo', { age: age(stream.sinceUpdateSeconds) })
+              : t('components.statusBar.checkpointsBehind', { n: stream.checkpointsBehind })
           }
         />
       ))}

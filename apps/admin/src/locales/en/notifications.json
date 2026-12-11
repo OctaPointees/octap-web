@@ -30,7 +30,8 @@
     "sendToLengthOrgs": "Send to {{length}} orgs",
     "sendToValueOrganizations": "Send to {{value}} organizations?",
     "allNActive": "All {{n}} active organizations",
-    "nSelected": "{{n}} organizations selected"
+    "nSelected": "{{n}} organizations selected",
+    "nActive": " ({{n}} active)"
   },
   "announcementsSection": {
     "tellOrganizationsSomethingYourselfSuchAs": "Tell organizations something yourself, such as planned maintenance or new prices.",
@@ -42,7 +43,6 @@
     "announcementsCouldNotBeLoaded": "Announcements could not be loaded.",
     "allOrganizations": "All organizations",
     "pickedOrganizations": "Picked organizations",
-    "s1Organization": "1 organization",
     "aSystemAdmin": "A System Admin"
   },
   "notifications": {
@@ -68,7 +68,8 @@
     "organizationValue": "Organization {{value}}",
     "eachLeavesOnceItsResolved2": "Each leaves once it's resolved.",
     "nothingWaiting2": "Nothing waiting.",
-    "nWaitingDot": "{{n}} waiting, oldest first."
+    "nWaitingDot": "{{n}} waiting, oldest first.",
+    "nUnread": "{{n}} unread"
   },
   "hooks": {
     "announcementSentTo1Organization": "Announcement sent to 1 organization",

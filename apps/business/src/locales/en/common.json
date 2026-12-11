@@ -51,7 +51,9 @@
     "field_one": "{{n}} field",
     "field_other": "{{n}} fields",
     "notification_one": "{{n}} notification",
-    "notification_other": "{{n}} notifications"
+    "notification_other": "{{n}} notifications",
+    "month_one": "{{n}} month",
+    "month_other": "{{n}} months"
   },
   "offer": {
     "percentOff": "{{value}}% off",

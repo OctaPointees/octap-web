@@ -169,9 +169,9 @@ function Body({
           {EVIDENCE_STATES[evidence.state].label}
           {proven &&
             signedBy &&
-            t('evidence.transactionProof.signedByValue', {
-              value: signedBy === 'customer' ? 'the customer' : 'OctaP',
-            })}
+            (signedBy === 'customer'
+              ? t('evidence.transactionProof.signedByCustomer')
+              : t('evidence.transactionProof.signedByOctap'))}
         </p>
         <dl className="grid grid-cols-[6rem_1fr] gap-y-1.5">
           {memberName && (
@@ -290,11 +290,11 @@ function Body({
           }
         >
           {proven
-            ? t('evidence.transactionProof.verifiedValueNoOneCanChange', {
-                value: signedBy
-                  ? ` Signed by ${signedBy === 'customer' ? 'the customer' : 'OctaP'}.`
-                  : '',
-              })
+            ? signedBy === 'customer'
+              ? t('evidence.transactionProof.verifiedSignedByCustomer')
+              : signedBy
+                ? t('evidence.transactionProof.verifiedSignedByOctap')
+                : t('evidence.transactionProof.verifiedNoOneCanChange')
             : evidence.proves}
           {digest && (
             // For an auditor: the record's own ID on Sui, to look up or quote.

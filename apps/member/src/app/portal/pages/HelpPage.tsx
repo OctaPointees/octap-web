@@ -32,7 +32,7 @@ export default function HelpPage() {
 
   const program = programs.data.programs.find((item) => item.membershipId === params.get('shop'));
   const voucher = vouchers.data?.vouchers.find((item) => item.serialCode === params.get('voucher'));
-  const shopName = program?.shop.name ?? 'the shop';
+  const shopName = program?.shop.name ?? t('portal.helpPage.theShop');
 
   async function share() {
     const lines = [

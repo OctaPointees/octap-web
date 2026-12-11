@@ -49,6 +49,7 @@ import {
 import { Loader } from '@/components/shared/Loader';
 import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<Transaction>();
 
@@ -157,6 +158,8 @@ function MemberFilter({ memberId, onClear }: { memberId: string; onClear: () => 
  * Core filters and pages it. Opening a row shows that member in a side panel.
  */
 export default function TransactionsPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const url = useUrlFilters(TRANSACTION_PARAMS);
   const filters = readTransactionFilters(url.values);
   // Pages belong to one set of filters: new filters start again at the first page.
@@ -345,7 +348,7 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names, openEvidence, slug, campaignNames, filters.sandbox, traceTo],
+    [names, openEvidence, slug, campaignNames, filters.sandbox, traceTo, t],
   );
   // The sandbox never reaches the public ledger: no Ledger column there.
   const columns = useMemo(

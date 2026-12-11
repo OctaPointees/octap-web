@@ -388,7 +388,10 @@ function PlatformActivity({
         <Stat
           label={t('overview.dashboardOverview.vouchersClaimed')}
           value={data?.vouchers.claimed}
-          note={data && `${fmtNumber(data.vouchers.redeemed)} redeemed`}
+          note={
+            data &&
+            t('overview.dashboardOverview.nRedeemed', { n: fmtNumber(data.vouchers.redeemed) })
+          }
         />
       </dl>
       <FlowChart
@@ -416,9 +419,10 @@ function PlatformActivity({
 
 const fmtAge = (seconds: number | null | undefined) => {
   if (seconds == null) return t('overview.dashboardOverview.none');
-  if (seconds < 60) return `${Math.round(seconds)} s`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
-  return `${Math.round(seconds / 3600)} h`;
+  if (seconds < 60) return t('overview.dashboardOverview.nSeconds', { n: Math.round(seconds) });
+  if (seconds < 3600)
+    return t('overview.dashboardOverview.nMinutes', { n: Math.round(seconds / 60) });
+  return t('overview.dashboardOverview.nHours', { n: Math.round(seconds / 3600) });
 };
 
 function Health() {

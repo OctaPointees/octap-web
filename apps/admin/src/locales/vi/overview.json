@@ -56,6 +56,10 @@
     "lengthWaitingForReview": "{{length}} đang chờ duyệt.",
     "ofEnrolled": "trên {{n}} người đã tham gia",
     "succeeded": "Thành công",
-    "waiting": "Đã chờ"
+    "waiting": "Đã chờ",
+    "nRedeemed": "{{n}} đã dùng",
+    "nSeconds": "{{n}} giây",
+    "nMinutes": "{{n}} phút",
+    "nHours": "{{n}} giờ"
   }
 }

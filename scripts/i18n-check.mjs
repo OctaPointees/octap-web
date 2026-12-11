@@ -12,8 +12,10 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('..', import.meta.url).pathname;
+// fileURLToPath, not .pathname: on Windows .pathname is `/E:/…` and keeps spaces as %20.
+const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
 // i18next plural keys: `items_one`, `items_other` answer `t('items', { count })`.
 const PLURAL = /_(zero|one|two|few|many|other)$/;

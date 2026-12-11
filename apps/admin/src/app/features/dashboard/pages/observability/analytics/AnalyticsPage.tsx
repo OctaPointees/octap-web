@@ -56,6 +56,7 @@ import {
 } from '../components/Bits';
 import { Right, TableCard } from '@/components/shared/TableCard';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const trendPoints = (days: ProgramAnalyticsDay[]) =>
   days.map((day) => ({
@@ -163,6 +164,8 @@ function OrganizationTable({
   choice: PeriodChoice;
   onOpen: (organizationId: string) => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const [sort, setSort] = useState<FigureSort>('earned');
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -246,7 +249,7 @@ function OrganizationTable({
         ),
       }),
     ],
-    [],
+    [t],
   );
 
   return (

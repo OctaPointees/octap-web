@@ -43,7 +43,8 @@
     "company": "Company",
     "overview": "Overview",
     "members": "Members",
-    "requests": "Requests"
+    "requests": "Requests",
+    "nWaiting": "{{n}} waiting"
   },
   "partnerMembersTable": {
     "memberIdId": "Member ID: {{id}}",
@@ -118,7 +119,9 @@
     "transactions": "Transactions",
     "members": "Members",
     "company": "Company",
-    "ofEnrolled": "of {{n}} enrolled{{share}}"
+    "ofEnrolled": "of {{n}} enrolled{{share}}",
+    "planLicense": "{{plan}} license",
+    "nRedeemed": "{{n}} redeemed"
   },
   "partnerProgramPanel": {
     "warningthresholdUsed": "≥{{warningThreshold}}% used",
@@ -144,7 +147,8 @@
     "budgetLeftToIssue": "Budget left to issue",
     "noProgramYetTheOwnerProposes": "No program yet. The Owner proposes its terms, and they show in Requests.",
     "loadingTheBudget": "Loading the budget…",
-    "theBudgetIsUnavailableRightNow": "The budget is unavailable right now."
+    "theBudgetIsUnavailableRightNow": "The budget is unavailable right now.",
+    "never": "Never"
   },
   "partnerRequestsTab": {
     "changeRequests": "Change requests",
@@ -217,7 +221,9 @@
     "company": "Company",
     "household": "Household",
     "unknown": "Unknown",
-    "organizationsRange": "{{from}}–{{to}} of {{total}} organizations"
+    "organizationsRange": "{{from}}–{{to}} of {{total}} organizations",
+    "percentEarn": "{{rate}}% earn",
+    "nDays": "{{n}}d"
   },
   "usePartnerEvidence": {
     "thisTopUpIsNotAmong": "This top-up is not among the recent ones."

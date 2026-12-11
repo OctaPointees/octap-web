@@ -72,7 +72,8 @@
     "appliedOnOnWithNoReview": "Áp dụng lúc {{on}}, không cần duyệt",
     "byValueOnOn": "Bởi {{value}} lúc {{on}}",
     "withdrawnByTheRequesterOnOn": "Người yêu cầu đã rút lại lúc {{on}}",
-    "sentCreatedat": "Gửi {{createdAt}}."
+    "sentCreatedat": "Gửi {{createdAt}}.",
+    "aSystemAdmin": "một Quản trị hệ thống"
   },
   "labels": {
     "newOrganization": "Tổ chức mới",

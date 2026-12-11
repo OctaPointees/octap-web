@@ -49,8 +49,8 @@
     "upgradeFromValue": "Upgrade from {{value}}",
     "changeFromValue": "Change from {{value}}",
     "startsAfterYourCurrentLicenseAnd": "Starts after your current license and any renewal you've already bought: on {{startsAt}} if there's none. No days are lost.",
-    "startsAsSoonAsWeReceive2": "Starts as soon as we receive your transfer.{{value}}",
-    "perMonth": "/ month"
+    "perMonth": "/ month",
+    "startsOnTransferWithBonusDays": "Starts as soon as we receive your transfer. The unused time on {{planName}} becomes extra days of {{newPlan}}."
   },
   "checkoutNavbar": {
     "backToPlanBilling": "Back to Plan & Billing",

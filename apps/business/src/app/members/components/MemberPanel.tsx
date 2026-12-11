@@ -48,6 +48,7 @@ import { TX_LABEL } from '@/app/transactions/domain/transactions';
 import { useEvidence } from '@/app/evidence/useEvidence';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
+import { useLanguage } from '@octap/shared/language';
 
 /** A titled block in the panel. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -537,7 +538,13 @@ function BalanceHistory({ member }: { member: Member }) {
   const { slug } = useOrganization();
   const balance = member.balance.confirmedBalance;
   const items = history.data?.items;
-  const line = useMemo(() => (items ? balanceHistory(items, balance) : []), [items, balance]);
+  const { language } = useLanguage();
+  const line = useMemo(
+    () => (items ? balanceHistory(items, balance) : []),
+    // The language too: balanceHistory writes its dates and labels in it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, balance, language],
+  );
   const state = {
     label: t('members.memberPanel.balance'),
     height: 200,

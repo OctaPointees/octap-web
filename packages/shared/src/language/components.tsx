@@ -1,4 +1,4 @@
-import { Fragment, useSyncExternalStore, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useSyncExternalStore, type ReactNode } from 'react';
 import { Globe } from 'phosphor-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../utils';
@@ -11,13 +11,23 @@ export function useLanguage() {
 }
 
 /**
- * Draws its children again when the language changes, so text made outside `t()` (dates, numbers,
- * labels built from data) follows too. Without a reload: a console session kept in memory survives.
+ * Renders `children` again when the language changes, without remounting it: half-filled forms,
+ * open dialogs, wizard steps, filters and scroll stay as they were. Most text comes from the plain
+ * `t()` (in components, column definitions, label getters), which follows because everything below
+ * renders again.
+ *
+ * React skips a child whose element and props haven't changed, so `Redraw` hands its child a copy
+ * of its props. Two things still need help: an element made once at module scope (a route in
+ * `createBrowserRouter`) needs its own `Redraw`, and a `useMemo` that builds text must list the `t`
+ * from `useTranslation()` in its dependencies.
  */
-export function LanguageBoundary({ children }: { children: ReactNode }) {
-  const { language } = useLanguage();
-  return <Fragment key={language}>{children}</Fragment>;
+export function Redraw({ children }: { children: ReactNode }) {
+  useLanguage();
+  return isValidElement(children) ? cloneElement(children) : children;
 }
+
+/** The whole app, drawn again in place when the language changes. See `Redraw`. */
+export const LanguageBoundary = Redraw;
 
 const CHOICES: Array<{ value: Exclude<Language, 'pseudo'>; short: string }> = [
   { value: 'en', short: 'EN' },

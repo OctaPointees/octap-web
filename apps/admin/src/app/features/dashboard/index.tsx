@@ -49,7 +49,7 @@ function useOrganizationSearch(q: string) {
         id: organization.id,
         title: organization.name,
         subtitle: organization.slug,
-        type: 'org',
+        type: t('dashboard.dashboard.typeOrg'),
         to: `/partners/${organization.id}`,
       }));
     },

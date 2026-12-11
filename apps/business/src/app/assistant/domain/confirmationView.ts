@@ -295,7 +295,10 @@ function offerOf(body: Record<string, unknown>): string | null {
       break;
     case 'FIXED_PRICE':
       parts.push(
-        `${text('item') || t('assistant.confirmationView.specialOffer')} for ${vnd('priceVnd') || '…'}`,
+        t('assistant.confirmationView.itemForPrice', {
+          item: text('item') || t('assistant.confirmationView.specialOffer'),
+          price: vnd('priceVnd') || '…',
+        }),
       );
       break;
     case 'CUSTOM':

@@ -28,7 +28,9 @@
     "canMakeChanges": "Can make changes",
     "readOnly": "Read only",
     "theConnectedAppStopsWorkingOn": "The connected app stops working on its next request",
-    "allCountConnectedAppsStopWorking": "All {{count}} connected apps stop working on their next request"
+    "allCountConnectedAppsStopWorking": "All {{count}} connected apps stop working on their next request",
+    "signOutAppFromOrg": "Sign out {{app}} from {{org}}?",
+    "thisApp": "this app"
   },
   "useMcpConnections": {
     "theApp": "The app",

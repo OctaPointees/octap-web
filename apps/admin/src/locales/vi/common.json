@@ -20,5 +20,6 @@
     "organization_one": "{{n}} tổ chức",
     "organization_other": "{{n}} tổ chức"
   },
-  "range": "{{from}}–{{to}} trên {{total}}"
+  "range": "{{from}}–{{to}} trên {{total}}",
+  "pts": "{{n}} điểm"
 }

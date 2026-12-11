@@ -28,7 +28,9 @@
     "canMakeChanges": "Được thay đổi",
     "readOnly": "Chỉ đọc",
     "theConnectedAppStopsWorkingOn": "Ứng dụng đã kết nối ngừng hoạt động ở yêu cầu tiếp theo",
-    "allCountConnectedAppsStopWorking": "Cả {{count}} ứng dụng đã kết nối ngừng hoạt động ở yêu cầu tiếp theo"
+    "allCountConnectedAppsStopWorking": "Cả {{count}} ứng dụng đã kết nối ngừng hoạt động ở yêu cầu tiếp theo",
+    "signOutAppFromOrg": "Đăng xuất {{app}} khỏi {{org}}?",
+    "thisApp": "ứng dụng này"
   },
   "useMcpConnections": {
     "theApp": "Ứng dụng",

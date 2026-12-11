@@ -35,7 +35,8 @@
     "extraPointsOfLabel": "Điểm thưởng thêm của {{label}}",
     "moveLabelLower": "Chuyển {{label}} xuống thấp hơn",
     "moveLabelHigher": "Chuyển {{label}} lên cao hơn",
-    "removeLabel": "Xóa {{label}}"
+    "removeLabel": "Xóa {{label}}",
+    "levelN": "hạng {{n}}"
   },
   "membership": {
     "yourLengthLevelsAreKeptValue": "{{length}} hạng hiện có được giữ lại: {{value}}.",
@@ -103,7 +104,8 @@
     "amountPointsEarned_other": "đã tích {{n}} điểm",
     "xPoints": "Điểm gấp {{x}}",
     "unitPoints": "điểm",
-    "unitPurchases": "lần mua"
+    "unitPurchases": "lần mua",
+    "causeAfterRefund": "{{cause}} sau khi hoàn tiền: {{amount}}"
   },
   "useMembership": {
     "couldNotSaveTheLevels": "Không lưu được các hạng",

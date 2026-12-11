@@ -29,6 +29,7 @@ import {
   useSignOutMcpConnection,
 } from './hooks/useMcpConnections';
 import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<McpConnection>();
 
@@ -38,6 +39,8 @@ const column = createColumnHelper<McpConnection>();
  * Apps": the connections are the user's own, so the page lists them across organizations.
  */
 export default function McpAppsPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const connections = useMcpConnections();
   // A connection lasts an hour: drop it from the page once it expires, without a reload.
   const now = useNow();
@@ -125,7 +128,7 @@ export default function McpAppsPage() {
         ),
       }),
     ],
-    [],
+    [t],
   );
 
   return (

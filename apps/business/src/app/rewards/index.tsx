@@ -42,8 +42,8 @@ import { RejectedBanner } from './components/RejectionNotice';
 import { Loader } from '@/components/shared/Loader';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
-import { t } from '@octap/shared/i18n';
 import { fmtNumber } from '@/utils/format';
+import { useTranslation } from 'react-i18next';
 
 type View = 'cards' | 'table';
 const viewKey = 'octap.business.rewardsView';
@@ -65,6 +65,8 @@ const column = createColumnHelper<Reward>();
  * shows it in a side panel: editable while it is a draft, read-only once it is published.
  */
 export default function RewardsPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const list = useRewards();
   const permissionsOf = useRewardPermissions();
   const people = usePeople();
@@ -269,7 +271,7 @@ export default function RewardsPage() {
     ],
     // The handlers read the latest state on every render; the column shape never changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [busyWith, permissionsOf, people, openEvidence],
+    [busyWith, permissionsOf, people, openEvidence, t],
   );
 
   return (

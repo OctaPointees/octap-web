@@ -50,7 +50,8 @@
       "voucher": "Voucher: {{title}}",
       "reference": "Mã tham chiếu: {{reference}}",
       "receipt": "Biên nhận: {{url}}"
-    }
+    },
+    "theShop": "cửa hàng"
   },
   "accountPage": {
     "account": "Tài khoản",

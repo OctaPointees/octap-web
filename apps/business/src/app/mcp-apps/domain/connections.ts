@@ -53,7 +53,10 @@ export const accessLabel = (connection: Pick<McpConnection, 'canMakeChanges'>) =
 
 /** The title of the dialog that signs one host out. */
 export const signOutTitle = (connection: Pick<McpConnection, 'clientName' | 'organization'>) =>
-  `Sign out ${connection.clientName.trim() || 'this app'} from ${connection.organization.name}?`;
+  translate('mcp-apps.connections.signOutAppFromOrg', {
+    app: connection.clientName.trim() || translate('mcp-apps.connections.thisApp'),
+    org: connection.organization.name,
+  });
 
 /** What "Sign out all" does, in words. */
 export const signOutAllSummary = (count: number) =>

@@ -47,7 +47,7 @@ function Outcome({ request }: { request: ChangeRequest }) {
             tone: 'border-error/30 bg-error/5 text-error',
             title: t('requests.changeRequestActions.rejected'),
             detail: t('requests.changeRequestActions.byValueOnOn', {
-              value: request.reviewerEmail ?? 'a System Admin',
+              value: request.reviewerEmail ?? t('requests.changeRequestActions.aSystemAdmin'),
               on: on,
             }),
           }

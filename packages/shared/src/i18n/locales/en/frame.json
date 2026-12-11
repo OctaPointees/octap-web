@@ -24,7 +24,8 @@
     "searching": "Searching…",
     "noMatches": "No matches",
     "search2": "Search…",
-    "goToPage": "Go to page"
+    "goToPage": "Go to page",
+    "typePage": "page"
   },
   "sidePanel": {
     "collapseSidebar": "Collapse sidebar",

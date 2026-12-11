@@ -5,6 +5,7 @@ import { assertLoginNonce, loadGoogleIdentity, newLoginNonce } from '../lib/goog
 import { verifyGoogleCredential } from '../lib/identity';
 import { useAuth } from './useAuth';
 import { currentLanguage, t } from '../../i18n';
+import { useLanguage } from '../../language/components';
 
 /** Google renders its button between 200 and 400 pixels wide. */
 const buttonWidth = (available: number) => Math.round(Math.max(200, Math.min(400, available)));
@@ -34,6 +35,11 @@ export function useGoogleSignInButton({
     darkRef.current = dark;
     redraw.current?.();
   }, [dark]);
+  // Google writes the button in the page's language, so a switch draws it again.
+  const { language } = useLanguage();
+  useEffect(() => {
+    redraw.current?.();
+  }, [language]);
 
   useEffect(() => {
     if (!clientId) return;
@@ -77,17 +83,24 @@ export function useGoogleSignInButton({
             })();
           },
         });
-        // Google draws the button at a fixed pixel width and in a fixed theme, so draw it again
-        // whenever the container's width or the page's theme changes.
+        // Google draws the button at a fixed pixel width, theme and language, so draw it again
+        // whenever the container's width, the page's theme or its language changes.
         const container = ref.current;
         let width = 0;
         let drawnDark: boolean | undefined;
+        let drawnLanguage = '';
         let frame = 0;
         const render = () => {
           const next = buttonWidth(container.clientWidth);
-          if (!active || (next === width && darkRef.current === drawnDark)) return;
+          const language = currentLanguage();
+          if (
+            !active ||
+            (next === width && darkRef.current === drawnDark && language === drawnLanguage)
+          )
+            return;
           width = next;
           drawnDark = darkRef.current;
+          drawnLanguage = language;
           container.replaceChildren();
           sdk.renderButton(container, {
             theme: drawnDark ? 'filled_black' : 'outline',
@@ -95,7 +108,7 @@ export function useGoogleSignInButton({
             text: 'signin_with',
             width: next,
             // Google writes the button in the page's language, not the browser's.
-            locale: currentLanguage() === 'vi' ? 'vi' : 'en',
+            locale: language === 'vi' ? 'vi' : 'en',
           });
         };
         render();
