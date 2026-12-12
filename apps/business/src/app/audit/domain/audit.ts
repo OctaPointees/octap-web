@@ -113,13 +113,19 @@ export const CHANGED_PART: Record<MismatchedPart, string> = {
 /** The command an auditor runs on the downloaded file. */
 export const VERIFY_COMMAND = 'npx @octap/verify';
 
-/** Sealed, waiting to be sealed, or sealed with nothing in it. */
+/**
+ * Sealed, waiting to be sealed, or sealed with nothing in it. A day sealed in the second format
+ * also counts its voucher writes (`voucherCount`; null on the first format), so a day with only
+ * voucher activity is not "No activity".
+ */
 export function dayStatus(
-  day: Pick<EvidencePeriodSummary, 'status' | 'ledgerCount' | 'auditCount'>,
+  day: Pick<EvidencePeriodSummary, 'status' | 'ledgerCount' | 'auditCount'> & {
+    voucherCount?: number | null;
+  },
 ): { label: string; tone: string } {
   if (day.status === 'SEALING')
     return { label: t('audit.audit.waitingToBeSealed'), tone: 'badge-warning' };
-  if (day.ledgerCount + day.auditCount === 0)
+  if (day.ledgerCount + day.auditCount + (day.voucherCount ?? 0) === 0)
     return { label: t('audit.audit.noActivity'), tone: 'badge-ghost' };
   return { label: t('audit.audit.sealed'), tone: 'badge-info' };
 }

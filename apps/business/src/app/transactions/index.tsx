@@ -4,6 +4,7 @@ import { CaretRight, Flask, Path, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, ConfirmDialog, createColumnHelper, Table } from '@octap/shared/components';
 import {
+  EVIDENCE_STATES,
   EvidenceMarker,
   extraPoints,
   failureReason,
@@ -284,12 +285,40 @@ export default function TransactionsPage() {
       }),
       column.accessor('status', {
         header: t('transactions.transactions.status'),
-        size: 160,
+        size: 240,
         cell: ({ row, getValue }) => {
           const failure = failureReason(row.original);
+          // The sandbox never reaches the public ledger: no seal and no trace there.
+          const state = filters.sandbox ? null : transactionState(row.original);
+          // Confirmed and verified say one thing: the seal alone. Anything else shows both, so a
+          // confirmed row still being verified, or a failed one, reads as such.
+          const sealedOnly = getValue() === 'CONFIRMED' && !!state && EVIDENCE_STATES[state].proven;
           return (
             <span className="flex flex-col items-start gap-0.5">
-              <StatusBadge status={getValue().toLowerCase()} />
+              <span className="flex items-center gap-1">
+                {!sealedOnly && <StatusBadge status={getValue().toLowerCase()} />}
+                {/* An expiry never goes to the ledger: nothing to show, rather than a "no". */}
+                {state && (
+                  <EvidenceMarker
+                    state={state}
+                    onOpen={() =>
+                      openEvidence({ kind: 'transaction', transactionId: row.original.id })
+                    }
+                  />
+                )}
+                {/* The row opens the proof: the trace is its own target. */}
+                {!filters.sandbox && (
+                  <Link
+                    to={traceTo(row.original.id)}
+                    onClick={(event) => event.stopPropagation()}
+                    className="btn btn-ghost btn-xs btn-square min-w-0"
+                    aria-label={t('transactions.transactions.traceThisTransaction')}
+                    title={t('transactions.transactions.traceThisTransaction')}
+                  >
+                    <Path size={14} aria-hidden />
+                  </Link>
+                )}
+              </span>
               {failure && (
                 <span className="max-w-full truncate text-xs text-error" title={failure.detail}>
                   {failure.label}
@@ -306,38 +335,6 @@ export default function TransactionsPage() {
         cell: ({ row }) => <span className="text-sm">{fmtDateTime(row.original.createdAt)}</span>,
       }),
       column.display({
-        id: 'ledger',
-        header: t('transactions.transactions.verified'),
-        size: 200,
-        enableSorting: false,
-        cell: ({ row }) => {
-          const state = transactionState(row.original);
-          // An expiry never goes to the ledger: nothing to show, rather than a "no".
-          return (
-            <span className="flex items-center gap-1">
-              {/* The row opens the proof: the trace is its own target. */}
-              <Link
-                to={traceTo(row.original.id)}
-                onClick={(event) => event.stopPropagation()}
-                className="btn btn-ghost btn-xs btn-square min-w-0"
-                aria-label={t('transactions.transactions.traceThisTransaction')}
-                title={t('transactions.transactions.traceThisTransaction')}
-              >
-                <Path size={14} aria-hidden />
-              </Link>
-              {state && (
-                <EvidenceMarker
-                  state={state}
-                  onOpen={() =>
-                    openEvidence({ kind: 'transaction', transactionId: row.original.id })
-                  }
-                />
-              )}
-            </span>
-          );
-        },
-      }),
-      column.display({
         id: 'open',
         size: 48,
         enableSorting: false,
@@ -350,11 +347,7 @@ export default function TransactionsPage() {
     ],
     [names, openEvidence, slug, campaignNames, filters.sandbox, traceTo, t],
   );
-  // The sandbox never reaches the public ledger: no Ledger column there.
-  const columns = useMemo(
-    () => (filters.sandbox ? allColumns.filter((col) => col.id !== 'ledger') : allColumns),
-    [allColumns, filters.sandbox],
-  );
+  const columns = allColumns;
 
   return (
     <>
