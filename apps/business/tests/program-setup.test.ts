@@ -148,7 +148,7 @@ describe('program set-up wizard', () => {
       flagReasons: { EARN_RATE_HIGH: 'Launch month' },
     });
     const lines = request.reason.split('\n');
-    assert.match(lines[0], /^A member who spends 100,000 ₫ earns 1,500 points/);
+    assert.match(lines[0], /^A member who spends 100.000 ₫ earns 1.500 points/);
     assert.match(lines.at(-1)!, /^Flag: 15% back is above 10%.*\. Owner's reason: Launch month$/);
     assert.ok(request.reason.length <= 1000);
     // No flag, no flagReasons.
