@@ -9,6 +9,7 @@ import { useTeam } from './hooks/useTeam';
 import { InvitationsCard } from './components/InvitationsCard';
 import { InviteDialog } from './components/InviteDialog';
 import { MembersCard } from './components/MembersCard';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The organization's members and Developer invitations. Core lets only the Owner read or change
@@ -24,12 +25,12 @@ export default function TeamPage() {
   return (
     <>
       <PageHeader
-        title="Team"
-        description="Who can open this organization in OctaP, and the Developers you've invited."
+        title={t('team.team.team')}
+        description={t('team.team.whoCanOpenThisOrganizationIn')}
         actions={
           owner && (
             <Button className="btn-primary btn-sm" onClick={() => setInviting(true)}>
-              <Plus size={16} className="mr-1.5" /> Invite Developer
+              <Plus size={16} className="mr-1.5" /> {t('team.team.inviteDeveloper')}
             </Button>
           )
         }
@@ -40,11 +41,14 @@ export default function TeamPage() {
           {transfer && (
             <div role="status" className="alert alert-info alert-soft text-sm">
               <span>
-                Making{' '}
-                <strong>{transfer.targetName ?? transfer.targetEmail ?? 'a Developer'}</strong>
-                {transfer.targetName && transfer.targetEmail && ` (${transfer.targetEmail})`} the
-                Owner is waiting for a System Admin, sent {fmtDate(transfer.createdAt)}. You stay
-                the Owner until they approve it.
+                {t('team.team.making')}{' '}
+                <strong>
+                  {transfer.targetName ?? transfer.targetEmail ?? t('team.team.aDeveloper')}
+                </strong>
+                {transfer.targetName && transfer.targetEmail && ` (${transfer.targetEmail})`}{' '}
+                {t('team.team.theOwnerIsWaitingForA', {
+                  createdAt: fmtDate(transfer.createdAt),
+                })}
               </span>
             </div>
           )}
@@ -66,8 +70,8 @@ export default function TeamPage() {
       ) : (
         <EmptyState
           icon={LockSimple}
-          title="You can't view this section"
-          description="Only the organization's Owner can see and manage its team and invitations."
+          title={t('team.team.youCantViewThisSection')}
+          description={t('team.team.onlyTheOrganizationsOwnerCanSee')}
         />
       )}
     </>

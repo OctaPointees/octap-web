@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
-    "@octap/contracts": "^0.6.5",
+    "@octap/contracts": "^0.6.6",
     "@octap/internal-sdk": "*",
     "@octap/shared": "*",
     "@tailwindcss/vite": "^4.3.3",
@@ -24,7 +24,8 @@
     "phosphor-react": "^1.4.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "react-router": "^8.4.0"
+    "react-router": "^8.4.0",
+    "react-useanimations": "^3.1.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

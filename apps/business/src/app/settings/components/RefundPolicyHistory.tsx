@@ -9,14 +9,16 @@ import { fmtDateTime } from '@/utils/format';
 import { DEFAULT_REFUND_RULES, refundRuleChanges } from '../domain/refundPolicy';
 import { useRefundPolicyHistory } from '../hooks/useRefundPolicy';
 import { Loader } from '@/components/shared/Loader';
+import { t } from '@octap/shared/i18n';
 
 /** Who published a version. Actor IDs outlive the people and keys they point at. */
 function publishedBy(entry: VoucherRefundPolicyDto, staff: TeamMember[] | undefined) {
-  if (entry.createdByCredentialId) return 'An API key';
+  if (entry.createdByCredentialId) return t('settings.refundPolicyHistory.anApiKey');
   if (!entry.createdByUserId) return 'OctaP';
-  if (!staff) return 'A team member';
+  if (!staff) return t('settings.refundPolicyHistory.aTeamMember');
   return (
-    staff.find((member) => member.id === entry.createdByUserId)?.fullName ?? 'A former team member'
+    staff.find((member) => member.id === entry.createdByUserId)?.fullName ??
+    t('settings.refundPolicyHistory.aFormerTeamMember')
   );
 }
 
@@ -32,7 +34,7 @@ export function RefundPolicyHistory() {
         className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-3 text-sm font-semibold"
         onClick={() => setOpen((current) => !current)}
       >
-        Version history
+        {t('settings.refundPolicyHistory.versionHistory')}
         <CaretDown size={16} className={cn('transition-transform', open && 'rotate-180')} />
       </button>
       {open && <HistoryEntries />}
@@ -47,11 +49,13 @@ function HistoryEntries() {
 
   return (
     <div className="border-t border-base-300 p-5">
-      {history.isPending && <Loader label="Loading versions" block />}
+      {history.isPending && (
+        <Loader label={t('settings.refundPolicyHistory.loadingVersions')} block />
+      )}
       {history.isError && <ErrorState error={history.error} onRetry={() => history.refetch()} />}
       {history.isSuccess && entries.length === 0 && (
         <p className="text-sm opacity-70">
-          No versions published yet, so OctaP's default policy applies.
+          {t('settings.refundPolicyHistory.noVersionsPublishedYetSoOctaps')}
         </p>
       )}
       {entries.length > 0 && (
@@ -62,7 +66,11 @@ function HistoryEntries() {
             return (
               <li key={entry.version} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="text-sm font-semibold">Version {entry.version}</span>
+                  <span className="text-sm font-semibold">
+                    {t('settings.refundPolicyHistory.versionVersion', {
+                      version: entry.version,
+                    })}
+                  </span>
                   <span className="text-xs opacity-60">
                     {entry.createdAt && `${fmtDateTime(entry.createdAt)}, `}
                     {publishedBy(entry, staff.data)}
@@ -73,7 +81,11 @@ function HistoryEntries() {
                   <ul className="text-xs opacity-70">
                     {changes.map((change) => (
                       <li key={change.label}>
-                        {change.label}: {change.before} to {change.after}
+                        {t('settings.refundPolicyHistory.labelBeforeToAfter', {
+                          label: change.label,
+                          before: change.before,
+                          after: change.after,
+                        })}
                       </li>
                     ))}
                   </ul>
@@ -89,7 +101,7 @@ function HistoryEntries() {
           loading={history.isFetchingNextPage}
           onClick={() => history.fetchNextPage()}
         >
-          Load older versions
+          {t('settings.refundPolicyHistory.loadOlderVersions')}
         </Button>
       )}
     </div>

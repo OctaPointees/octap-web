@@ -105,12 +105,12 @@ describe('what the assistant is told and offers', () => {
 
 describe('Suggest with Assistant on Campaigns (W-9)', () => {
   it('asks for a campaign the Owner or a Business Developer can draft, from what the business did', () => {
-    assert.match(CAMPAIGN_SUGGESTION, /campaign/i);
-    assert.match(CAMPAIGN_SUGGESTION, /draft/i);
+    assert.match(CAMPAIGN_SUGGESTION(), /campaign/i);
+    assert.match(CAMPAIGN_SUGGESTION(), /draft/i);
   });
 
   it('is also a starter on the Campaigns page, for both roles', () => {
-    assert.ok(startersFor('campaigns', true).includes(CAMPAIGN_SUGGESTION));
-    assert.ok(startersFor('campaigns', false).includes(CAMPAIGN_SUGGESTION));
+    assert.ok(startersFor('campaigns', true).includes(CAMPAIGN_SUGGESTION()));
+    assert.ok(startersFor('campaigns', false).includes(CAMPAIGN_SUGGESTION()));
   });
 });

@@ -8,6 +8,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { deliveryQuery, NO_DELIVERY_FILTERS, type DeliveryFilters } from '../domain/deliveries';
+import { t } from '@octap/shared/i18n';
 
 export type WebhookEndpoint = ConsoleWebhooksListEndpointsResponse[number];
 export type WebhookDeliveryRecord = ConsoleWebhooksListDeliveriesResponse[number];
@@ -104,7 +105,7 @@ export function useRegisterEndpoint() {
     mutationFn: (body: { url: string; description?: string; eventTypes?: string[] | null }) =>
       unwrap(api.console.registerEndpoint({ organizationId, body })),
     onSuccess: (answer) => store(answer),
-    onError: (cause) => notify.error(cause, 'Could not add the endpoint'),
+    onError: (cause) => notify.error(cause, t('webhooks.useWebhooks.couldNotAddTheEndpoint')),
   });
 }
 
@@ -128,9 +129,9 @@ export function useUpdateEndpoint() {
     }) => unwrap(api.console.updateEndpoint({ organizationId, id, body })),
     onSuccess: (endpoint) => {
       store(endpoint);
-      notify.success('Endpoint saved');
+      notify.success(t('webhooks.useWebhooks.endpointSaved'));
     },
-    onError: (cause) => notify.error(cause, 'Could not save the endpoint'),
+    onError: (cause) => notify.error(cause, t('webhooks.useWebhooks.couldNotSaveTheEndpoint')),
   });
 }
 
@@ -147,7 +148,7 @@ export function useRotateSecret() {
     gcTime: 0,
     mutationFn: (id: string) => unwrap(api.console.rotateSecret({ organizationId, id })),
     onSuccess: (answer) => store(answer),
-    onError: (cause) => notify.error(cause, 'Could not create a new secret'),
+    onError: (cause) => notify.error(cause, t('webhooks.useWebhooks.couldNotCreateANewSecret')),
   });
 }
 
@@ -166,9 +167,13 @@ export function useSetEndpointActive() {
       ),
     onSuccess: (endpoint) => {
       store(endpoint);
-      notify.success(endpoint.status === 'ACTIVE' ? 'Endpoint turned on' : 'Endpoint turned off');
+      notify.success(
+        endpoint.status === 'ACTIVE'
+          ? t('webhooks.useWebhooks.endpointTurnedOn')
+          : t('webhooks.useWebhooks.endpointTurnedOff'),
+      );
     },
-    onError: (cause) => notify.error(cause, 'Could not change the endpoint'),
+    onError: (cause) => notify.error(cause, t('webhooks.useWebhooks.couldNotChangeTheEndpoint')),
   });
 }
 
@@ -188,8 +193,8 @@ export function useSendTestEvent() {
     meta: { invalidates: [webhookKeys.deliveries(organizationId)] },
     mutationFn: ({ id, message }: { id: string; message: string }) =>
       unwrap(api.console.sendTestEvent({ organizationId, id, body: { message } })),
-    onSuccess: () => notify.success('Test event sent. Its delivery shows below.'),
-    onError: (cause) => notify.error(cause, 'Could not send the test event'),
+    onSuccess: () => notify.success(t('webhooks.useWebhooks.testEventSentItsDeliveryShows')),
+    onError: (cause) => notify.error(cause, t('webhooks.useWebhooks.couldNotSendTheTestEvent')),
   });
 }
 
@@ -200,8 +205,8 @@ export function useReplayDelivery() {
   return useMutation({
     meta: { invalidates: [webhookKeys.deliveries(organizationId)] },
     mutationFn: (id: string) => unwrap(api.console.replayDelivery({ organizationId, id })),
-    onSuccess: () => notify.success('Delivery queued again'),
-    onError: (cause) => notify.error(cause, 'Could not send the delivery again'),
+    onSuccess: () => notify.success(t('webhooks.useWebhooks.deliveryQueuedAgain')),
+    onError: (cause) => notify.error(cause, t('webhooks.useWebhooks.couldNotSendTheDeliveryAgain')),
   });
 }
 
@@ -216,7 +221,8 @@ export function useReplaySince() {
     meta: { invalidates: [webhookKeys.deliveries(organizationId)] },
     mutationFn: ({ id, since }: { id: string; since: string }) =>
       unwrap(api.console.replayDeliveries({ organizationId, id, body: { since } })),
-    onError: (cause) => notify.error(cause, 'Could not send the deliveries again'),
+    onError: (cause) =>
+      notify.error(cause, t('webhooks.useWebhooks.couldNotSendTheDeliveriesAgain')),
   });
 }
 

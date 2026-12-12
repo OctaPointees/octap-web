@@ -55,6 +55,8 @@ import {
   Section,
 } from '../components/Bits';
 import { Right, TableCard } from '@/components/shared/TableCard';
+import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const trendPoints = (days: ProgramAnalyticsDay[]) =>
   days.map((day) => ({
@@ -80,49 +82,65 @@ function Figures({
       {activeOrganizations !== undefined && (
         <FigureHeadline
           icon={Buildings}
-          title="Organizations"
-          label="Active"
+          title={t('observability.analyticsPage.organizations')}
+          label={t('observability.analyticsPage.active')}
           value={fmtNumber(activeOrganizations)}
-          note="With activity this period"
+          note={t('observability.analyticsPage.withActivityThisPeriod')}
         />
       )}
-      <FigureGroup icon={Coins} title="Points">
-        <Figure label="Earned" value={fmtNumber(circulation.earned)} />
+      <FigureGroup icon={Coins} title={t('observability.analyticsPage.points')}>
         <Figure
-          label="Redeemed"
-          value={fmtNumber(circulation.redeemed)}
-          note={`${fmtShare(share(circulation.redeemed, circulation.earned))} of earned`}
+          label={t('observability.analyticsPage.earned')}
+          value={fmtNumber(circulation.earned)}
         />
         <Figure
-          label="Reversed"
+          label={t('observability.analyticsPage.redeemed')}
+          value={fmtNumber(circulation.redeemed)}
+          note={t('observability.analyticsPage.ofEarned', {
+            share: fmtShare(share(circulation.redeemed, circulation.earned)),
+          })}
+        />
+        <Figure
+          label={t('observability.analyticsPage.reversed')}
           value={fmtNumber(circulation.reversed)}
-          note={`${fmtShare(reversed)} of earned`}
+          note={t('observability.analyticsPage.ofEarned', { share: fmtShare(reversed) })}
           tone={reversed !== null && reversed >= 5 ? 'warning' : undefined}
         />
         <Figure
-          label="Net change"
+          label={t('observability.analyticsPage.netChange')}
           value={`${circulation.net > 0 ? '+' : ''}${fmtNumber(circulation.net)}`}
           tone={circulation.net > 0 ? 'good' : undefined}
         />
       </FigureGroup>
-      <FigureGroup icon={UsersThree} title="Members">
+      <FigureGroup icon={UsersThree} title={t('observability.analyticsPage.members')}>
         <Figure
-          label="Active"
+          label={t('observability.analyticsPage.active')}
           value={fmtNumber(engagement.activeMembers)}
-          note={`${fmtShare(share(engagement.activeMembers, engagement.enrolledMembers))} of enrolled`}
+          note={t('observability.analyticsPage.ofEnrolled', {
+            share: fmtShare(share(engagement.activeMembers, engagement.enrolledMembers)),
+          })}
         />
-        <Figure label="Enrolled" value={fmtNumber(engagement.enrolledMembers)} note="All-time" />
-      </FigureGroup>
-      <FigureGroup icon={Ticket} title="Vouchers">
-        <Figure label="Claimed" value={fmtNumber(vouchers.claimed)} />
         <Figure
-          label="Redeemed"
+          label={t('observability.analyticsPage.enrolled')}
+          value={fmtNumber(engagement.enrolledMembers)}
+          note={t('observability.analyticsPage.allTime')}
+        />
+      </FigureGroup>
+      <FigureGroup icon={Ticket} title={t('observability.analyticsPage.vouchers')}>
+        <Figure
+          label={t('observability.analyticsPage.claimed')}
+          value={fmtNumber(vouchers.claimed)}
+        />
+        <Figure
+          label={t('observability.analyticsPage.redeemed')}
           value={fmtNumber(vouchers.redeemed)}
-          note={`${fmtShare(share(vouchers.redeemed, vouchers.claimed))} of claimed`}
+          note={t('observability.analyticsPage.ofClaimed', {
+            share: fmtShare(share(vouchers.redeemed, vouchers.claimed)),
+          })}
           tone="good"
         />
         <FigureLine
-          label="Expired unused"
+          label={t('observability.analyticsPage.expiredUnused')}
           value={fmtNumber(vouchers.expiredUnused)}
           tone={vouchers.expiredUnused > 0 ? 'warning' : undefined}
         />
@@ -146,6 +164,8 @@ function OrganizationTable({
   choice: PeriodChoice;
   onOpen: (organizationId: string) => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const [sort, setSort] = useState<FigureSort>('earned');
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -164,7 +184,7 @@ function OrganizationTable({
   const columns = useMemo(
     () => [
       column.accessor('name', {
-        header: 'Organization',
+        header: t('observability.analyticsPage.organization'),
         size: 220,
         cell: ({ row }) => (
           <span className="flex min-w-0 flex-col">
@@ -174,7 +194,7 @@ function OrganizationTable({
         ),
       }),
       column.accessor('status', {
-        header: 'Status',
+        header: t('observability.analyticsPage.status'),
         size: 120,
         cell: ({ getValue }) => (
           <span
@@ -188,17 +208,17 @@ function OrganizationTable({
         ),
       }),
       column.accessor('earned', {
-        header: () => <Right>Earned</Right>,
+        header: () => <Right>{t('observability.analyticsPage.earned')}</Right>,
         size: 120,
         cell: ({ getValue }) => <Amount value={getValue()} strong />,
       }),
       column.accessor('redeemed', {
-        header: () => <Right>Redeemed</Right>,
+        header: () => <Right>{t('observability.analyticsPage.redeemed')}</Right>,
         size: 120,
         cell: ({ getValue }) => <Amount value={getValue()} />,
       }),
       column.accessor('activeMembers', {
-        header: () => <Right>Active members</Right>,
+        header: () => <Right>{t('observability.analyticsPage.activeMembers')}</Right>,
         size: 160,
         cell: ({ row }) => {
           const { activeMembers, enrolledMembers } = row.original;
@@ -217,7 +237,7 @@ function OrganizationTable({
         },
       }),
       column.accessor('enrolledMembers', {
-        header: () => <Right>Enrolled</Right>,
+        header: () => <Right>{t('observability.analyticsPage.enrolled')}</Right>,
         size: 110,
         cell: ({ getValue }) => <Amount value={getValue()} />,
       }),
@@ -229,27 +249,27 @@ function OrganizationTable({
         ),
       }),
     ],
-    [],
+    [t],
   );
 
   return (
     <Section
-      title="By organization"
-      description="Every organization, dormant ones included. Open one to see its own summary."
+      title={t('observability.analyticsPage.byOrganization')}
+      description={t('observability.analyticsPage.everyOrganizationDormantOnesIncludedOpen')}
       actions={
         <>
           <label className="input input-sm w-56">
             <MagnifyingGlass size={14} aria-hidden className="opacity-60" />
             <input
               type="search"
-              aria-label="Search organization"
-              placeholder="Search organization…"
+              aria-label={t('observability.analyticsPage.searchOrganization')}
+              placeholder={t('observability.analyticsPage.searchOrganization2')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
           </label>
           <Select
-            label="Sort organizations"
+            label={t('observability.analyticsPage.sortOrganizations')}
             labelHidden
             className="w-52"
             value={sort}
@@ -265,20 +285,21 @@ function OrganizationTable({
       {figures.error ? (
         <ErrorState
           error={figures.error}
-          what="the organizations' figures"
+          what={t('observability.errorState.organizationsFigures')}
           onRetry={() => void figures.refetch()}
         />
       ) : !figures.data ? (
-        <Loading label="Loading organizations' figures" />
+        <Loading label={t('observability.analyticsPage.loadingOrganizationsFigures')} />
       ) : (
         <TableCard
-          className="h-full overflow-y-scroll"
           data={rows}
           columns={columns}
           emptyMessage={
             term
-              ? `No organization on this page matches “${search.trim()}”.`
-              : 'No organization yet.'
+              ? t('observability.analyticsPage.noOrganizationOnThisPageMatches', {
+                  value: search.trim(),
+                })
+              : t('observability.analyticsPage.noOrganizationYet')
           }
           rowProps={(row) => ({
             className: 'cursor-pointer hover:bg-base-200',
@@ -344,40 +365,55 @@ export function AnalyticsPage() {
       figures={figures}
     >
       <PageTitle
-        title={organizationId ? `Analytics · ${name ?? 'Organization'}` : 'Analytics'}
+        title={
+          organizationId
+            ? t('observability.analyticsPage.analyticsValue', {
+                value: name ?? t('observability.analyticsPage.organization'),
+              })
+            : t('observability.analyticsPage.analytics')
+        }
         description={
           summary.data
-            ? `Confirmed activity from ${fmtPeriod(summary.data)}. Days run midnight to midnight UTC.`
-            : 'Confirmed activity only. Days run midnight to midnight UTC.'
+            ? t('observability.analyticsPage.confirmedActivityFromDataDaysRun', {
+                data: fmtPeriod(summary.data),
+              })
+            : t('observability.analyticsPage.confirmedActivityOnlyDaysRunMidnight')
         }
       />
 
       {summary.error ? (
         <ErrorState
           error={summary.error}
-          what={organizationId ? "this organization's analytics" : 'platform analytics'}
+          what={
+            organizationId
+              ? t('observability.errorState.thisOrganizationsAnalytics')
+              : t('observability.errorState.platformAnalytics')
+          }
           onRetry={() => void summary.refetch()}
         />
       ) : !summary.data || summary.isPlaceholderData ? (
-        <Loading label="Loading analytics" />
+        <Loading label={t('observability.analyticsPage.loadingAnalytics')} />
       ) : hasActivity(summary.data) ? (
         <Panel
-          title="Earned and redeemed per day"
-          description="Earned above the line, redeemed below it, the net as a line."
+          title={t('observability.analyticsPage.earnedAndRedeemedPerDay')}
+          description={t('observability.analyticsPage.earnedAboveTheLineRedeemedBelow')}
         >
           <FlowChart
             data={trendPoints(summary.data.dailyTrend)}
-            label="Points earned and redeemed per day"
-            inflowLabel="Earned"
-            outflowLabel="Redeemed"
-            netLabel="Net"
+            label={t('observability.analyticsPage.pointsEarnedAndRedeemedPerDay')}
+            inflowLabel={t('observability.analyticsPage.earned')}
+            outflowLabel={t('observability.analyticsPage.redeemed')}
+            netLabel={t('observability.analyticsPage.net')}
             height={260}
-            emptyMessage="No points moved in this period."
+            emptyMessage={t('observability.analyticsPage.noPointsMovedInThisPeriod')}
           />
         </Panel>
       ) : (
-        <EmptyState icon={ChartLineUp} title="No activity in this period">
-          No points moved, no member was active and no voucher was claimed. Try a longer period.
+        <EmptyState
+          icon={ChartLineUp}
+          title={t('observability.analyticsPage.noActivityInThisPeriod')}
+        >
+          {t('observability.analyticsPage.noPointsMovedNoMemberWas')}
         </EmptyState>
       )}
 

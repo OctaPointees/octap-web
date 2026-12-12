@@ -14,6 +14,7 @@ import {
   type ProgramTermWarning,
   type ProgramTermWarningCode,
 } from '@octap/contracts';
+import { numberFormat, t } from '@octap/shared/i18n';
 
 /**
  * The loyalty program's terms and the requests that change them (OCT-348). The Owner proposes
@@ -39,10 +40,18 @@ export const isProgramRequest = (
   (PROGRAM_REQUEST_TYPES as readonly string[]).includes(request.requestType);
 
 export const REQUEST_TITLES: Record<ProgramRequestType, string> = {
-  PROVISION_PROGRAM: 'Set up the program',
-  UPDATE_EARN_RATE: 'Change the earn rate',
-  BUDGET_TOP_UP: 'Top up the budget',
-  PROGRAM_CAP_CHANGE: 'Change the budget cap',
+  get PROVISION_PROGRAM() {
+    return t('settings.program.setUpTheProgram');
+  },
+  get UPDATE_EARN_RATE() {
+    return t('settings.program.changeTheEarnRate');
+  },
+  get BUDGET_TOP_UP() {
+    return t('settings.program.topUpTheBudget');
+  },
+  get PROGRAM_CAP_CHANGE() {
+    return t('settings.program.changeTheBudgetCap');
+  },
 };
 
 /** The earn rate as a percent typed by the Owner: 0 to 100, in steps of 0.01 (one basis point). */
@@ -50,7 +59,7 @@ export const LIMITS = {
   percent: { min: 0, max: 100 },
 };
 
-const points = new Intl.NumberFormat('en-US');
+const points = () => numberFormat();
 
 /** Basis points as a percent, such as 500 as "5%" and 125 as "1.25%". */
 export function percentFromBps(bps: number): string {
@@ -96,34 +105,70 @@ export function requestSummary(type: ProgramRequestType, payload: unknown): stri
   const number = (key: string) => (typeof value[key] === 'number' ? (value[key] as number) : null);
   if (type === 'BUDGET_TOP_UP') {
     const amount = number('amount');
-    return amount === null ? 'Add to the budget' : `Add ${points.format(amount)} points`;
+    return amount === null
+      ? t('settings.program.addToTheBudget')
+      : t('settings.program.addAmountPoints', {
+          amount: points().format(amount),
+        });
   }
   if (type === 'PROGRAM_CAP_CHANGE') {
     const cap = number('budgetCap');
     const before = number('expectedBudgetCap');
-    if (cap === null) return 'New budget cap';
-    const verb = before === null ? 'Set' : cap > before ? 'Raise' : 'Lower';
-    return `${verb} the budget cap to ${points.format(cap)} points`;
+    if (cap === null) return t('settings.program.newBudgetCap');
+    const verb =
+      before === null
+        ? t('settings.program.set')
+        : cap > before
+          ? t('settings.program.raise')
+          : t('settings.program.lower');
+    return t('settings.program.verbTheBudgetCapToCap', {
+      verb: verb,
+      cap: points().format(cap),
+    });
   }
   const earnBps = number('earnBps');
-  const rate = earnBps === null ? null : `${percentFromBps(earnBps)} earn rate`;
-  if (type === 'UPDATE_EARN_RATE') return rate ? `New ${rate}` : 'New earn rate';
+  const rate =
+    earnBps === null
+      ? null
+      : t('settings.program.earnbpsEarnRate', {
+          earnBps: percentFromBps(earnBps),
+        });
+  if (type === 'UPDATE_EARN_RATE')
+    return rate
+      ? t('settings.program.newRate', {
+          rate: rate,
+        })
+      : t('settings.program.newEarnRate');
   const pointValue = number('pointValueVnd');
   const months = number('expiryMonths');
   const parts = [
     rate,
-    pointValue === null ? null : `1 point = ${points.format(pointValue)} ₫`,
+    pointValue === null
+      ? null
+      : t('settings.program.onePointEquals', { value: points().format(pointValue) }),
     value.expiryMonths === null
-      ? 'points never expire'
+      ? t('settings.program.pointsNeverExpire')
       : months !== null
-        ? `points last ${months} months`
+        ? t('settings.program.pointsLastMonthsMonths', {
+            months: months,
+          })
         : number('expiryDays') === null
           ? null
-          : `points last ${points.format(number('expiryDays')!)} days`,
-    number('totalBudget') === null ? null : `${points.format(number('totalBudget')!)} point budget`,
-    number('budgetCap') === null ? null : `capped at ${points.format(number('budgetCap')!)} points`,
+          : t('settings.program.pointsLastValueDays', {
+              value: points().format(number('expiryDays')!),
+            }),
+    number('totalBudget') === null
+      ? null
+      : t('settings.program.valuePointBudget', {
+          value: points().format(number('totalBudget')!),
+        }),
+    number('budgetCap') === null
+      ? null
+      : t('settings.program.cappedAtValuePoints', {
+          value: points().format(number('budgetCap')!),
+        }),
   ].filter(Boolean);
-  return parts.length ? parts.join(', ') : 'Program terms';
+  return parts.length ? parts.join(', ') : t('settings.program.programTerms');
 }
 
 export type RequestTone = 'waiting' | 'working' | 'done' | 'problem' | 'muted';
@@ -141,37 +186,45 @@ export interface RequestState {
  * until OctaP has checked it.
  */
 export function requestState(request: ChangeRequest): RequestState {
-  if (request.status === 'PENDING') return { label: 'Waiting for review', tone: 'waiting' };
-  if (request.status === 'REJECTED') return { label: 'Rejected', tone: 'problem' };
-  if (request.status === 'CANCELLED') return { label: 'Cancelled', tone: 'muted' };
+  if (request.status === 'PENDING')
+    return { label: t('settings.program.waitingForReview'), tone: 'waiting' };
+  if (request.status === 'REJECTED')
+    return { label: t('settings.program.rejected'), tone: 'problem' };
+  if (request.status === 'CANCELLED')
+    return { label: t('settings.program.cancelled'), tone: 'muted' };
   const command = request.command;
   // A cap change has no chain step: approved (or confirmed by the Owner) means it is in force.
   if (!command)
     return {
-      label: request.requestType === 'PROGRAM_CAP_CHANGE' ? 'Applied' : 'Approved',
+      label:
+        request.requestType === 'PROGRAM_CAP_CHANGE'
+          ? t('settings.program.applied')
+          : t('settings.program.approved'),
       tone: 'done',
     };
   switch (command.status) {
     case 'PENDING':
     case 'PROCESSING':
       return {
-        label: 'Being applied',
+        label: t('settings.program.beingApplied'),
         tone: 'working',
-        detail: appliedWithoutReview(request) ? 'Applying…' : 'Approved. Setting it up…',
+        detail: appliedWithoutReview(request)
+          ? t('settings.program.applying')
+          : t('settings.program.approvedSettingItUp'),
       };
     case 'SUBMITTED':
-      return { label: 'Applied', tone: 'done' };
+      return { label: t('settings.program.applied'), tone: 'done' };
     case 'FAILED':
       return {
-        label: 'Not applied',
+        label: t('settings.program.notApplied'),
         tone: 'problem',
-        detail: 'Not applied. Nothing changed. You can request it again.',
+        detail: t('settings.program.notAppliedNothingChangedYouCan'),
       };
     case 'UNKNOWN':
       return {
-        label: 'Being checked',
+        label: t('settings.program.beingChecked'),
         tone: 'waiting',
-        detail: "It may have partly applied. OctaP is checking it, so don't request it again yet.",
+        detail: t('settings.program.itMayHavePartlyAppliedOctap'),
       };
   }
 }
@@ -294,16 +347,25 @@ export function setupStage(
 
 /** The organization's state in one line, as the dashboard shows it. */
 export const SETUP_LINES: Record<SetupStage, string> = {
-  none: 'Approved. Points rules not set yet',
-  review: 'Approved. Points rules waiting for OctaP review',
-  applying: 'Approved. Points rules being set up',
-  checking: 'Approved. Points rules being checked by OctaP',
-  live: 'Live',
+  get none() {
+    return t('settings.program.approvedPointsRulesNotSetYet');
+  },
+  get review() {
+    return t('settings.program.approvedPointsRulesWaitingForOctap');
+  },
+  get applying() {
+    return t('settings.program.approvedPointsRulesBeingSetUp');
+  },
+  get checking() {
+    return t('settings.program.approvedPointsRulesBeingCheckedBy');
+  },
+  get live() {
+    return t('settings.program.live');
+  },
 };
 
 /** Why OctaP reviews points rules, said once. */
-export const REVIEW_REASON =
-  "OctaP reviews your points rules before they go live, because they can't be undone.";
+export const REVIEW_REASON = () => t('settings.program.octapReviewsYourPointsRulesBefore');
 
 /**
  * Whether a request applied without a System Admin (OCT-406, OCT-407): a top-up within the cap, or a
@@ -437,14 +499,14 @@ const ACTIONABLE = /program|budget|cap|top-up|earn rate|earn-rate|funded|slug|re
 export function refusalMessage(error: unknown): string {
   const status = (error as { status?: unknown } | null)?.status;
   const raw = error instanceof Error ? error.message.trim() : '';
-  const grouped = raw.replace(/\d{4,}/g, (digits) => points.format(Number(digits)));
+  const grouped = raw.replace(/\d{4,}/g, (digits) => points().format(Number(digits)));
   const sentence = grouped && !/[.!?]$/.test(grouped) ? `${grouped}.` : grouped;
   if (status === 409 || (status === 400 && ACTIONABLE.test(raw))) return sentence;
-  if (status === 400) return 'OctaP could not accept these figures. Check them and try again.';
-  if (status === 403) return "Only the organization's Owner can change the program.";
-  if (status === 402) return `${sentence} See Plan & Billing.`;
-  if (status === 404) return 'The program was not found. Reload the page and try again.';
-  return "OctaP couldn't be reached, so nothing changed. Try again in a moment.";
+  if (status === 400) return t('settings.program.octapCouldNotAcceptTheseFigures');
+  if (status === 403) return t('settings.program.onlyTheOrganizationsOwnerCanChange');
+  if (status === 402) return t('settings.program.seePlanBilling', { sentence });
+  if (status === 404) return t('settings.program.theProgramWasNotFoundReload');
+  return t('settings.program.octapCouldntBeReachedSoNothing');
 }
 
 /**
@@ -459,10 +521,18 @@ export const SETUP_STEPS = ['points', 'expiry', 'scale', 'review'] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
 export const STEP_LABELS: Record<SetupStep, string> = {
-  points: 'Points',
-  expiry: 'Expiry',
-  scale: 'Scale',
-  review: 'Review',
+  get points() {
+    return t('settings.program.points');
+  },
+  get expiry() {
+    return t('settings.program.expiry');
+  },
+  get scale() {
+    return t('settings.program.scale');
+  },
+  get review() {
+    return t('settings.program.review');
+  },
 };
 
 /** Which step asks for each number, so a flag or a refusal shows where it can be fixed. */
@@ -564,20 +634,23 @@ export function setupNumbers(draft: SetupDraft): SetupNumbers {
 export function stepProblems(step: SetupStep, numbers: SetupNumbers): string[] {
   const missing: string[] = [];
   if (step === 'points') {
-    if (numbers.pointValueVnd === undefined) missing.push('Enter what one point is worth in ₫.');
-    if (numbers.earnBps === undefined)
-      missing.push('Enter a % back, such as 3, with at most two decimals.');
+    if (numbers.pointValueVnd === undefined)
+      missing.push(t('settings.program.enterWhatOnePointIsWorth'));
+    if (numbers.earnBps === undefined) missing.push(t('settings.program.enterABackSuchAs3'));
   }
   if (step === 'expiry') {
-    if (numbers.expiryMonths === undefined) missing.push('Choose how long points last.');
-    if (numbers.noticeDays === undefined) missing.push('Enter the notice period in days.');
+    if (numbers.expiryMonths === undefined)
+      missing.push(t('settings.program.chooseHowLongPointsLast'));
+    if (numbers.noticeDays === undefined)
+      missing.push(t('settings.program.enterTheNoticePeriodInDays'));
   }
   if (step === 'scale') {
     if (numbers.expectedMonthlySales === undefined)
-      missing.push("Enter members' orders a month and their average order.");
-    else if (numbers.totalBudget === undefined) missing.push('Enter a budget of at least 1 point.');
+      missing.push(t('settings.program.enterMembersOrdersAMonthAnd'));
+    else if (numbers.totalBudget === undefined)
+      missing.push(t('settings.program.enterABudgetOfAtLeast'));
     else if (numbers.budgetCap === undefined)
-      missing.push('Enter a budget cap of at least 1 point.');
+      missing.push(t('settings.program.enterABudgetCapOfAt'));
   }
   const blocks = checkProgramTerms(termsDraft(numbers)).blocks.filter(
     (block) => STEP_OF[block.term] === step,
@@ -680,7 +753,12 @@ export function setupRequest(draft: SetupDraft) {
   ) as ProgramFlagReasons;
   const lines = [
     ...setupSummary(numbers),
-    ...flags.map((flag) => `Flag: ${flag.message}. Owner's reason: ${flagReasons[flag.code]}`),
+    ...flags.map((flag) =>
+      t('settings.program.flagMessageOwnersReasonValue', {
+        message: flag.message,
+        value: flagReasons[flag.code],
+      }),
+    ),
   ].join('\n');
   return {
     requestType: 'PROVISION_PROGRAM' as const,
@@ -698,7 +776,7 @@ export function setupRequest(draft: SetupDraft) {
   };
 }
 
-const groupedNumber = new Intl.NumberFormat('en-US');
+const groupedNumber = () => numberFormat();
 
 /**
  * A draft from a set-up the System Admin rejected, so the Owner changes what was asked and sends it
@@ -710,7 +788,7 @@ export function draftFromRequest(payload: unknown): SetupDraft {
   const number = (key: string) => (typeof value[key] === 'number' ? (value[key] as number) : null);
   const text = (key: string, fallback: string) => {
     const n = number(key);
-    return n === null ? fallback : groupedNumber.format(n);
+    return n === null ? fallback : groupedNumber().format(n);
   };
   const months = number('expiryMonths');
   const days = number('expiryDays');

@@ -2,11 +2,12 @@ import type { ReactNode } from 'react';
 import { Menu } from '@base-ui/react/menu';
 import { useNavigate } from 'react-router';
 import { CaretDown, ChatCircleDots, Check, NotePencil } from 'phosphor-react';
-import { item, popup, segment, separator } from '@/components/layout/menuStyles';
+import { item, popup, segment, separator } from '@octap/shared/frame';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { chatPath } from '@/app/organization/utils';
 import { cn } from '@/utils/cn';
 import { useChat, useChats, useRunningIds } from '../hooks/useAssistant';
+import { t } from '@octap/shared/i18n';
 
 interface ChatMenuProps {
   currentId: string | null;
@@ -47,12 +48,15 @@ export function ChatMenu({
             )}
           >
             <Menu.Item className={item} onClick={() => onSelect(null)}>
-              <NotePencil size={16} className="shrink-0" aria-hidden /> New chat
+              <NotePencil size={16} className="shrink-0" aria-hidden />{' '}
+              {t('assistant.chatMenu.newChat')}
             </Menu.Item>
             {listed.length > 0 && (
               <>
                 <div className={separator} />
-                <div className="px-3 pt-1 pb-1 text-xs font-medium opacity-60">Chats</div>
+                <div className="px-3 pt-1 pb-1 text-xs font-medium opacity-60">
+                  {t('assistant.chatMenu.chats')}
+                </div>
               </>
             )}
             {listed.map((chat) => (
@@ -70,7 +74,7 @@ export function ChatMenu({
                 {running.has(chat.id) && (
                   <span
                     role="img"
-                    aria-label="Answering"
+                    aria-label={t('assistant.chatMenu.answering')}
                     className="size-2 shrink-0 animate-pulse rounded-full bg-primary"
                   />
                 )}
@@ -89,14 +93,16 @@ export function ChatCrumb({ chatId }: { chatId: string | null }) {
   const navigate = useNavigate();
   const chat = useChat(chatId);
 
-  const title = chat?.title ?? 'New chat';
+  const title = chat?.title ?? t('assistant.chatMenu.newChat');
 
   return (
     <ChatMenu
       currentId={chatId}
       onSelect={(id) => navigate(chatPath(slug, id))}
       className={segment}
-      label={`Switch chat (current: ${title})`}
+      label={t('assistant.chatMenu.switchChatCurrentTitle', {
+        title: title,
+      })}
     >
       <ChatCircleDots size={16} className="shrink-0 opacity-70" aria-hidden />
       <span className="max-w-56 min-w-0 truncate">{title}</span>

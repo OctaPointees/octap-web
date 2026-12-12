@@ -13,6 +13,7 @@ export class HealthApi extends ApiGroup {
     return this.request<OpenApi.HealthCheckResponse>({
       method: 'get',
       url: `/health`,
+      anonymous: true,
     });
   }
 }

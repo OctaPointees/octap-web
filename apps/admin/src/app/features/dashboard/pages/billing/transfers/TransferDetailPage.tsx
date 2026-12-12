@@ -15,8 +15,19 @@ import {
 import { useTransfer } from '../hooks';
 import { BillingLayout, PageTitle } from '../components/Bits';
 import { TransferActionDialogs, type TransferAction as Action } from './TransferActions';
+import { t } from '@octap/shared/i18n';
 
-const ACTION_LABELS = { PAY: 'Paid an order', REFUND: 'Recorded a refund', IGNORE: 'Set aside' };
+const ACTION_LABELS = {
+  get PAY() {
+    return t('billing.transferDetailPage.paidAnOrder');
+  },
+  get REFUND() {
+    return t('billing.transferDetailPage.recordedARefund');
+  },
+  get IGNORE() {
+    return t('billing.transferDetailPage.setAside');
+  },
+};
 
 /**
  * One transfer: what SePay reported, what Core made of it, and what a System Admin did. An
@@ -30,17 +41,20 @@ export function TransferDetailPage() {
   return (
     <BillingLayout>
       <Link to=".." relative="path" className="btn btn-ghost btn-sm w-fit">
-        <ArrowLeft size={16} aria-hidden /> Transfers
+        <ArrowLeft size={16} aria-hidden /> {t('billing.transferDetailPage.transfers')}
       </Link>
       {transfer.error ? (
         <div role="alert" className="alert alert-error alert-soft">
-          Couldn't load this transfer.
+          {t('billing.transferDetailPage.couldntLoadThisTransfer')}
           <Button className="btn-sm" onClick={() => void transfer.refetch()}>
-            Retry
+            {t('billing.transferDetailPage.retry')}
           </Button>
         </div>
       ) : !transfer.data ? (
-        <span className="loading loading-spinner loading-lg mx-auto my-12" aria-label="Loading" />
+        <span
+          className="loading loading-spinner loading-lg mx-auto my-12"
+          aria-label={t('billing.transferDetailPage.loading')}
+        />
       ) : (
         <TransferView transfer={transfer.data} action={action} onAction={setAction} />
       )}
@@ -65,32 +79,37 @@ function TransferView({
     <>
       <PageTitle
         title={fmtVnd(transfer.amountVnd)}
-        description={`${transfer.transferType === 'in' ? 'Received' : 'Sent'} ${fmtMoment(transfer.transactionAt)} through ${transfer.gateway}`}
+        description={t(
+          transfer.transferType === 'in'
+            ? 'billing.transferDetailPage.receivedAtThrough'
+            : 'billing.transferDetailPage.sentAtThrough',
+          { at: fmtMoment(transfer.transactionAt), gateway: transfer.gateway },
+        )}
         actions={
           <>
             {unmatched && (
               <Button className="btn-primary btn-sm" onClick={() => onAction('pay')}>
-                Pay an order
+                {t('billing.transferDetailPage.payAnOrder')}
               </Button>
             )}
             {left > 0 && (
               <Button className="btn-sm" onClick={() => onAction('refund')}>
-                Record refund
+                {t('billing.transferDetailPage.recordRefund')}
               </Button>
             )}
             {unmatched && (
               <Button className="btn-ghost btn-sm" onClick={() => onAction('ignore')}>
-                Set aside
+                {t('billing.transferDetailPage.setAside')}
               </Button>
             )}
           </>
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-box border border-base-300 p-4">
+      <div className="grid gap-3 lg:grid-cols-2">
+        <section className="rounded-box border border-base-300 p-3">
           <dl className="grid grid-cols-[9rem_1fr] gap-x-3 gap-y-2 text-sm">
-            <dt className="opacity-60">Status</dt>
+            <dt className="opacity-60">{t('billing.transferDetailPage.status')}</dt>
             <dd>
               <span
                 className={cn('badge badge-soft badge-sm', TRANSFER_STATUS_TONES[transfer.status])}
@@ -99,15 +118,15 @@ function TransferView({
               </span>
               {transfer.reason && <span className="ml-2">{reasonLabel(transfer.reason)}</span>}
             </dd>
-            <dt className="opacity-60">Content</dt>
+            <dt className="opacity-60">{t('billing.transferDetailPage.content')}</dt>
             <dd className="font-mono break-all">{transfer.content}</dd>
-            <dt className="opacity-60">Payment code</dt>
+            <dt className="opacity-60">{t('billing.transferDetailPage.paymentCode')}</dt>
             <dd className="font-mono">{transfer.code ?? '—'}</dd>
-            <dt className="opacity-60">Bank reference</dt>
+            <dt className="opacity-60">{t('billing.transferDetailPage.bankReference')}</dt>
             <dd className="font-mono">{transfer.referenceCode ?? '—'}</dd>
-            <dt className="opacity-60">Account</dt>
+            <dt className="opacity-60">{t('billing.transferDetailPage.account')}</dt>
             <dd className="font-mono">{transfer.accountNumber}</dd>
-            <dt className="opacity-60">Organization</dt>
+            <dt className="opacity-60">{t('billing.transferDetailPage.organization')}</dt>
             <dd>
               {transfer.organizationId ? (
                 <Link
@@ -117,22 +136,26 @@ function TransferView({
                   {transfer.organizationId.slice(0, 8)}
                 </Link>
               ) : (
-                'Unknown'
+                t('billing.transferDetailPage.unknown')
               )}
             </dd>
-            <dt className="opacity-60">Order</dt>
+            <dt className="opacity-60">{t('billing.transferDetailPage.order')}</dt>
             <dd className="font-mono">{transfer.orderId ?? '—'}</dd>
-            <dt className="opacity-60">Overpaid</dt>
+            <dt className="opacity-60">{t('billing.transferDetailPage.overpaid')}</dt>
             <dd className="tabular-nums">{fmtVnd(transfer.overpaidVnd)}</dd>
-            <dt className="opacity-60">Refunded</dt>
+            <dt className="opacity-60">{t('billing.transferDetailPage.refunded')}</dt>
             <dd className="tabular-nums">{fmtVnd(transfer.refundedVnd)}</dd>
-            <dt className="opacity-60">Reported by</dt>
-            <dd>{transfer.source === 'WEBHOOK' ? 'SePay webhook' : 'Daily reconciliation'}</dd>
+            <dt className="opacity-60">{t('billing.transferDetailPage.reportedBy')}</dt>
+            <dd>
+              {transfer.source === 'WEBHOOK'
+                ? t('billing.transferDetailPage.sepayWebhook')
+                : t('billing.transferDetailPage.dailyReconciliation')}
+            </dd>
           </dl>
         </section>
 
-        <section className="flex flex-col gap-3 rounded-box border border-base-300 p-4">
-          <h2 className="font-semibold">What was done</h2>
+        <section className="flex flex-col gap-2 rounded-box border border-base-300 p-3">
+          <h2 className="font-semibold">{t('billing.transferDetailPage.whatWasDone')}</h2>
           {transfer.actions.length ? (
             <ol className="flex flex-col gap-2 text-sm">
               {transfer.actions.map((a) => (
@@ -145,10 +168,12 @@ function TransferView({
               ))}
             </ol>
           ) : (
-            <p className="text-sm opacity-60">Nothing yet.</p>
+            <p className="text-sm opacity-60">{t('billing.transferDetailPage.nothingYet')}</p>
           )}
           <details>
-            <summary className="cursor-pointer text-sm opacity-70">SePay's payload</summary>
+            <summary className="cursor-pointer text-sm opacity-70">
+              {t('billing.transferDetailPage.sepaysPayload')}
+            </summary>
             <pre className="mt-2 max-h-80 overflow-auto rounded-field bg-base-200 p-3 text-xs">
               {JSON.stringify(transfer.raw, null, 2)}
             </pre>

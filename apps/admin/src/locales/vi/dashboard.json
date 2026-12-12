@@ -1,0 +1,23 @@
+{
+  "dashboard": {
+    "backOffice": "Back-office",
+    "dashboard": "Tổng quan",
+    "requests": "Yêu cầu",
+    "organizations": "Tổ chức",
+    "notifications": "Thông báo",
+    "searchOrganizations": "Tìm tổ chức…",
+    "applicationsAndChangeRequestsFromOrganiz": "Đơn đăng ký và yêu cầu thay đổi từ các tổ chức, đang chờ quyết định.",
+    "licenses": "License",
+    "transfers": "Chuyển khoản",
+    "plans": "Gói",
+    "analytics": "Phân tích",
+    "auditLog": "Nhật ký kiểm toán",
+    "requestLog": "Nhật ký request",
+    "groupReview": "Xét duyệt",
+    "groupOrganizations": "Tổ chức",
+    "groupBilling": "Thanh toán",
+    "groupPlatform": "Nền tảng",
+    "systemAdmin": "Quản trị hệ thống",
+    "typeOrg": "tổ chức"
+  }
+}

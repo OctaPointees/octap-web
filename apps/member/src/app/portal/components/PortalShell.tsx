@@ -4,11 +4,36 @@ import { House, Ticket, UserCircle } from 'phosphor-react';
 import { cn } from '@octap/shared/utils';
 import { MemberShell } from '@/app/layout/MemberShell';
 import { OfflineNote } from './PortalStates';
+import { t } from '@octap/shared/i18n';
 
 const TABS = [
-  { to: '/', label: 'My shops', icon: House, end: true },
-  { to: '/vouchers', label: 'Vouchers', icon: Ticket, end: false },
-  { to: '/account', label: 'Account', icon: UserCircle, end: false },
+  {
+    to: '/',
+    get label() {
+      return t('portal.portalShell.myShops');
+    },
+
+    icon: House,
+    end: true,
+  },
+  {
+    to: '/vouchers',
+    get label() {
+      return t('portal.portalShell.vouchers');
+    },
+
+    icon: Ticket,
+    end: false,
+  },
+  {
+    to: '/account',
+    get label() {
+      return t('portal.portalShell.account');
+    },
+
+    icon: UserCircle,
+    end: false,
+  },
 ] as const;
 
 /**
@@ -30,7 +55,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
         <div className="h-16 shrink-0 md:hidden" aria-hidden />
       </MemberShell>
       <nav
-        aria-label="Portal"
+        aria-label={t('portal.portalShell.portal')}
         className="fixed inset-x-0 bottom-0 z-20 border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul className="grid grid-cols-3">
@@ -64,7 +89,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
 /** The same three places, in the top bar from tablet width up. */
 function TopNav() {
   return (
-    <nav aria-label="Portal" className="hidden items-center gap-1 md:flex">
+    <nav aria-label={t('portal.portalShell.portal')} className="hidden items-center gap-1 md:flex">
       {TABS.map(({ to, label, icon: Icon, end }) => (
         <NavLink
           key={to}

@@ -25,6 +25,8 @@ import {
 } from '../hooks';
 import { ErrorState, Figure, FigureGroup, Loading, Panel, Section } from '../components/Bits';
 import { Right, TableCard } from '@/components/shared/TableCard';
+import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 type Summary = PlatformObservabilityRequestLogSummaryResponse;
 type OrganizationStats = Summary['byOrganization'][number];
@@ -36,23 +38,30 @@ const rateTone = (rate: number) => (rate >= ERROR_RATE_WATCH ? 'text-error font-
 export function Totals({ totals }: { totals: Summary['totals'] }) {
   return (
     <>
-      <FigureGroup icon={Lightning} title="Traffic">
-        <Figure label="Requests" value={fmtNumber(totals.requests)} />
-        <Figure label="Succeeded" value={fmtNumber(totals.succeeded)} tone="good" />
-      </FigureGroup>
-      <FigureGroup icon={WarningOctagon} title="Errors">
+      <FigureGroup icon={Lightning} title={t('observability.requestOverview.traffic')}>
         <Figure
-          label="Error rate"
+          label={t('observability.requestOverview.requests')}
+          value={fmtNumber(totals.requests)}
+        />
+        <Figure
+          label={t('observability.requestOverview.succeeded')}
+          value={fmtNumber(totals.succeeded)}
+          tone="good"
+        />
+      </FigureGroup>
+      <FigureGroup icon={WarningOctagon} title={t('observability.requestOverview.errors')}>
+        <Figure
+          label={t('observability.requestOverview.errorRate')}
           value={fmtRate(totals.errorRate)}
           tone={totals.errorRate >= ERROR_RATE_WATCH ? 'error' : undefined}
         />
         <Figure
-          label="4xx · 5xx"
+          label={t('observability.requestOverview.s4xx5xx')}
           value={`${fmtNumber(totals.clientErrors)} · ${fmtNumber(totals.serverErrors)}`}
           tone={totals.serverErrors > 0 ? 'warning' : undefined}
         />
       </FigureGroup>
-      <FigureGroup icon={Gauge} title="Latency">
+      <FigureGroup icon={Gauge} title={t('observability.requestOverview.latency')}>
         <Figure label="p50" value={fmtLatency(totals.latencyMs.p50)} />
         <Figure
           label="p95"
@@ -73,25 +82,29 @@ function TrafficChart({ scope }: { scope: RequestLogScope }) {
     })) ?? [];
   return (
     <Panel
-      title="Calls over time"
+      title={t('observability.requestOverview.callsOverTime')}
       description={
-        series.data ? `One bar every ${series.data.interval}, in your time zone.` : undefined
+        series.data
+          ? t('observability.requestOverview.oneBarEveryIntervalInYour', {
+              interval: series.data.interval,
+            })
+          : undefined
       }
       className="2xl:col-span-2"
     >
       <SeriesChart
         data={data}
         series={[
-          { name: 'Succeeded', type: 'bar' },
+          { name: t('observability.requestOverview.succeeded'), type: 'bar' },
           { name: '4xx', type: 'bar' },
           { name: '5xx', type: 'bar' },
         ]}
-        label="Calls over time"
+        label={t('observability.requestOverview.callsOverTime')}
         height={240}
         loading={!series.data}
         error={series.error}
         onRetry={() => void series.refetch()}
-        emptyMessage="No calls in this period."
+        emptyMessage={t('observability.requestOverview.noCallsInThisPeriod')}
       />
     </Panel>
   );
@@ -107,15 +120,21 @@ function ErrorGroups({
   const errors = useRequestLogErrors(scope);
   return (
     <Panel
-      title="Grouped errors"
-      description="Failed calls by endpoint and error, most frequent first."
+      title={t('observability.requestOverview.groupedErrors')}
+      description={t('observability.requestOverview.failedCallsByEndpointAndError')}
     >
       {errors.error ? (
-        <ErrorState error={errors.error} what="the errors" onRetry={() => void errors.refetch()} />
+        <ErrorState
+          error={errors.error}
+          what={t('observability.errorState.theErrors')}
+          onRetry={() => void errors.refetch()}
+        />
       ) : !errors.data ? (
-        <Loading label="Loading errors" className="min-h-32" />
+        <Loading label={t('observability.requestOverview.loadingErrors')} className="min-h-32" />
       ) : errors.data.length === 0 ? (
-        <p className="py-8 text-center text-sm opacity-60">No failed calls in this period.</p>
+        <p className="py-8 text-center text-sm opacity-60">
+          {t('observability.requestOverview.noFailedCallsInThisPeriod')}
+        </p>
       ) : (
         <ul className="flex max-h-72 flex-col divide-y divide-base-200 overflow-y-auto">
           {errors.data.map((group: PlatformRequestLogErrorGroup) => (
@@ -139,9 +158,16 @@ function ErrorGroups({
                   </span>
                 </span>
                 <span className="truncate text-xs opacity-70">
-                  {group.organizationName} · {group.errorCode ?? group.errorMessage ?? 'No code'}
+                  {group.organizationName} ·{' '}
+                  {group.errorCode ??
+                    group.errorMessage ??
+                    t('observability.requestOverview.noCode')}
                 </span>
-                <span className="text-xs opacity-50">Last {fmtMoment(group.lastSeenAt)}</span>
+                <span className="text-xs opacity-50">
+                  {t('observability.requestOverview.lastLastseenat', {
+                    lastSeenAt: fmtMoment(group.lastSeenAt),
+                  })}
+                </span>
               </button>
             </li>
           ))}
@@ -155,9 +181,9 @@ const orgColumn = createColumnHelper<OrganizationStats>();
 const keyColumn = createColumnHelper<CredentialStats>();
 
 const statsColumns = {
-  requests: { header: () => <Right>Calls</Right>, size: 90 },
-  errorRate: { header: () => <Right>Errors</Right>, size: 90 },
-  latency: { header: () => <Right>Latency</Right>, size: 180 },
+  requests: { header: () => <Right>{t('observability.requestOverview.calls')}</Right>, size: 90 },
+  errorRate: { header: () => <Right>{t('observability.requestOverview.errors')}</Right>, size: 90 },
+  latency: { header: () => <Right>{t('observability.requestOverview.latency')}</Right>, size: 180 },
 };
 
 /** The busiest organizations and keys, with their error rate, to spot an integration in trouble. */
@@ -170,10 +196,12 @@ function Busiest({
   platform: boolean;
   onOrganization: (organizationId: string) => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const orgColumns = useMemo(
     () => [
       orgColumn.accessor('organizationName', {
-        header: 'Organization',
+        header: t('observability.requestOverview.organization'),
         size: 200,
         cell: ({ getValue }) => <span className="font-medium">{getValue()}</span>,
       }),
@@ -195,13 +223,13 @@ function Busiest({
         ),
       }),
     ],
-    [],
+    [t],
   );
   const keyColumns = useMemo(
     () => [
       keyColumn.accessor((row) => row.credential.name, {
         id: 'key',
-        header: 'API key',
+        header: t('observability.requestOverview.apiKey'),
         size: 210,
         cell: ({ row }) => (
           <span className="flex min-w-0 flex-col">
@@ -233,21 +261,22 @@ function Busiest({
         ),
       }),
     ],
-    [],
+    [t],
   );
 
   return (
     <div className={cn('grid gap-4', platform && '2xl:grid-cols-2')}>
       {platform && (
         <Section
-          title="Busiest organizations"
-          description={`The 20 with the most calls. Error rates of ${fmtRate(ERROR_RATE_WATCH)} or more are red. Open one to narrow every view to it.`}
+          title={t('observability.requestOverview.busiestOrganizations')}
+          description={t('observability.requestOverview.the20WithTheMostCalls', {
+            ERROR_RATE_WATCH: fmtRate(ERROR_RATE_WATCH),
+          })}
         >
           <TableCard
-            className="h-full overflow-y-scroll"
             data={summary.byOrganization}
             columns={orgColumns}
-            emptyMessage="No calls in this period."
+            emptyMessage={t('observability.requestOverview.noCallsInThisPeriod')}
             rowProps={(row) => ({
               className: 'cursor-pointer hover:bg-base-200',
               tabIndex: 0,
@@ -260,14 +289,13 @@ function Busiest({
         </Section>
       )}
       <Section
-        title="Busiest API keys"
-        description="The 20 keys with the most calls, by name and prefix only."
+        title={t('observability.requestOverview.busiestApiKeys')}
+        description={t('observability.requestOverview.the20KeysWithTheMost')}
       >
         <TableCard
-          className="h-full overflow-y-scroll"
           data={summary.byCredential}
           columns={keyColumns}
-          emptyMessage="No calls in this period."
+          emptyMessage={t('observability.requestOverview.noCallsInThisPeriod')}
         />
       </Section>
     </div>
@@ -289,15 +317,15 @@ export function RequestOverview({
     return (
       <ErrorState
         error={summary.error}
-        what="the request log"
+        what={t('observability.errorState.theRequestLog')}
         onRetry={() => void summary.refetch()}
       />
     );
   if (!summary.data || summary.isPlaceholderData)
-    return <Loading label="Loading the request log" />;
+    return <Loading label={t('observability.requestOverview.loadingTheRequestLog')} />;
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 2xl:grid-cols-3">
+    <div className="flex flex-col gap-3">
+      <div className="grid gap-3 2xl:grid-cols-3">
         <TrafficChart scope={scope} />
         <ErrorGroups scope={scope} onOpen={onOpen} />
       </div>

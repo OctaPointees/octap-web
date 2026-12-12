@@ -6,6 +6,7 @@ import { stageOf, STAGES } from '@/app/rewards/domain/stage';
 import { useRewards } from '@/app/rewards/hooks/useRewards';
 import { cn } from '@/utils/cn';
 import { ItemCard, ItemList } from './ItemList';
+import { t } from '@octap/shared/i18n';
 
 /** Vouchers worth opening, as they are in the catalog now. */
 export function VouchersBlock({ ids }: { ids: string[] }) {
@@ -15,7 +16,7 @@ export function VouchersBlock({ ids }: { ids: string[] }) {
 
   return (
     <ItemList
-      noun="vouchers"
+      noun={t('components.itemList.vouchersNoun')}
       ids={ids}
       to={path}
       isPending={vouchers.isPending}

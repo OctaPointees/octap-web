@@ -4,6 +4,7 @@ import { ConfirmDialog, useExitValue } from '@octap/shared/components';
 import { fmtRelative } from '@/utils/format';
 import { isStaleKey } from '../domain/keys';
 import { useRevokeApiKey } from '../hooks/useApiKeys';
+import { t } from '@octap/shared/i18n';
 
 /** Confirms revoking a key, and warns when something is probably still using it. */
 export function RevokeKeyDialog({
@@ -20,9 +21,11 @@ export function RevokeKeyDialog({
   return (
     <ConfirmDialog
       open={!!apiKey}
-      title={`Revoke “${shown?.name ?? 'this key'}”?`}
-      description="Anything using this key stops working on its next request. You can't undo this."
-      confirmLabel="Revoke key"
+      title={t('api-keys.revokeKeyDialog.revokeValue', {
+        value: shown?.name ?? t('api-keys.revokeKeyDialog.thisKey'),
+      })}
+      description={t('api-keys.revokeKeyDialog.anythingUsingThisKeyStopsWorking')}
+      confirmLabel={t('api-keys.revokeKeyDialog.revokeKey')}
       tone="error"
       loading={revoke.isPending}
       onOpenChange={(next) => !next && onClose()}
@@ -31,7 +34,9 @@ export function RevokeKeyDialog({
       {lastUsedAt && (
         <p className="alert alert-warning alert-soft text-sm">
           <Warning size={16} aria-hidden />
-          This key was used {fmtRelative(lastUsedAt)}, so something may still depend on it.
+          {t('api-keys.revokeKeyDialog.thisKeyWasUsedLastusedatSo', {
+            lastUsedAt: fmtRelative(lastUsedAt),
+          })}
         </p>
       )}
     </ConfirmDialog>

@@ -4,6 +4,7 @@ import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { isTooLarge, type ExportDataset, type ExportJob } from './domain/jobs';
 import { exportJobKeys } from './hooks/useExportJobs';
+import { fmt, t } from '@octap/shared/i18n';
 
 export { OWNER_ONLY, type ExportDataset } from './domain/jobs';
 
@@ -39,17 +40,21 @@ export function useExport() {
     onSuccess: (result) => {
       if (result.kind === 'job') {
         notify.info(
-          'Preparing a large export',
-          `${result.job.rows.toLocaleString()} rows is too many to download at once. It will appear under Exports, ready to download, in a few minutes.`,
+          t('exports.useExport.preparingALargeExport'),
+          t('exports.useExport.valueRowsIsTooManyTo', {
+            value: fmt.number(result.job.rows),
+          }),
         );
         return;
       }
       window.location.assign(result.url);
       notify.success(
-        'Download started',
-        `${result.rows.toLocaleString()} rows. The link works once, for 5 minutes.`,
+        t('exports.useExport.downloadStarted'),
+        t('exports.useExport.valueRowsTheLinkWorksOnce', {
+          value: fmt.number(result.rows),
+        }),
       );
     },
-    onError: (cause) => notify.error(cause, 'Could not export'),
+    onError: (cause) => notify.error(cause, t('exports.useExport.couldNotExport')),
   });
 }

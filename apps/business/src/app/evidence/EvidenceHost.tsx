@@ -13,7 +13,9 @@ import {
   sealedDayPath,
   voucherPath,
 } from '@/app/organization/utils';
+import { TransactionProof } from './TransactionProof';
 import { useEvidence, type EvidenceRelated } from './useEvidence';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The pages of the records the evidence is about. A confirmed transaction also links to the sealed
@@ -21,12 +23,21 @@ import { useEvidence, type EvidenceRelated } from './useEvidence';
  */
 function relatedLinks(slug: string, related: EvidenceRelated, owner: boolean) {
   return [
-    related.memberId && { label: 'Open the member', to: memberPath(slug, related.memberId) },
-    related.voucherId && { label: 'Open the voucher', to: voucherPath(slug, related.voucherId) },
-    related.program && { label: 'Open the loyalty program', to: programSettingsPath(slug) },
+    related.memberId && {
+      label: t('evidence.evidenceHost.openTheMember'),
+      to: memberPath(slug, related.memberId),
+    },
+    related.voucherId && {
+      label: t('evidence.evidenceHost.openTheVoucher'),
+      to: voucherPath(slug, related.voucherId),
+    },
+    related.program && {
+      label: t('evidence.evidenceHost.openTheLoyaltyProgram'),
+      to: programSettingsPath(slug),
+    },
     owner &&
       related.confirmedAt && {
-        label: 'Open its sealed day',
+        label: t('evidence.evidenceHost.openItsSealedDay'),
         to: sealedDayPath(slug, related.confirmedAt),
       },
   ].filter((link): link is { label: string; to: string } => !!link);
@@ -50,6 +61,19 @@ export function EvidenceHost() {
         (link) => new URL(link.to, window.location.origin).pathname !== pathname,
       )
     : [];
+  // A transaction tells its proof step by step, with the call, the record and the webhooks.
+  if (shown?.kind === 'transaction')
+    return (
+      <TransactionProof
+        open={!!ref}
+        onOpenChange={(open) => !open && close()}
+        transactionId={shown.transactionId}
+        evidence={query.data?.evidence}
+        loading={query.isPending}
+        error={query.error}
+        onRetry={() => void query.refetch()}
+      />
+    );
   return (
     <EvidencePanel
       open={!!ref}

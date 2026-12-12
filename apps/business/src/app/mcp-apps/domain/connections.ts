@@ -1,7 +1,7 @@
+import { t as translate } from '@octap/shared/i18n';
 /**
  * Connected MCP apps (OCT-401): the MCP hosts signed in as the user, from Core's
- * `GET /v1/console/mcp/connections` (OCT-305). Plain functions with no imports but types, so
- * `node --test` can check them.
+ * `GET /v1/console/mcp/connections` (OCT-305). Plain functions, so `node --test` can check them.
  */
 
 /** One host signed in as the user, for one organization (Core's `McpConnection`). */
@@ -16,8 +16,90 @@ export interface McpConnection {
   expiresAt: string;
 }
 
-/** The command that connects Claude Code to OctaP's MCP server, for the empty state. */
-export const CONNECT_COMMAND = 'claude mcp add --transport http octap https://mcp.octap.biz/mcp';
+/** One live connection in the organization, whoever signed in (Core's `McpTeamConnection`, OCT-437). */
+export interface McpTeamConnection extends Omit<McpConnection, 'organization'> {
+  user: { id: string; label: string | null };
+}
+
+/** One person's own MCP access in the organization, on top of its settings (Core's `McpPersonAccess`). */
+export type McpPersonAccess = 'ALLOWED' | 'READ_ONLY' | 'BLOCKED';
+
+/** Someone who could use MCP here, with their own access (Core's `McpPerson`, OCT-437). */
+export interface McpPerson {
+  user: { id: string; label: string };
+  persona: McpConnection['persona'];
+  access: McpPersonAccess;
+  connections: number;
+}
+
+/** The choices an Owner has for one person, in order. */
+export const PERSON_ACCESS_OPTIONS: { value: McpPersonAccess; label: string }[] = [
+  {
+    value: 'ALLOWED',
+    get label() {
+      return translate('mcp-apps.connections.allowed');
+    },
+  },
+  {
+    value: 'READ_ONLY',
+    get label() {
+      return translate('mcp-apps.connections.readOnly');
+    },
+  },
+  {
+    value: 'BLOCKED',
+    get label() {
+      return translate('mcp-apps.connections.blocked');
+    },
+  },
+];
+
+export const personAccessLabel = (access: McpPersonAccess) =>
+  PERSON_ACCESS_OPTIONS.find((option) => option.value === access)!.label;
+
+/**
+ * What a person can do through MCP: the stricter of the organization's settings and their own
+ * access, the same rule Core applies.
+ */
+export function effectiveAccess(
+  settings: { enabled: boolean; writesEnabled: boolean } | undefined,
+  access: McpPersonAccess,
+): string {
+  if (!settings?.enabled || access === 'BLOCKED') return translate('mcp-apps.connections.noMcp');
+  return settings.writesEnabled && access === 'ALLOWED'
+    ? translate('mcp-apps.connections.canMakeChanges')
+    : translate('mcp-apps.connections.readOnly');
+}
+
+/** What changing one person's access does, for the confirmation. `null` needs no confirmation. */
+export function personAccessChangeSummary(person: McpPerson, to: McpPersonAccess) {
+  if (to === 'BLOCKED') {
+    if (!person.connections) return translate('mcp-apps.connections.blockNoConnections');
+    return person.connections === 1
+      ? translate('mcp-apps.connections.blockOneConnection')
+      : translate('mcp-apps.connections.blockConnections', { count: person.connections });
+  }
+  if (to === 'READ_ONLY') return translate('mcp-apps.connections.readOnlySummary');
+  return null;
+}
+
+/** Why MCP doesn't work for the signed-in person, if it doesn't: their own access. */
+export function yourAccessNotice(access: McpPersonAccess | undefined) {
+  if (access === 'BLOCKED') return translate('mcp-apps.connections.youAreBlocked');
+  if (access === 'READ_ONLY') return translate('mcp-apps.connections.youAreReadOnly');
+  return null;
+}
+
+/** Whose connection it is, in words. */
+export const personLabel = (connection: Pick<McpTeamConnection, 'user'>) =>
+  connection.user.label ?? translate('mcp-apps.connections.removedUser');
+
+/** What turning MCP settings off does, for the confirmation. */
+export function settingsChangeSummary(change: { enabled?: boolean; writesEnabled?: boolean }) {
+  if (change.enabled === false) return translate('mcp-apps.connections.turnOffSummary');
+  if (change.writesEnabled === false) return translate('mcp-apps.connections.readOnlyAllSummary');
+  return null;
+}
 
 /** The connections still signed in at `now`, newest sign-in first. */
 export function liveConnections<T extends Pick<McpConnection, 'signedInAt' | 'expiresAt'>>(
@@ -40,18 +122,27 @@ export function nextExpiry(connections: Pick<McpConnection, 'expiresAt'>[], now:
 
 /** The role a connection acts with in its organization. */
 export const roleLabel = (persona: McpConnection['persona']) =>
-  persona === 'BUSINESS_OWNER' ? 'Owner' : 'Developer';
+  persona === 'BUSINESS_OWNER'
+    ? translate('mcp-apps.connections.owner')
+    : translate('mcp-apps.connections.developer');
 
 /** What a connection may do. */
 export const accessLabel = (connection: Pick<McpConnection, 'canMakeChanges'>) =>
-  connection.canMakeChanges ? 'Can make changes' : 'Read only';
+  connection.canMakeChanges
+    ? translate('mcp-apps.connections.canMakeChanges')
+    : translate('mcp-apps.connections.readOnly');
 
 /** The title of the dialog that signs one host out. */
 export const signOutTitle = (connection: Pick<McpConnection, 'clientName' | 'organization'>) =>
-  `Sign out ${connection.clientName.trim() || 'this app'} from ${connection.organization.name}?`;
+  translate('mcp-apps.connections.signOutAppFromOrg', {
+    app: connection.clientName.trim() || translate('mcp-apps.connections.thisApp'),
+    org: connection.organization.name,
+  });
 
 /** What "Sign out all" does, in words. */
 export const signOutAllSummary = (count: number) =>
   count === 1
-    ? 'The connected app stops working on its next request'
-    : `All ${count} connected apps stop working on their next request`;
+    ? translate('mcp-apps.connections.theConnectedAppStopsWorkingOn')
+    : translate('mcp-apps.connections.allCountConnectedAppsStopWorking', {
+        count: count,
+      });

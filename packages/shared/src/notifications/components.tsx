@@ -23,8 +23,11 @@ import {
   CATEGORIES,
   categoryOf,
   detailOf,
+  dayGroupLabel,
   groupByDay,
   NOTIFICATION_ACTIONS,
+  notificationAction,
+  type NotificationVoice,
   OPEN_ITEM_ACTIONS,
   openItemTitle,
   SEVERITIES,
@@ -37,6 +40,7 @@ import {
   type NotificationSeverity,
   type OpenItem,
 } from './model';
+import { dateFormat, t } from '../i18n';
 
 const CATEGORY_ICONS: Record<NotificationCategory, Icon> = {
   vouchers: Ticket,
@@ -108,11 +112,9 @@ const SEVERITY_TONES: Partial<Record<NotificationSeverity, string>> = {
   WARNING: 'border border-warning/30 bg-warning/10 text-warning',
 };
 
-// The cast: CATEGORIES lists every category once, so the map has them all.
-const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.value, c.label])) as Record<
-  NotificationCategory,
-  string
->;
+/** A category's name, read when shown so it follows the chosen language. */
+const categoryLabel = (category: NotificationCategory) =>
+  CATEGORIES.find((c) => c.value === category)?.label ?? category;
 
 /**
  * The page: the tabs and filters on the left, the list in a panel on the right. `sidebar` adds
@@ -142,12 +144,17 @@ export function NotificationsLayout({
   children: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-6 md:flex-row md:items-start">
-      <aside className="flex shrink-0 flex-col gap-5 md:sticky md:top-4 md:w-72">
+    <div className="flex flex-col gap-4 md:flex-row md:items-start">
+      {/* Stays a step below the sticky toolbar while the window scrolls. */}
+      <aside className="flex shrink-0 flex-col gap-3 md:sticky md:top-[calc(var(--size-main-toolbar)+1rem)] md:w-60">
         <Tabs.Root value={tab} onValueChange={(value) => onTab(value as NotificationsTab)}>
-          <Tabs.List className="flex flex-col gap-1" aria-label="Notifications">
+          <Tabs.List
+            className="flex flex-col gap-0.5"
+            aria-label={t('notifications.components.notifications')}
+          >
             <Tabs.Tab value="inbox" className={sideTab}>
-              <Tray size={18} aria-hidden /> <span className="flex-1">Inbox</span>
+              <Tray size={18} aria-hidden />{' '}
+              <span className="flex-1">{t('notifications.components.inbox')}</span>
               {unreadCount > 0 && (
                 <span className="badge badge-sm border-base-300 bg-base-100 font-semibold">
                   {badgeCount(unreadCount)}
@@ -155,7 +162,8 @@ export function NotificationsLayout({
               )}
             </Tabs.Tab>
             <Tabs.Tab value="action" className={sideTab}>
-              <ClipboardText size={18} aria-hidden /> <span className="flex-1">Needs action</span>
+              <ClipboardText size={18} aria-hidden />{' '}
+              <span className="flex-1">{t('notifications.components.needsAction')}</span>
               {openCount > 0 && (
                 <span className="badge badge-soft badge-warning badge-sm font-semibold">
                   {badgeCount(openCount)}
@@ -164,7 +172,8 @@ export function NotificationsLayout({
             </Tabs.Tab>
             {announcements && (
               <Tabs.Tab value="announcements" className={sideTab}>
-                <Megaphone size={18} aria-hidden /> <span className="flex-1">Announcements</span>
+                <Megaphone size={18} aria-hidden />{' '}
+                <span className="flex-1">{t('notifications.components.announcements')}</span>
               </Tabs.Tab>
             )}
           </Tabs.List>
@@ -173,9 +182,10 @@ export function NotificationsLayout({
         {sidebar}
       </aside>
 
-      <section className="min-w-0 flex-1 overflow-hidden rounded-box border border-base-300 bg-base-100">
+      {/* Clipped, not hidden: `overflow-hidden` would trap the sticky day headings inside the panel. */}
+      <section className="min-w-0 flex-1 overflow-clip rounded-box border border-base-300 bg-base-100">
         {toolbar && (
-          <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-1 border-b border-base-300 px-6 py-3">
+          <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1 border-b border-base-300 px-4 py-2">
             {toolbar}
           </div>
         )}
@@ -186,12 +196,12 @@ export function NotificationsLayout({
 }
 
 const sideTab =
-  'flex w-full cursor-pointer items-center gap-3 rounded-box px-4 py-3 text-left outline-none transition-colors duration-(--motion-fast) hover:bg-base-300/50 focus-visible:ring-2 focus-visible:ring-primary data-active:bg-primary/10 data-active:font-semibold data-active:text-primary';
+  'flex w-full cursor-pointer items-center gap-2.5 rounded-field px-3 py-2 text-left text-sm outline-none transition-colors duration-(--motion-fast) hover:bg-base-300/50 focus-visible:ring-2 focus-visible:ring-primary data-active:bg-primary/10 data-active:font-semibold data-active:text-primary';
 
 /** A titled group in the sidebar, under a line. */
 export function SidebarSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 border-t border-base-300 pt-4">
+    <div className="flex flex-col gap-1 border-t border-base-300 pt-3">
       <h3 className="px-1 text-xs font-semibold tracking-wider text-base-content/60 uppercase">
         {title}
       </h3>
@@ -202,7 +212,10 @@ export function SidebarSection({ title, children }: { title: string; children: R
 
 /** The dot before each severity filter; "All" has none. */
 const SEVERITY_DOTS: Record<NotificationSeverity | 'ALL', string> = {
-  ALL: 'hidden',
+  get ALL() {
+    return t('notifications.components.hidden');
+  },
+
   ACTION: 'bg-error',
   WARNING: 'bg-warning',
   INFO: 'bg-info',
@@ -228,13 +241,17 @@ export function NotificationFilters({
 }) {
   const severity = filter.severities.length === 1 ? filter.severities[0] : null;
   const pills: { value: NotificationSeverity | null; label: string }[] = [
-    { value: null, label: 'All' },
+    { value: null, label: t('notifications.components.all') },
     ...SEVERITIES,
   ];
   return (
     <>
-      <SidebarSection title="Severity">
-        <div className="flex flex-col gap-1.5" role="group" aria-label="Severity">
+      <SidebarSection title={t('notifications.components.severity')}>
+        <div
+          className="flex flex-col gap-1"
+          role="group"
+          aria-label={t('notifications.components.severity')}
+        >
           {pills.map((pill) => {
             const on = pill.value === severity;
             const count = severityCounts?.[pill.value ?? 'total'];
@@ -245,7 +262,7 @@ export function NotificationFilters({
                 aria-pressed={on}
                 onClick={() => onChange({ ...filter, severities: pill.value ? [pill.value] : [] })}
                 className={cn(
-                  'flex w-full cursor-pointer items-center gap-2.5 rounded-full border py-1.5 pr-1.5 pl-4 text-left text-sm transition-colors duration-(--motion-fast) outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  'flex w-full cursor-pointer items-center gap-2.5 rounded-full border py-1 pr-1 pl-3 text-left text-sm transition-colors duration-(--motion-fast) outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   on
                     ? 'border-neutral bg-neutral font-semibold text-neutral-content'
                     : 'border-base-300 bg-base-100 hover:border-base-content/30',
@@ -271,8 +288,12 @@ export function NotificationFilters({
           })}
         </div>
       </SidebarSection>
-      <SidebarSection title="Category">
-        <div className="flex flex-col gap-0.5" role="group" aria-label="Category">
+      <SidebarSection title={t('notifications.components.category')}>
+        <div
+          className="flex flex-col gap-0.5"
+          role="group"
+          aria-label={t('notifications.components.category')}
+        >
           {categories.map((c) => {
             const CategoryIcon = CATEGORY_ICONS[c.value];
             const on = filter.categories.includes(c.value);
@@ -291,11 +312,11 @@ export function NotificationFilters({
                   })
                 }
                 className={cn(
-                  'flex cursor-pointer items-center gap-3 rounded-field px-3 py-2 text-left transition-colors duration-(--motion-fast) outline-none focus-visible:ring-2 focus-visible:ring-primary',
+                  'flex cursor-pointer items-center gap-2.5 rounded-field px-3 py-1.5 text-left text-sm transition-colors duration-(--motion-fast) outline-none focus-visible:ring-2 focus-visible:ring-primary',
                   on ? 'bg-primary/10 font-semibold text-primary' : 'hover:bg-base-300/40',
                 )}
               >
-                <CategoryIcon size={18} className="opacity-70" aria-hidden />
+                <CategoryIcon size={16} className="opacity-70" aria-hidden />
                 <span className="flex-1">{c.label}</span>
                 {count > 0 && (
                   <span className="text-xs font-semibold tabular-nums opacity-70">{count}</span>
@@ -327,13 +348,13 @@ function RowIcon({
     <span
       aria-hidden
       className={cn(
-        'grid size-12 shrink-0 place-items-center rounded-box',
+        'grid size-9 shrink-0 place-items-center rounded-field',
         className,
         SEVERITY_TONES[n.severity] ??
           (category ? CATEGORY_TONES[category] : 'bg-base-200 text-base-content/70'),
       )}
     >
-      <CategoryIcon size={20} />
+      <CategoryIcon size={18} />
     </span>
   );
 }
@@ -349,14 +370,18 @@ function RowBadge({ notification: n }: { notification: Notification }) {
           n.severity === 'ACTION' ? 'badge-error' : n.severity === 'WARNING' ? 'badge-warning' : '',
         )}
       >
-        {n.severity === 'ACTION' ? 'Needs action' : n.severity === 'WARNING' ? 'Warning' : 'Info'}
+        {n.severity === 'ACTION'
+          ? t('notifications.components.needsAction')
+          : n.severity === 'WARNING'
+            ? t('notifications.components.warning')
+            : t('notifications.components.info')}
       </span>
     );
   return (
     <span
       className={cn('badge badge-soft badge-sm shrink-0 font-semibold', CATEGORY_BADGES[category])}
     >
-      {CATEGORY_LABELS[category]}
+      {categoryLabel(category)}
     </span>
   );
 }
@@ -364,7 +389,7 @@ function RowBadge({ notification: n }: { notification: Notification }) {
 const UnreadDot = () => (
   <>
     <span aria-hidden className="size-2 shrink-0 rounded-full bg-primary" />
-    <span className="sr-only">Unread: </span>
+    <span className="sr-only">{t('notifications.components.unread')} </span>
   </>
 );
 
@@ -378,8 +403,11 @@ export function NotificationList({
   onOpen,
   describe,
   now,
+  voice = 'organization',
 }: {
   items: Notification[];
+  /** Who reads it: a System Admin is told what happened to an organization. */
+  voice?: NotificationVoice;
   /** From `useNow`, so relative times move on. */
   now: number;
   hrefOf: (notification: Notification) => string | null;
@@ -389,8 +417,8 @@ export function NotificationList({
 }) {
   return groupByDay(items, new Date(now)).map((group) => (
     <div key={group.label}>
-      <h3 className="sticky top-0 z-1 border-b border-base-300 bg-base-200/90 px-6 py-2 text-sm font-medium text-base-content/70 backdrop-blur">
-        {group.label}
+      <h3 className="sticky top-(--size-main-toolbar) z-1 border-b border-base-300 bg-base-200/90 px-4 py-1.5 text-xs font-medium text-base-content/70 backdrop-blur">
+        {dayGroupLabel(group.label)}
       </h3>
       <ul className="divide-y divide-base-300 border-b border-base-300 last:border-b-0">
         {group.items.map((n) => (
@@ -400,6 +428,7 @@ export function NotificationList({
             href={hrefOf(n)}
             onOpen={onOpen && (() => onOpen(n))}
             now={now}
+            voice={voice}
           >
             {describe?.(n)}
           </NotificationRow>
@@ -414,8 +443,10 @@ function NotificationRow({
   href,
   onOpen,
   now,
+  voice,
   children,
 }: {
+  voice: NotificationVoice;
   notification: Notification;
   href: string | null;
   onOpen?: () => void;
@@ -423,8 +454,8 @@ function NotificationRow({
   children?: ReactNode;
 }) {
   const category = categoryOf(n.type);
-  const detail = detailOf(n);
-  const label = category ? NOTIFICATION_ACTIONS[category] : 'Open';
+  const detail = detailOf(n, voice);
+  const label = category ? notificationAction(category, voice) : t('notifications.components.open');
   const button = cn(
     'btn btn-sm shrink-0',
     n.severity === 'ACTION' ? 'btn-primary' : 'border-base-300 bg-base-100 font-medium',
@@ -432,7 +463,7 @@ function NotificationRow({
   return (
     <li
       className={cn(
-        'group flex items-start gap-4 px-6 py-5 transition-colors duration-(--motion-fast)',
+        'group flex items-start gap-3 px-4 py-3 transition-colors duration-(--motion-fast)',
         {
           'bg-warning/5': n.severity === 'WARNING',
           'bg-error/5': n.severity === 'ACTION',
@@ -444,20 +475,20 @@ function NotificationRow({
         <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           {n.unread && <UnreadDot />}
           <span className="font-semibold">
-            {titleOf(n)}
+            {titleOf(n, voice)}
             {n.count > 1 && (
               <span className="ml-1.5 font-normal text-base-content/60">×{n.count}</span>
             )}
           </span>
           <RowBadge notification={n} />
         </p>
-        {detail && <p className="mt-1 text-sm text-base-content/70">{detail}</p>}
-        {children && <p className="mt-1 truncate text-xs text-base-content/60">{children}</p>}
+        {detail && <p className="mt-0.5 text-sm text-base-content/70">{detail}</p>}
+        {children && <p className="mt-0.5 truncate text-xs text-base-content/60">{children}</p>}
       </div>
-      <div className="flex shrink-0 items-center gap-4 self-center max-sm:flex-col max-sm:items-end max-sm:gap-2">
+      <div className="flex shrink-0 items-center gap-3 self-center max-sm:flex-col max-sm:items-end max-sm:gap-2">
         <time
           dateTime={n.lastAt}
-          title={new Date(n.lastAt).toLocaleString('en-GB')}
+          title={dateFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(new Date(n.lastAt))}
           className={cn('text-sm whitespace-nowrap text-base-content/60', readFade(n))}
         >
           {agoLabel(n.lastAt, now)}
@@ -485,11 +516,13 @@ export function OpenItemList({
   hrefOf,
   describe,
   now,
+  voice = 'organization',
 }: {
   items: OpenItem[];
   now: number;
   hrefOf: (item: OpenItem) => string | null;
   describe?: (item: OpenItem) => ReactNode;
+  voice?: NotificationVoice;
 }) {
   return (
     <ul className="divide-y divide-base-300">
@@ -499,18 +532,20 @@ export function OpenItemList({
         return (
           <li
             key={`${item.kind}:${item.id}`}
-            className="flex items-start gap-4 bg-warning/5 px-6 py-5"
+            className="flex items-start gap-3 bg-warning/5 px-4 py-3"
           >
             <span
               aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-box border border-warning/30 bg-warning/10 text-warning"
+              className="grid size-9 shrink-0 place-items-center rounded-field border border-warning/30 bg-warning/10 text-warning"
             >
-              <ClipboardText size={20} />
+              <ClipboardText size={18} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">{openItemTitle(item)}</p>
-              <p className="mt-1 text-sm text-base-content/70">
-                Waiting since {agoLabel(item.createdAt, now)}
+              <p className="font-semibold">{openItemTitle(item, voice)}</p>
+              <p className="mt-0.5 text-sm text-base-content/70">
+                {t('notifications.components.waitingSinceCreatedat', {
+                  createdAt: agoLabel(item.createdAt, now),
+                })}
                 {extra && <> · {extra}</>}
               </p>
             </div>
@@ -550,24 +585,24 @@ export function NotificationPreviewList({
         const category = categoryOf(n.type);
         const body = (
           <>
-            <RowIcon notification={n} className={readFade(n)} />
+            <RowIcon notification={n} className={cn('size-10', readFade(n))} />
             <span className={cn('min-w-0 flex-1', readFade(n))}>
               <span className="flex items-start gap-2">
                 <span className="flex min-w-0 flex-1 items-center gap-2 font-semibold">
                   {n.unread && <UnreadDot />}
                   <span className="line-clamp-2">{titleOf(n)}</span>
                 </span>
-                <time dateTime={n.lastAt} className="shrink-0 text-sm text-base-content/60">
+                <time dateTime={n.lastAt} className="shrink-0 text-xs text-base-content/60">
                   {shortAgo(n.lastAt, now)}
                 </time>
               </span>
               {detail && (
-                <span className="mt-1 line-clamp-2 block text-sm text-base-content/70">
+                <span className="mt-0.5 line-clamp-2 block text-xs text-base-content/70">
                   {detail}
                 </span>
               )}
               {n.severity === 'ACTION' && category && (
-                <span aria-hidden className="btn btn-primary btn-sm mt-3">
+                <span aria-hidden className="btn btn-primary btn-xs mt-2">
                   {NOTIFICATION_ACTIONS[category]}
                 </span>
               )}
@@ -575,7 +610,7 @@ export function NotificationPreviewList({
           </>
         );
         const row = cn(
-          'group flex w-full items-start gap-4 px-5 py-4 text-left transition-colors duration-(--motion-fast)',
+          'group flex w-full items-start gap-3 px-5 py-3 text-left text-sm transition-colors duration-(--motion-fast)',
           n.severity === 'INFO' ? 'hover:bg-base-200' : 'bg-warning/5 hover:bg-warning/10',
         );
         return (
@@ -616,24 +651,26 @@ export function OpenItemPreviewList({
           <>
             <span
               aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-box border border-warning/30 bg-warning/10 text-warning"
+              className="grid size-10 shrink-0 place-items-center rounded-box border border-warning/30 bg-warning/10 text-warning"
             >
               <ClipboardText size={20} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{openItemTitle(item)}</span>
-              <span className="mt-1 block text-sm text-base-content/70">
-                Waiting since {agoLabel(item.createdAt, now)}
+              <span className="mt-0.5 block text-xs text-base-content/70">
+                {t('notifications.components.waitingSinceCreatedat', {
+                  createdAt: agoLabel(item.createdAt, now),
+                })}
               </span>
               {href && (
-                <span aria-hidden className="btn btn-primary btn-sm mt-3">
+                <span aria-hidden className="btn btn-primary btn-xs mt-2">
                   {OPEN_ITEM_ACTIONS[item.kind]}
                 </span>
               )}
             </span>
           </>
         );
-        const row = 'flex items-start gap-4 bg-warning/5 px-5 py-4';
+        const row = 'flex items-start gap-3 bg-warning/5 px-5 py-3 text-sm';
         return (
           <li key={`${item.kind}:${item.id}`}>
             {href ? (
@@ -653,7 +690,7 @@ export function OpenItemPreviewList({
 /** A quiet message in place of a list. */
 export function NotificationsEmpty({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-4 py-12 text-center text-sm text-base-content/60">
+    <div className="flex flex-col items-center gap-2 px-4 py-8 text-center text-sm text-base-content/60">
       <Tray size={28} className="opacity-50" aria-hidden />
       {children}
     </div>
@@ -674,8 +711,15 @@ export function AnnouncementPanel({
     <Modal
       open={!!notification && !!announcement}
       onOpenChange={(open) => !open && onClose()}
-      title={announcement?.title ?? 'Announcement'}
-      description={shown && `From OctaP · ${new Date(shown.lastAt).toLocaleString('en-GB')}`}
+      title={announcement?.title ?? t('notifications.components.announcement')}
+      description={
+        shown &&
+        t('notifications.components.fromOctapValue', {
+          value: dateFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(
+            new Date(shown.lastAt),
+          ),
+        })
+      }
       size="sm"
       footer={
         announcement?.link && (
@@ -685,7 +729,7 @@ export function AnnouncementPanel({
             rel="noopener noreferrer"
             className="btn btn-primary btn-sm"
           >
-            Open link <ArrowSquareOut size={14} aria-hidden />
+            {t('notifications.components.openLink')} <ArrowSquareOut size={14} aria-hidden />
           </a>
         )
       }
@@ -693,7 +737,9 @@ export function AnnouncementPanel({
       {announcement?.body ? (
         <p className="text-sm whitespace-pre-line">{announcement.body}</p>
       ) : (
-        <p className="text-sm text-base-content/60">No more details.</p>
+        <p className="text-sm text-base-content/60">
+          {t('notifications.components.noMoreDetails')}
+        </p>
       )}
     </Modal>
   );

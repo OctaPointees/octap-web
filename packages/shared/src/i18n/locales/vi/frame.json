@@ -1,0 +1,36 @@
+{
+  "accountMenu": {
+    "darkMode": "Chế độ tối",
+    "refreshAccess": "Làm mới quyền truy cập",
+    "signOut": "Đăng xuất",
+    "accountMenu": "Menu tài khoản",
+    "refreshingRoles": "Đang làm mới vai trò…",
+    "accessRefreshed": "Đã làm mới quyền truy cập",
+    "thatDidNotWork": "Không thực hiện được"
+  },
+  "mainToolbar": {
+    "askAssistantValue": "Hỏi Assistant: “{{value}}”",
+    "search": "Tìm",
+    "esc": "Esc",
+    "inANewChat": "Trong cuộc trò chuyện mới",
+    "openNavigation": "Mở điều hướng",
+    "breadcrumb": "Đường dẫn trang",
+    "octapConsoleHome": "Trang chủ OctaP Console",
+    "octapIcon": "Biểu tượng OctaP",
+    "openSearch": "Mở tìm kiếm",
+    "ctrlK": "Ctrl K",
+    "results": "Kết quả",
+    "pages": "Trang",
+    "searching": "Đang tìm…",
+    "noMatches": "Không có kết quả",
+    "search2": "Tìm kiếm…",
+    "goToPage": "Tới trang",
+    "typePage": "trang"
+  },
+  "sidePanel": {
+    "collapseSidebar": "Thu gọn thanh bên",
+    "pages": "Trang",
+    "otherApps": "Ứng dụng khác",
+    "expandSidebar": "Mở rộng thanh bên"
+  }
+}

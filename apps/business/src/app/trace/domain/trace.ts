@@ -1,3 +1,4 @@
+import { numberFormat, t } from '@octap/shared/i18n';
 /**
  * Trace by one key (trust T-W4): one business fact followed from the API call that made it to the
  * chain and its webhooks, each step linked to its object. Core finds the fact
@@ -124,8 +125,10 @@ export function traceHit(query: string, where: { pathname: string; search: strin
   if (key.length < TRACE_HIT_MIN || key.length > TRACE_KEY_MAX) return null;
   return {
     id: 'trace',
-    title: `Trace “${key}”`,
-    subtitle: 'Request ID, transaction ID, serial, digest or order',
+    title: t('trace.trace.traceKey', {
+      key: key,
+    }),
+    subtitle: t('trace.trace.requestIdTransactionIdSerialDigest'),
     type: 'Trace',
     to: `${where.pathname}${traceSearch(where.search, key)}`,
   };
@@ -180,7 +183,7 @@ export type TraceLink =
 
 export interface TraceViewStep {
   state: StepState;
-  /** Why the step has nothing, in words; set only when `state` is `absent`. */
+  /** Why the step has nothing (yet), in words, shown in place of its content. */
   absent?: string;
   links: TraceLink[];
 }
@@ -202,15 +205,27 @@ export interface TraceView {
 }
 
 const REQUEST_ABSENT: Record<TraceRequestAbsent, string> = {
-  CONSOLE: 'No API call: this was done from the console.',
-  PORTAL: 'No API call: the member did this in the member portal.',
-  WORKER: "No API call: OctaP's worker did this.",
-  EXPIRED: 'No API call shown: it is older than the request log keeps.',
-  NOT_LOGGED: 'No API call is linked to this step.',
+  get CONSOLE() {
+    return t('trace.trace.noApiCallThisWasDone');
+  },
+  get PORTAL() {
+    return t('trace.trace.noApiCallTheMemberDid');
+  },
+  get WORKER() {
+    return t('trace.trace.noApiCallOctapsWorkerDid');
+  },
+  get EXPIRED() {
+    return t('trace.trace.noApiCallShownItIs');
+  },
+  get NOT_LOGGED() {
+    return t('trace.trace.noApiCallIsLinkedTo');
+  },
 };
 
 const DELIVERIES_ABSENT: Record<TraceDeliveriesAbsent, string> = {
-  NO_ENDPOINT: 'No webhook endpoint takes this event.',
+  get NO_ENDPOINT() {
+    return t('trace.trace.noWebhookEndpointTakesThisEvent');
+  },
 };
 
 function requestStep(write: TraceWrite): TraceViewStep {
@@ -250,7 +265,8 @@ const SIGNER: Partial<Record<string, Signer>> = {
 };
 
 function verifyStep(record: TraceLedgerRecord | null): TraceViewStep {
-  if (!record) return { state: 'absent', absent: 'Nothing to verify for this step.', links: [] };
+  if (!record)
+    return { state: 'absent', absent: t('trace.trace.nothingToVerifyForThisStep'), links: [] };
   const links: TraceLink[] = record.digest ? [{ type: 'suiTransaction', id: record.digest }] : [];
   if (record.status === 'PENDING') return { state: 'pending', links };
   return { state: record.status === 'CONFIRMED' ? 'done' : 'failed', links };
@@ -275,16 +291,23 @@ function recordedStep(trace: Trace): TraceViewStep {
         { type: 'member', id: trace.voucherCopy.organizationEndUserId },
       ],
     };
-  return { state: 'absent', absent: 'OctaP has no record of this.', links: [] };
+  return { state: 'absent', absent: t('trace.trace.octapHasNoRecordOfThis'), links: [] };
 }
 
 function webhooksStep(trace: Trace): TraceViewStep {
+  // Core sends most events once the chain has the write, so while one is verifying, no webhook yet
+  // is expected: saying none was sent, or that no endpoint takes it, would read as a fault.
+  if (
+    trace.deliveries.length === 0 &&
+    trace.ledger.some((write) => write.record?.status === 'PENDING')
+  )
+    return { state: 'pending', absent: t('trace.trace.webhooksAreSentOnceItIs'), links: [] };
   if (trace.deliveries.length === 0)
     return {
       state: 'absent',
       absent: trace.deliveriesAbsent
         ? DELIVERIES_ABSENT[trace.deliveriesAbsent]
-        : 'No webhook was sent for this.',
+        : t('trace.trace.noWebhookWasSentForThis'),
       links: [],
     };
   const statuses = trace.deliveries.map((delivery) => delivery.status);
@@ -317,6 +340,67 @@ export function traceView(trace: Trace): TraceView {
   };
 }
 
+/** A write in a shop owner's words: what happened, not Core's step name. */
+const WRITE_TITLE: Record<string, string> = {
+  get earn() {
+    return t('trace.trace.pointsEarned');
+  },
+  get redeem() {
+    return t('trace.trace.pointsRedeemed');
+  },
+  get reversal() {
+    return t('trace.trace.pointsReversed');
+  },
+  get transfer() {
+    return t('trace.trace.pointsTransferred');
+  },
+  get expiry() {
+    return t('trace.trace.pointsExpired');
+  },
+  get adjustment() {
+    return t('trace.trace.pointsAdjusted');
+  },
+  get claim() {
+    return t('trace.trace.voucherClaimed');
+  },
+  get grant() {
+    return t('trace.trace.voucherGiven');
+  },
+  get use() {
+    return t('trace.trace.voucherUsed');
+  },
+  get refund() {
+    return t('trace.trace.pointsRefunded');
+  },
+};
+
+export function writeTitle(step: string): string {
+  const known = WRITE_TITLE[step];
+  if (known) return known;
+  const words = step.replaceAll('_', ' ');
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+}
+
+/**
+ * What the recorded fact's status says. A transaction's status is its verification: Core marks it
+ * CONFIRMED when the chain has the write, FAILED when the chain refused it, PENDING until then. So
+ * it reads as the evidence badge (Verified / Verifying… / Not verified), never as "Confirmed".
+ * REVERSED is a later business fact, said as a word. A voucher copy's status (Ready, Used, …) is
+ * its own, worded by the console's copy labels.
+ */
+export type RecordState =
+  { evidence: 'confirmed' | 'pending' | 'failed' } | { word: string } | { copy: string } | null;
+
+export function recordState(trace: Trace): RecordState {
+  const status = trace.transaction?.status;
+  if (status === 'CONFIRMED') return { evidence: 'confirmed' };
+  if (status === 'PENDING') return { evidence: 'pending' };
+  if (status === 'FAILED') return { evidence: 'failed' };
+  if (status === 'REVERSED') return { word: t('trace.trace.reversed') };
+  if (trace.voucherCopy) return { copy: trace.voucherCopy.status };
+  return null;
+}
+
 /** How often an open trace reads again while a write is still verifying, like the evidence view. */
 export const TRACE_REFRESH_MS = 5_000;
 
@@ -326,4 +410,190 @@ export function stillVerifying(result: TraceResult | undefined): boolean {
     result?.status === 'FOUND' &&
     result.trace.ledger.some((write) => write.record?.status === 'PENDING')
   );
+}
+
+/* ------------------------------------------------------------------ Waterfall */
+
+/**
+ * The trace on a time axis, for the Waterfall tab: one row per stage, the call with its latency, the
+ * verification from the call until the chain confirmed it, each webhook at the time it was queued.
+ * Core gives no spans inside a call, so a row is a stage, not a function.
+ */
+export type SpanKind = 'recorded' | 'request' | 'verify' | 'delivery';
+
+export interface TraceSpan {
+  id: string;
+  kind: SpanKind;
+  label: string;
+  /** The write a request or verification belongs to, in words; null for the others. */
+  group: string | null;
+  state: StepState;
+  start: number;
+  end: number;
+  /** Still running: a verification not confirmed yet, drawn up to now. */
+  open: boolean;
+  /** The ledger entry a request or verification comes from. */
+  writeIndex?: number;
+  deliveryId?: string;
+}
+
+const DELIVERY_STATE: Record<'DELIVERED' | 'PENDING' | 'DEAD_LETTER', StepState> = {
+  DELIVERED: 'done',
+  PENDING: 'pending',
+  DEAD_LETTER: 'failed',
+};
+
+const ms = (iso: string) => new Date(iso).getTime();
+
+export function traceSpans(trace: Trace, now = Date.now()): TraceSpan[] {
+  const view = traceView(trace);
+  const spans: TraceSpan[] = [];
+  const recordedAt = trace.transaction?.createdAt ?? trace.voucherCopy?.claimedAt ?? null;
+  if (recordedAt)
+    spans.push({
+      id: 'recorded',
+      kind: 'recorded',
+      label: t('trace.trace.recordedByOctap'),
+      group: null,
+      state: view.recorded.state,
+      start: ms(recordedAt),
+      end: ms(recordedAt),
+      open: false,
+    });
+  trace.ledger.forEach((write, index) => {
+    const group = writeTitle(write.step);
+    const steps = view.writes[index];
+    let callEnd: number | null = null;
+    if (write.request) {
+      const start = ms(write.request.createdAt);
+      callEnd = start + write.request.latencyMs;
+      spans.push({
+        id: `request-${index}`,
+        kind: 'request',
+        label: t('trace.trace.theShopsRequest'),
+        group,
+        state: steps.request.state,
+        start,
+        end: callEnd,
+        open: false,
+        writeIndex: index,
+      });
+    }
+    if (write.record) {
+      const confirmed = write.record.confirmedAt ? ms(write.record.confirmedAt) : null;
+      const start = callEnd ?? (recordedAt ? ms(recordedAt) : confirmed);
+      if (start === null) return;
+      const open = write.record.status === 'PENDING';
+      spans.push({
+        id: `verify-${index}`,
+        kind: 'verify',
+        label: t('trace.trace.verification'),
+        group,
+        state: steps.verify.state,
+        start,
+        end: Math.max(start, confirmed ?? (open ? now : start)),
+        open,
+        writeIndex: index,
+      });
+    }
+  });
+  for (const delivery of trace.deliveries)
+    spans.push({
+      id: `delivery-${delivery.id}`,
+      kind: 'delivery',
+      label: t('trace.trace.webhookEventtype', {
+        eventType: delivery.eventType,
+      }),
+      group: null,
+      state: DELIVERY_STATE[delivery.status],
+      start: ms(delivery.createdAt),
+      end: ms(delivery.createdAt),
+      open: false,
+      deliveryId: delivery.id,
+    });
+  return spans;
+}
+
+export interface TraceSummary {
+  start: number;
+  end: number;
+  durationMs: number;
+  /** Something is still running, so the duration is "so far". */
+  open: boolean;
+  problems: number;
+}
+
+export function traceSummary(spans: TraceSpan[]): TraceSummary | null {
+  if (spans.length === 0) return null;
+  const start = Math.min(...spans.map((span) => span.start));
+  const end = Math.max(...spans.map((span) => span.end));
+  return {
+    start,
+    end,
+    durationMs: end - start,
+    open: spans.some((span) => span.open),
+    problems: spans.filter((span) => span.state === 'failed').length,
+  };
+}
+
+/** A wait longer than this is drawn as a break, so a 100 ms call stays visible beside a 4 min wait. */
+export const BREAK_MS = 2_000;
+/** How wide a break draws, as a share of the waits that are drawn to scale. */
+const BREAK_SHARE = 0.15;
+
+export interface WaterfallAxis {
+  /** Where a time falls, from 0 to 100. */
+  at: (time: number) => number;
+  breaks: Array<{ from: number; to: number; waitedMs: number }>;
+}
+
+/**
+ * A time axis that keeps short stages readable: each gap between two moments draws to scale, except
+ * a gap over `BREAK_MS`, which draws at a fixed width and is labelled with how long it was.
+ */
+export function waterfallAxis(spans: TraceSpan[]): WaterfallAxis {
+  const times = [...new Set(spans.flatMap((span) => [span.start, span.end]))].sort((a, b) => a - b);
+  if (times.length < 2) return { at: () => 0, breaks: [] };
+  const gaps = times.slice(1).map((time, index) => time - times[index]);
+  const scaled = gaps.filter((gap) => gap <= BREAK_MS).reduce((sum, gap) => sum + gap, 0);
+  // With nothing to scale (only long waits), every break draws the same width.
+  const breakWidth = scaled > 0 ? scaled * BREAK_SHARE : 1;
+  const widths = gaps.map((gap) => (gap > BREAK_MS ? breakWidth : gap));
+  const positions = [0];
+  for (const width of widths) positions.push(positions[positions.length - 1] + width);
+  const total = positions[positions.length - 1];
+  const pct = (position: number) => (position / total) * 100;
+  const at = (time: number) => {
+    if (time <= times[0]) return 0;
+    const index = times.findIndex((point) => point >= time);
+    if (index === -1) return 100;
+    if (times[index] === time) return pct(positions[index]);
+    const share = (time - times[index - 1]) / (times[index] - times[index - 1]);
+    return pct(positions[index - 1] + share * widths[index - 1]);
+  };
+  const breaks = gaps.flatMap((gap, index) =>
+    gap > BREAK_MS
+      ? [{ from: pct(positions[index]), to: pct(positions[index + 1]), waitedMs: gap }]
+      : [],
+  );
+  return { at, breaks };
+}
+
+/** A duration in the largest unit that reads naturally: 182 ms, 4.2 s, 4 min, 2 h 5 min, 3 d. */
+export function fmtDuration(durationMs: number): string {
+  if (durationMs < 1_000) return `${Math.round(durationMs)} ms`;
+  if (durationMs < 60_000)
+    return t('trace.trace.nSeconds', {
+      n: numberFormat({ minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+        durationMs / 1_000,
+      ),
+    });
+  const minutes = Math.round(durationMs / 60_000);
+  if (minutes < 60) return t('trace.trace.nMinutes', { n: minutes });
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24)
+    return minutes % 60
+      ? t('trace.trace.nHoursMinutes', { h: hours, m: minutes % 60 })
+      : t('trace.trace.nHours', { n: hours });
+  return t('trace.trace.nDays', { n: Math.round(hours / 24) });
 }

@@ -18,12 +18,16 @@ import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
 import { fmtMoment } from '../domain/requestLog';
 import { LogError } from './LogError';
+import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<RequestLogEntry>();
 
 const columns = [
   column.accessor('createdAt', {
-    header: 'When',
+    get header() {
+      return t('request-log.calls.when');
+    },
     size: 150,
     cell: ({ getValue }) => (
       <time dateTime={getValue()} className="whitespace-nowrap tabular-nums">
@@ -32,7 +36,9 @@ const columns = [
     ),
   }),
   column.accessor('route', {
-    header: 'Call',
+    get header() {
+      return t('request-log.calls.call');
+    },
     size: 300,
     cell: ({ row }) => (
       <span className="font-mono text-xs">
@@ -41,21 +47,29 @@ const columns = [
     ),
   }),
   column.accessor('statusCode', {
-    header: 'Status',
+    get header() {
+      return t('request-log.calls.status');
+    },
     size: 80,
     cell: ({ getValue }) => (
       <span className={cn('badge badge-soft badge-sm', statusTone(getValue()))}>{getValue()}</span>
     ),
   }),
   column.accessor('latencyMs', {
-    header: 'Latency',
+    get header() {
+      return t('request-log.calls.latency');
+    },
     size: 90,
     cell: ({ getValue }) => <span className="tabular-nums">{fmtLatency(getValue())}</span>,
   }),
   column.accessor((row) => row.credential.name, {
     id: 'key',
-    header: 'API key',
+    get header() {
+      return t('request-log.calls.apiKey');
+    },
+
     size: 200,
+
     cell: ({ row }) => (
       <span className="truncate">
         {row.original.credential.name}{' '}
@@ -65,7 +79,9 @@ const columns = [
   }),
   column.accessor((row) => row.errorCode ?? '', {
     id: 'error',
-    header: 'Error',
+    get header() {
+      return t('request-log.calls.error');
+    },
     size: 190,
     cell: ({ row }) =>
       row.original.errorCode ? (
@@ -104,14 +120,20 @@ function CallList({
   const calls = useRequestLogs(source, scope, page);
 
   if (calls.error)
-    return <LogError error={calls.error} what="the calls" onRetry={() => void calls.refetch()} />;
+    return (
+      <LogError
+        error={calls.error}
+        what={t('request-log.logError.theCalls')}
+        onRetry={() => void calls.refetch()}
+      />
+    );
   if (!calls.data) return <Loader variant="loading2" size="md" block className="min-h-40" />;
   if (!calls.data.items.length)
     return (
       <EmptyState
         icon={ListBullets}
-        title="No calls"
-        description="No API call matches these filters in this period. Calls are kept 30 days."
+        title={t('request-log.calls.noCalls')}
+        description={t('request-log.calls.noApiCallMatchesTheseFilters')}
       />
     );
   const first = (page - 1) * REQUEST_LOG_PAGE_SIZE;
@@ -122,12 +144,19 @@ function CallList({
       <Table
         data={calls.data.items}
         columns={columns}
-        emptyMessage="No calls."
+        emptyMessage={t('request-log.calls.noCalls2')}
         rowProps={(row) => rowOpen(() => onOpen(row.requestId))}
       />
-      <nav aria-label="Call pages" className="flex items-center justify-between gap-3">
+      <nav
+        aria-label={t('request-log.calls.callPages')}
+        className="flex items-center justify-between gap-3"
+      >
         <span className="text-sm opacity-60">
-          {first + 1}–{first + shown} of {fmtNumber(total)}
+          {t('request-log.calls.valueValue2OfTotal', {
+            value: first + 1,
+            value2: first + shown,
+            total: fmtNumber(total),
+          })}
         </span>
         <div className="flex gap-2">
           <Button
@@ -135,14 +164,14 @@ function CallList({
             disabled={page <= 1 || calls.isFetching}
             onClick={() => setPaged({ key, page: page - 1 })}
           >
-            Previous
+            {t('request-log.calls.previous')}
           </Button>
           <Button
             className="btn-sm"
             disabled={first + shown >= total || calls.isFetching}
             onClick={() => setPaged({ key, page: page + 1 })}
           >
-            Next
+            {t('request-log.calls.next')}
           </Button>
         </div>
       </nav>
@@ -163,27 +192,31 @@ function LiveTail({
   return (
     <div className="flex flex-col gap-3">
       {tail.error ? (
-        <LogError error={tail.error} what="new calls" onRetry={tail.retry} />
+        <LogError
+          error={tail.error}
+          what={t('request-log.logError.newCalls')}
+          onRetry={tail.retry}
+        />
       ) : (
         <p role="status" className="flex items-center gap-2 text-sm opacity-70">
           <span className="status status-success animate-pulse" aria-hidden />
-          Listening for new calls, newest on top
-          {tail.rows.length ? ` · ${tail.rows.length} so far` : ''}. Paused while this tab is
-          hidden.
+          {t('request-log.calls.listeningForNewCallsNewestOn')}
+          {tail.rows.length ? t('request-log.calls.soFar', { n: tail.rows.length }) : ''}
+          {t('request-log.calls.pausedWhileThisTabIsHidden')}
         </p>
       )}
       {tail.rows.length ? (
         <Table
           data={tail.rows}
           columns={columns}
-          emptyMessage="Waiting for calls…"
+          emptyMessage={t('request-log.calls.waitingForCalls')}
           rowProps={(row) => rowOpen(() => onOpen(row.requestId))}
         />
       ) : (
         <EmptyState
           icon={Broadcast}
-          title="Waiting for calls"
-          description="New calls show here as they arrive. The period doesn't apply to live calls."
+          title={t('request-log.calls.waitingForCalls2')}
+          description={t('request-log.calls.newCallsShowHereAsThey')}
         />
       )}
     </div>
@@ -202,20 +235,21 @@ export function Calls({
   scope: RequestLogScope;
   onOpen: (requestId: string) => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const [view, setView] = useState<View>('period');
   const options = useMemo(
     () => [
-      { value: 'period' as const, label: 'In this period' },
-      { value: 'live' as const, label: 'Live' },
+      { value: 'period' as const, label: t('request-log.calls.inThisPeriod') },
+      { value: 'live' as const, label: t('request-log.calls.live') },
     ],
-    [],
+    [t],
   );
   return (
-    <Card
-      title="Calls"
-      actions={<Segmented value={view} onValueChange={setView} options={options} />}
-    >
-      <p className="-mt-3 mb-3 text-xs opacity-60">Newest first. Open a call for its error.</p>
+    <Card actions={<Segmented value={view} onValueChange={setView} options={options} />}>
+      <p className="-mt-3 mb-3 text-xs opacity-60">
+        {t('request-log.calls.newestFirstOpenACallFor')}
+      </p>
       {view === 'live' ? (
         <LiveTail source={source} scope={scope} onOpen={onOpen} />
       ) : (

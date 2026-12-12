@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react';
-import { Info, Warning } from 'phosphor-react';
+import { Warning } from 'phosphor-react';
 import type { MembershipRule } from '@octap/internal-sdk';
 import { notify } from '@octap/shared/components';
-import { ErrorState, PageHeader } from '@/components/shared/Display';
+import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { SettingsForm } from '@/app/settings/components/SettingsForms';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -33,6 +33,7 @@ import {
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { LevelsEditor } from './components/LevelsEditor';
 import { ReviewDialog } from './components/ReviewDialog';
+import { t } from '@octap/shared/i18n';
 
 /** One choice of a radio group: a title, and a line on what it does. */
 function Choice({
@@ -83,33 +84,20 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** The organization's membership levels. The Owner changes them; a Developer sees them. */
-export default function MembershipPage() {
+/**
+ * The organization's membership levels, as a settings page's card. The Owner changes them; a
+ * Developer sees them.
+ */
+export function MembershipLevels() {
   const { organizationId, owner } = useOrganization();
   const settings = useMembershipSettings();
 
-  return (
-    <>
-      <PageHeader
-        title="Membership"
-        description="Levels for your members, such as Silver and Gold"
-      />
-      {!owner && (
-        <p role="note" className="mb-6 flex items-start gap-2 text-sm opacity-75">
-          <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          Only the organization's Owner can change the levels.
-        </p>
-      )}
-      <div className="max-w-3xl">
-        {settings.isPending ? (
-          <Loader label="Loading membership levels" block className="min-h-64" />
-        ) : settings.isError ? (
-          <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
-        ) : (
-          <MembershipForm key={organizationId} settings={settings.data} readOnly={!owner} />
-        )}
-      </div>
-    </>
+  return settings.isPending ? (
+    <Loader label={t('membership.membership.loadingMembershipLevels')} block className="min-h-64" />
+  ) : settings.isError ? (
+    <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
+  ) : (
+    <MembershipForm key={organizationId} settings={settings.data} readOnly={!owner} />
   );
 }
 
@@ -134,7 +122,7 @@ function MembershipForm({
     if (!sameSettings(settings, base)) {
       setNotice(
         editsReplaced(draft, base, settings)
-          ? 'These levels changed since you opened this page. Make your changes again.'
+          ? t('membership.membership.theseLevelsChangedSinceYouOpened')
           : '',
       );
       setDraft(toDraft(settings));
@@ -163,7 +151,7 @@ function MembershipForm({
         savedAt={savedAt}
         readOnly={readOnly}
         locked={levelsIncluded ? undefined : 'membership.levels'}
-        submitLabel="Review and save"
+        submitLabel={t('membership.membership.reviewAndSave')}
         error={visible.form}
         onCancel={() => {
           setDraft(toDraft(settings));
@@ -179,13 +167,13 @@ function MembershipForm({
         {!levelsIncluded && (
           <p role="note" className="alert alert-warning alert-soft text-sm">
             <Warning size={16} aria-hidden />
-            {PLAN_LACKS_LEVELS_NOTICE}
+            {PLAN_LACKS_LEVELS_NOTICE()}
           </p>
         )}
         {levelsIncluded && planLacksLevels(save.error) && (
           <p role="alert" className="alert alert-warning alert-soft text-sm">
             <Warning size={16} aria-hidden />
-            {PLAN_LACKS_LEVELS}
+            {PLAN_LACKS_LEVELS()}
           </p>
         )}
         {notice && (
@@ -195,7 +183,7 @@ function MembershipForm({
           </p>
         )}
 
-        <Group title="Who runs the levels">
+        <Group title={t('membership.membership.whoRunsTheLevels')}>
           {MODES.map((mode) => (
             <Choice
               key={mode.value}
@@ -211,15 +199,21 @@ function MembershipForm({
 
         {draft.mode === 'OFF' && settings.levels.length > 0 && (
           <p className="text-sm opacity-75">
-            Your {settings.levels.length} levels are kept:{' '}
-            {settings.levels.map((level) => level.name).join(', ')}.
+            {t('membership.membership.yourLengthLevelsAreKeptValue', {
+              length: settings.levels.length,
+              value: settings.levels.map((level) => level.name).join(', '),
+            })}
           </p>
         )}
 
         {octap && !readOnly && (
-          <Group title="Start from a template">
+          <Group title={t('membership.membership.startFromATemplate')}>
             {templates.isPending ? (
-              <Loader label="Loading templates" block className="min-h-16" />
+              <Loader
+                label={t('membership.membership.loadingTemplates')}
+                block
+                className="min-h-16"
+              />
             ) : templates.isError ? (
               <ErrorState error={templates.error} onRetry={() => void templates.refetch()} />
             ) : (
@@ -243,13 +237,13 @@ function MembershipForm({
               </div>
             )}
             <p className="text-xs opacity-60">
-              Fills in the form below. You can change everything before you save.
+              {t('membership.membership.fillsInTheFormBelowYou')}
             </p>
           </Group>
         )}
 
         {octap && (
-          <Group title="How members move up">
+          <Group title={t('membership.membership.howMembersMoveUp')}>
             {(Object.keys(RULES) as MembershipRule[]).map((rule) => (
               <Choice
                 key={rule}
@@ -265,7 +259,7 @@ function MembershipForm({
         )}
 
         {draft.mode !== 'OFF' && (
-          <Group title="Levels, lowest first">
+          <Group title={t('membership.membership.levelsLowestFirst')}>
             <LevelsEditor
               levels={draft.levels}
               settings={settings}
@@ -274,16 +268,12 @@ function MembershipForm({
               readOnly={readOnly}
               onChange={(levels) => set({ levels })}
             />
-            <p className="text-xs opacity-70">
-              Extra points: 1.5 gives a member at that level 1.5x the points on every purchase. With
-              a campaign the extras add up (2x and 1.5x give 2.5x), up to 10x. Extra points come out
-              of your issuance budget, so it runs out faster.
-            </p>
+            <p className="text-xs opacity-70">{t('membership.membership.extraPoints15GivesA')}</p>
           </Group>
         )}
 
         {counting && (
-          <Group title="How members move down">
+          <Group title={t('membership.membership.howMembersMoveDown')}>
             {DOWNGRADES.map((downgrade) => (
               <Choice
                 key={downgrade.value}
@@ -310,7 +300,11 @@ function MembershipForm({
               setSavedAt(Date.now());
               setReview(null);
               setNotice('');
-              notify.success(input.mode === 'OFF' ? 'Levels are off' : 'Levels saved');
+              notify.success(
+                input.mode === 'OFF'
+                  ? t('membership.membership.levelsAreOff')
+                  : t('membership.membership.levelsSaved'),
+              );
             },
             onError: () => setReview(null),
           })

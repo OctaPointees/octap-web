@@ -6,50 +6,169 @@ import {
   type WebhookEventType,
 } from '@octap/contracts';
 import type { WebhookDeliveryRecord } from '../hooks/useWebhooks';
+import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * What each event OctaP delivers means. Typed by Core's `WebhookEventType`, so a type a newer
  * `@octap/contracts` adds fails the build until it is described here.
  */
 const EVENT_MEANINGS: Record<WebhookEventType, string> = {
-  'credits.earned': 'A member earned points; on its way to the chain',
-  'credits.earn.confirmed': 'Earned points verified',
-  'credits.earn.failed': 'Points a member earned could not be issued',
-  'credits.redemption.confirmed': 'A member spent points',
-  'credits.redemption.failed': 'A spend of points will never go through; the points are back',
-  'credits.reversed': 'A transaction was reversed',
-  'voucher.granted': 'A member got a voucher: claimed, granted or reissued',
-  'voucher.redeemed': 'A member used a voucher',
-  'voucher.created': 'A voucher draft was created',
-  'voucher.submitted': 'A draft was sent to the Owner for approval',
-  'voucher.returned': 'A draft came back: rejected, or taken back',
-  'voucher.activated': 'A voucher went live, or was resumed',
-  'voucher.publish.failed': 'A voucher could not go live',
-  'voucher.paused': 'A voucher was paused',
-  'voucher.archived': 'An imported draft was archived',
-  'voucher.expired': "A voucher's claim window closed",
-  'voucher.member_expired': "A member's voucher passed its use-by date unused",
-  'voucher.member_expiring': "A member's unused voucher expires within 3 days",
-  'budget.low': 'The points budget is running low',
-  'budget.topped_up': 'A budget top-up was applied',
-  'budget.top_up.failed': 'An approved budget top-up could not be applied',
-  'program.provisioned': 'The loyalty program was set up',
-  'program.provision.failed': 'The program could not be set up',
-  'program.earn_rate.changed': 'A new earn rate was applied',
-  'program.earn_rate.failed': 'An approved earn rate could not be applied',
-  'program.rules.scheduled': 'A change to the points rules was announced, with its date',
-  'program.rules.changed': 'A new version of the points rules took effect',
-  'program.rules.failed': 'A change to the points rules could not be applied',
-  'license.usage_threshold': "This month's transactions reached 80% or 100% of the license",
-  'license.expiry_notice': 'The license is ending, in its grace period, or expired',
-  'license.activated': 'A license order was paid and started',
-  'license.renewed': 'A renewal was paid',
-  'license.upgraded': 'An upgrade was paid',
-  'license.payment_needs_attention': "A transfer couldn't pay an order",
-  'membership.level.changed': "A member's level changed",
-  'membership.settings.changed': 'The Owner saved the membership settings',
-  'member.created': 'A customer joined the program for the first time',
-  'webhook.test': 'A test sent from this page, with its message. Nothing happened.',
+  get 'credits.earned'() {
+    return t('webhooks.webhooks.aMemberEarnedPointsOnIts');
+  },
+
+  get 'credits.earn.confirmed'() {
+    return t('webhooks.webhooks.earnedPointsVerified');
+  },
+
+  get 'credits.earn.failed'() {
+    return t('webhooks.webhooks.pointsAMemberEarnedCouldNot');
+  },
+
+  get 'credits.redemption.confirmed'() {
+    return t('webhooks.webhooks.aMemberSpentPoints');
+  },
+
+  get 'credits.redemption.failed'() {
+    return t('webhooks.webhooks.aSpendOfPointsWillNever');
+  },
+
+  get 'credits.reversed'() {
+    return t('webhooks.webhooks.aTransactionWasReversed');
+  },
+
+  get 'voucher.granted'() {
+    return t('webhooks.webhooks.aMemberGotAVoucherClaimed');
+  },
+
+  get 'voucher.redeemed'() {
+    return t('webhooks.webhooks.aMemberUsedAVoucher');
+  },
+
+  get 'voucher.created'() {
+    return t('webhooks.webhooks.aVoucherDraftWasCreated');
+  },
+
+  get 'voucher.submitted'() {
+    return t('webhooks.webhooks.aDraftWasSentToThe');
+  },
+
+  get 'voucher.returned'() {
+    return t('webhooks.webhooks.aDraftCameBackRejectedOr');
+  },
+
+  get 'voucher.activated'() {
+    return t('webhooks.webhooks.aVoucherWentLiveOrWas');
+  },
+
+  get 'voucher.publish.failed'() {
+    return t('webhooks.webhooks.aVoucherCouldNotGoLive');
+  },
+
+  get 'voucher.paused'() {
+    return t('webhooks.webhooks.aVoucherWasPaused');
+  },
+
+  get 'voucher.archived'() {
+    return t('webhooks.webhooks.anImportedDraftWasArchived');
+  },
+
+  get 'voucher.expired'() {
+    return t('webhooks.webhooks.aVouchersClaimWindowClosed');
+  },
+
+  get 'voucher.member_expired'() {
+    return t('webhooks.webhooks.aMembersVoucherPassedItsUse');
+  },
+
+  get 'voucher.member_expiring'() {
+    return t('webhooks.webhooks.aMembersUnusedVoucherExpiresWithin');
+  },
+
+  get 'budget.low'() {
+    return t('webhooks.webhooks.thePointsBudgetIsRunningLow');
+  },
+
+  get 'budget.topped_up'() {
+    return t('webhooks.webhooks.aBudgetTopUpWasApplied');
+  },
+
+  get 'budget.top_up.failed'() {
+    return t('webhooks.webhooks.anApprovedBudgetTopUpCould');
+  },
+
+  get 'program.provisioned'() {
+    return t('webhooks.webhooks.theLoyaltyProgramWasSetUp');
+  },
+
+  get 'program.provision.failed'() {
+    return t('webhooks.webhooks.theProgramCouldNotBeSet');
+  },
+
+  get 'program.earn_rate.changed'() {
+    return t('webhooks.webhooks.aNewEarnRateWasApplied');
+  },
+
+  get 'program.earn_rate.failed'() {
+    return t('webhooks.webhooks.anApprovedEarnRateCouldNot');
+  },
+
+  get 'program.rules.scheduled'() {
+    return t('webhooks.webhooks.aChangeToThePointsRules');
+  },
+
+  get 'program.rules.changed'() {
+    return t('webhooks.webhooks.aNewVersionOfThePoints');
+  },
+
+  get 'program.rules.failed'() {
+    return t('webhooks.webhooks.aChangeToThePointsRules2');
+  },
+
+  get 'license.usage_threshold'() {
+    return t('webhooks.webhooks.thisMonthsTransactionsReached80Or');
+  },
+
+  get 'license.expiry_notice'() {
+    return t('webhooks.webhooks.theLicenseIsEndingInIts');
+  },
+
+  get 'license.activated'() {
+    return t('webhooks.webhooks.aLicenseOrderWasPaidAnd');
+  },
+
+  get 'license.renewed'() {
+    return t('webhooks.webhooks.aRenewalWasPaid');
+  },
+
+  get 'license.upgraded'() {
+    return t('webhooks.webhooks.anUpgradeWasPaid');
+  },
+
+  get 'license.payment_needs_attention'() {
+    return t('webhooks.webhooks.aTransferCouldntPayAnOrder');
+  },
+
+  get 'membership.level.changed'() {
+    return t('webhooks.webhooks.aMembersLevelChanged');
+  },
+
+  get 'membership.settings.changed'() {
+    return t('webhooks.webhooks.theOwnerSavedTheMembershipSettings');
+  },
+
+  get 'member.created'() {
+    return t('webhooks.webhooks.aCustomerJoinedTheProgramFor');
+  },
+
+  get 'activity.unrecognised'() {
+    return t('webhooks.webhooks.aCustomersPointsOrVoucherWereUsedOutside');
+  },
+
+  get 'webhook.test'() {
+    return t('webhooks.webhooks.aTestSentFromThisPage');
+  },
 };
 
 /** Every event OctaP delivers, in Core's order, with what it means. */
@@ -63,9 +182,9 @@ export const SUBSCRIBABLE_EVENT_TYPES = EVENT_TYPES.filter(({ type }) => type !=
 
 /** How an endpoint's events read in a list: every event, or how many it chose. */
 export function eventsLabel(eventTypes: readonly string[] | null) {
-  if (!eventTypes) return 'All events';
+  if (!eventTypes) return t('webhooks.webhooks.allEvents');
   const chosen = eventTypes.filter((type) => type !== 'webhook.test').length;
-  return chosen === 1 ? '1 event' : `${chosen} events`;
+  return countOf(chosen, 'event');
 }
 
 /**
@@ -98,7 +217,7 @@ export const choiceOf = (eventTypes: readonly string[] | null | undefined): Even
 /** An error for a choice Core would refuse: choosing only some events, but none. */
 export const choiceError = (choice: EventChoice) =>
   !choice.all && !SUBSCRIBABLE_EVENT_TYPES.some(({ type }) => choice.chosen.has(type))
-    ? 'Choose at least one event.'
+    ? t('webhooks.webhooks.chooseAtLeastOneEvent')
     : undefined;
 
 /**
@@ -111,18 +230,35 @@ export const MAX_ATTEMPTS = 9;
 export const DELIVERY_HEADERS = [
   {
     name: WEBHOOK_SIGNATURE_HEADER,
-    meaning: `t=<unix seconds>,v1=<hex>: HMAC-SHA256 of "<t>.<raw body>" with your signing secret. For ${WEBHOOK_SECRET_GRACE_HOURS} hours after a new secret, a second v1 is signed with the old one.`,
+    get meaning() {
+      return t('webhooks.webhooks.tUnixSecondsV1HexHmac', {
+        WEBHOOK_SECRET_GRACE_HOURS: WEBHOOK_SECRET_GRACE_HOURS,
+      });
+    },
   },
-  { name: 'x-octap-timestamp', meaning: 'The same t, the time it was sent.' },
+  {
+    name: 'x-octap-timestamp',
+    get meaning() {
+      return t('webhooks.webhooks.theSameTTheTimeIt');
+    },
+  },
   {
     name: 'x-octap-event-id',
-    meaning: 'The same on every retry and replay. Use it to skip repeats.',
+    get meaning() {
+      return t('webhooks.webhooks.theSameOnEveryRetryAnd');
+    },
   },
-  { name: 'x-octap-event-type', meaning: 'One of the events below.' },
+  {
+    name: 'x-octap-event-type',
+    get meaning() {
+      return t('webhooks.webhooks.oneOfTheEventsBelow');
+    },
+  },
   {
     name: WEBHOOK_LEGACY_SIGNATURE_HEADER,
-    meaning:
-      'The older signature: HMAC-SHA256 of the raw body alone, with no time. It will be removed in a coming release.',
+    get meaning() {
+      return t('webhooks.webhooks.theOlderSignatureHmacSha256Of');
+    },
   },
 ];
 
@@ -132,9 +268,30 @@ export const DELIVERY_STATE: Record<
   WebhookDeliveryRecord['status'],
   { label: string; tone: string; filter: Exclude<DeliveryFilter, 'all'> }
 > = {
-  DELIVERED: { label: 'Delivered', tone: 'badge-success', filter: 'delivered' },
-  PENDING: { label: 'Retrying', tone: 'badge-warning', filter: 'retrying' },
-  DEAD_LETTER: { label: 'Failed', tone: 'badge-error', filter: 'failed' },
+  DELIVERED: {
+    get label() {
+      return t('webhooks.webhooks.delivered');
+    },
+
+    tone: 'badge-success',
+    filter: 'delivered',
+  },
+  PENDING: {
+    get label() {
+      return t('webhooks.webhooks.retrying');
+    },
+
+    tone: 'badge-warning',
+    filter: 'retrying',
+  },
+  DEAD_LETTER: {
+    get label() {
+      return t('webhooks.webhooks.failed');
+    },
+
+    tone: 'badge-error',
+    filter: 'failed',
+  },
 };
 
 /** The host of an endpoint URL, for tight spaces. Falls back to the URL itself. */
@@ -149,17 +306,17 @@ export function hostOf(url: string) {
 /** Core accepts any http(s) URL. Plain http is allowed for testing but sends events unencrypted. */
 export function checkUrl(value: string): { error?: string; warning?: string } {
   const url = value.trim();
-  if (!url) return { error: 'Enter the URL OctaP should send events to.' };
+  if (!url) return { error: t('webhooks.webhooks.enterTheUrlOctapShouldSend') };
   let parsed: URL;
   try {
     parsed = new URL(url);
   } catch {
-    return { error: 'Enter a full URL, starting with https://' };
+    return { error: t('webhooks.webhooks.enterAFullUrlStartingWith') };
   }
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:')
-    return { error: 'The URL must start with https:// or http://' };
+    return { error: t('webhooks.webhooks.theUrlMustStartWithHttps') };
   if (parsed.protocol === 'http:')
-    return { warning: 'Plain http sends events unencrypted. Use https outside of testing.' };
+    return { warning: t('webhooks.webhooks.plainHttpSendsEventsUnencryptedUse') };
   return {};
 }
 
@@ -167,5 +324,5 @@ export function checkUrl(value: string): { error?: string; warning?: string } {
 export function lastResult(delivery: WebhookDeliveryRecord) {
   if (delivery.lastResponseStatus) return `HTTP ${delivery.lastResponseStatus}`;
   if (delivery.lastError) return delivery.lastError;
-  return delivery.status === 'DELIVERED' ? 'OK' : 'No response yet';
+  return delivery.status === 'DELIVERED' ? 'OK' : t('webhooks.webhooks.noResponseYet');
 }

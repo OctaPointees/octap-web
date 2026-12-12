@@ -4,6 +4,7 @@ import { cn } from '@octap/shared/utils';
 import { CATEGORY_LABELS, fmtLatency, fmtMoment, statusTone } from '../domain';
 import { useRequestLog } from '../hooks';
 import { ErrorState, Loading, RecordedNotice } from '../components/Bits';
+import { t } from '@octap/shared/i18n';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -28,46 +29,66 @@ export function RequestDetailPanel({
     <SidePanel
       open={!!requestId}
       onOpenChange={(open) => !open && onClose()}
-      title={data ? `${data.method} ${data.route}` : 'Request'}
+      title={data ? `${data.method} ${data.route}` : t('observability.requestDetailPanel.request')}
       description={requestId ?? ''}
     >
       {call.error ? (
-        <ErrorState error={call.error} what="this request" onRetry={() => void call.refetch()} />
+        <ErrorState
+          error={call.error}
+          what={t('observability.errorState.thisRequest')}
+          onRetry={() => void call.refetch()}
+        />
       ) : !data ? (
-        <Loading label="Loading the request" />
+        <Loading label={t('observability.requestDetailPanel.loadingTheRequest')} />
       ) : (
         <div className="flex flex-col gap-4">
           <RecordedNotice>
-            Opening a call is recorded in {data.organizationName}'s audit log.
+            {t('observability.requestDetailPanel.openingACallIsRecordedIn', {
+              organizationName: data.organizationName,
+            })}
           </RecordedNotice>
           <dl>
-            <Row label="Organization">{data.organizationName}</Row>
-            <Row label="When">{fmtMoment(data.createdAt)}</Row>
-            <Row label="Status">
+            <Row label={t('observability.requestDetailPanel.organization')}>
+              {data.organizationName}
+            </Row>
+            <Row label={t('observability.requestDetailPanel.when')}>
+              {fmtMoment(data.createdAt)}
+            </Row>
+            <Row label={t('observability.requestDetailPanel.status')}>
               <span className={cn('badge badge-soft badge-sm', statusTone(data.statusCode))}>
                 {data.statusCode}
               </span>
             </Row>
-            <Row label="Latency">{fmtLatency(data.latencyMs)}</Row>
-            <Row label="Path">
+            <Row label={t('observability.requestDetailPanel.latency')}>
+              {fmtLatency(data.latencyMs)}
+            </Row>
+            <Row label={t('observability.requestDetailPanel.path')}>
               <code className="text-xs">{data.path}</code>
             </Row>
-            <Row label="Category">{CATEGORY_LABELS[data.category]}</Row>
-            <Row label="API key">
+            <Row label={t('observability.requestDetailPanel.category')}>
+              {CATEGORY_LABELS[data.category]}
+            </Row>
+            <Row label={t('observability.requestDetailPanel.apiKey')}>
               {data.credential.name}{' '}
               <code className="text-xs opacity-70">{data.credential.keyPrefix}…</code>
             </Row>
-            <Row label="User agent">{data.userAgent ?? '—'}</Row>
+            <Row label={t('observability.requestDetailPanel.userAgent')}>
+              {data.userAgent ?? '—'}
+            </Row>
             {data.errorCode && (
-              <Row label="Error code">
+              <Row label={t('observability.requestDetailPanel.errorCode')}>
                 <code className="text-xs">{data.errorCode}</code>
               </Row>
             )}
-            {data.errorMessage && <Row label="Error">{data.errorMessage}</Row>}
+            {data.errorMessage && (
+              <Row label={t('observability.requestDetailPanel.error')}>{data.errorMessage}</Row>
+            )}
           </dl>
           {data.errorBody !== null && data.errorBody !== undefined && (
             <div>
-              <h3 className="mb-1 text-sm font-semibold">Error body</h3>
+              <h3 className="mb-1 text-sm font-semibold">
+                {t('observability.requestDetailPanel.errorBody')}
+              </h3>
               <pre className="max-h-80 overflow-auto rounded-box bg-base-200 p-3 text-xs">
                 {JSON.stringify(data.errorBody, null, 2)}
               </pre>

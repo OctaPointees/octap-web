@@ -5,6 +5,7 @@ import { DocsLink } from '@/components/shared/DocsLink';
 import { DOCS } from '@/components/layout/docs';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The members list before anyone has joined. Customers only become members by signing in from a
@@ -16,17 +17,19 @@ export function NoMembers() {
     <Card className="animate-reveal">
       <EmptyState
         icon={UsersThree}
-        title="No members yet"
-        description="Customers become members when they sign in from your site. Add your site to Sign-in origins, then add sign-in to it with the frontend quickstart."
+        title={t('members.noMembers.noMembersYet')}
+        description={t('members.noMembers.customersBecomeMembersWhenTheySign')}
         action={
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Link
               className="btn btn-primary btn-sm"
               to={`${organizationPath(slug, 'settings')}#sign-in-origins`}
             >
-              Sign-in origins
+              {t('members.noMembers.signInOrigins')}
             </Link>
-            <DocsLink href={DOCS.frontendQuickstart}>Frontend quickstart</DocsLink>
+            <DocsLink href={DOCS.frontendQuickstart}>
+              {t('members.noMembers.frontendQuickstart')}
+            </DocsLink>
           </div>
         }
       />

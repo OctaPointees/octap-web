@@ -3,6 +3,7 @@ import type { ConsoleCredential } from '@octap/services';
 import { Button, Modal } from '@octap/shared/components';
 import { TextInput } from '@/components/shared/Controls';
 import { useRenameApiKey } from '../hooks/useApiKeys';
+import { t } from '@octap/shared/i18n';
 
 /** Renames a key. Stays mounted so it can animate; the name is filled in when a key is opened. */
 export function RenameKeyDialog({
@@ -30,13 +31,13 @@ export function RenameKeyDialog({
       open={!!apiKey}
       onOpenChange={(next) => !next && onClose()}
       onExited={() => setOpenedId(null)}
-      title="Rename API key"
-      description="The new name only changes how the key appears here. The key itself keeps working."
+      title={t('api-keys.renameKeyDialog.renameApiKey')}
+      description={t('api-keys.renameKeyDialog.theNewNameOnlyChangesHow')}
       size="sm"
       footer={
         <>
           <Button className="btn-ghost" onClick={onClose}>
-            Cancel
+            {t('api-keys.renameKeyDialog.cancel')}
           </Button>
           <Button
             type="submit"
@@ -45,7 +46,7 @@ export function RenameKeyDialog({
             disabled={!canSave}
             loading={rename.isPending}
           >
-            Save name
+            {t('api-keys.renameKeyDialog.saveName')}
           </Button>
         </>
       }
@@ -67,7 +68,7 @@ export function RenameKeyDialog({
         }}
       >
         <label className="flex flex-col gap-1 text-sm">
-          Key name
+          {t('api-keys.renameKeyDialog.keyName')}
           <TextInput
             value={name}
             onChange={(event) => setName(event.target.value)}

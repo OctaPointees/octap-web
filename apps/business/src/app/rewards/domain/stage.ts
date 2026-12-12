@@ -1,4 +1,5 @@
 import type { Reward } from './draft';
+import { t } from '@octap/shared/i18n';
 
 /**
  * Where a reward is in its life, from Core's `status` and `publishStatus`. A live reward is also
@@ -25,43 +26,109 @@ export type Stage =
  */
 export const STAGES: Record<Stage, { label: string; tone: string; text: string; dot: string }> = {
   draft: {
-    label: 'Draft',
+    get label() {
+      return t('rewards.stage.draft');
+    },
+
     tone: 'badge-ghost',
     text: 'text-base-content/60',
     dot: 'bg-base-content/40',
   },
-  rejected: { label: 'Rejected', tone: 'badge-error', text: 'text-error', dot: 'bg-error' },
-  failed: { label: 'Publish failed', tone: 'badge-error', text: 'text-error', dot: 'bg-error' },
+  rejected: {
+    get label() {
+      return t('rewards.stage.rejected');
+    },
+
+    tone: 'badge-error',
+    text: 'text-error',
+    dot: 'bg-error',
+  },
+  failed: {
+    get label() {
+      return t('rewards.stage.publishFailed');
+    },
+
+    tone: 'badge-error',
+    text: 'text-error',
+    dot: 'bg-error',
+  },
   pending_approval: {
-    label: 'Awaiting approval',
+    get label() {
+      return t('rewards.stage.awaitingApproval');
+    },
+
     tone: 'badge-warning',
     text: 'text-warning',
     dot: 'bg-warning',
   },
-  publishing: { label: 'Publishing', tone: 'badge-info', text: 'text-info', dot: 'bg-info' },
-  scheduled: { label: 'Scheduled', tone: 'badge-info', text: 'text-info', dot: 'bg-info' },
-  live: { label: 'Live', tone: 'badge-success', text: 'text-success', dot: 'bg-success' },
-  paused: { label: 'Paused', tone: 'badge-warning', text: 'text-warning', dot: 'bg-warning' },
+  publishing: {
+    get label() {
+      return t('rewards.stage.publishing');
+    },
+
+    tone: 'badge-info',
+    text: 'text-info',
+    dot: 'bg-info',
+  },
+  scheduled: {
+    get label() {
+      return t('rewards.stage.scheduled');
+    },
+
+    tone: 'badge-info',
+    text: 'text-info',
+    dot: 'bg-info',
+  },
+  live: {
+    get label() {
+      return t('rewards.stage.live');
+    },
+
+    tone: 'badge-success',
+    text: 'text-success',
+    dot: 'bg-success',
+  },
+  paused: {
+    get label() {
+      return t('rewards.stage.paused');
+    },
+
+    tone: 'badge-warning',
+    text: 'text-warning',
+    dot: 'bg-warning',
+  },
   claims_closed: {
-    label: 'Claims closed',
+    get label() {
+      return t('rewards.stage.claimsClosed');
+    },
+
     tone: 'badge-neutral',
     text: 'text-base-content/60',
     dot: 'bg-base-content/40',
   },
   sold_out: {
-    label: 'Sold out',
+    get label() {
+      return t('rewards.stage.soldOut');
+    },
+
     tone: 'badge-neutral',
     text: 'text-base-content/60',
     dot: 'bg-base-content/40',
   },
   expired: {
-    label: 'Expired',
+    get label() {
+      return t('rewards.stage.expired');
+    },
+
     tone: 'badge-neutral',
     text: 'text-base-content/60',
     dot: 'bg-base-content/40',
   },
   archived: {
-    label: 'Archived',
+    get label() {
+      return t('rewards.stage.archived');
+    },
+
     tone: 'badge-neutral',
     text: 'text-base-content/60',
     dot: 'bg-base-content/40',

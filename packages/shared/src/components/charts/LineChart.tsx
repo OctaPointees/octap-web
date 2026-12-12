@@ -6,7 +6,14 @@ import type { LineChartProps } from './types';
 const LinePlot = lazy(() => import('./recharts/LinePlot'));
 
 /** How a value changed over time, such as a member's points balance. */
-export function LineChart({ data, label, formatValue = formatCount, ...state }: LineChartProps) {
+export function LineChart({
+  data,
+  label,
+  formatValue = formatCount,
+  onHover,
+  brand,
+  ...state
+}: LineChartProps) {
   return (
     <ChartFrame
       label={label}
@@ -16,7 +23,13 @@ export function LineChart({ data, label, formatValue = formatCount, ...state }: 
       }))}
       {...state}
     >
-      <LinePlot data={data} label={label} formatValue={formatValue} />
+      <LinePlot
+        data={data}
+        label={label}
+        formatValue={formatValue}
+        onHover={onHover}
+        brand={brand}
+      />
     </ChartFrame>
   );
 }

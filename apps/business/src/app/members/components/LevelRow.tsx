@@ -24,6 +24,7 @@ import {
   useMemberLevel,
   useMemberLevelHistory,
 } from '@/app/membership/hooks/useMembership';
+import { t } from '@octap/shared/i18n';
 
 /**
  * A customer's level in their panel: the level, the way to the next one, the Owner's change and the
@@ -42,7 +43,7 @@ export function MemberLevel({
   const [dialog, setDialog] = useState<'change' | 'history' | null>(null);
   const levelsIncluded = useLicenseFeature('membership.levels');
 
-  if (level.isPending) return <Loader label="Loading level" />;
+  if (level.isPending) return <Loader label={t('members.levelRow.loadingLevel')} />;
   if (level.isError)
     return (
       <span className="flex items-center gap-2">
@@ -50,7 +51,7 @@ export function MemberLevel({
           {level.error.message}
         </span>
         <Button className="btn-ghost btn-xs" onClick={() => void level.refetch()}>
-          Retry
+          {t('members.levelRow.retry')}
         </Button>
       </span>
     );
@@ -66,10 +67,12 @@ export function MemberLevel({
           {held ? (
             <span className="font-medium">{held.name}</span>
           ) : (
-            <span className="opacity-50">No level</span>
+            <span className="opacity-50">{t('members.levelRow.noLevel')}</span>
           )}
           {held?.source === 'MANUAL' && (
-            <span className="badge badge-soft badge-sm ml-2">Set by hand</span>
+            <span className="badge badge-soft badge-sm ml-2">
+              {t('members.levelRow.setByHand')}
+            </span>
           )}
           {held && held.multiplierBps > BASE_MULTIPLIER_BPS && (
             <span className="badge badge-soft badge-success badge-sm ml-2">
@@ -85,8 +88,8 @@ export function MemberLevel({
       </span>
       <Button
         className="btn-ghost btn-sm btn-square min-w-0 text-lg"
-        aria-label="Level history"
-        title="Level history"
+        aria-label={t('members.levelRow.levelHistory')}
+        title={t('members.levelRow.levelHistory')}
         onClick={() => setDialog('history')}
       >
         <ClockCounterClockwise aria-hidden />
@@ -95,15 +98,15 @@ export function MemberLevel({
         (levelsIncluded ? (
           <Button
             className="btn-ghost btn-sm btn-square min-w-0 text-lg"
-            aria-label="Change level"
-            title="Change level"
+            aria-label={t('members.levelRow.changeLevel')}
+            title={t('members.levelRow.changeLevel')}
             onClick={() => setDialog('change')}
           >
             <PencilSimple aria-hidden />
           </Button>
         ) : (
           <PlanLockedButton feature="membership.levels" className="btn-ghost btn-sm">
-            <span className="sr-only">Change level</span>
+            <span className="sr-only">{t('members.levelRow.changeLevel')}</span>
           </PlanLockedButton>
         ))}
       <HistoryDialog
@@ -168,11 +171,11 @@ function ChangeDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !next && close()}
-      title="Change level"
+      title={t('members.levelRow.changeLevel')}
       description={
         automatic
-          ? 'A level you set stays. The rules leave this member alone until you hand them back.'
-          : 'You choose who gets which level.'
+          ? t('members.levelRow.aLevelYouSetStaysThe')
+          : t('members.levelRow.youChooseWhoGetsWhichLevel')
       }
       footer={
         <>
@@ -183,11 +186,11 @@ function ChangeDialog({
               disabled={set.isPending}
               onClick={() => handBack.mutate(undefined, { onSuccess: close })}
             >
-              Let the rules decide
+              {t('members.levelRow.letTheRulesDecide')}
             </Button>
           )}
           <Button className="btn-ghost" disabled={busy} onClick={close}>
-            Cancel
+            {t('members.levelRow.cancel')}
           </Button>
           <Button
             className="btn-primary"
@@ -195,7 +198,7 @@ function ChangeDialog({
             disabled={handBack.isPending || !why}
             onClick={() => set.mutate({ levelId, reason: why }, { onSuccess: close })}
           >
-            Save
+            {t('members.levelRow.save')}
           </Button>
         </>
       }
@@ -203,17 +206,17 @@ function ChangeDialog({
       <div className="flex flex-col gap-4">
         {refusedByPlan && (
           <p role="alert" className="alert alert-warning alert-soft text-sm">
-            {PLAN_LACKS_LEVELS}
+            {PLAN_LACKS_LEVELS()}
           </p>
         )}
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Level
+          {t('members.levelRow.level')}
           <select
             className="select w-full"
             value={levelId ?? ''}
             onChange={(event) => setLevelId(event.target.value || null)}
           >
-            <option value="">No level</option>
+            <option value="">{t('members.levelRow.noLevel')}</option>
             {settings.levels.map((level) => (
               <option key={level.id} value={level.id}>
                 {level.name}
@@ -221,7 +224,10 @@ function ChangeDialog({
             ))}
           </select>
         </label>
-        <FormField label="Reason" hint="Required. Kept in the history. No personal details.">
+        <FormField
+          label={t('members.levelRow.reason')}
+          hint={t('members.levelRow.requiredKeptInTheHistoryNo')}
+        >
           <TextInput
             required
             value={reason}
@@ -250,24 +256,31 @@ function HistoryDialog({
     type === 'SYSTEM' || !id
       ? 'OctaP'
       : type === 'MEMBER'
-        ? 'The member'
+        ? t('members.levelRow.theMember')
         : (people.actor({ type: type === 'CREDENTIAL' ? 'API_CREDENTIAL' : type, id })?.name ?? '');
 
   return (
-    <Modal open={open} onOpenChange={(next) => !next && onClose()} title="Level history">
+    <Modal
+      open={open}
+      onOpenChange={(next) => !next && onClose()}
+      title={t('members.levelRow.levelHistory')}
+    >
       {history.isPending ? (
-        <Loader label="Loading level history" block className="min-h-24" />
+        <Loader label={t('members.levelRow.loadingLevelHistory')} block className="min-h-24" />
       ) : history.isError ? (
         <ErrorState error={history.error} onRetry={() => void history.refetch()} />
       ) : items.length === 0 ? (
-        <p className="text-sm opacity-60">This member's level has never changed.</p>
+        <p className="text-sm opacity-60">
+          {t('members.levelRow.thisMembersLevelHasNeverChanged')}
+        </p>
       ) : (
         <>
           <ul className="divide-y divide-base-300">
             {items.map((change) => (
               <li key={change.id} className="py-2 text-sm">
                 <p className="font-medium">
-                  {change.from?.name ?? 'No level'} → {change.to?.name ?? 'No level'}
+                  {change.from?.name ?? t('members.levelRow.noLevel')} →{' '}
+                  {change.to?.name ?? t('members.levelRow.noLevel')}
                 </p>
                 <p>{describeChange(change)}</p>
                 <p className="text-xs opacity-60">
@@ -282,7 +295,7 @@ function HistoryDialog({
               loading={history.isFetchingNextPage}
               onClick={() => void history.fetchNextPage()}
             >
-              Show more
+              {t('members.levelRow.showMore')}
             </Button>
           )}
         </>

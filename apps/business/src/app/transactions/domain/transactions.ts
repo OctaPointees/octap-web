@@ -1,22 +1,43 @@
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 /** Readable names for Core's transaction types. */
 export const TX_LABEL: Record<LoyaltyTxType, string> = {
-  EARN: 'Earned',
-  REDEEM: 'Redeemed',
-  ADJUSTMENT: 'Adjusted',
-  EXPIRY: 'Expired',
-  REVERSAL: 'Reversed',
-  TRANSFER: 'Transferred',
+  get EARN() {
+    return t('transactions.transactions.earned');
+  },
+  get REDEEM() {
+    return t('transactions.transactions.redeemed');
+  },
+  get ADJUSTMENT() {
+    return t('transactions.transactions.adjusted');
+  },
+  get EXPIRY() {
+    return t('transactions.transactions.expired');
+  },
+  get REVERSAL() {
+    return t('transactions.transactions.reversed');
+  },
+  get TRANSFER() {
+    return t('transactions.transactions.transferred');
+  },
 };
 
 export const TX_TYPES = Object.keys(TX_LABEL) as LoyaltyTxType[];
 
 export const TX_STATUS_LABEL: Record<LoyaltyTxStatus, string> = {
-  PENDING: 'Pending',
-  CONFIRMED: 'Confirmed',
-  FAILED: 'Failed',
-  REVERSED: 'Reversed',
+  get PENDING() {
+    return t('transactions.transactions.pending');
+  },
+  get CONFIRMED() {
+    return t('transactions.transactions.confirmed');
+  },
+  get FAILED() {
+    return t('transactions.transactions.failed');
+  },
+  get REVERSED() {
+    return t('transactions.transactions.reversed');
+  },
 };
 
 export const TX_STATUSES = Object.keys(TX_STATUS_LABEL) as LoyaltyTxStatus[];
@@ -25,10 +46,38 @@ const DAY_MS = 86_400_000;
 
 /** Ranges the Range filter offers, as days back from now. */
 export const RANGE_PRESETS = [
-  { value: 'all', label: 'All time', days: null },
-  { value: '7d', label: 'Last 7 days', days: 7 },
-  { value: '30d', label: 'Last 30 days', days: 30 },
-  { value: '90d', label: 'Last 3 months', days: 90 },
+  {
+    value: 'all',
+    get label() {
+      return t('transactions.transactions.allTime');
+    },
+
+    days: null,
+  },
+  {
+    value: '7d',
+    get label() {
+      return t('transactions.transactions.last7Days');
+    },
+
+    days: 7,
+  },
+  {
+    value: '30d',
+    get label() {
+      return t('transactions.transactions.last30Days');
+    },
+
+    days: 30,
+  },
+  {
+    value: '90d',
+    get label() {
+      return t('transactions.transactions.last3Months');
+    },
+
+    days: 90,
+  },
 ] as const;
 
 export type RangePreset = (typeof RANGE_PRESETS)[number]['value'];
@@ -75,12 +124,13 @@ export function rangeBounds(range: TransactionRange, now = Date.now()) {
   return days === null ? {} : { from: new Date(now - days * DAY_MS).toISOString() };
 }
 
-export const rangeDayLabel = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
+export const rangeDayLabel = () =>
+  dateFormat({
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
 
 /** What Core filters the list by. An empty value means any. */
 export interface TransactionFilters {
@@ -130,16 +180,17 @@ const readDay = (value: string | undefined) =>
 
 const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 
-const spanDay = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const spanDay = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 /** How a span reads in the Range select and to the assistant: "1 Nov 2026 – 30 Nov 2026". */
 export const rangeSpanLabel = (range: { from: number; to: number }) =>
-  `${spanDay.format(range.from)} – ${spanDay.format(range.to)}`;
+  `${spanDay().format(range.from)} – ${spanDay().format(range.to)}`;
 
 /**
  * The filters a link asks for. Values are Core's, in any case (`?status=failed`); one the page

@@ -11,21 +11,32 @@ import {
   type Moves,
 } from '../domain/levels';
 import { useMembershipPreview } from '../hooks/useMembership';
+import { t } from '@octap/shared/i18n';
 
 const CONFIRM: Record<MembershipDraft['mode'], { title: string; description: string }> = {
   OFF: {
-    title: 'Turn levels off?',
-    description:
-      'Members stop seeing levels and nothing moves. Turn them on again and everyone gets the same level back.',
+    get title() {
+      return t('membership.reviewDialog.turnLevelsOff');
+    },
+    get description() {
+      return t('membership.reviewDialog.membersStopSeeingLevelsAndNothing');
+    },
   },
   OCTAP: {
-    title: 'Review your levels',
-    description: 'Check how many members each level would have. Nothing changes until you save.',
+    get title() {
+      return t('membership.reviewDialog.reviewYourLevels');
+    },
+    get description() {
+      return t('membership.reviewDialog.checkHowManyMembersEachLevel');
+    },
   },
   OWN_CODE: {
-    title: 'Use your own code?',
-    description:
-      'OctaP stops moving members. Your server sends each level, and you can no longer change one here.',
+    get title() {
+      return t('membership.reviewDialog.useYourOwnCode');
+    },
+    get description() {
+      return t('membership.reviewDialog.octapStopsMovingMembersYourServer');
+    },
   },
 };
 
@@ -75,7 +86,7 @@ export function ReviewDialog({
       footer={
         <>
           <Button className="btn-ghost" disabled={saving} onClick={onClose}>
-            Cancel
+            {t('membership.reviewDialog.cancel')}
           </Button>
           <Button
             className="btn-primary"
@@ -84,10 +95,10 @@ export function ReviewDialog({
             onClick={() => input && onSave(input)}
           >
             {shown?.mode === 'OFF'
-              ? 'Turn off'
+              ? t('membership.reviewDialog.turnOff')
               : settings.mode === 'OFF'
-                ? 'Save and turn on'
-                : 'Save'}
+                ? t('membership.reviewDialog.saveAndTurnOn')
+                : t('membership.reviewDialog.save')}
           </Button>
         </>
       }
@@ -96,24 +107,29 @@ export function ReviewDialog({
         {held.map((level) => (
           <label key={level.id} className="flex flex-col gap-1 text-sm">
             <span className="font-medium">
-              {fmtNumber(level.customers)} {level.customers === 1 ? 'member has' : 'members have'}{' '}
-              {level.name}, which you removed. Which level do they get?
+              {t('membership.reviewDialog.heldLevelRemoved', {
+                count: level.customers,
+                n: fmtNumber(level.customers),
+                name: level.name,
+              })}
             </span>
             <select
-              aria-label={`New level for members with ${level.name}`}
+              aria-label={t('membership.reviewDialog.newLevelForMembersWithName', {
+                name: level.name,
+              })}
               className="select"
               value={moves[level.id] === undefined ? '' : (moves[level.id] ?? 'none')}
               onChange={(event) => setMoves({ ...moves, [level.id]: toMove(event.target.value) })}
             >
               <option value="" disabled>
-                Choose
+                {t('membership.reviewDialog.choose')}
               </option>
               {kept.map((other) => (
                 <option key={other.id} value={other.id}>
                   {other.name}
                 </option>
               ))}
-              <option value="none">No level</option>
+              <option value="none">{t('membership.reviewDialog.noLevel')}</option>
             </select>
           </label>
         ))}
@@ -123,17 +139,21 @@ export function ReviewDialog({
             <div role="alert" className="alert alert-error alert-soft text-sm">
               <span>{preview.error.message}</span>
               <Button className="btn-sm" onClick={() => void preview.refetch()}>
-                Retry
+                {t('membership.reviewDialog.retry')}
               </Button>
             </div>
           ) : !counts ? (
-            <Loader label="Counting members" block className="min-h-24" />
+            <Loader
+              label={t('membership.reviewDialog.countingMembers')}
+              block
+              className="min-h-24"
+            />
           ) : (
             <table className="table" aria-busy={preview.isFetching}>
               <thead>
                 <tr>
-                  <th>Level</th>
-                  <th className="text-right">Members after saving</th>
+                  <th>{t('membership.reviewDialog.level')}</th>
+                  <th className="text-right">{t('membership.reviewDialog.membersAfterSaving')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -144,7 +164,7 @@ export function ReviewDialog({
                   </tr>
                 ))}
                 <tr>
-                  <td className="opacity-60">No level</td>
+                  <td className="opacity-60">{t('membership.reviewDialog.noLevel')}</td>
                   <td className="text-right tabular-nums">{fmtNumber(counts.withoutLevel)}</td>
                 </tr>
               </tbody>
@@ -152,11 +172,13 @@ export function ReviewDialog({
           ))}
 
         {shown?.mode === 'OWN_CODE' && settings.rule !== null && (
-          <p className="text-sm opacity-75">Your rule and targets are cleared. Level names stay.</p>
+          <p className="text-sm opacity-75">
+            {t('membership.reviewDialog.yourRuleAndTargetsAreCleared')}
+          </p>
         )}
         {shown?.mode === 'OCTAP' && shown.rule !== 'MANUAL' && (
           <p className="text-sm opacity-75">
-            Moving everyone can take a few minutes. Levels you set by hand stay as they are.
+            {t('membership.reviewDialog.movingEveryoneCanTakeAFew')}
           </p>
         )}
       </div>

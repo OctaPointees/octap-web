@@ -15,7 +15,9 @@ import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
 import { StatusBadge } from '@/components/shared/Display';
 import { useOrganizationAction } from '@/app/organization/hooks/useOrganizationAction';
 import { formFields, organizationTypeLabel } from '@/app/organization/utils';
+import { useReportUnsaved } from '../hooks/useUnsavedChanges';
 import { SlugChangeDialog } from './SlugChangeDialog';
+import { t } from '@octap/shared/i18n';
 
 /** A settings card: fields in the body, Cancel and Save in a footer (none when read-only). */
 export function SettingsForm({
@@ -46,6 +48,8 @@ export function SettingsForm({
   note?: ReactNode;
   children: ReactNode;
 }) {
+  // Leaving the settings page with this form changed asks first.
+  useReportUnsaved(dirty && !readOnly);
   return (
     <form
       onSubmit={onSubmit}
@@ -67,7 +71,7 @@ export function SettingsForm({
             disabled={!dirty || busy}
             onClick={onCancel}
           >
-            Cancel
+            {t('settings.settingsForms.cancel')}
           </button>
           {locked ? (
             <PlanLockedButton feature={locked} className="btn-sm">
@@ -118,7 +122,7 @@ export function OrganizationGeneralForm({
       busy={busy}
       savedAt={savedAt}
       readOnly={readOnly}
-      submitLabel="Save"
+      submitLabel={t('settings.settingsForms.save')}
       onCancel={() => setName(organization.name)}
       onSubmit={(event) => {
         formFields(event);
@@ -132,7 +136,7 @@ export function OrganizationGeneralForm({
         }, '');
       }}
     >
-      <FormField label="Organization name">
+      <FormField label={t('settings.settingsForms.organizationName')}>
         <TextInput
           value={name}
           readOnly={readOnly}
@@ -144,7 +148,7 @@ export function OrganizationGeneralForm({
       </FormField>
       <div className="grid gap-5 sm:grid-cols-2">
         <SlugField organization={organization} canChange={!readOnly} />
-        <ReadOnlyField label="Status">
+        <ReadOnlyField label={t('settings.settingsForms.status')}>
           <StatusBadge status={organization.status.toLowerCase()} />
         </ReadOnlyField>
       </div>
@@ -162,13 +166,13 @@ function SlugField({
 }) {
   const [changing, setChanging] = useState(false);
   return (
-    <ReadOnlyField label="Slug">
+    <ReadOnlyField label={t('settings.settingsForms.slug')}>
       <code className="truncate font-mono">{organization.slug}</code>
       <CopyButton value={organization.slug} />
       {canChange && (
         <>
           <button type="button" className="btn btn-ghost btn-xs" onClick={() => setChanging(true)}>
-            Change slug
+            {t('settings.settingsForms.changeSlug')}
           </button>
           <SlugChangeDialog
             open={changing}
@@ -207,7 +211,7 @@ export function VoucherApprovalForm({
       savedAt={savedAt}
       readOnly={readOnly}
       locked={turningOn && !approvalIncluded ? 'voucher.approval' : undefined}
-      submitLabel="Save"
+      submitLabel={t('settings.settingsForms.save')}
       onCancel={() => setRequired(organization.voucherApprovalRequired)}
       onSubmit={(event) => {
         event.preventDefault();
@@ -223,11 +227,13 @@ export function VoucherApprovalForm({
     >
       <label className="flex cursor-pointer items-start justify-between gap-4">
         <span className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Developers need approval to activate vouchers</span>
+          <span className="text-sm font-medium">
+            {t('settings.settingsForms.developersNeedApprovalToActivateVouchers')}
+          </span>
           <span className="text-xs opacity-60">
             {required
-              ? 'A Developer submits a draft, and it goes live once the Owner approves it.'
-              : 'A Developer activates a draft straight away. The Owner never needs to approve it.'}
+              ? t('settings.settingsForms.aDeveloperSubmitsADraftAnd')
+              : t('settings.settingsForms.aDeveloperActivatesADraftStraight')}
           </span>
         </span>
         <input
@@ -289,7 +295,7 @@ export function OrganizationIdentityForm({
       dirty={dirty}
       busy={busy}
       readOnly={readOnly}
-      submitLabel="Request change"
+      submitLabel={t('settings.settingsForms.requestChange')}
       error={error}
       onCancel={() => {
         setValues(initial);
@@ -298,7 +304,7 @@ export function OrganizationIdentityForm({
       onSubmit={(event) => {
         formFields(event);
         const reason = values.reason.trim();
-        if (reason.length < 3) return setError('Add a reason so OctaP can review the change.');
+        if (reason.length < 3) return setError(t('settings.settingsForms.addAReasonSoOctapCan'));
         setError('');
         run(
           async (api) => {
@@ -309,7 +315,7 @@ export function OrganizationIdentityForm({
               }),
             );
           },
-          'Change sent for approval',
+          t('settings.settingsForms.changeSentForApproval'),
           () => setValues(initial),
         );
       }}
@@ -317,32 +323,36 @@ export function OrganizationIdentityForm({
       {!readOnly && (
         <p className="flex items-start gap-2 text-sm opacity-70">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          Changes here go to OctaP for review and apply once approved.
+          {t('settings.settingsForms.changesHereGoToOctapFor')}
         </p>
       )}
 
       {organization.organizationType || readOnly ? (
-        <ReadOnlyField label="Type">
+        <ReadOnlyField label={t('settings.settingsForms.type')}>
           {organizationTypeLabel(organization.organizationType)}
         </ReadOnlyField>
       ) : (
-        <FormField label="Type">
+        <FormField label={t('settings.settingsForms.type')}>
           <select
             className="select w-full"
             value={values.type}
             required
             onChange={(event) => set('type')(event.target.value)}
           >
-            <option value="">Select an organization type</option>
-            <option value="INDIVIDUAL_HOUSEHOLD">Individual / Household business</option>
-            <option value="COMPANY">Company (registered legal entity)</option>
+            <option value="">{t('settings.settingsForms.selectAnOrganizationType')}</option>
+            <option value="INDIVIDUAL_HOUSEHOLD">
+              {t('settings.settingsForms.individualHouseholdBusiness')}
+            </option>
+            <option value="COMPANY">
+              {t('settings.settingsForms.companyRegisteredLegalEntity')}
+            </option>
           </select>
         </FormField>
       )}
 
       {type === 'COMPANY' && (
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormField label="Company legal name">
+          <FormField label={t('settings.settingsForms.companyLegalName')}>
             <TextInput
               value={values.legalName}
               readOnly={readOnly}
@@ -352,7 +362,7 @@ export function OrganizationIdentityForm({
               maxLength={160}
             />
           </FormField>
-          <FormField label="Registration / tax number">
+          <FormField label={t('settings.settingsForms.registrationTaxNumber')}>
             <TextInput
               value={values.taxId}
               readOnly={readOnly}
@@ -367,7 +377,7 @@ export function OrganizationIdentityForm({
 
       {type === 'INDIVIDUAL_HOUSEHOLD' && (
         <div className="grid gap-5 sm:grid-cols-2">
-          <FormField label="Owner or representative">
+          <FormField label={t('settings.settingsForms.ownerOrRepresentative')}>
             <TextInput
               value={values.representativeName}
               readOnly={readOnly}
@@ -378,16 +388,20 @@ export function OrganizationIdentityForm({
             />
           </FormField>
           {readOnly ? (
-            <ReadOnlyField label="CCCD number">
-              <span className="opacity-65">Only the Owner can see this.</span>
+            <ReadOnlyField label={t('settings.settingsForms.cccdNumber')}>
+              <span className="opacity-65">
+                {t('settings.settingsForms.onlyTheOwnerCanSeeThis')}
+              </span>
             </ReadOnlyField>
           ) : (
             <FormField
-              label="CCCD number"
+              label={t('settings.settingsForms.cccdNumber')}
               hint={
                 organization.nationalIdLast4
-                  ? `Saved: ••••${organization.nationalIdLast4}, not verified. Leave blank to keep it.`
-                  : 'None saved. Saving one does not verify your identity.'
+                  ? t('settings.settingsForms.savedNationalidlast4NotVerifiedLeaveBlan', {
+                      nationalIdLast4: organization.nationalIdLast4,
+                    })
+                  : t('settings.settingsForms.noneSavedSavingOneDoesNot')
               }
             >
               <TextInput
@@ -405,7 +419,9 @@ export function OrganizationIdentityForm({
 
       {dirty && !readOnly && (
         <Field.Root className="flex flex-col gap-1">
-          <Field.Label className="text-sm font-medium">Reason for the change</Field.Label>
+          <Field.Label className="text-sm font-medium">
+            {t('settings.settingsForms.reasonForTheChange')}
+          </Field.Label>
           <Field.Control
             render={<textarea />}
             className="textarea w-full"
@@ -415,7 +431,7 @@ export function OrganizationIdentityForm({
             required
           />
           <Field.Description className="text-xs opacity-60">
-            OctaP reads this when reviewing the request.
+            {t('settings.settingsForms.octapReadsThisWhenReviewingThe')}
           </Field.Description>
         </Field.Root>
       )}

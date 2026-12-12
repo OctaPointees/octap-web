@@ -21,6 +21,8 @@ import { Button, Modal, useExitValue } from '@octap/shared/components';
 
 import { useOrganizationLicense } from '../../billing/hooks';
 import { GrantDialog } from '../../billing/licenses/LicenseDetailPage';
+import { t } from '@octap/shared/i18n';
+import { Trans } from '@octap/shared/language';
 
 type Organization = PlatformOrganizationsDetailResponse;
 
@@ -33,10 +35,18 @@ interface ActionForm {
 }
 
 const ACTION_LABELS: Record<PartnerAction, string> = {
-  EDIT: 'Rename Organization',
-  SUSPEND: 'Suspend Organization',
-  REINSTATE: 'Reinstate Organization',
-  ARCHIVE: 'Archive Organization',
+  get EDIT() {
+    return t('partners.partnerActionsPanel.renameOrganization2');
+  },
+  get SUSPEND() {
+    return t('partners.partnerActionsPanel.suspendOrganization2');
+  },
+  get REINSTATE() {
+    return t('partners.partnerActionsPanel.reinstateOrganization2');
+  },
+  get ARCHIVE() {
+    return t('partners.partnerActionsPanel.archiveOrganization2');
+  },
 };
 
 /**
@@ -56,7 +66,7 @@ function LoggedLink({
     <Link to={to} className="btn btn-ghost btn-block justify-start gap-2 font-normal">
       <LinkIcon size={18} aria-hidden />
       <span className="flex-1 text-left">{children}</span>
-      <span className="badge badge-ghost badge-xs">Logged</span>
+      <span className="badge badge-ghost badge-xs">{t('partners.partnerActionsPanel.logged')}</span>
       <ArrowSquareOut size={14} aria-hidden className="opacity-60" />
     </Link>
   );
@@ -135,25 +145,27 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
             className="btn-primary btn-block"
             onClick={() => setGranting(true)}
           >
-            Grant / renew license
+            {t('partners.partnerActionsPanel.grantRenewLicense')}
           </Button>
         )}
 
         {archived ? (
           <p className="flex items-start gap-2 p-2 text-xs opacity-70">
             <Info size={16} className="mt-px shrink-0" aria-hidden />
-            Archived: no further changes can be proposed.
+            {t('partners.partnerActionsPanel.archivedNoFurtherChangesCanBe')}
           </p>
         ) : (
           <fieldset className="flex flex-col gap-2">
-            <legend className="mt-2 mb-1.5 text-sm font-medium opacity-70">Propose change</legend>
+            <legend className="mt-2 mb-1.5 text-sm font-medium opacity-70">
+              {t('partners.partnerActionsPanel.proposeChange')}
+            </legend>
             <Button
               type="button"
               icon={PencilSimple}
               className="btn-block"
               onClick={() => openAction('EDIT')}
             >
-              Rename organization
+              {t('partners.partnerActionsPanel.renameOrganization')}
             </Button>
             {org.status === 'ACTIVE' && (
               <Button
@@ -162,7 +174,7 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
                 className="btn-block text-warning"
                 onClick={() => openAction('SUSPEND')}
               >
-                Suspend organization
+                {t('partners.partnerActionsPanel.suspendOrganization')}
               </Button>
             )}
             {/* A suspended organization comes back the same way it left: a reviewed request. */}
@@ -173,7 +185,7 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
                 className="btn-block text-success"
                 onClick={() => openAction('REINSTATE')}
               >
-                Reinstate organization
+                {t('partners.partnerActionsPanel.reinstateOrganization')}
               </Button>
             )}
             <Button
@@ -182,31 +194,33 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
               className="btn-block text-error"
               onClick={() => openAction('ARCHIVE')}
             >
-              Archive organization
+              {t('partners.partnerActionsPanel.archiveOrganization')}
             </Button>
             <p className="flex items-start gap-2 p-2 text-xs opacity-70">
               <Info size={16} className="mt-px shrink-0" aria-hidden />
               <span>
-                Each change is a request a System Admin reviews in{' '}
+                {t('partners.partnerActionsPanel.eachChangeIsARequestA')}{' '}
                 <Link className="link" to="/requests">
-                  Requests
+                  {t('partners.partnerActionsPanel.requests')}
                 </Link>
-                . The Owner proposes the loyalty program&apos;s terms.
+                {t('partners.partnerActionsPanel.theOwnerProposesTheLoyaltyPrograms')}
               </span>
             </p>
           </fieldset>
         )}
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mt-2 mb-1.5 text-sm font-medium opacity-70">Logged views</legend>
+          <legend className="mt-2 mb-1.5 text-sm font-medium opacity-70">
+            {t('partners.partnerActionsPanel.loggedViews')}
+          </legend>
           <LoggedLink to={`/observability/requests?organization=${id}`} icon={Activity}>
-            API traffic
+            {t('partners.partnerActionsPanel.apiTraffic')}
           </LoggedLink>
           <LoggedLink to={`/observability/audit-log?organization=${id}`} icon={ListChecks}>
-            Audit log
+            {t('partners.partnerActionsPanel.auditLog')}
           </LoggedLink>
           <p className="px-2 text-xs opacity-60">
-            Opening these is recorded in the organization&apos;s audit log.
+            {t('partners.partnerActionsPanel.openingTheseIsRecordedInThe')}
           </p>
         </fieldset>
       </section>
@@ -226,8 +240,11 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
         description={
           action && (
             <>
-              {'Confirm this action for '}
-              <strong>{org.name}</strong>.{' A reason is required for the governance request.'}
+              <Trans
+                i18nKey="partners.partnerActionsPanel.confirmForOrg"
+                values={{ name: org.name }}
+                components={{ strong: <strong /> }}
+              />
             </>
           )
         }
@@ -235,7 +252,7 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
           action && (
             <>
               <Button type="button" className="btn-ghost" disabled={isPending} onClick={resetForm}>
-                Cancel
+                {t('partners.partnerActionsPanel.cancel')}
               </Button>
               <Button
                 type="button"
@@ -258,7 +275,9 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
                 }
                 loading={isPending}
               >
-                Confirm {ACTION_LABELS[action].replace(' Organization', '').toLowerCase()}
+                {t('partners.partnerActionsPanel.confirmValue', {
+                  value: ACTION_LABELS[action].replace(' Organization', '').toLowerCase(),
+                })}
               </Button>
             </>
           )
@@ -269,25 +288,25 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
             {action === 'EDIT' && (
               <div className="mt-4 w-full">
                 <Field
-                  label="Organization name"
+                  label={t('partners.partnerActionsPanel.organizationName')}
                   control={[name, setName]}
                   disabled={isPending}
                   maxLength={200}
-                  placeholder="Enter the organization name"
+                  placeholder={t('partners.partnerActionsPanel.enterTheOrganizationName')}
                 />
               </div>
             )}
 
             {
               <label className="mt-4 flex w-full flex-col gap-2">
-                <span className="font-medium">Reason</span>
+                <span className="font-medium">{t('partners.partnerActionsPanel.reason')}</span>
                 <textarea
                   className="textarea textarea-bordered min-h-24 w-full"
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
                   disabled={isPending}
                   maxLength={1000}
-                  placeholder="Enter the reason for this request"
+                  placeholder={t('partners.partnerActionsPanel.enterTheReasonForThisRequest')}
                 />
               </label>
             }
@@ -296,7 +315,7 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
               <div className="alert alert-error mt-4" role="alert">
                 {actionMutation.error instanceof Error
                   ? actionMutation.error.message
-                  : 'The organization action failed. Please try again.'}
+                  : t('partners.partnerActionsPanel.theOrganizationActionFailedPleaseTry')}
               </div>
             )}
           </div>

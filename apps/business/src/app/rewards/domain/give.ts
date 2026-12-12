@@ -5,6 +5,7 @@
  * check them.
  */
 import { OctapError } from '@octap/internal-sdk';
+import { t } from '@octap/shared/i18n';
 
 /** Core's limit on the reason, counted after trimming (`VOUCHER_GIVE_MAX_REASON_LENGTH`). */
 export const GIVE_REASON_MAX = 500;
@@ -31,30 +32,34 @@ export function giveBlockedReason(voucher: GivenVoucher, now = Date.now()): stri
     case 'ACTIVE':
       break;
     case 'PAUSED':
-      return 'Paused. Resume it to give it.';
+      return t('rewards.give.pausedResumeItToGiveIt');
     case 'DEPLETED':
-      return 'Out of stock.';
+      return t('rewards.give.outOfStock');
     case 'EXPIRED':
-      return 'Claims closed.';
+      return t('rewards.give.claimsClosed');
     case 'ARCHIVED':
-      return 'Archived.';
+      return t('rewards.give.archived');
     default:
-      return 'Not live yet.';
+      return t('rewards.give.notLiveYet');
   }
-  if (voucher.publishStatus !== 'PUBLISHED') return 'Not verified yet. Try again in a moment.';
-  if (voucher.startsAt && Date.parse(voucher.startsAt) > now) return 'Not started yet.';
+  if (voucher.publishStatus !== 'PUBLISHED') return t('rewards.give.notVerifiedYetTryAgainIn');
+  if (voucher.startsAt && Date.parse(voucher.startsAt) > now)
+    return t('rewards.give.notStartedYet');
   if (voucher.expiresAt && Date.parse(voucher.expiresAt) - now < MIN_OPEN_MS)
-    return 'Claims close within 24 hours.';
+    return t('rewards.give.claimsCloseWithin24Hours');
   if (voucher.totalSupply != null && voucher.claimedCount >= voucher.totalSupply)
-    return 'Out of stock.';
+    return t('rewards.give.outOfStock');
   return null;
 }
 
 /** The reason field's error, or `undefined` when Core will take it. */
 export function giveReasonError(reason: string): string | undefined {
   const text = reason.trim();
-  if (!text) return 'Add a reason.';
-  if (text.length > GIVE_REASON_MAX) return `At most ${GIVE_REASON_MAX} characters.`;
+  if (!text) return t('rewards.give.addAReason');
+  if (text.length > GIVE_REASON_MAX)
+    return t('rewards.give.atMostGiveReasonMaxCharacters', {
+      GIVE_REASON_MAX: GIVE_REASON_MAX,
+    });
   return undefined;
 }
 
@@ -62,11 +67,16 @@ export function giveReasonError(reason: string): string | undefined {
 export function giveStockLine(voucher: GivenVoucher, fmt: (n: number) => string = String): string {
   const stock =
     voucher.totalSupply == null
-      ? 'No stock limit'
-      : `${fmt(Math.max(voucher.totalSupply - voucher.claimedCount, 0))} of ${fmt(voucher.totalSupply)} left`;
+      ? t('rewards.give.noStockLimit')
+      : t('rewards.give.valueOfTotalsupplyLeft', {
+          value: fmt(Math.max(voucher.totalSupply - voucher.claimedCount, 0)),
+          totalSupply: fmt(voucher.totalSupply),
+        });
   const limit = voucher.perMemberLimit
-    ? `Up to ${fmt(voucher.perMemberLimit)} per member`
-    : 'No per-member limit';
+    ? t('rewards.give.upToPermemberlimitPerMember', {
+        perMemberLimit: fmt(voucher.perMemberLimit),
+      })
+    : t('rewards.give.noPerMemberLimit');
   return `${stock} · ${limit}`;
 }
 
@@ -103,10 +113,14 @@ export function givePicks(byName: FoundMember[], byExternalId: FoundMember[]): G
         .join(' · ');
       return {
         id: member.id,
-        name: member.displayName ?? member.email ?? member.externalMemberId ?? 'Unnamed member',
+        name:
+          member.displayName ??
+          member.email ??
+          member.externalMemberId ??
+          t('rewards.give.unnamedMember'),
         detail: detail || undefined,
         disabled: blocked,
-        note: blocked ? 'Blocked' : undefined,
+        note: blocked ? t('rewards.give.blocked') : undefined,
       };
     });
 }
@@ -127,21 +141,31 @@ export function giveErrorMessage(
   error: unknown,
   { memberName, perMemberLimit }: { memberName: string; perMemberLimit?: number | null },
 ): string {
-  if (unknownOutcome(error)) return 'No response. Try again.';
+  if (unknownOutcome(error)) return t('rewards.give.noResponseTryAgain');
   const { status, message } = error as OctapError;
   if (status === 409)
     return perMemberLimit
-      ? `${memberName} already has ${perMemberLimit}, the limit per member.`
-      : `${memberName} already has the limit per member.`;
-  if (status === 403) return `${memberName} is blocked.`;
-  if (status === 404) return 'Not found. Reload the page.';
-  if (/depleted/i.test(message)) return 'Out of stock.';
-  if (/not active/i.test(message)) return 'Not live. It may have been paused.';
-  if (/not started/i.test(message)) return 'Not started yet.';
-  if (/too soon/i.test(message)) return 'Claims close within 24 hours.';
-  if (/not published/i.test(message)) return 'Not verified yet. Try again in a moment.';
+      ? t('rewards.give.membernameAlreadyHasPermemberlimitTheLim', {
+          memberName: memberName,
+          perMemberLimit: perMemberLimit,
+        })
+      : t('rewards.give.membernameAlreadyHasTheLimitPer', {
+          memberName: memberName,
+        });
+  if (status === 403)
+    return t('rewards.give.membernameIsBlocked', {
+      memberName: memberName,
+    });
+  if (status === 404) return t('rewards.give.notFoundReloadThePage');
+  if (/depleted/i.test(message)) return t('rewards.give.outOfStock');
+  if (/not active/i.test(message)) return t('rewards.give.notLiveItMayHaveBeen');
+  if (/not started/i.test(message)) return t('rewards.give.notStartedYet');
+  if (/too soon/i.test(message)) return t('rewards.give.claimsCloseWithin24Hours');
+  if (/not published/i.test(message)) return t('rewards.give.notVerifiedYetTryAgainIn');
   if (/Sui address/i.test(message))
-    return `${memberName} hasn't signed in yet, so they can't receive vouchers.`;
+    return t('rewards.give.membernameHasntSignedInYetSo', {
+      memberName: memberName,
+    });
   return message;
 }
 

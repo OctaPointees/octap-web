@@ -1,12 +1,14 @@
 import { differenceInCalendarDays, format, subDays } from 'date-fns';
 import type { ConsoleIssuanceBudgetReadResponse } from '@octap/internal-sdk';
 import type { ConsoleCredential } from '@octap/services';
-import { fmtNumber } from '@/utils/format';
 import { isActiveKey } from '@/app/api-keys/domain/keys';
 import { budgetAdvice } from './signals';
 import type { MemberRow } from '@/app/members/hooks/useMembers';
 import type { Reward } from '@/app/rewards/domain/draft';
+import { NO_FILTERS, writeFilters, type RewardFilters } from '@/app/rewards/domain/filters';
 import { STAGES, stageOf, type Stage } from '@/app/rewards/domain/stage';
+import { currentLanguage, dateFormat, t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 const DAY_MS = 86_400_000;
 /** How close a reward's closing date is before the dashboard mentions it. */
@@ -22,7 +24,16 @@ export interface AttentionItem {
   rewards?: boolean;
   /** With `rewards`, opens this one reward on the page. */
   rewardId?: string;
+  /** With `rewards`, the Vouchers page's filters to open it with (see `vouchersQuery`). */
+  queryString?: string;
 }
+
+/** The Vouchers page's URL query for these filters, the same one its filter bar writes. */
+const vouchersQuery = (filters: Partial<RewardFilters>) =>
+  writeFilters(new URLSearchParams(), { ...NO_FILTERS, ...filters }).toString();
+
+/** A closing date as the Vouchers page's date filters take it: the viewer's own day. */
+const filterDay = (iso: string) => format(new Date(iso), 'yyyy-MM-dd');
 
 /** Most urgent first. */
 const URGENCY: AttentionItem['tone'][] = ['error', 'warning', 'info'];
@@ -35,7 +46,7 @@ export function collectAttention(...groups: Array<AttentionItem | AttentionItem[
     .sort((a, b) => URGENCY.indexOf(a.tone) - URGENCY.indexOf(b.tone));
 }
 
-const rewardCount = (n: number) => `${fmtNumber(n)} voucher${n === 1 ? '' : 's'}`;
+const rewardCount = (n: number) => countOf(n, 'voucher');
 
 /** The catalog at a glance. */
 export function summarizeRewards(rewards: Reward[], now = Date.now()) {
@@ -49,23 +60,28 @@ export function summarizeRewards(rewards: Reward[], now = Date.now()) {
   // Scheduled and Live have none: the page's Live covers all three (see `live` below).
   const pipeline: { label: string; count: number; tone: string; status?: string }[] = [
     {
-      label: 'Drafts',
+      label: t('dashboard.insights.drafts'),
       count: stages.draft + stages.rejected + stages.failed,
       tone: 'bg-base-content/25',
       status: 'draft,rejected',
     },
     {
-      label: 'Awaiting approval',
+      label: t('dashboard.insights.awaitingApproval'),
       count: stages.pending_approval,
       tone: 'bg-warning',
       status: 'awaiting',
     },
-    { label: 'Publishing', count: stages.publishing, tone: 'bg-info/60' },
-    { label: 'Scheduled', count: stages.scheduled, tone: 'bg-info' },
-    { label: 'Live', count: stages.live, tone: 'bg-success' },
-    { label: 'Paused', count: stages.paused, tone: 'bg-warning/50', status: 'paused' },
+    { label: t('dashboard.insights.publishing'), count: stages.publishing, tone: 'bg-info/60' },
+    { label: t('dashboard.insights.scheduled'), count: stages.scheduled, tone: 'bg-info' },
+    { label: t('dashboard.insights.live'), count: stages.live, tone: 'bg-success' },
     {
-      label: 'Ended',
+      label: t('dashboard.insights.paused'),
+      count: stages.paused,
+      tone: 'bg-warning/50',
+      status: 'paused',
+    },
+    {
+      label: t('dashboard.insights.ended'),
       count: stages.claims_closed + stages.sold_out + stages.expired,
       tone: 'bg-neutral/50',
       status: 'ended',
@@ -108,10 +124,14 @@ export function rewardAttention(
     items.push({
       id: `rejected-${reward.id}`,
       tone: 'error',
-      title: `Your voucher “${reward.title}” was rejected`,
+      title: t('dashboard.insights.yourVoucherTitleWasRejected', {
+        title: reward.title,
+      }),
       detail: reward.approval?.reason
-        ? `Owner's reason: ${reward.approval.reason}`
-        : 'The Owner gave no reason. Change it and submit it again.',
+        ? t('dashboard.insights.ownersReasonReason', {
+            reason: reward.approval.reason,
+          })
+        : t('dashboard.insights.theOwnerGaveNoReasonChange'),
       rewards: true,
       rewardId: reward.id,
     });
@@ -119,35 +139,57 @@ export function rewardAttention(
     items.push({
       id: 'failed',
       tone: 'error',
-      title: `${rewardCount(stages.failed)} failed to publish`,
-      detail: 'Open Vouchers and try activating again.',
+      title: t('dashboard.insights.failedFailedToPublish', {
+        failed: rewardCount(stages.failed),
+      }),
+      detail: t('dashboard.insights.openVouchersAndTryActivatingAgain'),
       rewards: true,
+      // Failed publishes are listed under Draft: there's no filter for them alone.
+      queryString: vouchersQuery({ status: ['draft'] }),
     });
   if (stages.pending_approval)
     items.push({
       id: 'approval',
       tone: 'warning',
-      title: `${rewardCount(stages.pending_approval)} awaiting ${owner ? 'your' : "the Owner's"} approval`,
-      detail: "Members can't claim a voucher until it's approved.",
+      title: t(
+        owner
+          ? 'dashboard.insights.awaitingYourApproval'
+          : 'dashboard.insights.awaitingOwnerApproval',
+        { vouchers: rewardCount(stages.pending_approval) },
+      ),
+      detail: t('dashboard.insights.membersCantClaimAVoucherUntil'),
       rewards: true,
+      queryString: vouchersQuery({ status: ['awaiting'] }),
     });
   if (stages.sold_out)
     items.push({
       id: 'sold-out',
       tone: 'warning',
-      title: `${rewardCount(stages.sold_out)} sold out`,
+      title: t('dashboard.insights.soldOutSoldOut', {
+        sold_out: rewardCount(stages.sold_out),
+      }),
       detail: owner
-        ? 'Raise the number available to reopen claims.'
-        : 'The Owner can raise the number available to reopen claims.',
+        ? t('dashboard.insights.raiseTheNumberAvailableToReopen')
+        : t('dashboard.insights.theOwnerCanRaiseTheNumber'),
       rewards: true,
+      queryString: vouchersQuery({ status: ['sold_out'] }),
     });
   if (closingSoon.length)
     items.push({
       id: 'closing',
       tone: 'info',
-      title: `${rewardCount(closingSoon.length)} closing within ${CLOSING_SOON_DAYS} days`,
-      detail: "Claims end on the closing date and it can't be extended once published.",
+      title: t('dashboard.insights.lengthClosingWithinClosingSoonDays', {
+        length: rewardCount(closingSoon.length),
+        CLOSING_SOON_DAYS: CLOSING_SOON_DAYS,
+      }),
+      detail: t('dashboard.insights.claimsEndOnTheClosingDate'),
       rewards: true,
+      // Live ones closing between the first and the last of them: exactly these.
+      queryString: vouchersQuery({
+        status: ['live'],
+        closesFrom: filterDay(closingSoon[0]!.expiresAt!),
+        closesTo: filterDay(closingSoon.at(-1)!.expiresAt!),
+      }),
     });
   return items;
 }
@@ -164,7 +206,9 @@ export function budgetAttention(
   return {
     id: 'budget',
     tone: critical ? 'error' : 'warning',
-    title: `Points budget is over ${budget.warningThreshold}% used`,
+    title: t('dashboard.insights.pointsBudgetIsOverWarningthresholdUsed', {
+      warningThreshold: budget.warningThreshold,
+    }),
     detail: budgetAdvice(critical, budget.topUpHeadroom),
   };
 }
@@ -202,6 +246,12 @@ export interface MemberStats {
   weeks: { from: string; to: string; count: number }[];
 }
 
+/** A day in a week's label: "Dec 1" in English, "1/12" in Vietnamese. */
+const weekDay = (date: Date) =>
+  currentLanguage() === 'vi'
+    ? dateFormat({ day: 'numeric', month: 'numeric' }).format(date)
+    : format(date, 'MMM d');
+
 export function emptyMemberStats(now = new Date()): MemberStats {
   return {
     counted: 0,
@@ -215,7 +265,11 @@ export function emptyMemberStats(now = new Date()): MemberStats {
     newLast30Days: 0,
     weeks: Array.from({ length: JOIN_WEEKS }, (_, index) => {
       const to = subDays(now, (JOIN_WEEKS - 1 - index) * 7);
-      return { from: format(subDays(to, 6), 'MMM d'), to: format(to, 'MMM d'), count: 0 };
+      return {
+        from: weekDay(subDays(to, 6)),
+        to: weekDay(to),
+        count: 0,
+      };
     }),
   };
 }

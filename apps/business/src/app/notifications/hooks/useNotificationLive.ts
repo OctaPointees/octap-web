@@ -5,6 +5,7 @@ import { notify } from '@octap/shared/components';
 import { liveEffectOf, titleOf, toastKeyOf, type Notification } from '@octap/shared/notifications';
 import type { OrganizationStreamEvent } from '@/app/live/events';
 import { notificationKeys } from './useNotifications';
+import { t } from '@octap/shared/i18n';
 
 /** How many of the newest notifications are read to find the one an event made. */
 const LOOKUP_SIZE = 10;
@@ -63,7 +64,12 @@ export function useNotificationLive(organizationId: string) {
           return;
         }
         const show = notification.severity === 'INFO' ? notify.info : notify.warning;
-        show(title, notification.severity === 'ACTION' ? 'Needs your action' : undefined);
+        show(
+          title,
+          notification.severity === 'ACTION'
+            ? t('notifications.useNotificationLive.needsYourAction')
+            : undefined,
+        );
       } catch {
         // The bell and the Inbox still refresh; only the toast is lost.
       }

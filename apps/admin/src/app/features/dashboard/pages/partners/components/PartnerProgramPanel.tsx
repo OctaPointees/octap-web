@@ -1,4 +1,3 @@
-import { format } from 'date-fns';
 import { Scales, Warning } from 'phosphor-react';
 import type { PlatformOrganizationsDetailResponse } from '@octap/internal-sdk';
 import { useExitValue } from '@octap/shared/components';
@@ -15,11 +14,21 @@ import { usePartnerEvidence } from '../usePartnerEvidence';
 import { percentFromBps } from '../../requests/program';
 import { usePartnerBudget } from '../usePartnerBudget';
 import { OverviewCard } from './OverviewCard';
+import { dateFormat, numberFormat, t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
-const fmt = new Intl.NumberFormat('en-US');
+const fmt = () => numberFormat();
 const pts = (value: number | null | undefined) =>
-  typeof value === 'number' ? `${fmt.format(value)} pts` : '— pts';
-const when = (iso: string) => format(new Date(iso), 'd MMM yyyy, HH:mm');
+  t('common.pts', { n: typeof value === 'number' ? fmt().format(value) : '—' });
+const when = (iso: string) =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).format(new Date(iso));
 /** A long hex id with its middle left out: 0x7d3f9a…a9c1. */
 const shortId = (id: string) => (id.length > 14 ? `${id.slice(0, 8)}…${id.slice(-4)}` : id);
 
@@ -50,7 +59,7 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
 
   return (
     <OverviewCard
-      title="Loyalty program & budget"
+      title={t('partners.partnerProgramPanel.loyaltyProgramBudget')}
       aside={
         active && (
           <button
@@ -59,7 +68,7 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
             onClick={() => evidence.open({ kind: 'program' })}
           >
             <Scales size={16} aria-hidden />
-            Check the rules
+            {t('partners.partnerProgramPanel.checkTheRules')}
           </button>
         )
       }
@@ -77,7 +86,9 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
           )}
           {data?.warningThreshold && (
             <span className="badge badge-warning badge-outline badge-sm">
-              ≥{data.warningThreshold}% used
+              {t('partners.partnerProgramPanel.warningthresholdUsed', {
+                warningThreshold: data.warningThreshold,
+              })}
             </span>
           )}
         </>
@@ -87,13 +98,15 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
           <>
             {org.programControlId && (
               <>
-                Control ID <span className="font-mono">{shortId(org.programControlId)}</span> ·{' '}
+                {t('partners.partnerProgramPanel.controlId')}{' '}
+                <span className="font-mono">{shortId(org.programControlId)}</span>·{' '}
               </>
             )}
-            Policy v{program.policyVersion}
+            {t('partners.partnerProgramPanel.policyV')}
+            {program.policyVersion}
           </>
         ) : (
-          'No program yet. The Owner proposes its terms, and they show in Requests.'
+          t('partners.partnerProgramPanel.noProgramYetTheOwnerProposes')
         )
       }
     >
@@ -101,49 +114,63 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
         <div role="alert" className="alert alert-warning alert-soft text-sm">
           <Warning size={18} aria-hidden />
           <span>
-            <strong>Being checked.</strong> Setting up the program may have partly reached the
-            chain. Check the chain for this organization before doing anything; it is never retried
-            on its own.
+            <strong>{t('partners.partnerProgramPanel.beingChecked')}</strong>{' '}
+            {t('partners.partnerProgramPanel.settingUpTheProgramMayHave')}
           </span>
         </div>
       )}
 
       {program && (
-        <dl className="grid grid-cols-3 gap-4">
+        <dl className="grid grid-cols-3 gap-3">
           <Term
-            label="Earn rate"
+            label={t('partners.partnerProgramPanel.earnRate')}
             value={percentFromBps(program.earnBps)}
-            hint={`${fmt.format(program.earnBps)} bps`}
+            hint={`${fmt().format(program.earnBps)} bps`}
           />
           <Term
-            label="Points expire"
+            label={t('partners.partnerProgramPanel.pointsExpire')}
             // `null`: Core keeps the points with no expiry.
-            value={program.expiryDays === null ? 'Never' : `${fmt.format(program.expiryDays)} days`}
-            hint="Fixed once set up"
+            value={
+              program.expiryDays === null
+                ? t('partners.partnerProgramPanel.never')
+                : countOf(program.expiryDays, 'day')
+            }
+            hint={t('partners.partnerProgramPanel.fixedOnceSetUp')}
           />
-          <Term label="Budget cap" value={pts(program.budgetCap ?? data?.budgetCap)} />
+          <Term
+            label={t('partners.partnerProgramPanel.budgetCap')}
+            value={pts(program.budgetCap ?? data?.budgetCap)}
+          />
         </dl>
       )}
 
       {program && !active && (
         <p className="text-sm text-base-content/60">
-          Being set up. The budget shows once it is live.
+          {t('partners.partnerProgramPanel.beingSetUpTheBudgetShows')}
         </p>
       )}
 
       {active && !data && (
         <p className="text-sm text-base-content/60">
-          {budget.isPending ? 'Loading the budget…' : 'The budget is unavailable right now.'}
+          {budget.isPending
+            ? t('partners.partnerProgramPanel.loadingTheBudget')
+            : t('partners.partnerProgramPanel.theBudgetIsUnavailableRightNow')}
         </p>
       )}
 
       {data && (
         <div className="flex flex-col gap-2 border-t border-base-300 pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="text-sm text-base-content/60">Remaining to issue</span>
+            <span className="text-sm text-base-content/60">
+              {t('partners.partnerProgramPanel.remainingToIssue')}
+            </span>
             <span className="tabular-nums">
-              <span className="text-lg font-bold">{pts(data.remaining)}</span>
-              <span className="text-sm text-base-content/60"> of {pts(data.capacity)}</span>
+              <span className="text-base font-bold">{pts(data.remaining)}</span>
+              <span className="text-sm text-base-content/60">
+                {t('partners.partnerProgramPanel.ofCapacity', {
+                  capacity: pts(data.capacity),
+                })}
+              </span>
             </span>
           </div>
           <progress
@@ -154,20 +181,24 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
             })}
             value={left ?? 0}
             max={100}
-            aria-label="Budget left to issue"
+            aria-label={t('partners.partnerProgramPanel.budgetLeftToIssue')}
           />
           <div className="flex flex-wrap justify-between gap-2 text-xs text-base-content/60">
-            <span>Started with {pts(data.initialBudget)}</span>
+            <span>
+              {t('partners.partnerProgramPanel.startedWithInitialbudget', {
+                initialBudget: pts(data.initialBudget),
+              })}
+            </span>
             <button
               type="button"
               className="link link-hover inline-flex items-center gap-1"
               onClick={() => evidence.open({ kind: 'budget' })}
             >
               <Scales size={14} aria-hidden />
-              Check the budget
+              {t('partners.partnerProgramPanel.checkTheBudget')}
             </button>
             <span>
-              Top-up headroom{' '}
+              {t('partners.partnerProgramPanel.topUpHeadroom')}{' '}
               <span className="font-semibold text-base-content">{pts(data.topUpHeadroom)}</span>
             </span>
           </div>
@@ -176,7 +207,9 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
 
       {data && (
         <div className="border-t border-base-300 pt-4">
-          <h3 className="mb-2 text-sm font-semibold">Recent top-ups</h3>
+          <h3 className="mb-2 text-sm font-semibold">
+            {t('partners.partnerProgramPanel.recentTopUps')}
+          </h3>
           {data.recentTopUps.length ? (
             <ul className="flex flex-col gap-1.5 text-sm">
               {data.recentTopUps.map((topUp) => (
@@ -191,14 +224,19 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-base-content/60">No top-ups yet.</p>
+            <p className="text-sm text-base-content/60">
+              {t('partners.partnerProgramPanel.noTopUpsYet')}
+            </p>
           )}
         </div>
       )}
 
       {setup && setup.status !== 'SUBMITTED' && (
         <p className="border-t border-base-300 pt-3 text-xs text-base-content/60">
-          Set-up {setup.status.toLowerCase()} · {when(setup.updatedAt)} ·{' '}
+          {t('partners.partnerProgramPanel.setUpValueUpdatedat', {
+            value: setup.status.toLowerCase(),
+            updatedAt: when(setup.updatedAt),
+          })}
           <span className="font-mono">{setup.operationId}</span>
           {setup.errorMessage && <span className="block text-error">{setup.errorMessage}</span>}
         </p>

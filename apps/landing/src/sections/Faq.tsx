@@ -1,87 +1,86 @@
+// Its text comes from the plain t(); the React Compiler would cache it and keep the old language
+// after a switch, so this file opts out (the page is static, nothing to gain from memoizing).
+'use no memo';
+
+import { t } from '@octap/shared/i18n';
 export default function Faq() {
   return (
     <section id="faq" className="scroll-mt-20 py-20">
       <div className="max-w-205 mx-auto px-8">
         <h2 className="font-head text-4xl font-extrabold tracking-tight mb-10">
-          Frequently asked questions
+          {t('sections.faq.frequentlyAskedQuestions')}
         </h2>
         <div className="space-y-3">
           <details className="group card-tint rounded-field px-6 py-4" open>
             <summary className="flex items-center justify-between cursor-pointer font-bold text-sm list-none">
-              What exactly is OctaP?
+              {t('sections.faq.whatExactlyIsOctap')}
               <i className="ri-arrow-down-s-line chev transition-transform"></i>
             </summary>
             <p className="mt-3 text-sm text-muted leading-relaxed">
-              A Credit-as-a-Service platform that lets businesses run their own loyalty points and
-              vouchers on the Sui blockchain, without building blockchain infrastructure themselves.
+              {t('sections.faq.aCreditAsAServicePlatform')}
             </p>
           </details>
           <details className="group card-tint rounded-field px-6 py-4">
             <summary className="flex items-center justify-between cursor-pointer font-bold text-sm list-none">
-              Do shoppers need a crypto wallet?
+              {t('sections.faq.doShoppersNeedACryptoWallet')}
               <i className="ri-arrow-down-s-line chev transition-transform"></i>
             </summary>
             <p className="mt-3 text-sm text-muted leading-relaxed">
-              No. Customers sign in with Google, email, or phone. Enoki zkLogin and sponsored
-              transactions keep wallets and gas out of sight.
+              {t('sections.faq.noCustomersSignInWithGoogle')}
             </p>
           </details>
           <details className="group card-tint rounded-field px-6 py-4">
             <summary className="flex items-center justify-between cursor-pointer font-bold text-sm list-none">
-              Can points be cashed out to money?
+              {t('sections.faq.canPointsBeCashedOutTo')}
               <i className="ri-arrow-down-s-line chev transition-transform"></i>
             </summary>
             <p className="mt-3 text-sm text-muted leading-relaxed">
-              No. Points are promotional credit, never converted to fiat currency.
+              {t('sections.faq.noPointsArePromotionalCreditNever')}
             </p>
           </details>
           <details className="group card-tint rounded-field px-6 py-4">
             <summary className="flex items-center justify-between cursor-pointer font-bold text-sm list-none">
-              Can points move between different shops?
+              {t('sections.faq.canPointsMoveBetweenDifferentShops')}
               <i className="ri-arrow-down-s-line chev transition-transform"></i>
             </summary>
             <p className="mt-3 text-sm text-muted leading-relaxed">
-              Only within the same merchant's shops. Points never cross between unrelated merchants
-              and can't be transferred person-to-person.
+              {t('sections.faq.onlyWithinTheSameMerchantsShops')}
             </p>
           </details>
           <details className="group card-tint rounded-field px-6 py-4">
             <summary className="flex items-center justify-between cursor-pointer font-bold text-sm list-none">
-              How is fraud prevented?
+              {t('sections.faq.howIsFraudPrevented')}
               <i className="ri-arrow-down-s-line chev transition-transform"></i>
             </summary>
             <p className="mt-3 text-sm text-muted leading-relaxed">
-              Every point issued or redeemed is written to the merchant's ledger record on Sui, so
-              it can be checked rather than taken on trust.
+              {t('sections.faq.everyPointIssuedOrRedeemedIs')}
             </p>
           </details>
           <details className="group card-tint rounded-field px-6 py-4">
             <summary className="flex items-center justify-between cursor-pointer font-bold text-sm list-none">
-              How do developers integrate?
+              {t('sections.faq.howDoDevelopersIntegrate')}
               <i className="ri-arrow-down-s-line chev transition-transform"></i>
             </summary>
             <p className="mt-3 text-sm text-muted leading-relaxed">
-              Through the TypeScript SDK, scoped API keys, webhooks, and real-time logs, with a
-              sandbox for testing before going live.
+              {t('sections.faq.throughTheTypescriptSdkScopedApi')}
             </p>
           </details>
           <details className="group card-tint rounded-field px-6 py-4">
             <summary className="flex items-center justify-between cursor-pointer font-bold text-sm list-none">
-              What is MCP?<i className="ri-arrow-down-s-line chev transition-transform"></i>
+              {t('sections.faq.whatIsMcp')}
+              <i className="ri-arrow-down-s-line chev transition-transform"></i>
             </summary>
             <p className="mt-3 text-sm text-muted leading-relaxed">
-              The Model Context Protocol lets AI agents query balances and campaign data within
-              strict RBAC permissions; any mutation they propose needs explicit human approval.
+              {t('sections.faq.theModelContextProtocolLetsAi')}
             </p>
           </details>
           <details className="group card-tint rounded-field px-6 py-4">
             <summary className="flex items-center justify-between cursor-pointer font-bold text-sm list-none">
-              Is this a production system?
+              {t('sections.faq.isThisAProductionSystem')}
               <i className="ri-arrow-down-s-line chev transition-transform"></i>
             </summary>
             <p className="mt-3 text-sm text-muted leading-relaxed">
-              This is a capstone project. The flows and APIs are designed the way a production CaaS
-              platform would work, but the data on this page is illustrative.
+              {t('sections.faq.thisIsACapstoneProjectThe')}
             </p>
           </details>
         </div>

@@ -1,5 +1,6 @@
 import type { OpenPage } from '../domain/openPage';
 import type { AssistantTurn } from './conversation';
+import { t } from '@octap/shared/i18n';
 
 /**
  * How the request proves who is signed in (OCT-432), as `consoleCredentials` in
@@ -10,7 +11,12 @@ const consoleCredentials = (
   token: string | null,
 ): { credentials: RequestCredentials; headers: Record<string, string> } =>
   token
-    ? { credentials: 'same-origin', headers: { Authorization: `Bearer ${token}` } }
+    ? {
+        credentials: 'same-origin',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
     : { credentials: 'include', headers: { 'X-OctaP-Console': '1' } };
 
 /**
@@ -68,14 +74,13 @@ function browserTimeZone(): string | undefined {
  */
 export function assistantErrorMessage(cause: unknown): string {
   if (cause instanceof AssistantRequestError) {
-    if (cause.status === 503) return 'The assistant is not available right now. Try again later.';
+    if (cause.status === 503) return t('assistant.stream.theAssistantIsNotAvailableRight');
     if (cause.status === 402)
-      return `Not in your plan: ${cause.message} See Plan & Billing to change your license.`;
-    if (cause.status === 403)
-      return "You don't have access to the assistant in this organization. If your access changed, sign in again.";
+      return t('assistant.stream.notInYourPlan', { message: cause.message });
+    if (cause.status === 403) return t('assistant.stream.youDontHaveAccessToThe');
     if (cause.status === 429 || cause.status === 400) return cause.message;
   }
-  return 'The assistant could not answer. Check your connection and try again.';
+  return t('assistant.stream.theAssistantCouldNotAnswerCheck');
 }
 
 /** Core refused the request before the stream began: settings, limits, membership or rate. */
@@ -134,7 +139,7 @@ export async function streamAssistant({
   );
 
   if (!response.ok || !response.body) {
-    let reason = 'The assistant could not answer right now.';
+    let reason = t('assistant.stream.theAssistantCouldNotAnswerRight');
     try {
       const body = (await response.json()) as { message?: unknown };
       if (typeof body.message === 'string') reason = body.message;

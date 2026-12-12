@@ -46,6 +46,7 @@ The SDK has no sign-in or session of its own. The app's auth (`AuthProvider` in 
 
 - calls `getAccessToken()` before every request and sends the result as a bearer token (nothing when it returns `null`);
 - sends Core's console session cookie (`credentials: 'include'`) with the `X-OctaP-Console` header when `getAccessToken()` returns `null`, and only the bearer token otherwise (OCT-432);
+- sends Core's public `/health` with none of these (`credentials: 'omit'`), so the status check works from any origin, even one Core doesn't list in `CONSOLE_ORIGINS`;
 - calls `onUnauthorized()` when Core answers 401, so the app can sign out. The app ignores it when nobody is signed in.
 
 The sign-in routes themselves (`client.console.login()`, `client.console.me()`) are plain endpoint methods like any other.

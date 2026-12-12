@@ -2,6 +2,7 @@ import type { ConsoleIdentity } from '../lib/core';
 import { cn } from '../../utils';
 import { useAuth } from '../hooks/useAuth';
 import { useGoogleSignInButton } from '../hooks/useGoogleSignInButton';
+import { t } from '../../i18n';
 
 /**
  * The Google sign-in form: the button, its progress and its errors, with no page around it.
@@ -26,21 +27,24 @@ export function GoogleSignInForm({
       )}
       {configured ? (
         <>
+          {/* Google's button is a frame with a light colour scheme. On a dark page the browser
+              paints a frame of another scheme on an opaque white backdrop; giving its container
+              the same scheme keeps the frame transparent around the button. */}
           <div
             ref={ref}
-            aria-label="Sign in with Google"
-            className={cn('w-full', busy && 'pointer-events-none opacity-50')}
+            aria-label={t('authentication.googleSignInForm.signInWithGoogle')}
+            className={cn('w-full scheme-light', busy && 'pointer-events-none opacity-50')}
           />
         </>
       ) : (
         <p role="alert" className="alert alert-warning">
-          Google sign-in is not configured. Set VITE_GOOGLE_CLIENT_ID for this portal.
+          {t('authentication.googleSignInForm.googleSignInIsNotConfigured')}
         </p>
       )}
       {busy && (
         <p role="status" className="text-sm flex items-center gap-4">
           <span className="loading loading-spinner loading-sm"></span>
-          Signing you in…
+          {t('authentication.googleSignInForm.signingYouIn')}
         </p>
       )}
       {error && (
@@ -54,7 +58,7 @@ export function GoogleSignInForm({
             disabled={busy}
             onClick={retry}
           >
-            Retry Google sign-in
+            {t('authentication.googleSignInForm.retryGoogleSignIn')}
           </button>
         </>
       )}

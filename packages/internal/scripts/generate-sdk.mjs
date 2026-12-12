@@ -158,6 +158,13 @@ function requiresApiKey(operation) {
   );
 }
 
+/**
+ * Public routes that never ask who is calling: the client sends them with no token, cookie or
+ * console header, so they work from any origin. Core's `security: []` can't tell these apart: it
+ * also marks the console sign-in and sign-out, which need the session cookie.
+ */
+const anonymousOperations = new Set(['HealthController_check']);
+
 const resourceActions = new Set(['list', 'detail', 'create', 'read', 'update', 'provision']);
 
 function getMethodName(operationId, forceResource = false) {
@@ -301,6 +308,7 @@ for (const [rawPath, pathItem] of Object.entries(spec.paths ?? {})) {
     if (queryLines.length > 0) lines.push('        params: {', ...queryLines, '        },');
     if (headerLines.length > 0) lines.push('        headers: {', ...headerLines, '        },');
     if (bodyType !== null) lines.push(`      data: ${bodyArgument},`);
+    if (anonymousOperations.has(operation.operationId)) lines.push('      anonymous: true,');
     lines.push('    });', '  }');
     methods.push({ name: methodName, source: lines.join('\n') });
   }

@@ -8,6 +8,11 @@ import { EvidenceProvider, ledgerNetworkOf } from '@octap/shared/evidence';
 
 import './index.css';
 import App from './app';
+import { initI18n } from '@octap/shared/i18n';
+import { LanguageBoundary } from '@octap/shared/language';
+import { en, vi } from './locales';
+
+initI18n({ en, vi });
 
 const queryClient = new QueryClient();
 
@@ -22,7 +27,9 @@ createRoot(document.getElementById('root')!).render(
           onSessionEnd={() => queryClient.clear()}
         >
           <EvidenceProvider network={ledgerNetworkOf(import.meta.env.VITE_SUI_NETWORK)}>
-            <App />
+            <LanguageBoundary>
+              <App />
+            </LanguageBoundary>
           </EvidenceProvider>
         </AuthProvider>
       </BrowserRouter>

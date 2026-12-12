@@ -16,6 +16,7 @@ import {
   type OpenItemKind,
 } from '@octap/contracts';
 import { featureLabel, listOf } from '@octap/shared/license';
+import { dateFormat, numberFormat, t } from '../i18n';
 
 export type { Notification, NotificationSeverity, OpenItem, OpenItemKind };
 
@@ -25,13 +26,48 @@ export type NotificationCategory =
   'vouchers' | 'credits' | 'billing' | 'program' | 'requests' | 'webhooks' | 'announcements';
 
 export const CATEGORIES: { value: NotificationCategory; label: string }[] = [
-  { value: 'vouchers', label: 'Vouchers' },
-  { value: 'credits', label: 'Credits' },
-  { value: 'billing', label: 'Billing' },
-  { value: 'program', label: 'Program' },
-  { value: 'requests', label: 'Requests' },
-  { value: 'webhooks', label: 'Webhooks' },
-  { value: 'announcements', label: 'Announcements' },
+  {
+    value: 'vouchers',
+    get label() {
+      return t('notifications.model.vouchers');
+    },
+  },
+  {
+    value: 'credits',
+    get label() {
+      return t('notifications.model.credits');
+    },
+  },
+  {
+    value: 'billing',
+    get label() {
+      return t('notifications.model.billing');
+    },
+  },
+  {
+    value: 'program',
+    get label() {
+      return t('notifications.model.program');
+    },
+  },
+  {
+    value: 'requests',
+    get label() {
+      return t('notifications.model.requests');
+    },
+  },
+  {
+    value: 'webhooks',
+    get label() {
+      return t('notifications.model.webhooks');
+    },
+  },
+  {
+    value: 'announcements',
+    get label() {
+      return t('notifications.model.announcements');
+    },
+  },
 ];
 
 /**
@@ -50,7 +86,7 @@ export function categoriesFor(viewer: 'owner' | 'developer' | 'platform') {
 /** The category of an event type, or `null` for one this build doesn't know. */
 export function categoryOf(type: string): NotificationCategory | null {
   if (type.startsWith('voucher.')) return 'vouchers';
-  if (type.startsWith('credits.')) return 'credits';
+  if (type.startsWith('credits.') || type === 'activity.unrecognised') return 'credits';
   if (type.startsWith('license.')) return 'billing';
   if (type.startsWith('program.') || type.startsWith('budget.')) return 'program';
   if (type === 'organization.change_request.decided') return 'requests';
@@ -60,9 +96,24 @@ export function categoryOf(type: string): NotificationCategory | null {
 }
 
 export const SEVERITIES: { value: NotificationSeverity; label: string }[] = [
-  { value: 'ACTION', label: 'Action' },
-  { value: 'WARNING', label: 'Warnings' },
-  { value: 'INFO', label: 'Info' },
+  {
+    value: 'ACTION',
+    get label() {
+      return t('notifications.model.action');
+    },
+  },
+  {
+    value: 'WARNING',
+    get label() {
+      return t('notifications.model.warnings');
+    },
+  },
+  {
+    value: 'INFO',
+    get label() {
+      return t('notifications.model.info');
+    },
+  },
 ];
 
 /** What the sidebar narrows the list to. Empty means any. */
@@ -100,103 +151,197 @@ const vndFormat = new Intl.NumberFormat('vi-VN', {
   maximumFractionDigits: 0,
 });
 const vnd = (value: number) => vndFormat.format(value);
-const points = (value: number) => new Intl.NumberFormat('en-US').format(value);
-const quoted = (value: unknown) => `"${text(value) || 'A voucher'}"`;
+const points = (value: number) => numberFormat().format(value);
+const quoted = (value: unknown) => `"${text(value) || t('notifications.model.aVoucher')}"`;
 const withReason = (lead: string, reason: unknown) =>
   text(reason) ? `${lead}: ${text(reason)}` : lead;
 
 const REQUEST_LABELS: Record<GovernanceRequestType, string> = {
-  UPDATE_PROFILE: 'Profile update',
-  TRANSFER_OWNERSHIP: 'Ownership transfer',
-  DEACTIVATE: 'Deactivation',
-  BUDGET_TOP_UP: 'Budget top-up',
-  SUSPEND: 'Suspension',
-  REINSTATE: 'Reinstatement',
-  UPDATE_IDENTITY: 'Identity update',
-  UPDATE_EARN_RATE: 'Earn rate change',
-  PROVISION_PROGRAM: 'Program set-up',
-  PROGRAM_CAP_CHANGE: 'Budget cap change',
-  UPDATE_POINT_VALUE: 'Point value change',
-  UPDATE_POINT_EXPIRY: 'Point expiry change',
-  UPDATE_NOTICE_PERIOD: 'Notice period change',
+  get UPDATE_PROFILE() {
+    return t('notifications.model.profileUpdate');
+  },
+  get TRANSFER_OWNERSHIP() {
+    return t('notifications.model.ownershipTransfer');
+  },
+  get DEACTIVATE() {
+    return t('notifications.model.deactivation');
+  },
+  get BUDGET_TOP_UP() {
+    return t('notifications.model.budgetTopUp');
+  },
+  get SUSPEND() {
+    return t('notifications.model.suspension');
+  },
+  get REINSTATE() {
+    return t('notifications.model.reinstatement');
+  },
+  get UPDATE_IDENTITY() {
+    return t('notifications.model.identityUpdate');
+  },
+  get UPDATE_EARN_RATE() {
+    return t('notifications.model.earnRateChange');
+  },
+  get PROVISION_PROGRAM() {
+    return t('notifications.model.programSetUp');
+  },
+  get PROGRAM_CAP_CHANGE() {
+    return t('notifications.model.budgetCapChange');
+  },
+  get UPDATE_POINT_VALUE() {
+    return t('notifications.model.pointValueChange');
+  },
+  get UPDATE_POINT_EXPIRY() {
+    return t('notifications.model.pointExpiryChange');
+  },
+  get UPDATE_NOTICE_PERIOD() {
+    return t('notifications.model.noticePeriodChange');
+  },
 };
 
 /** A readable name for a change request's type. */
 export const requestLabel = (type: unknown) =>
-  REQUEST_LABELS[type as GovernanceRequestType] ?? 'Change';
+  REQUEST_LABELS[type as GovernanceRequestType] ?? t('notifications.model.change');
+
+/**
+ * Who reads a notification: the organization it is about, or a System Admin looking at every
+ * organization, who is told what happened to them rather than what to do.
+ */
+export type NotificationVoice = 'organization' | 'platform';
 
 /**
  * What a notification says, from its latest event's payload. `null` for a type this build doesn't
  * know (a newer Core): the list skips it rather than show it raw.
  */
-export function titleOf(notification: Pick<Notification, 'type' | 'data'>): string | null {
+export function titleOf(
+  notification: Pick<Notification, 'type' | 'data'>,
+  voice: NotificationVoice = 'organization',
+): string | null {
   const data = notification.data;
+  const platform = voice === 'platform';
   // As text: `platform.announcement` isn't in the published contracts' event types yet (see LOCAL_RULES).
   switch (notification.type as string) {
     case 'voucher.submitted':
-      return `${quoted(data.title)} is waiting for your approval`;
+      return t(`notifications.model.titleIsWaitingForYourApproval${platform ? 'Platform' : ''}`, {
+        title: quoted(data.title),
+      });
     case 'voucher.returned':
       return data.outcome === 'WITHDRAWN'
-        ? `${quoted(data.title)} was withdrawn from approval`
-        : `${quoted(data.title)} was returned`;
+        ? t('notifications.model.titleWasWithdrawnFromApproval', {
+            title: quoted(data.title),
+          })
+        : t('notifications.model.titleWasReturned', {
+            title: quoted(data.title),
+          });
     case 'voucher.publish.failed':
-      return `${quoted(data.title)} couldn't be published`;
+      return t('notifications.model.titleCouldntBePublished', {
+        title: quoted(data.title),
+      });
     case 'voucher.activated':
-      return `${quoted(data.title)} is live`;
+      return t('notifications.model.titleIsLive', {
+        title: quoted(data.title),
+      });
     case 'voucher.expired':
-      return `${quoted(data.title)} has expired`;
+      return t('notifications.model.titleHasExpired', {
+        title: quoted(data.title),
+      });
     case 'voucher.archived':
-      return `${quoted(data.title)} was archived`;
+      return t('notifications.model.titleWasArchived', {
+        title: quoted(data.title),
+      });
+    case 'activity.unrecognised':
+      if (data.kind === 'CLAIM') return t('notifications.model.voucherClaimedOutsideOctap');
+      if (data.kind === 'USE') return t('notifications.model.voucherUsedOutsideOctap');
+      return t('notifications.model.pointsSpentOutsideOctap', {
+        value: points(Math.abs(number(data.pointsAmount))),
+      });
     case 'credits.earn.failed':
       return data.failureCode === 'BUDGET_EXHAUSTED'
-        ? 'Earn failed: budget exhausted'
-        : 'Earn failed: rejected';
+        ? t('notifications.model.earnFailedBudgetExhausted')
+        : t('notifications.model.earnFailedRejected');
     case 'budget.low':
-      return `Issuance budget ${number(data.threshold)}% used`;
+      return t('notifications.model.issuanceBudgetThresholdUsed', {
+        threshold: number(data.threshold),
+      });
     case 'license.usage_threshold':
-      return `${number(data.threshold)}% of this month's transactions used`;
+      return t('notifications.model.thresholdOfThisMonthsTransactionsUsed', {
+        threshold: number(data.threshold),
+      });
     case 'license.expiry_notice': {
-      const plan = text(data.planName) || 'Your plan';
-      if (data.stage === 'GRACE') return `${plan} is in its grace period`;
-      if (data.stage === 'EXPIRED') return `${plan} has expired`;
+      // Each sentence whole, with or without the plan's name, so a translation reads naturally.
+      const plan = text(data.planName);
+      const named = plan ? 'named' : platform ? 'theirs' : 'yours';
+      if (data.stage === 'GRACE') return t(`notifications.model.planGrace.${named}`, { plan });
+      if (data.stage === 'EXPIRED') return t(`notifications.model.planExpired.${named}`, { plan });
       const days = number(data.daysLeft);
-      const ends = `${plan} ends in ${days} ${days === 1 ? 'day' : 'days'}`;
+      const ends = t(`notifications.model.planEndsIn.${named}`, { plan, count: days });
       const lost = lostFeatures(data);
       if (lost.length === 0) return ends;
-      return `${ends}: ${text(data.nextPlanName) || 'your next plan'} doesn't include ${listOf(lost)}`;
+      const next = text(data.nextPlanName);
+      return t(
+        `notifications.model.nextPlanLacks.${next ? 'named' : platform ? 'theirs' : 'yours'}`,
+        {
+          ends,
+          next,
+          lost: listOf(lost),
+        },
+      );
     }
     case 'license.payment_needs_attention':
       return data.reason === 'UNDERPAID'
-        ? `Transfer for ${text(data.paymentCode)} is ${vnd(number(data.expectedVnd) - number(data.receivedVnd))} short`
-        : `Transfer for ${text(data.paymentCode)} needs OctaP's review`;
+        ? t('notifications.model.transferForPaymentcodeIsValueShort', {
+            paymentCode: text(data.paymentCode),
+            value: vnd(number(data.expectedVnd) - number(data.receivedVnd)),
+          })
+        : t(
+            `notifications.model.transferForPaymentcodeNeedsOctapsReview${platform ? 'Platform' : ''}`,
+            {
+              paymentCode: text(data.paymentCode),
+            },
+          );
     case 'license.activated':
-      return `${text(data.planName) || 'Your'} license activated`;
+      return text(data.planName)
+        ? t('notifications.model.licenseActivated.named', { plan: text(data.planName) })
+        : t(`notifications.model.licenseActivated.${platform ? 'theirs' : 'yours'}`);
     case 'license.renewed':
-      return `${text(data.planName) || 'Your'} license renewed`;
+      return text(data.planName)
+        ? t('notifications.model.licenseRenewed.named', { plan: text(data.planName) })
+        : t(`notifications.model.licenseRenewed.${platform ? 'theirs' : 'yours'}`);
     case 'license.upgraded':
-      return `${text(data.planName) || 'Your'} license upgraded`;
+      return text(data.planName)
+        ? t('notifications.model.licenseUpgraded.named', { plan: text(data.planName) })
+        : t(`notifications.model.licenseUpgraded.${platform ? 'theirs' : 'yours'}`);
     case 'program.provisioned':
-      return 'Your loyalty program is live';
+      return t(`notifications.model.yourLoyaltyProgramIsLive${platform ? 'Platform' : ''}`);
     case 'program.provision.failed':
-      return 'Program set-up failed';
+      return t('notifications.model.programSetUpFailed');
     case 'budget.topped_up':
-      return `Budget topped up by ${points(number(data.amount))} points`;
+      return t('notifications.model.budgetToppedUpByValuePoints', {
+        value: points(number(data.amount)),
+      });
     case 'budget.top_up.failed':
-      return 'Budget top-up failed';
+      return t('notifications.model.budgetTopUpFailed');
     case 'program.earn_rate.changed':
-      return `Earn rate is now ${number(data.earnBps) / 100}%`;
+      return t('notifications.model.earnRateIsNowValue', {
+        value: number(data.earnBps) / 100,
+      });
     case 'program.earn_rate.failed':
-      return 'Earn rate change failed';
+      return t('notifications.model.earnRateChangeFailed');
     case 'platform.announcement':
-      return text(data.title) || 'Announcement from OctaP';
+      return text(data.title) || t('notifications.model.announcementFromOctap');
     case 'organization.change_request.decided':
       return data.outcome === 'REJECTED'
-        ? `${requestLabel(data.requestType)} request rejected`
-        : `${requestLabel(data.requestType)} request approved`;
+        ? t('notifications.model.requesttypeRequestRejected', {
+            requestType: requestLabel(data.requestType),
+          })
+        : t('notifications.model.requesttypeRequestApproved', {
+            requestType: requestLabel(data.requestType),
+          });
     case 'webhook.endpoint.auto_disabled':
       return text(data.origin)
-        ? `Webhook endpoint ${text(data.origin)} turned off`
-        : 'Webhook endpoint turned off';
+        ? t('notifications.model.webhookEndpointOriginTurnedOff', {
+            origin: text(data.origin),
+          })
+        : t('notifications.model.webhookEndpointTurnedOff');
     default:
       return null;
   }
@@ -204,59 +349,101 @@ export function titleOf(notification: Pick<Notification, 'type' | 'data'>): stri
 
 const day = (value: unknown) =>
   typeof value === 'string' && value
-    ? new Date(value).toLocaleDateString('en-GB', {
+    ? dateFormat({
         day: 'numeric',
         month: 'short',
         year: 'numeric',
-      })
-    : 'soon';
+      }).format(new Date(value))
+    : t('notifications.model.soon');
 const reasonOr = (reason: unknown, fallback: string | null) => text(reason) || fallback;
 
 /**
  * The line under a notification's title: why it happened, or what it means for this organization.
  * `null` when the title says it all.
  */
-export function detailOf(notification: Pick<Notification, 'type' | 'data'>): string | null {
+export function detailOf(
+  notification: Pick<Notification, 'type' | 'data'>,
+  voice: NotificationVoice = 'organization',
+): string | null {
   const data = notification.data;
+  const platform = voice === 'platform';
   switch (notification.type as string) {
     case 'voucher.submitted':
-      return 'Review it before it goes live for members.';
+      return t(`notifications.model.reviewItBeforeItGoesLive${platform ? 'Platform' : ''}`);
     case 'voucher.returned':
       return data.outcome === 'WITHDRAWN'
-        ? 'It is back to draft.'
-        : reasonOr(data.reason, 'It is back to draft. Edit it and submit it again.');
+        ? t('notifications.model.itIsBackToDraft')
+        : reasonOr(
+            data.reason,
+            t(`notifications.model.itIsBackToDraftEdit${platform ? 'Platform' : ''}`),
+          );
     case 'voucher.publish.failed':
-      return "It didn't go live. Fix it and publish it again.";
+      return t(`notifications.model.itDidntGoLiveFixIt${platform ? 'Platform' : ''}`);
     case 'voucher.activated':
-      return 'Members can receive and redeem it now.';
+      return t('notifications.model.membersCanReceiveAndRedeemIt');
     case 'voucher.expired':
-      return 'Members can no longer redeem it.';
+      return t('notifications.model.membersCanNoLongerRedeemIt');
+    case 'activity.unrecognised':
+      if (data.kind === 'CLAIM') return t('notifications.model.unrecognisedClaimDetail');
+      if (data.kind === 'USE') return t('notifications.model.unrecognisedUseDetail');
+      return t('notifications.model.unrecognisedSpendDetail');
     case 'credits.earn.failed':
       return data.failureCode === 'BUDGET_EXHAUSTED'
-        ? 'The issuance budget has no points left. Top it up so earns go through.'
-        : `${points(number(data.estimatedPoints))} points weren't issued to the member.`;
+        ? t(`notifications.model.theIssuanceBudgetHasNoPoints${platform ? 'Platform' : ''}`)
+        : t('notifications.model.valuePointsWerentIssuedToThe', {
+            value: points(number(data.estimatedPoints)),
+          });
     case 'budget.low':
-      return `${points(number(data.remaining))} of ${points(number(data.capacity))} points left.`;
+      return t('notifications.model.valueOfValue2PointsLeft', {
+        value: points(number(data.remaining)),
+        value2: points(number(data.capacity)),
+      });
     case 'license.usage_threshold':
-      return `${points(number(data.used))} of ${points(number(data.allowed))} transactions this license month. New ones stop at 110%.`;
+      return t('notifications.model.valueOfValue2TransactionsThisLicense', {
+        value: points(number(data.used)),
+        value2: points(number(data.allowed)),
+      });
     case 'license.expiry_notice':
       if (data.stage === 'GRACE')
-        return `New transactions stop on ${day(data.graceEndsAt)} unless you renew.`;
+        return t(
+          `notifications.model.newTransactionsStopOnGraceendsatUnless${platform ? 'Platform' : ''}`,
+          {
+            graceEndsAt: day(data.graceEndsAt),
+          },
+        );
       if (data.stage === 'EXPIRED')
-        return 'New earns and paid voucher claims are refused until you renew.';
+        return t(`notifications.model.newEarnsAndPaidVoucherClaims${platform ? 'Platform' : ''}`);
       if (lostFeatures(data).length > 0)
-        return `${text(data.nextPlanName) || 'Your next plan'} starts on ${day(data.endsAt)}. What you've set up keeps working, but new uses of these features are refused.`;
-      return `It ends on ${day(data.endsAt)}. Renew to keep new transactions working.`;
+        return text(data.nextPlanName)
+          ? t(`notifications.model.nextPlanStarts.named${platform ? 'Platform' : ''}`, {
+              next: text(data.nextPlanName),
+              endsAt: day(data.endsAt),
+            })
+          : t(`notifications.model.nextPlanStarts.${platform ? 'theirs' : 'yours'}`, {
+              endsAt: day(data.endsAt),
+            });
+      return t(`notifications.model.itEndsOnEndsatRenewTo${platform ? 'Platform' : ''}`, {
+        endsAt: day(data.endsAt),
+      });
     case 'license.payment_needs_attention':
       return data.reason === 'UNDERPAID'
-        ? `Received ${vnd(number(data.receivedVnd))} of ${vnd(number(data.expectedVnd))}.`
-        : 'OctaP will review the transfer and get back to you.';
+        ? t('notifications.model.receivedValueOfValue2', {
+            value: vnd(number(data.receivedVnd)),
+            value2: vnd(number(data.expectedVnd)),
+          })
+        : t(`notifications.model.octapWillReviewTheTransferAnd${platform ? 'Platform' : ''}`);
     case 'license.activated':
     case 'license.renewed':
     case 'license.upgraded':
-      return `${number(data.termMonths)} months, until ${day(data.endsAt)}.`;
+      return t('notifications.model.termmonthsMonthsUntilEndsat', {
+        termMonths: number(data.termMonths),
+        endsAt: day(data.endsAt),
+      });
     case 'program.provisioned':
-      return `Members earn ${number(data.earnBps) / 100}% back, and points last ${number(data.expiryDays)} days.`;
+      return t('notifications.model.membersEarnValueBackAndPoints', {
+        value: number(data.earnBps) / 100,
+        expiryDays: number(data.expiryDays),
+      });
     case 'program.provision.failed':
     case 'budget.top_up.failed':
     case 'program.earn_rate.failed':
@@ -266,8 +453,18 @@ export function detailOf(notification: Pick<Notification, 'type' | 'data'>): str
     case 'organization.change_request.decided':
       return data.outcome === 'REJECTED' ? reasonOr(data.reason, null) : null;
     case 'webhook.endpoint.auto_disabled': {
-      const lead = `Its deliveries failed since ${day(data.failingSince)} with no success. Fix your server, turn it back on, then resend what failed.`;
-      return text(data.lastError) ? `${lead} Last error: ${text(data.lastError)}` : lead;
+      const lead = t(
+        `notifications.model.itsDeliveriesFailedSinceFailingsinceWith${platform ? 'Platform' : ''}`,
+        {
+          failingSince: day(data.failingSince),
+        },
+      );
+      return text(data.lastError)
+        ? t('notifications.model.leadLastErrorLasterror', {
+            lead: lead,
+            lastError: text(data.lastError),
+          })
+        : lead;
     }
     default:
       return null;
@@ -276,14 +473,34 @@ export function detailOf(notification: Pick<Notification, 'type' | 'data'>): str
 
 /** The button on a notification's row, by what it leads to. */
 export const NOTIFICATION_ACTIONS: Record<NotificationCategory, string> = {
-  vouchers: 'View voucher',
-  credits: 'View transactions',
-  billing: 'View billing',
-  program: 'Open program',
-  requests: 'Open program',
-  webhooks: 'Open webhooks',
-  announcements: 'Read',
+  get vouchers() {
+    return t('notifications.model.viewVoucher');
+  },
+  get credits() {
+    return t('notifications.model.viewTransactions');
+  },
+  get billing() {
+    return t('notifications.model.viewBilling');
+  },
+  get program() {
+    return t('notifications.model.openProgram');
+  },
+  get requests() {
+    return t('notifications.model.openProgram');
+  },
+  get webhooks() {
+    return t('notifications.model.openWebhooks');
+  },
+  get announcements() {
+    return t('notifications.model.read');
+  },
 };
+
+/** For a System Admin every notification leads to the organization it is about. */
+export const notificationAction = (category: NotificationCategory, voice: NotificationVoice) =>
+  voice === 'platform' && category !== 'announcements'
+    ? t('notifications.model.openOrganization')
+    : NOTIFICATION_ACTIONS[category];
 
 /** How many notifications each category has, for the sidebar. */
 export function categoryCounts(items: Pick<Notification, 'type' | 'data' | 'severity'>[]) {
@@ -310,41 +527,83 @@ export function severityCounts(
 }
 
 /** What an open item is waiting for, in a sentence. */
-export function openItemTitle(item: OpenItem): string {
+export function openItemTitle(item: OpenItem, voice: NotificationVoice = 'organization'): string {
+  const platform = voice === 'platform';
   switch (item.kind) {
     case 'voucherApproval':
-      return `${quoted(item.voucherTitle)} is waiting for approval`;
+      return t('notifications.model.vouchertitleIsWaitingForApproval', {
+        voucherTitle: quoted(item.voucherTitle),
+      });
     case 'voucherPublishFailed':
-      return `${quoted(item.voucherTitle)} couldn't be published`;
+      return t('notifications.model.vouchertitleCouldntBePublished', {
+        voucherTitle: quoted(item.voucherTitle),
+      });
     case 'campaignApproval':
-      return `${quoted(item.campaignName)} is waiting for you to activate it`;
+      return t(`notifications.model.campaignnameIsWaitingForYouTo${platform ? 'Platform' : ''}`, {
+        campaignName: quoted(item.campaignName),
+      });
     case 'licenseRenewal':
       return item.state === 'GRACE'
-        ? `${item.planName} is in its grace period`
-        : `${item.planName} has expired`;
+        ? t('notifications.model.plannameIsInItsGracePeriod', {
+            planName: item.planName,
+          })
+        : t('notifications.model.plannameHasExpired', {
+            planName: item.planName,
+          });
     case 'paymentUnderpaid':
-      return `Transfer for ${item.paymentCode} is ${vnd(item.expectedVnd - item.receivedVnd)} short`;
+      return t('notifications.model.transferForPaymentcodeIsValueShort', {
+        paymentCode: item.paymentCode,
+        value: vnd(item.expectedVnd - item.receivedVnd),
+      });
     case 'organizationApplication':
-      return `${item.organizationName} applied to join OctaP`;
+      return t('notifications.model.organizationnameAppliedToJoinOctap', {
+        organizationName: item.organizationName,
+      });
     case 'changeRequest':
-      return `${requestLabel(item.requestType)} request is waiting for review`;
+      return t('notifications.model.requesttypeRequestIsWaitingForReview', {
+        requestType: requestLabel(item.requestType),
+      });
     case 'paymentTransfer':
       return item.status === 'MATCHED'
-        ? `${vnd(item.owedRefundVnd)} to refund from a transfer of ${vnd(item.amountVnd)}`
-        : withReason(`Transfer of ${vnd(item.amountVnd)} matches no order`, item.reason);
+        ? t('notifications.model.owedrefundvndToRefundFromATransfer', {
+            owedRefundVnd: vnd(item.owedRefundVnd),
+            amountVnd: vnd(item.amountVnd),
+          })
+        : withReason(
+            t('notifications.model.transferOfAmountvndMatchesNoOrder', {
+              amountVnd: vnd(item.amountVnd),
+            }),
+            item.reason,
+          );
   }
 }
 
 /** The one button an open item has, which leads to the screen that resolves it. */
 export const OPEN_ITEM_ACTIONS: Record<OpenItemKind, string> = {
-  voucherApproval: 'Review',
-  voucherPublishFailed: 'Fix and republish',
-  campaignApproval: 'Review campaign',
-  licenseRenewal: 'Renew license',
-  paymentUnderpaid: 'Pay the rest',
-  organizationApplication: 'Review application',
-  changeRequest: 'Review request',
-  paymentTransfer: 'Settle transfer',
+  get voucherApproval() {
+    return t('notifications.model.review');
+  },
+  get voucherPublishFailed() {
+    return t('notifications.model.fixAndRepublish');
+  },
+  get campaignApproval() {
+    return t('notifications.model.reviewCampaign');
+  },
+  get licenseRenewal() {
+    return t('notifications.model.renewLicense');
+  },
+  get paymentUnderpaid() {
+    return t('notifications.model.payTheRest');
+  },
+  get organizationApplication() {
+    return t('notifications.model.reviewApplication');
+  },
+  get changeRequest() {
+    return t('notifications.model.reviewRequest');
+  },
+  get paymentTransfer() {
+    return t('notifications.model.settleTransfer');
+  },
 };
 
 /** A count for a badge: "99+" past 99, and past Core's unread cap. */
@@ -368,6 +627,15 @@ export function dayGroupOf(iso: string, now = new Date()): DayGroup {
   return 'Older';
 }
 
+/** A day heading in the page's language. */
+export const dayGroupLabel = (group: DayGroup) =>
+  ({
+    Today: t('notifications.model.today'),
+    Yesterday: t('notifications.model.yesterday'),
+    'This week': t('notifications.model.thisWeek'),
+    Older: t('notifications.model.older'),
+  })[group];
+
 /** Splits a newest-first list under day headings, keeping its order. */
 export function groupByDay<T extends { lastAt: string }>(items: T[], now = new Date()) {
   const groups: { label: DayGroup; items: T[] }[] = [];
@@ -383,17 +651,21 @@ export function groupByDay<T extends { lastAt: string }>(items: T[], now = new D
 /** "just now", "2m", "3h", "4d", then the date. */
 export function shortAgo(iso: string, now = Date.now()) {
   const diff = Math.max(0, now - new Date(iso).getTime());
-  if (diff < 60_000) return 'just now';
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m`;
-  if (diff < DAY_MS) return `${Math.floor(diff / 3_600_000)}h`;
-  if (diff < 7 * DAY_MS) return `${Math.floor(diff / DAY_MS)}d`;
-  return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  if (diff < 60_000) return t('notifications.model.ago.justNow');
+  if (diff < 3_600_000)
+    return t('notifications.model.ago.minutes', { n: Math.floor(diff / 60_000) });
+  if (diff < DAY_MS) return t('notifications.model.ago.hours', { n: Math.floor(diff / 3_600_000) });
+  if (diff < 7 * DAY_MS) return t('notifications.model.ago.days', { n: Math.floor(diff / DAY_MS) });
+  return dateFormat({ day: 'numeric', month: 'short' }).format(new Date(iso));
 }
 
 /** `shortAgo` as a phrase: "4d ago", but "just now" and dates as they are. */
 export function agoLabel(iso: string, now = Date.now()) {
+  const diff = Math.max(0, now - new Date(iso).getTime());
   const short = shortAgo(iso, now);
-  return /^\d+[mhd]$/.test(short) ? `${short} ago` : short;
+  return diff >= 60_000 && diff < 7 * DAY_MS
+    ? t('notifications.model.ago.phrase', { short })
+    : short;
 }
 
 /* ------------------------------------------------------------------ Live */
@@ -438,9 +710,15 @@ export function toastKeyOf(type: string, occurredAt: string): string | null {
 /** The words a screen reader says for the bell. */
 export const bellLabel = (unread: number, openItems: number) =>
   [
-    'Notifications',
-    unread > 0 && (unread >= NOTIFICATION_UNREAD_CAP ? '99+ unread' : `${unread} unread`),
-    openItems > 0 && `${badgeCount(openItems)} need action`,
+    t('notifications.model.bell'),
+    unread > 0 &&
+      t('notifications.model.unread', {
+        count: unread >= NOTIFICATION_UNREAD_CAP ? '99+' : String(unread),
+      }),
+    openItems > 0 &&
+      t('notifications.model.openitemsNeedAction', {
+        openItems: badgeCount(openItems),
+      }),
   ]
     .filter(Boolean)
     .join(', ');
@@ -453,7 +731,7 @@ export function announcementOf(notification: Pick<Notification, 'type' | 'data'>
   const data = notification.data;
   const link = text(data.link);
   return {
-    title: text(data.title) || 'Announcement from OctaP',
+    title: text(data.title) || t('notifications.model.announcementFromOctap'),
     body: text(data.body) || null,
     // Core only accepts https links; checked again here so nothing else becomes a link.
     link: /^https:\/\//i.test(link) ? link : null,
@@ -476,11 +754,15 @@ export interface AnnouncementDraft {
 export function announcementProblems(draft: AnnouncementDraft) {
   const problems: Partial<Record<'title' | 'body' | 'link' | 'target', string>> = {};
   const title = draft.title.trim();
-  if (!title) problems.title = 'Give it a title';
+  if (!title) problems.title = t('notifications.model.giveItATitle');
   else if (title.length > ANNOUNCEMENT_LIMITS.title)
-    problems.title = `At most ${ANNOUNCEMENT_LIMITS.title} characters`;
+    problems.title = t('notifications.model.atMostTitleCharacters', {
+      title: ANNOUNCEMENT_LIMITS.title,
+    });
   if (draft.body.trim().length > ANNOUNCEMENT_LIMITS.body)
-    problems.body = `At most ${ANNOUNCEMENT_LIMITS.body} characters`;
+    problems.body = t('notifications.model.atMostBodyCharacters', {
+      body: ANNOUNCEMENT_LIMITS.body,
+    });
   const link = draft.link.trim();
   if (link) {
     let url: URL | null = null;
@@ -489,12 +771,16 @@ export function announcementProblems(draft: AnnouncementDraft) {
     } catch {
       url = null;
     }
-    if (!url || url.protocol !== 'https:') problems.link = 'Use a full https:// link';
+    if (!url || url.protocol !== 'https:')
+      problems.link = t('notifications.model.useAFullHttpsLink');
   }
   if (draft.target !== 'ALL') {
-    if (!draft.target.length) problems.target = 'Pick at least one organization, or send to all';
+    if (!draft.target.length)
+      problems.target = t('notifications.model.pickAtLeastOneOrganizationOr');
     else if (draft.target.length > ANNOUNCEMENT_LIMITS.organizations)
-      problems.target = `At most ${ANNOUNCEMENT_LIMITS.organizations}; send to all organizations instead`;
+      problems.target = t('notifications.model.atMostOrganizationsSendToAll', {
+        organizations: ANNOUNCEMENT_LIMITS.organizations,
+      });
   }
   return problems;
 }

@@ -2,6 +2,8 @@ import { Toast } from '@base-ui/react/toast';
 import { CheckCircle, Info, WarningCircle, X } from 'phosphor-react';
 import { cn } from '../../utils';
 import { toastManager } from './notify';
+import { t } from '../../i18n';
+import { useLanguage } from '../../language/components';
 
 const TONE: Record<string, { icon: typeof Info; className: string }> = {
   success: { icon: CheckCircle, className: 'text-success' },
@@ -37,7 +39,10 @@ function ToastList() {
             <Toast.Title className="text-sm font-bold" />
             <Toast.Description className="text-sm opacity-75 break-words" />
           </div>
-          <Toast.Close className="btn btn-ghost btn-xs btn-square" aria-label="Dismiss">
+          <Toast.Close
+            className="btn btn-ghost btn-xs btn-square"
+            aria-label={t('components.toaster.dismiss')}
+          >
             <X />
           </Toast.Close>
         </Toast.Content>
@@ -51,12 +56,17 @@ function ToastList() {
  * (`--size-main-toolbar`, or 1rem from the top in an app without one). Wrap the app once.
  */
 export function ToasterProvider({ children }: { children: React.ReactNode }) {
+  // Sits above `LanguageBoundary` in some apps, so it follows the language on its own.
+  useLanguage();
   return (
     <Toast.Provider toastManager={toastManager} limit={4}>
       {children}
       <Toast.Portal>
         {/* Full width less the 1rem gutters on phones. z-100 keeps toasts above dialogs (z-50). */}
-        <Toast.Viewport className="fixed top-(--size-main-toolbar,1rem) right-4 z-100 w-[calc(100vw-2rem)] sm:w-96">
+        <Toast.Viewport
+          aria-label={t('components.toaster.notifications')}
+          className="fixed top-(--size-main-toolbar,1rem) right-4 z-100 w-[calc(100vw-2rem)] sm:w-96"
+        >
           <ToastList />
         </Toast.Viewport>
       </Toast.Portal>

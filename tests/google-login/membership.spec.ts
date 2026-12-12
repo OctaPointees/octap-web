@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { stubUnmockedCore, mockMe } from './core';
+import { stubUnmockedCore, mockMe, startOnMenu } from './core';
 
 /**
  * OCT-410: an Owner sets up levels from a template with a preview first, and changes a customer's
@@ -300,10 +300,22 @@ async function open(
     }),
   );
 
+  // Members is on the Business menu; a Developer starts on theirs, which doesn't list it.
+  await startOnMenu(page, 'business');
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue with Google' }).click();
-  await page.getByRole('link', { name: link, exact: true }).first().click();
-  await expect(page.getByRole('heading', { name: link, level: 1 })).toBeVisible();
+  if (link === 'Members') {
+    await page.getByRole('link', { name: link, exact: true }).first().click();
+    await expect(page.getByRole('heading', { name: link, level: 1 })).toBeVisible();
+    return;
+  }
+  // Membership is a settings page: Settings in the sidebar, then its tab.
+  await page.getByRole('link', { name: 'Settings', exact: true }).first().click();
+  await page
+    .getByRole('navigation', { name: 'Settings' })
+    .getByRole('link', { name: 'Membership' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Membership', level: 2 })).toBeVisible();
 }
 
 test('an Owner goes from no levels to working rules, with a preview first', async ({ page }) => {
@@ -506,7 +518,12 @@ test('a plan without membership levels says so on the page and in the dialog', a
   // The levels stay readable.
   await expect(page.getByRole('textbox', { name: 'Name of level 2' })).toHaveValue('Gold');
 
+  // The refused edit is still unsaved, so leaving asks first.
   await page.getByRole('link', { name: 'Members', exact: true }).first().click();
+  await page
+    .getByRole('alertdialog', { name: 'Leave without saving?' })
+    .getByRole('button', { name: 'Leave' })
+    .click();
   await page.getByText('Lan Nguyen').first().click();
   await page.getByRole('button', { name: 'Change level' }).click();
   const dialog = page.getByRole('dialog', { name: 'Change level' });

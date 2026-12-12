@@ -23,10 +23,8 @@ import { useBatch, useBatchAction, type BatchAction } from '../hooks/useBatches'
 import { usePeople } from '../hooks/usePeople';
 import { useRewardPermissions } from '../hooks/useRewards';
 import { Loader } from '@/components/shared/Loader';
-
-const plural = (n: number, word: string) => `${fmtNumber(n)} ${word}${n === 1 ? '' : 's'}`;
-/** The verb that agrees with `n`: `verb(1, 'is', 'are')` is "is". */
-const verb = (n: number, one: string, many: string) => (n === 1 ? one : many);
+import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * One import batch (OCT-304): its vouchers, and what can be done to all of them at once. Buttons
@@ -62,20 +60,25 @@ export default function BatchDetailPage() {
           (v) => v.outcome !== 'skipped' && v.outcome !== 'failed',
         ).length;
         const failed = response.vouchers.filter((v) => v.outcome === 'failed').length;
-        const summary = {
-          activate: submits ? 'sent for approval' : 'publishing',
-          pause: 'paused',
-          resume: 'resumed',
-          archive: 'archived',
-        }[action];
-        const text = `${plural(done, 'voucher')} ${summary}`;
+        const outcome = action === 'activate' ? (submits ? 'submitted' : 'publishing') : action;
+        const text = t(`rewards.batchDetail.done.${outcome}`, { count: done, n: fmtNumber(done) });
         if (failed)
-          notify.error(new Error(`${plural(failed, 'voucher')} not done: see the list`), text);
+          notify.error(
+            new Error(
+              t('rewards.batchDetail.failedNotDoneSeeTheList', {
+                failed: countOf(failed, 'voucher'),
+              }),
+            ),
+            text,
+          );
         else notify.success(text);
       },
       onError: (error) => {
         setConfirming(null);
-        notify.error(new Error(coreMessage(error)), 'Could not update the batch');
+        notify.error(
+          new Error(coreMessage(error)),
+          t('rewards.batchDetail.couldNotUpdateTheBatch'),
+        );
       },
     });
 
@@ -101,15 +104,16 @@ export default function BatchDetailPage() {
   // What Activate all sends: drafts, and for an Owner also what waits for their approval.
   const toActivate = counts.drafts + (owner ? counts.waiting : 0);
   const busy = run.isPending;
-  const creator = people.actor(batch.createdBy)?.name ?? 'Someone no longer in the team';
+  const creator =
+    people.actor(batch.createdBy)?.name ?? t('rewards.batchDetail.someoneNoLongerInTheTeam');
 
   return (
     <>
       <BackLink />
       <PageHeader
         title={batchTitle(batch)}
-        description={`${plural(progress.total, 'voucher')} · ${describeProgress(progress)} · ${
-          batch.source === 'API' ? 'API' : 'Console'
+        description={`${countOf(progress.total, 'voucher')} · ${describeProgress(progress)} · ${
+          batch.source === 'API' ? 'API' : t('rewards.batchDetail.console')
         } · ${creator} · ${fmtDateTime(batch.createdAt)}`}
         actions={
           <>
@@ -119,7 +123,7 @@ export default function BatchDetailPage() {
                 disabled={busy}
                 onClick={() => setConfirming('archive')}
               >
-                Archive
+                {t('rewards.batchDetail.archive')}
               </Button>
             )}
             {owner && counts.resumable > 0 && (
@@ -128,7 +132,10 @@ export default function BatchDetailPage() {
                 disabled={busy}
                 onClick={() => setConfirming('resume')}
               >
-                <Play size={16} className="mr-1.5" /> Resume all ({counts.resumable})
+                <Play size={16} className="mr-1.5" />{' '}
+                {t('rewards.batchDetail.resumeAllResumable', {
+                  resumable: counts.resumable,
+                })}
               </Button>
             )}
             {owner && counts.pausable > 0 && (
@@ -137,22 +144,29 @@ export default function BatchDetailPage() {
                 disabled={busy}
                 onClick={() => setConfirming('pause')}
               >
-                <Pause size={16} className="mr-1.5" /> Pause all ({counts.pausable})
+                <Pause size={16} className="mr-1.5" />{' '}
+                {t('rewards.batchDetail.pauseAllPausable', {
+                  pausable: counts.pausable,
+                })}
               </Button>
             )}
             {!archived && (
               <Button
                 className="btn-primary btn-sm"
                 disabled={busy || (submits ? counts.drafts : toActivate) === 0}
-                title={toActivate === 0 ? 'Nothing left to activate in this batch' : undefined}
+                title={
+                  toActivate === 0
+                    ? t('rewards.batchDetail.nothingLeftToActivateInThis')
+                    : undefined
+                }
                 onClick={() => {
                   setSeen(seenOf(batch.vouchers));
                   setConfirming('activate');
                 }}
               >
                 {submits
-                  ? `Submit batch for approval (${counts.drafts})`
-                  : `Activate all (${toActivate})`}
+                  ? t('rewards.batchDetail.submitBatchForApproval', { n: counts.drafts })
+                  : t('rewards.batchDetail.activateAllN', { n: toActivate })}
               </Button>
             )}
           </>
@@ -160,14 +174,17 @@ export default function BatchDetailPage() {
       />
       {archived && (
         <p role="note" className="alert alert-soft mb-4 text-sm">
-          Archived {fmtDateTime(batch.archivedAt!)}. Its drafts are frozen; import their codes again
-          to use them. Live vouchers stay live.
+          {t('rewards.batchDetail.archivedArchivedatItsDraftsAreFrozen', {
+            archivedAt: fmtDateTime(batch.archivedAt!),
+          })}
         </p>
       )}
       {!submits && owner && counts.waiting > 0 && !archived && (
         <p role="status" className="alert alert-info alert-soft mb-4 text-sm">
-          {plural(counts.waiting, 'voucher')} {verb(counts.waiting, 'waits', 'wait')} for your
-          approval. Activate all approves and publishes them with the drafts.
+          {t('rewards.batchDetail.waitingForYourApproval', {
+            count: counts.waiting,
+            n: fmtNumber(counts.waiting),
+          })}
         </p>
       )}
       <ul className="animate-reveal flex flex-col divide-y divide-base-300 rounded-box border border-base-300 bg-base-100">
@@ -200,7 +217,7 @@ export default function BatchDetailPage() {
                     setPanelOpen(true);
                   }}
                 >
-                  {editable ? 'Edit' : 'View'}
+                  {editable ? t('rewards.batchDetail.edit') : t('rewards.batchDetail.view')}
                 </Button>
               </div>
               {last && last.outcome !== 'skipped' && (
@@ -227,53 +244,69 @@ export default function BatchDetailPage() {
         onOpenChange={(open) => !open && setConfirming(null)}
         title={
           submits
-            ? `Submit ${plural(counts.drafts, 'voucher')}?`
-            : `Activate ${plural(toActivate, 'voucher')}?`
+            ? t('rewards.batchDetail.submitCount', {
+                count: counts.drafts,
+                n: fmtNumber(counts.drafts),
+              })
+            : t('rewards.batchDetail.activateCount', {
+                count: toActivate,
+                n: fmtNumber(toActivate),
+              })
         }
         description={
           submits
-            ? 'An Owner checks them before they go live. Once approved, everything under “Locked” can never change.'
-            : 'Everything under “Locked” can never change once it goes live. Check the list once more.'
+            ? t('rewards.batchDetail.anOwnerChecksThemBeforeThey')
+            : t('rewards.batchDetail.everythingUnderLockedCanNeverChange')
         }
-        confirmLabel={submits ? 'Submit' : `Activate ${fmtNumber(toActivate)}`}
+        confirmLabel={
+          submits
+            ? t('rewards.batchDetail.submit')
+            : t('rewards.batchDetail.activateToactivate', {
+                toActivate: fmtNumber(toActivate),
+              })
+        }
         loading={busy}
         onConfirm={() => act('activate')}
       >
         <ul className="flex flex-col gap-1 text-sm">
           <li>
-            {plural(counts.drafts, 'draft')} will{' '}
-            {submits ? 'wait for an Owner' : 'start publishing'}
+            {t(
+              submits
+                ? 'rewards.batchDetail.draftsWaitForOwner'
+                : 'rewards.batchDetail.draftsStartPublishing',
+              { count: counts.drafts, n: fmtNumber(counts.drafts) },
+            )}
           </li>
           {owner && counts.waiting > 0 && (
             <li>
-              {plural(counts.waiting, 'voucher')} waiting for approval will be approved and
-              published
+              {t('rewards.batchDetail.waitingWillBePublished', {
+                count: counts.waiting,
+                n: fmtNumber(counts.waiting),
+              })}
             </li>
           )}
           {counts.live > 0 && (
             <li>
-              {plural(counts.live, 'voucher')} already live {verb(counts.live, 'is', 'are')} skipped
+              {t('rewards.batchDetail.liveSkipped', {
+                count: counts.live,
+                n: fmtNumber(counts.live),
+              })}
             </li>
           )}
           {owner && (
-            <li className="opacity-70">
-              Only the vouchers as listed here go live: one changed by a teammate meanwhile is left
-              out, so you can review it again.
-            </li>
+            <li className="opacity-70">{t('rewards.batchDetail.onlyTheVouchersAsListedHere')}</li>
           )}
           {!submits && (
-            <li className="opacity-70">
-              Publishing runs a few at a time: the whole batch takes a few minutes.
-            </li>
+            <li className="opacity-70">{t('rewards.batchDetail.publishingRunsAFewAtA')}</li>
           )}
         </ul>
       </ConfirmDialog>
       <ConfirmDialog
         open={confirming === 'archive'}
         onOpenChange={(open) => !open && setConfirming(null)}
-        title="Archive this import?"
-        description="It can no longer be activated, and there is no undo."
-        confirmLabel="Archive"
+        title={t('rewards.batchDetail.archiveThisImport')}
+        description={t('rewards.batchDetail.itCanNoLongerBeActivated')}
+        confirmLabel={t('rewards.batchDetail.archive')}
         tone="error"
         loading={busy}
         onConfirm={() => act('archive')}
@@ -281,32 +314,40 @@ export default function BatchDetailPage() {
         <ul className="flex flex-col gap-1 text-sm">
           {counts.drafts > 0 && (
             <li>
-              Its {plural(counts.drafts, 'draft')} {verb(counts.drafts, 'is', 'are')} frozen.
+              {t('rewards.batchDetail.draftsFrozen', {
+                count: counts.drafts,
+                n: fmtNumber(counts.drafts),
+              })}
             </li>
           )}
           {counts.waiting > 0 && (
             <li>
-              Its {plural(counts.waiting, 'voucher')} waiting for approval{' '}
-              {verb(counts.waiting, 'is', 'are')} withdrawn.
+              {t('rewards.batchDetail.waitingWithdrawn', {
+                count: counts.waiting,
+                n: fmtNumber(counts.waiting),
+              })}
             </li>
           )}
           {counts.live > 0 && (
             <li>
-              Its {plural(counts.live, 'live voucher')} {verb(counts.live, 'stays', 'stay')} live:
-              use Pause all to stop claims.
+              {t('rewards.batchDetail.liveStaysLive', {
+                count: counts.live,
+                n: fmtNumber(counts.live),
+              })}
             </li>
           )}
-          <li className="opacity-70">
-            To use these codes later, import them again: the drafts come back, not duplicated.
-          </li>
+          <li className="opacity-70">{t('rewards.batchDetail.toUseTheseCodesLaterImport')}</li>
         </ul>
       </ConfirmDialog>
       <ConfirmDialog
         open={confirming === 'pause'}
         onOpenChange={(open) => !open && setConfirming(null)}
-        title={`Pause ${plural(counts.pausable, 'voucher')}?`}
-        description="Members can't claim them until you resume. Vouchers already claimed stay usable. Drafts are not touched."
-        confirmLabel="Pause"
+        title={t('rewards.batchDetail.pauseCount', {
+          count: counts.pausable,
+          n: fmtNumber(counts.pausable),
+        })}
+        description={t('rewards.batchDetail.membersCantClaimThemUntilYou')}
+        confirmLabel={t('rewards.batchDetail.pause')}
         tone="warning"
         loading={busy}
         onConfirm={() => act('pause')}
@@ -314,9 +355,12 @@ export default function BatchDetailPage() {
       <ConfirmDialog
         open={confirming === 'resume'}
         onOpenChange={(open) => !open && setConfirming(null)}
-        title={`Resume ${plural(counts.resumable, 'voucher')}?`}
-        description="Members can claim them again."
-        confirmLabel="Resume"
+        title={t('rewards.batchDetail.resumeCount', {
+          count: counts.resumable,
+          n: fmtNumber(counts.resumable),
+        })}
+        description={t('rewards.batchDetail.membersCanClaimThemAgain')}
+        confirmLabel={t('rewards.batchDetail.resume')}
         loading={busy}
         onConfirm={() => act('resume')}
       />
@@ -327,7 +371,7 @@ export default function BatchDetailPage() {
 function BackLink() {
   return (
     <Link to=".." relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
-      <ArrowLeft /> Import history
+      <ArrowLeft /> {t('rewards.batchDetail.importHistory')}
     </Link>
   );
 }

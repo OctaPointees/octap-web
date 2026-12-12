@@ -21,12 +21,19 @@ import {
   type AssistantStopReason,
 } from '../data/stream';
 import { AssistantContext, type Assistant, type SendOptions } from './AssistantContext';
+import { t } from '@octap/shared/i18n';
 
 /** Why an answer may be incomplete, shown above the input. A complete answer needs no note. */
 const STOP_NOTES: Record<Exclude<AssistantStopReason, 'complete'>, string> = {
-  tool_limit: 'This needed more lookups than one answer allows. Try a narrower question.',
-  length: 'The answer was cut off at its length limit.',
-  refused: 'The assistant declined to answer that.',
+  get tool_limit() {
+    return t('assistant.assistantProvider.thisNeededMoreLookupsThanOne');
+  },
+  get length() {
+    return t('assistant.assistantProvider.theAnswerWasCutOffAt');
+  },
+  get refused() {
+    return t('assistant.assistantProvider.theAssistantDeclinedToAnswerThat');
+  },
 };
 
 /** `localStorage`, or `null` where the browser refuses it. */
@@ -109,7 +116,9 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
                     id,
                     event.name,
                     event.id,
-                    `Reading data (${toolLabel(event.name)})`,
+                    t('assistant.assistantProvider.readingDataName', {
+                      name: toolLabel(event.name),
+                    }),
                   );
                   break;
                 case 'tool_done':
@@ -117,7 +126,11 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
                   break;
                 case 'tool_error':
                   store.endTool(id, event.name, event.id, true);
-                  store.patch(id, { activity: `Couldn't read ${toolLabel(event.name)}` });
+                  store.patch(id, {
+                    activity: t('assistant.assistantProvider.couldntReadName', {
+                      name: toolLabel(event.name),
+                    }),
+                  });
                   break;
                 case 'refusal':
                   store.patch(id, { note: STOP_NOTES.refused });
@@ -139,7 +152,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
             },
           });
         } catch (cause) {
-          if (controller.signal.aborted) store.patch(id, { note: 'Stopped.' });
+          if (controller.signal.aborted)
+            store.patch(id, { note: t('assistant.assistantProvider.stopped') });
           else {
             store.patch(id, { error: assistantErrorMessage(cause) });
             // Asking who is signed in ends an expired session as expired. Signing out here would
@@ -161,7 +175,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       };
       holdingChat(`${store.scope}${id}`, answer).then(
         (held) => {
-          if (!held) refuse('This chat is being answered in another tab.');
+          if (!held) refuse(t('assistant.assistantProvider.thisChatIsBeingAnsweredIn'));
         },
         (cause) => refuse(assistantErrorMessage(cause)),
       );
@@ -179,7 +193,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         store.changeConfirmation(
           chatId,
           confirmationId,
-          now === 'unknown' ? { state: now, message: MAY_HAVE_BEEN_MADE } : { state: now },
+          now === 'unknown' ? { state: now, message: MAY_HAVE_BEEN_MADE() } : { state: now },
         );
         return;
       }
@@ -203,7 +217,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           void refresh();
           store.changeConfirmation(chatId, confirmationId, {
             state: 'pending',
-            message: 'Your sign-in expired. Press Confirm again.',
+            message: t('assistant.assistantProvider.yourSignInExpiredPressConfirm'),
           });
           break;
         case 'retry':

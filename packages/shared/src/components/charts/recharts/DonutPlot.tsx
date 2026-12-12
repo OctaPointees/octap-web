@@ -1,5 +1,6 @@
 import { Cell, Pie, PieChart, Tooltip, type TooltipContentProps } from 'recharts';
 import { ChartTooltip } from '../ChartTooltip';
+import { t } from '../../../i18n';
 import type { DonutChartProps, SharePoint } from '../types';
 
 type DonutPlotProps = Pick<DonutChartProps, 'data' | 'label' | 'totalCaption'> & {
@@ -42,7 +43,10 @@ export default function DonutPlot({ data, label, totalCaption, formatValue }: Do
             if (!active || !slice) return null;
             return (
               <ChartTooltip
-                title={`${percent(slice.value, total)} of ${formatValue(total)}`}
+                title={t('components.donutPlot.percentOfTotal', {
+                  percent: percent(slice.value, total),
+                  total: formatValue(total),
+                })}
                 label={slice.label}
                 value={formatValue(slice.value)}
               />

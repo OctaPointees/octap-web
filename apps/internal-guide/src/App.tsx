@@ -4,6 +4,8 @@ import { useTheme } from '@octap/shared/components';
 import { CATEGORIES, hrefOf, locate } from './content';
 import { headingsOf } from './headings';
 import { Markdown } from './Markdown';
+import { LanguageToggle } from '@octap/shared/language';
+import { t } from '@octap/shared/i18n';
 
 /** The guide's address lives in the hash (`#/developers/<slug>`), so any static host serves it. */
 const subscribe = (onChange: () => void) => {
@@ -14,7 +16,7 @@ const currentPath = () => window.location.hash.replace(/^#\/?/, '');
 
 function Sidebar({ activeHref }: { activeHref: string }) {
   return (
-    <nav aria-label="Guides" className="flex flex-col gap-6">
+    <nav aria-label={t('common.app.guides')} className="flex flex-col gap-6">
       {CATEGORIES.map((category) => (
         <div key={category.id}>
           <p className="text-xs font-semibold tracking-wide uppercase opacity-60">
@@ -46,10 +48,11 @@ export default function App() {
   const headings = headingsOf(page.body);
   const { dark, toggle } = useTheme();
 
+  const title = t('common.app.titleOctapInternalGuide', { title: page.title });
   useEffect(() => {
-    document.title = `${page.title} · OctaP internal guide`;
+    document.title = title;
     window.scrollTo({ top: 0 });
-  }, [page.title]);
+  }, [title]);
 
   return (
     <div className="drawer lg:drawer-open">
@@ -57,28 +60,30 @@ export default function App() {
       <div className="drawer-content flex min-h-screen flex-col">
         <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-base-300 bg-base-100/90 px-4 py-3 backdrop-blur">
           <label htmlFor="guide-nav" className="btn btn-ghost btn-sm btn-square lg:hidden">
-            <List size={20} aria-label="Open the guide list" />
+            <List size={20} aria-label={t('common.app.openTheGuideList')} />
           </label>
           <a href="#/" className="flex items-center gap-2">
             <img src="/favicon.svg" className="size-7" alt="" />
-            <span className="font-bold">OctaP internal guide</span>
+            <span className="font-bold">{t('common.app.octapInternalGuide')}</span>
           </a>
           <span className="badge badge-soft badge-primary badge-sm">{category.title}</span>
+          <LanguageToggle className="ml-auto" />
           <button
             type="button"
             onClick={toggle}
-            className="btn btn-ghost btn-sm btn-square ml-auto"
-            aria-label={dark ? 'Use the light theme' : 'Use the dark theme'}
+            className="btn btn-ghost btn-sm btn-square"
+            aria-label={dark ? t('common.app.useTheLightTheme') : t('common.app.useTheDarkTheme')}
           >
             {dark ? <Sun size={18} /> : <Moon size={18} />}
           </button>
         </header>
 
         <div className="mx-auto grid w-full max-w-6xl flex-1 gap-10 px-4 py-8 md:px-8 xl:grid-cols-[minmax(0,1fr)_14rem]">
-          <main>
+          {/* min-w-0: a grid item is as wide as its widest code block otherwise, wider than a phone. */}
+          <main className="min-w-0">
             {!found && (
               <div role="alert" className="alert alert-warning alert-soft mb-6">
-                That page doesn't exist. Here is the first guide instead.
+                {t('common.app.thatPageDoesntExistHereIs')}
               </div>
             )}
             <p className="text-sm font-medium text-primary">{category.audience}</p>
@@ -91,8 +96,8 @@ export default function App() {
 
           {headings.length > 0 && (
             <aside className="hidden xl:block">
-              <nav aria-label="On this page" className="sticky top-20 text-sm">
-                <p className="mb-2 font-semibold">On this page</p>
+              <nav aria-label={t('common.app.onThisPage')} className="sticky top-20 text-sm">
+                <p className="mb-2 font-semibold">{t('common.app.onThisPage')}</p>
                 <ul className="space-y-1.5 border-l border-base-300 pl-3">
                   {headings.map((heading) => (
                     <li key={heading.id}>
@@ -118,7 +123,11 @@ export default function App() {
       </div>
 
       <div className="drawer-side z-20">
-        <label htmlFor="guide-nav" aria-label="Close the guide list" className="drawer-overlay" />
+        <label
+          htmlFor="guide-nav"
+          aria-label={t('common.app.closeTheGuideList')}
+          className="drawer-overlay"
+        />
         <div className="min-h-full w-72 border-r border-base-300 bg-base-100 p-5 pt-6">
           <Sidebar activeHref={activeHref} />
         </div>

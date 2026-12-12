@@ -1,6 +1,7 @@
 import { cn } from '@octap/shared/utils';
 import type { ComponentProps } from 'react';
 import { useNavigate } from 'react-router';
+import { t } from '@octap/shared/i18n';
 
 type Props = {
   subtitle?: string;
@@ -20,7 +21,7 @@ export function PageLogo(props: Props) {
     >
       <div className="flex items-center flex-1 gap-4 pl-4 text-primary-content">
         <div className="text-xl font-bold">OctaP</div>
-        <div className="truncate">{props.subtitle ?? 'Back-office'}</div>
+        <div className="truncate">{props.subtitle ?? t('components.pageLogo.backOffice')}</div>
       </div>
 
       <div className="mx-4 size-12">

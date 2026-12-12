@@ -9,6 +9,7 @@ import {
   type Icon,
 } from 'phosphor-react';
 import { fmtVnd } from '@/utils/format';
+import { t } from '@octap/shared/i18n';
 
 /**
  * What a reward gives the member. Core stores three kinds as `discountType` (percent off, amount
@@ -32,24 +33,83 @@ export const MAX_VALID_FOR_DAYS = 3650;
 
 export const KINDS: Record<BenefitKind, { label: string; hint: string; icon: Icon }> = {
   PERCENT_OFF: {
-    label: 'Percent off',
-    hint: `e.g. 20% off, up to ${fmtVnd(50000)}`,
+    get label() {
+      return t('rewards.kinds.percentOff');
+    },
+    get hint() {
+      return t('rewards.kinds.eG20OffUpTo', {
+        value: fmtVnd(50000),
+      });
+    },
+
     icon: Percent,
   },
   AMOUNT_OFF: {
-    label: 'Amount off',
-    hint: `e.g. ${fmtVnd(30000)} off an order`,
+    get label() {
+      return t('rewards.kinds.amountOff');
+    },
+    get hint() {
+      return t('rewards.kinds.eGValueOffAnOrder', {
+        value: fmtVnd(30000),
+      });
+    },
+
     icon: CurrencyCircleDollar,
   },
-  FREE_ITEM: { label: 'Free item', hint: 'e.g. a free drink or a free upsize', icon: Coffee },
-  BUY_X_GET_Y: { label: 'Buy X get Y', hint: 'e.g. buy 1 get 1 free', icon: ShoppingBag },
+  FREE_ITEM: {
+    get label() {
+      return t('rewards.kinds.freeItem');
+    },
+
+    get hint() {
+      return t('rewards.kinds.eGAFreeDrink');
+    },
+    icon: Coffee,
+  },
+  BUY_X_GET_Y: {
+    get label() {
+      return t('rewards.kinds.buyXGetY');
+    },
+
+    get hint() {
+      return t('rewards.kinds.eGBuy1Get1');
+    },
+    icon: ShoppingBag,
+  },
   FREE_SHIPPING: {
-    label: 'Free delivery',
-    hint: `e.g. free delivery up to ${fmtVnd(20000)}`,
+    get label() {
+      return t('rewards.kinds.freeDelivery');
+    },
+    get hint() {
+      return t('rewards.kinds.eGFreeDeliveryUpTo', {
+        value: fmtVnd(20000),
+      });
+    },
+
     icon: Truck,
   },
-  FIXED_PRICE: { label: 'Special price', hint: `e.g. a combo for ${fmtVnd(99000)}`, icon: Tag },
-  CUSTOM: { label: 'Custom', hint: 'Any other gift or experience', icon: Gift },
+  FIXED_PRICE: {
+    get label() {
+      return t('rewards.kinds.specialPrice');
+    },
+    get hint() {
+      return t('rewards.kinds.eGAComboForValue', {
+        value: fmtVnd(99000),
+      });
+    },
+
+    icon: Tag,
+  },
+  CUSTOM: {
+    get label() {
+      return t('rewards.kinds.custom');
+    },
+    get hint() {
+      return t('rewards.kinds.anyOtherGiftOrExperience');
+    },
+
+    icon: Gift,
+  },
 };
 
 export const KIND_ORDER = Object.keys(KINDS) as BenefitKind[];

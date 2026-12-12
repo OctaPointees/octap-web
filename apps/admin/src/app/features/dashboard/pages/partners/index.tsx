@@ -1,9 +1,11 @@
 import { Route, Routes } from 'react-router';
+import { PageHeading } from '@octap/shared/frame';
 
 import { PartnersDataProvider } from './PartnersDataContext';
 import { PartnerDataTable } from './components/PartnerDataTable';
 import { PartnerDetailsPage } from './components/PartnerDetailsPanel';
 import { PartnerFiltersPanel } from './components/PartnerFiltersPanel';
+import { t } from '@octap/shared/i18n';
 
 export function PartnersPages() {
   return (
@@ -19,7 +21,11 @@ export function PartnersPages() {
 
 function PartnerListPage() {
   return (
-    <div className="screen-wrapper flex gap-4">
+    <div className="flex flex-col gap-3">
+      <PageHeading
+        title={t('partners.partners.organizations')}
+        description={t('partners.partners.everyOrganizationOnOctapFindOne')}
+      />
       <PartnerFiltersPanel />
       <PartnerDataTable />
     </div>

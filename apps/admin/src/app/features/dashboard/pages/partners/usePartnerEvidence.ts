@@ -9,6 +9,7 @@ import {
   type Evidence,
   type EvidenceRef,
 } from '@octap/shared/evidence';
+import { t } from '@octap/shared/i18n';
 
 /**
  * A partner's ledger evidence, as a platform admin reads it (OCT-328): its program rules, its
@@ -35,7 +36,7 @@ export function usePartnerEvidence(
       case 'topUp': {
         const budget = await unwrap(api.platform.readIssuanceBudget({ organizationId }));
         const topUp = budget.recentTopUps.find((item) => item.operationId === ref.topUpId);
-        if (!topUp) throw new Error('This top-up is not among the recent ones.');
+        if (!topUp) throw new Error(t('partners.usePartnerEvidence.thisTopUpIsNotAmong'));
         return topUpEvidence(topUp, context);
       }
       default:

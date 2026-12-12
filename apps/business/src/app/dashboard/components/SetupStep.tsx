@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CheckCircle, Circle, LockSimple } from 'phosphor-react';
 import { cn } from '@/utils/cn';
+import { t } from '@octap/shared/i18n';
 
 export type StepState = 'done' | 'todo' | 'unknown';
 
@@ -23,7 +24,13 @@ export function Step({
         size={20}
         weight={state === 'done' ? 'fill' : 'regular'}
         className={cn('mt-0.5 shrink-0', state === 'done' ? 'text-success' : 'opacity-40')}
-        aria-label={state === 'done' ? 'Done' : state === 'unknown' ? 'Not available' : 'To do'}
+        aria-label={
+          state === 'done'
+            ? t('dashboard.setupStep.done')
+            : state === 'unknown'
+              ? t('dashboard.setupStep.notAvailable')
+              : t('dashboard.setupStep.toDo')
+        }
       />
       <div className="min-w-0 flex-1">
         <p className={cn('font-medium', state === 'done' && 'opacity-60')}>{title}</p>

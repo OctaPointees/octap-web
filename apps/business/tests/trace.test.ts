@@ -1,13 +1,19 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
+  fmtDuration,
   readTraceKey,
+  recordState,
   stillVerifying,
   traceableCall,
   traceHit,
   traceKeyOfEvent,
   traceSearch,
+  traceSpans,
+  traceSummary,
   traceView,
+  waterfallAxis,
+  writeTitle,
   type Trace,
 } from '../src/app/trace/domain/trace.ts';
 
@@ -208,6 +214,73 @@ describe('a trace, step by step', () => {
     assert.equal(signed('use', 'FAILED'), null);
   });
 
+  it('while a write is still verifying, says webhooks come once it is verified, not that none will', () => {
+    const verifying = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+        },
+      ],
+      deliveries: [],
+    };
+    for (const deliveriesAbsent of ['NO_ENDPOINT' as const, null]) {
+      const webhooks = traceView({ ...verifying, deliveriesAbsent }).webhooks;
+      assert.equal(webhooks.state, 'pending');
+      assert.equal(webhooks.absent, 'Webhooks are sent once it is verified.');
+    }
+    // Nothing pending: the reason stands.
+    assert.match(
+      traceView({ ...earn, deliveries: [], deliveriesAbsent: 'NO_ENDPOINT' }).webhooks.absent ?? '',
+      /no webhook endpoint/i,
+    );
+    assert.equal(
+      traceView({ ...earn, deliveries: [], deliveriesAbsent: null }).webhooks.absent,
+      'No webhook was sent for this.',
+    );
+  });
+
+  it("names each write in a shop owner's words, and a transaction's status as its verification", () => {
+    assert.deepEqual(
+      ['earn', 'redeem', 'reversal', 'claim', 'grant', 'use', 'refund', 'something_new'].map(
+        writeTitle,
+      ),
+      [
+        'Points earned',
+        'Points redeemed',
+        'Points reversed',
+        'Voucher claimed',
+        'Voucher given',
+        'Voucher used',
+        'Points refunded',
+        'Something new',
+      ],
+    );
+    const withStatus = (status: string) =>
+      recordState({ ...earn, transaction: { ...earn.transaction!, status } } as Trace);
+    // Core confirms a transaction when the chain has it: that is Verified, never "Confirmed".
+    assert.deepEqual(withStatus('CONFIRMED'), { evidence: 'confirmed' });
+    assert.deepEqual(withStatus('PENDING'), { evidence: 'pending' });
+    assert.deepEqual(withStatus('FAILED'), { evidence: 'failed' });
+    assert.deepEqual(withStatus('REVERSED'), { word: 'Reversed' });
+    const copy = (status: string) =>
+      recordState({
+        ...earn,
+        transaction: null,
+        voucherCopy: {
+          id: 'c-1',
+          voucherId: 'v-1',
+          voucherTitle: 'Free latte',
+          serialCode: 'LATTE-1',
+          status,
+          organizationEndUserId: 'm-1',
+          claimedAt: at,
+        },
+      } as Trace);
+    assert.deepEqual(copy('REDEEMED'), { copy: 'REDEEMED' });
+  });
+
   it('never says verified when there is nothing to verify', () => {
     const none = traceView({ ...earn, ledger: [] });
     assert.equal(none.writes.length, 0);
@@ -304,5 +377,66 @@ describe('Trace from a call in the request log', () => {
     assert.equal(traceableCall({ ...call, method: 'GET' }), false);
     assert.equal(traceableCall({ ...call, statusCode: 409 }), false);
     assert.equal(traceableCall({ ...call, credential: { keyPrefix: 'octap_test_ab' } }), false);
+  });
+});
+
+describe('the trace as a waterfall', () => {
+  const later = (iso: string, ms: number) => new Date(new Date(iso).getTime() + ms).toISOString();
+  const confirmed = later(at, 4 * 60_000);
+  const timed: Trace = {
+    ...earn,
+    ledger: [{ ...earn.ledger[0], record: { ...earn.ledger[0].record!, confirmedAt: confirmed } }],
+    deliveries: [{ ...delivery('d-1', 'DEAD_LETTER'), createdAt: confirmed }],
+  };
+
+  it('draws the call with its latency and the verification until the chain confirmed it', () => {
+    const spans = traceSpans(timed);
+    assert.deepEqual(
+      spans.map((span) => [span.kind, span.end - span.start]),
+      [
+        ['recorded', 0],
+        ['request', 182],
+        ['verify', 4 * 60_000 - 182],
+        ['delivery', 0],
+      ],
+    );
+  });
+
+  it('sums the trace and counts its problems', () => {
+    const summary = traceSummary(traceSpans(timed));
+    assert.equal(summary?.durationMs, 4 * 60_000);
+    assert.equal(summary?.problems, 1);
+    assert.equal(summary?.open, false);
+  });
+
+  it('draws a verification still waiting up to now', () => {
+    const waiting: Trace = {
+      ...earn,
+      ledger: [
+        { ...earn.ledger[0], record: { status: 'PENDING', digest: null, confirmedAt: null } },
+      ],
+      deliveries: [],
+    };
+    const now = new Date(at).getTime() + 10_000;
+    const verify = traceSpans(waiting, now).find((span) => span.kind === 'verify');
+    assert.equal(verify?.open, true);
+    assert.equal(verify?.end, now);
+  });
+
+  it('breaks a long wait, so the short call stays visible', () => {
+    const spans = traceSpans(timed);
+    const axis = waterfallAxis(spans);
+    assert.equal(axis.breaks.length, 1);
+    assert.equal(axis.breaks[0].waitedMs, 4 * 60_000 - 182);
+    const call = spans.find((span) => span.kind === 'request')!;
+    assert.ok(axis.at(call.end) - axis.at(call.start) > 50);
+  });
+
+  it('says a duration in the unit that reads naturally', () => {
+    assert.equal(fmtDuration(182), '182 ms');
+    assert.equal(fmtDuration(4_200), '4.2 s');
+    assert.equal(fmtDuration(4 * 60_000), '4 min');
+    assert.equal(fmtDuration(125 * 60_000), '2 h 5 min');
+    assert.equal(fmtDuration(3 * 86_400_000), '3 d');
   });
 });

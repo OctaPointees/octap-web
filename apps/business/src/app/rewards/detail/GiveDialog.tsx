@@ -14,6 +14,7 @@ import {
 } from '../domain/give';
 import type { Reward } from '../domain/draft';
 import { useGiveMemberSearch, useGivenCopy, useGiveVoucher } from '../hooks/useGiveVoucher';
+import { t } from '@octap/shared/i18n';
 
 /**
  * "Give to a member": the Owner picks one member and writes why, and OctaP issues them a free copy
@@ -89,18 +90,18 @@ export function GiveDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !next && close()}
-      title={given ? 'Voucher given' : 'Give to a member'}
+      title={given ? t('rewards.giveDialog.voucherGiven') : t('rewards.giveDialog.giveToAMember')}
       description={reward.title}
       size="sm"
       footer={
         given ? (
           <Button className="btn-primary" onClick={close}>
-            Done
+            {t('rewards.giveDialog.done')}
           </Button>
         ) : (
           <>
             <Button className="btn-ghost" onClick={close}>
-              Cancel
+              {t('rewards.giveDialog.cancel')}
             </Button>
             <Button
               className="btn-primary"
@@ -108,7 +109,7 @@ export function GiveDialog({
               loading={give.isPending}
               onClick={submit}
             >
-              <Gift size={16} className="mr-1.5" /> Give
+              <Gift size={16} className="mr-1.5" /> {t('rewards.giveDialog.give')}
             </Button>
           </>
         )
@@ -126,7 +127,7 @@ export function GiveDialog({
           />
           <div className="flex flex-col gap-1">
             <label className="text-sm font-medium" htmlFor={reasonId}>
-              Reason
+              {t('rewards.giveDialog.reason')}
             </label>
             <textarea
               id={reasonId}
@@ -134,7 +135,7 @@ export function GiveDialog({
               rows={3}
               aria-invalid={touched && !!reasonError}
               aria-describedby={`${reasonId}-hint`}
-              placeholder="Birthday treat"
+              placeholder={t('rewards.giveDialog.birthdayTreat')}
               value={reason}
               disabled={give.isPending}
               onChange={(event) => change(() => setReason(event.target.value))}
@@ -144,7 +145,7 @@ export function GiveDialog({
               <span className="flex flex-col gap-0.5">
                 {touched && reasonError && <span className="text-error">{reasonError}</span>}
                 <span className="opacity-60">
-                  Visible to your team. Don't include contact details.
+                  {t('rewards.giveDialog.visibleToYourTeamDontInclude')}
                 </span>
               </span>
               <span
@@ -186,7 +187,7 @@ function MemberPicker({
   if (picked)
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Member</span>
+        <span className="text-sm font-medium">{t('rewards.giveDialog.member')}</span>
         <div className="flex items-center gap-3 rounded-field border border-base-300 px-3 py-2">
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium">{picked.name}</span>
@@ -197,10 +198,12 @@ function MemberPicker({
           <Button
             className="btn-ghost btn-xs"
             disabled={disabled}
-            aria-label={`Change member: ${picked.name}`}
+            aria-label={t('rewards.giveDialog.changeMemberName', {
+              name: picked.name,
+            })}
             onClick={() => onPick(null)}
           >
-            <X size={14} /> Change
+            <X size={14} /> {t('rewards.giveDialog.change')}
           </Button>
         </div>
       </div>
@@ -210,7 +213,7 @@ function MemberPicker({
   return (
     <div className="flex flex-col gap-1">
       <label className="text-sm font-medium" htmlFor={`${listId}-q`}>
-        Member
+        {t('rewards.giveDialog.member')}
       </label>
       <label className="input w-full">
         <MagnifyingGlass size={14} className="opacity-50" aria-hidden />
@@ -218,18 +221,29 @@ function MemberPicker({
           id={`${listId}-q`}
           type="search"
           autoFocus
-          placeholder="Name or external id"
+          placeholder={t('rewards.giveDialog.nameOrExternalId')}
           aria-controls={listId}
           value={q}
           onChange={(event) => setQ(event.target.value)}
         />
         {search.isFetching && <span className="loading loading-spinner loading-xs" />}
       </label>
-      <div id={listId} role="listbox" aria-label="Members found" className="flex flex-col">
+      <div
+        id={listId}
+        role="listbox"
+        aria-label={t('rewards.giveDialog.membersFound')}
+        className="flex flex-col"
+      >
         {query.length < 2 ? (
-          <p className="py-1 text-xs opacity-60">Type at least two characters.</p>
+          <p className="py-1 text-xs opacity-60">
+            {t('rewards.giveDialog.typeAtLeastTwoCharacters')}
+          </p>
         ) : search.data?.length === 0 ? (
-          <p className="py-1 text-xs opacity-60">No member matches “{query}”.</p>
+          <p className="py-1 text-xs opacity-60">
+            {t('rewards.giveDialog.noMemberMatchesQuery', {
+              query: query,
+            })}
+          </p>
         ) : (
           search.data?.map((pick) => (
             <button
@@ -278,17 +292,17 @@ function GivenProgress({
         {progress === 'issuing' ? (
           <>
             <span className="loading loading-spinner loading-xs text-primary" aria-hidden />
-            Verifying…
+            {t('rewards.giveDialog.verifying')}
           </>
         ) : progress === 'recorded' ? (
           <>
             <CheckCircle size={18} weight="fill" className="text-success" aria-hidden />
-            Verified
+            {t('rewards.giveDialog.verified')}
           </>
         ) : (
           <>
             <WarningCircle size={18} weight="fill" className="text-error" aria-hidden />
-            Not verified. The copy was cancelled.
+            {t('rewards.giveDialog.notVerifiedTheCopyWasCancelled')}
           </>
         )}
       </p>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { t } from '../../i18n';
 
 /**
  * The default screen while a page load asks Core whether the user's session is still open. It
@@ -13,14 +14,16 @@ export function RestoringSession() {
         <div role="status" className="flex flex-col items-center gap-6">
           <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
           <div>
-            <h1 className="text-lg font-semibold">Signing you back in!</h1>
+            <h1 className="text-lg font-semibold">
+              {t('authentication.restoringSession.signingYouBackIn')}
+            </h1>
             <p className="mt-1 text-sm opacity-70">
-              Please hold while we authorize your access request.
+              {t('authentication.restoringSession.pleaseHoldWhileWeAuthorizeYour')}
             </p>
           </div>
         </div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={cancelResume}>
-          Sign in with Google instead
+          {t('authentication.restoringSession.signInWithGoogleInstead')}
         </button>
       </section>
     </div>

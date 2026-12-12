@@ -3,6 +3,7 @@ import { Clock, Ticket } from 'phosphor-react';
 import type { MemberPortalVoucher } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
 import { formatShortDay, isSoon, lastUseDay } from '../portal-words';
+import { t } from '@octap/shared/i18n';
 
 /** The card's last line: until when it can be used, or what became of it. */
 function statusLine(voucher: MemberPortalVoucher): string {
@@ -12,13 +13,19 @@ function statusLine(voucher: MemberPortalVoucher): string {
     // Claimed, given or used, and not confirmed yet.
     case 'ISSUING':
     case 'IN_USE':
-      return 'Verifying…';
+      return t('portal.voucherCard.verifying');
     case 'USED':
-      return 'Used';
+      return t('portal.voucherCard.used');
     case 'EXPIRED':
-      return voucher.expiresAt ? `Expired on ${formatShortDay(voucher.expiresAt)}` : 'Expired';
+      return voucher.expiresAt
+        ? t('portal.voucherCard.expiredOnExpiresat', {
+            expiresAt: formatShortDay(voucher.expiresAt),
+          })
+        : t('portal.voucherCard.expired');
     case 'CANCELLED':
-      return `Cancelled by ${voucher.shopName}`;
+      return t('portal.voucherCard.cancelledByShopname', {
+        shopName: voucher.shopName,
+      });
   }
 }
 

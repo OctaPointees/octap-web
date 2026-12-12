@@ -6,6 +6,7 @@ import type {
   MemberPortalStopSharingPhoneResponse,
   MemberPortalVouchersResponse,
 } from '@octap/internal-sdk';
+import { t } from '@octap/shared/i18n';
 
 /** Why the portal couldn't answer, in the words the pages use. */
 export type PortalProblem = 'signed-out' | 'not-found' | 'unavailable';
@@ -101,7 +102,10 @@ export function signInWithPopup(): Promise<SignInOutcome> {
       if (data?.type !== SIGN_IN_MESSAGE) return;
       if (data.error) {
         const message = typeof data.error.message === 'string' ? data.error.message : '';
-        finish({ kind: 'failed', message: message || 'Sign-in failed. Please try again.' });
+        finish({
+          kind: 'failed',
+          message: message || t('services.portalService.signInFailedPleaseTryAgain'),
+        });
         return;
       }
       const result = data.result;

@@ -4,8 +4,30 @@ import { cn } from '../../utils/cn';
 import { fmtPercent, toTitle } from '../../utils/format';
 import { Sparkline } from '../charts/Sparkline';
 import { Button } from '@octap/shared/components';
+import UseAnimations from 'react-useanimations';
+import { useCurrentPageAnimation } from '@/app/workspace/pages';
+import { t } from '@octap/shared/i18n';
 
 /* --------------------------------------------------------------- PageHeader */
+
+/**
+ * The open page's icon, the same animated one as in the side panel. It plays once as the page
+ * opens, and stays still under reduced motion.
+ */
+function PageIcon() {
+  const animation = useCurrentPageAnimation();
+  if (!animation) return null;
+  return (
+    <UseAnimations
+      animation={animation}
+      loop={false}
+      autoplay={!window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+      size="3rem"
+      aria-hidden
+      className="shrink-0 text-primary"
+    />
+  );
+}
 
 export function PageHeader({
   title,
@@ -20,10 +42,12 @@ export function PageHeader({
 }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-4 mt-8">
-      {icon}
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight capitalize">{title}</h1>
-        {description && <p className="mt-1 max-w-4xl text-sm opacity-65">{description}</p>}
+      <div className="flex min-w-0 items-center">
+        <div className="pr-4">{icon ?? <PageIcon />}</div>
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold tracking-tight capitalize">{title}</h1>
+          {description && <p className="mt-1 max-w-4xl text-sm opacity-65">{description}</p>}
+        </div>
       </div>
       {actions && (
         // Never wider than the page, so wide actions wrap or scroll on a phone.
@@ -154,7 +178,7 @@ export function StatusBadge({ status, className }: { status: string; className?:
         className,
       )}
     >
-      {toTitle(status)}
+      {t(`components.status.${status}`, { defaultValue: toTitle(status) })}
     </span>
   );
 }
@@ -166,12 +190,14 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
     <div role="alert" className="alert alert-error alert-soft">
       <Warning size={20} />
       <div>
-        <div className="font-semibold">Couldn't load this data</div>
-        <div className="text-sm">{error instanceof Error ? error.message : 'Unknown error'}</div>
+        <div className="font-semibold">{t('components.display.couldntLoadThisData')}</div>
+        <div className="text-sm">
+          {error instanceof Error ? error.message : t('components.display.unknownError')}
+        </div>
       </div>
       {onRetry && (
         <Button className="btn-sm" onClick={onRetry}>
-          Retry
+          {t('components.display.retry')}
         </Button>
       )}
     </div>

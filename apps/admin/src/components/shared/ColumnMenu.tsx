@@ -2,8 +2,9 @@ import { Menu } from '@base-ui/react';
 import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 import { CheckCircle, Circle } from 'phosphor-react';
+import { t } from '@octap/shared/i18n';
 
-/** A side panel button that opens a list of table columns to show or hide. */
+/** A button that opens a list of table columns to show or hide. */
 export function ColumnMenu({
   columns,
   hidden,
@@ -19,16 +20,16 @@ export function ColumnMenu({
     <Menu.Root>
       <Menu.Trigger
         render={(props) => (
-          <Button {...props}>
-            <div className="flex-1 text-left">Display Columns</div>
-            <div>{shown}</div>
+          <Button {...props} className="btn-sm">
+            {t('components.columnMenu.columns')}
+            <span className="badge badge-sm badge-ghost tabular-nums">{shown}</span>
           </Button>
         )}
       />
 
       <Menu.Portal>
-        <Menu.Positioner>
-          <Menu.Popup className="menu rounded-box z-5 w-(--anchor-width) *:btn-sm">
+        <Menu.Positioner sideOffset={4} align="end" className="z-50">
+          <Menu.Popup className="menu w-56 rounded-box border border-base-300 bg-base-100 shadow-lg *:btn-sm">
             {columns.map((column) => {
               const visible = !hidden.has(column);
               const Icon = visible ? CheckCircle : Circle;

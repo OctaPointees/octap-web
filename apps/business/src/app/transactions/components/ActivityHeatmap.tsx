@@ -6,6 +6,7 @@ import type { ProgramAnalyticsDay } from '@octap/internal-sdk';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
 import { ACTIVITY_DAYS, dayKey, lastDays, useDailyActivity } from '../hooks/useDailyActivity';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 /** Sixteen columns by four rows, oldest at the top left, today at the bottom right. */
 const COLUMNS = 16;
@@ -15,26 +16,38 @@ const DAYS = ACTIVITY_DAYS;
 type Mode = 'net' | 'moved';
 
 const MODES: { value: Mode; label: string }[] = [
-  { value: 'net', label: 'Earned and spent' },
-  { value: 'moved', label: 'Points moved' },
+  {
+    value: 'net',
+    get label() {
+      return t('transactions.activityHeatmap.earnedAndSpent');
+    },
+  },
+  {
+    value: 'moved',
+    get label() {
+      return t('transactions.activityHeatmap.pointsMoved');
+    },
+  },
 ];
 
 const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-field px-3 py-2 text-sm outline-none data-highlighted:bg-base-200';
 
-const dayLabel = new Intl.DateTimeFormat('en-GB', {
-  weekday: 'short',
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
+const dayLabel = () =>
+  dateFormat({
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
 /** The tooltip's heading, such as "12 Aug 2026". */
-const tooltipDate = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const tooltipDate = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 /**
  * Where the hovered or focused square is on screen. The tooltip is drawn over the whole page, so
@@ -74,7 +87,7 @@ function HeatmapSkeleton() {
   return (
     <div
       role="status"
-      aria-label="Loading recent activity"
+      aria-label={t('transactions.activityHeatmap.loadingRecentActivity')}
       className="grid gap-1"
       style={{ gridTemplateColumns: `repeat(${COLUMNS}, 1.5rem)` }}
     >
@@ -110,7 +123,7 @@ const shade = (value: number, max: number) =>
 
 /**
  * The organization's points activity over the last 64 days, a square per day. "Earned and spent"
- * colors a day green when more was earned than redeemed and red when the reverse; "Points moved"
+ * colors a day magenta when more was earned than redeemed and indigo when the reverse; "Points moved"
  * colors it by everything earned and redeemed together. The mode is the underlined link below.
  */
 export function ActivityHeatmap({
@@ -159,13 +172,15 @@ export function ActivityHeatmap({
     <div className={cn('flex w-fit max-w-full flex-col gap-3 overflow-x-auto p-2', className)}>
       {activity.error ? (
         <div className="flex h-24 w-96 max-w-full flex-col items-center justify-center gap-2 text-sm">
-          <p className="opacity-70">Couldn’t load recent activity.</p>
+          <p className="opacity-70">
+            {t('transactions.activityHeatmap.couldntLoadRecentActivity')}
+          </p>
           <button
             type="button"
             className="btn btn-ghost btn-xs"
             onClick={() => void activity.refetch()}
           >
-            Try again
+            {t('transactions.activityHeatmap.tryAgain')}
           </button>
         </div>
       ) : !activity.data ? (
@@ -188,11 +203,17 @@ export function ActivityHeatmap({
                   transform: `translate(${hovered.alignEnd ? 'calc(-100% + 0.75rem)' : '-0.75rem'}, ${below ? '0' : '-100%'})`,
                 }}
               >
-                <p className="mb-1.5 text-sm font-semibold">{tooltipDate.format(hovered.time)}</p>
-                <TooltipRow label="Earned" value={signed('+', hoveredDay?.earned ?? 0)} />
-                <TooltipRow label="Spent" value={signed('-', hoveredDay?.redeemed ?? 0)} />
+                <p className="mb-1.5 text-sm font-semibold">{tooltipDate().format(hovered.time)}</p>
                 <TooltipRow
-                  label="Total moved"
+                  label={t('transactions.activityHeatmap.earned')}
+                  value={signed('+', hoveredDay?.earned ?? 0)}
+                />
+                <TooltipRow
+                  label={t('transactions.activityHeatmap.spent')}
+                  value={signed('-', hoveredDay?.redeemed ?? 0)}
+                />
+                <TooltipRow
+                  label={t('transactions.activityHeatmap.totalMoved')}
                   value={fmtNumber((hoveredDay?.earned ?? 0) + (hoveredDay?.redeemed ?? 0))}
                 />
               </div>,
@@ -206,15 +227,21 @@ export function ActivityHeatmap({
               mode === 'moved'
                 ? 'var(--color-primary)'
                 : value < 0
-                  ? 'var(--color-error)'
-                  : 'var(--color-success)';
-            const summary = `${dayLabel.format(time)}: earned ${fmtNumber(day?.earned ?? 0)}, redeemed ${fmtNumber(day?.redeemed ?? 0)}`;
+                  ? 'var(--color-accent)'
+                  : 'var(--color-primary)';
+            const summary = t('transactions.activityHeatmap.timeEarnedValueRedeemedValue2', {
+              time: dayLabel().format(time),
+              value: fmtNumber(day?.earned ?? 0),
+              value2: fmtNumber(day?.redeemed ?? 0),
+            });
             return (
               <button
                 key={time}
                 type="button"
                 role="listitem"
-                aria-label={`${summary}. Show this day's transactions`}
+                aria-label={t('transactions.activityHeatmap.summaryShowThisDaysTransactions', {
+                  summary: summary,
+                })}
                 aria-pressed={time === selectedDay}
                 onClick={() => onSelectDay?.(time)}
                 onMouseEnter={(event) => show(event, time, index)}
@@ -266,7 +293,11 @@ export function ActivityHeatmap({
             </Menu.Positioner>
           </Menu.Portal>
         </Menu.Root>
-        <span className="opacity-60">, last {DAYS} days</span>
+        <span className="opacity-60">
+          {t('transactions.activityHeatmap.lastDaysDays', {
+            DAYS: DAYS,
+          })}
+        </span>
       </p>
     </div>
   );

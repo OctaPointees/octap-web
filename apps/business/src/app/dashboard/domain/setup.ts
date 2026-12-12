@@ -1,4 +1,6 @@
 import type { SetupStage } from '../../settings/domain/program';
+import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * The trial step of the set-up checklist (O-6): how long the free trial has left, or null when the
@@ -11,17 +13,19 @@ export function trialStep(
   if (license?.tier !== 'TRIAL') return null;
   if (license.daysLeft <= 0)
     return {
-      title: 'Free trial ended',
+      title: t('dashboard.setup.freeTrialEnded'),
       detail: owner
-        ? 'Choose a plan to keep issuing points.'
-        : 'Ask your Owner to choose a plan to keep issuing points.',
+        ? t('dashboard.setup.chooseAPlanToKeepIssuing')
+        : t('dashboard.setup.askYourOwnerToChooseA'),
     };
-  const days = license.daysLeft === 1 ? '1 day' : `${license.daysLeft} days`;
+  const days = countOf(license.daysLeft, 'day');
   return {
-    title: `Free trial: ${days} left`,
+    title: t('dashboard.setup.freeTrialDaysLeft', {
+      days: days,
+    }),
     detail: owner
-      ? 'Choose a plan to keep your program running after the trial.'
-      : 'Ask your Owner to choose a plan before the trial ends.',
+      ? t('dashboard.setup.chooseAPlanToKeepYour')
+      : t('dashboard.setup.askYourOwnerToChooseA2'),
   };
 }
 
@@ -29,10 +33,11 @@ export function trialStep(
 const SAYS_IT_ALREADY = new Set(['dashboard', 'settings']);
 
 const WHY: Record<Exclude<SetupStage, 'live'>, (owner: boolean) => string> = {
-  none: (owner) => (owner ? 'Set your points rules' : 'Your Owner needs to set the points rules'),
-  review: () => 'OctaP is reviewing your points rules',
-  applying: () => 'OctaP is setting up your points rules',
-  checking: () => 'OctaP is checking how setting up your points rules went',
+  none: (owner) =>
+    owner ? t('dashboard.setup.setYourPointsRules') : t('dashboard.setup.yourOwnerNeedsToSetThe'),
+  review: () => t('dashboard.setup.octapIsReviewingYourPointsRules'),
+  applying: () => t('dashboard.setup.octapIsSettingUpYourPoints'),
+  checking: () => t('dashboard.setup.octapIsCheckingHowSettingUp'),
 };
 
 /**
@@ -46,8 +51,10 @@ export function notLiveBanner(
 ): { title: string; detail: string; action: 'rules' | 'setup' } | null {
   if (stage === 'live' || (page !== null && SAYS_IT_ALREADY.has(page))) return null;
   return {
-    title: "Your program isn't live yet",
-    detail: `${WHY[stage](owner)}: members can't earn points until they're live.`,
+    title: t('dashboard.setup.yourProgramIsntLiveYet'),
+    detail: t('dashboard.setup.ownerMembersCantEarnPointsUntil', {
+      owner: WHY[stage](owner),
+    }),
     action: stage === 'none' && owner ? 'rules' : 'setup',
   };
 }
