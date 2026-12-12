@@ -8,6 +8,7 @@ import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { columnOf } from './csv';
 import type { Reward } from './draft';
 import { stageOf } from './stage';
+import { t } from '@octap/shared/i18n';
 
 /**
  * What Core says about one row of an import (OCT-303), keyed by the row's place in the request.
@@ -56,7 +57,10 @@ export function reviewGroupOf(result: BatchItemResult): ReviewGroup {
 /** Core's field names, as the CSV columns a merchant edits. */
 const CORE_TO_DRAFT: Record<string, string> = {
   pointsCost: 'pointsCost',
-  discountValue: 'value',
+  get discountValue() {
+    return t('rewards.batches.value');
+  },
+
   totalSupply: 'totalSupply',
   perMemberLimit: 'perMemberLimit',
   validForDays: 'validForDays',
@@ -68,18 +72,42 @@ export const columnOfCoreField = (field: string | null) =>
 
 /** Field labels for a difference between the saved voucher and the file. */
 const FIELD_LABELS: Record<string, string> = {
-  title: 'Title',
-  description: 'Description',
-  pointsCost: 'Points',
-  discountType: 'Type',
-  discountValue: 'Value',
-  terms: 'Offer details',
-  totalSupply: 'Number available',
-  perMemberLimit: 'Per-member limit',
-  startsAt: 'Claims open',
-  expiresAt: 'Claims close',
-  validForDays: 'Valid for (days)',
-  metadata: 'Metadata',
+  get title() {
+    return t('rewards.batches.title');
+  },
+  get description() {
+    return t('rewards.batches.description');
+  },
+  get pointsCost() {
+    return t('rewards.batches.points');
+  },
+  get discountType() {
+    return t('rewards.batches.type');
+  },
+  get discountValue() {
+    return t('rewards.batches.value2');
+  },
+  get terms() {
+    return t('rewards.batches.offerDetails');
+  },
+  get totalSupply() {
+    return t('rewards.batches.numberAvailable');
+  },
+  get perMemberLimit() {
+    return t('rewards.batches.perMemberLimit');
+  },
+  get startsAt() {
+    return t('rewards.batches.claimsOpen');
+  },
+  get expiresAt() {
+    return t('rewards.batches.claimsClose');
+  },
+  get validForDays() {
+    return t('rewards.batches.validForDays');
+  },
+  get metadata() {
+    return t('rewards.batches.metadata');
+  },
 };
 
 function shown(field: string, value: unknown): string {
@@ -120,7 +148,10 @@ export function editedAfterImport(
 
 /** A batch's name, or when it was made when it has none. */
 export const batchTitle = (batch: Pick<VoucherBatchDto, 'name' | 'createdAt'>) =>
-  batch.name ?? `Import of ${fmtDateTime(batch.createdAt)}`;
+  batch.name ??
+  t('rewards.batches.importOfCreatedat', {
+    createdAt: fmtDateTime(batch.createdAt),
+  });
 
 /** Counts by what a merchant cares about: live, waiting for an Owner, still a draft, archived. */
 export function batchProgress(batch: Pick<VoucherBatchDto, 'statusCounts'>) {
@@ -134,12 +165,12 @@ export function batchProgress(batch: Pick<VoucherBatchDto, 'statusCounts'>) {
 
 export function describeProgress(progress: ReturnType<typeof batchProgress>): string {
   const parts = [
-    progress.live && `${fmtNumber(progress.live)} live`,
-    progress.waiting && `${fmtNumber(progress.waiting)} waiting`,
-    progress.draft && `${fmtNumber(progress.draft)} draft`,
-    progress.archived && `${fmtNumber(progress.archived)} archived`,
+    progress.live && t('rewards.batches.nLive', { n: fmtNumber(progress.live) }),
+    progress.waiting && t('rewards.batches.nWaiting', { n: fmtNumber(progress.waiting) }),
+    progress.draft && t('rewards.batches.nDraft', { n: fmtNumber(progress.draft) }),
+    progress.archived && t('rewards.batches.nArchived', { n: fmtNumber(progress.archived) }),
   ].filter(Boolean);
-  return parts.join(' · ') || 'Empty';
+  return parts.join(' · ') || t('rewards.batches.empty');
 }
 
 /**
@@ -187,18 +218,20 @@ export const seenOf = (vouchers: Pick<Reward, 'id' | 'updatedAt'>[]): VoucherSee
 export function describeOutcome(outcome: VoucherBatchOutcome, reason: string | null): string {
   switch (outcome) {
     case 'publishing':
-      return 'Publishing…';
+      return t('rewards.batches.publishing');
     case 'pendingApproval':
-      return 'Sent for approval';
+      return t('rewards.batches.sentForApproval');
     case 'paused':
-      return 'Paused';
+      return t('rewards.batches.paused');
     case 'resumed':
-      return 'Resumed';
+      return t('rewards.batches.resumed');
     case 'archived':
-      return 'Archived';
+      return t('rewards.batches.archived');
     case 'skipped':
-      return 'Nothing to do';
+      return t('rewards.batches.nothingToDo');
     case 'failed':
-      return `Not done: ${reason ?? 'Core refused it'}`;
+      return t('rewards.batches.notDoneValue', {
+        value: reason ?? t('rewards.batches.coreRefusedIt'),
+      });
   }
 }

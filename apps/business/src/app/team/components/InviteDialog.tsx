@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { Button, Modal } from '@octap/shared/components';
 import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
 import { useInviteDeveloper } from '../hooks/useTeam';
+import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 /**
  * Invites a Developer by email, then shows the one-time invitation link to send them. Core does
@@ -38,21 +39,26 @@ export function InviteDialog({
       open={open}
       onOpenChange={close}
       onExited={reset}
-      title={created ? 'Invitation created' : 'Invite a Developer'}
+      title={
+        created ? t('team.inviteDialog.invitationCreated') : t('team.inviteDialog.inviteADeveloper')
+      }
       description={
         created
-          ? `Send this link to ${created.email}. It works once, for that Google account, until ${format(new Date(created.expiresAt), 'PP')}.`
-          : 'They join as a Developer: API keys and integrations, read-only vouchers and members.'
+          ? t('team.inviteDialog.sendThisLinkToEmailIt', {
+              email: created.email,
+              value: format(new Date(created.expiresAt), 'PP', { locale: dateFnsLocale() }),
+            })
+          : t('team.inviteDialog.theyJoinAsADeveloperApi')
       }
       footer={
         created ? (
           <Button className="btn-primary" onClick={() => close(false)}>
-            Done
+            {t('team.inviteDialog.done')}
           </Button>
         ) : (
           <>
             <Button className="btn-ghost" onClick={() => close(false)}>
-              Cancel
+              {t('team.inviteDialog.cancel')}
             </Button>
             <Button
               type="submit"
@@ -60,7 +66,7 @@ export function InviteDialog({
               className="btn-primary"
               loading={invite.isPending}
             >
-              Send invitation
+              {t('team.inviteDialog.sendInvitation')}
             </Button>
           </>
         )
@@ -69,13 +75,13 @@ export function InviteDialog({
       {created ? (
         <div className="flex items-center gap-2 rounded-field border border-base-300 bg-base-200/60 p-2">
           <input
-            aria-label="Invitation link"
+            aria-label={t('team.inviteDialog.invitationLink')}
             className="min-w-0 flex-1 bg-transparent px-1 font-mono text-sm outline-none"
             readOnly
             value={link}
             onFocus={(event) => event.target.select()}
           />
-          <CopyButton value={link} label="Copy" />
+          <CopyButton value={link} label={t('team.inviteDialog.copy')} />
         </div>
       ) : (
         <form
@@ -85,14 +91,17 @@ export function InviteDialog({
             invite.mutate(email.trim());
           }}
         >
-          <FormField label="Developer email" hint="Use the Google account they sign in with.">
+          <FormField
+            label={t('team.inviteDialog.developerEmail')}
+            hint={t('team.inviteDialog.useTheGoogleAccountTheySign')}
+          >
             <TextInput
               type="email"
               required
               autoFocus
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="name@company.com"
+              placeholder={t('team.inviteDialog.nameCompanyCom')}
             />
           </FormField>
         </form>

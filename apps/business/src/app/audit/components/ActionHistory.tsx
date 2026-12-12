@@ -26,6 +26,8 @@ import { cn } from '@/utils/cn';
 import { fmtDateTime } from '@/utils/format';
 import { NO_HISTORY_FILTERS, type HistoryFilters } from '../domain/audit';
 import { useActionHistory } from '../hooks/useAudit';
+import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<AuditLogEntry>();
 
@@ -36,7 +38,7 @@ function ApiCallLink({ entry }: { entry: AuditLogEntry }) {
   if (!search) return null;
   return (
     <Link className="btn btn-ghost btn-xs" to={`${organizationPath(slug, 'request-log')}${search}`}>
-      View API call
+      {t('audit.actionHistory.viewApiCall')}
     </Link>
   );
 }
@@ -70,7 +72,7 @@ function AuditItem({ target }: { target: AuditLogEntry['target'] }) {
   if (target.type === 'organization')
     return (
       <EntityLink entity={target} className="block truncate text-xs">
-        Organization settings
+        {t('audit.actionHistory.organizationSettings')}
       </EntityLink>
     );
   return (
@@ -88,7 +90,9 @@ function AuditItem({ target }: { target: AuditLogEntry['target'] }) {
 
 const columns = [
   column.accessor('occurredAt', {
-    header: 'When',
+    get header() {
+      return t('audit.actionHistory.when');
+    },
     size: 160,
     cell: ({ getValue }) => (
       <time dateTime={getValue()} className="whitespace-nowrap tabular-nums">
@@ -98,12 +102,16 @@ const columns = [
   }),
   column.accessor((row) => actorLabel(row.actor), {
     id: 'who',
-    header: 'Who',
+    get header() {
+      return t('audit.actionHistory.who');
+    },
     size: 190,
     cell: ({ getValue }) => <span className="truncate">{getValue()}</span>,
   }),
   column.accessor('action', {
-    header: 'Action',
+    get header() {
+      return t('audit.actionHistory.action');
+    },
     size: 230,
     cell: ({ getValue }) => (
       <span className={cn('badge badge-soft badge-sm font-mono', actionTone(getValue()))}>
@@ -113,12 +121,16 @@ const columns = [
   }),
   column.accessor((row) => targetName(row.target), {
     id: 'item',
-    header: 'Item',
+    get header() {
+      return t('audit.actionHistory.item');
+    },
     size: 200,
     cell: ({ row }) => <AuditItem target={row.original.target} />,
   }),
   column.accessor('changes', {
-    header: 'Changed',
+    get header() {
+      return t('audit.actionHistory.changed');
+    },
     size: 320,
     cell: ({ getValue }) => {
       const lines = changeLines(getValue());
@@ -141,22 +153,27 @@ const columns = [
 
 /** Who: anyone, OctaP itself, one person on the team, or one API key, as `type:id`. */
 function useWhoOptions() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const { staff } = useTeam();
   const keys = useApiKeys();
   return useMemo(
     () => [
-      { value: '', label: 'Anyone' },
-      { value: 'SYSTEM:', label: 'OctaP (system)' },
+      { value: '', label: t('audit.actionHistory.anyone') },
+      { value: 'SYSTEM:', label: t('audit.actionHistory.octapSystem') },
       ...(staff.data ?? []).map((person) => ({
         value: `USER:${person.id}`,
         label: person.fullName || person.email,
       })),
       ...(keys.data ?? []).map((key) => ({
         value: `CREDENTIAL:${key.id}`,
-        label: `API key: ${key.name} (${key.keyPrefix}…)`,
+        label: t('audit.actionHistory.apiKeyNameKeyprefix', {
+          name: key.name,
+          keyPrefix: key.keyPrefix,
+        }),
       })),
     ],
-    [staff.data, keys.data],
+    [staff.data, keys.data, t],
   );
 }
 
@@ -172,7 +189,7 @@ function Filters({
   return (
     <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-4">
       <DateField
-        label="From"
+        label={t('audit.actionHistory.from')}
         size="sm"
         clearable
         value={value.from}
@@ -180,7 +197,7 @@ function Filters({
         onValueChange={(from) => onChange({ ...value, from })}
       />
       <DateField
-        label="To"
+        label={t('audit.actionHistory.to')}
         size="sm"
         clearable
         value={value.to}
@@ -188,7 +205,7 @@ function Filters({
         onValueChange={(to) => onChange({ ...value, to })}
       />
       <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
-        Who
+        {t('audit.actionHistory.who')}
         <select
           className="select select-sm w-full font-normal"
           value={whoValue}
@@ -205,7 +222,7 @@ function Filters({
         </select>
       </label>
       <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
-        Action
+        {t('audit.actionHistory.action')}
         <select
           className="select select-sm w-full font-normal"
           value={value.action}
@@ -248,10 +265,12 @@ export function ActionHistory({
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {item && (
             <span className="badge badge-soft badge-primary gap-1">
-              History of {item}
+              {t('audit.actionHistory.historyOfItem', {
+                item: item,
+              })}
               <button
                 type="button"
-                aria-label="Show every item"
+                aria-label={t('audit.actionHistory.showEveryItem')}
                 className="ml-1 cursor-pointer"
                 onClick={() => onChange({ ...filters, targetType: '', targetId: '' })}
               >
@@ -261,7 +280,7 @@ export function ActionHistory({
           )}
           {filtered && (
             <Button className="btn-ghost btn-xs" onClick={() => onChange(NO_HISTORY_FILTERS)}>
-              Clear filters
+              {t('audit.actionHistory.clearFilters')}
             </Button>
           )}
         </div>
@@ -274,24 +293,28 @@ export function ActionHistory({
         <Card>
           <EmptyState
             icon={ClockCounterClockwise}
-            title={filtered ? 'No actions match' : 'No actions yet'}
+            title={
+              filtered
+                ? t('audit.actionHistory.noActionsMatch')
+                : t('audit.actionHistory.noActionsYet')
+            }
             description={
               filtered
-                ? 'Nothing matches these filters. Widen the dates or clear a filter.'
-                : 'Actions show here as your team, your API keys and OctaP make them.'
+                ? t('audit.actionHistory.nothingMatchesTheseFiltersWidenThe')
+                : t('audit.actionHistory.actionsShowHereAsYourTeam')
             }
           />
         </Card>
       ) : (
         <div className="flex flex-col gap-3">
-          <Table data={rows} columns={columns} emptyMessage="No actions." />
+          <Table data={rows} columns={columns} emptyMessage={t('audit.actionHistory.noActions')} />
           {history.hasNextPage && (
             <Button
               className="btn-sm self-center"
               loading={history.isFetchingNextPage}
               onClick={() => void history.fetchNextPage()}
             >
-              Show older actions
+              {t('audit.actionHistory.showOlderActions')}
             </Button>
           )}
         </div>

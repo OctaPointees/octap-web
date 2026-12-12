@@ -1,5 +1,6 @@
 import type { Icon } from 'phosphor-react';
 import { cn } from '@octap/shared/utils';
+import { t } from '@octap/shared/i18n';
 
 const STAT_TONES = {
   primary: { text: 'text-primary', active: 'bg-primary/10' },
@@ -35,7 +36,7 @@ export function StatFilter({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'flex w-full cursor-pointer flex-col gap-2 px-3 py-4 text-left transition-colors',
+        'flex w-full cursor-pointer flex-col gap-1.5 px-3 py-3 text-left transition-colors',
         active ? STAT_TONES[tone].active : 'hover:bg-base-200/60',
       )}
     >
@@ -44,13 +45,16 @@ export function StatFilter({
           <StatIcon size={16} weight="fill" className={STAT_TONES[tone].text} aria-hidden />
           {title}
         </span>
-        {active && <span className="text-xs text-base-content/60">Showing</span>}
+        {active && (
+          <span className="text-xs text-base-content/60">{t('components.statFilter.showing')}</span>
+        )}
       </span>
       <span className="flex items-end justify-between gap-3">
-        <span className={cn('text-3xl leading-none font-bold tabular-nums', STAT_TONES[tone].text)}>
+        <span className={cn('text-2xl leading-none font-bold tabular-nums', STAT_TONES[tone].text)}>
           {value}
         </span>
-        <span className="text-right text-sm text-base-content/60">{note}</span>
+        {/* The note is hidden for now; pages still pass it so it can come back. */}
+        <span className="sr-only">{note}</span>
       </span>
     </button>
   );

@@ -6,6 +6,7 @@ import { organizationPath } from '@/app/organization/utils';
 import { fmtNumber } from '@/utils/format';
 import { OpenMemberContext } from './contexts';
 import type { MemberItem } from './readers';
+import { t } from '@octap/shared/i18n';
 
 /** Members shown before "and N more". */
 const SHOWN_MEMBERS = 10;
@@ -58,7 +59,9 @@ export function MembersBlock({ members }: { members: MemberItem[] }) {
           className="block border-t border-base-300 px-3 py-1.5 text-xs opacity-70 hover:opacity-100"
           to={organizationPath(slug, 'members')}
         >
-          and {fmtNumber(hidden)} more on the Members page
+          {t('components.membersBlock.andHiddenMoreOnTheMembers', {
+            hidden: fmtNumber(hidden),
+          })}
         </Link>
       )}
     </div>

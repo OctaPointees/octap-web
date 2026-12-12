@@ -17,6 +17,8 @@ import {
   SLUG_REDIRECT_DAYS,
 } from '@/app/organization/slug';
 import { organizationPath } from '@/app/organization/utils';
+import { t } from '@octap/shared/i18n';
+import { Trans } from '@octap/shared/language';
 
 /**
  * An Owner changes the slug (OCT-404), applied at once with no review (OCT-367). The console's
@@ -52,7 +54,9 @@ export function SlugChangeDialog({
       async (api) => {
         await unwrap(api.console.changeSlug({ organizationId, body: { slug } }));
       },
-      `Slug changed to ${slug}`,
+      t('settings.slugChangeDialog.slugChangedToSlug', {
+        slug: slug,
+      }),
       // `run` has read the identity again, so the new slug is known: move this page to it.
       () => {
         close();
@@ -65,23 +69,25 @@ export function SlugChangeDialog({
     <Modal
       open={open}
       onOpenChange={(next) => !next && !busy && close()}
-      title="Change slug"
-      description={`Now: ${currentSlug}`}
+      title={t('settings.slugChangeDialog.changeSlug')}
+      description={t('settings.slugChangeDialog.nowCurrentslug', {
+        currentSlug: currentSlug,
+      })}
       size="sm"
       footer={
         <>
           <Button className="btn-ghost" disabled={busy} onClick={close}>
-            Cancel
+            {t('settings.slugChangeDialog.cancel')}
           </Button>
           <Button className="btn-primary" loading={busy} disabled={blocked} onClick={submit}>
-            Change slug
+            {t('settings.slugChangeDialog.changeSlug')}
           </Button>
         </>
       }
     >
       <div className="flex flex-col gap-4">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
-          New slug
+          {t('settings.slugChangeDialog.newSlug')}
           <input
             className={cn(
               'input w-full font-normal',
@@ -105,9 +111,16 @@ export function SlugChangeDialog({
         <p className="flex items-start gap-2 text-sm opacity-70">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
           <span>
-            The change applies at once. Links with <code className="font-mono">{currentSlug}</code>{' '}
-            keep working for {SLUG_REDIRECT_DAYS} days. The slug can change{' '}
-            {SLUG_CHANGES_PER_WINDOW} times in {SLUG_CHANGE_WINDOW_DAYS} days.
+            <Trans
+              i18nKey="settings.slugChangeDialog.slugChangeNotice"
+              values={{
+                slug: currentSlug,
+                redirectDays: SLUG_REDIRECT_DAYS,
+                changes: SLUG_CHANGES_PER_WINDOW,
+                windowDays: SLUG_CHANGE_WINDOW_DAYS,
+              }}
+              components={{ code: <code className="font-mono" /> }}
+            />
           </span>
         </p>
       </div>

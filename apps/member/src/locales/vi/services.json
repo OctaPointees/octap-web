@@ -1,0 +1,10 @@
+{
+  "portalService": {
+    "signInFailedPleaseTryAgain": "Đăng nhập không thành công. Vui lòng thử lại."
+  },
+  "chainCheckService": {
+    "itsInThePublicRecord": "Đã có trong bản ghi công khai",
+    "youApprovedItFromYourOwn": "Bạn đã xác nhận từ chính tài khoản của mình",
+    "theVouchersTermsAreLockedAnd": "Điều khoản của voucher đã được khóa và không thay đổi"
+  }
+}

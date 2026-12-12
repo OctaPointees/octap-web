@@ -1,0 +1,43 @@
+{
+  "workspace": {
+    "searchPagesAndMembersOrTrace": "Search pages and members, or trace a key…"
+  },
+  "workspaceStatusBar": {
+    "pointsBudgetOverThresholdUsed": "Points budget over {{threshold}}% used",
+    "liveUpdatesPaused": "Live updates paused",
+    "liveUpdatesShowYourTeamsChanges": "Live updates show your team's changes as they happen, like vouchers submitted, approved or claimed, without reloading.",
+    "everythingYouSaveGoesThroughScreens": "Everything you save goes through. Screens refresh when you come back to this tab or reload, so they may be a little behind until then.",
+    "tryNow": "Try now",
+    "tryingAgainNow": "Trying again now.",
+    "theConnectionToOctapDroppedOr": "The connection to OctaP dropped, or OctaP didn't answer. This happens on a shaky network or while OctaP restarts.",
+    "youHaveLiveUpdatesOpenIn": "You have live updates open in too many tabs (up to 5 at once). Close a few you no longer need.",
+    "yourSignInForLiveUpdates": "Your sign-in for live updates ended. Reload the page, or sign in again.",
+    "octapDidntAllowLiveUpdatesFor": "OctaP didn't allow live updates for this organization. Your role may have changed.",
+    "tryingAgainInSecondsS": "Trying again in {{seconds}}s.",
+    "publishing_one": "Publishing {{n}} voucher",
+    "publishing_other": "Publishing {{n}} vouchers"
+  },
+  "focus": {
+    "runProgram": "Run program",
+    "build": "Build",
+    "organization": "Organization"
+  },
+  "pages": {
+    "dashboard": "Dashboard",
+    "assistant": "Assistant",
+    "insights": "Insights",
+    "vouchers": "Vouchers",
+    "campaigns": "Campaigns",
+    "members": "Members",
+    "transactions": "Transactions",
+    "apiKeys": "API keys",
+    "webhooks": "Webhooks",
+    "requestLog": "Request log",
+    "team": "Team",
+    "audit": "Audit",
+    "settings": "Settings",
+    "planBilling": "Plan & Billing",
+    "mcpApps": "MCP apps",
+    "exports": "Exports"
+  }
+}

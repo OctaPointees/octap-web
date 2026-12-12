@@ -26,6 +26,7 @@ import {
   type EvidenceTone,
   type LedgerId,
 } from './model';
+import { t } from '../i18n';
 
 /** Written out in full so Tailwind finds every class. */
 const TONE_SURFACE: Record<EvidenceTone, string> = {
@@ -58,8 +59,12 @@ function CopyId({ value, label }: { value: string; label: string }) {
   return (
     <Button
       className="btn-ghost btn-xs btn-square min-w-0"
-      aria-label={`Copy ${label}`}
-      title={`Copy ${label}`}
+      aria-label={t('evidence.evidencePanel.copyLabel', {
+        label: label,
+      })}
+      title={t('evidence.evidencePanel.copyLabel', {
+        label: label,
+      })}
       onClick={() => {
         void navigator.clipboard?.writeText(value);
         setCopied(true);
@@ -90,8 +95,12 @@ function ExplorerLink({ id }: { id: LedgerId }) {
         <GlobeHemisphereWest size={22} weight="duotone" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-semibold text-primary">View on Sui explorer</span>
-        <span className="block text-xs opacity-70">Opens Suiscan, a public explorer</span>
+        <span className="block font-semibold text-primary">
+          {t('evidence.evidencePanel.viewOnSuiExplorer')}
+        </span>
+        <span className="block text-xs opacity-70">
+          {t('evidence.evidencePanel.opensSuiscanAPublicExplorer')}
+        </span>
       </span>
       <ArrowSquareOut
         size={18}
@@ -130,12 +139,12 @@ function Timeline({ steps }: { steps: EvidenceStep[] }) {
               </p>
               <p className="text-xs tabular-nums opacity-60">
                 {step.state === 'pending'
-                  ? 'Verifying…'
+                  ? t('evidence.evidencePanel.verifying')
                   : step.state === 'failed'
-                    ? 'Not verified'
+                    ? t('evidence.evidencePanel.notVerified')
                     : step.at
                       ? formatWhen(step.at)
-                      : 'At the start'}
+                      : t('evidence.evidencePanel.atTheStart')}
               </p>
               {step.note && <p className="text-xs opacity-70">{step.note}</p>}
             </div>
@@ -153,8 +162,10 @@ function Details({ ids }: { ids: LedgerId[] }) {
   return (
     <details className="group rounded-box border border-base-300 text-sm">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-medium">
-        Details
-        <span className="text-xs font-normal opacity-60">for developers and auditors</span>
+        {t('evidence.evidencePanel.details')}
+        <span className="text-xs font-normal opacity-60">
+          {t('evidence.evidencePanel.forDevelopersAndAuditors')}
+        </span>
         <CaretDown
           size={14}
           className="ml-auto transition-transform group-open:rotate-180"
@@ -169,7 +180,11 @@ function Details({ ids }: { ids: LedgerId[] }) {
               <dt className="text-xs opacity-60">
                 {id.label}
                 <span className="ml-1 opacity-70">
-                  ({id.kind === 'transaction' ? 'transaction digest' : 'object ID'})
+                  (
+                  {id.kind === 'transaction'
+                    ? t('evidence.evidencePanel.transactionDigest')
+                    : t('evidence.evidencePanel.objectId')}
+                  )
                 </span>
               </dt>
               <dd className="flex items-center gap-1">
@@ -183,8 +198,10 @@ function Details({ ids }: { ids: LedgerId[] }) {
                     target="_blank"
                     rel="noreferrer noopener"
                     className="btn btn-ghost btn-xs btn-square min-w-0"
-                    aria-label={`${id.label}: view on Sui explorer, opens Suiscan`}
-                    title="View on Sui explorer (Suiscan)"
+                    aria-label={t('evidence.evidencePanel.labelViewOnSuiExplorerOpens', {
+                      label: id.label,
+                    })}
+                    title={t('evidence.evidencePanel.viewOnSuiExplorerSuiscan')}
                   >
                     <ArrowSquareOut aria-hidden />
                   </a>
@@ -196,8 +213,10 @@ function Details({ ids }: { ids: LedgerId[] }) {
         })}
         <div className="px-3 py-2 text-xs opacity-60">
           {network
-            ? `Sui ${network}. Suiscan is a public explorer run by a third party.`
-            : 'The network of this deployment is not set, so no explorer link is offered.'}
+            ? t('evidence.evidencePanel.suiNetworkSuiscanIsAPublic', {
+                network: network,
+              })
+            : t('evidence.evidencePanel.theNetworkOfThisDeploymentIs')}
         </div>
       </dl>
     </details>
@@ -243,7 +262,7 @@ function Seal({ evidence }: { evidence: Evidence }) {
       </div>
       <Figure evidence={evidence} />
       <div className="flex flex-col gap-0.5">
-        <p className="text-lg leading-snug font-semibold text-balance">{evidence.happened}</p>
+        <p className="leading-snug font-semibold text-balance">{evidence.happened}</p>
         {evidence.context && <p className="text-sm opacity-70">{evidence.context}</p>}
       </div>
     </div>
@@ -275,7 +294,7 @@ function Receipt({ facts }: { facts: EvidenceFact[] }) {
           key={index}
           className="flex items-baseline justify-between gap-4 border-b border-dashed border-base-300 py-2 last:border-b-0"
         >
-          <dt className="shrink-0 opacity-60">{fact.label}</dt>
+          <dt className="shrink-0 opacity-60 min-w-40">{fact.label}</dt>
           <dd className="min-w-0 text-right font-medium break-words tabular-nums">{fact.value}</dd>
         </div>
       ))}
@@ -286,25 +305,25 @@ function Receipt({ facts }: { facts: EvidenceFact[] }) {
 function Body({ evidence, actions }: { evidence: Evidence; actions?: ReactNode }) {
   return (
     <>
-      <Section title="What happened">
+      <Section title={t('evidence.evidencePanel.whatHappened')}>
         <Seal evidence={evidence} />
         {evidence.voucher && <VoucherTicket voucher={evidence.voucher} />}
         {evidence.parties && <EvidenceParties parties={evidence.parties} />}
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </Section>
 
-      <Section title="What this means">
+      <Section title={t('evidence.evidencePanel.whatThisMeans')}>
         <Proves evidence={evidence} />
         <LedgerExplainer />
       </Section>
 
       {evidence.steps.length > 0 && (
-        <Section title="Step by step">
+        <Section title={t('evidence.evidencePanel.stepByStep')}>
           <Timeline steps={evidence.steps} />
         </Section>
       )}
 
-      <Section title="Check it yourself">
+      <Section title={t('evidence.evidencePanel.checkItYourself')}>
         {evidence.receipt.length > 0 && <Receipt facts={evidence.receipt} />}
         {evidence.explorer && <ExplorerLink id={evidence.explorer} />}
         <Details ids={evidence.ids} />
@@ -340,21 +359,25 @@ export function EvidencePanel({
     <SidePanel
       open={open}
       onOpenChange={onOpenChange}
-      className="md:max-w-xl"
+      className="md:max-w-3xl"
       title={
         <span className="flex items-center gap-3">
           <Scales size={24} aria-hidden />
-          {evidence?.subject ?? 'Proof'}
+          {evidence?.subject ?? t('evidence.evidencePanel.proof')}
         </span>
       }
-      description="Proof"
+      description={t('evidence.evidencePanel.proof')}
     >
       {error ? (
         <div role="alert" className="flex flex-col items-start gap-3 py-5 text-sm">
-          <p className="text-error">Couldn&apos;t verify just now. {error.message}</p>
+          <p className="text-error">
+            {t('evidence.evidencePanel.couldntVerifyJustNowMessage', {
+              message: error.message,
+            })}
+          </p>
           {onRetry && (
             <Button className="btn-sm" onClick={onRetry}>
-              Try again
+              {t('evidence.evidencePanel.tryAgain')}
             </Button>
           )}
         </div>
@@ -364,10 +387,12 @@ export function EvidencePanel({
           className="flex min-h-64 flex-col items-center justify-center gap-2 text-sm"
         >
           <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
-          <span className="opacity-70">Verifying…</span>
+          <span className="opacity-70">{t('evidence.evidencePanel.verifying')}</span>
         </div>
       ) : evidence === null ? (
-        <p className="py-5 text-sm opacity-70">Nothing to verify for this one.</p>
+        <p className="py-5 text-sm opacity-70">
+          {t('evidence.evidencePanel.nothingToVerifyForThisOne')}
+        </p>
       ) : (
         <Body evidence={evidence} actions={actions} />
       )}

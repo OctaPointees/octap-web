@@ -3,6 +3,7 @@ import { Warning } from 'phosphor-react';
 import { ConfirmDialog, useExitValue } from '@octap/shared/components';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import type { RefundRuleChange } from '../domain/refundPolicy';
+import { t } from '@octap/shared/i18n';
 
 const MAX_REASON_LENGTH = 1000;
 
@@ -40,13 +41,14 @@ export function PublishRefundPolicyDialog({
     <ConfirmDialog
       open={!!changes}
       onOpenChange={(open) => !open && onClose()}
-      title="Publish this refund policy?"
-      description="It applies only to vouchers activated from now on. Existing vouchers, including claimed ones, keep their terms."
-      confirmLabel="Publish"
+      title={t('settings.publishRefundPolicyDialog.publishThisRefundPolicy')}
+      description={t('settings.publishRefundPolicyDialog.itAppliesOnlyToVouchersActivated')}
+      confirmLabel={t('settings.publishRefundPolicyDialog.publish')}
       tone={allowsUsedRefunds ? 'warning' : 'primary'}
       loading={loading}
       onConfirm={() => {
-        if (!reason.trim()) return setError('Add a reason for the version history.');
+        if (!reason.trim())
+          return setError(t('settings.publishRefundPolicyDialog.addAReasonForTheVersion'));
         onConfirm(reason.trim());
       }}
     >
@@ -64,10 +66,16 @@ export function PublishRefundPolicyDialog({
       {allowsUsedRefunds && (
         <p className="alert alert-warning alert-soft text-sm">
           <Warning size={16} aria-hidden />
-          Customers can get their points back and keep the benefit they already received.
+          {t('settings.publishRefundPolicyDialog.customersCanGetTheirPointsBack')}
         </p>
       )}
-      <FormField label="Reason" error={error} hint={`Up to ${MAX_REASON_LENGTH} characters.`}>
+      <FormField
+        label={t('settings.publishRefundPolicyDialog.reason')}
+        error={error}
+        hint={t('settings.publishRefundPolicyDialog.upToMaxReasonLengthCharacters', {
+          MAX_REASON_LENGTH: MAX_REASON_LENGTH,
+        })}
+      >
         <TextInput
           value={reason}
           maxLength={MAX_REASON_LENGTH}

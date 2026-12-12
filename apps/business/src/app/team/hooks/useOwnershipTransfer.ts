@@ -4,6 +4,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationKeys } from '@/app/organization/utils';
+import { t } from '@octap/shared/i18n';
 
 /** How often the pending transfer is read again while it waits for a System Admin. */
 const POLL_MS = 15_000;
@@ -83,17 +84,18 @@ export function useTransferOwnership() {
           body: { requestType: 'TRANSFER_OWNERSHIP', reason, payload: { targetUserId } },
         }),
       ),
-    onSuccess: () => notify.success('Sent to a System Admin for review'),
+    onSuccess: () => notify.success(t('team.useOwnershipTransfer.sentToASystemAdminFor')),
   });
 }
 
 /** Core's refusal, said for the dialog. Its 409s already name the rule that stopped the transfer. */
 export function transferRefusal(error: unknown): string {
-  if (!(error instanceof OctapError)) return "OctaP couldn't be reached, so nothing was sent.";
+  if (!(error instanceof OctapError))
+    return t('team.useOwnershipTransfer.octapCouldntBeReachedSoNothing');
   const message = error.message.trim();
   const sentence = message && !/[.!?]$/.test(message) ? `${message}.` : message;
   if (error.status === 409 && sentence) return sentence;
-  if (error.status === 403) return "Only the organization's Owner can hand over ownership.";
+  if (error.status === 403) return t('team.useOwnershipTransfer.onlyTheOrganizationsOwnerCanHand');
   if (error.status === 400 && sentence) return sentence;
-  return "OctaP couldn't be reached, so nothing was sent. Try again in a moment.";
+  return t('team.useOwnershipTransfer.octapCouldntBeReachedSoNothing2');
 }

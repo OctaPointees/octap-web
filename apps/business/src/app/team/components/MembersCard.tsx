@@ -7,6 +7,7 @@ import { usePendingTransfer } from '../hooks/useOwnershipTransfer';
 import { useDeveloperAccess, type TeamMember } from '../hooks/useTeam';
 import { TeamCard, TeamCardMessage, TeamCardLoader } from './TeamCard';
 import { TransferOwnerDialog } from './TransferOwnerDialog';
+import { t } from '@octap/shared/i18n';
 
 const initials = (name: string) =>
   name
@@ -49,9 +50,9 @@ export function MembersCard({
   const busyWith = access.isPending ? access.variables.member.id : null;
 
   return (
-    <TeamCard title="People with access" count={members?.length}>
+    <TeamCard title={t('team.membersCard.peopleWithAccess')} count={members?.length}>
       {loading ? (
-        <TeamCardLoader label="Loading team" />
+        <TeamCardLoader label={t('team.membersCard.loadingTeam')} />
       ) : error ? (
         <TeamCardMessage error={error} onRetry={onRetry} />
       ) : (
@@ -79,7 +80,11 @@ export function MembersCard({
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 font-medium">
                     <span className="truncate">{member.fullName}</span>
-                    {you && <span className="badge badge-ghost badge-xs">You</span>}
+                    {you && (
+                      <span className="badge badge-ghost badge-xs">
+                        {t('team.membersCard.you')}
+                      </span>
+                    )}
                   </p>
                   <p className="truncate text-sm opacity-65">{member.email}</p>
                 </div>
@@ -89,11 +94,11 @@ export function MembersCard({
                     owner ? 'badge-primary' : 'badge-neutral',
                   )}
                 >
-                  {owner ? 'Owner' : 'Developer'}
+                  {owner ? t('team.membersCard.owner') : t('team.membersCard.developer')}
                 </span>
                 {pendingTransfer?.targetUserId === member.id && (
                   <span className="badge badge-warning badge-soft badge-sm">
-                    Owner once approved
+                    {t('team.membersCard.ownerOnceApproved')}
                   </span>
                 )}
                 <StatusBadge status={member.status.toLowerCase()} />
@@ -105,12 +110,12 @@ export function MembersCard({
                         disabled={!!busyWith || transferBlocked}
                         title={
                           pendingTransfer
-                            ? 'A transfer is already waiting for a System Admin.'
+                            ? t('team.membersCard.aTransferIsAlreadyWaitingFor')
                             : undefined
                         }
                         onClick={() => setTransferring(member)}
                       >
-                        Make Owner
+                        {t('team.membersCard.makeOwner')}
                       </Button>
                     )}
                     <Button
@@ -126,7 +131,7 @@ export function MembersCard({
                           : setSuspending(member)
                       }
                     >
-                      {suspended ? 'Restore' : 'Suspend'}
+                      {suspended ? t('team.membersCard.restore') : t('team.membersCard.suspend')}
                     </Button>
                   </div>
                 )}
@@ -139,9 +144,11 @@ export function MembersCard({
       <ConfirmDialog
         open={!!suspending}
         onOpenChange={(open) => !open && setSuspending(null)}
-        title="Suspend access?"
-        description={`${suspendingShown?.fullName ?? 'This Developer'} can't open this organization until you restore their access.`}
-        confirmLabel="Suspend"
+        title={t('team.membersCard.suspendAccess')}
+        description={t('team.membersCard.valueCantOpenThisOrganizationUntil', {
+          value: suspendingShown?.fullName ?? t('team.membersCard.thisDeveloper'),
+        })}
+        confirmLabel={t('team.membersCard.suspend')}
         tone="warning"
         loading={access.isPending}
         onConfirm={() =>

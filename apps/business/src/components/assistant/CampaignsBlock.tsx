@@ -5,6 +5,7 @@ import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
 import { ItemCard, ItemList } from './ItemList';
+import { t } from '@octap/shared/i18n';
 
 /** Campaigns worth opening, as they are now. Archived ones too: the answer may be about them. */
 export function CampaignsBlock({ ids }: { ids: string[] }) {
@@ -14,7 +15,7 @@ export function CampaignsBlock({ ids }: { ids: string[] }) {
 
   return (
     <ItemList
-      noun="campaigns"
+      noun={t('components.itemList.campaignsNoun')}
       ids={ids}
       to={path}
       isPending={campaigns.isPending}

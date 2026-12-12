@@ -19,6 +19,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { cn } from '@/utils/cn';
 import { API_BASE_URL, defaultKeyChoice, type KeyScope as Scope } from '../domain/keys';
 import { useCreateApiKey } from '../hooks/useApiKeys';
+import { t } from '@octap/shared/i18n';
 
 interface Option<Value> {
   value: Value;
@@ -30,14 +31,24 @@ interface Option<Value> {
 const ENVIRONMENTS: Option<ApiCredentialEnvironment>[] = [
   {
     value: 'LIVE',
-    label: 'Live',
-    hint: 'Earns and redeems real points for your members.',
+    get label() {
+      return t('api-keys.createKeyDialog.live');
+    },
+    get hint() {
+      return t('api-keys.createKeyDialog.earnsAndRedeemsRealPointsFor');
+    },
+
     icon: Globe,
   },
   {
     value: 'SANDBOX',
-    label: 'Sandbox',
-    hint: 'For testing. Never touches real points.',
+    get label() {
+      return t('api-keys.createKeyDialog.sandbox');
+    },
+    get hint() {
+      return t('api-keys.createKeyDialog.forTestingNeverTouchesRealPoints');
+    },
+
     icon: Flask,
   },
 ];
@@ -45,14 +56,24 @@ const ENVIRONMENTS: Option<ApiCredentialEnvironment>[] = [
 const ACCESS: Option<Scope>[] = [
   {
     value: 'read',
-    label: 'Read only',
-    hint: 'Check balances, transactions and the points budget.',
+    get label() {
+      return t('api-keys.createKeyDialog.readOnly');
+    },
+    get hint() {
+      return t('api-keys.createKeyDialog.checkBalancesTransactionsAndThePoints');
+    },
+
     icon: Eye,
   },
   {
     value: 'write',
-    label: 'Read and write',
-    hint: 'Also earn and redeem points, and reverse transactions.',
+    get label() {
+      return t('api-keys.createKeyDialog.readAndWrite');
+    },
+    get hint() {
+      return t('api-keys.createKeyDialog.alsoEarnAndRedeemPointsAnd');
+    },
+
     icon: PencilSimpleLine,
   },
 ];
@@ -102,7 +123,7 @@ function OptionCard<Value extends string>({
 }
 
 /** Says "Copied" only once the clipboard has really taken the secret. */
-export function CopySecret({ value, noun = 'key' }: { value: string; noun?: string }) {
+export function CopySecret({ value, noun }: { value: string; noun?: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -110,7 +131,12 @@ export function CopySecret({ value, noun = 'key' }: { value: string; noun?: stri
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch (cause) {
-      notify.error(cause, `Could not copy the ${noun}. Select it and copy it by hand.`);
+      notify.error(
+        cause,
+        t('api-keys.createKeyDialog.couldNotCopyTheNounSelect', {
+          noun: noun ?? t('api-keys.createKeyDialog.keyNoun'),
+        }),
+      );
     }
   };
 
@@ -118,7 +144,7 @@ export function CopySecret({ value, noun = 'key' }: { value: string; noun?: stri
     <Button className="btn-primary btn-sm min-w-24 shrink-0" onClick={() => void copy()}>
       <span className="flex items-center gap-1.5">
         {copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-        {copied ? 'Copied' : 'Copy'}
+        {copied ? t('api-keys.createKeyDialog.copied') : t('api-keys.createKeyDialog.copy')}
       </span>
     </Button>
   );
@@ -184,21 +210,27 @@ export function CreateKeyDialog({
         setWarned(false);
         create.reset();
       }}
-      title={issued ? 'Copy your API key' : 'Create API key'}
+      title={
+        issued
+          ? t('api-keys.createKeyDialog.copyYourApiKey')
+          : t('api-keys.createKeyDialog.createApiKey')
+      }
       description={
         issued
-          ? `“${issued.name}” is ready. This is the only time the full key is shown.`
-          : "Name it after where it will run, and give it only the access it needs. The environment can't be changed later."
+          ? t('api-keys.createKeyDialog.nameIsReadyThisIsThe', {
+              name: issued.name,
+            })
+          : t('api-keys.createKeyDialog.nameItAfterWhereItWill')
       }
       footer={
         issued ? (
           <Button className="btn-primary" disabled={!stored} onClick={finish}>
-            Done
+            {t('api-keys.createKeyDialog.done')}
           </Button>
         ) : (
           <>
             <Button className="btn-ghost" disabled={create.isPending} onClick={onClose}>
-              Cancel
+              {t('api-keys.createKeyDialog.cancel')}
             </Button>
             <Button
               type="submit"
@@ -207,7 +239,7 @@ export function CreateKeyDialog({
               disabled={!name.trim()}
               loading={create.isPending}
             >
-              Create key
+              {t('api-keys.createKeyDialog.createKey')}
             </Button>
           </>
         )
@@ -223,22 +255,25 @@ export function CreateKeyDialog({
           </div>
           <p className="flex items-start gap-2 text-sm opacity-75">
             <Warning size={16} className="mt-0.5 shrink-0" aria-hidden />
-            Keep it on your server. Never put it in a browser or mobile app.
+            {t('api-keys.createKeyDialog.keepItOnYourServerNever')}
           </p>
           {issued.environment === 'SANDBOX' && (
             <p className="flex items-start gap-2 text-sm opacity-75">
               <Flask size={16} className="mt-0.5 shrink-0" aria-hidden />
-              This is a sandbox key. Its points live on a separate test ledger, so nothing it does
-              reaches your members, the chain or your webhooks.
+              {t('api-keys.createKeyDialog.thisIsASandboxKeyIts')}
             </p>
           )}
           <div className="flex flex-col gap-2 rounded-field bg-base-200 p-3 text-sm">
             <p>
-              <span className="font-medium">Next:</span> set it as <code>OCTAP_API_KEY</code> on
-              your server and send requests to <code>{API_BASE_URL}</code>.
+              <span className="font-medium">{t('api-keys.createKeyDialog.next')}</span>{' '}
+              {t('api-keys.createKeyDialog.setItAs')} <code>OCTAP_API_KEY</code>{' '}
+              {t('api-keys.createKeyDialog.onYourServerAndSendRequests')}{' '}
+              <code>{API_BASE_URL}</code>.
             </p>
             <div>
-              <DocsLink href={DOCS.quickstart}>Backend quickstart</DocsLink>
+              <DocsLink href={DOCS.quickstart}>
+                {t('api-keys.createKeyDialog.backendQuickstart')}
+              </DocsLink>
             </div>
           </div>
           <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
@@ -248,11 +283,11 @@ export function CreateKeyDialog({
               checked={stored}
               onChange={(event) => setStored(event.target.checked)}
             />
-            I've stored this key somewhere safe
+            {t('api-keys.createKeyDialog.iveStoredThisKeySomewhereSafe')}
           </label>
           {warned && !stored && (
             <p role="alert" className="text-sm text-error">
-              Store the key before closing. It can't be shown again.
+              {t('api-keys.createKeyDialog.storeTheKeyBeforeClosingIt')}
             </p>
           )}
         </div>
@@ -267,19 +302,21 @@ export function CreateKeyDialog({
           }}
         >
           <label className="flex flex-col gap-1 text-sm">
-            Key name
+            {t('api-keys.createKeyDialog.keyName')}
             <TextInput
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder={
-                environment === 'SANDBOX' ? 'e.g. Local development' : 'e.g. Production backend'
+                environment === 'SANDBOX'
+                  ? t('api-keys.createKeyDialog.eGLocalDevelopment')
+                  : t('api-keys.createKeyDialog.eGProductionBackend')
               }
               maxLength={100}
             />
           </label>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm">Environment</legend>
+            <legend className="mb-1 text-sm">{t('api-keys.createKeyDialog.environment')}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {ENVIRONMENTS.map((option) => (
                 <OptionCard
@@ -290,8 +327,8 @@ export function CreateKeyDialog({
                   locked={option.value === 'SANDBOX' && !sandboxIncluded}
                   lockedHint={
                     owner
-                      ? "Sandbox keys aren't in your plan. See Plan & billing to add them."
-                      : "Sandbox keys aren't in your plan. Ask your Owner to add sandbox or create a live write key."
+                      ? t('api-keys.createKeyDialog.sandboxKeysArentInYourPlan')
+                      : t('api-keys.createKeyDialog.sandboxKeysArentInYourPlan2')
                   }
                   onSelect={chooseEnvironment}
                 />
@@ -300,7 +337,7 @@ export function CreateKeyDialog({
           </fieldset>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 text-sm">Access</legend>
+            <legend className="mb-1 text-sm">{t('api-keys.createKeyDialog.access')}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               {ACCESS.map((option) => (
                 <OptionCard
@@ -311,8 +348,8 @@ export function CreateKeyDialog({
                   locked={option.value === 'write' && writeLocked}
                   lockedHint={
                     sandboxIncluded
-                      ? 'Only the Owner can create a live key with write access. Sandbox keys can have it.'
-                      : 'Only the Owner can create a live key with write access. Ask your Owner to create one or to add sandbox.'
+                      ? t('api-keys.createKeyDialog.onlyTheOwnerCanCreateA')
+                      : t('api-keys.createKeyDialog.onlyTheOwnerCanCreateA2')
                   }
                   onSelect={setScope}
                 />

@@ -14,6 +14,7 @@ import {
 import { ReceiptFooter } from '../components/ReceiptFooter';
 import { ReceiptProblemView, ReceiptSkeleton } from '../components/ReceiptStates';
 import { formatWhen, transactionHeadline } from '../receipt-words';
+import { t } from '@octap/shared/i18n';
 
 /** `/r/t/:token`: one points change, opened from a signed link with no sign-in. */
 export default function TransactionReceiptPage() {
@@ -51,7 +52,9 @@ export function TransactionReceiptView({ receipt }: { receipt: TransactionReceip
             </div>
             <PromiseText receipt={receipt} shop={shop} />
             <StepsList receipt={receipt} shop={shop} />
-            <p className="text-xs text-base-content/60">Points have no cash value</p>
+            <p className="text-xs text-base-content/60">
+              {t('receipts.transactionReceiptPage.pointsHaveNoCashValue')}
+            </p>
           </Card>
         </div>
         <div className="flex flex-col gap-4 lg:col-span-2">

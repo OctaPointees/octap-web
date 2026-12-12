@@ -1,11 +1,30 @@
 import { ArrowRight, ShieldCheck, Storefront } from 'phosphor-react';
 import { cn } from '../utils';
 import type { EvidenceParties as Parties, EvidenceParty, PartyRole } from './model';
+import { t } from '../i18n';
 
 const ROLE: Record<PartyRole, { label: string; avatar: string }> = {
-  member: { label: 'Member', avatar: 'bg-primary/12 text-primary' },
-  store: { label: 'Store', avatar: 'bg-secondary/10 text-secondary' },
-  octap: { label: 'Platform', avatar: 'bg-accent/12 text-accent' },
+  member: {
+    get label() {
+      return t('evidence.evidenceParties.member');
+    },
+
+    avatar: 'bg-primary/12 text-primary',
+  },
+  store: {
+    get label() {
+      return t('evidence.evidenceParties.store');
+    },
+
+    avatar: 'bg-secondary/10 text-secondary',
+  },
+  octap: {
+    get label() {
+      return t('evidence.evidenceParties.platform');
+    },
+
+    avatar: 'bg-accent/12 text-accent',
+  },
 };
 
 const initials = (name: string) =>

@@ -1,4 +1,5 @@
 import type { ApiCredentialEnvironment, ConsoleCredential } from '@octap/services';
+import { t } from '@octap/shared/i18n';
 
 const DAY_MS = 86_400_000;
 /** A key unused for this long is worth a second look. */
@@ -16,7 +17,7 @@ export const hasWriteAccess = (key: ConsoleCredential) => key.scopes.includes('w
 export const isSandboxKey = (key: ConsoleCredential) => key.environment === 'SANDBOX';
 
 export const accessLabel = (key: ConsoleCredential) =>
-  hasWriteAccess(key) ? 'Read and write' : 'Read only';
+  hasWriteAccess(key) ? t('api-keys.keys.readAndWrite') : t('api-keys.keys.readOnly');
 
 /**
  * Core lets the Owner manage every key, and a Developer sandbox keys and live keys limited to read

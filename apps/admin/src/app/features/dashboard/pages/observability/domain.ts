@@ -8,6 +8,7 @@ import type {
   ProgramEngagement,
   VoucherPerformance,
 } from '@octap/internal-sdk';
+import { dateFormat, fmt, t } from '@octap/shared/i18n';
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
@@ -29,10 +30,34 @@ export interface PeriodPreset {
 /** Analytics: Core's default is 30 days, its limit 366. */
 export const ANALYTICS_PERIODS = {
   presets: [
-    { value: '7d', label: '7 days', ms: 7 * DAY_MS },
-    { value: '30d', label: '30 days', ms: 30 * DAY_MS },
-    { value: '90d', label: '90 days', ms: 90 * DAY_MS },
-    { value: '365d', label: '1 year', ms: 365 * DAY_MS },
+    {
+      value: '7d',
+      get label() {
+        return t('observability.domain.days7');
+      },
+      ms: 7 * DAY_MS,
+    },
+    {
+      value: '30d',
+      get label() {
+        return t('observability.domain.days30');
+      },
+      ms: 30 * DAY_MS,
+    },
+    {
+      value: '90d',
+      get label() {
+        return t('observability.domain.days90');
+      },
+      ms: 90 * DAY_MS,
+    },
+    {
+      value: '365d',
+      get label() {
+        return t('observability.domain.year1');
+      },
+      ms: 365 * DAY_MS,
+    },
   ],
   initial: '30d',
   maxDays: 366,
@@ -41,10 +66,34 @@ export const ANALYTICS_PERIODS = {
 /** Request logs: kept 30 days; Core's default is the last 24 hours. */
 export const REQUEST_LOG_PERIODS = {
   presets: [
-    { value: '1h', label: '1 hour', ms: HOUR_MS },
-    { value: '24h', label: '24 hours', ms: 24 * HOUR_MS },
-    { value: '7d', label: '7 days', ms: 7 * DAY_MS },
-    { value: '30d', label: '30 days', ms: 30 * DAY_MS },
+    {
+      value: '1h',
+      get label() {
+        return t('observability.domain.hour1');
+      },
+      ms: HOUR_MS,
+    },
+    {
+      value: '24h',
+      get label() {
+        return t('observability.domain.hours24');
+      },
+      ms: 24 * HOUR_MS,
+    },
+    {
+      value: '7d',
+      get label() {
+        return t('observability.domain.days7');
+      },
+      ms: 7 * DAY_MS,
+    },
+    {
+      value: '30d',
+      get label() {
+        return t('observability.domain.days30');
+      },
+      ms: 30 * DAY_MS,
+    },
   ],
   initial: '24h',
   maxDays: 30,
@@ -53,10 +102,34 @@ export const REQUEST_LOG_PERIODS = {
 /** Audit log: kept for good, so the presets reach further; `null` reads it all. */
 export const AUDIT_PERIODS = {
   presets: [
-    { value: '24h', label: '24 hours', ms: 24 * HOUR_MS },
-    { value: '7d', label: '7 days', ms: 7 * DAY_MS },
-    { value: '30d', label: '30 days', ms: 30 * DAY_MS },
-    { value: '90d', label: '90 days', ms: 90 * DAY_MS },
+    {
+      value: '24h',
+      get label() {
+        return t('observability.domain.hours24');
+      },
+      ms: 24 * HOUR_MS,
+    },
+    {
+      value: '7d',
+      get label() {
+        return t('observability.domain.days7');
+      },
+      ms: 7 * DAY_MS,
+    },
+    {
+      value: '30d',
+      get label() {
+        return t('observability.domain.days30');
+      },
+      ms: 30 * DAY_MS,
+    },
+    {
+      value: '90d',
+      get label() {
+        return t('observability.domain.days90');
+      },
+      ms: 90 * DAY_MS,
+    },
   ],
   initial: '30d',
   maxDays: 3660,
@@ -91,10 +164,16 @@ export function customPeriod(
 ): { period: Period; error: null } | { period: null; error: string } {
   const from = Date.parse(`${first}T00:00:00Z`);
   const to = Date.parse(`${last}T00:00:00Z`) + DAY_MS;
-  if (Number.isNaN(from) || Number.isNaN(to)) return { period: null, error: 'Pick both dates.' };
-  if (to <= from)
-    return { period: null, error: 'The start date must be on or before the end date.' };
-  if (to - from > maxDays * DAY_MS) return { period: null, error: `Pick at most ${maxDays} days.` };
+  if (Number.isNaN(from) || Number.isNaN(to))
+    return { period: null, error: t('observability.domain.pickBothDates') };
+  if (to <= from) return { period: null, error: t('observability.domain.theStartDateMustBeOn') };
+  if (to - from > maxDays * DAY_MS)
+    return {
+      period: null,
+      error: t('observability.domain.pickAtMostMaxdaysDays', {
+        maxDays: maxDays,
+      }),
+    };
   return {
     period: { from: new Date(from).toISOString(), to: new Date(to).toISOString() },
     error: null,
@@ -106,42 +185,58 @@ export const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10
 
 /* --------------------------------------------------------------- Formatting */
 
-export const fmtNumber = (n: number) => n.toLocaleString('en-US');
+export const fmtNumber = (n: number) => fmt.number(n);
 
-const dayFormat = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-const fullDayFormat = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-const momentFormat = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-});
-const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
+const dayFormat = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+const fullDayFormat = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+const momentFormat = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+const timeFormat = () => dateFormat({ hour: '2-digit', minute: '2-digit' });
 
 /** "15 Nov", in UTC: Core's days run midnight to midnight UTC. */
-export const fmtDay = (iso: string) => dayFormat.format(Date.parse(iso));
+export const fmtDay = (iso: string) => dayFormat().format(Date.parse(iso));
 /** "15 Nov 2026", in UTC. */
-export const fmtFullDay = (iso: string) => fullDayFormat.format(Date.parse(iso));
+export const fmtFullDay = (iso: string) => fullDayFormat().format(Date.parse(iso));
 /** "15 Nov, 14:02:09", in the reader's time zone. */
-export const fmtMoment = (iso: string) => momentFormat.format(Date.parse(iso));
+export const fmtMoment = (iso: string) => momentFormat().format(Date.parse(iso));
 
 /** A bucket's axis label: the hour for short windows, the day for long ones. */
 export const fmtBucket = (iso: string, interval: string) =>
-  interval === '1d' ? dayFormat.format(Date.parse(iso)) : timeFormat.format(Date.parse(iso));
+  interval === '1d' ? dayFormat().format(Date.parse(iso)) : timeFormat().format(Date.parse(iso));
 
 /** A period in words, `to` being exclusive: "1 Nov 2026 to 30 Nov 2026". */
 export const fmtPeriod = ({ from, to }: Period) =>
-  `${fmtFullDay(from)} to ${fmtFullDay(new Date(Date.parse(to) - 1).toISOString())}`;
+  t('observability.domain.periodRange', {
+    from: fmtFullDay(from),
+    to: fmtFullDay(new Date(Date.parse(to) - 1).toISOString()),
+  });
+
+/** The period as a filter chip, such as "Last 7 days" or "1 Nov 2026 to 30 Nov 2026". */
+export function periodLabel(choice: PeriodChoice, presets: readonly PeriodPreset[]) {
+  const preset = presets.find((option) => option.value === choice.preset);
+  return preset
+    ? t('observability.domain.lastValue', {
+        value: preset.label.replace(/^1 /, ''),
+      })
+    : fmtPeriod(choice.period);
+}
 
 /** "12%", or a dash when there is nothing to compare with. */
 export const fmtShare = (value: number | null) => (value === null ? '—' : `${value}%`);
@@ -168,20 +263,53 @@ export function hasActivity({ circulation, engagement, vouchers }: ProgramFigure
 }
 
 export const FIGURE_SORTS = [
-  { value: 'earned', label: 'Most points earned' },
-  { value: 'redeemed', label: 'Most points redeemed' },
-  { value: 'activeMembers', label: 'Most active members' },
-  { value: 'enrolledMembers', label: 'Most enrolled members' },
-  { value: 'name', label: 'Name, A to Z' },
+  {
+    value: 'earned',
+    get label() {
+      return t('observability.domain.mostPointsEarned');
+    },
+  },
+  {
+    value: 'redeemed',
+    get label() {
+      return t('observability.domain.mostPointsRedeemed');
+    },
+  },
+  {
+    value: 'activeMembers',
+    get label() {
+      return t('observability.domain.mostActiveMembers');
+    },
+  },
+  {
+    value: 'enrolledMembers',
+    get label() {
+      return t('observability.domain.mostEnrolledMembers');
+    },
+  },
+  {
+    value: 'name',
+    get label() {
+      return t('observability.domain.nameAToZ');
+    },
+  },
 ] as const;
 
 export type FigureSort = (typeof FIGURE_SORTS)[number]['value'];
 
 export const ORGANIZATION_STATUS_LABELS: Record<string, string> = {
-  ACTIVE: 'Active',
-  PENDING_APPROVAL: 'Pending',
-  SUSPENDED: 'Suspended',
-  ARCHIVED: 'Archived',
+  get ACTIVE() {
+    return t('observability.domain.active');
+  },
+  get PENDING_APPROVAL() {
+    return t('observability.domain.pending');
+  },
+  get SUSPENDED() {
+    return t('observability.domain.suspended');
+  },
+  get ARCHIVED() {
+    return t('observability.domain.archived');
+  },
 };
 
 export const ORGANIZATION_STATUS_TONES: Record<string, string> = {

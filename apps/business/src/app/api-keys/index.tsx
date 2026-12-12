@@ -14,6 +14,7 @@ import { useApiKeys } from './hooks/useApiKeys';
 import { Loader } from '@/components/shared/Loader';
 import { DocsLink } from '@/components/shared/DocsLink';
 import { DOCS } from '@/components/layout/docs';
+import { t } from '@octap/shared/i18n';
 
 type View = 'active' | 'revoked';
 
@@ -45,15 +46,15 @@ export default function ApiKeysPage() {
   return (
     <>
       <PageHeader
-        title="API keys"
-        description="Your server uses these keys to call OctaP. Keep them out of browsers and mobile apps."
+        title={t('api-keys.apiKeys.apiKeys')}
+        description={t('api-keys.apiKeys.yourServerUsesTheseKeysTo')}
         actions={
           <>
-            <DocsLink href={DOCS.apiKeys}>Keys and scopes</DocsLink>
+            <DocsLink href={DOCS.apiKeys}>{t('api-keys.apiKeys.keysAndScopes')}</DocsLink>
             <Button className="btn-primary" onClick={() => setCreating(true)}>
               <span className="flex items-center gap-2">
                 <Plus size={16} aria-hidden />
-                Create key
+                {t('api-keys.apiKeys.createKey')}
               </span>
             </Button>
           </>
@@ -68,14 +69,16 @@ export default function ApiKeysPage() {
         <Card className="animate-reveal">
           <EmptyState
             icon={Key}
-            title="No API keys yet"
-            description="Create a key to connect your server to OctaP, then follow the quickstart to send your first earn."
+            title={t('api-keys.apiKeys.noApiKeysYet')}
+            description={t('api-keys.apiKeys.createAKeyToConnectYour')}
             action={
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Button className="btn-primary btn-sm" onClick={() => setCreating(true)}>
-                  Create key
+                  {t('api-keys.apiKeys.createKey')}
                 </Button>
-                <DocsLink href={DOCS.quickstart}>Backend quickstart</DocsLink>
+                <DocsLink href={DOCS.quickstart}>
+                  {t('api-keys.apiKeys.backendQuickstart')}
+                </DocsLink>
               </div>
             }
           />
@@ -86,7 +89,10 @@ export default function ApiKeysPage() {
             <Segmented
               value={shownView}
               onValueChange={setView}
-              options={[tab('active', 'Active'), tab('revoked', 'Revoked')]}
+              options={[
+                tab('active', t('api-keys.apiKeys.active')),
+                tab('revoked', t('api-keys.apiKeys.revoked')),
+              ]}
             />
           )}
           <KeyTable
@@ -95,8 +101,8 @@ export default function ApiKeysPage() {
             owner={owner}
             emptyMessage={
               shownView === 'active'
-                ? 'No active keys. Create one to connect your server.'
-                : 'No revoked keys.'
+                ? t('api-keys.apiKeys.noActiveKeysCreateOneTo')
+                : t('api-keys.apiKeys.noRevokedKeys')
             }
             isHighlighted={isFlashing}
             onRename={setRenaming}

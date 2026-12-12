@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import {
-  CandleChart,
-  DonutChart,
-  FlowChart,
-  type SharePoint,
-} from '@octap/shared/components/charts';
+import { DonutChart, LineChart, type SharePoint } from '@octap/shared/components/charts';
 import { Card } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -17,17 +12,32 @@ import {
   type DayActivity,
 } from '@/app/transactions/hooks/useDailyActivity';
 import { cn } from '@/utils/cn';
-import { CHART_DAYS, flowPoints, netCandles } from '../domain/pointsActivity';
+import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
+import { CHART_DAYS, netLine } from '../domain/pointsActivity';
+import { t } from '@octap/shared/i18n';
+
+const fullDay = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 
 function ChartLoader() {
-  return <Loader label="Loading points activity" block className="h-full min-h-0" />;
+  return (
+    <Loader
+      label={t('dashboard.pointsActivity.loadingPointsActivity')}
+      block
+      className="h-full min-h-0"
+    />
+  );
 }
 
 function TransactionsLink() {
   const { slug } = useOrganization();
   return (
     <Link className="link text-sm font-normal" to={organizationPath(slug, 'transactions')}>
-      All transactions
+      {t('dashboard.pointsActivity.allTransactions')}
     </Link>
   );
 }
@@ -72,8 +82,12 @@ function OutcomeShare({ days }: { days: DayActivity[] | undefined }) {
   const earned = days?.reduce((sum, day) => sum + day.earned, 0) ?? 0;
   const redeemed = days?.reduce((sum, day) => sum + day.redeemed, 0) ?? 0;
   const slices: SharePoint[] = [
-    { label: 'Earned', value: earned, color: 'var(--color-success)' },
-    { label: 'Redeemed', value: redeemed, color: 'var(--color-error)' },
+    { label: t('dashboard.pointsActivity.earned'), value: earned, color: 'var(--color-primary)' },
+    {
+      label: t('dashboard.pointsActivity.redeemed'),
+      value: redeemed,
+      color: 'var(--color-accent)',
+    },
   ];
   const total = earned + redeemed;
 
@@ -82,12 +96,19 @@ function OutcomeShare({ days }: { days: DayActivity[] | undefined }) {
       <div className="size-32 shrink-0">
         <DonutChart
           data={slices}
-          label="Points earned and redeemed"
-          totalCaption="points"
+          label={t('dashboard.pointsActivity.pointsEarnedAndRedeemed')}
+          totalCaption={t('dashboard.pointsActivity.points')}
           height={128}
           loading={!days}
-          emptyMessage="No points yet."
-          placeholder={<Loader size="sm" label="Loading points" block className="h-full min-h-0" />}
+          emptyMessage={t('dashboard.pointsActivity.noPointsYet')}
+          placeholder={
+            <Loader
+              size="sm"
+              label={t('dashboard.pointsActivity.loadingPoints')}
+              block
+              className="h-full min-h-0"
+            />
+          }
         />
       </div>
       <ul className="flex min-w-0 flex-col gap-1.5 text-sm">
@@ -104,7 +125,11 @@ function OutcomeShare({ days }: { days: DayActivity[] | undefined }) {
             </span>
           </li>
         ))}
-        <li className="text-xs opacity-50">Last {ACTIVITY_DAYS} days</li>
+        <li className="text-xs opacity-50">
+          {t('dashboard.pointsActivity.lastActivityDaysDays', {
+            ACTIVITY_DAYS: ACTIVITY_DAYS,
+          })}
+        </li>
       </ul>
     </div>
   );
@@ -119,7 +144,7 @@ export function ActivityPart() {
   const { ref, landscape, roomForShare } = useLandscape();
   return (
     <Card
-      title="Recent activity"
+      title={t('dashboard.pointsActivity.recentActivity')}
       actions={<TransactionsLink />}
       className="flex h-full flex-col"
       bodyClassName="min-h-0 flex-1"
@@ -138,63 +163,98 @@ export function ActivityPart() {
   );
 }
 
-/** Points earned above the axis and redeemed below it, per day, with the net as a line. */
-export function FlowPart() {
-  const activity = useDailyActivity();
-  const days = activity.days(CHART_DAYS);
+/** One figure beside the overview chart, such as "Earned +1,200". */
+function OverviewFigure({
+  label,
+  value,
+  className,
+  tileClassName,
+}: {
+  label: string;
+  value: number;
+  className?: string;
+  /** The tile's tint, matching the figure's colour in the chart. */
+  tileClassName?: string;
+}) {
   return (
-    <Card
-      title="Earned and redeemed"
-      actions={<TransactionsLink />}
-      className="flex h-full flex-col"
-      bodyClassName="flex min-h-0 flex-1 flex-col"
-    >
-      <p className="-mt-2 mb-3 text-xs opacity-60">Points per day, last {CHART_DAYS} days</p>
-      {/* Takes the rest of the part's height. */}
-      <div className="min-h-0 flex-1">
-        <FlowChart
-          data={days ? flowPoints(days) : []}
-          label="Points earned and redeemed"
-          inflowLabel="Earned"
-          outflowLabel="Redeemed"
-          height="fill"
-          loading={!days && !activity.error}
-          error={activity.error}
-          retrying={activity.isFetching}
-          onRetry={() => void activity.refetch()}
-          placeholder={<ChartLoader />}
-        />
-      </div>
-    </Card>
+    <div className={cn('min-w-0 rounded-box px-3 py-2', tileClassName)}>
+      <dt className="text-xs font-medium opacity-70">{label}</dt>
+      <dd className={cn('truncate text-2xl font-bold tracking-tight tabular-nums', className)}>
+        <AnimatedNumber value={value} signed />
+      </dd>
+    </div>
   );
 }
 
-/** How points outstanding moved each day, as candles, since the first day shown. */
-export function NetCandlesPart() {
+/**
+ * Points earned and redeemed: how far points outstanding moved over the period, as a stepped line,
+ * with the period's earned, redeemed and net beside it. Hovering a day shows that day's instead.
+ */
+export function FlowPart() {
   const activity = useDailyActivity();
   const days = activity.days(CHART_DAYS);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const day = hovered === null ? undefined : days?.[hovered];
+  const earned = day ? day.earned : (days?.reduce((sum, each) => sum + each.earned, 0) ?? 0);
+  const redeemed = day ? day.redeemed : (days?.reduce((sum, each) => sum + each.redeemed, 0) ?? 0);
   return (
     <Card
-      title="Net points"
+      title={t('dashboard.pointsActivity.earnedAndRedeemed')}
       actions={<TransactionsLink />}
       className="flex h-full flex-col"
-      bodyClassName="flex min-h-0 flex-1 flex-col"
+      bodyClassName="@container flex min-h-0 flex-1 flex-col"
     >
       <p className="-mt-2 mb-3 text-xs opacity-60">
-        Change in points outstanding since {CHART_DAYS} days ago, earned minus redeemed
+        {t('dashboard.pointsActivity.changeInPointsOutstandingLastChart', {
+          CHART_DAYS: CHART_DAYS,
+        })}
       </p>
-      {/* Takes the rest of the part's height. */}
-      <div className="min-h-0 flex-1">
-        <CandleChart
-          data={days ? netCandles(days) : []}
-          label="Net points"
-          height="fill"
-          loading={!days && !activity.error}
-          error={activity.error}
-          retrying={activity.isFetching}
-          onRetry={() => void activity.refetch()}
-          placeholder={<ChartLoader />}
-        />
+      <div className="flex min-h-0 flex-1 flex-col gap-4 @lg:flex-row">
+        {/* Takes the rest of the part's height. */}
+        <div className="min-h-0 min-w-0 flex-1">
+          <LineChart
+            data={days ? netLine(days) : []}
+            label={t('dashboard.pointsActivity.changeInPointsOutstanding')}
+            height="fill"
+            onHover={setHovered}
+            brand
+            loading={!days && !activity.error}
+            error={activity.error}
+            retrying={activity.isFetching}
+            onRetry={() => void activity.refetch()}
+            placeholder={<ChartLoader />}
+          />
+        </div>
+        {days && (
+          <div className="flex shrink-0 flex-col gap-3 @lg:w-36">
+            <p className="text-xs font-medium opacity-60">
+              {day
+                ? fullDay.format(day.time)
+                : t('dashboard.pointsActivity.lastChartDaysDays', {
+                    CHART_DAYS: CHART_DAYS,
+                  })}
+            </p>
+            <dl className="grid grid-cols-3 gap-3 @lg:grid-cols-1">
+              <OverviewFigure
+                label={t('dashboard.pointsActivity.earned')}
+                value={earned}
+                className="text-primary"
+                tileClassName="bg-primary/8"
+              />
+              <OverviewFigure
+                label={t('dashboard.pointsActivity.redeemed')}
+                value={-redeemed}
+                className="text-accent"
+                tileClassName="bg-accent/8"
+              />
+              <OverviewFigure
+                label={t('dashboard.pointsActivity.net')}
+                value={earned - redeemed}
+                tileClassName="bg-base-200"
+              />
+            </dl>
+          </div>
+        )}
       </div>
     </Card>
   );

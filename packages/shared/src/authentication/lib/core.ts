@@ -2,7 +2,6 @@ import {
   OctapClient,
   type ConsoleIdentityMeResponse,
   type OctapResponse,
-  type OrganizationType,
 } from '@octap/internal-sdk';
 
 /**
@@ -39,17 +38,5 @@ export async function unwrap<T>(response: Promise<OctapResponse<T>>): Promise<T>
   return data;
 }
 
-type IdentityOrganization = ConsoleIdentityMeResponse['organizations'][number];
-
-/**
- * The signed-in user and their organizations, from sign-in or `/me`: Core's response, plus two
- * profile fields Core does not return for memberships yet and the portals read when it does.
- */
-export interface ConsoleIdentity extends Omit<ConsoleIdentityMeResponse, 'organizations'> {
-  organizations: Array<
-    IdentityOrganization & {
-      organizationType?: OrganizationType | null;
-      representativeName?: string | null;
-    }
-  >;
-}
+/** The signed-in user and their organizations, from sign-in or `/me`. */
+export type ConsoleIdentity = ConsoleIdentityMeResponse;

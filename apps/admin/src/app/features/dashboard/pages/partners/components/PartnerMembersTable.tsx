@@ -5,10 +5,11 @@ import { format } from 'date-fns';
 import { ArrowClockwise, UsersThree, Warning } from 'phosphor-react';
 
 import { Button } from '@octap/shared/components';
-import { Table } from '@octap/shared/components';
+import { TableCard } from '@/components/shared/TableCard';
 import { useAuth } from '@octap/shared/authentication';
 import type { OctapClient } from '@octap/internal-sdk';
 import { maskPhone } from '@octap/shared/utils';
+import { t } from '@octap/shared/i18n';
 
 type MembersListResponse = Awaited<ReturnType<OctapClient['console']['listMembers']>>;
 type MembersListSuccess = Extract<MembersListResponse, { error: null }>;
@@ -22,7 +23,8 @@ export function PartnerMembersTable() {
   const membersQuery = useQuery({
     queryKey: ['partners', 'members', organizationId],
     queryFn: async () => {
-      if (!organizationId) throw new Error('Organization ID is missing');
+      if (!organizationId)
+        throw new Error(t('partners.partnerMembersTable.organizationIdIsMissing'));
 
       const members: OrganizationMember[] = [];
       let cursor: string | undefined;
@@ -62,18 +64,18 @@ export function PartnerMembersTable() {
   );
 
   return (
-    <section className="rounded-box border border-base-300 bg-base-100 p-5">
+    <section className="rounded-box border border-base-300 bg-base-100 p-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <UsersThree size={22} />
-        <h2 className="text-lg font-semibold">Members</h2>
+        <h2 className="text-base font-semibold">{t('partners.partnerMembersTable.members')}</h2>
         <div className="ml-auto flex flex-1 flex-wrap items-center justify-end gap-2">
           <input
             className="input input-bordered input-sm w-full max-w-xs"
             type="search"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Search members"
-            aria-label="Search partner members"
+            placeholder={t('partners.partnerMembersTable.searchMembers')}
+            aria-label={t('partners.partnerMembersTable.searchPartnerMembers')}
           />
           <Button
             icon={ArrowClockwise}
@@ -82,7 +84,7 @@ export function PartnerMembersTable() {
             disabled={!organizationId}
             onClick={() => void membersQuery.refetch()}
           >
-            Reload
+            {t('partners.partnerMembersTable.reload')}
           </Button>
         </div>
       </div>
@@ -90,60 +92,65 @@ export function PartnerMembersTable() {
       {!organizationId ? (
         <div className="flex items-center gap-2 py-4 text-sm text-error">
           <Warning size={20} />
-          Organization ID is missing from the route.
+          {t('partners.partnerMembersTable.organizationIdIsMissingFromThe')}
         </div>
       ) : membersQuery.isPending ? (
         <div className="flex items-center gap-3 py-6 text-sm text-base-content/70">
           <span className="loading loading-spinner" />
-          Loading partner members
+          {t('partners.partnerMembersTable.loadingPartnerMembers')}
         </div>
       ) : membersQuery.isError ? (
         <div className="flex flex-wrap items-center justify-between gap-3 py-3">
           <p className="text-sm text-error">
             {membersQuery.error instanceof Error
               ? membersQuery.error.message
-              : 'Could not load partner members.'}
+              : t('partners.partnerMembersTable.couldNotLoadPartnerMembers')}
           </p>
           <Button
             icon={ArrowClockwise}
             className="btn-outline"
             onClick={() => void membersQuery.refetch()}
           >
-            Retry
+            {t('partners.partnerMembersTable.retry')}
           </Button>
         </div>
       ) : (
-        <Table<OrganizationMember>
+        <TableCard<OrganizationMember>
           data={members}
-          emptyMessage="No members found for this organization."
+          emptyMessage={t('partners.partnerMembersTable.noMembersFoundForThisOrganization')}
           columns={[
             {
               accessorKey: 'id',
-              header: () => 'Member',
+              header: () => t('partners.partnerMembersTable.member'),
               cell: ({ row }) => (
                 <div className="space-y-1 py-1">
                   <div className="font-semibold">
-                    {row.original.displayName || 'Unnamed member'}
+                    {row.original.displayName || t('partners.partnerMembersTable.unnamedMember')}
                   </div>
-                  <div className="text-xs text-base-content/60">Member ID: {row.original.id}</div>
+                  <div className="text-xs text-base-content/60">
+                    {t('partners.partnerMembersTable.memberIdId', {
+                      id: row.original.id,
+                    })}
+                  </div>
                 </div>
               ),
             },
             {
               accessorKey: 'email',
-              header: () => 'Contact',
+              header: () => t('partners.partnerMembersTable.contact'),
               cell: ({ row }) => (
                 <div className="space-y-1 py-1">
-                  <div>{row.original.email || 'No email'}</div>
+                  <div>{row.original.email || t('partners.partnerMembersTable.noEmail')}</div>
                   <div className="text-xs text-base-content/60">
-                    {maskPhone(row.original.phoneNumber) ?? 'No phone number'}
+                    {maskPhone(row.original.phoneNumber) ??
+                      t('partners.partnerMembersTable.noPhoneNumber')}
                   </div>
                 </div>
               ),
             },
             {
               accessorKey: 'status',
-              header: () => 'Status',
+              header: () => t('partners.partnerMembersTable.status'),
               cell: ({ getValue }) => {
                 const status = getValue<string>();
                 const badgeClass = status === 'ACTIVE' ? 'badge-success' : 'badge-warning';
@@ -156,12 +163,13 @@ export function PartnerMembersTable() {
             },
             {
               accessorKey: 'externalMemberId',
-              header: () => 'External Member ID',
-              cell: ({ getValue }) => getValue<string | null>() ?? 'Not provided',
+              header: () => t('partners.partnerMembersTable.externalMemberId'),
+              cell: ({ getValue }) =>
+                getValue<string | null>() ?? t('partners.partnerMembersTable.notProvided'),
             },
             {
               accessorKey: 'joinedAt',
-              header: () => 'Joined',
+              header: () => t('partners.partnerMembersTable.joined'),
               cell: ({ getValue }) =>
                 format(new Date(getValue<string>()), 'dd/MM/yyyy - hh:mm:ss aa'),
             },

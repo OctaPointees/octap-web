@@ -1,7 +1,8 @@
 @import '@octap/shared/styles/index.css';
 
+/* Admin pages run wider than business's 1400px: their tables carry more columns. */
 :root {
-  --global-font-size: 16;
+  --size-article: 1600px;
 }
 
 @keyframes key-fade-in {
@@ -28,27 +29,50 @@
   }
 }
 
-html {
-  overflow: hidden;
+/* The portal fills the window and the window scrolls, as in the business console. */
+html,
+body,
+#root {
   height: 100%;
-  font-size: calc(var(--global-font-size) * 1Q);
-  background-color: #000000;
+}
+
+html {
+  scrollbar-gutter: stable;
 }
 
 body {
-  @apply bg-primary/70 font-sans size-full overflow-hidden xl:p-4;
-}
-
-#root {
-  @apply size-full overflow-hidden xl:rounded-[18Q];
-
-  > .screen-wrapper {
-    @apply bg-base-100;
-  }
+  @apply bg-base-100 font-sans;
 }
 
 @utility screen-wrapper {
   @apply size-full;
+}
+
+/*
+ * A page's left column of filters, kept in view while the window scrolls: it sits a step below the
+ * sticky toolbar, and scrolls on its own if it is taller than the window. Its row must not stretch
+ * it (`self-start`), or there is nothing for it to slide along.
+ */
+@utility sticky-panel {
+  position: sticky;
+  top: calc(var(--size-main-toolbar) + 1rem);
+  align-self: flex-start;
+  max-height: calc(100dvh - var(--size-main-toolbar) - var(--size-status-bar) - 2rem);
+  overflow-y: auto;
+}
+
+/*
+ * A page's filters as a bar across the top, kept in view right under the sticky toolbar while the
+ * window scrolls. Opaque enough that rows sliding under it don't show through.
+ */
+@utility sticky-bar {
+  position: sticky;
+  top: var(--size-main-toolbar);
+  z-index: 20;
+  padding: 0.5rem 0.75rem;
+  background-color: color-mix(in oklab, var(--color-base-100) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-base-300);
 }
 
 @utility info-box {

@@ -1,6 +1,7 @@
 import { CloudSlash, MagnifyingGlass, Timer } from 'phosphor-react';
 import { ReceiptError, type ReceiptProblem } from '@/services/receipts.service';
 import { Card } from '@/app/layout/MemberShell';
+import { t } from '@octap/shared/i18n';
 
 const PROBLEMS: Record<
   ReceiptProblem,
@@ -8,20 +9,35 @@ const PROBLEMS: Record<
 > = {
   'not-found': {
     icon: MagnifyingGlass,
-    title: "We couldn't find this receipt",
-    detail: 'Check that the link is complete, or ask the shop to send it again.',
+    get title() {
+      return t('receipts.receiptStates.weCouldntFindThisReceipt');
+    },
+    get detail() {
+      return t('receipts.receiptStates.checkThatTheLinkIsComplete');
+    },
+
     retry: false,
   },
   'too-many': {
     icon: Timer,
-    title: 'Too many tries from this connection',
-    detail: 'Please wait a few minutes, then open the link again.',
+    get title() {
+      return t('receipts.receiptStates.tooManyTriesFromThisConnection');
+    },
+    get detail() {
+      return t('receipts.receiptStates.pleaseWaitAFewMinutesThen');
+    },
+
     retry: false,
   },
   unavailable: {
     icon: CloudSlash,
-    title: "We can't load this receipt right now",
-    detail: 'Please try again in a moment.',
+    get title() {
+      return t('receipts.receiptStates.weCantLoadThisReceiptRight');
+    },
+    get detail() {
+      return t('receipts.receiptStates.pleaseTryAgainInAMoment');
+    },
+
     retry: true,
   },
 };
@@ -39,7 +55,7 @@ export function ReceiptProblemView({ error, onRetry }: { error: unknown; onRetry
         <p className="text-sm text-base-content/70">{info.detail}</p>
         {info.retry && (
           <button type="button" className="btn btn-primary min-h-11" onClick={onRetry}>
-            Try again
+            {t('receipts.receiptStates.tryAgain')}
           </button>
         )}
       </div>
@@ -50,7 +66,11 @@ export function ReceiptProblemView({ error, onRetry }: { error: unknown; onRetry
 /** The receipt's shape while it loads. */
 export function ReceiptSkeleton() {
   return (
-    <div className="flex flex-col gap-5" aria-busy="true" aria-label="Loading the receipt">
+    <div
+      className="flex flex-col gap-5"
+      aria-busy="true"
+      aria-label={t('receipts.receiptStates.loadingTheReceipt')}
+    >
       <div className="flex items-center gap-3">
         <div className="skeleton size-11 rounded-full" />
         <div className="flex flex-col gap-2">

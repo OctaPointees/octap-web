@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { mockMe } from './core';
+import { mockMe, startOnMenu } from './core';
 
 /**
  * OCT-304: importing vouchers as one draft batch, against a stand-in for Core's console batch
@@ -218,6 +218,8 @@ async function openVouchers(
     route.fulfill({ json: core.catalog }),
   );
   await page.route(`**/v1/console/organizations/${ORG}/voucher-batches**`, batchRoutes(core));
+  // Vouchers is on the Business menu; a Developer starts on theirs, which doesn't list it.
+  await startOnMenu(page, 'business');
   await page.goto('/');
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await page.getByRole('link', { name: /^Vouchers/ }).click();

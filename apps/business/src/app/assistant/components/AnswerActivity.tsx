@@ -3,9 +3,10 @@ import { CaretRight, CheckCircle, XCircle } from 'phosphor-react';
 import { cn } from '@/utils/cn';
 import type { AssistantToolUse, AssistantTurn } from '../data/conversation';
 import { toolLabel } from '../domain/labels';
+import { dateFormat, t } from '@octap/shared/i18n';
 
-const clock = new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium' });
-const fullTime = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'medium' });
+const clock = () => dateFormat({ timeStyle: 'medium' });
+const fullTime = () => dateFormat({ dateStyle: 'medium', timeStyle: 'medium' });
 
 /** Seconds, or minutes and seconds past a minute: "4s", "1m 12s". */
 function formatDuration(ms: number) {
@@ -44,11 +45,15 @@ export function AnswerActivity({ turn, streaming }: { turn: AssistantTurn; strea
   const time = duration === undefined ? '' : formatDuration(duration);
   const summary = streaming
     ? tools.length
-      ? `Reading data, ${tools.length} ${tools.length === 1 ? 'lookup' : 'lookups'} so far, ${time}`
-      : `Working, ${time}`
+      ? t('assistant.answerActivity.readingSoFar', { count: tools.length, time })
+      : t('assistant.answerActivity.working', { time })
     : tools.length
-      ? `Read data ${tools.length} ${tools.length === 1 ? 'time' : 'times'}${time && ` in ${time}`}`
-      : `Answered in ${time}`;
+      ? time
+        ? t('assistant.answerActivity.readDataIn', { count: tools.length, time })
+        : t('assistant.answerActivity.readData', { count: tools.length })
+      : t('assistant.answerActivity.answeredInTime', {
+          time: time,
+        });
 
   if (!tools.length) return <p className="mb-1.5 text-xs opacity-60">{summary}</p>;
 
@@ -61,7 +66,13 @@ export function AnswerActivity({ turn, streaming }: { turn: AssistantTurn; strea
         className="flex cursor-pointer items-center gap-1 rounded-field text-xs opacity-60 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary"
       >
         {summary}
-        {failed > 0 && <span className="text-error">, {failed} failed</span>}
+        {failed > 0 && (
+          <span className="text-error">
+            {t('assistant.answerActivity.failedFailed', {
+              failed: failed,
+            })}
+          </span>
+        )}
         <CaretRight
           size={12}
           aria-hidden
@@ -73,7 +84,10 @@ export function AnswerActivity({ turn, streaming }: { turn: AssistantTurn; strea
           {tools.map((tool, index) => (
             <li key={index} className="flex items-center gap-2 px-3 py-1.5 text-xs last:border-b-0">
               {isRunning(tool, streaming) ? (
-                <span className="loading loading-spinner size-3.5 shrink-0" aria-label="Running" />
+                <span
+                  className="loading loading-spinner size-3.5 shrink-0"
+                  aria-label={t('assistant.answerActivity.running')}
+                />
               ) : tool.failed ? (
                 <XCircle size={14} weight="fill" className="shrink-0 text-error" aria-hidden />
               ) : (
@@ -86,7 +100,9 @@ export function AnswerActivity({ turn, streaming }: { turn: AssistantTurn; strea
               )}
               <span className="capitalize">{toolLabel(tool.name)}</span>
               <span className="ml-auto flex shrink-0 items-center gap-3 tabular-nums">
-                {tool.failed && <span className="text-error">Failed</span>}
+                {tool.failed && (
+                  <span className="text-error">{t('assistant.answerActivity.failed')}</span>
+                )}
                 {tool.at !== undefined && (
                   <LookupTime
                     tool={{ ...tool, at: tool.at }}
@@ -118,12 +134,14 @@ interface LookupTimeProps {
 /** How long a lookup took, or has run so far, and when it started: "00m 24s (14:32:07)". */
 function LookupTime({ tool, now }: LookupTimeProps) {
   const duration = tool.durationMs ?? (now === undefined ? undefined : Math.max(0, now - tool.at));
-  const started = clock.format(tool.at);
+  const started = clock().format(tool.at);
 
   return (
     <time
       dateTime={new Date(tool.at).toISOString()}
-      title={`Started ${fullTime.format(tool.at)}`}
+      title={t('assistant.answerActivity.startedAt', {
+        at: fullTime().format(tool.at),
+      })}
       className="opacity-60"
     >
       {duration === undefined ? started : formatDuration(duration)}

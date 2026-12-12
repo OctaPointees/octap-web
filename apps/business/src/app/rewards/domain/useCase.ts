@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 /**
  * How members get a voucher: the first question of the voucher form. Each answer brings its own
  * defaults and its own words. It is saved in the voucher's `metadata.useCase`, which stays off-chain
@@ -32,11 +33,21 @@ export interface UseCaseInfo {
 
 export const USE_CASES: Record<UseCase, UseCaseInfo> = {
   exchange: {
-    label: 'Exchange for points',
-    summary: 'Members spend their points on it.',
-    note: 'Members spend points for it in your app. Each exchange is signed by the member.',
-    window: 'Members can get it',
+    get label() {
+      return t('rewards.useCase.exchangeForPoints');
+    },
+    get summary() {
+      return t('rewards.useCase.membersSpendTheirPointsOnIt');
+    },
+    get note() {
+      return t('rewards.useCase.membersSpendPointsForItIn');
+    },
+    get window() {
+      return t('rewards.useCase.membersCanGetIt');
+    },
+
     free: false,
+
     defaults: {
       pointsCost: '',
       totalSupply: '100',
@@ -46,11 +57,21 @@ export const USE_CASES: Record<UseCase, UseCaseInfo> = {
     },
   },
   gift: {
-    label: 'Gift from you',
-    summary: 'You send it to a member: welcome, birthday, sorry.',
-    note: "You give it to members; they can't take it themselves.",
-    window: 'You can send it',
+    get label() {
+      return t('rewards.useCase.giftFromYou');
+    },
+    get summary() {
+      return t('rewards.useCase.youSendItToAMember');
+    },
+    get note() {
+      return t('rewards.useCase.youGiveItToMembersThey');
+    },
+    get window() {
+      return t('rewards.useCase.youCanSendIt');
+    },
+
     free: true,
+
     defaults: {
       pointsCost: '0',
       totalSupply: '',
@@ -60,11 +81,21 @@ export const USE_CASES: Record<UseCase, UseCaseInfo> = {
     },
   },
   giveaway: {
-    label: 'Free while stock lasts',
-    summary: 'Members take it for free until it runs out.',
-    note: 'First come, first served until the stock runs out.',
-    window: 'Members can take it',
+    get label() {
+      return t('rewards.useCase.freeWhileStockLasts');
+    },
+    get summary() {
+      return t('rewards.useCase.membersTakeItForFreeUntil');
+    },
+    get note() {
+      return t('rewards.useCase.firstComeFirstServedUntilThe');
+    },
+    get window() {
+      return t('rewards.useCase.membersCanTakeIt');
+    },
+
     free: true,
+
     defaults: {
       pointsCost: '0',
       totalSupply: '100',

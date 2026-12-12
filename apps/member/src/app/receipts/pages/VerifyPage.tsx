@@ -7,6 +7,7 @@ import { ReceiptFooter } from '../components/ReceiptFooter';
 import { ReceiptProblemView, ReceiptSkeleton } from '../components/ReceiptStates';
 import { TransactionReceiptView } from './TransactionReceiptPage';
 import { VoucherReceiptView } from './VoucherReceiptPage';
+import { t } from '@octap/shared/i18n';
 
 /** A Sui transaction digest: 32 bytes in base58, as Sui explorers show it. */
 const DIGEST = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
@@ -55,18 +56,17 @@ function DigestForm({ initial, invalid }: { initial: string; invalid: boolean })
   return (
     <Card>
       <form onSubmit={submit} className="flex flex-col gap-3">
-        <h1 className="text-lg font-semibold">Check a transaction on the public record</h1>
-        <p className="text-sm text-base-content/70">
-          Paste the transaction digest of a points change or a voucher. We show what it recorded and
-          check it on Sui, without going through the shop.
-        </p>
+        <h1 className="text-lg font-semibold">{t('receipts.verifyPage.title')}</h1>
+        <p className="text-sm text-base-content/70">{t('receipts.verifyPage.intro')}</p>
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Transaction digest</span>
+          <span className="text-sm font-medium">{t('receipts.verifyPage.digestLabel')}</span>
           <input
             className="input w-full font-mono"
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            placeholder="e.g. 4kq5QhsuXc7Z5bFeZsiTu6yMJNbGE9j6fQyXpEqV3wDn"
+            placeholder={t('receipts.verifyPage.digestPlaceholder', {
+              example: '4kq5QhsuXc7Z5bFeZsiTu6yMJNbGE9j6fQyXpEqV3wDn',
+            })}
             autoComplete="off"
             spellCheck={false}
             aria-invalid={invalid || (trimmed.length > 0 && !ok)}
@@ -74,11 +74,11 @@ function DigestForm({ initial, invalid }: { initial: string; invalid: boolean })
         </label>
         {(invalid || (trimmed.length > 0 && !ok)) && (
           <p className="text-sm text-error" role="alert">
-            That doesn't look like a Sui transaction digest.
+            {t('receipts.verifyPage.notADigest')}
           </p>
         )}
         <button type="submit" className="btn btn-primary min-h-11 self-start" disabled={!ok}>
-          <MagnifyingGlass size={18} aria-hidden /> Check
+          <MagnifyingGlass size={18} aria-hidden /> {t('receipts.verifyPage.check')}
         </button>
       </form>
     </Card>

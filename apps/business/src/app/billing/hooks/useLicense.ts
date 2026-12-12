@@ -4,6 +4,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { hasFeature } from '../domain/license';
+import { t } from '@octap/shared/i18n';
 
 /** While an order waits to be paid, its state is read again this often, in case an event is missed. */
 const ORDER_POLL_MS = 10_000;
@@ -94,7 +95,7 @@ export function usePlaceOrder() {
     // The QR shows at once, from Core's answer, while the list reloads.
     onSuccess: (order) =>
       queryClient.setQueryData(licenseKeys.order(organizationId, order.id), order),
-    onError: (cause) => notify.error(cause, 'Could not create the payment'),
+    onError: (cause) => notify.error(cause, t('billing.useLicense.couldNotCreateThePayment')),
   });
 }
 
@@ -106,7 +107,11 @@ export function useCancelOrder() {
     meta: { invalidates: [licenseKeys.orders(organizationId)] },
     mutationFn: (order: Pick<LicenseOrderDto, 'id'>) =>
       unwrap(api.console.cancel({ organizationId, orderId: order.id })),
-    onSuccess: () => notify.success('Payment canceled', "Don't transfer money for it now."),
-    onError: (cause) => notify.error(cause, 'Could not cancel the payment'),
+    onSuccess: () =>
+      notify.success(
+        t('billing.useLicense.paymentCanceled'),
+        t('billing.useLicense.dontTransferMoneyForItNow'),
+      ),
+    onError: (cause) => notify.error(cause, t('billing.useLicense.couldNotCancelThePayment')),
   });
 }

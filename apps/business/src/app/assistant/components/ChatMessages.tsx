@@ -14,6 +14,7 @@ import { AnswerActions, UserMessage } from './MessageParts';
 import { useNow } from '../hooks/useNow';
 import { ConfirmationCard } from './ConfirmationCard';
 import { useAssistant } from '../hooks/useAssistant';
+import { t } from '@octap/shared/i18n';
 
 interface ChatMessagesProps {
   chatId: string;
@@ -39,7 +40,10 @@ export function ChatMessages({ chatId, thread, onAsk, onOpenChat }: ChatMessages
   const handleFork = (end: number) => {
     const fork = store.fork(chatId, end);
     if (!fork) return;
-    notify.success('Chat forked', 'You are in the copy now.');
+    notify.success(
+      t('assistant.chatMessages.chatForked'),
+      t('assistant.chatMessages.youAreInTheCopyNow'),
+    );
     onOpenChat(fork);
   };
 
@@ -108,7 +112,7 @@ export function ChatMessages({ chatId, thread, onAsk, onOpenChat }: ChatMessages
           variant="dots"
           size="sm"
           showLabel
-          label={activity ?? 'Thinking'}
+          label={activity ?? t('assistant.chatMessages.thinking')}
           className="self-start"
         />
       )}

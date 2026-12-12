@@ -1,11 +1,12 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
-import type { Icon } from 'phosphor-react';
+import { SidebarSimple, type Icon } from 'phosphor-react';
 import { NavLink, useLocation } from 'react-router';
 import UseAnimations, { type Animation } from 'react-useanimations';
 import chevronsLeft from 'react-useanimations/lib/chevronsLeft';
 import chevronsRight from 'react-useanimations/lib/chevronsRight';
 import externalLink from 'react-useanimations/lib/externalLink';
-import { cn } from '../../utils/cn';
+import { cn } from '../utils';
+import { t } from '../i18n';
 
 export type NavOption = {
   label: string;
@@ -21,6 +22,8 @@ export type NavOption = {
   group?: string;
   /** Another app (e.g. the admin portal): listed apart from this portal's pages. */
   external?: boolean;
+  /** Shown at the icon's corner, such as a dot while the Assistant is writing an answer. */
+  adornment?: React.ReactNode;
 
   active?: (path: string) => boolean;
 };
@@ -35,6 +38,8 @@ type Props = {
    * long as that page is open; the user's own choice comes back after.
    */
   autoRetract?: boolean;
+  /** The collapse toggle as a small icon button with room around it, instead of a full-width row. */
+  iconToggle?: boolean;
 } & React.ComponentProps<'aside'>;
 
 /**
@@ -45,7 +50,7 @@ type Props = {
 const label = (retracted: boolean) => cn('truncate max-lg:sr-only', retracted && 'sr-only');
 const row = (retracted: boolean) =>
   cn(
-    'btn btn-block h-12 justify-between rounded-none px-5 max-lg:justify-center max-lg:px-0 font-medium',
+    'btn btn-block h-9 justify-between rounded-none px-4 text-sm max-lg:justify-center max-lg:px-0 font-medium',
     retracted && 'justify-center px-0',
   );
 /** The bottom rows (other apps, the toggle) replay their icon once on hover or focus. */
@@ -73,7 +78,7 @@ function ActiveIcon({
       interaction="loop"
       loop={false}
       autoplay={active && !reducedMotion()}
-      size="1.75em"
+      size="1.5em"
       aria-hidden
       className={className}
     />
@@ -147,6 +152,7 @@ export default function SidePanel({
   header,
   footer,
   autoRetract = false,
+  iconToggle = false,
   className,
 }: Props) {
   const pages = options.filter((opt) => !opt.external);
@@ -180,17 +186,85 @@ export default function SidePanel({
     <aside
       className={cn(
         // Background turned off for now: 'bg-primary'
-        'flex w-72 shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r border-base-300 bg-base-100 text-base-content transition-[width] duration-200 max-md:hidden max-lg:w-(--size-sidebar-retract) shadow-md',
+        'flex w-52 shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-base-200 text-base-content transition-[width] duration-200 max-md:hidden max-lg:w-(--size-sidebar-retract)',
         retracted && 'w-(--size-sidebar-retract)',
-        'overflow-hidden',
         className,
       )}
       // style={{
       //   background: 'linear-gradient(165deg, var(--color-primary) 0%, #a2007b 48%, #7a1068 100%)',
       // }}
     >
+      {/* Below lg the panel is always a rail, so the toggle only shows on larger screens. */}
+      {iconToggle ? (
+        <div
+          className={cn(
+            'flex px-3 pt-3 pb-2 max-lg:hidden',
+            retracted ? 'justify-center px-0' : 'justify-end',
+          )}
+        >
+          <button
+            type="button"
+            onClick={toggle}
+            aria-expanded={!retracted}
+            aria-label={
+              retracted ? t('frame.sidePanel.expandSidebar') : t('frame.sidePanel.collapseSidebar')
+            }
+            title={
+              retracted ? t('frame.sidePanel.expandSidebar') : t('frame.sidePanel.collapseSidebar')
+            }
+            className={cn(
+              'btn btn-ghost btn-sm text-xs font-medium text-base-content/70 hover:bg-base-300/60 hover:text-base-content',
+              retracted ? 'btn-square' : 'w-full justify-between px-3',
+            )}
+          >
+            {!retracted && (
+              <span className="truncate whitespace-nowrap">
+                {t('frame.sidePanel.collapseSidebar')}
+              </span>
+            )}
+            <SidebarSimple size={18} aria-hidden />
+          </button>
+        </div>
+      ) : (
+        <UseAnimations
+          // Remounts on toggle, so the new chevrons start from their first frame.
+          key={String(retracted)}
+          animation={retracted ? chevronsRight : chevronsLeft}
+          interaction={HOVER}
+          render={(eventProps, animationProps) => (
+            <button
+              {...eventProps}
+              type="button"
+              onClick={toggle}
+              aria-expanded={!retracted}
+              title={
+                retracted
+                  ? t('frame.sidePanel.expandSidebar')
+                  : t('frame.sidePanel.collapseSidebar')
+              }
+              className={cn(
+                row(retracted),
+                'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-xs text-base-content/70 hover:bg-base-300/60 hover:text-base-content max-lg:hidden',
+              )}
+            >
+              <span className={label(retracted)}>
+                {retracted
+                  ? t('frame.sidePanel.expandSidebar')
+                  : t('frame.sidePanel.collapseSidebar')}
+              </span>
+              <span
+                {...animationProps}
+                aria-hidden
+                className="shrink-0"
+                style={{ ...animationProps.style, width: '1.6em', height: '1.6em' }}
+              />
+            </button>
+          )}
+        />
+      )}
+
       {header && <div className="border-b border-base-300">{header(retracted)}</div>}
-      <nav ref={navRef} aria-label="Pages" className="relative flex flex-col">
+      <nav ref={navRef} aria-label={t('frame.sidePanel.pages')} className="relative flex flex-col">
         <span
           ref={lineRef}
           aria-hidden
@@ -199,10 +273,10 @@ export default function SidePanel({
         {pages.map((opt) => (
           <Fragment key={opt.path}>
             {opt.group && (
-              <div role="presentation" className="mt-2 border-t border-base-300 first:mt-0">
+              <div role="presentation" className="mt-1.5 border-t border-base-300 first:mt-0">
                 <span
                   className={cn(
-                    'block px-5 pt-3 pb-1 text-xs font-semibold tracking-wide text-base-content/50 uppercase',
+                    'block px-4 pt-2.5 pb-0.5 text-xs font-semibold tracking-wide text-base-content/50 uppercase',
                     railHidden(retracted),
                   )}
                 >
@@ -223,9 +297,10 @@ export default function SidePanel({
                     data-active={isActive || undefined}
                     className={cn(
                       row(retracted),
+                      opt.adornment && 'relative',
                       isActive
                         ? 'border-none bg-primary/10 text-primary'
-                        : 'btn-ghost border-none text-base-content/80 hover:bg-base-200 hover:text-base-content',
+                        : 'btn-ghost border-none text-base-content/80 hover:bg-base-300/60 hover:text-base-content',
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2">
@@ -242,6 +317,9 @@ export default function SidePanel({
                         </span>
                       )}
                     </span>
+                    {opt.adornment && (
+                      <span className="absolute top-2 right-3.5 z-1 flex">{opt.adornment}</span>
+                    )}
                     {opt.animation ? (
                       <ActiveIcon
                         animation={opt.animation}
@@ -250,7 +328,7 @@ export default function SidePanel({
                       />
                     ) : (
                       <opt.icon
-                        size="1.90em"
+                        size="1.6em"
                         weight={isActive ? 'fill' : 'regular'}
                         className={iconClass}
                       />
@@ -273,7 +351,10 @@ export default function SidePanel({
       {footer}
 
       {external.length > 0 && (
-        <nav aria-label="Other apps" className="flex flex-col border-t border-base-300">
+        <nav
+          aria-label={t('frame.sidePanel.otherApps')}
+          className="flex flex-col border-t border-base-300"
+        >
           {external.map((opt) => (
             <UseAnimations
               key={opt.path}
@@ -286,7 +367,7 @@ export default function SidePanel({
                   title={opt.label}
                   className={cn(
                     row(retracted),
-                    'btn-ghost border-none text-sm text-base-content/70 hover:bg-base-200 hover:text-base-content',
+                    'btn-ghost border-none text-sm text-base-content/70 hover:bg-base-300/60 hover:text-base-content',
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-2">
@@ -315,37 +396,6 @@ export default function SidePanel({
           ))}
         </nav>
       )}
-
-      {/* Below lg the panel is always a rail, so the toggle only shows on larger screens. */}
-      <UseAnimations
-        // Remounts on toggle, so the new chevrons start from their first frame.
-        key={String(retracted)}
-        animation={retracted ? chevronsRight : chevronsLeft}
-        interaction={HOVER}
-        render={(eventProps, animationProps) => (
-          <button
-            {...eventProps}
-            type="button"
-            onClick={toggle}
-            aria-expanded={!retracted}
-            title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={cn(
-              row(retracted),
-              'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-sm text-base-content/70 hover:bg-base-200 hover:text-base-content max-lg:hidden',
-            )}
-          >
-            <span className={label(retracted)}>
-              {retracted ? 'Expand sidebar' : 'Collapse sidebar'}
-            </span>
-            <span
-              {...animationProps}
-              aria-hidden
-              className="shrink-0"
-              style={{ ...animationProps.style, width: '1.2em', height: '1.2em' }}
-            />
-          </button>
-        )}
-      />
     </aside>
   );
 }

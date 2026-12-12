@@ -1,4 +1,9 @@
+// Its text comes from the plain t(); the React Compiler would cache it and keep the old language
+// after a switch, so this file opts out (the page is static, nothing to gain from memoizing).
+'use no memo';
+
 import { useState } from 'react';
+import { t } from '@octap/shared/i18n';
 
 export default function LeadGen() {
   const [submitted, setSubmitted] = useState(false);
@@ -21,12 +26,10 @@ export default function LeadGen() {
             </svg>
             <div className="relative">
               <h2 className="font-head text-3xl font-extrabold mb-4">
-                Talk to us about loyalty points for your business
+                {t('sections.leadGen.talkToUsAboutLoyaltyPoints')}
               </h2>
               <p className="text-white/85 leading-relaxed">
-                Customer loyalty, employee recognition, or sales incentives — OctaP's points
-                infrastructure adapts to what your business needs. Use the demo form to preview your
-                enquiry.
+                {t('sections.leadGen.customerLoyaltyEmployeeRecognitionOrSale')}
               </p>
             </div>
           </div>
@@ -43,62 +46,61 @@ export default function LeadGen() {
                 type="text"
                 name="name"
                 autoComplete="name"
-                aria-label="Full name"
+                aria-label={t('sections.leadGen.fullName')}
                 required
-                placeholder="Full name *"
+                placeholder={t('sections.leadGen.fullName2')}
                 className="rounded-md border border-purple/15 px-4 py-3 text-sm outline-none focus:border-purple sm:col-span-1"
               />
               <input
                 type="tel"
                 name="phone"
                 autoComplete="tel"
-                aria-label="Phone number"
+                aria-label={t('sections.leadGen.phoneNumber')}
                 required
-                placeholder="Phone number *"
+                placeholder={t('sections.leadGen.phoneNumber2')}
                 className="rounded-md border border-purple/15 px-4 py-3 text-sm outline-none focus:border-purple sm:col-span-1"
               />
               <input
                 type="email"
                 name="email"
                 autoComplete="email"
-                aria-label="Company email"
+                aria-label={t('sections.leadGen.companyEmail')}
                 required
-                placeholder="Company email *"
+                placeholder={t('sections.leadGen.companyEmail2')}
                 className="rounded-md border border-purple/15 px-4 py-3 text-sm outline-none focus:border-purple sm:col-span-2"
               />
               <select
                 name="purpose"
-                aria-label="What would you like to use points for?"
+                aria-label={t('sections.leadGen.whatWouldYouLikeToUse')}
                 required
                 defaultValue=""
                 className="rounded-md border border-purple/15 px-4 py-3 text-sm outline-none focus:border-purple sm:col-span-2 text-muted"
               >
                 <option value="" disabled>
-                  What would you like to use points for?
+                  {t('sections.leadGen.whatWouldYouLikeToUse')}
                 </option>
-                <option value="loyalty">Customer loyalty</option>
-                <option value="recognition">Employee recognition</option>
-                <option value="incentives">Sales incentives</option>
-                <option value="other">Something else</option>
+                <option value="loyalty">{t('sections.leadGen.customerLoyalty')}</option>
+                <option value="recognition">{t('sections.leadGen.employeeRecognition')}</option>
+                <option value="incentives">{t('sections.leadGen.salesIncentives')}</option>
+                <option value="other">{t('sections.leadGen.somethingElse')}</option>
               </select>
               <textarea
                 name="message"
-                aria-label="Briefly describe what you need"
-                placeholder="Briefly describe what you need"
+                aria-label={t('sections.leadGen.brieflyDescribeWhatYouNeed')}
+                placeholder={t('sections.leadGen.brieflyDescribeWhatYouNeed')}
                 rows={3}
                 className="rounded-md border border-purple/15 px-4 py-3 text-sm outline-none focus:border-purple sm:col-span-2"
               ></textarea>
             </div>
             <label className="flex items-start gap-2 mt-4 text-xs text-muted leading-relaxed">
-              <input type="checkbox" name="consent" required className="mt-0.5" />I agree to be
-              contacted by OctaP. This is a demo form for a capstone project — no data is actually
-              submitted.
+              <input type="checkbox" name="consent" required className="mt-0.5" />
+              {t('sections.leadGen.iAgreeToBeContactedBy')}
             </label>
             <button type="submit" className="btn-pill btn-primary text-sm w-full mt-5 py-3.5">
-              Preview request
+              {t('sections.leadGen.previewRequest')}
             </button>
             <p role="status" className="mt-3 text-sm text-brand">
-              {submitted ? 'Your demo request is ready. No information was sent or saved.' : ''}
+              {submitted ? t('sections.leadGen.yourDemoRequestIsReadyNo') : ''}
             </p>
           </form>
         </div>

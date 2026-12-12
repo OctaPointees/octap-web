@@ -4,6 +4,7 @@ import { CaretRight, type Icon } from 'phosphor-react';
 import { Button } from '@octap/shared/components';
 import { Loader } from '@/components/shared/Loader';
 import { fmtNumber } from '@/utils/format';
+import { t } from '@octap/shared/i18n';
 
 interface ItemListProps {
   /** What the list is of, such as "vouchers". */
@@ -37,13 +38,26 @@ export function ItemList({
   renderItem,
 }: ItemListProps) {
   if (isPending)
-    return <Loader variant="dots" size="sm" label={`Loading ${noun}`} className="my-2" />;
+    return (
+      <Loader
+        variant="dots"
+        size="sm"
+        label={t('components.itemList.loadingNoun', {
+          noun: noun,
+        })}
+        className="my-2"
+      />
+    );
   if (isError)
     return (
       <div className="my-2 flex items-center justify-between gap-2 rounded-field bg-base-200 px-3 py-2 text-xs">
-        <span className="opacity-70">Couldn't load these {noun}.</span>
+        <span className="opacity-70">
+          {t('components.itemList.couldntLoadTheseNoun', {
+            noun: noun,
+          })}
+        </span>
         <Button className="btn-ghost btn-xs min-w-0" loading={isRetrying} onClick={onRetry}>
-          Try again
+          {t('components.itemList.tryAgain')}
         </Button>
       </div>
     );
@@ -56,7 +70,9 @@ export function ItemList({
           <li key={id}>
             {renderItem(id) ?? (
               <p className="px-3 py-2 text-xs opacity-60">
-                One of these {noun} is gone, or you can't see it.
+                {t('components.itemList.oneOfTheseNounIsGone', {
+                  noun: noun,
+                })}
               </p>
             )}
           </li>
@@ -67,7 +83,9 @@ export function ItemList({
           className="block border-t border-base-300 px-3 py-1.5 text-xs opacity-70 hover:opacity-100"
           to={to}
         >
-          and {fmtNumber(hidden)} more
+          {t('components.itemList.andHiddenMore', {
+            hidden: fmtNumber(hidden),
+          })}
         </Link>
       )}
     </div>

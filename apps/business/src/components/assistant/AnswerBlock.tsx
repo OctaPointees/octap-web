@@ -16,6 +16,7 @@ import {
 import { StatsBlock } from './StatsBlock';
 import { TableBlock } from './TableBlock';
 import { VouchersBlock } from './VouchersBlock';
+import { t } from '@octap/shared/i18n';
 
 /** Checks what the model sent, then draws it; null when it doesn't check. */
 type DrawBlock = (value: unknown) => ReactNode;
@@ -61,7 +62,12 @@ export function AnswerBlock({ language, source, streaming, fallback }: AnswerBlo
     value = JSON.parse(source);
   } catch {
     return streaming ? (
-      <Loader variant="dots" size="sm" label="Preparing" className="my-2" />
+      <Loader
+        variant="dots"
+        size="sm"
+        label={t('components.answerBlock.preparing')}
+        className="my-2"
+      />
     ) : (
       fallback
     );

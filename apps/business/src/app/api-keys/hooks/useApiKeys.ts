@@ -7,6 +7,7 @@ import {
 import { useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { t } from '@octap/shared/i18n';
 
 export const apiKeyKeys = {
   list: (organizationId: string) => ['console-api-credentials', organizationId] as const,
@@ -37,7 +38,7 @@ export function useCreateApiKey() {
       scope: 'read' | 'write';
       environment: ApiCredentialEnvironment;
     }) => createApiCredentialsApi(api).issue(organizationId, input),
-    onError: (cause) => notify.error(cause, 'Could not create the key'),
+    onError: (cause) => notify.error(cause, t('api-keys.useApiKeys.couldNotCreateTheKey')),
   });
 }
 
@@ -54,7 +55,7 @@ export function useRenameApiKey() {
         keys?.map((key) => (key.id === renamed.id ? { ...key, name: renamed.name } : key)),
       );
     },
-    onError: (cause) => notify.error(cause, 'Could not rename the key'),
+    onError: (cause) => notify.error(cause, t('api-keys.useApiKeys.couldNotRenameTheKey')),
   });
 }
 
@@ -69,8 +70,8 @@ export function useRevokeApiKey() {
       cache.setQueryData<ConsoleCredential[]>(apiKeyKeys.list(organizationId), (keys) =>
         keys?.map((key) => (key.id === id ? { ...key, status: 'REVOKED' } : key)),
       );
-      notify.success('API key revoked');
+      notify.success(t('api-keys.useApiKeys.apiKeyRevoked'));
     },
-    onError: (cause) => notify.error(cause, 'Could not revoke the key'),
+    onError: (cause) => notify.error(cause, t('api-keys.useApiKeys.couldNotRevokeTheKey')),
   });
 }

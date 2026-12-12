@@ -11,6 +11,7 @@ import { DotField } from './DotField';
 import { NoticeTab, type Notice } from './MessageParts';
 import { useAssistant, useChat, useDraft, useSaveFailed, useThread } from '../hooks/useAssistant';
 import { Welcome } from './Welcome';
+import { t } from '@octap/shared/i18n';
 
 interface AssistantChatProps {
   /** The chat to show; `null` for a new one. Give it as the `key` too, so each chat starts fresh. */
@@ -37,16 +38,16 @@ function noticeFor(thread: ChatThread, isArchived: boolean, saveFailed: boolean)
   if (thread.interrupted)
     return {
       tone: 'warning',
-      text: 'The last answer was cut off, or is still arriving in another tab. If it stays missing, use Ask this again under your question.',
+      text: t('assistant.assistantChat.theLastAnswerWasCutOff'),
     };
   if (thread.note) return { tone: 'info', text: thread.note };
   if (saveFailed)
     return {
       tone: 'warning',
-      text: "This browser's storage is full or blocked, so the latest messages may be gone after you close the page. Deleting old chats frees space.",
+      text: t('assistant.assistantChat.thisBrowsersStorageIsFullOr'),
     };
   if (isArchived)
-    return { tone: 'info', text: 'This chat is archived. Sending a message brings it back.' };
+    return { tone: 'info', text: t('assistant.assistantChat.thisChatIsArchivedSendingA') };
   return null;
 }
 
@@ -107,13 +108,15 @@ export function AssistantChat({
         <div className="mb-1.5 flex max-w-full items-center gap-1.5 px-2 text-xs opacity-70">
           <Browser size={14} className="shrink-0" aria-hidden />
           <span className="min-w-0 truncate" title={showing?.label}>
-            About {PAGE_LABELS[usedPage.name]}
+            {t('assistant.assistantChat.aboutValue', {
+              value: PAGE_LABELS[usedPage.name],
+            })}
             {showing && `: ${showing.label}`}
           </span>
           <button
             type="button"
-            aria-label="Ask without this page"
-            title="Ask without this page"
+            aria-label={t('assistant.assistantChat.askWithoutThisPage')}
+            title={t('assistant.assistantChat.askWithoutThisPage')}
             onClick={() => setLeftOut(usedPage.name)}
             className="flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-full outline-none hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary"
           >
@@ -186,13 +189,14 @@ export function AssistantChat({
             className="absolute -top-11 left-1/2 z-20 flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-base-300 bg-base-100 px-3 py-1.5 text-xs shadow-md outline-none hover:bg-base-200 focus-visible:ring-2 focus-visible:ring-primary"
           >
             <ArrowDown size={14} aria-hidden />
-            {thread.streaming ? 'New text below' : 'Jump to latest'}
+            {thread.streaming
+              ? t('assistant.assistantChat.newTextBelow')
+              : t('assistant.assistantChat.jumpToLatest')}
           </button>
         )}
         {composer}
         <p className="mt-2 text-center text-xs opacity-50">
-          OctaP Assistant | Powered by OpenAI. The assistant can make mistakes, please double check
-          your data.
+          {t('assistant.assistantChat.octapAssistantPoweredByOpenaiThe')}
         </p>
       </div>
     </div>

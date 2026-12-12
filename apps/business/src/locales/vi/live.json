@@ -1,0 +1,6 @@
+{
+  "useLiveUpdates": {
+    "theEventStreamWasRefused": "Luồng sự kiện bị từ chối",
+    "theEventStreamIsUnavailable": "Luồng sự kiện không khả dụng"
+  }
+}

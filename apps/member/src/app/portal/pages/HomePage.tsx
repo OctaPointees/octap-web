@@ -10,6 +10,7 @@ import { PortalShell } from '../components/PortalShell';
 import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { ShopLogo, VerifiedBusiness } from '../components/ShopParts';
 import { arrivingLine, pointValueLine, whenItEnds } from '../portal-words';
+import { t } from '@octap/shared/i18n';
 
 /**
  * M1 "My shops": what the customer has at each shop, side by side and never added up. Shops with
@@ -29,7 +30,7 @@ export default function HomePage() {
   if (!programs.data)
     return (
       <PortalShell>
-        <PortalSkeleton label="Loading your shops" />
+        <PortalSkeleton label={t('portal.homePage.loadingYourShops')} />
       </PortalShell>
     );
 
@@ -50,16 +51,22 @@ export default function HomePage() {
             />
           ) : null}
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{name ? `Hi, ${name}` : 'Hi'}</h1>
-            <p className="text-sm text-base-content/70">Your points and vouchers, shop by shop.</p>
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {name ? t('portal.homePage.hiName', { name }) : t('portal.homePage.hi')}
+            </h1>
+            <p className="text-sm text-base-content/70">
+              {t('portal.homePage.yourPointsAndVouchersShopBy')}
+            </p>
           </div>
         </div>
         {ready.length > 0 && (
           <Link to="/vouchers" className="btn btn-soft btn-primary min-h-11">
             <Ticket size={18} aria-hidden />
             {ready.length === 1
-              ? '1 voucher ready to use'
-              : `${ready.length} vouchers ready to use`}
+              ? t('portal.homePage.s1VoucherReadyToUse')
+              : t('portal.homePage.lengthVouchersReadyToUse', {
+                  length: ready.length,
+                })}
             <ArrowRight size={16} aria-hidden />
           </Link>
         )}
@@ -67,7 +74,7 @@ export default function HomePage() {
 
       <section className="flex flex-col gap-3" aria-labelledby="shops-heading">
         <h2 id="shops-heading" className="text-lg font-semibold">
-          My shops
+          {t('portal.homePage.myShops')}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shops.map((program) => (
@@ -102,15 +109,25 @@ export function ShopCard({ program }: { program: MemberPortalProgram }) {
       </div>
       {closed ? (
         <div className="text-sm">
-          <p className="font-medium">{shop.name} no longer runs rewards with OctaP.</p>
+          <p className="font-medium">
+            {t('portal.homePage.nameNoLongerRunsRewardsWith', {
+              name: shop.name,
+            })}
+          </p>
           <p className="text-base-content/70">
-            Your history stays here. Points could only be used at {shop.name}.
+            {t('portal.homePage.yourHistoryStaysHerePointsCould', {
+              name: shop.name,
+            })}
           </p>
         </div>
       ) : program.points === 0 && program.pointsOnTheWay === 0 ? (
         <div>
-          <p className="text-2xl font-semibold">No points yet</p>
-          <p className="text-sm text-base-content/70">Earn points when you buy at {shop.name}.</p>
+          <p className="text-2xl font-semibold">{t('portal.homePage.noPointsYet')}</p>
+          <p className="text-sm text-base-content/70">
+            {t('portal.homePage.earnPointsWhenYouBuyAt', {
+              name: shop.name,
+            })}
+          </p>
         </div>
       ) : (
         <div className="flex flex-col gap-1">
@@ -118,14 +135,23 @@ export function ShopCard({ program }: { program: MemberPortalProgram }) {
           <p className="text-xs text-base-content/70">
             {pointValueLine(shop.name, program.pointValueVnd)}
           </p>
-          {program.levelName && <p className="text-sm font-medium">{program.levelName} member</p>}
+          {program.levelName && (
+            <p className="text-sm font-medium">
+              {t('portal.homePage.levelnameMember', {
+                levelName: program.levelName,
+              })}
+            </p>
+          )}
           {program.pointsOnTheWay > 0 && (
             <p className="text-sm text-base-content/70">{arrivingLine(program.pointsOnTheWay)}</p>
           )}
           {firstExpiring && (
             <p className="mt-1 flex items-center gap-1 self-start rounded-full bg-warning/20 px-2 py-0.5 text-sm font-medium">
               <Clock size={14} aria-hidden />
-              {points(firstExpiring.points)} expire {whenItEnds(firstExpiring.expiresAt)}
+              {t('portal.homePage.pointsExpireExpiresat', {
+                points: points(firstExpiring.points),
+                expiresAt: whenItEnds(firstExpiring.expiresAt),
+              })}
             </p>
           )}
         </div>
@@ -141,7 +167,7 @@ function RecentLines({ program }: { program: MemberPortalProgram }) {
   if (!lines.length) return null;
   return (
     <Card>
-      <h3 className="font-semibold">History</h3>
+      <h3 className="font-semibold">{t('portal.homePage.history')}</h3>
       <ul className="-my-2">
         {lines.map((line, index) => (
           <ActivityRow key={`${line.at}-${index}`} line={line} shop={program.shop.name} />
@@ -151,7 +177,7 @@ function RecentLines({ program }: { program: MemberPortalProgram }) {
         to={`/shops/${program.membershipId}`}
         className="btn btn-ghost btn-sm min-h-11 self-start"
       >
-        See all
+        {t('portal.homePage.seeAll')}
       </Link>
     </Card>
   );

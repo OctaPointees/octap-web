@@ -1,0 +1,35 @@
+{
+  "googleSignInForm": {
+    "googleSignInIsNotConfigured": "Google sign-in is not configured. Set VITE_GOOGLE_CLIENT_ID for this portal.",
+    "signingYouIn": "Signing you in…",
+    "retryGoogleSignIn": "Retry Google sign-in",
+    "signInWithGoogle": "Sign in with Google"
+  },
+  "accountControls": {
+    "refreshAccess": "Refresh access",
+    "signOut": "Sign out",
+    "systemAdmin": "System Admin",
+    "systemUser": "System User",
+    "accessRefreshed": "Access refreshed",
+    "thatDidNotWork": "That did not work"
+  },
+  "authProvider": {
+    "yourSessionHasEndedSignIn": "Your session has ended. Sign in again."
+  },
+  "restoringSession": {
+    "signingYouBackIn": "Signing you back in!",
+    "pleaseHoldWhileWeAuthorizeYour": "Please hold while we authorize your access request.",
+    "signInWithGoogleInstead": "Sign in with Google instead"
+  },
+  "useGoogleSignInButton": {
+    "signInFailedTryAgain": "Sign-in failed. Try again.",
+    "googleSignInCouldNotLoad": "Google sign-in could not load."
+  },
+  "identity": {
+    "coreReturnedAnInvalidPortalIdentity": "Core returned an invalid portal identity."
+  },
+  "google": {
+    "googleSignInCouldNotLoad": "Google sign-in could not load. Check your connection and try again.",
+    "googleLoginResponseDidNotMatch": "Google login response did not match this sign-in attempt. Please retry."
+  }
+}

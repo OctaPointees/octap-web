@@ -8,20 +8,41 @@ import { initials } from '@/app/members/components/initials';
 import { cn } from '@/utils/cn';
 import { useAcceptInvitation } from '../hooks/useAcceptInvitation';
 import { dashboardPath } from '../utils';
+import { t } from '@octap/shared/i18n';
 
 const TOKEN = /^[a-f0-9]{64}$/;
 
 const CAN_DO: { icon: Icon; text: string }[] = [
-  { icon: Key, text: 'Create read-only API keys for your integrations' },
-  { icon: NotePencil, text: 'Create and edit voucher drafts' },
-  { icon: UsersThree, text: 'View members, vouchers and the points budget' },
+  {
+    icon: Key,
+    get text() {
+      return t('organization.invitationForm.createReadOnlyApiKeysFor');
+    },
+  },
+  {
+    icon: NotePencil,
+    get text() {
+      return t('organization.invitationForm.createAndEditVoucherDrafts');
+    },
+  },
+  {
+    icon: UsersThree,
+    get text() {
+      return t('organization.invitationForm.viewMembersVouchersAndThePoints');
+    },
+  },
 ];
 
 type Problem = { title: string; detail: string; next: 'switch' | 'leave' };
 
 const INVALID: Problem = {
-  title: "This invitation link isn't valid",
-  detail: 'Check that you opened the full link, or ask the Owner to send a new one.',
+  get title() {
+    return t('organization.invitationForm.thisInvitationLinkIsntValid');
+  },
+  get detail() {
+    return t('organization.invitationForm.checkThatYouOpenedTheFull');
+  },
+
   next: 'leave',
 };
 
@@ -30,21 +51,21 @@ function problemOf(error: unknown): Problem | null {
   const status = error instanceof OctapError ? error.status : null;
   if (status === 403)
     return {
-      title: 'This invitation is for another account',
-      detail: 'Sign in with the Google account the invitation was sent to.',
+      title: t('organization.invitationForm.thisInvitationIsForAnotherAccount'),
+      detail: t('organization.invitationForm.signInWithTheGoogleAccount'),
       next: 'switch',
     };
   if (status === 404) return INVALID;
   if (status === 409)
     return {
-      title: 'You already have access',
-      detail: 'Your account is already part of this organization.',
+      title: t('organization.invitationForm.youAlreadyHaveAccess'),
+      detail: t('organization.invitationForm.yourAccountIsAlreadyPartOf'),
       next: 'leave',
     };
   if (status === 410)
     return {
-      title: 'This invitation is no longer available',
-      detail: 'It expired, was revoked or has been used. Ask the Owner to send a new one.',
+      title: t('organization.invitationForm.thisInvitationIsNoLongerAvailable'),
+      detail: t('organization.invitationForm.itExpiredWasRevokedOrHas'),
       next: 'leave',
     };
   return null;
@@ -91,11 +112,10 @@ export function InvitationForm({ token }: { token: string }) {
       <div className="flex flex-col gap-4 p-6">
         <div className="mb-2">
           <h1 className="text-2xl font-bold tracking-tight">
-            {problem?.title ?? "You're invited"}
+            {problem?.title ?? t('organization.invitationForm.youreInvited')}
           </h1>
           <p className="mt-1 text-sm opacity-70" role={problem ? 'alert' : undefined}>
-            {problem?.detail ??
-              "Join an organization on OctaP as a Developer. You'll see which one as soon as you accept."}
+            {problem?.detail ?? t('organization.invitationForm.joinAnOrganizationOnOctapAs')}
           </p>
         </div>
 
@@ -123,14 +143,14 @@ export function InvitationForm({ token }: { token: string }) {
               {initials(user.fullName)}
             </span>
             <div className="min-w-0 flex-1 text-sm">
-              <p className="text-xs opacity-60">Signed in as</p>
+              <p className="text-xs opacity-60">{t('organization.invitationForm.signedInAs')}</p>
               <p className="truncate font-medium" title={user.email}>
                 {user.email}
               </p>
             </div>
             {problem?.next !== 'switch' && (
               <Button className="btn-ghost btn-xs min-w-0 shrink-0" onClick={signOut}>
-                Switch
+                {t('organization.invitationForm.switch')}
               </Button>
             )}
           </div>
@@ -139,19 +159,19 @@ export function InvitationForm({ token }: { token: string }) {
         {failed && (
           <p role="alert" className="flex items-start gap-2 text-sm text-error">
             <WarningCircle size={18} weight="fill" className="mt-px shrink-0" aria-hidden />
-            Couldn't accept the invitation. Check your connection and try again.
+            {t('organization.invitationForm.couldntAcceptTheInvitationCheckYour')}
           </p>
         )}
 
         {problem?.next === 'switch' ? (
           <div className="flex flex-col gap-1">
             <Button className="btn-primary w-full" onClick={signOut}>
-              Use another account
+              {t('organization.invitationForm.useAnotherAccount')}
             </Button>
-            {leaveLink('Not now', false)}
+            {leaveLink(t('organization.invitationForm.notNow'), false)}
           </div>
         ) : problem ? (
-          leaveLink('Go to organizations', true)
+          leaveLink(t('organization.invitationForm.goToOrganizations'), true)
         ) : (
           <div className="flex flex-col gap-1">
             <Button
@@ -161,8 +181,12 @@ export function InvitationForm({ token }: { token: string }) {
                 accept.mutate(token, {
                   onSuccess: (organization) => {
                     notify.success(
-                      'Invitation accepted',
-                      organization ? `You've joined ${organization.name}.` : undefined,
+                      t('organization.invitationForm.invitationAccepted'),
+                      organization
+                        ? t('organization.invitationForm.youveJoinedName', {
+                            name: organization.name,
+                          })
+                        : undefined,
                     );
                     // Replaced, so going back can't return to a used invitation.
                     navigate(organization ? dashboardPath(organization) : '/organizations', {
@@ -172,9 +196,9 @@ export function InvitationForm({ token }: { token: string }) {
                 })
               }
             >
-              Accept invitation
+              {t('organization.invitationForm.acceptInvitation')}
             </Button>
-            {leaveLink('Not now', false)}
+            {leaveLink(t('organization.invitationForm.notNow'), false)}
           </div>
         )}
       </div>
