@@ -223,7 +223,7 @@ export type TraceLink =
   | { type: 'voucherCopies'; id: string }
   | { type: 'suiTransaction'; id: string }
   | { type: 'delivery'; id: string }
-  /** The sealed day on the Audit page; `id` is an instant in that day. */
+  /** The sealed day on the Audit page (Owner only); `id` is the period's. */
   | { type: 'sealedDay'; id: string };
 
 export interface TraceViewStep {
@@ -366,12 +366,12 @@ function keptStep(write: TraceWrite): TraceViewStep | null {
     return period.status === 'SEALED'
       ? {
           state: 'done',
-          links: [{ type: 'sealedDay', id: period.periodStart }],
+          links: [{ type: 'sealedDay', id: period.periodId }],
           note: t('trace.trace.keptInTheSealedRecordOf', { day: sealedDay(period.periodStart) }),
         }
       : {
           state: 'pending',
-          links: [{ type: 'sealedDay', id: period.periodStart }],
+          links: [{ type: 'sealedDay', id: period.periodId }],
           note: t('trace.trace.keptBeingSealed', { day: sealedDay(period.periodStart) }),
         };
   switch (write.sealedAbsent) {
@@ -426,15 +426,20 @@ function recordedStep(trace: Trace): TraceViewStep {
 }
 
 /**
- * Writes whose first event Core sends when it accepts them, before the chain has them: an earn's
- * `credits.earned` (its `credits.earn.confirmed` follows once verified). Every other write's event
- * waits for the chain (`voucher.granted`, `voucher.redeemed`, `credits.redemption.confirmed`…).
+ * Writes whose event Core sends when it accepts them, before the chain has them, and whether another
+ * follows once verified: an earn's `credits.earned` (then `credits.earn.confirmed`), a reversal's
+ * `credits.reversed` (nothing after). Every other write's event waits for the chain
+ * (`voucher.granted`, `voucher.redeemed`, `credits.redemption.confirmed`…).
  */
-const SENT_ON_ACCEPT = new Set(['earn']);
+const SENT_ON_ACCEPT: Partial<Record<string, { followUp: boolean }>> = {
+  earn: { followUp: true },
+  reversal: { followUp: false },
+};
 
 function webhooksStep(trace: Trace): TraceViewStep {
   const pending = trace.ledger.filter((write) => write.record?.status === 'PENDING');
-  const earlyEvent = pending.some((write) => SENT_ON_ACCEPT.has(write.step));
+  const earlyEvent = pending.some((write) => SENT_ON_ACCEPT[write.step]);
+  const followUp = pending.some((write) => SENT_ON_ACCEPT[write.step]?.followUp);
   // While a write whose event waits for the chain is verifying, no webhook yet is expected: saying
   // none was sent, or that no endpoint takes it, would read as a fault.
   if (trace.deliveries.length === 0 && pending.length > 0 && !earlyEvent)
@@ -455,7 +460,7 @@ function webhooksStep(trace: Trace): TraceViewStep {
         ? 'done'
         : 'pending',
     // An earn still verifying has sent its first event; the confirmed one is still to come.
-    note: earlyEvent ? t('trace.trace.anotherGoesOutOnceVerified') : undefined,
+    note: followUp ? t('trace.trace.anotherGoesOutOnceVerified') : undefined,
     links: trace.deliveries.map((delivery) => ({ type: 'delivery', id: delivery.id })),
   };
 }

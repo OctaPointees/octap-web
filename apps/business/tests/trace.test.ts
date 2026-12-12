@@ -310,6 +310,29 @@ describe('a trace, step by step', () => {
     assert.equal(traceView(earn).webhooks.note, undefined);
   });
 
+  it('a reversal still verifying has sent credits.reversed already, with nothing after it', () => {
+    const reversal = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          step: 'reversal',
+          record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+        },
+      ],
+    };
+    const sent = traceView(reversal).webhooks;
+    assert.equal(sent.state, 'done');
+    assert.equal(sent.note, undefined);
+    const none = traceView({
+      ...reversal,
+      deliveries: [],
+      deliveriesAbsent: 'NO_ENDPOINT',
+    }).webhooks;
+    assert.equal(none.state, 'absent');
+    assert.match(none.absent ?? '', /no webhook endpoint/i);
+  });
+
   it("names each write in a shop owner's words, and a transaction's status as its verification", () => {
     assert.deepEqual(
       ['earn', 'redeem', 'reversal', 'claim', 'grant', 'use', 'refund', 'something_new'].map(
@@ -410,7 +433,7 @@ describe('the trace as a receipt', () => {
   it('says where a write is kept for an auditor, or why no sealed record holds it', () => {
     assert.deepEqual(kept({ sealedIn: { ...day, status: 'SEALED' }, sealedAbsent: null }), {
       state: 'done',
-      links: [{ type: 'sealedDay', id: day.periodStart }],
+      links: [{ type: 'sealedDay', id: day.periodId }],
       note: 'In the sealed record of 9 Dec 2026. No one can change it now.',
     });
     assert.equal(

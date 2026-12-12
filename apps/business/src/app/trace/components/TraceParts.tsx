@@ -7,12 +7,12 @@ import {
   memberPath,
   organizationPath,
   requestLogPath,
-  sealedDayPath,
   transactionsPath,
   voucherPath,
   webhooksPath,
 } from '@/app/organization/utils';
 import { cn } from '@/utils/cn';
+import { SEALED_DAY_PARAM } from '@/app/audit/domain/audit';
 import type { TraceLink } from '../domain/trace';
 import { t } from '@octap/shared/i18n';
 
@@ -90,7 +90,10 @@ export function StepLink({
       ],
       voucherCopies: [voucherPath(slug, link.id, 'copies'), t('trace.traceParts.voucherCopies')],
       delivery: [webhooksPath(slug, { delivery: link.id }), t('trace.traceParts.openTheDelivery')],
-      sealedDay: [sealedDayPath(slug, link.id), t('trace.traceParts.sealedRecords')],
+      sealedDay: [
+        `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', [SEALED_DAY_PARAM]: link.id })}`,
+        t('trace.traceParts.sealedRecords'),
+      ],
     } satisfies Record<Exclude<TraceLink['type'], 'suiTransaction'>, [string, string]>
   )[link.type];
   return (

@@ -57,7 +57,9 @@ function ReceiptStep({
   children?: ReactNode;
   last?: boolean;
 }) {
-  const links = pageLinks(step);
+  const { owner } = useOrganization();
+  // Sealed records are the Owner's: a Business Developer reads the day in words, without a lock page.
+  const links = pageLinks(step).filter((link) => owner || link.type !== 'sealedDay');
   return (
     <li className="relative pb-5 pl-10">
       {!last && (
