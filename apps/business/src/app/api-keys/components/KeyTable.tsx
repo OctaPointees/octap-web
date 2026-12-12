@@ -152,7 +152,7 @@ export function KeyTable({
           const calls = (
             <>
               <ViewCalls keyId={key.id} name={key.name} />
-              {!key.keyPrefix.startsWith('octap_test_') && (
+              {!isSandboxKey(key) && (
                 <KeyTransactions keyId={key.id} name={key.name} />
               )}
             </>
