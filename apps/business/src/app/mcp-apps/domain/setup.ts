@@ -1,6 +1,7 @@
+import { t } from '@octap/shared/i18n';
 /**
  * Setting up an AI app with OctaP's MCP server (OCT-438): the steps for each app, with what to copy.
- * Kept in step with docs.octap.biz, "Use OctaP with Claude". No imports, for `node --test`.
+ * Kept in step with docs.octap.biz, "Use OctaP with Claude". Plain data, for `node --test`.
  */
 
 /** OctaP's hosted MCP server. */
@@ -20,58 +21,80 @@ export const SETUP_APPS: SetupApp[] = [
   {
     id: 'claude-code',
     name: 'Claude Code',
-    steps: [
-      'In Claude Code, run these two commands. Choose Install for you, then restart Claude Code.',
-      'Run /mcp, choose plugin:octap:octap, then Authenticate.',
-      'Sign in with Google and pick the organization. Tick Also allow it to make changes if Claude may prepare changes.',
-      'Run /octap:connect-check to check it. If you added OctaP before with claude mcp add, remove it with claude mcp remove octap, or every tool shows twice.',
-    ],
+    get steps() {
+      return [
+        t('mcp-apps.setup.ccStep1'),
+        t('mcp-apps.setup.ccStep2'),
+        t('mcp-apps.setup.ccStep3'),
+        t('mcp-apps.setup.ccStep4'),
+      ];
+    },
     snippet: {
       label: 'Claude Code',
       code: '/plugin marketplace add OctaPointees/octap-claude-plugin\n/plugin install octap@octap',
     },
-    commands:
-      'Type /octap: for the plugin commands: connect-check, vouchers, owner-report and debug-integration.',
+    get commands() {
+      return t('mcp-apps.setup.ccCommands');
+    },
   },
   {
     id: 'claude-ai',
-    name: 'Claude app (web and desktop)',
-    steps: [
-      'Open Settings → Connectors and choose Add custom connector. On a Team or Enterprise Claude plan, an admin may need to allow custom connectors first.',
-      'Name it OctaP, paste this URL and choose Add.',
-      'Choose Connect, sign in with Google and pick the organization. Tick Also allow it to make changes if Claude may prepare changes.',
-      'In a new chat, open the + menu and make sure OctaP is on. Claude Desktop shares these connectors: quit it completely and reopen it.',
-    ],
-    snippet: { label: 'Connector URL', code: MCP_URL },
-    commands: 'Open the + menu in a chat, then OctaP.',
+    get name() {
+      return t('mcp-apps.setup.claudeApp');
+    },
+    get steps() {
+      return [
+        t('mcp-apps.setup.caStep1'),
+        t('mcp-apps.setup.caStep2'),
+        t('mcp-apps.setup.caStep3'),
+        t('mcp-apps.setup.caStep4'),
+      ];
+    },
+    snippet: {
+      get label() {
+        return t('mcp-apps.setup.connectorUrl');
+      },
+      code: MCP_URL,
+    },
+    get commands() {
+      return t('mcp-apps.setup.caCommands');
+    },
   },
   {
     id: 'cursor',
     name: 'Cursor',
-    steps: [
-      'Add this to ~/.cursor/mcp.json, or to .cursor/mcp.json in a project.',
-      'Open Settings → MCP and choose Login next to octap.',
-      'Sign in with Google and pick the organization.',
-    ],
+    get steps() {
+      return [
+        t('mcp-apps.setup.cuStep1'),
+        t('mcp-apps.setup.cuStep2'),
+        t('mcp-apps.setup.cuStep3'),
+      ];
+    },
     snippet: {
       label: 'mcp.json',
       code: JSON.stringify({ mcpServers: { octap: { url: MCP_URL } } }, null, 2),
     },
-    commands: 'Type / in the chat.',
+    get commands() {
+      return t('mcp-apps.setup.cuCommands');
+    },
   },
   {
     id: 'vscode',
     name: 'VS Code',
-    steps: [
-      'Add this to .vscode/mcp.json in your project.',
-      'Choose Start above the octap server in that file.',
-      'Sign in with Google when VS Code asks, and pick the organization.',
-    ],
+    get steps() {
+      return [
+        t('mcp-apps.setup.vsStep1'),
+        t('mcp-apps.setup.vsStep2'),
+        t('mcp-apps.setup.vsStep3'),
+      ];
+    },
     snippet: {
       label: '.vscode/mcp.json',
       code: JSON.stringify({ servers: { octap: { type: 'http', url: MCP_URL } } }, null, 2),
     },
-    commands: 'Type / in the Copilot chat.',
+    get commands() {
+      return t('mcp-apps.setup.vsCommands');
+    },
   },
 ];
 
@@ -83,85 +106,130 @@ export interface McpPrompt {
   description: string;
 }
 
-/** OctaP's prompts (`@octap/mcp`'s `personas.ts`), which most apps show as slash commands. */
+/**
+ * OctaP's prompts, which most apps show as slash commands: `@octap/mcp`'s `PERSONA_PROMPTS`
+ * (`personas.ts`). `tests/mcp-controls.test.ts` pins the names to that list.
+ */
 export const MCP_PROMPTS: McpPrompt[] = [
   {
     name: 'find_customer',
     ownerOnly: false,
     needsChanges: false,
-    description: 'Find a customer by name, email, phone or POS id, and sum up their status',
+    get description() {
+      return t('mcp-apps.setup.prompts.findCustomer');
+    },
   },
   {
     name: 'summarize_member',
     ownerOnly: false,
     needsChanges: false,
-    description: "A member's balance, recent points activity and vouchers",
+    get description() {
+      return t('mcp-apps.setup.prompts.summarizeMember');
+    },
   },
   {
     name: 'check_member_transactions',
     ownerOnly: false,
     needsChanges: false,
-    description: 'Pending or failed points transactions of a member',
+    get description() {
+      return t('mcp-apps.setup.prompts.checkMemberTransactions');
+    },
   },
   {
     name: 'program_summary',
     ownerOnly: false,
     needsChanges: false,
-    description: 'How the program did over the last days, compared with the period before',
+    get description() {
+      return t('mcp-apps.setup.prompts.programSummary');
+    },
+  },
+  {
+    name: 'weekly_report',
+    ownerOnly: false,
+    needsChanges: false,
+    get description() {
+      return t('mcp-apps.setup.prompts.weeklyReport');
+    },
   },
   {
     name: 'draft_voucher',
     ownerOnly: false,
     needsChanges: true,
-    description: 'Turn a sentence into a draft voucher, asking you before it is created',
+    get description() {
+      return t('mcp-apps.setup.prompts.draftVoucher');
+    },
   },
   {
     name: 'review_api_keys',
     ownerOnly: false,
     needsChanges: false,
-    description: 'Unused, old or write-scoped API keys',
+    get description() {
+      return t('mcp-apps.setup.prompts.reviewApiKeys');
+    },
   },
   {
     name: 'check_webhooks',
     ownerOnly: false,
     needsChanges: false,
-    description: 'Failed webhook deliveries by endpoint, with the likely cause',
+    get description() {
+      return t('mcp-apps.setup.prompts.checkWebhooks');
+    },
   },
   {
     name: 'debug_integration',
     ownerOnly: false,
     needsChanges: false,
-    description: 'Failing API calls grouped by cause, with the likely fix',
+    get description() {
+      return t('mcp-apps.setup.prompts.debugIntegration');
+    },
   },
   {
     name: 'integrate_sdk',
     ownerOnly: false,
     needsChanges: false,
-    description: 'Check the integration step by step, and what is missing',
+    get description() {
+      return t('mcp-apps.setup.prompts.integrateSdk');
+    },
+  },
+  {
+    name: 'win_back_members',
+    ownerOnly: true,
+    needsChanges: false,
+    get description() {
+      return t('mcp-apps.setup.prompts.winBackMembers');
+    },
   },
   {
     name: 'review_pending_vouchers',
     ownerOnly: true,
     needsChanges: false,
-    description: 'Vouchers waiting for approval, and what to check first',
+    get description() {
+      return t('mcp-apps.setup.prompts.reviewPendingVouchers');
+    },
   },
   {
     name: 'decide_pending_vouchers',
     ownerOnly: true,
     needsChanges: true,
-    description: 'Approve or reject each waiting voucher, one at a time',
+    get description() {
+      return t('mcp-apps.setup.prompts.decidePendingVouchers');
+    },
   },
   {
     name: 'check_budget',
     ownerOnly: true,
     needsChanges: false,
-    description: 'The points budget left, and whether to top up',
+    get description() {
+      return t('mcp-apps.setup.prompts.checkBudget');
+    },
   },
   {
     name: 'review_console_access',
     ownerOnly: true,
     needsChanges: false,
-    description: 'Active and suspended staff, and pending invitations',
+    get description() {
+      return t('mcp-apps.setup.prompts.reviewConsoleAccess');
+    },
   },
 ];
 
@@ -171,4 +239,10 @@ export const promptsFor = (owner: boolean) =>
 
 /** Who may use a prompt, in words. */
 export const promptAudience = (prompt: Pick<McpPrompt, 'ownerOnly' | 'needsChanges'>) =>
-  `${prompt.ownerOnly ? 'Owner' : 'Everyone'}${prompt.needsChanges ? ', with changes allowed' : ''}`;
+  prompt.ownerOnly
+    ? prompt.needsChanges
+      ? t('mcp-apps.setup.ownerWithChanges')
+      : t('mcp-apps.setup.owner')
+    : prompt.needsChanges
+      ? t('mcp-apps.setup.everyoneWithChanges')
+      : t('mcp-apps.setup.everyone');

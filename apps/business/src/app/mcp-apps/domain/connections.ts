@@ -1,8 +1,7 @@
 import { t as translate } from '@octap/shared/i18n';
 /**
  * Connected MCP apps (OCT-401): the MCP hosts signed in as the user, from Core's
- * `GET /v1/console/mcp/connections` (OCT-305). Plain functions with no imports but types, so
- * `node --test` can check them.
+ * `GET /v1/console/mcp/connections` (OCT-305). Plain functions, so `node --test` can check them.
  */
 
 /** One host signed in as the user, for one organization (Core's `McpConnection`). */
@@ -35,9 +34,24 @@ export interface McpPerson {
 
 /** The choices an Owner has for one person, in order. */
 export const PERSON_ACCESS_OPTIONS: { value: McpPersonAccess; label: string }[] = [
-  { value: 'ALLOWED', label: 'Allowed' },
-  { value: 'READ_ONLY', label: 'Read only' },
-  { value: 'BLOCKED', label: 'Blocked' },
+  {
+    value: 'ALLOWED',
+    get label() {
+      return translate('mcp-apps.connections.allowed');
+    },
+  },
+  {
+    value: 'READ_ONLY',
+    get label() {
+      return translate('mcp-apps.connections.readOnly');
+    },
+  },
+  {
+    value: 'BLOCKED',
+    get label() {
+      return translate('mcp-apps.connections.blocked');
+    },
+  },
 ];
 
 export const personAccessLabel = (access: McpPersonAccess) =>
@@ -50,43 +64,40 @@ export const personAccessLabel = (access: McpPersonAccess) =>
 export function effectiveAccess(
   settings: { enabled: boolean; writesEnabled: boolean } | undefined,
   access: McpPersonAccess,
-): 'Can make changes' | 'Read only' | 'No MCP' {
-  if (!settings?.enabled || access === 'BLOCKED') return 'No MCP';
-  return settings.writesEnabled && access === 'ALLOWED' ? 'Can make changes' : 'Read only';
+): string {
+  if (!settings?.enabled || access === 'BLOCKED') return translate('mcp-apps.connections.noMcp');
+  return settings.writesEnabled && access === 'ALLOWED'
+    ? translate('mcp-apps.connections.canMakeChanges')
+    : translate('mcp-apps.connections.readOnly');
 }
 
 /** What changing one person's access does, for the confirmation. `null` needs no confirmation. */
 export function personAccessChangeSummary(person: McpPerson, to: McpPersonAccess) {
-  const open =
-    person.connections === 1
-      ? 'Their 1 open connection'
-      : `Their ${person.connections} open connections`;
-  if (to === 'BLOCKED')
-    return `${person.connections ? `${open} ${person.connections === 1 ? 'is' : 'are'} signed out now, and they` : 'They'} can't sign an AI app in to this organization until you allow them again. They keep using the dashboard as before.`;
-  if (to === 'READ_ONLY')
-    return 'Their AI apps can still read, but can no longer make changes, from their next request.';
+  if (to === 'BLOCKED') {
+    if (!person.connections) return translate('mcp-apps.connections.blockNoConnections');
+    return person.connections === 1
+      ? translate('mcp-apps.connections.blockOneConnection')
+      : translate('mcp-apps.connections.blockConnections', { count: person.connections });
+  }
+  if (to === 'READ_ONLY') return translate('mcp-apps.connections.readOnlySummary');
   return null;
 }
 
 /** Why MCP doesn't work for the signed-in person, if it doesn't: their own access. */
 export function yourAccessNotice(access: McpPersonAccess | undefined) {
-  if (access === 'BLOCKED')
-    return 'An Owner blocked you from using MCP in this organization. You can still use the dashboard.';
-  if (access === 'READ_ONLY')
-    return 'An Owner made your MCP access read only: your AI apps can’t make changes here.';
+  if (access === 'BLOCKED') return translate('mcp-apps.connections.youAreBlocked');
+  if (access === 'READ_ONLY') return translate('mcp-apps.connections.youAreReadOnly');
   return null;
 }
 
 /** Whose connection it is, in words. */
 export const personLabel = (connection: Pick<McpTeamConnection, 'user'>) =>
-  connection.user.label ?? 'A removed user';
+  connection.user.label ?? translate('mcp-apps.connections.removedUser');
 
 /** What turning MCP settings off does, for the confirmation. */
 export function settingsChangeSummary(change: { enabled?: boolean; writesEnabled?: boolean }) {
-  if (change.enabled === false)
-    return 'Every MCP connection to this organization is signed out now, and nobody can sign in until you turn MCP back on.';
-  if (change.writesEnabled === false)
-    return 'Every MCP connection becomes read-only on its next request, including those allowed to make changes.';
+  if (change.enabled === false) return translate('mcp-apps.connections.turnOffSummary');
+  if (change.writesEnabled === false) return translate('mcp-apps.connections.readOnlyAllSummary');
   return null;
 }
 

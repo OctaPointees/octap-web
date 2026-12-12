@@ -41,7 +41,6 @@
     "backendQuickstart": "Backend quickstart",
     "apiKeysAndScopes": "API keys and scopes",
     "receiveWebhooks": "Receive webhooks",
-    "connectAnMcpApp": "Connect an MCP app",
     "useOctapWithClaude": "Use OctaP with Claude"
   },
   "notificationBell": {

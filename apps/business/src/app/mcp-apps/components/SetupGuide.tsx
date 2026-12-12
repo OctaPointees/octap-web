@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { t } from '@octap/shared/i18n';
+import { Trans } from '@octap/shared/language';
 import { CopyButton, Segmented } from '@/components/shared/Controls';
 import { Card } from '@/components/shared/Display';
 import { DocsLink } from '@/components/shared/DocsLink';
@@ -19,7 +21,7 @@ export function SetupGuide() {
     <div className="animate-reveal flex flex-col gap-4">
       <Card className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold">Connect an app</h2>
+          <h2 className="font-semibold">{t('mcp-apps.setupGuide.connectAnApp')}</h2>
           <Segmented
             size="sm"
             value={appId}
@@ -45,28 +47,23 @@ export function SetupGuide() {
           </div>
         </div>
         <p className="text-sm opacity-70">
-          On the sign-in page, tick <strong>Also allow it to make changes</strong> only if the app
-          should prepare changes. Every change is shown to you, and nothing happens until you
-          confirm it.
+          <Trans i18nKey="mcp-apps.setupGuide.allowChangesHint" components={{ b: <strong /> }} />
         </p>
       </Card>
 
       <Card className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-semibold">Slash commands</h2>
+          <h2 className="font-semibold">{t('mcp-apps.setupGuide.slashCommands')}</h2>
           <span className="text-xs opacity-60">{app.commands}</span>
         </div>
-        <p className="text-sm opacity-70">
-          Ready-made instructions OctaP gives your app. You can always just ask in your own words
-          instead.
-        </p>
+        <p className="text-sm opacity-70">{t('mcp-apps.setupGuide.slashCommandsHint')}</p>
         <div className="overflow-x-auto">
           <table className="table table-sm">
             <thead>
               <tr>
-                <th>Command</th>
-                <th>What it does</th>
-                <th>Who</th>
+                <th>{t('mcp-apps.setupGuide.command')}</th>
+                <th>{t('mcp-apps.setupGuide.whatItDoes')}</th>
+                <th>{t('mcp-apps.setupGuide.who')}</th>
               </tr>
             </thead>
             <tbody>
@@ -81,8 +78,8 @@ export function SetupGuide() {
           </table>
         </div>
         <div className="flex flex-wrap gap-4">
-          <DocsLink href={DOCS.mcpGuide}>Use OctaP with Claude</DocsLink>
-          <DocsLink href={DOCS.mcpTools}>Every tool and prompt</DocsLink>
+          <DocsLink href={DOCS.mcpGuide}>{t('components.helpMenu.useOctapWithClaude')}</DocsLink>
+          <DocsLink href={DOCS.mcpTools}>{t('mcp-apps.setupGuide.everyToolAndPrompt')}</DocsLink>
         </div>
       </Card>
     </div>

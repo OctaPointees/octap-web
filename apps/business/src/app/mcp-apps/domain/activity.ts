@@ -1,6 +1,7 @@
+import { t } from '@octap/shared/i18n';
 /**
  * The MCP activity of an organization (OCT-438): Core's tool-call trail (OCT-296) and its summary
- * (OCT-437), for the Owner. Plain functions with no imports but types, so `node --test` can check them.
+ * (OCT-437), for the Owner. Plain functions, so `node --test` can check them.
  */
 
 export type McpOutcome = 'SUCCESS' | 'DENIED' | 'ERROR';
@@ -61,9 +62,15 @@ export function rangeTooLong(filters: Pick<ActivityFilters, 'from' | 'to'>, now:
 }
 
 export const OUTCOME_LABELS: Record<McpOutcome, string> = {
-  SUCCESS: 'Succeeded',
-  DENIED: 'Refused',
-  ERROR: 'Failed',
+  get SUCCESS() {
+    return t('mcp-apps.activity.succeeded');
+  },
+  get DENIED() {
+    return t('mcp-apps.activity.refused');
+  },
+  get ERROR() {
+    return t('mcp-apps.activity.failed');
+  },
 };
 
 /** The badge of an outcome: refused and failed calls stand out. */

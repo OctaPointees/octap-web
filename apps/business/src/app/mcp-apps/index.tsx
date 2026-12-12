@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router';
+import { t } from '@octap/shared/i18n';
 import { Segmented } from '@/components/shared/Controls';
 import { PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -14,11 +15,21 @@ import { TeamConnections } from './components/TeamConnections';
 type Tab = 'mine' | 'team' | 'activity' | 'settings' | 'setup';
 const OWNER_TABS: Tab[] = ['team', 'activity', 'settings'];
 const TAB_LABELS: Record<Tab, string> = {
-  mine: 'My apps',
-  team: 'People',
-  activity: 'Activity',
-  settings: 'Settings',
-  setup: 'Set up',
+  get mine() {
+    return t('mcp-apps.mcpApps.tabMine');
+  },
+  get team() {
+    return t('mcp-apps.mcpApps.tabTeam');
+  },
+  get activity() {
+    return t('mcp-apps.mcpApps.tabActivity');
+  },
+  get settings() {
+    return t('mcp-apps.mcpApps.tabSettings');
+  },
+  get setup() {
+    return t('mcp-apps.mcpApps.tabSetup');
+  },
 };
 
 /**
@@ -61,8 +72,8 @@ export default function McpAppsPage() {
   return (
     <>
       <PageHeader
-        title="Connected MCP apps"
-        description="AI apps such as Claude, Cursor or VS Code that act as you in OctaP, through its MCP server."
+        title={t('mcp-apps.mcpApps.connectedMcpApps')}
+        description={t('mcp-apps.mcpApps.pageDescription')}
         actions={
           <Segmented
             size="md"
@@ -74,13 +85,12 @@ export default function McpAppsPage() {
       />
       {settings.data && !settings.data.enabled && tab !== 'settings' && (
         <div role="status" className="alert alert-warning alert-soft mb-4 text-sm">
-          MCP is off for this organization: nobody can connect an AI app to it.{' '}
-          {owner ? 'Turn it on in Settings.' : 'Ask an Owner to turn it on.'}
+          {owner ? t('mcp-apps.mcpApps.mcpOffOwner') : t('mcp-apps.mcpApps.mcpOffOther')}
         </div>
       )}
       {settings.data?.enabled && !settings.data.writesEnabled && tab !== 'settings' && (
         <div role="status" className="alert alert-soft mb-4 text-sm">
-          MCP is read only for this organization: AI apps can't make changes.
+          {t('mcp-apps.mcpApps.mcpReadOnly')}
         </div>
       )}
       {settings.data?.enabled && yourAccessNotice(settings.data.yourAccess) && (

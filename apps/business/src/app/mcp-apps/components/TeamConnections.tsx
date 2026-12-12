@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { t as translate } from '@octap/shared/i18n';
 import { Eye, PencilSimpleLine, UsersThree } from 'phosphor-react';
 import {
   Button,
@@ -25,6 +27,8 @@ const column = createColumnHelper<McpTeamConnection>();
 
 /** Team (OCT-438): everyone's MCP connections in this organization, for the Owner to end any of them. */
 export function TeamConnections() {
+  // Rebuilds the memoized columns below when the language changes.
+  const { t } = useTranslation();
   const connections = useTeamConnections(true);
   const now = useNow();
   const live = useMemo(() => liveConnections(connections.data ?? [], now), [connections.data, now]);
@@ -34,7 +38,7 @@ export function TeamConnections() {
     () => [
       column.accessor(personLabel, {
         id: 'person',
-        header: 'Person',
+        header: t('mcp-apps.team.person'),
         size: 220,
         cell: ({ row, getValue }) => (
           <span className="block min-w-0">
@@ -46,23 +50,25 @@ export function TeamConnections() {
         ),
       }),
       column.accessor('clientName', {
-        header: 'App',
+        header: t('mcp-apps.mcpApps.app'),
         size: 220,
         cell: ({ row }) => (
           <span className="block min-w-0">
             {/* The host picks its own name: React renders it as text, never as markup. */}
             <span className="block truncate">
-              {row.original.clientName.trim() || 'Unnamed app'}
+              {row.original.clientName.trim() || t('mcp-apps.mcpApps.unnamedApp')}
             </span>
             <span className="block truncate text-xs opacity-60">
-              Signed in {fmtRelative(row.original.signedInAt)}
+              {t('mcp-apps.mcpApps.signedInSignedinat', {
+                signedInAt: fmtRelative(row.original.signedInAt),
+              })}
             </span>
           </span>
         ),
       }),
       column.accessor(accessLabel, {
         id: 'access',
-        header: 'Access',
+        header: t('mcp-apps.mcpApps.access'),
         size: 170,
         cell: ({ row, getValue }) => {
           const AccessIcon = row.original.canMakeChanges ? PencilSimpleLine : Eye;
@@ -76,7 +82,7 @@ export function TeamConnections() {
       }),
       column.accessor((c) => Date.parse(c.expiresAt), {
         id: 'expires',
-        header: 'Expires',
+        header: t('mcp-apps.mcpApps.expires'),
         size: 130,
         cell: ({ row }) => <span className="text-sm">{fmtRelative(row.original.expiresAt)}</span>,
       }),
@@ -88,27 +94,26 @@ export function TeamConnections() {
           <span className="flex justify-end">
             <Button
               className="btn-ghost btn-xs min-w-0 text-error"
-              aria-label={`Sign out ${personLabel(row.original)}'s ${row.original.clientName.trim() || 'app'}`}
+              aria-label={t('mcp-apps.team.signOutPersonsApp', {
+                person: personLabel(row.original),
+                app: row.original.clientName.trim() || t('mcp-apps.team.app'),
+              })}
               onClick={() => setSigningOut(row.original)}
             >
-              Sign out
+              {t('mcp-apps.mcpApps.signOut')}
             </Button>
           </span>
         ),
       }),
     ],
-    [],
+    [t],
   );
 
   return (
     <>
       <People />
-      <h2 className="mb-1 text-base font-semibold">Open connections</h2>
-      <p className="mb-3 text-sm opacity-70">
-        Every AI app signed in to this organization now. Signing one out stops it on its next
-        request; the person can sign in again unless you block them above or turn MCP off in
-        Settings.
-      </p>
+      <h2 className="mb-1 text-base font-semibold">{t('mcp-apps.team.openConnections')}</h2>
+      <p className="mb-3 text-sm opacity-70">{t('mcp-apps.team.openConnectionsHint')}</p>
       {connections.error ? (
         <ErrorState error={connections.error} onRetry={() => void connections.refetch()} />
       ) : !connections.data ? (
@@ -117,8 +122,8 @@ export function TeamConnections() {
         <Card className="animate-reveal">
           <EmptyState
             icon={UsersThree}
-            title="Nobody is connected"
-            description="When someone on your team signs an AI app in to this organization, it shows here."
+            title={t('mcp-apps.team.nobodyConnected')}
+            description={t('mcp-apps.team.nobodyConnectedHint')}
           />
         </Card>
       ) : (
@@ -126,7 +131,7 @@ export function TeamConnections() {
           <Table
             data={live}
             columns={columns}
-            emptyMessage="Nobody is connected."
+            emptyMessage={t('mcp-apps.team.nobodyConnected2')}
             initialState={{ sorting: [{ id: 'expires', desc: true }] }}
           />
         </div>
@@ -150,11 +155,14 @@ function SignOutDialog({
       open={!!connection}
       title={
         shown
-          ? `Sign out ${personLabel(shown)}'s ${shown.clientName.trim() || 'app'}?`
-          : 'Sign out this app?'
+          ? translate('mcp-apps.team.signOutPersonsAppTitle', {
+              person: personLabel(shown),
+              app: shown.clientName.trim() || translate('mcp-apps.team.app'),
+            })
+          : translate('mcp-apps.mcpApps.signOutThisApp')
       }
-      description="Its next request fails. They can sign in again unless MCP is off for the organization."
-      confirmLabel="Sign out"
+      description={translate('mcp-apps.team.signOutHint')}
+      confirmLabel={translate('mcp-apps.mcpApps.signOut')}
       tone="error"
       loading={signOut.isPending}
       onOpenChange={(next) => !next && onClose()}

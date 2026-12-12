@@ -41,7 +41,6 @@
     "backendQuickstart": "Hướng dẫn nhanh cho backend",
     "apiKeysAndScopes": "API key và phạm vi quyền",
     "receiveWebhooks": "Nhận webhook",
-    "connectAnMcpApp": "Kết nối ứng dụng MCP",
     "useOctapWithClaude": "Dùng OctaP với Claude"
   },
   "notificationBell": {

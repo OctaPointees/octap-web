@@ -21,6 +21,7 @@ import {
 } from '../src/app/mcp-apps/domain/connections.ts';
 import {
   MCP_URL,
+  MCP_PROMPTS,
   promptAudience,
   promptsFor,
   SETUP_APPS,
@@ -114,11 +115,48 @@ describe('MCP setup', () => {
     });
   });
 
+  it("lists @octap/mcp's prompts, for each persona as personas.ts offers them", () => {
+    // `PERSONA_PROMPTS` of `@octap/mcp` (ts-sdks/packages/mcp/src/personas.ts in octap-core).
+    // Change both together: a prompt missing here is one the page never tells people about.
+    const DEVELOPER = [
+      'find_customer',
+      'check_member_transactions',
+      'summarize_member',
+      'review_api_keys',
+      'check_webhooks',
+      'program_summary',
+      'weekly_report',
+      'debug_integration',
+      'integrate_sdk',
+      'draft_voucher',
+    ];
+    const OWNER_ONLY = [
+      'win_back_members',
+      'review_pending_vouchers',
+      'check_budget',
+      'review_console_access',
+      'decide_pending_vouchers',
+    ];
+    assert.deepEqual(
+      promptsFor(false)
+        .map((p) => p.name)
+        .sort(),
+      [...DEVELOPER].sort(),
+    );
+    assert.deepEqual(
+      promptsFor(true)
+        .map((p) => p.name)
+        .sort(),
+      [...DEVELOPER, ...OWNER_ONLY].sort(),
+    );
+    for (const prompt of MCP_PROMPTS) assert.ok(prompt.description, prompt.name);
+  });
+
   it('shows a Business Developer only the prompts they can run', () => {
     const developer = promptsFor(false).map((p) => p.name);
     assert.ok(!developer.includes('check_budget'));
     assert.ok(developer.includes('find_customer'));
-    assert.equal(promptsFor(true).length, 13);
+    assert.equal(promptsFor(true).length, 15);
     assert.equal(
       promptAudience({ ownerOnly: true, needsChanges: true }),
       'Owner, with changes allowed',

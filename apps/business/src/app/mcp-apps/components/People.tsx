@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { t as translate } from '@octap/shared/i18n';
 import { UsersThree } from 'phosphor-react';
 import { ConfirmDialog, createColumnHelper, Table, useExitValue } from '@octap/shared/components';
 import { useAuth } from '@octap/shared/authentication';
@@ -23,6 +25,8 @@ const column = createColumnHelper<McpPerson>();
  * dashboard. An Owner can't change their own.
  */
 export function People() {
+  // Rebuilds the memoized columns below when the language changes.
+  const { t } = useTranslation();
   const people = useMcpPeople(true);
   const settings = useMcpSettings();
   const { identity } = useAuth();
@@ -43,13 +47,15 @@ export function People() {
     () => [
       column.accessor((p) => p.user.label, {
         id: 'person',
-        header: 'Person',
+        header: t('mcp-apps.team.person'),
         size: 240,
         cell: ({ row, getValue }) => (
           <span className="block min-w-0">
             <span className="block truncate font-medium">
               {getValue()}
-              {row.original.user.id === me && <span className="ml-1 opacity-60">(you)</span>}
+              {row.original.user.id === me && (
+                <span className="ml-1 opacity-60">{t('mcp-apps.people.you')}</span>
+              )}
             </span>
             <span className="block truncate text-xs opacity-60">
               {roleLabel(row.original.persona)}
@@ -58,29 +64,31 @@ export function People() {
         ),
       }),
       column.accessor('connections', {
-        header: 'Open connections',
+        header: t('mcp-apps.team.openConnections'),
         size: 150,
         cell: ({ getValue }) => <span className="text-sm tabular-nums">{getValue()}</span>,
       }),
       column.accessor((p) => effectiveAccess(settings.data, p.access), {
         id: 'can',
-        header: 'Through MCP',
+        header: t('mcp-apps.people.throughMcp'),
         size: 170,
         cell: ({ getValue }) => <span className="text-sm">{getValue()}</span>,
       }),
       column.accessor('access', {
-        header: 'Their access',
+        header: t('mcp-apps.people.theirAccess'),
         size: 170,
         enableSorting: false,
         cell: ({ row }) =>
           row.original.user.id === me ? (
-            <span className="text-sm opacity-60" title="You can't change your own MCP access">
-              {personAccessLabel(row.original.access)}
+            <span className="text-sm opacity-60">
+              {t('mcp-apps.people.ownRow', {
+                access: personAccessLabel(row.original.access),
+              })}
             </span>
           ) : (
             <select
               className="select select-sm w-full font-normal"
-              aria-label={`${row.original.user.label}'s MCP access`}
+              aria-label={t('mcp-apps.people.accessOf', { name: row.original.user.label })}
               value={row.original.access}
               disabled={setAccess.isPending}
               onChange={(event) => choose(row.original, event.target.value as McpPersonAccess)}
@@ -95,17 +103,13 @@ export function People() {
       }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `choose` reads only stable setters.
-    [me, settings.data, setAccess.isPending],
+    [t, me, settings.data, setAccess.isPending],
   );
 
   return (
     <section className="mb-6">
-      <h2 className="mb-1 text-base font-semibold">People</h2>
-      <p className="mb-3 text-sm opacity-70">
-        Each person's own MCP access, on top of the organization's settings: the stricter one
-        applies. Blocking someone signs their AI apps out and stops them signing in again; they keep
-        using the dashboard.
-      </p>
+      <h2 className="mb-1 text-base font-semibold">{t('mcp-apps.mcpApps.tabTeam')}</h2>
+      <p className="mb-3 text-sm opacity-70">{t('mcp-apps.people.hint')}</p>
       {people.error ? (
         <ErrorState error={people.error} onRetry={() => void people.refetch()} />
       ) : !people.data ? (
@@ -114,13 +118,13 @@ export function People() {
         <Card className="animate-reveal">
           <EmptyState
             icon={UsersThree}
-            title="Nobody could use MCP yet"
-            description="Owners and Business Developers of this organization show here."
+            title={t('mcp-apps.people.nobody')}
+            description={t('mcp-apps.people.nobodyHint')}
           />
         </Card>
       ) : (
         <div className="animate-reveal">
-          <Table data={people.data} columns={columns} emptyMessage="Nobody could use MCP yet." />
+          <Table data={people.data} columns={columns} emptyMessage={t('mcp-apps.people.nobody2')} />
         </div>
       )}
       <AccessDialog
@@ -154,12 +158,16 @@ function AccessDialog({
       title={
         shown
           ? blocking
-            ? `Block ${shown.person.user.label} from MCP?`
-            : `Make ${shown.person.user.label}'s MCP read only?`
-          : 'Change their MCP access?'
+            ? translate('mcp-apps.people.blockTitle', { name: shown.person.user.label })
+            : translate('mcp-apps.people.readOnlyTitle', {
+                name: shown.person.user.label,
+              })
+          : translate('mcp-apps.people.changeTitle')
       }
       description={shown ? (personAccessChangeSummary(shown.person, shown.access) ?? '') : ''}
-      confirmLabel={blocking ? 'Block' : 'Make read only'}
+      confirmLabel={
+        blocking ? translate('mcp-apps.people.block') : translate('mcp-apps.settings.makeReadOnly')
+      }
       tone={blocking ? 'error' : undefined}
       loading={loading}
       onOpenChange={(next) => !next && onClose()}

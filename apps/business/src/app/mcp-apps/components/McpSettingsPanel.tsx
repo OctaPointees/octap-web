@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { t } from '@octap/shared/i18n';
 import { ConfirmDialog } from '@octap/shared/components';
 import { Switch } from '@/components/shared/Controls';
 import { Card, ErrorState } from '@/components/shared/Display';
@@ -30,28 +31,33 @@ export function McpSettingsPanel() {
   return (
     <Card className="animate-reveal flex max-w-2xl flex-col gap-5">
       <Switch
-        label="Allow AI apps"
-        description="People on your team can connect Claude, Cursor or another MCP app to this organization, with their own access."
+        label={t('mcp-apps.settings.allowAiApps')}
+        description={t('mcp-apps.settings.allowAiAppsHint')}
         checked={enabled}
         disabled={update.isPending}
         onCheckedChange={(next) => change({ enabled: next })}
       />
       <Switch
-        label="Allow changes"
-        description="Apps may prepare changes, such as a draft voucher, which each person confirms in the chat. Off: every connection only reads."
+        label={t('mcp-apps.settings.allowChanges')}
+        description={t('mcp-apps.settings.allowChangesHint')}
         checked={enabled && writesEnabled}
         disabled={!enabled || update.isPending}
         onCheckedChange={(next) => change({ writesEnabled: next })}
       />
-      <p className="text-xs opacity-60">
-        Both apply at once and are in the audit log. The dashboard assistant is part of OctaP, so
-        these settings don't apply to it. Apps never earn, redeem or reverse points.
-      </p>
+      <p className="text-xs opacity-60">{t('mcp-apps.settings.footnote')}</p>
       <ConfirmDialog
         open={!!pending}
-        title={pending?.enabled === false ? 'Turn MCP off?' : 'Make MCP read only?'}
+        title={
+          pending?.enabled === false
+            ? t('mcp-apps.settings.turnOffTitle')
+            : t('mcp-apps.settings.readOnlyTitle')
+        }
         description={(pending && settingsChangeSummary(pending)) ?? ''}
-        confirmLabel={pending?.enabled === false ? 'Turn off' : 'Make read only'}
+        confirmLabel={
+          pending?.enabled === false
+            ? t('mcp-apps.settings.turnOff')
+            : t('mcp-apps.settings.makeReadOnly')
+        }
         tone="error"
         loading={update.isPending}
         onOpenChange={(next) => !next && setPending(null)}
