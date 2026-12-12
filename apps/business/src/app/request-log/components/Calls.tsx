@@ -23,7 +23,11 @@ import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<RequestLogEntry>();
 
-const columns = [
+/**
+ * Built per language: tanstack copies each column when it is made, so a header read once at load
+ * would stay in the language (or the empty text) of that moment.
+ */
+const buildColumns = () => [
   column.accessor('createdAt', {
     get header() {
       return t('request-log.calls.when');
@@ -92,6 +96,14 @@ const columns = [
   }),
 ];
 
+/** The columns in the page's language, rebuilt when it changes. */
+function useColumns() {
+  const { i18n } = useTranslation();
+  // The language is the only input: `buildColumns` reads it through `t`.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => buildColumns(), [i18n.language]);
+}
+
 const rowOpen = (open: () => void) => ({
   tabIndex: 0,
   className: 'cursor-pointer hover:bg-primary/5 focus-visible:outline-primary',
@@ -113,6 +125,7 @@ function CallList({
   scope: RequestLogScope;
   onOpen: (requestId: string) => void;
 }) {
+  const columns = useColumns();
   // A new window or filter starts again from the first page.
   const key = JSON.stringify(scope);
   const [paged, setPaged] = useState({ key, page: 1 });
@@ -188,6 +201,7 @@ function LiveTail({
   scope: RequestLogScope;
   onOpen: (requestId: string) => void;
 }) {
+  const columns = useColumns();
   const tail = useRequestLogTail(source, scope.filters);
   return (
     <div className="flex flex-col gap-3">
