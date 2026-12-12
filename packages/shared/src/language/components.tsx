@@ -19,9 +19,13 @@ export function useLanguage() {
  * React skips a child whose element and props haven't changed, so `Redraw` hands its child a copy
  * of its props. Two things still need help: an element made once at module scope (a route in
  * `createBrowserRouter`) needs its own `Redraw`, and a `useMemo` that builds text must list the `t`
- * from `useTranslation()` in its dependencies.
+ * from `useTranslation()` in its dependencies. In an app built with the React Compiler (landing), a
+ * file whose text comes from the plain `t()` opts out with `'use no memo'`, or the compiler would
+ * cache that text in the old language.
  */
 export function Redraw({ children }: { children: ReactNode }) {
+  // An app built with the React Compiler would cache the copy below and skip the redraw.
+  'use no memo';
   useLanguage();
   return isValidElement(children) ? cloneElement(children) : children;
 }

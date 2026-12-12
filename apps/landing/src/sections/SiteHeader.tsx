@@ -1,3 +1,7 @@
+// Its text comes from the plain t(); the React Compiler would cache it and keep the old language
+// after a switch, so this file opts out (the page is static, nothing to gain from memoizing).
+'use no memo';
+
 import { useState } from 'react';
 import { BUSINESS_URL, DOCS_URL } from '../config';
 import LanguageSwitch from './LanguageSwitch';
