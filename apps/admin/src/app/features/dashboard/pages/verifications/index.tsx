@@ -22,11 +22,17 @@ const PHOTO_LABEL = (name: string) =>
 
 const score = (value: number | null) => (value === null ? '–' : value.toFixed(2));
 
+/** When the item came to review: its newest eKYC attempt, or its certificate. */
+const sentAt = (item: PlatformVerification) =>
+  item.attempt?.createdAt ?? item.certificate?.uploadedAt;
+
 /**
  * `/verifications`: identity checks OctaP must decide by hand. Each shows what the eKYC service
- * read from the CCCD, its scores and reasons, and the photos (every photo opened is audited).
- * Approving verifies the organization and approves its pending request; rejecting a pending
- * request rejects it too. The photos are deleted with the decision.
+ * read from the CCCD, its scores and reasons, and the photos (every photo opened is audited). A
+ * company also shows its business registration certificate, to confirm it is genuine and says what
+ * was typed. Approving verifies the organization (accepting the certificate) and approves its
+ * pending request; rejecting a pending request rejects it too. The photos are deleted with the
+ * decision.
  */
 export function VerificationsPage() {
   const queue = useVerificationQueue();
@@ -64,18 +70,20 @@ export function VerificationsPage() {
             >
               <span className="block truncate font-medium">{item.organizationName}</span>
               <span className="block truncate text-xs opacity-65">
-                {item.applicantName} ·{' '}
-                {formatDistanceToNow(new Date(item.attempt.createdAt), {
-                  addSuffix: true,
-                  locale: dateFnsLocale(),
-                })}
+                {item.applicantName}
+                {sentAt(item) &&
+                  ` · ${formatDistanceToNow(new Date(sentAt(item)!), { addSuffix: true, locale: dateFnsLocale() })}`}
               </span>
-              <span className={`badge badge-soft badge-xs mt-1 ${OUTCOME[item.attempt.outcome]}`}>
-                {item.attempt.outcome === 'FAILED'
-                  ? t('dashboard.verifications.outOfTries')
-                  : item.attempt.reasons.includes('not_legal_representative')
-                    ? t('dashboard.verifications.notTheRepresentative')
-                    : t('dashboard.verifications.unclear')}
+              <span
+                className={`badge badge-soft badge-xs mt-1 ${item.attempt ? OUTCOME[item.attempt.outcome] : 'badge-info'}`}
+              >
+                {!item.attempt || item.attempt.outcome === 'PASSED'
+                  ? t('dashboard.verifications.certificateToConfirm')
+                  : item.attempt.outcome === 'FAILED'
+                    ? t('dashboard.verifications.outOfTries')
+                    : item.attempt.reasons.includes('not_legal_representative')
+                      ? t('dashboard.verifications.notTheRepresentative')
+                      : t('dashboard.verifications.unclear')}
               </span>
             </button>
           </li>
@@ -115,7 +123,8 @@ function Review({ item }: { item: PlatformVerification }) {
     },
     onError: (cause) => notify.error(cause, t('dashboard.verifications.decisionNotSaved')),
   });
-  const card = item.attempt.idCard;
+  const attempt = item.attempt;
+  const card = attempt?.idCard ?? null;
   const expected =
     item.organizationType === 'COMPANY'
       ? t('dashboard.verifications.companyRegisteredAs', {
@@ -143,46 +152,71 @@ function Review({ item }: { item: PlatformVerification }) {
         </p>
       </header>
 
-      <dl className="grid gap-x-6 gap-y-2 rounded-box border border-base-300 p-4 text-sm sm:grid-cols-[12rem_1fr]">
-        <dt className="opacity-65">{t('dashboard.verifications.registeredAs')}</dt>
-        <dd>{expected}</dd>
-        <dt className="opacity-65">{t('dashboard.verifications.cccdOnFile')}</dt>
-        <dd>
-          {item.nationalIdLast4
-            ? `••••••••${item.nationalIdLast4}`
-            : t('dashboard.verifications.none')}
-        </dd>
-        <dt className="opacity-65">{t('dashboard.verifications.readFromTheCccd')}</dt>
-        <dd>
-          {card
-            ? [
-                card.fullName ?? t('dashboard.verifications.nameUnreadable'),
-                card.nationalIdLast4
-                  ? `••••••••${card.nationalIdLast4}`
-                  : t('dashboard.verifications.numberUnreadable'),
-                card.dateOfBirth && t('dashboard.verifications.born', { date: card.dateOfBirth }),
-                card.expiryDate && t('dashboard.verifications.expires', { date: card.expiryDate }),
-              ]
-                .filter(Boolean)
-                .join(' · ')
-            : t('dashboard.verifications.nothingCouldBeRead')}
-          {card && card.conflicts.length > 0 && (
-            <span className="block text-warning">
-              {t('dashboard.verifications.disagreesOn', { fields: card.conflicts.join(', ') })}
-            </span>
-          )}
-        </dd>
-        <dt className="opacity-65">{t('dashboard.verifications.faceMatchLiveness')}</dt>
-        <dd>
-          {score(item.attempt.faceMatchScore)} / {score(item.attempt.liveScore)}
-        </dd>
-        <dt className="opacity-65">{t('dashboard.verifications.reasons')}</dt>
-        <dd>{item.attempt.reasons.join(', ') || '–'}</dd>
-        <dt className="opacity-65">{t('dashboard.verifications.actionsAsked')}</dt>
-        <dd>{item.actions.join(', ') || '–'}</dd>
-      </dl>
+      {item.certificate && (
+        <section className="grid gap-2 rounded-box border border-primary/30 bg-primary/5 p-4 text-sm">
+          <h3 className="font-semibold">{t('dashboard.verifications.certificate')}</h3>
+          <p>
+            {t('dashboard.verifications.certificateSays', {
+              taxId: item.certificate.taxId,
+              name: item.certificate.representativeName,
+              last4: item.certificate.nationalIdLast4,
+            })}
+          </p>
+          <p className="opacity-70">
+            {attempt
+              ? t('dashboard.verifications.certificateCheckWithCard')
+              : t('dashboard.verifications.certificateNamesVerifiedPerson')}
+          </p>
+          <CertificateFile
+            organizationId={item.organizationId}
+            mimetype={item.certificate.mimetype}
+          />
+        </section>
+      )}
 
-      {item.photos.length > 0 ? (
+      {attempt && (
+        <dl className="grid gap-x-6 gap-y-2 rounded-box border border-base-300 p-4 text-sm sm:grid-cols-[12rem_1fr]">
+          <dt className="opacity-65">{t('dashboard.verifications.registeredAs')}</dt>
+          <dd>{expected}</dd>
+          <dt className="opacity-65">{t('dashboard.verifications.cccdOnFile')}</dt>
+          <dd>
+            {item.nationalIdLast4
+              ? `••••••••${item.nationalIdLast4}`
+              : t('dashboard.verifications.none')}
+          </dd>
+          <dt className="opacity-65">{t('dashboard.verifications.readFromTheCccd')}</dt>
+          <dd>
+            {card
+              ? [
+                  card.fullName ?? t('dashboard.verifications.nameUnreadable'),
+                  card.nationalIdLast4
+                    ? `••••••••${card.nationalIdLast4}`
+                    : t('dashboard.verifications.numberUnreadable'),
+                  card.dateOfBirth && t('dashboard.verifications.born', { date: card.dateOfBirth }),
+                  card.expiryDate &&
+                    t('dashboard.verifications.expires', { date: card.expiryDate }),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')
+              : t('dashboard.verifications.nothingCouldBeRead')}
+            {card && card.conflicts.length > 0 && (
+              <span className="block text-warning">
+                {t('dashboard.verifications.disagreesOn', { fields: card.conflicts.join(', ') })}
+              </span>
+            )}
+          </dd>
+          <dt className="opacity-65">{t('dashboard.verifications.faceMatchLiveness')}</dt>
+          <dd>
+            {score(attempt.faceMatchScore)} / {score(attempt.liveScore)}
+          </dd>
+          <dt className="opacity-65">{t('dashboard.verifications.reasons')}</dt>
+          <dd>{attempt.reasons.join(', ') || '–'}</dd>
+          <dt className="opacity-65">{t('dashboard.verifications.actionsAsked')}</dt>
+          <dd>{item.actions.join(', ') || '–'}</dd>
+        </dl>
+      )}
+
+      {!attempt ? null : item.photos.length > 0 ? (
         <section
           aria-label={t('dashboard.verifications.photos')}
           className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
@@ -239,22 +273,22 @@ function Review({ item }: { item: PlatformVerification }) {
   );
 }
 
-/** One photo, fetched only when the System Admin asks for it: each read is audited. */
-function Photo({ organizationId, name }: { organizationId: string; name: string }) {
+/** Fetches a review file as a Blob URL, only when asked: each read is audited. */
+function useReviewFile(path: string) {
   const { apiBaseUrl, getAccessToken } = useAuth();
   const [url, setUrl] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
-
   async function load() {
     setState('loading');
     try {
       const credentials = consoleCredentials(getAccessToken());
       const base = (apiBaseUrl.trim() || window.location.origin).replace(/\/+$/, '');
-      const response = await fetch(
-        `${base}/v1/platform/verifications/${encodeURIComponent(organizationId)}/photos/${encodeURIComponent(name)}`,
-        { cache: 'no-store', credentials: credentials.credentials, headers: credentials.headers },
-      );
+      const response = await fetch(`${base}${path}`, {
+        cache: 'no-store',
+        credentials: credentials.credentials,
+        headers: credentials.headers,
+      });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       setUrl(URL.createObjectURL(await response.blob()));
       setState('idle');
@@ -262,6 +296,64 @@ function Photo({ organizationId, name }: { organizationId: string; name: string 
       setState('error');
     }
   }
+  return { url, state, load };
+}
+
+/** A company's certificate: a PDF in a frame, or a photo. */
+function CertificateFile({
+  organizationId,
+  mimetype,
+}: {
+  organizationId: string;
+  mimetype: string;
+}) {
+  const { url, state, load } = useReviewFile(
+    `/v1/platform/verifications/${encodeURIComponent(organizationId)}/certificate`,
+  );
+  if (url)
+    return (
+      <div className="grid gap-2">
+        {mimetype === 'application/pdf' ? (
+          <iframe
+            src={url}
+            title={t('dashboard.verifications.certificate')}
+            className="h-[70vh] w-full rounded-field border border-base-300 bg-base-100"
+          />
+        ) : (
+          <img
+            src={url}
+            alt={t('dashboard.verifications.certificate')}
+            className="max-h-[70vh] w-full rounded-field border border-base-300 object-contain"
+          />
+        )}
+        <a href={url} target="_blank" rel="noreferrer" className="link text-xs">
+          {t('dashboard.verifications.openInNewTab')}
+        </a>
+      </div>
+    );
+  return (
+    <div>
+      <button
+        type="button"
+        className="btn btn-sm"
+        disabled={state === 'loading'}
+        onClick={() => void load()}
+      >
+        {state === 'error'
+          ? t('dashboard.verifications.couldNotLoadRetry')
+          : state === 'loading'
+            ? t('dashboard.verifications.loadingPhoto')
+            : t('dashboard.verifications.showCertificate')}
+      </button>
+    </div>
+  );
+}
+
+/** One photo, fetched only when the System Admin asks for it: each read is audited. */
+function Photo({ organizationId, name }: { organizationId: string; name: string }) {
+  const { url, state, load } = useReviewFile(
+    `/v1/platform/verifications/${encodeURIComponent(organizationId)}/photos/${encodeURIComponent(name)}`,
+  );
 
   return (
     <figure className="grid gap-1">

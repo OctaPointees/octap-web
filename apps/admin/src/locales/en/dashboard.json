@@ -62,6 +62,13 @@
     "approve": "Approve",
     "couldNotLoadRetry": "Could not load. Retry",
     "loadingPhoto": "Loading…",
-    "showPhoto": "Show photo"
+    "showPhoto": "Show photo",
+    "certificateToConfirm": "Certificate to confirm",
+    "certificate": "Business registration certificate",
+    "certificateSays": "Typed from it: tax ID {{taxId}}, legal representative {{name}}, CCCD ••••••••{{last4}}.",
+    "certificateCheckWithCard": "Check that it is genuine, that it says what was typed, and that the CCCD below is its representative’s.",
+    "certificateNamesVerifiedPerson": "It names an account holder whose identity eKYC verified before (same CCCD and name): check that it is genuine and says what was typed.",
+    "showCertificate": "Show the certificate",
+    "openInNewTab": "Open in a new tab"
   }
 }
