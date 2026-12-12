@@ -152,9 +152,7 @@ export function KeyTable({
           const calls = (
             <>
               <ViewCalls keyId={key.id} name={key.name} />
-              {!isSandboxKey(key) && (
-                <KeyTransactions keyId={key.id} name={key.name} />
-              )}
+              {!isSandboxKey(key) && <KeyTransactions keyId={key.id} name={key.name} />}
             </>
           );
           // A revoked key's history stays readable.
