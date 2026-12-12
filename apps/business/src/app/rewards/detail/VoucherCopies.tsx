@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { TraceButton } from '@/app/trace/components/TraceButton';
 import { Gift, MagnifyingGlass, Receipt, Ticket } from 'phosphor-react';
 import { SealCheck } from '@octap/shared/evidence';
 import type { VoucherCopyDto } from '@octap/internal-sdk';
@@ -202,25 +203,28 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       }),
       column.display({
         id: 'receipt',
-        size: 50,
+        size: 80,
         enableSorting: false,
         cell: ({ row }) => (
-          <Button
-            className="btn-ghost btn-xs btn-square"
-            aria-label={t('rewards.voucherCopies.evidenceForSerialcode', {
-              serialCode: row.original.serialCode,
-            })}
-            title={t('rewards.voucherCopies.showTheEvidence')}
-            onClick={() =>
-              evidence.open({
-                kind: 'memberVoucher',
-                memberId: row.original.member.id,
-                voucherOwnershipId: row.original.id,
-              })
-            }
-          >
-            <Receipt size={16} />
-          </Button>
+          <span className="flex items-center">
+            <Button
+              className="btn-ghost btn-xs btn-square"
+              aria-label={t('rewards.voucherCopies.evidenceForSerialcode', {
+                serialCode: row.original.serialCode,
+              })}
+              title={t('rewards.voucherCopies.showTheEvidence')}
+              onClick={() =>
+                evidence.open({
+                  kind: 'memberVoucher',
+                  memberId: row.original.member.id,
+                  voucherOwnershipId: row.original.id,
+                })
+              }
+            >
+              <Receipt size={16} />
+            </Button>
+            <TraceButton traceKey={row.original.id} />
+          </span>
         ),
       }),
     ],

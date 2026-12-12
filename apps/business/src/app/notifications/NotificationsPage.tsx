@@ -24,6 +24,8 @@ import { ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { notificationHref, openItemHref } from './links';
+import { TraceButton } from '@/app/trace/components/TraceButton';
+import { traceKeyOfEvent } from '@/app/trace/domain/trace';
 import {
   useMarkAllRead,
   useMarkNotificationsRead,
@@ -186,11 +188,22 @@ function Inbox({ filter, slug, now }: { filter: NotificationFilter; slug: string
     filter,
   );
   const hrefOf = (n: (typeof all)[number]) => notificationHref(slug, n);
+  // One transaction or member's voucher the notice is about: its trace, as on every fact.
+  const traceOf = (n: (typeof all)[number]) => {
+    const key = n.count === 1 ? traceKeyOfEvent(n.data) : null;
+    return key && <TraceButton traceKey={key} />;
+  };
 
   return (
     <>
       {items.length ? (
-        <NotificationList items={items} hrefOf={hrefOf} onOpen={onOpen} now={now} />
+        <NotificationList
+          items={items}
+          hrefOf={hrefOf}
+          onOpen={onOpen}
+          now={now}
+          actionOf={traceOf}
+        />
       ) : (
         <NotificationsEmpty>
           {filtered

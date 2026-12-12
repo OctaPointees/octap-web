@@ -2,7 +2,10 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
   dayStatus,
+  foldMcpCalls,
   historyParams,
+  MCP_TOOL_CALL_ACTION,
+  traceKeyOfAudit,
   holds,
   NO_HISTORY_FILTERS,
   periodLabel,
@@ -97,5 +100,52 @@ describe('audit entry → its API call', () => {
     assert.equal(apiCallSearch(entry('USER', 'req-1')), null);
     assert.equal(apiCallSearch(entry('SYSTEM', 'req-1')), null);
     assert.equal(apiCallSearch(entry('CREDENTIAL', null)), null);
+  });
+});
+
+describe('Trace and MCP in the action history', () => {
+  const row = (overrides: Partial<Parameters<typeof foldMcpCalls>[0][number]> = {}) => ({
+    action: 'credits.earned',
+    target: { type: 'loyalty_transaction', id: 'tx-1' },
+    requestId: 'req-1',
+    changes: null,
+    ...overrides,
+  });
+
+  it("follows a row's transaction or member's voucher, and nothing else", () => {
+    assert.equal(traceKeyOfAudit(row()), 'tx-1');
+    assert.equal(traceKeyOfAudit(row({ target: { type: 'voucher_ownership', id: 'c-1' } })), 'c-1');
+    assert.equal(
+      traceKeyOfAudit(
+        row({
+          action: 'voucher.given',
+          target: { type: 'voucher', id: 'v-1' },
+          changes: { voucherOwnershipId: 'c-2' },
+        }),
+      ),
+      'c-2',
+    );
+    assert.equal(traceKeyOfAudit(row({ target: { type: 'api_key', id: 'k-1' } })), null);
+  });
+
+  it('turns an MCP tool call into a badge on the changes it made, and keeps a marker with none on the page', () => {
+    const marker = row({
+      action: MCP_TOOL_CALL_ACTION,
+      target: { type: 'mcp_tool_call', id: 'call-1' },
+      changes: { tool: 'earn_points', client: 'Claude Code' },
+    });
+    const folded = foldMcpCalls([
+      row(),
+      marker,
+      row({ requestId: 'req-2', target: { type: 'loyalty_transaction', id: 'tx-2' } }),
+    ]);
+    assert.equal(folded.length, 2);
+    assert.deepEqual(folded[0].via, { client: 'Claude Code', tool: 'earn_points' });
+    assert.equal(folded[1].via, undefined);
+    // Its change is on another page: the marker stays, rather than vanish.
+    assert.deepEqual(
+      foldMcpCalls([marker]).map((r) => r.action),
+      [MCP_TOOL_CALL_ACTION],
+    );
   });
 });

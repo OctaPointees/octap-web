@@ -402,10 +402,13 @@ export function NotificationList({
   hrefOf,
   onOpen,
   describe,
+  actionOf,
   now,
   voice = 'organization',
 }: {
   items: Notification[];
+  /** A small extra action beside the time, such as the business console's Trace. */
+  actionOf?: (notification: Notification) => ReactNode;
   /** Who reads it: a System Admin is told what happened to an organization. */
   voice?: NotificationVoice;
   /** From `useNow`, so relative times move on. */
@@ -429,6 +432,7 @@ export function NotificationList({
             onOpen={onOpen && (() => onOpen(n))}
             now={now}
             voice={voice}
+            action={actionOf?.(n)}
           >
             {describe?.(n)}
           </NotificationRow>
@@ -444,9 +448,11 @@ function NotificationRow({
   onOpen,
   now,
   voice,
+  action,
   children,
 }: {
   voice: NotificationVoice;
+  action?: ReactNode;
   notification: Notification;
   href: string | null;
   onOpen?: () => void;
@@ -493,6 +499,7 @@ function NotificationRow({
         >
           {agoLabel(n.lastAt, now)}
         </time>
+        {action}
         {href ? (
           <Link to={href} className={button}>
             {label}

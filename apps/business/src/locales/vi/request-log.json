@@ -61,7 +61,8 @@
     "periodHour1": "1 giờ",
     "periodHours24": "24 giờ",
     "periodDays7": "7 ngày",
-    "periodDays30": "30 ngày"
+    "periodDays30": "30 ngày",
+    "callsFromAiAppsAreInMcp": "Lệnh gọi từ ứng dụng AI nằm ở MCP → Hoạt động."
   },
   "callPanel": {
     "whatStatuscodeMeansAndHowTo": "Ý nghĩa của {{statusCode}} và cách xử lý",

@@ -20,7 +20,9 @@
     "apiKeyNameKeyprefix": "API key: {{name}} ({{keyPrefix}}…)",
     "when": "Thời điểm",
     "item": "Mục",
-    "changed": "Thay đổi"
+    "changed": "Thay đổi",
+    "viaApp": "qua {{app}}",
+    "viaAppTool": "Thực hiện qua {{app}} (MCP), công cụ {{tool}}"
   },
   "auditExplainer": {
     "everyDayOctapSealsYourRecords": "Mỗi ngày OctaP niêm phong các bản ghi của bạn. Nếu có gì thay đổi sau đó, việc kiểm tra sẽ phát hiện. Hãy gửi tệp cho kiểm toán viên: họ có thể kiểm tra mà không cần tin OctaP.",

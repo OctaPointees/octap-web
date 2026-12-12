@@ -128,5 +128,8 @@
     "notVerifiedYetThisUpdatesBy": "Chưa xác minh. Mục này sẽ tự cập nhật.",
     "itWasNotRecordedNothingChanged": "Không được ghi nhận. Thành viên không có thay đổi gì.",
     "verifiedOnConfirmedat": "Xác minh lúc {{confirmedAt}}."
+  },
+  "traceButton": {
+    "traceThis": "Truy vết việc này"
   }
 }

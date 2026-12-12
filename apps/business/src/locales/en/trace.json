@@ -128,5 +128,8 @@
     "notVerifiedYetThisUpdatesBy": "Not verified yet. This updates by itself.",
     "itWasNotRecordedNothingChanged": "It was not recorded. Nothing changed for the member.",
     "verifiedOnConfirmedat": "Verified on {{confirmedAt}}."
+  },
+  "traceButton": {
+    "traceThis": "Trace this"
   }
 }

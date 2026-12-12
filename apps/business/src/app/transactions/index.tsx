@@ -49,6 +49,7 @@ import {
 } from './hooks/useTransactions';
 import { Loader } from '@/components/shared/Loader';
 import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
+import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
 
@@ -79,6 +80,28 @@ function SandboxNotice() {
   );
 }
 
+/** The chip of the key the list is narrowed to, by its name, with a way back to every key. */
+function KeyFilter({ credentialId, onClear }: { credentialId: string; onClear: () => void }) {
+  const keys = useApiKeys();
+  const key = keys.data?.find((candidate) => candidate.id === credentialId);
+  return (
+    <span className="badge badge-soft badge-primary h-auto gap-1 py-1">
+      {t('transactions.transactions.apiKey')}{' '}
+      <span className="font-medium">
+        {key ? `${key.name} (${key.keyPrefix}…)` : `${credentialId.slice(0, 8)}…`}
+      </span>
+      <button
+        type="button"
+        aria-label={t('transactions.transactions.showEveryKeysTransactions')}
+        className="ml-1 cursor-pointer"
+        onClick={onClear}
+      >
+        <X size={12} aria-hidden />
+      </button>
+    </span>
+  );
+}
+
 /** The filters in words, for the assistant. */
 function describeFilters({
   type,
@@ -86,6 +109,7 @@ function describeFilters({
   range,
   memberId,
   campaignId,
+  credentialId,
   sandbox,
 }: TransactionFilters): string {
   return [
@@ -99,6 +123,7 @@ function describeFilters({
       t('transactions.transactions.earnsBoostedByOneCampaignCampaignid', {
         campaignId: campaignId,
       }),
+    credentialId && t('transactions.transactions.writtenByOneKey', { credentialId }),
     type
       ? t('transactions.transactions.typeType', {
           type: TX_LABEL[type],
@@ -473,12 +498,18 @@ export default function TransactionsPage() {
         )}
       </div>
       {filters.sandbox && <SandboxNotice />}
-      {(filters.memberId || (filters.campaignId && !filters.sandbox)) && (
+      {(filters.memberId || filters.credentialId || (filters.campaignId && !filters.sandbox)) && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {filters.memberId && (
             <MemberFilter
               memberId={filters.memberId}
               onClear={() => filter({ ...filters, memberId: '' })}
+            />
+          )}
+          {filters.credentialId && (
+            <KeyFilter
+              credentialId={filters.credentialId}
+              onClear={() => filter({ ...filters, credentialId: '' })}
             />
           )}
           {/* The sandbox keeps no campaign: the chip and the filter are the live history's. */}

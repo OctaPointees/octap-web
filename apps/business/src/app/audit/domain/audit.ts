@@ -129,3 +129,68 @@ export function dayStatus(
     return { label: t('audit.audit.noActivity'), tone: 'badge-ghost' };
   return { label: t('audit.audit.sealed'), tone: 'badge-info' };
 }
+
+/* ------------------------------------------------------------------ Trace and MCP in the history */
+
+/** An audit row as the history needs it: its target, request and changes. */
+interface AuditRowLike {
+  action: string;
+  target: { type: string; id: string | null };
+  requestId: string | null;
+  changes: Record<string, unknown> | null;
+}
+
+/** The audit action Core writes before the first change an MCP tool call makes (OCT-437). */
+export const MCP_TOOL_CALL_ACTION = 'mcp.tool_call_made';
+
+/**
+ * What a row's Trace follows: the transaction or member's voucher it changed, or the copy a
+ * `voucher.given` row names. `null` for a row about anything else, which no trace follows.
+ */
+export function traceKeyOfAudit(row: AuditRowLike): string | null {
+  if (
+    (row.target.type === 'loyalty_transaction' || row.target.type === 'voucher_ownership') &&
+    row.target.id
+  )
+    return row.target.id;
+  const copy = row.changes?.voucherOwnershipId;
+  return typeof copy === 'string' && copy ? copy : null;
+}
+
+/** The AI app and tool an MCP tool call names, shown as a badge on the changes it made. */
+export interface McpVia {
+  client: string;
+  tool: string;
+}
+
+/**
+ * The history without its `mcp.tool_call_made` rows: each one becomes a "via Claude Code" badge on
+ * the changes of its request, instead of a cryptic row of its own. A marker whose changes are not
+ * on this page stays a row, so nothing is hidden.
+ */
+export function foldMcpCalls<T extends AuditRowLike>(rows: T[]): Array<T & { via?: McpVia }> {
+  const via = new Map<string, McpVia>();
+  for (const row of rows)
+    if (row.action === MCP_TOOL_CALL_ACTION && row.requestId)
+      via.set(row.requestId, {
+        client: typeof row.changes?.client === 'string' ? row.changes.client : 'MCP client',
+        tool: typeof row.changes?.tool === 'string' ? row.changes.tool : '',
+      });
+  const explained = new Set(
+    rows
+      .filter(
+        (row) => row.action !== MCP_TOOL_CALL_ACTION && row.requestId && via.has(row.requestId),
+      )
+      .map((row) => row.requestId!),
+  );
+  return rows
+    .filter(
+      (row) =>
+        !(row.action === MCP_TOOL_CALL_ACTION && row.requestId && explained.has(row.requestId)),
+    )
+    .map((row) =>
+      row.action !== MCP_TOOL_CALL_ACTION && row.requestId && via.has(row.requestId)
+        ? { ...row, via: via.get(row.requestId)! }
+        : row,
+    );
+}

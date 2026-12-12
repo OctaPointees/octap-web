@@ -20,7 +20,9 @@
     "apiKeyNameKeyprefix": "API key: {{name}} ({{keyPrefix}}…)",
     "when": "When",
     "item": "Item",
-    "changed": "Changed"
+    "changed": "Changed",
+    "viaApp": "via {{app}}",
+    "viaAppTool": "Made through {{app}} (MCP), tool {{tool}}"
   },
   "auditExplainer": {
     "everyDayOctapSealsYourRecords": "Every day OctaP seals your records. If anything changes afterwards, a check shows it. Give the file to your auditor: they can check it without trusting OctaP.",
