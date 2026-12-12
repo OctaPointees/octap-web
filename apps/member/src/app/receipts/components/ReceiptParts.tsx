@@ -9,6 +9,7 @@ import {
   WarningOctagon,
   XCircle,
 } from 'phosphor-react';
+import { SealCheck } from '@octap/shared/evidence';
 import type { ReceiptIssuer, ReceiptStep } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
 import { explorerUrl, LedgerExplainer, shortId, type LedgerId } from '@octap/shared/evidence';
@@ -163,8 +164,8 @@ export function DoubleCheck({ receipt }: { receipt: Receipt }) {
       )}
       {check.state === 'matches' && (
         <div className="flex flex-col gap-2" role="status">
-          <p className="flex items-center gap-2 font-medium text-success">
-            <ShieldCheck size={18} weight="fill" aria-hidden />
+          <p className="flex items-center gap-2 font-medium text-secondary">
+            <SealCheck size={18} weight="fill" aria-hidden />
             {t('receipts.receiptParts.matchesThePublicRecord')}
           </p>
           <CheckLines lines={check.lines} />
