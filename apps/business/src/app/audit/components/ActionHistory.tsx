@@ -110,14 +110,14 @@ const buildColumns = () => [
     get header() {
       return t('audit.actionHistory.who');
     },
-    size: 190,
+    size: 170,
     cell: ({ getValue }) => <span className="truncate">{getValue()}</span>,
   }),
   column.accessor('action', {
     get header() {
       return t('audit.actionHistory.action');
     },
-    size: 230,
+    size: 200,
     cell: ({ getValue }) => (
       <span className={cn('badge badge-soft badge-sm', actionTone(getValue()))} title={getValue()}>
         {actionLabel(getValue())}
@@ -136,7 +136,7 @@ const buildColumns = () => [
     get header() {
       return t('audit.actionHistory.changed');
     },
-    size: 320,
+    size: 270,
     cell: ({ getValue }) => {
       const lines = changeLines(getValue());
       return lines.length ? (
