@@ -76,9 +76,13 @@ export function OrganizationSetup() {
     null,
   );
   const [lookingUp, setLookingUp] = useState(false);
-  // The person's own name, asked only when they have not given it yet.
+  const [checkingSites, setCheckingSites] = useState(false);
+  // Steps already done on this account (the phone, the name) are not asked again.
+  const [askPhone] = useState(() => !onboarding.data?.phoneVerifiedAt);
   const [profile, setProfile] = useState({ firstName: '', lastName: '' });
   const [askProfile] = useState(() => onboarding.data?.firstName == null);
+  // Once eKYC proved who the person is, their organizations are verified with it at once.
+  const verified = onboarding.data?.verifiedIdentity ?? null;
   const slug = normalizeSlug(details.slug);
   const { check, failed, rateLimited } = useSlugCheck(slug, details.name);
   const hint = slugHint(slug, check, { failed, rateLimited });
@@ -88,10 +92,13 @@ export function OrganizationSetup() {
   const steps: StepKey[] = [
     'type',
     'details',
-    'phone',
+    ...(askPhone ? (['phone'] as const) : []),
     ...(askProfile ? (['profile'] as const) : []),
     'review',
   ];
+  // A company's legal representative is the account holder, by the name eKYC read from their card:
+  // never the Google name, which proves nothing about who they are.
+  const holderName = verified?.fullName ?? t('organization.organizationSetup.youNameFromYourCccd');
   const next = (from: StepKey) => setStep(steps[steps.indexOf(from) + 1]);
   const previous = (from: StepKey) => setStep(steps[steps.indexOf(from) - 1]);
   const set = (key: keyof typeof details, value: string) =>
@@ -140,13 +147,34 @@ export function OrganizationSetup() {
       setLookingUp(false);
     }
   }
-  function continueDetails(event: FormEvent<HTMLFormElement>) {
+  async function continueDetails(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (slugBlocksContinue(hint)) return;
     // A company's name comes from the tax register: look the MST up first.
     if (type === 'COMPANY' && !registered) {
       void lookUp();
       return;
+    }
+    // Core checks the step now rather than at the end: the website and terms pages (real, one
+    // domain), and a tax ID or CCCD no other account has.
+    setCheckingSites(true);
+    try {
+      await unwrap(
+        api.console.applicationCheck({
+          termsUrl: details.termsUrl.trim(),
+          website: details.website.trim(),
+          ...(type === 'COMPANY'
+            ? { taxId: details.taxId.trim() }
+            : verified
+              ? {}
+              : { nationalId: details.nationalId }),
+        }),
+      );
+    } catch (cause) {
+      notify.error(cause, t('organization.organizationSetup.checkTheseDetails'));
+      return;
+    } finally {
+      setCheckingSites(false);
     }
     set('slug', slug);
     next('details');
@@ -164,17 +192,22 @@ export function OrganizationSetup() {
       organizationType: type,
       termsUrl: details.termsUrl.trim(),
       description: details.description.trim(),
-      representativeName: details.representativeName.trim(),
+      website: details.website.trim(),
       ...(company
         ? {
             legalName: details.legalName.trim(),
             taxId: details.taxId.trim(),
             ...(details.address.trim() ? { address: details.address.trim() } : {}),
-            ...(details.website.trim() ? { website: details.website.trim() } : {}),
           }
-        : { nationalId: details.nationalId }),
+        : verified
+          ? { representativeName: verified.fullName ?? details.representativeName.trim() }
+          : {
+              representativeName: details.representativeName.trim(),
+              nationalId: details.nationalId,
+            }),
     };
     let organizationId: string | undefined;
+    let verifiedAtOnce = false;
     run(
       async (client) => {
         if (askProfile)
@@ -184,13 +217,21 @@ export function OrganizationSetup() {
               lastName: profile.lastName.trim(),
             }),
           );
-        ({ organizationId } = await unwrap(client.console.apply(application)));
+        const created = await unwrap(client.console.apply(application));
+        organizationId = created.organizationId;
+        verifiedAtOnce = created.verificationStatus === 'VERIFIED';
       },
-      t('organization.organizationSetup.organizationCreatedVerifyIt'),
-      // run() shows its success toast, which stays up across the redirect.
+      '',
+      // The toast stays up across the redirect.
       () => {
         void queryClient.invalidateQueries({ queryKey: organizationRequestsKey });
         void queryClient.invalidateQueries({ queryKey: onboardingKey });
+        if (verifiedAtOnce) {
+          notify.success(t('organization.organizationSetup.organizationCreatedAndVerified'));
+          navigate('/organizations');
+          return;
+        }
+        notify.success(t('organization.organizationSetup.organizationCreatedVerifyIt'));
         navigate(organizationId ? `/verify/${organizationId}` : '/organizations');
       },
     );
@@ -262,7 +303,7 @@ export function OrganizationSetup() {
             )}
 
             {key === 'details' && (
-              <form onSubmit={continueDetails}>
+              <form onSubmit={(event) => void continueDetails(event)}>
                 <fieldset className="grid max-w-2xl gap-4" disabled={busy}>
                   <p className="text-sm opacity-70">{organizationTypeLabel(type)}</p>
                   {type === 'COMPANY' && (
@@ -324,34 +365,14 @@ export function OrganizationSetup() {
                           onChange={(event) => set('address', event.target.value)}
                         />
                       </label>
-                      <label className={field}>
-                        {t('organization.organizationSetup.legalRepresentativeFullName')}
-                        <input
-                          className={input}
-                          name="representativeName"
-                          required
-                          minLength={2}
-                          maxLength={160}
-                          value={details.representativeName}
-                          onChange={(event) => set('representativeName', event.target.value)}
-                        />
-                        <span className="text-xs font-normal opacity-60">
-                          {t('organization.organizationSetup.asOnTheirCccd')}
-                        </span>
-                      </label>
-                      <label className={field}>
-                        {t('organization.organizationSetup.companyWebsite')}
-                        <input
-                          className={input}
-                          name="website"
-                          type="url"
-                          pattern="https://.+"
-                          maxLength={2048}
-                          placeholder="https://your-business.vn"
-                          value={details.website}
-                          onChange={(event) => set('website', event.target.value)}
-                        />
-                      </label>
+                      <div className="rounded-box bg-base-200 p-3 text-sm font-normal">
+                        <p className="font-medium">
+                          {t('organization.organizationSetup.legalRepresentative')}: {holderName}
+                        </p>
+                        <p className="mt-1 opacity-70">
+                          {t('organization.organizationSetup.youMustBeTheLegalRepresentative')}
+                        </p>
+                      </div>
                     </>
                   )}
                   <label className={field}>
@@ -406,7 +427,20 @@ export function OrganizationSetup() {
                       ))}
                     </div>
                   )}
-                  {type !== 'COMPANY' && (
+                  {type !== 'COMPANY' && verified && (
+                    <div className="rounded-box bg-base-200 p-3 text-sm font-normal">
+                      <p className="font-medium">
+                        {t('organization.organizationSetup.verifiedOwner', {
+                          name: verified.fullName ?? identity.user.fullName,
+                          last4: verified.nationalIdLast4,
+                        })}
+                      </p>
+                      <p className="mt-1 opacity-70">
+                        {t('organization.organizationSetup.verifiedAtOnceWithYourIdentity')}
+                      </p>
+                    </div>
+                  )}
+                  {type !== 'COMPANY' && !verified && (
                     <>
                       <label className={field}>
                         {t('organization.organizationSetup.ownerRepresentativeFullName')}
@@ -442,6 +476,20 @@ export function OrganizationSetup() {
                     </>
                   )}
                   <label className={field}>
+                    {t('organization.organizationSetup.companyWebsite')}
+                    <input
+                      className={input}
+                      name="website"
+                      required
+                      type="url"
+                      pattern="https://.+"
+                      maxLength={2048}
+                      placeholder="https://your-business.vn"
+                      value={details.website}
+                      onChange={(event) => set('website', event.target.value)}
+                    />
+                  </label>
+                  <label className={field}>
                     {t('organization.organizationSetup.termsOfUseUrl')}
                     <input
                       className={input}
@@ -454,6 +502,9 @@ export function OrganizationSetup() {
                       value={details.termsUrl}
                       onChange={(event) => set('termsUrl', event.target.value)}
                     />
+                    <span className="text-xs font-normal opacity-60">
+                      {t('organization.organizationSetup.termsOnTheSameDomain')}
+                    </span>
                   </label>
                   <label className={field}>
                     {t('organization.organizationSetup.businessDescription')}
@@ -478,7 +529,7 @@ export function OrganizationSetup() {
                   <Button
                     type="submit"
                     className="btn-primary"
-                    loading={lookingUp}
+                    loading={lookingUp || checkingSites}
                     disabled={busy || slugBlocksContinue(hint)}
                   >
                     {t('organization.organizationSetup.continue')}
@@ -576,38 +627,38 @@ export function OrganizationSetup() {
                         </Row>
                       )}
                       <Row label={t('organization.organizationSetup.legalRepresentative')}>
-                        {details.representativeName}
+                        {holderName}
                       </Row>
-                      {details.website.trim() && (
-                        <Row label={t('organization.organizationSetup.companyWebsite')}>
-                          {details.website}
-                        </Row>
-                      )}
                     </>
                   ) : (
                     <>
                       <Row label={t('organization.organizationSetup.ownerRepresentative')}>
-                        {details.representativeName}
+                        {verified?.fullName ?? details.representativeName}
                       </Row>
                       <Row label="CCCD">
                         {t('organization.organizationSetup.maskedCccd', {
-                          value: details.nationalId.slice(-4),
+                          value: verified?.nationalIdLast4 ?? details.nationalId.slice(-4),
                         })}
                       </Row>
                     </>
                   )}
+                  <Row label={t('organization.organizationSetup.companyWebsite')}>
+                    {details.website}
+                  </Row>
                   <Row label={t('organization.organizationSetup.termsOfUse')}>
                     {details.termsUrl}
                   </Row>
                   <Row label={t('organization.organizationSetup.description')}>
                     {details.description.trim()}
                   </Row>
-                  <Row label={t('organization.organizationSetup.phone')}>{phone}</Row>
+                  {askPhone && <Row label={t('organization.organizationSetup.phone')}>{phone}</Row>}
                 </dl>
                 <p className="mt-4 text-sm opacity-80">
-                  {type === 'COMPANY'
-                    ? t('organization.organizationSetup.afterSubmitCompany')
-                    : t('organization.organizationSetup.afterSubmitHousehold')}
+                  {verified && type !== 'COMPANY'
+                    ? t('organization.organizationSetup.afterSubmitVerified')
+                    : type === 'COMPANY'
+                      ? t('organization.organizationSetup.afterSubmitCompany')
+                      : t('organization.organizationSetup.afterSubmitHousehold')}
                 </p>
                 <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
                   <input
