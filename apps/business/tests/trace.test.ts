@@ -479,7 +479,7 @@ describe('Trace from the top-bar search', () => {
       {
         id: 'trace',
         title: 'Trace “A-1029”',
-        subtitle: 'Request ID, transaction ID, serial, digest or order',
+        subtitle: 'Request ID, transaction ID, serial, record ID or order',
         type: 'Trace',
         to: '/organizations/coffee/transactions?status=failed&trace=A-1029',
       },
