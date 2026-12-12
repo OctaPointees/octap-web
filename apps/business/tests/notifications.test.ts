@@ -131,7 +131,7 @@ describe('titleOf', () => {
       [
         'activity.unrecognised',
         { kind: 'SPEND', pointsAmount: -1200 },
-        '1,200 points were spent outside OctaP',
+        '1.200 points were spent outside OctaP',
       ],
       [
         'activity.unrecognised',
