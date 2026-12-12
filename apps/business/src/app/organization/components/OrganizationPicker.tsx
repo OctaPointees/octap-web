@@ -92,7 +92,9 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
       status: request.status === 'PENDING' ? 'PENDING_REVIEW' : 'ARCHIVED',
       note:
         request.status === 'PENDING'
-          ? t('organization.organizationPicker.aSystemAdminIsReviewingThis')
+          ? request.verificationStatus === 'IN_REVIEW'
+            ? t('organization.organizationPicker.octapIsReviewingItsVerification')
+            : t('organization.organizationPicker.verifyItToStartUsingIt')
           : request.status === 'CANCELLED'
             ? t('organization.organizationPicker.thisRequestWasCancelled')
             : request.reason
@@ -176,7 +178,10 @@ export function OrganizationPicker() {
                   onOpen={
                     entry.persona && entry.slug
                       ? () => navigate(organizationPath(entry.slug!))
-                      : undefined
+                      : // Created but not verified: it opens on its verification, the only page it has.
+                        entry.status === 'PENDING_REVIEW' && entry.organizationId
+                        ? () => navigate(`/verify/${entry.organizationId}`)
+                        : undefined
                   }
                   onSettings={
                     // Every member can read the settings; only the Owner can change them.
@@ -319,7 +324,7 @@ const chip =
 const STATUS: Record<Exclude<Status, 'ACTIVE'>, { label: string; icon: Icon; card?: string }> = {
   PENDING_REVIEW: {
     get label() {
-      return t('organization.organizationPicker.pendingReview');
+      return t('organization.organizationPicker.notVerified');
     },
 
     icon: Hourglass,
