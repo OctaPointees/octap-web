@@ -94,7 +94,8 @@
     "sealedRecords": "Bản niêm phong",
     "keysTransactions": "Giao dịch của key",
     "auditHistory": "Lịch sử thao tác",
-    "mcpActivity": "Hoạt động MCP"
+    "mcpActivity": "Hoạt động MCP",
+    "whoGaveIt": "Ai đã tặng"
   },
   "traceWaterfall": {
     "waitedWaitedms": "chờ {{waitedMs}}",

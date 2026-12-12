@@ -275,6 +275,10 @@ function Filters({
           value={value.action}
           onChange={(event) => onChange({ ...value, action: event.target.value })}
         >
+          {/* A link can ask for one exact action (Trace's "Who gave it"): show it, not "Any". */}
+          {value.action && !ACTION_FILTERS.some((option) => option.value === value.action) && (
+            <option value={value.action}>{actionLabel(value.action)}</option>
+          )}
           {ACTION_FILTERS.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

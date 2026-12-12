@@ -704,3 +704,63 @@ describe('exits from a trace', () => {
     );
   });
 });
+
+describe('a voucher given from the console', () => {
+  const given = (actor: { id: string; label: string | null } | null) =>
+    traceView({
+      ...earn,
+      subject: { type: 'voucherCopy', id: 'c-1', voucherId: 'v-1' },
+      transaction: null,
+      voucherCopy: {
+        id: 'c-1',
+        voucherId: 'v-1',
+        voucherTitle: 'Free latte',
+        serialCode: 'LATTE-1',
+        status: 'ACTIVE',
+        organizationEndUserId: 'm-1',
+        claimedAt: '2026-12-03T23:30:00.000Z',
+      },
+      ledger: [
+        { ...earn.ledger[0], step: 'grant', request: null, requestAbsent: 'CONSOLE', actor },
+      ],
+    } as Trace);
+
+  it("reaches the give row, which Core files under the voucher: that person's gives of it that day", () => {
+    assert.deepEqual(given({ id: 'u-1', label: 'An' }).recorded.links.at(-1), {
+      type: 'voucherGives',
+      id: 'v-1',
+      actorId: 'u-1',
+      day: '2026-12-03',
+    });
+  });
+
+  it('without an actor from an older Core, every give of the voucher that day', () => {
+    assert.deepEqual(given(null).recorded.links.at(-1), {
+      type: 'voucherGives',
+      id: 'v-1',
+      actorId: null,
+      day: '2026-12-03',
+    });
+  });
+
+  it('a claimed copy has no give to reach', () => {
+    const claimed = traceView({
+      ...earn,
+      transaction: null,
+      voucherCopy: {
+        id: 'c-1',
+        voucherId: 'v-1',
+        voucherTitle: 'Free latte',
+        serialCode: 'LATTE-1',
+        status: 'ACTIVE',
+        organizationEndUserId: 'm-1',
+        claimedAt: '2026-12-03T10:00:00.000Z',
+      },
+      ledger: [{ ...earn.ledger[0], step: 'claim' }],
+    } as Trace);
+    assert.equal(
+      claimed.recorded.links.some((link) => link.type === 'voucherGives'),
+      false,
+    );
+  });
+});

@@ -232,6 +232,8 @@ export function sealedFacts(bundle: {
 }): SealedFact[] {
   const vouchers = bundle.vouchers ?? [];
   const carried = new Set(vouchers.map((fact) => fact.transactionId).filter(Boolean));
+  // A paid claim is listed by its copy, with the points its transaction took.
+  const pointsOf = new Map(bundle.ledger.map((fact) => [fact.id, fact.pointsAmount]));
   return [
     ...bundle.ledger
       .filter((fact) => !carried.has(fact.id))
@@ -247,7 +249,7 @@ export function sealedFacts(bundle: {
       traceKey: fact.voucherCopyId,
       kind: 'voucher' as const,
       type: fact.kind,
-      points: null,
+      points: fact.transactionId ? (pointsOf.get(fact.transactionId) ?? null) : null,
       memberId: fact.memberId,
       confirmedAt: fact.confirmedAt,
     })),

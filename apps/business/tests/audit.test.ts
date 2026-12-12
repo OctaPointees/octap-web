@@ -180,6 +180,8 @@ describe("a sealed day's facts", () => {
         },
       ],
     });
+    // The paid claim keeps the points it cost.
+    assert.equal(facts.find((fact) => fact.traceKey === 'c-1')?.points, 50);
     assert.deepEqual(
       facts.map((fact) => [fact.traceKey, fact.kind]),
       [

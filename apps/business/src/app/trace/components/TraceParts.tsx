@@ -106,6 +106,20 @@ export function StepLink({
         `${organizationPath(slug, 'mcp-apps')}?${new URLSearchParams({ tab: 'activity', userId: link.id })}`,
         t('trace.traceParts.mcpActivity'),
       ],
+      voucherGives: [
+        link.type === 'voucherGives'
+          ? `${organizationPath(slug, 'audit')}?${new URLSearchParams({
+              tab: 'history',
+              targetType: 'voucher',
+              targetId: link.id,
+              action: 'voucher.given',
+              from: link.day,
+              to: link.day,
+              ...(link.actorId ? { actorType: 'USER', actorId: link.actorId } : {}),
+            })}`
+          : '',
+        t('trace.traceParts.whoGaveIt'),
+      ],
       sealedDay: [
         `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', [SEALED_DAY_PARAM]: link.id })}`,
         t('trace.traceParts.sealedRecords'),
