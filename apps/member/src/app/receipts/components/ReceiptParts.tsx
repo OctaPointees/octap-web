@@ -15,7 +15,14 @@ import { cn } from '@octap/shared/utils';
 import { explorerUrl, LedgerExplainer, shortId, type LedgerId } from '@octap/shared/evidence';
 import { useChainCheck } from '@/queries/chain-check';
 import type { Receipt } from '@/services/receipts.service';
-import { formatWhen, recordState, signerSentence, stepSentence, stepsOf } from '../receipt-words';
+import {
+  atSentenceEnd,
+  formatWhen,
+  recordState,
+  signerSentence,
+  stepSentence,
+  stepsOf,
+} from '../receipt-words';
 import { t } from '@octap/shared/i18n';
 
 /** Who issued the points or voucher: the shop's promise, not OctaP's. */
@@ -94,17 +101,13 @@ export function PromiseText({ receipt, shop }: { receipt: Receipt; shop: string 
   if (state === 'failed')
     return (
       <p className="text-sm text-base-content/80">
-        {t('receipts.receiptParts.thisDidntGoThroughSoNothing', {
-          shop: shop,
-        })}
+        {t('receipts.receiptParts.thisDidntGoThroughSoNothing', { shop: atSentenceEnd(shop) })}
       </p>
     );
   if (state === 'none') return null;
   return (
     <p className="text-sm text-base-content/80">
-      {t('receipts.receiptParts.thisIsInAPublicRecord', {
-        shop: shop,
-      })}
+      {t('receipts.receiptParts.thisIsInAPublicRecord', { shop: atSentenceEnd(shop) })}
     </p>
   );
 }
@@ -285,9 +288,7 @@ export function SomethingWrong({
         </button>
         {copied && (
           <p role="status">
-            {t('receipts.receiptParts.copiedPasteItIntoYourMessage', {
-              shop: shop,
-            })}
+            {t('receipts.receiptParts.copiedPasteItIntoYourMessage', { shop: atSentenceEnd(shop) })}
           </p>
         )}
       </div>
