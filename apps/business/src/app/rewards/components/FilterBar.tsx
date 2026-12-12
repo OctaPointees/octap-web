@@ -17,6 +17,7 @@ import {
 import { kindOf, type Reward } from '../domain/draft';
 import { KIND_ORDER, KINDS } from '../domain/kinds';
 import { stageOf, type Stage } from '../domain/stage';
+import { t } from '@octap/shared/i18n';
 
 /* --------------------------------------------------------------- Panel */
 
@@ -121,7 +122,9 @@ function RangeField({
           </Slider.Track>
         </Slider.Control>
       </Slider.Root>
-      {flat && <p className="text-xs opacity-50">Every voucher has the same value.</p>}
+      {flat && (
+        <p className="text-xs opacity-50">{t('rewards.filterBar.everyVoucherHasTheSameValue')}</p>
+      )}
     </div>
   );
 }
@@ -148,7 +151,10 @@ function FilterPanel({
   // The campaigns the list's vouchers belong to, and any already picked, named and by name.
   const campaignIds = [...new Set([...inCampaign, ...filters.campaigns])]
     .filter((campaign) => campaign !== NO_CAMPAIGN)
-    .map((campaign) => ({ id: campaign, name: campaignName(campaign) ?? 'A campaign' }))
+    .map((campaign) => ({
+      id: campaign,
+      name: campaignName(campaign) ?? t('rewards.filterBar.aCampaign'),
+    }))
     .sort((a, b) => a.name.localeCompare(b.name));
   const statusCount = (wanted: readonly Stage[]) =>
     stages.filter((stage) => wanted.includes(stage)).length;
@@ -159,7 +165,7 @@ function FilterPanel({
       id={id}
       className="grid divide-base-300 max-md:divide-y md:grid-cols-[1fr_1fr_1.5fr] md:divide-x"
     >
-      <Column title="Status">
+      <Column title={t('rewards.filterBar.status')}>
         {STATUS_OPTIONS.map((option) => (
           <CheckRow
             key={option.value}
@@ -171,7 +177,7 @@ function FilterPanel({
         ))}
       </Column>
       <div className="flex min-w-0 flex-col divide-y divide-base-300">
-        <Column title="Type">
+        <Column title={t('rewards.filterBar.type')}>
           {KIND_ORDER.map((kind) => (
             <CheckRow
               key={kind}
@@ -183,40 +189,42 @@ function FilterPanel({
           ))}
         </Column>
         {campaignIds.length > 0 && (
-          <Column title="Campaign">
-            {[...campaignIds, { id: NO_CAMPAIGN, name: 'No campaign' }].map((campaign) => (
-              <CheckRow
-                key={campaign.id}
-                label={campaign.name}
-                count={inCampaign.filter((item) => item === campaign.id).length}
-                checked={filters.campaigns.includes(campaign.id)}
-                onChange={(on) => set({ campaigns: toggled(filters.campaigns, campaign.id, on) })}
-              />
-            ))}
+          <Column title={t('rewards.filterBar.campaign')}>
+            {[...campaignIds, { id: NO_CAMPAIGN, name: t('rewards.filterBar.noCampaign') }].map(
+              (campaign) => (
+                <CheckRow
+                  key={campaign.id}
+                  label={campaign.name}
+                  count={inCampaign.filter((item) => item === campaign.id).length}
+                  checked={filters.campaigns.includes(campaign.id)}
+                  onChange={(on) => set({ campaigns: toggled(filters.campaigns, campaign.id, on) })}
+                />
+              ),
+            )}
           </Column>
         )}
       </div>
-      <Column title="Numbers and dates">
+      <Column title={t('rewards.filterBar.numbersAndDates')}>
         <div className="flex flex-col gap-5">
           <RangeField
-            label="Points"
-            unit="points"
+            label={t('rewards.filterBar.points')}
+            unit={t('rewards.filterBar.unitPoints')}
             bounds={boundsOf(rewards, (reward) => reward.pointsCost)}
             value={filters.points}
             onCommit={(points) => set({ points })}
           />
           <RangeField
-            label="Claimed"
-            unit="claimed"
+            label={t('rewards.filterBar.claimed')}
+            unit={t('rewards.filterBar.unitClaimed')}
             bounds={boundsOf(rewards, (reward) => reward.claimedCount)}
             value={filters.claimed}
             onCommit={(claimed) => set({ claimed })}
           />
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">Claims close between</span>
+            <span className="text-sm font-medium">{t('rewards.filterBar.claimsCloseBetween')}</span>
             <div className="grid gap-2 sm:grid-cols-2">
               <DateField
-                label="From"
+                label={t('rewards.filterBar.from')}
                 labelClassName="text-xs font-normal opacity-60"
                 size="sm"
                 clearable
@@ -225,7 +233,7 @@ function FilterPanel({
                 onValueChange={(day) => set({ closesFrom: day || null })}
               />
               <DateField
-                label="To"
+                label={t('rewards.filterBar.to')}
                 labelClassName="text-xs font-normal opacity-60"
                 size="sm"
                 clearable
@@ -234,7 +242,9 @@ function FilterPanel({
                 onValueChange={(day) => set({ closesTo: day || null })}
               />
             </div>
-            <p className="text-xs opacity-50">Vouchers with no closing date are left out.</p>
+            <p className="text-xs opacity-50">
+              {t('rewards.filterBar.vouchersWithNoClosingDateAre')}
+            </p>
           </div>
         </div>
       </Column>
@@ -251,7 +261,9 @@ function Chip({ chip, onRemove }: { chip: FilterChip; onRemove?: () => void }) {
       <button
         type="button"
         tabIndex={onRemove ? undefined : -1}
-        aria-label={`Remove filter: ${chip.label}`}
+        aria-label={t('rewards.filterBar.removeFilterLabel', {
+          label: chip.label,
+        })}
         className="flex size-5 cursor-pointer items-center justify-center rounded-full hover:bg-primary/15"
         onClick={onRemove}
       >
@@ -374,7 +386,7 @@ export function FilterBar({
   const label = (
     <span data-fixed className="flex shrink-0 items-center gap-1.5 text-sm font-medium">
       <Funnel size={16} aria-hidden />
-      Filter
+      {t('rewards.filterBar.filter')}
     </span>
   );
 
@@ -416,18 +428,24 @@ export function FilterBar({
               <button
                 type="button"
                 className="badge badge-outline h-7 shrink-0 cursor-pointer tabular-nums"
-                aria-label={`${hidden} more filters`}
+                aria-label={t('rewards.filterBar.hiddenMoreFilters', {
+                  hidden: hidden,
+                })}
                 onClick={() => setOpen(true)}
               >
                 +{hidden}
               </button>
             )}
-            {!chips.length && <span className="text-sm opacity-50">None</span>}
+            {!chips.length && (
+              <span className="text-sm opacity-50">{t('rewards.filterBar.none')}</span>
+            )}
             <button
               type="button"
               aria-expanded={open}
               aria-controls={panelId}
-              aria-label={open ? 'Hide filters' : 'Show filters'}
+              aria-label={
+                open ? t('rewards.filterBar.hideFilters') : t('rewards.filterBar.showFilters')
+              }
               className="btn btn-ghost btn-sm btn-square"
               onClick={() => setOpen(!open)}
             >
@@ -447,7 +465,7 @@ export function FilterBar({
           disabled={!chips.length}
           onClick={onClear}
         >
-          Clear
+          {t('rewards.filterBar.clear')}
         </Button>
         {end && (
           <div ref={trailing} className="ml-auto shrink-0 self-center">

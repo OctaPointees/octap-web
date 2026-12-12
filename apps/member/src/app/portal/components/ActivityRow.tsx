@@ -3,7 +3,8 @@ import { CaretRight, HourglassMedium, XCircle } from 'phosphor-react';
 import type { MemberPortalActivity } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
 import { formatWhen, points } from '@/app/receipts/receipt-words';
-import { activityLine, LINE_STATE_LABEL, lineState } from '../portal-words';
+import { activityLine, lineState, lineStateLabel } from '../portal-words';
+import { t } from '@octap/shared/i18n';
 
 /**
  * One history line, like a statement row: what happened and when on the left, the points it moved
@@ -24,7 +25,10 @@ export function ActivityRow({ line, shop }: { line: MemberPortalActivity; shop: 
         </p>
         {line.levelBonus && (
           <p className="text-sm text-base-content/70">
-            Includes {points(line.levelBonus.points)} {line.levelBonus.levelName} member bonus
+            {t('portal.activityRow.includesPointsLevelnameMemberBonus', {
+              points: points(line.levelBonus.points),
+              levelName: line.levelBonus.levelName,
+            })}
           </p>
         )}
         {state && (
@@ -39,12 +43,14 @@ export function ActivityRow({ line, shop }: { line: MemberPortalActivity; shop: 
             ) : (
               <HourglassMedium size={14} weight="bold" aria-hidden />
             )}
-            {LINE_STATE_LABEL[state]}
+            {lineStateLabel(state)}
           </p>
         )}
         {state === 'failed' && (
           <p className="text-xs text-base-content/70">
-            If you expected points here, contact {shop}.
+            {t('portal.activityRow.ifYouExpectedPointsHereContact', {
+              shop: shop,
+            })}
           </p>
         )}
       </div>

@@ -24,6 +24,7 @@ import {
 import { AskContext } from './contexts';
 import type { ChartData, SingleChart } from './readers';
 import { TableBlock } from './TableBlock';
+import { t } from '@octap/shared/i18n';
 
 /** Donut slices take the theme's colors in turn. */
 const SLICE_COLORS = [
@@ -37,11 +38,41 @@ const SLICE_COLORS = [
 ];
 
 const VIEWS: Record<ChartView, { label: string; icon: Icon }> = {
-  mixed: { label: 'Bars and line', icon: ChartLineUp },
-  bar: { label: 'Bars', icon: ChartBar },
-  line: { label: 'Line', icon: ChartLine },
-  donut: { label: 'Parts of a whole', icon: ChartPieSlice },
-  table: { label: 'Table', icon: Table },
+  mixed: {
+    get label() {
+      return t('components.chartBlock.barsAndLine');
+    },
+
+    icon: ChartLineUp,
+  },
+  bar: {
+    get label() {
+      return t('components.chartBlock.bars');
+    },
+
+    icon: ChartBar,
+  },
+  line: {
+    get label() {
+      return t('components.chartBlock.line');
+    },
+
+    icon: ChartLine,
+  },
+  donut: {
+    get label() {
+      return t('components.chartBlock.partsOfAWhole');
+    },
+
+    icon: ChartPieSlice,
+  },
+  table: {
+    get label() {
+      return t('components.chartBlock.table');
+    },
+
+    icon: Table,
+  },
 };
 
 /**
@@ -66,7 +97,11 @@ export function ChartBlock({ chart }: { chart: ChartData }) {
     <figure className="my-2 rounded-field bg-base-200 p-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <figcaption className="min-w-0 text-xs font-semibold">{chart.title}</figcaption>
-        <div role="group" aria-label="Show as" className="flex rounded-field bg-base-300 p-0.5">
+        <div
+          role="group"
+          aria-label={t('components.chartBlock.showAs')}
+          className="flex rounded-field bg-base-300 p-0.5"
+        >
           {viewsOf(chart).map((option) => {
             const { label, icon: ViewIcon } = VIEWS[option];
             return (
@@ -101,7 +136,15 @@ export function ChartBlock({ chart }: { chart: ChartData }) {
                 aria-pressed={!hidden.has(slot)}
                 // The last one stays: an empty chart shows nothing to turn back on from.
                 disabled={!hidden.has(slot) && hidden.size === chart.series.length - 1}
-                title={hidden.has(slot) ? `Show ${name}` : `Hide ${name}`}
+                title={
+                  hidden.has(slot)
+                    ? t('components.chartBlock.showName', {
+                        name: name,
+                      })
+                    : t('components.chartBlock.hideName', {
+                        name: name,
+                      })
+                }
                 onClick={() => toggleSeries(slot)}
                 className={cn(
                   'cursor-pointer rounded-full border border-base-content/15 px-2 py-0.5 outline-none hover:border-primary focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-default disabled:hover:border-base-content/15',
@@ -114,7 +157,7 @@ export function ChartBlock({ chart }: { chart: ChartData }) {
           {ask && questions.length > 0 && (
             <Menu.Root>
               <Menu.Trigger className="ml-auto flex cursor-pointer items-center gap-1 rounded-field px-2 py-0.5 opacity-70 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary">
-                Change <CaretDown size={12} aria-hidden />
+                {t('components.chartBlock.change')} <CaretDown size={12} aria-hidden />
               </Menu.Trigger>
               <Menu.Portal>
                 <Menu.Positioner sideOffset={4} align="end" className="z-50">
@@ -142,7 +185,7 @@ interface ChartPlotProps {
 }
 
 function ChartPlot({ chart, view, hidden }: ChartPlotProps) {
-  const label = chart.title ?? 'Chart';
+  const label = chart.title ?? t('components.chartBlock.chart');
   if (view === 'table') return <TableBlock table={tableOf(chart, hidden)} />;
   if (chart.kind === 'series') {
     const { series, data } = drawnSeries(chart, view, hidden);

@@ -16,6 +16,7 @@ import {
 import { useOrganizations } from '../hooks';
 import { Select, type SelectOption } from '@/components/shared/Select';
 import { StickyBar } from '@/components/shared/StickyBar';
+import { t } from '@octap/shared/i18n';
 
 const CUSTOM = 'custom';
 
@@ -93,7 +94,7 @@ export function OrganizationPicker({
   const organizations = useOrganizations();
   const known = organizations.data?.some((org) => org.id === value);
   const options: SelectOption<string>[] = [
-    ...(allowPlatform ? [{ value: '', label: 'Whole platform' }] : []),
+    ...(allowPlatform ? [{ value: '', label: t('observability.bits.wholePlatform') }] : []),
     // A link may name an organization the list hasn't loaded yet.
     ...(value && !known ? [{ value, label: organizations.isPending ? '…' : value }] : []),
     ...(organizations.data ?? []).map((org) => ({
@@ -104,18 +105,22 @@ export function OrganizationPicker({
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', className)}>
       <Select
-        label="Organization"
+        label={t('observability.bits.organization')}
         value={value ?? (allowPlatform ? '' : null)}
         options={options}
         onChange={(id) => onChange(id || null)}
-        placeholder={organizations.isPending ? 'Loading organizations…' : 'Choose an organization'}
+        placeholder={
+          organizations.isPending
+            ? t('observability.bits.loadingOrganizations')
+            : t('observability.bits.chooseAnOrganization')
+        }
         disabled={organizations.isPending}
       />
       {organizations.isError && (
         <span className="text-xs text-error">
-          Couldn't load the organizations.{' '}
+          {t('observability.bits.couldntLoadTheOrganizations')}{' '}
           <button type="button" className="link" onClick={() => void organizations.refetch()}>
-            Retry
+            {t('observability.bits.retry')}
           </button>
         </span>
       )}
@@ -144,14 +149,16 @@ export function PeriodPicker({
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <Select
-        label="Period"
+        label={t('observability.bits.period')}
         value={custom ? CUSTOM : value.preset}
         options={[
           ...presets.map((preset) => ({
             value: preset.value,
-            label: `Last ${preset.label.replace(/^1 /, '')}`,
+            label: t('observability.bits.lastValue', {
+              value: preset.label.replace(/^1 /, ''),
+            }),
           })),
-          { value: CUSTOM, label: 'Custom dates' },
+          { value: CUSTOM, label: t('observability.bits.customDates') },
         ]}
         onChange={(next) => {
           if (next === CUSTOM) return setCustom(true);
@@ -171,7 +178,7 @@ export function PeriodPicker({
             }}
           >
             <DateField
-              label="From"
+              label={t('observability.bits.from')}
               labelClassName="sr-only"
               size="sm"
               className="w-full"
@@ -179,9 +186,9 @@ export function PeriodPicker({
               max={last}
               onValueChange={setFirst}
             />
-            <span className="text-sm opacity-60">to</span>
+            <span className="text-sm opacity-60">{t('observability.bits.to')}</span>
             <DateField
-              label="To"
+              label={t('observability.bits.to2')}
               labelClassName="sr-only"
               size="sm"
               className="w-full"
@@ -195,7 +202,7 @@ export function PeriodPicker({
               className="btn-primary btn-sm col-span-3"
               disabled={!checked.period}
             >
-              Apply
+              {t('observability.bits.apply')}
             </Button>
             {checked.error && (
               <p role="alert" className="col-span-3 text-xs text-error">
@@ -266,10 +273,13 @@ export function ErrorState({
         className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-box border border-error/30 bg-error/5 p-6 text-center"
       >
         <LockKey size={40} className="text-error" aria-hidden />
-        <p className="font-semibold">You don't have access to {what}</p>
+        <p className="font-semibold">
+          {t('observability.bits.youDontHaveAccessToWhat', {
+            what: what,
+          })}
+        </p>
         <p className="max-w-md text-sm opacity-70">
-          Only a System Admin can read it. If your role changed, sign out and in again, or ask
-          another System Admin.
+          {t('observability.bits.onlyASystemAdminCanRead')}
         </p>
       </div>
     );
@@ -279,11 +289,15 @@ export function ErrorState({
       <WarningCircle size={20} aria-hidden />
       <span>
         {isNotFound(error)
-          ? `Couldn't find ${what}. It may have been removed.`
-          : `Couldn't load ${what}.`}
+          ? t('observability.bits.couldntFindWhatItMayHave', {
+              what: what,
+            })
+          : t('observability.bits.couldntLoadWhat', {
+              what: what,
+            })}
       </span>
       <Button className="btn-sm" onClick={onRetry}>
-        Retry
+        {t('observability.bits.retry')}
       </Button>
     </div>
   );
@@ -454,18 +468,20 @@ export function Pager({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
       <span className="opacity-60">
-        {total ? `${first + 1}–${first + shown} of ${fmtNumber(total)}` : 'None'}
+        {total
+          ? t('common.range', { from: first + 1, to: first + shown, total: fmtNumber(total) })
+          : t('observability.bits.none')}
       </span>
       <div className="join">
         <Button className="btn-sm join-item" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-          Previous
+          {t('observability.bits.previous')}
         </Button>
         <Button
           className="btn-sm join-item"
           disabled={first + shown >= total}
           onClick={() => onPage(page + 1)}
         >
-          Next
+          {t('observability.bits.next')}
         </Button>
       </div>
     </div>

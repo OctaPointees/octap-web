@@ -1,5 +1,6 @@
 import { OctapError } from '@octap/internal-sdk';
 import type { DraftErrors, DraftField } from './draft';
+import { t } from '@octap/shared/i18n';
 
 /**
  * Core answers a 400 or 409 with one sentence that starts with the field it is about. Map it to
@@ -25,22 +26,21 @@ export function fieldOfCoreError(message: string): DraftField | 'form' {
 export function coreErrors(error: unknown): DraftErrors {
   if (!(error instanceof Error)) return {};
   if (!(error instanceof OctapError)) return { form: error.message };
-  if (error.status === 403) return { form: "You can't make this change to the voucher." };
+  if (error.status === 403) return { form: t('rewards.errors.youCantMakeThisChangeTo') };
   if (error.status === 422)
-    return { form: 'This organization has no loyalty program yet. Contact OctaP.' };
+    return { form: t('rewards.errors.thisOrganizationHasNoLoyaltyProgram') };
   // No status means no answer at all: offline, CORS or the 30 second timeout.
   if (error.status === null || error.status >= 500)
-    return { form: 'Core could not complete the request. Try again.' };
+    return { form: t('rewards.errors.coreCouldNotCompleteTheRequest') };
   return { [fieldOfCoreError(error.message)]: error.message };
 }
 
 /** One message for a toast. */
 export const coreMessage = (error: unknown) =>
-  Object.values(coreErrors(error))[0] ?? 'Something went wrong.';
+  Object.values(coreErrors(error))[0] ?? t('rewards.errors.somethingWentWrong');
 
 /** Shown when a review has no submission id: the list was loaded before it was sent. */
-export const MISSING_APPROVAL =
-  'This submission is not in the list yet. Reload the page and try again.';
+export const MISSING_APPROVAL = () => t('rewards.errors.thisSubmissionIsNotInThe');
 
 /**
  * Core's answer when the organization's approval setting changed under the user: approval was
@@ -50,8 +50,8 @@ export const MISSING_APPROVAL =
 export function approvalChangeMessage(error: unknown): string | undefined {
   if (!(error instanceof OctapError)) return undefined;
   if (error.status === 403 && /requires approval/i.test(error.message))
-    return 'Approval is now required in this organization. Submit the voucher for approval instead.';
+    return t('rewards.errors.approvalIsNowRequiredInThis');
   if (error.status === 409 && /does not require approval/i.test(error.message))
-    return 'Approval is now off in this organization. Activate the voucher instead.';
+    return t('rewards.errors.approvalIsNowOffInThis');
   return undefined;
 }

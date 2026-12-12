@@ -1,4 +1,10 @@
+// Its text comes from the plain t(); the React Compiler would cache it and keep the old language
+// after a switch, so this file opts out (the page is static, nothing to gain from memoizing).
+'use no memo';
+
 import { DOCS_URL } from '../config';
+import { t } from '@octap/shared/i18n';
+import LanguageSwitch from './LanguageSwitch';
 
 export default function SiteFooter() {
   return (
@@ -13,7 +19,7 @@ export default function SiteFooter() {
               <div className="size-8 rounded-xl grad-brand flex items-center justify-center p-1.5">
                 <img
                   src="/icons/logo_light.png"
-                  alt="OctaP logo"
+                  alt={t('sections.siteFooter.octapLogo')}
                   className="w-full h-full object-contain brightness-0 invert"
                   decoding="async"
                   loading="lazy"
@@ -22,82 +28,85 @@ export default function SiteFooter() {
               OctaP
             </div>
             <p className="text-sm leading-relaxed text-muted max-w-xs">
-              Credit-as-a-Service loyalty infrastructure on Sui.
+              {t('sections.siteFooter.creditAsAServiceLoyaltyInfrastructure')}
             </p>
             <div className="flex items-center gap-2 mt-4 text-sm text-muted">
-              <i className="ri-mail-line text-purple"></i>hello@octap.example
+              <i className="ri-mail-line text-purple"></i>
+              {t('sections.siteFooter.helloOctapExample')}
             </div>
             <div className="flex items-center gap-2 mt-1.5 text-sm text-muted">
               <i className="ri-phone-line text-purple"></i>1900 000 000
             </div>
           </div>
           <div>
-            <h4 className="font-head font-bold text-sm mb-3">Product</h4>
+            <h4 className="font-head font-bold text-sm mb-3">{t('sections.siteFooter.product')}</h4>
             <ul className="space-y-2 text-sm text-muted">
               <li>
                 <a href="#features" className="hover:text-purple">
-                  Features
+                  {t('sections.siteFooter.features')}
                 </a>
               </li>
               <li>
                 <a href="#who" className="hover:text-purple">
-                  Who it's for
+                  {t('sections.siteFooter.whoItsFor')}
                 </a>
               </li>
               <li>
                 <a href="#how" className="hover:text-purple">
-                  How it works
+                  {t('sections.siteFooter.howItWorks')}
                 </a>
               </li>
               <li>
                 <a href="#compare" className="hover:text-purple">
-                  Compare
+                  {t('sections.siteFooter.compare')}
                 </a>
               </li>
             </ul>
           </div>
           <div>
-            <h4 className="font-head font-bold text-sm mb-3">Developers</h4>
+            <h4 className="font-head font-bold text-sm mb-3">
+              {t('sections.siteFooter.developers')}
+            </h4>
             <ul className="space-y-2 text-sm text-muted">
               <li>
                 <a href={DOCS_URL} className="hover:text-purple">
-                  SDK docs
+                  {t('sections.siteFooter.sdkDocs')}
                 </a>
               </li>
               <li>
                 <a href={`${DOCS_URL}/mcp/connect-an-mcp-host/`} className="hover:text-purple">
-                  MCP server
+                  {t('sections.siteFooter.mcpServer')}
                 </a>
               </li>
               <li>
                 <a href="#developers" className="hover:text-purple">
-                  Sandbox
+                  {t('sections.siteFooter.sandbox')}
                 </a>
               </li>
             </ul>
           </div>
           <div>
-            <h4 className="font-head font-bold text-sm mb-3">Company</h4>
+            <h4 className="font-head font-bold text-sm mb-3">{t('sections.siteFooter.company')}</h4>
             <ul className="space-y-2 text-sm text-muted">
               <li>
                 <a href="#partners" className="hover:text-purple">
-                  Partners
+                  {t('sections.siteFooter.partners')}
                 </a>
               </li>
               <li>
                 <a href="#faq" className="hover:text-purple">
-                  FAQ
+                  {t('sections.siteHeader.faq')}
                 </a>
               </li>
               <li className="flex items-center gap-1.5">
-                <i className="ri-global-line"></i>EN / VI
+                <LanguageSwitch />
               </li>
             </ul>
           </div>
         </div>
         <div className="pt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
-          <span>© 2026 OctaP</span>
-          <span>Capstone project · all data on this page is illustrative</span>
+          <span>{t('sections.siteFooter.s2026Octap')}</span>
+          <span>{t('sections.siteFooter.capstoneProjectAllDataOnThis')}</span>
         </div>
       </div>
     </footer>

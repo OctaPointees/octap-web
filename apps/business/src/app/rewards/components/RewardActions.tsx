@@ -5,6 +5,7 @@ import { cn } from '@/utils/cn';
 import type { Reward } from '../domain/draft';
 import type { RewardPermissions } from '../domain/stage';
 import { INTENTS, intentOf, intentsFor, primaryIntent, type RewardIntent } from './intents';
+import { t } from '@octap/shared/i18n';
 
 const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-field px-3 py-2 text-sm outline-none data-highlighted:bg-base-200';
@@ -23,7 +24,9 @@ export function RewardActions({
   return (
     <Menu.Root>
       <Menu.Trigger
-        aria-label={`Actions for ${reward.title}`}
+        aria-label={t('rewards.rewardActions.actionsForTitle', {
+          title: reward.title,
+        })}
         onClick={(event) => event.stopPropagation()}
         className="btn btn-ghost btn-sm btn-square"
       >

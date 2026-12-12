@@ -23,6 +23,7 @@ import { fmtDuration, traceView, type Trace } from '@/app/trace/domain/trace';
 import { CopyButton } from '@/components/shared/Controls';
 import { cn } from '@/utils/cn';
 import { fmtDate, fmtDateTime } from '@/utils/format';
+import { t } from '@octap/shared/i18n';
 
 type Mark = 'done' | 'waiting' | 'failed' | 'later';
 
@@ -116,10 +117,11 @@ function Body({
   const request = write?.request ?? null;
   const record = write?.record ?? null;
   const memberId = trace?.transaction?.organizationEndUserId;
-  const memberName = fact(evidence, 'Member');
-  const order = fact(evidence, 'Order');
-  const purchase = fact(evidence, 'Purchase');
-  const extra = fact(evidence, 'Extra points');
+  // The receipt's rows by their label, which the shared evidence words write.
+  const memberName = fact(evidence, t('evidence.model.member'));
+  const order = fact(evidence, t('evidence.model.order'));
+  const purchase = fact(evidence, t('evidence.model.purchase'));
+  const extra = fact(evidence, t('evidence.model.extraPoints'));
   const digest = evidence.explorer?.id ?? null;
   const recordedAt = trace?.transaction?.createdAt ?? null;
   const startedAt = request?.createdAt ?? recordedAt;
@@ -138,7 +140,7 @@ function Body({
       >
         <p className="text-sm opacity-70">
           {evidence.subject}
-          {order && `, order ${order}`}
+          {order && `, ${t('trace.tracePanel.orderRef', { ref: order })}`}
         </p>
         {evidence.figure && (
           <p className="flex items-baseline gap-3">
@@ -167,40 +169,42 @@ function Body({
           {EVIDENCE_STATES[evidence.state].label}
           {proven &&
             signedBy &&
-            `, signed by ${signedBy === 'customer' ? 'the customer' : 'OctaP'}`}
+            (signedBy === 'customer'
+              ? t('evidence.transactionProof.signedByCustomer')
+              : t('evidence.transactionProof.signedByOctap'))}
         </p>
         <dl className="grid grid-cols-[6rem_1fr] gap-y-1.5">
           {memberName && (
             <>
-              <dt className="opacity-60">Member</dt>
+              <dt className="opacity-60">{t('evidence.transactionProof.member')}</dt>
               <dd className="font-medium">{memberName}</dd>
             </>
           )}
           {purchase && (
             <>
-              <dt className="opacity-60">Purchase</dt>
+              <dt className="opacity-60">{t('evidence.transactionProof.purchase')}</dt>
               <dd className="font-medium">{purchase}</dd>
             </>
           )}
           {extra && (
             <>
-              <dt className="opacity-60">Extra points</dt>
+              <dt className="opacity-60">{t('evidence.model.extraPoints')}</dt>
               <dd className="font-medium">{extra}</dd>
             </>
           )}
           {recordedAt && (
             <>
-              <dt className="opacity-60">At</dt>
+              <dt className="opacity-60">{t('evidence.transactionProof.at')}</dt>
               <dd className="font-mono tabular-nums">{fmtDateTime(recordedAt)}</dd>
             </>
           )}
         </dl>
       </header>
 
-      <ol aria-label="How it happened">
+      <ol aria-label={t('evidence.transactionProof.howItHappened')}>
         <Step
           number={1}
-          title="Who asked"
+          title={t('evidence.transactionProof.whoAsked')}
           when={startedAt ? clock.format(new Date(startedAt)) : undefined}
           mark={request && request.statusCode >= 400 ? 'failed' : 'done'}
           actions={
@@ -209,10 +213,10 @@ function Body({
                 <Go
                   to={`${organizationPath(slug, 'request-log')}?request=${encodeURIComponent(request.requestId)}`}
                 >
-                  View call
+                  {t('evidence.transactionProof.viewCall')}
                 </Go>
                 <Go to={requestLogPath(slug, { credentialId: request.credential.id })}>
-                  This key&apos;s calls
+                  {t('evidence.transactionProof.thisKeysCalls')}
                 </Go>
               </>
             )
@@ -220,34 +224,46 @@ function Body({
         >
           {request ? (
             <>
-              Your shop, with key{' '}
+              {t('evidence.transactionProof.yourShopWithKey')}{' '}
               <code className="font-mono font-semibold">{request.credential.name}</code>,{' '}
               <span className="font-mono">
                 {request.method} {request.path}
               </span>
-              , HTTP {request.statusCode}, {fmtDuration(request.latencyMs)}
+              {t('evidence.transactionProof.http')} {request.statusCode},{' '}
+              {fmtDuration(request.latencyMs)}
             </>
           ) : (
-            (view?.writes[0]?.request.absent ?? 'No API call is linked to this.')
+            (view?.writes[0]?.request.absent ?? t('evidence.transactionProof.noApiCallIsLinkedTo'))
           )}
         </Step>
 
         <Step
           number={2}
-          title="What was recorded"
+          title={t('evidence.transactionProof.whatWasRecorded')}
           when={startedAt && recordedAt ? after(startedAt, recordedAt) : undefined}
           mark={view?.recorded.state === 'failed' ? 'failed' : 'done'}
           actions={
             memberId && (
               <>
-                <Go to={memberPath(slug, memberId)}>Member</Go>
-                {owner && <Go to={historyPath(slug, 'member', memberId)}>Who did what (audit)</Go>}
+                <Go to={memberPath(slug, memberId)}>{t('evidence.transactionProof.member')}</Go>
+                {owner && (
+                  <Go to={historyPath(slug, 'member', memberId)}>
+                    {t('evidence.transactionProof.whoDidWhatAudit')}
+                  </Go>
+                )}
               </>
             )
           }
         >
           {evidence.figure
-            ? `${evidence.figure.value} ${evidence.figure.unit}${memberName ? ` for ${memberName}` : ''}, `
+            ? `${
+                memberName
+                  ? t('evidence.transactionProof.figureForMember', {
+                      figure: `${evidence.figure.value} ${evidence.figure.unit}`,
+                      member: memberName,
+                    })
+                  : `${evidence.figure.value} ${evidence.figure.unit}`
+              }, `
             : `${evidence.happened}, `}
           <code className="font-mono" title={transactionId}>
             {shortId(transactionId)}
@@ -256,7 +272,7 @@ function Body({
 
         <Step
           number={3}
-          title="Is it proven"
+          title={t('evidence.transactionProof.isItProven')}
           when={proven && startedAt ? after(startedAt, confirmedAt) : undefined}
           mark={proven ? 'done' : evidence.state === 'failed' ? 'failed' : 'waiting'}
           actions={
@@ -267,30 +283,41 @@ function Body({
                 rel="noreferrer noopener"
                 className="btn btn-sm btn-outline btn-primary"
               >
-                Check it yourself <ArrowSquareOut size={14} aria-hidden />
+                {t('evidence.transactionProof.checkItYourself')}{' '}
+                <ArrowSquareOut size={14} aria-hidden />
               </a>
             )
           }
         >
           {proven
-            ? `Verified.${signedBy ? ` Signed by ${signedBy === 'customer' ? 'the customer' : 'OctaP'}.` : ''} No one can change it now.`
+            ? signedBy === 'customer'
+              ? t('evidence.transactionProof.verifiedSignedByCustomer')
+              : signedBy
+                ? t('evidence.transactionProof.verifiedSignedByOctap')
+                : t('evidence.transactionProof.verifiedNoOneCanChange')
             : evidence.proves}
           {digest && (
             // For an auditor: the record's own ID on Sui, to look up or quote.
             <span className="mt-2 flex items-center gap-2 text-xs">
-              <span className="opacity-70">Sui transaction</span>
+              <span className="opacity-70">{t('evidence.transactionProof.suiTransaction')}</span>
               <code className="font-mono" title={digest}>
                 {shortId(digest)}
               </code>
-              <CopyButton value={digest} label="Copy" />
-              {network && <span className="opacity-60">on Sui {network}</span>}
+              <CopyButton value={digest} label={t('evidence.transactionProof.copy')} />
+              {network && (
+                <span className="opacity-60">
+                  {t('evidence.transactionProof.onSuiNetwork', {
+                    network: network,
+                  })}
+                </span>
+              )}
             </span>
           )}
         </Step>
 
         <Step
           number={4}
-          title="Who was told"
+          title={t('evidence.transactionProof.whoWasTold')}
           when={startedAt && deliveredAt ? after(startedAt, deliveredAt) : undefined}
           mark={
             view?.webhooks.state === 'failed'
@@ -301,7 +328,11 @@ function Body({
           }
           actions={trace?.deliveries.map((delivery, index) => (
             <Go key={delivery.id} to={webhooksPath(slug, { delivery: delivery.id })}>
-              {trace.deliveries.length > 1 ? `Delivery ${index + 1}` : 'Delivery'}
+              {trace.deliveries.length > 1
+                ? t('evidence.transactionProof.deliveryValue', {
+                    value: index + 1,
+                  })
+                : t('evidence.transactionProof.delivery')}
             </Go>
           ))}
         >
@@ -309,34 +340,50 @@ function Body({
             <ul>
               {trace.deliveries.map((delivery) => (
                 <li key={delivery.id}>
-                  Your server got <code className="font-mono">{delivery.eventType}</code>:{' '}
+                  {t('evidence.transactionProof.yourServerGot')}{' '}
+                  <code className="font-mono">{delivery.eventType}</code>:{' '}
                   {delivery.status === 'DELIVERED'
-                    ? 'delivered'
+                    ? t('evidence.transactionProof.delivered')
                     : delivery.status === 'DEAD_LETTER'
-                      ? 'not delivered'
-                      : 'still trying'}
-                  , {delivery.attemptCount} {delivery.attemptCount === 1 ? 'attempt' : 'attempts'}
+                      ? t('evidence.transactionProof.notDelivered')
+                      : t('evidence.transactionProof.stillTrying')}
+                  ,{' '}
+                  {t('evidence.transactionProof.attemptCount', {
+                    count: delivery.attemptCount,
+                    n: delivery.attemptCount,
+                  })}
                 </li>
               ))}
             </ul>
           ) : (
-            (view?.webhooks.absent ?? 'No webhook was sent for this.')
+            (view?.webhooks.absent ?? t('evidence.transactionProof.noWebhookWasSentForThis'))
           )}
         </Step>
 
         <Step
           number={5}
-          title="Kept for your auditor"
+          title={t('evidence.transactionProof.keptForYourAuditor')}
           when={sealDay && !sealedAlready(sealDay) ? 'tonight' : undefined}
           mark={sealDay && sealedAlready(sealDay) ? 'done' : 'later'}
           last
-          actions={owner && sealDay && <Go to={sealedDayPath(slug, sealDay)}>Sealed records</Go>}
+          actions={
+            owner &&
+            sealDay && (
+              <Go to={sealedDayPath(slug, sealDay)}>
+                {t('evidence.transactionProof.sealedRecords')}
+              </Go>
+            )
+          }
         >
           {sealDay
             ? sealedAlready(sealDay)
-              ? `In the sealed record of ${fmtDate(sealDay)}.`
-              : `Goes into the sealed record of ${fmtDate(sealDay)}.`
-            : 'Goes into a sealed record once it is verified.'}
+              ? t('evidence.transactionProof.inTheSealedRecordOfSealday', {
+                  sealDay: fmtDate(sealDay),
+                })
+              : t('evidence.transactionProof.goesIntoTheSealedRecordOf', {
+                  sealDay: fmtDate(sealDay),
+                })
+            : t('evidence.transactionProof.goesIntoASealedRecordOnce')}
         </Step>
       </ol>
     </div>
@@ -375,15 +422,19 @@ export function TransactionProof({
       title={
         <span className="flex items-center gap-3">
           <Scales size={24} aria-hidden />
-          Proof of points
+          {t('evidence.transactionProof.proofOfPoints')}
         </span>
       }
     >
       {error ? (
         <div role="alert" className="flex flex-col items-start gap-3 py-5 text-sm">
-          <p className="text-error">Couldn&apos;t verify just now. {error.message}</p>
+          <p className="text-error">
+            {t('evidence.transactionProof.couldntVerifyJustNowMessage', {
+              message: error.message,
+            })}
+          </p>
           <Button className="btn-sm" onClick={onRetry}>
-            Try again
+            {t('evidence.transactionProof.tryAgain')}
           </Button>
         </div>
       ) : loading || evidence === undefined || traced.isPending ? (
@@ -392,10 +443,12 @@ export function TransactionProof({
           className="flex min-h-64 flex-col items-center justify-center gap-2 text-sm"
         >
           <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
-          <span className="opacity-70">Verifying…</span>
+          <span className="opacity-70">{t('evidence.transactionProof.verifying')}</span>
         </div>
       ) : evidence === null ? (
-        <p className="py-5 text-sm opacity-70">Nothing to verify for this one.</p>
+        <p className="py-5 text-sm opacity-70">
+          {t('evidence.transactionProof.nothingToVerifyForThisOne')}
+        </p>
       ) : (
         <Body transactionId={transactionId} evidence={evidence} trace={trace} />
       )}

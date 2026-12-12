@@ -33,6 +33,8 @@ import { useUnmatchedCount } from './pages/billing/hooks';
 import { NotificationsPage } from './pages/notifications';
 import { usePlatformNotificationSummary } from './pages/notifications/hooks';
 import { StatusBar } from '@/components/layout/StatusBar';
+import { t } from '@octap/shared/i18n';
+import { LanguageToggle } from '@octap/shared/language';
 
 /** Organizations whose name or slug matches what was typed, for the toolbar's search. */
 function useOrganizationSearch(q: string) {
@@ -47,7 +49,7 @@ function useOrganizationSearch(q: string) {
         id: organization.id,
         title: organization.name,
         subtitle: organization.slug,
-        type: 'org',
+        type: t('dashboard.dashboard.typeOrg'),
         to: `/partners/${organization.id}`,
       }));
     },
@@ -70,19 +72,19 @@ export default function AdminDashboard() {
 
   // Grouped by the job: what waits for a decision, the organizations, money, the platform itself.
   const nav: NavOption[] = [
-    { label: 'Dashboard', path: '/dashboard', icon: Layout, end: true },
+    { label: t('dashboard.dashboard.dashboard'), path: '/dashboard', icon: Layout, end: true },
     {
-      label: 'Requests',
+      label: t('dashboard.dashboard.requests'),
       path: '/requests',
       icon: ListChecks,
-      group: 'Review',
+      group: t('dashboard.dashboard.groupReview'),
       // Applications and change requests waiting for a System Admin, from the notifications poll.
       badge:
         (notifications.data?.openItems.byKind.organizationApplication ?? 0) +
           (notifications.data?.openItems.byKind.changeRequest ?? 0) || undefined,
     },
     {
-      label: 'Notifications',
+      label: t('dashboard.dashboard.notifications'),
       path: '/notifications',
       icon: Bell,
       badge: notifications.data?.openItems.total || undefined,
@@ -90,28 +92,42 @@ export default function AdminDashboard() {
         <span aria-hidden className="size-2 rounded-full bg-primary ring-2 ring-base-100" />
       ),
     },
-    { label: 'Organizations', path: '/partners', icon: Users, group: 'Organizations' },
-    { label: 'Licenses', path: '/billing/licenses', icon: IdentificationCard, group: 'Billing' },
     {
-      label: 'Transfers',
+      label: t('dashboard.dashboard.organizations'),
+      path: '/partners',
+      icon: Users,
+      group: t('dashboard.dashboard.groupOrganizations'),
+    },
+    {
+      label: t('dashboard.dashboard.licenses'),
+      path: '/billing/licenses',
+      icon: IdentificationCard,
+      group: t('dashboard.dashboard.groupBilling'),
+    },
+    {
+      label: t('dashboard.dashboard.transfers'),
       path: '/billing/transfers',
       icon: Bank,
       // Bank transfers no license order matched, waiting for a System Admin.
       badge: unmatched.count || undefined,
     },
-    { label: 'Plans', path: '/billing/plans', icon: Tag },
+    { label: t('dashboard.dashboard.plans'), path: '/billing/plans', icon: Tag },
     {
-      label: 'Analytics',
+      label: t('dashboard.dashboard.analytics'),
       path: scoped('/observability/analytics'),
       icon: ChartLineUp,
-      group: 'Platform',
+      group: t('dashboard.dashboard.groupPlatform'),
     },
     {
-      label: 'Audit log',
+      label: t('dashboard.dashboard.auditLog'),
       path: scoped('/observability/audit-log'),
       icon: ClockCounterClockwise,
     },
-    { label: 'Request log', path: scoped('/observability/requests'), icon: Activity },
+    {
+      label: t('dashboard.dashboard.requestLog'),
+      path: scoped('/observability/requests'),
+      icon: Activity,
+    },
   ];
 
   return (
@@ -125,17 +141,26 @@ export default function AdminDashboard() {
           nav={nav}
           home="/dashboard"
           useResults={useOrganizationSearch}
-          placeholder="Search organizations…"
+          placeholder={t('dashboard.dashboard.searchOrganizations')}
           breadcrumb={
             <>
               <Slash />
-              <span className="px-2 text-sm font-semibold">Back-office</span>
+              <span className="px-2 text-sm font-semibold">
+                {t('dashboard.dashboard.backOffice')}
+              </span>
             </>
           }
           actions={
-            <AccountMenu
-              roles={auth.identity?.user.systemRole === 'SYSTEM_ADMIN' ? ['System Admin'] : []}
-            />
+            <>
+              <LanguageToggle />
+              <AccountMenu
+                roles={
+                  auth.identity?.user.systemRole === 'SYSTEM_ADMIN'
+                    ? [t('dashboard.dashboard.systemAdmin')]
+                    : []
+                }
+              />
+            </>
           }
         />
       }
@@ -147,8 +172,8 @@ export default function AdminDashboard() {
           element={
             <>
               <PageHeading
-                title="Requests"
-                description="Applications and change requests from organizations, waiting for a decision."
+                title={t('dashboard.dashboard.requests')}
+                description={t('dashboard.dashboard.applicationsAndChangeRequestsFromOrganiz')}
               />
               <RequestsPage />
             </>

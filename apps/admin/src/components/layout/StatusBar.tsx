@@ -20,6 +20,7 @@ import type {
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
+import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 type SystemState = 'checking' | 'ok' | 'degraded' | 'down' | 'offline' | 'unknown';
 type Health = UseQueryResult<PlatformHealthReportResponse, Error>;
@@ -29,9 +30,15 @@ type Health = UseQueryResult<PlatformHealthReportResponse, Error>;
  * check to `HealthChecks` without naming it here is a compile error.
  */
 const SERVICE_LABELS: Record<keyof HealthChecks, string> = {
-  database: 'Database',
-  redis: 'Redis',
-  sui: 'Verification',
+  get database() {
+    return t('components.statusBar.database');
+  },
+  get redis() {
+    return t('components.statusBar.redis');
+  },
+  get sui() {
+    return t('components.statusBar.verification');
+  },
 };
 const SERVICES = Object.keys(SERVICE_LABELS) as (keyof HealthChecks)[];
 
@@ -53,21 +60,54 @@ const TONES: Record<SystemState, { icon?: Icon; iconClass: string; bar: string }
 };
 
 const STATES: Record<SystemState, { title: string; detail: string }> = {
-  checking: { title: 'Checking status', detail: 'Asking OctaP how it is doing.' },
-  ok: { title: 'All systems normal', detail: 'Every service OctaP depends on is responding.' },
+  checking: {
+    get title() {
+      return t('components.statusBar.checkingStatus');
+    },
+    get detail() {
+      return t('components.statusBar.askingOctapHowItIsDoing');
+    },
+  },
+  ok: {
+    get title() {
+      return t('components.statusBar.allSystemsNormal');
+    },
+    get detail() {
+      return t('components.statusBar.everyServiceOctapDependsOnIs');
+    },
+  },
   // Core reports degraded for a slow dependency or workers falling behind, not only the chain.
   degraded: {
-    title: 'Some services are slow',
-    detail: 'Everything works, but some actions may take longer than usual.',
+    get title() {
+      return t('components.statusBar.someServicesAreSlow');
+    },
+    get detail() {
+      return t('components.statusBar.everythingWorksButSomeActionsMay');
+    },
   },
   down: {
-    title: 'OctaP is partly unavailable',
-    detail: "Some actions won't work until it's back.",
+    get title() {
+      return t('components.statusBar.octapIsPartlyUnavailable');
+    },
+    get detail() {
+      return t('components.statusBar.someActionsWontWorkUntilIts');
+    },
   },
-  offline: { title: "You're offline", detail: "Changes won't save until you reconnect." },
+  offline: {
+    get title() {
+      return t('components.statusBar.youreOffline');
+    },
+    get detail() {
+      return t('components.statusBar.changesWontSaveUntilYouReconnect');
+    },
+  },
   unknown: {
-    title: 'Status unavailable',
-    detail: "The health check didn't answer. Everything else may still be working.",
+    get title() {
+      return t('components.statusBar.statusUnavailable');
+    },
+    get detail() {
+      return t('components.statusBar.theHealthCheckDidntAnswerEverything');
+    },
   },
 };
 
@@ -90,7 +130,7 @@ function useOnline() {
 
 /** A duration in seconds as a short text, such as "45s", "12m" or "3h". */
 function age(seconds: number | null) {
-  if (seconds == null) return 'None';
+  if (seconds == null) return t('components.statusBar.none');
   if (seconds < 60) return `${Math.round(seconds)}s`;
   if (seconds < 3600) return `${Math.round(seconds / 60)}m`;
   return `${Math.round(seconds / 3600)}h`;
@@ -129,11 +169,13 @@ function ServiceRow({ label, check }: { label: string; check: DependencyCheck })
         <dd className="flex items-center gap-2 font-medium">
           {up && (
             <span className="font-normal tabular-nums opacity-60">
-              {Math.round(check.latencyMs)} ms
+              {t('components.statusBar.latencymsMs', {
+                latencyMs: Math.round(check.latencyMs),
+              })}
             </span>
           )}
           <span className={cn({ 'text-success': up, 'text-error': !up })}>
-            {up ? 'Working' : 'Not responding'}
+            {up ? t('components.statusBar.working') : t('components.statusBar.notResponding')}
           </span>
         </dd>
       </div>
@@ -157,23 +199,31 @@ function WorkerRows({ lag }: { lag: WorkerLag }) {
   return (
     <dl className="mt-3 flex flex-col gap-1.5 border-t border-base-300 pt-3">
       <LagRow
-        label="Oldest pending operation"
+        label={t('components.statusBar.oldestPendingOperation')}
         value={age(lag.operations.oldestWorkerOwedAgeSeconds)}
       />
-      <LagRow label="Webhooks due" value={`${webhooks.due} of ${webhooks.pending} pending`} />
       <LagRow
-        label="Webhooks failed for good"
+        label={t('components.statusBar.webhooksDue')}
+        value={t('components.statusBar.dueOfPending', {
+          due: webhooks.due,
+          pending: webhooks.pending,
+        })}
+      />
+      <LagRow
+        label={t('components.statusBar.webhooksFailedForGood')}
         value={String(webhooks.deadLettered)}
         warn={webhooks.deadLettered > 0}
       />
       {lag.indexer.map((stream) => (
         <LagRow
           key={stream.streamName}
-          label={`Indexer ${stream.streamName}`}
+          label={t('components.statusBar.indexerStreamname', {
+            streamName: stream.streamName,
+          })}
           value={
             stream.checkpointsBehind == null
-              ? `updated ${age(stream.sinceUpdateSeconds)} ago`
-              : `${stream.checkpointsBehind} behind`
+              ? t('components.statusBar.updatedAgo', { age: age(stream.sinceUpdateSeconds) })
+              : t('components.statusBar.checkpointsBehind', { n: stream.checkpointsBehind })
           }
         />
       ))}
@@ -187,7 +237,10 @@ function Details({ state, health }: { state: SystemState; health: Health }) {
   const down = report ? SERVICES.filter((key) => report.checks[key].status === 'down') : [];
   const detail =
     state === 'down' && down.length
-      ? `Not responding: ${down.map((key) => SERVICE_LABELS[key]).join(', ')}. ${STATES.down.detail}`
+      ? t('components.statusBar.notRespondingValueDetail', {
+          value: down.map((key) => SERVICE_LABELS[key]).join(', '),
+          detail: STATES.down.detail,
+        })
       : STATES[state].detail;
 
   return (
@@ -216,8 +269,13 @@ function Details({ state, health }: { state: SystemState; health: Health }) {
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-base-300 pt-3">
         <p className="opacity-55">
           {report
-            ? `Checked ${formatDistanceToNow(report.checkedAt, { addSuffix: true })}`
-            : 'Not checked yet'}
+            ? t('components.statusBar.checkedCheckedat', {
+                checkedAt: formatDistanceToNow(report.checkedAt, {
+                  addSuffix: true,
+                  locale: dateFnsLocale(),
+                }),
+              })
+            : t('components.statusBar.notCheckedYet')}
         </p>
         <Button
           className="btn-ghost btn-xs"
@@ -225,7 +283,7 @@ function Details({ state, health }: { state: SystemState; health: Health }) {
           loading={health.isFetching}
           onClick={() => void health.refetch()}
         >
-          Check again
+          {t('components.statusBar.checkAgain')}
         </Button>
       </div>
     </>
@@ -257,7 +315,7 @@ export function StatusBar({
 
   return (
     <footer
-      aria-label="System status"
+      aria-label={t('components.statusBar.systemStatus')}
       className={cn(
         'sticky bottom-0 z-30 flex h-(--size-status-bar) shrink-0 border-t border-base-300 text-xs font-medium transition-colors',
         TONES[state].bar,

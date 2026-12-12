@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 /**
  * What the dashboards read from the request log and the budget, kept free of imports so
  * `node --test` can check it.
@@ -40,17 +41,17 @@ export const failedCalls = (totals: CallStats | undefined) =>
  */
 export const budgetAction = (topUpHeadroom: number) =>
   topUpHeadroom > 0
-    ? { label: 'Top up budget', reviewed: false }
-    : { label: 'Raise the cap (reviewed by OctaP)', reviewed: true };
+    ? { label: t('dashboard.signals.topUpBudget'), reviewed: false }
+    : { label: t('dashboard.signals.raiseTheCapReviewedByOctap'), reviewed: true };
 
 /** The budget warning's advice, by how urgent it is and whether a top-up still fits. */
 export function budgetAdvice(critical: boolean, topUpHeadroom: number) {
   const state = critical
-    ? 'Some points may soon be refused.'
-    : 'Part of the budget is running low.';
+    ? t('dashboard.signals.somePointsMaySoonBeRefused')
+    : t('dashboard.signals.partOfTheBudgetIsRunning');
   const next =
     topUpHeadroom > 0
-      ? 'An Owner can top it up in Settings, up to the cap.'
-      : 'The cap is reached: an Owner can ask to raise it, and OctaP reviews it.';
+      ? t('dashboard.signals.anOwnerCanTopItUp')
+      : t('dashboard.signals.theCapIsReachedAnOwner');
   return `${state} ${next}`;
 }

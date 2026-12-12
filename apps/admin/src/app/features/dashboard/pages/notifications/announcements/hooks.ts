@@ -2,6 +2,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tansta
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { announcementRequest, type AnnouncementDraft } from '@octap/shared/notifications';
+import { t } from '@octap/shared/i18n';
 
 const PAGE_SIZE = 20;
 
@@ -56,10 +57,12 @@ export function useSendAnnouncement() {
       void cache.invalidateQueries({ queryKey: announcementKeys.sent() });
       notify.success(
         sent.targetCount === 1
-          ? 'Announcement sent to 1 organization'
-          : `Announcement sent to ${sent.targetCount} organizations`,
+          ? t('notifications.hooks.announcementSentTo1Organization')
+          : t('notifications.hooks.announcementSentToTargetcountOrganizatio', {
+              targetCount: sent.targetCount,
+            }),
       );
     },
-    onError: (cause) => notify.error(cause, 'The announcement was not sent'),
+    onError: (cause) => notify.error(cause, t('notifications.hooks.theAnnouncementWasNotSent')),
   });
 }

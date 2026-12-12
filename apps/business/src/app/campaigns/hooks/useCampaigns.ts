@@ -11,6 +11,7 @@ import {
   TRANSITIONS,
   type CampaignTransition,
 } from '../domain/campaigns';
+import { t } from '@octap/shared/i18n';
 
 /** How often a campaign is read again while some of its vouchers publish on-chain. */
 const PUBLISH_POLL_MS = 3000;
@@ -74,7 +75,7 @@ export function useCreateCampaign() {
     meta: { invalidates: [campaignKeys.all(organizationId)] },
     mutationFn: (body: ConsoleCampaignsCreateInput) =>
       unwrap(api.console.createCampaigns({ organizationId, body })),
-    onSuccess: () => notify.success('Campaign created as a draft'),
+    onSuccess: () => notify.success(t('campaigns.useCampaigns.campaignCreatedAsADraft')),
   });
 }
 
@@ -101,7 +102,10 @@ export function useCampaignTransition(campaignId: string) {
     },
     onSuccess: (_campaign, transition) => notify.success(TRANSITIONS[transition].done),
     onError: (error) =>
-      notify.error(new Error(campaignMessage(error)), 'Could not update the campaign'),
+      notify.error(
+        new Error(campaignMessage(error)),
+        t('campaigns.useCampaigns.couldNotUpdateTheCampaign'),
+      ),
   });
 }
 

@@ -17,13 +17,40 @@ import { TableCard, Right } from '@/components/shared/TableCard';
 import { TransferActionDialogs, type TransferAction } from './TransferActions';
 import { useOrganizations } from '../../observability/hooks';
 import { openRow } from '../components/rows';
+import { t as translate } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const FILTERS: Array<{ value: TransferFilter; label: string }> = [
-  { value: 'UNMATCHED', label: 'Unmatched' },
-  { value: 'MATCHED', label: 'Matched' },
-  { value: 'REFUNDED', label: 'Refunded' },
-  { value: 'IGNORED', label: 'Ignored' },
-  { value: 'ALL', label: 'All' },
+  {
+    value: 'UNMATCHED',
+    get label() {
+      return translate('billing.transfersPage.unmatched');
+    },
+  },
+  {
+    value: 'MATCHED',
+    get label() {
+      return translate('billing.transfersPage.matched');
+    },
+  },
+  {
+    value: 'REFUNDED',
+    get label() {
+      return translate('billing.transfersPage.refunded');
+    },
+  },
+  {
+    value: 'IGNORED',
+    get label() {
+      return translate('billing.transfersPage.ignored');
+    },
+  },
+  {
+    value: 'ALL',
+    get label() {
+      return translate('billing.transfersPage.all');
+    },
+  },
 ];
 
 const column = createColumnHelper<PaymentTransferDto>();
@@ -46,6 +73,8 @@ function OrganizationName({ id }: { id: string }) {
  * code, too little, paid late, or not OctaP's at all.
  */
 export function TransfersPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t: translate } = useTranslation();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const status = (FILTERS.find((f) => f.value === params.get('status'))?.value ??
@@ -68,12 +97,12 @@ export function TransfersPage() {
     };
     return [
       column.accessor('transactionAt', {
-        header: 'Received',
+        header: translate('billing.transfersPage.received'),
         size: 120,
         cell: ({ getValue }) => <span className="text-sm">{fmtMoment(getValue())}</span>,
       }),
       column.accessor('amountVnd', {
-        header: () => <Right>Amount</Right>,
+        header: () => <Right>{translate('billing.transfersPage.amount')}</Right>,
         size: 120,
         cell: ({ row, getValue }) => (
           <Right
@@ -85,7 +114,7 @@ export function TransfersPage() {
         ),
       }),
       column.accessor('content', {
-        header: 'Transfer content',
+        header: translate('billing.transfersPage.transferContent'),
         size: 220,
         cell: ({ row, getValue }) => (
           <span className="block min-w-0">
@@ -93,13 +122,17 @@ export function TransfersPage() {
               {getValue()}
             </span>
             {row.original.code && (
-              <span className="mt-0.5 block text-xs opacity-60">Code {row.original.code}</span>
+              <span className="mt-0.5 block text-xs opacity-60">
+                {translate('billing.transfersPage.codeCode', {
+                  code: row.original.code,
+                })}
+              </span>
             )}
           </span>
         ),
       }),
       column.accessor('status', {
-        header: 'Status',
+        header: translate('billing.transfersPage.status'),
         size: 140,
         cell: ({ row, getValue }) => (
           <span className="block">
@@ -121,18 +154,18 @@ export function TransfersPage() {
       }),
       column.accessor((t) => t.organizationId ?? '', {
         id: 'organization',
-        header: 'Organization',
+        header: translate('billing.transfersPage.organization'),
         size: 150,
         cell: ({ getValue }) =>
           getValue() ? (
             <OrganizationName id={getValue()} />
           ) : (
-            <span className="opacity-60">Unknown</span>
+            <span className="opacity-60">{translate('billing.transfersPage.unknown')}</span>
           ),
       }),
       column.display({
         id: 'actions',
-        header: () => <Right>Actions</Right>,
+        header: () => <Right>{translate('billing.transfersPage.actions')}</Right>,
         // Wide enough for Match order, Refund and Ignore side by side.
         size: 290,
         cell: ({ row }) => {
@@ -144,7 +177,7 @@ export function TransfersPage() {
             <span className="flex justify-end gap-1.5">
               {unmatched && (
                 <Button className="btn-primary btn-sm" onClick={act(transfer, 'pay')}>
-                  Match order
+                  {translate('billing.transfersPage.matchOrder')}
                 </Button>
               )}
               {canRefund && (
@@ -152,12 +185,12 @@ export function TransfersPage() {
                   className="btn-sm border-base-300 bg-base-100 shadow-none"
                   onClick={act(transfer, 'refund')}
                 >
-                  Refund
+                  {translate('billing.transfersPage.refund')}
                 </Button>
               )}
               {unmatched && (
                 <Button className="btn-ghost btn-sm" onClick={act(transfer, 'ignore')}>
-                  Ignore
+                  {translate('billing.transfersPage.ignore')}
                 </Button>
               )}
             </span>
@@ -165,12 +198,12 @@ export function TransfersPage() {
         },
       }),
     ];
-  }, []);
+  }, [translate]);
 
   return (
     <BillingLayout
       controls={
-        <ControlGroup label="Status">
+        <ControlGroup label={translate('billing.transfersPage.status')}>
           {FILTERS.map((filter) => {
             const active = status === filter.value;
             return (
@@ -202,20 +235,23 @@ export function TransfersPage() {
       }
     >
       <PageTitle
-        title="Transfers"
-        description="Money SePay saw arrive. Unmatched transfers need you: pay the right order, record a refund, or set them aside."
+        title={translate('billing.transfersPage.transfers')}
+        description={translate('billing.transfersPage.moneySepaySawArriveUnmatchedTransfers')}
       />
 
       {transfers.error ? (
         <div role="alert" className="alert alert-error alert-soft">
-          Couldn't load transfers.
+          {translate('billing.transfersPage.couldntLoadTransfers')}
           <Button className="btn-sm" onClick={() => void transfers.refetch()}>
-            Retry
+            {translate('billing.transfersPage.retry')}
           </Button>
         </div>
       ) : !transfers.data ? (
         <div className="flex min-h-48 items-center justify-center">
-          <span className="loading loading-spinner loading-lg" aria-label="Loading" />
+          <span
+            className="loading loading-spinner loading-lg"
+            aria-label={translate('billing.transfersPage.loading')}
+          />
         </div>
       ) : (
         <TableCard
@@ -223,8 +259,8 @@ export function TransfersPage() {
           columns={columns}
           emptyMessage={
             status === 'UNMATCHED'
-              ? 'Nothing waiting: every transfer was matched or settled.'
-              : 'No transfers here.'
+              ? translate('billing.transfersPage.nothingWaitingEveryTransferWasMatched')
+              : translate('billing.transfersPage.noTransfersHere')
           }
           rowProps={(row) => openRow(() => navigate(row.id))}
           footer={
@@ -235,7 +271,7 @@ export function TransfersPage() {
                   loading={transfers.isFetchingNextPage}
                   onClick={() => void transfers.fetchNextPage()}
                 >
-                  Load more
+                  {translate('billing.transfersPage.loadMore')}
                 </Button>
               </div>
             )

@@ -42,6 +42,8 @@ import { RejectedBanner } from './components/RejectionNotice';
 import { Loader } from '@/components/shared/Loader';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
+import { fmtNumber } from '@/utils/format';
+import { useTranslation } from 'react-i18next';
 
 type View = 'cards' | 'table';
 const viewKey = 'octap.business.rewardsView';
@@ -63,6 +65,8 @@ const column = createColumnHelper<Reward>();
  * shows it in a side panel: editable while it is a draft, read-only once it is published.
  */
 export default function RewardsPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const list = useRewards();
   const permissionsOf = useRewardPermissions();
   const people = usePeople();
@@ -140,7 +144,7 @@ export default function RewardsPage() {
   const columns = useMemo(
     () => [
       column.accessor('title', {
-        header: 'Voucher',
+        header: t('rewards.rewards.voucher'),
         size: 300,
         cell: ({ row }) => {
           const reward = row.original;
@@ -160,12 +164,12 @@ export default function RewardsPage() {
       }),
       column.accessor((reward) => KINDS[fromReward(reward).kind].label, {
         id: 'type',
-        header: 'Type',
+        header: t('rewards.rewards.type'),
         size: 140,
       }),
       column.accessor((reward) => STAGES[stageOf(reward)].label, {
         id: 'stage',
-        header: 'Stage',
+        header: t('rewards.rewards.stage'),
         size: 160,
         cell: ({ row }) => {
           const stage = stageOf(row.original);
@@ -205,7 +209,9 @@ export default function RewardsPage() {
                   className="max-w-full truncate text-xs opacity-60"
                   title={submitter.detail ?? submitter.name}
                 >
-                  by {submitter.name}
+                  {t('rewards.rewards.byName', {
+                    name: submitter.name,
+                  })}
                 </span>
               )}
             </span>
@@ -213,30 +219,34 @@ export default function RewardsPage() {
         },
       }),
       column.accessor('pointsCost', {
-        header: 'Points',
+        header: t('rewards.rewards.points'),
         size: 110,
         cell: ({ getValue }) => <span className="tabular-nums">{describePoints(getValue())}</span>,
       }),
       column.accessor('claimedCount', {
-        header: 'Claimed',
+        header: t('rewards.rewards.claimed'),
         size: 120,
         cell: ({ row }) => (
           <span className="tabular-nums">
             {row.original.claimedCount}
             <span className="opacity-50">
               {row.original.totalSupply == null
-                ? ' of unlimited'
-                : ` of ${row.original.totalSupply}`}
+                ? t('rewards.rewards.ofUnlimited')
+                : t('rewards.rewards.ofTotal', { total: fmtNumber(row.original.totalSupply) })}
             </span>
           </span>
         ),
       }),
       column.accessor((reward) => reward.expiresAt ?? '', {
         id: 'closes',
-        header: 'Claims close',
+        header: t('rewards.rewards.claimsClose'),
         size: 140,
         cell: ({ getValue }) =>
-          getValue() ? fmtDate(getValue()) : <span className="opacity-50">No date</span>,
+          getValue() ? (
+            fmtDate(getValue())
+          ) : (
+            <span className="opacity-50">{t('rewards.rewards.noDate')}</span>
+          ),
       }),
       column.display({
         id: 'actions',
@@ -261,37 +271,38 @@ export default function RewardsPage() {
     ],
     // The handlers read the latest state on every render; the column shape never changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [busyWith, permissionsOf, people, openEvidence],
+    [busyWith, permissionsOf, people, openEvidence, t],
   );
 
   return (
     <>
       <PageHeader
-        title="Vouchers"
-        description="Offers your members get: in exchange for points, as a gift from you, or free while stock lasts. Drafts stay private until they are activated."
+        title={t('rewards.rewards.vouchers')}
+        description={t('rewards.rewards.offersYourMembersGetInExchange')}
         actions={
           <>
             {/* Core lets only the Owner read or change the refund policy. */}
             {owner && (
               <Link to={refundPolicyPath(slug)} className="btn btn-ghost btn-sm">
-                <ArrowUUpLeft size={16} className="mr-1.5" /> Refund policy
+                <ArrowUUpLeft size={16} className="mr-1.5" /> {t('rewards.rewards.refundPolicy')}
               </Link>
             )}
             <Link to="imports" className="btn btn-ghost btn-sm">
-              <ClockCounterClockwise size={16} className="mr-1.5" /> Import history
+              <ClockCounterClockwise size={16} className="mr-1.5" />{' '}
+              {t('rewards.rewards.importHistory')}
             </Link>
-            <ExportButton dataset="vouchers" label="Export claims" />
+            <ExportButton dataset="vouchers" label={t('rewards.rewards.exportClaims')} />
             {batchesIncluded ? (
               <Button className="btn-ghost btn-sm" onClick={() => setImporting(true)}>
-                <FileArrowUp size={16} className="mr-1.5" /> Import CSV
+                <FileArrowUp size={16} className="mr-1.5" /> {t('rewards.rewards.importCsv')}
               </Button>
             ) : (
               <PlanLockedButton feature="voucher.batches" className="btn-ghost btn-sm">
-                Import CSV
+                {t('rewards.rewards.importCsv')}
               </PlanLockedButton>
             )}
             <Button className="btn-primary btn-sm" onClick={() => openPanel({ type: 'create' })}>
-              <Plus size={16} className="mr-1.5" /> New voucher
+              <Plus size={16} className="mr-1.5" /> {t('rewards.rewards.newVoucher')}
             </Button>
           </>
         }
@@ -304,14 +315,20 @@ export default function RewardsPage() {
           <Stack size={18} aria-hidden />
           <span>
             {waitingBatches.length === 1
-              ? `“${batchTitle(waitingBatches[0])}” has ${waitingDrafts} draft${waitingDrafts === 1 ? '' : 's'} waiting to go live.`
-              : `${waitingBatches.length} imports have ${waitingDrafts} drafts waiting to go live.`}
+              ? t('rewards.rewards.batchHasDraftsWaiting', {
+                  value: batchTitle(waitingBatches[0]),
+                  count: waitingDrafts,
+                })
+              : t('rewards.rewards.lengthImportsHaveWaitingdraftsDraftsWait', {
+                  length: waitingBatches.length,
+                  waitingDrafts: waitingDrafts,
+                })}
           </span>
           <Link
             className="btn btn-ghost btn-xs"
             to={waitingBatches.length === 1 ? `imports/${waitingBatches[0].id}` : 'imports'}
           >
-            Open
+            {t('rewards.rewards.open')}
           </Link>
         </div>
       )}
@@ -323,11 +340,11 @@ export default function RewardsPage() {
         onClear={clearFilters}
         campaignName={campaignName}
         end={
-          <div role="radiogroup" aria-label="Display" className="join">
+          <div role="radiogroup" aria-label={t('rewards.rewards.display')} className="join">
             {(
               [
-                ['cards', 'Cards', SquaresFour],
-                ['table', 'Table', Rows],
+                ['cards', t('rewards.rewards.cards'), SquaresFour],
+                ['table', t('rewards.rewards.table'), Rows],
               ] as const
             ).map(([value, label, ViewIcon]) => (
               <button
@@ -350,24 +367,32 @@ export default function RewardsPage() {
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : !rewards ? (
-        <Loader variant="loading2" size="lg" label="Loading vouchers" block className="min-h-64" />
+        <Loader
+          variant="loading2"
+          size="lg"
+          label={t('rewards.rewards.loadingVouchers')}
+          block
+          className="min-h-64"
+        />
       ) : rewards.length === 0 ? (
         filtered ? (
           <EmptyState
             icon={Funnel}
-            title="No vouchers match these filters"
-            description={`None of your ${list.data?.length ?? 0} vouchers match. Change or clear the filters.`}
+            title={t('rewards.rewards.noVouchersMatchTheseFilters')}
+            description={t('rewards.rewards.noneOfYourValueVouchersMatch', {
+              value: list.data?.length ?? 0,
+            })}
             action={
               <Button className="btn-sm" onClick={clearFilters}>
-                Clear filters
+                {t('rewards.rewards.clearFilters')}
               </Button>
             }
           />
         ) : (
           <EmptyState
             icon={Ticket}
-            title="No vouchers yet"
-            description="Create a voucher, or import several from a CSV file, then activate it for members."
+            title={t('rewards.rewards.noVouchersYet')}
+            description={t('rewards.rewards.createAVoucherOrImportSeveral')}
           />
         )
       ) : view === 'cards' ? (

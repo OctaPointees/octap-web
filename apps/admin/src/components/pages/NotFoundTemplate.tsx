@@ -1,6 +1,7 @@
 import { Button } from '@octap/shared/components';
 import { ArrowLeft, WarningOctagon } from 'phosphor-react';
 import { NavLink } from 'react-router';
+import { t } from '@octap/shared/i18n';
 
 export function NotFoundTemplate() {
   return (
@@ -20,8 +21,10 @@ export function NotFoundTemplate() {
           <div className="text-[10rem] font-bold font-mono">[404]</div>
 
           <div className="text-right">
-            <div className="text-2xl text-bold">Sorry, but we couldn't find what you need!</div>
-            <div className="text-lg">Please try again later</div>
+            <div className="text-2xl text-bold">
+              {t('components.notFoundTemplate.sorryButWeCouldntFindWhat')}
+            </div>
+            <div className="text-lg">{t('components.notFoundTemplate.pleaseTryAgainLater')}</div>
           </div>
 
           <div className="h-2"></div>
@@ -29,7 +32,7 @@ export function NotFoundTemplate() {
           <div className="flex gap-2">
             <NavLink to="/">
               <Button icon={ArrowLeft} className="btn-primary">
-                Return to Dashboard
+                {t('components.notFoundTemplate.returnToDashboard')}
               </Button>
             </NavLink>
           </div>

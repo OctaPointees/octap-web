@@ -20,6 +20,7 @@ import {
 } from '../slug';
 import { SlugHintLine } from './SlugHintLine';
 import { Button } from '@octap/shared/components';
+import { t } from '@octap/shared/i18n';
 
 const initialDetails = (fullName: string) => ({
   name: '',
@@ -30,11 +31,12 @@ const initialDetails = (fullName: string) => ({
   nationalId: '',
 });
 
-const STEPS = [
-  'Step 1: Choose the type of organization you want to add',
-  'Step 2: Complete the registration form',
-  'Step 3: Review your information',
-] as const;
+const STEPS = () =>
+  [
+    t('organization.organizationSetup.step1ChooseTheTypeOf'),
+    t('organization.organizationSetup.step2CompleteTheRegistrationForm'),
+    t('organization.organizationSetup.step3ReviewYourInformation'),
+  ] as const;
 type StepIndex = 0 | 1 | 2;
 
 const field = 'flex flex-col gap-1.5 text-sm font-medium';
@@ -101,7 +103,7 @@ export function OrganizationSetup() {
       async (api) => {
         await unwrap(api.console.apply(input));
       },
-      'Organization request submitted for approval',
+      t('organization.organizationSetup.organizationRequestSubmittedForApproval'),
       // run() shows its success toast, which stays up across the redirect.
       () => {
         void queryClient.invalidateQueries({ queryKey: organizationRequestsKey });
@@ -117,9 +119,12 @@ export function OrganizationSetup() {
   };
 
   return (
-    <section aria-label="Create an organization" className="space-y-6">
-      <ol aria-label="Organization setup progress">
-        {STEPS.map((title, index) => {
+    <section
+      aria-label={t('organization.organizationSetup.createAnOrganization')}
+      className="space-y-6"
+    >
+      <ol aria-label={t('organization.organizationSetup.organizationSetupProgress')}>
+        {STEPS().map((title, index) => {
           const i = index as StepIndex;
           return (
             <Step
@@ -128,7 +133,7 @@ export function OrganizationSetup() {
               title={title}
               state={i < step ? 'done' : i === step ? 'current' : 'upcoming'}
               summary={summaries[i]}
-              last={i === STEPS.length - 1}
+              last={i === STEPS().length - 1}
               onReopen={busy ? undefined : () => setStep(i)}
             >
               {i === 0 && (
@@ -137,21 +142,21 @@ export function OrganizationSetup() {
                     <TypeCard
                       selected={type === 'INDIVIDUAL_HOUSEHOLD'}
                       onSelect={() => select('INDIVIDUAL_HOUSEHOLD')}
-                      title="Individual / Household business"
-                      subtitle="CCCD can be added or updated; verification comes later."
+                      title={t('organization.organizationSetup.individualHouseholdBusiness')}
+                      subtitle={t('organization.organizationSetup.cccdCanBeAddedOrUpdated')}
                       audience={[
-                        'Individual business owners',
-                        'Household businesses',
-                        'Startups without a legal entity',
-                        'Students and developers researching OctaP',
+                        t('organization.organizationSetup.audienceIndividualOwners'),
+                        t('organization.organizationSetup.audienceHouseholds'),
+                        t('organization.organizationSetup.audienceStartups'),
+                        t('organization.organizationSetup.audienceStudents'),
                       ]}
                     />
                     <TypeCard
                       selected={type === 'COMPANY'}
                       onSelect={() => select('COMPANY')}
-                      title="Company (registered legal entity)"
-                      subtitle="Business registration / tax number"
-                      audience={['Companies with a business registration certificate']}
+                      title={t('organization.organizationSetup.companyRegisteredLegalEntity')}
+                      subtitle={t('organization.organizationSetup.businessRegistrationTaxNumber')}
+                      audience={[t('organization.organizationSetup.audienceCompanies')]}
                     />
                   </div>
                   <Actions>
@@ -161,7 +166,7 @@ export function OrganizationSetup() {
                       disabled={!type}
                       onClick={() => setStep(1)}
                     >
-                      Continue
+                      {t('organization.organizationSetup.continue')}
                     </button>
                   </Actions>
                 </>
@@ -172,7 +177,7 @@ export function OrganizationSetup() {
                   <fieldset className="grid max-w-2xl gap-4" disabled={busy}>
                     <p className="text-sm opacity-70">{organizationTypeLabel(type)}</p>
                     <label className={field}>
-                      Organization name
+                      {t('organization.organizationSetup.organizationName')}
                       <input
                         className={input}
                         name="name"
@@ -184,7 +189,7 @@ export function OrganizationSetup() {
                       />
                     </label>
                     <label className={field}>
-                      Organization slug
+                      {t('organization.organizationSetup.organizationSlug')}
                       <input
                         className={cn(
                           input,
@@ -206,7 +211,9 @@ export function OrganizationSetup() {
                     </label>
                     {suggestions.length > 0 && (
                       <div className="-mt-2 flex flex-wrap items-center gap-2 text-sm">
-                        <span className="opacity-65">Available:</span>
+                        <span className="opacity-65">
+                          {t('organization.organizationSetup.available')}
+                        </span>
                         {suggestions.map((suggestion) => (
                           <button
                             key={suggestion}
@@ -222,7 +229,7 @@ export function OrganizationSetup() {
                     {type === 'COMPANY' ? (
                       <>
                         <label className={field}>
-                          Company legal name
+                          {t('organization.organizationSetup.companyLegalName')}
                           <input
                             className={input}
                             name="legalName"
@@ -234,7 +241,7 @@ export function OrganizationSetup() {
                           />
                         </label>
                         <label className={field}>
-                          Business registration / tax number
+                          {t('organization.organizationSetup.businessRegistrationTaxNumber')}
                           <input
                             className={input}
                             name="taxId"
@@ -249,7 +256,7 @@ export function OrganizationSetup() {
                     ) : (
                       <>
                         <label className={field}>
-                          Owner / representative full name
+                          {t('organization.organizationSetup.ownerRepresentativeFullName')}
                           <input
                             className={input}
                             name="representativeName"
@@ -261,7 +268,7 @@ export function OrganizationSetup() {
                           />
                         </label>
                         <label className={field}>
-                          CCCD number (optional)
+                          {t('organization.organizationSetup.cccdNumberOptional')}
                           <input
                             className={input}
                             name="nationalId"
@@ -274,8 +281,7 @@ export function OrganizationSetup() {
                           />
                         </label>
                         <p className="text-sm opacity-65">
-                          You can add or update CCCD later in organization settings. Saving it does
-                          not verify your identity.
+                          {t('organization.organizationSetup.youCanAddOrUpdateCccd')}
                         </p>
                       </>
                     )}
@@ -287,10 +293,10 @@ export function OrganizationSetup() {
                       disabled={busy}
                       onClick={() => setStep(0)}
                     >
-                      Back
+                      {t('organization.organizationSetup.back')}
                     </button>
                     <button className="btn btn-primary" disabled={busy || slugBlocksContinue(hint)}>
-                      Continue
+                      {t('organization.organizationSetup.continue')}
                     </button>
                   </Actions>
                 </form>
@@ -299,28 +305,41 @@ export function OrganizationSetup() {
               {i === 2 && (
                 <>
                   <dl className="divide-y divide-base-300 rounded-box border border-base-300 text-sm">
-                    <Row label="Organization type">{organizationTypeLabel(type)}</Row>
-                    <Row label="Organization name">{details.name}</Row>
-                    <Row label="Slug">{details.slug}</Row>
+                    <Row label={t('organization.organizationSetup.organizationType')}>
+                      {organizationTypeLabel(type)}
+                    </Row>
+                    <Row label={t('organization.organizationSetup.organizationName')}>
+                      {details.name}
+                    </Row>
+                    <Row label={t('organization.organizationSetup.slug2')}>{details.slug}</Row>
                     {type === 'COMPANY' ? (
                       <>
-                        <Row label="Legal name">{details.legalName}</Row>
-                        <Row label="Business registration / tax number">{details.taxId}</Row>
+                        <Row label={t('organization.organizationSetup.legalName')}>
+                          {details.legalName}
+                        </Row>
+                        <Row
+                          label={t('organization.organizationSetup.businessRegistrationTaxNumber')}
+                        >
+                          {details.taxId}
+                        </Row>
                       </>
                     ) : (
                       <>
-                        <Row label="Owner / representative">{details.representativeName}</Row>
+                        <Row label={t('organization.organizationSetup.ownerRepresentative')}>
+                          {details.representativeName}
+                        </Row>
                         <Row label="CCCD">
                           {details.nationalId
-                            ? `••••••••${details.nationalId.slice(-4)} (not verified)`
-                            : 'Not provided'}
+                            ? t('organization.organizationSetup.valueNotVerified', {
+                                value: details.nationalId.slice(-4),
+                              })
+                            : t('organization.organizationSetup.notProvided')}
                         </Row>
                       </>
                     )}
                   </dl>
                   <p className="mt-4 text-sm opacity-80">
-                    OctaP must approve this request before you become its Owner. Google login
-                    verifies your account email; it does not verify CCCD or company registration.
+                    {t('organization.organizationSetup.octapMustApproveThisRequestBefore')}
                   </p>
                   <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
                     <input
@@ -331,9 +350,9 @@ export function OrganizationSetup() {
                       onChange={(event) => setAgreed(event.target.checked)}
                     />
                     <span>
-                      I agree to the{' '}
+                      {t('organization.organizationSetup.iAgreeToThe')}{' '}
                       <Link to="/terms" target="_blank" className="link">
-                        OctaP Terms
+                        {t('organization.organizationSetup.octapTerms')}
                       </Link>
                     </span>
                   </label>
@@ -344,7 +363,7 @@ export function OrganizationSetup() {
                       disabled={busy}
                       onClick={() => setStep(1)}
                     >
-                      Back
+                      {t('organization.organizationSetup.back')}
                     </button>
                     <Button
                       className="btn-primary"
@@ -352,7 +371,7 @@ export function OrganizationSetup() {
                       disabled={!agreed}
                       onClick={submit}
                     >
-                      Submit
+                      {t('organization.organizationSetup.submit')}
                     </Button>
                   </Actions>
                 </>
@@ -436,7 +455,7 @@ function Step({
             >
               {heading}
               <span className="mt-1 block text-xs font-medium text-primary group-hover:underline">
-                Edit
+                {t('organization.organizationSetup.edit')}
               </span>
             </button>
           ) : (
@@ -497,7 +516,7 @@ function TypeCard({
         </span>
       )}
       <div className="flex-1 p-4 text-sm">
-        <span className="block opacity-70">For:</span>
+        <span className="block opacity-70">{t('organization.organizationSetup.for')}</span>
         <ul className="mt-2 list-disc space-y-1.5 pl-5">
           {audience.map((item) => (
             <li key={item}>{item}</li>

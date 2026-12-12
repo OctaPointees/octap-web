@@ -20,6 +20,7 @@ import { WorkspaceStatusBar } from './WorkspaceStatusBar';
 import { useSearchWithTrace } from '@/app/trace/hooks/useSearchWithTrace';
 import { EvidenceHost } from '@/app/evidence/EvidenceHost';
 import { TraceHost } from '@/app/trace/TraceHost';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The shell around an organization's pages. The sidebar is one menu for every role, in fixed groups
@@ -58,7 +59,7 @@ export default function WorkspaceLayout() {
         useSearch={useSearchWithTrace}
         useAsk={useAskAssistant}
         glow={glow}
-        searchPlaceholder="Search pages and members, or trace a key…"
+        searchPlaceholder={t('workspace.workspace.searchPagesAndMembersOrTrace')}
         immersive={!!chat}
         crumb={chat && <ChatCrumb chatId={chat.params.chatId ?? null} />}
         statusBar={<WorkspaceStatusBar />}

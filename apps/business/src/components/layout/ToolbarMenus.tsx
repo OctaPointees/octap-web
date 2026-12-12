@@ -20,6 +20,7 @@ import {
   separator,
 } from '@octap/shared/frame';
 import type { NavOption } from '@octap/shared/frame';
+import { t } from '@octap/shared/i18n';
 
 const tag =
   'badge badge-outline badge-xs shrink-0 border-base-300 font-semibold uppercase tracking-wider text-base-content/60';
@@ -30,8 +31,14 @@ export function AccountMenu() {
   const organization = useCurrentOrganization();
   const navigate = useNavigate();
   const roles = [
-    organization ? (organization.owner ? 'Owner' : 'Developer') : null,
-    auth.identity?.user.systemRole === 'SYSTEM_ADMIN' ? 'System Admin' : null,
+    organization
+      ? organization.owner
+        ? t('components.toolbarMenus.owner')
+        : t('components.toolbarMenus.developer')
+      : null,
+    auth.identity?.user.systemRole === 'SYSTEM_ADMIN'
+      ? t('components.toolbarMenus.systemAdmin')
+      : null,
   ].filter((role): role is string => !!role);
   return (
     <SharedAccountMenu roles={roles}>
@@ -40,7 +47,7 @@ export function AccountMenu() {
           className={item}
           onClick={() => navigate(organizationPath(organization.slug, 'mcp-apps'))}
         >
-          <PlugsConnected size={16} /> Connected MCP apps
+          <PlugsConnected size={16} /> {t('components.toolbarMenus.connectedMcpApps')}
         </Menu.Item>
       )}
     </SharedAccountMenu>
@@ -53,7 +60,11 @@ export function OrganizationMenu({ label }: { label: string }) {
   const organization = useCurrentOrganization();
   const navigate = useNavigate();
   const name = organization?.membership.name ?? label;
-  const role = organization ? (organization.owner ? 'Owner' : 'Developer') : null;
+  const role = organization
+    ? organization.owner
+      ? t('components.toolbarMenus.owner')
+      : t('components.toolbarMenus.developer')
+    : null;
   const content = (
     <>
       <Buildings size={16} className="shrink-0 opacity-70" />
@@ -66,7 +77,12 @@ export function OrganizationMenu({ label }: { label: string }) {
 
   return (
     <Menu.Root>
-      <Menu.Trigger className={segment} aria-label={`Switch organization (current: ${name})`}>
+      <Menu.Trigger
+        className={segment}
+        aria-label={t('components.toolbarMenus.switchOrganizationCurrentName', {
+          name: name,
+        })}
+      >
         {content}
         <CaretDown size={14} className="shrink-0 opacity-50" />
       </Menu.Trigger>
@@ -75,7 +91,9 @@ export function OrganizationMenu({ label }: { label: string }) {
           <Menu.Popup className={popup}>
             {identity.organizations.length > 0 && (
               <>
-                <div className="px-3 pt-1 pb-1 text-xs font-medium opacity-60">Organizations</div>
+                <div className="px-3 pt-1 pb-1 text-xs font-medium opacity-60">
+                  {t('components.toolbarMenus.organizations')}
+                </div>
                 {identity.organizations.map((org) => {
                   const current = org.organizationId === organization?.organizationId;
                   return (
@@ -87,7 +105,9 @@ export function OrganizationMenu({ label }: { label: string }) {
                       <Check size={16} className={cn(!current && 'invisible')} />
                       <span className="min-w-0 flex-1 truncate">{org.name}</span>
                       <span className={tag}>
-                        {org.persona === 'BUSINESS_OWNER' ? 'Owner' : 'Developer'}
+                        {org.persona === 'BUSINESS_OWNER'
+                          ? t('components.toolbarMenus.owner')
+                          : t('components.toolbarMenus.developer')}
                       </span>
                     </Menu.Item>
                   );
@@ -96,10 +116,10 @@ export function OrganizationMenu({ label }: { label: string }) {
               </>
             )}
             <Menu.Item className={item} onClick={() => navigate('/organizations')}>
-              <ListBullets size={16} /> All organizations
+              <ListBullets size={16} /> {t('components.toolbarMenus.allOrganizations')}
             </Menu.Item>
             <Menu.Item className={item} onClick={() => navigate('/onboarding')}>
-              <PlusCircle size={16} /> Organization onboarding
+              <PlusCircle size={16} /> {t('components.toolbarMenus.organizationOnboarding')}
             </Menu.Item>
           </Menu.Popup>
         </Menu.Positioner>
@@ -132,7 +152,12 @@ export function PageMenu({ pages }: { pages: NavOption[] }) {
 
   return (
     <Menu.Root>
-      <Menu.Trigger className={segment} aria-label={`Switch page (current: ${current.label})`}>
+      <Menu.Trigger
+        className={segment}
+        aria-label={t('components.toolbarMenus.switchPageCurrentLabel', {
+          label: current.label,
+        })}
+      >
         <current.icon size={16} className="shrink-0 opacity-70" />
         <span className="truncate">{current.label}</span>
         <CaretDown size={14} className="shrink-0 opacity-50" />
@@ -140,7 +165,9 @@ export function PageMenu({ pages }: { pages: NavOption[] }) {
       <Menu.Portal>
         <Menu.Positioner sideOffset={6} align="start" className="z-50">
           <Menu.Popup className={cn(popup, 'max-h-[70dvh] overflow-y-auto')}>
-            <div className="px-3 pt-1 pb-1 text-xs font-medium opacity-60">Pages</div>
+            <div className="px-3 pt-1 pb-1 text-xs font-medium opacity-60">
+              {t('components.toolbarMenus.pages')}
+            </div>
             {local.map((page) => (
               <Menu.Item
                 key={page.path}

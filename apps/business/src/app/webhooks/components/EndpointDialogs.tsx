@@ -25,6 +25,7 @@ import {
   type WebhookEndpoint,
 } from '../hooks/useWebhooks';
 import { EventTypePicker } from './EventTypePicker';
+import { t } from '@octap/shared/i18n';
 
 /** Checks the signature with the Node SDK; the body must be the raw bytes, not re-serialized JSON. */
 const VERIFY_SNIPPET = `import { constructWebhookEvent } from '@octap/sdk';
@@ -53,17 +54,20 @@ function SecretReveal({
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3 rounded-field border border-primary/30 bg-primary/5 p-4">
         <code className="min-w-0 flex-1 font-mono text-sm break-all select-all">{secret}</code>
-        <CopySecret value={secret} noun="secret" />
+        <CopySecret value={secret} noun={t('webhooks.endpointDialogs.secretNoun')} />
       </div>
       <p className="flex items-start gap-2 text-sm opacity-75">
         <Warning size={16} className="mt-0.5 shrink-0" aria-hidden />
-        Your server uses it to check that each event really comes from OctaP. Keep it there, never
-        in a browser or app.
+        {t('webhooks.endpointDialogs.yourServerUsesItToCheck')}
       </p>
       <div className="flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-medium">Check each event on your server</p>
-          <DocsLink href={DOCS.verifyWebhooks}>Verify webhooks</DocsLink>
+          <p className="text-sm font-medium">
+            {t('webhooks.endpointDialogs.checkEachEventOnYourServer')}
+          </p>
+          <DocsLink href={DOCS.verifyWebhooks}>
+            {t('webhooks.endpointDialogs.verifyWebhooks')}
+          </DocsLink>
         </div>
         <CodeBlock language="ts" code={VERIFY_SNIPPET} />
       </div>
@@ -74,11 +78,11 @@ function SecretReveal({
           checked={stored}
           onChange={(event) => onStoredChange(event.target.checked)}
         />
-        I've stored this secret somewhere safe
+        {t('webhooks.endpointDialogs.iveStoredThisSecretSomewhereSafe')}
       </label>
       {warned && !stored && (
         <p role="alert" className="text-sm text-error">
-          Store the secret before closing. It can't be shown again.
+          {t('webhooks.endpointDialogs.storeTheSecretBeforeClosingIt')}
         </p>
       )}
     </div>
@@ -133,21 +137,25 @@ export function AddEndpointDialog({
         setWarned(false);
         register.reset();
       }}
-      title={added ? 'Copy your signing secret' : 'Add endpoint'}
+      title={
+        added
+          ? t('webhooks.endpointDialogs.copyYourSigningSecret')
+          : t('webhooks.endpointDialogs.addEndpoint')
+      }
       description={
         added
-          ? 'The endpoint is on. This is the only time its secret is shown.'
-          : 'OctaP sends events to this URL as signed POST requests.'
+          ? t('webhooks.endpointDialogs.theEndpointIsOnThisIs')
+          : t('webhooks.endpointDialogs.octapSendsEventsToThisUrl')
       }
       footer={
         added ? (
           <Button className="btn-primary" disabled={!stored} onClick={finish}>
-            Done
+            {t('webhooks.endpointDialogs.done')}
           </Button>
         ) : (
           <>
             <Button className="btn-ghost" disabled={register.isPending} onClick={onClose}>
-              Cancel
+              {t('webhooks.endpointDialogs.cancel')}
             </Button>
             <Button
               type="submit"
@@ -155,7 +163,7 @@ export function AddEndpointDialog({
               className="btn-primary"
               loading={register.isPending}
             >
-              Add endpoint
+              {t('webhooks.endpointDialogs.addEndpoint')}
             </Button>
           </>
         )
@@ -185,7 +193,7 @@ export function AddEndpointDialog({
           }}
         >
           <FormField
-            label="Endpoint URL"
+            label={t('webhooks.endpointDialogs.endpointUrl')}
             hint={check.warning}
             error={touched ? check.error : undefined}
           >
@@ -199,11 +207,14 @@ export function AddEndpointDialog({
               autoFocus
             />
           </FormField>
-          <FormField label="Description" hint="Optional. What this endpoint is for.">
+          <FormField
+            label={t('webhooks.endpointDialogs.description')}
+            hint={t('webhooks.endpointDialogs.optionalWhatThisEndpointIsFor')}
+          >
             <TextInput
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="e.g. Production order service"
+              placeholder={t('webhooks.endpointDialogs.eGProductionOrderService')}
               maxLength={200}
             />
           </FormField>
@@ -239,9 +250,11 @@ export function RotateSecretDialog({
       <ConfirmDialog
         open={!!endpoint}
         onOpenChange={(open) => !open && !rotate.isPending && onClose()}
-        title="Create a new signing secret?"
-        description={`Events are signed with the new secret from now on. For ${WEBHOOK_SECRET_GRACE_HOURS} hours each one is also signed with the current secret, so update your server within that time.`}
-        confirmLabel="Create new secret"
+        title={t('webhooks.endpointDialogs.createANewSigningSecret')}
+        description={t('webhooks.endpointDialogs.eventsAreSignedWithTheNew', {
+          WEBHOOK_SECRET_GRACE_HOURS: WEBHOOK_SECRET_GRACE_HOURS,
+        })}
+        confirmLabel={t('webhooks.endpointDialogs.createNewSecret')}
         tone="warning"
         loading={rotate.isPending}
         onConfirm={() => endpoint && rotate.mutate(endpoint.id)}
@@ -263,15 +276,17 @@ export function RotateSecretDialog({
         setWarned(false);
         rotate.reset();
       }}
-      title="Copy your new signing secret"
+      title={t('webhooks.endpointDialogs.copyYourNewSigningSecret')}
       description={
         rotated.previousSecretExpiresAt
-          ? `This is the only time it is shown. The old secret also signs events until ${fmtDateTime(rotated.previousSecretExpiresAt)}.`
-          : 'This is the only time it is shown.'
+          ? t('webhooks.endpointDialogs.thisIsTheOnlyTimeIt2', {
+              previousSecretExpiresAt: fmtDateTime(rotated.previousSecretExpiresAt),
+            })
+          : t('webhooks.endpointDialogs.thisIsTheOnlyTimeIt')
       }
       footer={
         <Button className="btn-primary" disabled={!stored} onClick={onClose}>
-          Done
+          {t('webhooks.endpointDialogs.done')}
         </Button>
       }
     >
@@ -285,7 +300,7 @@ export function RotateSecretDialog({
   );
 }
 
-const DEFAULT_TEST_MESSAGE = 'Test event from the OctaP console.';
+const DEFAULT_TEST_MESSAGE = () => t('webhooks.endpointDialogs.testEventFromTheOctapConsole');
 
 /**
  * Sends a test event with a message the receiver gets in the event's data. Stays open on failure
@@ -300,21 +315,21 @@ export function SendTestDialog({
 }) {
   const send = useSendTestEvent();
   const formId = useId();
-  const [message, setMessage] = useState(DEFAULT_TEST_MESSAGE);
+  const [message, setMessage] = useState(DEFAULT_TEST_MESSAGE());
   const trimmed = message.trim();
 
   return (
     <Modal
       open={!!endpoint}
       onOpenChange={(next) => !next && !send.isPending && onClose()}
-      onExited={() => setMessage(DEFAULT_TEST_MESSAGE)}
-      title="Send a test event"
-      description="OctaP signs it like a real event and tries it once. Nothing happens in your organization."
+      onExited={() => setMessage(DEFAULT_TEST_MESSAGE())}
+      title={t('webhooks.endpointDialogs.sendATestEvent')}
+      description={t('webhooks.endpointDialogs.octapSignsItLikeAReal')}
       size="sm"
       footer={
         <>
           <Button className="btn-ghost" disabled={send.isPending} onClick={onClose}>
-            Cancel
+            {t('webhooks.endpointDialogs.cancel')}
           </Button>
           <Button
             type="submit"
@@ -323,7 +338,7 @@ export function SendTestDialog({
             disabled={!trimmed}
             loading={send.isPending}
           >
-            Send test
+            {t('webhooks.endpointDialogs.sendTest')}
           </Button>
         </>
       }
@@ -339,7 +354,7 @@ export function SendTestDialog({
       >
         {endpoint && <code className="font-mono text-sm break-all opacity-70">{endpoint.url}</code>}
         <label className="flex flex-col gap-1 text-sm">
-          Message
+          {t('webhooks.endpointDialogs.message')}
           <textarea
             className="textarea w-full"
             rows={3}
@@ -390,15 +405,15 @@ export function EditEndpointDialog({
         setLoadedFor(null);
         update.reset();
       }}
-      title="Edit endpoint"
-      description="Which events OctaP sends to this URL, and what it is for."
+      title={t('webhooks.endpointDialogs.editEndpoint')}
+      description={t('webhooks.endpointDialogs.whichEventsOctapSendsToThis')}
       footer={
         <>
           <Button className="btn-ghost" disabled={update.isPending} onClick={onClose}>
-            Cancel
+            {t('webhooks.endpointDialogs.cancel')}
           </Button>
           <Button type="submit" form={formId} className="btn-primary" loading={update.isPending}>
-            Save
+            {t('webhooks.endpointDialogs.save')}
           </Button>
         </>
       }
@@ -422,11 +437,14 @@ export function EditEndpointDialog({
         }}
       >
         {endpoint && <code className="font-mono text-sm break-all opacity-70">{endpoint.url}</code>}
-        <FormField label="Description" hint="Optional. What this endpoint is for.">
+        <FormField
+          label={t('webhooks.endpointDialogs.description')}
+          hint={t('webhooks.endpointDialogs.optionalWhatThisEndpointIsFor')}
+        >
           <TextInput
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="e.g. Production order service"
+            placeholder={t('webhooks.endpointDialogs.eGProductionOrderService')}
             maxLength={200}
           />
         </FormField>
@@ -489,18 +507,18 @@ export function ReplayFailedDialog({
         setLoadedAt(null);
         replay.reset();
       }}
-      title="Send failed deliveries again"
-      description="Every delivery to this endpoint that failed after all its tries, since the time below, is queued again with the same event ID."
+      title={t('webhooks.endpointDialogs.sendFailedDeliveriesAgain')}
+      description={t('webhooks.endpointDialogs.everyDeliveryToThisEndpointThat')}
       size="sm"
       footer={
         result && !result.more ? (
           <Button className="btn-primary" onClick={onClose}>
-            Done
+            {t('webhooks.endpointDialogs.done')}
           </Button>
         ) : (
           <>
             <Button className="btn-ghost" disabled={replay.isPending} onClick={onClose}>
-              {result ? 'Close' : 'Cancel'}
+              {result ? t('webhooks.endpointDialogs.close') : t('webhooks.endpointDialogs.cancel')}
             </Button>
             <Button
               type="submit"
@@ -509,7 +527,9 @@ export function ReplayFailedDialog({
               disabled={invalid}
               loading={replay.isPending}
             >
-              {result?.more ? 'Send the rest' : 'Send again'}
+              {result?.more
+                ? t('webhooks.endpointDialogs.sendTheRest')
+                : t('webhooks.endpointDialogs.sendAgain')}
             </Button>
           </>
         )
@@ -526,8 +546,8 @@ export function ReplayFailedDialog({
       >
         {endpoint && <code className="font-mono text-sm break-all opacity-70">{endpoint.url}</code>}
         <FormField
-          label="Failed since"
-          error={since && invalid ? 'Choose a time in the past.' : undefined}
+          label={t('webhooks.endpointDialogs.failedSince')}
+          error={since && invalid ? t('webhooks.endpointDialogs.chooseATimeInThePast') : undefined}
         >
           <input
             type="datetime-local"
@@ -541,10 +561,16 @@ export function ReplayFailedDialog({
         {result && (
           <p role="status" className="text-sm">
             {result.replayed === 0
-              ? 'No failed deliveries since then.'
-              : `${fmtNumber(result.replayed)} ${result.replayed === 1 ? 'delivery' : 'deliveries'} queued again.`}
+              ? t('webhooks.endpointDialogs.noFailedDeliveriesSinceThen')
+              : t('webhooks.endpointDialogs.queuedAgain', {
+                  count: result.replayed,
+                  n: fmtNumber(result.replayed),
+                })}
+            {result.more && ' '}
             {result.more &&
-              ` More are left: OctaP queues up to ${fmtNumber(WEBHOOK_BULK_REPLAY_LIMIT)} at a time.`}
+              t('webhooks.endpointDialogs.moreAreLeft', {
+                limit: fmtNumber(WEBHOOK_BULK_REPLAY_LIMIT),
+              })}
           </p>
         )}
       </form>

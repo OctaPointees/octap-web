@@ -21,19 +21,32 @@ import { fmtNumber, fmtPeriod, share, type Period } from '../../observability/do
 import { useOrganizationSummary } from '../../observability/hooks';
 import { OverviewCard, OverviewFigure } from './OverviewCard';
 import { PartnerProgramPanel } from './PartnerProgramPanel';
+import { t } from '@octap/shared/i18n';
 
 type Organization = PlatformOrganizationsDetailResponse;
 
 const GAUGE_LABELS: Record<LimitKey, string> = {
-  transactionsMonthly: 'Transactions',
-  members: 'Members',
-  apiKeys: 'API keys',
-  teamMembers: 'Team seats',
+  get transactionsMonthly() {
+    return t('partners.partnerOverview.transactions');
+  },
+  get members() {
+    return t('partners.partnerOverview.members');
+  },
+  get apiKeys() {
+    return t('partners.partnerOverview.apiKeys');
+  },
+  get teamMembers() {
+    return t('partners.partnerOverview.teamSeats');
+  },
 };
 
 const TYPE_LABELS: Record<string, string> = {
-  COMPANY: 'Company',
-  INDIVIDUAL_HOUSEHOLD: 'Individual household',
+  get COMPANY() {
+    return t('partners.partnerOverview.company');
+  },
+  get INDIVIDUAL_HOUSEHOLD() {
+    return t('partners.partnerOverview.individualHousehold');
+  },
 };
 
 /** The partner at a glance: its program and budget, license, legal identity and last month. */
@@ -57,12 +70,20 @@ function LicenseCard({ organizationId }: { organizationId: string }) {
 
   return (
     <OverviewCard
-      title={current ? `${current.planName} license` : 'License'}
+      title={
+        current
+          ? t('partners.partnerOverview.planLicense', { plan: current.planName })
+          : t('partners.partnerOverview.license')
+      }
       badges={current && <LicenseStateBadge state={current.state} />}
       subtitle={
         current
-          ? `${SOURCE_LABELS[current.source]} · ends ${fmtDay(current.endsAt)} (${fmtNumber(current.daysLeft)} days left)`
-          : license.data && 'No license: the organization is never limited until it has one.'
+          ? t('partners.partnerOverview.valueEndsEndsatDaysleftDaysLeft', {
+              value: SOURCE_LABELS[current.source],
+              endsAt: fmtDay(current.endsAt),
+              daysLeft: fmtNumber(current.daysLeft),
+            })
+          : license.data && t('partners.partnerOverview.noLicenseTheOrganizationIsNever')
       }
       aside={
         <span className="flex gap-1">
@@ -70,25 +91,30 @@ function LicenseCard({ organizationId }: { organizationId: string }) {
             className="btn btn-ghost btn-sm"
             to={`/billing/licenses/${encodeURIComponent(organizationId)}`}
           >
-            Open in Billing
+            {t('partners.partnerOverview.openInBilling')}
           </Link>
           <Button className="btn-ghost btn-sm" onClick={() => setShowHistory(true)}>
             <ClockCounterClockwise size={16} aria-hidden className="mr-1" />
-            History
-            <span className="badge badge-ghost badge-xs ml-1">Logged</span>
+            {t('partners.partnerOverview.history')}
+            <span className="badge badge-ghost badge-xs ml-1">
+              {t('partners.partnerOverview.logged')}
+            </span>
           </Button>
         </span>
       }
     >
       {license.error ? (
         <div role="alert" className="alert alert-error alert-soft text-sm">
-          Couldn&apos;t load the license.
+          {t('partners.partnerOverview.couldntLoadTheLicense')}
           <Button className="btn-sm" onClick={() => void license.refetch()}>
-            Retry
+            {t('partners.partnerOverview.retry')}
           </Button>
         </div>
       ) : !license.data ? (
-        <span className="loading loading-spinner mx-auto my-6" aria-label="Loading" />
+        <span
+          className="loading loading-spinner mx-auto my-6"
+          aria-label={t('partners.partnerOverview.loading')}
+        />
       ) : (
         current && (
           <>
@@ -106,7 +132,10 @@ function LicenseCard({ organizationId }: { organizationId: string }) {
                 );
               })}
             </div>
-            <ul className="flex flex-wrap gap-1.5" aria-label="Entitlements">
+            <ul
+              className="flex flex-wrap gap-1.5"
+              aria-label={t('partners.partnerOverview.entitlements')}
+            >
               {FEATURES.map((feature) => (
                 <li
                   key={feature}
@@ -128,11 +157,11 @@ function LicenseCard({ organizationId }: { organizationId: string }) {
         onOpenChange={setShowHistory}
         size="lg"
         className="xl:w-2xl xl:max-w-2xl"
-        title="License history"
-        description="Every license, with each license month. Opening it is recorded in the organization's audit log."
+        title={t('partners.partnerOverview.licenseHistory')}
+        description={t('partners.partnerOverview.everyLicenseWithEachLicenseMonth')}
         footer={
           <Button className="btn-ghost" onClick={() => setShowHistory(false)}>
-            Close
+            {t('partners.partnerOverview.close')}
           </Button>
         }
       >
@@ -161,7 +190,7 @@ function IdentityRow({
           'text-base-content/50': !value,
         })}
       >
-        {value || 'Not provided'}
+        {value || t('partners.partnerOverview.notProvided')}
       </dd>
     </div>
   );
@@ -170,12 +199,21 @@ function IdentityRow({
 function IdentityCard({ org }: { org: Organization }) {
   const type = org.organizationType;
   return (
-    <OverviewCard title="Legal identity" subtitle="As verified when the organization was approved.">
+    <OverviewCard
+      title={t('partners.partnerOverview.legalIdentity')}
+      subtitle={t('partners.partnerOverview.asVerifiedWhenTheOrganizationWas')}
+    >
       <dl className="flex flex-col divide-y divide-base-300">
-        <IdentityRow label="Entity type" value={type && (TYPE_LABELS[type] ?? type)} />
-        <IdentityRow label="Legal name" value={org.legalName} />
-        <IdentityRow label="Tax ID" value={org.taxId} mono />
-        <IdentityRow label="Representative" value={org.representativeName} />
+        <IdentityRow
+          label={t('partners.partnerOverview.entityType')}
+          value={type && (TYPE_LABELS[type] ?? type)}
+        />
+        <IdentityRow label={t('partners.partnerOverview.legalName')} value={org.legalName} />
+        <IdentityRow label={t('partners.partnerOverview.taxId')} value={org.taxId} mono />
+        <IdentityRow
+          label={t('partners.partnerOverview.representative')}
+          value={org.representativeName}
+        />
       </dl>
     </OverviewCard>
   );
@@ -189,39 +227,50 @@ function ActivityCard({ organizationId, period }: { organizationId: string; peri
 
   return (
     <OverviewCard
-      title="30-day activity"
+      title={t('partners.partnerOverview.s30DayActivity')}
       aside={<span className="text-sm text-base-content/60">{fmtPeriod(period)}</span>}
     >
       {summary.error ? (
         <div role="alert" className="alert alert-error alert-soft text-sm">
-          Couldn&apos;t load the activity.
+          {t('partners.partnerOverview.couldntLoadTheActivity')}
           <Button className="btn-sm" onClick={() => void summary.refetch()}>
-            Retry
+            {t('partners.partnerOverview.retry')}
           </Button>
         </div>
       ) : !data ? (
-        <span className="loading loading-spinner mx-auto my-6" aria-label="Loading" />
+        <span
+          className="loading loading-spinner mx-auto my-6"
+          aria-label={t('partners.partnerOverview.loading')}
+        />
       ) : (
         <dl className="grid grid-cols-2 gap-x-6 gap-y-5">
-          <OverviewFigure label="Points earned" value={fmtNumber(data.circulation.earned)} />
           <OverviewFigure
-            label="Points redeemed"
+            label={t('partners.partnerOverview.pointsEarned')}
+            value={fmtNumber(data.circulation.earned)}
+          />
+          <OverviewFigure
+            label={t('partners.partnerOverview.pointsRedeemed')}
             value={fmtNumber(data.circulation.redeemed)}
             note={
               <span className={cn(data.circulation.net > 0 && 'text-success')}>
-                Net {sign(data.circulation.net)}
+                {t('partners.partnerOverview.netNet', {
+                  net: sign(data.circulation.net),
+                })}
               </span>
             }
           />
           <OverviewFigure
-            label="Active members"
+            label={t('partners.partnerOverview.activeMembers')}
             value={fmtNumber(data.engagement.activeMembers)}
-            note={`of ${fmtNumber(data.engagement.enrolledMembers)} enrolled${activeShare === null || activeShare === undefined ? '' : ` (${activeShare}%)`}`}
+            note={t('partners.partnerOverview.ofEnrolled', {
+              n: fmtNumber(data.engagement.enrolledMembers),
+              share: activeShare === null || activeShare === undefined ? '' : ` (${activeShare}%)`,
+            })}
           />
           <OverviewFigure
-            label="Vouchers claimed"
+            label={t('partners.partnerOverview.vouchersClaimed')}
             value={fmtNumber(data.vouchers.claimed)}
-            note={`${fmtNumber(data.vouchers.redeemed)} redeemed`}
+            note={t('partners.partnerOverview.nRedeemed', { n: fmtNumber(data.vouchers.redeemed) })}
           />
         </dl>
       )}

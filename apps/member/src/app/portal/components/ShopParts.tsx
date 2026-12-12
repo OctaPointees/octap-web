@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowSquareOut, ShieldCheck } from 'phosphor-react';
 import type { MemberPortalShop } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
+import { t } from '@octap/shared/i18n';
 
 /** The shop's logo, or the first letter of its name when it has none or it fails to load. */
 export function ShopLogo({
@@ -41,7 +42,7 @@ export function VerifiedBusiness({ shop }: { shop: MemberPortalShop }) {
   return (
     <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
       <ShieldCheck size={14} weight="fill" aria-hidden />
-      Verified business
+      {t('portal.shopParts.verifiedBusiness')}
     </span>
   );
 }
@@ -55,7 +56,9 @@ export function GoToShop({ shop, className }: { shop: MemberPortalShop; classNam
   if (!shop.websiteUrl)
     return (
       <p className={cn('text-sm text-base-content/70', className)}>
-        Use your points at {shop.name}.
+        {t('portal.shopParts.useYourPointsAtName', {
+          name: shop.name,
+        })}
       </p>
     );
   return (
@@ -65,7 +68,9 @@ export function GoToShop({ shop, className }: { shop: MemberPortalShop; classNam
       rel="noopener noreferrer"
       className={cn('btn btn-primary min-h-11 w-full', className)}
     >
-      Go to {shop.name}&apos;s website
+      {t('portal.shopParts.goToNameSWebsite', {
+        name: shop.name,
+      })}
       <ArrowSquareOut size={16} aria-hidden />
     </a>
   );

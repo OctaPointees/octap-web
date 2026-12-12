@@ -5,6 +5,7 @@ import { disableGoogleAutoSelect } from '../lib/google';
 import { fetchIdentity } from '../lib/identity';
 import { endSession, readSession, tokenExpiresAt } from '../lib/session';
 import { AuthContext, type AuthSession, type Portal } from './AuthContext';
+import { t } from '../../i18n';
 
 export interface AuthProviderProps {
   portal: Portal;
@@ -56,7 +57,7 @@ export function AuthProvider({
     if (!signedIn.current) return;
     token.clear();
     show(undefined);
-    setError('Your session has ended. Sign in again.');
+    setError(t('authentication.authProvider.yourSessionHasEndedSignIn'));
     sessionEnd.current?.('expired');
   }, [token, show]);
 

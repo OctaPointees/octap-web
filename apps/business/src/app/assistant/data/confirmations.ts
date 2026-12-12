@@ -1,4 +1,5 @@
 import type { AssistantConfirmation, ChainState, ConfirmationState } from './conversation';
+import { t } from '@octap/shared/i18n';
 
 /**
  * How the request proves who is signed in (OCT-432), as `consoleCredentials` in
@@ -9,7 +10,12 @@ const consoleCredentials = (
   token: string | null,
 ): { credentials: RequestCredentials; headers: Record<string, string> } =>
   token
-    ? { credentials: 'same-origin', headers: { Authorization: `Bearer ${token}` } }
+    ? {
+        credentials: 'same-origin',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
     : { credentials: 'include', headers: { 'X-OctaP-Console': '1' } };
 
 /**
@@ -89,7 +95,7 @@ export type ConfirmOutcome =
   | { kind: 'expired' | 'failed' | 'unknown'; message: string };
 
 /** What the card says when the change may have been made: never "nothing was changed". */
-export const MAY_HAVE_BEEN_MADE = 'OctaP may have made this change. Check before asking again.';
+export const MAY_HAVE_BEEN_MADE = () => t('assistant.confirmations.octapMayHaveMadeThisChange');
 
 /**
  * Core's 409 for a confirmation already used or expired ("This change was already made, or its
@@ -112,22 +118,28 @@ export function outcomeOf(
   sent = false,
 ): ConfirmOutcome {
   if (status === 401) return { kind: 'signed-out' };
-  if (status >= 500) return { kind: 'unknown', message: MAY_HAVE_BEEN_MADE };
+  if (status >= 500) return { kind: 'unknown', message: MAY_HAVE_BEEN_MADE() };
   // The route refused the change itself (a code taken, a voucher gone): its reason; Core kept it pending.
   if ((status === 409 || status === 404) && message && !USED_UP.test(message))
     return { kind: 'failed', message };
   if (sent && (status === 409 || status === 404))
-    return { kind: 'unknown', message: MAY_HAVE_BEEN_MADE };
+    return { kind: 'unknown', message: MAY_HAVE_BEEN_MADE() };
   if (status === 409 || status === 404)
     return {
       kind: 'expired',
-      message: 'This change expired or was already made. Ask the assistant again.',
+      message: t('assistant.confirmations.thisChangeExpiredOrWasAlready'),
     };
   if (status === 402)
-    return { kind: 'failed', message: message ?? 'Not in your plan. See Plan & Billing.' };
+    return {
+      kind: 'failed',
+      message: message ?? t('assistant.confirmations.notInYourPlanSeePlan'),
+    };
   if (status === 403 || status === 400 || status === 422)
-    return { kind: 'failed', message: message ?? "You can't make this change." };
-  return { kind: 'failed', message: 'The change could not be made. Ask the assistant again.' };
+    return {
+      kind: 'failed',
+      message: message ?? t('assistant.confirmations.youCantMakeThisChange'),
+    };
+  return { kind: 'failed', message: t('assistant.confirmations.theChangeCouldNotBeMade') };
 }
 
 /**
@@ -165,7 +177,7 @@ export async function confirmChange({
     // it was made. The card remembers it was sent, so a later "already made" reads as maybe made.
     return {
       kind: 'retry',
-      message: 'No answer from OctaP. Check your connection and press Confirm again.',
+      message: t('assistant.confirmations.noAnswerFromOctapCheckYour'),
     };
   }
   const answer: unknown = await response.json().catch(() => null);

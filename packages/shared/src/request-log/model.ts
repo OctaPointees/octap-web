@@ -5,23 +5,52 @@
  * rules here; no React.
  */
 import { OctapError, type LatencyPercentiles, type RequestLogCategory } from '@octap/internal-sdk';
+import { t } from '../i18n';
 
 /** Calls are kept this long, so no window reaches further back. */
 export const REQUEST_LOG_RETENTION_DAYS = 30;
 
 export const CATEGORY_LABELS: Record<RequestLogCategory, string> = {
-  credits: 'Points',
-  vouchers: 'Vouchers',
-  organizations: 'Organizations',
-  'refund-policy': 'Refund policy',
-  webhooks: 'Webhooks',
-  other: 'Other',
+  get credits() {
+    return t('request-log.model.points');
+  },
+  get vouchers() {
+    return t('request-log.model.vouchers');
+  },
+  get organizations() {
+    return t('request-log.model.organizations');
+  },
+
+  get 'refund-policy'() {
+    return t('request-log.model.refundPolicy');
+  },
+  get webhooks() {
+    return t('request-log.model.webhooks');
+  },
+  get other() {
+    return t('request-log.model.other');
+  },
 };
 
 export const STATUS_FILTERS = [
-  { value: '', label: 'Every status' },
-  { value: 'succeeded', label: 'Succeeded' },
-  { value: 'failed', label: 'Failed' },
+  {
+    value: '',
+    get label() {
+      return t('request-log.model.everyStatus');
+    },
+  },
+  {
+    value: 'succeeded',
+    get label() {
+      return t('request-log.model.succeeded');
+    },
+  },
+  {
+    value: 'failed',
+    get label() {
+      return t('request-log.model.failed');
+    },
+  },
   { value: '4xx', label: '4xx' },
   { value: '5xx', label: '5xx' },
 ] as const;

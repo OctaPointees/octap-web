@@ -1,9 +1,12 @@
 import { StatusBar } from '@/components/layout/StatusBar';
 import { LeftPanel, SignInPanel } from './components';
+import { t } from '@octap/shared/i18n';
+import { LanguageToggle } from '@octap/shared/language';
 
 export default function AdminAuthentication() {
   return (
-    <div className="screen-wrapper flex flex-col overflow-hidden rounded-box">
+    <div className="screen-wrapper relative flex flex-col overflow-hidden rounded-box">
+      <LanguageToggle className="absolute top-4 right-4 z-1" />
       <div
         className="flex min-h-0 flex-1 gap-8 flex-col place-center overflow-y-auto bg-contain bg-no-repeat"
         style={{
@@ -25,7 +28,8 @@ export default function AdminAuthentication() {
 
         <div className="text-base-content/67 text-center py-8">
           <div className="font-bold">
-            Version 1.0.0 | <span>ENV_{import.meta.env['VITE_ENVIRONMENT'] ?? 'UNKNOWN'}</span>
+            {t('authentication.authentication.version100')}{' '}
+            <span>ENV_{import.meta.env['VITE_ENVIRONMENT'] ?? 'UNKNOWN'}</span>
           </div>
         </div>
       </div>

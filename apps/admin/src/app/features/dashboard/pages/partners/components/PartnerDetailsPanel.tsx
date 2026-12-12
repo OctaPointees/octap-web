@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, Route, Routes, useNavigate, useParams } from 'react-router';
-import { format } from 'date-fns';
 import {
   ArchiveBox,
   ArrowClockwise,
@@ -29,6 +28,8 @@ import { PartnerActionsPanel } from './PartnerActionsPanel';
 import { PartnerMembersTable } from './PartnerMembersTable';
 import { PartnerOverview } from './PartnerOverview';
 import { PartnerRequestsTab } from './PartnerRequestsTab';
+import { dateFormat, t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -36,8 +37,12 @@ const HOUR = 60 * 60 * 1000;
 const activityPeriod = () => lastPeriod(30 * 24 * HOUR, Math.ceil(Date.now() / HOUR) * HOUR);
 
 const TYPE_LABELS: Record<string, string> = {
-  COMPANY: 'Company',
-  INDIVIDUAL_HOUSEHOLD: 'Individual household',
+  get COMPANY() {
+    return t('partners.partnerDetailsPanel.company');
+  },
+  get INDIVIDUAL_HOUSEHOLD() {
+    return t('partners.partnerDetailsPanel.individualHousehold');
+  },
 };
 
 /**
@@ -53,7 +58,7 @@ export function PartnerDetailsPage() {
     return (
       <div className="screen-wrapper flex flex-col place-center gap-4">
         <span className="loading loading-spinner" />
-        Loading partner details
+        {t('partners.partnerDetailsPanel.loadingPartnerDetails')}
       </div>
     );
   }
@@ -63,12 +68,17 @@ export function PartnerDetailsPage() {
       <div className="screen-wrapper flex flex-col place-center gap-4">
         <Warning size={56} className="text-error" />
         <div className="text-center">
-          <h1 className="text-lg font-bold">Could not load this organization</h1>
-          <p className="text-sm text-base-content/60">Organization ID: {id || 'Unknown'}</p>
+          <h1 className="text-lg font-bold">
+            {t('partners.partnerDetailsPanel.couldNotLoadThisOrganization')}
+          </h1>
+          <p className="text-sm text-base-content/60">
+            {t('partners.partnerDetailsPanel.organizationId')}{' '}
+            {id || t('partners.partnerDetailsPanel.unknown')}
+          </p>
         </div>
         <div className="flex gap-2">
           <Button icon={ArrowLeft} className="btn-ghost" render={<Link to="/partners" />}>
-            Back to partners
+            {t('partners.partnerDetailsPanel.backToPartners')}
           </Button>
           <Button
             icon={ArrowClockwise}
@@ -76,7 +86,7 @@ export function PartnerDetailsPage() {
             disabled={!id}
             onClick={() => void detailsQuery.refetch()}
           >
-            Retry
+            {t('partners.partnerDetailsPanel.retry')}
           </Button>
         </div>
       </div>
@@ -129,23 +139,27 @@ function PartnerTabs({ organizationId, period }: { organizationId: string; perio
 
   return (
     <TabSwitch
-      title="Organization"
+      title={t('partners.partnerDetailsPanel.organization')}
       icon={Buildings}
       vertical
       tabs={[
-        { to: base, label: 'Overview', end: true },
+        { to: base, label: t('partners.partnerDetailsPanel.overview'), end: true },
         {
           to: `${base}/members`,
-          label: 'Members',
+          label: t('partners.partnerDetailsPanel.members'),
           badge: members !== undefined && (
-            <CountBadge count={members} label={`${fmtNumber(members)} members`} />
+            <CountBadge count={members} label={countOf(members, 'member')} />
           ),
         },
         {
           to: `${base}/requests`,
-          label: 'Requests',
+          label: t('partners.partnerDetailsPanel.requests'),
           badge: waiting > 0 && (
-            <CountBadge count={waiting} tone="badge-warning" label={`${waiting} waiting`} />
+            <CountBadge
+              count={waiting}
+              tone="badge-warning"
+              label={t('partners.partnerDetailsPanel.nWaiting', { n: waiting })}
+            />
           ),
         },
       ]}
@@ -161,7 +175,11 @@ function OrganizationBanner({ org }: PropsWithOrg) {
   const meta = [
     org.slug,
     type && (TYPE_LABELS[type] ?? type),
-    `Joined ${format(new Date(org.createdAt), 'd MMM yyyy')}`,
+    t('partners.partnerDetailsPanel.joinedValue', {
+      value: dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(
+        new Date(org.createdAt),
+      ),
+    }),
     org.id.slice(0, 8),
   ].filter(Boolean);
 
@@ -171,11 +189,11 @@ function OrganizationBanner({ org }: PropsWithOrg) {
     <div className={CLSS}>
       <Button className="btn-primary" onClick={() => nav('/partners')}>
         <ArrowLeft size="1.5em" />
-        <div className="ml-4 flex-1 text-left">Back</div>
+        <div className="ml-4 flex-1 text-left">{t('partners.partnerDetailsPanel.back')}</div>
       </Button>
 
       <div className="min-w-0 flex-1">
-        <div>Organization details</div>
+        <div>{t('partners.partnerDetailsPanel.organizationDetails')}</div>
         <h1 className="text-xl font-bold">{org.name}</h1>
         <p className="truncate text-sm opacity-80">{meta.join(', ')}</p>
       </div>

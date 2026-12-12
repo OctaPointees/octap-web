@@ -21,6 +21,7 @@ import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { periodLabel, VERIFY_COMMAND, type DayCheck } from '../domain/audit';
 import { useCheckDay, useDownloadDay, useSealedDay } from '../hooks/useAudit';
 import { DayStatus } from './DayStatus';
+import { t } from '@octap/shared/i18n';
 
 /** One figure in the row of tiles at the top, such as "Transactions 4". */
 function Tile({ label, children }: { label: string; children: ReactNode }) {
@@ -67,7 +68,7 @@ function CommandBox({ command }: { command: string }) {
       <button
         type="button"
         className="btn btn-ghost btn-xs gap-1"
-        aria-label="Copy the command"
+        aria-label={t('audit.dayPanel.copyTheCommand')}
         onClick={() => {
           void navigator.clipboard?.writeText(command);
           setCopied(true);
@@ -79,7 +80,7 @@ function CommandBox({ command }: { command: string }) {
         ) : (
           <Copy size={14} aria-hidden />
         )}
-        {copied ? 'Copied' : 'Copy'}
+        {copied ? t('audit.dayPanel.copied') : t('audit.dayPanel.copy')}
       </button>
     </div>
   );
@@ -101,8 +102,12 @@ function CheckResult({ check }: { check: DayCheck }) {
       <div role="status" className="alert alert-success alert-soft text-sm">
         <CheckCircle size={20} weight="duotone" aria-hidden />
         <div>
-          <p className="font-semibold">Records match the seal</p>
-          <p className="opacity-80">Checked in your browser at {fmtDateTime(check.checkedAt)}.</p>
+          <p className="font-semibold">{t('audit.dayPanel.recordsMatchTheSeal')}</p>
+          <p className="opacity-80">
+            {t('audit.dayPanel.checkedInYourBrowserAtCheckedat', {
+              checkedAt: fmtDateTime(check.checkedAt),
+            })}
+          </p>
         </div>
       </div>
     );
@@ -111,7 +116,7 @@ function CheckResult({ check }: { check: DayCheck }) {
       <div role="alert" className="alert alert-error alert-soft text-sm">
         <WarningOctagon size={20} weight="duotone" aria-hidden />
         <div>
-          <p className="font-semibold">Records changed after sealing</p>
+          <p className="font-semibold">{t('audit.dayPanel.recordsChangedAfterSealing')}</p>
           <ul className="list-disc pl-4 opacity-80">
             {check.reasons.map((reason) => (
               <li key={reason}>{reason}</li>
@@ -124,17 +129,17 @@ function CheckResult({ check }: { check: DayCheck }) {
     <div role="alert" className="alert alert-warning alert-soft text-sm">
       <WarningCircle size={20} weight="duotone" aria-hidden />
       <div>
-        <p className="font-semibold">Couldn't check just now</p>
-        <p className="opacity-80">
-          Nothing was checked, so this says nothing either way. Try again in a moment.
-        </p>
+        <p className="font-semibold">{t('audit.dayPanel.couldntCheckJustNow')}</p>
+        <p className="opacity-80">{t('audit.dayPanel.nothingWasCheckedSoThisSays')}</p>
       </div>
     </div>
   );
 }
 
 const refusal = (error: unknown) =>
-  error instanceof OctapError || error instanceof Error ? error.message : 'Something went wrong.';
+  error instanceof OctapError || error instanceof Error
+    ? error.message
+    : t('audit.dayPanel.somethingWentWrong');
 
 /** One sealed day: its figures, the check, the auditor's file, and where the seal is. */
 export function DayPanel({
@@ -157,7 +162,7 @@ export function DayPanel({
     data?.seal &&
     explorerUrl(ledgerNetworkOf(data.seal.network), {
       kind: 'transaction',
-      label: 'Seal transaction',
+      label: t('audit.dayPanel.sealTransaction'),
       id: data.seal.transactionDigest,
     });
 
@@ -178,10 +183,10 @@ export function DayPanel({
             <DayStatus day={data} />
           </span>
         ) : (
-          'Sealed day'
+          t('audit.dayPanel.sealedDay')
         )
       }
-      description="The day's points transactions and actions, sealed."
+      description={t('audit.dayPanel.theDaysPointsTransactionsAndActions')}
     >
       {day.error ? (
         <ErrorState error={day.error} onRetry={() => void day.refetch()} />
@@ -190,22 +195,22 @@ export function DayPanel({
       ) : (
         <div className="flex flex-col gap-4 py-2">
           <dl className="grid grid-cols-3 gap-3">
-            <Tile label="Transactions">{fmtNumber(data.ledgerCount)}</Tile>
-            <Tile label="Actions">{fmtNumber(data.auditCount)}</Tile>
-            <Tile label="Sealed at">{data.seal ? fmtDateTime(data.seal.sealedAt) : 'Not yet'}</Tile>
+            <Tile label={t('audit.dayPanel.transactions')}>{fmtNumber(data.ledgerCount)}</Tile>
+            <Tile label={t('audit.dayPanel.actions')}>{fmtNumber(data.auditCount)}</Tile>
+            <Tile label={t('audit.dayPanel.sealedAt')}>
+              {data.seal ? fmtDateTime(data.seal.sealedAt) : t('audit.dayPanel.notYet')}
+            </Tile>
           </dl>
 
           {!sealed ? (
             <p className="rounded-box border border-base-300 bg-base-100 p-4 text-sm opacity-70">
-              This day is being sealed. Checking and downloading open once it is done, usually
-              within minutes.
+              {t('audit.dayPanel.thisDayIsBeingSealedChecking')}
             </p>
           ) : (
             <>
-              <Section icon={ShieldCheck} title="Check it">
+              <Section icon={ShieldCheck} title={t('audit.dayPanel.checkIt')}>
                 <p className="text-sm opacity-70">
-                  Your browser rebuilds the day from OctaP's records and compares it with the seal,
-                  which it reads from Sui itself.
+                  {t('audit.dayPanel.yourBrowserRebuildsTheDayFrom')}
                 </p>
                 <div className="flex flex-wrap items-center gap-4">
                   <Button
@@ -213,7 +218,8 @@ export function DayPanel({
                     loading={check.isPending}
                     onClick={() => check.mutate(data.id)}
                   >
-                    <ShieldCheck size={18} className="mr-1.5" aria-hidden /> Verify
+                    <ShieldCheck size={18} className="mr-1.5" aria-hidden />{' '}
+                    {t('audit.dayPanel.verify')}
                   </Button>
                   {ledgerLink && (
                     <a
@@ -222,7 +228,8 @@ export function DayPanel({
                       rel="noreferrer noopener"
                       className="link link-primary inline-flex items-center gap-1 text-sm"
                     >
-                      View on Sui explorer <ArrowSquareOut size={14} aria-hidden />
+                      {t('audit.dayPanel.viewOnSuiExplorer')}{' '}
+                      <ArrowSquareOut size={14} aria-hidden />
                     </a>
                   )}
                 </div>
@@ -237,15 +244,15 @@ export function DayPanel({
 
               <Section
                 icon={Exam}
-                title="For your auditor"
+                title={t('audit.dayPanel.forYourAuditor')}
                 action={
                   <button type="button" className="link link-primary text-sm" onClick={onHowTo}>
-                    How to check it
+                    {t('audit.dayPanel.howToCheckIt')}
                   </button>
                 }
               >
                 <p className="text-sm opacity-70">
-                  They check it without an OctaP account using the standalone CLI:
+                  {t('audit.dayPanel.theyCheckItWithoutAnOctap')}
                 </p>
                 <CommandBox command={`${VERIFY_COMMAND} <file>`} />
                 <Button
@@ -253,7 +260,8 @@ export function DayPanel({
                   loading={download.isPending}
                   onClick={() => download.mutate(data.id)}
                 >
-                  <DownloadSimple size={18} className="mr-1.5" aria-hidden /> Download for auditor
+                  <DownloadSimple size={18} className="mr-1.5" aria-hidden />{' '}
+                  {t('audit.dayPanel.downloadForAuditor')}
                 </Button>
                 {download.error && (
                   <p role="alert" className="text-sm text-error">
@@ -266,7 +274,7 @@ export function DayPanel({
 
           <details className="group rounded-box border border-base-300 bg-base-100 text-sm">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 font-medium [&::-webkit-details-marker]:hidden">
-              Details
+              {t('audit.dayPanel.details')}
               <CaretDown
                 size={16}
                 className="opacity-60 transition-transform group-open:rotate-180 motion-reduce:transition-none"
@@ -274,21 +282,21 @@ export function DayPanel({
               />
             </summary>
             <dl className="px-4 pb-3">
-              <Row label="Record hash">
+              <Row label={t('audit.dayPanel.recordHash')}>
                 <code className="font-mono text-xs">{data.manifestHash}</code>
               </Row>
-              <Row label="Previous day">
+              <Row label={t('audit.dayPanel.previousDay')}>
                 <code className="font-mono text-xs">
-                  {data.previousManifestHash ?? 'First day'}
+                  {data.previousManifestHash ?? t('audit.dayPanel.firstDay')}
                 </code>
               </Row>
               {data.seal && (
                 <>
-                  <Row label="Network">{data.seal.network}</Row>
-                  <Row label="Seal ID">
+                  <Row label={t('audit.dayPanel.network')}>{data.seal.network}</Row>
+                  <Row label={t('audit.dayPanel.sealId')}>
                     <code className="font-mono text-xs">{data.seal.sealObjectId}</code>
                   </Row>
-                  <Row label="Transaction">
+                  <Row label={t('audit.dayPanel.transaction')}>
                     <code className="font-mono text-xs">{data.seal.transactionDigest}</code>
                   </Row>
                 </>

@@ -3,6 +3,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { isActive, type ExportDataset, type ExportJob } from '../domain/jobs';
+import { t } from '@octap/shared/i18n';
 
 /** How often the list reloads while a file is still being written. */
 const POLL_MS = 5_000;
@@ -53,6 +54,6 @@ export function useDownloadExportJob() {
     mutationFn: (job: ExportJob) =>
       unwrap(api.console.createExportJobLink({ organizationId, jobId: job.id })),
     onSuccess: (link) => window.location.assign(link.url),
-    onError: (cause) => notify.error(cause, 'Could not download the export'),
+    onError: (cause) => notify.error(cause, t('exports.useExportJobs.couldNotDownloadTheExport')),
   });
 }

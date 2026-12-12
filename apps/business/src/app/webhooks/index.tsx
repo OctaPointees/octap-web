@@ -38,6 +38,7 @@ import {
   type WebhookEndpoint,
 } from './hooks/useWebhooks';
 import { Loader } from '@/components/shared/Loader';
+import { t } from '@octap/shared/i18n';
 
 /** How to receive events: the headers on every request and the events OctaP sends. */
 function ReceivingGuide() {
@@ -45,17 +46,17 @@ function ReceivingGuide() {
     <Card>
       <details className="group text-sm">
         <summary className="cursor-pointer font-semibold select-none">
-          How to receive events
+          {t('webhooks.webhooks.howToReceiveEvents')}
         </summary>
         <div className="mt-4 grid gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-2">
-            <h3 className="font-medium">Every request</h3>
+            <h3 className="font-medium">{t('webhooks.webhooks.everyRequest')}</h3>
             <p className="opacity-70">
-              A JSON <code className="font-mono">POST</code>. Answer with any 2xx status within 10
-              seconds. Anything else is tried again, up to {MAX_ATTEMPTS} tries in all over about 3
-              days, waiting 1, 5 and 30 minutes, 2, 5 and 10 hours, then a day twice. After that it
-              shows as failed, and you can send it again. An endpoint that gets nothing through for{' '}
-              {WEBHOOK_AUTO_DISABLE_AFTER_HOURS} hours is turned off, and you are notified.
+              {t('webhooks.webhooks.aJson')} <code className="font-mono">POST</code>
+              {t('webhooks.webhooks.answerWithAny2xxStatusWithin', {
+                MAX_ATTEMPTS: MAX_ATTEMPTS,
+                WEBHOOK_AUTO_DISABLE_AFTER_HOURS: WEBHOOK_AUTO_DISABLE_AFTER_HOURS,
+              })}
             </p>
             <dl className="flex flex-col gap-2">
               {DELIVERY_HEADERS.map((header) => (
@@ -67,7 +68,7 @@ function ReceivingGuide() {
             </dl>
           </div>
           <div className="flex flex-col gap-2">
-            <h3 className="font-medium">Events</h3>
+            <h3 className="font-medium">{t('webhooks.webhooks.events')}</h3>
             <dl className="flex flex-col gap-1.5">
               {EVENT_TYPES.map((event) => (
                 <div key={event.type} className="grid gap-x-3 sm:grid-cols-[14rem_minmax(0,1fr)]">
@@ -125,21 +126,23 @@ export default function WebhooksPage() {
   return (
     <>
       <PageHeader
-        title="Webhooks"
-        description="Where OctaP sends events about your points and vouchers, and how sending them went."
+        title={t('webhooks.webhooks.webhooks')}
+        description={t('webhooks.webhooks.whereOctapSendsEventsAboutYour')}
         actions={
           <>
-            <DocsLink href={DOCS.webhooks}>Receiving webhooks</DocsLink>
+            <DocsLink href={DOCS.webhooks}>{t('webhooks.webhooks.receivingWebhooks')}</DocsLink>
             {owner &&
               (webhooksIncluded ? (
                 <Button className="btn-primary" onClick={() => setAdding(true)}>
                   <span className="flex items-center gap-2">
                     <Plus size={16} aria-hidden />
-                    Add endpoint
+                    {t('webhooks.webhooks.addEndpoint')}
                   </span>
                 </Button>
               ) : (
-                <PlanLockedButton feature="webhooks">Add endpoint</PlanLockedButton>
+                <PlanLockedButton feature="webhooks">
+                  {t('webhooks.webhooks.addEndpoint')}
+                </PlanLockedButton>
               ))}
           </>
         }
@@ -160,21 +163,21 @@ export default function WebhooksPage() {
           <Card>
             <EmptyState
               icon={ShareNetwork}
-              title="No endpoints yet"
+              title={t('webhooks.webhooks.noEndpointsYet')}
               description={
                 owner
-                  ? 'Add a URL on your server, and OctaP tells it when members earn, spend or claim.'
-                  : "Ask your organization's Owner to add a URL on your server. OctaP then tells it when members earn, spend or claim."
+                  ? t('webhooks.webhooks.addAUrlOnYourServer')
+                  : t('webhooks.webhooks.askYourOrganizationsOwnerToAdd')
               }
               action={
                 owner &&
                 (webhooksIncluded ? (
                   <Button className="btn-primary btn-sm" onClick={() => setAdding(true)}>
-                    Add endpoint
+                    {t('webhooks.webhooks.addEndpoint')}
                   </Button>
                 ) : (
                   <PlanLockedButton feature="webhooks" className="btn-sm">
-                    Add endpoint
+                    {t('webhooks.webhooks.addEndpoint')}
                   </PlanLockedButton>
                 ))
               }
@@ -223,9 +226,9 @@ export default function WebhooksPage() {
       <ConfirmDialog
         open={!!turningOff}
         onOpenChange={(open) => !open && setTurningOff(null)}
-        title="Turn off this endpoint?"
-        description="OctaP stops sending it events until you turn it back on. Events in between are not sent later."
-        confirmLabel="Turn off"
+        title={t('webhooks.webhooks.turnOffThisEndpoint')}
+        description={t('webhooks.webhooks.octapStopsSendingItEventsUntil')}
+        confirmLabel={t('webhooks.webhooks.turnOff')}
         tone="warning"
         loading={setActive.isPending}
         onConfirm={() =>

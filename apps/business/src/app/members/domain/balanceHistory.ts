@@ -2,6 +2,7 @@ import type { LinePoint } from '@octap/shared/components/charts';
 import type { MembersTransactionsResponse } from '@octap/internal-sdk';
 import { TX_LABEL } from '@/app/transactions/domain/transactions';
 import { fmtDate, fmtDateTime, fmtNumber } from '@/utils/format';
+import { t } from '@octap/shared/i18n';
 
 type Transaction = MembersTransactionsResponse['items'][number];
 
@@ -49,7 +50,13 @@ export function balanceHistory(newestFirst: Transaction[], currentBalance: numbe
   if (points.length) {
     const oldest = newestFirst.at(-1)!;
     const at = oldest.confirmedAt ?? oldest.createdAt;
-    points.push({ label: fmtDate(at), value: after, detail: `Before ${fmtDateTime(at)}` });
+    points.push({
+      label: fmtDate(at),
+      value: after,
+      detail: t('members.balanceHistory.beforeAt', {
+        at: fmtDateTime(at),
+      }),
+    });
   }
   return points.reverse();
 }

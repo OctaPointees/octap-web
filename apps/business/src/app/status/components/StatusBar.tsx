@@ -11,6 +11,7 @@ import {
 import { cn } from '@/utils/cn';
 import { ago, buildCommit, suiNetwork, SYSTEM_STATES, type SystemState } from '../domain/status';
 import { useLastUpdated, useNow, useSystemStatus } from '../hooks/useSystemStatus';
+import { t } from '@octap/shared/i18n';
 
 // Solid tints, because the page scrolls underneath the bar.
 const warningBar = 'bg-[color-mix(in_oklab,var(--color-warning)_12%,var(--color-base-100))]';
@@ -43,10 +44,14 @@ function ServiceRow({ label, up, latency }: { label: string; up: boolean; latenc
       <dt className="opacity-70">{label}</dt>
       <dd className="flex items-center gap-2 font-medium">
         {latency !== undefined && up && (
-          <span className="font-normal tabular-nums opacity-60">{latency} ms</span>
+          <span className="font-normal tabular-nums opacity-60">
+            {t('status.statusBar.latencyMs', {
+              latency: latency,
+            })}
+          </span>
         )}
         <span className={cn({ 'text-success': up, 'text-error': !up })}>
-          {up ? 'Working' : 'Not responding'}
+          {up ? t('status.statusBar.working') : t('status.statusBar.notResponding')}
         </span>
       </dd>
     </div>
@@ -70,7 +75,9 @@ function SystemIndicator() {
         {isProblem(state) && (
           <>
             <span className="truncate opacity-75 max-md:hidden">{detail}</span>
-            <span className="shrink-0 underline max-sm:hidden">View details</span>
+            <span className="shrink-0 underline max-sm:hidden">
+              {t('status.statusBar.viewDetails')}
+            </span>
           </>
         )}
       </Popover.Trigger>
@@ -87,23 +94,29 @@ function SystemIndicator() {
               <div>
                 {title}
                 <div className="text-xs opacity-67">
-                  Connecting to {import.meta.env['VITE_CORE_API_URL']}
+                  {t('status.statusBar.connectingToValue', {
+                    value: import.meta.env['VITE_CORE_API_URL'],
+                  })}
                 </div>
               </div>
             </Popover.Title>
             <Popover.Description className="mt-1 text-xs opacity-70">{detail}</Popover.Description>
             {checks && (
               <dl className="mt-3 flex flex-col gap-1.5 border-t border-base-300 pt-3 text-xs">
-                <ServiceRow label="OctaP services" up={servicesUp} />
+                <ServiceRow label={t('status.statusBar.octapServices')} up={servicesUp} />
                 <ServiceRow
-                  label="Verification"
+                  label={t('status.statusBar.verification')}
                   up={checks.sui.status === 'up'}
                   latency={checks.sui.latencyMs}
                 />
               </dl>
             )}
             {checkedAt > 0 && (
-              <p className="mt-2 text-xs opacity-55">Last checked {ago(checkedAt, now)}</p>
+              <p className="mt-2 text-xs opacity-55">
+                {t('status.statusBar.lastCheckedCheckedat', {
+                  checkedAt: ago(checkedAt, now),
+                })}
+              </p>
             )}
           </Popover.Popup>
         </Popover.Positioner>
@@ -133,7 +146,7 @@ export function StatusBar({
 
   return (
     <footer
-      aria-label="System status"
+      aria-label={t('status.statusBar.systemStatus')}
       className={cn(
         'sticky bottom-0 z-30 flex h-(--size-status-bar) shrink-0 items-center gap-4 border-t border-base-300 px-2 text-xs transition-colors duration-(--motion-base) select-none',
         TONES[state].bar,
@@ -144,29 +157,44 @@ export function StatusBar({
 
       <div className="ml-auto flex shrink-0 items-center gap-4">
         {developer && roundTripMs !== null && (
-          <span className="tabular-nums opacity-70 max-lg:hidden">API {roundTripMs} ms</span>
+          <span className="tabular-nums opacity-70 max-lg:hidden">
+            {t('status.statusBar.apiRoundtripmsMs', {
+              roundTripMs: roundTripMs,
+            })}
+          </span>
         )}
         {developer && blockchainMs != null && (
           <span className="tabular-nums opacity-70 max-lg:hidden">
-            Verification {blockchainMs} ms
+            {t('status.statusBar.verificationBlockchainmsMs', {
+              blockchainMs: blockchainMs,
+            })}
           </span>
         )}
         {updatedAt > 0 && !developer && (
-          <span className="opacity-60 max-md:hidden">Updated {ago(updatedAt, now)}</span>
+          <span className="opacity-60 max-md:hidden">
+            {t('status.statusBar.updatedUpdatedat', {
+              updatedAt: ago(updatedAt, now),
+            })}
+          </span>
         )}
         {network === 'testnet' && (
           <span
             className="badge badge-soft badge-warning badge-xs"
-            title="Test network: points and vouchers here aren't real."
+            title={t('status.statusBar.testNetworkPointsAndVouchersHere')}
           >
-            Testnet
+            {t('status.statusBar.testnet')}
           </span>
         )}
         {developer && network === 'mainnet' && (
-          <span className="badge badge-soft badge-success badge-xs">Mainnet</span>
+          <span className="badge badge-soft badge-success badge-xs">
+            {t('status.statusBar.mainnet')}
+          </span>
         )}
         {developer && commit && (
-          <span className="font-mono opacity-60 max-lg:hidden" title="Portal build">
+          <span
+            className="font-mono opacity-60 max-lg:hidden"
+            title={t('status.statusBar.portalBuild')}
+          >
             {commit}
           </span>
         )}

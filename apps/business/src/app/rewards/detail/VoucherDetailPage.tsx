@@ -23,12 +23,21 @@ import { useRewardPermissions, useRewards, type RewardReport } from '../hooks/us
 import { VoucherCopies } from './VoucherCopies';
 import { VoucherOverview } from './VoucherOverview';
 import { VoucherPerformance } from './VoucherPerformance';
+import { t } from '@octap/shared/i18n';
 
 const TAB_LABELS: Record<VoucherTab, string> = {
-  overview: 'Overview',
-  copies: 'Copies',
-  performance: 'Performance',
-  history: 'History',
+  get overview() {
+    return t('rewards.voucherDetailPage.overview');
+  },
+  get copies() {
+    return t('rewards.voucherDetailPage.copies');
+  },
+  get performance() {
+    return t('rewards.voucherDetailPage.performance');
+  },
+  get history() {
+    return t('rewards.voucherDetailPage.history');
+  },
 };
 
 /**
@@ -49,7 +58,14 @@ export default function VoucherDetailPage() {
   const { flashRow, isFlashing } = useRowFlash();
   const reward = list.data?.find((item) => item.id === voucherId);
   // The id only: a title is text someone wrote, and this goes in as the user's own words.
-  useTellAssistant(reward ? `Voucher with id ${reward.id}` : null, reward?.title);
+  useTellAssistant(
+    reward
+      ? t('rewards.voucherDetailPage.voucherWithIdId', {
+          id: reward.id,
+        })
+      : null,
+    reward?.title,
+  );
 
   const report: RewardReport = (saved, message) => {
     flashRow(saved.id);
@@ -72,7 +88,7 @@ export default function VoucherDetailPage() {
 
   const back = (
     <Link to=".." relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
-      <ArrowLeft /> Vouchers
+      <ArrowLeft /> {t('rewards.voucherDetailPage.vouchers')}
     </Link>
   );
   if (list.error)
@@ -89,7 +105,7 @@ export default function VoucherDetailPage() {
         <Loader
           variant="loading2"
           size="lg"
-          label="Loading the voucher"
+          label={t('rewards.voucherDetailPage.loadingTheVoucher')}
           block
           className="min-h-64"
         />
@@ -101,8 +117,8 @@ export default function VoucherDetailPage() {
         {back}
         <EmptyState
           icon={Ticket}
-          title="Voucher not found"
-          description="It may have been removed, or the link is for another organization."
+          title={t('rewards.voucherDetailPage.voucherNotFound')}
+          description={t('rewards.voucherDetailPage.itMayHaveBeenRemovedOr')}
         />
       </>
     );
@@ -134,20 +150,23 @@ export default function VoucherDetailPage() {
                 to={`${organizationPath(slug, 'campaigns')}/${reward.campaignId}`}
                 className="link"
               >
-                {campaign?.name ?? 'Its campaign'}
+                {campaign?.name ?? t('rewards.voucherDetailPage.itsCampaign')}
               </Link>
             ) : reward.batchId ? (
               <Link to={`../imports/${reward.batchId}`} relative="path" className="link">
-                Imported together
+                {t('rewards.voucherDetailPage.importedTogether')}
               </Link>
             ) : (
-              <span>Standalone</span>
+              <span>{t('rewards.voucherDetailPage.standalone')}</span>
             )}
             {creator && (
               <>
                 <span aria-hidden>·</span>
                 <span>
-                  by {creator.name}, {fmtDate(reward.createdAt)}
+                  {t('rewards.voucherDetailPage.byNameCreatedat', {
+                    name: creator.name,
+                    createdAt: fmtDate(reward.createdAt),
+                  })}
                 </span>
               </>
             )}
@@ -176,7 +195,11 @@ export default function VoucherDetailPage() {
         }
       />
 
-      <div role="tablist" aria-label="Voucher" className="tabs tabs-border mb-4">
+      <div
+        role="tablist"
+        aria-label={t('rewards.voucherDetailPage.voucher')}
+        className="tabs tabs-border mb-4"
+      >
         {VOUCHER_TABS.map((name) => (
           <button
             key={name}
@@ -223,18 +246,25 @@ function VoucherHistory({ reward }: { reward: Reward }) {
   const terms = voucherTermsState(reward.publishStatus);
   const approval = reward.approval;
   const steps: { when: string; what: string; who?: string | null; extra?: ReactNode }[] = [
-    { when: reward.createdAt, what: 'Created', who: people.actor(reward.createdBy)?.name },
+    {
+      when: reward.createdAt,
+      what: t('rewards.voucherDetailPage.created'),
+      who: people.actor(reward.createdBy)?.name,
+    },
   ];
   if (approval) {
     steps.push({
       when: approval.submittedAt,
-      what: 'Sent for approval',
+      what: t('rewards.voucherDetailPage.sentForApproval'),
       who: people.actor(approval.submittedBy)?.name,
     });
     if (approval.reviewedAt && approval.status !== 'PENDING')
       steps.push({
         when: approval.reviewedAt,
-        what: approval.status === 'APPROVED' ? 'Approved' : 'Sent back to draft',
+        what:
+          approval.status === 'APPROVED'
+            ? t('rewards.voucherDetailPage.approved')
+            : t('rewards.voucherDetailPage.sentBackToDraft'),
         who: approval.reviewedById
           ? people.actor({ type: 'USER', id: approval.reviewedById })?.name
           : null,
@@ -244,7 +274,7 @@ function VoucherHistory({ reward }: { reward: Reward }) {
   if (reward.activatedAt)
     steps.push({
       when: reward.activatedAt,
-      what: 'Activated: its terms were locked',
+      what: t('rewards.voucherDetailPage.activatedTermsLocked'),
       who: people.actor(reward.activatedBy)?.name,
       extra: terms && (
         <EvidenceMarker
@@ -265,14 +295,20 @@ function VoucherHistory({ reward }: { reward: Reward }) {
           >
             <span className="w-44 shrink-0 tabular-nums opacity-60">{fmtDateTime(step.when)}</span>
             <span className="font-medium">{step.what}</span>
-            {step.who && <span className="opacity-70">by {step.who}</span>}
+            {step.who && (
+              <span className="opacity-70">
+                {t('rewards.voucherDetailPage.byWho', {
+                  who: step.who,
+                })}
+              </span>
+            )}
             {step.extra}
           </li>
         ))}
       </ol>
       {owner && (
         <p className="flex flex-wrap items-center gap-2 text-sm opacity-80">
-          Every change, pause and stock edit is in the organization&apos;s action history.
+          {t('rewards.voucherDetailPage.everyChangePauseAndStockEdit')}
           <HistoryLink targetType="voucher" targetId={reward.id} />
         </p>
       )}

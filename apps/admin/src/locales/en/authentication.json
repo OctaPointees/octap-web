@@ -1,0 +1,14 @@
+{
+  "authentication": {
+    "version100": "Version 1.0.0 |"
+  },
+  "components": {
+    "signInWithGoogle": "Sign in with Google",
+    "useYourGoogleAccountYourPermissions": "Use your Google account. Your permissions come from OctaP Core.",
+    "signInTo": "Sign-in to",
+    "octapBackOffice": "OctaP back-office",
+    "systemDashboardLoginAreYouA": "System dashboard login. Are you a business owner or developer?",
+    "logInHere": "Log in here",
+    "lookingForTheCustomerPortal": ". Looking for the customer portal?"
+  }
+}

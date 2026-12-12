@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import { ArrowBendDownRight } from 'phosphor-react';
 import { AskContext } from './contexts';
+import { t } from '@octap/shared/i18n';
 
 /** Questions to ask next, which ask themselves when picked. Questions only: they change nothing. */
 export function FollowUpsBlock({ questions }: { questions: string[] }) {
@@ -8,7 +9,10 @@ export function FollowUpsBlock({ questions }: { questions: string[] }) {
   if (!ask || questions.length === 0) return null;
 
   return (
-    <ul aria-label="Questions to ask next" className="mt-4 flex flex-col items-start gap-1.5">
+    <ul
+      aria-label={t('components.followUpsBlock.questionsToAskNext')}
+      className="mt-4 flex flex-col items-start gap-1.5"
+    >
       {questions.map((question) => (
         <li key={question}>
           <button

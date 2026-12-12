@@ -8,11 +8,13 @@ import {
 } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { DayPicker, type Matcher } from '@daypicker/react';
+import { vi } from '@daypicker/react/locale/vi';
 import { addYears, format, isValid, parseISO } from 'date-fns';
 import { CalendarBlank } from 'phosphor-react';
 import { Button } from './Button';
 import { cn } from '../utils';
 import { parseDate } from '../utils/parseDate';
+import { currentLanguage, t } from '../i18n';
 
 /** How many years before and after today the calendar goes when there is no `min` or `max`. */
 const YEARS_AROUND = 10;
@@ -81,6 +83,8 @@ function Calendar({ selected, from, to, onSelect }: CalendarProps) {
       {...monthBounds(selected, from, to)}
       disabled={outside}
       captionLayout="dropdown"
+      // Month and weekday names in the page's language (English is the default).
+      locale={currentLanguage() === 'vi' ? vi : undefined}
       weekStartsOn={1}
       className="react-day-picker border-0"
       classNames={{
@@ -203,7 +207,10 @@ export function DateField({
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', className)}>
       <label id={`${id}-label`} htmlFor={id} className={cn('text-sm font-medium', labelClassName)}>
-        {label} {optional && <span className="font-normal opacity-50">optional</span>}
+        {label}{' '}
+        {optional && (
+          <span className="font-normal opacity-50">{t('components.dateField.optional')}</span>
+        )}
       </label>
       <div className="flex min-w-0 gap-2">
         <Popover.Root
@@ -235,7 +242,7 @@ export function DateField({
               id={id}
               type="text"
               autoComplete="off"
-              placeholder="Pick a date"
+              placeholder={t('components.dateField.pickADate')}
               className="min-w-0 grow"
               aria-invalid={error ? true : undefined}
               aria-describedby={note ? `${id}-note` : undefined}
@@ -251,7 +258,7 @@ export function DateField({
             />
             <Popover.Trigger
               disabled={disabled}
-              aria-label="Open calendar"
+              aria-label={t('components.dateField.openCalendar')}
               aria-describedby={`${id}-label`}
               className="btn btn-square btn-ghost btn-xs shrink-0"
             >
@@ -271,7 +278,7 @@ export function DateField({
             >
               <Popover.Popup
                 ref={popup}
-                aria-label="Calendar"
+                aria-label={t('components.dateField.calendar')}
                 initialFocus={() => focusCalendar.current && (focusedDay() ?? true)}
                 finalFocus={textInput}
                 className="origin-(--transform-origin) rounded-box border border-base-300 bg-base-100 shadow-lg outline-none transition-[scale,opacity] duration-(--motion-fast) ease-enter data-starting-style:scale-95 data-starting-style:opacity-0 data-ending-style:scale-95 data-ending-style:opacity-0"
@@ -285,7 +292,7 @@ export function DateField({
                 {clearable && day && (
                   <div className="flex justify-end border-t border-base-300 p-2">
                     <Button className="btn-ghost btn-xs" onClick={() => choose('')}>
-                      Clear
+                      {t('components.dateField.clear')}
                     </Button>
                   </div>
                 )}
@@ -296,7 +303,7 @@ export function DateField({
         {withTime && (
           <input
             type="time"
-            aria-label={`${label} time`}
+            aria-label={t('components.dateField.labelTime', { label })}
             className={cn('input w-32 shrink-0', { 'input-error': error })}
             value={time}
             disabled={disabled}

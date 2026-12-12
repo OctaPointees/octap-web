@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CaretDown, Info } from 'phosphor-react';
+import { t } from '../i18n';
 
 const SEEN_KEY = 'octap.ledger-explainer.seen';
 
@@ -35,7 +36,7 @@ export function LedgerExplainer() {
     >
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-medium">
         <Info size={16} aria-hidden />
-        How is this verified?
+        {t('evidence.ledgerExplainer.howIsThisVerified')}
         <CaretDown
           size={14}
           className="ml-auto transition-transform group-open:rotate-180"
@@ -43,11 +44,8 @@ export function LedgerExplainer() {
         />
       </summary>
       <div className="flex flex-col gap-2 px-3 pb-3 opacity-80">
-        <p>
-          OctaP records points, vouchers and program rules on Sui, a public chain that no single
-          company runs. Nobody can change a record there, not the store and not OctaP.
-        </p>
-        <p>Anyone can look a record up there themselves.</p>
+        <p>{t('evidence.ledgerExplainer.octapRecordsPointsVouchersAndProgram')}</p>
+        <p>{t('evidence.ledgerExplainer.anyoneCanLookARecordUp')}</p>
       </div>
     </details>
   );

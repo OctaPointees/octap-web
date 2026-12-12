@@ -49,6 +49,8 @@ import {
   type SetupStep,
 } from '../domain/program';
 import { useProposeProgramChange } from '../hooks/useProgramRequests';
+import { t } from '@octap/shared/i18n';
+import { Trans } from '@octap/shared/language';
 
 /** A text field with its unit after it. */
 function UnitInput({
@@ -137,12 +139,14 @@ function FlagReason({
         {message}.
       </p>
       <label className="flex flex-col gap-1">
-        <span className="text-xs opacity-75">Reason (required, OctaP reads it)</span>
+        <span className="text-xs opacity-75">
+          {t('settings.programSetupWizard.reasonRequiredOctapReadsIt')}
+        </span>
         <textarea
           className="textarea w-full"
           rows={2}
           maxLength={FLAG_REASON_MAX}
-          placeholder="For example: launch month only, back to 5% after"
+          placeholder={t('settings.programSetupWizard.forExampleLaunchMonthOnlyBack')}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
@@ -184,7 +188,7 @@ const summaryIcon = (line: string) =>
  */
 function SetupSteps({ at }: { at: number }) {
   return (
-    <ol className="grid grid-cols-4 gap-3" aria-label="Set-up steps">
+    <ol className="grid grid-cols-4 gap-3" aria-label={t('settings.programSetupWizard.setUpSteps')}>
       {SETUP_STEPS.map((each, index) => {
         const done = index < at;
         const current = index === at;
@@ -231,7 +235,7 @@ function SetupSteps({ at }: { at: number }) {
                 )}
               >
                 {STEP_LABELS[each]}
-                {done && <span className="sr-only"> (done)</span>}
+                {done && <span className="sr-only"> {t('settings.programSetupWizard.done')}</span>}
               </span>
             </span>
           </li>
@@ -302,22 +306,27 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
         <div className="flex flex-col gap-5">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h3 className="text-xl font-bold tracking-tight">Set your points rules</h3>
+              <h3 className="text-xl font-bold tracking-tight">
+                {t('settings.programSetupWizard.setYourPointsRules')}
+              </h3>
               <p className="opacity-70">
-                Four steps. OctaP reviews them, then sets your program up.
+                {t('settings.programSetupWizard.fourStepsOctapReviewsThemThen')}
               </p>
             </div>
             <span className="badge shrink-0 rounded-full border-0 bg-base-200 px-3 py-3.5 text-sm font-semibold">
-              Step {at + 1} of {SETUP_STEPS.length}
+              {t('settings.programSetupWizard.stepValueOfLength', {
+                value: at + 1,
+                length: SETUP_STEPS.length,
+              })}
             </span>
           </div>
           {rejected && (
             <p role="status" className="alert alert-error alert-soft text-sm">
               <Warning size={16} className="shrink-0" aria-hidden />
               <span>
-                OctaP asked for changes
-                {rejected.reviewReason ? <>: &ldquo;{rejected.reviewReason}&rdquo;</> : '.'} Change
-                what was asked and send it again.
+                {t('settings.programSetupWizard.octapAskedForChanges')}
+                {rejected.reviewReason ? <>: &ldquo;{rejected.reviewReason}&rdquo;</> : '.'}{' '}
+                {t('settings.programSetupWizard.changeWhatWasAskedAndSend')}
               </span>
             </p>
           )}
@@ -334,8 +343,8 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
           {step === 'points' && (
             <div className="flex flex-col gap-5">
               <FormField
-                label="What is 1 point worth?"
-                hint="What a member gets off a later purchase for each point."
+                label={t('settings.programSetupWizard.whatIs1PointWorth')}
+                hint={t('settings.programSetupWizard.whatAMemberGetsOffA')}
               >
                 <div className={pickRow}>
                   <Picks
@@ -347,14 +356,17 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                     onPick={(pointValue) => set({ pointValue })}
                   />
                   <UnitInput
-                    label="Point value"
+                    label={t('settings.programSetupWizard.pointValue')}
                     unit="₫"
                     value={draft.pointValue}
                     onChange={(pointValue) => set({ pointValue })}
                   />
                 </div>
               </FormField>
-              <FormField label="% back" hint="Of each purchase, given back as points.">
+              <FormField
+                label={t('settings.programSetupWizard.back2')}
+                hint={t('settings.programSetupWizard.ofEachPurchaseGivenBackAs')}
+              >
                 <div className={pickRow}>
                   <Picks
                     options={EARN_BPS_CHOICES.map((bps) => ({
@@ -365,7 +377,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                     onPick={(percent) => set({ percent })}
                   />
                   <UnitInput
-                    label="% back"
+                    label={t('settings.programSetupWizard.back2')}
                     unit="%"
                     inputMode="decimal"
                     placeholder="3"
@@ -376,8 +388,15 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
               </FormField>
               {example && (
                 <Example>
-                  A {formatVnd(100_000)} purchase earns <b>{fmtNumber(example.points)} points</b>,
-                  worth <b>{formatVnd(example.worth)}</b> off a later purchase.
+                  <Trans
+                    i18nKey="settings.programSetupWizard.earnExample"
+                    values={{
+                      purchase: formatVnd(100_000),
+                      points: fmtNumber(example.points),
+                      worth: formatVnd(example.worth),
+                    }}
+                    components={{ b: <b /> }}
+                  />
                 </Example>
               )}
             </div>
@@ -386,25 +405,28 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
           {step === 'expiry' && (
             <div className="flex flex-col gap-5">
               <FormField
-                label="Points last"
-                hint={`${POINT_EXPIRY_MONTHS.min} to ${POINT_EXPIRY_MONTHS.max} months, or never. Points already earned keep the expiry they were earned with.`}
+                label={t('settings.programSetupWizard.pointsLast')}
+                hint={t('settings.programSetupWizard.minToMaxMonthsOrNever', {
+                  min: POINT_EXPIRY_MONTHS.min,
+                  max: POINT_EXPIRY_MONTHS.max,
+                })}
               >
                 <div className={pickRow}>
                   <Picks
                     options={[
                       ...POINT_EXPIRY_MONTH_CHOICES.map((months) => ({
                         value: String(months),
-                        label: `${months} months`,
+                        label: t('settings.programSetupWizard.monthsN', { n: months }),
                       })),
-                      { value: NEVER, label: 'Never expire' },
+                      { value: NEVER, label: t('settings.programSetupWizard.neverExpire') },
                     ]}
                     value={draft.expiry.trim()}
                     onPick={(expiry) => set({ expiry })}
                   />
                   {draft.expiry !== NEVER && (
                     <UnitInput
-                      label="Months points last"
-                      unit="months"
+                      label={t('settings.programSetupWizard.monthsPointsLast')}
+                      unit={t('settings.programSetupWizard.unitMonths')}
                       value={draft.expiry}
                       onChange={(expiry) => set({ expiry })}
                     />
@@ -412,22 +434,29 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                 </div>
               </FormField>
               {numbers.expiryMonths === null ? (
-                <Example>Points never expire.</Example>
+                <Example>{t('settings.programSetupWizard.pointsNeverExpire')}</Example>
               ) : (
                 expiresOn && (
                   <Example>
-                    Points earned today expire on <b>{fmtDate(expiresOn)}</b>.
+                    <Trans
+                      i18nKey="settings.programSetupWizard.expiresOnExample"
+                      values={{ date: fmtDate(expiresOn) }}
+                      components={{ b: <b /> }}
+                    />
                   </Example>
                 )
               )}
               <FormField
-                label="Notice for changes"
-                hint={`${NOTICE_DAYS.min} to ${NOTICE_DAYS.max} days. A change that gives members less (lower % back or point value, shorter expiry) applies this many days after you announce it. A change that gives them more applies at once.`}
+                label={t('settings.programSetupWizard.noticeForChanges')}
+                hint={t('settings.programSetupWizard.minToMaxDaysAChange', {
+                  min: NOTICE_DAYS.min,
+                  max: NOTICE_DAYS.max,
+                })}
               >
                 <div className={pickRow}>
                   <UnitInput
-                    label="Notice for changes"
-                    unit="days"
+                    label={t('settings.programSetupWizard.noticeForChanges')}
+                    unit={t('settings.programSetupWizard.unitDays')}
                     value={draft.noticeDays}
                     onChange={(noticeDays) => set({ noticeDays })}
                   />
@@ -440,18 +469,21 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
           {step === 'scale' && (
             <div className="flex flex-col gap-5">
               <div className="grid gap-5 sm:grid-cols-2">
-                <FormField label="Member orders a month" hint="Only members earn points.">
+                <FormField
+                  label={t('settings.programSetupWizard.memberOrdersAMonth')}
+                  hint={t('settings.programSetupWizard.onlyMembersEarnPoints')}
+                >
                   <UnitInput
-                    label="Member orders a month"
-                    unit="orders"
+                    label={t('settings.programSetupWizard.memberOrdersAMonth')}
+                    unit={t('settings.programSetupWizard.unitOrders')}
                     placeholder="2,000"
                     value={draft.orders}
                     onChange={(orders) => set({ orders })}
                   />
                 </FormField>
-                <FormField label="Average order">
+                <FormField label={t('settings.programSetupWizard.averageOrder')}>
                   <UnitInput
-                    label="Average order"
+                    label={t('settings.programSetupWizard.averageOrder')}
                     unit="₫"
                     placeholder="100,000"
                     value={draft.averageOrder}
@@ -461,35 +493,50 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
               </div>
               {numbers.expectedMonthlySales !== undefined && suggestion && (
                 <Example>
-                  ≈ {formatVnd(numbers.expectedMonthlySales)} of member purchases a month, so about{' '}
-                  <b>{fmtNumber(suggestion.totalBudget)} points</b> a month.
+                  <Trans
+                    i18nKey="settings.programSetupWizard.budgetExample"
+                    values={{
+                      sales: formatVnd(numbers.expectedMonthlySales),
+                      points: fmtNumber(suggestion.totalBudget),
+                    }}
+                    components={{ b: <b /> }}
+                  />
                 </Example>
               )}
               <p className="text-sm opacity-70">
-                Suggested: a budget of about one month of points, so a mistake can&apos;t issue more
-                than that, and a cap of about a year. Top-ups up to the cap need no review.
+                {t('settings.programSetupWizard.suggestedABudgetOfAboutOne')}
               </p>
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
-                  label="Budget"
+                  label={t('settings.programSetupWizard.budget')}
                   hint={
-                    budgetDays !== null ? `≈ ${fmtNumber(budgetDays)} days of points` : undefined
+                    budgetDays !== null
+                      ? t('settings.programSetupWizard.budgetdaysDaysOfPoints', {
+                          budgetDays: fmtNumber(budgetDays),
+                        })
+                      : undefined
                   }
                 >
                   <UnitInput
-                    label="Budget"
-                    unit="points"
+                    label={t('settings.programSetupWizard.budget')}
+                    unit={t('settings.programSetupWizard.unitPoints')}
                     value={draft.budget || (suggestion ? fmtNumber(suggestion.totalBudget) : '')}
                     onChange={(budget) => set({ budget })}
                   />
                 </FormField>
                 <FormField
-                  label="Budget cap"
-                  hint={capDays !== null ? `≈ ${fmtNumber(capDays)} days of points` : undefined}
+                  label={t('settings.programSetupWizard.budgetCap')}
+                  hint={
+                    capDays !== null
+                      ? t('settings.programSetupWizard.capdaysDaysOfPoints', {
+                          capDays: fmtNumber(capDays),
+                        })
+                      : undefined
+                  }
                 >
                   <UnitInput
-                    label="Budget cap"
-                    unit="points"
+                    label={t('settings.programSetupWizard.budgetCap')}
+                    unit={t('settings.programSetupWizard.unitPoints')}
                     value={draft.cap || (suggestion ? fmtNumber(suggestion.budgetCap) : '')}
                     onChange={(cap) => set({ cap })}
                   />
@@ -502,10 +549,10 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
             <section className="flex flex-col gap-4" aria-labelledby="program-summary">
               <div>
                 <h4 id="program-summary" className="text-lg font-semibold">
-                  What members get, as OctaP will read it
+                  {t('settings.programSetupWizard.whatMembersGetAsOctapWill2')}
                 </h4>
                 <p className="mt-1 text-sm opacity-65">
-                  Check every rule below before you send your program for OctaP review.
+                  {t('settings.programSetupWizard.checkEveryRuleBelowBeforeYou')}
                 </p>
               </div>
               <ul className="divide-y divide-base-300 rounded-box border border-base-300 bg-base-200/40 text-sm">
@@ -536,7 +583,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
             items={[
               ...problems,
               ...(flagsHere.some((flag) => !draft.reasons[flag.code]?.trim())
-                ? ['Add a reason for each flag.']
+                ? [t('settings.programSetupWizard.addAReasonForEachFlag')]
                 : []),
             ]}
           />
@@ -554,17 +601,17 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                 setAt(at - 1);
               }}
             >
-              Back
+              {t('settings.programSetupWizard.back')}
             </Button>
           ) : (
             <span />
           )}
           <Button type="submit" className="btn-primary" loading={propose.isPending}>
             {step === 'review' ? (
-              'Send for review'
+              t('settings.programSetupWizard.sendForReview')
             ) : (
               <>
-                Next <ArrowRight size={16} aria-hidden />
+                {t('settings.programSetupWizard.next')} <ArrowRight size={16} aria-hidden />
               </>
             )}
           </Button>

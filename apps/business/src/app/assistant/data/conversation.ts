@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 /**
  * The dashboard assistant's chats, kept in the browser (OCT-309). Core stores no conversation: every
  * message sends the history with it (`POST .../assistant/messages`, OCT-308), so resuming a chat
@@ -241,7 +242,7 @@ export function clearAllChats(storage: ChatStorage | null): void {
 /** A title from a question or from what someone typed: one line, short enough to keep. */
 export function titleFrom(text: string): string {
   const line = text.trim().replace(/\s+/g, ' ');
-  if (line.length <= MAX_TITLE_CHARS) return line || 'New chat';
+  if (line.length <= MAX_TITLE_CHARS) return line || t('assistant.conversation.newChat');
   return `${line.slice(0, MAX_TITLE_CHARS - 3).trimEnd()}...`;
 }
 

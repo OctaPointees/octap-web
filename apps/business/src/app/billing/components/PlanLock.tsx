@@ -7,6 +7,7 @@ import { cn } from '@octap/shared/utils';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
 import { FEATURE_LABELS } from '../domain/license';
+import { t } from '@octap/shared/i18n';
 
 /**
  * Stands in for a button whose feature the license doesn't include: it looks disabled, and says why
@@ -37,9 +38,11 @@ export function PlanLockedButton({
       <Tooltip.Portal>
         <Tooltip.Positioner sideOffset={6} className="z-50">
           <Tooltip.Popup className="max-w-64 rounded-field bg-neutral px-3 py-2 text-xs text-neutral-content shadow-lg">
-            {FEATURE_LABELS[feature]} isn't in your plan.{' '}
+            {t('billing.planLock.featureIsntInYourPlan', {
+              feature: FEATURE_LABELS[feature],
+            })}
             <Link to={organizationPath(slug, 'billing')} className="link font-semibold">
-              See plans
+              {t('billing.planLock.seePlans')}
             </Link>
           </Tooltip.Popup>
         </Tooltip.Positioner>

@@ -28,6 +28,7 @@ import type {
   OrganizationPersona,
   OrganizationType,
 } from '@octap/internal-sdk';
+import { t } from '@octap/shared/i18n';
 
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
 
@@ -51,8 +52,12 @@ interface Entry {
 }
 
 const typeLabel: Record<OrganizationType, string> = {
-  COMPANY: 'Company',
-  INDIVIDUAL_HOUSEHOLD: 'Individual or household',
+  get COMPANY() {
+    return t('organization.organizationPicker.company');
+  },
+  get INDIVIDUAL_HOUSEHOLD() {
+    return t('organization.organizationPicker.individualOrHousehold');
+  },
 };
 const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW', 'SUSPENDED', 'ARCHIVED'];
 
@@ -87,12 +92,14 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
       status: request.status === 'PENDING' ? 'PENDING_REVIEW' : 'ARCHIVED',
       note:
         request.status === 'PENDING'
-          ? 'A System Admin is reviewing this request. You become its Owner once it is approved.'
+          ? t('organization.organizationPicker.aSystemAdminIsReviewingThis')
           : request.status === 'CANCELLED'
-            ? 'This request was cancelled.'
+            ? t('organization.organizationPicker.thisRequestWasCancelled')
             : request.reason
-              ? `Request rejected: ${request.reason}`
-              : 'This request was rejected.',
+              ? t('organization.organizationPicker.requestRejectedReason', {
+                  reason: request.reason,
+                })
+              : t('organization.organizationPicker.thisRequestWasRejected'),
     }));
   return [...active, ...requested].sort(
     (a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status),
@@ -101,10 +108,10 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
 
 /** "Good morning" and so on, by the hour on the viewer's own clock. */
 function greeting(hour = new Date().getHours()) {
-  if (hour >= 5 && hour < 12) return 'Good morning';
-  if (hour >= 12 && hour < 17) return 'Good afternoon';
-  if (hour >= 17 && hour < 22) return 'Good evening';
-  return 'Good night';
+  if (hour >= 5 && hour < 12) return t('organization.organizationPicker.goodMorning');
+  if (hour >= 12 && hour < 17) return t('organization.organizationPicker.goodAfternoon');
+  if (hour >= 17 && hour < 22) return t('organization.organizationPicker.goodEvening');
+  return t('organization.organizationPicker.goodNight');
 }
 
 /** The organization list: every organization you belong to or asked to create. */
@@ -128,14 +135,15 @@ export function OrganizationPicker() {
             </h1>
             <p className="mt-1 text-sm opacity-70">
               {active
-                ? `You have access to ${active} ${active === 1 ? 'organization' : 'organizations'}. Pick one to open its dashboard.`
-                : 'Your account has no active organization access yet.'}
-              {pending > 0 && ` ${pending} pending review.`}
+                ? t('organization.organizationPicker.youHaveAccessTo', { count: active })
+                : t('organization.organizationPicker.yourAccountHasNoActiveOrganization')}
+              {pending > 0 &&
+                ` ${t('organization.organizationPicker.nPendingReview', { count: pending })}`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Link className="btn btn-primary btn-sm" to="/onboarding">
-              New organization
+              {t('organization.organizationPicker.newOrganization')}
             </Link>
           </div>
         </header>
@@ -146,18 +154,19 @@ export function OrganizationPicker() {
 
         {list.length === 0 ? (
           <section className="flex flex-col items-center gap-3 rounded-box border border-dashed border-base-300 bg-base-100 px-6 py-16 text-center">
-            <h2 className="text-lg font-semibold">No organizations yet</h2>
+            <h2 className="text-lg font-semibold">
+              {t('organization.organizationPicker.noOrganizationsYet')}
+            </h2>
             <p className="max-w-md text-sm opacity-70">
-              Request a new organization, or ask an Owner to invite you and open the invitation
-              link.
+              {t('organization.organizationPicker.requestANewOrganizationOrAsk')}
             </p>
             <Link className="btn btn-primary btn-sm mt-2" to="/onboarding">
-              Create an organization
+              {t('organization.organizationPicker.createAnOrganization')}
             </Link>
           </section>
         ) : (
           <ul
-            aria-label="Organizations"
+            aria-label={t('organization.organizationPicker.organizations')}
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
           >
             {list.map((entry) => (
@@ -201,13 +210,19 @@ export function AccountPanel({
   const { user } = identity;
   const [broken, setBroken] = useState(false);
   const stats = [
-    { label: active === 1 ? 'Active organization' : 'Active organizations', value: active },
-    { label: 'Pending review', value: pending },
+    {
+      label:
+        active === 1
+          ? t('organization.organizationPicker.activeOrganization')
+          : t('organization.organizationPicker.activeOrganizations'),
+      value: active,
+    },
+    { label: t('organization.organizationPicker.pendingReview'), value: pending },
   ];
 
   return (
     <aside
-      aria-label="Your account"
+      aria-label={t('organization.organizationPicker.yourAccount')}
       className="flex flex-col rounded-box border border-base-300 bg-base-100 lg:self-start"
     >
       <div className="flex min-w-0 items-center gap-4 p-5">
@@ -235,7 +250,9 @@ export function AccountPanel({
             {user.email}
           </p>
           <span className="badge badge-soft badge-sm">
-            {user.systemRole === 'SYSTEM_ADMIN' ? 'System Admin' : 'Business account'}
+            {user.systemRole === 'SYSTEM_ADMIN'
+              ? t('organization.organizationPicker.systemAdmin')
+              : t('organization.organizationPicker.businessAccount')}
           </span>
         </div>
       </div>
@@ -251,7 +268,7 @@ export function AccountPanel({
 
       <div className="p-5">
         <Link className="btn btn-primary w-full" to="/onboarding">
-          New organization
+          {t('organization.organizationPicker.newOrganization')}
         </Link>
       </div>
     </aside>
@@ -300,12 +317,31 @@ const chip =
 
 /** States other than active. The state line at the bottom of the card names them. */
 const STATUS: Record<Exclude<Status, 'ACTIVE'>, { label: string; icon: Icon; card?: string }> = {
-  PENDING_REVIEW: { label: 'Pending review', icon: Hourglass },
-  SUSPENDED: { label: 'Suspended', icon: Pause, card: 'border-warning/40 bg-warning/10' },
-  ARCHIVED: { label: 'Archived', icon: Archive },
+  PENDING_REVIEW: {
+    get label() {
+      return t('organization.organizationPicker.pendingReview');
+    },
+
+    icon: Hourglass,
+  },
+  SUSPENDED: {
+    get label() {
+      return t('organization.organizationPicker.suspended');
+    },
+
+    icon: Pause,
+    card: 'border-warning/40 bg-warning/10',
+  },
+  ARCHIVED: {
+    get label() {
+      return t('organization.organizationPicker.archived');
+    },
+
+    icon: Archive,
+  },
 };
-const ownerTip = 'Owners manage organization settings, the team, vouchers and API keys.';
-const developerTip = 'Developers manage API keys, webhooks and integrations for this organization.';
+const ownerTip = () => t('organization.organizationPicker.ownersManageOrganizationSettingsTheTeam');
+const developerTip = () => t('organization.organizationPicker.developersManageApiKeysWebhooksAnd');
 
 /**
  * One organization, laid out like a Supabase project card: logo, name and slug, chips for its
@@ -333,8 +369,12 @@ function OrganizationCard({
   const owner = entry.persona === 'BUSINESS_OWNER';
   const status = entry.status === 'ACTIVE' ? null : STATUS[entry.status];
   const StateIcon = status ? status.icon : owner ? ShieldCheck : Code;
-  const stateLabel = status ? status.label : owner ? 'Owner access' : 'Developer access';
-  const tip = status ? entry.note : owner ? ownerTip : developerTip;
+  const stateLabel = status
+    ? status.label
+    : owner
+      ? t('organization.organizationPicker.ownerAccess')
+      : t('organization.organizationPicker.developerAccess');
+  const tip = status ? entry.note : owner ? ownerTip() : developerTip();
 
   const copyId = () =>
     void navigator.clipboard
@@ -364,7 +404,9 @@ function OrganizationCard({
           type="button"
           data-open
           onClick={onOpen}
-          aria-label={`Open ${entry.name}`}
+          aria-label={t('organization.organizationPicker.openName', {
+            name: entry.name,
+          })}
           className="absolute inset-0 cursor-pointer rounded-box outline-none"
         />
       )}
@@ -398,14 +440,21 @@ function OrganizationCard({
                 </span>
               )}
               {representative && (
-                <span className={chip} title={`Representative: ${representative}`}>
+                <span
+                  className={chip}
+                  title={t('organization.organizationPicker.representativeRepresentative', {
+                    representative: representative,
+                  })}
+                >
                   <User size={14} className="shrink-0 opacity-70" />
                   <span className="truncate">{representative}</span>
                 </span>
               )}
             </>
           ) : (
-            <span className={cn(chip, 'opacity-60')}>Profile not set</span>
+            <span className={cn(chip, 'opacity-60')}>
+              {t('organization.organizationPicker.profileNotSet')}
+            </span>
           )}
         </div>
 
@@ -427,7 +476,7 @@ function OrganizationCard({
           )}
           {copied ? (
             <span role="status" className="ml-auto text-xs text-success">
-              ID copied
+              {t('organization.organizationPicker.idCopied')}
             </span>
           ) : (
             onOpen && (
@@ -445,7 +494,9 @@ function OrganizationCard({
         <div className="absolute top-3 right-3 z-10">
           <Menu.Root>
             <Menu.Trigger
-              aria-label={`More actions for ${entry.name}`}
+              aria-label={t('organization.organizationPicker.moreActionsForName', {
+                name: entry.name,
+              })}
               className="flex size-7 items-center justify-center rounded-field opacity-70 outline-none hover:bg-base-200 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary data-popup-open:bg-base-200 data-popup-open:opacity-100"
             >
               <DotsThreeVertical size={18} weight="bold" />
@@ -454,11 +505,13 @@ function OrganizationCard({
               <Menu.Positioner sideOffset={4} align="end" className="z-50">
                 <Menu.Popup className="min-w-48 rounded-box border border-base-300 bg-base-100 p-1 shadow-lg outline-none">
                   <Menu.Item className={menuItem} onClick={copyId}>
-                    <Copy size={16} className="opacity-70" /> Copy organization ID
+                    <Copy size={16} className="opacity-70" />{' '}
+                    {t('organization.organizationPicker.copyOrganizationId')}
                   </Menu.Item>
                   {onSettings && (
                     <Menu.Item className={menuItem} onClick={onSettings}>
-                      <Gear size={16} className="opacity-70" /> Settings
+                      <Gear size={16} className="opacity-70" />{' '}
+                      {t('organization.organizationPicker.settings')}
                     </Menu.Item>
                   )}
                 </Menu.Popup>

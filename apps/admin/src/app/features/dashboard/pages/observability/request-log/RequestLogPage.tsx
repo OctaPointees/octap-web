@@ -35,6 +35,7 @@ import {
 import { RequestOverview, Totals } from './RequestOverview';
 import { Calls } from './Calls';
 import { RequestDetailPanel } from './RequestDetailPanel';
+import { t } from '@octap/shared/i18n';
 
 /** The exact route to match, applied with Enter or Filter. Remounted when the filter changes. */
 function RouteField({ value, onApply }: { value: string; onApply: (route: string) => void }) {
@@ -48,25 +49,35 @@ function RouteField({ value, onApply }: { value: string; onApply: (route: string
       }}
     >
       <input
-        aria-label="Route"
+        aria-label={t('observability.requestLogPage.route')}
         className="input input-sm min-w-0 flex-1 font-mono"
         placeholder="/v1/credits/earn"
         value={route}
         onChange={(event) => setRoute(event.target.value)}
       />
       <Button type="submit" className="btn-sm btn-soft">
-        Filter
+        {t('observability.requestLogPage.filter')}
       </Button>
     </form>
   );
 }
 
 const METHOD_OPTIONS = [
-  { value: '', label: 'Any method' },
+  {
+    value: '',
+    get label() {
+      return t('observability.requestLogPage.anyMethod');
+    },
+  },
   ...METHODS.map((method) => ({ value: method, label: method })),
 ];
 const AREA_OPTIONS = [
-  { value: '' as const, label: 'Every area' },
+  {
+    value: '' as const,
+    get label() {
+      return t('observability.requestLogPage.everyArea');
+    },
+  },
   ...(Object.keys(CATEGORY_LABELS) as RequestLogCategory[]).map((category) => ({
     value: category,
     label: CATEGORY_LABELS[category],
@@ -105,7 +116,7 @@ export function RequestLogPage() {
               ? [
                   {
                     id: 'organization',
-                    label: name ?? 'One organization',
+                    label: name ?? t('observability.requestLogPage.oneOrganization'),
                     onRemove: () => setOrganizationId(null),
                   },
                 ]
@@ -147,7 +158,7 @@ export function RequestLogPage() {
           }}
         >
           <FilterColumns className="md:grid-cols-[1.3fr_1fr_1fr]">
-            <FilterColumn title="Scope">
+            <FilterColumn title={t('observability.requestLogPage.scope')}>
               <OrganizationPicker value={organizationId} onChange={setOrganizationId} />
               <PeriodPicker
                 presets={REQUEST_LOG_PERIODS.presets}
@@ -157,14 +168,14 @@ export function RequestLogPage() {
               />
             </FilterColumn>
             <FilterStack>
-              <FilterColumn title="Status">
+              <FilterColumn title={t('observability.requestLogPage.status')}>
                 <FilterRadios
                   options={STATUS_FILTERS}
                   value={filters.status}
                   onChange={(status) => set({ status })}
                 />
               </FilterColumn>
-              <FilterColumn title="Method">
+              <FilterColumn title={t('observability.requestLogPage.method')}>
                 <FilterRadios
                   options={METHOD_OPTIONS}
                   value={filters.method}
@@ -173,14 +184,14 @@ export function RequestLogPage() {
               </FilterColumn>
             </FilterStack>
             <FilterStack>
-              <FilterColumn title="Area">
+              <FilterColumn title={t('observability.requestLogPage.area')}>
                 <FilterRadios
                   options={AREA_OPTIONS}
                   value={filters.category}
                   onChange={(category) => set({ category })}
                 />
               </FilterColumn>
-              <FilterColumn title="Route">
+              <FilterColumn title={t('observability.requestLogPage.route')}>
                 <RouteField
                   key={filters.route}
                   value={filters.route}
@@ -198,15 +209,23 @@ export function RequestLogPage() {
       }
     >
       <PageTitle
-        title={name ? `Request log: ${name}` : 'Request log'}
-        description="API calls from every integration, to spot one in trouble. Kept 30 days."
+        title={
+          name
+            ? t('observability.requestLogPage.requestLogName2', {
+                name: name,
+              })
+            : t('observability.requestLogPage.requestLog')
+        }
+        description={t('observability.requestLogPage.apiCallsFromEveryIntegrationTo')}
       />
 
       {organizationId && (
         <RecordedNotice>
-          Reading {name ?? 'this organization'}'s request log is recorded in its audit log as{' '}
-          <code>platform.request_log.read</code>, so they see that OctaP looked. A live tail is
-          recorded once, when it opens.
+          {t('observability.requestLogPage.reading')}{' '}
+          {name ?? t('observability.requestLogPage.thisOrganization')}
+          {t('observability.requestLogPage.sRequestLogIsRecordedIn')}{' '}
+          <code>{t('observability.requestLogPage.platformRequestLogRead')}</code>
+          {t('observability.requestLogPage.soTheySeeThatOctapLooked')}
         </RecordedNotice>
       )}
 

@@ -1,0 +1,23 @@
+{
+  "dashboard": {
+    "backOffice": "Back-office",
+    "dashboard": "Dashboard",
+    "requests": "Requests",
+    "organizations": "Organizations",
+    "notifications": "Notifications",
+    "searchOrganizations": "Search organizations…",
+    "applicationsAndChangeRequestsFromOrganiz": "Applications and change requests from organizations, waiting for a decision.",
+    "licenses": "Licenses",
+    "transfers": "Transfers",
+    "plans": "Plans",
+    "analytics": "Analytics",
+    "auditLog": "Audit log",
+    "requestLog": "Request log",
+    "groupReview": "Review",
+    "groupOrganizations": "Organizations",
+    "groupBilling": "Billing",
+    "groupPlatform": "Platform",
+    "systemAdmin": "System Admin",
+    "typeOrg": "org"
+  }
+}

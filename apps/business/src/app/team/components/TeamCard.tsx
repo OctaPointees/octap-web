@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Loader } from '@/components/shared/Loader';
+import { t } from '@octap/shared/i18n';
 
 /** A titled card on the team page, with a count beside the title. */
 export function TeamCard({
@@ -36,7 +37,7 @@ export function TeamCardMessage({ error, onRetry }: { error: Error; onRetry: () 
     <div role="alert" className="flex flex-wrap items-center gap-3 px-5 py-4 text-sm">
       <p className="flex-1 opacity-80">{error.message}</p>
       <button type="button" className="btn btn-ghost btn-sm" onClick={onRetry}>
-        Try again
+        {t('team.teamCard.tryAgain')}
       </button>
     </div>
   );

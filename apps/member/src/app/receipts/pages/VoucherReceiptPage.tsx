@@ -14,7 +14,8 @@ import {
 } from '../components/ReceiptParts';
 import { ReceiptFooter } from '../components/ReceiptFooter';
 import { ReceiptProblemView, ReceiptSkeleton } from '../components/ReceiptStates';
-import { benefitOf, formatDay, points, VOUCHER_STATUS } from '../receipt-words';
+import { benefitOf, formatDay, points, voucherStatus } from '../receipt-words';
+import { t } from '@octap/shared/i18n';
 
 /** `/r/:serial`: one customer's voucher, opened from a shared link with no sign-in. */
 export default function VoucherReceiptPage() {
@@ -42,7 +43,7 @@ function shortSerial(serial: string): string {
 function VoucherReceiptView({ receipt, serial }: { receipt: VoucherReceipt; serial: string }) {
   const shop = receipt.issuer.name;
   const { voucher } = receipt;
-  const status = VOUCHER_STATUS[voucher.status];
+  const status = voucherStatus(voucher.status);
   const claimed = receipt.steps.find((step) => step.kind === 'VOUCHER_CLAIMED');
   return (
     <>
@@ -53,10 +54,12 @@ function VoucherReceiptView({ receipt, serial }: { receipt: VoucherReceipt; seri
             voucher={{
               title: voucher.title,
               benefit: benefitOf(receipt) ?? voucher.description ?? undefined,
-              price: claimed?.points ? points(claimed.points) : 'Gift',
+              price: claimed?.points
+                ? points(claimed.points)
+                : t('receipts.voucherReceiptPage.gift'),
               validity: voucher.expiresAt
-                ? `Use by ${formatDay(voucher.expiresAt)}`
-                : 'No end date',
+                ? t('receipts.voucherReceiptPage.useBy', { day: formatDay(voucher.expiresAt) })
+                : t('receipts.voucherReceiptPage.noEndDate'),
               serial: shortSerial(serial.toUpperCase()),
               stamp: status.stamp,
             }}
@@ -67,16 +70,24 @@ function VoucherReceiptView({ receipt, serial }: { receipt: VoucherReceipt; seri
               <RecordBadge receipt={receipt} />
             </div>
             <PromiseText receipt={receipt} shop={shop} />
-            <h2 className="text-sm font-semibold text-base-content/70">What happened</h2>
+            <h2 className="text-sm font-semibold text-base-content/70">
+              {t('receipts.voucherReceiptPage.whatHappened')}
+            </h2>
             <StepsList receipt={receipt} shop={shop} />
-            <p className="text-xs text-base-content/60">No cash value</p>
+            <p className="text-xs text-base-content/60">
+              {t('receipts.voucherReceiptPage.noCashValue')}
+            </p>
           </Card>
         </div>
         <div className="flex flex-col gap-4 lg:col-span-2">
           <DoubleCheck receipt={receipt} />
           <SomethingWrong
             shop={shop}
-            summary={`${voucher.title} from ${shop}, voucher no. ${serial.toUpperCase()}`}
+            summary={t('receipts.voucherReceiptPage.titleFromShopVoucherNoValue', {
+              title: voucher.title,
+              shop: shop,
+              value: serial.toUpperCase(),
+            })}
           />
           <TechnicalDetails receipt={receipt} />
         </div>

@@ -5,6 +5,7 @@ import { useAuth } from '../authentication';
 import { notify, useTheme } from '../components';
 import { cn } from '../utils';
 import { item, popup, separator } from './menuStyles';
+import { t } from '../i18n';
 
 /** The signed-in person: who they are, plus refresh and sign-out. The only sign-out in the shell. */
 export function AccountMenu({
@@ -24,12 +25,12 @@ export function AccountMenu({
 
   const refresh = () => {
     setRefreshing(true);
-    notify.info('Refreshing roles. . .');
+    notify.info(t('frame.accountMenu.refreshingRoles'));
     auth
       .refresh()
       .then(
-        () => notify.success('Access refreshed'),
-        (cause) => notify.error(cause, 'That did not work'),
+        () => notify.success(t('frame.accountMenu.accessRefreshed')),
+        (cause) => notify.error(cause, t('frame.accountMenu.thatDidNotWork')),
       )
       .finally(() => setRefreshing(false));
   };
@@ -38,7 +39,7 @@ export function AccountMenu({
     <Menu.Root>
       <Menu.Trigger
         className="flex size-9 shrink-0 items-center justify-center rounded-full outline-none ring-offset-2 ring-offset-base-100 hover:ring-2 hover:ring-base-300 focus-visible:ring-2 focus-visible:ring-primary data-popup-open:ring-2 data-popup-open:ring-base-300"
-        aria-label="Account menu"
+        aria-label={t('frame.accountMenu.accountMenu')}
         title={user.fullName}
       >
         <img
@@ -78,7 +79,7 @@ export function AccountMenu({
               closeOnClick={false}
             >
               <Moon size={16} />
-              <span className="flex-1">Dark mode</span>
+              <span className="flex-1">{t('frame.accountMenu.darkMode')}</span>
               <input
                 type="checkbox"
                 aria-hidden
@@ -90,14 +91,14 @@ export function AccountMenu({
             </Menu.CheckboxItem>
             {children}
             <Menu.Item className={item} disabled={refreshing} onClick={refresh}>
-              <ArrowClockwise size={16} /> Refresh access
+              <ArrowClockwise size={16} /> {t('frame.accountMenu.refreshAccess')}
             </Menu.Item>
             <Menu.Item
               className={cn(item, 'text-error')}
               disabled={refreshing}
               onClick={auth.signOut}
             >
-              <SignOut size={16} /> Sign out
+              <SignOut size={16} /> {t('frame.accountMenu.signOut')}
             </Menu.Item>
           </Menu.Popup>
         </Menu.Positioner>

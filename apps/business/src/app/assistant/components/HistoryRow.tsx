@@ -6,6 +6,7 @@ import { item, popup, separator } from '@octap/shared/frame';
 import { cn } from '@/utils/cn';
 import { MAX_TITLE_CHARS, type ChatMeta } from '../data/conversation';
 import { timeAgo } from '../domain/timeAgo';
+import { t } from '@octap/shared/i18n';
 
 interface HistoryRowProps {
   chat: ChatMeta;
@@ -72,7 +73,7 @@ export function HistoryRow({
         >
           <input
             ref={input}
-            aria-label="Chat name"
+            aria-label={t('assistant.historyRow.chatName')}
             className="input input-sm w-full text-base-content"
             defaultValue={chat.title}
             maxLength={MAX_TITLE_CHARS}
@@ -97,13 +98,15 @@ export function HistoryRow({
             {isRunning && (
               <span
                 role="img"
-                aria-label="Answering"
+                aria-label={t('assistant.historyRow.answering')}
                 className="size-2 shrink-0 animate-pulse rounded-full bg-primary"
               />
             )}
           </span>
           <span className="flex items-center gap-1.5 text-xs text-base-content/60">
-            {hasDraft && <span className="font-semibold text-primary">Draft</span>}
+            {hasDraft && (
+              <span className="font-semibold text-primary">{t('assistant.historyRow.draft')}</span>
+            )}
             <time dateTime={new Date(chat.updatedAt).toISOString()} className="truncate">
               {timeAgo(chat.updatedAt, now)}
             </time>
@@ -113,7 +116,9 @@ export function HistoryRow({
 
       <Menu.Root>
         <Menu.Trigger
-          aria-label={`Options for ${chat.title}`}
+          aria-label={t('assistant.historyRow.optionsForTitle', {
+            title: chat.title,
+          })}
           className={cn(
             'mr-1.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-field text-base-content opacity-0 outline-none group-focus-within:opacity-100 group-hover:opacity-100 hover:bg-base-300 focus-visible:ring-2 focus-visible:ring-primary data-popup-open:opacity-100 pointer-coarse:opacity-100',
             { 'opacity-100': isCurrent },
@@ -125,10 +130,10 @@ export function HistoryRow({
           <Menu.Positioner sideOffset={4} align="end" className="z-50">
             <Menu.Popup className={cn(popup, 'min-w-44')} finalFocus={() => input.current ?? true}>
               <Menu.Item className={item} onClick={() => setIsRenaming(true)}>
-                <PencilSimple size={16} aria-hidden /> Rename
+                <PencilSimple size={16} aria-hidden /> {t('assistant.historyRow.rename')}
               </Menu.Item>
               <Menu.Item className={item} onClick={onFork}>
-                <GitFork size={16} aria-hidden /> Fork
+                <GitFork size={16} aria-hidden /> {t('assistant.historyRow.fork')}
               </Menu.Item>
               <Menu.Item className={item} onClick={onArchive}>
                 {chat.archived ? (
@@ -136,11 +141,13 @@ export function HistoryRow({
                 ) : (
                   <Archive size={16} aria-hidden />
                 )}
-                {chat.archived ? 'Unarchive' : 'Archive'}
+                {chat.archived
+                  ? t('assistant.historyRow.unarchive')
+                  : t('assistant.historyRow.archive')}
               </Menu.Item>
               <div className={separator} />
               <Menu.Item className={cn(item, 'text-error')} onClick={onDelete}>
-                <Trash size={16} aria-hidden /> Delete
+                <Trash size={16} aria-hidden /> {t('assistant.historyRow.delete')}
               </Menu.Item>
             </Menu.Popup>
           </Menu.Positioner>
