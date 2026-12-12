@@ -322,7 +322,9 @@
     "voucherApproval": "Voucher approval",
     "whetherVouchersADeveloperCreatesWait": "Whether vouchers a Developer creates wait for the Owner before members can claim them. Owners always activate their own.",
     "refundPolicy": "Refund policy",
-    "whenCustomersCanGetPointsBack": "When customers can get points back on a claimed voucher. Each change is a new version and applies to vouchers activated afterwards."
+    "whenCustomersCanGetPointsBack": "When customers can get points back on a claimed voucher. Each change is a new version and applies to vouchers activated afterwards.",
+    "signUpDetails": "Details to ask new customers",
+    "whatTheSignInPageAsksANewCustomer": "Besides name and phone number, what the sign-in page asks a customer the first time they sign in at your store. Customers may leave each one empty."
   },
   "groups": {
     "general": "General",
@@ -337,5 +339,20 @@
     "whoApprovesVouchersBeforeMembersCan": "Who approves vouchers before members can claim them, and when claims can be refunded.",
     "customerSignIn": "Customer sign-in",
     "theSitesWhereYourCustomersCan": "The sites where your customers can sign in with OctaP, such as your online store."
+  },
+  "signInProfileFields": {
+    "loading": "Loading sign-up details",
+    "save": "Save",
+    "intro": "Only new customers are asked, once, on the sign-in page. You see what they fill in on their member page and in the members export.",
+    "label": {
+      "DATE_OF_BIRTH": "Ask for date of birth",
+      "GENDER": "Ask for gender",
+      "ADDRESS": "Ask for address"
+    },
+    "hint": {
+      "DATE_OF_BIRTH": "Useful for birthday rewards.",
+      "GENDER": "Male, female or other; the customer can choose not to say.",
+      "ADDRESS": "Written freely, up to 200 characters."
+    }
   }
 }

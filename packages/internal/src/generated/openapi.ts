@@ -1924,6 +1924,9 @@ export interface IdentitySendPhoneCodeInput {
   phoneNumber: string;
   consent: boolean;
   displayName?: string;
+  dateOfBirth?: string;
+  gender?: 'FEMALE' | 'MALE' | 'OTHER';
+  address?: string;
 }
 
 export interface IdentitySendPhoneCodeResponse {
@@ -2115,6 +2118,9 @@ export interface MembersDetailResponse {
   email: null | string;
   phoneNumber: null | string;
   phoneVerifiedAt: null | string;
+  dateOfBirth: null | string;
+  gender: 'FEMALE' | 'MALE' | 'OTHER' | null;
+  address: null | string;
   status: string;
   externalMemberId: null | string;
   metadata: unknown;
@@ -4232,6 +4238,9 @@ export interface MemberProfile {
   email: null | string;
   phoneNumber: null | string;
   phoneVerifiedAt: null | string;
+  dateOfBirth: null | string;
+  gender: 'FEMALE' | 'MALE' | 'OTHER' | null;
+  address: null | string;
   status: string;
   externalMemberId: null | string;
   metadata: unknown;
@@ -4998,4 +5007,16 @@ export interface ErrorResponse {
   statusCode: number;
   message: string | Array<string>;
   error?: string;
+}
+
+export interface ConsoleOrganizationsSetSignInProfileFieldsInput {
+  fields: Array<'ADDRESS' | 'DATE_OF_BIRTH' | 'GENDER'>;
+}
+
+export interface ConsoleOrganizationsSetSignInProfileFieldsResponse {
+  fields: Array<'ADDRESS' | 'DATE_OF_BIRTH' | 'GENDER'>;
+}
+
+export interface ConsoleOrganizationsSignInProfileFieldsResponse {
+  fields: Array<'ADDRESS' | 'DATE_OF_BIRTH' | 'GENDER'>;
 }

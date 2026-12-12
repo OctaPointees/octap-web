@@ -77,7 +77,15 @@
     "balance": "Số dư",
     "noPointsActivityYet": "Chưa có hoạt động điểm.",
     "verifiedWithACodeOnPhoneverifiedat": "Đã xác minh bằng mã lúc {{phoneVerifiedAt}}",
-    "drawnFromTheLatest": "Lấy từ {{n}} giao dịch gần nhất."
+    "drawnFromTheLatest": "Lấy từ {{n}} giao dịch gần nhất.",
+    "dateOfBirth": "Ngày sinh",
+    "gender": "Giới tính",
+    "address": "Địa chỉ",
+    "genderValue": {
+      "MALE": "Nam",
+      "FEMALE": "Nữ",
+      "OTHER": "Khác"
+    }
   },
   "noMembers": {
     "signInOrigins": "Nguồn đăng nhập",

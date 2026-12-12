@@ -1837,4 +1837,24 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/invitations/${encodeURIComponent(input.token)}/accept`,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/sign-in-profile-fields. */
+  signInProfileFields(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsSignInProfileFieldsResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsSignInProfileFieldsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sign-in-profile-fields`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/sign-in-profile-fields. */
+  setSignInProfileFields(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleOrganizationsSetSignInProfileFieldsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsSetSignInProfileFieldsResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsSetSignInProfileFieldsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sign-in-profile-fields`,
+      data: input.body,
+    });
+  }
 }

@@ -77,7 +77,15 @@
     "balance": "Balance",
     "noPointsActivityYet": "No points activity yet.",
     "verifiedWithACodeOnPhoneverifiedat": "Verified with a code on {{phoneVerifiedAt}}",
-    "drawnFromTheLatest": "Drawn from the latest {{n}} transactions."
+    "drawnFromTheLatest": "Drawn from the latest {{n}} transactions.",
+    "dateOfBirth": "Date of birth",
+    "gender": "Gender",
+    "address": "Address",
+    "genderValue": {
+      "MALE": "Male",
+      "FEMALE": "Female",
+      "OTHER": "Other"
+    }
   },
   "noMembers": {
     "signInOrigins": "Sign-in origins",

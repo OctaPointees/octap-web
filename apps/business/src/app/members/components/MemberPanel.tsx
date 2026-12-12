@@ -4,8 +4,11 @@ import { LineChart } from '@octap/shared/components/charts';
 import {
   Barcode,
   BracketsCurly,
+  Cake,
   Eye,
+  GenderIntersex,
   IdentificationBadge,
+  MapPin,
   Medal,
   PencilSimple,
   Phone,
@@ -46,7 +49,7 @@ import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { Loader } from '@/components/shared/Loader';
 import { TX_LABEL } from '@/app/transactions/domain/transactions';
 import { useEvidence } from '@/app/evidence/useEvidence';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 import { useLanguage } from '@octap/shared/language';
 
@@ -447,6 +450,7 @@ function MemberDetails({ member }: { member: Member }) {
           </Row>
         )}
         <PhoneRow member={member} />
+        <ProfileRows member={member} />
         <ExternalIdRow member={member} owner={owner} />
         <LedgerRow member={member} />
         <MetadataRow member={member} owner={owner} />
@@ -500,6 +504,41 @@ function PhoneRow({ member }: { member: Member }) {
         </span>
       )}
     </Row>
+  );
+}
+
+/**
+ * The date of birth, gender and address the member gave at sign-up, when this business's sign-in
+ * page asked for them and the member shared them (Settings → Sign-in). Only what Core sent shows: a
+ * business that asks for nothing sees no extra rows.
+ */
+function ProfileRows({ member }: { member: Member }) {
+  return (
+    <>
+      {member.dateOfBirth && (
+        <Row icon={Cake} label={t('members.memberPanel.dateOfBirth')}>
+          <span className="text-sm">
+            {/* A calendar day, not a moment: read in UTC so no time zone moves it. */}
+            {dateFormat({
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+              timeZone: 'UTC',
+            }).format(new Date(`${member.dateOfBirth}T00:00:00Z`))}
+          </span>
+        </Row>
+      )}
+      {member.gender && (
+        <Row icon={GenderIntersex} label={t('members.memberPanel.gender')}>
+          <span className="text-sm">{t(`members.memberPanel.genderValue.${member.gender}`)}</span>
+        </Row>
+      )}
+      {member.address && (
+        <Row icon={MapPin} label={t('members.memberPanel.address')}>
+          <span className="min-w-0 text-sm break-words">{member.address}</span>
+        </Row>
+      )}
+    </>
   );
 }
 

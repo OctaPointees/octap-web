@@ -9,6 +9,7 @@ import {
   VoucherApprovalForm,
 } from './components/SettingsForms';
 import { SignInOriginsSection } from './components/SignInOriginsForm';
+import { SignInProfileFieldsSection } from './components/SignInProfileFieldsForm';
 import { SETTINGS_GROUPS, type SettingsGroup } from './domain/groups';
 import { t } from '@octap/shared/i18n';
 
@@ -137,11 +138,23 @@ export function VoucherSettings() {
   );
 }
 
-/** `settings/sign-in`: the sites customers sign in from. Owners and Developers both change it. */
+/**
+ * `settings/sign-in`: the sites customers sign in from, and what a new customer is asked for besides
+ * name and phone. Owners and Developers both change them.
+ */
 export function SignInSettings() {
   return (
-    <SingleSection group="sign-in">
-      <SignInOriginsSection />
-    </SingleSection>
+    <div className="flex flex-col gap-10">
+      <SingleSection group="sign-in">
+        <SignInOriginsSection />
+      </SingleSection>
+      <SettingsSection
+        id="sign-up-details"
+        title={t('settings.pages.signUpDetails')}
+        description={t('settings.pages.whatTheSignInPageAsksANewCustomer')}
+      >
+        <SignInProfileFieldsSection />
+      </SettingsSection>
+    </div>
   );
 }

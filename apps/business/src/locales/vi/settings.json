@@ -322,7 +322,9 @@
     "voucherApproval": "Duyệt voucher",
     "whetherVouchersADeveloperCreatesWait": "Voucher do Nhà phát triển tạo có phải chờ Chủ sở hữu duyệt trước khi thành viên nhận được hay không. Chủ sở hữu luôn tự kích hoạt voucher của mình.",
     "refundPolicy": "Chính sách hoàn điểm",
-    "whenCustomersCanGetPointsBack": "Khi nào khách hàng được nhận lại điểm cho voucher đã nhận. Mỗi thay đổi là một phiên bản mới và áp dụng cho voucher được kích hoạt sau đó."
+    "whenCustomersCanGetPointsBack": "Khi nào khách hàng được nhận lại điểm cho voucher đã nhận. Mỗi thay đổi là một phiên bản mới và áp dụng cho voucher được kích hoạt sau đó.",
+    "signUpDetails": "Thông tin hỏi khách mới",
+    "whatTheSignInPageAsksANewCustomer": "Ngoài tên và số điện thoại, trang đăng nhập hỏi thêm gì khi khách đăng nhập lần đầu ở cửa hàng của bạn. Khách có thể bỏ trống từng mục."
   },
   "groups": {
     "general": "Chung",
@@ -337,5 +339,20 @@
     "whoApprovesVouchersBeforeMembersCan": "Ai duyệt voucher trước khi thành viên nhận được, và khi nào lượt nhận được hoàn điểm.",
     "customerSignIn": "Đăng nhập của khách hàng",
     "theSitesWhereYourCustomersCan": "Các website nơi khách hàng đăng nhập bằng OctaP, như cửa hàng trực tuyến của bạn."
+  },
+  "signInProfileFields": {
+    "loading": "Đang tải thông tin đăng ký",
+    "save": "Lưu",
+    "intro": "Chỉ khách mới được hỏi, một lần, trên trang đăng nhập. Bạn xem những gì khách điền trong trang thành viên và file xuất danh sách thành viên.",
+    "label": {
+      "DATE_OF_BIRTH": "Hỏi ngày sinh",
+      "GENDER": "Hỏi giới tính",
+      "ADDRESS": "Hỏi địa chỉ"
+    },
+    "hint": {
+      "DATE_OF_BIRTH": "Hữu ích để tặng quà sinh nhật.",
+      "GENDER": "Nam, nữ hoặc khác; khách có thể chọn không trả lời.",
+      "ADDRESS": "Nhập tự do, tối đa 200 ký tự."
+    }
   }
 }
