@@ -1,4 +1,4 @@
-import { numberFormat, t } from '@octap/shared/i18n';
+import { dateFormat, numberFormat, t } from '@octap/shared/i18n';
 /**
  * Trace by one key (trust T-W4): one business fact followed from the API call that made it to the
  * chain and its webhooks, each step linked to its object. Core finds the fact
@@ -58,7 +58,33 @@ export interface TraceWrite {
   actor?: TraceActor | null;
   /** The AI app, tool and person of a write made over MCP (Core 0.6.9). */
   via?: TraceVia | null;
+  /** The key and request of an API call past the request log's 30 days (Core 0.6.8). */
+  expiredRequest?: TraceExpiredRequest | null;
+  /** The sealed day the write belongs to (Core 0.6.8); `sealedAbsent` says why there is none. */
+  sealedIn?: TraceSealedIn | null;
+  sealedAbsent?: TraceSealedAbsent | null;
 }
+
+/** An API call past the request log: which key made it, in which request, and when. */
+export interface TraceExpiredRequest {
+  requestId: string;
+  credential: { id: string; name: string; keyPrefix: string };
+  occurredAt: string;
+}
+
+/** The organization's evidence period (a UTC day) a write's chain confirmation falls in. */
+export interface TraceSealedIn {
+  periodId: string;
+  periodStart: string;
+  periodEnd: string;
+  status: 'SEALING' | 'SEALED';
+}
+
+/**
+ * Why a write has no sealed day: its chain write is not done yet (`NOT_CONFIRMED`), its day is not
+ * sealed yet (`NOT_SEALED_YET`), or the sealed record does not hold it (`NOT_IN_LEDGER`).
+ */
+export type TraceSealedAbsent = 'NOT_CONFIRMED' | 'NOT_SEALED_YET' | 'NOT_IN_LEDGER';
 
 export interface TraceTransaction {
   id: string;
@@ -196,12 +222,16 @@ export type TraceLink =
   | { type: 'memberTransactions'; id: string }
   | { type: 'voucherCopies'; id: string }
   | { type: 'suiTransaction'; id: string }
-  | { type: 'delivery'; id: string };
+  | { type: 'delivery'; id: string }
+  /** The sealed day on the Audit page; `id` is an instant in that day. */
+  | { type: 'sealedDay'; id: string };
 
 export interface TraceViewStep {
   state: StepState;
   /** Why the step has nothing (yet), in words, shown in place of its content. */
   absent?: string;
+  /** What the step says when it has no richer content of its own. */
+  note?: string;
   links: TraceLink[];
 }
 
@@ -215,6 +245,8 @@ export interface TraceView {
     verify: TraceViewStep;
     /** Who signed the write on the chain; set only once it is verified. */
     signedBy: Signer | null;
+    /** Where the write is kept for an auditor; null from a Core that doesn't say. */
+    kept: TraceViewStep | null;
   }>;
   webhooks: TraceViewStep;
   /** Every write the fact needs is verified. Never true with nothing to verify. */
@@ -249,6 +281,16 @@ const DELIVERIES_ABSENT: Record<TraceDeliveriesAbsent, string> = {
 };
 
 function requestStep(write: TraceWrite): TraceViewStep {
+  const expired = write.requestAbsent === 'EXPIRED' ? write.expiredRequest : null;
+  if (!write.request && expired)
+    return {
+      state: 'absent',
+      absent: t('trace.trace.keyAskedPastTheLog', {
+        name: expired.credential.name,
+        prefix: expired.credential.keyPrefix,
+      }),
+      links: [{ type: 'apiKey', id: expired.credential.id }],
+    };
   if (!write.request)
     return {
       state: 'absent',
@@ -306,6 +348,59 @@ function verifyStep(record: TraceLedgerRecord | null): TraceViewStep {
   const links: TraceLink[] = record.digest ? [{ type: 'suiTransaction', id: record.digest }] : [];
   if (record.status === 'PENDING') return { state: 'pending', links };
   return { state: record.status === 'CONFIRMED' ? 'done' : 'failed', links };
+}
+
+/** A sealed day as people read it: "11 Dec 2026". Periods are UTC days. */
+const sealedDay = (iso: string) =>
+  dateFormat({ day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(iso),
+  );
+
+/**
+ * Where a write is kept for an auditor (the fifth step): the sealed day that holds it, the day it
+ * goes into once that day ends, or why no sealed record holds it. `null` when Core doesn't say.
+ */
+function keptStep(write: TraceWrite): TraceViewStep | null {
+  const period = write.sealedIn;
+  if (period)
+    return period.status === 'SEALED'
+      ? {
+          state: 'done',
+          links: [{ type: 'sealedDay', id: period.periodStart }],
+          note: t('trace.trace.keptInTheSealedRecordOf', { day: sealedDay(period.periodStart) }),
+        }
+      : {
+          state: 'pending',
+          links: [{ type: 'sealedDay', id: period.periodStart }],
+          note: t('trace.trace.keptBeingSealed', { day: sealedDay(period.periodStart) }),
+        };
+  switch (write.sealedAbsent) {
+    case 'NOT_SEALED_YET':
+      return {
+        state: 'pending',
+        links: [],
+        note: write.record?.confirmedAt
+          ? t('trace.trace.keptOnceTheDayEnds', { day: sealedDay(write.record.confirmedAt) })
+          : t('trace.trace.keptOnceItsDayEnds'),
+      };
+    case 'NOT_CONFIRMED':
+      return write.record?.status === 'FAILED'
+        ? { state: 'absent', absent: t('trace.trace.keptNotItFailed'), links: [] }
+        : { state: 'pending', links: [], note: t('trace.trace.keptOnceVerified') };
+    case 'NOT_IN_LEDGER':
+      return {
+        state: 'absent',
+        absent:
+          write.step === 'expiry'
+            ? t('trace.trace.keptNotExpiry')
+            : write.step === 'grant' || write.step === 'use'
+              ? t('trace.trace.keptNotBeforeVouchers')
+              : t('trace.trace.keptNotOffChain'),
+        links: [],
+      };
+    default:
+      return null;
+  }
 }
 
 function recordedStep(trace: Trace): TraceViewStep {
@@ -366,6 +461,7 @@ export function traceView(trace: Trace): TraceView {
       verify,
       // Only once the chain has it: a use still waiting may not be signed yet.
       signedBy: verify.state === 'done' ? (SIGNER[write.step] ?? null) : null,
+      kept: keptStep(write),
     };
   });
   return {
@@ -446,6 +542,90 @@ export function stillVerifying(result: TraceResult | undefined): boolean {
     result?.status === 'FOUND' &&
     result.trace.ledger.some((write) => write.record?.status === 'PENDING')
   );
+}
+
+/* ------------------------------------------------------------------ Receipt */
+
+/** Which way a transaction moves the member's points, for the receipt's amount. */
+const POINTS_SIGN: Partial<Record<string, '+' | '−'>> = {
+  EARN: '+',
+  REDEEM: '−',
+  EXPIRY: '−',
+};
+
+/** The head of the receipt: what happened, how much, for whom, under which order, and when. */
+export interface ReceiptHead {
+  /** "Points earned · order TC-10482". */
+  title: string;
+  /** The big figure: "+120" with "points", or the voucher's title with its serial. */
+  amount: { figure: string; unit: string } | { voucher: string; serial: string };
+  memberId: string;
+  at: string;
+}
+
+export function receiptHead(trace: Trace): ReceiptHead | null {
+  const { transaction, voucherCopy } = trace;
+  if (transaction) {
+    const what = writeTitle(transaction.transactionType.toLowerCase());
+    const sign = POINTS_SIGN[transaction.transactionType] ?? '';
+    return {
+      title: transaction.receiptReference
+        ? `${what} · ${t('trace.tracePanel.orderRef', { ref: transaction.receiptReference })}`
+        : what,
+      amount: {
+        figure: `${sign}${numberFormat().format(transaction.pointsAmount)}`,
+        unit: t('trace.trace.pointsUnit', { count: transaction.pointsAmount }),
+      },
+      memberId: transaction.organizationEndUserId,
+      at: transaction.createdAt,
+    };
+  }
+  if (voucherCopy)
+    return {
+      title: writeTitle(trace.ledger[0]?.step ?? 'claim'),
+      amount: { voucher: voucherCopy.voucherTitle, serial: voucherCopy.serialCode },
+      memberId: voucherCopy.organizationEndUserId,
+      at: voucherCopy.claimedAt,
+    };
+  return null;
+}
+
+/**
+ * The receipt's seal: Verified once every write is on the chain, else where the first open one
+ * stands. Null when nothing needs verifying (an expiry, a grant not queued yet).
+ */
+export function receiptSeal(trace: Trace): 'confirmed' | 'pending' | 'failed' | null {
+  const records = trace.ledger.map((write) => write.record).filter((record) => record !== null);
+  if (records.length === 0) return null;
+  if (records.some((record) => record.status === 'FAILED')) return 'failed';
+  if (records.some((record) => record.status === 'PENDING')) return 'pending';
+  return 'confirmed';
+}
+
+/**
+ * The time beside each step, right-aligned: the first moment as a clock time, every later one as an
+ * offset from it ("+2.4 s"), so a reader sees at once how long each step took.
+ */
+export function stepClock(at: string | null | undefined, start: number | null): string | null {
+  if (!at || start === null) return null;
+  const time = ms(at);
+  if (time <= start)
+    return dateFormat({ hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(time);
+  return `+${fmtDuration(time - start)}`;
+}
+
+/** When the fact began: its first call, record, confirmation or delivery. */
+export function traceStart(trace: Trace): number | null {
+  const times = [
+    trace.transaction?.createdAt,
+    trace.voucherCopy?.claimedAt,
+    ...trace.ledger.map((write) => write.request?.createdAt),
+    ...trace.ledger.map((write) => write.record?.confirmedAt),
+    ...trace.deliveries.map((delivery) => delivery.createdAt),
+  ]
+    .filter((at): at is string => !!at)
+    .map(ms);
+  return times.length ? Math.min(...times) : null;
 }
 
 /* ------------------------------------------------------------------ Waterfall */
