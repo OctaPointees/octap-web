@@ -4,7 +4,6 @@
     "asPersona": "với vai trò {{persona}}",
     "signOut": "Đăng xuất",
     "signOutAll": "Đăng xuất tất cả",
-    "connectedMcpApps": "Ứng dụng MCP đã kết nối",
     "noAppsConnected": "Chưa có ứng dụng nào kết nối",
     "mcpLetsAnAiAppRead": "MCP cho phép một ứng dụng AI đọc dữ liệu của tổ chức bạn và, nếu bạn cho phép, thực hiện thay đổi, với quyền của bạn. Trong ứng dụng Claude, thêm một custom connector với URL này, rồi đăng nhập khi được hỏi:",
     "noAppsConnected2": "Chưa có ứng dụng nào kết nối.",

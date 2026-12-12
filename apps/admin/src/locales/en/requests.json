@@ -175,7 +175,6 @@
     "neverExpire": "Never expire",
     "noticeForChanges": "Notice for changes",
     "budget": "Budget",
-    "ownersEstimate": "Owner's estimate",
     "budgetInSales": "Budget in sales",
     "capInSales": "Cap in sales",
     "approvingSetsTheProgramUpMembers": "Approving sets the program up. Members can earn once it is live.",
@@ -203,7 +202,8 @@
     "ownerlabelUserId": "{{ownerLabel}} (user ID)",
     "company": "Company",
     "percentBack": "% back",
-    "onePointIsWorth": "1 point is worth"
+    "onePointIsWorth": "1 point is worth",
+    "expectedMonthlySales": "Expected monthly sales"
   },
   "features": {
     "request": "Request",

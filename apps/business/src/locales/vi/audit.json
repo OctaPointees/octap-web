@@ -58,7 +58,8 @@
     "copyTheCommand": "Sao chép lệnh",
     "sealedAt": "Niêm phong lúc",
     "copied": "Đã sao chép",
-    "copy": "Sao chép"
+    "copy": "Sao chép",
+    "vouchers": "Voucher"
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "Ngày chứa {{at}} chưa được niêm phong. Ngày được niêm phong ngay sau khi kết thúc lúc nửa đêm UTC.",
@@ -103,7 +104,9 @@
     "day": "Ngày",
     "transactions": "Giao dịch",
     "actions": "Thao tác",
-    "status": "Trạng thái"
+    "status": "Trạng thái",
+    "vouchers": "Voucher",
+    "notCountedOnThisDay": "Không có số: ngày này được niêm phong trước khi voucher được đếm"
   },
   "useAudit": {
     "thisDayIsNotSealedYet": "Ngày này chưa được niêm phong."

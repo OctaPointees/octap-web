@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Gift, MagnifyingGlass, Receipt, ShieldCheck, Ticket } from 'phosphor-react';
+import { Gift, MagnifyingGlass, Receipt, Ticket } from 'phosphor-react';
+import { SealCheck } from '@octap/shared/evidence';
 import type { VoucherCopyDto } from '@octap/internal-sdk';
 import { explorerUrl, useEvidenceLink, useLedgerNetwork } from '@octap/shared/evidence';
 import { Button, createColumnHelper, Table, useRowFlash } from '@octap/shared/components';
@@ -355,10 +356,10 @@ function FilterChip({
 function ChainLink({ href, label, title }: { href: string | null; label: string; title: string }) {
   const content = (
     <>
-      <ShieldCheck size={12} weight="bold" aria-hidden /> {label}
+      <SealCheck size={12} weight="bold" aria-hidden /> {label}
     </>
   );
-  const className = 'badge badge-soft badge-success badge-sm gap-1 whitespace-nowrap';
+  const className = 'badge badge-soft badge-secondary badge-sm gap-1 whitespace-nowrap';
   return href ? (
     <a
       href={href}

@@ -58,7 +58,8 @@
     "copyTheCommand": "Copy the command",
     "sealedAt": "Sealed at",
     "copied": "Copied",
-    "copy": "Copy"
+    "copy": "Copy",
+    "vouchers": "Vouchers"
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "The day holding {{at}} hasn't been sealed yet. It is sealed shortly after it ends at midnight UTC.",
@@ -103,7 +104,9 @@
     "day": "Day",
     "transactions": "Transactions",
     "actions": "Actions",
-    "status": "Status"
+    "status": "Status",
+    "vouchers": "Vouchers",
+    "notCountedOnThisDay": "Not counted: this day was sealed before vouchers were counted"
   },
   "useAudit": {
     "thisDayIsNotSealedYet": "This day is not sealed yet."

@@ -61,6 +61,7 @@ export default function WorkspaceLayout() {
         glow={glow}
         searchPlaceholder={t('workspace.workspace.searchPagesAndMembersOrTrace')}
         immersive={!!chat}
+        floatingCorner={!chat}
         crumb={chat && <ChatCrumb chatId={chat.params.chatId ?? null} />}
         statusBar={<WorkspaceStatusBar />}
         toolbarActions={

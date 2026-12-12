@@ -43,6 +43,15 @@ describe('sealed days', () => {
       'No activity',
     );
     assert.equal(dayStatus({ status: 'SEALED', ledgerCount: 0, auditCount: 2 }).label, 'Sealed');
+    // A day with only voucher writes is sealed, not empty; the first format has no count.
+    assert.equal(
+      dayStatus({ status: 'SEALED', ledgerCount: 0, auditCount: 0, voucherCount: 3 }).label,
+      'Sealed',
+    );
+    assert.equal(
+      dayStatus({ status: 'SEALED', ledgerCount: 0, auditCount: 0, voucherCount: null }).label,
+      'No activity',
+    );
   });
 });
 

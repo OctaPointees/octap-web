@@ -4,7 +4,7 @@
   },
   "chainCheckService": {
     "itsInThePublicRecord": "Đã có trong bản ghi công khai",
-    "youApprovedItFromYourOwn": "Bạn đã xác nhận từ chính tài khoản của mình",
-    "theVouchersTermsAreLockedAnd": "Điều khoản của voucher đã được khóa và không thay đổi"
+    "theVouchersTermsAreLockedAnd": "Điều khoản của voucher đã được khóa và không thay đổi",
+    "customerApprovedItFromTheirOwn": "Khách hàng đã xác nhận từ chính tài khoản của mình"
   }
 }

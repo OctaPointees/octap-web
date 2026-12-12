@@ -37,6 +37,20 @@ export function SealedRecords({
         size: 120,
         cell: ({ getValue }) => <span className="tabular-nums">{fmtNumber(getValue())}</span>,
       }),
+      column.accessor('voucherCount', {
+        header: t('audit.sealedRecords.vouchers'),
+        size: 110,
+        cell: ({ getValue }) => {
+          const count = getValue();
+          return count === null ? (
+            <span className="opacity-40" title={t('audit.sealedRecords.notCountedOnThisDay')}>
+              —
+            </span>
+          ) : (
+            <span className="tabular-nums">{fmtNumber(count)}</span>
+          );
+        },
+      }),
       column.accessor('auditCount', {
         header: t('audit.sealedRecords.actions'),
         size: 110,

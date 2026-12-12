@@ -4,7 +4,6 @@
     "asPersona": "as {{persona}}",
     "signOut": "Sign out",
     "signOutAll": "Sign out all",
-    "connectedMcpApps": "Connected MCP apps",
     "noAppsConnected": "No apps connected",
     "mcpLetsAnAiAppRead": "MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. In the Claude app, add a custom connector with this URL, then sign in when it asks:",
     "noAppsConnected2": "No apps connected.",

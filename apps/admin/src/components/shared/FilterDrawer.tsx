@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { CaretDown, Funnel, X } from 'phosphor-react';
 import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
-import { t } from '@octap/shared/i18n';
+import { numberFormat, t } from '@octap/shared/i18n';
 
 /**
  * The filter bar from the business console's voucher list, for any admin page. Collapsed it is a
@@ -78,7 +78,7 @@ export function FilterCheck({
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {count !== undefined && (
         <span className="text-xs tabular-nums opacity-50">
-          {typeof count === 'number' ? count.toLocaleString('en-US') : count}
+          {typeof count === 'number' ? numberFormat().format(count) : count}
         </span>
       )}
     </label>

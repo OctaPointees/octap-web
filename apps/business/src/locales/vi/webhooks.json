@@ -73,7 +73,9 @@
     "turnOff": "Tắt",
     "turnOn": "Bật",
     "turnedOffByOctapItsDeliveries": "OctaP đã tắt: các lần gửi thất bại suốt {{WEBHOOK_AUTO_DISABLE_AFTER_HOURS}} giờ mà không lần nào thành công. Hãy sửa máy chủ, bật lại endpoint, rồi gửi lại các lần thất bại.",
-    "failingSinceFailingsinceOctapTurnsIt": "Đang lỗi từ {{failingSince}}. OctaP sẽ tắt endpoint nếu không gửi thành công trong {{WEBHOOK_AUTO_DISABLE_AFTER_HOURS}} giờ."
+    "failingSinceFailingsinceOctapTurnsIt": "Đang lỗi từ {{failingSince}}. OctaP sẽ tắt endpoint nếu không gửi thành công trong {{WEBHOOK_AUTO_DISABLE_AFTER_HOURS}} giờ.",
+    "moreActions": "Thao tác khác",
+    "moreActionsFor": "Thao tác khác cho {{url}}"
   },
   "webhooks": {
     "answerWithAny2xxStatusWithin": ". Hãy trả về bất kỳ mã 2xx nào trong vòng 10 giây. Mọi phản hồi khác sẽ được thử lại, tối đa {{MAX_ATTEMPTS}} lần trong khoảng 3 ngày, chờ 1, 5 và 30 phút, 2, 5 và 10 giờ, rồi một ngày hai lần. Sau đó lần gửi hiện là thất bại, và bạn có thể gửi lại. Endpoint không nhận thành công lần nào trong {{WEBHOOK_AUTO_DISABLE_AFTER_HOURS}} giờ sẽ bị tắt, và bạn được thông báo.",
