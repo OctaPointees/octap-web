@@ -11,10 +11,8 @@
     "organizations": "Tổ chức",
     "yourAccountHasNoActiveOrganization": "Tài khoản của bạn chưa có quyền truy cập tổ chức nào.",
     "individualOrHousehold": "Cá nhân hoặc hộ kinh doanh",
-    "aSystemAdminIsReviewingThis": "Quản trị hệ thống đang xem xét yêu cầu này. Bạn trở thành Chủ sở hữu khi yêu cầu được duyệt.",
     "thisRequestWasCancelled": "Yêu cầu này đã bị hủy.",
     "thisRequestWasRejected": "Yêu cầu này đã bị từ chối.",
-    "pendingReview": "Đang chờ duyệt",
     "suspended": "Tạm ngưng",
     "archived": "Đã lưu trữ",
     "ownersManageOrganizationSettingsTheTeam": "Chủ sở hữu quản lý cài đặt tổ chức, nhóm, voucher và API key.",
@@ -40,7 +38,10 @@
     "youHaveAccessTo_one": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở bảng điều khiển.",
     "youHaveAccessTo_other": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở bảng điều khiển.",
     "nPendingReview_one": "{{count}} đang chờ duyệt.",
-    "nPendingReview_other": "{{count}} đang chờ duyệt."
+    "nPendingReview_other": "{{count}} đang chờ duyệt.",
+    "notVerified": "Chưa xác minh",
+    "verifyItToStartUsingIt": "Đã tạo, chưa xác minh. Mở để xác minh và bắt đầu sử dụng.",
+    "octapIsReviewingItsVerification": "OctaP đang xem xét việc xác minh."
   },
   "organizationRequestList": {
     "requestedCreated": "Yêu cầu lúc {{created}}",
@@ -152,10 +153,8 @@
     "enterAValidMst": "Nhập mã số thuế của công ty, ví dụ 0100109106.",
     "mstLookupFailed": "Không tra cứu được mã số thuế",
     "companyAddress": "Địa chỉ",
-    "legalRepresentativeFullName": "Họ tên người đại diện pháp luật",
     "legalRepresentative": "Người đại diện pháp luật",
-    "asOnTheirCccd": "Đúng như trên CCCD. Chỉ người đại diện pháp luật mới xác minh được công ty.",
-    "companyWebsite": "Website (không bắt buộc)",
+    "companyWebsite": "Website",
     "brandName": "Tên thương hiệu hiển thị với khách hàng",
     "cccdNumber": "Số CCCD",
     "cccdIsCheckedByEkyc": "Được đối chiếu với thẻ của bạn ở bước eKYC. Mỗi CCCD chỉ gắn với một tài khoản.",
@@ -170,11 +169,19 @@
     "firstName": "Tên",
     "maskedCccd": "••••••••{{value}}",
     "phone": "Số điện thoại",
-    "afterSubmitCompany": "Tổ chức được tạo ngay, nhưng ở trạng thái chưa xác minh cho đến khi người đại diện pháp luật hoàn tất eKYC. Trước đó tổ chức chưa thể sử dụng.",
+    "afterSubmitCompany": "Tổ chức được tạo ngay, nhưng ở trạng thái chưa xác minh cho đến khi được xác minh: bạn tải lên giấy chứng nhận đăng ký doanh nghiệp, người đại diện pháp luật hoàn tất eKYC (trừ khi đó là bạn và bạn đã xác minh), và OctaP xác nhận giấy chứng nhận. Trước đó tổ chức chưa thể sử dụng.",
     "afterSubmitHousehold": "Tổ chức được tạo ngay, nhưng ở trạng thái chưa xác minh cho đến khi bạn hoàn tất eKYC bằng CCCD. Trước đó tổ chức chưa thể sử dụng.",
     "finish": "Tạo tổ chức",
     "organizationCreatedVerifyIt": "Đã tạo tổ chức. Hãy xác minh để bắt đầu sử dụng.",
-    "charactersUsed_one": "{{count}} / 1000 ký tự"
+    "charactersUsed_one": "{{count}} / 1000 ký tự",
+    "termsOnTheSameDomain": "Phải mở được và có nội dung, cùng tên miền với website của bạn.",
+    "youMustBeTheLegalRepresentative": "Bạn, chủ tài khoản, phải là người đại diện pháp luật của công ty: sau khi tạo, bạn tải lên giấy chứng nhận đăng ký doanh nghiệp, trên đó phải ghi tên bạn.",
+    "verifiedOwner": "Chủ hộ: {{name}}, CCCD ••••••••{{last4}} (đã xác minh)",
+    "verifiedAtOnceWithYourIdentity": "Danh tính của bạn đã được xác minh, nên tổ chức này được xác minh ngay.",
+    "afterSubmitVerified": "Danh tính của bạn đã được xác minh: tổ chức được tạo và xác minh ngay, sẵn sàng sử dụng.",
+    "organizationCreatedAndVerified": "Đã tạo và xác minh tổ chức bằng danh tính của bạn.",
+    "checkTheseDetails": "Hãy kiểm tra lại các thông tin này",
+    "youNameFromYourCccd": "Bạn (họ tên được lấy từ CCCD ở bước eKYC)"
   },
   "useOrganizationAction": {
     "thatDidNotWork": "Không thực hiện được"
@@ -245,7 +252,6 @@
     "companyIsVerifiedByItsRepresentative": "Công ty chỉ được xác minh bởi người đại diện pháp luật, {{name}}. CCCD và khuôn mặt của người này sẽ được kiểm tra.",
     "theLegalRepresentative": "người đại diện pháp luật",
     "householdIsVerifiedByItsOwner": "Hộ kinh doanh được xác minh bởi chủ hộ: CCCD và khuôn mặt của bạn sẽ được kiểm tra.",
-    "representativeCccdNumber": "Số CCCD của người đại diện",
     "yourCccdNumber": "Số CCCD của bạn",
     "iAmTheLegalRepresentative": "Tôi là người đại diện pháp luật của công ty, và CCCD này là của tôi.",
     "iAmTheOwner": "Tôi là chủ của doanh nghiệp này, và CCCD này là của tôi.",
@@ -263,7 +269,13 @@
     "chooseOrTakeAPhoto": "Chọn hoặc chụp ảnh",
     "useAPhotoOf8MbOrLess": "Hãy dùng ảnh từ 8 MB trở xuống.",
     "thatPhotoIsTooLarge": "Ảnh quá lớn",
-    "triesLeft_one": "Còn {{count}} lần thử."
+    "triesLeft_one": "Còn {{count}} lần thử.",
+    "yourIdentityIsVerified": "Danh tính của bạn đã được xác minh",
+    "verifiedAs": "{{name}}, CCCD ••••••••{{last4}}, đã xác minh bằng eKYC.",
+    "noNewCheckNeeded": "Hộ kinh doanh này là của bạn: không cần kiểm tra lại.",
+    "youBecomeTheLegalRepresentative": "Giấy chứng nhận ghi bạn là người đại diện pháp luật: hồ sơ được gửi OctaP xác nhận, không cần kiểm tra camera lại.",
+    "verifyWithMyIdentity": "Xác minh bằng danh tính của tôi",
+    "thatDidNotWork": "Không thực hiện được"
   },
   "verificationReasons": {
     "challenge_invalid": "Phiên kiểm tra camera đã hết hạn hoặc đã dùng. Hãy bắt đầu lại.",
@@ -292,5 +304,25 @@
     "turn_right": "Quay đầu sang phải",
     "eyes_closed": "Nhắm mắt",
     "smile": "Cười"
+  },
+  "certificateStep": {
+    "title": "Giấy chứng nhận đăng ký doanh nghiệp",
+    "why": "Công ty được xác minh bởi người đại diện pháp luật. Hãy tải lên giấy chứng nhận đăng ký doanh nghiệp: giấy ghi tên người đại diện, người này sẽ được kiểm tra CCCD và khuôn mặt, và OctaP sẽ xác nhận giấy.",
+    "file": "Giấy chứng nhận",
+    "fileHint": "File PDF hoặc ảnh (JPEG, PNG hoặc WebP), tối đa 10 MB. Mọi trang phải đọc được.",
+    "theFileIsTooLarge": "File lớn hơn 10 MB.",
+    "typeAsPrinted": "Nhập đúng như trên giấy chứng nhận:",
+    "taxId": "Mã số thuế (MST)",
+    "representativeName": "Họ và tên người đại diện pháp luật",
+    "representativeCccd": "Số CCCD của người đại diện pháp luật",
+    "onlyTheRepresentative": "Chỉ người đại diện pháp luật mới xác minh được công ty, bằng tài khoản của chính họ: nếu danh tính của bạn đã được xác minh, giấy chứng nhận phải ghi tên bạn.",
+    "send": "Gửi giấy chứng nhận",
+    "keepTheOneSent": "Giữ giấy đã gửi",
+    "theCertificateCouldNotBeSent": "Không gửi được giấy chứng nhận",
+    "sentToOctap": "Đã gửi OctaP: sau khi xác nhận giấy chứng nhận, công ty sẽ được xác minh.",
+    "nowTheCameraCheck": "Đã nhận giấy chứng nhận. Tiếp theo là CCCD và kiểm tra camera của người đại diện pháp luật.",
+    "sent": "Đã gửi giấy chứng nhận: người đại diện pháp luật {{name}}, CCCD ••••••••{{last4}}. Tiếp theo sẽ kiểm tra CCCD của họ.",
+    "sendAnother": "Gửi giấy khác",
+    "octapIsCheckingTheCertificate": "OctaP đang kiểm tra giấy chứng nhận đăng ký doanh nghiệp. Công ty được xác minh sau khi OctaP xác nhận."
   }
 }

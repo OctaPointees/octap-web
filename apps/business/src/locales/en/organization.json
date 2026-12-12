@@ -11,10 +11,8 @@
     "organizations": "Organizations",
     "yourAccountHasNoActiveOrganization": "Your account has no active organization access yet.",
     "individualOrHousehold": "Individual or household",
-    "aSystemAdminIsReviewingThis": "A System Admin is reviewing this request. You become its Owner once it is approved.",
     "thisRequestWasCancelled": "This request was cancelled.",
     "thisRequestWasRejected": "This request was rejected.",
-    "pendingReview": "Pending review",
     "suspended": "Suspended",
     "archived": "Archived",
     "ownersManageOrganizationSettingsTheTeam": "Owners manage organization settings, the team, vouchers and API keys.",
@@ -40,7 +38,10 @@
     "youHaveAccessTo_one": "You have access to {{count}} organization. Pick one to open its dashboard.",
     "youHaveAccessTo_other": "You have access to {{count}} organizations. Pick one to open its dashboard.",
     "nPendingReview_one": "{{count}} pending review.",
-    "nPendingReview_other": "{{count}} pending review."
+    "nPendingReview_other": "{{count}} pending review.",
+    "notVerified": "Not verified",
+    "verifyItToStartUsingIt": "Created, not verified yet. Open it to verify it and start using it.",
+    "octapIsReviewingItsVerification": "OctaP is reviewing its verification."
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",
@@ -152,10 +153,8 @@
     "enterAValidMst": "Enter the company’s tax ID (MST), for example 0100109106.",
     "mstLookupFailed": "The tax ID could not be looked up",
     "companyAddress": "Address",
-    "legalRepresentativeFullName": "Legal representative’s full name",
     "legalRepresentative": "Legal representative",
-    "asOnTheirCccd": "As written on their CCCD. Only the legal representative can verify the company.",
-    "companyWebsite": "Website (optional)",
+    "companyWebsite": "Website",
     "brandName": "Brand name shown to customers",
     "cccdNumber": "CCCD number",
     "cccdIsCheckedByEkyc": "Checked against your card in the eKYC step. One CCCD belongs to one account.",
@@ -171,10 +170,18 @@
     "firstName": "First name (tên)",
     "maskedCccd": "••••••••{{value}}",
     "phone": "Phone",
-    "afterSubmitCompany": "The organization is created at once, but stays unverified until its legal representative passes eKYC. It can’t be used before that.",
+    "afterSubmitCompany": "The organization is created at once, but stays unverified until it is verified: you upload its business registration certificate, its legal representative passes eKYC (unless that is you, verified already), and OctaP confirms the certificate. It can’t be used before that.",
     "afterSubmitHousehold": "The organization is created at once, but stays unverified until you pass eKYC with your CCCD. It can’t be used before that.",
     "finish": "Create organization",
-    "organizationCreatedVerifyIt": "Organization created. Verify it to start using it."
+    "organizationCreatedVerifyIt": "Organization created. Verify it to start using it.",
+    "termsOnTheSameDomain": "Must open with content, on the same domain as your website.",
+    "youMustBeTheLegalRepresentative": "You, the account holder, must be the company’s legal representative: after creating it, you upload its business registration certificate, which must name you.",
+    "verifiedOwner": "Owner: {{name}}, CCCD ••••••••{{last4}} (verified)",
+    "verifiedAtOnceWithYourIdentity": "Your identity is verified already, so this organization is verified at once.",
+    "afterSubmitVerified": "Your identity is verified already: the organization is created and verified at once, ready to use.",
+    "organizationCreatedAndVerified": "Organization created and verified with your identity.",
+    "checkTheseDetails": "Check these details",
+    "youNameFromYourCccd": "You (your name is read from your CCCD at eKYC)"
   },
   "useOrganizationAction": {
     "thatDidNotWork": "That did not work"
@@ -246,7 +253,6 @@
     "companyIsVerifiedByItsRepresentative": "A company is verified only by its legal representative, {{name}}. Their CCCD and face are checked.",
     "theLegalRepresentative": "the legal representative",
     "householdIsVerifiedByItsOwner": "A household business is verified by its owner: your CCCD and your face are checked.",
-    "representativeCccdNumber": "The representative’s CCCD number",
     "yourCccdNumber": "Your CCCD number",
     "iAmTheLegalRepresentative": "I am the company’s legal representative, and the CCCD is mine.",
     "iAmTheOwner": "I am the owner of this business, and the CCCD is mine.",
@@ -263,7 +269,13 @@
     "cccdSide": "CCCD {{side}}",
     "chooseOrTakeAPhoto": "Choose or take a photo",
     "useAPhotoOf8MbOrLess": "Use a photo of 8 MB or less.",
-    "thatPhotoIsTooLarge": "That photo is too large"
+    "thatPhotoIsTooLarge": "That photo is too large",
+    "yourIdentityIsVerified": "Your identity is verified",
+    "verifiedAs": "{{name}}, CCCD ••••••••{{last4}}, verified by eKYC.",
+    "noNewCheckNeeded": "This household business is yours: it needs no new check.",
+    "youBecomeTheLegalRepresentative": "The certificate names you as the legal representative: it goes to OctaP to confirm, with no new camera check.",
+    "verifyWithMyIdentity": "Verify with my identity",
+    "thatDidNotWork": "That did not work"
   },
   "verificationReasons": {
     "challenge_invalid": "The camera check expired or was already used. Start it again.",
@@ -292,5 +304,25 @@
     "turn_right": "Turn your head right",
     "eyes_closed": "Close your eyes",
     "smile": "Smile"
+  },
+  "certificateStep": {
+    "title": "Business registration certificate",
+    "why": "A company is verified by its legal representative. Upload its business registration certificate (Giấy chứng nhận đăng ký doanh nghiệp): it names the representative, whose CCCD and face are checked next, and OctaP confirms it.",
+    "file": "The certificate",
+    "fileHint": "A PDF or a photo (JPEG, PNG or WebP), up to 10 MB. Every page must be readable.",
+    "theFileIsTooLarge": "The file is larger than 10 MB.",
+    "typeAsPrinted": "Type these exactly as the certificate prints them:",
+    "taxId": "Tax ID (MST)",
+    "representativeName": "Legal representative’s full name",
+    "representativeCccd": "Legal representative’s CCCD number",
+    "onlyTheRepresentative": "Only the legal representative can verify the company, with their own account: if your identity is verified already, the certificate must name you.",
+    "send": "Send the certificate",
+    "keepTheOneSent": "Keep the one sent",
+    "theCertificateCouldNotBeSent": "The certificate could not be sent",
+    "sentToOctap": "Sent to OctaP: they confirm the certificate, then the company is verified.",
+    "nowTheCameraCheck": "Certificate received. Now the legal representative’s CCCD and camera check.",
+    "sent": "Certificate sent: legal representative {{name}}, CCCD ••••••••{{last4}}. Their card is checked next.",
+    "sendAnother": "Send another",
+    "octapIsCheckingTheCertificate": "OctaP is checking the business registration certificate. The company is verified once they confirm it."
   }
 }

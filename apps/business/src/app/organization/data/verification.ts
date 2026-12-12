@@ -11,7 +11,7 @@ export interface VerificationPhotos {
   back: Blob;
   /** One photo per action of the challenge, in its order. */
   frames: Blob[];
-  /** The legal representative's CCCD, for a company (a household's is on file). */
+  /** The owner's CCCD, for a household with none on file. */
   nationalId?: string;
 }
 
@@ -51,6 +51,19 @@ export const actionText = (action: string) =>
     ? t(`organization.verificationActions.${action}`)
     : action.replaceAll('_', ' ');
 
+/** What the person types from a company's business registration certificate, and the file. */
+export interface CertificateUpload {
+  file: File;
+  taxId: string;
+  representativeName: string;
+  nationalId: string;
+}
+
+/** The file types Core takes for a certificate. */
+export const CERTIFICATE_TYPES = 'application/pdf,image/jpeg,image/png,image/webp';
+/** Core's limit for a certificate file. */
+export const MAX_CERTIFICATE_BYTES = 10 * 1024 * 1024;
+
 /**
  * Sends one attempt to Core as `multipart/form-data`, which the SDK client (JSON only) can't send.
  * Throws an `Error` with Core's message when it refuses.
@@ -74,9 +87,54 @@ export async function submitVerification({
   // The camera frames are taken from the video as it is, not the mirrored preview.
   form.append('mirrored', 'false');
   if (photos.nationalId) form.append('nationalId', photos.nationalId);
+  return postForm({ apiBaseUrl, token, organizationId, path: 'verification', form });
+}
+
+/** Sends a company's certificate and what it says, as `multipart/form-data`. */
+export async function uploadCertificate({
+  apiBaseUrl,
+  token,
+  organizationId,
+  certificate,
+}: {
+  apiBaseUrl: string;
+  token: string | null;
+  organizationId: string;
+  certificate: CertificateUpload;
+}): Promise<OrganizationVerification> {
+  const form = new FormData();
+  form.append('file', certificate.file, certificate.file.name);
+  form.append('taxId', certificate.taxId);
+  form.append('representativeName', certificate.representativeName);
+  form.append('nationalId', certificate.nationalId);
+  return postForm({
+    apiBaseUrl,
+    token,
+    organizationId,
+    path: 'verification/certificate',
+    form,
+    tooLarge: t('organization.certificateStep.theFileIsTooLarge'),
+  });
+}
+
+async function postForm({
+  apiBaseUrl,
+  token,
+  organizationId,
+  path,
+  form,
+  tooLarge = t('organization.verificationPage.aPhotoIsTooLarge'),
+}: {
+  apiBaseUrl: string;
+  token: string | null;
+  organizationId: string;
+  path: string;
+  form: FormData;
+  tooLarge?: string;
+}): Promise<OrganizationVerification> {
   const base = (apiBaseUrl.trim() || window.location.origin).replace(/\/+$/, '');
   const response = await fetch(
-    `${base}/v1/console/organizations/${encodeURIComponent(organizationId)}/verification`,
+    `${base}/v1/console/organizations/${encodeURIComponent(organizationId)}/${path}`,
     {
       method: 'POST',
       cache: 'no-store',
@@ -93,7 +151,7 @@ export async function submitVerification({
       typeof message === 'string' && message
         ? message
         : response.status === 413
-          ? t('organization.verificationPage.aPhotoIsTooLarge')
+          ? tooLarge
           : t('organization.verificationPage.theVerificationCouldNotBeSent'),
     );
   }
