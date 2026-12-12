@@ -134,6 +134,12 @@ export const ACTION_FILTERS = [
     },
   },
   {
+    value: 'mcp.',
+    get label() {
+      return t('audit-log.model.aiAppsMcp');
+    },
+  },
+  {
     value: 'platform.',
     get label() {
       return t('audit-log.model.octapReads');
@@ -242,6 +248,15 @@ export const TARGET_TYPE_LABELS: Record<string, string> = {
   },
   get change_request() {
     return t('audit-log.model.changeRequest');
+  },
+  get organization_membership() {
+    return t('audit-log.model.teamMember');
+  },
+  get mcp_tool_call() {
+    return t('audit-log.model.aiAppCall');
+  },
+  get mcp_connection() {
+    return t('audit-log.model.aiAppConnection');
   },
 };
 

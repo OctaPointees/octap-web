@@ -35,6 +35,10 @@
     "payment": "Payment",
     "sandbox": "Sandbox",
     "invitation": "Invitation",
-    "memberId": "Member{{id}}"
+    "memberId": "Member{{id}}",
+    "aiAppsMcp": "AI apps (MCP)",
+    "teamMember": "Team member",
+    "aiAppCall": "AI app call",
+    "aiAppConnection": "AI app connection"
   }
 }

@@ -1,0 +1,411 @@
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { t as translate } from '@octap/shared/i18n';
+import { Activity as ActivityIcon } from 'phosphor-react';
+import type {
+  ConsoleMcpToolCallsMcpToolCallSummaryResponse as McpToolCallSummary,
+  McpToolCallEntry,
+} from '@octap/internal-sdk';
+import { Button, createColumnHelper, DateField, Table } from '@octap/shared/components';
+import { useNow } from '@octap/shared/notifications';
+import { Card, EmptyState, ErrorState, StatCard } from '@/components/shared/Display';
+import { Loader } from '@/components/shared/Loader';
+import { useTeam } from '@/app/team/hooks/useTeam';
+import { cn } from '@/utils/cn';
+import { fmtDateTime, fmtNumber, fmtPercent } from '@/utils/format';
+import {
+  durationLabel,
+  failureRate,
+  fillDays,
+  NO_ACTIVITY_FILTERS,
+  OUTCOME_LABELS,
+  outcomeTone,
+  rangeTooLong,
+  toolLabel,
+  type ActivityFilters,
+  type McpOutcome,
+} from '../domain/activity';
+import { useMcpToolCalls, useMcpToolCallSummary } from '../hooks/useMcpControls';
+
+const column = createColumnHelper<McpToolCallEntry>();
+
+const useColumns = () => {
+  // Rebuilds the columns when the language changes.
+  const { t } = useTranslation();
+  return useMemo(() => columnsOf(t), [t]);
+};
+
+const columnsOf = (t: (key: string) => string) => [
+  column.accessor('occurredAt', {
+    header: t('mcp-apps.activity.when'),
+    size: 160,
+    cell: ({ getValue }) => (
+      <time dateTime={getValue()} className="whitespace-nowrap tabular-nums">
+        {fmtDateTime(getValue())}
+      </time>
+    ),
+  }),
+  column.accessor((row) => row.user.label ?? t('mcp-apps.connections.removedUser'), {
+    id: 'who',
+    header: t('mcp-apps.setupGuide.who'),
+    size: 180,
+    cell: ({ getValue }) => <span className="truncate">{getValue()}</span>,
+  }),
+  column.accessor('clientName', {
+    header: t('mcp-apps.mcpApps.app'),
+    size: 170,
+    // Chosen by the host: rendered as text.
+    cell: ({ getValue }) => <span className="truncate">{getValue()}</span>,
+  }),
+  column.accessor('tool', {
+    header: t('mcp-apps.activity.tool'),
+    size: 200,
+    cell: ({ row, getValue }) => (
+      <span className="flex min-w-0 items-center gap-1.5">
+        <span className="truncate font-mono text-xs">{getValue()}</span>
+        {row.original.write && (
+          <span className="badge badge-soft badge-primary badge-xs">
+            {t('mcp-apps.activity.change')}
+          </span>
+        )}
+      </span>
+    ),
+  }),
+  column.accessor('outcome', {
+    header: t('mcp-apps.activity.result'),
+    size: 130,
+    cell: ({ row, getValue }) => (
+      <span
+        className={cn('badge badge-soft badge-sm', outcomeTone(getValue() as McpOutcome))}
+        title={`HTTP ${row.original.httpStatus}`}
+      >
+        {OUTCOME_LABELS[getValue() as McpOutcome]}
+      </span>
+    ),
+  }),
+  column.accessor('durationMs', {
+    header: t('mcp-apps.activity.time'),
+    size: 90,
+    cell: ({ getValue }) => (
+      <span className="text-xs tabular-nums opacity-70">{durationLabel(getValue())}</span>
+    ),
+  }),
+];
+
+/** Calls per day as stacked bars: succeeded, refused, failed. */
+function DayBars({ summary }: { summary: McpToolCallSummary }) {
+  const days = fillDays(summary.days, summary.from, summary.to);
+  const top = Math.max(1, ...days.map((day) => day.total));
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        className="flex h-28 items-end gap-px"
+        role="img"
+        aria-label={translate('mcp-apps.activity.callsPerDay')}
+      >
+        {days.map((day) => (
+          <div
+            key={day.day}
+            className="flex min-w-0 flex-1 flex-col-reverse overflow-hidden rounded-t-sm"
+            style={{ height: `${(day.total / top) * 100}%` }}
+            title={translate('mcp-apps.activity.dayTitle', {
+              day: day.day,
+              total: day.total,
+              denied: day.denied,
+              error: day.error,
+            })}
+          >
+            <div className="bg-primary/70" style={{ flexGrow: day.success }} />
+            <div className="bg-warning" style={{ flexGrow: day.denied }} />
+            <div className="bg-error" style={{ flexGrow: day.error }} />
+          </div>
+        ))}
+      </div>
+      <div className="flex justify-between text-xs opacity-60">
+        <span>{days[0]?.day}</span>
+        <span className="flex gap-3">
+          <span className="flex items-center gap-1">
+            <span className="size-2 rounded-full bg-primary/70" /> {OUTCOME_LABELS.SUCCESS}
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="size-2 rounded-full bg-warning" /> {OUTCOME_LABELS.DENIED}
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="size-2 rounded-full bg-error" /> {OUTCOME_LABELS.ERROR}
+          </span>
+        </span>
+        <span>{days.at(-1)?.day}</span>
+      </div>
+    </div>
+  );
+}
+
+function Summary({
+  filters,
+  onTool,
+}: {
+  filters: ActivityFilters;
+  onTool: (tool: string) => void;
+}) {
+  const now = useNow();
+  const tooLong = rangeTooLong(filters, now);
+  const summary = useMcpToolCallSummary(filters, !tooLong);
+  if (tooLong)
+    return (
+      <div role="status" className="alert alert-soft text-sm">
+        {translate('mcp-apps.activity.tooLong')}
+      </div>
+    );
+  if (summary.error)
+    return <ErrorState error={summary.error} onRetry={() => void summary.refetch()} />;
+  if (!summary.data) return <Loader variant="loading2" size="md" block className="min-h-32" />;
+  const { totals, tools, users } = summary.data;
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard
+          label={translate('mcp-apps.activity.calls')}
+          value={fmtNumber(totals.total)}
+          hint={
+            filters.from || filters.to
+              ? translate('mcp-apps.activity.inTheseDates')
+              : translate('mcp-apps.activity.last30Days')
+          }
+        />
+        <StatCard
+          label={translate('mcp-apps.activity.failureRate')}
+          value={fmtPercent(failureRate(totals))}
+          hint={translate('mcp-apps.activity.refusedOrFailed', {
+            count: fmtNumber(totals.denied + totals.error),
+          })}
+        />
+        <StatCard
+          label={translate('mcp-apps.mcpApps.tabTeam')}
+          value={fmtNumber(users.length)}
+          hint={
+            users[0]?.label
+              ? translate('mcp-apps.activity.most', { name: users[0].label })
+              : undefined
+          }
+        />
+        <StatCard
+          label={translate('mcp-apps.activity.toolsUsed')}
+          value={fmtNumber(tools.length)}
+          hint={
+            tools[0]
+              ? translate('mcp-apps.activity.most', { name: toolLabel(tools[0].tool) })
+              : undefined
+          }
+        />
+      </div>
+      {totals.total > 0 && (
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Card className="lg:col-span-2">
+            <DayBars summary={summary.data} />
+          </Card>
+          <Card className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold">
+              {translate('mcp-apps.activity.mostUsedTools')}
+            </h3>
+            <ul className="flex flex-col gap-1 text-sm">
+              {tools.slice(0, 6).map((row) => (
+                <li key={row.tool}>
+                  <button
+                    type="button"
+                    className="flex w-full cursor-pointer items-center justify-between gap-2 rounded px-1 hover:bg-base-200"
+                    onClick={() => onTool(row.tool)}
+                  >
+                    <span className="truncate font-mono text-xs">{row.tool}</span>
+                    <span className="tabular-nums">
+                      {fmtNumber(row.total)}
+                      {row.denied + row.error > 0 && (
+                        <span className="ml-1 text-xs text-error">
+                          (
+                          {translate('mcp-apps.activity.refusedOrFailed', {
+                            count: fmtNumber(row.denied + row.error),
+                          })}
+                          )
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Filters({
+  value,
+  onChange,
+}: {
+  value: ActivityFilters;
+  onChange: (next: ActivityFilters) => void;
+}) {
+  const { t } = useTranslation();
+  const { staff } = useTeam();
+  // The tools Core already counted for these dates (the same query as the summary above), so the
+  // filter offers only names that match: Core matches a tool name exactly.
+  const now = useNow();
+  const summary = useMcpToolCallSummary(value, !rangeTooLong(value, now));
+  const tools = useMemo(() => {
+    const names = (summary.data?.tools ?? []).map((row) => row.tool);
+    return value.tool && !names.includes(value.tool) ? [value.tool, ...names] : names;
+  }, [summary.data, value.tool]);
+  // Core's days are UTC: nothing after today has calls, and a later From is refused.
+  const today = new Date(now).toISOString().slice(0, 10);
+  const people = useMemo(
+    () => [
+      { value: '', label: t('mcp-apps.activity.anyone') },
+      ...(staff.data ?? []).map((person) => ({
+        value: person.id,
+        label: person.fullName || person.email,
+      })),
+    ],
+    [t, staff.data],
+  );
+  return (
+    <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-5">
+      <DateField
+        label={t('mcp-apps.activity.from')}
+        size="sm"
+        clearable
+        value={value.from}
+        max={value.to && value.to < today ? value.to : today}
+        onValueChange={(from) => onChange({ ...value, from })}
+      />
+      <DateField
+        label={t('mcp-apps.activity.to')}
+        size="sm"
+        clearable
+        value={value.to}
+        min={value.from || undefined}
+        max={today}
+        onValueChange={(to) => onChange({ ...value, to })}
+      />
+      <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
+        {t('mcp-apps.setupGuide.who')}
+        <select
+          className="select select-sm w-full font-normal"
+          value={value.userId}
+          onChange={(event) => onChange({ ...value, userId: event.target.value })}
+        >
+          {people.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
+        {t('mcp-apps.activity.tool')}
+        <select
+          className="select select-sm w-full font-mono font-normal"
+          value={value.tool}
+          onChange={(event) => onChange({ ...value, tool: event.target.value })}
+        >
+          <option value="">{t('mcp-apps.activity.anyTool')}</option>
+          {tools.map((tool) => (
+            <option key={tool} value={tool}>
+              {tool}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
+        {t('mcp-apps.activity.result')}
+        <select
+          className="select select-sm w-full font-normal"
+          value={value.outcome}
+          onChange={(event) =>
+            onChange({ ...value, outcome: event.target.value as ActivityFilters['outcome'] })
+          }
+        >
+          <option value="">{t('mcp-apps.activity.anyResult')}</option>
+          {(Object.keys(OUTCOME_LABELS) as McpOutcome[]).map((outcome) => (
+            <option key={outcome} value={outcome}>
+              {OUTCOME_LABELS[outcome]}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+
+const TOOL_NAME = /^[a-z][a-z0-9_]{0,63}$/;
+
+/**
+ * Activity (OCT-438): every MCP tool call in the organization, who made it, from which app, and how
+ * it ended, with a summary above. Core keeps no arguments or results; a change is in the audit log.
+ */
+export function Activity({
+  filters,
+  onChange,
+}: {
+  filters: ActivityFilters;
+  onChange: (next: ActivityFilters) => void;
+}) {
+  // Core refuses a malformed tool name: ask only once it could be one.
+  const query = filters.tool && !TOOL_NAME.test(filters.tool) ? { ...filters, tool: '' } : filters;
+  const calls = useMcpToolCalls(query, true);
+  const columns = useColumns();
+  const rows = calls.data?.pages.flatMap((page) => page.items);
+  const filtered = Object.values(filters).some(Boolean);
+  return (
+    <div className="animate-reveal flex flex-col gap-4">
+      <Summary filters={filters} onTool={(tool) => onChange({ ...filters, tool })} />
+      <Filters value={filters} onChange={onChange} />
+      {filtered && (
+        <Button
+          className="btn-ghost btn-xs self-start"
+          onClick={() => onChange(NO_ACTIVITY_FILTERS)}
+        >
+          {translate('mcp-apps.activity.clearFilters')}
+        </Button>
+      )}
+      {calls.error ? (
+        <ErrorState error={calls.error} onRetry={() => void calls.refetch()} />
+      ) : !rows ? (
+        <Loader variant="loading2" size="lg" block className="min-h-48" />
+      ) : !rows.length ? (
+        <Card>
+          <EmptyState
+            icon={ActivityIcon}
+            title={
+              filtered
+                ? translate('mcp-apps.activity.noMatch')
+                : translate('mcp-apps.activity.noCalls')
+            }
+            description={
+              filtered
+                ? translate('mcp-apps.activity.noMatchHint')
+                : translate('mcp-apps.activity.noCallsHint')
+            }
+          />
+        </Card>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <Table
+            data={rows}
+            columns={columns}
+            emptyMessage={translate('mcp-apps.activity.noCalls2')}
+          />
+          {calls.hasNextPage && (
+            <Button
+              className="btn-sm self-center"
+              loading={calls.isFetchingNextPage}
+              onClick={() => void calls.fetchNextPage()}
+            >
+              {translate('mcp-apps.activity.showOlder')}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

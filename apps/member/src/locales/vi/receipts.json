@@ -86,6 +86,10 @@
     "statusCancelled": "Đã hủy",
     "percentOff": "Giảm {{value}}%",
     "amountOff": "Giảm {{amount}}",
-    "freeItem": "Một món miễn phí"
+    "freeItem": "Một món miễn phí",
+    "spentUnprepared": "{{amount}} đã bị dùng từ tài khoản của bạn bởi một giao dịch OctaP không tạo ra.",
+    "spentUnpreparedPoints": "Điểm đã bị dùng từ tài khoản của bạn bởi một giao dịch OctaP không tạo ra.",
+    "returnedByOctap": "OctaP đã trả lại {{amount}} bị lấy đi bởi một giao dịch OctaP không tạo ra.",
+    "returnedByOctapPoints": "OctaP đã trả lại số điểm bị lấy đi bởi một giao dịch OctaP không tạo ra."
   }
 }

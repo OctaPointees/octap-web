@@ -86,6 +86,10 @@
     "statusCancelled": "Cancelled",
     "percentOff": "{{value}}% off",
     "amountOff": "{{amount}} off",
-    "freeItem": "A free item"
+    "freeItem": "A free item",
+    "spentUnprepared": "{{amount}} spent from your account by something OctaP did not prepare.",
+    "spentUnpreparedPoints": "Points spent from your account by something OctaP did not prepare.",
+    "returnedByOctap": "OctaP gave back {{amount}} taken by something it did not prepare.",
+    "returnedByOctapPoints": "OctaP gave back points taken by something it did not prepare."
   }
 }

@@ -35,6 +35,10 @@
     "payment": "Thanh toán",
     "sandbox": "Sandbox",
     "invitation": "Lời mời",
-    "memberId": "Thành viên{{id}}"
+    "memberId": "Thành viên{{id}}",
+    "aiAppsMcp": "Ứng dụng AI (MCP)",
+    "teamMember": "Thành viên nhóm",
+    "aiAppCall": "Lệnh gọi từ ứng dụng AI",
+    "aiAppConnection": "Kết nối ứng dụng AI"
   }
 }

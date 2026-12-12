@@ -9,7 +9,7 @@ const links = (): Array<[label: string, href: string]> => [
   [t('components.helpMenu.backendQuickstart'), DOCS.quickstart],
   [t('components.helpMenu.apiKeysAndScopes'), DOCS.apiKeys],
   [t('components.helpMenu.receiveWebhooks'), DOCS.webhooks],
-  [t('components.helpMenu.connectAnMcpApp'), DOCS.mcp],
+  [t('components.helpMenu.useOctapWithClaude'), DOCS.mcpGuide],
 ];
 
 /** Help in the top bar: the public docs, opened in a new tab. */
