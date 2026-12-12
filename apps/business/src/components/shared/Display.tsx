@@ -45,7 +45,7 @@ export function PageHeader({
       <div className="flex min-w-0 items-center">
         <div className="pr-4">{icon ?? <PageIcon />}</div>
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight capitalize">{title}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
           {description && <p className="mt-1 max-w-4xl text-sm opacity-65">{description}</p>}
         </div>
       </div>

@@ -1,21 +1,22 @@
-import {
-  CloudSlash,
-  Flask,
-  HourglassMedium,
-  ShieldCheck,
-  WarningOctagon,
-  XCircle,
-  type Icon,
-} from 'phosphor-react';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import { CloudSlash, Flask, HourglassMedium, WarningOctagon, XCircle } from 'phosphor-react';
+import type { ComponentType, KeyboardEvent, MouseEvent } from 'react';
+import { SealCheck } from './SealCheck';
 import { cn } from '../utils';
 import { EVIDENCE_STATES, type EvidenceState, type EvidenceTone } from './model';
 import { t } from '../i18n';
 
 /** One icon per state, so a state reads without colour. */
-export const STATE_ICONS: Record<EvidenceState, Icon> = {
-  confirmed: ShieldCheck,
-  matches: ShieldCheck,
+export const STATE_ICONS: Record<
+  EvidenceState,
+  ComponentType<{
+    size?: number;
+    weight?: 'bold' | 'duotone' | 'fill';
+    className?: string;
+    'aria-hidden'?: boolean;
+  }>
+> = {
+  confirmed: SealCheck,
+  matches: SealCheck,
   pending: HourglassMedium,
   failed: XCircle,
   mismatch: WarningOctagon,
@@ -25,6 +26,7 @@ export const STATE_ICONS: Record<EvidenceState, Icon> = {
 
 /** Written out in full so Tailwind finds every class. */
 export const TONE_BADGE: Record<EvidenceTone, string> = {
+  sealed: 'badge-secondary',
   success: 'badge-success',
   info: 'badge-info',
   error: 'badge-error',

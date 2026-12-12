@@ -37,7 +37,8 @@ export type { LedgerRecord };
 export type EvidenceState =
   'confirmed' | 'matches' | 'pending' | 'failed' | 'mismatch' | 'unavailable' | 'sandbox';
 
-export type EvidenceTone = 'success' | 'info' | 'error' | 'warning' | 'neutral';
+/** `sealed` is verification's own navy: green stays for lifecycle states (Active, Confirmed). */
+export type EvidenceTone = 'sealed' | 'success' | 'info' | 'error' | 'warning' | 'neutral';
 
 /** Each state's words. A state is never told by colour alone: the label always goes with it. */
 export const EVIDENCE_STATES: Record<
@@ -49,7 +50,7 @@ export const EVIDENCE_STATES: Record<
       return t('evidence.model.verified');
     },
 
-    tone: 'info',
+    tone: 'sealed',
     proven: true,
   },
   matches: {
@@ -57,7 +58,7 @@ export const EVIDENCE_STATES: Record<
       return t('evidence.model.verified');
     },
 
-    tone: 'info',
+    tone: 'sealed',
     proven: true,
   },
   pending: {

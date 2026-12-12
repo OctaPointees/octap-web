@@ -3,22 +3,43 @@ import { currentLanguage } from './language';
 
 /**
  * Numbers, money and dates written the way the page's language reads them. The values never change:
- * money stays in đồng. English keeps the console's current forms (`1,500`, `11 Dec 2026`); Vietnamese
- * reads `1.500`, `30.000 ₫`, `11 thg 12, 2026`.
+ * money stays in đồng. Thousands are grouped with dots in both languages (`1.500`, `30.000 ₫`), the
+ * way OctaP writes every amount; the decimal mark is the language's own (`3.4%` in English, `3,4%`
+ * in Vietnamese). Dates follow the language: `11 Dec 2026`, `11 thg 12, 2026`.
  */
 const vietnamese = () => currentLanguage() === 'vi';
 export const numberLocale = () => (vietnamese() ? 'vi-VN' : 'en-US');
 export const dateLocale = () => (vietnamese() ? 'vi-VN' : 'en-GB');
 
-const numberFormats = new Map<string, Intl.NumberFormat>();
+/** What the number helpers hand out: only `format`, so every caller gets the dot grouping. */
+export interface NumberFormat {
+  format(value: number | bigint): string;
+}
+
+const numberFormats = new Map<string, NumberFormat>();
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
-/** An `Intl.NumberFormat` for the page's language, made once per language and options. */
+/**
+ * A number format for the page's language, made once per language and options. Its thousands
+ * separator is always a dot: English keeps its decimal point, so 1234.5 reads `1.234.5` only in the
+ * rare amount that has both.
+ */
 export function numberFormat(options: Intl.NumberFormatOptions = {}, locale = numberLocale()) {
   const key = `${locale}|${JSON.stringify(options)}`;
   let format = numberFormats.get(key);
-  if (!format) numberFormats.set(key, (format = new Intl.NumberFormat(locale, options)));
+  if (!format)
+    numberFormats.set(key, (format = withDotGroups(new Intl.NumberFormat(locale, options))));
   return format;
+}
+
+function withDotGroups(intl: Intl.NumberFormat): NumberFormat {
+  return {
+    format: (value) =>
+      intl
+        .formatToParts(value)
+        .map((part) => (part.type === 'group' ? '.' : part.value))
+        .join(''),
+  };
 }
 
 /** An `Intl.DateTimeFormat` for the page's language, made once per language and options. */

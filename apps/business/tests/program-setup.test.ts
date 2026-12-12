@@ -164,8 +164,8 @@ describe('program set-up wizard', () => {
       noticeDays: '30',
       orders: '',
       averageOrder: '',
-      budget: '3,000,000',
-      cap: '36,000,000',
+      budget: '3.000.000',
+      cap: '36.000.000',
       reasons: { EARN_RATE_HIGH: 'Launch' },
     });
     assert.equal(draftFromRequest({ earnBps: 125, expiryMonths: null }).expiry, NEVER);
@@ -178,7 +178,7 @@ describe('program set-up wizard', () => {
     const { payload } = setupRequest(draft({ expiry: NEVER }));
     assert.equal(
       requestSummary('PROVISION_PROGRAM', payload),
-      '3% earn rate, 1 point = 10 ₫, points never expire, 600,000 point budget, capped at 7,200,000 points',
+      '3% earn rate, 1 point = 10 ₫, points never expire, 600.000 point budget, capped at 7.200.000 points',
     );
     assert.equal(
       requestSummary('PROVISION_PROGRAM', { earnBps: 300, expiryMonths: 24 }),

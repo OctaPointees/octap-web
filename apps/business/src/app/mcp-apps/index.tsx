@@ -72,7 +72,7 @@ export default function McpAppsPage() {
   return (
     <>
       <PageHeader
-        title={t('mcp-apps.mcpApps.connectedMcpApps')}
+        title={t('workspace.pages.mcpApps')}
         description={t('mcp-apps.mcpApps.pageDescription')}
         actions={
           <Segmented

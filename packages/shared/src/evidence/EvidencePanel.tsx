@@ -30,6 +30,7 @@ import { t } from '../i18n';
 
 /** Written out in full so Tailwind finds every class. */
 const TONE_SURFACE: Record<EvidenceTone, string> = {
+  sealed: 'border-secondary/30 bg-secondary/6',
   success: 'border-success/30 bg-success/6',
   info: 'border-info/30 bg-info/6',
   error: 'border-error/30 bg-error/6',
@@ -37,6 +38,7 @@ const TONE_SURFACE: Record<EvidenceTone, string> = {
   neutral: 'border-base-300 bg-base-200/60',
 };
 const TONE_TEXT: Record<EvidenceTone, string> = {
+  sealed: 'text-secondary',
   success: 'text-success',
   info: 'text-info',
   error: 'text-error',
