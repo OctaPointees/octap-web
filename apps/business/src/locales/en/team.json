@@ -14,7 +14,12 @@
     "invitationCreated": "Invitation created",
     "inviteADeveloper": "Invite a Developer",
     "theyJoinAsADeveloperApi": "They join as a Developer: API keys and integrations, read-only vouchers and members.",
-    "sendThisLinkToEmailIt": "Send this link to {{email}}. It works once, for that Google account, until {{value}}."
+    "emailedLink": "We emailed this link to {{email}}. You can also send it yourself.",
+    "emailingLink": "We're emailing this link to {{email}}; the list shows when it's sent. You can also send it yourself.",
+    "emailFailed": "The email to {{email}} failed. Send them this link yourself.",
+    "sendThisLink": "Send this link to {{email}}.",
+    "invitationSent": "Invitation sent",
+    "linkLineWorksOnce": "{{line}} It works once, for that Google account, until {{value}}."
   },
   "membersCard": {
     "you": "You",
@@ -60,13 +65,22 @@
     "loadingInvitations": "Loading invitations",
     "revokeThisInvitation": "Revoke this invitation?",
     "theLinkSentToValueStops": "The link sent to {{value}} stops working. You can invite them again later.",
-    "theLinkSentToThisAddressStops": "The link sent to this address stops working. You can invite them again later."
+    "theLinkSentToThisAddressStops": "The link sent to this address stops working. You can invite them again later.",
+    "emailSent": "Email sent",
+    "sendingEmail": "Sending email…",
+    "emailFailed": "Email failed: resend it or share a new link",
+    "resendTitle": "Email a new link; the link sent before stops working",
+    "resend": "Resend"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Could not create the invitation",
     "invitationRevoked": "Invitation revoked",
     "couldNotRevokeTheInvitation": "Could not revoke the invitation",
-    "couldNotChangeAccess": "Could not change access"
+    "couldNotChangeAccess": "Could not change access",
+    "invitationEmailedAgain": "Invitation emailed again",
+    "sendingTheInvitationAgain": "Sending the invitation again",
+    "newLinkWentTo": "A new link went to {{email}}; the earlier link no longer works.",
+    "couldNotResendTheInvitation": "Could not send the invitation again"
   },
   "useOwnershipTransfer": {
     "sentToASystemAdminFor": "Sent to a System Admin for review",

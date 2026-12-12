@@ -66,6 +66,14 @@ export function stepSentence(step: ReceiptStep, shop: string): string {
       return amount
         ? t('receipts.words.adjustedBy', { shop, amount })
         : t('receipts.words.adjusted', { shop });
+    case 'POINTS_SPENT_UNPREPARED':
+      return amount
+        ? t('receipts.words.spentUnprepared', { amount })
+        : t('receipts.words.spentUnpreparedPoints');
+    case 'POINTS_RETURNED_BY_OCTAP':
+      return amount
+        ? t('receipts.words.returnedByOctap', { amount })
+        : t('receipts.words.returnedByOctapPoints');
   }
 }
 

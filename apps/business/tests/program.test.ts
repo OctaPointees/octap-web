@@ -287,6 +287,16 @@ describe('program refusals', () => {
     );
   });
 
+  it('passes on what is wrong with an email code', async () => {
+    const { refusalMessage } = await import('../src/app/settings/domain/program.ts');
+    assert.equal(
+      refusalMessage(
+        refused(400, 'That code is wrong or has expired. Check it, or ask for a new code.'),
+      ),
+      'That code is wrong or has expired. Check it, or ask for a new code.',
+    );
+  });
+
   it('says something plain for technical or unexpected failures', async () => {
     const { refusalMessage } = await import('../src/app/settings/domain/program.ts');
     assert.match(refusalMessage(refused(400, 'Unexpected request fields')), /could not accept/);

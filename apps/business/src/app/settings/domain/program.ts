@@ -488,7 +488,7 @@ export function daysUntilCap(
 }
 
 /** Core's words for a refusal the Owner can act on: they name the program, the cap or the figures. */
-const ACTIONABLE = /program|budget|cap|top-up|earn rate|earn-rate|funded|slug|review/i;
+const ACTIONABLE = /program|budget|cap|top-up|earn rate|earn-rate|funded|slug|review|code/i;
 
 /**
  * What a program dialog says when Core refuses a change, in the same voice as the rest of the

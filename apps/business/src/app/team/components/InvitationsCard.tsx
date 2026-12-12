@@ -4,11 +4,26 @@ import { EnvelopeSimple } from 'phosphor-react';
 import { Button, ConfirmDialog, useExitValue } from '@octap/shared/components';
 import { StatusBadge } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
-import { useRevokeInvitation, type Invitation } from '../hooks/useTeam';
+import { useResendInvitation, useRevokeInvitation, type Invitation } from '../hooks/useTeam';
 import { TeamCard, TeamCardMessage, TeamCardLoader } from './TeamCard';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 
-/** Pending invitations up front, with revoke; accepted, revoked and expired ones folded away. */
+/** Where the invitation email is, after the expiry line. Nothing when Core sends no email. */
+function EmailLine({ delivery }: { delivery: Invitation['emailDelivery'] }) {
+  if (!delivery) return null;
+  return delivery === 'SENT' ? (
+    <> · {t('team.invitationsCard.emailSent')}</>
+  ) : delivery === 'SENDING' ? (
+    <> · {t('team.invitationsCard.sendingEmail')}</>
+  ) : (
+    <span className="text-error"> · {t('team.invitationsCard.emailFailed')}</span>
+  );
+}
+
+/**
+ * Pending invitations up front, with resend (where Core emails them) and revoke; accepted, revoked
+ * and expired ones folded away.
+ */
 export function InvitationsCard({
   invitations,
   loading,
@@ -23,6 +38,8 @@ export function InvitationsCard({
   isHighlighted: (id: string) => boolean;
 }) {
   const revoke = useRevokeInvitation();
+  const resend = useResendInvitation();
+  const resendingId = resend.isPending ? resend.variables.id : null;
   const [revoking, setRevoking] = useState<Invitation | null>(null);
   const revokingShown = useExitValue(revoking);
   const pending = invitations?.filter((invite) => invite.status === 'PENDING') ?? [];
@@ -73,10 +90,22 @@ export function InvitationsCard({
                           locale: dateFnsLocale(),
                         }),
                       })}
+                      <EmailLine delivery={invite.emailDelivery} />
                     </p>
                   </div>
                   <StatusBadge status="pending" />
-                  <div className="flex w-28 justify-end">
+                  <div className="flex justify-end gap-1">
+                    {invite.emailDelivery && (
+                      <Button
+                        className="btn-ghost btn-sm"
+                        loading={resendingId === invite.id}
+                        disabled={!!resendingId || invite.emailDelivery === 'SENDING'}
+                        title={t('team.invitationsCard.resendTitle')}
+                        onClick={() => resend.mutate(invite)}
+                      >
+                        {t('team.invitationsCard.resend')}
+                      </Button>
+                    )}
                     <Button
                       className="btn-ghost btn-sm text-error"
                       loading={busyWith === invite.id}

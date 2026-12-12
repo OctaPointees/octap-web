@@ -11,6 +11,8 @@ import {
 } from 'phosphor-react';
 import type { ConsoleOrganizationsOrganizationResponse } from '@octap/internal-sdk';
 import { Button, Modal } from '@octap/shared/components';
+import { unwrap, useAuth } from '@octap/shared/authentication';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useEvidenceLink } from '@octap/shared/evidence';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
@@ -95,20 +97,10 @@ function EarnExample({ bps, pointValueVnd }: { bps: number | null; pointValueVnd
  * The reason every program request carries: for the System Admin who reviews it, or, for a change
  * that applies without review, for the organization's audit log.
  */
-function ReasonField({
-  value,
-  onChange,
-  reviewed = true,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  reviewed?: boolean;
-}) {
+function ReasonField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
     <label className="flex flex-col gap-1 text-sm font-medium">
-      {reviewed
-        ? t('settings.programSettings.reasonForTheSystemAdmin')
-        : t('settings.programSettings.reasonKeptInTheAuditLog')}
+      {t('settings.programSettings.reasonKeptInTheAuditLog')}
       <textarea
         className="textarea w-full font-normal"
         rows={2}
@@ -198,8 +190,77 @@ function ConfirmSlugField({
 }
 
 /**
+ * The code a budget cap change needs, up or down: the Owner asks for it at their own sign-in email
+ * and types it. With it the change applies at once; no one reviews it.
+ */
+function CapCodeField({
+  sentTo,
+  onSent,
+  code,
+  onCode,
+}: {
+  sentTo: string | null;
+  onSent: (sentTo: string) => void;
+  code: string;
+  onCode: (code: string) => void;
+}) {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const [sending, setSending] = useState(false);
+  const [failure, setFailure] = useState('');
+
+  async function send() {
+    setSending(true);
+    setFailure('');
+    try {
+      const sent = await unwrap(api.console.capChangeCode({ organizationId }));
+      onSent(sent.sentTo);
+    } catch (cause) {
+      setFailure(
+        cause instanceof Error && cause.message
+          ? cause.message
+          : t('settings.programSettings.codeNotSent'),
+      );
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2 rounded-box bg-base-200 px-3 py-3 text-sm">
+      <p className="font-medium">{t('settings.programSettings.capCodeTitle')}</p>
+      <p className="text-xs opacity-70">{t('settings.programSettings.capCodeHint')}</p>
+      {sentTo ? (
+        <FormField label={t('settings.programSettings.codeSentTo', { email: sentTo })}>
+          <TextInput
+            className="w-40 font-mono tracking-widest"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChange={(event) => onCode(event.target.value.replace(/\D/g, ''))}
+          />
+        </FormField>
+      ) : null}
+      <div>
+        <Button className="btn-sm" loading={sending} onClick={() => void send()}>
+          {sentTo
+            ? t('settings.programSettings.sendANewCode')
+            : t('settings.programSettings.emailMeACode')}
+        </Button>
+      </div>
+      {failure && (
+        <p role="alert" className="text-xs text-error">
+          {failure}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
  * One program change in a dialog: a new earn rate (applies once confirmed), a top-up (applies within
- * the cap), a higher cap (waits for a System Admin) or a lower cap (applies once confirmed).
+ * the cap), or a higher or lower cap (applies at once with a code from the Owner's email).
  */
 function ChangeDialog({
   dialog,
@@ -230,6 +291,9 @@ function ChangeDialog({
   const [reason, setReason] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState('');
+  // A cap change, up or down, applies at once with a code sent to the Owner's own email.
+  const [code, setCode] = useState('');
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const kind = dialog ?? 'EARN_RATE';
   // A higher cap and a top-up start from a figure worked out from the real pace (core #153).
   const suggestion =
@@ -240,10 +304,11 @@ function ChangeDialog({
         : null;
   const value = typed ?? (suggestion ? fmtNumber(suggestion) : '');
   const rate = kind === 'EARN_RATE';
-  const confirmed = kind === 'EARN_RATE' || kind === 'LOWER_CAP';
-  const reviewed = kind === 'RAISE_CAP';
+  const confirmed = kind === 'EARN_RATE';
+  const capChange = kind === 'RAISE_CAP' || kind === 'LOWER_CAP';
   const bps = rate ? bpsFromPercent(value) : null;
   const number = rate ? null : wholeNumber(value);
+  const codeTyped = /^\d{6}$/.test(code);
 
   const copy: Record<
     Dialog,
@@ -271,21 +336,21 @@ function ChangeDialog({
     RAISE_CAP: {
       title: t('settings.programSettings.raiseTheBudgetCap'),
       description: figures
-        ? t('settings.programSettings.nowCapPointsASystemAdmin', {
+        ? t('settings.programSettings.nowCapPointsWithCode', {
             cap: fmtNumber(figures.cap),
           })
-        : t('settings.programSettings.aSystemAdminReviewsAHigher'),
+        : t('settings.programSettings.capChangeWithCode'),
       label: t('settings.programSettings.newBudgetCap'),
-      submit: t('settings.programSettings.sendForReview'),
+      submit: t('settings.programSettings.raiseTheCap'),
     },
     LOWER_CAP: {
       title: t('settings.programSettings.lowerTheBudgetCap'),
       description: figures
-        ? t('settings.programSettings.nowCapPointsAndTheProgram', {
+        ? t('settings.programSettings.nowCapFundedWithCode', {
             cap: fmtNumber(figures.cap),
             funded: fmtNumber(figures.funded),
           })
-        : t('settings.programSettings.appliesWithoutReviewOnceYouConfirm'),
+        : t('settings.programSettings.lowerCapWithCode'),
       label: t('settings.programSettings.newBudgetCap'),
       submit: t('settings.programSettings.lowerTheCap'),
     },
@@ -320,11 +385,8 @@ function ChangeDialog({
         }),
       );
     if (reason.trim().length < 3)
-      return setError(
-        reviewed
-          ? t('settings.programSettings.addAReasonSoASystem')
-          : t('settings.programSettings.addAReasonForTheRecord'),
-      );
+      return setError(t('settings.programSettings.addAReasonForTheRecord'));
+    if (capChange && !codeTyped) return setError(t('settings.programSettings.typeTheCode'));
     if (confirmed && confirmation !== slug)
       return setError(
         t('settings.programSettings.typeSlugExactlyToConfirm', {
@@ -346,6 +408,7 @@ function ChangeDialog({
             ? { amount: number! }
             : { budgetCap: number! },
         ...(confirmed ? { confirmation } : {}),
+        ...(capChange ? { verificationCode: code } : {}),
       },
       { onSuccess: onClose },
     );
@@ -423,6 +486,8 @@ function ChangeDialog({
         setReason('');
         setConfirmation('');
         setError('');
+        setCode('');
+        setSentTo(null);
       }}
       size="sm"
       title={text.title}
@@ -457,7 +522,10 @@ function ChangeDialog({
             <span className="opacity-60">{rate ? '%' : t('settings.programSettings.points')}</span>
           </label>
         </FormField>
-        <ReasonField value={reason} onChange={setReason} reviewed={reviewed} />
+        {capChange && (
+          <CapCodeField sentTo={sentTo} onSent={setSentTo} code={code} onCode={setCode} />
+        )}
+        <ReasonField value={reason} onChange={setReason} />
         {confirmed && (
           <ConfirmSlugField slug={slug} value={confirmation} onChange={setConfirmation} />
         )}

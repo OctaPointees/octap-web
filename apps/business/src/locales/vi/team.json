@@ -14,7 +14,12 @@
     "invitationCreated": "Đã tạo lời mời",
     "inviteADeveloper": "Mời nhà phát triển",
     "theyJoinAsADeveloperApi": "Họ tham gia với vai trò Nhà phát triển: API key và tích hợp, chỉ xem voucher và thành viên.",
-    "sendThisLinkToEmailIt": "Gửi liên kết này cho {{email}}. Liên kết dùng được một lần, cho đúng tài khoản Google đó, đến {{value}}."
+    "emailedLink": "Chúng tôi đã email link này đến {{email}}. Bạn cũng có thể tự gửi.",
+    "emailingLink": "Chúng tôi đang email link này đến {{email}}; danh sách sẽ báo khi gửi xong. Bạn cũng có thể tự gửi.",
+    "emailFailed": "Email đến {{email}} không gửi được. Hãy tự gửi link này cho họ.",
+    "sendThisLink": "Gửi link này cho {{email}}.",
+    "invitationSent": "Đã gửi lời mời",
+    "linkLineWorksOnce": "{{line}} Link dùng được một lần, cho đúng tài khoản Google đó, đến {{value}}."
   },
   "membersCard": {
     "you": "Bạn",
@@ -60,13 +65,22 @@
     "loadingInvitations": "Đang tải lời mời",
     "revokeThisInvitation": "Thu hồi lời mời này?",
     "theLinkSentToValueStops": "Liên kết đã gửi tới {{value}} sẽ ngừng hoạt động. Bạn có thể mời lại sau.",
-    "theLinkSentToThisAddressStops": "Liên kết đã gửi tới địa chỉ này sẽ ngừng hoạt động. Bạn có thể mời lại sau."
+    "theLinkSentToThisAddressStops": "Liên kết đã gửi tới địa chỉ này sẽ ngừng hoạt động. Bạn có thể mời lại sau.",
+    "emailSent": "Đã gửi email",
+    "sendingEmail": "Đang gửi email…",
+    "emailFailed": "Gửi email thất bại: gửi lại hoặc chia sẻ link mới",
+    "resendTitle": "Email một link mới; link đã gửi trước đó sẽ hết hiệu lực",
+    "resend": "Gửi lại"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Không tạo được lời mời",
     "invitationRevoked": "Đã thu hồi lời mời",
     "couldNotRevokeTheInvitation": "Không thu hồi được lời mời",
-    "couldNotChangeAccess": "Không thay đổi được quyền truy cập"
+    "couldNotChangeAccess": "Không thay đổi được quyền truy cập",
+    "invitationEmailedAgain": "Đã email lại lời mời",
+    "sendingTheInvitationAgain": "Đang gửi lại lời mời",
+    "newLinkWentTo": "Một link mới đã gửi đến {{email}}; link trước đó không còn dùng được.",
+    "couldNotResendTheInvitation": "Không gửi lại được lời mời"
   },
   "useOwnershipTransfer": {
     "sentToASystemAdminFor": "Đã gửi Quản trị hệ thống xét duyệt",

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   ConsoleOrganizationsInvitationsResponse,
+  ConsoleOrganizationsInviteResponse,
   ConsoleOrganizationsStaffResponse,
 } from '@octap/internal-sdk';
 import { unwrap, useAuth } from '@octap/shared/authentication';
@@ -37,11 +38,40 @@ export function useTeam() {
     queryKey: teamKeys.invitations(organizationId),
     queryFn: () => unwrap(api.console.invitations({ organizationId })),
     enabled: owner,
+    // Core sends an invitation email in the background when SMTP is slow or refuses it: read the
+    // list again until no pending invitation's email is still being sent.
+    refetchInterval: (query) => (emailStillSending(query.state.data) ? EMAIL_POLL_MS : false),
   });
   return { staff, invitations };
 }
 
-/** Invites a Developer by email. Core answers with the invitation and its one-time token. */
+/** How often the invitations are read again while an email is being sent. */
+const EMAIL_POLL_MS = 5000;
+
+/** Whether a pending invitation's email is still on its way (Core is still trying it). */
+export function emailStillSending(invitations: Invitation[] | undefined): boolean {
+  return !!invitations?.some(
+    (invite) => invite.status === 'PENDING' && invite.emailDelivery === 'SENDING',
+  );
+}
+
+/**
+ * The invitation as the list shows it, from Core's answer to a create or a resend: always a pending
+ * invitation, whose status Core's answer types only as a string.
+ */
+const listed = (created: ConsoleOrganizationsInviteResponse): Invitation => ({
+  id: created.id,
+  email: created.email,
+  status: created.status as Invitation['status'],
+  expiresAt: created.expiresAt,
+  persona: created.persona,
+  emailDelivery: created.emailDelivery,
+});
+
+/**
+ * Invites a Developer by email. Core answers with the invitation, its one-time token, and how far
+ * the invitation email got (`emailDelivery`, null when Core sends no email).
+ */
 export function useInviteDeveloper() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
@@ -52,14 +82,37 @@ export function useInviteDeveloper() {
       unwrap(
         api.console.invite({ organizationId, body: { email, persona: 'BUSINESS_DEVELOPER' } }),
       ),
-    onSuccess: ({ id, email, status, expiresAt, persona }) => {
-      const invitation: Invitation = { id, email, status, expiresAt, persona };
+    onSuccess: (created) => {
       cache.setQueryData<Invitation[]>(teamKeys.invitations(organizationId), (list = []) => [
-        invitation,
-        ...list.filter((row) => row.id !== id),
+        listed(created),
+        ...list.filter((row) => row.id !== created.id),
       ]);
     },
     onError: (cause) => notify.error(cause, t('team.useTeam.couldNotCreateTheInvitation')),
+  });
+}
+
+/** Emails a pending invitation again with a new link; the link sent before stops working. */
+export function useResendInvitation() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const cache = useQueryClient();
+  return useMutation({
+    meta: cacheOnly,
+    mutationFn: (invitation: Invitation) =>
+      unwrap(api.console.resendInvitation({ organizationId, id: invitation.id })),
+    onSuccess: (resent) => {
+      cache.setQueryData<Invitation[]>(teamKeys.invitations(organizationId), (list) =>
+        list?.map((row) => (row.id === resent.id ? listed(resent) : row)),
+      );
+      notify.success(
+        resent.emailDelivery === 'SENT'
+          ? t('team.useTeam.invitationEmailedAgain')
+          : t('team.useTeam.sendingTheInvitationAgain'),
+        t('team.useTeam.newLinkWentTo', { email: resent.email }),
+      );
+    },
+    onError: (cause) => notify.error(cause, t('team.useTeam.couldNotResendTheInvitation')),
   });
 }
 

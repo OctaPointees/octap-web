@@ -216,6 +216,15 @@ export class ConsoleApi extends ApiGroup {
       },
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/change-requests/cap-change-code. */
+  capChangeCode(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleChangeRequestsCapChangeCodeResponse>> {
+    return this.request<OpenApi.ConsoleChangeRequestsCapChangeCodeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/change-requests/cap-change-code`,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/members. */
   listMembers(input: {
     organizationId: string;
@@ -388,6 +397,7 @@ export class ConsoleApi extends ApiGroup {
     status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
     campaignId?: string;
+    credentialId?: string;
     from?: string;
     to?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleLedgerTransactionsResponse>> {
@@ -401,6 +411,7 @@ export class ConsoleApi extends ApiGroup {
         status: input.status,
         memberId: input.memberId,
         campaignId: input.campaignId,
+        credentialId: input.credentialId,
         from: input.from,
         to: input.to,
       },
@@ -1739,6 +1750,16 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOrganizationsInvitationsResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/invitations`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/invitations/{id}/resend. */
+  resendInvitation(input: {
+    organizationId: string;
+    id: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsResendInvitationResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsResendInvitationResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/invitations/${encodeURIComponent(input.id)}/resend`,
     });
   }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/invitations/{id}/revoke. */
