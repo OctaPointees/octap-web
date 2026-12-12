@@ -210,6 +210,13 @@ export const appliedWithoutReview = (request: {
   request.status === 'APPROVED' &&
   request.reviewedById === null;
 
+/**
+ * The earn rate per đồng of sales: the % back counts whole point-values, so a point worth 1.000 ₫
+ * at 5% back is earned by every 20.000 ₫ spent, not every 20 ₫.
+ */
+export const salesBps = (program: { earnBps: number; pointValueVnd: number }) =>
+  program.earnBps / (program.pointValueVnd || 1);
+
 /** The sales that earn `points` at `bps`: what a budget or cap means to a merchant. */
 export const salesForPoints = (points: number, bps: number) =>
   bps > 0 ? Math.round((points * 10_000) / bps) : null;

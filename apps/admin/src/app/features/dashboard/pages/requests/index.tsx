@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { requestTypeLabel } from './labels';
 import { Link, useSearchParams } from 'react-router';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import {
   ArrowClockwise,
   CheckCircle,
@@ -30,6 +30,9 @@ import { ColumnMenu } from '@/components/shared/ColumnMenu';
 import { StickyBar } from '@/components/shared/StickyBar';
 import { StatFilter } from '@/components/shared/StatFilter';
 import { dateFnsLocale, fmt, t } from '@octap/shared/i18n';
+
+/** A long id cut to its first 8 characters, the rest in the tooltip. */
+const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 8)}…` : id);
 
 /**
  * The review queue: every change request across organizations. It opens on Pending, oldest first.
@@ -165,17 +168,26 @@ export function RequestsPage() {
           <div className="py-1 space-y-1">
             <div className="font-semibold">{requestTypeLabel(row.original.requestType)}</div>
             {isProgramRequestType(row.original.requestType) && (
-              <div className="text-xs font-medium">
-                {programSummary(row.original.requestType, row.original.payload)}
-              </div>
+              <ul className="space-y-0.5 text-xs font-medium whitespace-normal">
+                {programSummary(row.original.requestType, row.original.payload)
+                  .split('; ')
+                  .map((term) => (
+                    <li key={term}>{term}</li>
+                  ))}
+              </ul>
             )}
-            <div className="text-xs text-base-content/60">ID: {row.original.id}</div>
+            <div className="text-xs text-base-content/60" title={row.original.id}>
+              ID: {shortId(row.original.id)}
+            </div>
             {row.original.organizationId ? (
               <Link
                 className="text-xs text-primary hover:underline"
                 to={`/partners/${row.original.organizationId}`}
               >
-                {row.original.organizationName || row.original.organizationId}
+                {row.original.organizationName ||
+                  t('requests.requests.organizationShortId', {
+                    id: shortId(row.original.organizationId),
+                  })}
               </Link>
             ) : (
               <div className="text-xs text-base-content/60">
@@ -192,14 +204,16 @@ export function RequestsPage() {
       cell: ({ row }) =>
         isCompact ? (
           <div className="py-1 font-medium truncate">
-            {row.original.initialOwnerName || row.original.requesterEmail}
+            {row.original.initialOwnerName || row.original.requesterEmail || '—'}
           </div>
         ) : (
           <div className="py-1 space-y-1">
             <div className="font-medium">
-              {row.original.initialOwnerName || row.original.requesterEmail}
+              {row.original.initialOwnerName || row.original.requesterEmail || '—'}
             </div>
-            <div className="text-xs text-base-content/60">{row.original.requesterEmail}</div>
+            {row.original.initialOwnerName && row.original.requesterEmail && (
+              <div className="text-xs text-base-content/60">{row.original.requesterEmail}</div>
+            )}
             {row.original.initialOwnerEmail && (
               <div className="text-xs text-base-content/60">
                 {t('requests.requests.initialOwnerInitialowneremail', {
@@ -236,7 +250,18 @@ export function RequestsPage() {
       accessorKey: 'createdAt',
       header: () => t('requests.features.submitted'),
       name: t('requests.requests.submitted'),
-      cell: ({ getValue }) => format(new Date(getValue<string>()), 'dd/MM/yyyy - hh:mm:ss aa'),
+      cell: ({ getValue }) => (
+        <time
+          dateTime={getValue<string>()}
+          className="whitespace-nowrap tabular-nums"
+          title={formatDistanceToNow(new Date(getValue<string>()), {
+            addSuffix: true,
+            locale: dateFnsLocale(),
+          })}
+        >
+          {fmt.dateTime(getValue<string>())}
+        </time>
+      ),
     },
     {
       accessorKey: 'status',
@@ -266,9 +291,12 @@ export function RequestsPage() {
             <span className={`badge capitalize ${badgeClass} mb-4`}>
               {status.toLowerCase().replaceAll('_', ' ')}
             </span>
-            <div className="text-xs whitespace-normal text-base-content/70">
-              {row.original.reason || t('requests.requests.noReasonProvided')}
-            </div>
+            {/* A pending request has no decision yet, so no reason to miss. */}
+            {(row.original.reason || status !== 'PENDING') && (
+              <div className="text-xs whitespace-normal text-base-content/70">
+                {row.original.reason || t('requests.requests.noReasonProvided')}
+              </div>
+            )}
             {row.original.reviewerEmail && (
               <div className="text-xs text-base-content/60">
                 {t('requests.requests.reviewedByRevieweremail', {
