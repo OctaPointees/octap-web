@@ -541,7 +541,7 @@ export interface ConsoleIdentityLoginResponse {
     persona: OrganizationPersona;
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
-    logoUrl?: null | string;
+    logoUrl: null | string;
   }>;
   expiresAt: string;
 }
@@ -561,7 +561,7 @@ export interface ConsoleIdentityMeResponse {
     persona: OrganizationPersona;
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
-    logoUrl?: null | string;
+    logoUrl: null | string;
   }>;
   expiresAt: string;
 }
@@ -5126,6 +5126,11 @@ export interface Trace {
   deliveriesAbsent: string | null;
 }
 
+export interface TraceActor {
+  id: string;
+  label: null | string;
+}
+
 export interface TraceChoice {
   subject: TraceSubject;
   at: string;
@@ -5194,6 +5199,12 @@ export interface TraceTransaction {
   createdAt: string;
 }
 
+export interface TraceVia {
+  clientName: string;
+  tool: string;
+  user: TraceActor;
+}
+
 export interface TraceVoucherCopy {
   id: string;
   voucherId: string;
@@ -5208,8 +5219,10 @@ export interface TraceWrite {
   step: TraceStep;
   record: LedgerRecord | null;
   request: TraceRequest | null;
-  requestAbsent: 'CONSOLE' | 'EXPIRED' | 'NOT_LOGGED' | 'PORTAL' | 'WORKER' | null;
+  requestAbsent: 'CONSOLE' | 'EXPIRED' | 'MCP' | 'NOT_LOGGED' | 'PORTAL' | 'WORKER' | null;
   expiredRequest: TraceExpiredRequest | null;
+  actor: TraceActor | null;
+  via: TraceVia | null;
   sealedIn: TraceSealedIn | null;
   sealedAbsent: 'NOT_CONFIRMED' | 'NOT_IN_LEDGER' | 'NOT_SEALED_YET' | null;
 }
