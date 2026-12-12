@@ -77,7 +77,8 @@
     "keptNotItFailed": "Không niêm phong: việc này không được ghi nhận, nên không có gì thay đổi.",
     "keptNotExpiry": "Không niêm phong riêng: điểm hết hạn là điểm đã được niêm phong khi tích.",
     "keptNotBeforeVouchers": "Không có trong bản niêm phong: việc này thuộc ngày niêm phong trước khi voucher được niêm phong.",
-    "keptNotOffChain": "Không có trong bản niêm phong: việc này không cần ghi lên chuỗi (không có điểm nào thay đổi)."
+    "keptNotOffChain": "Không có trong bản niêm phong: việc này không cần ghi lên chuỗi (không có điểm nào thay đổi).",
+    "anotherGoesOutOnceVerified": "Một thông báo nữa sẽ gửi khi đã xác minh."
   },
   "traceParts": {
     "details": "Chi tiết",

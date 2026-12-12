@@ -256,12 +256,13 @@ describe('a trace, step by step', () => {
     assert.equal(signed('use', 'FAILED'), null);
   });
 
-  it('while a write is still verifying, says webhooks come once it is verified, not that none will', () => {
+  it('while a voucher write is verifying, says webhooks come once it is verified, not that none will', () => {
     const verifying = {
       ...earn,
       ledger: [
         {
           ...earn.ledger[0],
+          step: 'use',
           record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
         },
       ],
@@ -281,6 +282,32 @@ describe('a trace, step by step', () => {
       traceView({ ...earn, deliveries: [], deliveriesAbsent: null }).webhooks.absent,
       'No webhook was sent for this.',
     );
+  });
+
+  it('an earn still verifying has sent credits.earned already: lists it, says another follows, or says why none', () => {
+    const verifying = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+        },
+      ],
+    };
+    const sent = traceView(verifying).webhooks;
+    assert.equal(sent.state, 'done');
+    assert.deepEqual(sent.links, [{ type: 'delivery', id: 'd-1' }]);
+    assert.equal(sent.note, "Another goes out once it's verified.");
+    // None found: no endpoint takes credits.earned, said plainly, never "sent once it is verified".
+    const none = traceView({
+      ...verifying,
+      deliveries: [],
+      deliveriesAbsent: 'NO_ENDPOINT',
+    }).webhooks;
+    assert.equal(none.state, 'absent');
+    assert.match(none.absent ?? '', /no webhook endpoint/i);
+    // Verified: nothing more to come.
+    assert.equal(traceView(earn).webhooks.note, undefined);
   });
 
   it("names each write in a shop owner's words, and a transaction's status as its verification", () => {

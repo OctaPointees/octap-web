@@ -77,7 +77,8 @@
     "keptNotItFailed": "Not sealed: it was not recorded, so nothing changed.",
     "keptNotExpiry": "Not sealed on its own: an expiry takes points that were sealed when they were earned.",
     "keptNotBeforeVouchers": "Not in a sealed record: it happened on a day sealed before vouchers were.",
-    "keptNotOffChain": "Not in a sealed record: it never needed the chain (no points moved)."
+    "keptNotOffChain": "Not in a sealed record: it never needed the chain (no points moved).",
+    "anotherGoesOutOnceVerified": "Another goes out once it's verified."
   },
   "traceParts": {
     "details": "Details",

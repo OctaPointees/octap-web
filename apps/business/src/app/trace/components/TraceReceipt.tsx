@@ -290,6 +290,7 @@ export function TraceReceipt({ trace }: { trace: Trace }) {
           </li>
         ))}
       </ul>
+      {view.webhooks.note && <p>{view.webhooks.note}</p>}
     </ReceiptStep>
   );
 

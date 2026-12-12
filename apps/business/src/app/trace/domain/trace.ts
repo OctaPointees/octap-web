@@ -425,13 +425,19 @@ function recordedStep(trace: Trace): TraceViewStep {
   return { state: 'absent', absent: t('trace.trace.octapHasNoRecordOfThis'), links: [] };
 }
 
+/**
+ * Writes whose first event Core sends when it accepts them, before the chain has them: an earn's
+ * `credits.earned` (its `credits.earn.confirmed` follows once verified). Every other write's event
+ * waits for the chain (`voucher.granted`, `voucher.redeemed`, `credits.redemption.confirmed`…).
+ */
+const SENT_ON_ACCEPT = new Set(['earn']);
+
 function webhooksStep(trace: Trace): TraceViewStep {
-  // Core sends most events once the chain has the write, so while one is verifying, no webhook yet
-  // is expected: saying none was sent, or that no endpoint takes it, would read as a fault.
-  if (
-    trace.deliveries.length === 0 &&
-    trace.ledger.some((write) => write.record?.status === 'PENDING')
-  )
+  const pending = trace.ledger.filter((write) => write.record?.status === 'PENDING');
+  const earlyEvent = pending.some((write) => SENT_ON_ACCEPT.has(write.step));
+  // While a write whose event waits for the chain is verifying, no webhook yet is expected: saying
+  // none was sent, or that no endpoint takes it, would read as a fault.
+  if (trace.deliveries.length === 0 && pending.length > 0 && !earlyEvent)
     return { state: 'pending', absent: t('trace.trace.webhooksAreSentOnceItIs'), links: [] };
   if (trace.deliveries.length === 0)
     return {
@@ -448,6 +454,8 @@ function webhooksStep(trace: Trace): TraceViewStep {
       : statuses.every((status) => status === 'DELIVERED')
         ? 'done'
         : 'pending',
+    // An earn still verifying has sent its first event; the confirmed one is still to come.
+    note: earlyEvent ? t('trace.trace.anotherGoesOutOnceVerified') : undefined,
     links: trace.deliveries.map((delivery) => ({ type: 'delivery', id: delivery.id })),
   };
 }
