@@ -34,11 +34,14 @@ export function numberFormat(options: Intl.NumberFormatOptions = {}, locale = nu
 
 function withDotGroups(intl: Intl.NumberFormat): NumberFormat {
   return {
-    format: (value) =>
-      intl
-        .formatToParts(value)
-        .map((part) => (part.type === 'group' ? '.' : part.value))
-        .join(''),
+    format: (value) => {
+      const parts = intl.formatToParts(value);
+      // A decimal point already in the number ("1,234.5" in English) keeps the language's own
+      // groups: "1.234.5" would read two ways.
+      if (parts.some((part) => part.type === 'decimal' && part.value === '.'))
+        return parts.map((part) => part.value).join('');
+      return parts.map((part) => (part.type === 'group' ? '.' : part.value)).join('');
+    },
   };
 }
 

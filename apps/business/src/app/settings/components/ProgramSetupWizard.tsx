@@ -351,7 +351,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                       value: String(vnd),
                       label: fmtVnd(vnd),
                     }))}
-                    value={draft.pointValue.replace(/,/g, '')}
+                    value={draft.pointValue.replace(/[.,\s]/g, '')}
                     onPick={(pointValue) => set({ pointValue })}
                   />
                   <UnitInput

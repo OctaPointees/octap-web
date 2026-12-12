@@ -267,12 +267,22 @@ const ACTION_VERBS: Record<string, () => string> = {
  */
 export function changeLines(changes: Record<string, unknown> | null): [string, string][] {
   if (!changes) return [];
-  return Object.entries(changes).map(([key, value]) => [sentence(key), changeValue(value)]);
+  return Object.entries(changes).map(([key, value]) => [
+    sentence(key),
+    changeValue(value, STATE_FIELD.test(key)),
+  ]);
 }
 
-function changeValue(value: unknown): string {
+/**
+ * Fields whose values are Core's codes (`ACTIVE`, `PROVISION_PROGRAM`), which read as words. Any
+ * other value is kept as written: a voucher code such as `WELCOME10` stays `WELCOME10`.
+ */
+const STATE_FIELD = /(status|state|stage|type|kind|role|persona)$/i;
+
+function changeValue(value: unknown, code = false): string {
   if (value === null || value === undefined) return '—';
-  if (typeof value === 'string') return /^[A-Z][A-Z0-9_]+$/.test(value) ? sentence(value) : value;
+  if (typeof value === 'string')
+    return code && /^[A-Z][A-Z0-9_]+$/.test(value) ? sentence(value) : value;
   if (typeof value === 'number') return numberFormat().format(value);
   if (typeof value === 'boolean') return String(value);
   if (
@@ -282,7 +292,7 @@ function changeValue(value: unknown): string {
     'to' in value &&
     Object.keys(value).length === 2
   ) {
-    return `${changeValue(value.from)} → ${changeValue(value.to)}`;
+    return `${changeValue(value.from, code)} → ${changeValue(value.to, code)}`;
   }
   return JSON.stringify(value);
 }
