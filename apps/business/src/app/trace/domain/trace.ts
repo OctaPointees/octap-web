@@ -14,7 +14,20 @@ export type TraceKeyKind =
 export type TraceSubject =
   { type: 'transaction'; id: string } | { type: 'voucherCopy'; id: string; voucherId: string };
 
-export type TraceRequestAbsent = 'CONSOLE' | 'PORTAL' | 'WORKER' | 'EXPIRED' | 'NOT_LOGGED';
+export type TraceRequestAbsent = 'CONSOLE' | 'MCP' | 'PORTAL' | 'WORKER' | 'EXPIRED' | 'NOT_LOGGED';
+
+/** A team member who did a write; `label` is their name, never an email, null once the account is gone. */
+export interface TraceActor {
+  id: string;
+  label: string | null;
+}
+
+/** The AI app behind a write made over MCP: its name as text, the tool it called, and the person. */
+export interface TraceVia {
+  clientName: string;
+  tool: string;
+  user: TraceActor;
+}
 export type TraceDeliveriesAbsent = 'NO_ENDPOINT';
 
 /** The parts of a request-log row the trace shows. */
@@ -41,6 +54,10 @@ export interface TraceWrite {
   record: TraceLedgerRecord | null;
   request: TraceRequest | null;
   requestAbsent: TraceRequestAbsent | null;
+  /** Who did a console write (Core 0.6.9). Absent from an older Core. */
+  actor?: TraceActor | null;
+  /** The AI app, tool and person of a write made over MCP (Core 0.6.9). */
+  via?: TraceVia | null;
 }
 
 export interface TraceTransaction {
@@ -208,6 +225,9 @@ const REQUEST_ABSENT: Record<TraceRequestAbsent, string> = {
   get CONSOLE() {
     return t('trace.trace.noApiCallThisWasDone');
   },
+  get MCP() {
+    return t('trace.trace.noApiCallAiApp');
+  },
   get PORTAL() {
     return t('trace.trace.noApiCallTheMemberDid');
   },
@@ -232,7 +252,7 @@ function requestStep(write: TraceWrite): TraceViewStep {
   if (!write.request)
     return {
       state: 'absent',
-      absent: REQUEST_ABSENT[write.requestAbsent ?? 'NOT_LOGGED'],
+      absent: whyNoCall(write),
       links: [],
     };
   return {
@@ -242,6 +262,22 @@ function requestStep(write: TraceWrite): TraceViewStep {
       { type: 'apiKey', id: write.request.credential.id },
     ],
   };
+}
+
+/**
+ * Why a write has no API call, naming the person and the AI app when Core gives them. A reason this
+ * build doesn't know yet (a newer Core) reads as "not linked", never as blank.
+ */
+function whyNoCall(write: TraceWrite): string {
+  const via = write.via;
+  if (write.requestAbsent === 'MCP' && via)
+    return via.user.label
+      ? t('trace.trace.noApiCallDoneByThroughApp', { name: via.user.label, app: via.clientName })
+      : t('trace.trace.noApiCallDoneThroughApp', { app: via.clientName });
+  if (write.requestAbsent === 'CONSOLE' && write.actor?.label)
+    return t('trace.trace.noApiCallConsoleBy', { name: write.actor.label });
+  const reason = write.requestAbsent ?? 'NOT_LOGGED';
+  return reason in REQUEST_ABSENT ? REQUEST_ABSENT[reason] : REQUEST_ABSENT.NOT_LOGGED;
 }
 
 export type Signer = 'customer' | 'OctaP';
