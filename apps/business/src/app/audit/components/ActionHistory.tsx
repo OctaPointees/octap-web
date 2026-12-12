@@ -5,6 +5,7 @@ import type { AuditLogEntry } from '@octap/internal-sdk';
 import { Button, createColumnHelper, DateField, Table } from '@octap/shared/components';
 import {
   ACTION_FILTERS,
+  actionLabel,
   actionTone,
   actorLabel,
   changeLines,
@@ -88,7 +89,11 @@ function AuditItem({ target }: { target: AuditLogEntry['target'] }) {
   );
 }
 
-const columns = [
+/**
+ * Built per language: tanstack copies each column when it is made, so a header read once at load
+ * would stay in the language (or the empty text) of that moment.
+ */
+const buildColumns = () => [
   column.accessor('occurredAt', {
     get header() {
       return t('audit.actionHistory.when');
@@ -114,8 +119,8 @@ const columns = [
     },
     size: 230,
     cell: ({ getValue }) => (
-      <span className={cn('badge badge-soft badge-sm font-mono', actionTone(getValue()))}>
-        {getValue()}
+      <span className={cn('badge badge-soft badge-sm', actionTone(getValue()))} title={getValue()}>
+        {actionLabel(getValue())}
       </span>
     ),
   }),
@@ -150,6 +155,14 @@ const columns = [
     cell: ({ row }) => <ApiCallLink entry={row.original} />,
   }),
 ];
+
+/** The columns in the page's language, rebuilt when it changes. */
+function useColumns() {
+  const { i18n } = useTranslation();
+  // The language is the only input: `buildColumns` reads it through `t`.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => buildColumns(), [i18n.language]);
+}
 
 /** Who: anyone, OctaP itself, one person on the team, or one API key, as `type:id`. */
 function useWhoOptions() {
@@ -247,6 +260,7 @@ export function ActionHistory({
   filters: HistoryFilters;
   onChange: (filters: HistoryFilters) => void;
 }) {
+  const columns = useColumns();
   const history = useActionHistory(filters);
   const rows = history.data?.pages.flatMap((page) => page.items);
   const filtered = Object.values(filters).some(Boolean);

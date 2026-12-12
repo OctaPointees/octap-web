@@ -3,7 +3,7 @@
  * on the platform. Labels and pure rules; no React.
  */
 import type { AuditActorRef, AuditActorType } from '@octap/internal-sdk';
-import { t } from '../i18n';
+import { numberFormat, t } from '../i18n';
 
 export const ACTOR_TYPE_LABELS: Record<AuditActorType, string> = {
   get USER() {
@@ -177,16 +177,104 @@ export function targetLabel(target: { type: string; id: string | null }): string
   return `${target.type} ${id}`;
 }
 
-/** One line per change: the field, and its value as short text. */
+/**
+ * What an action did, in words: "Voucher activated" for `voucher.activated`. The thing comes from
+ * the action's family, the verb from the words Core uses most; an action this build doesn't know
+ * reads as its own words ("Webhook endpoint secret rotated"), never as the raw code.
+ */
+export function actionLabel(action: string): string {
+  const dot = action.indexOf('.');
+  if (dot < 0) return sentence(action);
+  const family = action.slice(0, dot);
+  const rest = action.slice(dot + 1);
+  const subject = ACTION_SUBJECTS[family]?.() ?? sentence(family);
+  const verb = ACTION_VERBS[rest]?.() ?? words(rest);
+  return t('audit-log.model.actionLine', { subject, verb });
+}
+
+/** `webhook_endpoint` → "Webhook endpoint"; `POINTS_EARNED` → "Points earned". */
+function sentence(text: string): string {
+  const spaced = words(text);
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
+/** `secret_rotated`, `use.accepted` or `budgetCap` as lower-case words. */
+function words(text: string): string {
+  return text
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/[._]+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+const ACTION_SUBJECTS: Record<string, () => string> = {
+  voucher: () => t('audit-log.model.voucher'),
+  credits: () => t('audit-log.model.points'),
+  campaign: () => t('audit-log.model.campaign'),
+  member: () => t('audit-log.model.member'),
+  membership: () => t('audit-log.model.membershipLevels'),
+  staff: () => t('audit-log.model.teamMember'),
+  invitation: () => t('audit-log.model.invitation'),
+  api_key: () => t('audit-log.model.apiKey'),
+  webhook_endpoint: () => t('audit-log.model.webhookEndpoint'),
+  webhook_delivery: () => t('audit-log.model.webhookDelivery'),
+  organization: () => t('audit-log.model.organization'),
+  program: () => t('audit-log.model.program'),
+  budget: () => t('audit-log.model.budget'),
+  change_request: () => t('audit-log.model.changeRequest'),
+  license: () => t('audit-log.model.plan'),
+  export: () => t('audit-log.model.export'),
+  refund_policy: () => t('audit-log.model.refundPolicy'),
+  sandbox: () => t('audit-log.model.sandbox'),
+  platform: () => 'OctaP',
+  mcp: () => t('audit-log.model.aiApp'),
+};
+
+const ACTION_VERBS: Record<string, () => string> = {
+  created: () => t('audit-log.model.verbCreated'),
+  updated: () => t('audit-log.model.verbUpdated'),
+  activated: () => t('audit-log.model.verbActivated'),
+  archived: () => t('audit-log.model.verbArchived'),
+  approved: () => t('audit-log.model.verbApproved'),
+  rejected: () => t('audit-log.model.verbRejected'),
+  submitted: () => t('audit-log.model.verbSubmitted'),
+  returned: () => t('audit-log.model.verbReturned'),
+  paused: () => t('audit-log.model.verbPaused'),
+  resumed: () => t('audit-log.model.verbResumed'),
+  ended: () => t('audit-log.model.verbEnded'),
+  issued: () => t('audit-log.model.verbIssued'),
+  revoked: () => t('audit-log.model.verbRevoked'),
+  registered: () => t('audit-log.model.verbRegistered'),
+  earned: () => t('audit-log.model.verbEarned'),
+  reversed: () => t('audit-log.model.verbReversed'),
+  granted: () => t('audit-log.model.verbGranted'),
+  given: () => t('audit-log.model.verbGiven'),
+  sent: () => t('audit-log.model.verbSent'),
+  tested: () => t('audit-log.model.verbTested'),
+  replayed: () => t('audit-log.model.verbReplayed'),
+  secret_rotated: () => t('audit-log.model.verbSecretRotated'),
+  settings_updated: () => t('audit-log.model.verbSettingsUpdated'),
+  accepted: () => t('audit-log.model.verbAccepted'),
+  published: () => t('audit-log.model.verbPublished'),
+  renamed: () => t('audit-log.model.verbRenamed'),
+  topped_up: () => t('audit-log.model.verbToppedUp'),
+  tool_call_made: () => t('audit-log.model.verbToolUsed'),
+};
+
+/**
+ * One line per change: the field in words, and its value as short text. A code such as `ACTIVE`
+ * reads "Active", numbers are grouped.
+ */
 export function changeLines(changes: Record<string, unknown> | null): [string, string][] {
   if (!changes) return [];
-  return Object.entries(changes).map(([key, value]) => [key, changeValue(value)]);
+  return Object.entries(changes).map(([key, value]) => [sentence(key), changeValue(value)]);
 }
 
 function changeValue(value: unknown): string {
   if (value === null || value === undefined) return '—';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (typeof value === 'string') return /^[A-Z][A-Z0-9_]+$/.test(value) ? sentence(value) : value;
+  if (typeof value === 'number') return numberFormat().format(value);
+  if (typeof value === 'boolean') return String(value);
   if (
     typeof value === 'object' &&
     !Array.isArray(value) &&
