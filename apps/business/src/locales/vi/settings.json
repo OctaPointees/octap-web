@@ -321,7 +321,10 @@
     "voucherApproval": "Duyệt voucher",
     "whetherVouchersADeveloperCreatesWait": "Voucher do Nhà phát triển tạo có phải chờ Chủ sở hữu duyệt trước khi thành viên nhận được hay không. Chủ sở hữu luôn tự kích hoạt voucher của mình.",
     "refundPolicy": "Chính sách hoàn điểm",
-    "whenCustomersCanGetPointsBack": "Khi nào khách hàng được nhận lại điểm cho voucher đã nhận. Mỗi thay đổi là một phiên bản mới và áp dụng cho voucher được kích hoạt sau đó."
+    "whenCustomersCanGetPointsBack": "Khi nào khách hàng được nhận lại điểm cho voucher đã nhận. Mỗi thay đổi là một phiên bản mới và áp dụng cho voucher được kích hoạt sau đó.",
+    "organizationNotVerified": "Tổ chức này chưa được xác minh. Hãy xác minh bằng eKYC.",
+    "identityInReview": "OctaP đang xem xét việc xác minh tổ chức này.",
+    "identityVerification": "Xác minh tổ chức"
   },
   "groups": {
     "general": "Chung",

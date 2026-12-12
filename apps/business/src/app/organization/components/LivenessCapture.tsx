@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera } from 'phosphor-react';
+import { t } from '@octap/shared/i18n';
 import { actionText, captureFrame } from '../data/verification';
 
 /** Seconds the person has to do each action before its photo is taken. */
@@ -23,7 +24,7 @@ export function LivenessCapture({
   const [ready, setReady] = useState(false);
   // Browsers offer the camera only on https or localhost.
   const [error, setError] = useState<string | null>(() =>
-    navigator.mediaDevices ? null : 'This browser cannot use a camera here.',
+    navigator.mediaDevices ? null : t('organization.livenessCapture.thisBrowserCannotUseACamera'),
   );
   const [index, setIndex] = useState(-1);
   const [count, setCount] = useState(COUNTDOWN);
@@ -41,9 +42,7 @@ export function LivenessCapture({
           void video.current.play().then(() => setReady(true));
         }
       })
-      .catch(() =>
-        setError('The camera could not be opened. Allow camera access for this site and retry.'),
-      );
+      .catch(() => setError(t('organization.livenessCapture.theCameraCouldNotBeOpened')));
     return () => {
       stopped = true;
       stream?.getTracks().forEach((track) => track.stop());
@@ -71,7 +70,7 @@ export function LivenessCapture({
           setCount(COUNTDOWN);
         }
       })
-      .catch(() => setError('The photo could not be taken. Try again.'));
+      .catch(() => setError(t('organization.livenessCapture.thePhotoCouldNotBeTakenTryAgain')));
     return () => {
       cancelled = true;
     };
@@ -85,7 +84,7 @@ export function LivenessCapture({
           ref={video}
           playsInline
           muted
-          aria-label="Camera preview"
+          aria-label={t('organization.livenessCapture.cameraPreview')}
           className="size-full -scale-x-100 object-cover"
         />
         {/* The oval shows where to put the face: percentages keep it in proportion to the
@@ -102,7 +101,8 @@ export function LivenessCapture({
           >
             <p className="text-lg font-semibold">{actionText(action)}</p>
             <p className="text-sm opacity-80">
-              Step {index + 1} of {actions.length} · {count > 0 ? count : 'Hold still'}
+              {t('organization.livenessCapture.stepOf', { step: index + 1, total: actions.length })}{' '}
+              · {count > 0 ? count : t('organization.livenessCapture.holdStill')}
             </p>
           </div>
         )}
@@ -113,12 +113,12 @@ export function LivenessCapture({
         </p>
       )}
       <ul className="text-sm opacity-70">
-        <li>Be alone, in good light, with your whole face in the oval.</li>
-        <li>Take off glasses, hats and masks. Do not use a photo or a screen.</li>
+        <li>{t('organization.livenessCapture.beAloneInGoodLight')}</li>
+        <li>{t('organization.livenessCapture.takeOffGlasses')}</li>
       </ul>
       <div className="flex justify-end gap-3">
         <button type="button" className="btn btn-ghost" onClick={onCancel}>
-          Cancel
+          {t('organization.livenessCapture.cancel')}
         </button>
         {index < 0 && (
           <button
@@ -131,7 +131,7 @@ export function LivenessCapture({
               setIndex(0);
             }}
           >
-            <Camera size={16} /> Start
+            <Camera size={16} /> {t('organization.livenessCapture.start')}
           </button>
         )}
       </div>

@@ -1,4 +1,4 @@
-import { Check } from 'phosphor-react';
+import { Check, MagnifyingGlass } from 'phosphor-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
@@ -10,6 +10,7 @@ import type { OrganizationType } from '@octap/internal-sdk';
 import { unwrap } from '@octap/shared/authentication';
 import { organizationTypeLabel } from '../utils';
 import { useSlugCheck } from '../hooks/useSlugCheck';
+import { onboardingKey, useOnboarding } from '../hooks/useOnboarding';
 import {
   normalizeSlug,
   slugBlocksContinue,
@@ -19,8 +20,11 @@ import {
   SLUG_MAX_LENGTH,
 } from '../slug';
 import { SlugHintLine } from './SlugHintLine';
-import { Button } from '@octap/shared/components';
+import { PhoneVerification } from './PhoneVerification';
+import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
+
+const TAX_ID = /^[A-Za-z0-9][A-Za-z0-9-]{1,30}[A-Za-z0-9]$/;
 
 const initialDetails = (fullName: string) => ({
   name: '',
@@ -28,41 +32,68 @@ const initialDetails = (fullName: string) => ({
   representativeName: fullName,
   legalName: '',
   taxId: '',
+  address: '',
+  website: '',
   nationalId: '',
+  termsUrl: '',
+  description: '',
 });
 
-const STEPS = () =>
-  [
-    t('organization.organizationSetup.step1ChooseTheTypeOf'),
-    t('organization.organizationSetup.step2CompleteTheRegistrationForm'),
-    t('organization.organizationSetup.step3ReviewYourInformation'),
-  ] as const;
-type StepIndex = 0 | 1 | 2;
+type StepKey = 'type' | 'details' | 'phone' | 'profile' | 'review';
+
+const STEP_TITLES: Record<StepKey, () => string> = {
+  type: () => t('organization.organizationSetup.stepType'),
+  details: () => t('organization.organizationSetup.stepDetails'),
+  phone: () => t('organization.organizationSetup.stepPhone'),
+  profile: () => t('organization.organizationSetup.stepProfile'),
+  review: () => t('organization.organizationSetup.stepReview'),
+};
 
 const field = 'flex flex-col gap-1.5 text-sm font-medium';
 const input = 'input w-full font-normal';
 
 /**
- * Create an organization in three steps on a vertical step bar. Only the current step is open;
- * finished steps collapse to a summary and reopen from their header. Later steps open only
- * through Continue, so the form's own validation always runs before the review.
+ * The first setup after Google sign-in, on a vertical step bar: the organization's type, its
+ * details (a company's name and address come from the tax register by its MST), the person's
+ * phone number (a 6-digit code), their own name when it isn't set yet, then the review. Finishing
+ * creates the organization, not yet verified, and opens its eKYC check. Only the current step is
+ * open; finished steps collapse to a summary and reopen from their header.
  */
 export function OrganizationSetup() {
-  const { identity } = useAuth();
+  const { identity, api } = useAuth();
   const { run, busy } = useOrganizationAction();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const onboarding = useOnboarding();
   const [type, setType] = useState<OrganizationType>();
-  const [step, setStep] = useState<StepIndex>(0);
+  const [step, setStep] = useState<StepKey>('type');
   const [details, setDetails] = useState(() => initialDetails(identity?.user.fullName ?? ''));
   // The slug follows the name until the person types one of their own.
   const [slugEdited, setSlugEdited] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  // The tax register's entry for the MST typed: its name and address fill the form.
+  const [registered, setRegistered] = useState<{ taxId: string; status: string | null } | null>(
+    null,
+  );
+  const [lookingUp, setLookingUp] = useState(false);
+  // The person's own name, asked only when they have not given it yet.
+  const [profile, setProfile] = useState({ firstName: '', lastName: '' });
+  const [askProfile] = useState(() => onboarding.data?.firstName == null);
   const slug = normalizeSlug(details.slug);
   const { check, failed, rateLimited } = useSlugCheck(slug, details.name);
   const hint = slugHint(slug, check, { failed, rateLimited });
   const suggestions = slugSuggestions(slug, check);
   if (!identity) return null;
+  const phone = onboarding.data?.phoneVerifiedAt ? onboarding.data.phoneNumber : null;
+  const steps: StepKey[] = [
+    'type',
+    'details',
+    'phone',
+    ...(askProfile ? (['profile'] as const) : []),
+    'review',
+  ];
+  const next = (from: StepKey) => setStep(steps[steps.indexOf(from) + 1]);
+  const previous = (from: StepKey) => setStep(steps[steps.indexOf(from) - 1]);
   const set = (key: keyof typeof details, value: string) =>
     setDetails((current) => ({ ...current, [key]: value }));
   function setName(name: string) {
@@ -80,43 +111,103 @@ export function OrganizationSetup() {
     setType(value);
     if (value === 'COMPANY') set('nationalId', '');
   }
-  function review(event: FormEvent<HTMLFormElement>) {
+  function setTaxId(value: string) {
+    set('taxId', value);
+    if (registered && registered.taxId !== value.trim()) setRegistered(null);
+  }
+  async function lookUp() {
+    const taxId = details.taxId.trim();
+    if (!TAX_ID.test(taxId)) {
+      notify.error(
+        new Error(t('organization.organizationSetup.enterAValidMst')),
+        t('organization.organizationSetup.mstLookupFailed'),
+      );
+      return;
+    }
+    setLookingUp(true);
+    try {
+      const business = await unwrap(api.console.registeredBusiness({ taxId }));
+      setDetails((current) => ({
+        ...current,
+        legalName: business.name,
+        address: business.address ?? current.address,
+      }));
+      setRegistered({ taxId, status: business.status });
+    } catch (cause) {
+      setRegistered(null);
+      notify.error(cause, t('organization.organizationSetup.mstLookupFailed'));
+    } finally {
+      setLookingUp(false);
+    }
+  }
+  function continueDetails(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (slugBlocksContinue(hint)) return;
+    // A company's name comes from the tax register: look the MST up first.
+    if (type === 'COMPANY' && !registered) {
+      void lookUp();
+      return;
+    }
     set('slug', slug);
-    setStep(2);
+    next('details');
+  }
+  function continueProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    next('profile');
   }
   function submit() {
-    if (!type || !agreed) return;
-    const input = {
+    if (!type || !agreed || !phone) return;
+    const company = type === 'COMPANY';
+    const application = {
       name: details.name.trim(),
       slug,
       organizationType: type,
-      ...(type === 'COMPANY'
-        ? { legalName: details.legalName.trim(), taxId: details.taxId.trim() }
-        : {
-            representativeName: details.representativeName.trim(),
-            ...(details.nationalId ? { nationalId: details.nationalId } : {}),
-          }),
+      termsUrl: details.termsUrl.trim(),
+      description: details.description.trim(),
+      representativeName: details.representativeName.trim(),
+      ...(company
+        ? {
+            legalName: details.legalName.trim(),
+            taxId: details.taxId.trim(),
+            ...(details.address.trim() ? { address: details.address.trim() } : {}),
+            ...(details.website.trim() ? { website: details.website.trim() } : {}),
+          }
+        : { nationalId: details.nationalId }),
     };
+    let organizationId: string | undefined;
     run(
-      async (api) => {
-        await unwrap(api.console.apply(input));
+      async (client) => {
+        if (askProfile)
+          await unwrap(
+            client.console.setProfile({
+              firstName: profile.firstName.trim(),
+              lastName: profile.lastName.trim(),
+            }),
+          );
+        ({ organizationId } = await unwrap(client.console.apply(application)));
       },
-      t('organization.organizationSetup.organizationRequestSubmittedForApproval'),
+      t('organization.organizationSetup.organizationCreatedVerifyIt'),
       // run() shows its success toast, which stays up across the redirect.
       () => {
         void queryClient.invalidateQueries({ queryKey: organizationRequestsKey });
-        navigate('/organizations');
+        void queryClient.invalidateQueries({ queryKey: onboardingKey });
+        navigate(organizationId ? `/verify/${organizationId}` : '/organizations');
       },
     );
   }
 
-  const summaries: Record<StepIndex, ReactNode> = {
-    0: type ? organizationTypeLabel(type) : null,
-    1: details.name ? `${details.name.trim()} (${slug})` : null,
-    2: null,
+  const summaries: Record<StepKey, ReactNode> = {
+    type: type ? organizationTypeLabel(type) : null,
+    details: details.name ? `${details.name.trim()} (${slug})` : null,
+    phone,
+    profile: profile.firstName ? `${profile.lastName.trim()} ${profile.firstName.trim()}` : null,
+    review: null,
   };
+  const back = (from: StepKey) => (
+    <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => previous(from)}>
+      {t('organization.organizationSetup.back')}
+    </button>
+  );
 
   return (
     <section
@@ -124,261 +215,430 @@ export function OrganizationSetup() {
       className="space-y-6"
     >
       <ol aria-label={t('organization.organizationSetup.organizationSetupProgress')}>
-        {STEPS().map((title, index) => {
-          const i = index as StepIndex;
-          return (
-            <Step
-              key={title}
-              index={i}
-              title={title}
-              state={i < step ? 'done' : i === step ? 'current' : 'upcoming'}
-              summary={summaries[i]}
-              last={i === STEPS().length - 1}
-              onReopen={busy ? undefined : () => setStep(i)}
-            >
-              {i === 0 && (
-                <>
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <TypeCard
-                      selected={type === 'INDIVIDUAL_HOUSEHOLD'}
-                      onSelect={() => select('INDIVIDUAL_HOUSEHOLD')}
-                      title={t('organization.organizationSetup.individualHouseholdBusiness')}
-                      subtitle={t('organization.organizationSetup.cccdCanBeAddedOrUpdated')}
-                      audience={[
-                        t('organization.organizationSetup.audienceIndividualOwners'),
-                        t('organization.organizationSetup.audienceHouseholds'),
-                        t('organization.organizationSetup.audienceStartups'),
-                        t('organization.organizationSetup.audienceStudents'),
-                      ]}
-                    />
-                    <TypeCard
-                      selected={type === 'COMPANY'}
-                      onSelect={() => select('COMPANY')}
-                      title={t('organization.organizationSetup.companyRegisteredLegalEntity')}
-                      subtitle={t('organization.organizationSetup.businessRegistrationTaxNumber')}
-                      audience={[t('organization.organizationSetup.audienceCompanies')]}
-                    />
-                  </div>
-                  <Actions>
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      disabled={!type}
-                      onClick={() => setStep(1)}
-                    >
-                      {t('organization.organizationSetup.continue')}
-                    </button>
-                  </Actions>
-                </>
-              )}
+        {steps.map((key, index) => (
+          <Step
+            key={key}
+            index={index}
+            title={STEP_TITLES[key]()}
+            state={index < steps.indexOf(step) ? 'done' : key === step ? 'current' : 'upcoming'}
+            summary={summaries[key]}
+            last={index === steps.length - 1}
+            onReopen={busy ? undefined : () => setStep(key)}
+          >
+            {key === 'type' && (
+              <>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <TypeCard
+                    selected={type === 'INDIVIDUAL_HOUSEHOLD'}
+                    onSelect={() => select('INDIVIDUAL_HOUSEHOLD')}
+                    title={t('organization.organizationSetup.individualHouseholdBusiness')}
+                    subtitle={t('organization.organizationSetup.householdNeeds')}
+                    audience={[
+                      t('organization.organizationSetup.audienceIndividualOwners'),
+                      t('organization.organizationSetup.audienceHouseholds'),
+                      t('organization.organizationSetup.audienceStartups'),
+                      t('organization.organizationSetup.audienceStudents'),
+                    ]}
+                  />
+                  <TypeCard
+                    selected={type === 'COMPANY'}
+                    onSelect={() => select('COMPANY')}
+                    title={t('organization.organizationSetup.companyRegisteredLegalEntity')}
+                    subtitle={t('organization.organizationSetup.companyNeeds')}
+                    audience={[t('organization.organizationSetup.audienceCompanies')]}
+                  />
+                </div>
+                <Actions>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={!type}
+                    onClick={() => next('type')}
+                  >
+                    {t('organization.organizationSetup.continue')}
+                  </button>
+                </Actions>
+              </>
+            )}
 
-              {i === 1 && (
-                <form onSubmit={review}>
-                  <fieldset className="grid max-w-2xl gap-4" disabled={busy}>
-                    <p className="text-sm opacity-70">{organizationTypeLabel(type)}</p>
-                    <label className={field}>
-                      {t('organization.organizationSetup.organizationName')}
-                      <input
-                        className={input}
-                        name="name"
-                        required
-                        minLength={2}
-                        maxLength={160}
-                        value={details.name}
-                        onChange={(event) => setName(event.target.value)}
-                      />
-                    </label>
-                    <label className={field}>
-                      {t('organization.organizationSetup.organizationSlug')}
-                      <input
-                        className={cn(
-                          input,
-                          hint.tone === 'error' && 'input-error',
-                          hint.tone === 'ok' && 'input-success',
-                        )}
-                        name="slug"
-                        required
-                        maxLength={SLUG_MAX_LENGTH + 10}
-                        autoComplete="off"
-                        spellCheck={false}
-                        placeholder="your-business"
-                        aria-describedby="organization-slug-hint"
-                        aria-invalid={hint.tone === 'error' || undefined}
-                        value={details.slug}
-                        onChange={(event) => setSlug(event.target.value)}
-                      />
-                      <SlugHintLine id="organization-slug-hint" hint={hint} />
-                    </label>
-                    {suggestions.length > 0 && (
-                      <div className="-mt-2 flex flex-wrap items-center gap-2 text-sm">
-                        <span className="opacity-65">
-                          {t('organization.organizationSetup.available')}
-                        </span>
-                        {suggestions.map((suggestion) => (
-                          <button
-                            key={suggestion}
-                            type="button"
-                            className="btn btn-outline btn-xs font-mono"
-                            onClick={() => setSlug(suggestion)}
-                          >
-                            {suggestion}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {type === 'COMPANY' ? (
-                      <>
-                        <label className={field}>
-                          {t('organization.organizationSetup.companyLegalName')}
-                          <input
-                            className={input}
-                            name="legalName"
-                            required
-                            minLength={2}
-                            maxLength={160}
-                            value={details.legalName}
-                            onChange={(event) => set('legalName', event.target.value)}
-                          />
-                        </label>
-                        <label className={field}>
-                          {t('organization.organizationSetup.businessRegistrationTaxNumber')}
+            {key === 'details' && (
+              <form onSubmit={continueDetails}>
+                <fieldset className="grid max-w-2xl gap-4" disabled={busy}>
+                  <p className="text-sm opacity-70">{organizationTypeLabel(type)}</p>
+                  {type === 'COMPANY' && (
+                    <>
+                      <label className={field}>
+                        {t('organization.organizationSetup.mst')}
+                        <span className="flex gap-2">
                           <input
                             className={input}
                             name="taxId"
                             required
                             pattern="[A-Za-z0-9][A-Za-z0-9-]{1,30}[A-Za-z0-9]"
                             maxLength={32}
-                            value={details.taxId}
-                            onChange={(event) => set('taxId', event.target.value)}
-                          />
-                        </label>
-                      </>
-                    ) : (
-                      <>
-                        <label className={field}>
-                          {t('organization.organizationSetup.ownerRepresentativeFullName')}
-                          <input
-                            className={input}
-                            name="representativeName"
-                            required
-                            minLength={2}
-                            maxLength={160}
-                            value={details.representativeName}
-                            onChange={(event) => set('representativeName', event.target.value)}
-                          />
-                        </label>
-                        <label className={field}>
-                          {t('organization.organizationSetup.cccdNumberOptional')}
-                          <input
-                            className={input}
-                            name="nationalId"
                             inputMode="numeric"
-                            pattern="[0-9]{12}"
-                            maxLength={12}
-                            autoComplete="off"
-                            value={details.nationalId}
-                            onChange={(event) => set('nationalId', event.target.value)}
+                            value={details.taxId}
+                            onChange={(event) => setTaxId(event.target.value)}
+                            onBlur={() => {
+                              if (details.taxId.trim() && !registered && !lookingUp) void lookUp();
+                            }}
                           />
-                        </label>
-                        <p className="text-sm opacity-65">
-                          {t('organization.organizationSetup.youCanAddOrUpdateCccd')}
-                        </p>
-                      </>
-                    )}
-                  </fieldset>
-                  <Actions>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      disabled={busy}
-                      onClick={() => setStep(0)}
-                    >
-                      {t('organization.organizationSetup.back')}
-                    </button>
-                    <button className="btn btn-primary" disabled={busy || slugBlocksContinue(hint)}>
-                      {t('organization.organizationSetup.continue')}
-                    </button>
-                  </Actions>
-                </form>
-              )}
-
-              {i === 2 && (
-                <>
-                  <dl className="divide-y divide-base-300 rounded-box border border-base-300 text-sm">
-                    <Row label={t('organization.organizationSetup.organizationType')}>
-                      {organizationTypeLabel(type)}
-                    </Row>
-                    <Row label={t('organization.organizationSetup.organizationName')}>
-                      {details.name}
-                    </Row>
-                    <Row label={t('organization.organizationSetup.slug2')}>{details.slug}</Row>
-                    {type === 'COMPANY' ? (
-                      <>
-                        <Row label={t('organization.organizationSetup.legalName')}>
-                          {details.legalName}
-                        </Row>
-                        <Row
-                          label={t('organization.organizationSetup.businessRegistrationTaxNumber')}
-                        >
-                          {details.taxId}
-                        </Row>
-                      </>
-                    ) : (
-                      <>
-                        <Row label={t('organization.organizationSetup.ownerRepresentative')}>
-                          {details.representativeName}
-                        </Row>
-                        <Row label="CCCD">
-                          {details.nationalId
-                            ? t('organization.organizationSetup.valueNotVerified', {
-                                value: details.nationalId.slice(-4),
+                          <Button
+                            type="button"
+                            className="btn-outline"
+                            loading={lookingUp}
+                            onClick={() => void lookUp()}
+                          >
+                            <MagnifyingGlass size={16} />
+                            {t('organization.organizationSetup.lookUp')}
+                          </Button>
+                        </span>
+                        <span className="text-xs font-normal opacity-60">
+                          {registered
+                            ? t('organization.organizationSetup.foundInTheRegister', {
+                                status: registered.status ?? '',
                               })
-                            : t('organization.organizationSetup.notProvided')}
-                        </Row>
-                      </>
-                    )}
-                  </dl>
-                  <p className="mt-4 text-sm opacity-80">
-                    {t('organization.organizationSetup.octapMustApproveThisRequestBefore')}
-                  </p>
-                  <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
+                            : t('organization.organizationSetup.mstFillsTheName')}
+                        </span>
+                      </label>
+                      <label className={field}>
+                        {t('organization.organizationSetup.companyLegalName')}
+                        <input
+                          className={cn(input, registered && 'bg-base-200')}
+                          name="legalName"
+                          required
+                          minLength={2}
+                          maxLength={160}
+                          readOnly={!!registered}
+                          value={details.legalName}
+                          onChange={(event) => set('legalName', event.target.value)}
+                        />
+                      </label>
+                      <label className={field}>
+                        {t('organization.organizationSetup.companyAddress')}
+                        <input
+                          className={input}
+                          name="address"
+                          maxLength={500}
+                          value={details.address}
+                          onChange={(event) => set('address', event.target.value)}
+                        />
+                      </label>
+                      <label className={field}>
+                        {t('organization.organizationSetup.legalRepresentativeFullName')}
+                        <input
+                          className={input}
+                          name="representativeName"
+                          required
+                          minLength={2}
+                          maxLength={160}
+                          value={details.representativeName}
+                          onChange={(event) => set('representativeName', event.target.value)}
+                        />
+                        <span className="text-xs font-normal opacity-60">
+                          {t('organization.organizationSetup.asOnTheirCccd')}
+                        </span>
+                      </label>
+                      <label className={field}>
+                        {t('organization.organizationSetup.companyWebsite')}
+                        <input
+                          className={input}
+                          name="website"
+                          type="url"
+                          pattern="https://.+"
+                          maxLength={2048}
+                          placeholder="https://your-business.vn"
+                          value={details.website}
+                          onChange={(event) => set('website', event.target.value)}
+                        />
+                      </label>
+                    </>
+                  )}
+                  <label className={field}>
+                    {type === 'COMPANY'
+                      ? t('organization.organizationSetup.brandName')
+                      : t('organization.organizationSetup.organizationName')}
                     <input
-                      type="checkbox"
-                      className="checkbox checkbox-sm mt-0.5"
-                      checked={agreed}
-                      disabled={busy}
-                      onChange={(event) => setAgreed(event.target.checked)}
+                      className={input}
+                      name="name"
+                      required
+                      minLength={2}
+                      maxLength={160}
+                      value={details.name}
+                      onChange={(event) => setName(event.target.value)}
                     />
-                    <span>
-                      {t('organization.organizationSetup.iAgreeToThe')}{' '}
-                      <Link to="/terms" target="_blank" className="link">
-                        {t('organization.organizationSetup.octapTerms')}
-                      </Link>
+                  </label>
+                  <label className={field}>
+                    {t('organization.organizationSetup.organizationSlug')}
+                    <input
+                      className={cn(
+                        input,
+                        hint.tone === 'error' && 'input-error',
+                        hint.tone === 'ok' && 'input-success',
+                      )}
+                      name="slug"
+                      required
+                      maxLength={SLUG_MAX_LENGTH + 10}
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="your-business"
+                      aria-describedby="organization-slug-hint"
+                      aria-invalid={hint.tone === 'error' || undefined}
+                      value={details.slug}
+                      onChange={(event) => setSlug(event.target.value)}
+                    />
+                    <SlugHintLine id="organization-slug-hint" hint={hint} />
+                  </label>
+                  {suggestions.length > 0 && (
+                    <div className="-mt-2 flex flex-wrap items-center gap-2 text-sm">
+                      <span className="opacity-65">
+                        {t('organization.organizationSetup.available')}
+                      </span>
+                      {suggestions.map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          className="btn btn-outline btn-xs font-mono"
+                          onClick={() => setSlug(suggestion)}
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {type !== 'COMPANY' && (
+                    <>
+                      <label className={field}>
+                        {t('organization.organizationSetup.ownerRepresentativeFullName')}
+                        <input
+                          className={input}
+                          name="representativeName"
+                          required
+                          minLength={2}
+                          maxLength={160}
+                          value={details.representativeName}
+                          onChange={(event) => set('representativeName', event.target.value)}
+                        />
+                      </label>
+                      <label className={field}>
+                        {t('organization.organizationSetup.cccdNumber')}
+                        <input
+                          className={input}
+                          name="nationalId"
+                          inputMode="numeric"
+                          pattern="[0-9]{12}"
+                          maxLength={12}
+                          required
+                          autoComplete="off"
+                          value={details.nationalId}
+                          onChange={(event) =>
+                            set('nationalId', event.target.value.replace(/\D/g, ''))
+                          }
+                        />
+                        <span className="text-xs font-normal opacity-60">
+                          {t('organization.organizationSetup.cccdIsCheckedByEkyc')}
+                        </span>
+                      </label>
+                    </>
+                  )}
+                  <label className={field}>
+                    {t('organization.organizationSetup.termsOfUseUrl')}
+                    <input
+                      className={input}
+                      name="termsUrl"
+                      type="url"
+                      required
+                      pattern="https://.+"
+                      maxLength={2048}
+                      placeholder="https://your-business.vn/terms"
+                      value={details.termsUrl}
+                      onChange={(event) => set('termsUrl', event.target.value)}
+                    />
+                  </label>
+                  <label className={field}>
+                    {t('organization.organizationSetup.businessDescription')}
+                    <textarea
+                      className="textarea w-full font-normal"
+                      name="description"
+                      required
+                      rows={3}
+                      maxLength={1000}
+                      value={details.description}
+                      onChange={(event) => set('description', event.target.value)}
+                    />
+                    <span className="text-xs font-normal opacity-60">
+                      {t('organization.organizationSetup.charactersUsed', {
+                        count: details.description.length,
+                      })}
                     </span>
                   </label>
-                  <Actions>
-                    <button
-                      type="button"
-                      className="btn btn-ghost"
-                      disabled={busy}
-                      onClick={() => setStep(1)}
-                    >
-                      {t('organization.organizationSetup.back')}
-                    </button>
-                    <Button
-                      className="btn-primary"
-                      loading={busy}
-                      disabled={!agreed}
-                      onClick={submit}
-                    >
-                      {t('organization.organizationSetup.submit')}
-                    </Button>
-                  </Actions>
-                </>
-              )}
-            </Step>
-          );
-        })}
+                </fieldset>
+                <Actions>
+                  {back('details')}
+                  <Button
+                    type="submit"
+                    className="btn-primary"
+                    loading={lookingUp}
+                    disabled={busy || slugBlocksContinue(hint)}
+                  >
+                    {t('organization.organizationSetup.continue')}
+                  </Button>
+                </Actions>
+              </form>
+            )}
+
+            {key === 'phone' && (
+              <>
+                {phone ? (
+                  <p className="text-sm">
+                    {t('organization.organizationSetup.phoneVerifiedAs', { phone })}
+                  </p>
+                ) : (
+                  <PhoneVerification />
+                )}
+                <Actions>
+                  {back('phone')}
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={!phone}
+                    onClick={() => next('phone')}
+                  >
+                    {t('organization.organizationSetup.continue')}
+                  </button>
+                </Actions>
+              </>
+            )}
+
+            {key === 'profile' && (
+              <form onSubmit={continueProfile}>
+                <p className="mb-4 text-sm opacity-70">
+                  {t('organization.organizationSetup.yourNameAsOnYourCccd')}
+                </p>
+                <fieldset className="grid max-w-2xl gap-4 sm:grid-cols-2" disabled={busy}>
+                  <label className={field}>
+                    {t('organization.organizationSetup.lastName')}
+                    <input
+                      className={input}
+                      name="lastName"
+                      required
+                      maxLength={80}
+                      autoComplete="family-name"
+                      value={profile.lastName}
+                      onChange={(event) =>
+                        setProfile((current) => ({ ...current, lastName: event.target.value }))
+                      }
+                    />
+                  </label>
+                  <label className={field}>
+                    {t('organization.organizationSetup.firstName')}
+                    <input
+                      className={input}
+                      name="firstName"
+                      required
+                      maxLength={80}
+                      autoComplete="given-name"
+                      value={profile.firstName}
+                      onChange={(event) =>
+                        setProfile((current) => ({ ...current, firstName: event.target.value }))
+                      }
+                    />
+                  </label>
+                </fieldset>
+                <Actions>
+                  {back('profile')}
+                  <button className="btn btn-primary" disabled={busy}>
+                    {t('organization.organizationSetup.continue')}
+                  </button>
+                </Actions>
+              </form>
+            )}
+
+            {key === 'review' && (
+              <>
+                <dl className="divide-y divide-base-300 rounded-box border border-base-300 text-sm">
+                  <Row label={t('organization.organizationSetup.organizationType')}>
+                    {organizationTypeLabel(type)}
+                  </Row>
+                  <Row label={t('organization.organizationSetup.organizationName')}>
+                    {details.name}
+                  </Row>
+                  <Row label={t('organization.organizationSetup.slug2')}>{details.slug}</Row>
+                  {type === 'COMPANY' ? (
+                    <>
+                      <Row label={t('organization.organizationSetup.mst')}>{details.taxId}</Row>
+                      <Row label={t('organization.organizationSetup.legalName')}>
+                        {details.legalName}
+                      </Row>
+                      {details.address.trim() && (
+                        <Row label={t('organization.organizationSetup.companyAddress')}>
+                          {details.address}
+                        </Row>
+                      )}
+                      <Row label={t('organization.organizationSetup.legalRepresentative')}>
+                        {details.representativeName}
+                      </Row>
+                      {details.website.trim() && (
+                        <Row label={t('organization.organizationSetup.companyWebsite')}>
+                          {details.website}
+                        </Row>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <Row label={t('organization.organizationSetup.ownerRepresentative')}>
+                        {details.representativeName}
+                      </Row>
+                      <Row label="CCCD">
+                        {t('organization.organizationSetup.maskedCccd', {
+                          value: details.nationalId.slice(-4),
+                        })}
+                      </Row>
+                    </>
+                  )}
+                  <Row label={t('organization.organizationSetup.termsOfUse')}>
+                    {details.termsUrl}
+                  </Row>
+                  <Row label={t('organization.organizationSetup.description')}>
+                    {details.description.trim()}
+                  </Row>
+                  <Row label={t('organization.organizationSetup.phone')}>{phone}</Row>
+                </dl>
+                <p className="mt-4 text-sm opacity-80">
+                  {type === 'COMPANY'
+                    ? t('organization.organizationSetup.afterSubmitCompany')
+                    : t('organization.organizationSetup.afterSubmitHousehold')}
+                </p>
+                <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
+                  <input
+                    type="checkbox"
+                    className="checkbox checkbox-sm mt-0.5"
+                    checked={agreed}
+                    disabled={busy}
+                    onChange={(event) => setAgreed(event.target.checked)}
+                  />
+                  <span>
+                    {t('organization.organizationSetup.iAgreeToThe')}{' '}
+                    <Link to="/terms" target="_blank" className="link">
+                      {t('organization.organizationSetup.octapTerms')}
+                    </Link>
+                  </span>
+                </label>
+                <Actions>
+                  {back('review')}
+                  <Button
+                    className="btn-primary"
+                    loading={busy}
+                    disabled={!agreed || !phone}
+                    onClick={submit}
+                  >
+                    {t('organization.organizationSetup.finish')}
+                  </Button>
+                </Actions>
+              </>
+            )}
+          </Step>
+        ))}
       </ol>
     </section>
   );
@@ -397,7 +657,7 @@ function Step({
   onReopen,
   children,
 }: {
-  index: StepIndex;
+  index: number;
   title: string;
   state: 'done' | 'current' | 'upcoming';
   summary: ReactNode;

@@ -5,6 +5,8 @@ import { InvitationForm } from '../components/InvitationForm';
 import { OrganizationRequestList } from '../components/OrganizationRequestList';
 import { OrganizationSetup } from '../components/OrganizationSetup';
 import { useInvitationToken } from '../hooks/useInvitationToken';
+import { useOnboarding } from '../hooks/useOnboarding';
+import { Loader } from '@/components/shared/Loader';
 import { t } from '@octap/shared/i18n';
 
 /**
@@ -16,6 +18,7 @@ import { t } from '@octap/shared/i18n';
 export default function OnboardingPage() {
   const { identity } = useAuth();
   const invitation = useInvitationToken();
+  const onboarding = useOnboarding();
   if (!identity) return null;
 
   if (invitation)
@@ -40,7 +43,20 @@ export default function OnboardingPage() {
             <p>{t('organization.onboardingPage.yourAccountHasNoActiveOrganization')}</p>
           )}
 
-          <OrganizationSetup />
+          {onboarding.isPending ? (
+            <Loader label={t('organization.onboardingPage.loading')} block />
+          ) : onboarding.data &&
+            onboarding.data.organizationCount >= onboarding.data.organizationLimit ? (
+            <p role="status" className="rounded-box border border-base-300 p-5 text-sm">
+              {t('organization.onboardingPage.organizationLimitReached', {
+                count: onboarding.data.organizationCount,
+                limit: onboarding.data.organizationLimit,
+              })}
+            </p>
+          ) : (
+            // Without the onboarding answer the form still shows; Core says why it refuses.
+            <OrganizationSetup />
+          )}
         </div>
         <OrganizationRequestList />
       </div>

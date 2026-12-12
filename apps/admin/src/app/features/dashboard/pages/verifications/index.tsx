@@ -4,6 +4,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { consoleCredentials, unwrap, useAuth } from '@octap/shared/authentication';
 import { Button, notify } from '@octap/shared/components';
 import type { PlatformVerification } from '@octap/internal-sdk';
+import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { useVerificationQueue, verificationKeys } from './hooks';
 
 const OUTCOME: Record<string, string> = {
@@ -14,10 +15,10 @@ const OUTCOME: Record<string, string> = {
 
 const PHOTO_LABEL = (name: string) =>
   name === 'front'
-    ? 'CCCD front'
+    ? t('dashboard.verifications.cccdFront')
     : name === 'back'
-      ? 'CCCD back'
-      : `Camera ${Number(name.replace('frame-', '')) + 1}`;
+      ? t('dashboard.verifications.cccdBack')
+      : t('dashboard.verifications.cameraN', { n: Number(name.replace('frame-', '')) + 1 });
 
 const score = (value: number | null) => (value === null ? '–' : value.toFixed(2));
 
@@ -33,25 +34,26 @@ export function VerificationsPage() {
   const items = queue.data ?? [];
   const opened = items.find((item) => item.organizationId === openedId) ?? items[0];
 
-  if (queue.isPending) return <p className="p-6 text-sm opacity-70">Loading identity checks…</p>;
+  if (queue.isPending)
+    return <p className="p-6 text-sm opacity-70">{t('dashboard.verifications.loading')}</p>;
   if (queue.isError)
     return (
       <div role="alert" className="alert alert-error m-6">
         {queue.error instanceof Error
           ? queue.error.message
-          : 'Identity checks could not be loaded.'}
+          : t('dashboard.verifications.couldNotBeLoaded')}
       </div>
     );
   if (items.length === 0)
     return (
       <p className="m-6 rounded-box border border-dashed border-base-300 p-8 text-center text-sm opacity-70">
-        No identity checks are waiting.
+        {t('dashboard.verifications.noneWaiting')}
       </p>
     );
 
   return (
     <div className="grid gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <ul aria-label="Identity checks" className="flex flex-col gap-2">
+      <ul aria-label={t('dashboard.dashboard.identityChecks')} className="flex flex-col gap-2">
         {items.map((item) => (
           <li key={item.organizationId}>
             <button
@@ -63,10 +65,17 @@ export function VerificationsPage() {
               <span className="block truncate font-medium">{item.organizationName}</span>
               <span className="block truncate text-xs opacity-65">
                 {item.applicantName} ·{' '}
-                {formatDistanceToNow(new Date(item.attempt.createdAt), { addSuffix: true })}
+                {formatDistanceToNow(new Date(item.attempt.createdAt), {
+                  addSuffix: true,
+                  locale: dateFnsLocale(),
+                })}
               </span>
               <span className={`badge badge-soft badge-xs mt-1 ${OUTCOME[item.attempt.outcome]}`}>
-                {item.attempt.outcome === 'FAILED' ? 'Out of tries' : 'Unclear'}
+                {item.attempt.outcome === 'FAILED'
+                  ? t('dashboard.verifications.outOfTries')
+                  : item.attempt.reasons.includes('not_legal_representative')
+                    ? t('dashboard.verifications.notTheRepresentative')
+                    : t('dashboard.verifications.unclear')}
               </span>
             </button>
           </li>
@@ -96,18 +105,24 @@ function Review({ item }: { item: PlatformVerification }) {
       ),
     onSuccess: (result) => {
       notify.success(
-        result.verificationStatus === 'VERIFIED' ? 'Identity approved' : 'Identity rejected',
+        result.verificationStatus === 'VERIFIED'
+          ? t('dashboard.verifications.identityApproved')
+          : t('dashboard.verifications.identityRejected'),
       );
       setReason('');
       void queryClient.invalidateQueries({ queryKey: verificationKeys.all });
       void queryClient.invalidateQueries({ queryKey: ['requests'] });
     },
-    onError: (cause) => notify.error(cause, 'The decision could not be saved'),
+    onError: (cause) => notify.error(cause, t('dashboard.verifications.decisionNotSaved')),
   });
   const card = item.attempt.idCard;
   const expected =
     item.organizationType === 'COMPANY'
-      ? `${item.legalName ?? '–'} (tax ID ${item.taxId ?? '–'}), represented by ${item.representativeName ?? '–'}`
+      ? t('dashboard.verifications.companyRegisteredAs', {
+          legalName: item.legalName ?? '–',
+          taxId: item.taxId ?? '–',
+          representative: item.representativeName ?? '–',
+        })
       : (item.representativeName ?? '–');
 
   return (
@@ -117,64 +132,82 @@ function Review({ item }: { item: PlatformVerification }) {
         <p className="text-sm opacity-70">
           {item.organizationSlug} ·{' '}
           {item.organizationStatus === 'PENDING_APPROVAL'
-            ? 'Request pending'
-            : 'Active organization'}{' '}
-          · applied by {item.applicantName} ({item.applicantEmail}) · {item.attempts}{' '}
-          {item.attempts === 1 ? 'try' : 'tries'}
+            ? t('dashboard.verifications.newOrganization')
+            : t('dashboard.verifications.activeOrganization')}{' '}
+          ·{' '}
+          {t('dashboard.verifications.appliedBy', {
+            name: item.applicantName,
+            email: item.applicantEmail,
+          })}{' '}
+          · {t('dashboard.verifications.tries', { count: item.attempts })}
         </p>
       </header>
 
       <dl className="grid gap-x-6 gap-y-2 rounded-box border border-base-300 p-4 text-sm sm:grid-cols-[12rem_1fr]">
-        <dt className="opacity-65">Registered as</dt>
+        <dt className="opacity-65">{t('dashboard.verifications.registeredAs')}</dt>
         <dd>{expected}</dd>
-        <dt className="opacity-65">CCCD on file</dt>
-        <dd>{item.nationalIdLast4 ? `••••••••${item.nationalIdLast4}` : 'None'}</dd>
-        <dt className="opacity-65">Read from the CCCD</dt>
+        <dt className="opacity-65">{t('dashboard.verifications.cccdOnFile')}</dt>
+        <dd>
+          {item.nationalIdLast4
+            ? `••••••••${item.nationalIdLast4}`
+            : t('dashboard.verifications.none')}
+        </dd>
+        <dt className="opacity-65">{t('dashboard.verifications.readFromTheCccd')}</dt>
         <dd>
           {card
             ? [
-                card.fullName ?? 'name unreadable',
-                card.nationalIdLast4 ? `••••••••${card.nationalIdLast4}` : 'number unreadable',
-                card.dateOfBirth && `born ${card.dateOfBirth}`,
-                card.expiryDate && `expires ${card.expiryDate}`,
+                card.fullName ?? t('dashboard.verifications.nameUnreadable'),
+                card.nationalIdLast4
+                  ? `••••••••${card.nationalIdLast4}`
+                  : t('dashboard.verifications.numberUnreadable'),
+                card.dateOfBirth && t('dashboard.verifications.born', { date: card.dateOfBirth }),
+                card.expiryDate && t('dashboard.verifications.expires', { date: card.expiryDate }),
               ]
                 .filter(Boolean)
                 .join(' · ')
-            : 'Nothing could be read'}
+            : t('dashboard.verifications.nothingCouldBeRead')}
           {card && card.conflicts.length > 0 && (
-            <span className="block text-warning">Disagrees on: {card.conflicts.join(', ')}</span>
+            <span className="block text-warning">
+              {t('dashboard.verifications.disagreesOn', { fields: card.conflicts.join(', ') })}
+            </span>
           )}
         </dd>
-        <dt className="opacity-65">Face match / liveness</dt>
+        <dt className="opacity-65">{t('dashboard.verifications.faceMatchLiveness')}</dt>
         <dd>
           {score(item.attempt.faceMatchScore)} / {score(item.attempt.liveScore)}
         </dd>
-        <dt className="opacity-65">Reasons</dt>
+        <dt className="opacity-65">{t('dashboard.verifications.reasons')}</dt>
         <dd>{item.attempt.reasons.join(', ') || '–'}</dd>
-        <dt className="opacity-65">Actions asked</dt>
+        <dt className="opacity-65">{t('dashboard.verifications.actionsAsked')}</dt>
         <dd>{item.actions.join(', ') || '–'}</dd>
       </dl>
 
       {item.photos.length > 0 ? (
-        <section aria-label="Photos" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <section
+          aria-label={t('dashboard.verifications.photos')}
+          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+        >
           {item.photos.map((name) => (
             <Photo key={name} organizationId={item.organizationId} name={name} />
           ))}
         </section>
       ) : (
-        <p className="text-sm opacity-70">The photos were deleted.</p>
+        <p className="text-sm opacity-70">{t('dashboard.verifications.photosDeleted')}</p>
       )}
       {item.photosExpireAt && (
         <p className="-mt-3 text-xs opacity-60">
-          Photos are deleted{' '}
-          {formatDistanceToNow(new Date(item.photosExpireAt), { addSuffix: true })} if no decision
-          is made. Every photo you open is recorded in the audit log.
+          {t('dashboard.verifications.photosExpire', {
+            when: formatDistanceToNow(new Date(item.photosExpireAt), {
+              addSuffix: true,
+              locale: dateFnsLocale(),
+            }),
+          })}
         </p>
       )}
 
       <section className="grid gap-3 rounded-box border border-base-300 p-4">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
-          Reason (shown to the applicant)
+          {t('dashboard.verifications.reasonShownToTheApplicant')}
           <textarea
             className="textarea w-full font-normal"
             rows={2}
@@ -190,7 +223,7 @@ function Review({ item }: { item: PlatformVerification }) {
             disabled={!reason.trim() || decide.isPending}
             onClick={() => decide.mutate(false)}
           >
-            Reject
+            {t('dashboard.verifications.reject')}
           </Button>
           <Button
             className="btn-primary"
@@ -198,7 +231,7 @@ function Review({ item }: { item: PlatformVerification }) {
             disabled={!reason.trim() || decide.isPending}
             onClick={() => decide.mutate(true)}
           >
-            Approve
+            {t('dashboard.verifications.approve')}
           </Button>
         </div>
       </section>
@@ -243,10 +276,10 @@ function Photo({ organizationId, name }: { organizationId: string; name: string 
             onClick={() => void load()}
           >
             {state === 'error'
-              ? 'Could not load. Retry'
+              ? t('dashboard.verifications.couldNotLoadRetry')
               : state === 'loading'
-                ? 'Loading…'
-                : 'Show photo'}
+                ? t('dashboard.verifications.loadingPhoto')
+                : t('dashboard.verifications.showPhoto')}
           </button>
         )}
       </div>

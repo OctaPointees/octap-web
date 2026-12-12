@@ -17056,6 +17056,107 @@
         }
       }
     },
+    "/v1/console/me/profile": {
+      "put": {
+        "operationId": "ConsoleOnboardingController_setProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOnboardingController_setProfile_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Onboarding"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleOnboardingController_setProfile_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/tax-ids/{taxId}": {
+      "get": {
+        "operationId": "ConsoleOnboardingController_registeredBusiness",
+        "parameters": [
+          {
+            "name": "taxId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOnboardingController_registeredBusiness_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Onboarding"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
     "/v1/console/me/onboarding": {
       "get": {
         "operationId": "ConsoleOnboardingController_onboarding",
@@ -21806,6 +21907,19 @@
         "description": "`GET /v1/console/me/onboarding`: what the signed-in user still has to do before applying.",
         "type": "object",
         "properties": {
+          "firstName": {
+            "description": "Given and family name the person typed; null until they did. Applying needs both.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "phoneNumber": {
             "description": "The verified phone number, `+84…`, or null. Applying for an organization needs one.",
             "type": [
@@ -21828,10 +21942,57 @@
           }
         },
         "required": [
+          "firstName",
+          "lastName",
           "organizationCount",
           "organizationLimit",
           "phoneNumber",
           "phoneVerifiedAt"
+        ]
+      },
+      "ConsoleOnboardingController_registeredBusiness_Response": {
+        "description": "`GET /v1/console/tax-ids/:taxId`: a company as the national tax register lists it (through\nVietQR's public lookup). 404 when the register has no such tax ID; 503 when it can't be reached.",
+        "type": "object",
+        "properties": {
+          "taxId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "internationalName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "shortName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "description": "The tax office's own words for its state, e.g. `NNT đang hoạt động`.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "address",
+          "internationalName",
+          "name",
+          "shortName",
+          "status",
+          "taxId"
         ]
       },
       "ConsoleOnboardingController_sendPhoneCode_Body": {
@@ -21867,6 +22028,41 @@
           "resendAfter"
         ]
       },
+      "ConsoleOnboardingController_setProfile_Body": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName"
+        ]
+      },
+      "ConsoleOnboardingController_setProfile_Response": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "fullName": {
+            "description": "`lastName firstName`, the Vietnamese order.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstName",
+          "fullName",
+          "lastName"
+        ]
+      },
       "ConsoleOnboardingController_submitVerification_Body": {
         "description": "The text fields of the multipart body; the photos come as files.",
         "type": "object",
@@ -21894,6 +22090,25 @@
         "properties": {
           "organizationId": {
             "type": "string"
+          },
+          "organizationType": {
+            "description": "A company's check is of its legal representative; a household's, of its owner.",
+            "anyOf": [
+              {
+                "enum": [
+                  "COMPANY",
+                  "INDIVIDUAL_HOUSEHOLD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nationalIdOnFile": {
+            "description": "Whether a CCCD is on file: without one, the person types it for the check.",
+            "type": "boolean"
           },
           "organizationStatus": {
             "description": "The organization's own status: `PENDING_APPROVAL` until approved, then `ACTIVE`.",
@@ -21929,13 +22144,23 @@
               "null",
               "string"
             ]
+          },
+          "reviewEmail": {
+            "description": "Where to email documents for a System Admin to review by hand (`VERIFICATION_REVIEW_EMAIL`),\nor null when not set.",
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "required": [
           "attemptsLeft",
           "latest",
+          "nationalIdOnFile",
           "organizationId",
           "organizationStatus",
+          "organizationType",
+          "reviewEmail",
           "reviewReason",
           "verificationStatus",
           "verifiedAt"
@@ -21975,6 +22200,25 @@
           "organizationId": {
             "type": "string"
           },
+          "organizationType": {
+            "description": "A company's check is of its legal representative; a household's, of its owner.",
+            "anyOf": [
+              {
+                "enum": [
+                  "COMPANY",
+                  "INDIVIDUAL_HOUSEHOLD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nationalIdOnFile": {
+            "description": "Whether a CCCD is on file: without one, the person types it for the check.",
+            "type": "boolean"
+          },
           "organizationStatus": {
             "description": "The organization's own status: `PENDING_APPROVAL` until approved, then `ACTIVE`.",
             "type": "string"
@@ -22009,13 +22253,23 @@
               "null",
               "string"
             ]
+          },
+          "reviewEmail": {
+            "description": "Where to email documents for a System Admin to review by hand (`VERIFICATION_REVIEW_EMAIL`),\nor null when not set.",
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "required": [
           "attemptsLeft",
           "latest",
+          "nationalIdOnFile",
           "organizationId",
           "organizationStatus",
+          "organizationType",
+          "reviewEmail",
           "reviewReason",
           "verificationStatus",
           "verifiedAt"
@@ -22220,6 +22474,18 @@
                 "string"
               ]
             },
+            "address": {
+              "type": [
+                "null",
+                "string"
+              ]
+            },
+            "website": {
+              "type": [
+                "null",
+                "string"
+              ]
+            },
             "initialOwnerName": {
               "type": [
                 "null",
@@ -22234,6 +22500,7 @@
             }
           },
           "required": [
+            "address",
             "applicantEmail",
             "createdAt",
             "description",
@@ -22252,7 +22519,8 @@
             "status",
             "taxId",
             "termsUrl",
-            "verificationStatus"
+            "verificationStatus",
+            "website"
           ]
         }
       },
@@ -22274,6 +22542,14 @@
           },
           "description": {
             "description": "What the business does: 1 to 1000 characters. Required.",
+            "type": "string"
+          },
+          "address": {
+            "description": "Household: `nationalId` (the owner's CCCD) and `representativeName` are required. Company:\n`taxId`, `legalName` and `representativeName` (the legal representative, as on their CCCD) are\nrequired. Core looks the tax ID up in the national register: an unknown one is refused, and the\nregistered name and address replace what was sent (`GET /v1/console/tax-ids/:taxId` shows them).",
+            "type": "string"
+          },
+          "website": {
+            "description": "The business's website: an `https:` URL of up to 2048 characters. Optional.",
             "type": "string"
           },
           "legalName": {
@@ -22303,10 +22579,14 @@
         "properties": {
           "id": {
             "type": "string"
+          },
+          "organizationId": {
+            "type": "string"
           }
         },
         "required": [
-          "id"
+          "id",
+          "organizationId"
         ]
       },
       "ConsoleOrganizationsController_changeSlug_Body": {
@@ -22523,6 +22803,18 @@
               "string"
             ]
           },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "website": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "verificationStatus": {
             "enum": [
               "IN_REVIEW",
@@ -22543,6 +22835,7 @@
           }
         },
         "required": [
+          "address",
           "currency",
           "description",
           "id",
@@ -22559,7 +22852,8 @@
           "termsUrl",
           "timeZone",
           "verificationStatus",
-          "voucherApprovalRequired"
+          "voucherApprovalRequired",
+          "website"
         ]
       },
       "ConsoleOrganizationsController_profile_Body": {
@@ -22583,6 +22877,13 @@
           "description": {
             "description": "What the business does: 1 to 1000 characters. It can be changed, not removed.",
             "type": "string"
+          },
+          "website": {
+            "description": "The business's website: an `https:` URL of up to 2048 characters, or `null` to remove it.",
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -29777,6 +30078,18 @@
                 "string"
               ]
             },
+            "address": {
+              "type": [
+                "null",
+                "string"
+              ]
+            },
+            "website": {
+              "type": [
+                "null",
+                "string"
+              ]
+            },
             "initialOwnerName": {
               "type": [
                 "null",
@@ -29791,6 +30104,7 @@
             }
           },
           "required": [
+            "address",
             "applicantEmail",
             "createdAt",
             "description",
@@ -29809,7 +30123,8 @@
             "status",
             "taxId",
             "termsUrl",
-            "verificationStatus"
+            "verificationStatus",
+            "website"
           ]
         }
       },
@@ -29860,6 +30175,14 @@
             "description": "What the business does: 1 to 1000 characters. Required.",
             "type": "string"
           },
+          "address": {
+            "description": "Household: `nationalId` (the owner's CCCD) and `representativeName` are required. Company:\n`taxId`, `legalName` and `representativeName` (the legal representative, as on their CCCD) are\nrequired. Core looks the tax ID up in the national register: an unknown one is refused, and the\nregistered name and address replace what was sent (`GET /v1/console/tax-ids/:taxId` shows them).",
+            "type": "string"
+          },
+          "website": {
+            "description": "The business's website: an `https:` URL of up to 2048 characters. Optional.",
+            "type": "string"
+          },
           "legalName": {
             "type": "string"
           },
@@ -29888,10 +30211,14 @@
         "properties": {
           "id": {
             "type": "string"
+          },
+          "organizationId": {
+            "type": "string"
           }
         },
         "required": [
-          "id"
+          "id",
+          "organizationId"
         ]
       },
       "PlatformOrganizationsController_detail_Response": {

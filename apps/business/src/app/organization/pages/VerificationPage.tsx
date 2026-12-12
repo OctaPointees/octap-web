@@ -1,9 +1,17 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, CheckCircle, Clock, IdentificationCard, WarningCircle } from 'phosphor-react';
+import {
+  ArrowLeft,
+  CheckCircle,
+  Clock,
+  EnvelopeSimple,
+  IdentificationCard,
+  WarningCircle,
+} from 'phosphor-react';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Button, notify } from '@octap/shared/components';
+import { t } from '@octap/shared/i18n';
 import { Loader } from '@/components/shared/Loader';
 import { LivenessCapture } from '../components/LivenessCapture';
 import { onboardingKey, useVerification } from '../hooks/useOnboarding';
@@ -17,9 +25,11 @@ import {
 type Challenge = { token: string; actions: string[]; expiresAt: string };
 
 /**
- * `/verify/:organizationId`: eKYC for an organization request or an organization you own. The
- * person photographs both sides of the CCCD, then does the camera check. Passing approves a pending
- * request at once; an unclear result, or the last failed try, goes to OctaP for review.
+ * `/verify/:organizationId`: the eKYC check that makes an organization usable. The person confirms
+ * whose CCCD it is, photographs both sides of it, then does the camera check. A household is
+ * verified by its owner; a company only by its legal representative. Passing approves the
+ * organization at once; an unclear result, a company card that isn't the representative's, or the
+ * last failed try goes to OctaP, and the person can email documents for that review.
  */
 export default function VerificationPage() {
   const { organizationId } = useParams();
@@ -31,25 +41,33 @@ export default function VerificationPage() {
     <section className="mx-auto w-full max-w-(--size-article) pt-4 pb-8">
       <div className="mx-auto flex max-w-2xl flex-col gap-5">
         <Link
-          to="/onboarding"
+          to="/organizations"
           className="inline-flex w-fit items-center gap-1.5 text-sm opacity-70 hover:opacity-100 hover:underline"
         >
-          <ArrowLeft size={14} /> Back to onboarding
+          <ArrowLeft size={14} /> {t('organization.verificationPage.backToOrganizations')}
         </Link>
-        <h1 className="text-2xl font-bold">Verify your identity</h1>
-        {request && <p className="-mt-3 opacity-70">For {request.name}</p>}
+        <h1 className="text-2xl font-bold">
+          {t('organization.verificationPage.verifyTheOrganization')}
+        </h1>
+        {request && (
+          <p className="-mt-3 opacity-70">
+            {t('organization.verificationPage.forName', { name: request.name })}
+          </p>
+        )}
 
         {state.isPending ? (
-          <Loader label="Loading verification" block />
+          <Loader label={t('organization.verificationPage.loadingVerification')} block />
         ) : state.isError ? (
           <div role="alert" className="alert alert-error">
-            {state.error instanceof Error ? state.error.message : 'This could not be loaded.'}
+            {state.error instanceof Error
+              ? state.error.message
+              : t('organization.verificationPage.thisCouldNotBeLoaded')}
           </div>
         ) : (
           <Verification
             organizationId={organizationId!}
             state={state.data}
-            company={request?.organizationType === 'COMPANY'}
+            representative={request?.representativeName ?? null}
           />
         )}
       </div>
@@ -60,17 +78,21 @@ export default function VerificationPage() {
 function Verification({
   organizationId,
   state,
-  company,
+  representative,
 }: {
   organizationId: string;
   state: OrganizationVerification;
-  company: boolean;
+  representative: string | null;
 }) {
   const { api, apiBaseUrl, getAccessToken, refresh } = useAuth();
   const queryClient = useQueryClient();
+  const company = state.organizationType === 'COMPANY';
+  // A company's CCCD is always typed; a household's only when none is on file.
+  const askNationalId = company || !state.nationalIdOnFile;
   const [front, setFront] = useState<File | null>(null);
   const [back, setBack] = useState<File | null>(null);
   const [nationalId, setNationalId] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -79,7 +101,7 @@ function Verification({
     try {
       setChallenge(await unwrap(api.console.verificationChallenge({ organizationId })));
     } catch (cause) {
-      notify.error(cause, 'The camera check could not start');
+      notify.error(cause, t('organization.verificationPage.theCameraCheckCouldNotStart'));
     } finally {
       setBusy(false);
     }
@@ -100,26 +122,33 @@ function Verification({
             front,
             back,
             frames,
-            ...(nationalId ? { nationalId } : {}),
+            ...(askNationalId ? { nationalId } : {}),
           },
         });
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: onboardingKey }),
           queryClient.invalidateQueries({ queryKey: organizationRequestsKey }),
         ]);
-        // A pass may have made you the Owner of a new organization.
         if (result.verificationStatus === 'VERIFIED') {
+          // A pass made the organization usable, and you its Owner.
           await refresh();
-          notify.success('Identity verified');
-        }
+          notify.success(t('organization.verificationPage.organizationVerified'));
+        } else if (result.verificationStatus === 'IN_REVIEW')
+          notify.success(t('organization.verificationPage.sentToOctapForReview'));
+        else
+          notify.error(
+            new Error(t('organization.verificationPage.seeWhyBelow')),
+            t('organization.verificationPage.thatTryDidNotPass'),
+          );
       } catch (cause) {
-        notify.error(cause, 'The verification could not be sent');
+        notify.error(cause, t('organization.verificationPage.theVerificationCouldNotBeSent'));
       } finally {
         setBusy(false);
       }
     },
     [
       apiBaseUrl,
+      askNationalId,
       back,
       challenge,
       front,
@@ -131,34 +160,47 @@ function Verification({
     ],
   );
 
+  const reasons = state.latest?.reasons ?? [];
   if (state.verificationStatus === 'VERIFIED')
     return (
-      <Outcome icon={<CheckCircle size={28} className="text-success" />} title="Identity verified">
-        <p>
-          {state.organizationStatus === 'ACTIVE'
-            ? 'Your organization is approved and you are its Owner.'
-            : 'Your identity is verified.'}
-        </p>
+      <Outcome
+        icon={<CheckCircle size={28} className="text-success" />}
+        title={t('organization.verificationPage.organizationVerified')}
+      >
+        <p>{t('organization.verificationPage.yourOrganizationIsReady')}</p>
         <Link to="/organizations" className="btn btn-primary btn-sm mt-3 w-fit">
-          Go to your organizations
+          {t('organization.verificationPage.goToYourOrganizations')}
         </Link>
       </Outcome>
     );
   if (state.verificationStatus === 'IN_REVIEW')
     return (
-      <Outcome icon={<Clock size={28} className="text-warning" />} title="OctaP is reviewing it">
+      <Outcome
+        icon={<Clock size={28} className="text-warning" />}
+        title={t('organization.verificationPage.octapIsReviewingIt')}
+      >
         <p>
-          The automatic check could not decide, so a person at OctaP will look at your photos. You
-          will see the decision in your organization requests.
+          {reasons.includes('not_legal_representative')
+            ? t('organization.verificationPage.notTheLegalRepresentative')
+            : t('organization.verificationPage.theAutomaticCheckCouldNotDecide')}
         </p>
-        <Reasons reasons={state.latest?.reasons ?? []} />
+        <Reasons reasons={reasons} />
+        <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
       </Outcome>
     );
   if (state.verificationStatus === 'REJECTED')
     return (
-      <Outcome icon={<WarningCircle size={28} className="text-error" />} title="Not verified">
-        <p>OctaP could not verify this identity.</p>
-        {state.reviewReason && <p className="mt-2">Reason: {state.reviewReason}</p>}
+      <Outcome
+        icon={<WarningCircle size={28} className="text-error" />}
+        title={t('organization.verificationPage.notVerified')}
+      >
+        <p>{t('organization.verificationPage.octapCouldNotVerifyThis')}</p>
+        {state.reviewReason && (
+          <p className="mt-2">
+            {t('organization.verificationPage.reason', { reason: state.reviewReason })}
+          </p>
+        )}
+        <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
       </Outcome>
     );
 
@@ -172,68 +214,136 @@ function Verification({
     );
 
   const failed = state.latest?.outcome === 'FAILED';
+  const detailsReady = (!askNationalId || nationalId.length === 12) && confirmed;
   return (
     <div className="grid gap-5">
+      <div role="status" className="alert alert-warning items-start">
+        <WarningCircle size={20} />
+        <p>{t('organization.verificationPage.notVerifiedYetVerifyToUse')}</p>
+      </div>
       {failed && (
-        <div role="alert" className="alert alert-warning items-start">
+        <div role="alert" className="alert alert-error items-start">
           <WarningCircle size={20} />
           <div>
-            <p className="font-medium">The last try did not pass.</p>
-            <Reasons reasons={state.latest?.reasons ?? []} />
+            <p className="font-medium">{t('organization.verificationPage.theLastTryDidNotPass')}</p>
+            <Reasons reasons={reasons} />
+            <EmailDocuments email={state.reviewEmail} organizationId={organizationId} compact />
           </div>
         </div>
       )}
       <p className="text-sm opacity-70">
-        You have {state.attemptsLeft} {state.attemptsLeft === 1 ? 'try' : 'tries'} left. After the
-        last one, OctaP reviews your request by hand.
+        {t('organization.verificationPage.triesLeft', { count: state.attemptsLeft })}
       </p>
 
       <fieldset disabled={busy} className="grid gap-4 rounded-box border border-base-300 p-5">
-        <legend className="flex items-center gap-2 px-1 font-semibold">
-          <IdentificationCard size={18} /> 1. Your CCCD
+        <legend className="px-1 font-semibold">
+          {t('organization.verificationPage.step1PersonalInformation')}
         </legend>
-        <p className="text-sm opacity-70">
-          Photos of both sides of a chip CCCD, flat, in good light, with all four corners and no
-          glare.
-          {company && ' Use the legal representative’s CCCD.'}
+        <p className="text-sm opacity-80">
+          {company
+            ? t('organization.verificationPage.companyIsVerifiedByItsRepresentative', {
+                name: representative ?? t('organization.verificationPage.theLegalRepresentative'),
+              })
+            : t('organization.verificationPage.householdIsVerifiedByItsOwner')}
         </p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <PhotoInput label="Front" file={front} onChange={setFront} />
-          <PhotoInput label="Back" file={back} onChange={setBack} />
-        </div>
-        <label className="flex flex-col gap-1.5 text-sm font-medium">
-          CCCD number {company ? '' : '(if you did not enter it when applying)'}
+        {askNationalId && (
+          <label className="flex flex-col gap-1.5 text-sm font-medium">
+            {company
+              ? t('organization.verificationPage.representativeCccdNumber')
+              : t('organization.verificationPage.yourCccdNumber')}
+            <input
+              className="input w-full max-w-xs font-normal"
+              inputMode="numeric"
+              pattern="[0-9]{12}"
+              maxLength={12}
+              autoComplete="off"
+              required
+              value={nationalId}
+              onChange={(event) => setNationalId(event.target.value.replace(/\D/g, ''))}
+            />
+          </label>
+        )}
+        <label className="flex cursor-pointer items-start gap-3 text-sm">
           <input
-            className="input w-full max-w-xs font-normal"
-            inputMode="numeric"
-            pattern="[0-9]{12}"
-            maxLength={12}
-            autoComplete="off"
-            required={company}
-            value={nationalId}
-            onChange={(event) => setNationalId(event.target.value.replace(/\D/g, ''))}
+            type="checkbox"
+            className="checkbox checkbox-sm mt-0.5"
+            checked={confirmed}
+            onChange={(event) => setConfirmed(event.target.checked)}
           />
+          <span>
+            {company
+              ? t('organization.verificationPage.iAmTheLegalRepresentative')
+              : t('organization.verificationPage.iAmTheOwner')}
+          </span>
         </label>
       </fieldset>
 
+      <fieldset disabled={busy} className="grid gap-4 rounded-box border border-base-300 p-5">
+        <legend className="flex items-center gap-2 px-1 font-semibold">
+          <IdentificationCard size={18} /> {t('organization.verificationPage.step2YourCccd')}
+        </legend>
+        <p className="text-sm opacity-70">{t('organization.verificationPage.photosOfBothSides')}</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <PhotoInput
+            label={t('organization.verificationPage.front')}
+            file={front}
+            onChange={setFront}
+          />
+          <PhotoInput
+            label={t('organization.verificationPage.back')}
+            file={back}
+            onChange={setBack}
+          />
+        </div>
+      </fieldset>
+
       <section className="grid gap-3 rounded-box border border-base-300 p-5">
-        <h2 className="font-semibold">2. Camera check</h2>
-        <p className="text-sm opacity-70">
-          The camera asks you to do a few things, like turning your head or smiling, and takes a
-          photo of each. It takes under a minute. Your photos are kept only if OctaP needs to review
-          them, encrypted, and deleted after the decision.
-        </p>
+        <h2 className="font-semibold">{t('organization.verificationPage.step3CameraCheck')}</h2>
+        <p className="text-sm opacity-70">{t('organization.verificationPage.theCameraAsksYou')}</p>
         <div>
           <Button
             className="btn-primary"
             loading={busy}
-            disabled={!front || !back || (company && nationalId.length !== 12)}
+            disabled={!front || !back || !detailsReady}
             onClick={() => void start()}
           >
-            Start camera check
+            {t('organization.verificationPage.startCameraCheck')}
           </Button>
         </div>
       </section>
+    </div>
+  );
+}
+
+/**
+ * When the automatic check can't verify the organization: email documents (business registration,
+ * the CCCD, an authorization letter) for OctaP to review by hand. Shown only when Core has the address.
+ */
+function EmailDocuments({
+  email,
+  organizationId,
+  compact = false,
+}: {
+  email: string | null;
+  organizationId: string;
+  compact?: boolean;
+}) {
+  if (!email) return null;
+  const subject = encodeURIComponent(
+    t('organization.verificationPage.emailSubject', { id: organizationId }),
+  );
+  return (
+    <div className={compact ? 'mt-2 text-sm' : 'mt-3 rounded-box bg-base-200 p-3 text-sm'}>
+      <p>{t('organization.verificationPage.emailYourDocuments')}</p>
+      <a
+        href={`mailto:${email}?subject=${subject}`}
+        className="link mt-1 inline-flex items-center gap-1.5"
+      >
+        <EnvelopeSimple size={16} /> {email}
+      </a>
+      <p className="mt-1 text-xs opacity-70">
+        {t('organization.verificationPage.includeTheOrganizationId', { id: organizationId })}
+      </p>
     </div>
   );
 }
@@ -255,11 +365,13 @@ function PhotoInput({
         {preview ? (
           <img
             src={preview}
-            alt={`CCCD ${label.toLowerCase()}`}
+            alt={t('organization.verificationPage.cccdSide', { side: label })}
             className="size-full object-cover"
           />
         ) : (
-          <span className="font-normal opacity-60">Choose or take a photo</span>
+          <span className="font-normal opacity-60">
+            {t('organization.verificationPage.chooseOrTakeAPhoto')}
+          </span>
         )}
       </span>
       <input
@@ -270,7 +382,10 @@ function PhotoInput({
         onChange={(event) => {
           const next = event.target.files?.[0] ?? null;
           if (next && next.size > 8 * 1024 * 1024) {
-            notify.error(new Error('Use a photo of 8 MB or less'), 'That photo is too large');
+            notify.error(
+              new Error(t('organization.verificationPage.useAPhotoOf8MbOrLess')),
+              t('organization.verificationPage.thatPhotoIsTooLarge'),
+            );
             event.target.value = '';
             return;
           }

@@ -321,7 +321,10 @@
     "voucherApproval": "Voucher approval",
     "whetherVouchersADeveloperCreatesWait": "Whether vouchers a Developer creates wait for the Owner before members can claim them. Owners always activate their own.",
     "refundPolicy": "Refund policy",
-    "whenCustomersCanGetPointsBack": "When customers can get points back on a claimed voucher. Each change is a new version and applies to vouchers activated afterwards."
+    "whenCustomersCanGetPointsBack": "When customers can get points back on a claimed voucher. Each change is a new version and applies to vouchers activated afterwards.",
+    "organizationNotVerified": "This organization is not verified yet. Verify it with eKYC.",
+    "identityInReview": "OctaP is reviewing this organization’s verification.",
+    "identityVerification": "Verify organization"
   },
   "groups": {
     "general": "General",

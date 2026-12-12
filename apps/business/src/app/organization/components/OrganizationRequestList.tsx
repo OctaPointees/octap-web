@@ -20,9 +20,10 @@ import { dateFnsLocale, t } from '@octap/shared/i18n';
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
 
 const STATUS: Record<OrganizationApplication['status'], { label: string; badge: string }> = {
+  // Created, but not usable until its eKYC check passes (or OctaP approves it).
   PENDING: {
     get label() {
-      return t('organization.organizationRequestList.pendingReview');
+      return t('organization.organizationRequestList.notVerifiedYet');
     },
 
     badge: 'badge-warning',
@@ -49,11 +50,11 @@ const STATUS: Record<OrganizationApplication['status'], { label: string; badge: 
     badge: 'badge-neutral',
   },
 };
-const VERIFICATION: Record<OrganizationApplication['verificationStatus'], string | null> = {
-  NOT_VERIFIED: 'Identity not verified',
-  IN_REVIEW: 'Identity in review',
-  VERIFIED: 'Identity verified',
-  REJECTED: 'Identity not accepted',
+const VERIFICATION: Record<OrganizationApplication['verificationStatus'], () => string> = {
+  NOT_VERIFIED: () => t('organization.organizationRequestList.identityNotVerified'),
+  IN_REVIEW: () => t('organization.organizationRequestList.identityInReview'),
+  VERIFIED: () => t('organization.organizationRequestList.identityVerified'),
+  REJECTED: () => t('organization.organizationRequestList.identityNotAccepted'),
 };
 const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-field px-3 py-2 text-sm outline-none data-highlighted:bg-base-200';
@@ -170,14 +171,15 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
           ) : (
             t('organization.organizationRequestList.requested')
           )}
-          {request.status === 'PENDING' && ` · ${VERIFICATION[request.verificationStatus]}`}
+          {request.status === 'PENDING' && ` · ${VERIFICATION[request.verificationStatus]()}`}
         </p>
         {request.status === 'PENDING' && request.verificationStatus === 'NOT_VERIFIED' && (
           <Link
             to={`/verify/${request.organizationId}`}
             className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
           >
-            <IdentificationCard size={14} /> Verify your identity to get approved
+            <IdentificationCard size={14} />{' '}
+            {t('organization.organizationRequestList.verifyToStartUsingIt')}
           </Link>
         )}
       </div>
@@ -216,7 +218,8 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
                     className={menuItem}
                     onClick={() => navigate(`/verify/${request.organizationId}`)}
                   >
-                    <IdentificationCard size={16} className="opacity-70" /> Identity verification
+                    <IdentificationCard size={16} className="opacity-70" />{' '}
+                    {t('organization.organizationRequestList.identityVerification')}
                   </Menu.Item>
                 )}
                 <Menu.Item

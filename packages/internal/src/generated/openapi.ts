@@ -952,10 +952,21 @@ export interface ConsoleNotificationsSummaryResponse {
 }
 
 export interface ConsoleOnboardingOnboardingResponse {
+  firstName: null | string;
+  lastName: null | string;
   phoneNumber: null | string;
   phoneVerifiedAt: null | string;
   organizationCount: number;
   organizationLimit: number;
+}
+
+export interface ConsoleOnboardingRegisteredBusinessResponse {
+  taxId: string;
+  name: string;
+  internationalName: null | string;
+  shortName: null | string;
+  address: null | string;
+  status: null | string;
 }
 
 export interface ConsoleOnboardingSendPhoneCodeInput {
@@ -968,6 +979,17 @@ export interface ConsoleOnboardingSendPhoneCodeResponse {
   resendAfter: string;
 }
 
+export interface ConsoleOnboardingSetProfileInput {
+  firstName: string;
+  lastName: string;
+}
+
+export interface ConsoleOnboardingSetProfileResponse {
+  firstName: string;
+  lastName: string;
+  fullName: string;
+}
+
 export interface ConsoleOnboardingSubmitVerificationInput {
   token: string;
   mirrored?: string;
@@ -976,12 +998,15 @@ export interface ConsoleOnboardingSubmitVerificationInput {
 
 export interface ConsoleOnboardingSubmitVerificationResponse {
   organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   reviewReason: null | string;
+  reviewEmail: null | string;
 }
 
 export interface ConsoleOnboardingVerificationChallengeResponse {
@@ -993,12 +1018,15 @@ export interface ConsoleOnboardingVerificationChallengeResponse {
 
 export interface ConsoleOnboardingVerificationStateResponse {
   organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   reviewReason: null | string;
+  reviewEmail: null | string;
 }
 
 export interface ConsoleOnboardingVerifyPhoneInput {
@@ -1045,6 +1073,8 @@ export type ConsoleOrganizationsApplicationsResponse = Array<{
   verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
   termsUrl: null | string;
   description: null | string;
+  address: null | string;
+  website: null | string;
   initialOwnerName: null | string;
   initialOwnerEmail: null | string;
 }>;
@@ -1055,6 +1085,8 @@ export interface ConsoleOrganizationsApplyInput {
   organizationType: OrganizationType;
   termsUrl: string;
   description: string;
+  address?: string;
+  website?: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -1063,6 +1095,7 @@ export interface ConsoleOrganizationsApplyInput {
 
 export interface ConsoleOrganizationsApplyResponse {
   id: string;
+  organizationId: string;
 }
 
 export interface ConsoleOrganizationsChangeSlugInput {
@@ -1112,6 +1145,8 @@ export interface ConsoleOrganizationsOrganizationResponse {
   logoUrl: null | string;
   termsUrl: null | string;
   description: null | string;
+  address: null | string;
+  website: null | string;
   verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
   voucherApprovalRequired: boolean;
   timeZone: string;
@@ -1123,6 +1158,7 @@ export interface ConsoleOrganizationsProfileInput {
   logoUrl?: null | string;
   termsUrl?: string;
   description?: string;
+  website?: null | string;
 }
 
 export interface ConsoleOrganizationsProfileResponse {
@@ -2883,6 +2919,8 @@ export type PlatformOrganizationRequestsListResponse = Array<{
   verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
   termsUrl: null | string;
   description: null | string;
+  address: null | string;
+  website: null | string;
   initialOwnerName: null | string;
   initialOwnerEmail: null | string;
 }>;
@@ -2902,6 +2940,8 @@ export interface PlatformOrganizationsCreateInput {
   organizationType: OrganizationType;
   termsUrl: string;
   description: string;
+  address?: string;
+  website?: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -2910,6 +2950,7 @@ export interface PlatformOrganizationsCreateInput {
 
 export interface PlatformOrganizationsCreateResponse {
   id: string;
+  organizationId: string;
 }
 
 export interface PlatformOrganizationsDetailResponse {

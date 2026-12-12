@@ -1837,6 +1837,25 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/invitations/${encodeURIComponent(input.token)}/accept`,
     });
   }
+  /** Sends a PUT request to /v1/console/me/profile. */
+  setProfile(
+    input: OpenApi.ConsoleOnboardingSetProfileInput,
+  ): Promise<OctapResponse<OpenApi.ConsoleOnboardingSetProfileResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingSetProfileResponse>({
+      method: 'put',
+      url: `/v1/console/me/profile`,
+      data: input,
+    });
+  }
+  /** Sends a GET request to /v1/console/tax-ids/{taxId}. */
+  registeredBusiness(input: {
+    taxId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingRegisteredBusinessResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingRegisteredBusinessResponse>({
+      method: 'get',
+      url: `/v1/console/tax-ids/${encodeURIComponent(input.taxId)}`,
+    });
+  }
   /** Sends a GET request to /v1/console/me/onboarding. */
   onboarding(): Promise<OctapResponse<OpenApi.ConsoleOnboardingOnboardingResponse>> {
     return this.request<OpenApi.ConsoleOnboardingOnboardingResponse>({
