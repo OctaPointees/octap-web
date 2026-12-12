@@ -55,7 +55,10 @@
     "member2": "Thành viên",
     "points": "Điểm",
     "date": "Ngày",
-    "live": "Live"
+    "live": "Live",
+    "writtenByOneKey": "do một API key ghi ({{credentialId}})",
+    "apiKey": "API key",
+    "showEveryKeysTransactions": "Hiện giao dịch của mọi key"
   },
   "activityHeatmap": {
     "lastDaysDays": ", {{DAYS}} ngày qua",

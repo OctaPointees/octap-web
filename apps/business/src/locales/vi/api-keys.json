@@ -29,7 +29,9 @@
     "revokeName": "Thu hồi {{name}}",
     "key": "Key",
     "access": "Quyền truy cập",
-    "created": "Ngày tạo"
+    "created": "Ngày tạo",
+    "transactions": "Giao dịch",
+    "transactionsWrittenWithName": "Giao dịch ghi bằng {{name}}"
   },
   "sandboxBadge": {
     "sandbox": "Sandbox",

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { CaretRight, Flask, Path, X } from 'phosphor-react';
+import { CaretRight, Flask, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, ConfirmDialog, createColumnHelper, Table } from '@octap/shared/components';
 import {
@@ -48,7 +48,8 @@ import {
   type Transaction,
 } from './hooks/useTransactions';
 import { Loader } from '@/components/shared/Loader';
-import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
+import { TraceButton } from '@/app/trace/components/TraceButton';
+import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
 
@@ -79,6 +80,28 @@ function SandboxNotice() {
   );
 }
 
+/** The chip of the key the list is narrowed to, by its name, with a way back to every key. */
+function KeyFilter({ credentialId, onClear }: { credentialId: string; onClear: () => void }) {
+  const keys = useApiKeys();
+  const key = keys.data?.find((candidate) => candidate.id === credentialId);
+  return (
+    <span className="badge badge-soft badge-primary h-auto gap-1 py-1">
+      {t('transactions.transactions.apiKey')}{' '}
+      <span className="font-medium">
+        {key ? `${key.name} (${key.keyPrefix}…)` : `${credentialId.slice(0, 8)}…`}
+      </span>
+      <button
+        type="button"
+        aria-label={t('transactions.transactions.showEveryKeysTransactions')}
+        className="ml-1 cursor-pointer"
+        onClick={onClear}
+      >
+        <X size={12} aria-hidden />
+      </button>
+    </span>
+  );
+}
+
 /** The filters in words, for the assistant. */
 function describeFilters({
   type,
@@ -86,6 +109,7 @@ function describeFilters({
   range,
   memberId,
   campaignId,
+  credentialId,
   sandbox,
 }: TransactionFilters): string {
   return [
@@ -99,6 +123,7 @@ function describeFilters({
       t('transactions.transactions.earnsBoostedByOneCampaignCampaignid', {
         campaignId: campaignId,
       }),
+    credentialId && t('transactions.transactions.writtenByOneKey', { credentialId }),
     type
       ? t('transactions.transactions.typeType', {
           type: TX_LABEL[type],
@@ -191,7 +216,6 @@ export default function TransactionsPage() {
   );
 
   const { open: openEvidence } = useEvidenceLink();
-  const traceTo = useTraceLink();
   const openMember = (id: string) => {
     setMemberId(id);
     setPanelOpen(true);
@@ -308,15 +332,10 @@ export default function TransactionsPage() {
                 )}
                 {/* The row opens the proof: the trace is its own target. */}
                 {!filters.sandbox && (
-                  <Link
-                    to={traceTo(row.original.id)}
-                    onClick={(event) => event.stopPropagation()}
-                    className="btn btn-ghost btn-xs btn-square min-w-0"
-                    aria-label={t('transactions.transactions.traceThisTransaction')}
-                    title={t('transactions.transactions.traceThisTransaction')}
-                  >
-                    <Path size={14} aria-hidden />
-                  </Link>
+                  <TraceButton
+                    traceKey={row.original.id}
+                    label={t('transactions.transactions.traceThisTransaction')}
+                  />
                 )}
               </span>
               {failure && (
@@ -345,7 +364,7 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names, openEvidence, slug, campaignNames, filters.sandbox, traceTo, t],
+    [names, openEvidence, slug, campaignNames, filters.sandbox, t],
   );
   const columns = allColumns;
 
@@ -473,12 +492,18 @@ export default function TransactionsPage() {
         )}
       </div>
       {filters.sandbox && <SandboxNotice />}
-      {(filters.memberId || (filters.campaignId && !filters.sandbox)) && (
+      {(filters.memberId || filters.credentialId || (filters.campaignId && !filters.sandbox)) && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {filters.memberId && (
             <MemberFilter
               memberId={filters.memberId}
               onClear={() => filter({ ...filters, memberId: '' })}
+            />
+          )}
+          {filters.credentialId && (
+            <KeyFilter
+              credentialId={filters.credentialId}
+              onClear={() => filter({ ...filters, credentialId: '' })}
             />
           )}
           {/* The sandbox keeps no campaign: the chip and the filter are the live history's. */}

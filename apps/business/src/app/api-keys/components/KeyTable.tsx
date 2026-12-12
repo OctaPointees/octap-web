@@ -5,7 +5,7 @@ import type { ConsoleCredential } from '@octap/services';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { requestLogPath } from '@/app/organization/utils';
+import { requestLogPath, transactionsPath } from '@/app/organization/utils';
 import { fmtDate, fmtRelative } from '@/utils/format';
 import {
   accessLabel,
@@ -36,6 +36,23 @@ function ViewCalls({ keyId, name }: { keyId: string; name: string }) {
       })}
     >
       {t('api-keys.keyTable.viewCalls')}
+    </Link>
+  );
+}
+
+/**
+ * What a key changed, kept for good: its earns, redemptions, voucher claims and reversals. Calls
+ * says how often it knocked (30 days); Transactions says what it did.
+ */
+function KeyTransactions({ keyId, name }: { keyId: string; name: string }) {
+  const { slug } = useOrganization();
+  return (
+    <Link
+      className="btn btn-ghost btn-xs min-w-0"
+      to={transactionsPath(slug, { key: keyId })}
+      aria-label={t('api-keys.keyTable.transactionsWrittenWithName', { name })}
+    >
+      {t('api-keys.keyTable.transactions')}
     </Link>
   );
 }
@@ -127,11 +144,17 @@ export function KeyTable({
       }),
       column.display({
         id: 'actions',
-        size: 240,
+        size: 320,
         enableSorting: false,
         cell: ({ row }) => {
           const key = row.original;
-          const calls = <ViewCalls keyId={key.id} name={key.name} />;
+          // A sandbox key's writes stay in the sandbox: only a live key has transactions here.
+          const calls = (
+            <>
+              <ViewCalls keyId={key.id} name={key.name} />
+              {!isSandboxKey(key) && <KeyTransactions keyId={key.id} name={key.name} />}
+            </>
+          );
           // A revoked key's history stays readable.
           const history = (
             <HistoryLink targetType="api_key" targetId={key.id} compact={{ label: key.name }} />

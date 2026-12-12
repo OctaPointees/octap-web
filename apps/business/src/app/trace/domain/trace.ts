@@ -224,7 +224,20 @@ export type TraceLink =
   | { type: 'suiTransaction'; id: string }
   | { type: 'delivery'; id: string }
   /** The sealed day on the Audit page (Owner only); `id` is the period's. */
-  | { type: 'sealedDay'; id: string };
+  | { type: 'sealedDay'; id: string }
+  /** What one API key wrote, on Transactions, past 30 days too. */
+  | { type: 'keyTransactions'; id: string }
+  /** This fact's rows in the audit history (Owner only). */
+  | { type: 'auditRows'; id: string; targetType: 'loyalty_transaction' | 'voucher_ownership' }
+  /** One person's MCP tool calls, in MCP → Activity (Owner only); `id` is the user's. */
+  | { type: 'mcpActivity'; id: string };
+
+/** Links to Owner-only pages: a Business Developer reads the step in words without them. */
+export const OWNER_ONLY_LINKS: ReadonlySet<TraceLink['type']> = new Set([
+  'sealedDay',
+  'auditRows',
+  'mcpActivity',
+]);
 
 export interface TraceViewStep {
   state: StepState;
@@ -289,19 +302,27 @@ function requestStep(write: TraceWrite): TraceViewStep {
         name: expired.credential.name,
         prefix: expired.credential.keyPrefix,
       }),
-      links: [{ type: 'apiKey', id: expired.credential.id }],
+      links: [
+        { type: 'apiKey', id: expired.credential.id },
+        { type: 'keyTransactions', id: expired.credential.id },
+      ],
     };
   if (!write.request)
     return {
       state: 'absent',
       absent: whyNoCall(write),
-      links: [],
+      // A write an AI app made: the person's tool calls, the change among them.
+      links:
+        write.requestAbsent === 'MCP' && write.via
+          ? [{ type: 'mcpActivity', id: write.via.user.id }]
+          : [],
     };
   return {
     state: write.request.statusCode < 400 ? 'done' : 'failed',
     links: [
       { type: 'request', id: write.request.requestId },
       { type: 'apiKey', id: write.request.credential.id },
+      { type: 'keyTransactions', id: write.request.credential.id },
     ],
   };
 }
@@ -319,7 +340,7 @@ function whyNoCall(write: TraceWrite): string {
   if (write.requestAbsent === 'CONSOLE' && write.actor?.label)
     return t('trace.trace.noApiCallConsoleBy', { name: write.actor.label });
   const reason = write.requestAbsent ?? 'NOT_LOGGED';
-  return reason in REQUEST_ABSENT ? REQUEST_ABSENT[reason] : REQUEST_ABSENT.NOT_LOGGED;
+  return Object.hasOwn(REQUEST_ABSENT, reason) ? REQUEST_ABSENT[reason] : REQUEST_ABSENT.NOT_LOGGED;
 }
 
 export type Signer = 'customer' | 'OctaP';
@@ -411,6 +432,7 @@ function recordedStep(trace: Trace): TraceViewStep {
       links: [
         { type: 'member', id: member },
         { type: 'memberTransactions', id: member },
+        { type: 'auditRows', id: trace.transaction.id, targetType: 'loyalty_transaction' },
       ],
     };
   }
@@ -420,6 +442,7 @@ function recordedStep(trace: Trace): TraceViewStep {
       links: [
         { type: 'voucherCopies', id: trace.voucherCopy.voucherId },
         { type: 'member', id: trace.voucherCopy.organizationEndUserId },
+        { type: 'auditRows', id: trace.voucherCopy.id, targetType: 'voucher_ownership' },
       ],
     };
   return { state: 'absent', absent: t('trace.trace.octapHasNoRecordOfThis'), links: [] };
@@ -825,4 +848,50 @@ export function fmtDuration(durationMs: number): string {
       ? t('trace.trace.nHoursMinutes', { h: hours, m: minutes % 60 })
       : t('trace.trace.nHours', { n: hours });
   return t('trace.trace.nDays', { n: Math.round(hours / 24) });
+}
+
+/* ---------------------------------------------------------------------------- the trail back */
+
+/**
+ * How the Owner got to the trace that is open, kept in the browser history's state: the traces
+ * before it (each a page with its `?trace=`), and the page the first one opened over. Following a
+ * key to its transactions and tracing one of them adds a step; Back goes one step back; closing
+ * returns to the first page with its own filters.
+ */
+export interface TraceTrail {
+  back: string[];
+  origin: string | null;
+}
+
+const NO_TRAIL: TraceTrail = { back: [], origin: null };
+
+/** The trail a history state carries, or none. */
+export function readTrail(state: unknown): TraceTrail {
+  const trail = (state as { traceTrail?: Partial<TraceTrail> } | null)?.traceTrail;
+  if (!trail || !Array.isArray(trail.back)) return NO_TRAIL;
+  return {
+    back: trail.back.filter((href): href is string => typeof href === 'string'),
+    origin: typeof trail.origin === 'string' ? trail.origin : null,
+  };
+}
+
+/** The history state for leaving the trace open at `current` (path and search) for another. */
+export function trailOnward(trail: TraceTrail, current: string): { traceTrail: TraceTrail } {
+  const [pathname, search = ''] = current.split('?');
+  return {
+    traceTrail: {
+      back: [...trail.back, current],
+      origin: trail.origin ?? `${pathname}${traceSearch(search ? `?${search}` : '', null)}`,
+    },
+  };
+}
+
+/** Where Back goes, and the state to carry there; `null` on the first trace. */
+export function trailBack(
+  trail: TraceTrail,
+): { to: string; state: { traceTrail: TraceTrail } } | null {
+  const to = trail.back.at(-1);
+  return to
+    ? { to, state: { traceTrail: { back: trail.back.slice(0, -1), origin: trail.origin } } }
+    : null;
 }

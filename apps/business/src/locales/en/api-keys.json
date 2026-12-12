@@ -29,7 +29,9 @@
     "revokeName": "Revoke {{name}}",
     "key": "Key",
     "access": "Access",
-    "created": "Created"
+    "created": "Created",
+    "transactions": "Transactions",
+    "transactionsWrittenWithName": "Transactions written with {{name}}"
   },
   "sandboxBadge": {
     "sandbox": "Sandbox",

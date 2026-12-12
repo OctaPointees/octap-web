@@ -61,7 +61,8 @@
     "periodHour1": "1 hour",
     "periodHours24": "24 hours",
     "periodDays7": "7 days",
-    "periodDays30": "30 days"
+    "periodDays30": "30 days",
+    "callsFromAiAppsAreInMcp": "Calls from AI apps are in MCP → Activity."
   },
   "callPanel": {
     "whatStatuscodeMeansAndHowTo": "What {{statusCode}} means and how to fix it",

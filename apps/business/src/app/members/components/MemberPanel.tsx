@@ -25,6 +25,7 @@ import {
 import type { LoyaltyTransactionDto, VoucherOwnershipDto } from '@octap/internal-sdk';
 import { CopyButton } from '@/components/shared/Controls';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
+import { TraceButton } from '@/app/trace/components/TraceButton';
 import { StatusBadge } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { cn } from '@/utils/cn';
@@ -619,6 +620,7 @@ function RecentTransactions({ items }: { items: LoyaltyTransactionDto[] }) {
                 onOpen={() => open({ kind: 'transaction', transactionId: tx.id })}
               />
             )}
+            <TraceButton traceKey={tx.id} />
           </li>
         );
       })}

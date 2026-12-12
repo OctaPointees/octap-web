@@ -20,7 +20,9 @@
     "apiKeyNameKeyprefix": "API key: {{name}} ({{keyPrefix}}…)",
     "when": "Thời điểm",
     "item": "Mục",
-    "changed": "Thay đổi"
+    "changed": "Thay đổi",
+    "viaApp": "qua {{app}}",
+    "viaAppTool": "Thực hiện qua {{app}} (MCP), công cụ {{tool}}"
   },
   "auditExplainer": {
     "everyDayOctapSealsYourRecords": "Mỗi ngày OctaP niêm phong các bản ghi của bạn. Nếu có gì thay đổi sau đó, việc kiểm tra sẽ phát hiện. Hãy gửi tệp cho kiểm toán viên: họ có thể kiểm tra mà không cần tin OctaP.",
@@ -59,7 +61,14 @@
     "sealedAt": "Niêm phong lúc",
     "copied": "Đã sao chép",
     "copy": "Sao chép",
-    "vouchers": "Voucher"
+    "vouchers": "Voucher",
+    "whatWasSealed": "Những gì đã được niêm phong",
+    "nothingWasSealedThisDay": "Ngày này không có gì được niêm phong.",
+    "andMoreInTheFile": "Và {{count}} mục nữa trong tệp cho kiểm toán viên.",
+    "voucherClaimed": "Đã nhận voucher",
+    "voucherGiven": "Đã tặng voucher",
+    "voucherUsed": "Đã dùng voucher",
+    "voucherReturned": "Đã hoàn voucher"
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "Ngày chứa {{at}} chưa được niêm phong. Ngày được niêm phong ngay sau khi kết thúc lúc nửa đêm UTC.",

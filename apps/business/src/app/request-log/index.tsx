@@ -51,7 +51,7 @@ type LogTab = (typeof LOG_TABS)[number]['value'];
  * (`?credentialId=`, `?environment=live|sandbox`, `?status=`…), so an API key links to its calls.
  */
 export default function RequestLogPage() {
-  const { slug } = useOrganization();
+  const { slug, owner } = useOrganization();
   const source = useRequestLogSource();
   const keys = useApiKeys();
   const [choice, setChoice] = useState<{ value: PeriodValue; period: ReturnType<typeof periodOf> }>(
@@ -74,7 +74,19 @@ export default function RequestLogPage() {
     <>
       <PageHeader
         title={t('request-log.requestLog.requestLog')}
-        description={t('request-log.requestLog.everyCallYourServersMadeTo')}
+        description={
+          <>
+            {t('request-log.requestLog.everyCallYourServersMadeTo')}{' '}
+            {/* AI apps reach OctaP through MCP, which keeps its own log. Its Activity is the Owner's. */}
+            {owner ? (
+              <Link className="link" to={`${organizationPath(slug, 'mcp-apps')}?tab=activity`}>
+                {t('request-log.requestLog.callsFromAiAppsAreInMcp')}
+              </Link>
+            ) : (
+              t('request-log.requestLog.callsFromAiAppsAreInMcp')
+            )}
+          </>
+        }
         actions={
           !noKeys && (
             <>

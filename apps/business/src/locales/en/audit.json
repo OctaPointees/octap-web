@@ -20,7 +20,9 @@
     "apiKeyNameKeyprefix": "API key: {{name}} ({{keyPrefix}}…)",
     "when": "When",
     "item": "Item",
-    "changed": "Changed"
+    "changed": "Changed",
+    "viaApp": "via {{app}}",
+    "viaAppTool": "Made through {{app}} (MCP), tool {{tool}}"
   },
   "auditExplainer": {
     "everyDayOctapSealsYourRecords": "Every day OctaP seals your records. If anything changes afterwards, a check shows it. Give the file to your auditor: they can check it without trusting OctaP.",
@@ -59,7 +61,14 @@
     "sealedAt": "Sealed at",
     "copied": "Copied",
     "copy": "Copy",
-    "vouchers": "Vouchers"
+    "vouchers": "Vouchers",
+    "whatWasSealed": "What was sealed",
+    "nothingWasSealedThisDay": "Nothing was sealed this day.",
+    "andMoreInTheFile": "And {{count}} more in the file for your auditor.",
+    "voucherClaimed": "Voucher claimed",
+    "voucherGiven": "Voucher given",
+    "voucherUsed": "Voucher used",
+    "voucherReturned": "Voucher returned"
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "The day holding {{at}} hasn't been sealed yet. It is sealed shortly after it ends at midnight UTC.",

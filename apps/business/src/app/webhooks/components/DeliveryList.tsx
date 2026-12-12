@@ -7,7 +7,7 @@ import { cn } from '@/utils/cn';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { campaignPath, memberPath, transactionsPath, voucherPath } from '@/app/organization/utils';
 import { traceKeyOfEvent } from '@/app/trace/domain/trace';
-import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
+import { useTraceLink, useTrailState } from '@/app/trace/hooks/useTraceLink';
 import { relatedTo, type DeliveryFilters } from '../domain/deliveries';
 import { fmtDateTime, fmtNumber, fmtRelative } from '@/utils/format';
 import {
@@ -125,6 +125,7 @@ function RelatedRow({
 }) {
   const { slug } = useOrganization();
   const traceTo = useTraceLink();
+  const trailState = useTrailState();
   const about = relatedTo(payload);
   // Over this dialog: closing the trace comes back to it.
   const traceKey = traceKeyOfEvent(payload);
@@ -146,14 +147,18 @@ function RelatedRow({
       to: campaignPath(slug, about.campaignId),
       label: t('webhooks.deliveryList.campaign'),
     },
-    traceKey && { to: traceTo(traceKey), label: t('webhooks.deliveryList.traceThisEvent') },
-  ].filter((link): link is { to: string; label: string } => !!link);
+    traceKey && {
+      to: traceTo(traceKey),
+      label: t('webhooks.deliveryList.traceThisEvent'),
+      state: trailState,
+    },
+  ].filter((link) => !!link) as Array<{ to: string; label: string; state?: unknown }>;
   if (!links.length) return null;
   return row(
     t('webhooks.deliveryList.about'),
     <span className="flex flex-wrap gap-x-3 gap-y-1">
       {links.map((link) => (
-        <Link key={link.label} className="link" to={link.to}>
+        <Link key={link.label} className="link" to={link.to} state={link.state}>
           {link.label}
         </Link>
       ))}

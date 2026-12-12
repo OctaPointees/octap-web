@@ -1,4 +1,5 @@
 import { strict as assert } from 'node:assert';
+import { pageLinks } from '../src/app/trace/domain/steps.ts';
 import { describe, it } from 'node:test';
 import {
   fmtDuration,
@@ -19,6 +20,9 @@ import {
   waterfallAxis,
   writeTitle,
   type Trace,
+  readTrail,
+  trailBack,
+  trailOnward,
 } from '../src/app/trace/domain/trace.ts';
 
 const at = '2026-12-09T03:00:00.000Z';
@@ -102,6 +106,7 @@ describe('a trace, step by step', () => {
     assert.deepEqual(view.recorded.links, [
       { type: 'member', id: 'm-1' },
       { type: 'memberTransactions', id: 'm-1' },
+      { type: 'auditRows', id: 'tx-1', targetType: 'loyalty_transaction' },
     ]);
     assert.equal(view.writes.length, 1);
     const [write] = view.writes;
@@ -110,6 +115,7 @@ describe('a trace, step by step', () => {
     assert.deepEqual(write.request.links, [
       { type: 'request', id: 'req-1' },
       { type: 'apiKey', id: 'key-1' },
+      { type: 'keyTransactions', id: 'key-1' },
     ]);
     assert.equal(write.verify.state, 'done');
     assert.deepEqual(write.verify.links, [{ type: 'suiTransaction', id: '9QxDigest' }]);
@@ -230,6 +236,7 @@ describe('a trace, step by step', () => {
     assert.deepEqual(view.recorded.links, [
       { type: 'voucherCopies', id: 'v-1' },
       { type: 'member', id: 'm-1' },
+      { type: 'auditRows', id: 'vo-1', targetType: 'voucher_ownership' },
     ]);
     assert.deepEqual(
       view.writes.map((write) => [write.step, write.request.links[0], write.verify.state]),
@@ -491,7 +498,10 @@ describe('the trace as a receipt', () => {
     }).writes[0].request;
     assert.equal(request.state, 'absent');
     assert.match(request.absent ?? '', /Key “POS prod” \(octap_live_ab…\) asked/);
-    assert.deepEqual(request.links, [{ type: 'apiKey', id: 'key-1' }]);
+    assert.deepEqual(request.links, [
+      { type: 'apiKey', id: 'key-1' },
+      { type: 'keyTransactions', id: 'key-1' },
+    ]);
   });
 });
 
@@ -642,5 +652,55 @@ describe('the trace as a waterfall', () => {
     assert.equal(fmtDuration(4 * 60_000), '4 min');
     assert.equal(fmtDuration(125 * 60_000), '2 h 5 min');
     assert.equal(fmtDuration(3 * 86_400_000), '3 d');
+  });
+});
+
+describe('the trail back through traces', () => {
+  it('reads no trail from a state without one', () => {
+    assert.deepEqual(readTrail(undefined), { back: [], origin: null });
+    assert.deepEqual(readTrail({ traceTrail: { back: 'x' } }), { back: [], origin: null });
+  });
+
+  it('remembers the first page without its trace, and each trace on the way', () => {
+    const first = trailOnward(readTrail(null), '/o/acme/transactions?status=failed&trace=tx-1');
+    assert.deepEqual(first.traceTrail, {
+      back: ['/o/acme/transactions?status=failed&trace=tx-1'],
+      origin: '/o/acme/transactions?status=failed',
+    });
+    const second = trailOnward(first.traceTrail, '/o/acme/transactions?key=k-1&trace=tx-2');
+    assert.equal(second.traceTrail.origin, '/o/acme/transactions?status=failed');
+    assert.equal(second.traceTrail.back.length, 2);
+  });
+
+  it('goes back one trace at a time, and nowhere from the first', () => {
+    const trail = { back: ['/a?trace=1', '/b?trace=2'], origin: '/a' };
+    assert.deepEqual(trailBack(trail), {
+      to: '/b?trace=2',
+      state: { traceTrail: { back: ['/a?trace=1'], origin: '/a' } },
+    });
+    assert.equal(trailBack({ back: [], origin: '/a' }), null);
+  });
+});
+
+describe('exits from a trace', () => {
+  it("leads an MCP-made write to the person's tool calls, and keeps Owner pages from a Business Developer", () => {
+    const mcp = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          request: null,
+          requestAbsent: 'MCP' as const,
+          via: { clientName: 'Claude Code', tool: 'earn_points', user: { id: 'u-1', label: 'An' } },
+        },
+      ],
+    };
+    const [write] = traceView(mcp).writes;
+    assert.deepEqual(write.request.links, [{ type: 'mcpActivity', id: 'u-1' }]);
+    assert.deepEqual(pageLinks(write.request, false), []);
+    assert.deepEqual(
+      pageLinks(traceView(earn).recorded, false).map((link) => link.type),
+      ['member', 'memberTransactions'],
+    );
   });
 });

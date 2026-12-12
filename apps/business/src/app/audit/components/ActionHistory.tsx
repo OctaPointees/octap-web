@@ -25,12 +25,22 @@ import { organizationPath } from '@/app/organization/utils';
 import { useTeam } from '@/app/team/hooks/useTeam';
 import { cn } from '@/utils/cn';
 import { fmtDateTime } from '@/utils/format';
-import { NO_HISTORY_FILTERS, type HistoryFilters } from '../domain/audit';
+import {
+  foldMcpCalls,
+  NO_HISTORY_FILTERS,
+  traceKeyOfAudit,
+  type HistoryFilters,
+  type McpVia,
+} from '../domain/audit';
+import { TraceButton } from '@/app/trace/components/TraceButton';
 import { useActionHistory } from '../hooks/useAudit';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
 
-const column = createColumnHelper<AuditLogEntry>();
+/** A history row, with the AI app that made it when an MCP tool call did. */
+type HistoryRow = AuditLogEntry & { via?: McpVia };
+
+const column = createColumnHelper<HistoryRow>();
 
 /** Opens the API call behind an entry an API key made, in the request log. */
 function ApiCallLink({ entry }: { entry: AuditLogEntry }) {
@@ -118,9 +128,25 @@ const buildColumns = () => [
       return t('audit.actionHistory.action');
     },
     size: 200,
-    cell: ({ getValue }) => (
-      <span className={cn('badge badge-soft badge-sm', actionTone(getValue()))} title={getValue()}>
-        {actionLabel(getValue())}
+    cell: ({ row, getValue }) => (
+      <span className="flex flex-wrap items-center gap-1">
+        <span
+          className={cn('badge badge-soft badge-sm', actionTone(getValue()))}
+          title={getValue()}
+        >
+          {actionLabel(getValue())}
+        </span>
+        {row.original.via && (
+          <span
+            className="badge badge-ghost badge-sm"
+            title={t('audit.actionHistory.viaAppTool', {
+              app: row.original.via.client,
+              tool: row.original.via.tool,
+            })}
+          >
+            {t('audit.actionHistory.viaApp', { app: row.original.via.client })}
+          </span>
+        )}
       </span>
     ),
   }),
@@ -150,9 +176,17 @@ const buildColumns = () => [
   }),
   column.display({
     id: 'call',
-    size: 130,
+    size: 160,
     enableSorting: false,
-    cell: ({ row }) => <ApiCallLink entry={row.original} />,
+    cell: ({ row }) => {
+      const traceKey = traceKeyOfAudit(row.original);
+      return (
+        <span className="flex items-center justify-end">
+          <ApiCallLink entry={row.original} />
+          {traceKey && <TraceButton traceKey={traceKey} />}
+        </span>
+      );
+    },
   }),
 ];
 
@@ -262,7 +296,12 @@ export function ActionHistory({
 }) {
   const columns = useColumns();
   const history = useActionHistory(filters);
-  const rows = history.data?.pages.flatMap((page) => page.items);
+  // An MCP tool call's own row reads as a "via …" badge on the changes it made.
+  const rows = useMemo(
+    () =>
+      history.data ? foldMcpCalls(history.data.pages.flatMap((page) => page.items)) : undefined,
+    [history.data],
+  );
   const filtered = Object.values(filters).some(Boolean);
   // The item's name where the console knows it, like the rows: an ID says little to the Owner.
   const itemName = useItemName({ type: filters.targetType, id: filters.targetId || null });

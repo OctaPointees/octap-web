@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { explorerUrl, useLedgerNetwork } from '@octap/shared/evidence';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import {
+  historyPath,
   memberPath,
   organizationPath,
   requestLogPath,
@@ -14,6 +15,7 @@ import {
 import { cn } from '@/utils/cn';
 import { SEALED_DAY_PARAM } from '@/app/audit/domain/audit';
 import type { TraceLink } from '../domain/trace';
+import { useTrailOnward } from '../hooks/useTraceLink';
 import { t } from '@octap/shared/i18n';
 
 /* Pieces the Steps and Waterfall tabs share. */
@@ -73,6 +75,8 @@ export function StepLink({
   label?: string;
 }) {
   const { slug } = useOrganization();
+  // Leaving the trace for a page keeps the way back to it.
+  const onward = useTrailOnward();
   const [to, text] = (
     {
       request: [
@@ -90,6 +94,18 @@ export function StepLink({
       ],
       voucherCopies: [voucherPath(slug, link.id, 'copies'), t('trace.traceParts.voucherCopies')],
       delivery: [webhooksPath(slug, { delivery: link.id }), t('trace.traceParts.openTheDelivery')],
+      keyTransactions: [
+        transactionsPath(slug, { key: link.id }),
+        t('trace.traceParts.keysTransactions'),
+      ],
+      auditRows: [
+        link.type === 'auditRows' ? historyPath(slug, link.targetType, link.id) : '',
+        t('trace.traceParts.auditHistory'),
+      ],
+      mcpActivity: [
+        `${organizationPath(slug, 'mcp-apps')}?${new URLSearchParams({ tab: 'activity', userId: link.id })}`,
+        t('trace.traceParts.mcpActivity'),
+      ],
       sealedDay: [
         `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', [SEALED_DAY_PARAM]: link.id })}`,
         t('trace.traceParts.sealedRecords'),
@@ -97,7 +113,11 @@ export function StepLink({
     } satisfies Record<Exclude<TraceLink['type'], 'suiTransaction'>, [string, string]>
   )[link.type];
   return (
-    <Link className="btn btn-ghost btn-xs border border-base-300 font-medium" to={to}>
+    <Link
+      className="btn btn-ghost btn-xs border border-base-300 font-medium"
+      to={to}
+      state={onward}
+    >
       {label ?? text}
     </Link>
   );

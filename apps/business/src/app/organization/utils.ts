@@ -63,6 +63,8 @@ export interface TransactionsLink {
   env?: 'sandbox';
   /** The earns one campaign boosted. */
   campaign?: string;
+  /** What one API key wrote, past 30 days too. */
+  key?: string;
 }
 
 export const transactionsPath = (slug: string, filters: TransactionsLink = {}) =>

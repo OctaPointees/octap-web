@@ -25,6 +25,7 @@ describe('transaction filters in the URL', () => {
       type: 'EARN',
       range: { preset: 'all' },
       campaignId: '',
+      credentialId: '',
       sandbox: false,
     });
   });
@@ -47,6 +48,7 @@ describe('transaction filters in the URL', () => {
       {
         member: '',
         campaign: '',
+        key: '',
         type: '',
         status: 'failed',
         range: '30d',

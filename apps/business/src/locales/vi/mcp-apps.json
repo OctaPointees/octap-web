@@ -91,7 +91,8 @@
     "noMatchHint": "Không có gì khớp với bộ lọc. Mở rộng khoảng ngày hoặc bỏ bớt một bộ lọc.",
     "noCallsHint": "Các lệnh gọi sẽ hiện ở đây khi nhóm của bạn dùng OctaP từ một ứng dụng AI.",
     "noCalls2": "Không có lệnh gọi nào.",
-    "showOlder": "Xem các lệnh gọi cũ hơn"
+    "showOlder": "Xem các lệnh gọi cũ hơn",
+    "viewChange": "Xem thay đổi"
   },
   "people": {
     "you": "(bạn)",

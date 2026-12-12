@@ -1,5 +1,11 @@
 import { fmtDateTime } from '@/utils/format';
-import type { StepState, TraceLedgerRecord, TraceLink, TraceViewStep } from './trace';
+import {
+  OWNER_ONLY_LINKS,
+  type StepState,
+  type TraceLedgerRecord,
+  type TraceLink,
+  type TraceViewStep,
+} from './trace';
 import { t } from '@octap/shared/i18n';
 
 /* How a step's state shows, shared by the Steps and Waterfall tabs. */
@@ -26,11 +32,14 @@ export const VERIFY_BADGE: Record<StepState, 'confirmed' | 'pending' | 'failed' 
   absent: null,
 };
 
-/** The console's own pages a step links to; the explorer link lives in the step's details. */
-export const pageLinks = (step: TraceViewStep) =>
+/**
+ * The console's own pages a step links to; the explorer link lives in the step's details. A Business
+ * Developer gets no button to an Owner-only page: the step's words still say it.
+ */
+export const pageLinks = (step: TraceViewStep, owner: boolean) =>
   step.links.filter(
     (link): link is Exclude<TraceLink, { type: 'suiTransaction' }> =>
-      link.type !== 'suiTransaction',
+      link.type !== 'suiTransaction' && (owner || !OWNER_ONLY_LINKS.has(link.type)),
   );
 
 /** What a write's verification says, in the vocabulary of the rest of the console. */

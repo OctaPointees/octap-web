@@ -55,7 +55,10 @@
     "member2": "Member",
     "points": "Points",
     "date": "Date",
-    "live": "Live"
+    "live": "Live",
+    "writtenByOneKey": "written by one API key ({{credentialId}})",
+    "apiKey": "API key",
+    "showEveryKeysTransactions": "Show every key's transactions"
   },
   "activityHeatmap": {
     "lastDaysDays": ", last {{DAYS}} days",
