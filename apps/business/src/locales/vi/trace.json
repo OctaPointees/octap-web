@@ -30,7 +30,7 @@
     "timing": "Thời gian từng bước"
   },
   "trace": {
-    "requestIdTransactionIdSerialDigest": "Request ID, ID giao dịch, số seri, digest hoặc mã đơn",
+    "requestIdTransactionIdSerialDigest": "Request ID, ID giao dịch, số seri, mã bản ghi hoặc mã đơn",
     "noApiCallThisWasDone": "Không có lệnh gọi API: thao tác này thực hiện từ console.",
     "noApiCallConsoleBy": "Không có lệnh gọi API: {{name}} thực hiện từ console.",
     "noApiCallAiApp": "Không có lệnh gọi API: thực hiện qua một ứng dụng AI (MCP).",

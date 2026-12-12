@@ -30,7 +30,7 @@
     "timing": "Timing"
   },
   "trace": {
-    "requestIdTransactionIdSerialDigest": "Request ID, transaction ID, serial, digest or order",
+    "requestIdTransactionIdSerialDigest": "Request ID, transaction ID, serial, record ID or order",
     "noApiCallThisWasDone": "No API call: this was done from the console.",
     "noApiCallConsoleBy": "No API call: done from the console by {{name}}.",
     "noApiCallAiApp": "No API call: done through an AI app (MCP).",
