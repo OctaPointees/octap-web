@@ -951,11 +951,26 @@ export interface ConsoleNotificationsSummaryResponse {
   lastReadSequence: number;
 }
 
+export interface ConsoleOnboardingApplicationCheckInput {
+  website: string;
+  termsUrl: string;
+  taxId?: string;
+  nationalId?: string;
+}
+
+export interface ConsoleOnboardingApplicationCheckResponse {
+  ok: boolean;
+}
+
 export interface ConsoleOnboardingOnboardingResponse {
   firstName: null | string;
   lastName: null | string;
   phoneNumber: null | string;
   phoneVerifiedAt: null | string;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
   organizationCount: number;
   organizationLimit: number;
 }
@@ -1000,11 +1015,40 @@ export interface ConsoleOnboardingSubmitVerificationResponse {
   organizationId: string;
   organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
   nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
+  reviewReason: null | string;
+  reviewEmail: null | string;
+}
+
+export interface ConsoleOnboardingUploadCertificateInput {
+  taxId: string;
+  representativeName: string;
+  nationalId: string;
+}
+
+export interface ConsoleOnboardingUploadCertificateResponse {
+  organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   reviewEmail: null | string;
 }
@@ -1020,11 +1064,16 @@ export interface ConsoleOnboardingVerificationStateResponse {
   organizationId: string;
   organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
   nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   reviewEmail: null | string;
 }
@@ -1037,6 +1086,24 @@ export interface ConsoleOnboardingVerifyPhoneInput {
 export interface ConsoleOnboardingVerifyPhoneResponse {
   phoneNumber: string;
   phoneVerifiedAt: string;
+}
+
+export interface ConsoleOnboardingVerifyWithIdentityResponse {
+  organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
+  reviewReason: null | string;
+  reviewEmail: null | string;
 }
 
 export interface ConsoleOrganizationSlugsCheckSlugParams {
@@ -1086,7 +1153,7 @@ export interface ConsoleOrganizationsApplyInput {
   termsUrl: string;
   description: string;
   address?: string;
-  website?: string;
+  website: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -1096,6 +1163,7 @@ export interface ConsoleOrganizationsApplyInput {
 export interface ConsoleOrganizationsApplyResponse {
   id: string;
   organizationId: string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 }
 
 export interface ConsoleOrganizationsChangeSlugInput {
@@ -1158,7 +1226,7 @@ export interface ConsoleOrganizationsProfileInput {
   logoUrl?: null | string;
   termsUrl?: string;
   description?: string;
-  website?: null | string;
+  website?: string;
 }
 
 export interface ConsoleOrganizationsProfileResponse {
@@ -2941,7 +3009,7 @@ export interface PlatformOrganizationsCreateInput {
   termsUrl: string;
   description: string;
   address?: string;
-  website?: string;
+  website: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -2951,6 +3019,7 @@ export interface PlatformOrganizationsCreateInput {
 export interface PlatformOrganizationsCreateResponse {
   id: string;
   organizationId: string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 }
 
 export interface PlatformOrganizationsDetailResponse {
@@ -4557,11 +4626,25 @@ export interface PlatformVerification {
   verificationStatus: OrganizationVerificationStatus;
   applicantName: string;
   applicantEmail: string;
-  attempt: VerificationAttempt;
+  attempt: VerificationAttempt | null;
+  certificate:
+    | (RegistrationCertificate & {
+        mimetype: string;
+      })
+    | null;
   photos: Array<string>;
   actions: Array<string>;
   photosExpireAt: null | string;
   attempts: number;
+}
+
+export interface RegistrationCertificate {
+  status: 'ACCEPTED' | 'PENDING' | 'REJECTED';
+  taxId: string;
+  representativeName: string;
+  nationalIdLast4: string;
+  uploadedAt: string;
+  reason: null | string;
 }
 
 export interface VerificationAttempt {

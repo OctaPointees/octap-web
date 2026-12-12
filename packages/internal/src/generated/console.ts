@@ -1847,6 +1847,16 @@ export class ConsoleApi extends ApiGroup {
       data: input,
     });
   }
+  /** Sends a POST request to /v1/console/organization-requests/check. */
+  applicationCheck(
+    input: OpenApi.ConsoleOnboardingApplicationCheckInput,
+  ): Promise<OctapResponse<OpenApi.ConsoleOnboardingApplicationCheckResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingApplicationCheckResponse>({
+      method: 'post',
+      url: `/v1/console/organization-requests/check`,
+      data: input,
+    });
+  }
   /** Sends a GET request to /v1/console/tax-ids/{taxId}. */
   registeredBusiness(input: {
     taxId: string;
@@ -1899,6 +1909,24 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOnboardingSubmitVerificationResponse>({
       method: 'post',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification/identity. */
+  verifyWithIdentity(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingVerifyWithIdentityResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingVerifyWithIdentityResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/identity`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification/certificate. */
+  uploadCertificate(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingUploadCertificateResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingUploadCertificateResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/certificate`,
     });
   }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/verification/challenge. */

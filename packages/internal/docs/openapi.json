@@ -17107,6 +17107,57 @@
         }
       }
     },
+    "/v1/console/organization-requests/check": {
+      "post": {
+        "operationId": "ConsoleOnboardingController_applicationCheck",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOnboardingController_applicationCheck_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Onboarding"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleOnboardingController_applicationCheck_Body"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/console/tax-ids/{taxId}": {
       "get": {
         "operationId": "ConsoleOnboardingController_registeredBusiness",
@@ -17446,6 +17497,141 @@
         }
       }
     },
+    "/v1/console/organizations/{organizationId}/verification/identity": {
+      "post": {
+        "operationId": "ConsoleOnboardingController_verifyWithIdentity",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOnboardingController_verifyWithIdentity_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Onboarding"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/verification/certificate": {
+      "post": {
+        "operationId": "ConsoleOnboardingController_uploadCertificate",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOnboardingController_uploadCertificate_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Onboarding"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "taxId",
+                  "representativeName",
+                  "nationalId"
+                ],
+                "properties": {
+                  "file": {
+                    "description": "The certificate: PDF, JPEG, PNG or WebP",
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "taxId": {
+                    "description": "The tax ID, as on the certificate",
+                    "type": "string"
+                  },
+                  "representativeName": {
+                    "description": "The legal representative’s full name, as on the certificate",
+                    "type": "string"
+                  },
+                  "nationalId": {
+                    "description": "The legal representative’s CCCD, 12 digits, as on the certificate",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/console/organizations/{organizationId}/verification/challenge": {
       "post": {
         "operationId": "ConsoleOnboardingController_verificationChallenge",
@@ -17562,6 +17748,75 @@
           "200": {
             "description": "The photo, as it was taken.",
             "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Platform Verifications"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": true
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console), System Admin only."
+      }
+    },
+    "/v1/platform/verifications/{organizationId}/certificate": {
+      "get": {
+        "operationId": "PlatformVerificationsController_certificate",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The certificate, as it was uploaded: PDF or a photo.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
               "image/jpeg": {
                 "schema": {
                   "type": "string",
@@ -21903,6 +22158,41 @@
           "unread"
         ]
       },
+      "ConsoleOnboardingController_applicationCheck_Body": {
+        "type": "object",
+        "properties": {
+          "website": {
+            "type": "string"
+          },
+          "termsUrl": {
+            "type": "string"
+          },
+          "taxId": {
+            "description": "A company's tax ID.",
+            "type": "string"
+          },
+          "nationalId": {
+            "description": "A household owner's CCCD, 12 digits.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "termsUrl",
+          "website"
+        ]
+      },
+      "ConsoleOnboardingController_applicationCheck_Response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "ConsoleOnboardingController_onboarding_Response": {
         "description": "`GET /v1/console/me/onboarding`: what the signed-in user still has to do before applying.",
         "type": "object",
@@ -21933,6 +22223,32 @@
               "string"
             ]
           },
+          "verifiedIdentity": {
+            "description": "The person's identity, once eKYC proved it for one of their organizations: the name read from the\ncard and the CCCD's last 4. Their later organizations are verified with it, without eKYC again.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "nationalIdLast4": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "nationalIdLast4"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "organizationCount": {
             "description": "Organizations the user owns or has waiting for approval.",
             "type": "number"
@@ -21947,7 +22263,8 @@
           "organizationCount",
           "organizationLimit",
           "phoneNumber",
-          "phoneVerifiedAt"
+          "phoneVerifiedAt",
+          "verifiedIdentity"
         ]
       },
       "ConsoleOnboardingController_registeredBusiness_Response": {
@@ -22110,6 +22427,32 @@
             "description": "Whether a CCCD is on file: without one, the person types it for the check.",
             "type": "boolean"
           },
+          "verifiedIdentity": {
+            "description": "The person's verified identity, when it can verify this organization without a new check\n(`POST …/verification/identity`): a household's whose CCCD on file is theirs, or a company's whose\ncertificate waiting for review names them. Null otherwise, and once verified.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "nationalIdLast4": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "nationalIdLast4"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "organizationStatus": {
             "description": "The organization's own status: `PENDING_APPROVAL` until approved, then `ACTIVE`.",
             "type": "string"
@@ -22138,6 +22481,17 @@
               }
             ]
           },
+          "certificate": {
+            "description": "A company's business registration certificate, once uploaded: what was typed from it. A company\nuploads it first; eKYC then checks the card against its legal representative, and a System\nAdmin confirms it. Null for a household, and before the upload.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegistrationCertificate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reviewReason": {
             "description": "The System Admin's reason, once they decided.",
             "type": [
@@ -22155,6 +22509,7 @@
         },
         "required": [
           "attemptsLeft",
+          "certificate",
           "latest",
           "nationalIdOnFile",
           "organizationId",
@@ -22163,7 +22518,150 @@
           "reviewEmail",
           "reviewReason",
           "verificationStatus",
-          "verifiedAt"
+          "verifiedAt",
+          "verifiedIdentity"
+        ]
+      },
+      "ConsoleOnboardingController_uploadCertificate_Body": {
+        "type": "object",
+        "properties": {
+          "taxId": {
+            "type": "string"
+          },
+          "representativeName": {
+            "description": "The legal representative's full name, as on the certificate.",
+            "type": "string"
+          },
+          "nationalId": {
+            "description": "The legal representative's CCCD, 12 digits, as on the certificate.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nationalId",
+          "representativeName",
+          "taxId"
+        ]
+      },
+      "ConsoleOnboardingController_uploadCertificate_Response": {
+        "description": "`GET /v1/console/organizations/:id/verification`, and the answer to submitting photos. For the\nperson who applied for the organization while it waits for approval, then for its Owner.",
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string"
+          },
+          "organizationType": {
+            "description": "A company's check is of its legal representative; a household's, of its owner.",
+            "anyOf": [
+              {
+                "enum": [
+                  "COMPANY",
+                  "INDIVIDUAL_HOUSEHOLD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nationalIdOnFile": {
+            "description": "Whether a CCCD is on file: without one, the person types it for the check.",
+            "type": "boolean"
+          },
+          "verifiedIdentity": {
+            "description": "The person's verified identity, when it can verify this organization without a new check\n(`POST …/verification/identity`): a household's whose CCCD on file is theirs, or a company's whose\ncertificate waiting for review names them. Null otherwise, and once verified.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "nationalIdLast4": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "nationalIdLast4"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "organizationStatus": {
+            "description": "The organization's own status: `PENDING_APPROVAL` until approved, then `ACTIVE`.",
+            "type": "string"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/OrganizationVerificationStatus"
+          },
+          "verifiedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attemptsLeft": {
+            "description": "Failed attempts left before the organization goes to a System Admin.",
+            "type": "number"
+          },
+          "latest": {
+            "description": "The newest attempt, or null before the first.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationAttempt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "certificate": {
+            "description": "A company's business registration certificate, once uploaded: what was typed from it. A company\nuploads it first; eKYC then checks the card against its legal representative, and a System\nAdmin confirms it. Null for a household, and before the upload.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegistrationCertificate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewReason": {
+            "description": "The System Admin's reason, once they decided.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewEmail": {
+            "description": "Where to email documents for a System Admin to review by hand (`VERIFICATION_REVIEW_EMAIL`),\nor null when not set.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "attemptsLeft",
+          "certificate",
+          "latest",
+          "nationalIdOnFile",
+          "organizationId",
+          "organizationStatus",
+          "organizationType",
+          "reviewEmail",
+          "reviewReason",
+          "verificationStatus",
+          "verifiedAt",
+          "verifiedIdentity"
         ]
       },
       "ConsoleOnboardingController_verificationChallenge_Response": {
@@ -22219,6 +22717,32 @@
             "description": "Whether a CCCD is on file: without one, the person types it for the check.",
             "type": "boolean"
           },
+          "verifiedIdentity": {
+            "description": "The person's verified identity, when it can verify this organization without a new check\n(`POST …/verification/identity`): a household's whose CCCD on file is theirs, or a company's whose\ncertificate waiting for review names them. Null otherwise, and once verified.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "nationalIdLast4": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "nationalIdLast4"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "organizationStatus": {
             "description": "The organization's own status: `PENDING_APPROVAL` until approved, then `ACTIVE`.",
             "type": "string"
@@ -22247,6 +22771,17 @@
               }
             ]
           },
+          "certificate": {
+            "description": "A company's business registration certificate, once uploaded: what was typed from it. A company\nuploads it first; eKYC then checks the card against its legal representative, and a System\nAdmin confirms it. Null for a household, and before the upload.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegistrationCertificate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "reviewReason": {
             "description": "The System Admin's reason, once they decided.",
             "type": [
@@ -22264,6 +22799,7 @@
         },
         "required": [
           "attemptsLeft",
+          "certificate",
           "latest",
           "nationalIdOnFile",
           "organizationId",
@@ -22272,7 +22808,8 @@
           "reviewEmail",
           "reviewReason",
           "verificationStatus",
-          "verifiedAt"
+          "verifiedAt",
+          "verifiedIdentity"
         ]
       },
       "ConsoleOnboardingController_verifyPhone_Body": {
@@ -22303,6 +22840,127 @@
         "required": [
           "phoneNumber",
           "phoneVerifiedAt"
+        ]
+      },
+      "ConsoleOnboardingController_verifyWithIdentity_Response": {
+        "description": "`GET /v1/console/organizations/:id/verification`, and the answer to submitting photos. For the\nperson who applied for the organization while it waits for approval, then for its Owner.",
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string"
+          },
+          "organizationType": {
+            "description": "A company's check is of its legal representative; a household's, of its owner.",
+            "anyOf": [
+              {
+                "enum": [
+                  "COMPANY",
+                  "INDIVIDUAL_HOUSEHOLD"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nationalIdOnFile": {
+            "description": "Whether a CCCD is on file: without one, the person types it for the check.",
+            "type": "boolean"
+          },
+          "verifiedIdentity": {
+            "description": "The person's verified identity, when it can verify this organization without a new check\n(`POST …/verification/identity`): a household's whose CCCD on file is theirs, or a company's whose\ncertificate waiting for review names them. Null otherwise, and once verified.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "fullName": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "nationalIdLast4": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fullName",
+                  "nationalIdLast4"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "organizationStatus": {
+            "description": "The organization's own status: `PENDING_APPROVAL` until approved, then `ACTIVE`.",
+            "type": "string"
+          },
+          "verificationStatus": {
+            "$ref": "#/components/schemas/OrganizationVerificationStatus"
+          },
+          "verifiedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attemptsLeft": {
+            "description": "Failed attempts left before the organization goes to a System Admin.",
+            "type": "number"
+          },
+          "latest": {
+            "description": "The newest attempt, or null before the first.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationAttempt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "certificate": {
+            "description": "A company's business registration certificate, once uploaded: what was typed from it. A company\nuploads it first; eKYC then checks the card against its legal representative, and a System\nAdmin confirms it. Null for a household, and before the upload.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RegistrationCertificate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewReason": {
+            "description": "The System Admin's reason, once they decided.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reviewEmail": {
+            "description": "Where to email documents for a System Admin to review by hand (`VERIFICATION_REVIEW_EMAIL`),\nor null when not set.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "attemptsLeft",
+          "certificate",
+          "latest",
+          "nationalIdOnFile",
+          "organizationId",
+          "organizationStatus",
+          "organizationType",
+          "reviewEmail",
+          "reviewReason",
+          "verificationStatus",
+          "verifiedAt",
+          "verifiedIdentity"
         ]
       },
       "ConsoleOrganizationSlugsController_checkSlug_Query": {
@@ -22545,11 +23203,11 @@
             "type": "string"
           },
           "address": {
-            "description": "Household: `nationalId` (the owner's CCCD) and `representativeName` are required. Company:\n`taxId`, `legalName` and `representativeName` (the legal representative, as on their CCCD) are\nrequired. Core looks the tax ID up in the national register: an unknown one is refused, and the\nregistered name and address replace what was sent (`GET /v1/console/tax-ids/:taxId` shows them).",
+            "description": "Household: `nationalId` (the owner's CCCD, unless their identity is verified already: then it is\ntheirs) and `representativeName` are required. Company: `taxId` and `legalName`; its legal\nrepresentative is the account holder, so `representativeName` is ignored and set to their name.\nThe website and terms pages must open with content, the terms on the website's domain. Core looks the tax ID up in the national register: an unknown one is refused, and the\nregistered name and address replace what was sent (`GET /v1/console/tax-ids/:taxId` shows them).",
             "type": "string"
           },
           "website": {
-            "description": "The business's website: an `https:` URL of up to 2048 characters. Optional.",
+            "description": "The business's website: an `https:` URL of up to 2048 characters. Required.",
             "type": "string"
           },
           "legalName": {
@@ -22571,7 +23229,8 @@
           "name",
           "organizationType",
           "slug",
-          "termsUrl"
+          "termsUrl",
+          "website"
         ]
       },
       "ConsoleOrganizationsController_apply_Response": {
@@ -22582,11 +23241,21 @@
           },
           "organizationId": {
             "type": "string"
+          },
+          "verificationStatus": {
+            "enum": [
+              "IN_REVIEW",
+              "NOT_VERIFIED",
+              "REJECTED",
+              "VERIFIED"
+            ],
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "organizationId"
+          "organizationId",
+          "verificationStatus"
         ]
       },
       "ConsoleOrganizationsController_changeSlug_Body": {
@@ -22879,11 +23548,8 @@
             "type": "string"
           },
           "website": {
-            "description": "The business's website: an `https:` URL of up to 2048 characters, or `null` to remove it.",
-            "type": [
-              "null",
-              "string"
-            ]
+            "description": "The business's website: an `https:` URL of up to 2048 characters. It can be changed, not removed.",
+            "type": "string"
           }
         }
       },
@@ -30176,11 +30842,11 @@
             "type": "string"
           },
           "address": {
-            "description": "Household: `nationalId` (the owner's CCCD) and `representativeName` are required. Company:\n`taxId`, `legalName` and `representativeName` (the legal representative, as on their CCCD) are\nrequired. Core looks the tax ID up in the national register: an unknown one is refused, and the\nregistered name and address replace what was sent (`GET /v1/console/tax-ids/:taxId` shows them).",
+            "description": "Household: `nationalId` (the owner's CCCD, unless their identity is verified already: then it is\ntheirs) and `representativeName` are required. Company: `taxId` and `legalName`; its legal\nrepresentative is the account holder, so `representativeName` is ignored and set to their name.\nThe website and terms pages must open with content, the terms on the website's domain. Core looks the tax ID up in the national register: an unknown one is refused, and the\nregistered name and address replace what was sent (`GET /v1/console/tax-ids/:taxId` shows them).",
             "type": "string"
           },
           "website": {
-            "description": "The business's website: an `https:` URL of up to 2048 characters. Optional.",
+            "description": "The business's website: an `https:` URL of up to 2048 characters. Required.",
             "type": "string"
           },
           "legalName": {
@@ -30203,7 +30869,8 @@
           "organizationType",
           "ownerUserId",
           "slug",
-          "termsUrl"
+          "termsUrl",
+          "website"
         ]
       },
       "PlatformOrganizationsController_create_Response": {
@@ -30214,11 +30881,21 @@
           },
           "organizationId": {
             "type": "string"
+          },
+          "verificationStatus": {
+            "enum": [
+              "IN_REVIEW",
+              "NOT_VERIFIED",
+              "REJECTED",
+              "VERIFIED"
+            ],
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "organizationId"
+          "organizationId",
+          "verificationStatus"
         ]
       },
       "PlatformOrganizationsController_detail_Response": {
@@ -37135,8 +37812,41 @@
             "type": "string"
           },
           "attempt": {
-            "$ref": "#/components/schemas/VerificationAttempt",
-            "description": "The attempt kept for review, with its photos while they are kept."
+            "description": "The newest eKYC attempt, with its photos while they are kept. Null for a company whose certificate\nnamed an account holder verified before: only the certificate is to review.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationAttempt"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "certificate": {
+            "description": "A company's certificate to confirm: that it is genuine, and says what was typed. The file is at\n`GET /v1/platform/verifications/:organizationId/certificate`.",
+            "anyOf": [
+              {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RegistrationCertificate"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "mimetype": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "mimetype"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "photos": {
             "description": "Photo names to fetch from `.../photos/:name`: `front`, `back`, `frame-0`, `frame-1`, …",
@@ -37168,6 +37878,7 @@
           "applicantName",
           "attempt",
           "attempts",
+          "certificate",
           "legalName",
           "nationalIdLast4",
           "organizationId",
@@ -37180,6 +37891,49 @@
           "representativeName",
           "taxId",
           "verificationStatus"
+        ]
+      },
+      "RegistrationCertificate": {
+        "description": "A company's business registration certificate (Giấy chứng nhận đăng ký doanh nghiệp), as typed from\nit: `PENDING` until a System Admin decides.",
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "ACCEPTED",
+              "PENDING",
+              "REJECTED"
+            ],
+            "type": "string"
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "representativeName": {
+            "description": "The legal representative, as the certificate names them.",
+            "type": "string"
+          },
+          "nationalIdLast4": {
+            "description": "The last 4 digits of the legal representative's CCCD.",
+            "type": "string"
+          },
+          "uploadedAt": {
+            "type": "string"
+          },
+          "reason": {
+            "description": "The System Admin's reason, once they decided.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "nationalIdLast4",
+          "reason",
+          "representativeName",
+          "status",
+          "taxId",
+          "uploadedAt"
         ]
       },
       "VerificationAttempt": {
