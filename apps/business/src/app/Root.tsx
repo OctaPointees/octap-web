@@ -21,6 +21,10 @@ export default function BusinessRoot() {
     <AuthProvider
       portal="business"
       clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''}
+      // Locally, Core is reached through the dev server's /v1 proxy, on the app's own origin. A built
+      // app is static files with no such proxy (a POST to /v1 there is a 405), so it calls Core at
+      // VITE_CORE_API_URL, as the admin app does.
+      apiBaseUrl={import.meta.env.DEV ? '' : (import.meta.env.VITE_CORE_API_URL ?? '')}
       onSessionEnd={(reason) => {
         queryClient.clear();
         // An expired sign-in is usually the same person signing in again, who keeps their chats;
