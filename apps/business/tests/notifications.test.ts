@@ -57,7 +57,7 @@ describe('detailOf', () => {
       ['voucher.returned', { outcome: 'WITHDRAWN' }, 'It is back to draft.'],
       ['program.provision.failed', { reason: 'chain busy' }, 'chain busy'],
       ['program.provision.failed', {}, null],
-      ['budget.low', { remaining: 2000, capacity: 10000 }, '2,000 of 10,000 points left.'],
+      ['budget.low', { remaining: 2000, capacity: 10000 }, '2.000 of 10.000 points left.'],
       [
         'license.payment_needs_attention',
         { reason: 'UNDERPAID', expectedVnd: 500000, receivedVnd: 200000 },
@@ -207,7 +207,7 @@ describe('titleOf', () => {
       ['license.renewed', { planName: 'Growth' }, 'Growth license renewed'],
       ['program.provisioned', {}, 'Your loyalty program is live'],
       ['program.provision.failed', { reason: 'chain busy' }, 'Program set-up failed'],
-      ['budget.topped_up', { amount: 50000 }, 'Budget topped up by 50,000 points'],
+      ['budget.topped_up', { amount: 50000 }, 'Budget topped up by 50.000 points'],
       ['program.earn_rate.changed', { earnBps: 250 }, 'Earn rate is now 2.5%'],
       [
         'organization.change_request.decided',

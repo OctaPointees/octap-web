@@ -73,7 +73,9 @@
     "turnOff": "Turn off",
     "turnOn": "Turn on",
     "turnedOffByOctapItsDeliveries": "Turned off by OctaP: its deliveries failed for {{WEBHOOK_AUTO_DISABLE_AFTER_HOURS}} hours with no success. Fix your server, turn it back on, then send the failed deliveries again.",
-    "failingSinceFailingsinceOctapTurnsIt": "Failing since {{failingSince}}. OctaP turns it off if nothing gets through for {{WEBHOOK_AUTO_DISABLE_AFTER_HOURS}} hours."
+    "failingSinceFailingsinceOctapTurnsIt": "Failing since {{failingSince}}. OctaP turns it off if nothing gets through for {{WEBHOOK_AUTO_DISABLE_AFTER_HOURS}} hours.",
+    "moreActions": "More actions",
+    "moreActionsFor": "More actions for {{url}}"
   },
   "webhooks": {
     "answerWithAny2xxStatusWithin": ". Answer with any 2xx status within 10 seconds. Anything else is tried again, up to {{MAX_ATTEMPTS}} tries in all over about 3 days, waiting 1, 5 and 30 minutes, 2, 5 and 10 hours, then a day twice. After that it shows as failed, and you can send it again. An endpoint that gets nothing through for {{WEBHOOK_AUTO_DISABLE_AFTER_HOURS}} hours is turned off, and you are notified.",

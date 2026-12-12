@@ -60,7 +60,7 @@ export default function SettingsLayout() {
   return (
     <>
       <PageHeader
-        title={t('settings.settings.organizationSettings')}
+        title={t('settings.settings.settings')}
         description={t('settings.settings.controlsHowYourOrganizationOperates')}
       />
       {!owner && (

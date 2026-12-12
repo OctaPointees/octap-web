@@ -80,16 +80,19 @@ function BudgetCard() {
             <AnimatedNumber value={data.remaining} />
           </div>
           <UsageBar value={data.capacity - data.remaining} max={data.capacity} className="w-full" />
-          <div className="text-xs opacity-60">
-            {t('dashboard.businessDashboard.leftOfCapacity', {
-              capacity: fmtNumber(data.capacity),
-            })}
+          {/* One line under the bar, so the card fits its two-row slot like the others. */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
+            <span className="opacity-60">
+              {t('dashboard.businessDashboard.leftOfCapacity', {
+                capacity: fmtNumber(data.capacity),
+              })}
+            </span>
+            {owner && (
+              <Link className="link w-fit" to={programSettingsPath(slug)}>
+                {budgetAction(data.topUpHeadroom).label}
+              </Link>
+            )}
           </div>
-          {owner && (
-            <Link className="link mt-auto w-fit text-xs" to={programSettingsPath(slug)}>
-              {budgetAction(data.topUpHeadroom).label}
-            </Link>
-          )}
         </>
       ) : isNoProgram(budget.error) ? (
         <>

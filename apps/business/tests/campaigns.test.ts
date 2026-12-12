@@ -84,7 +84,7 @@ describe('campaigns (OCT-350)', () => {
     assert.equal(Date.parse(from), now - 365 * 86_400_000);
     assert.equal(
       describeFigures({ multiplierBps: 20_000, ...window }, figures, from),
-      '1 boosted earn, 1,250 points · 12 vouchers claimed, 7 used',
+      '1 boosted earn, 1.250 points · 12 vouchers claimed, 7 used',
     );
     assert.equal(
       describeFigures({ multiplierBps: null, ...window }, figures, from),

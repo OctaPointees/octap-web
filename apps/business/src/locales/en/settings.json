@@ -186,7 +186,6 @@
   },
   "settings": {
     "youCanChangeTheSignIn": "You can change the sign-in origins. Only the organization's Owner can change the other settings.",
-    "organizationSettings": "Organization settings",
     "controlsHowYourOrganizationOperates": "Controls how your organization operates",
     "settings": "Settings",
     "leaveWithoutSaving": "Leave without saving?",
