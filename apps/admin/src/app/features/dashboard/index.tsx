@@ -163,7 +163,7 @@ export default function AdminDashboard() {
           }
           actions={
             <>
-              <LanguageToggle />
+              <LanguageToggle className="h-9" />
               <AccountMenu
                 roles={
                   auth.identity?.user.systemRole === 'SYSTEM_ADMIN'

@@ -102,7 +102,7 @@ export default function PortalLayout({
           actions={
             <>
               {toolbarActions}
-              <LanguageToggle />
+              <LanguageToggle className="h-9" />
               <AccountMenu />
             </>
           }
