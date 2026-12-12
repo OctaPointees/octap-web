@@ -43,6 +43,10 @@
   "trace": {
     "requestIdTransactionIdSerialDigest": "Request ID, transaction ID, serial, digest or order",
     "noApiCallThisWasDone": "No API call: this was done from the console.",
+    "noApiCallConsoleBy": "No API call: done from the console by {{name}}.",
+    "noApiCallAiApp": "No API call: done through an AI app (MCP).",
+    "noApiCallDoneThroughApp": "No API call: done through {{app}} (MCP).",
+    "noApiCallDoneByThroughApp": "No API call: done by {{name}} through {{app}} (MCP).",
     "noApiCallTheMemberDid": "No API call: the member did this in the member portal.",
     "noApiCallOctapsWorkerDid": "No API call: OctaP's worker did this.",
     "noApiCallShownItIs": "No API call shown: it is older than the request log keeps.",

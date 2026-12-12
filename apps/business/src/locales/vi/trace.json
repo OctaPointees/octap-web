@@ -43,6 +43,10 @@
   "trace": {
     "requestIdTransactionIdSerialDigest": "Request ID, ID giao dịch, số seri, digest hoặc mã đơn",
     "noApiCallThisWasDone": "Không có lệnh gọi API: thao tác này thực hiện từ console.",
+    "noApiCallConsoleBy": "Không có lệnh gọi API: {{name}} thực hiện từ console.",
+    "noApiCallAiApp": "Không có lệnh gọi API: thực hiện qua một ứng dụng AI (MCP).",
+    "noApiCallDoneThroughApp": "Không có lệnh gọi API: thực hiện qua {{app}} (MCP).",
+    "noApiCallDoneByThroughApp": "Không có lệnh gọi API: {{name}} thực hiện qua {{app}} (MCP).",
     "noApiCallTheMemberDid": "Không có lệnh gọi API: thành viên thực hiện trong cổng thành viên.",
     "noApiCallOctapsWorkerDid": "Không có lệnh gọi API: tiến trình nền của OctaP thực hiện.",
     "noApiCallShownItIs": "Không hiển thị lệnh gọi API: đã cũ hơn thời gian lưu của nhật ký request.",
