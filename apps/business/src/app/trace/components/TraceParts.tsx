@@ -7,6 +7,7 @@ import {
   memberPath,
   organizationPath,
   requestLogPath,
+  sealedDayPath,
   transactionsPath,
   voucherPath,
   webhooksPath,
@@ -63,7 +64,7 @@ export function VerifyDetails({ digest }: { digest: string }) {
   );
 }
 
-/** A step's link, as a link to its screen. */
+/** A step's link to its screen, as a quiet ghost button rather than underlined text. */
 export function StepLink({
   link,
   label,
@@ -89,10 +90,11 @@ export function StepLink({
       ],
       voucherCopies: [voucherPath(slug, link.id, 'copies'), t('trace.traceParts.voucherCopies')],
       delivery: [webhooksPath(slug, { delivery: link.id }), t('trace.traceParts.openTheDelivery')],
+      sealedDay: [sealedDayPath(slug, link.id), t('trace.traceParts.sealedRecords')],
     } satisfies Record<Exclude<TraceLink['type'], 'suiTransaction'>, [string, string]>
   )[link.type];
   return (
-    <Link className="link" to={to}>
+    <Link className="btn btn-ghost btn-xs border border-base-300 font-medium" to={to}>
       {label ?? text}
     </Link>
   );
