@@ -35,7 +35,8 @@
     "rejectedWithReason": "Rejected, with the reason",
     "autoApplied": "Top-ups within the cap, rate changes the Owner confirmed",
     "openRequestFrom": "Open request {{type}} from {{org}}",
-    "anOrganization": "an organization"
+    "anOrganization": "an organization",
+    "organizationShortId": "Organization {{id}}"
   },
   "changeRequestActions": {
     "requestDetails": "Request details",
