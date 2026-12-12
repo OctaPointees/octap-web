@@ -3,13 +3,17 @@ import { describe, it } from 'node:test';
 import {
   fmtDuration,
   readTraceKey,
+  receiptHead,
+  receiptSeal,
   recordState,
+  stepClock,
   stillVerifying,
   traceableCall,
   traceHit,
   traceKeyOfEvent,
   traceSearch,
   traceSpans,
+  traceStart,
   traceSummary,
   traceView,
   waterfallAxis,
@@ -252,12 +256,13 @@ describe('a trace, step by step', () => {
     assert.equal(signed('use', 'FAILED'), null);
   });
 
-  it('while a write is still verifying, says webhooks come once it is verified, not that none will', () => {
+  it('while a voucher write is verifying, says webhooks come once it is verified, not that none will', () => {
     const verifying = {
       ...earn,
       ledger: [
         {
           ...earn.ledger[0],
+          step: 'use',
           record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
         },
       ],
@@ -277,6 +282,55 @@ describe('a trace, step by step', () => {
       traceView({ ...earn, deliveries: [], deliveriesAbsent: null }).webhooks.absent,
       'No webhook was sent for this.',
     );
+  });
+
+  it('an earn still verifying has sent credits.earned already: lists it, says another follows, or says why none', () => {
+    const verifying = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+        },
+      ],
+    };
+    const sent = traceView(verifying).webhooks;
+    assert.equal(sent.state, 'done');
+    assert.deepEqual(sent.links, [{ type: 'delivery', id: 'd-1' }]);
+    assert.equal(sent.note, "Another goes out once it's verified.");
+    // None found: no endpoint takes credits.earned, said plainly, never "sent once it is verified".
+    const none = traceView({
+      ...verifying,
+      deliveries: [],
+      deliveriesAbsent: 'NO_ENDPOINT',
+    }).webhooks;
+    assert.equal(none.state, 'absent');
+    assert.match(none.absent ?? '', /no webhook endpoint/i);
+    // Verified: nothing more to come.
+    assert.equal(traceView(earn).webhooks.note, undefined);
+  });
+
+  it('a reversal still verifying has sent credits.reversed already, with nothing after it', () => {
+    const reversal = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          step: 'reversal',
+          record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+        },
+      ],
+    };
+    const sent = traceView(reversal).webhooks;
+    assert.equal(sent.state, 'done');
+    assert.equal(sent.note, undefined);
+    const none = traceView({
+      ...reversal,
+      deliveries: [],
+      deliveriesAbsent: 'NO_ENDPOINT',
+    }).webhooks;
+    assert.equal(none.state, 'absent');
+    assert.match(none.absent ?? '', /no webhook endpoint/i);
   });
 
   it("names each write in a shop owner's words, and a transaction's status as its verification", () => {
@@ -329,6 +383,118 @@ describe('a trace, step by step', () => {
   });
 });
 
+describe('the trace as a receipt', () => {
+  const kept = (write: Partial<Trace['ledger'][number]>) =>
+    traceView({ ...earn, ledger: [{ ...earn.ledger[0], ...write }] }).writes[0].kept;
+  const day = {
+    periodId: 'p-1',
+    periodStart: '2026-12-09T00:00:00.000Z',
+    periodEnd: '2026-12-10T00:00:00.000Z',
+  };
+
+  it('heads with what happened, the signed amount, the member, the order and when', () => {
+    assert.deepEqual(receiptHead(earn), {
+      title: 'Points earned · order A-1029',
+      amount: { figure: '+400', unit: 'points' },
+      memberId: 'm-1',
+      at,
+    });
+    const redeem = {
+      ...earn,
+      transaction: { ...earn.transaction!, transactionType: 'REDEEM', receiptReference: null },
+    };
+    assert.deepEqual(receiptHead(redeem)?.amount, { figure: '−400', unit: 'points' });
+    assert.equal(receiptHead(redeem)?.title, 'Points redeemed');
+    const one = { ...earn, transaction: { ...earn.transaction!, pointsAmount: 1 } };
+    assert.deepEqual(receiptHead(one)?.amount, { figure: '+1', unit: 'point' });
+  });
+
+  it('seals Verified only once every write is on the chain', () => {
+    assert.equal(receiptSeal(earn), 'confirmed');
+    const pending = {
+      ...earn.ledger[0],
+      record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+    };
+    assert.equal(receiptSeal({ ...earn, ledger: [earn.ledger[0], pending] }), 'pending');
+    const failed = { ...pending, record: { ...pending.record, status: 'FAILED' as const } };
+    assert.equal(receiptSeal({ ...earn, ledger: [pending, failed] }), 'failed');
+    // Nothing to verify (an expiry): no seal at all, rather than a false one.
+    assert.equal(receiptSeal({ ...earn, ledger: [{ ...earn.ledger[0], record: null }] }), null);
+  });
+
+  it('times the first step on the clock and every later one as an offset', () => {
+    const start = traceStart(earn)!;
+    assert.equal(start, new Date(at).getTime());
+    assert.match(stepClock(at, start) ?? '', /^\d{2}:\d{2}:\d{2}$/);
+    assert.equal(stepClock('2026-12-09T03:00:02.400Z', start), '+2.4 s');
+    assert.equal(stepClock(null, start), null);
+  });
+
+  it('says where a write is kept for an auditor, or why no sealed record holds it', () => {
+    assert.deepEqual(kept({ sealedIn: { ...day, status: 'SEALED' }, sealedAbsent: null }), {
+      state: 'done',
+      links: [{ type: 'sealedDay', id: day.periodId }],
+      note: 'In the sealed record of 9 Dec 2026. No one can change it now.',
+    });
+    assert.equal(
+      kept({ sealedIn: { ...day, status: 'SEALING' }, sealedAbsent: null })?.state,
+      'pending',
+    );
+    assert.deepEqual(kept({ sealedIn: null, sealedAbsent: 'NOT_SEALED_YET' }), {
+      state: 'pending',
+      links: [],
+      note: 'Goes into the sealed record of 9 Dec 2026 once that day ends.',
+    });
+    assert.match(
+      kept({ sealedIn: null, sealedAbsent: 'NOT_CONFIRMED' })?.note ?? '',
+      /once it is verified/,
+    );
+    assert.match(
+      kept({
+        sealedIn: null,
+        sealedAbsent: 'NOT_CONFIRMED',
+        record: { status: 'FAILED', digest: null, confirmedAt: null },
+      })?.absent ?? '',
+      /nothing changed/,
+    );
+    assert.match(
+      kept({ step: 'expiry', sealedIn: null, sealedAbsent: 'NOT_IN_LEDGER' })?.absent ?? '',
+      /sealed when they were earned/,
+    );
+    assert.match(
+      kept({ step: 'use', sealedIn: null, sealedAbsent: 'NOT_IN_LEDGER' })?.absent ?? '',
+      /before vouchers were/,
+    );
+    assert.match(
+      kept({ sealedIn: null, sealedAbsent: 'NOT_IN_LEDGER' })?.absent ?? '',
+      /never needed the chain/,
+    );
+    // An older Core says nothing: no fifth step rather than a guess.
+    assert.equal(kept({}), null);
+  });
+
+  it('still names the key of a call past the request log, with a way to its calls', () => {
+    const request = traceView({
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          request: null,
+          requestAbsent: 'EXPIRED',
+          expiredRequest: {
+            requestId: 'req-old',
+            credential: { id: 'key-1', name: 'POS prod', keyPrefix: 'octap_live_ab' },
+            occurredAt: at,
+          },
+        },
+      ],
+    }).writes[0].request;
+    assert.equal(request.state, 'absent');
+    assert.match(request.absent ?? '', /Key “POS prod” \(octap_live_ab…\) asked/);
+    assert.deepEqual(request.links, [{ type: 'apiKey', id: 'key-1' }]);
+  });
+});
+
 describe('an open trace', () => {
   it('reads again by itself only while a write is still verifying', () => {
     assert.equal(stillVerifying(undefined), false);
@@ -363,7 +529,7 @@ describe('Trace from the top-bar search', () => {
       {
         id: 'trace',
         title: 'Trace “A-1029”',
-        subtitle: 'Request ID, transaction ID, serial, digest or order',
+        subtitle: 'Request ID, transaction ID, serial, record ID or order',
         type: 'Trace',
         to: '/organizations/coffee/transactions?status=failed&trace=A-1029',
       },
