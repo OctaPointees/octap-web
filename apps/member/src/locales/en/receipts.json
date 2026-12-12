@@ -87,13 +87,14 @@
     "percentOff": "{{value}}% off",
     "amountOff": "{{amount}} off",
     "freeItem": "A free item",
-    "spentUnprepared": "{{amount}} were spent from the customer's account outside OctaP",
+    "spentUnprepared": "The customer's account spent {{amount}} outside OctaP",
     "spentUnpreparedPoints": "Points were spent from the customer's account outside OctaP",
     "returnedByOctap": "OctaP returned {{amount}} to the customer",
     "returnedByOctapPoints": "OctaP returned points to the customer",
     "noteSpentUnprepared": "These points were spent outside OctaP. OctaP gives them back on its own.",
     "noteReturnedByOctap": "OctaP gave these points back on its own, after a spend it didn't prepare.",
     "signedUnprepared": "Signed with the customer's own account, but not through OctaP.",
-    "signedReturnedByOctap": "Given back by OctaP on its own."
+    "signedReturnedByOctap": "Given back by OctaP on its own.",
+    "headlineOutsideOctap": "{{amount}} outside OctaP"
   }
 }

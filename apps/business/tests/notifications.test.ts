@@ -130,7 +130,7 @@ describe('titleOf', () => {
       ['credits.earn.failed', { failureCode: 'REJECTED' }, 'Earn failed: rejected'],
       [
         'activity.unrecognised',
-        { kind: 'SPEND', pointsAmount: 1200 },
+        { kind: 'SPEND', pointsAmount: -1200 },
         '1,200 points were spent outside OctaP',
       ],
       [

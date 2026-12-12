@@ -93,9 +93,12 @@ export function transactionHeadline(step: ReceiptStep, shop: string): string {
     step.kind,
   );
   const sign = incoming ? '+' : '−';
-  return step.points === null
-    ? stepSentence(step, shop)
-    : t('receipts.words.headline', { amount: `${sign}${points(step.points)}`, shop });
+  if (step.points === null) return stepSentence(step, shop);
+  const amount = `${sign}${points(step.points)}`;
+  // Spent outside OctaP, not at the shop: "−1.200 points at {shop}" would say otherwise.
+  return step.kind === 'POINTS_SPENT_UNPREPARED'
+    ? t('receipts.words.headlineOutsideOctap', { amount })
+    : t('receipts.words.headline', { amount, shop });
 }
 
 /** Who approved the step, truthfully: never "you" for what the shop did. */
