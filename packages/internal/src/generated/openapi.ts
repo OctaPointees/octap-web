@@ -341,7 +341,7 @@ export interface ConsoleCampaignsResumeVouchersResponse {
 
 export type ConsoleCampaignsResumeResponse = CampaignDto;
 
-export interface ConsoleChangeRequestsCapRaiseCodeResponse {
+export interface ConsoleChangeRequestsCapChangeCodeResponse {
   sentTo: string;
   expiresAt: string;
   resendAfter: string;
@@ -951,14 +951,7 @@ export interface ConsoleOrganizationsChangeSlugResponse {
   redirectUntil: string;
 }
 
-export type ConsoleOrganizationsInvitationsResponse = Array<{
-  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
-  expiresAt: string;
-  persona: string;
-  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
-  id: string;
-  email: string;
-}>;
+export type ConsoleOrganizationsInvitationsResponse = Array<ConsoleInvitation>;
 
 export interface ConsoleOrganizationsInviteInput {
   email: string;
@@ -966,13 +959,13 @@ export interface ConsoleOrganizationsInviteInput {
 }
 
 export interface ConsoleOrganizationsInviteResponse {
+  token: string;
   id: string;
   email: string;
-  status: string;
-  expiresAt: string;
   persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
-  token: string;
 }
 
 export interface ConsoleOrganizationsOrganizationResponse {
@@ -1003,13 +996,13 @@ export interface ConsoleOrganizationsProfileResponse {
 }
 
 export interface ConsoleOrganizationsResendInvitationResponse {
+  token: string;
   id: string;
   email: string;
-  status: string;
-  expiresAt: string;
   persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
-  token: string;
 }
 
 export interface ConsoleOrganizationsRevokeResponse {
@@ -2197,7 +2190,7 @@ export type NotificationSeverity = 'ACTION' | 'INFO' | 'WARNING';
 
 export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
 
-export type OneTimeCodePurpose = 'CAP_RAISE' | 'PHONE_VERIFY' | 'TEST';
+export type OneTimeCodePurpose = 'CAP_CHANGE' | 'PHONE_VERIFY' | 'TEST';
 
 export type OrganizationEventType =
   | 'activity.unrecognised'
@@ -3586,6 +3579,15 @@ export interface ConsoleCredential {
   environment: ApiCredentialEnvironment;
   createdAt: string;
   lastUsedAt: null | string;
+}
+
+export interface ConsoleInvitation {
+  id: string;
+  email: string;
+  persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
 }
 
 export interface EvidenceAuditFact {

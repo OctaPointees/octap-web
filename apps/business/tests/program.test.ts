@@ -16,7 +16,6 @@ import {
   requestState,
   setupStage,
   requestSummary,
-  selfServeRaise,
   wholeNumber,
   type ChangeRequest,
 } from '../src/app/settings/domain/program.ts';
@@ -343,19 +342,5 @@ describe('a program request closing', () => {
     assert.equal(stale(keys.budget), true);
     assert.equal(stale(keys.requests), false);
     assert.equal(stale(keys.vouchers), false);
-  });
-});
-
-describe('raising the cap without review', () => {
-  it('is offered for a raise up to twice the current cap', () => {
-    assert.equal(selfServeRaise(2_000_000, 1_000_000), true);
-    assert.equal(selfServeRaise(1_000_001, 1_000_000), true);
-    assert.equal(selfServeRaise(2_000_001, 1_000_000), false);
-  });
-
-  it('is not offered for the same cap, a lower one or no figure', () => {
-    assert.equal(selfServeRaise(1_000_000, 1_000_000), false);
-    assert.equal(selfServeRaise(500_000, 1_000_000), false);
-    assert.equal(selfServeRaise(null, 1_000_000), false);
   });
 });

@@ -491,19 +491,6 @@ export function daysUntilCap(
 const ACTIONABLE = /program|budget|cap|top-up|earn rate|earn-rate|funded|slug|review|code/i;
 
 /**
- * How far the Owner may raise the cap at once, without review, with a code from their sign-in email:
- * at most this many times the current cap, once a day per program. Core's
- * `SELF_SERVE_CAP_RAISE_FACTOR`; Core checks it, so this only decides what the dialog offers.
- */
-export const SELF_SERVE_CAP_RAISE_FACTOR = 2;
-
-/** Whether a new cap is a raise the Owner can apply at once with an email code. */
-export const selfServeRaise = (budgetCap: number | null, currentCap: number) =>
-  budgetCap !== null &&
-  budgetCap > currentCap &&
-  budgetCap <= currentCap * SELF_SERVE_CAP_RAISE_FACTOR;
-
-/**
  * What a program dialog says when Core refuses a change, in the same voice as the rest of the
  * screen. Core's own sentence is kept where it tells the Owner what to do (a 409, or a 400 about the
  * cap or the figures, such as how much still fits under the cap), with its numbers grouped; anything

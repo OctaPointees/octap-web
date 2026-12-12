@@ -216,13 +216,13 @@ export class ConsoleApi extends ApiGroup {
       },
     });
   }
-  /** Sends a POST request to /v1/console/organizations/{organizationId}/change-requests/cap-raise-code. */
-  capRaiseCode(input: {
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/change-requests/cap-change-code. */
+  capChangeCode(input: {
     organizationId: string;
-  }): Promise<OctapResponse<OpenApi.ConsoleChangeRequestsCapRaiseCodeResponse>> {
-    return this.request<OpenApi.ConsoleChangeRequestsCapRaiseCodeResponse>({
+  }): Promise<OctapResponse<OpenApi.ConsoleChangeRequestsCapChangeCodeResponse>> {
+    return this.request<OpenApi.ConsoleChangeRequestsCapChangeCodeResponse>({
       method: 'post',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/change-requests/cap-raise-code`,
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/change-requests/cap-change-code`,
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/members. */
