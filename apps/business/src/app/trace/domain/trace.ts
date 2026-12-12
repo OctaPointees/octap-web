@@ -340,7 +340,7 @@ function whyNoCall(write: TraceWrite): string {
   if (write.requestAbsent === 'CONSOLE' && write.actor?.label)
     return t('trace.trace.noApiCallConsoleBy', { name: write.actor.label });
   const reason = write.requestAbsent ?? 'NOT_LOGGED';
-  return reason in REQUEST_ABSENT ? REQUEST_ABSENT[reason] : REQUEST_ABSENT.NOT_LOGGED;
+  return Object.hasOwn(REQUEST_ABSENT, reason) ? REQUEST_ABSENT[reason] : REQUEST_ABSENT.NOT_LOGGED;
 }
 
 export type Signer = 'customer' | 'OctaP';
