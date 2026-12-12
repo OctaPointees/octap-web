@@ -35,7 +35,8 @@
     "rejectedWithReason": "Bị từ chối, kèm lý do",
     "autoApplied": "Nạp thêm trong mức trần, đổi tỷ lệ do Chủ sở hữu xác nhận",
     "openRequestFrom": "Mở yêu cầu {{type}} của {{org}}",
-    "anOrganization": "một tổ chức"
+    "anOrganization": "một tổ chức",
+    "organizationShortId": "Tổ chức {{id}}"
   },
   "changeRequestActions": {
     "requestDetails": "Chi tiết yêu cầu",

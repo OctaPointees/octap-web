@@ -64,8 +64,8 @@ jobs:
 
       # node:test on Node's own TypeScript support, no browser (the assistant conversation store)
       - name: Unit tests
-        if: matrix.app == 'business'
-        run: npm test -w @octap/business
+        if: matrix.app == 'business' || matrix.app == 'admin'
+        run: npm test -w @octap/${{ matrix.app }}
 
       # Confirms the app can actually be bundled
       - name: Build

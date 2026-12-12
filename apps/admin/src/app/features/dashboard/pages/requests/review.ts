@@ -4,7 +4,7 @@ import type {
   PlatformOrganizationsDetailResponse,
 } from '@octap/internal-sdk';
 import type { ChangeRequest } from './types';
-import { capUsage, percentFromBps, programSetupReview, salesForPoints } from './program';
+import { capUsage, percentFromBps, programSetupReview, salesBps, salesForPoints } from './program';
 import { fmt, t as translate } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 
@@ -412,7 +412,11 @@ export function reviewLayout(
             label: translate('requests.review.initialBudget'),
             value: text(points(program.initialBudget)),
           },
-          sales(translate('requests.review.requestedCapInSales'), cap, program?.earnBps),
+          sales(
+            translate('requests.review.requestedCapInSales'),
+            cap,
+            program ? salesBps(program) : null,
+          ),
           // A higher cap lets more top-ups skip review: how the budget is being used, and when
           // each cap would be reached at the recent pace.
           ...(pending && budget && earned !== undefined
@@ -440,8 +444,7 @@ export function reviewLayout(
       const months = num(request, 'expiryMonths');
       const days = num(request, 'expiryDays');
       const notice = num(request, 'noticeDays');
-      // Points convert to sales at the % back on whole point-values: bps per point value.
-      const salesBps = bps / pointValue;
+      const setupSalesBps = salesBps({ earnBps: bps, pointValueVnd: pointValue });
       return {
         tag: { label: translate('requests.review.program'), tone: 'primary' },
         hint: setup.flags.length
@@ -482,8 +485,8 @@ export function reviewLayout(
               }),
             ),
           },
-          sales(translate('requests.review.budgetInSales'), total, salesBps),
-          sales(translate('requests.review.capInSales'), cap, salesBps),
+          sales(translate('requests.review.budgetInSales'), total, setupSalesBps),
+          sales(translate('requests.review.capInSales'), cap, setupSalesBps),
         ),
         effect: translate('requests.review.approvingSetsTheProgramUpMembers'),
         approveNote: translate('requests.review.appliesAfterApproval'),
