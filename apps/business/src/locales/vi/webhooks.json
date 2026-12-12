@@ -143,7 +143,8 @@
     "theUrlMustStartWithHttps": "URL phải bắt đầu bằng https:// hoặc http://",
     "plainHttpSendsEventsUnencryptedUse": "http thường gửi sự kiện không mã hóa. Hãy dùng https ngoài môi trường thử nghiệm.",
     "noResponseYet": "Chưa có phản hồi",
-    "tUnixSecondsV1HexHmac": "t=<unix seconds>,v1=<hex>: HMAC-SHA256 của \"<t>.<raw body>\" với signing secret của bạn. Trong {{WEBHOOK_SECRET_GRACE_HOURS}} giờ sau khi tạo secret mới, có thêm một v1 thứ hai được ký bằng secret cũ."
+    "tUnixSecondsV1HexHmac": "t=<unix seconds>,v1=<hex>: HMAC-SHA256 của \"<t>.<raw body>\" với signing secret của bạn. Trong {{WEBHOOK_SECRET_GRACE_HOURS}} giờ sau khi tạo secret mới, có thêm một v1 thứ hai được ký bằng secret cũ.",
+    "aCustomersPointsOrVoucherWereUsedOutside": "Điểm hoặc voucher của khách hàng đã bị dùng bên ngoài OctaP; OctaP trả lại"
   },
   "deliveryList": {
     "durationmsMs": "{{durationMs}} ms",

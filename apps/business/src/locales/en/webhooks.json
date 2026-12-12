@@ -143,7 +143,8 @@
     "theUrlMustStartWithHttps": "The URL must start with https:// or http://",
     "plainHttpSendsEventsUnencryptedUse": "Plain http sends events unencrypted. Use https outside of testing.",
     "noResponseYet": "No response yet",
-    "tUnixSecondsV1HexHmac": "t=<unix seconds>,v1=<hex>: HMAC-SHA256 of \"<t>.<raw body>\" with your signing secret. For {{WEBHOOK_SECRET_GRACE_HOURS}} hours after a new secret, a second v1 is signed with the old one."
+    "tUnixSecondsV1HexHmac": "t=<unix seconds>,v1=<hex>: HMAC-SHA256 of \"<t>.<raw body>\" with your signing secret. For {{WEBHOOK_SECRET_GRACE_HOURS}} hours after a new secret, a second v1 is signed with the old one.",
+    "aCustomersPointsOrVoucherWereUsedOutside": "A customer's points or voucher were used outside OctaP; OctaP gives them back"
   },
   "deliveryList": {
     "durationmsMs": "{{durationMs}} ms",

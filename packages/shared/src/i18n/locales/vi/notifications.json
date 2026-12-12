@@ -188,6 +188,12 @@
     "itEndsOnEndsatRenewToPlatform": "Hết hạn vào {{endsAt}}. Họ cần gia hạn để giao dịch mới tiếp tục hoạt động.",
     "octapWillReviewTheTransferAndPlatform": "Hãy khớp với một đơn hoặc hoàn tiền trong mục Thanh toán.",
     "itsDeliveriesFailedSinceFailingsinceWithPlatform": "Các lần gửi đã thất bại liên tục từ {{failingSince}}. Họ cần sửa máy chủ, bật lại endpoint, rồi gửi lại các lần thất bại.",
-    "campaignnameIsWaitingForYouToPlatform": "{{campaignName}} đang chờ tổ chức kích hoạt"
+    "campaignnameIsWaitingForYouToPlatform": "{{campaignName}} đang chờ tổ chức kích hoạt",
+    "voucherClaimedOutsideOctap": "Một voucher đã được nhận bên ngoài OctaP",
+    "voucherUsedOutsideOctap": "Một voucher đã được dùng bên ngoài OctaP",
+    "pointsSpentOutsideOctap": "{{value}} điểm đã bị dùng bên ngoài OctaP",
+    "unrecognisedClaimDetail": "Chính tài khoản của khách hàng đã ký, nhưng không qua trang thanh toán của bạn. OctaP đang hủy voucher và trả lại điểm.",
+    "unrecognisedUseDetail": "Chính tài khoản của khách hàng đã ký, nhưng không qua trang thanh toán của bạn. OctaP đang cấp cho khách hàng một bản voucher mới.",
+    "unrecognisedSpendDetail": "Chính tài khoản của khách hàng đã ký, nhưng không qua trang thanh toán của bạn. OctaP đang trả lại điểm."
   }
 }

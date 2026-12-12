@@ -77,17 +77,35 @@ export function stepSentence(step: ReceiptStep, shop: string): string {
   }
 }
 
+/**
+ * Who to thank or ask about a step, when it isn't the shop: points spent outside OctaP, and OctaP
+ * giving them back, are OctaP's doing. Null for every other step.
+ */
+export function octapStepNote(step: ReceiptStep): string | null {
+  if (step.kind === 'POINTS_SPENT_UNPREPARED') return t('receipts.words.noteSpentUnprepared');
+  if (step.kind === 'POINTS_RETURNED_BY_OCTAP') return t('receipts.words.noteReturnedByOctap');
+  return null;
+}
+
 /** The headline of a points receipt: "+400 points at Sáng Coffee". */
 export function transactionHeadline(step: ReceiptStep, shop: string): string {
-  const incoming = ['POINTS_EARNED', 'POINTS_RETURNED'].includes(step.kind);
+  const incoming = ['POINTS_EARNED', 'POINTS_RETURNED', 'POINTS_RETURNED_BY_OCTAP'].includes(
+    step.kind,
+  );
   const sign = incoming ? '+' : '−';
-  return step.points === null
-    ? stepSentence(step, shop)
-    : t('receipts.words.headline', { amount: `${sign}${points(step.points)}`, shop });
+  if (step.points === null) return stepSentence(step, shop);
+  const amount = `${sign}${points(step.points)}`;
+  // Spent outside OctaP, not at the shop: "−1.200 points at {shop}" would say otherwise.
+  return step.kind === 'POINTS_SPENT_UNPREPARED'
+    ? t('receipts.words.headlineOutsideOctap', { amount })
+    : t('receipts.words.headline', { amount, shop });
 }
 
 /** Who approved the step, truthfully: never "you" for what the shop did. */
 export function signerSentence(step: ReceiptStep, shop: string): string {
+  // Core signs these as CUSTOMER and OCTAP_FOR_BUSINESS: the generic lines below would be wrong.
+  if (step.kind === 'POINTS_SPENT_UNPREPARED') return t('receipts.words.signedUnprepared');
+  if (step.kind === 'POINTS_RETURNED_BY_OCTAP') return t('receipts.words.signedReturnedByOctap');
   if (step.signedBy === 'CUSTOMER') return t('receipts.words.signedByYou');
   if (step.signedBy === 'OCTAP_FOR_BUSINESS') return t('receipts.words.signedByOctap', { shop });
   return t('receipts.words.signedAutomatically');

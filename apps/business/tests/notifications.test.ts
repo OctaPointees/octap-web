@@ -128,6 +128,21 @@ describe('titleOf', () => {
       ['voucher.expired', { title: 'Spring5' }, '"Spring5" has expired'],
       ['credits.earn.failed', { failureCode: 'BUDGET_EXHAUSTED' }, 'Earn failed: budget exhausted'],
       ['credits.earn.failed', { failureCode: 'REJECTED' }, 'Earn failed: rejected'],
+      [
+        'activity.unrecognised',
+        { kind: 'SPEND', pointsAmount: -1200 },
+        '1,200 points were spent outside OctaP',
+      ],
+      [
+        'activity.unrecognised',
+        { kind: 'CLAIM', pointsAmount: 300 },
+        'A voucher was claimed outside OctaP',
+      ],
+      [
+        'activity.unrecognised',
+        { kind: 'USE', pointsAmount: 0 },
+        'A voucher was used outside OctaP',
+      ],
       ['budget.low', { threshold: 80 }, 'Issuance budget 80% used'],
       ['license.usage_threshold', { threshold: 100 }, "100% of this month's transactions used"],
       [
@@ -212,6 +227,15 @@ describe('titleOf', () => {
   it('skips a type a newer Core sends that this build does not know', () => {
     assert.equal(titleOf(notification('voucher.teleported')), null);
     assert.equal(categoryOf('voucher.teleported'), 'vouchers');
+    assert.equal(categoryOf('activity.unrecognised'), 'credits');
+    assert.match(
+      detailOf(notification('activity.unrecognised', { kind: 'USE' })) ?? '',
+      /new copy of the voucher/,
+    );
+    assert.match(
+      detailOf(notification('activity.unrecognised', { kind: 'SPEND' })) ?? '',
+      /giving the points back/,
+    );
     assert.deepEqual(visibleNotifications([notification('something.new')]), []);
   });
 });

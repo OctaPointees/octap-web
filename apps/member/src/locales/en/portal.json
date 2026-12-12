@@ -183,7 +183,11 @@
       "verifying": "Verifying…",
       "slow": "Taking longer than usual",
       "failed": "Didn't go through"
-    }
+    },
+    "spentOutsideOctap": "Spent outside OctaP",
+    "octapIsGivingTheseBack": "OctaP is giving these back",
+    "returnedByOctap": "Returned by OctaP",
+    "forASpendOctapDidntPrepare": "For a spend OctaP didn't prepare"
   },
   "voucherCard": {
     "verifying": "Verifying…",
