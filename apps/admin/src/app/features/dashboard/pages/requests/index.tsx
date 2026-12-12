@@ -23,7 +23,7 @@ import { ChangeRequestActions } from './components/ChangeRequestActions';
 import type { ChangeRequest } from './types';
 import { useChangeRequests } from './hooks';
 import { inRequestView, oldestFirst, readRequestView, type RequestView } from './queue';
-import { appliedWithoutReview, isProgramRequestType, programSummary } from './program';
+import { appliedWithoutReview, isProgramRequestType, programSummaryTerms } from './program';
 import { cn } from '@octap/shared/utils';
 import type { ColumnDef } from '@tanstack/react-table';
 import { ColumnMenu } from '@/components/shared/ColumnMenu';
@@ -169,11 +169,9 @@ export function RequestsPage() {
             <div className="font-semibold">{requestTypeLabel(row.original.requestType)}</div>
             {isProgramRequestType(row.original.requestType) && (
               <ul className="space-y-0.5 text-xs font-medium whitespace-normal">
-                {programSummary(row.original.requestType, row.original.payload)
-                  .split('; ')
-                  .map((term) => (
-                    <li key={term}>{term}</li>
-                  ))}
+                {programSummaryTerms(row.original.requestType, row.original.payload).map((term) => (
+                  <li key={term}>{term}</li>
+                ))}
               </ul>
             )}
             <div className="text-xs text-base-content/60" title={row.original.id}>

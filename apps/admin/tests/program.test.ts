@@ -15,8 +15,8 @@ describe('a budget or cap in sales', () => {
     assert.equal(salesForPoints(1_000, 500), 20_000);
   });
 
-  it('treats a missing point value as 1 ₫, and a zero rate as no figure', () => {
-    assert.equal(salesBps({ earnBps: 500, pointValueVnd: 0 }), 500);
+  it('gives no figure without a point value or a rate', () => {
+    assert.equal(salesBps({ earnBps: 500, pointValueVnd: 0 }), null);
     assert.equal(salesForPoints(1_000, 0), null);
   });
 });

@@ -98,11 +98,11 @@ export function programTerms(type: string, payload: unknown): { label: string; v
   return terms;
 }
 
-/** The terms in one line, for the requests table. */
-export const programSummary = (type: string, payload: unknown) =>
-  programTerms(type, payload)
-    .map(({ label, value }) => `${label}: ${value.split(' (')[0].split(', ')[0]}`)
-    .join('; ');
+/** The terms as short lines, for the requests table: the value without its explanation. */
+export const programSummaryTerms = (type: string, payload: unknown) =>
+  programTerms(type, payload).map(
+    ({ label, value }) => `${label}: ${value.split(' (')[0].split(', ')[0]}`,
+  );
 
 /**
  * What each proposed term is today, by the label `programTerms` gives it, so a reviewer sees now
@@ -215,7 +215,7 @@ export const appliedWithoutReview = (request: {
  * at 5% back is earned by every 20.000 ₫ spent, not every 20 ₫.
  */
 export const salesBps = (program: { earnBps: number; pointValueVnd: number }) =>
-  program.earnBps / (program.pointValueVnd || 1);
+  program.pointValueVnd > 0 ? program.earnBps / program.pointValueVnd : null;
 
 /** The sales that earn `points` at `bps`: what a budget or cap means to a merchant. */
 export const salesForPoints = (points: number, bps: number) =>
