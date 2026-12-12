@@ -94,7 +94,8 @@
     "sealedRecords": "Sealed records",
     "keysTransactions": "Key's transactions",
     "auditHistory": "Audit history",
-    "mcpActivity": "MCP activity"
+    "mcpActivity": "MCP activity",
+    "whoGaveIt": "Who gave it"
   },
   "traceWaterfall": {
     "waitedWaitedms": "waited {{waitedMs}}",

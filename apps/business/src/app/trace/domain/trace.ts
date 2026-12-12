@@ -230,13 +230,19 @@ export type TraceLink =
   /** This fact's rows in the audit history (Owner only). */
   | { type: 'auditRows'; id: string; targetType: 'loyalty_transaction' | 'voucher_ownership' }
   /** One person's MCP tool calls, in MCP → Activity (Owner only); `id` is the user's. */
-  | { type: 'mcpActivity'; id: string };
+  | { type: 'mcpActivity'; id: string }
+  /**
+   * The console gives of one voucher (`id`) on a UTC day, by one person when Core names them
+   * (Owner only). Core files a give under the voucher, so the copy's own rows don't hold it.
+   */
+  | { type: 'voucherGives'; id: string; actorId: string | null; day: string };
 
 /** Links to Owner-only pages: a Business Developer reads the step in words without them. */
 export const OWNER_ONLY_LINKS: ReadonlySet<TraceLink['type']> = new Set([
   'sealedDay',
   'auditRows',
   'mcpActivity',
+  'voucherGives',
 ]);
 
 export interface TraceViewStep {
@@ -424,6 +430,23 @@ function keptStep(write: TraceWrite): TraceViewStep | null {
   }
 }
 
+/** The give row of a copy given from the console, which Core files under the voucher. */
+function voucherGives(trace: Trace): TraceLink[] {
+  const copy = trace.voucherCopy;
+  const give = trace.ledger.find(
+    (write) => write.step === 'grant' && write.requestAbsent === 'CONSOLE',
+  );
+  if (!copy || !give) return [];
+  return [
+    {
+      type: 'voucherGives',
+      id: copy.voucherId,
+      actorId: give.actor?.id ?? null,
+      day: copy.claimedAt.slice(0, 10),
+    },
+  ];
+}
+
 function recordedStep(trace: Trace): TraceViewStep {
   if (trace.transaction) {
     const member = trace.transaction.organizationEndUserId;
@@ -443,6 +466,7 @@ function recordedStep(trace: Trace): TraceViewStep {
         { type: 'voucherCopies', id: trace.voucherCopy.voucherId },
         { type: 'member', id: trace.voucherCopy.organizationEndUserId },
         { type: 'auditRows', id: trace.voucherCopy.id, targetType: 'voucher_ownership' },
+        ...voucherGives(trace),
       ],
     };
   return { state: 'absent', absent: t('trace.trace.octapHasNoRecordOfThis'), links: [] };
