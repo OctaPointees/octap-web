@@ -183,7 +183,11 @@
       "verifying": "Đang xác minh…",
       "slow": "Lâu hơn bình thường",
       "failed": "Không thành công"
-    }
+    },
+    "spentOutsideOctap": "Đã dùng bên ngoài OctaP",
+    "octapIsGivingTheseBack": "OctaP đang trả lại số điểm này",
+    "returnedByOctap": "OctaP trả lại",
+    "forASpendOctapDidntPrepare": "Cho một lần dùng điểm không do OctaP chuẩn bị"
   },
   "voucherCard": {
     "verifying": "Đang xác minh…",

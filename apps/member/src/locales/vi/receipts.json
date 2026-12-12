@@ -87,9 +87,13 @@
     "percentOff": "Giảm {{value}}%",
     "amountOff": "Giảm {{amount}}",
     "freeItem": "Một món miễn phí",
-    "spentUnprepared": "{{amount}} đã bị dùng từ tài khoản của bạn bởi một giao dịch OctaP không tạo ra.",
-    "spentUnpreparedPoints": "Điểm đã bị dùng từ tài khoản của bạn bởi một giao dịch OctaP không tạo ra.",
-    "returnedByOctap": "OctaP đã trả lại {{amount}} bị lấy đi bởi một giao dịch OctaP không tạo ra.",
-    "returnedByOctapPoints": "OctaP đã trả lại số điểm bị lấy đi bởi một giao dịch OctaP không tạo ra."
+    "spentUnprepared": "{{amount}} đã bị dùng từ tài khoản của khách hàng bên ngoài OctaP",
+    "spentUnpreparedPoints": "Điểm đã bị dùng từ tài khoản của khách hàng bên ngoài OctaP",
+    "returnedByOctap": "OctaP đã trả lại {{amount}} cho khách hàng",
+    "returnedByOctapPoints": "OctaP đã trả lại điểm cho khách hàng",
+    "noteSpentUnprepared": "Số điểm này đã bị dùng bên ngoài OctaP. OctaP tự trả lại.",
+    "noteReturnedByOctap": "OctaP đã tự trả lại số điểm này, sau một lần dùng điểm không do OctaP chuẩn bị.",
+    "signedUnprepared": "Được ký bằng chính tài khoản của khách hàng, nhưng không qua OctaP.",
+    "signedReturnedByOctap": "OctaP tự trả lại."
   }
 }

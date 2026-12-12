@@ -162,6 +162,10 @@ const EVENT_MEANINGS: Record<WebhookEventType, string> = {
     return t('webhooks.webhooks.aCustomerJoinedTheProgramFor');
   },
 
+  get 'activity.unrecognised'() {
+    return t('webhooks.webhooks.aCustomersPointsOrVoucherWereUsedOutside');
+  },
+
   get 'webhook.test'() {
     return t('webhooks.webhooks.aTestSentFromThisPage');
   },

@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
-    "@octap/contracts": "^0.6.5",
+    "@octap/contracts": "^0.6.6",
     "@octap/internal-sdk": "*",
     "@octap/shared": "*",
     "@tailwindcss/vite": "^4.3.3",

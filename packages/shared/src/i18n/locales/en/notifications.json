@@ -188,6 +188,12 @@
     "itEndsOnEndsatRenewToPlatform": "It ends on {{endsAt}}. They need to renew to keep new transactions working.",
     "octapWillReviewTheTransferAndPlatform": "Match it to an order or refund it in Billing.",
     "itsDeliveriesFailedSinceFailingsinceWithPlatform": "Its deliveries failed since {{failingSince}} with no success. They need to fix their server, turn it back on, then resend what failed.",
-    "campaignnameIsWaitingForYouToPlatform": "{{campaignName}} is waiting for the organization to activate it"
+    "campaignnameIsWaitingForYouToPlatform": "{{campaignName}} is waiting for the organization to activate it",
+    "voucherClaimedOutsideOctap": "A voucher was claimed outside OctaP",
+    "voucherUsedOutsideOctap": "A voucher was used outside OctaP",
+    "pointsSpentOutsideOctap": "{{value}} points were spent outside OctaP",
+    "unrecognisedClaimDetail": "The customer's own account signed it, but not through your checkout. OctaP is cancelling the voucher and giving the points back.",
+    "unrecognisedUseDetail": "The customer's own account signed it, but not through your checkout. OctaP is giving the customer a new copy of the voucher.",
+    "unrecognisedSpendDetail": "The customer's own account signed it, but not through your checkout. OctaP is giving the points back."
   }
 }

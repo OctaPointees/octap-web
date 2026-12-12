@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@daypicker/react": "^10.0.2",
-    "@octap/contracts": "^0.6.5",
+    "@octap/contracts": "^0.6.6",
     "@octap/internal-sdk": "*",
     "@tanstack/react-table": "^8.21.3",
     "chrono-node": "^2.10.3",

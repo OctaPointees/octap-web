@@ -221,7 +221,16 @@ function CheckLines({ lines }: { lines: { label: string; ok: boolean }[] }) {
 }
 
 /** Help when something looks wrong: who to ask, and the page to send them. */
-export function SomethingWrong({ shop, summary }: { shop: string; summary: string }) {
+export function SomethingWrong({
+  shop,
+  summary,
+  note = null,
+}: {
+  shop: string;
+  summary: string;
+  /** Said instead of "given and taken back by the shop", for a step OctaP did itself. */
+  note?: string | null;
+}) {
   const [copied, setCopied] = useState(false);
   async function share() {
     const url = window.location.href;
@@ -255,9 +264,10 @@ export function SomethingWrong({ shop, summary }: { shop: string; summary: strin
       </summary>
       <div className="flex flex-col gap-3 px-4 pb-4 text-base-content/80">
         <p>
-          {t('receipts.receiptParts.pointsAndVouchersAreGivenAnd', {
-            shop: shop,
-          })}
+          {note ??
+            t('receipts.receiptParts.pointsAndVouchersAreGivenAnd', {
+              shop: shop,
+            })}
         </p>
         <p>
           {t('receipts.receiptParts.contactShopFirstAndSendThem', {
