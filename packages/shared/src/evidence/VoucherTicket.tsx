@@ -34,7 +34,7 @@ export function VoucherTicket({
       </div>
 
       {/* The stub: a dashed tear line with a notch at each end. */}
-      <div className="relative flex w-32 shrink-0 flex-col items-center justify-center gap-1 border-l-2 border-dashed border-primary-content/35 bg-black/12 px-3 py-4 text-center">
+      <div className="relative flex w-36 shrink-0 flex-col items-center justify-center gap-1 border-l-2 border-dashed border-primary-content/35 bg-black/12 px-3 py-4 text-center">
         <span className="absolute -top-2.5 -left-2.5 size-5 rounded-full bg-base-100" aria-hidden />
         <span
           className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-base-100"
@@ -47,13 +47,15 @@ export function VoucherTicket({
             <span className="mt-1 text-xs text-primary-content/75">
               {t('evidence.voucherTicket.serial')}
             </span>
-            <span className="font-mono text-xs break-all">{voucher.serial}</span>
+            <span className="block max-w-full truncate font-mono text-xs" title={voucher.serial}>
+              {voucher.serial}
+            </span>
           </>
         )}
       </div>
 
       {voucher.stamp && (
-        <span className="pointer-events-none absolute top-3 right-36 -rotate-12 rounded-field border-2 border-primary-content/80 px-2 py-0.5 text-sm font-bold tracking-widest text-primary-content/90 uppercase">
+        <span className="pointer-events-none absolute top-3 right-40 -rotate-12 rounded-field border-2 border-primary-content/80 px-2 py-0.5 text-sm font-bold tracking-widest text-primary-content/90 uppercase">
           {voucher.stamp}
         </span>
       )}

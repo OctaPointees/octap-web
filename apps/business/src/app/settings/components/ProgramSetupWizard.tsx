@@ -15,7 +15,6 @@ import {
 } from 'phosphor-react';
 import {
   EARN_BPS_CHOICES,
-  formatVnd,
   MONTH_MS,
   NOTICE_DAYS,
   POINT_EXPIRY_MONTH_CHOICES,
@@ -26,7 +25,7 @@ import { Button } from '@octap/shared/components';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { Card } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
-import { fmtDate, fmtNumber } from '@/utils/format';
+import { fmtDate, fmtNumber, fmtVnd } from '@/utils/format';
 import {
   daysOfPoints,
   draftFromRequest,
@@ -350,7 +349,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                   <Picks
                     options={POINT_VALUE_VND_CHOICES.map((vnd) => ({
                       value: String(vnd),
-                      label: formatVnd(vnd),
+                      label: fmtVnd(vnd),
                     }))}
                     value={draft.pointValue.replace(/,/g, '')}
                     onPick={(pointValue) => set({ pointValue })}
@@ -391,9 +390,9 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                   <Trans
                     i18nKey="settings.programSetupWizard.earnExample"
                     values={{
-                      purchase: formatVnd(100_000),
+                      purchase: fmtVnd(100_000),
                       points: fmtNumber(example.points),
-                      worth: formatVnd(example.worth),
+                      worth: fmtVnd(example.worth),
                     }}
                     components={{ b: <b /> }}
                   />
@@ -496,7 +495,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                   <Trans
                     i18nKey="settings.programSetupWizard.budgetExample"
                     values={{
-                      sales: formatVnd(numbers.expectedMonthlySales),
+                      sales: fmtVnd(numbers.expectedMonthlySales),
                       points: fmtNumber(suggestion.totalBudget),
                     }}
                     components={{ b: <b /> }}
@@ -593,7 +592,6 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
           {at > 0 ? (
             <Button
               className="btn-ghost"
-              icon={ArrowLeft}
               disabled={propose.isPending}
               onClick={() => {
                 setTried(false);
@@ -601,7 +599,10 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                 setAt(at - 1);
               }}
             >
-              {t('settings.programSetupWizard.back')}
+              {/* The arrow leads, pointing the way back, as Next's trails it. */}
+              <span className="flex items-center gap-2">
+                <ArrowLeft size={16} aria-hidden /> {t('settings.programSetupWizard.back')}
+              </span>
             </Button>
           ) : (
             <span />
@@ -611,7 +612,9 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
               t('settings.programSetupWizard.sendForReview')
             ) : (
               <>
-                {t('settings.programSetupWizard.next')} <ArrowRight size={16} aria-hidden />
+                <span className="flex items-center gap-2">
+                  {t('settings.programSetupWizard.next')} <ArrowRight size={16} aria-hidden />
+                </span>
               </>
             )}
           </Button>

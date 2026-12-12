@@ -78,10 +78,10 @@ describe('program terms (OCT-348)', () => {
         expiryDays: 365,
         totalBudget: 1_000_000,
       }),
-      '5% earn rate, points last 365 days, 1,000,000 point budget',
+      '5% earn rate, points last 365 days, 1.000.000 point budget',
     );
     assert.equal(requestSummary('UPDATE_EARN_RATE', { earnBps: 250 }), 'New 2.5% earn rate');
-    assert.equal(requestSummary('BUDGET_TOP_UP', { amount: 50_000 }), 'Add 50,000 points');
+    assert.equal(requestSummary('BUDGET_TOP_UP', { amount: 50_000 }), 'Add 50.000 points');
   });
 });
 
@@ -185,11 +185,11 @@ describe('program budget cap (OCT-406, OCT-407)', () => {
   it('describes a cap change and a set-up with a cap', () => {
     assert.equal(
       requestSummary('PROGRAM_CAP_CHANGE', { budgetCap: 3_000_000, expectedBudgetCap: 2_000_000 }),
-      'Raise the budget cap to 3,000,000 points',
+      'Raise the budget cap to 3.000.000 points',
     );
     assert.equal(
       requestSummary('PROGRAM_CAP_CHANGE', { budgetCap: 1_000_000, expectedBudgetCap: 2_000_000 }),
-      'Lower the budget cap to 1,000,000 points',
+      'Lower the budget cap to 1.000.000 points',
     );
     assert.match(
       requestSummary('PROVISION_PROGRAM', { earnBps: 500, totalBudget: 10, budgetCap: 20 }),
@@ -274,7 +274,7 @@ describe('program refusals', () => {
           'The budget cap cannot go below the 1500000 points the program is already funded with',
         ),
       ),
-      'The budget cap cannot go below the 1,500,000 points the program is already funded with.',
+      'The budget cap cannot go below the 1.500.000 points the program is already funded with.',
     );
     assert.equal(
       refusalMessage(

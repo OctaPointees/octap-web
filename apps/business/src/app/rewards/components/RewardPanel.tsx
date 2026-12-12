@@ -333,7 +333,7 @@ export function RewardPanel({
                   validity: describeValidity(draft),
                   code: draft.code || undefined,
                   price: ticketPrice(draft),
-                  serial: `${draft.code || 'CODE'}-3F9A…`,
+                  serial: `${draft.code || 'CODE'}-3F9A`,
                 }}
               />
               <p className="text-xs opacity-60">
