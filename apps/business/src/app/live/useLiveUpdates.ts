@@ -6,6 +6,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useNotificationLive } from '@/app/notifications/hooks/useNotificationLive';
 import { readStreamEvent, staleKeys, STREAM_CONTROL } from './events';
 import { setLiveStatus, useLiveRetryRequest, type PauseReason } from './liveStatus';
+import { t } from '@octap/shared/i18n';
 
 /** A burst of events, such as an import of many vouchers, reloads each screen once, not per event. */
 const BURST_MS = 300;
@@ -17,13 +18,13 @@ const TOO_MANY_MS = 60_000;
 /** Stops the stream for good: no access, or the session ended. */
 class StopStream extends Error {
   constructor(readonly reason: PauseReason) {
-    super('The event stream was refused');
+    super(t('live.useLiveUpdates.theEventStreamWasRefused'));
   }
 }
 /** Core answered something other than a stream; try again later. */
 class RetryLater extends Error {
   constructor(readonly waitMs?: number) {
-    super('The event stream is unavailable');
+    super(t('live.useLiveUpdates.theEventStreamIsUnavailable'));
   }
 }
 

@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from 'react';
 import { cn } from '../../utils';
 import { Button } from '../Button';
 import type { ChartStateProps } from './types';
+import { t } from '../../i18n';
 
 const DEFAULT_HEIGHT = 160;
 
@@ -23,7 +24,7 @@ export function ChartFrame({
   error,
   retrying,
   onRetry,
-  emptyMessage = 'No data to show yet.',
+  emptyMessage = t('components.chartFrame.noDataToShowYet'),
   height = DEFAULT_HEIGHT,
   placeholder = <div className="skeleton size-full rounded-box" />,
   children,
@@ -41,10 +42,10 @@ export function ChartFrame({
             role="alert"
             className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm"
           >
-            <p className="opacity-70">Couldn't load this chart.</p>
+            <p className="opacity-70">{t('components.chartFrame.couldntLoadThisChart')}</p>
             {onRetry && (
               <Button className="btn-ghost btn-xs min-w-0" loading={retrying} onClick={onRetry}>
-                Try again
+                {t('components.chartFrame.tryAgain')}
               </Button>
             )}
           </div>

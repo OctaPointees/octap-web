@@ -6,6 +6,7 @@ import { Button } from '@octap/shared/components';
 import { CopyButton } from '@/components/shared/Controls';
 import { fmtDate, fmtVnd } from '@/utils/format';
 import { bankName, countdown, orderStateAt } from '../domain/license';
+import { t } from '@octap/shared/i18n';
 
 /** One line to copy into a banking app. */
 function CopyRow({
@@ -91,7 +92,7 @@ export function PaymentDetails({
   const state = orderStateAt(order, now);
   const done = (
     <Button className="border-base-300 bg-base-100" onClick={onDone}>
-      Back to Plan & Billing
+      {t('billing.paymentDetails.backToPlanBilling')}
     </Button>
   );
 
@@ -113,12 +114,17 @@ export function PaymentDetails({
             />
           </span>
         }
-        title="Payment received"
+        title={t('billing.paymentDetails.paymentReceived')}
         actions={done}
       >
-        {order.termMonths} months of {order.planName} are paid
+        {t('billing.paymentDetails.termmonthsMonthsOfPlannameArePaid', {
+          termMonths: order.termMonths,
+          planName: order.planName,
+        })}
         {startsLater
-          ? `. They start after your current license and any renewal you've already bought: on ${fmtDate(startsLater)} if there's none`
+          ? t('billing.paymentDetails.theyStartAfterYourCurrentLicense', {
+              startsLater: fmtDate(startsLater),
+            })
           : ''}
         .
       </Outcome>
@@ -128,19 +134,23 @@ export function PaymentDetails({
     return (
       <Outcome
         icon={<Warning size={48} className="animate-pop text-warning" aria-hidden />}
-        title={state === 'EXPIRED' ? 'This payment expired' : 'This payment was canceled'}
+        title={
+          state === 'EXPIRED'
+            ? t('billing.paymentDetails.thisPaymentExpired')
+            : t('billing.paymentDetails.thisPaymentWasCanceled')
+        }
         actions={
           <>
             {done}
             <Button className="btn-primary" onClick={onNewOrder}>
-              Create a new payment
+              {t('billing.paymentDetails.createANewPayment')}
             </Button>
           </>
         }
       >
         {state === 'EXPIRED'
-          ? "Its QR code can't be paid any more. If you already sent the money, we'll match it to your organization; there's no need to pay again."
-          : "Don't transfer money for it. Create a new payment to buy the plan."}
+          ? t('billing.paymentDetails.itsQrCodeCantBePaid')
+          : t('billing.paymentDetails.dontTransferMoneyForItCreate')}
       </Outcome>
     );
 
@@ -149,20 +159,29 @@ export function PaymentDetails({
       <section className="flex flex-col items-center gap-3 rounded-box border border-base-300 bg-base-100 p-6">
         <img
           src={order.qrUrl}
-          alt={`VietQR code to transfer ${fmtVnd(order.amountVnd)} with content ${order.paymentCode}`}
+          alt={t('billing.paymentDetails.vietqrCodeToTransferAmountvndWith', {
+            amountVnd: fmtVnd(order.amountVnd),
+            paymentCode: order.paymentCode,
+          })}
           width={220}
           height={220}
           className="size-55 rounded-box border border-base-300 bg-white p-3"
         />
-        <span className="text-sm opacity-70">Scan with any Vietnamese banking app</span>
+        <span className="text-sm opacity-70">
+          {t('billing.paymentDetails.scanWithAnyVietnameseBankingApp')}
+        </span>
       </section>
 
       <section className="flex min-w-0 flex-col gap-4 rounded-box border border-base-300 bg-base-100 p-6">
         <div>
-          <CopyRow label="Amount" value={String(order.amountVnd)} shown={fmtVnd(order.amountVnd)} />
-          <CopyRow label="Bank" value={bankName(order.bankCode)} />
-          <CopyRow label="Account" value={order.bankAccount} mono />
-          <CopyRow label="Content" value={order.paymentCode} mono />
+          <CopyRow
+            label={t('billing.paymentDetails.amount')}
+            value={String(order.amountVnd)}
+            shown={fmtVnd(order.amountVnd)}
+          />
+          <CopyRow label={t('billing.paymentDetails.bank')} value={bankName(order.bankCode)} />
+          <CopyRow label={t('billing.paymentDetails.account')} value={order.bankAccount} mono />
+          <CopyRow label={t('billing.paymentDetails.content')} value={order.paymentCode} mono />
         </div>
 
         <div
@@ -171,7 +190,7 @@ export function PaymentDetails({
         >
           <p className="flex items-center gap-1.5 text-warning">
             <Clock size={16} weight="bold" aria-hidden />
-            Pay within{' '}
+            {t('billing.paymentDetails.payWithin')}{' '}
             <span className="font-mono tabular-nums" aria-live="off">
               {countdown(order.expiresAt, now)}
             </span>
@@ -182,25 +201,26 @@ export function PaymentDetails({
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
               <span className="relative inline-flex size-2 rounded-full bg-primary" />
             </span>
-            Waiting for your transfer. This page updates by itself.
+            {t('billing.paymentDetails.waitingForYourTransferThisPage')}
           </p>
         </div>
 
         <ul className="list-disc space-y-1.5 pl-5 text-sm opacity-80">
           <li>
-            Scanning fills in the amount and content. Typing them? Use the content{' '}
-            <strong>exactly</strong>, with nothing else.
+            {t('billing.paymentDetails.scanningFillsInTheAmountAnd')}{' '}
+            <strong>{t('billing.paymentDetails.exactly')}</strong>
+            {t('billing.paymentDetails.withNothingElse')}
           </li>
-          <li>Sent too little? Send the rest with the same content within 24 hours.</li>
-          <li>Sent too much? The license still starts, and we refund the difference.</li>
+          <li>{t('billing.paymentDetails.sentTooLittleSendTheRest')}</li>
+          <li>{t('billing.paymentDetails.sentTooMuchTheLicenseStill')}</li>
         </ul>
 
         <div className="mt-2 flex items-center justify-between gap-2">
           <Button className="btn-ghost btn-sm text-error" loading={canceling} onClick={onCancel}>
-            Cancel this payment
+            {t('billing.paymentDetails.cancelThisPayment')}
           </Button>
           <Button className="border-base-300 bg-base-100" onClick={onDone}>
-            Done
+            {t('billing.paymentDetails.done')}
           </Button>
         </div>
       </section>

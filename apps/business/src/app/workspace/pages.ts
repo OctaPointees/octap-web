@@ -35,31 +35,143 @@ import userCheckAnimation from 'react-useanimations/lib/userCheck';
 import usersAnimation from 'react-useanimations/lib/users';
 import type { OrganizationPage } from '@/app/organization/utils';
 import { NAV_GROUPS } from './focus';
+import { t } from '@octap/shared/i18n';
 
 /** Phosphor icons for the toolbar menus; animated ones for the side panel. */
 export const PAGES: Record<
   OrganizationPage | '',
   { label: string; icon: Icon; animation?: Animation }
 > = {
-  '': { label: 'Dashboard', icon: Layout, animation: layoutAnimation },
-  chat: { label: 'Assistant', icon: ChatCircleDots, animation: messageAnimation },
-  insights: { label: 'Insights', icon: ChartLineUp, animation: trendingUpAnimation },
-  vouchers: { label: 'Vouchers', icon: Ticket, animation: tagAnimation },
-  campaigns: { label: 'Campaigns', icon: Megaphone, animation: flagAnimation },
-  members: { label: 'Members', icon: UsersThree, animation: usersAnimation },
-  transactions: { label: 'Transactions', icon: ArrowsLeftRight, animation: repeatAnimation },
-  'api-keys': { label: 'API keys', icon: Key, animation: keyAnimation },
-  webhooks: { label: 'Webhooks', icon: ShareNetwork, animation: shareAnimation },
-  'request-log': { label: 'Request log', icon: Activity, animation: activityAnimation },
-  team: { label: 'Team', icon: UsersFour, animation: userCheckAnimation },
-  audit: { label: 'Audit', icon: ShieldCheck, animation: lockAnimation },
-  settings: { label: 'Settings', icon: Gear, animation: settingsAnimation },
-  billing: { label: 'Plan & Billing', icon: CreditCard, animation: creditCardAnimation },
+  '': {
+    get label() {
+      return t('workspace.pages.dashboard');
+    },
+
+    icon: Layout,
+    animation: layoutAnimation,
+  },
+  chat: {
+    get label() {
+      return t('workspace.pages.assistant');
+    },
+
+    icon: ChatCircleDots,
+    animation: messageAnimation,
+  },
+  insights: {
+    get label() {
+      return t('workspace.pages.insights');
+    },
+
+    icon: ChartLineUp,
+    animation: trendingUpAnimation,
+  },
+  vouchers: {
+    get label() {
+      return t('workspace.pages.vouchers');
+    },
+
+    icon: Ticket,
+    animation: tagAnimation,
+  },
+  campaigns: {
+    get label() {
+      return t('workspace.pages.campaigns');
+    },
+
+    icon: Megaphone,
+    animation: flagAnimation,
+  },
+  members: {
+    get label() {
+      return t('workspace.pages.members');
+    },
+
+    icon: UsersThree,
+    animation: usersAnimation,
+  },
+  transactions: {
+    get label() {
+      return t('workspace.pages.transactions');
+    },
+
+    icon: ArrowsLeftRight,
+    animation: repeatAnimation,
+  },
+  'api-keys': {
+    get label() {
+      return t('workspace.pages.apiKeys');
+    },
+
+    icon: Key,
+    animation: keyAnimation,
+  },
+  webhooks: {
+    get label() {
+      return t('workspace.pages.webhooks');
+    },
+
+    icon: ShareNetwork,
+    animation: shareAnimation,
+  },
+  'request-log': {
+    get label() {
+      return t('workspace.pages.requestLog');
+    },
+
+    icon: Activity,
+    animation: activityAnimation,
+  },
+  team: {
+    get label() {
+      return t('workspace.pages.team');
+    },
+
+    icon: UsersFour,
+    animation: userCheckAnimation,
+  },
+  audit: {
+    get label() {
+      return t('workspace.pages.audit');
+    },
+
+    icon: ShieldCheck,
+    animation: lockAnimation,
+  },
+  settings: {
+    get label() {
+      return t('workspace.pages.settings');
+    },
+
+    icon: Gear,
+    animation: settingsAnimation,
+  },
+  billing: {
+    get label() {
+      return t('workspace.pages.planBilling');
+    },
+
+    icon: CreditCard,
+    animation: creditCardAnimation,
+  },
   // In Build, and in the account menu: the connections are the user's own.
   // No animation of its own: Webhooks' share icon beside it would read as the same page.
-  'mcp-apps': { label: 'MCP apps', icon: PlugsConnected },
+  'mcp-apps': {
+    get label() {
+      return t('workspace.pages.mcpApps');
+    },
+
+    icon: PlugsConnected,
+  },
   // Reached from the export menus: large files prepared in the background (OCT-403).
-  exports: { label: 'Exports', icon: FileCsv, animation: layoutAnimation },
+  exports: {
+    get label() {
+      return t('workspace.pages.exports');
+    },
+
+    icon: FileCsv,
+    animation: layoutAnimation,
+  },
 };
 
 /**
@@ -79,9 +191,9 @@ export type PageGlow = { a: string; b: string; strength?: string; height?: strin
 const HOME: PageGlow = { a: 'var(--color-primary)', b: 'var(--color-accent)' };
 /** Each sidebar group gets its own pair, so the areas of the console look apart. */
 const GROUP_GLOWS: Record<string, PageGlow> = {
-  'Run program': { a: 'var(--color-tone-teal)', b: 'var(--color-tone-sky)' },
-  Build: { a: 'var(--color-accent)', b: 'var(--color-tone-violet)' },
-  Organization: { a: 'var(--color-tone-coral)', b: 'var(--color-tone-peach)' },
+  program: { a: 'var(--color-tone-teal)', b: 'var(--color-tone-sky)' },
+  build: { a: 'var(--color-accent)', b: 'var(--color-tone-violet)' },
+  organization: { a: 'var(--color-tone-coral)', b: 'var(--color-tone-peach)' },
 };
 
 /**
@@ -92,6 +204,6 @@ export function useCurrentPageGlow(): PageGlow {
   const match = useMatch('/organizations/:slug/:page?/*');
   const page = (match?.params.page ?? '') as OrganizationPage | '';
   if (!page) return { ...HOME, strength: '16%', height: '34rem' };
-  const group = NAV_GROUPS.find((each) => each.pages.includes(page))?.label;
+  const group = NAV_GROUPS.find((each) => each.pages.includes(page))?.id;
   return (group && GROUP_GLOWS[group]) || HOME;
 }

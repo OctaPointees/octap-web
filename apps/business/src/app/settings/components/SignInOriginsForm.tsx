@@ -14,12 +14,19 @@ import {
 } from '../domain/signInOrigins';
 import { useSaveSignInOrigins, useSignInOrigins } from '../hooks/useSignInOrigins';
 import { SettingsForm } from './SettingsForms';
+import { t } from '@octap/shared/i18n';
 
 /** The sites customers can sign in from. Core lets the Owner and a Business Developer change them. */
 export function SignInOriginsSection() {
   const origins = useSignInOrigins();
   if (origins.isPending)
-    return <Loader label="Loading sign-in origins" block className="min-h-48" />;
+    return (
+      <Loader
+        label={t('settings.signInOriginsForm.loadingSignInOrigins')}
+        block
+        className="min-h-48"
+      />
+    );
   if (origins.isError)
     return <ErrorState error={origins.error} onRetry={() => origins.refetch()} />;
   return <SignInOriginsForm saved={origins.data.origins} />;
@@ -57,7 +64,7 @@ function SignInOriginsForm({ saved }: { saved: string[] }) {
       dirty={dirty}
       busy={save.isPending}
       savedAt={save.isSuccess ? save.submittedAt : null}
-      submitLabel="Save"
+      submitLabel={t('settings.signInOriginsForm.save')}
       error={save.error?.message}
       onCancel={() => {
         reset();
@@ -72,31 +79,32 @@ function SignInOriginsForm({ saved }: { saved: string[] }) {
     >
       <p className="flex items-start gap-2 text-sm opacity-75">
         <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-        <span>
-          Customers can only sign in from the sites on this list. On any other site, OctaP refuses
-          the sign-in with a 403 error.
-        </span>
+        <span>{t('settings.signInOriginsForm.customersCanOnlySignInFrom')}</span>
       </p>
       {origins.length === 0 ? (
         <p className="rounded-field border border-dashed border-base-300 px-4 py-6 text-center text-sm opacity-70">
-          No sites yet, so customers can’t sign in anywhere. Add your store’s address below.
+          {t('settings.signInOriginsForm.noSitesYetSoCustomersCant')}
         </p>
       ) : (
         <ul
-          aria-label="Sign-in origins"
+          aria-label={t('settings.signInOriginsForm.signInOrigins')}
           className="divide-y divide-base-300 rounded-field border border-base-300"
         >
           {origins.map((origin) => (
             <li key={origin} className="flex items-center gap-2 py-1.5 pr-2 pl-4">
               <code className="min-w-0 truncate font-mono text-sm">{origin}</code>
               {!saved.includes(origin) && (
-                <span className="badge badge-soft badge-info badge-sm shrink-0">Not saved</span>
+                <span className="badge badge-soft badge-info badge-sm shrink-0">
+                  {t('settings.signInOriginsForm.notSaved')}
+                </span>
               )}
               <span className="ml-auto flex shrink-0 items-center">
                 <CopyButton value={origin} />
                 <Button
                   className="btn-square btn-ghost btn-xs min-w-0"
-                  aria-label={`Remove ${origin}`}
+                  aria-label={t('settings.signInOriginsForm.removeOrigin', {
+                    origin: origin,
+                  })}
                   disabled={save.isPending}
                   onClick={() => {
                     setChanges(withRemoved(changes, origin));
@@ -111,9 +119,12 @@ function SignInOriginsForm({ saved }: { saved: string[] }) {
         </ul>
       )}
       <FormField
-        label="Add a site"
+        label={t('settings.signInOriginsForm.addASite')}
         error={error}
-        hint={`The address only, with no path. http:// works for localhost and 127.0.0.1. ${origins.length} of ${MAX_SIGN_IN_ORIGINS} sites used.`}
+        hint={t('settings.signInOriginsForm.hint', {
+          used: origins.length,
+          max: MAX_SIGN_IN_ORIGINS,
+        })}
       >
         <div className="flex gap-2">
           <TextInput
@@ -136,13 +147,15 @@ function SignInOriginsForm({ saved }: { saved: string[] }) {
             }}
           />
           <Button className="shrink-0" disabled={save.isPending} onClick={addTyped}>
-            Add
+            {t('settings.signInOriginsForm.add')}
           </Button>
         </div>
       </FormField>
       {changes.removed.length > 0 && (
         <p role="status" className="text-sm text-warning">
-          Once you save, customers can no longer sign in from {changes.removed.join(', ')}.
+          {t('settings.signInOriginsForm.onceYouSaveCustomersCanNo', {
+            value: changes.removed.join(', '),
+          })}
         </p>
       )}
     </SettingsForm>

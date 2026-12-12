@@ -1,6 +1,7 @@
 import type { SettingsGroup } from '@/app/settings/domain/groups';
 import type { FormEvent } from 'react';
 import type { OrganizationType } from '@octap/internal-sdk';
+import { t } from '@octap/shared/i18n';
 
 /** The organization's pages, one per feature, under `/organizations/:slug`. */
 export type OrganizationPage =
@@ -166,7 +167,7 @@ export function formFields(event: FormEvent<HTMLFormElement>) {
 /** A readable name for Core's organization type. */
 export const organizationTypeLabel = (type?: OrganizationType | null) =>
   type === 'COMPANY'
-    ? 'Company (registered legal entity)'
+    ? t('organization.utils.companyRegisteredLegalEntity')
     : type === 'INDIVIDUAL_HOUSEHOLD'
-      ? 'Individual / Household business'
-      : 'Type not set';
+      ? t('organization.utils.individualHouseholdBusiness')
+      : t('organization.utils.typeNotSet');

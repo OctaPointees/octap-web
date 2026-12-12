@@ -16,6 +16,7 @@ import { Loader } from '@/components/shared/Loader';
 import { DOCS } from '@/components/layout/docs';
 import { fmtMoment } from '../domain/requestLog';
 import { LogError } from './LogError';
+import { t } from '@octap/shared/i18n';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -44,11 +45,21 @@ export function CallPanel({
     <SidePanel
       open={!!requestId}
       onOpenChange={(open) => !open && onClose()}
-      title={data ? `${data.method} ${data.route}` : 'API call'}
-      description={requestId ? `Request ID ${requestId}` : ''}
+      title={data ? `${data.method} ${data.route}` : t('request-log.callPanel.apiCall')}
+      description={
+        requestId
+          ? t('request-log.callPanel.requestIdRequestid', {
+              requestId: requestId,
+            })
+          : ''
+      }
     >
       {call.error ? (
-        <LogError error={call.error} what="this call" onRetry={() => void call.refetch()} />
+        <LogError
+          error={call.error}
+          what={t('request-log.logError.thisCall')}
+          onRetry={() => void call.refetch()}
+        />
       ) : !data ? (
         <Loader variant="loading2" size="md" block className="min-h-40" />
       ) : (
@@ -56,43 +67,49 @@ export function CallPanel({
           {/* The call's main action: follow it to verification and its webhooks. */}
           {traceableCall(data) && (
             <Link className="btn btn-primary btn-sm self-start" to={traceTo(data.requestId)}>
-              <Path size={16} aria-hidden /> Trace this call
+              <Path size={16} aria-hidden /> {t('request-log.callPanel.traceThisCall')}
             </Link>
           )}
           <dl>
-            <Row label="When">{fmtMoment(data.createdAt)}</Row>
-            <Row label="Status">
+            <Row label={t('request-log.callPanel.when')}>{fmtMoment(data.createdAt)}</Row>
+            <Row label={t('request-log.callPanel.status')}>
               <span className={cn('badge badge-soft badge-sm', statusTone(data.statusCode))}>
                 {data.statusCode}
               </span>
             </Row>
-            <Row label="Latency">{fmtLatency(data.latencyMs)}</Row>
-            <Row label="Path">
+            <Row label={t('request-log.callPanel.latency')}>{fmtLatency(data.latencyMs)}</Row>
+            <Row label={t('request-log.callPanel.path')}>
               <code className="font-mono text-xs">{data.path}</code>
             </Row>
-            <Row label="Area">{CATEGORY_LABELS[data.category]}</Row>
-            <Row label="API key">
+            <Row label={t('request-log.callPanel.area')}>{CATEGORY_LABELS[data.category]}</Row>
+            <Row label={t('request-log.callPanel.apiKey')}>
               {data.credential.name}{' '}
               <code className="font-mono text-xs opacity-70">{data.credential.keyPrefix}…</code>
             </Row>
-            <Row label="User agent">{data.userAgent ?? '—'}</Row>
+            <Row label={t('request-log.callPanel.userAgent')}>{data.userAgent ?? '—'}</Row>
             {data.errorCode && (
-              <Row label="Error code">
+              <Row label={t('request-log.callPanel.errorCode')}>
                 <code className="font-mono text-xs">{data.errorCode}</code>
               </Row>
             )}
-            {data.errorMessage && <Row label="Error">{data.errorMessage}</Row>}
+            {data.errorMessage && (
+              <Row label={t('request-log.callPanel.error')}>{data.errorMessage}</Row>
+            )}
             {data.statusCode >= 400 && (
-              <Row label="What to do">
+              <Row label={t('request-log.callPanel.whatToDo')}>
                 <a className="link" href={DOCS.errors} target="_blank" rel="noreferrer">
-                  What {data.statusCode} means and how to fix it
+                  {t('request-log.callPanel.whatStatuscodeMeansAndHowTo', {
+                    statusCode: data.statusCode,
+                  })}
                 </a>
               </Row>
             )}
           </dl>
           {data.errorBody !== null && data.errorBody !== undefined && (
             <div>
-              <h3 className="mb-1 text-sm font-semibold">What OctaP answered</h3>
+              <h3 className="mb-1 text-sm font-semibold">
+                {t('request-log.callPanel.whatOctapAnswered')}
+              </h3>
               <pre className="max-h-80 overflow-auto rounded-box bg-base-200 p-3 font-mono text-xs">
                 {JSON.stringify(data.errorBody, null, 2)}
               </pre>

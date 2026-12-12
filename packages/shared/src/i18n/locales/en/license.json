@@ -1,0 +1,11 @@
+{
+  "license": {
+    "voucherBatches": "Voucher batches",
+    "voucherApproval": "Voucher approval",
+    "mcpApps": "MCP apps",
+    "sandboxKeys": "Sandbox keys",
+    "membershipLevels": "Membership levels",
+    "webhooks": "Webhooks",
+    "assistant": "Assistant"
+  }
+}

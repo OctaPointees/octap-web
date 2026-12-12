@@ -10,6 +10,7 @@ import {
 import type { KeyboardEvent, MouseEvent } from 'react';
 import { cn } from '../utils';
 import { EVIDENCE_STATES, type EvidenceState, type EvidenceTone } from './model';
+import { t } from '../i18n';
 
 /** One icon per state, so a state reads without colour. */
 export const STATE_ICONS: Record<EvidenceState, Icon> = {
@@ -82,8 +83,8 @@ export function EvidenceMarker({
         className={cn('badge badge-ghost badge-sm gap-1 whitespace-nowrap opacity-60', className)}
       >
         <span className="loading loading-spinner size-3" aria-hidden />
-        {!compact && 'Verifying…'}
-        {compact && <span className="sr-only">Verifying…</span>}
+        {!compact && t('evidence.evidenceMarker.verifying')}
+        {compact && <span className="sr-only">{t('evidence.evidenceMarker.verifying')}</span>}
       </span>
     );
   const info = EVIDENCE_STATES[state];
@@ -96,8 +97,12 @@ export function EvidenceMarker({
         TONE_BADGE[info.tone],
         className,
       )}
-      aria-label={`${info.label}. Show the evidence`}
-      title={`${info.label}. Show the evidence`}
+      aria-label={t('evidence.evidenceMarker.labelShowTheEvidence', {
+        label: info.label,
+      })}
+      title={t('evidence.evidenceMarker.labelShowTheEvidence', {
+        label: info.label,
+      })}
       onClick={(event) => {
         own(event);
         onOpen();

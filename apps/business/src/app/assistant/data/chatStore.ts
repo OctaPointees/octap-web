@@ -22,6 +22,7 @@ import {
   type ChatStorage,
   type Conversation,
 } from './conversation';
+import { t } from '@octap/shared/i18n';
 
 /** An open chat: its turns, and what is happening in it right now. */
 export interface ChatThread extends Conversation {
@@ -224,7 +225,12 @@ export class ChatStore {
     const controller = new AbortController();
     this.runs.set(id, controller);
     this.running = new Set(this.runs.keys());
-    this.patch(id, { streaming: true, activity: 'Thinking', note: null, error: null });
+    this.patch(id, {
+      streaming: true,
+      activity: t('assistant.chatStore.thinking'),
+      note: null,
+      error: null,
+    });
     return controller;
   }
 

@@ -1,0 +1,43 @@
+{
+  "mcpApps": {
+    "signedInSignedinat": "Signed in {{signedInAt}}",
+    "asPersona": "as {{persona}}",
+    "signOut": "Sign out",
+    "signOutAll": "Sign out all",
+    "connectAnMcpApp": "Connect an MCP app",
+    "connectedMcpApps": "Connected MCP apps",
+    "aiAppsSuchAsClaudeCode": "AI apps such as Claude Code that you signed in to OctaP's MCP server. Each one acts as you, in one organization, for up to an hour.",
+    "noAppsConnected": "No apps connected",
+    "mcpLetsAnAiAppRead": "MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. Connect Claude Code with this command, then sign in when it asks:",
+    "noAppsConnected2": "No apps connected.",
+    "itsNextRequestFailsAndIt": "Its next request fails, and it has to sign in again to keep working. Your other apps stay signed in.",
+    "signOutAllApps": "Sign out all apps?",
+    "unnamedApp": "Unnamed app",
+    "signOutThisApp": "Sign out this app?",
+    "countInEveryOrganizationUntilYou": "{{count}}, in every organization, until you sign in again.",
+    "signOutAppFrom": "Sign out {{app}} from {{name}}",
+    "signOutThisAppFrom": "Sign out this app from {{name}}",
+    "app": "App",
+    "organization": "Organization",
+    "access": "Access",
+    "expires": "Expires"
+  },
+  "connections": {
+    "owner": "Owner",
+    "developer": "Developer",
+    "canMakeChanges": "Can make changes",
+    "readOnly": "Read only",
+    "theConnectedAppStopsWorkingOn": "The connected app stops working on its next request",
+    "allCountConnectedAppsStopWorking": "All {{count}} connected apps stop working on their next request",
+    "signOutAppFromOrg": "Sign out {{app}} from {{org}}?",
+    "thisApp": "this app"
+  },
+  "useMcpConnections": {
+    "theApp": "The app",
+    "couldNotSignTheAppOut": "Could not sign the app out",
+    "signedOut1App": "Signed out 1 app",
+    "couldNotSignTheAppsOut": "Could not sign the apps out",
+    "valueIsSignedOut": "{{value}} is signed out",
+    "signedOutSignedoutApps": "Signed out {{signedOut}} apps"
+  }
+}

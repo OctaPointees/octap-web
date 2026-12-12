@@ -1,0 +1,13 @@
+{
+  "model": {
+    "refundPolicy": "Chính sách hoàn điểm",
+    "everyStatus": "Mọi trạng thái",
+    "succeeded": "Thành công",
+    "failed": "Thất bại",
+    "points": "Điểm",
+    "vouchers": "Voucher",
+    "organizations": "Tổ chức",
+    "webhooks": "Webhook",
+    "other": "Khác"
+  }
+}

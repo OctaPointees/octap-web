@@ -22,6 +22,7 @@ import {
   type CampaignView,
 } from './domain/campaigns';
 import { useCampaignFigures, useCampaigns } from './hooks/useCampaigns';
+import { t } from '@octap/shared/i18n';
 
 type Filter = 'all' | CampaignView;
 const FILTERS: Filter[] = ['all', 'DRAFT', 'ACTIVE', 'PAUSED', 'ENDED', 'ARCHIVED'];
@@ -39,7 +40,7 @@ export default function CampaignsPage() {
   const { send } = useAssistant();
   // A new chat on the assistant's page, where there is room for the suggestion and its draft (W-9).
   const suggest = () => {
-    const chatId = send(null, CAMPAIGN_SUGGESTION, { page: openPage('campaigns', null) });
+    const chatId = send(null, CAMPAIGN_SUGGESTION(), { page: openPage('campaigns', null) });
     if (chatId) navigate(chatPath(slug, chatId));
   };
   // Archived ones are only fetched once someone asks for them.
@@ -65,15 +66,16 @@ export default function CampaignsPage() {
   return (
     <>
       <PageHeader
-        title="Campaigns"
-        description="Time-boxed promotions: boost the points members earn, group vouchers, or both."
+        title={t('campaigns.campaignsPage.campaigns')}
+        description={t('campaigns.campaignsPage.timeBoxedPromotionsBoostThePoints')}
         actions={
           <>
             <Button className="btn-ghost btn-sm" onClick={suggest}>
-              <Sparkle size={16} className="mr-1.5" aria-hidden /> Suggest with Assistant
+              <Sparkle size={16} className="mr-1.5" aria-hidden />{' '}
+              {t('campaigns.campaignsPage.suggestWithAssistant')}
             </Button>
             <Button className="btn-primary btn-sm" onClick={() => setCreating(true)}>
-              <Plus size={16} className="mr-1.5" /> New campaign
+              <Plus size={16} className="mr-1.5" /> {t('campaigns.campaignsPage.newCampaign')}
             </Button>
           </>
         }
@@ -85,7 +87,8 @@ export default function CampaignsPage() {
           onValueChange={setFilter}
           options={FILTERS.map((value) => ({
             value,
-            label: value === 'all' ? 'All open' : CAMPAIGN_VIEWS[value].label,
+            label:
+              value === 'all' ? t('campaigns.campaignsPage.allOpen') : CAMPAIGN_VIEWS[value].label,
           }))}
         />
       </div>
@@ -93,20 +96,28 @@ export default function CampaignsPage() {
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       ) : !campaigns ? (
-        <Loader variant="loading2" size="lg" label="Loading campaigns" block className="min-h-64" />
+        <Loader
+          variant="loading2"
+          size="lg"
+          label={t('campaigns.campaignsPage.loadingCampaigns')}
+          block
+          className="min-h-64"
+        />
       ) : campaigns.length === 0 ? (
         <EmptyState
           icon={Megaphone}
           title={
             filter === 'all'
-              ? 'No campaigns yet'
-              : `No ${CAMPAIGN_VIEWS[filter].label.toLowerCase()} campaigns`
+              ? t('campaigns.campaignsPage.noCampaignsYet')
+              : t('campaigns.campaignsPage.noValueCampaigns', {
+                  value: CAMPAIGN_VIEWS[filter].label.toLowerCase(),
+                })
           }
-          description="Create a campaign to run a promotion for a set time, such as double points for a week."
+          description={t('campaigns.campaignsPage.createACampaignToRunA')}
           action={
             filter === 'all' && (
               <Button className="btn-sm" onClick={() => setCreating(true)}>
-                New campaign
+                {t('campaigns.campaignsPage.newCampaign')}
               </Button>
             )
           }

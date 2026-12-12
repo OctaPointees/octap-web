@@ -1,33 +1,31 @@
 import type { ReceiptStep, ReceiptVoucherStatus } from '@octap/internal-sdk';
 import type { Receipt, VoucherReceipt } from '@/services/receipts.service';
+import { dateFormat, fmt, numberFormat, t } from '@octap/shared/i18n';
 
 /**
  * The receipt in plain words. A customer reads these, so no ledger vocabulary (digest, object,
  * on-chain) appears here: that stays under "Technical details".
  */
 
-const numbers = new Intl.NumberFormat('en-US');
-const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
-const when = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-  timeZone: 'Asia/Ho_Chi_Minh',
-});
-const day = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'Asia/Ho_Chi_Minh',
-});
+// Vietnam's time, in the page's language; money in đồng either way.
+const VIETNAM = 'Asia/Ho_Chi_Minh';
 
 export const points = (amount: number) =>
-  `${numbers.format(amount)} ${amount === 1 ? 'point' : 'points'}`;
+  t('receipts.words.points', { count: amount, amount: numberFormat().format(amount) });
 
 /** "8 Dec, 14:32", in Vietnam's time. */
-export const formatWhen = (iso: string) => when.format(new Date(iso));
-export const formatDay = (iso: string) => day.format(new Date(iso));
+export const formatWhen = (iso: string) =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: VIETNAM,
+  }).format(new Date(iso));
+export const formatDay = (iso: string) =>
+  dateFormat({ day: 'numeric', month: 'short', year: 'numeric', timeZone: VIETNAM }).format(
+    new Date(iso),
+  );
 
 export const stepsOf = (receipt: Receipt): ReceiptStep[] =>
   receipt.kind === 'VOUCHER' ? receipt.steps : [receipt.step];
@@ -37,27 +35,45 @@ export function stepSentence(step: ReceiptStep, shop: string): string {
   const amount = step.points === null ? null : points(step.points);
   switch (step.kind) {
     case 'VOUCHER_CLAIMED':
-      return amount ? `You got this voucher for ${amount}` : 'You got this voucher';
+      return amount ? t('receipts.words.claimedFor', { amount }) : t('receipts.words.claimed');
     case 'VOUCHER_GRANTED':
-      return `${shop} gave you this voucher`;
+      return t('receipts.words.granted', { shop });
     case 'VOUCHER_USED':
-      return 'You used this voucher';
+      return t('receipts.words.used');
     case 'VOUCHER_CANCELLED':
       return amount
-        ? `${shop} cancelled this voucher and gave back ${amount}`
-        : `${shop} cancelled this voucher`;
+        ? t('receipts.words.cancelledGaveBack', { shop, amount })
+        : t('receipts.words.cancelled', { shop });
     case 'POINTS_EARNED':
-      return amount ? `You earned ${amount} at ${shop}` : `You earned points at ${shop}`;
+      return amount
+        ? t('receipts.words.earned', { amount, shop })
+        : t('receipts.words.earnedPoints', { shop });
     case 'POINTS_SPENT':
-      return amount ? `You spent ${amount} at ${shop}` : `You spent points at ${shop}`;
+      return amount
+        ? t('receipts.words.spent', { amount, shop })
+        : t('receipts.words.spentPoints', { shop });
     case 'POINTS_TAKEN_BACK':
-      return amount ? `${shop} took back ${amount}` : `${shop} took back points`;
+      return amount
+        ? t('receipts.words.tookBack', { shop, amount })
+        : t('receipts.words.tookBackPoints', { shop });
     case 'POINTS_RETURNED':
-      return amount ? `${shop} gave back ${amount}` : `${shop} gave back points`;
+      return amount
+        ? t('receipts.words.gaveBack', { shop, amount })
+        : t('receipts.words.gaveBackPoints', { shop });
     case 'POINTS_EXPIRED':
-      return amount ? `${amount} expired` : 'Points expired';
+      return amount ? t('receipts.words.expired', { amount }) : t('receipts.words.pointsExpired');
     case 'POINTS_ADJUSTED':
-      return amount ? `${shop} adjusted your points by ${amount}` : `${shop} adjusted your points`;
+      return amount
+        ? t('receipts.words.adjustedBy', { shop, amount })
+        : t('receipts.words.adjusted', { shop });
+    case 'POINTS_SPENT_UNPREPARED':
+      return amount
+        ? t('receipts.words.spentUnprepared', { amount })
+        : t('receipts.words.spentUnpreparedPoints');
+    case 'POINTS_RETURNED_BY_OCTAP':
+      return amount
+        ? t('receipts.words.returnedByOctap', { amount })
+        : t('receipts.words.returnedByOctapPoints');
   }
 }
 
@@ -67,14 +83,14 @@ export function transactionHeadline(step: ReceiptStep, shop: string): string {
   const sign = incoming ? '+' : '−';
   return step.points === null
     ? stepSentence(step, shop)
-    : `${sign}${points(step.points)} at ${shop}`;
+    : t('receipts.words.headline', { amount: `${sign}${points(step.points)}`, shop });
 }
 
 /** Who approved the step, truthfully: never "you" for what the shop did. */
 export function signerSentence(step: ReceiptStep, shop: string): string {
-  if (step.signedBy === 'CUSTOMER') return 'You approved this from your own account.';
-  if (step.signedBy === 'OCTAP_FOR_BUSINESS') return `Approved for ${shop} by OctaP.`;
-  return 'Applied automatically when the points reached their end date.';
+  if (step.signedBy === 'CUSTOMER') return t('receipts.words.signedByYou');
+  if (step.signedBy === 'OCTAP_FOR_BUSINESS') return t('receipts.words.signedByOctap', { shop });
+  return t('receipts.words.signedAutomatically');
 }
 
 export type RecordState = 'recorded' | 'recording' | 'failed' | 'none';
@@ -87,22 +103,34 @@ export function recordState(receipt: Receipt): RecordState {
   return ledgers.length > 0 ? 'recorded' : 'none';
 }
 
-export const VOUCHER_STATUS: Record<ReceiptVoucherStatus, { label: string; stamp?: string }> = {
-  // Claimed or given, or being used, and not confirmed yet.
-  ISSUING: { label: 'Verifying…' },
-  AVAILABLE: { label: 'Ready to use' },
-  IN_USE: { label: 'Verifying…' },
-  USED: { label: 'Used', stamp: 'Used' },
-  EXPIRED: { label: 'Expired', stamp: 'Expired' },
-  CANCELLED: { label: 'Cancelled', stamp: 'Cancelled' },
-};
+/** A voucher's status in words, with the stamp across a finished one. Read while rendering. */
+export function voucherStatus(status: ReceiptVoucherStatus): { label: string; stamp?: string } {
+  switch (status) {
+    // Claimed or given, or being used, and not confirmed yet.
+    case 'ISSUING':
+    case 'IN_USE':
+      return { label: t('receipts.words.verifying') };
+    case 'AVAILABLE':
+      return { label: t('receipts.words.readyToUse') };
+    case 'USED':
+      return { label: t('receipts.words.statusUsed'), stamp: t('receipts.words.statusUsed') };
+    case 'EXPIRED':
+      return { label: t('receipts.words.statusExpired'), stamp: t('receipts.words.statusExpired') };
+    case 'CANCELLED':
+      return {
+        label: t('receipts.words.statusCancelled'),
+        stamp: t('receipts.words.statusCancelled'),
+      };
+  }
+}
 
 /** What the voucher gives, from its discount: "20% off", "50.000 ₫ off", "A free item". */
 export function benefitOf(voucher: VoucherReceipt): string | undefined {
   const { discountType, discountValue } = voucher.voucher;
-  if (discountType === 'PERCENTAGE' && discountValue !== null) return `${discountValue}% off`;
+  if (discountType === 'PERCENTAGE' && discountValue !== null)
+    return t('receipts.words.percentOff', { value: discountValue });
   if (discountType === 'FIXED_AMOUNT' && discountValue !== null)
-    return `${vnd.format(discountValue)} off`;
-  if (discountType === 'FREE_ITEM') return 'A free item';
+    return t('receipts.words.amountOff', { amount: fmt.vnd(Number(discountValue)) });
+  if (discountType === 'FREE_ITEM') return t('receipts.words.freeItem');
   return undefined;
 }

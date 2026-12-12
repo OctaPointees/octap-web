@@ -14,22 +14,101 @@ import {
 } from 'phosphor-react';
 import type { RewardPermissions } from '../domain/stage';
 import type { RewardAction } from '../hooks/useRewards';
+import { t } from '@octap/shared/i18n';
 
 /** Anything a user can ask for on a reward: open it, change its availability, or move it along. */
 export type RewardIntent = 'view' | 'edit' | 'duplicate' | 'availability' | RewardAction;
 
 export const INTENTS: { intent: RewardIntent; label: string; icon: Icon; tone?: string }[] = [
-  { intent: 'edit', label: 'Edit draft', icon: PencilSimple },
-  { intent: 'view', label: 'View details', icon: Eye },
-  { intent: 'activate', label: 'Activate', icon: Lightning },
-  { intent: 'submit', label: 'Submit', icon: PaperPlaneTilt },
-  { intent: 'approve', label: 'Approve', icon: CheckCircle },
-  { intent: 'reject', label: 'Reject', icon: XCircle, tone: 'text-error' },
-  { intent: 'withdraw', label: 'Take back to draft', icon: ArrowCounterClockwise },
-  { intent: 'resume', label: 'Resume', icon: Play },
-  { intent: 'pause', label: 'Pause', icon: Pause },
-  { intent: 'availability', label: 'Edit stock and limits', icon: SlidersHorizontal },
-  { intent: 'duplicate', label: 'Duplicate', icon: Copy },
+  {
+    intent: 'edit',
+    get label() {
+      return t('rewards.intents.editDraft');
+    },
+
+    icon: PencilSimple,
+  },
+  {
+    intent: 'view',
+    get label() {
+      return t('rewards.intents.viewDetails');
+    },
+
+    icon: Eye,
+  },
+  {
+    intent: 'activate',
+    get label() {
+      return t('rewards.intents.activate');
+    },
+
+    icon: Lightning,
+  },
+  {
+    intent: 'submit',
+    get label() {
+      return t('rewards.intents.submit');
+    },
+
+    icon: PaperPlaneTilt,
+  },
+  {
+    intent: 'approve',
+    get label() {
+      return t('rewards.intents.approve');
+    },
+
+    icon: CheckCircle,
+  },
+  {
+    intent: 'reject',
+    get label() {
+      return t('rewards.intents.reject');
+    },
+
+    icon: XCircle,
+    tone: 'text-error',
+  },
+  {
+    intent: 'withdraw',
+    get label() {
+      return t('rewards.intents.takeBackToDraft');
+    },
+
+    icon: ArrowCounterClockwise,
+  },
+  {
+    intent: 'resume',
+    get label() {
+      return t('rewards.intents.resume');
+    },
+
+    icon: Play,
+  },
+  {
+    intent: 'pause',
+    get label() {
+      return t('rewards.intents.pause');
+    },
+
+    icon: Pause,
+  },
+  {
+    intent: 'availability',
+    get label() {
+      return t('rewards.intents.editStockAndLimits');
+    },
+
+    icon: SlidersHorizontal,
+  },
+  {
+    intent: 'duplicate',
+    get label() {
+      return t('rewards.intents.duplicate');
+    },
+
+    icon: Copy,
+  },
 ];
 
 /**

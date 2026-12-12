@@ -50,6 +50,7 @@ import {
   type RequestLogScope,
 } from '../../observability/hooks';
 import { useLicenseCount, usePlatformHealth } from '../hooks';
+import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 type Tone = 'error' | 'warning' | 'info';
 
@@ -84,56 +85,80 @@ const OPEN_ITEMS: Array<{
   {
     kind: 'organizationApplication',
     icon: ClipboardText,
-    label: 'Organization applications to review',
+    get label() {
+      return t('overview.dashboardOverview.organizationApplicationsToReview');
+    },
+
     to: requestsPath(),
     tone: 'warning',
   },
   {
     kind: 'changeRequest',
     icon: ListChecks,
-    label: 'Change requests to review',
+    get label() {
+      return t('overview.dashboardOverview.changeRequestsToReview');
+    },
+
     to: requestsPath(),
     tone: 'warning',
   },
   {
     kind: 'paymentTransfer',
     icon: Bank,
-    label: 'Bank transfers to match',
+    get label() {
+      return t('overview.dashboardOverview.bankTransfersToMatch');
+    },
+
     to: '/billing/transfers',
     tone: 'warning',
   },
   {
     kind: 'paymentUnderpaid',
     icon: Bank,
-    label: 'Licence orders underpaid',
+    get label() {
+      return t('overview.dashboardOverview.licenceOrdersUnderpaid');
+    },
+
     to: '/billing/transfers',
     tone: 'warning',
   },
   {
     kind: 'licenseRenewal',
     icon: IdentificationCard,
-    label: 'Licence renewals due',
+    get label() {
+      return t('overview.dashboardOverview.licenceRenewalsDue');
+    },
+
     to: '/billing/licenses',
     tone: 'info',
   },
   {
     kind: 'voucherPublishFailed',
     icon: Ticket,
-    label: 'Vouchers that failed to publish',
+    get label() {
+      return t('overview.dashboardOverview.vouchersThatFailedToPublish');
+    },
+
     to: '/notifications',
     tone: 'error',
   },
   {
     kind: 'voucherApproval',
     icon: Ticket,
-    label: 'Vouchers waiting for approval',
+    get label() {
+      return t('overview.dashboardOverview.vouchersWaitingForApproval');
+    },
+
     to: '/notifications',
     tone: 'info',
   },
   {
     kind: 'campaignApproval',
     icon: Megaphone,
-    label: 'Campaigns waiting for approval',
+    get label() {
+      return t('overview.dashboardOverview.campaignsWaitingForApproval');
+    },
+
     to: '/notifications',
     tone: 'info',
   },
@@ -173,15 +198,17 @@ export function DashboardOverview() {
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-center justify-end gap-3">
         <PageHeading
-          title="Dashboard"
-          description="What needs you now, then how the platform is doing."
+          title={t('overview.dashboardOverview.dashboard')}
+          description={t('overview.dashboardOverview.whatNeedsYouNowThenHow')}
         />
         <div className="flex items-center gap-3">
           <span className="text-xs text-base-content/60">
-            Updated {formatDistanceToNow(loadedAt, { addSuffix: true })}
+            {t('overview.dashboardOverview.updatedLoadedat', {
+              loadedAt: formatDistanceToNow(loadedAt, { addSuffix: true, locale: dateFnsLocale() }),
+            })}
           </span>
           <Button icon={ArrowClockwise} loading={reloading} onClick={() => void reload()}>
-            Reload
+            {t('overview.dashboardOverview.reload')}
           </Button>
         </div>
       </header>
@@ -220,7 +247,10 @@ function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
           {
             key: 'health',
             icon: Heartbeat,
-            label: health.data.status === 'down' ? 'Core is down' : 'Core is degraded',
+            label:
+              health.data.status === 'down'
+                ? t('overview.dashboardOverview.coreIsDown')
+                : t('overview.dashboardOverview.coreIsDegraded'),
             count: 1,
             to: '/dashboard',
             tone: 'error' as const,
@@ -230,7 +260,7 @@ function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
     {
       key: 'server-errors',
       icon: WarningOctagon,
-      label: 'Server errors in the last 24 hours',
+      label: t('overview.dashboardOverview.serverErrorsInTheLast24'),
       count: totals?.serverErrors ?? 0,
       to: '/observability/request-log',
       tone: 'error',
@@ -238,7 +268,7 @@ function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
     {
       key: 'dead-letters',
       icon: PaperPlaneTilt,
-      label: 'Webhook deliveries given up on',
+      label: t('overview.dashboardOverview.webhookDeliveriesGivenUpOn'),
       count: lag?.webhookDeliveries.deadLettered ?? 0,
       to: '/observability/request-log',
       tone: 'error',
@@ -247,7 +277,7 @@ function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
     {
       key: 'grace',
       icon: IdentificationCard,
-      label: 'Licences in grace',
+      label: t('overview.dashboardOverview.licencesInGrace'),
       count: grace.data ?? 0,
       to: '/billing/licenses',
       tone: 'warning',
@@ -255,7 +285,7 @@ function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
     {
       key: 'ending',
       icon: IdentificationCard,
-      label: 'Licences ending within 30 days',
+      label: t('overview.dashboardOverview.licencesEndingWithin30Days'),
       count: ending.data ?? 0,
       to: '/billing/licenses',
       tone: 'info',
@@ -266,13 +296,13 @@ function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
 
   return (
     <section aria-labelledby="needs-you" className="flex flex-col gap-3">
-      <SectionTitle id="needs-you" title="Needs you now" />
+      <SectionTitle id="needs-you" title={t('overview.dashboardOverview.needsYouNow')} />
       {loading ? (
         <div className="h-24 animate-pulse rounded-box bg-base-200" />
       ) : shown.length === 0 ? (
         <p className="flex items-center gap-2 rounded-box border border-base-300 px-4 py-5 text-sm">
           <CheckCircle size={20} weight="fill" className="text-success" aria-hidden />
-          Nothing needs you right now.
+          {t('overview.dashboardOverview.nothingNeedsYouRightNow')}
         </p>
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
@@ -322,22 +352,46 @@ function PlatformActivity({
   return (
     <Panel
       className={className}
-      title={<TitleLink to="/observability/analytics" title="Points across the platform" />}
-      description={`Last ${ANALYTICS_PERIODS.presets[1].label}, every organization.`}
+      title={
+        <TitleLink
+          to="/observability/analytics"
+          title={t('overview.dashboardOverview.pointsAcrossThePlatform')}
+        />
+      }
+      description={t('overview.dashboardOverview.lastLabelEveryOrganization', {
+        label: ANALYTICS_PERIODS.presets[1].label,
+      })}
     >
       <dl className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-        <Stat label="Active organizations" value={data?.activeOrganizations} />
-        <Stat label="Points earned" value={data?.circulation.earned} />
-        <Stat label="Points redeemed" value={data?.circulation.redeemed} />
         <Stat
-          label="Active members"
-          value={data?.engagement.activeMembers}
-          note={data && `of ${fmtNumber(data.engagement.enrolledMembers)} enrolled`}
+          label={t('overview.dashboardOverview.activeOrganizations')}
+          value={data?.activeOrganizations}
         />
         <Stat
-          label="Vouchers claimed"
+          label={t('overview.dashboardOverview.pointsEarned')}
+          value={data?.circulation.earned}
+        />
+        <Stat
+          label={t('overview.dashboardOverview.pointsRedeemed')}
+          value={data?.circulation.redeemed}
+        />
+        <Stat
+          label={t('overview.dashboardOverview.activeMembers')}
+          value={data?.engagement.activeMembers}
+          note={
+            data &&
+            t('overview.dashboardOverview.ofEnrolled', {
+              n: fmtNumber(data.engagement.enrolledMembers),
+            })
+          }
+        />
+        <Stat
+          label={t('overview.dashboardOverview.vouchersClaimed')}
           value={data?.vouchers.claimed}
-          note={data && `${fmtNumber(data.vouchers.redeemed)} redeemed`}
+          note={
+            data &&
+            t('overview.dashboardOverview.nRedeemed', { n: fmtNumber(data.vouchers.redeemed) })
+          }
         />
       </dl>
       <FlowChart
@@ -347,15 +401,15 @@ function PlatformActivity({
           inflow: day.earned,
           outflow: day.redeemed,
         }))}
-        label="Points earned and redeemed per day"
-        inflowLabel="Earned"
-        outflowLabel="Redeemed"
-        netLabel="Net"
+        label={t('overview.dashboardOverview.pointsEarnedAndRedeemedPerDay')}
+        inflowLabel={t('overview.dashboardOverview.earned')}
+        outflowLabel={t('overview.dashboardOverview.redeemed')}
+        netLabel={t('overview.dashboardOverview.net')}
         height={220}
         loading={summary.isPending}
         error={summary.error}
         onRetry={() => void summary.refetch()}
-        emptyMessage="No points moved in this period."
+        emptyMessage={t('overview.dashboardOverview.noPointsMovedInThisPeriod')}
       />
     </Panel>
   );
@@ -364,10 +418,11 @@ function PlatformActivity({
 /* ------------------------------------------------------------------- Health */
 
 const fmtAge = (seconds: number | null | undefined) => {
-  if (seconds == null) return 'None';
-  if (seconds < 60) return `${Math.round(seconds)} s`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)} min`;
-  return `${Math.round(seconds / 3600)} h`;
+  if (seconds == null) return t('overview.dashboardOverview.none');
+  if (seconds < 60) return t('overview.dashboardOverview.nSeconds', { n: Math.round(seconds) });
+  if (seconds < 3600)
+    return t('overview.dashboardOverview.nMinutes', { n: Math.round(seconds / 60) });
+  return t('overview.dashboardOverview.nHours', { n: Math.round(seconds / 3600) });
 };
 
 function Health() {
@@ -381,7 +436,7 @@ function Health() {
     <Panel
       title={
         <span className="flex items-center justify-between gap-2">
-          Core health
+          {t('overview.dashboardOverview.coreHealth')}
           {status && (
             <span
               className={cn(
@@ -394,12 +449,18 @@ function Health() {
               )}
             >
               <Heartbeat size={12} weight="bold" aria-hidden />
-              {status === 'ok' ? 'All systems normal' : status}
+              {status === 'ok' ? t('overview.dashboardOverview.allSystemsNormal') : status}
             </span>
           )}
         </span>
       }
-      description={data ? `Checked ${format(new Date(data.checkedAt), 'HH:mm:ss')}` : undefined}
+      description={
+        data
+          ? t('overview.dashboardOverview.checkedValue', {
+              value: format(new Date(data.checkedAt), 'HH:mm:ss'),
+            })
+          : undefined
+      }
     >
       {!data ? (
         <div className="h-48 animate-pulse rounded-field bg-base-200" />
@@ -417,7 +478,9 @@ function Health() {
                       check.status === 'down' && 'text-error',
                     )}
                   >
-                    {check.status === 'down' ? 'Down' : `${check.latencyMs} ms`}
+                    {check.status === 'down'
+                      ? t('overview.dashboardOverview.down')
+                      : `${check.latencyMs} ms`}
                   </dd>
                 </div>
               );
@@ -426,17 +489,20 @@ function Health() {
           <div className="divider my-0" />
           <dl className="grid grid-cols-2 gap-3">
             <Stat
-              label="Oldest work waiting"
+              label={t('overview.dashboardOverview.oldestWorkWaiting')}
               text={fmtAge(lag?.operations.oldestWorkerOwedAgeSeconds)}
               tone={behind ? 'warning' : undefined}
             />
-            <Stat label="Webhooks due" value={lag?.webhookDeliveries.due} />
             <Stat
-              label="Oldest webhook due"
+              label={t('overview.dashboardOverview.webhooksDue')}
+              value={lag?.webhookDeliveries.due}
+            />
+            <Stat
+              label={t('overview.dashboardOverview.oldestWebhookDue')}
               text={fmtAge(lag?.webhookDeliveries.oldestDueAgeSeconds)}
             />
             <Stat
-              label="Given up on"
+              label={t('overview.dashboardOverview.givenUpOn')}
               value={lag?.webhookDeliveries.deadLettered}
               tone={(lag?.webhookDeliveries.deadLettered ?? 0) > 0 ? 'error' : undefined}
             />
@@ -455,17 +521,27 @@ function Traffic({ scope }: { scope: RequestLogScope }) {
   const totals = summary.data?.totals;
   return (
     <Panel
-      title={<TitleLink to="/observability/request-log" title="API calls" />}
-      description={`Last ${REQUEST_LOG_PERIODS.presets[1].label}, every organization.`}
+      title={
+        <TitleLink
+          to="/observability/request-log"
+          title={t('overview.dashboardOverview.apiCalls')}
+        />
+      }
+      description={t('overview.dashboardOverview.lastLabelEveryOrganization', {
+        label: REQUEST_LOG_PERIODS.presets[1].label,
+      })}
     >
       <dl className="mb-3 grid grid-cols-3 gap-3">
-        <Stat label="Calls" value={totals?.requests} />
+        <Stat label={t('overview.dashboardOverview.calls')} value={totals?.requests} />
         <Stat
-          label="Error rate"
+          label={t('overview.dashboardOverview.errorRate')}
           text={totals && fmtRate(totals.errorRate)}
           tone={totals && totals.errorRate >= ERROR_RATE_WATCH ? 'error' : undefined}
         />
-        <Stat label="p95 latency" text={totals && fmtLatency(totals.latencyMs.p95)} />
+        <Stat
+          label={t('overview.dashboardOverview.p95Latency')}
+          text={totals && fmtLatency(totals.latencyMs.p95)}
+        />
       </dl>
       <SeriesChart
         data={
@@ -475,16 +551,16 @@ function Traffic({ scope }: { scope: RequestLogScope }) {
           })) ?? []
         }
         series={[
-          { name: 'Succeeded', type: 'bar' },
+          { name: t('overview.dashboardOverview.succeeded'), type: 'bar' },
           { name: '4xx', type: 'bar' },
           { name: '5xx', type: 'bar' },
         ]}
-        label="API calls over time"
+        label={t('overview.dashboardOverview.apiCallsOverTime')}
         height={200}
         loading={!series.data}
         error={series.error}
         onRetry={() => void series.refetch()}
-        emptyMessage="No calls in this period."
+        emptyMessage={t('overview.dashboardOverview.noCallsInThisPeriod')}
       />
     </Panel>
   );
@@ -502,9 +578,18 @@ function PendingRequests() {
 
   return (
     <Panel
-      title={<TitleLink to={requestsPath()} title="Oldest requests waiting" />}
+      title={
+        <TitleLink
+          to={requestsPath()}
+          title={t('overview.dashboardOverview.oldestRequestsWaiting')}
+        />
+      }
       description={
-        requests.data ? `${fmtNumber(pending.length)} waiting for review.` : 'Loading requests'
+        requests.data
+          ? t('overview.dashboardOverview.lengthWaitingForReview', {
+              length: fmtNumber(pending.length),
+            })
+          : t('overview.dashboardOverview.loadingRequests')
       }
     >
       <TableCard<ChangeRequest>
@@ -520,29 +605,32 @@ function PendingRequests() {
             }
           },
         })}
-        emptyMessage="No requests are waiting for review."
+        emptyMessage={t('overview.dashboardOverview.noRequestsAreWaitingForReview')}
         columns={[
           {
             accessorKey: 'requestType',
-            header: () => 'Request',
+            header: () => t('overview.dashboardOverview.request'),
             cell: ({ row }) => (
               <div className="flex flex-col">
                 <span className="font-semibold">{requestTypeLabel(row.original.requestType)}</span>
                 <span className="text-xs text-base-content/70">
-                  {row.original.organizationName || 'New organization'}
+                  {row.original.organizationName || t('overview.dashboardOverview.newOrganization')}
                 </span>
               </div>
             ),
           },
           {
             accessorKey: 'requesterEmail',
-            header: () => 'Requested by',
+            header: () => t('overview.dashboardOverview.requestedBy'),
             cell: ({ row }) => row.original.initialOwnerName || row.original.requesterEmail,
           },
           {
             accessorKey: 'createdAt',
-            header: () => 'Waiting',
-            cell: ({ getValue }) => formatDistanceToNow(new Date(getValue<string>())),
+            header: () => t('overview.dashboardOverview.waiting'),
+            cell: ({ getValue }) =>
+              formatDistanceToNow(new Date(getValue<string>()), {
+                locale: dateFnsLocale(),
+              }),
           },
         ]}
       />

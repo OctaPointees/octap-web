@@ -12,6 +12,7 @@ import {
   type BenefitKind,
 } from './kinds';
 import { closesTooSoon, USE_CASES, voucherUseCase, type UseCase } from './useCase';
+import { t } from '@octap/shared/i18n';
 
 /** A reward as Core returns it. */
 export type Reward = VoucherDto;
@@ -87,12 +88,20 @@ export function emptyDraft(kind: BenefitKind = 'PERCENT_OFF'): RewardDraft {
 export const TEMPLATES: { id: string; label: string; draft: Partial<RewardDraft> }[] = [
   {
     id: 'b1g1',
-    label: 'Buy 1 get 1',
+    get label() {
+      return t('rewards.draft.buy1Get1');
+    },
+
     draft: { kind: 'BUY_X_GET_Y', buyQuantity: '1', getQuantity: '1' },
   },
   {
     id: 'percent',
-    label: `20% off, up to ${fmtVnd(50000)}`,
+    get label() {
+      return t('rewards.draft.s20OffUpToValue', {
+        value: fmtVnd(50000),
+      });
+    },
+
     draft: {
       kind: 'PERCENT_OFF',
       value: '20',
@@ -101,7 +110,13 @@ export const TEMPLATES: { id: string; label: string; draft: Partial<RewardDraft>
   },
   {
     id: 'amount',
-    label: `${fmtVnd(30000)} off from ${fmtVnd(150000)}`,
+    get label() {
+      return t('rewards.draft.valueOffFromValue2', {
+        value: fmtVnd(30000),
+        value2: fmtVnd(150000),
+      });
+    },
+
     draft: {
       kind: 'AMOUNT_OFF',
       value: '30000',
@@ -110,12 +125,23 @@ export const TEMPLATES: { id: string; label: string; draft: Partial<RewardDraft>
   },
   {
     id: 'free-drink',
-    label: 'Free drink',
-    draft: { kind: 'FREE_ITEM', item: 'Any drink, size M' },
+    get label() {
+      return t('rewards.draft.freeDrink');
+    },
+
+    draft: {
+      kind: 'FREE_ITEM',
+      get item() {
+        return t('rewards.draft.anyDrinkSizeM');
+      },
+    },
   },
   {
     id: 'delivery',
-    label: 'Free delivery',
+    get label() {
+      return t('rewards.draft.freeDelivery');
+    },
+
     draft: { kind: 'FREE_SHIPPING', maxDiscountVnd: '20000' },
   },
 ];
@@ -199,36 +225,39 @@ export function toRewardInput(
 } {
   const errors: DraftErrors = {};
   const useCase = draft.useCase ? USE_CASES[draft.useCase] : undefined;
-  if (!useCase) errors.useCase = 'Choose how members get it';
+  if (!useCase) errors.useCase = t('rewards.draft.chooseHowMembersGetIt');
   const title = draft.title.trim();
   const code = draft.code.trim();
   const text = (key: DraftField) => String(draft[key]).trim();
 
-  if (!title) errors.title = 'Enter a title';
-  else if (title.length > 200) errors.title = 'At most 200 characters';
-  if (!CODE_PATTERN.test(code)) errors.code = 'Letters, numbers, - and _ only (at most 80)';
+  if (!title) errors.title = t('rewards.draft.enterATitle');
+  else if (title.length > 200) errors.title = t('rewards.draft.atMost200Characters');
+  if (!CODE_PATTERN.test(code)) errors.code = t('rewards.draft.lettersNumbersAndOnlyAtMost');
   if (useCase && !useCase.free && !positiveWhole(draft.pointsCost))
-    errors.pointsCost = 'Whole points, at least 1';
-  else if (!wholeNumber(draft.pointsCost)) errors.pointsCost = 'Enter whole points (0 for free)';
+    errors.pointsCost = t('rewards.draft.wholePointsAtLeast1');
+  else if (!wholeNumber(draft.pointsCost))
+    errors.pointsCost = t('rewards.draft.enterWholePoints0ForFree');
   if (draft.useCase === 'giveaway' && !text('totalSupply'))
-    errors.totalSupply = 'A giveaway needs a stock: it ends when the stock runs out';
+    errors.totalSupply = t('rewards.draft.aGiveawayNeedsAStockIt');
   if (text('totalSupply') && !positiveWhole(draft.totalSupply))
-    errors.totalSupply = 'A positive whole number, or empty for unlimited';
+    errors.totalSupply = t('rewards.draft.aPositiveWholeNumberOrEmpty');
   if (text('perMemberLimit') && !positiveWhole(draft.perMemberLimit))
-    errors.perMemberLimit = 'A positive whole number, or empty for no limit';
+    errors.perMemberLimit = t('rewards.draft.aPositiveWholeNumberOrEmpty2');
   if (
     draft.expiry === 'days' &&
     !(positiveWhole(draft.validForDays) && Number(draft.validForDays) <= MAX_VALID_FOR_DAYS)
   )
-    errors.validForDays = `Whole days from 1 to ${fmtNumber(MAX_VALID_FOR_DAYS)}`;
+    errors.validForDays = t('rewards.draft.wholeDaysFrom1ToMax', {
+      MAX_VALID_FOR_DAYS: fmtNumber(MAX_VALID_FOR_DAYS),
+    });
   for (const key of ['startsOn', 'closesOn'] as const)
-    if (draft[key] && !DATE_PATTERN.test(draft[key])) errors[key] = 'Pick a date';
+    if (draft[key] && !DATE_PATTERN.test(draft[key])) errors[key] = t('rewards.draft.pickADate');
   if (draft.startsOn && draft.closesOn && draft.startsOn > draft.closesOn)
-    errors.closesOn = 'On or after the opening date';
+    errors.closesOn = t('rewards.draft.onOrAfterTheOpeningDate');
   else if (DATE_PATTERN.test(draft.closesOn) && closesTooSoon(draft.closesOn, options.now))
-    errors.closesOn = 'Members need at least 24 hours to use it: pick a later closing date';
+    errors.closesOn = t('rewards.draft.membersNeedAtLeast24Hours');
   const optionalVnd = (key: 'maxDiscountVnd' | 'minOrderVnd' | 'priceVnd') => {
-    if (text(key) && !wholeNumber(draft[key])) errors[key] = 'Enter an amount in VND';
+    if (text(key) && !wholeNumber(draft[key])) errors[key] = t('rewards.draft.enterAnAmountInVnd');
   };
 
   // Everything here is published on-chain on activation, in the `octap.benefit.v1` shape.
@@ -244,23 +273,23 @@ export function toRewardInput(
   switch (draft.kind) {
     case 'PERCENT_OFF':
       if (!positiveAmount(draft.value) || Number(draft.value) > 100)
-        errors.value = 'A percentage above 0, at most 100';
+        errors.value = t('rewards.draft.aPercentageAbove0AtMost');
       optionalVnd('maxDiscountVnd');
       setNumber('maxDiscountVnd', draft.maxDiscountVnd);
       discountValue = text('value');
       break;
     case 'AMOUNT_OFF':
-      if (!positiveAmount(draft.value)) errors.value = 'Enter an amount in VND';
+      if (!positiveAmount(draft.value)) errors.value = t('rewards.draft.enterAnAmountInVnd');
       discountValue = text('value');
       break;
     case 'FREE_ITEM':
-      if (!text('item')) errors.item = 'Say which item is free';
+      if (!text('item')) errors.item = t('rewards.draft.sayWhichItemIsFree');
       terms.item = text('item');
       break;
     case 'BUY_X_GET_Y':
-      if (!positiveWhole(draft.buyQuantity)) errors.buyQuantity = 'At least 1';
-      if (!positiveWhole(draft.getQuantity)) errors.getQuantity = 'At least 1';
-      if (!text('item')) errors.item = 'Say which item it applies to';
+      if (!positiveWhole(draft.buyQuantity)) errors.buyQuantity = t('rewards.draft.atLeast1');
+      if (!positiveWhole(draft.getQuantity)) errors.getQuantity = t('rewards.draft.atLeast1');
+      if (!text('item')) errors.item = t('rewards.draft.sayWhichItemItAppliesTo');
       terms.buyQuantity = Number(draft.buyQuantity);
       terms.getQuantity = Number(draft.getQuantity);
       terms.item = text('item');
@@ -270,14 +299,14 @@ export function toRewardInput(
       setNumber('maxDiscountVnd', draft.maxDiscountVnd);
       break;
     case 'FIXED_PRICE':
-      if (!text('priceVnd')) errors.priceVnd = 'Enter the special price';
+      if (!text('priceVnd')) errors.priceVnd = t('rewards.draft.enterTheSpecialPrice');
       optionalVnd('priceVnd');
-      if (!text('item')) errors.item = 'Say what the price is for';
+      if (!text('item')) errors.item = t('rewards.draft.sayWhatThePriceIsFor');
       setNumber('priceVnd', draft.priceVnd);
       terms.item = text('item');
       break;
     case 'CUSTOM':
-      if (!text('benefit')) errors.benefit = 'Describe what the member gets';
+      if (!text('benefit')) errors.benefit = t('rewards.draft.describeWhatTheMemberGets');
       terms.benefit = text('benefit');
       break;
   }

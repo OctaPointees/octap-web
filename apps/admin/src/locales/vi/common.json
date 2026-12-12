@@ -1,0 +1,25 @@
+{
+  "app": {
+    "fetchingTheLatestDataForYou": "Đang tải dữ liệu mới nhất cho bạn, chờ chút nhé!",
+    "signInWithGoogleInstead": "Đăng nhập bằng Google",
+    "version100": "Phiên bản 1.0.0 |",
+    "accessDenied": "Không có quyền truy cập",
+    "thisAccountDoesNotHaveSystem": "Tài khoản này không có quyền quản trị hệ thống.",
+    "signOut": "Đăng xuất",
+    "checkingSession": "Đang kiểm tra phiên đăng nhập"
+  },
+  "count": {
+    "month_one": "{{n}} tháng",
+    "month_other": "{{n}} tháng",
+    "day_one": "{{n}} ngày",
+    "day_other": "{{n}} ngày",
+    "point_one": "{{n}} điểm",
+    "point_other": "{{n}} điểm",
+    "member_one": "{{n}} thành viên",
+    "member_other": "{{n}} thành viên",
+    "organization_one": "{{n}} tổ chức",
+    "organization_other": "{{n}} tổ chức"
+  },
+  "range": "{{from}}–{{to}} trên {{total}}",
+  "pts": "{{n}} điểm"
+}

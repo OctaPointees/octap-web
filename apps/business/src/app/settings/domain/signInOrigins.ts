@@ -1,10 +1,14 @@
+import { t } from '@octap/shared/i18n';
 /** Core's limits (`domain/identity/sign-in-origins.ts`). */
 export const MAX_SIGN_IN_ORIGINS = 20;
 const MAX_ORIGIN_LENGTH = 255;
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-const tooMany = `You can list at most ${MAX_SIGN_IN_ORIGINS} sites. Remove one first.`;
+const tooMany = () =>
+  t('settings.signInOrigins.youCanListAtMostMax', {
+    MAX_SIGN_IN_ORIGINS: MAX_SIGN_IN_ORIGINS,
+  });
 
 type ParsedOrigin = { origin: string; error: null } | { origin: null; error: string };
 
@@ -16,24 +20,33 @@ const refused = (error: string): ParsedOrigin => ({ origin: null, error });
  */
 export function parseOrigin(text: string): ParsedOrigin {
   const typed = text.trim();
-  if (!typed) return refused('Enter a site, such as https://shop.example.');
+  if (!typed) return refused(t('settings.signInOrigins.enterASiteSuchAsHttps'));
   if (!/^https?:\/\//i.test(typed))
-    return refused('Start with https://, or http:// for localhost.');
+    return refused(t('settings.signInOrigins.startWithHttpsOrHttpFor'));
   let url: URL;
   try {
     url = new URL(typed);
   } catch {
-    return refused('This isn’t a valid site address.');
+    return refused(t('settings.signInOrigins.thisIsntAValidSiteAddress'));
   }
   if (url.protocol === 'http:' && !LOCAL_HOSTS.has(url.hostname))
-    return refused('Use https://. http:// only works for localhost and 127.0.0.1.');
+    return refused(t('settings.signInOrigins.useHttpsHttpOnlyWorksFor'));
   if (url.hostname.includes('*'))
-    return refused('Wildcards don’t work. Add each site on its own, subdomains included.');
-  if (url.username || url.password) return refused('Leave out the user name and password.');
+    return refused(t('settings.signInOrigins.wildcardsDontWorkAddEachSite'));
+  if (url.username || url.password)
+    return refused(t('settings.signInOrigins.leaveOutTheUserNameAnd'));
   if (url.pathname !== '/' || url.search || url.hash)
-    return refused(`Leave out everything after the site: use ${url.origin}.`);
+    return refused(
+      t('settings.signInOrigins.leaveOutEverythingAfterTheSite', {
+        origin: url.origin,
+      }),
+    );
   if (url.origin.length > MAX_ORIGIN_LENGTH)
-    return refused(`Use at most ${MAX_ORIGIN_LENGTH} characters.`);
+    return refused(
+      t('settings.signInOrigins.useAtMostMaxOriginLength', {
+        MAX_ORIGIN_LENGTH: MAX_ORIGIN_LENGTH,
+      }),
+    );
   return { origin: url.origin, error: null };
 }
 
@@ -41,8 +54,13 @@ export function parseOrigin(text: string): ParsedOrigin {
 export function originToAdd(text: string, origins: readonly string[]): ParsedOrigin {
   const parsed = parseOrigin(text);
   if (parsed.error !== null) return parsed;
-  if (origins.includes(parsed.origin)) return refused(`${parsed.origin} is already on the list.`);
-  if (origins.length >= MAX_SIGN_IN_ORIGINS) return refused(tooMany);
+  if (origins.includes(parsed.origin))
+    return refused(
+      t('settings.signInOrigins.originIsAlreadyOnTheList', {
+        origin: parsed.origin,
+      }),
+    );
+  if (origins.length >= MAX_SIGN_IN_ORIGINS) return refused(tooMany());
   return parsed;
 }
 
@@ -76,6 +94,6 @@ export function withRemoved({ added, removed }: OriginChanges, origin: string): 
 /** The whole list to save, or an error when a teammate's changes leave no room for these. */
 export function originsToSave(origins: readonly string[], changes: OriginChanges): string[] {
   const next = applyChanges(origins, changes);
-  if (next.length > MAX_SIGN_IN_ORIGINS) throw new Error(tooMany);
+  if (next.length > MAX_SIGN_IN_ORIGINS) throw new Error(tooMany());
   return next;
 }

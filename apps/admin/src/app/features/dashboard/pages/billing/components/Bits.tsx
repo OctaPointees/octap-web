@@ -5,6 +5,7 @@ import type { LicenseLimitUsage, PlatformLicenseState } from '@octap/internal-sd
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 import { fmtNumber, MIN_REASON, STATE_LABELS, STATE_TONES, usageTone } from '../domain';
+import { t } from '@octap/shared/i18n';
 
 export function LicenseStateBadge({ state }: { state: PlatformLicenseState }) {
   return (
@@ -59,8 +60,8 @@ export function UsageGauge({
         aria-valuenow={used}
         aria-valuetext={
           allowed === null
-            ? `${fmtNumber(used)}, unlimited`
-            : `${fmtNumber(used)} of ${fmtNumber(allowed)}`
+            ? t('billing.bits.usedUnlimited', { used: fmtNumber(used) })
+            : t('billing.bits.usedOf', { used: fmtNumber(used), allowed: fmtNumber(allowed) })
         }
         className="relative w-full max-w-36"
       >
@@ -115,7 +116,7 @@ export function UsageGauge({
       <span className="mt-1 text-sm font-medium">{label}</span>
       <span className="text-xs tabular-nums opacity-60">
         {allowed === null
-          ? `${fmtNumber(used)} · Unlimited`
+          ? t('billing.bits.usedUnlimitedShort', { used: fmtNumber(used) })
           : `${fmtNumber(used)} / ${fmtNumber(allowed)}`}
       </span>
     </div>
@@ -242,7 +243,7 @@ export function ReasonDialog({
       footer={
         <>
           <Button className="btn-ghost" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('billing.bits.cancel')}
           </Button>
           <Button
             className={cn({
@@ -265,15 +266,17 @@ export function ReasonDialog({
       <div className="flex flex-col gap-4">
         {children}
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Reason</span>
+          <span className="text-sm font-medium">{t('billing.bits.reason')}</span>
           <textarea
             className={cn('textarea block min-h-20 w-full', touched && short && 'textarea-error')}
             value={reason}
-            placeholder="What happened, and how you checked it"
+            placeholder={t('billing.bits.whatHappenedAndHowYouChecked')}
             onChange={(event) => setReason(event.target.value)}
           />
           <span className={cn('text-xs', touched && short ? 'text-error' : 'opacity-60')}>
-            Required, at least {MIN_REASON} characters. Kept in the audit log with your name.
+            {t('billing.bits.requiredAtLeastMinReasonCharacters', {
+              MIN_REASON: MIN_REASON,
+            })}
           </span>
         </label>
       </div>

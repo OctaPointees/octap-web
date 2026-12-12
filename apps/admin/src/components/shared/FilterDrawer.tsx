@@ -2,6 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { CaretDown, Funnel, X } from 'phosphor-react';
 import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The filter bar from the business console's voucher list, for any admin page. Collapsed it is a
@@ -119,7 +120,9 @@ function Chip({ chip }: { chip: FilterChip }) {
       {chip.onRemove ? (
         <button
           type="button"
-          aria-label={`Remove filter: ${chip.label}`}
+          aria-label={t('components.filterDrawer.removeFilterLabel', {
+            label: chip.label,
+          })}
           className="flex size-5 cursor-pointer items-center justify-center rounded-full hover:bg-primary/15"
           onClick={chip.onRemove}
         >
@@ -239,7 +242,7 @@ export function FilterDrawer({
   const label = (
     <span data-fixed className="flex shrink-0 items-center gap-1.5 text-sm font-medium">
       <Funnel size={16} aria-hidden />
-      Filter
+      {t('components.filterDrawer.filter')}
     </span>
   );
 
@@ -277,18 +280,26 @@ export function FilterDrawer({
               <button
                 type="button"
                 className="badge badge-outline h-7 shrink-0 cursor-pointer tabular-nums"
-                aria-label={`${hidden} more filters`}
+                aria-label={t('components.filterDrawer.hiddenMoreFilters', {
+                  hidden: hidden,
+                })}
                 onClick={() => setOpen(true)}
               >
                 +{hidden}
               </button>
             )}
-            {!chips.length && <span className="text-sm opacity-50">None</span>}
+            {!chips.length && (
+              <span className="text-sm opacity-50">{t('components.filterDrawer.none')}</span>
+            )}
             <button
               type="button"
               aria-expanded={open}
               aria-controls={panelId}
-              aria-label={open ? 'Hide filters' : 'Show filters'}
+              aria-label={
+                open
+                  ? t('components.filterDrawer.hideFilters')
+                  : t('components.filterDrawer.showFilters')
+              }
               className="btn btn-ghost btn-sm btn-square"
               onClick={() => setOpen(!open)}
             >
@@ -308,7 +319,7 @@ export function FilterDrawer({
           disabled={!removable}
           onClick={onClear}
         >
-          Clear
+          {t('components.filterDrawer.clear')}
         </Button>
         {end && (
           <div ref={trailing} className="ml-auto flex shrink-0 items-center gap-2 self-center">

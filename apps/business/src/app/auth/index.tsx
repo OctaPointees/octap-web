@@ -10,6 +10,8 @@ import {
 import { dashboardPath } from '@/app/organization/utils';
 import { StatusBar } from '@/app/status/components/StatusBar';
 import { returnPathOf } from './returnTo';
+import { t } from '@octap/shared/i18n';
+import { LanguageToggle } from '@octap/shared/language';
 
 /** The brand's magenta into violet, for the lines behind the page. */
 const WAVE_COLORS = ['#9f0261', '#d6338a', '#7c3aed'] as const;
@@ -17,18 +19,30 @@ const WAVE_COLORS = ['#9f0261', '#d6338a', '#7c3aed'] as const;
 const PILLARS = [
   {
     icon: Stack,
-    title: 'Your own program',
-    text: 'Every business runs its own points, kept apart from everyone else’s.',
+    get title() {
+      return t('auth.auth.yourOwnProgram');
+    },
+    get text() {
+      return t('auth.auth.everyBusinessRunsItsOwnPoints');
+    },
   },
   {
     icon: ShieldCheck,
-    title: 'Verified records',
-    text: 'Every point and voucher is verified, and anyone can check it.',
+    get title() {
+      return t('auth.auth.verifiedRecords');
+    },
+    get text() {
+      return t('auth.auth.everyPointAndVoucherIsVerified');
+    },
   },
   {
     icon: Fingerprint,
-    title: 'Nothing new to learn',
-    text: 'Members sign in with Google. No wallet, no fees.',
+    get title() {
+      return t('auth.auth.nothingNewToLearn');
+    },
+    get text() {
+      return t('auth.auth.membersSignInWithGoogleNo');
+    },
   },
 ];
 
@@ -39,16 +53,13 @@ function AuthenticationBrandPanel() {
         <div className="size-14 rounded-box bg-primary p-2">
           <img src="/icons/logo_dark.png" className="w-full" alt="" />
         </div>
-        <span className="text-xl font-bold">OctaP Console</span>
+        <span className="text-xl font-bold">{t('auth.auth.octapConsole')}</span>
       </div>
       <div className="relative max-w-lg">
         <h1 className="text-4xl leading-tight font-bold">
-          Loyalty points your customers can trust.
+          {t('auth.auth.loyaltyPointsYourCustomersCanTrust')}
         </h1>
-        <p className="mt-4 opacity-75">
-          Run a loyalty program with verified records, in an app your customers already know how to
-          use.
-        </p>
+        <p className="mt-4 opacity-75">{t('auth.auth.runALoyaltyProgramWithVerified')}</p>
         <ul className="mt-10 flex flex-col gap-6">
           {PILLARS.map((p) => (
             <li key={p.title} className="flex gap-4">
@@ -63,7 +74,7 @@ function AuthenticationBrandPanel() {
           ))}
         </ul>
       </div>
-      <div className="relative text-xs opacity-50">© 2026 OctaPoint</div>
+      <div className="relative text-xs opacity-50">{t('auth.auth.s2026Octapoint')}</div>
     </section>
   );
 }
@@ -107,21 +118,22 @@ export default function AuthenticationEntryPoint() {
         <AuthenticationBrandPanel />
 
         <section className="relative m-4 flex place-center overflow-y-auto rounded-box border border-base-content/10 bg-base-100/60 p-6 backdrop-blur-xl col-span-2 lg:m-8 lg:ml-0">
+          <LanguageToggle className="absolute top-6 right-6" />
           <div className="w-full max-w-md flex flex-col gap-6 scale-110">
             <div className="mb-6">
               <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-                OctaP Console
+                {t('auth.auth.octapConsole')}
               </p>
-              <h1 className="text-3xl font-bold mt-3">Sign in with Google</h1>
-              <p className="text-sm opacity-70 mt-4">Sign in to OctaP with your Google account</p>
+              <h1 className="text-3xl font-bold mt-3">{t('auth.auth.signInWithGoogle')}</h1>
+              <p className="text-sm opacity-70 mt-4">{t('auth.auth.signInToOctapWithYour')}</p>
             </div>
 
             <GoogleSignInForm />
 
             <p className="text-xs opacity-60">
-              By signing in you agree to the{' '}
+              {t('auth.auth.bySigningInYouAgreeTo')}{' '}
               <Link to="/terms" target="_blank" className="link">
-                OctaP Terms
+                {t('auth.auth.octapTerms')}
               </Link>
               .
             </p>
@@ -133,7 +145,7 @@ export default function AuthenticationEntryPoint() {
             className="btn btn-ghost btn-sm absolute bottom-4 left-1/2 -translate-x-1/2 gap-2 font-medium opacity-75 hover:opacity-100"
           >
             {dark ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
-            {dark ? 'Light mode' : 'Dark mode'}
+            {dark ? t('auth.auth.lightMode') : t('auth.auth.darkMode')}
           </button>
         </section>
       </div>

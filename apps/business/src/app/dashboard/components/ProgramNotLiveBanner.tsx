@@ -6,6 +6,7 @@ import { organizationPath, programSettingsPath } from '@/app/organization/utils'
 import { setupStage } from '@/app/settings/domain/program';
 import { useProgramRequests } from '@/app/settings/hooks/useProgramRequests';
 import { notLiveBanner } from '../domain/setup';
+import { t } from '@octap/shared/i18n';
 
 /**
  * "Your program isn't live yet" above every page but the dashboard and Settings (O-8), until the
@@ -22,8 +23,8 @@ export function ProgramNotLiveBanner() {
 
   const link =
     banner.action === 'rules'
-      ? { to: programSettingsPath(slug), label: 'Set points rules' }
-      : { to: organizationPath(slug), label: 'See setup' };
+      ? { to: programSettingsPath(slug), label: t('dashboard.programNotLiveBanner.setPointsRules') }
+      : { to: organizationPath(slug), label: t('dashboard.programNotLiveBanner.seeSetup') };
   return (
     <div role="status" className="alert alert-soft alert-info mt-4 text-sm">
       <Info size={20} aria-hidden />

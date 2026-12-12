@@ -10,6 +10,7 @@ import {
 import { useCurrentOrganization } from '@/app/organization/hooks/useOrganization';
 import { dashboardPath } from '@/app/organization/utils';
 import { AccountMenu, OrganizationMenu, PageMenu } from './ToolbarMenus';
+import { LanguageToggle } from '@octap/shared/language';
 
 type Props = {
   subtitle: string;
@@ -99,6 +100,7 @@ export default function PortalLayout({
           actions={
             <>
               {toolbarActions}
+              <LanguageToggle />
               <AccountMenu />
             </>
           }

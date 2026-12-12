@@ -1,0 +1,39 @@
+{
+  "statusBar": {
+    "latencyMs": "{{latency}} ms",
+    "lastCheckedCheckedat": "Last checked {{checkedAt}}",
+    "apiRoundtripmsMs": "API {{roundTripMs}} ms",
+    "verificationBlockchainmsMs": "Verification {{blockchainMs}} ms",
+    "updatedUpdatedat": "Updated {{updatedAt}}",
+    "viewDetails": "View details",
+    "testnet": "Testnet",
+    "mainnet": "Mainnet",
+    "octapServices": "OctaP services",
+    "verification": "Verification",
+    "systemStatus": "System status",
+    "testNetworkPointsAndVouchersHere": "Test network: points and vouchers here aren't real.",
+    "portalBuild": "Portal build",
+    "working": "Working",
+    "notResponding": "Not responding",
+    "connectingToValue": "Connecting to {{value}}"
+  },
+  "status": {
+    "checkingStatus": "Checking status",
+    "askingOctapHowItIsDoing": "Asking OctaP how it is doing.",
+    "allSystemsNormal": "All systems normal",
+    "allServicesAreResponding": "All services are responding.",
+    "verificationDelayed": "Verification delayed",
+    "newVouchersAndPointsMayTake": "New vouchers and points may take longer to verify.",
+    "octapIsUnavailable": "OctaP is unavailable",
+    "someActionsWontWorkUntilIts": "Some actions won't work until it's back.",
+    "youreOffline": "You're offline",
+    "changesWontSaveUntilYouReconnect": "Changes won't save until you reconnect.",
+    "statusUnavailable": "Status unavailable",
+    "theStatusCheckDidntAnswerEverything": "The status check didn't answer. Everything else may still be working."
+  },
+  "ago": {
+    "justNow": "just now",
+    "minutes": "{{n}}m ago",
+    "hours": "{{n}}h ago"
+  }
+}

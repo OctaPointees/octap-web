@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 /**
  * Organization slugs on the setup form (OCT-404). Core owns the rules and checks a slug again when
  * the application is sent (OCT-367); these helpers only shape what the person types and what the
@@ -14,7 +15,11 @@ export const SLUG_REDIRECT_DAYS = 90;
 
 const FORMAT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export const INVALID_SLUG_MESSAGE = `Use ${SLUG_MIN_LENGTH}–${SLUG_MAX_LENGTH} lowercase letters, numbers or single hyphens, not starting or ending with a hyphen`;
+export const INVALID_SLUG_MESSAGE = () =>
+  t('organization.slug.useSlugMinLengthSlugMax', {
+    SLUG_MIN_LENGTH: SLUG_MIN_LENGTH,
+    SLUG_MAX_LENGTH: SLUG_MAX_LENGTH,
+  });
 
 /** Trimmed and lowercased, as Core stores it: `' My-Shop '` is `my-shop`. */
 export const normalizeSlug = (value: string) => value.trim().toLowerCase();
@@ -57,9 +62,14 @@ export type SlugHint =
   | { tone: 'unknown'; message: string };
 
 const REASONS: Record<NonNullable<SlugCheck['reason']>, string> = {
-  TAKEN: 'Another organization already uses this slug',
-  RESERVED: 'This slug is reserved by OctaP; choose another',
-  INVALID: INVALID_SLUG_MESSAGE,
+  get TAKEN() {
+    return t('organization.slug.anotherOrganizationAlreadyUsesThisSlug');
+  },
+  get RESERVED() {
+    return t('organization.slug.thisSlugIsReservedByOctap');
+  },
+
+  INVALID: INVALID_SLUG_MESSAGE(),
 };
 
 /**
@@ -81,14 +91,15 @@ export function slugHint(
   } = {},
 ): SlugHint {
   if (!slug) return { tone: 'idle' };
-  if (!slugLooksValid(slug)) return { tone: 'error', message: INVALID_SLUG_MESSAGE };
-  if (slug === current) return { tone: 'error', message: 'This is already the slug' };
+  if (!slugLooksValid(slug)) return { tone: 'error', message: INVALID_SLUG_MESSAGE() };
+  if (slug === current)
+    return { tone: 'error', message: t('organization.slug.thisIsAlreadyTheSlug') };
   if (failed)
     return {
       tone: 'unknown',
       message: rateLimited
-        ? 'Too many checks in a minute. Wait a moment, or go on: the slug is checked again when you submit.'
-        : "Couldn't check this slug right now. You can go on: it is checked again when you submit.",
+        ? t('organization.slug.tooManyChecksInAMinute')
+        : t('organization.slug.couldntCheckThisSlugRightNow'),
     };
   if (!check || check.slug !== slug) return { tone: 'checking' };
   if (check.available) return { tone: 'ok', slug };

@@ -1,26 +1,34 @@
 import { Link } from 'react-router';
+import { t } from '@octap/shared/i18n';
 
-const SECTIONS: Array<{ title: string; body: string[] }> = [
+const SECTIONS = (): Array<{ title: string; body: string[] }> => [
   {
-    title: 'Who does what',
+    get title() {
+      return t('terms.terms.whoDoesWhat');
+    },
+
     body: [
-      'Your business issues the points and vouchers in your loyalty program to your own customers. You decide the rules, and you are responsible for honouring them.',
-      'OctaP provides the technology that records them. OctaP is not a party to the promise between your business and your customers.',
+      t('terms.terms.yourBusinessIssuesThePointsAnd'),
+      t('terms.terms.octapProvidesTheTechnologyThatRecords'),
     ],
   },
   {
-    title: 'What OctaP is responsible for',
+    get title() {
+      return t('terms.terms.whatOctapIsResponsibleFor');
+    },
+
     body: [
-      'Recording each instruction your business sends exactly as it was sent: points earned, spent, taken back and vouchers given or used.',
-      'Keeping the keys that sign those records secure.',
-      'Protecting the personal data it processes on your behalf, and using it only to run your program.',
+      t('terms.terms.recordingEachInstructionYourBusinessSend'),
+      t('terms.terms.keepingTheKeysThatSignThose'),
+      t('terms.terms.protectingThePersonalDataItProcesses'),
     ],
   },
   {
-    title: 'Points and vouchers',
-    body: [
-      'Points and vouchers have no cash value. They cannot be exchanged for money or moved between businesses.',
-    ],
+    get title() {
+      return t('terms.terms.pointsAndVouchers');
+    },
+
+    body: [t('terms.terms.pointsAndVouchersHaveNoCash')],
   },
 ];
 
@@ -34,14 +42,12 @@ export default function TermsPage() {
             <span className="size-7 rounded-field bg-primary p-1">
               <img src="/icons/logo_dark.png" className="w-full" alt="" />
             </span>
-            OctaP Console
+            {t('terms.terms.octapConsole')}
           </Link>
-          <h1 className="text-3xl font-bold">OctaP Terms</h1>
-          <p className="opacity-70">
-            The short version of how responsibility is shared between your business and OctaP.
-          </p>
+          <h1 className="text-3xl font-bold">{t('terms.terms.octapTerms')}</h1>
+          <p className="opacity-70">{t('terms.terms.theShortVersionOfHowResponsibility')}</p>
         </header>
-        {SECTIONS.map((section) => (
+        {SECTIONS().map((section) => (
           <section key={section.title} className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">{section.title}</h2>
             {section.body.map((paragraph) => (

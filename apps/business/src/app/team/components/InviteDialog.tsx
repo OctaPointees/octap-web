@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { Button, Modal } from '@octap/shared/components';
 import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
 import { useInviteDeveloper } from '../hooks/useTeam';
+import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 /**
  * Invites a Developer by email, then shows the one-time invitation link. Where email is set up,
@@ -11,12 +12,10 @@ import { useInviteDeveloper } from '../hooks/useTeam';
  */
 /** What happened to the link: emailed, on its way, or only here to send by hand. */
 function sentLine(email: string, delivery: 'SENDING' | 'SENT' | 'FAILED' | null): string {
-  if (delivery === 'SENT')
-    return `We emailed this link to ${email}. You can also send it yourself.`;
-  if (delivery === 'SENDING')
-    return `We're emailing this link to ${email}; the list shows when it's sent. You can also send it yourself.`;
-  if (delivery === 'FAILED') return `The email to ${email} failed. Send them this link yourself.`;
-  return `Send this link to ${email}.`;
+  if (delivery === 'SENT') return t('team.inviteDialog.emailedLink', { email });
+  if (delivery === 'SENDING') return t('team.inviteDialog.emailingLink', { email });
+  if (delivery === 'FAILED') return t('team.inviteDialog.emailFailed', { email });
+  return t('team.inviteDialog.sendThisLink', { email });
 }
 
 export function InviteDialog({
@@ -52,24 +51,27 @@ export function InviteDialog({
       title={
         created
           ? created.emailDelivery
-            ? 'Invitation sent'
-            : 'Invitation created'
-          : 'Invite a Developer'
+            ? t('team.inviteDialog.invitationSent')
+            : t('team.inviteDialog.invitationCreated')
+          : t('team.inviteDialog.inviteADeveloper')
       }
       description={
         created
-          ? `${sentLine(created.email, created.emailDelivery)} It works once, for that Google account, until ${format(new Date(created.expiresAt), 'PP')}.`
-          : 'They join as a Developer: API keys and integrations, read-only vouchers and members.'
+          ? t('team.inviteDialog.linkLineWorksOnce', {
+              line: sentLine(created.email, created.emailDelivery),
+              value: format(new Date(created.expiresAt), 'PP', { locale: dateFnsLocale() }),
+            })
+          : t('team.inviteDialog.theyJoinAsADeveloperApi')
       }
       footer={
         created ? (
           <Button className="btn-primary" onClick={() => close(false)}>
-            Done
+            {t('team.inviteDialog.done')}
           </Button>
         ) : (
           <>
             <Button className="btn-ghost" onClick={() => close(false)}>
-              Cancel
+              {t('team.inviteDialog.cancel')}
             </Button>
             <Button
               type="submit"
@@ -77,7 +79,7 @@ export function InviteDialog({
               className="btn-primary"
               loading={invite.isPending}
             >
-              Send invitation
+              {t('team.inviteDialog.sendInvitation')}
             </Button>
           </>
         )
@@ -86,13 +88,13 @@ export function InviteDialog({
       {created ? (
         <div className="flex items-center gap-2 rounded-field border border-base-300 bg-base-200/60 p-2">
           <input
-            aria-label="Invitation link"
+            aria-label={t('team.inviteDialog.invitationLink')}
             className="min-w-0 flex-1 bg-transparent px-1 font-mono text-sm outline-none"
             readOnly
             value={link}
             onFocus={(event) => event.target.select()}
           />
-          <CopyButton value={link} label="Copy" />
+          <CopyButton value={link} label={t('team.inviteDialog.copy')} />
         </div>
       ) : (
         <form
@@ -102,14 +104,17 @@ export function InviteDialog({
             invite.mutate(email.trim());
           }}
         >
-          <FormField label="Developer email" hint="Use the Google account they sign in with.">
+          <FormField
+            label={t('team.inviteDialog.developerEmail')}
+            hint={t('team.inviteDialog.useTheGoogleAccountTheySign')}
+          >
             <TextInput
               type="email"
               required
               autoFocus
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="name@company.com"
+              placeholder={t('team.inviteDialog.nameCompanyCom')}
             />
           </FormField>
         </form>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ConfirmDialog, useExitValue } from '@octap/shared/components';
 import type { TeamMember } from '../hooks/useTeam';
 import { transferRefusal, useTransferOwnership } from '../hooks/useOwnershipTransfer';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The Owner asks for a Developer to take over. Core keeps one Owner and a System Admin decides, so
@@ -19,7 +20,7 @@ export function TransferOwnerDialog({
   const transfer = useTransferOwnership();
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
-  const name = shown?.fullName || shown?.email || 'This Developer';
+  const name = shown?.fullName || shown?.email || t('team.transferOwnerDialog.thisDeveloper');
 
   const finish = () => {
     setReason('');
@@ -34,9 +35,13 @@ export function TransferOwnerDialog({
     <ConfirmDialog
       open={!!member}
       onOpenChange={(open) => !open && close()}
-      title={`Make ${name} the Owner?`}
-      description={`A System Admin reviews this first. Once they approve, ${name} becomes the Owner and you become a Developer. An organization has one Owner.`}
-      confirmLabel="Send for review"
+      title={t('team.transferOwnerDialog.makeNameTheOwner', {
+        name: name,
+      })}
+      description={t('team.transferOwnerDialog.aSystemAdminReviewsThisFirst', {
+        name: name,
+      })}
+      confirmLabel={t('team.transferOwnerDialog.sendForReview')}
       tone="warning"
       loading={transfer.isPending}
       confirmDisabled={reason.trim().length < 3}
@@ -49,13 +54,13 @@ export function TransferOwnerDialog({
       }
     >
       <label className="flex flex-col gap-1 text-sm font-medium">
-        Reason for the System Admin
+        {t('team.transferOwnerDialog.reasonForTheSystemAdmin')}
         <textarea
           className="textarea w-full font-normal"
           rows={2}
           maxLength={1000}
           required
-          placeholder="For example: I'm leaving the company and Minh runs the program now"
+          placeholder={t('team.transferOwnerDialog.forExampleImLeavingTheCompany')}
           value={reason}
           onChange={(event) => {
             setReason(event.target.value);

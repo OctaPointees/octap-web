@@ -1,0 +1,91 @@
+{
+  "teamCard": {
+    "tryAgain": "Try again"
+  },
+  "inviteDialog": {
+    "done": "Done",
+    "cancel": "Cancel",
+    "sendInvitation": "Send invitation",
+    "invitationLink": "Invitation link",
+    "copy": "Copy",
+    "developerEmail": "Developer email",
+    "useTheGoogleAccountTheySign": "Use the Google account they sign in with.",
+    "nameCompanyCom": "name@company.com",
+    "invitationCreated": "Invitation created",
+    "inviteADeveloper": "Invite a Developer",
+    "theyJoinAsADeveloperApi": "They join as a Developer: API keys and integrations, read-only vouchers and members.",
+    "emailedLink": "We emailed this link to {{email}}. You can also send it yourself.",
+    "emailingLink": "We're emailing this link to {{email}}; the list shows when it's sent. You can also send it yourself.",
+    "emailFailed": "The email to {{email}} failed. Send them this link yourself.",
+    "sendThisLink": "Send this link to {{email}}.",
+    "invitationSent": "Invitation sent",
+    "linkLineWorksOnce": "{{line}} It works once, for that Google account, until {{value}}."
+  },
+  "membersCard": {
+    "you": "You",
+    "ownerOnceApproved": "Owner once approved",
+    "makeOwner": "Make Owner",
+    "peopleWithAccess": "People with access",
+    "loadingTeam": "Loading team",
+    "suspendAccess": "Suspend access?",
+    "suspend": "Suspend",
+    "owner": "Owner",
+    "developer": "Developer",
+    "aTransferIsAlreadyWaitingFor": "A transfer is already waiting for a System Admin.",
+    "restore": "Restore",
+    "thisDeveloper": "This Developer",
+    "valueCantOpenThisOrganizationUntil": "{{value}} can't open this organization until you restore their access."
+  },
+  "transferOwnerDialog": {
+    "reasonForTheSystemAdmin": "Reason for the System Admin",
+    "sendForReview": "Send for review",
+    "forExampleImLeavingTheCompany": "For example: I'm leaving the company and Minh runs the program now",
+    "thisDeveloper": "This Developer",
+    "makeNameTheOwner": "Make {{name}} the Owner?",
+    "aSystemAdminReviewsThisFirst": "A System Admin reviews this first. Once they approve, {{name}} becomes the Owner and you become a Developer. An organization has one Owner."
+  },
+  "team": {
+    "theOwnerIsWaitingForA": "the Owner is waiting for a System Admin, sent {{createdAt}}. You stay the Owner until they approve it.",
+    "inviteDeveloper": "Invite Developer",
+    "making": "Making",
+    "team": "Team",
+    "whoCanOpenThisOrganizationIn": "Who can open this organization in OctaP, and the Developers you've invited.",
+    "youCantViewThisSection": "You can't view this section",
+    "onlyTheOrganizationsOwnerCanSee": "Only the organization's Owner can see and manage its team and invitations.",
+    "aDeveloper": "a Developer"
+  },
+  "invitationsCard": {
+    "developerExpiresValue": "Developer, expires {{value}}",
+    "pastInvitationsLength": "past invitations ( {{length}})",
+    "noPendingInvitationsInviteADeveloper": "No pending invitations. Invite a Developer to give them access.",
+    "revoke": "Revoke",
+    "show": "Show",
+    "hide": "Hide",
+    "pendingInvitations": "Pending invitations",
+    "loadingInvitations": "Loading invitations",
+    "revokeThisInvitation": "Revoke this invitation?",
+    "theLinkSentToValueStops": "The link sent to {{value}} stops working. You can invite them again later.",
+    "theLinkSentToThisAddressStops": "The link sent to this address stops working. You can invite them again later.",
+    "emailSent": "Email sent",
+    "sendingEmail": "Sending email…",
+    "emailFailed": "Email failed: resend it or share a new link",
+    "resendTitle": "Email a new link; the link sent before stops working",
+    "resend": "Resend"
+  },
+  "useTeam": {
+    "couldNotCreateTheInvitation": "Could not create the invitation",
+    "invitationRevoked": "Invitation revoked",
+    "couldNotRevokeTheInvitation": "Could not revoke the invitation",
+    "couldNotChangeAccess": "Could not change access",
+    "invitationEmailedAgain": "Invitation emailed again",
+    "sendingTheInvitationAgain": "Sending the invitation again",
+    "newLinkWentTo": "A new link went to {{email}}; the earlier link no longer works.",
+    "couldNotResendTheInvitation": "Could not send the invitation again"
+  },
+  "useOwnershipTransfer": {
+    "sentToASystemAdminFor": "Sent to a System Admin for review",
+    "octapCouldntBeReachedSoNothing": "OctaP couldn't be reached, so nothing was sent.",
+    "onlyTheOrganizationsOwnerCanHand": "Only the organization's Owner can hand over ownership.",
+    "octapCouldntBeReachedSoNothing2": "OctaP couldn't be reached, so nothing was sent. Try again in a moment."
+  }
+}

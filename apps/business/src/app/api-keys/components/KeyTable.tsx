@@ -17,6 +17,8 @@ import {
   STALE_KEY_DAYS,
 } from '../domain/keys';
 import { SandboxBadge } from './SandboxBadge';
+import { t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<ConsoleCredential>();
 
@@ -29,9 +31,11 @@ function ViewCalls({ keyId, name }: { keyId: string; name: string }) {
     <Link
       className="btn btn-ghost btn-xs min-w-0"
       to={requestLogPath(slug, { credentialId: keyId })}
-      aria-label={`View calls made with ${name}`}
+      aria-label={t('api-keys.keyTable.viewCallsMadeWithName', {
+        name: name,
+      })}
     >
-      View calls
+      {t('api-keys.keyTable.viewCalls')}
     </Link>
   );
 }
@@ -52,10 +56,12 @@ export function KeyTable({
   onRename: (key: ConsoleCredential) => void;
   onRevoke: (key: ConsoleCredential) => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const columns = useMemo(
     () => [
       column.accessor('name', {
-        header: 'Key',
+        header: t('api-keys.keyTable.key'),
         size: 340,
         cell: ({ row }) => (
           <span className="block min-w-0">
@@ -71,7 +77,7 @@ export function KeyTable({
       }),
       column.accessor(accessLabel, {
         id: 'access',
-        header: 'Access',
+        header: t('api-keys.keyTable.access'),
         size: 180,
         enableColumnFilter: true,
         cell: ({ row, getValue }) => {
@@ -86,19 +92,21 @@ export function KeyTable({
       }),
       column.accessor((key) => timeOf(key.lastUsedAt), {
         id: 'lastUsed',
-        header: 'Last used',
+        header: t('api-keys.keyTable.lastUsed'),
         size: 180,
         cell: ({ row }) => {
           const key = row.original;
           return (
             <span className="flex items-center gap-2 text-sm">
-              {key.lastUsedAt ? fmtRelative(key.lastUsedAt) : 'Never'}
+              {key.lastUsedAt ? fmtRelative(key.lastUsedAt) : t('api-keys.keyTable.never')}
               {key.lastUsedAt && isActiveKey(key) && isStaleKey(key) && (
                 <span
                   className="badge badge-soft badge-warning badge-sm"
-                  title={`Not used in the last ${STALE_KEY_DAYS} days. Revoke it if nothing needs it.`}
+                  title={t('api-keys.keyTable.notUsedInTheLastStale', {
+                    STALE_KEY_DAYS: STALE_KEY_DAYS,
+                  })}
                 >
-                  Idle
+                  {t('api-keys.keyTable.idle')}
                 </span>
               )}
             </span>
@@ -107,11 +115,13 @@ export function KeyTable({
       }),
       column.accessor((key) => timeOf(key.createdAt), {
         id: 'created',
-        header: 'Created',
+        header: t('api-keys.keyTable.created'),
         size: 130,
         cell: ({ row }) => (
           <span className="text-sm">
-            {row.original.createdAt ? fmtDate(row.original.createdAt) : 'Unknown'}
+            {row.original.createdAt
+              ? fmtDate(row.original.createdAt)
+              : t('api-keys.keyTable.unknown')}
           </span>
         ),
       }),
@@ -139,9 +149,12 @@ export function KeyTable({
                 {calls}
                 <span
                   className="flex pr-2 opacity-50"
-                  title="Only the Owner can manage a live key with write access"
+                  title={t('api-keys.keyTable.onlyTheOwnerCanManageA')}
                 >
-                  <LockSimple size={16} aria-label="Only the Owner can manage this key" />
+                  <LockSimple
+                    size={16}
+                    aria-label={t('api-keys.keyTable.onlyTheOwnerCanManageThis')}
+                  />
                 </span>
               </span>
             );
@@ -151,25 +164,29 @@ export function KeyTable({
               {history}
               <Button
                 className="btn-ghost btn-xs btn-square min-w-0"
-                aria-label={`Rename ${key.name}`}
-                title="Rename"
+                aria-label={t('api-keys.keyTable.renameName', {
+                  name: key.name,
+                })}
+                title={t('api-keys.keyTable.rename')}
                 onClick={() => onRename(key)}
               >
                 <PencilSimple size={14} />
               </Button>
               <Button
                 className="btn-ghost btn-xs min-w-0 text-error"
-                aria-label={`Revoke ${key.name}`}
+                aria-label={t('api-keys.keyTable.revokeName', {
+                  name: key.name,
+                })}
                 onClick={() => onRevoke(key)}
               >
-                Revoke
+                {t('api-keys.keyTable.revoke')}
               </Button>
             </span>
           );
         },
       }),
     ],
-    [owner, onRename, onRevoke],
+    [owner, onRename, onRevoke, t],
   );
 
   return (

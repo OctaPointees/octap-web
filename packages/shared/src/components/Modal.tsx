@@ -4,6 +4,7 @@ import { X } from 'phosphor-react';
 import { useEffect, useId, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { Button } from './Button';
 import { cn } from '../utils';
+import { t } from '../i18n';
 
 const backdrop =
   'fixed inset-0 z-50 bg-black/40 transition-opacity duration-(--motion-base) ease-enter data-ending-style:duration-(--motion-fast) data-starting-style:opacity-0 data-ending-style:opacity-0';
@@ -68,7 +69,7 @@ export function Modal({
             </div>
             <Button
               className="btn-ghost btn-sm btn-square min-w-0"
-              aria-label="Close"
+              aria-label={t('components.modal.close')}
               onClick={() => onOpenChange(false)}
             >
               <X size={18} />
@@ -171,7 +172,7 @@ export function SidePanel({
               {headerActions}
               <Button
                 className="btn-ghost btn-sm btn-square min-w-0"
-                aria-label="Close"
+                aria-label={t('components.modal.close')}
                 onClick={() => onOpenChange(false)}
               >
                 <X size={18} />
@@ -236,7 +237,7 @@ export function ConfirmDialog({
           {children}
           <div className="flex justify-end gap-2">
             <Button className="btn-ghost" onClick={() => onOpenChange(false)}>
-              Cancel
+              {t('components.modal.cancel')}
             </Button>
             <Button
               className={cn({

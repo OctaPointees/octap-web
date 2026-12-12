@@ -12,6 +12,7 @@ import { pendingOrder, PURCHASE_KIND_WORDS, purchaseTiming } from './domain/lice
 import { useCancelOrder, useLicense, useLicenseOrders, useLicensePlans } from './hooks/useLicense';
 import { LicenseCard, UsageCard } from './components/LicenseSummary';
 import { OrdersCard, PendingOrderCard } from './components/OrdersCard';
+import { t } from '@octap/shared/i18n';
 
 const statusOf = (error: unknown) => (error as { status?: unknown } | null)?.status;
 
@@ -67,7 +68,8 @@ export default function BillingPage() {
         className={current ? plainButton : 'btn-primary'}
         onClick={() => navigate(checkoutPath(slug))}
       >
-        <Swap size={16} className="mr-2" aria-hidden /> {current ? 'Change plan' : 'Choose a plan'}
+        <Swap size={16} className="mr-2" aria-hidden />{' '}
+        {current ? t('billing.billing.changePlan') : t('billing.billing.chooseAPlan')}
       </Button>
       {renewable && (
         <Button
@@ -76,7 +78,7 @@ export default function BillingPage() {
             waiting ? showOrder(waiting) : navigate(checkoutPath(slug, { plan: current.planId }))
           }
         >
-          <ArrowsClockwise size={16} className="mr-2" aria-hidden /> Renew
+          <ArrowsClockwise size={16} className="mr-2" aria-hidden /> {t('billing.billing.renew')}
         </Button>
       )}
     </>
@@ -86,8 +88,8 @@ export default function BillingPage() {
   return (
     <>
       <PageHeader
-        title="Plan & Billing"
-        description="Your OctaP license, what you've used of it this license month, and its payments. Members' points and vouchers are never affected by billing."
+        title={t('billing.billing.planBilling')}
+        description={t('billing.billing.yourOctapLicenseWhatYouveUsed')}
         actions={actions}
       />
 
@@ -95,8 +97,8 @@ export default function BillingPage() {
         statusOf(license.error) === 403 ? (
           <EmptyState
             icon={CreditCard}
-            title="You can't view billing"
-            description="Only the organization's Owner and Developers can see its license."
+            title={t('billing.billing.youCantViewBilling')}
+            description={t('billing.billing.onlyTheOrganizationsOwnerAndDevelopers')}
           />
         ) : (
           <ErrorState error={license.error} onRetry={() => void license.refetch()} />
@@ -106,11 +108,11 @@ export default function BillingPage() {
       ) : (
         <div className="flex flex-col gap-4">
           {!owner && (
-            <p className="text-sm opacity-70">Only the Owner can buy or renew the license.</p>
+            <p className="text-sm opacity-70">{t('billing.billing.onlyTheOwnerCanBuyOr')}</p>
           )}
           {owner && paymentsOff && (
             <div role="status" className="alert alert-info alert-soft text-sm">
-              Online payment isn't available yet. Contact OctaP to renew or change your license.
+              {t('billing.billing.onlinePaymentIsntAvailableYetContact')}
             </div>
           )}
 
@@ -129,15 +131,15 @@ export default function BillingPage() {
           ) : (
             <EmptyState
               icon={CreditCard}
-              title="No license yet"
-              description="Your organization isn't limited for now. Choose a plan to keep using OctaP once licenses apply to you."
+              title={t('billing.billing.noLicenseYet')}
+              description={t('billing.billing.yourOrganizationIsntLimitedForNow')}
               action={
                 canBuy && (
                   <Button
                     className="btn-primary btn-sm"
                     onClick={() => navigate(checkoutPath(slug))}
                   >
-                    Choose a plan
+                    {t('billing.billing.chooseAPlan')}
                   </Button>
                 )
               }
@@ -164,9 +166,9 @@ export default function BillingPage() {
       <ConfirmDialog
         open={!!canceling}
         onOpenChange={(next) => !next && setCanceling(null)}
-        title="Cancel this payment?"
-        description="Its QR code stops working. Don't transfer money for it after this."
-        confirmLabel="Cancel payment"
+        title={t('billing.billing.cancelThisPayment')}
+        description={t('billing.billing.itsQrCodeStopsWorkingDont')}
+        confirmLabel={t('billing.billing.cancelPayment')}
         tone="error"
         loading={cancel.isPending}
         onConfirm={() =>

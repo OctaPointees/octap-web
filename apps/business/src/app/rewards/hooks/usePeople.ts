@@ -4,6 +4,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
 import { teamKeys } from '@/app/team/hooks/useTeam';
+import { t } from '@octap/shared/i18n';
 
 /** Who did something, as Core records it: a person, or an API key acting for a server. */
 export type Actor = NonNullable<VoucherApprovalDto['submittedBy']>;
@@ -32,11 +33,15 @@ export function usePeople() {
   const me = identity?.user.id;
 
   const person = (id: string): ActorName => {
-    if (id === me) return { name: 'You' };
+    if (id === me) return { name: t('rewards.usePeople.you') };
     const member = staff.data?.find((item) => item.id === id);
     if (member) return { name: member.fullName || member.email, detail: member.email };
-    if (!owner) return { name: 'A teammate' };
-    return { name: staff.data ? 'Former team member' : 'A team member' };
+    if (!owner) return { name: t('rewards.usePeople.aTeammate') };
+    return {
+      name: staff.data
+        ? t('rewards.usePeople.formerTeamMember')
+        : t('rewards.usePeople.aTeamMember'),
+    };
   };
 
   return {
@@ -45,8 +50,16 @@ export function usePeople() {
       if (!actor) return null;
       if (actor.type === 'USER') return person(actor.id);
       const key = keys.data?.find((item) => item.id === actor.id);
-      if (key) return { name: key.name, detail: `API key ${key.keyPrefix}••••` };
-      return { name: keys.data ? 'Deleted API key' : 'An API key' };
+      if (key)
+        return {
+          name: key.name,
+          detail: t('rewards.usePeople.apiKeyKeyprefix', {
+            keyPrefix: key.keyPrefix,
+          }),
+        };
+      return {
+        name: keys.data ? t('rewards.usePeople.deletedApiKey') : t('rewards.usePeople.anApiKey'),
+      };
     },
     person: (id: string | null | undefined) => (id ? person(id) : null),
   };

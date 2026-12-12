@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import { chartTheme, countAxisTop, formatAxisCount } from '../theme';
 import type { CandleChartProps, CandlePoint } from '../types';
+import { t } from '../../../i18n';
 
 const AXIS_TEXT = {
   fill: chartTheme.ink,
@@ -63,10 +64,10 @@ function CandleTooltip({
   formatValue: (value: number) => string;
 }) {
   const rows: [string, number][] = [
-    ['Open', point.open],
-    ['Close', point.close],
-    ['High', point.high],
-    ['Low', point.low],
+    [t('components.candlePlot.open'), point.open],
+    [t('components.candlePlot.close'), point.close],
+    [t('components.candlePlot.high'), point.high],
+    [t('components.candlePlot.low'), point.low],
   ];
   return (
     <div className="min-w-36 rounded-field bg-neutral px-2.5 py-1.5 text-xs whitespace-nowrap text-neutral-content shadow-sm">

@@ -16,6 +16,7 @@ import { isAssistantShortcut } from '../domain/shortcut';
 import { useAssistant, useChat, usePageChatId, useRunningIds } from '../hooks/useAssistant';
 import { AssistantChat } from './AssistantChat';
 import { ChatMenu } from './ChatMenu';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The assistant without leaving the page (OCT-309): a round button with the OctaP mark at the bottom
@@ -114,7 +115,7 @@ export function AssistantBubble() {
       >
         <section
           id={boxId}
-          aria-label="Assistant"
+          aria-label={t('assistant.assistantBubble.assistant')}
           inert={!open}
           onKeyDown={handleKeyDown}
           className="absolute inset-0 flex flex-col rounded-2xl border border-base-300"
@@ -123,12 +124,12 @@ export function AssistantBubble() {
             <>
               <header className="flex shrink-0 items-center gap-0.5 py-2 pr-2 pl-4">
                 <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">
-                  {chat?.title ?? 'New chat'}
+                  {chat?.title ?? t('assistant.assistantBubble.newChat')}
                 </h2>
                 <Button
                   className="btn-ghost btn-sm btn-square min-w-0"
-                  aria-label="New chat"
-                  title="New chat"
+                  aria-label={t('assistant.assistantBubble.newChat')}
+                  title={t('assistant.assistantBubble.newChat')}
                   disabled={chatId === null}
                   onClick={() => openChat(null)}
                 >
@@ -137,7 +138,7 @@ export function AssistantBubble() {
                 <ChatMenu
                   currentId={chatId}
                   onSelect={openChat}
-                  label="Chat history"
+                  label={t('assistant.assistantBubble.chatHistory')}
                   className="btn btn-ghost btn-sm btn-square"
                   align="end"
                 >
@@ -145,16 +146,16 @@ export function AssistantBubble() {
                 </ChatMenu>
                 <Button
                   className="btn-ghost btn-sm btn-square min-w-0"
-                  aria-label="Open as a page"
-                  title="Open as a page"
+                  aria-label={t('assistant.assistantBubble.openAsAPage')}
+                  title={t('assistant.assistantBubble.openAsAPage')}
                   onClick={() => navigate(chatPath(slug, chatId))}
                 >
                   <ArrowsOutSimple size={16} aria-hidden />
                 </Button>
                 <Button
                   className="btn-ghost btn-sm btn-square min-w-0"
-                  aria-label="Close the assistant"
-                  title="Close"
+                  aria-label={t('assistant.assistantBubble.closeTheAssistant')}
+                  title={t('assistant.assistantBubble.close')}
                   onClick={() => hide(false)}
                 >
                   <X size={16} aria-hidden />
@@ -187,11 +188,11 @@ export function AssistantBubble() {
           type="button"
           inert={open}
           onClick={(event) => show(event.detail === 0)}
-          aria-label="Ask the assistant"
+          aria-label={t('assistant.assistantBubble.askTheAssistant')}
           aria-expanded={open}
           aria-controls={boxId}
           aria-keyshortcuts="Control+I Meta+I"
-          title="Ask the assistant (Ctrl+I)"
+          title={t('assistant.assistantBubble.askTheAssistantCtrlI')}
           className={cn(
             'group absolute right-0 bottom-0 flex size-14 cursor-pointer items-center justify-center rounded-full outline-none transition-opacity duration-(--motion-fast) focus-visible:ring-4 focus-visible:ring-primary-content focus-visible:ring-inset',
             { 'pointer-events-none opacity-0': open, 'transition-none': instant },
@@ -208,7 +209,7 @@ export function AssistantBubble() {
         // Still answering while the box is closed.
         <span
           role="status"
-          aria-label="The assistant is answering"
+          aria-label={t('assistant.assistantBubble.theAssistantIsAnswering')}
           className="absolute right-0 bottom-11 size-3 animate-pulse rounded-full bg-info ring-2 ring-base-100"
         />
       )}

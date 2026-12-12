@@ -1,0 +1,61 @@
+{
+  "statusBar": {
+    "latencymsMs": "{{latencyMs}} ms",
+    "checkAgain": "Check again",
+    "oldestPendingOperation": "Oldest pending operation",
+    "webhooksDue": "Webhooks due",
+    "webhooksFailedForGood": "Webhooks failed for good",
+    "systemStatus": "System status",
+    "working": "Working",
+    "notResponding": "Not responding",
+    "notCheckedYet": "Not checked yet",
+    "checkingStatus": "Checking status",
+    "askingOctapHowItIsDoing": "Asking OctaP how it is doing.",
+    "allSystemsNormal": "All systems normal",
+    "everyServiceOctapDependsOnIs": "Every service OctaP depends on is responding.",
+    "someServicesAreSlow": "Some services are slow",
+    "everythingWorksButSomeActionsMay": "Everything works, but some actions may take longer than usual.",
+    "octapIsPartlyUnavailable": "OctaP is partly unavailable",
+    "someActionsWontWorkUntilIts": "Some actions won't work until it's back.",
+    "youreOffline": "You're offline",
+    "changesWontSaveUntilYouReconnect": "Changes won't save until you reconnect.",
+    "statusUnavailable": "Status unavailable",
+    "theHealthCheckDidntAnswerEverything": "The health check didn't answer. Everything else may still be working.",
+    "none": "None",
+    "indexerStreamname": "Indexer {{streamName}}",
+    "notRespondingValueDetail": "Not responding: {{value}}. {{detail}}",
+    "checkedCheckedat": "Checked {{checkedAt}}",
+    "database": "Database",
+    "redis": "Redis",
+    "verification": "Verification",
+    "dueOfPending": "{{due}} of {{pending}} pending",
+    "updatedAgo": "updated {{age}} ago",
+    "checkpointsBehind": "{{n}} behind"
+  },
+  "notFoundTemplate": {
+    "sorryButWeCouldntFindWhat": "Sorry, but we couldn't find what you need!",
+    "pleaseTryAgainLater": "Please try again later",
+    "returnToDashboard": "Return to Dashboard"
+  },
+  "columnMenu": {
+    "columns": "Columns"
+  },
+  "select": {
+    "choose": "Choose…"
+  },
+  "pageLogo": {
+    "backOffice": "Back-office"
+  },
+  "statFilter": {
+    "showing": "Showing"
+  },
+  "filterDrawer": {
+    "filter": "Filter",
+    "none": "None",
+    "clear": "Clear",
+    "hideFilters": "Hide filters",
+    "showFilters": "Show filters",
+    "removeFilterLabel": "Remove filter: {{label}}",
+    "hiddenMoreFilters": "{{hidden}} more filters"
+  }
+}

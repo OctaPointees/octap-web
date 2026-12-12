@@ -3,6 +3,7 @@ import { useAuth } from '@octap/shared/authentication';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { cn } from '@/utils/cn';
 import { startersFor } from '../domain/starters';
+import { t } from '@octap/shared/i18n';
 
 interface WelcomeProps {
   /** The message box. */
@@ -25,10 +26,17 @@ export function Welcome({ children, onAsk, page, compact = false }: WelcomeProps
   const greeting = (
     <div className="text-center">
       <h1 className={cn('font-bold text-balance', { 'text-3xl': !compact })}>
-        {name ? `Welcome back, ${name}` : 'Welcome back'}
+        {name
+          ? t('assistant.welcome.welcomeBackName', {
+              name: name,
+            })
+          : t('assistant.welcome.welcomeBack')}
       </h1>
       <p className={cn('text-sm opacity-60', { 'mt-2': !compact, 'mt-1': compact })}>
-        Connected to {organization.name} as {owner ? 'Owner' : 'Developer'}
+        {t('assistant.welcome.connectedToNameAs', {
+          name: organization.name,
+        })}{' '}
+        {owner ? t('assistant.welcome.owner') : t('assistant.welcome.developer')}
       </p>
     </div>
   );
@@ -50,8 +58,7 @@ export function Welcome({ children, onAsk, page, compact = false }: WelcomeProps
 
   const disclosure = (
     <p className={cn('text-center text-xs opacity-50', { 'pb-4': !compact, 'mt-2': compact })}>
-      Answers come from OpenAI. What the assistant reads, including member details, is sent to
-      OpenAI.
+      {t('assistant.welcome.answersComeFromOpenaiWhatThe')}
     </p>
   );
 

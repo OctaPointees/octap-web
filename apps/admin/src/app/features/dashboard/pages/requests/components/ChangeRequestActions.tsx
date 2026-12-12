@@ -18,6 +18,7 @@ import {
 } from '../review';
 import { BURN_WINDOW_DAYS } from '../program';
 import { usePartnerBudget } from '../../partners/usePartnerBudget';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 type Decision = 'APPROVE' | 'REJECT';
 
@@ -30,23 +31,33 @@ function Outcome({ request }: { request: ChangeRequest }) {
       ? {
           icon: CheckCircle,
           tone: 'border-success/30 bg-success/5 text-success',
-          title: 'Approved',
+          title: t('requests.changeRequestActions.approved'),
           detail: request.reviewerEmail
-            ? `By ${request.reviewerEmail} on ${on}`
-            : `Applied on ${on}, with no review needed`,
+            ? t('requests.changeRequestActions.byRevieweremailOnOn', {
+                reviewerEmail: request.reviewerEmail,
+                on: on,
+              })
+            : t('requests.changeRequestActions.appliedOnOnWithNoReview', {
+                on: on,
+              }),
         }
       : request.status === 'REJECTED'
         ? {
             icon: XCircle,
             tone: 'border-error/30 bg-error/5 text-error',
-            title: 'Rejected',
-            detail: `By ${request.reviewerEmail ?? 'a System Admin'} on ${on}`,
+            title: t('requests.changeRequestActions.rejected'),
+            detail: t('requests.changeRequestActions.byValueOnOn', {
+              value: request.reviewerEmail ?? t('requests.changeRequestActions.aSystemAdmin'),
+              on: on,
+            }),
           }
         : {
             icon: Prohibit,
             tone: 'border-base-300 bg-base-200/50 text-base-content/70',
-            title: 'Cancelled',
-            detail: `Withdrawn by the requester on ${on}`,
+            title: t('requests.changeRequestActions.cancelled'),
+            detail: t('requests.changeRequestActions.withdrawnByTheRequesterOnOn', {
+              on: on,
+            }),
           };
   const OutcomeIcon = outcome.icon;
   return (
@@ -94,7 +105,10 @@ function Value({ value }: { value: ReviewValue }) {
         <span className="text-base-content/60 line-through decoration-base-content/30">
           {value.from}
         </span>
-        <span className="mx-1.5 text-base-content/50" aria-label="changes to">
+        <span
+          className="mx-1.5 text-base-content/50"
+          aria-label={t('requests.changeRequestActions.changesTo')}
+        >
           →
         </span>
         <span className="font-semibold text-primary">{value.to}</span>
@@ -153,7 +167,9 @@ function Summary({
         </dl>
       ) : (
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-base-content/60">Request details</span>
+          <span className="text-xs text-base-content/60">
+            {t('requests.changeRequestActions.requestDetails')}
+          </span>
           <pre className="max-h-64 overflow-auto rounded-field border border-base-300 bg-base-100 p-3 font-mono text-xs">
             {payloadJson(request)}
           </pre>
@@ -170,16 +186,21 @@ function Summary({
           </p>
           <p className="pl-6 text-base-content/80">
             {flag.reason ? (
-              <>Owner&apos;s reason: &ldquo;{flag.reason}&rdquo;</>
+              <>
+                {t('requests.changeRequestActions.ownersReason')}
+                {flag.reason}&rdquo;
+              </>
             ) : (
-              <span className="text-base-content/60">No reason given.</span>
+              <span className="text-base-content/60">
+                {t('requests.changeRequestActions.noReasonGiven')}
+              </span>
             )}
           </p>
         </div>
       ))}
       <div className="flex flex-col gap-1 border-t border-base-300 pt-3">
         <p>
-          Proposed by{' '}
+          {t('requests.changeRequestActions.proposedBy')}{' '}
           <span className="font-mono text-base-content/80">{request.requesterEmail}</span>
           {/* A set-up's reason is its summary and flags, written by the console: shown above. */}
           {request.reason && !layout?.summary?.length && <>: &ldquo;{request.reason}&rdquo;</>}
@@ -191,7 +212,7 @@ function Summary({
         )}
         {layout && settled && (
           <p className="text-xs text-base-content/60">
-            Earlier values are as they were when the request was made.
+            {t('requests.changeRequestActions.earlierValuesAreAsTheyWere')}
           </p>
         )}
       </div>
@@ -225,7 +246,9 @@ function Choice({
           : 'border-base-300 hover:bg-base-200/60',
       )}
     >
-      {approve ? 'Approve' : 'Reject'}
+      {approve
+        ? t('requests.changeRequestActions.approve')
+        : t('requests.changeRequestActions.reject')}
       <ChoiceIcon size={20} aria-hidden />
     </button>
   );
@@ -284,7 +307,8 @@ export function ChangeRequestActions({
 
   const reviewMutation = useMutation({
     mutationFn: async (input: { decision: Decision; reason: string }) => {
-      if (!input.reason) throw new Error('Please enter a reason for this decision.');
+      if (!input.reason)
+        throw new Error(t('requests.changeRequestActions.pleaseEnterAReasonForThis'));
 
       const response =
         input.decision === 'APPROVE'
@@ -343,7 +367,9 @@ export function ChangeRequestActions({
             setIsOpen(true);
           }}
         >
-          {pending ? 'Actions' : 'View'}
+          {pending
+            ? t('requests.changeRequestActions.actions')
+            : t('requests.changeRequestActions.view')}
         </Button>
       )}
 
@@ -355,7 +381,9 @@ export function ChangeRequestActions({
         className="xl:w-2xl xl:max-w-2xl"
         title={
           <span className="flex flex-wrap items-center gap-2">
-            {pending ? 'Review change request' : 'Change request'}
+            {pending
+              ? t('requests.changeRequestActions.reviewChangeRequest')
+              : t('requests.changeRequestActions.changeRequest')}
             {layout && (
               <span className={cn('badge badge-sm font-semibold', TAG_TONES[layout.tag.tone])}>
                 {layout.tag.label}
@@ -369,19 +397,24 @@ export function ChangeRequestActions({
             {request.organizationName && (
               <>
                 {' '}
-                for <span className="text-base-content">{request.organizationName}</span>
+                {t('requests.changeRequestActions.for')}{' '}
+                <span className="text-base-content">{request.organizationName}</span>
               </>
             )}
             .{' '}
             {pending
-              ? (layout?.hint ?? 'Add a message for your decision.')
-              : `Sent ${format(request.createdAt, 'd MMM yyyy')}.`}
+              ? (layout?.hint ?? t('requests.changeRequestActions.addAMessageForYourDecision'))
+              : t('requests.changeRequestActions.sentCreatedat', {
+                  createdAt: dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(
+                    new Date(request.createdAt),
+                  ),
+                })}
           </>
         }
         footer={
           !pending ? (
             <Button type="button" className="btn-ghost" onClick={closeModal}>
-              Close
+              {t('requests.changeRequestActions.close')}
             </Button>
           ) : (
             <div className="flex w-full flex-wrap items-center justify-end gap-2">
@@ -395,17 +428,17 @@ export function ChangeRequestActions({
                 {decision === 'APPROVE' ? (
                   <>
                     <CheckCircle size={16} aria-hidden />
-                    {layout?.approveNote ?? 'Applies on approval'}
+                    {layout?.approveNote ?? t('requests.changeRequestActions.appliesOnApproval')}
                   </>
                 ) : decision === 'REJECT' ? (
                   <>
                     <XCircle size={16} aria-hidden />
-                    Requester will be notified
+                    {t('requests.changeRequestActions.requesterWillBeNotified')}
                   </>
                 ) : (
                   <>
                     <Info size={16} aria-hidden />
-                    Select an option to continue
+                    {t('requests.changeRequestActions.selectAnOptionToContinue')}
                   </>
                 )}
               </span>
@@ -415,7 +448,7 @@ export function ChangeRequestActions({
                 disabled={reviewMutation.isPending}
                 onClick={closeModal}
               >
-                Cancel
+                {t('requests.changeRequestActions.cancel')}
               </Button>
               <Button
                 type="button"
@@ -430,10 +463,10 @@ export function ChangeRequestActions({
                 }
               >
                 {decision === 'APPROVE'
-                  ? 'Approve request'
+                  ? t('requests.changeRequestActions.approveRequest')
                   : decision === 'REJECT'
-                    ? 'Reject request'
-                    : 'Confirm decision'}
+                    ? t('requests.changeRequestActions.rejectRequest')
+                    : t('requests.changeRequestActions.confirmDecision')}
               </Button>
             </div>
           )
@@ -445,7 +478,11 @@ export function ChangeRequestActions({
 
           {pending && (
             <>
-              <div role="group" aria-label="Decision" className="flex gap-3">
+              <div
+                role="group"
+                aria-label={t('requests.changeRequestActions.decision')}
+                className="flex gap-3"
+              >
                 <Choice
                   decision="REJECT"
                   chosen={decision === 'REJECT'}
@@ -459,14 +496,16 @@ export function ChangeRequestActions({
               </div>
 
               <label className="flex w-full flex-col gap-2">
-                <span className="font-semibold">Message / Reason</span>
+                <span className="font-semibold">
+                  {t('requests.changeRequestActions.messageReason')}
+                </span>
                 <textarea
                   className="textarea block min-h-20 w-full"
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
                   disabled={reviewMutation.isPending}
                   maxLength={1000}
-                  placeholder="Explain the decision…"
+                  placeholder={t('requests.changeRequestActions.explainTheDecision')}
                 />
               </label>
             </>
@@ -476,7 +515,7 @@ export function ChangeRequestActions({
             <div className="alert alert-error alert-soft" role="alert">
               {reviewMutation.error instanceof Error
                 ? reviewMutation.error.message
-                : 'Could not review this request. Please try again.'}
+                : t('requests.changeRequestActions.couldNotReviewThisRequestPlease')}
             </div>
           )}
         </div>

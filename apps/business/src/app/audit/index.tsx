@@ -20,10 +20,21 @@ import {
   type HistoryFilters,
 } from './domain/audit';
 import { useSealedDayAt } from './hooks/useAudit';
+import { t } from '@octap/shared/i18n';
 
 const TABS: { value: AuditTab; label: string }[] = [
-  { value: 'history', label: 'Action history' },
-  { value: 'sealed', label: 'Sealed records' },
+  {
+    value: 'history',
+    get label() {
+      return t('audit.audit.actionHistory');
+    },
+  },
+  {
+    value: 'sealed',
+    get label() {
+      return t('audit.audit.sealedRecords');
+    },
+  },
 ];
 
 /**
@@ -88,11 +99,11 @@ export default function AuditPage() {
   if (!owner)
     return (
       <>
-        <PageHeader title="Audit" />
+        <PageHeader title={t('audit.audit.audit')} />
         <EmptyState
           icon={LockSimple}
-          title="You can't view this section"
-          description="Only the organization's Owner can see its action history and sealed records."
+          title={t('audit.audit.youCantViewThisSection')}
+          description={t('audit.audit.onlyTheOrganizationsOwnerCanSee')}
         />
       </>
     );
@@ -100,8 +111,8 @@ export default function AuditPage() {
   return (
     <>
       <PageHeader
-        title="Audit"
-        description="Who did what in your organization, and each day's records sealed for your auditor."
+        title={t('audit.audit.audit')}
+        description={t('audit.audit.whoDidWhatInYourOrganization')}
         actions={
           <>
             {tab === 'history' && <ExportButton dataset="audit-log" />}
@@ -113,8 +124,9 @@ export default function AuditPage() {
         <AuditExplainer />
         {at && !dayAt.found && !dayAt.searching && !dayAt.error && (
           <div role="status" className="alert alert-soft text-sm">
-            The day holding {fmtDateTime(at)} hasn't been sealed yet. It is sealed shortly after it
-            ends at midnight UTC.
+            {t('audit.audit.theDayHoldingAtHasntBeen', {
+              at: fmtDateTime(at),
+            })}
           </div>
         )}
         {tab === 'history' ? (

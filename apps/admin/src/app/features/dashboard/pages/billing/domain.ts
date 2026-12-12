@@ -12,22 +12,39 @@ import type {
   PaymentTransferStatus,
   PlatformLicenseState,
 } from '@octap/internal-sdk';
+import { dateFormat, fmt, t } from '@octap/shared/i18n';
 
 export const TIERS: LicenseTier[] = ['TRIAL', 'STARTER', 'GROWTH', 'ENTERPRISE'];
 const TIER_RANK: Record<LicenseTier, number> = { TRIAL: 0, STARTER: 1, GROWTH: 2, ENTERPRISE: 3 };
 
 export const TIER_LABELS: Record<LicenseTier, string> = {
-  TRIAL: 'Trial',
-  STARTER: 'Starter',
-  GROWTH: 'Growth',
-  ENTERPRISE: 'Enterprise',
+  get TRIAL() {
+    return t('billing.domain.trial');
+  },
+  get STARTER() {
+    return t('billing.domain.starter');
+  },
+  get GROWTH() {
+    return t('billing.domain.growth');
+  },
+  get ENTERPRISE() {
+    return t('billing.domain.enterprise');
+  },
 };
 
 export const STATE_LABELS: Record<PlatformLicenseState, string> = {
-  ACTIVE: 'Active',
-  GRACE: 'Grace',
-  EXPIRED: 'Expired',
-  NONE: 'No license',
+  get ACTIVE() {
+    return t('billing.domain.active');
+  },
+  get GRACE() {
+    return t('billing.domain.grace');
+  },
+  get EXPIRED() {
+    return t('billing.domain.expired');
+  },
+  get NONE() {
+    return t('billing.domain.noLicense');
+  },
 };
 
 export const STATE_TONES: Record<PlatformLicenseState, string> = {
@@ -38,25 +55,49 @@ export const STATE_TONES: Record<PlatformLicenseState, string> = {
 };
 
 export const SOURCE_LABELS = {
-  TRIAL: 'Trial',
-  MIGRATION: 'Migration',
-  PURCHASE: 'Purchase',
-  ADMIN: 'Admin grant',
+  get TRIAL() {
+    return t('billing.domain.trial');
+  },
+  get MIGRATION() {
+    return t('billing.domain.migration');
+  },
+  get PURCHASE() {
+    return t('billing.domain.purchase');
+  },
+  get ADMIN() {
+    return t('billing.domain.adminGrant');
+  },
 } as const;
 
 export type LimitKey = keyof LicenseLimits;
 export const LIMIT_KEYS: LimitKey[] = ['transactionsMonthly', 'members', 'apiKeys', 'teamMembers'];
 export const LIMIT_LABELS: Record<LimitKey, string> = {
-  transactionsMonthly: 'Transactions / month',
-  members: 'Members',
-  apiKeys: 'API keys',
-  teamMembers: 'Team members',
+  get transactionsMonthly() {
+    return t('billing.domain.transactionsMonth');
+  },
+
+  get members() {
+    return t('billing.domain.members');
+  },
+  get apiKeys() {
+    return t('billing.domain.apiKeys');
+  },
+  get teamMembers() {
+    return t('billing.domain.teamMembers');
+  },
 };
 export const LIMIT_SHORT: Record<LimitKey, string> = {
   transactionsMonthly: 'Tx',
-  members: 'Members',
-  apiKeys: 'API keys',
-  teamMembers: 'Team',
+  get members() {
+    return t('billing.domain.members');
+  },
+  get apiKeys() {
+    return t('billing.domain.apiKeys');
+  },
+
+  get teamMembers() {
+    return t('billing.domain.team');
+  },
 };
 
 export const FEATURES: LicenseFeature[] = [
@@ -69,13 +110,31 @@ export const FEATURES: LicenseFeature[] = [
   'membership.levels',
 ];
 export const FEATURE_LABELS: Record<LicenseFeature, string> = {
-  'voucher.batches': 'Voucher batches',
-  'voucher.approval': 'Voucher approval',
-  webhooks: 'Webhooks',
-  mcp: 'MCP apps',
-  assistant: 'Assistant',
-  sandbox: 'Sandbox keys',
-  'membership.levels': 'Membership levels',
+  get 'voucher.batches'() {
+    return t('billing.domain.voucherBatches');
+  },
+
+  get 'voucher.approval'() {
+    return t('billing.domain.voucherApproval');
+  },
+
+  get webhooks() {
+    return t('billing.domain.webhooks');
+  },
+  get mcp() {
+    return t('billing.domain.mcpApps');
+  },
+
+  get assistant() {
+    return t('billing.domain.assistant');
+  },
+  get sandbox() {
+    return t('billing.domain.sandboxKeys');
+  },
+
+  get 'membership.levels'() {
+    return t('billing.domain.membershipLevels');
+  },
 };
 
 const vnd = new Intl.NumberFormat('vi-VN', {
@@ -84,16 +143,17 @@ const vnd = new Intl.NumberFormat('vi-VN', {
   maximumFractionDigits: 0,
 });
 export const fmtVnd = (amount: number) => vnd.format(amount);
-export const fmtNumber = (n: number) => n.toLocaleString('en-US');
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-export const fmtDay = (iso: string) => day.format(new Date(iso));
-const moment = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-export const fmtMoment = (iso: string) => moment.format(new Date(iso));
+export const fmtNumber = (n: number) => fmt.number(n);
+const day = () => dateFormat({ day: 'numeric', month: 'short', year: 'numeric' });
+export const fmtDay = (iso: string) => day().format(new Date(iso));
+const moment = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+export const fmtMoment = (iso: string) => moment().format(new Date(iso));
 
 /** Below 80% neutral, from 80% a warning, from 100% an error, as Core's warnings go. */
 export const usageTone = (percent: number | null) =>
@@ -192,15 +252,16 @@ const isWhole = (value: string) => /^\d+$/.test(value.trim());
 /** What is wrong with the draft, by field; empty when it can be saved. */
 export function planProblems(draft: PlanDraft): Partial<Record<string, string>> {
   const problems: Partial<Record<string, string>> = {};
-  if (!draft.name.trim()) problems.name = 'Give the plan a name.';
-  if (!isWhole(draft.monthlyPriceVnd)) problems.monthlyPriceVnd = 'A whole number of đồng.';
+  if (!draft.name.trim()) problems.name = t('billing.domain.giveThePlanAName');
+  if (!isWhole(draft.monthlyPriceVnd))
+    problems.monthlyPriceVnd = t('billing.domain.aWholeNumberOfNg');
   if (draft.tier === 'TRIAL' && !isWhole(draft.durationDays))
-    problems.durationDays = 'How many days the trial lasts.';
+    problems.durationDays = t('billing.domain.howManyDaysTheTrialLasts');
   if (draft.purchasable && draft.tier !== 'TRIAL' && !draft.termMonthsAllowed.length)
-    problems.termMonthsAllowed = 'A plan on sale needs at least one term.';
+    problems.termMonthsAllowed = t('billing.domain.aPlanOnSaleNeedsAt');
   for (const key of LIMIT_KEYS) {
     const value = draft.limits[key].trim();
-    if (value && !isWhole(value)) problems[key] = 'A whole number, or empty for no limit.';
+    if (value && !isWhole(value)) problems[key] = t('billing.domain.aWholeNumberOrEmptyFor');
   }
   return problems;
 }
@@ -232,11 +293,21 @@ export function planInput(draft: PlanDraft) {
 /* ---------------------------------------------------------------- Transfers */
 
 export const TRANSFER_STATUS_LABELS: Record<PaymentTransferStatus, string> = {
-  RECEIVED: 'Processing',
-  MATCHED: 'Matched',
-  UNMATCHED: 'Unmatched',
-  REFUNDED: 'Refunded',
-  IGNORED: 'Ignored',
+  get RECEIVED() {
+    return t('billing.domain.processing');
+  },
+  get MATCHED() {
+    return t('billing.domain.matched');
+  },
+  get UNMATCHED() {
+    return t('billing.domain.unmatched');
+  },
+  get REFUNDED() {
+    return t('billing.domain.refunded');
+  },
+  get IGNORED() {
+    return t('billing.domain.ignored');
+  },
 };
 
 export const TRANSFER_STATUS_TONES: Record<PaymentTransferStatus, string> = {
@@ -249,13 +320,27 @@ export const TRANSFER_STATUS_TONES: Record<PaymentTransferStatus, string> = {
 
 /** Why Core couldn't match a transfer, in words. */
 export const REASON_LABELS: Record<string, string> = {
-  NO_CODE: 'No payment code',
-  UNKNOWN_CODE: 'Code matches no order',
-  ORDER_ALREADY_PAID: 'Order already paid',
-  ORDER_CANCELED: 'Order was canceled',
-  ORDER_EXPIRED: 'Paid after 24 hours',
-  UNDERPAID: 'Less than the order',
-  PROCESSING_ERROR: "Couldn't be processed",
+  get NO_CODE() {
+    return t('billing.domain.noPaymentCode');
+  },
+  get UNKNOWN_CODE() {
+    return t('billing.domain.codeMatchesNoOrder');
+  },
+  get ORDER_ALREADY_PAID() {
+    return t('billing.domain.orderAlreadyPaid');
+  },
+  get ORDER_CANCELED() {
+    return t('billing.domain.orderWasCanceled');
+  },
+  get ORDER_EXPIRED() {
+    return t('billing.domain.paidAfter24Hours');
+  },
+  get UNDERPAID() {
+    return t('billing.domain.lessThanTheOrder');
+  },
+  get PROCESSING_ERROR() {
+    return t('billing.domain.couldntBeProcessed');
+  },
 };
 
 export const reasonLabel = (reason: string | null) =>

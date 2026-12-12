@@ -7,6 +7,7 @@ import type {
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { t } from '@octap/shared/i18n';
 
 export type TeamMember = ConsoleOrganizationsStaffResponse[number];
 export type Invitation = ConsoleOrganizationsInvitationsResponse[number];
@@ -87,7 +88,7 @@ export function useInviteDeveloper() {
         ...list.filter((row) => row.id !== created.id),
       ]);
     },
-    onError: (cause) => notify.error(cause, 'Could not create the invitation'),
+    onError: (cause) => notify.error(cause, t('team.useTeam.couldNotCreateTheInvitation')),
   });
 }
 
@@ -106,12 +107,12 @@ export function useResendInvitation() {
       );
       notify.success(
         resent.emailDelivery === 'SENT'
-          ? 'Invitation emailed again'
-          : 'Sending the invitation again',
-        `A new link went to ${resent.email}; the earlier link no longer works.`,
+          ? t('team.useTeam.invitationEmailedAgain')
+          : t('team.useTeam.sendingTheInvitationAgain'),
+        t('team.useTeam.newLinkWentTo', { email: resent.email }),
       );
     },
-    onError: (cause) => notify.error(cause, 'Could not send the invitation again'),
+    onError: (cause) => notify.error(cause, t('team.useTeam.couldNotResendTheInvitation')),
   });
 }
 
@@ -130,9 +131,9 @@ export function useRevokeInvitation() {
       cache.setQueryData<Invitation[]>(teamKeys.invitations(organizationId), (list) =>
         list?.map((row) => (row.id === revoked.id ? { ...row, status: 'REVOKED' } : row)),
       );
-      notify.success('Invitation revoked', revoked.email);
+      notify.success(t('team.useTeam.invitationRevoked'), revoked.email);
     },
-    onError: (cause) => notify.error(cause, 'Could not revoke the invitation'),
+    onError: (cause) => notify.error(cause, t('team.useTeam.couldNotRevokeTheInvitation')),
   });
 }
 
@@ -160,6 +161,6 @@ export function useDeveloperAccess() {
         list?.map((row) => (row.id === member.id ? { ...row, status } : row)),
       );
     },
-    onError: (cause) => notify.error(cause, 'Could not change access'),
+    onError: (cause) => notify.error(cause, t('team.useTeam.couldNotChangeAccess')),
   });
 }

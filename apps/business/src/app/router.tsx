@@ -42,6 +42,7 @@ import McpAppsPage from './mcp-apps';
 import ExportsPage from './exports';
 import BillingPage from './billing';
 import CheckoutPage from './billing/CheckoutPage';
+import { Redraw } from '@octap/shared/language';
 
 /**
  * Pages of one organization, under `/organizations/:slug`, one per feature. Who may do what on a
@@ -128,4 +129,19 @@ const routes: RouteObject[] = [
   { path: '*', element: <NotFoundPage /> },
 ];
 
-export const router = createBrowserRouter([{ element: <BusinessRoot />, children: routes }]);
+/**
+ * Each route's element is made once, here, so React would skip it when the language changes:
+ * `Redraw` renders it again in place (see `LanguageBoundary`).
+ */
+function redrawOnLanguage(list: RouteObject[]): RouteObject[] {
+  return list.map((route) => {
+    const element = route.element && <Redraw>{route.element}</Redraw>;
+    return route.index
+      ? { ...route, element }
+      : { ...route, element, children: route.children && redrawOnLanguage(route.children) };
+  });
+}
+
+export const router = createBrowserRouter([
+  { element: <BusinessRoot />, children: redrawOnLanguage(routes) },
+]);

@@ -1,0 +1,25 @@
+{
+  "app": {
+    "fetchingTheLatestDataForYou": "Fetching the latest data for you! Hang tight!",
+    "signInWithGoogleInstead": "Sign in with Google instead",
+    "version100": "Version 1.0.0 |",
+    "accessDenied": "Access denied",
+    "thisAccountDoesNotHaveSystem": "This account does not have system administrator access.",
+    "signOut": "Sign out",
+    "checkingSession": "Checking session"
+  },
+  "count": {
+    "month_one": "{{n}} month",
+    "month_other": "{{n}} months",
+    "day_one": "{{n}} day",
+    "day_other": "{{n}} days",
+    "point_one": "{{n}} point",
+    "point_other": "{{n}} points",
+    "member_one": "{{n}} member",
+    "member_other": "{{n}} members",
+    "organization_one": "{{n}} organization",
+    "organization_other": "{{n}} organizations"
+  },
+  "range": "{{from}}–{{to}} of {{total}}",
+  "pts": "{{n}} pts"
+}

@@ -5,6 +5,7 @@ import { cn } from '@/utils/cn';
 import { MAX_MESSAGE_CHARS } from '../data/conversation';
 import { isAssistantShortcut } from '../domain/shortcut';
 import { useAssistant, useDraft } from '../hooks/useAssistant';
+import { t } from '@octap/shared/i18n';
 
 interface ComposerProps {
   /** The chat the message goes to; `null` for a new one. Its unsent message is kept with it. */
@@ -70,12 +71,12 @@ export function Composer({ chatId, streaming, focusOnOpen, onSend }: ComposerPro
     >
       <textarea
         ref={input}
-        aria-label="Your question"
+        aria-label={t('assistant.composer.yourQuestion')}
         // Grows with the text (see the effect above) up to a few lines, then scrolls.
         className="scrollbar-thin max-h-40 min-h-9 flex-1 resize-none self-center bg-transparent px-4 py-2 text-sm leading-5 outline-none placeholder:opacity-50"
         rows={1}
         maxLength={MAX_MESSAGE_CHARS}
-        placeholder="Ask about your program"
+        placeholder={t('assistant.composer.askAboutYourProgram')}
         value={draft}
         onChange={(event) => store.setDraft(chatId, event.target.value)}
         onKeyDown={(event) => {
@@ -89,8 +90,8 @@ export function Composer({ chatId, streaming, focusOnOpen, onSend }: ComposerPro
       {streaming ? (
         <Button
           className="btn-circle btn-sm size-9"
-          aria-label="Stop"
-          title="Stop"
+          aria-label={t('assistant.composer.stop')}
+          title={t('assistant.composer.stop')}
           onClick={() => chatId !== null && store.stop(chatId)}
         >
           <Stop weight="fill" aria-hidden />
@@ -99,8 +100,8 @@ export function Composer({ chatId, streaming, focusOnOpen, onSend }: ComposerPro
         // Appears once there is something to send, growing in from nothing.
         <Button
           type="submit"
-          aria-label="Send"
-          title="Send"
+          aria-label={t('assistant.composer.send')}
+          title={t('assistant.composer.send')}
           disabled={isEmpty}
           className={cn(
             'btn-primary btn-circle btn-sm size-9 text-lg transition-[scale,opacity] duration-(--motion-base) ease-enter',
