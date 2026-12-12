@@ -5,6 +5,7 @@ import {
   foldMcpCalls,
   historyParams,
   MCP_TOOL_CALL_ACTION,
+  sealedFacts,
   traceKeyOfAudit,
   holds,
   NO_HISTORY_FILTERS,
@@ -146,6 +147,54 @@ describe('Trace and MCP in the action history', () => {
     assert.deepEqual(
       foldMcpCalls([marker]).map((r) => r.action),
       [MCP_TOOL_CALL_ACTION],
+    );
+  });
+});
+
+describe("a sealed day's facts", () => {
+  it('lists transactions and voucher writes by confirmation, a paid claim once by its copy', () => {
+    const facts = sealedFacts({
+      ledger: [
+        {
+          id: 'tx-2',
+          type: 'REDEEM',
+          pointsAmount: 50,
+          memberId: 'm-1',
+          confirmedAt: '2026-12-03T09:00:00Z',
+        },
+        {
+          id: 'tx-1',
+          type: 'EARN',
+          pointsAmount: 120,
+          memberId: 'm-1',
+          confirmedAt: '2026-12-03T08:00:00Z',
+        },
+      ],
+      vouchers: [
+        {
+          kind: 'CLAIM',
+          voucherCopyId: 'c-1',
+          memberId: 'm-1',
+          transactionId: 'tx-2',
+          confirmedAt: '2026-12-03T09:00:01Z',
+        },
+      ],
+    });
+    assert.deepEqual(
+      facts.map((fact) => [fact.traceKey, fact.kind]),
+      [
+        ['tx-1', 'transaction'],
+        ['c-1', 'voucher'],
+      ],
+    );
+  });
+
+  it('reads a day sealed in the first format, which kept no vouchers', () => {
+    assert.equal(
+      sealedFacts({
+        ledger: [{ id: 'tx-1', type: 'EARN', pointsAmount: 1, memberId: 'm', confirmedAt: 'x' }],
+      }).length,
+      1,
     );
   });
 });

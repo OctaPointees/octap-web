@@ -1,6 +1,6 @@
 import { Path } from 'phosphor-react';
 import { Link } from 'react-router';
-import { useTraceLink } from '../hooks/useTraceLink';
+import { useTraceLink, useTrailState } from '../hooks/useTraceLink';
 import { t } from '@octap/shared/i18n';
 
 /**
@@ -10,10 +10,12 @@ import { t } from '@octap/shared/i18n';
  */
 export function TraceButton({ traceKey, label }: { traceKey: string; label?: string }) {
   const traceTo = useTraceLink();
+  const state = useTrailState();
   const text = label ?? t('trace.traceButton.traceThis');
   return (
     <Link
       to={traceTo(traceKey)}
+      state={state}
       onClick={(event) => event.stopPropagation()}
       className="btn btn-ghost btn-xs btn-square min-w-0"
       aria-label={text}

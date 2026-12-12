@@ -18,8 +18,16 @@ import { explorerUrl, ledgerNetworkOf } from '@octap/shared/evidence';
 import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
-import { periodLabel, VERIFY_COMMAND, type DayCheck } from '../domain/audit';
-import { useCheckDay, useDownloadDay, useSealedDay } from '../hooks/useAudit';
+import {
+  periodLabel,
+  SEALED_FACTS_SHOWN,
+  VERIFY_COMMAND,
+  type DayCheck,
+  type SealedFact,
+} from '../domain/audit';
+import { useCheckDay, useDownloadDay, useSealedDay, useSealedFacts } from '../hooks/useAudit';
+import { TraceButton } from '@/app/trace/components/TraceButton';
+import { TX_LABEL } from '@/app/transactions/domain/transactions';
 import { DayStatus } from './DayStatus';
 import { cn } from '@/utils/cn';
 import { t } from '@octap/shared/i18n';
@@ -282,6 +290,8 @@ export function DayPanel({
             </>
           )}
 
+          {sealed && <SealedFacts periodId={data.id} />}
+
           <details className="group rounded-box border border-base-300 bg-base-100 text-sm">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 font-medium [&::-webkit-details-marker]:hidden">
               {t('audit.dayPanel.details')}
@@ -316,5 +326,83 @@ export function DayPanel({
         </div>
       )}
     </SidePanel>
+  );
+}
+
+const VOUCHER_WRITE_LABEL: Record<string, () => string> = {
+  CLAIM: () => t('audit.dayPanel.voucherClaimed'),
+  GRANT: () => t('audit.dayPanel.voucherGiven'),
+  USE: () => t('audit.dayPanel.voucherUsed'),
+  REFUND: () => t('audit.dayPanel.voucherReturned'),
+};
+
+const factLabel = (fact: SealedFact) =>
+  fact.kind === 'voucher'
+    ? (VOUCHER_WRITE_LABEL[fact.type]?.() ?? fact.type)
+    : (TX_LABEL[fact.type as keyof typeof TX_LABEL] ?? fact.type);
+
+/**
+ * What the day holds, each with its trace: read from the day's file only once it is opened, since
+ * a busy day holds many.
+ */
+function SealedFacts({ periodId }: { periodId: string }) {
+  const [open, setOpen] = useState(false);
+  const facts = useSealedFacts(periodId, open);
+  const shown = facts.data?.slice(0, SEALED_FACTS_SHOWN);
+  return (
+    <details
+      className="group rounded-box border border-base-300 bg-base-100 text-sm"
+      onToggle={(event) => setOpen(event.currentTarget.open)}
+    >
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 font-medium [&::-webkit-details-marker]:hidden">
+        {t('audit.dayPanel.whatWasSealed')}
+        <CaretDown
+          size={16}
+          className="opacity-60 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          aria-hidden
+        />
+      </summary>
+      <div className="px-4 pb-3">
+        {facts.error ? (
+          <ErrorState error={facts.error} onRetry={() => void facts.refetch()} />
+        ) : !shown ? (
+          <Loader variant="loading2" size="sm" block className="min-h-16" />
+        ) : !shown.length ? (
+          <p className="opacity-70">{t('audit.dayPanel.nothingWasSealedThisDay')}</p>
+        ) : (
+          <>
+            <ul className="divide-y divide-base-300">
+              {shown.map((fact) => (
+                <li
+                  key={`${fact.kind}:${fact.traceKey}`}
+                  className="flex items-center gap-3 py-1.5"
+                >
+                  <span className="min-w-0 flex-1 truncate">
+                    {factLabel(fact)}
+                    {fact.points !== null && (
+                      <span className="opacity-70"> · {fmtNumber(fact.points)}</span>
+                    )}
+                  </span>
+                  <time
+                    dateTime={fact.confirmedAt}
+                    className="font-mono text-xs whitespace-nowrap opacity-60"
+                  >
+                    {fmtDateTime(fact.confirmedAt)}
+                  </time>
+                  <TraceButton traceKey={fact.traceKey} />
+                </li>
+              ))}
+            </ul>
+            {facts.data!.length > shown.length && (
+              <p className="mt-2 text-xs opacity-70">
+                {t('audit.dayPanel.andMoreInTheFile', {
+                  count: facts.data!.length - shown.length,
+                })}
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </details>
   );
 }

@@ -1,4 +1,4 @@
-import { Path } from 'phosphor-react';
+import { Path, ArrowLeft } from 'phosphor-react';
 import { Button, SidePanel } from '@octap/shared/components';
 import { fmtDateTime } from '@/utils/format';
 import { traceSpans, type Trace, type TraceResult, type TraceSubject } from '../domain/trace';
@@ -38,6 +38,7 @@ export function TracePanel({
   error,
   onRetry,
   onChoose,
+  onBack,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -48,6 +49,8 @@ export function TracePanel({
   onRetry?: () => void;
   /** Follows one of several facts a key matched. */
   onChoose: (subject: TraceSubject) => void;
+  /** Back to the trace this one was reached from, when there is one. */
+  onBack?: () => void;
 }) {
   return (
     <SidePanel
@@ -56,6 +59,16 @@ export function TracePanel({
       className="md:max-w-5xl"
       title={
         <span className="flex items-center gap-3">
+          {onBack && (
+            <Button
+              className="btn-ghost btn-sm btn-square"
+              aria-label={t('trace.tracePanel.backToThePreviousTrace')}
+              title={t('trace.tracePanel.backToThePreviousTrace')}
+              onClick={onBack}
+            >
+              <ArrowLeft size={18} aria-hidden />
+            </Button>
+          )}
           <Path size={24} aria-hidden />
           {t('trace.tracePanel.trace')}
         </span>

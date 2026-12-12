@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { CaretRight, Flask, Path, X } from 'phosphor-react';
+import { CaretRight, Flask, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, ConfirmDialog, createColumnHelper, Table } from '@octap/shared/components';
 import {
@@ -48,7 +48,7 @@ import {
   type Transaction,
 } from './hooks/useTransactions';
 import { Loader } from '@/components/shared/Loader';
-import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
+import { TraceButton } from '@/app/trace/components/TraceButton';
 import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
@@ -216,7 +216,6 @@ export default function TransactionsPage() {
   );
 
   const { open: openEvidence } = useEvidenceLink();
-  const traceTo = useTraceLink();
   const openMember = (id: string) => {
     setMemberId(id);
     setPanelOpen(true);
@@ -333,15 +332,10 @@ export default function TransactionsPage() {
                 )}
                 {/* The row opens the proof: the trace is its own target. */}
                 {!filters.sandbox && (
-                  <Link
-                    to={traceTo(row.original.id)}
-                    onClick={(event) => event.stopPropagation()}
-                    className="btn btn-ghost btn-xs btn-square min-w-0"
-                    aria-label={t('transactions.transactions.traceThisTransaction')}
-                    title={t('transactions.transactions.traceThisTransaction')}
-                  >
-                    <Path size={14} aria-hidden />
-                  </Link>
+                  <TraceButton
+                    traceKey={row.original.id}
+                    label={t('transactions.transactions.traceThisTransaction')}
+                  />
                 )}
               </span>
               {failure && (
@@ -370,7 +364,7 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names, openEvidence, slug, campaignNames, filters.sandbox, traceTo, t],
+    [names, openEvidence, slug, campaignNames, filters.sandbox, t],
   );
   const columns = allColumns;
 

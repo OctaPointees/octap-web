@@ -27,7 +27,8 @@
     "member": "Thành viên",
     "at": "Lúc",
     "serial": "Số seri",
-    "timing": "Thời gian từng bước"
+    "timing": "Thời gian từng bước",
+    "backToThePreviousTrace": "Quay lại lần truy vết trước"
   },
   "trace": {
     "requestIdTransactionIdSerialDigest": "Request ID, ID giao dịch, số seri, mã bản ghi hoặc mã đơn",
@@ -90,7 +91,10 @@
     "voucherCopies": "Bản voucher",
     "openTheDelivery": "Mở lần gửi",
     "member": "Thành viên",
-    "sealedRecords": "Bản niêm phong"
+    "sealedRecords": "Bản niêm phong",
+    "keysTransactions": "Giao dịch của key",
+    "auditHistory": "Lịch sử thao tác",
+    "mcpActivity": "Hoạt động MCP"
   },
   "traceWaterfall": {
     "waitedWaitedms": "chờ {{waitedMs}}",

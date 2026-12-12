@@ -194,3 +194,62 @@ export function foldMcpCalls<T extends AuditRowLike>(rows: T[]): Array<T & { via
         : row,
     );
 }
+
+/** One fact a sealed day holds, as the day's panel lists it, with the key its trace follows. */
+export interface SealedFact {
+  traceKey: string;
+  kind: 'transaction' | 'voucher';
+  /** Core's type: `EARN`, `REDEEM`… for a transaction, `CLAIM`, `GRANT`, `USE` or `REFUND` for a voucher copy. */
+  type: string;
+  points: number | null;
+  memberId: string;
+  confirmedAt: string;
+}
+
+/** As many facts as the panel lists; the auditor's file holds them all. */
+export const SEALED_FACTS_SHOWN = 100;
+
+/**
+ * What a sealed day holds, oldest confirmation first: its transactions, and on days sealed in the
+ * second format its voucher writes too. A voucher write a transaction already carries (a paid
+ * claim) is listed once, by its copy.
+ */
+export function sealedFacts(bundle: {
+  ledger: Array<{
+    id: string;
+    type: string;
+    pointsAmount: number;
+    memberId: string;
+    confirmedAt: string;
+  }>;
+  vouchers?: Array<{
+    kind: string;
+    voucherCopyId: string;
+    memberId: string;
+    transactionId: string | null;
+    confirmedAt: string;
+  }>;
+}): SealedFact[] {
+  const vouchers = bundle.vouchers ?? [];
+  const carried = new Set(vouchers.map((fact) => fact.transactionId).filter(Boolean));
+  return [
+    ...bundle.ledger
+      .filter((fact) => !carried.has(fact.id))
+      .map((fact) => ({
+        traceKey: fact.id,
+        kind: 'transaction' as const,
+        type: fact.type,
+        points: fact.pointsAmount,
+        memberId: fact.memberId,
+        confirmedAt: fact.confirmedAt,
+      })),
+    ...vouchers.map((fact) => ({
+      traceKey: fact.voucherCopyId,
+      kind: 'voucher' as const,
+      type: fact.kind,
+      points: null,
+      memberId: fact.memberId,
+      confirmedAt: fact.confirmedAt,
+    })),
+  ].sort((a, b) => a.confirmedAt.localeCompare(b.confirmedAt));
+}

@@ -27,7 +27,8 @@
     "member": "Member",
     "at": "At",
     "serial": "Serial",
-    "timing": "Timing"
+    "timing": "Timing",
+    "backToThePreviousTrace": "Back to the previous trace"
   },
   "trace": {
     "requestIdTransactionIdSerialDigest": "Request ID, transaction ID, serial, record ID or order",
@@ -90,7 +91,10 @@
     "voucherCopies": "Voucher copies",
     "openTheDelivery": "Open the delivery",
     "member": "Member",
-    "sealedRecords": "Sealed records"
+    "sealedRecords": "Sealed records",
+    "keysTransactions": "Key's transactions",
+    "auditHistory": "Audit history",
+    "mcpActivity": "MCP activity"
   },
   "traceWaterfall": {
     "waitedWaitedms": "waited {{waitedMs}}",

@@ -9,6 +9,7 @@ import {
   utcDay,
   type DayCheck,
   type HistoryFilters,
+  sealedFacts,
 } from '../domain/audit';
 import { t } from '@octap/shared/i18n';
 
@@ -131,6 +132,20 @@ export function useCheckDay() {
             checkedAt,
           };
     },
+  });
+}
+
+/** The facts a sealed day holds, read from its file once the Owner opens the list. */
+export function useSealedFacts(periodId: string, enabled: boolean) {
+  const { api } = useAuth();
+  const { organizationId, owner } = useOrganization();
+  return useQuery({
+    queryKey: [...auditKeys.day(organizationId, periodId), 'facts'] as const,
+    queryFn: async () =>
+      sealedFacts(await unwrap(api.console.bundle({ organizationId, periodId }))),
+    enabled: owner && enabled,
+    // A sealed day never changes.
+    staleTime: Infinity,
   });
 }
 

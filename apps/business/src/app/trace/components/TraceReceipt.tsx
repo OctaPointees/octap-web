@@ -59,7 +59,7 @@ function ReceiptStep({
 }) {
   const { owner } = useOrganization();
   // Sealed records are the Owner's: a Business Developer reads the day in words, without a lock page.
-  const links = pageLinks(step).filter((link) => owner || link.type !== 'sealedDay');
+  const links = pageLinks(step, owner);
   return (
     <li className="relative pb-5 pl-10">
       {!last && (

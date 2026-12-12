@@ -61,7 +61,14 @@
     "sealedAt": "Niêm phong lúc",
     "copied": "Đã sao chép",
     "copy": "Sao chép",
-    "vouchers": "Voucher"
+    "vouchers": "Voucher",
+    "whatWasSealed": "Những gì đã được niêm phong",
+    "nothingWasSealedThisDay": "Ngày này không có gì được niêm phong.",
+    "andMoreInTheFile": "Và {{count}} mục nữa trong tệp cho kiểm toán viên.",
+    "voucherClaimed": "Đã nhận voucher",
+    "voucherGiven": "Đã tặng voucher",
+    "voucherUsed": "Đã dùng voucher",
+    "voucherReturned": "Đã hoàn voucher"
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "Ngày chứa {{at}} chưa được niêm phong. Ngày được niêm phong ngay sau khi kết thúc lúc nửa đêm UTC.",

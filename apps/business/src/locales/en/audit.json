@@ -61,7 +61,14 @@
     "sealedAt": "Sealed at",
     "copied": "Copied",
     "copy": "Copy",
-    "vouchers": "Vouchers"
+    "vouchers": "Vouchers",
+    "whatWasSealed": "What was sealed",
+    "nothingWasSealedThisDay": "Nothing was sealed this day.",
+    "andMoreInTheFile": "And {{count}} more in the file for your auditor.",
+    "voucherClaimed": "Voucher claimed",
+    "voucherGiven": "Voucher given",
+    "voucherUsed": "Voucher used",
+    "voucherReturned": "Voucher returned"
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "The day holding {{at}} hasn't been sealed yet. It is sealed shortly after it ends at midnight UTC.",
