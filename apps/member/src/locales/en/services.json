@@ -4,7 +4,7 @@
   },
   "chainCheckService": {
     "itsInThePublicRecord": "It's in the public record",
-    "youApprovedItFromYourOwn": "You approved it from your own account",
-    "theVouchersTermsAreLockedAnd": "The voucher's terms are locked and haven't changed"
+    "theVouchersTermsAreLockedAnd": "The voucher's terms are locked and haven't changed",
+    "customerApprovedItFromTheirOwn": "The customer approved it from their own account"
   }
 }

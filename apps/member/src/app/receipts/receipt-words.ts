@@ -152,3 +152,9 @@ export function benefitOf(voucher: VoucherReceipt): string | undefined {
   if (discountType === 'FREE_ITEM') return t('receipts.words.freeItem');
   return undefined;
 }
+
+/**
+ * A shop name at the end of a sentence: "Thread & Co." already ends in a full stop, so the
+ * sentence's own one would make it "Thread & Co..".
+ */
+export const atSentenceEnd = (name: string) => name.replace(/\.+$/, '');

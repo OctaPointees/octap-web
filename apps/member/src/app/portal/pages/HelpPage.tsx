@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ShareNetwork } from 'phosphor-react';
 import { Card } from '@/app/layout/MemberShell';
-import { points } from '@/app/receipts/receipt-words';
+import { atSentenceEnd, points } from '@/app/receipts/receipt-words';
 import { usePrograms, useVouchers } from '@/queries/portal';
 import { PortalShell } from '../components/PortalShell';
 import { PortalSkeleton } from '../components/PortalStates';
@@ -101,7 +101,7 @@ export default function HelpPage() {
           {copied && (
             <p className="text-sm" role="status">
               {t('portal.helpPage.copiedPasteItIntoYourMessage', {
-                shopName: shopName,
+                shopName: atSentenceEnd(shopName),
               })}
             </p>
           )}

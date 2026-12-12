@@ -63,7 +63,7 @@ async function runChecks(client: SuiGrpcClient, receipt: Receipt): Promise<Check
   if (byCustomer.length > 0 && receipt.chain.creditAccountId) {
     const owner = await accountOwner(client, receipt.chain.creditAccountId);
     lines.push({
-      label: t('services.chainCheckService.youApprovedItFromYourOwn'),
+      label: t('services.chainCheckService.customerApprovedItFromTheirOwn'),
       ok: byCustomer.every((result) => {
         const data = result.Transaction?.transaction;
         const calls = (data?.commands ?? []).flatMap((command) =>
