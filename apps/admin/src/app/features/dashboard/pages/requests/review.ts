@@ -478,7 +478,7 @@ export function reviewLayout(
           { label: translate('requests.review.budget'), value: text(points(total)) },
           { label: translate('requests.review.budgetCap'), value: text(points(cap)) },
           setup.estimate !== null && {
-            label: translate('requests.review.ownersEstimate'),
+            label: translate('requests.review.expectedMonthlySales'),
             value: text(
               translate('requests.review.estimateOfMemberPurchasesAMonth', {
                 estimate: vnd.format(setup.estimate),

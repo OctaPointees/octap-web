@@ -176,7 +176,7 @@ const SUMMARY_ICONS: Array<[start: RegExp, icon: Icon]> = [
   [/^Points /, CalendarBlank],
   [/^A change that gives/, MegaphoneSimple],
   [/^Starting budget/, Wallet],
-  [/^Owner's estimate/, ChartBar],
+  [/^Expected monthly sales/, ChartBar],
 ];
 const summaryIcon = (line: string) =>
   SUMMARY_ICONS.find(([start]) => start.test(line))?.[1] ?? Info;

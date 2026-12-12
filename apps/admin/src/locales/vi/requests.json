@@ -175,7 +175,6 @@
     "neverExpire": "Không bao giờ hết hạn",
     "noticeForChanges": "Báo trước khi thay đổi",
     "budget": "Ngân sách",
-    "ownersEstimate": "Ước tính của Chủ sở hữu",
     "budgetInSales": "Ngân sách quy ra doanh số",
     "capInSales": "Mức trần quy ra doanh số",
     "approvingSetsTheProgramUpMembers": "Duyệt sẽ thiết lập chương trình. Thành viên tích điểm được khi chương trình hoạt động.",
@@ -203,7 +202,8 @@
     "ownerlabelUserId": "{{ownerLabel}} (user ID)",
     "company": "Công ty",
     "percentBack": "% hoàn điểm",
-    "onePointIsWorth": "1 điểm có giá trị"
+    "onePointIsWorth": "1 điểm có giá trị",
+    "expectedMonthlySales": "Doanh số dự kiến mỗi tháng"
   },
   "features": {
     "request": "Yêu cầu",
