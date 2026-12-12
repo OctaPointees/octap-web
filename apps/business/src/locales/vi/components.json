@@ -1,0 +1,129 @@
+{
+  "answerBlock": {
+    "preparing": "Đang chuẩn bị"
+  },
+  "chartBlock": {
+    "change": "Đổi",
+    "showAs": "Hiển thị dạng",
+    "barsAndLine": "Cột và đường",
+    "bars": "Cột",
+    "line": "Đường",
+    "partsOfAWhole": "Tỷ trọng",
+    "table": "Bảng",
+    "chart": "Biểu đồ",
+    "showName": "Hiện {{name}}",
+    "hideName": "Ẩn {{name}}"
+  },
+  "codeBlock": {
+    "code": "mã",
+    "text": "văn bản"
+  },
+  "followUpsBlock": {
+    "questionsToAskNext": "Câu hỏi tiếp theo"
+  },
+  "itemList": {
+    "couldntLoadTheseNoun": "Không tải được {{noun}}.",
+    "oneOfTheseNounIsGone": "Một trong các {{noun}} này không còn, hoặc bạn không xem được.",
+    "andHiddenMore": "và {{hidden}} mục khác",
+    "tryAgain": "Thử lại",
+    "loadingNoun": "Đang tải {{noun}}",
+    "campaignsNoun": "chiến dịch",
+    "vouchersNoun": "voucher"
+  },
+  "membersBlock": {
+    "andHiddenMoreOnTheMembers": "và {{hidden}} người khác trên trang Thành viên"
+  },
+  "helpMenu": {
+    "documentation": "Tài liệu",
+    "octapTerms": "Điều khoản OctaP",
+    "helpAndDocs": "Trợ giúp và tài liệu",
+    "howOctapWorks": "Cách OctaP hoạt động",
+    "backendQuickstart": "Hướng dẫn nhanh cho backend",
+    "apiKeysAndScopes": "API key và phạm vi quyền",
+    "receiveWebhooks": "Nhận webhook",
+    "connectAnMcpApp": "Kết nối ứng dụng MCP",
+    "useOctapWithClaude": "Dùng OctaP với Claude"
+  },
+  "notificationBell": {
+    "unreadUnread": "{{unread}} chưa đọc",
+    "notifications": "Thông báo",
+    "markAllRead": "Đánh dấu tất cả đã đọc",
+    "all": "Tất cả",
+    "needsAction": "Cần xử lý",
+    "youreAllCaughtUp": "Bạn đã xem hết thông báo.",
+    "nothingIsWaitingForYou": "Không có việc nào đang chờ bạn.",
+    "viewAllNotifications": "Xem tất cả thông báo"
+  },
+  "toolbarMenus": {
+    "connectedMcpApps": "Ứng dụng MCP đã kết nối",
+    "organizations": "Tổ chức",
+    "allOrganizations": "Tất cả tổ chức",
+    "organizationOnboarding": "Đăng ký tổ chức",
+    "pages": "Trang",
+    "owner": "Chủ sở hữu",
+    "developer": "Nhà phát triển",
+    "systemAdmin": "Quản trị hệ thống",
+    "switchOrganizationCurrentName": "Đổi tổ chức (hiện tại: {{name}})",
+    "switchPageCurrentLabel": "Đổi trang (hiện tại: {{label}})"
+  },
+  "display": {
+    "couldntLoadThisData": "Không tải được dữ liệu này",
+    "retry": "Thử lại",
+    "unknownError": "Lỗi không xác định"
+  },
+  "chartViews": {
+    "byWeek": "Theo tuần",
+    "byMonth": "Theo tháng",
+    "compareWithThePeriodBefore": "So với kỳ trước",
+    "showNameByWeek": "Xem {{name}} theo tuần",
+    "showNameByMonth": "Xem {{name}} theo tháng",
+    "compareNameWithThePeriodBefore": "So sánh {{name}} với kỳ trước",
+    "value": "Giá trị"
+  },
+  "controls": {
+    "copyValue": "Sao chép {{value}}"
+  },
+  "loader": {
+    "loading": "Đang tải"
+  },
+  "status": {
+    "active": "Hoạt động",
+    "operational": "Hoạt động",
+    "confirmed": "Đã xác nhận",
+    "issued": "Đã phát",
+    "earn": "Tích điểm",
+    "approve": "Duyệt",
+    "scheduled": "Đã lên lịch",
+    "provisioning": "Đang thiết lập",
+    "pending": "Đang chờ",
+    "pending_review": "Chờ duyệt",
+    "invited": "Đã mời",
+    "paused": "Tạm dừng",
+    "degraded": "Suy giảm",
+    "warning": "Cảnh báo",
+    "adjust": "Điều chỉnh",
+    "redeem": "Đổi điểm",
+    "info": "Thông tin",
+    "draft": "Bản nháp",
+    "ended": "Đã kết thúc",
+    "used": "Đã dùng",
+    "expired": "Hết hạn",
+    "expire": "Hết hạn",
+    "revoked": "Đã thu hồi",
+    "disabled": "Đã tắt",
+    "suspended": "Tạm ngưng",
+    "rejected": "Bị từ chối",
+    "failed": "Thất bại",
+    "critical": "Nghiêm trọng",
+    "down": "Không hoạt động",
+    "blocked": "Bị chặn",
+    "accepted": "Đã chấp nhận",
+    "archived": "Đã lưu trữ",
+    "cancelled": "Đã hủy",
+    "canceled": "Đã hủy",
+    "live": "Đang phát hành",
+    "reversal": "Đảo điểm",
+    "transfer": "Chuyển điểm",
+    "refund": "Hoàn điểm"
+  }
+}

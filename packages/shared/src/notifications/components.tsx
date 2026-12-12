@@ -23,6 +23,7 @@ import {
   CATEGORIES,
   categoryOf,
   detailOf,
+  dayGroupLabel,
   groupByDay,
   NOTIFICATION_ACTIONS,
   notificationAction,
@@ -39,6 +40,7 @@ import {
   type NotificationSeverity,
   type OpenItem,
 } from './model';
+import { dateFormat, t } from '../i18n';
 
 const CATEGORY_ICONS: Record<NotificationCategory, Icon> = {
   vouchers: Ticket,
@@ -110,11 +112,9 @@ const SEVERITY_TONES: Partial<Record<NotificationSeverity, string>> = {
   WARNING: 'border border-warning/30 bg-warning/10 text-warning',
 };
 
-// The cast: CATEGORIES lists every category once, so the map has them all.
-const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.value, c.label])) as Record<
-  NotificationCategory,
-  string
->;
+/** A category's name, read when shown so it follows the chosen language. */
+const categoryLabel = (category: NotificationCategory) =>
+  CATEGORIES.find((c) => c.value === category)?.label ?? category;
 
 /**
  * The page: the tabs and filters on the left, the list in a panel on the right. `sidebar` adds
@@ -148,9 +148,13 @@ export function NotificationsLayout({
       {/* Stays a step below the sticky toolbar while the window scrolls. */}
       <aside className="flex shrink-0 flex-col gap-3 md:sticky md:top-[calc(var(--size-main-toolbar)+1rem)] md:w-60">
         <Tabs.Root value={tab} onValueChange={(value) => onTab(value as NotificationsTab)}>
-          <Tabs.List className="flex flex-col gap-0.5" aria-label="Notifications">
+          <Tabs.List
+            className="flex flex-col gap-0.5"
+            aria-label={t('notifications.components.notifications')}
+          >
             <Tabs.Tab value="inbox" className={sideTab}>
-              <Tray size={18} aria-hidden /> <span className="flex-1">Inbox</span>
+              <Tray size={18} aria-hidden />{' '}
+              <span className="flex-1">{t('notifications.components.inbox')}</span>
               {unreadCount > 0 && (
                 <span className="badge badge-sm border-base-300 bg-base-100 font-semibold">
                   {badgeCount(unreadCount)}
@@ -158,7 +162,8 @@ export function NotificationsLayout({
               )}
             </Tabs.Tab>
             <Tabs.Tab value="action" className={sideTab}>
-              <ClipboardText size={18} aria-hidden /> <span className="flex-1">Needs action</span>
+              <ClipboardText size={18} aria-hidden />{' '}
+              <span className="flex-1">{t('notifications.components.needsAction')}</span>
               {openCount > 0 && (
                 <span className="badge badge-soft badge-warning badge-sm font-semibold">
                   {badgeCount(openCount)}
@@ -167,7 +172,8 @@ export function NotificationsLayout({
             </Tabs.Tab>
             {announcements && (
               <Tabs.Tab value="announcements" className={sideTab}>
-                <Megaphone size={18} aria-hidden /> <span className="flex-1">Announcements</span>
+                <Megaphone size={18} aria-hidden />{' '}
+                <span className="flex-1">{t('notifications.components.announcements')}</span>
               </Tabs.Tab>
             )}
           </Tabs.List>
@@ -206,7 +212,10 @@ export function SidebarSection({ title, children }: { title: string; children: R
 
 /** The dot before each severity filter; "All" has none. */
 const SEVERITY_DOTS: Record<NotificationSeverity | 'ALL', string> = {
-  ALL: 'hidden',
+  get ALL() {
+    return t('notifications.components.hidden');
+  },
+
   ACTION: 'bg-error',
   WARNING: 'bg-warning',
   INFO: 'bg-info',
@@ -232,13 +241,17 @@ export function NotificationFilters({
 }) {
   const severity = filter.severities.length === 1 ? filter.severities[0] : null;
   const pills: { value: NotificationSeverity | null; label: string }[] = [
-    { value: null, label: 'All' },
+    { value: null, label: t('notifications.components.all') },
     ...SEVERITIES,
   ];
   return (
     <>
-      <SidebarSection title="Severity">
-        <div className="flex flex-col gap-1" role="group" aria-label="Severity">
+      <SidebarSection title={t('notifications.components.severity')}>
+        <div
+          className="flex flex-col gap-1"
+          role="group"
+          aria-label={t('notifications.components.severity')}
+        >
           {pills.map((pill) => {
             const on = pill.value === severity;
             const count = severityCounts?.[pill.value ?? 'total'];
@@ -275,8 +288,12 @@ export function NotificationFilters({
           })}
         </div>
       </SidebarSection>
-      <SidebarSection title="Category">
-        <div className="flex flex-col gap-0.5" role="group" aria-label="Category">
+      <SidebarSection title={t('notifications.components.category')}>
+        <div
+          className="flex flex-col gap-0.5"
+          role="group"
+          aria-label={t('notifications.components.category')}
+        >
           {categories.map((c) => {
             const CategoryIcon = CATEGORY_ICONS[c.value];
             const on = filter.categories.includes(c.value);
@@ -353,14 +370,18 @@ function RowBadge({ notification: n }: { notification: Notification }) {
           n.severity === 'ACTION' ? 'badge-error' : n.severity === 'WARNING' ? 'badge-warning' : '',
         )}
       >
-        {n.severity === 'ACTION' ? 'Needs action' : n.severity === 'WARNING' ? 'Warning' : 'Info'}
+        {n.severity === 'ACTION'
+          ? t('notifications.components.needsAction')
+          : n.severity === 'WARNING'
+            ? t('notifications.components.warning')
+            : t('notifications.components.info')}
       </span>
     );
   return (
     <span
       className={cn('badge badge-soft badge-sm shrink-0 font-semibold', CATEGORY_BADGES[category])}
     >
-      {CATEGORY_LABELS[category]}
+      {categoryLabel(category)}
     </span>
   );
 }
@@ -368,7 +389,7 @@ function RowBadge({ notification: n }: { notification: Notification }) {
 const UnreadDot = () => (
   <>
     <span aria-hidden className="size-2 shrink-0 rounded-full bg-primary" />
-    <span className="sr-only">Unread: </span>
+    <span className="sr-only">{t('notifications.components.unread')} </span>
   </>
 );
 
@@ -397,7 +418,7 @@ export function NotificationList({
   return groupByDay(items, new Date(now)).map((group) => (
     <div key={group.label}>
       <h3 className="sticky top-(--size-main-toolbar) z-1 border-b border-base-300 bg-base-200/90 px-4 py-1.5 text-xs font-medium text-base-content/70 backdrop-blur">
-        {group.label}
+        {dayGroupLabel(group.label)}
       </h3>
       <ul className="divide-y divide-base-300 border-b border-base-300 last:border-b-0">
         {group.items.map((n) => (
@@ -434,7 +455,7 @@ function NotificationRow({
 }) {
   const category = categoryOf(n.type);
   const detail = detailOf(n, voice);
-  const label = category ? notificationAction(category, voice) : 'Open';
+  const label = category ? notificationAction(category, voice) : t('notifications.components.open');
   const button = cn(
     'btn btn-sm shrink-0',
     n.severity === 'ACTION' ? 'btn-primary' : 'border-base-300 bg-base-100 font-medium',
@@ -467,7 +488,7 @@ function NotificationRow({
       <div className="flex shrink-0 items-center gap-3 self-center max-sm:flex-col max-sm:items-end max-sm:gap-2">
         <time
           dateTime={n.lastAt}
-          title={new Date(n.lastAt).toLocaleString('en-GB')}
+          title={dateFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(new Date(n.lastAt))}
           className={cn('text-sm whitespace-nowrap text-base-content/60', readFade(n))}
         >
           {agoLabel(n.lastAt, now)}
@@ -522,7 +543,9 @@ export function OpenItemList({
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{openItemTitle(item, voice)}</p>
               <p className="mt-0.5 text-sm text-base-content/70">
-                Waiting since {agoLabel(item.createdAt, now)}
+                {t('notifications.components.waitingSinceCreatedat', {
+                  createdAt: agoLabel(item.createdAt, now),
+                })}
                 {extra && <> · {extra}</>}
               </p>
             </div>
@@ -635,7 +658,9 @@ export function OpenItemPreviewList({
             <span className="min-w-0 flex-1">
               <span className="block font-semibold">{openItemTitle(item)}</span>
               <span className="mt-0.5 block text-xs text-base-content/70">
-                Waiting since {agoLabel(item.createdAt, now)}
+                {t('notifications.components.waitingSinceCreatedat', {
+                  createdAt: agoLabel(item.createdAt, now),
+                })}
               </span>
               {href && (
                 <span aria-hidden className="btn btn-primary btn-xs mt-2">
@@ -686,8 +711,15 @@ export function AnnouncementPanel({
     <Modal
       open={!!notification && !!announcement}
       onOpenChange={(open) => !open && onClose()}
-      title={announcement?.title ?? 'Announcement'}
-      description={shown && `From OctaP · ${new Date(shown.lastAt).toLocaleString('en-GB')}`}
+      title={announcement?.title ?? t('notifications.components.announcement')}
+      description={
+        shown &&
+        t('notifications.components.fromOctapValue', {
+          value: dateFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(
+            new Date(shown.lastAt),
+          ),
+        })
+      }
       size="sm"
       footer={
         announcement?.link && (
@@ -697,7 +729,7 @@ export function AnnouncementPanel({
             rel="noopener noreferrer"
             className="btn btn-primary btn-sm"
           >
-            Open link <ArrowSquareOut size={14} aria-hidden />
+            {t('notifications.components.openLink')} <ArrowSquareOut size={14} aria-hidden />
           </a>
         )
       }
@@ -705,7 +737,9 @@ export function AnnouncementPanel({
       {announcement?.body ? (
         <p className="text-sm whitespace-pre-line">{announcement.body}</p>
       ) : (
-        <p className="text-sm text-base-content/60">No more details.</p>
+        <p className="text-sm text-base-content/60">
+          {t('notifications.components.noMoreDetails')}
+        </p>
       )}
     </Modal>
   );

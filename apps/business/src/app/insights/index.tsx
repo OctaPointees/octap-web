@@ -37,18 +37,21 @@ import {
   type ProgramSummary,
 } from './domain/insights';
 import { useProgramInsights } from './hooks/useProgramInsights';
+import { dateFormat, t } from '@octap/shared/i18n';
 
-const dayLabel = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  timeZone: 'UTC',
-});
-const fullDay = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const dayLabel = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+const fullDay = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 const isoDay = (time: number) => new Date(time).toISOString().slice(0, 10);
 
 /** "12%", or a dash when there is nothing to compare with. */
@@ -89,7 +92,9 @@ function Figure({
           <Link
             to={to}
             className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
-            title={`Show the ${label.toLowerCase()} list`}
+            title={t('insights.insights.showTheValueList', {
+              value: label.toLowerCase(),
+            })}
           >
             <AnimatedNumber value={value} signed={signed} />
           </Link>
@@ -157,7 +162,11 @@ function ShareMeter({
       </div>
       <div
         role="img"
-        aria-label={`${label}: ${value}%. Worth a look below ${watchBelow}%.`}
+        aria-label={t('insights.insights.labelValueWorthALookBelow', {
+          label: label,
+          value: value,
+          watchBelow: watchBelow,
+        })}
         className="relative h-2 rounded-full bg-base-300"
       >
         <div
@@ -171,7 +180,11 @@ function ShareMeter({
           style={{ left: `${watchBelow}%` }}
         />
       </div>
-      <p className="text-xs opacity-55">Worth a look below {watchBelow}%, at the tick.</p>
+      <p className="text-xs opacity-55">
+        {t('insights.insights.worthALookBelowWatchbelowAt', {
+          watchBelow: watchBelow,
+        })}
+      </p>
     </div>
   );
 }
@@ -252,7 +265,7 @@ function PeriodPicker({
         }}
         options={[
           ...PERIOD_PRESETS.map(({ value, label }) => ({ value, label })),
-          { value: 'custom', label: 'Custom' },
+          { value: 'custom', label: t('insights.insights.custom') },
         ]}
       />
       {custom && (
@@ -264,7 +277,7 @@ function PeriodPicker({
           }}
         >
           <DateField
-            label="From"
+            label={t('insights.insights.from')}
             labelClassName="sr-only"
             size="sm"
             className="w-40"
@@ -272,9 +285,9 @@ function PeriodPicker({
             max={last}
             onValueChange={setFirst}
           />
-          <span className="text-sm opacity-60">to</span>
+          <span className="text-sm opacity-60">{t('insights.insights.to')}</span>
           <DateField
-            label="To"
+            label={t('insights.insights.to2')}
             labelClassName="sr-only"
             size="sm"
             className="w-40"
@@ -284,7 +297,7 @@ function PeriodPicker({
             onValueChange={setLast}
           />
           <Button type="submit" className="btn-primary btn-sm" disabled={!checked.period}>
-            Apply
+            {t('insights.insights.apply')}
           </Button>
           {checked.error && (
             <p role="alert" className="text-xs text-error">
@@ -316,8 +329,8 @@ function Insights({
   const activeShare = share(engagement.activeMembers, engagement.enrolledMembers);
   const watch = whatToWatch(summary);
   const trend = summary.dailyTrend.map((day) => ({
-    label: dayLabel.format(Date.parse(day.start)),
-    detail: fullDay.format(Date.parse(day.start)),
+    label: dayLabel().format(Date.parse(day.start)),
+    detail: fullDay().format(Date.parse(day.start)),
     inflow: day.earned,
     outflow: day.redeemed,
   }));
@@ -327,92 +340,108 @@ function Insights({
       <div className="grid gap-4 xl:grid-cols-3">
         <Group
           icon={Coins}
-          title="Points"
-          question="Are points being used, or only handed out?"
+          title={t('insights.insights.points')}
+          question={t('insights.insights.pointsQuestion')}
           chart={
             <ShareMeter
-              label="Points earned that were redeemed"
+              label={t('insights.insights.pointsEarnedThatWereRedeemed')}
               value={redeemedShare}
               watchBelow={WATCH.redeemedPercent}
             />
           }
         >
           <Figure
-            label="Earned"
+            label={t('insights.insights.earned')}
             value={circulation.earned}
             to={confirmed('earn')}
-            explanation="Points members received for purchases."
+            explanation={t('insights.insights.earnedExplanation')}
           />
           <Figure
-            label="Redeemed"
+            label={t('insights.insights.redeemed')}
             value={circulation.redeemed}
             to={confirmed('redeem')}
-            note={redeemedShare === null ? undefined : `${redeemedShare}% of points earned`}
-            explanation="Points members spent. Proof the points are worth something to them."
+            note={
+              redeemedShare === null
+                ? undefined
+                : t('insights.insights.ofPointsEarned', { percent: redeemedShare })
+            }
+            explanation={t('insights.insights.redeemedExplanation')}
           />
           <Figure
-            label="Net change"
+            label={t('insights.insights.netChange')}
             value={circulation.net}
             signed
             to={confirmed()}
-            explanation="How much members' unspent points grew. Always rising means points pile up unused."
+            explanation={t('insights.insights.netExplanation')}
           />
           <Figure
-            label="Reversed"
+            label={t('insights.insights.reversed')}
             value={circulation.reversed}
             to={confirmed('reversal')}
-            note={reversalShare === null ? undefined : `${reversalShare}% of points earned`}
+            note={
+              reversalShare === null
+                ? undefined
+                : t('insights.insights.ofPointsEarned', { percent: reversalShare })
+            }
             tone={
               reversalShare !== null && reversalShare >= WATCH.reversalPercent
                 ? 'warning'
                 : undefined
             }
-            explanation="Points undone to correct a mistake. A high share points to issuing problems."
+            explanation={t('insights.insights.reversedExplanation')}
           />
         </Group>
 
         <Group
           icon={UsersThree}
-          title="Members"
-          question="Are members active, or did they only sign up?"
+          title={t('insights.insights.members')}
+          question={t('insights.insights.membersQuestion')}
           chart={
             <ShareMeter
-              label="Enrolled members who were active"
+              label={t('insights.insights.enrolledMembersWhoWereActive')}
               value={activeShare}
               watchBelow={WATCH.activePercent}
             />
           }
         >
           <Figure
-            label="Active"
+            label={t('insights.insights.active')}
             value={engagement.activeMembers}
-            note={activeShare === null ? undefined : `${activeShare}% of everyone enrolled`}
-            explanation="Members who earned or redeemed at least once in this period."
+            note={
+              activeShare === null
+                ? undefined
+                : t('insights.insights.ofEveryoneEnrolled', { percent: activeShare })
+            }
+            explanation={t('insights.insights.activeExplanation')}
           />
           <Figure
-            label="Enrolled"
+            label={t('insights.insights.enrolled')}
             value={engagement.enrolledMembers}
             to={membersPath(slug)}
-            explanation="Everyone who ever joined, whatever the period. A wide gap to Active means sign-ups aren't using it."
+            explanation={t('insights.insights.enrolledExplanation')}
           />
         </Group>
 
         <Group
           icon={Ticket}
-          title="Vouchers"
-          question="Are vouchers redeemed, or claimed and forgotten?"
+          title={t('insights.insights.vouchers')}
+          question={t('insights.insights.vouchersQuestion')}
           chart={
             <SplitBar
-              label="What happened to vouchers in this period"
+              label={t('insights.insights.whatHappenedToVouchersInThis')}
               parts={[
-                { label: 'Redeemed', value: vouchers.redeemed, className: 'bg-success' },
                 {
-                  label: 'Expired unused',
+                  label: t('insights.insights.redeemed'),
+                  value: vouchers.redeemed,
+                  className: 'bg-success',
+                },
+                {
+                  label: t('insights.insights.expiredUnused'),
                   value: vouchers.expiredUnused,
                   className: 'bg-warning',
                 },
                 {
-                  label: 'Not used yet',
+                  label: t('insights.insights.notUsedYet'),
                   // Redeemed and expired can include vouchers claimed before the period.
                   value: Math.max(vouchers.claimed - vouchers.redeemed - vouchers.expiredUnused, 0),
                   className: 'bg-base-content/20',
@@ -422,44 +451,47 @@ function Insights({
           }
         >
           <Figure
-            label="Claimed"
+            label={t('insights.insights.claimed')}
             value={vouchers.claimed}
-            explanation="Vouchers members took, with points or for free."
+            explanation={t('insights.insights.claimedExplanation')}
           />
           <Figure
-            label="Redeemed"
+            label={t('insights.insights.redeemed')}
             value={vouchers.redeemed}
-            note={percent(share(vouchers.redeemed, vouchers.claimed)) + ' of claimed'}
+            note={t('insights.insights.ofClaimed', {
+              share: percent(share(vouchers.redeemed, vouchers.claimed)),
+            })}
             tone="good"
-            explanation="Vouchers used at your shop. The only proof a voucher did its job."
+            explanation={t('insights.insights.voucherRedeemedExplanation')}
           />
           <Figure
-            label="Expired unused"
+            label={t('insights.insights.expiredUnused')}
             value={vouchers.expiredUnused}
-            note={percent(share(vouchers.expiredUnused, vouchers.claimed)) + ' of claimed'}
+            note={t('insights.insights.ofClaimed', {
+              share: percent(share(vouchers.expiredUnused, vouchers.claimed)),
+            })}
             tone={vouchers.expiredUnused > 0 ? 'warning' : undefined}
-            explanation="Claimed vouchers that ran out before use: lost value for members, wasted budget for you."
+            explanation={t('insights.insights.expiredExplanation')}
           />
         </Group>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-3">
-        <Card title="Earned and redeemed per day" className="xl:col-span-2">
+        <Card title={t('insights.insights.earnedAndRedeemedPerDay')} className="xl:col-span-2">
           <p className="-mt-2 mb-3 text-xs opacity-60">
-            Earned above the line, redeemed below it, the net as a line. Days run midnight to
-            midnight UTC.
+            {t('insights.insights.earnedAboveTheLineRedeemedBelow')}
           </p>
           <FlowChart
             data={trend}
-            label="Points earned and redeemed per day"
-            inflowLabel="Earned"
-            outflowLabel="Redeemed"
+            label={t('insights.insights.pointsEarnedAndRedeemedPerDay')}
+            inflowLabel={t('insights.insights.earned')}
+            outflowLabel={t('insights.insights.redeemed')}
             height={240}
-            emptyMessage="No points moved in this period."
+            emptyMessage={t('insights.insights.noPointsMovedInThisPeriod')}
           />
         </Card>
 
-        <Card title="What to watch">
+        <Card title={t('insights.insights.whatToWatch')}>
           {watch.length ? (
             <ul className="flex flex-col gap-3">
               {watch.map((item) => (
@@ -491,11 +523,11 @@ function Insights({
                 className="mt-0.5 shrink-0 text-success"
                 aria-hidden
               />
-              Nothing stands out in this period.
+              {t('insights.insights.nothingStandsOutInThisPeriod')}
             </p>
           )}
           <p className="mt-4 text-xs opacity-55">
-            Rules of thumb, not targets: each only flags something worth a look.
+            {t('insights.insights.rulesOfThumbNotTargetsEach')}
           </p>
         </Card>
       </div>
@@ -513,8 +545,14 @@ export default function InsightsPage() {
   const [period, setPeriod] = useState<Period>(() => presetPeriod(DEFAULT_PRESET));
   const insights = useProgramInsights(period);
   useTellAssistant(
-    `Period from ${period.from} to ${period.to}`,
-    `${fullDay.format(Date.parse(period.from))} to ${fullDay.format(Date.parse(period.to) - 1)}`,
+    t('insights.insights.periodFromFromToTo', {
+      from: period.from,
+      to: period.to,
+    }),
+    t('insights.insights.periodRange', {
+      from: fullDay().format(Date.parse(period.from)),
+      to: fullDay().format(Date.parse(period.to) - 1),
+    }),
   );
   // Core's summary answers whatever the program's state, with zeros when nothing happened. The
   // budget read answers 404 when there is no *active* program: none yet, a paused one, or one
@@ -527,11 +565,14 @@ export default function InsightsPage() {
   return (
     <>
       <PageHeader
-        title="Insights"
+        title={t('insights.insights.insights')}
         description={
           summary
-            ? `Is your loyalty program working? Confirmed activity from ${fullDay.format(Date.parse(summary.from))} to ${fullDay.format(Date.parse(summary.to) - 1)}.`
-            : 'Is your loyalty program working? Confirmed activity only.'
+            ? t('insights.insights.isYourLoyaltyProgramWorkingConfirmed2', {
+                value: fullDay().format(Date.parse(summary.from)),
+                value2: fullDay().format(Date.parse(summary.to) - 1),
+              })
+            : t('insights.insights.isYourLoyaltyProgramWorkingConfirmed')
         }
       />
 
@@ -554,7 +595,7 @@ export default function InsightsPage() {
           variant="loading2"
           size="lg"
           showLabel
-          label="Loading insights"
+          label={t('insights.insights.loadingInsights')}
           block
           className="min-h-64"
         />
@@ -565,8 +606,7 @@ export default function InsightsPage() {
               {inactive && (
                 <p role="status" className="alert alert-info alert-soft mb-4 text-sm">
                   <Info size={18} aria-hidden />
-                  Your program isn't active right now, so members can't earn new points. The figures
-                  below are its history.
+                  {t('insights.insights.yourProgramIsntActiveRightNow')}
                 </p>
               )}
               <Insights summary={summary} period={periodLink(preset, period)} />
@@ -580,14 +620,14 @@ export default function InsightsPage() {
               {inactive ? (
                 <EmptyState
                   icon={ChartLineUp}
-                  title="No active loyalty program"
-                  description="Insights appear once your program is active and members start earning points. If it was paused, pick a period when it was running to see its history."
+                  title={t('insights.insights.noActiveLoyaltyProgram')}
+                  description={t('insights.insights.insightsAppearOnceYourProgramIs')}
                 />
               ) : (
                 <EmptyState
                   icon={ChartLineUp}
-                  title="No activity in this period"
-                  description="No points moved, no member was active and no voucher was claimed. Try a longer period, or check back once members start earning."
+                  title={t('insights.insights.noActivityInThisPeriod')}
+                  description={t('insights.insights.noPointsMovedNoMemberWas')}
                 />
               )}
             </Card>

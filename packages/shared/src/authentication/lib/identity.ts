@@ -1,5 +1,6 @@
 import type { OctapClient } from '@octap/internal-sdk';
 import { unwrap, type ConsoleIdentity } from './core';
+import { t } from '../../i18n';
 
 /** Rejects anything Core should never send, so the app never runs on a malformed identity. */
 export function readIdentity(body: ConsoleIdentity): ConsoleIdentity {
@@ -13,7 +14,7 @@ export function readIdentity(body: ConsoleIdentity): ConsoleIdentity {
         !org.organizationId || !['BUSINESS_OWNER', 'BUSINESS_DEVELOPER'].includes(org.persona),
     )
   ) {
-    throw new Error('Core returned an invalid portal identity.');
+    throw new Error(t('authentication.identity.coreReturnedAnInvalidPortalIdentity'));
   }
   return body;
 }

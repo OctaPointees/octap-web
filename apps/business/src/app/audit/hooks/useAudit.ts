@@ -10,6 +10,7 @@ import {
   type DayCheck,
   type HistoryFilters,
 } from '../domain/audit';
+import { t } from '@octap/shared/i18n';
 
 const PAGE_SIZE = 50;
 const DAYS_PAGE_SIZE = 30;
@@ -109,7 +110,7 @@ export function useCheckDay() {
     meta: { invalidates: [] },
     mutationFn: async (periodId: string): Promise<DayCheck> => {
       const recomputation = await unwrap(api.console.verification({ organizationId, periodId }));
-      if (!recomputation.seal) throw new Error('This day is not sealed yet.');
+      if (!recomputation.seal) throw new Error(t('audit.useAudit.thisDayIsNotSealedYet'));
       const checkedAt = new Date().toISOString();
       let result;
       try {

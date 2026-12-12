@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ShieldCheck, X } from 'phosphor-react';
+import { t } from '@octap/shared/i18n';
 
 const storageKey = 'octap.business.audit-explained';
 
@@ -26,14 +27,11 @@ export function AuditExplainer() {
   return (
     <div role="note" className="alert alert-info alert-soft items-start text-sm">
       <ShieldCheck size={22} weight="duotone" aria-hidden />
-      <p>
-        Every day OctaP seals your records. If anything changes afterwards, a check shows it. Give
-        the file to your auditor: they can check it without trusting OctaP.
-      </p>
+      <p>{t('audit.auditExplainer.everyDayOctapSealsYourRecords')}</p>
       <button
         type="button"
         className="btn btn-ghost btn-xs btn-square"
-        aria-label="Got it"
+        aria-label={t('audit.auditExplainer.gotIt')}
         onClick={dismiss}
       >
         <X size={14} aria-hidden />

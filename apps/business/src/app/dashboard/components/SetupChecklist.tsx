@@ -10,6 +10,7 @@ import { REVIEW_REASON, SETUP_LINES, setupStage } from '@/app/settings/domain/pr
 import { useProgramRequests } from '@/app/settings/hooks/useProgramRequests';
 import { Loader } from '@/components/shared/Loader';
 import { Step, type StepState } from './SetupStep';
+import { t } from '@octap/shared/i18n';
 
 /**
  * Onboarding's last steps (OCT-348): once OctaP approves the organization, the Owner sets the
@@ -27,31 +28,35 @@ export function SetupChecklist() {
   const keySummary = keys.data ? summarizeKeys(keys.data) : undefined;
   const rulesDetail: Record<typeof stage, string> = {
     none: owner
-      ? 'How members earn points, how long points last, and how many you can issue.'
-      : 'Ask your Owner to set the points rules.',
-    review: 'Sent. OctaP is reviewing them.',
-    applying: 'Approved. Setting them up…',
-    checking: "OctaP is checking how setting them up went. Don't send them again yet.",
+      ? t('dashboard.setupChecklist.howMembersEarnPointsHowLong')
+      : t('dashboard.setupChecklist.askYourOwnerToSetThe'),
+    review: t('dashboard.setupChecklist.sentOctapIsReviewingThem'),
+    applying: t('dashboard.setupChecklist.approvedSettingThemUp'),
+    checking: t('dashboard.setupChecklist.octapIsCheckingHowSettingThem'),
   };
   const steps: { state: StepState; title: string; detail: string; action?: ReactNode }[] = [
-    { state: 'done', title: 'Organization approved', detail: 'OctaP approved your organization.' },
+    {
+      state: 'done',
+      title: t('dashboard.setupChecklist.organizationApproved'),
+      detail: t('dashboard.setupChecklist.octapApprovedYourOrganization'),
+    },
     {
       state: stage === 'none' ? 'todo' : 'done',
-      title: 'Set your points rules',
+      title: t('dashboard.setupChecklist.setYourPointsRules'),
       detail: rulesDetail[stage],
       action: owner && (
         <Link className="btn btn-primary btn-sm" to={programSettingsPath(slug)}>
-          Set points rules
+          {t('dashboard.setupChecklist.setPointsRules')}
         </Link>
       ),
     },
     {
       state: !keySummary ? 'unknown' : keySummary.active.length ? 'done' : 'todo',
-      title: 'Create an API key',
-      detail: 'Your server uses it to call OctaP and award points.',
+      title: t('dashboard.setupChecklist.createAnApiKey'),
+      detail: t('dashboard.setupChecklist.yourServerUsesItToCall'),
       action: (
         <Link className="btn btn-sm" to={organizationPath(slug, 'api-keys')}>
-          Create key
+          {t('dashboard.setupChecklist.createKey')}
         </Link>
       ),
     },
@@ -63,23 +68,27 @@ export function SetupChecklist() {
       ...trial,
       action: owner && (
         <Link className="btn btn-sm" to={checkoutPath(slug)}>
-          Choose a plan
+          {t('dashboard.setupChecklist.chooseAPlan')}
         </Link>
       ),
     });
 
   return (
     <section
-      aria-label="Set up your loyalty program"
+      aria-label={t('dashboard.setupChecklist.setUpYourLoyaltyProgram')}
       className="rounded-box border border-primary/30 bg-primary/5 p-5"
     >
       <p className="text-sm font-medium text-primary">{SETUP_LINES[stage]}</p>
-      <h2 className="mt-1 text-lg font-semibold">Finish setting up your loyalty program</h2>
+      <h2 className="mt-1 text-lg font-semibold">
+        {t('dashboard.setupChecklist.finishSettingUpYourLoyaltyProgram')}
+      </h2>
       <p className="mt-1 text-sm opacity-70">
-        Points can&apos;t be issued until your points rules are live. {REVIEW_REASON}
+        {t('dashboard.setupChecklist.pointsCantBeIssuedUntilYour', {
+          REVIEW_REASON: REVIEW_REASON(),
+        })}
       </p>
       {requests.isPending ? (
-        <Loader label="Checking your setup" className="mt-4" />
+        <Loader label={t('dashboard.setupChecklist.checkingYourSetup')} className="mt-4" />
       ) : (
         <ol className="mt-4 flex flex-col gap-4">
           {steps.map((step) => (

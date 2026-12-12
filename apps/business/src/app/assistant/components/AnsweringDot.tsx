@@ -1,4 +1,5 @@
 import { useRunningIds } from '../hooks/useAssistant';
+import { t } from '@octap/shared/i18n';
 
 /**
  * A pulsing dot while the assistant is writing an answer in any chat, for the side panel's
@@ -14,7 +15,7 @@ export function AnsweringDot() {
         className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60 motion-reduce:animate-none"
       />
       <span aria-hidden className="relative inline-flex size-2.5 rounded-full bg-primary" />
-      <span className="sr-only">The assistant is writing an answer</span>
+      <span className="sr-only">{t('assistant.answeringDot.theAssistantIsWritingAnAnswer')}</span>
     </span>
   );
 }

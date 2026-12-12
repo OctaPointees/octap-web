@@ -4,6 +4,8 @@ import {
   type ProgramFlagReasons,
   type ProgramTermsDraft,
 } from '@octap/contracts';
+import { numberFormat, t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * Program requests (OCT-348): the terms an Owner proposes for their loyalty program, in plain words
@@ -24,7 +26,7 @@ export const PROGRAM_REQUEST_TYPES = [
 
 export const isProgramRequestType = (type: string) => PROGRAM_REQUEST_TYPES.includes(type);
 
-const points = new Intl.NumberFormat('en-US');
+const points = () => numberFormat();
 
 /** Basis points as a percent of the purchase, such as 500 as "5%". */
 export const percentFromBps = (bps: number) => `${Number((bps / 100).toFixed(2))}%`;
@@ -37,33 +39,62 @@ export function programTerms(type: string, payload: unknown): { label: string; v
   const earnBps = number('earnBps');
   if (earnBps !== null)
     terms.push({
-      label: type === 'UPDATE_EARN_RATE' ? 'New earn rate' : 'Earn rate',
-      value: `${percentFromBps(earnBps)} of each purchase (${points.format(earnBps)} bps)`,
+      label:
+        type === 'UPDATE_EARN_RATE'
+          ? t('requests.program.newEarnRate')
+          : t('requests.program.earnRate'),
+      value: t('requests.program.earnbpsOfEachPurchaseEarnbps2Bps', {
+        earnBps: percentFromBps(earnBps),
+        earnBps2: points().format(earnBps),
+      }),
     });
   const pointValue = number('pointValueVnd');
   if (pointValue !== null)
-    terms.push({ label: '1 point is worth', value: `${points.format(pointValue)} ₫` });
+    terms.push({
+      label: t('requests.program.onePointIsWorth'),
+      value: `${points().format(pointValue)} ₫`,
+    });
   const expiryMonths = number('expiryMonths');
   const expiryDays = number('expiryDays');
-  if (value.expiryMonths === null) terms.push({ label: 'Points last', value: 'Never expire' });
+  if (value.expiryMonths === null)
+    terms.push({
+      label: t('requests.program.pointsLast'),
+      value: t('requests.program.neverExpire'),
+    });
   else if (expiryMonths !== null)
-    terms.push({ label: 'Points last', value: `${expiryMonths} months` });
+    terms.push({ label: t('requests.program.pointsLast'), value: countOf(expiryMonths, 'month') });
   else if (expiryDays !== null)
-    terms.push({ label: 'Points last', value: `${points.format(expiryDays)} days` });
+    terms.push({
+      label: t('requests.program.pointsLast'),
+      value: countOf(expiryDays, 'day'),
+    });
   const noticeDays = number('noticeDays');
-  if (noticeDays !== null) terms.push({ label: 'Notice for changes', value: `${noticeDays} days` });
+  if (noticeDays !== null)
+    terms.push({
+      label: t('requests.program.noticeForChanges'),
+      value: countOf(noticeDays, 'day'),
+    });
   const totalBudget = number('totalBudget');
   if (totalBudget !== null)
-    terms.push({ label: 'Budget', value: `${points.format(totalBudget)} points` });
+    terms.push({
+      label: t('requests.program.budget'),
+      value: countOf(totalBudget, 'point'),
+    });
   const budgetCap = number('budgetCap');
   if (budgetCap !== null)
     terms.push({
-      label: type === 'PROGRAM_CAP_CHANGE' ? 'New budget cap' : 'Budget cap',
-      value: `${points.format(budgetCap)} points`,
+      label:
+        type === 'PROGRAM_CAP_CHANGE'
+          ? t('requests.program.newBudgetCap')
+          : t('requests.program.budgetCap'),
+      value: countOf(budgetCap, 'point'),
     });
   const amount = number('amount');
   if (amount !== null)
-    terms.push({ label: 'Add to budget', value: `${points.format(amount)} points` });
+    terms.push({
+      label: t('requests.program.addToBudget'),
+      value: countOf(amount, 'point'),
+    });
   return terms;
 }
 
@@ -83,14 +114,18 @@ export function currentTerms(
 ): Record<string, string> {
   const now: Record<string, string> = {};
   if (program) {
-    now['Earn rate'] = now['New earn rate'] = percentFromBps(program.earnBps);
-    now['Points last'] = `${points.format(program.expiryDays)} days`;
-    now['Budget'] = `${points.format(program.initialBudget)} points`;
-    now['New budget cap'] = `${points.format(program.budgetCap)} points`;
+    now[t('requests.program.earnRate')] = now[t('requests.program.newEarnRate')] = percentFromBps(
+      program.earnBps,
+    );
+    now[t('requests.program.pointsLast')] = countOf(program.expiryDays, 'day');
+    now[t('requests.program.budget')] = countOf(program.initialBudget, 'point');
+    now[t('requests.program.newBudgetCap')] = countOf(program.budgetCap, 'point');
   }
   if (budget)
-    now['Add to budget'] =
-      `${points.format(budget.remaining)} left of ${points.format(budget.capacity)}`;
+    now[t('requests.program.addToBudget')] = t('requests.program.remainingLeftOfCapacity', {
+      remaining: points().format(budget.remaining),
+      capacity: points().format(budget.capacity),
+    });
   return now;
 }
 
@@ -111,36 +146,53 @@ export function capUsage(
 ): { label: string; value: string }[] {
   const issued = Math.max(0, budget.capacity - budget.remaining);
   const rows = [
-    { label: 'Funded', value: `${points.format(budget.capacity)} points` },
+    { label: t('requests.program.funded'), value: countOf(budget.capacity, 'point') },
     {
-      label: 'Issued',
-      value: `${points.format(issued)} points${
+      label: t('requests.program.issued'),
+      value: `${countOf(issued, 'point')}${
         budget.capacity ? ` (${Math.round((issued / budget.capacity) * 100)}%)` : ''
       }`,
     },
-    { label: 'Remaining', value: `${points.format(budget.remaining)} points` },
+    {
+      label: t('requests.program.remaining'),
+      value: countOf(budget.remaining, 'point'),
+    },
   ];
-  if (earned === null) return [...rows, { label: 'Burn rate', value: 'Unavailable' }];
+  if (earned === null)
+    return [
+      ...rows,
+      { label: t('requests.program.burnRate'), value: t('requests.program.unavailable') },
+    ];
   const perDay = earned / BURN_WINDOW_DAYS;
   rows.push({
-    label: 'Burn rate',
-    value: `${points.format(Math.round(perDay))} points a day (last ${BURN_WINDOW_DAYS} days)`,
+    label: t('requests.program.burnRate'),
+    value: t('requests.program.valuePointsADayLastBurn', {
+      value: points().format(Math.round(perDay)),
+      BURN_WINDOW_DAYS: BURN_WINDOW_DAYS,
+    }),
   });
   if (perDay <= 0)
     return [
       ...rows,
-      { label: 'Cap reached', value: 'Not at this pace: no points earned in that time' },
+      {
+        label: t('requests.program.capReached'),
+        value: t('requests.program.notAtThisPaceNoPoints'),
+      },
     ];
   // What is left to issue under a cap: the cap minus what members were already given.
   const daysUnder = (cap: number) => Math.floor(Math.max(0, cap - issued) / perDay);
   rows.push({
-    label: 'Current cap reached',
-    value: `In about ${points.format(daysUnder(budget.budgetCap))} days at that rate`,
+    label: t('requests.program.currentCapReached'),
+    value: t('requests.program.inAboutValueDaysAtThat', {
+      value: points().format(daysUnder(budget.budgetCap)),
+    }),
   });
   if (requestedCap !== null)
     rows.push({
-      label: 'Requested cap reached',
-      value: `In about ${points.format(daysUnder(requestedCap))} days at that rate`,
+      label: t('requests.program.requestedCapReached'),
+      value: t('requests.program.inAboutValueDaysAtThat', {
+        value: points().format(daysUnder(requestedCap)),
+      }),
     });
   return rows;
 }

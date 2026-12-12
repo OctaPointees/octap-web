@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { ChartFrame } from './ChartFrame';
 import { formatCount } from './theme';
 import type { CandleChartProps } from './types';
+import { t } from '../../i18n';
 
 const CandlePlot = lazy(() => import('./recharts/CandlePlot'));
 
@@ -17,7 +18,12 @@ export function CandleChart({
       label={label}
       rows={data.map((point) => ({
         name: point.detail ?? point.label,
-        value: `opened ${formatValue(point.open)}, closed ${formatValue(point.close)}, high ${formatValue(point.high)}, low ${formatValue(point.low)}`,
+        value: t('components.candleChart.openedOpenClosedCloseHighHigh', {
+          open: formatValue(point.open),
+          close: formatValue(point.close),
+          high: formatValue(point.high),
+          low: formatValue(point.low),
+        }),
       }))}
       {...state}
     >

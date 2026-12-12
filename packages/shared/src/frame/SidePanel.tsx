@@ -6,6 +6,7 @@ import chevronsLeft from 'react-useanimations/lib/chevronsLeft';
 import chevronsRight from 'react-useanimations/lib/chevronsRight';
 import externalLink from 'react-useanimations/lib/externalLink';
 import { cn } from '../utils';
+import { t } from '../i18n';
 
 export type NavOption = {
   label: string;
@@ -205,14 +206,22 @@ export default function SidePanel({
             type="button"
             onClick={toggle}
             aria-expanded={!retracted}
-            aria-label={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={
+              retracted ? t('frame.sidePanel.expandSidebar') : t('frame.sidePanel.collapseSidebar')
+            }
+            title={
+              retracted ? t('frame.sidePanel.expandSidebar') : t('frame.sidePanel.collapseSidebar')
+            }
             className={cn(
               'btn btn-ghost btn-sm text-xs font-medium text-base-content/70 hover:bg-base-300/60 hover:text-base-content',
               retracted ? 'btn-square' : 'w-full justify-between px-3',
             )}
           >
-            {!retracted && <span className="truncate whitespace-nowrap">Collapse sidebar</span>}
+            {!retracted && (
+              <span className="truncate whitespace-nowrap">
+                {t('frame.sidePanel.collapseSidebar')}
+              </span>
+            )}
             <SidebarSimple size={18} aria-hidden />
           </button>
         </div>
@@ -228,14 +237,20 @@ export default function SidePanel({
               type="button"
               onClick={toggle}
               aria-expanded={!retracted}
-              title={retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+              title={
+                retracted
+                  ? t('frame.sidePanel.expandSidebar')
+                  : t('frame.sidePanel.collapseSidebar')
+              }
               className={cn(
                 row(retracted),
                 'btn-ghost border-x-0 border-b-0 border-t border-base-300 text-xs text-base-content/70 hover:bg-base-300/60 hover:text-base-content max-lg:hidden',
               )}
             >
               <span className={label(retracted)}>
-                {retracted ? 'Expand sidebar' : 'Collapse sidebar'}
+                {retracted
+                  ? t('frame.sidePanel.expandSidebar')
+                  : t('frame.sidePanel.collapseSidebar')}
               </span>
               <span
                 {...animationProps}
@@ -249,7 +264,7 @@ export default function SidePanel({
       )}
 
       {header && <div className="border-b border-base-300">{header(retracted)}</div>}
-      <nav ref={navRef} aria-label="Pages" className="relative flex flex-col">
+      <nav ref={navRef} aria-label={t('frame.sidePanel.pages')} className="relative flex flex-col">
         <span
           ref={lineRef}
           aria-hidden
@@ -336,7 +351,10 @@ export default function SidePanel({
       {footer}
 
       {external.length > 0 && (
-        <nav aria-label="Other apps" className="flex flex-col border-t border-base-300">
+        <nav
+          aria-label={t('frame.sidePanel.otherApps')}
+          className="flex flex-col border-t border-base-300"
+        >
           {external.map((opt) => (
             <UseAnimations
               key={opt.path}

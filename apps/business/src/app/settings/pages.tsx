@@ -10,6 +10,7 @@ import {
 } from './components/SettingsForms';
 import { SignInOriginsSection } from './components/SignInOriginsForm';
 import { SETTINGS_GROUPS, type SettingsGroup } from './domain/groups';
+import { t } from '@octap/shared/i18n';
 
 /**
  * One settings topic: its title and explanation on the left, its card on the right; stacked on
@@ -113,8 +114,8 @@ export function VoucherSettings() {
     <div className="flex flex-col gap-10">
       <SettingsSection
         id="voucher-approval"
-        title="Voucher approval"
-        description="Whether vouchers a Developer creates wait for the Owner before members can claim them. Owners always activate their own."
+        title={t('settings.pages.voucherApproval')}
+        description={t('settings.pages.whetherVouchersADeveloperCreatesWait')}
       >
         <VoucherApprovalForm
           key={`${organization.id}-${organization.voucherApprovalRequired}`}
@@ -126,8 +127,8 @@ export function VoucherSettings() {
       {owner && (
         <SettingsSection
           id="refund-policy"
-          title="Refund policy"
-          description="When customers can get points back on a claimed voucher. Each change is a new version and applies to vouchers activated afterwards."
+          title={t('settings.pages.refundPolicy')}
+          description={t('settings.pages.whenCustomersCanGetPointsBack')}
         >
           <RefundPolicySection />
         </SettingsSection>

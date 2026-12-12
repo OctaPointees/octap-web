@@ -27,6 +27,8 @@ import {
 } from '../domain/steps';
 import { StepLink, VerifyDetails, WordBadge } from './TraceParts';
 import { TraceWaterfall } from './TraceWaterfall';
+import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 function Step({
   title,
@@ -94,14 +96,22 @@ function Timeline({ trace }: { trace: Trace }) {
   return (
     <>
       <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Tile label="Traced">
-          {trace.subject.type === 'transaction' ? 'Transaction' : 'Voucher copy'}
+        <Tile label={t('trace.tracePanel.traced')}>
+          {trace.subject.type === 'transaction'
+            ? t('trace.tracePanel.transaction')
+            : t('trace.tracePanel.voucherCopy')}
         </Tile>
-        <Tile label="Started">
-          {summary ? fmtDateTime(new Date(summary.start).toISOString()) : 'Not yet'}
+        <Tile label={t('trace.tracePanel.started')}>
+          {summary
+            ? fmtDateTime(new Date(summary.start).toISOString())
+            : t('trace.tracePanel.notYet')}
         </Tile>
-        <Tile label="Total time">
-          {summary ? `${fmtDuration(summary.durationMs)}${summary.open ? ' so far' : ''}` : 'None'}
+        <Tile label={t('trace.tracePanel.totalTime')}>
+          {summary
+            ? summary.open
+              ? t('trace.tracePanel.soFar', { time: fmtDuration(summary.durationMs) })
+              : fmtDuration(summary.durationMs)
+            : t('trace.tracePanel.none')}
         </Tile>
       </div>
       <p
@@ -114,21 +124,25 @@ function Timeline({ trace }: { trace: Trace }) {
         {problems > 0 ? (
           <>
             <WarningCircle size={18} weight="fill" aria-hidden />
-            {problems === 1 ? '1 step has a problem.' : `${problems} steps have a problem.`}
+            {problems === 1
+              ? t('trace.tracePanel.s1StepHasAProblem')
+              : t('trace.tracePanel.problemsStepsHaveAProblem', {
+                  problems: problems,
+                })}
           </>
         ) : view.verified ? (
           <>
             <CheckCircle size={18} weight="fill" aria-hidden />
-            Every step is verified.
+            {t('trace.tracePanel.everyStepIsVerified')}
           </>
         ) : view.writes.length === 0 ? (
-          'Nothing here needs verifying.'
+          t('trace.tracePanel.nothingHereNeedsVerifying')
         ) : (
-          'Not every step is verified yet. Each step below says where it stands.'
+          t('trace.tracePanel.notEveryStepIsVerifiedYet')
         )}
       </p>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">Timeline</h3>
+        <h3 className="font-semibold">{t('trace.tracePanel.timeline')}</h3>
         <span className="flex items-center gap-3">
           {problems > 0 && (
             <label className="flex cursor-pointer items-center gap-2 text-sm">
@@ -138,17 +152,17 @@ function Timeline({ trace }: { trace: Trace }) {
                 checked={problemsOnly}
                 onChange={(event) => setProblemsOnly(event.target.checked)}
               />
-              Problems only
+              {t('trace.tracePanel.problemsOnly')}
             </label>
           )}
-          <CopyButton value={window.location.href} label="Copy link" />
+          <CopyButton value={window.location.href} label={t('trace.tracePanel.copyLink')} />
         </span>
       </div>
       <TraceWaterfall
         trace={trace}
         spans={onlyProblems ? spans.filter((span) => span.state === 'failed') : spans}
       />
-      <h3 className="mt-6 mb-4 font-semibold">Steps</h3>
+      <h3 className="mt-6 mb-4 font-semibold">{t('trace.tracePanel.steps')}</h3>
       <Steps trace={trace} problemsOnly={onlyProblems} />
     </>
   );
@@ -162,10 +176,10 @@ function Steps({ trace, problemsOnly }: { trace: Trace; problemsOnly: boolean })
   const shows = (...steps: TraceViewStep[]) =>
     !problemsOnly || steps.some((step) => step.state === 'failed');
   return (
-    <ol aria-label="Trace">
+    <ol aria-label={t('trace.tracePanel.trace')}>
       {shows(view.recorded) && (
         <Step
-          title="Recorded by OctaP"
+          title={t('trace.tracePanel.recordedByOctap')}
           step={view.recorded}
           badge={
             recorded === null ? undefined : 'evidence' in recorded ? (
@@ -183,9 +197,10 @@ function Steps({ trace, problemsOnly }: { trace: Trace; problemsOnly: boolean })
           {transaction && (
             <p className="opacity-80">
               {writeTitle(transaction.transactionType.toLowerCase())}
-              {`: ${fmtNumber(transaction.pointsAmount)} points`}
-              {transaction.receiptReference && ` · order ${transaction.receiptReference}`} ·{' '}
-              {fmtDateTime(transaction.createdAt)}
+              {`: ${countOf(transaction.pointsAmount, 'point')}`}
+              {transaction.receiptReference &&
+                ` · ${t('trace.tracePanel.orderRef', { ref: transaction.receiptReference })}`}{' '}
+              · {fmtDateTime(transaction.createdAt)}
             </p>
           )}
           {voucherCopy && (
@@ -207,14 +222,14 @@ function Steps({ trace, problemsOnly }: { trace: Trace; problemsOnly: boolean })
             </p>
             <ol>
               <Step
-                title="The shop's request"
+                title={t('trace.tracePanel.theShopsRequest')}
                 step={write.request}
                 badge={
                   source.request &&
                   (source.request.statusCode < 400 ? (
-                    <WordBadge>Accepted</WordBadge>
+                    <WordBadge>{t('trace.tracePanel.accepted')}</WordBadge>
                   ) : (
-                    <WordBadge tone="error">Refused</WordBadge>
+                    <WordBadge tone="error">{t('trace.tracePanel.refused')}</WordBadge>
                   ))
                 }
               >
@@ -222,14 +237,18 @@ function Steps({ trace, problemsOnly }: { trace: Trace; problemsOnly: boolean })
                   <p className="opacity-80">
                     <span className="font-mono">
                       {source.request.method} {source.request.path}
-                    </span>{' '}
-                    · HTTP {source.request.statusCode} · {fmtNumber(source.request.latencyMs)} ms ·
-                    key “{source.request.credential.name}” · {fmtDateTime(source.request.createdAt)}
+                    </span>
+                    {t('trace.tracePanel.httpStatuscodeLatencymsMsKeyName', {
+                      statusCode: source.request.statusCode,
+                      latencyMs: fmtNumber(source.request.latencyMs),
+                      name: source.request.credential.name,
+                      createdAt: fmtDateTime(source.request.createdAt),
+                    })}
                   </p>
                 )}
               </Step>
               <Step
-                title="Verification"
+                title={t('trace.tracePanel.verification')}
                 verify
                 step={write.verify}
                 badge={
@@ -246,7 +265,9 @@ function Steps({ trace, problemsOnly }: { trace: Trace; problemsOnly: boolean })
                 )}
                 {write.signedBy && (
                   <p className="opacity-80">
-                    {write.signedBy === 'customer' ? 'Signed by the customer.' : 'Signed by OctaP.'}
+                    {write.signedBy === 'customer'
+                      ? t('trace.tracePanel.signedByTheCustomer')
+                      : t('trace.tracePanel.signedByOctap')}
                   </p>
                 )}
                 {source.record?.digest && <VerifyDetails digest={source.record.digest} />}
@@ -256,18 +277,21 @@ function Steps({ trace, problemsOnly }: { trace: Trace; problemsOnly: boolean })
         );
       })}
       {shows(view.webhooks) && (
-        <Step title="Webhooks" step={view.webhooks} last>
+        <Step title={t('trace.tracePanel.webhooks')} step={view.webhooks} last>
           <ul className="opacity-80">
             {trace.deliveries.map((delivery) => (
               <li key={delivery.id}>
                 <span className="font-mono">{delivery.eventType}</span> ·{' '}
                 {delivery.status === 'DELIVERED'
-                  ? 'Delivered'
+                  ? t('trace.tracePanel.delivered')
                   : delivery.status === 'DEAD_LETTER'
-                    ? 'Failed'
-                    : 'Retrying'}
+                    ? t('trace.tracePanel.failed')
+                    : t('trace.tracePanel.retrying')}
                 {delivery.lastResponseStatus !== null && ` · HTTP ${delivery.lastResponseStatus}`} ·{' '}
-                {delivery.attemptCount} {delivery.attemptCount === 1 ? 'try' : 'tries'}
+                {delivery.attemptCount}{' '}
+                {delivery.attemptCount === 1
+                  ? t('trace.tracePanel.try')
+                  : t('trace.tracePanel.tries')}
               </li>
             ))}
           </ul>
@@ -308,17 +332,21 @@ export function TracePanel({
       title={
         <span className="flex items-center gap-3">
           <Path size={24} aria-hidden />
-          Trace
+          {t('trace.tracePanel.trace')}
         </span>
       }
       description={traceKey ? `“${traceKey}”` : undefined}
     >
       {error ? (
         <div role="alert" className="flex flex-col items-start gap-3 py-5 text-sm">
-          <p className="text-error">Couldn&apos;t trace this key. {error.message}</p>
+          <p className="text-error">
+            {t('trace.tracePanel.couldntTraceThisKeyMessage', {
+              message: error.message,
+            })}
+          </p>
           {onRetry && (
             <Button className="btn-sm" onClick={onRetry}>
-              Try again
+              {t('trace.tracePanel.tryAgain')}
             </Button>
           )}
         </div>
@@ -328,19 +356,16 @@ export function TracePanel({
           className="flex min-h-64 flex-col items-center justify-center gap-2 text-sm"
         >
           <span className="loading loading-spinner loading-lg text-primary" aria-hidden />
-          <span className="opacity-70">Tracing…</span>
+          <span className="opacity-70">{t('trace.tracePanel.tracing')}</span>
         </div>
       ) : result.status === 'NOT_FOUND' ? (
         <div className="py-5 text-sm">
-          <p>Nothing in this organization matches it.</p>
-          <p className="mt-2 opacity-70">
-            Paste an API call&apos;s request ID, a transaction ID, a voucher serial or an order
-            number.
-          </p>
+          <p>{t('trace.tracePanel.nothingInThisOrganizationMatchesIt')}</p>
+          <p className="mt-2 opacity-70">{t('trace.tracePanel.pasteAnApiCallsRequestId')}</p>
         </div>
       ) : result.status === 'CHOOSE' ? (
         <div className="py-2 text-sm">
-          <p className="mb-3">It matches more than one thing. Pick the one to follow:</p>
+          <p className="mb-3">{t('trace.tracePanel.itMatchesMoreThanOneThing')}</p>
           <ul className="flex flex-col gap-2">
             {result.choices.map((choice) => (
               <li key={`${choice.subject.type}:${choice.subject.id}`}>

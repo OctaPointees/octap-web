@@ -1,0 +1,9 @@
+{
+  "useSandbox": {
+    "sandboxEarnRecorded": "Đã ghi nhận lượt tích điểm sandbox",
+    "couldNotEarnInTheSandbox": "Không tích điểm được trong sandbox",
+    "couldNotResetTheSandbox": "Không đặt lại được sandbox",
+    "pointsearnedSandboxPointsEarned": "Đã tích {{pointsEarned}} điểm sandbox",
+    "sandboxClearedTransactionsclearedTransac": "Đã xóa sandbox: {{transactionsCleared}} giao dịch, {{balancesCleared}} số dư"
+  }
+}

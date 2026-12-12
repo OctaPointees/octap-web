@@ -4,6 +4,8 @@ import {
   type CampaignPerformanceRow,
   type CampaignStatus,
 } from '@octap/internal-sdk';
+import { dateFormat, fmt, t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /**
  * Campaigns (OCT-350): a named promotion with a start and an end that can boost earned points,
@@ -16,12 +18,48 @@ export type Campaign = CampaignDto;
 export type CampaignView = CampaignStatus | 'EXPIRED';
 
 export const CAMPAIGN_VIEWS: Record<CampaignView, { label: string; tone: string }> = {
-  DRAFT: { label: 'Draft', tone: 'badge-ghost' },
-  ACTIVE: { label: 'Active', tone: 'badge-success' },
-  PAUSED: { label: 'Paused', tone: 'badge-warning' },
-  ENDED: { label: 'Ended', tone: 'badge-neutral' },
-  ARCHIVED: { label: 'Archived', tone: 'badge-ghost opacity-70' },
-  EXPIRED: { label: 'Expired draft', tone: 'badge-ghost' },
+  DRAFT: {
+    get label() {
+      return t('campaigns.campaigns.draft');
+    },
+
+    tone: 'badge-ghost',
+  },
+  ACTIVE: {
+    get label() {
+      return t('campaigns.campaigns.active');
+    },
+
+    tone: 'badge-success',
+  },
+  PAUSED: {
+    get label() {
+      return t('campaigns.campaigns.paused');
+    },
+
+    tone: 'badge-warning',
+  },
+  ENDED: {
+    get label() {
+      return t('campaigns.campaigns.ended');
+    },
+
+    tone: 'badge-neutral',
+  },
+  ARCHIVED: {
+    get label() {
+      return t('campaigns.campaigns.archived');
+    },
+
+    tone: 'badge-ghost opacity-70',
+  },
+  EXPIRED: {
+    get label() {
+      return t('campaigns.campaigns.expiredDraft');
+    },
+
+    tone: 'badge-ghost',
+  },
 };
 
 /** Core's limits for a campaign (`campaigns.service.ts`). */
@@ -51,14 +89,50 @@ export const TRANSITIONS: Record<
   CampaignTransition,
   { from: CampaignView[]; label: string; done: string }
 > = {
-  activate: { from: ['DRAFT'], label: 'Activate', done: 'Campaign activated' },
-  pause: { from: ['ACTIVE'], label: 'Pause', done: 'Campaign paused' },
-  resume: { from: ['PAUSED'], label: 'Resume', done: 'Campaign resumed' },
-  end: { from: ['ACTIVE', 'PAUSED'], label: 'End now', done: 'Campaign ended' },
+  activate: {
+    from: ['DRAFT'],
+    get label() {
+      return t('campaigns.campaigns.activate');
+    },
+    get done() {
+      return t('campaigns.campaigns.campaignActivated');
+    },
+  },
+  pause: {
+    from: ['ACTIVE'],
+    get label() {
+      return t('campaigns.campaigns.pause');
+    },
+    get done() {
+      return t('campaigns.campaigns.campaignPaused');
+    },
+  },
+  resume: {
+    from: ['PAUSED'],
+    get label() {
+      return t('campaigns.campaigns.resume');
+    },
+    get done() {
+      return t('campaigns.campaigns.campaignResumed');
+    },
+  },
+  end: {
+    from: ['ACTIVE', 'PAUSED'],
+    get label() {
+      return t('campaigns.campaigns.endNow');
+    },
+    get done() {
+      return t('campaigns.campaigns.campaignEnded');
+    },
+  },
   archive: {
     from: ['DRAFT', 'EXPIRED', 'ACTIVE', 'PAUSED', 'ENDED'],
-    label: 'Archive',
-    done: 'Campaign archived',
+    get label() {
+      return t('campaigns.campaigns.archive');
+    },
+    get done() {
+      return t('campaigns.campaigns.campaignArchived');
+    },
   },
 };
 
@@ -75,33 +149,37 @@ export const takesVouchers = (campaign: Pick<Campaign, 'status' | 'endsAt'>, now
 /** A boost in basis points as the merchant reads it: 20000 is "2x", 15000 is "1.5x". */
 export const boostLabel = (bps: number) => `${Number((bps / 10_000).toFixed(2))}x`;
 
-const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
-const dayYear = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
+const day = () => dateFormat({ day: 'numeric', month: 'short' });
+const dayYear = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
 
 /** "1 Dec to 7 Dec 2026": the year once, unless the window spans two. */
 export function describeWindow(campaign: Pick<Campaign, 'startsAt' | 'endsAt'>): string {
   const start = new Date(campaign.startsAt);
   const end = new Date(campaign.endsAt);
   const sameYear = start.getFullYear() === end.getFullYear();
-  return `${(sameYear ? day : dayYear).format(start)} to ${dayYear.format(end)}`;
+  return t('campaigns.campaigns.window', {
+    start: (sameYear ? day : dayYear)().format(start),
+    end: dayYear().format(end),
+  });
 }
 
 /** "2x points from 1 Dec to 7 Dec 2026", or that it only groups vouchers. */
 export function describeBoost(
   campaign: Pick<Campaign, 'multiplierBps' | 'startsAt' | 'endsAt'>,
 ): string {
-  if (campaign.multiplierBps === null) return 'No earn boost: it groups vouchers';
-  return `${boostLabel(campaign.multiplierBps)} points from ${describeWindow(campaign)}`;
+  if (campaign.multiplierBps === null) return t('campaigns.campaigns.noEarnBoostItGroupsVouchers');
+  return t('campaigns.campaigns.multiplierbpsPointsFromCampaign', {
+    multiplierBps: boostLabel(campaign.multiplierBps),
+    campaign: describeWindow(campaign),
+  });
 }
 
 const DAY_MS = 86_400_000;
-const count = new Intl.NumberFormat('en-US');
-const plural = (n: number, one: string, many = `${one}s`) =>
-  `${count.format(n)} ${n === 1 ? one : many}`;
 
 /** The list's figures cover the last year: Core reads at most 366 days at a time. */
 export function figuresWindow(now: number) {
@@ -141,14 +219,21 @@ export function describeFigures(
   from: string,
 ): string {
   const parts = [
-    `${plural(figures.vouchersClaimed, 'voucher')} claimed, ${count.format(figures.vouchersRedeemed)} used`,
+    t('campaigns.campaigns.vouchersclaimedClaimedVouchersredeemedUs', {
+      vouchersClaimed: countOf(figures.vouchersClaimed, 'voucher'),
+      vouchersRedeemed: fmt.number(figures.vouchersRedeemed),
+    }),
   ];
   if (campaign.multiplierBps !== null)
     parts.unshift(
-      `${plural(figures.boostedEarns, 'boosted earn')}, ${plural(figures.boostedPoints, 'point')}`,
+      t('campaigns.campaigns.boosted', {
+        earns: countOf(figures.boostedEarns, 'boostedEarn'),
+        points: countOf(figures.boostedPoints, 'point'),
+      }),
     );
   const partial = Date.parse(campaign.startsAt) < Date.parse(from);
-  return parts.join(' · ') + (partial ? ' in the last 12 months' : '');
+  const text = parts.join(' · ');
+  return partial ? t('campaigns.campaigns.inTheLast12Months', { text }) : text;
 }
 
 /**
@@ -165,15 +250,19 @@ export function boostFromText(text: string): number | null | undefined {
 
 /** Core's refusals, as a sentence for the merchant. */
 export function campaignMessage(error: unknown): string {
-  if (!(error instanceof Error)) return 'Something went wrong.';
+  if (!(error instanceof Error)) return t('campaigns.campaigns.somethingWentWrong');
   if (!(error instanceof OctapError)) return error.message;
-  if (error.status === 403) return 'Only the Owner can do this.';
-  if (error.status === 404) return 'This campaign no longer exists.';
+  if (error.status === 403) return t('campaigns.campaigns.onlyTheOwnerCanDoThis');
+  if (error.status === 404) return t('campaigns.campaigns.thisCampaignNoLongerExists');
   if (error.status === 409)
-    return `This campaign can't do that now: it may have ended or been archived meanwhile. ${error.message}`;
+    return t('campaigns.campaigns.thisCampaignCantDoThatNow', {
+      message: error.message,
+    });
   if (error.status === 422)
-    return `The earn boost can't apply: the loyalty program or the campaign isn't ready. ${error.message}`;
+    return t('campaigns.campaigns.theEarnBoostCantApplyThe', {
+      message: error.message,
+    });
   if (error.status === null || error.status >= 500)
-    return 'Core could not complete the request. Try again.';
+    return t('campaigns.campaigns.coreCouldNotCompleteTheRequest');
   return error.message;
 }

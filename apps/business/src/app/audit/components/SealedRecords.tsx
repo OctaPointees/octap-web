@@ -8,6 +8,7 @@ import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { periodLabel, VERIFY_COMMAND } from '../domain/audit';
 import { useSealedDays } from '../hooks/useAudit';
 import { DayStatus } from './DayStatus';
+import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<EvidencePeriodSummary>();
 
@@ -19,28 +20,30 @@ export function SealedRecords({
   onOpen: (periodId: string) => void;
   onHowTo: () => void;
 }) {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const days = useSealedDays();
   const rows = days.data?.pages.flatMap((page) => page.items);
   const sealedThrough = days.data?.pages[0]?.sealedThrough;
   const columns = useMemo(
     () => [
       column.accessor('periodStart', {
-        header: 'Day',
+        header: t('audit.sealedRecords.day'),
         size: 150,
         cell: ({ row }) => <span className="font-medium">{periodLabel(row.original)}</span>,
       }),
       column.accessor('ledgerCount', {
-        header: 'Transactions',
+        header: t('audit.sealedRecords.transactions'),
         size: 120,
         cell: ({ getValue }) => <span className="tabular-nums">{fmtNumber(getValue())}</span>,
       }),
       column.accessor('auditCount', {
-        header: 'Actions',
+        header: t('audit.sealedRecords.actions'),
         size: 110,
         cell: ({ getValue }) => <span className="tabular-nums">{fmtNumber(getValue())}</span>,
       }),
       column.accessor('status', {
-        header: 'Status',
+        header: t('audit.sealedRecords.status'),
         size: 170,
         cell: ({ row }) => <DayStatus day={row.original} />,
       }),
@@ -50,22 +53,24 @@ export function SealedRecords({
         size: 120,
         cell: ({ row }) => (
           <Button className="btn-ghost btn-xs" onClick={() => onOpen(row.original.id)}>
-            Open <ArrowRight size={12} aria-hidden className="ml-1" />
+            {t('audit.sealedRecords.open')} <ArrowRight size={12} aria-hidden className="ml-1" />
           </Button>
         ),
       }),
     ],
-    [onOpen],
+    [onOpen, t],
   );
 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm opacity-70">
-        Each day closes at midnight UTC and is sealed shortly after.
-        {sealedThrough && ` Sealed up to ${fmtDateTime(sealedThrough)}.`} Your auditor checks a
-        downloaded day with <code className="font-mono">{VERIFY_COMMAND} &lt;file&gt;</code>.{' '}
+        {t('audit.sealedRecords.eachDayClosesAtMidnightUtc')}
+        {sealedThrough &&
+          ` ${t('audit.sealedRecords.sealedUpTo', { at: fmtDateTime(sealedThrough) })}`}{' '}
+        {t('audit.sealedRecords.yourAuditorChecksADownloadedDay')}{' '}
+        <code className="font-mono">{VERIFY_COMMAND} &lt;file&gt;</code>.{' '}
         <button type="button" className="link link-primary" onClick={onHowTo}>
-          How it works
+          {t('audit.sealedRecords.howItWorks')}
         </button>
       </p>
       {days.error ? (
@@ -76,8 +81,8 @@ export function SealedRecords({
         <Card>
           <EmptyState
             icon={ShieldCheck}
-            title="Nothing sealed yet"
-            description="Your first day is sealed shortly after it ends at midnight UTC."
+            title={t('audit.sealedRecords.nothingSealedYet')}
+            description={t('audit.sealedRecords.yourFirstDayIsSealedShortly')}
           />
         </Card>
       ) : (
@@ -85,7 +90,7 @@ export function SealedRecords({
           <Table
             data={rows}
             columns={columns}
-            emptyMessage="Nothing sealed yet."
+            emptyMessage={t('audit.sealedRecords.nothingSealedYet2')}
             rowProps={(row) => ({
               tabIndex: 0,
               className: 'cursor-pointer hover:bg-primary/5 focus-visible:outline-primary',
@@ -101,7 +106,7 @@ export function SealedRecords({
               loading={days.isFetchingNextPage}
               onClick={() => void days.fetchNextPage()}
             >
-              Show earlier days
+              {t('audit.sealedRecords.showEarlierDays')}
             </Button>
           )}
         </div>

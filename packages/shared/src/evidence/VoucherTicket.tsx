@@ -1,6 +1,7 @@
 import { Ticket } from 'phosphor-react';
 import { cn } from '../utils';
 import type { VoucherFace } from './model';
+import { t } from '../i18n';
 
 /**
  * A voucher drawn as a ticket, the way a member holds it: what it gives on the left, its price and
@@ -24,7 +25,7 @@ export function VoucherTicket({
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-4">
         <span className="flex items-center gap-1.5 text-xs text-primary-content/80">
           <Ticket size={14} weight="fill" aria-hidden />
-          Voucher
+          {t('evidence.voucherTicket.voucher')}
           {voucher.code && <span className="font-mono">· {voucher.code}</span>}
         </span>
         <p className="text-lg leading-snug font-semibold text-balance">{voucher.title}</p>
@@ -39,11 +40,13 @@ export function VoucherTicket({
           className="absolute -bottom-2.5 -left-2.5 size-5 rounded-full bg-base-100"
           aria-hidden
         />
-        <span className="text-xs text-primary-content/75">Price</span>
+        <span className="text-xs text-primary-content/75">{t('evidence.voucherTicket.price')}</span>
         <span className="text-base leading-tight font-semibold tabular-nums">{voucher.price}</span>
         {voucher.serial && (
           <>
-            <span className="mt-1 text-xs text-primary-content/75">Serial</span>
+            <span className="mt-1 text-xs text-primary-content/75">
+              {t('evidence.voucherTicket.serial')}
+            </span>
             <span className="font-mono text-xs break-all">{voucher.serial}</span>
           </>
         )}

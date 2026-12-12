@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import type { McpConnection } from '../domain/connections';
+import { t } from '@octap/shared/i18n';
 
 /** The user's own connections, across organizations: not under an organization's keys. */
 export const mcpConnectionKeys = {
@@ -31,9 +32,13 @@ export function useSignOutMcpConnection() {
       cache.setQueryData<McpConnection[]>(mcpConnectionKeys.list, (list) =>
         list?.filter((c) => c.id !== connection.id),
       );
-      notify.success(`${connection.clientName.trim() || 'The app'} is signed out`);
+      notify.success(
+        t('mcp-apps.useMcpConnections.valueIsSignedOut', {
+          value: connection.clientName.trim() || t('mcp-apps.useMcpConnections.theApp'),
+        }),
+      );
     },
-    onError: (cause) => notify.error(cause, 'Could not sign the app out'),
+    onError: (cause) => notify.error(cause, t('mcp-apps.useMcpConnections.couldNotSignTheAppOut')),
   });
 }
 
@@ -46,8 +51,14 @@ export function useSignOutAllMcpConnections() {
     mutationFn: () => unwrap(api.console.signOutAll()),
     onSuccess: ({ signedOut }) => {
       cache.setQueryData<McpConnection[]>(mcpConnectionKeys.list, []);
-      notify.success(signedOut === 1 ? 'Signed out 1 app' : `Signed out ${signedOut} apps`);
+      notify.success(
+        signedOut === 1
+          ? t('mcp-apps.useMcpConnections.signedOut1App')
+          : t('mcp-apps.useMcpConnections.signedOutSignedoutApps', {
+              signedOut: signedOut,
+            }),
+      );
     },
-    onError: (cause) => notify.error(cause, 'Could not sign the apps out'),
+    onError: (cause) => notify.error(cause, t('mcp-apps.useMcpConnections.couldNotSignTheAppsOut')),
   });
 }

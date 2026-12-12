@@ -1,0 +1,11 @@
+{
+  "license": {
+    "voucherBatches": "Lô voucher",
+    "voucherApproval": "Duyệt voucher",
+    "mcpApps": "Ứng dụng MCP",
+    "sandboxKeys": "Key sandbox",
+    "membershipLevels": "Hạng thành viên",
+    "webhooks": "Webhook",
+    "assistant": "Assistant"
+  }
+}

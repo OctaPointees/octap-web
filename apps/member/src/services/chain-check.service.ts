@@ -3,6 +3,7 @@ import { SuiGrpcClient } from '@mysten/sui/grpc';
 import { normalizeSuiAddress, toHex } from '@mysten/sui/utils';
 import type { ReceiptChain } from '@octap/internal-sdk';
 import type { Receipt } from './receipts.service';
+import { t } from '@octap/shared/i18n';
 
 /** One thing the page checked on the public record itself. */
 export interface CheckLine {
@@ -48,7 +49,7 @@ async function runChecks(client: SuiGrpcClient, receipt: Receipt): Promise<Check
     ),
   );
   lines.push({
-    label: "It's in the public record",
+    label: t('services.chainCheckService.itsInThePublicRecord'),
     ok:
       transactions.length > 0 &&
       transactions.every(
@@ -62,7 +63,7 @@ async function runChecks(client: SuiGrpcClient, receipt: Receipt): Promise<Check
   if (byCustomer.length > 0 && receipt.chain.creditAccountId) {
     const owner = await accountOwner(client, receipt.chain.creditAccountId);
     lines.push({
-      label: 'You approved it from your own account',
+      label: t('services.chainCheckService.youApprovedItFromYourOwn'),
       ok: byCustomer.every((result) => {
         const data = result.Transaction?.transaction;
         const calls = (data?.commands ?? []).flatMap((command) =>
@@ -80,7 +81,7 @@ async function runChecks(client: SuiGrpcClient, receipt: Receipt): Promise<Check
   if (receipt.kind === 'VOUCHER' && receipt.voucher.termsObjectId) {
     const { object } = await client.getObject({ objectId: receipt.voucher.termsObjectId });
     lines.push({
-      label: "The voucher's terms are locked and haven't changed",
+      label: t('services.chainCheckService.theVouchersTermsAreLockedAnd'),
       ok: object.owner.$kind === 'Immutable',
     });
   }

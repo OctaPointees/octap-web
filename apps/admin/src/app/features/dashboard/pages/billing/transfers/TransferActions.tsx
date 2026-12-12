@@ -6,6 +6,8 @@ import { useOrganizations } from '../../observability/hooks';
 import { fmtVnd, refundable } from '../domain';
 import { usePendingOrders, useTransferAction } from '../hooks';
 import { ReasonDialog } from '../components/Bits';
+import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 /** What a System Admin can do with a transfer; `null`: nothing open. */
 export type TransferAction = 'pay' | 'refund' | 'ignore' | null;
@@ -51,9 +53,9 @@ export function TransferActionDialogs({
       <ReasonDialog
         open={action === 'ignore'}
         onOpenChange={(open) => !open && onClose()}
-        title="Set this transfer aside?"
-        description="Use it for money that isn't an OctaP payment. It stays on record as ignored."
-        confirmLabel="Set aside"
+        title={t('billing.transferActions.setThisTransferAside')}
+        description={t('billing.transferActions.useItForMoneyThatIsnt')}
+        confirmLabel={t('billing.transferActions.setAside')}
         tone="warning"
         loading={act.isPending}
         onConfirm={(reason) => act.mutate({ kind: 'ignore', reason }, { onSuccess: onClose })}
@@ -98,7 +100,8 @@ function PayDialog({
   const orders = usePendingOrders(open);
   const organizations = useOrganizations();
   const nameOf = (id: string) =>
-    organizations.data?.find((organization) => organization.id === id)?.name ?? 'Organization';
+    organizations.data?.find((organization) => organization.id === id)?.name ??
+    t('billing.transferActions.organization');
   const ranked = rankOrders(orders.data ?? [], transfer).filter(
     (order) => order.id !== matchedOrderId,
   );
@@ -111,15 +114,15 @@ function PayDialog({
         if (!next) setOrderId('');
         onOpenChange(next);
       }}
-      title="Pay an order with this transfer"
-      description="The order must still be waiting for payment. Its license is granted as if the transfer had matched."
-      confirmLabel="Pay order"
+      title={t('billing.transferActions.payAnOrderWithThisTransfer')}
+      description={t('billing.transferActions.theOrderMustStillBeWaiting')}
+      confirmLabel={t('billing.transferActions.payOrder')}
       loading={loading}
       canConfirm={!!matchedOrderId || !!picked}
       onConfirm={(reason) => onPay(picked, reason)}
     >
       <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Order</span>
+        <span className="text-sm font-medium">{t('billing.transferActions.order')}</span>
         <select
           className="select w-full"
           value={orderId}
@@ -128,22 +131,26 @@ function PayDialog({
         >
           <option value="">
             {matchedOrderId
-              ? `The order this transfer was matched to${matched ? `: ${nameOf(matched.organizationId)} · ${matched.planName} · ${fmtVnd(matched.amountVnd)} · ${matched.paymentCode}` : ''}`
+              ? t('billing.transferActions.theOrderThisTransferWasMatched', {
+                  value: matched
+                    ? `: ${nameOf(matched.organizationId)} · ${matched.planName} · ${fmtVnd(matched.amountVnd)} · ${matched.paymentCode}`
+                    : '',
+                })
               : orders.data
-                ? 'Pick an order'
+                ? t('billing.transferActions.pickAnOrder')
                 : orders.error
-                  ? 'Orders unavailable'
-                  : 'Loading orders…'}
+                  ? t('billing.transferActions.ordersUnavailable')
+                  : t('billing.transferActions.loadingOrders')}
           </option>
           {ranked.map((order) => (
             <option key={order.id} value={order.id}>
               {[
                 nameOf(order.organizationId),
-                `${order.planName}, ${order.termMonths} month${order.termMonths === 1 ? '' : 's'}`,
+                `${order.planName}, ${countOf(order.termMonths, 'month')}`,
                 fmtVnd(order.amountVnd),
                 order.paymentCode,
-                order.state === 'EXPIRED' && 'expired',
-                order.amountVnd === transfer.amountVnd && 'same amount',
+                order.state === 'EXPIRED' && t('billing.transferActions.expiredLower'),
+                order.amountVnd === transfer.amountVnd && t('billing.transferActions.sameAmount'),
               ]
                 .filter(Boolean)
                 .join(' · ')}
@@ -152,18 +159,20 @@ function PayDialog({
         </select>
         {orders.error ? (
           <span role="alert" className="flex items-center gap-2 text-xs text-error">
-            Couldn&apos;t load the orders.
+            {t('billing.transferActions.couldntLoadTheOrders')}
             <Button className="btn-ghost btn-xs" onClick={() => void orders.refetch()}>
-              Retry
+              {t('billing.transferActions.retry')}
             </Button>
           </span>
         ) : (
           <span className="text-xs opacity-60">
             {matchedOrderId
-              ? 'Keep it to pay the order this transfer was matched to, or pick another.'
+              ? t('billing.transferActions.keepItToPayTheOrder')
               : orders.data && !ranked.length
-                ? 'No order is waiting for payment.'
-                : `This transfer's code matched no order. Orders waiting for payment, expired ones too; this organization's and those for ${fmtVnd(transfer.amountVnd)} first.`}
+                ? t('billing.transferActions.noOrderIsWaitingForPayment')
+                : t('billing.transferActions.thisTransfersCodeMatchedNoOrder', {
+                    amountVnd: fmtVnd(transfer.amountVnd),
+                  })}
           </span>
         )}
       </label>
@@ -199,15 +208,15 @@ function RefundDialog({
         }
         onOpenChange(next);
       }}
-      title="Record a refund"
-      description="Send the money back from the bank first. This only records it."
-      confirmLabel="Record refund"
+      title={t('billing.transferActions.recordARefund')}
+      description={t('billing.transferActions.sendTheMoneyBackFromThe')}
+      confirmLabel={t('billing.transferActions.recordRefund')}
       loading={loading}
       canConfirm={valid}
       onConfirm={(reason) => onRefund(value, reference.trim() || undefined, reason)}
     >
       <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Amount (VND)</span>
+        <span className="text-sm font-medium">{t('billing.transferActions.amountVnd')}</span>
         <input
           type="number"
           min={1}
@@ -218,11 +227,15 @@ function RefundDialog({
           onChange={(event) => setAmount(event.target.value)}
         />
         <span className={cn('text-xs', valid ? 'opacity-60' : 'text-error')}>
-          At most {fmtVnd(max)}. Empty means all of it.
+          {t('billing.transferActions.atMostMaxEmptyMeansAll', {
+            max: fmtVnd(max),
+          })}
         </span>
       </label>
       <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Bank reference (optional)</span>
+        <span className="text-sm font-medium">
+          {t('billing.transferActions.bankReferenceOptional')}
+        </span>
         <input
           className="input w-full font-mono"
           value={reference}

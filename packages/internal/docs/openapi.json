@@ -19411,7 +19411,6 @@
                 }
               },
               "required": [
-                "logoUrl",
                 "name",
                 "organizationId",
                 "organizationType",
@@ -19513,7 +19512,6 @@
                 }
               },
               "required": [
-                "logoUrl",
                 "name",
                 "organizationId",
                 "organizationType",

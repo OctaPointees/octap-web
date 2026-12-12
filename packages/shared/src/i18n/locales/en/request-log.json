@@ -1,0 +1,13 @@
+{
+  "model": {
+    "refundPolicy": "Refund policy",
+    "everyStatus": "Every status",
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "points": "Points",
+    "vouchers": "Vouchers",
+    "organizations": "Organizations",
+    "webhooks": "Webhooks",
+    "other": "Other"
+  }
+}

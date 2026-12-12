@@ -5,6 +5,7 @@ import { PartnersDataProvider } from './PartnersDataContext';
 import { PartnerDataTable } from './components/PartnerDataTable';
 import { PartnerDetailsPage } from './components/PartnerDetailsPanel';
 import { PartnerFiltersPanel } from './components/PartnerFiltersPanel';
+import { t } from '@octap/shared/i18n';
 
 export function PartnersPages() {
   return (
@@ -22,8 +23,8 @@ function PartnerListPage() {
   return (
     <div className="flex flex-col gap-3">
       <PageHeading
-        title="Organizations"
-        description="Every organization on OctaP: find one, check its status and open it."
+        title={t('partners.partners.organizations')}
+        description={t('partners.partners.everyOrganizationOnOctapFindOne')}
       />
       <PartnerFiltersPanel />
       <PartnerDataTable />

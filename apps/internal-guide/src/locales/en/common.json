@@ -1,0 +1,17 @@
+{
+  "app": {
+    "octapInternalGuide": "OctaP internal guide",
+    "thatPageDoesntExistHereIs": "That page doesn't exist. Here is the first guide instead.",
+    "onThisPage": "On this page",
+    "guides": "Guides",
+    "openTheGuideList": "Open the guide list",
+    "closeTheGuideList": "Close the guide list",
+    "useTheLightTheme": "Use the light theme",
+    "useTheDarkTheme": "Use the dark theme",
+    "titleOctapInternalGuide": "{{title}} · OctaP internal guide"
+  },
+  "markdown": {
+    "copied": "Copied",
+    "copyCode": "Copy code"
+  }
+}

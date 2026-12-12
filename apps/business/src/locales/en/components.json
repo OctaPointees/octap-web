@@ -1,0 +1,129 @@
+{
+  "answerBlock": {
+    "preparing": "Preparing"
+  },
+  "chartBlock": {
+    "change": "Change",
+    "showAs": "Show as",
+    "barsAndLine": "Bars and line",
+    "bars": "Bars",
+    "line": "Line",
+    "partsOfAWhole": "Parts of a whole",
+    "table": "Table",
+    "chart": "Chart",
+    "showName": "Show {{name}}",
+    "hideName": "Hide {{name}}"
+  },
+  "codeBlock": {
+    "code": "code",
+    "text": "text"
+  },
+  "followUpsBlock": {
+    "questionsToAskNext": "Questions to ask next"
+  },
+  "itemList": {
+    "couldntLoadTheseNoun": "Couldn't load these {{noun}}.",
+    "oneOfTheseNounIsGone": "One of these {{noun}} is gone, or you can't see it.",
+    "andHiddenMore": "and {{hidden}} more",
+    "tryAgain": "Try again",
+    "loadingNoun": "Loading {{noun}}",
+    "campaignsNoun": "campaigns",
+    "vouchersNoun": "vouchers"
+  },
+  "membersBlock": {
+    "andHiddenMoreOnTheMembers": "and {{hidden}} more on the Members page"
+  },
+  "helpMenu": {
+    "documentation": "Documentation",
+    "octapTerms": "OctaP Terms",
+    "helpAndDocs": "Help and docs",
+    "howOctapWorks": "How OctaP works",
+    "backendQuickstart": "Backend quickstart",
+    "apiKeysAndScopes": "API keys and scopes",
+    "receiveWebhooks": "Receive webhooks",
+    "connectAnMcpApp": "Connect an MCP app",
+    "useOctapWithClaude": "Use OctaP with Claude"
+  },
+  "notificationBell": {
+    "unreadUnread": "{{unread}} unread",
+    "notifications": "Notifications",
+    "markAllRead": "Mark all read",
+    "all": "All",
+    "needsAction": "Needs action",
+    "youreAllCaughtUp": "You're all caught up.",
+    "nothingIsWaitingForYou": "Nothing is waiting for you.",
+    "viewAllNotifications": "View all notifications"
+  },
+  "toolbarMenus": {
+    "connectedMcpApps": "Connected MCP apps",
+    "organizations": "Organizations",
+    "allOrganizations": "All organizations",
+    "organizationOnboarding": "Organization onboarding",
+    "pages": "Pages",
+    "owner": "Owner",
+    "developer": "Developer",
+    "systemAdmin": "System Admin",
+    "switchOrganizationCurrentName": "Switch organization (current: {{name}})",
+    "switchPageCurrentLabel": "Switch page (current: {{label}})"
+  },
+  "display": {
+    "couldntLoadThisData": "Couldn't load this data",
+    "retry": "Retry",
+    "unknownError": "Unknown error"
+  },
+  "chartViews": {
+    "byWeek": "By week",
+    "byMonth": "By month",
+    "compareWithThePeriodBefore": "Compare with the period before",
+    "showNameByWeek": "Show {{name}} by week",
+    "showNameByMonth": "Show {{name}} by month",
+    "compareNameWithThePeriodBefore": "Compare {{name}} with the period before",
+    "value": "Value"
+  },
+  "controls": {
+    "copyValue": "Copy {{value}}"
+  },
+  "loader": {
+    "loading": "Loading"
+  },
+  "status": {
+    "active": "Active",
+    "operational": "Operational",
+    "confirmed": "Confirmed",
+    "issued": "Issued",
+    "earn": "Earn",
+    "approve": "Approve",
+    "scheduled": "Scheduled",
+    "provisioning": "Provisioning",
+    "pending": "Pending",
+    "pending_review": "Pending Review",
+    "invited": "Invited",
+    "paused": "Paused",
+    "degraded": "Degraded",
+    "warning": "Warning",
+    "adjust": "Adjust",
+    "redeem": "Redeem",
+    "info": "Info",
+    "draft": "Draft",
+    "ended": "Ended",
+    "used": "Used",
+    "expired": "Expired",
+    "expire": "Expire",
+    "revoked": "Revoked",
+    "disabled": "Disabled",
+    "suspended": "Suspended",
+    "rejected": "Rejected",
+    "failed": "Failed",
+    "critical": "Critical",
+    "down": "Down",
+    "blocked": "Blocked",
+    "accepted": "Accepted",
+    "archived": "Archived",
+    "cancelled": "Cancelled",
+    "canceled": "Canceled",
+    "live": "Live",
+    "reversal": "Reversal",
+    "transfer": "Transfer",
+    "refund": "Refund"
+  }
+}

@@ -1,3 +1,4 @@
+import { t } from '../../i18n';
 /** What Google reports about a prompt. Under FedCM only some of these methods exist. */
 interface PromptMoment {
   getMomentType?(): string;
@@ -20,7 +21,7 @@ export interface GoogleIdentity {
   }): void;
   renderButton(
     element: HTMLElement,
-    options: { theme: string; size: string; text: string; width: number },
+    options: { theme: string; size: string; text: string; width: number; locale?: string },
   ): void;
   prompt?(listener?: (moment: PromptMoment) => void): void;
   cancel?(): void;
@@ -44,7 +45,7 @@ export function loadGoogleIdentity(): Promise<GoogleIdentity> {
       window.clearTimeout(timer);
       script.remove();
       loading = undefined;
-      reject(new Error('Google sign-in could not load. Check your connection and try again.'));
+      reject(new Error(t('authentication.google.googleSignInCouldNotLoad')));
     };
     const timer = window.setTimeout(fail, 20_000);
     script.onerror = fail;
@@ -74,7 +75,7 @@ export function assertLoginNonce(jwt: string, expected: string): void {
   } catch {
     /* Report the same failure for malformed or mismatching responses. */
   }
-  throw new Error('Google login response did not match this sign-in attempt. Please retry.');
+  throw new Error(t('authentication.google.googleLoginResponseDidNotMatch'));
 }
 
 /** After an explicit sign-out, stops Google from signing the user straight back in. */

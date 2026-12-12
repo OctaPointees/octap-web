@@ -3,6 +3,7 @@ import { useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import type { OctapClient } from '@octap/internal-sdk';
 import type { ConsoleIdentity } from '@octap/shared/authentication';
+import { t } from '@octap/shared/i18n';
 
 /** Calls Core through the SDK; wrap each call in `unwrap` so a failure throws. */
 type Action = (api: OctapClient) => Promise<void>;
@@ -31,7 +32,8 @@ export function useOrganizationAction() {
           if (success) notify.success(success);
           after?.(identity);
         },
-        onError: (cause) => notify.error(cause, 'That did not work'),
+        onError: (cause) =>
+          notify.error(cause, t('organization.useOrganizationAction.thatDidNotWork')),
       }),
   };
 }

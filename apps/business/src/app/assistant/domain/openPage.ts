@@ -1,18 +1,40 @@
+import { t } from '@octap/shared/i18n';
 /**
  * The page the user has open, as the assistant is told, so "why did this drop?" needs no metric and no
  * dates. Core takes these pages only. No imports, so `node --test` can check it.
  */
 export const PAGE_LABELS: Record<string, string> = {
-  dashboard: 'Dashboard',
-  insights: 'Insights',
-  vouchers: 'Vouchers',
-  campaigns: 'Campaigns',
-  members: 'Members',
-  transactions: 'Transactions',
-  'api-keys': 'API keys',
-  webhooks: 'Webhooks',
-  team: 'Team',
-  settings: 'Settings',
+  get dashboard() {
+    return t('assistant.openPage.dashboard');
+  },
+  get insights() {
+    return t('assistant.openPage.insights');
+  },
+  get vouchers() {
+    return t('assistant.openPage.vouchers');
+  },
+  get campaigns() {
+    return t('assistant.openPage.campaigns');
+  },
+  get members() {
+    return t('assistant.openPage.members');
+  },
+  get transactions() {
+    return t('assistant.openPage.transactions');
+  },
+
+  get 'api-keys'() {
+    return t('assistant.openPage.apiKeys');
+  },
+  get webhooks() {
+    return t('assistant.openPage.webhooks');
+  },
+  get team() {
+    return t('assistant.openPage.team');
+  },
+  get settings() {
+    return t('assistant.openPage.settings');
+  },
 };
 
 export interface OpenPage {

@@ -8,6 +8,7 @@ import { KINDS } from '../domain/kinds';
 import { STAGES, stageOf, type RewardPermissions } from '../domain/stage';
 import { primaryIntent, type RewardIntent } from './intents';
 import { RewardActions, RewardPrimaryAction } from './RewardActions';
+import { t } from '@octap/shared/i18n';
 
 /**
  * One reward in the card view: its kind, code and stage on top, what it gives, how much is left, then
@@ -45,7 +46,9 @@ export function RewardCard({
       <button
         type="button"
         data-open
-        aria-label={`Open ${reward.title}`}
+        aria-label={t('rewards.rewardCard.openTitle', {
+          title: reward.title,
+        })}
         onClick={open}
         className="absolute inset-0 cursor-pointer rounded-box outline-none"
       />
@@ -88,7 +91,7 @@ export function RewardCard({
         </p>
         {stage === 'archived' && (
           <p className="text-xs opacity-70">
-            Its import was archived. Import its code again to use it.
+            {t('rewards.rewardCard.itsImportWasArchivedImportIts')}
           </p>
         )}
       </div>
@@ -96,13 +99,19 @@ export function RewardCard({
       <div className="pointer-events-none relative flex flex-col gap-1.5">
         <div className="flex items-baseline justify-between gap-2 text-sm">
           <span className="opacity-70">
-            {fmtNumber(reward.claimedCount)}
-            {reward.totalSupply != null ? ` of ${fmtNumber(reward.totalSupply)}` : ''} claimed
+            {reward.totalSupply != null
+              ? t('rewards.rewardCard.claimedOf', {
+                  claimed: fmtNumber(reward.claimedCount),
+                  total: fmtNumber(reward.totalSupply),
+                })
+              : t('rewards.rewardCard.claimedCount', { claimed: fmtNumber(reward.claimedCount) })}
           </span>
           <span className="font-semibold tabular-nums">
             {reward.totalSupply == null
-              ? 'Unlimited'
-              : `${fmtNumber(Math.max(reward.totalSupply - reward.claimedCount, 0))} left`}
+              ? t('rewards.rewardCard.unlimited')
+              : t('rewards.rewardCard.left', {
+                  left: fmtNumber(Math.max(reward.totalSupply - reward.claimedCount, 0)),
+                })}
           </span>
         </div>
         {reward.totalSupply != null && (
@@ -112,7 +121,9 @@ export function RewardCard({
 
       <footer className="pointer-events-none relative flex items-end justify-between gap-3 border-t border-base-300 pt-4">
         <div>
-          <p className="text-xs font-medium tracking-wide uppercase opacity-60">Cost</p>
+          <p className="text-xs font-medium tracking-wide uppercase opacity-60">
+            {t('rewards.rewardCard.cost')}
+          </p>
           <p className="text-lg font-bold tabular-nums">{describePoints(reward.pointsCost)}</p>
         </div>
         {primaryIntent(permissions) && (

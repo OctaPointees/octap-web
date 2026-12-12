@@ -7,6 +7,7 @@ import loading3 from 'react-useanimations/lib/loading3';
 import loading4 from 'react-useanimations/lib/loading4';
 import moreHorizontal from 'react-useanimations/lib/moreHorizontal';
 import { cn } from '@/utils/cn';
+import { t } from '@octap/shared/i18n';
 
 /** "loading" - Loading catalogs from https://useanimations.com */
 const VARIANTS = {
@@ -45,7 +46,7 @@ type LoaderProps = {
 export function Loader({
   variant = DEFAULT_VARIANT,
   size = 'md',
-  label = 'Loading',
+  label = t('components.loader.loading'),
   showLabel = false,
   description,
   block = false,

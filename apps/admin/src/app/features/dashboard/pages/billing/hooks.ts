@@ -7,6 +7,7 @@ import type {
 } from '@octap/internal-sdk';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
+import { t } from '@octap/shared/i18n';
 
 /** The platform has no event stream: unmatched transfers are read again this often. */
 const TRANSFERS_POLL_MS = 60_000;
@@ -47,9 +48,9 @@ export function useCreatePlan() {
       unwrap(api.platform.createLicensePlans(input)),
     onSuccess: (plan) => {
       void cache.invalidateQueries({ queryKey: billingKeys.plans() });
-      notify.success(`${plan.name} created`);
+      notify.success(t('billing.hooks.planCreated', { name: plan.name }));
     },
-    onError: (error) => notify.error(error, 'Could not create the plan'),
+    onError: (error) => notify.error(error, t('billing.hooks.couldNotCreateThePlan')),
   });
 }
 
@@ -62,9 +63,9 @@ export function useUpdatePlan() {
       unwrap(api.platform.updateLicensePlans({ id, body })),
     onSuccess: (plan) => {
       void cache.invalidateQueries({ queryKey: billingKeys.plans() });
-      notify.success(`${plan.name} saved`);
+      notify.success(t('billing.hooks.planSaved', { name: plan.name }));
     },
-    onError: (error) => notify.error(error, 'Could not save the plan'),
+    onError: (error) => notify.error(error, t('billing.hooks.couldNotSaveThePlan')),
   });
 }
 
@@ -112,9 +113,9 @@ export function useGrantLicense(organizationId: string) {
       unwrap(api.platform.renew({ organizationId, body })),
     onSuccess: () => {
       void cache.invalidateQueries({ queryKey: billingKeys.all });
-      notify.success('License granted');
+      notify.success(t('billing.hooks.licenseGranted'));
     },
-    onError: (error) => notify.error(error, 'Could not grant the license'),
+    onError: (error) => notify.error(error, t('billing.hooks.couldNotGrantTheLicense')),
   });
 }
 
@@ -159,9 +160,15 @@ type TransferAction =
   | { kind: 'ignore'; reason: string };
 
 const ACTION_DONE: Record<TransferAction['kind'], string> = {
-  pay: 'Order paid and license granted',
-  refund: 'Refund recorded',
-  ignore: 'Transfer set aside',
+  get pay() {
+    return t('billing.hooks.orderPaidAndLicenseGranted');
+  },
+  get refund() {
+    return t('billing.hooks.refundRecorded');
+  },
+  get ignore() {
+    return t('billing.hooks.transferSetAside');
+  },
 };
 
 /**
@@ -214,6 +221,6 @@ export function useTransferAction(transferId: string) {
       void cache.invalidateQueries({ queryKey: billingKeys.all });
       notify.success(ACTION_DONE[action.kind]);
     },
-    onError: (error) => notify.error(error, 'Could not update the transfer'),
+    onError: (error) => notify.error(error, t('billing.hooks.couldNotUpdateTheTransfer')),
   });
 }

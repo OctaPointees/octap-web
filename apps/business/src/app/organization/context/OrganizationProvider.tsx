@@ -4,6 +4,7 @@ import { Link, Navigate, Outlet, useLocation, useParams } from 'react-router';
 import { AccountControls, unwrap, useAuth } from '@octap/shared/authentication';
 import { organizationKeys } from '../utils';
 import { OrganizationContext, type CurrentOrganization } from './OrganizationContext';
+import { t } from '@octap/shared/i18n';
 
 /**
  * Route element for `/organizations/:slug`: loads that organization and provides it to the pages
@@ -71,16 +72,18 @@ function OrganizationLoading({ error }: { error: Error | null }) {
         <img src="/favicon.svg" className="size-24" alt="" />
         {error ? (
           <div role="alert" className="flex flex-col gap-3">
-            <p className="font-semibold">This organization could not be loaded.</p>
+            <p className="font-semibold">
+              {t('organization.organizationProvider.thisOrganizationCouldNotBeLoaded')}
+            </p>
             <p className="text-sm opacity-75">{error.message}</p>
             <Link className="link" to="/organizations">
-              Back to organizations
+              {t('organization.organizationProvider.backToOrganizations')}
             </Link>
           </div>
         ) : (
           <div role="status" className="flex flex-col place-center gap-4">
             <span className="loading loading-spinner loading-lg" aria-hidden />
-            Fetching the latest data for you! Hang tight!
+            {t('organization.organizationProvider.fetchingTheLatestDataForYou')}
           </div>
         )}
       </div>

@@ -3,10 +3,13 @@ import { CheckCircle, PaperPlaneTilt, XCircle } from 'phosphor-react';
 import type { OneTimeCodeChannel } from '@octap/internal-sdk';
 import { Button, notify } from '@octap/shared/components';
 import { useSendTestCode, useVerifyTestCode } from './hooks';
+import { t } from '@octap/shared/i18n';
 
 const PLACEHOLDER: Record<OneTimeCodeChannel, string> = {
   SMS: '0912 345 678',
-  EMAIL: 'someone@example.com',
+  get EMAIL() {
+    return t('common.sendCode.someoneExampleCom');
+  },
 };
 
 /**
@@ -32,9 +35,14 @@ export function SendCode() {
           setSent(result);
           verify.reset();
           setCode('');
-          notify.success('Code sent', `To ${result.destination}. It shows in the list.`);
+          notify.success(
+            t('common.sendCode.codeSent'),
+            t('common.sendCode.toDestinationItShowsInThe', {
+              destination: result.destination,
+            }),
+          );
         },
-        onError: (error) => notify.error(error, "Couldn't send a code"),
+        onError: (error) => notify.error(error, t('common.sendCode.couldntSendACode')),
       },
     );
   };
@@ -44,7 +52,7 @@ export function SendCode() {
     if (!sent) return;
     verify.mutate(
       { channel: sent.channel, destination: sent.destination, code },
-      { onError: (error) => notify.error(error, "Couldn't check the code") },
+      { onError: (error) => notify.error(error, t('common.sendCode.couldntCheckTheCode')) },
     );
   };
 
@@ -53,16 +61,13 @@ export function SendCode() {
       <div className="card-body gap-4">
         <div>
           <h2 id="send-title" className="card-title text-base">
-            Send a test code
+            {t('common.sendCode.sendATestCode')}
           </h2>
-          <p className="text-sm opacity-70">
-            A test code, under the same rules as any code: 5 minutes, once, 60 seconds between
-            codes.
-          </p>
+          <p className="text-sm opacity-70">{t('common.sendCode.aTestCodeUnderTheSame')}</p>
         </div>
 
         <form className="flex flex-col gap-3" onSubmit={onSend}>
-          <div className="join w-full" role="radiogroup" aria-label="Channel">
+          <div className="join w-full" role="radiogroup" aria-label={t('common.sendCode.channel')}>
             {(['SMS', 'EMAIL'] as const).map((value) => (
               <button
                 key={value}
@@ -72,12 +77,14 @@ export function SendCode() {
                 className={`btn btn-sm join-item flex-1 ${channel === value ? 'btn-primary' : ''}`}
                 onClick={() => setChannel(value)}
               >
-                {value === 'SMS' ? 'SMS' : 'Email'}
+                {value === 'SMS' ? 'SMS' : t('common.sendCode.email')}
               </button>
             ))}
           </div>
           <label className="flex flex-col gap-1 text-sm">
-            {channel === 'SMS' ? 'Phone number' : 'Email address'}
+            {channel === 'SMS'
+              ? t('common.sendCode.phoneNumber')
+              : t('common.sendCode.emailAddress')}
             <input
               className="input input-sm w-full"
               type={channel === 'SMS' ? 'tel' : 'email'}
@@ -89,14 +96,15 @@ export function SendCode() {
           </label>
           <Button type="submit" className="btn-primary btn-sm" loading={send.isPending}>
             <PaperPlaneTilt size={16} aria-hidden />
-            Send code
+            {t('common.sendCode.sendCode')}
           </Button>
         </form>
 
         {sent && (
           <form className="flex flex-col gap-2 border-t border-base-200 pt-4" onSubmit={onVerify}>
             <label className="flex flex-col gap-1 text-sm">
-              Check a code sent to <span className="font-mono text-xs">{sent.destination}</span>
+              {t('common.sendCode.checkACodeSentTo')}{' '}
+              <span className="font-mono text-xs">{sent.destination}</span>
               <input
                 className="input input-sm w-full font-mono tracking-widest"
                 inputMode="numeric"
@@ -114,7 +122,7 @@ export function SendCode() {
               loading={verify.isPending}
               disabled={code.length !== 6}
             >
-              Check code
+              {t('common.sendCode.checkCode')}
             </Button>
             {verify.data && (
               <p
@@ -123,13 +131,13 @@ export function SendCode() {
               >
                 {verify.data.valid ? (
                   <>
-                    <CheckCircle size={18} aria-hidden /> Right code. It's used now and won't work
-                    again.
+                    <CheckCircle size={18} aria-hidden />{' '}
+                    {t('common.sendCode.rightCodeItsUsedNowAnd')}
                   </>
                 ) : (
                   <>
-                    <XCircle size={18} aria-hidden /> Not accepted: wrong, expired, replaced, used
-                    or locked.
+                    <XCircle size={18} aria-hidden />{' '}
+                    {t('common.sendCode.notAcceptedWrongExpiredReplacedUsed')}
                   </>
                 )}
               </p>

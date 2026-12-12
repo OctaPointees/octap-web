@@ -7,6 +7,7 @@ import { cn } from '../utils';
 import type { NavOption } from './SidePanel';
 import { useTheme } from '../components';
 import { useHeading } from './PageHeading';
+import { t as translate } from '../i18n';
 
 export type SearchResult = {
   id: string;
@@ -95,7 +96,7 @@ export const Slash = ({ className }: { className?: string }) => (
 
 export default function MainToolbar({
   nav,
-  placeholder = 'Search…',
+  placeholder = translate('frame.mainToolbar.search2'),
   useResults,
   useAsk = noAsk,
   actions,
@@ -123,7 +124,7 @@ export default function MainToolbar({
       <Menu.Root>
         <Menu.Trigger
           className="btn btn-ghost btn-square btn-sm -ml-1 md:hidden"
-          aria-label="Open navigation"
+          aria-label={translate('frame.mainToolbar.openNavigation')}
         >
           <List size={20} />
         </Menu.Trigger>
@@ -144,16 +145,19 @@ export default function MainToolbar({
         </Menu.Portal>
       </Menu.Root>
 
-      <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-center gap-1">
+      <nav
+        aria-label={translate('frame.mainToolbar.breadcrumb')}
+        className="flex min-w-0 flex-1 items-center gap-1"
+      >
         <Link
           to={home}
-          aria-label="OctaP Console home"
+          aria-label={translate('frame.mainToolbar.octapConsoleHome')}
           className="flex shrink-0 items-center justify-center rounded-field w-(--size-sidebar-retract)"
         >
           <img
             src={theme.dark ? '/icons/logo_dark.png' : '/icons/logo_light.png'}
             className="h-8"
-            alt="OctaP Icon"
+            alt={translate('frame.mainToolbar.octapIcon')}
           />
         </Link>
         {breadcrumb}
@@ -163,14 +167,16 @@ export default function MainToolbar({
       {/* Phones get pages from the menu button instead: the bar has no room for search. */}
       <button
         type="button"
-        aria-label="Open search"
+        aria-label={translate('frame.mainToolbar.openSearch')}
         aria-haspopup="dialog"
         onClick={() => setSearching(true)}
         className="input input-sm h-9 w-56 cursor-pointer gap-2 rounded-field text-base-content/60 hover:border-base-content/30 max-sm:hidden lg:w-72"
       >
         <MagnifyingGlass size={16} className="shrink-0" aria-hidden />
         <span className="flex-1 truncate text-left">{placeholder}</span>
-        <kbd className="kbd kbd-xs shrink-0 opacity-70">{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
+        <kbd className="kbd kbd-xs shrink-0 opacity-70">
+          {isMac ? '⌘ K' : translate('frame.mainToolbar.ctrlK')}
+        </kbd>
       </button>
       <SearchPalette
         open={searching}
@@ -217,7 +223,13 @@ function SearchPalette({
   const query = q.trim().toLowerCase();
   const pageHits: SearchResult[] = nav
     .filter((n) => !n.external && n.label.toLowerCase().includes(query))
-    .map((n) => ({ id: n.path, title: n.label, subtitle: 'Go to page', type: 'page', to: n.path }));
+    .map((n) => ({
+      id: n.path,
+      title: n.label,
+      subtitle: translate('frame.mainToolbar.goToPage'),
+      type: translate('frame.mainToolbar.typePage'),
+      to: n.path,
+    }));
   const results = [...pageHits, ...(query ? (data ?? []) : [])];
 
   // Last in the list once something is typed: ask the assistant it, in a new chat.
@@ -252,7 +264,7 @@ function SearchPalette({
           initialFocus={input}
           className="fixed top-[15vh] left-1/2 z-50 flex max-h-[70vh] w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-2xl outline-none transition-[scale,opacity] duration-(--motion-base) ease-enter data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
         >
-          <Dialog.Title className="sr-only">Search</Dialog.Title>
+          <Dialog.Title className="sr-only">{translate('frame.mainToolbar.search')}</Dialog.Title>
           <label className="flex items-center gap-3 border-b border-base-300 px-4">
             <MagnifyingGlass size={20} className="shrink-0 opacity-60" aria-hidden />
             <input
@@ -275,24 +287,30 @@ function SearchPalette({
                 if (event.key === 'Enter') choose(active);
               }}
               role="combobox"
-              aria-label="Search"
+              aria-label={translate('frame.mainToolbar.search')}
               aria-expanded
               aria-controls="global-search-results"
               aria-activedescendant={active < count ? `search-result-${active}` : undefined}
               className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none"
             />
             {isFetching && <span className="loading loading-spinner loading-xs opacity-50" />}
-            <kbd className="kbd kbd-xs shrink-0 opacity-60">Esc</kbd>
+            <kbd className="kbd kbd-xs shrink-0 opacity-60">
+              {translate('frame.mainToolbar.esc')}
+            </kbd>
           </label>
           <ul
             id="global-search-results"
             role="listbox"
-            aria-label={query ? 'Results' : 'Pages'}
+            aria-label={
+              query ? translate('frame.mainToolbar.results') : translate('frame.mainToolbar.pages')
+            }
             className="min-h-0 flex-1 overflow-y-auto p-2"
           >
             {count === 0 && (
               <li className="px-3 py-8 text-center text-sm opacity-60">
-                {isFetching || q !== debounced ? 'Searching…' : 'No matches'}
+                {isFetching || q !== debounced
+                  ? translate('frame.mainToolbar.searching')
+                  : translate('frame.mainToolbar.noMatches')}
               </li>
             )}
             {results.map((r, i) => (
@@ -346,9 +364,13 @@ function SearchPalette({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">
-                      Ask Assistant: &ldquo;{q.trim()}&rdquo;
+                      {translate('frame.mainToolbar.askAssistantValue', {
+                        value: q.trim(),
+                      })}
                     </span>
-                    <span className="block truncate text-xs opacity-60">In a new chat</span>
+                    <span className="block truncate text-xs opacity-60">
+                      {translate('frame.mainToolbar.inANewChat')}
+                    </span>
                   </span>
                   {active === asking && (
                     <ArrowElbowDownLeft size={14} className="shrink-0 opacity-50" aria-hidden />

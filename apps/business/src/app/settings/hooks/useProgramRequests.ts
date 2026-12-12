@@ -14,6 +14,7 @@ import {
   type ProgramPayload,
   type ProgramRequestType,
 } from '../domain/program';
+import { t } from '@octap/shared/i18n';
 
 /** How often the list reloads while a request is in review or being applied. */
 const POLL_MS = 15_000;
@@ -92,13 +93,14 @@ export function useProposeProgramChange({
     onSuccess: (request, input) =>
       notify.success(
         request.status === 'PENDING'
-          ? 'Sent to a System Admin for review'
+          ? t('settings.useProgramRequests.sentToASystemAdminFor')
           : input.requestType === 'PROGRAM_CAP_CHANGE'
-            ? 'Budget cap changed'
-            : 'Applied without review. Updating…',
+            ? t('settings.useProgramRequests.budgetCapChanged')
+            : t('settings.useProgramRequests.appliedWithoutReviewUpdating'),
       ),
     onError: (cause) => {
-      if (!inlineErrors) notify.error(cause, 'Could not send the request');
+      if (!inlineErrors)
+        notify.error(cause, t('settings.useProgramRequests.couldNotSendTheRequest'));
     },
   });
 }

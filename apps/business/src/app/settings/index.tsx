@@ -8,6 +8,7 @@ import { settingsPath } from '@/app/organization/utils';
 import { cn } from '@/utils/cn';
 import { LEGACY_SECTION_HASHES, SETTINGS_GROUPS, type SettingsGroup } from './domain/groups';
 import { UnsavedChangesContext, useUnsavedChangesTracker } from './hooks/useUnsavedChanges';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The organization's settings, one page per group, with a row of tabs above them. Every member
@@ -59,17 +60,16 @@ export default function SettingsLayout() {
   return (
     <>
       <PageHeader
-        title="Organization settings"
-        description="Controls how your organization operates"
+        title={t('settings.settings.organizationSettings')}
+        description={t('settings.settings.controlsHowYourOrganizationOperates')}
       />
       {!owner && (
         <p role="note" className="mb-6 flex items-start gap-2 text-sm opacity-75">
           <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          You can change the sign-in origins. Only the organization's Owner can change the other
-          settings.
+          {t('settings.settings.youCanChangeTheSignIn')}
         </p>
       )}
-      <nav aria-label="Settings" className="mb-6 border-b border-base-300">
+      <nav aria-label={t('settings.settings.settings')} className="mb-6 border-b border-base-300">
         <ul className="-mx-1 flex gap-6 overflow-x-auto overflow-y-hidden px-1">
           {SETTINGS_GROUPS.map((group) => (
             <li key={group.path} className="shrink-0">
@@ -89,9 +89,9 @@ export default function SettingsLayout() {
       <ConfirmDialog
         open={blocker.state === 'blocked'}
         onOpenChange={(open) => !open && blocker.state === 'blocked' && blocker.reset()}
-        title="Leave without saving?"
-        description="You have changes on this page that aren't saved. If you leave, they're lost."
-        confirmLabel="Leave"
+        title={t('settings.settings.leaveWithoutSaving')}
+        description={t('settings.settings.youHaveChangesOnThisPage')}
+        confirmLabel={t('settings.settings.leave')}
         tone="warning"
         onConfirm={() => blocker.state === 'blocked' && blocker.proceed()}
       />

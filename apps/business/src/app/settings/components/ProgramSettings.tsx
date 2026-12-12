@@ -50,6 +50,8 @@ import {
   useProgramRequests,
   useProposeProgramChange,
 } from '../hooks/useProgramRequests';
+import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
 
 type Organization = ConsoleOrganizationsOrganizationResponse;
 
@@ -80,8 +82,11 @@ function EarnExample({ bps, pointValueVnd }: { bps: number | null; pointValueVnd
   const points = pointsForPurchase(EXAMPLE_PURCHASE, bps, pointValueVnd);
   return (
     <>
-      A {fmtVnd(EXAMPLE_PURCHASE)} purchase earns {fmtNumber(points)} points, worth{' '}
-      {fmtVnd(points * pointValueVnd)} off.
+      {t('settings.programSettings.earnExample', {
+        purchase: fmtVnd(EXAMPLE_PURCHASE),
+        points: fmtNumber(points),
+        worth: fmtVnd(points * pointValueVnd),
+      })}
     </>
   );
 }
@@ -101,13 +106,15 @@ function ReasonField({
 }) {
   return (
     <label className="flex flex-col gap-1 text-sm font-medium">
-      {reviewed ? 'Reason for the System Admin' : 'Reason, kept in the audit log'}
+      {reviewed
+        ? t('settings.programSettings.reasonForTheSystemAdmin')
+        : t('settings.programSettings.reasonKeptInTheAuditLog')}
       <textarea
         className="textarea w-full font-normal"
         rows={2}
         maxLength={1000}
         required
-        placeholder="For example: launching the program at our first store"
+        placeholder={t('settings.programSettings.forExampleLaunchingTheProgramAt')}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
@@ -133,7 +140,10 @@ function SalesLine({
   if (sales === null) return null;
   return (
     <>
-      ≈ {fmtVnd(sales)} of member purchases at a {percentFromBps(bps)} earn rate.
+      {t('settings.programSettings.salesLine', {
+        sales: fmtVnd(sales),
+        rate: percentFromBps(bps),
+      })}
     </>
   );
 }
@@ -168,10 +178,12 @@ function ConfirmSlugField({
     <FormField
       label={
         <>
-          Type <code className="rounded bg-base-200 px-1 font-mono">{slug}</code> to confirm
+          {t('settings.programSettings.type')}{' '}
+          <code className="rounded bg-base-200 px-1 font-mono">{slug}</code>{' '}
+          {t('settings.programSettings.toConfirm')}
         </>
       }
-      hint="This applies without review."
+      hint={t('settings.programSettings.thisAppliesWithoutReview')}
     >
       <TextInput
         className="w-full font-mono"
@@ -239,33 +251,43 @@ function ChangeDialog({
   > = {
     EARN_RATE: {
       title: REQUEST_TITLES.UPDATE_EARN_RATE,
-      description: `Now ${percentFromBps(currentBps)}. Applies without review once you confirm. Points earned after that use it.`,
-      label: 'New earn rate',
-      submit: 'Change earn rate',
+      description: t('settings.programSettings.nowCurrentbpsAppliesWithoutReviewOnce', {
+        currentBps: percentFromBps(currentBps),
+      }),
+      label: t('settings.programSettings.newEarnRate'),
+      submit: t('settings.programSettings.changeEarnRate'),
     },
     TOP_UP: {
       title: REQUEST_TITLES.BUDGET_TOP_UP,
       description: figures
-        ? `Applies without review, up to ${fmtNumber(figures.headroom)} more points under the ${fmtNumber(figures.cap)} point cap. The budget only grows.`
-        : 'Applies without review within the budget cap. The budget only grows.',
-      label: 'Points to add',
-      submit: 'Top up',
+        ? t('settings.programSettings.appliesWithoutReviewUpToHeadroom', {
+            headroom: fmtNumber(figures.headroom),
+            cap: fmtNumber(figures.cap),
+          })
+        : t('settings.programSettings.appliesWithoutReviewWithinTheBudget'),
+      label: t('settings.programSettings.pointsToAdd'),
+      submit: t('settings.programSettings.topUp'),
     },
     RAISE_CAP: {
-      title: 'Raise the budget cap',
+      title: t('settings.programSettings.raiseTheBudgetCap'),
       description: figures
-        ? `Now ${fmtNumber(figures.cap)} points. A System Admin reviews a higher cap, since top-ups within it need no review.`
-        : 'A System Admin reviews a higher cap, since top-ups within it need no review.',
-      label: 'New budget cap',
-      submit: 'Send for review',
+        ? t('settings.programSettings.nowCapPointsASystemAdmin', {
+            cap: fmtNumber(figures.cap),
+          })
+        : t('settings.programSettings.aSystemAdminReviewsAHigher'),
+      label: t('settings.programSettings.newBudgetCap'),
+      submit: t('settings.programSettings.sendForReview'),
     },
     LOWER_CAP: {
-      title: 'Lower the budget cap',
+      title: t('settings.programSettings.lowerTheBudgetCap'),
       description: figures
-        ? `Now ${fmtNumber(figures.cap)} points, and the program is funded with ${fmtNumber(figures.funded)}. Applies without review once you confirm, and can't go below what is funded.`
-        : "Applies without review once you confirm, and can't go below what is funded.",
-      label: 'New budget cap',
-      submit: 'Lower the cap',
+        ? t('settings.programSettings.nowCapPointsAndTheProgram', {
+            cap: fmtNumber(figures.cap),
+            funded: fmtNumber(figures.funded),
+          })
+        : t('settings.programSettings.appliesWithoutReviewOnceYouConfirm'),
+      label: t('settings.programSettings.newBudgetCap'),
+      submit: t('settings.programSettings.lowerTheCap'),
     },
   };
   const text = copy[kind];
@@ -273,25 +295,42 @@ function ChangeDialog({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (rate) {
-      if (bps === null)
-        return setError('Enter an earn rate from 0% to 100%, with at most two decimals.');
-      if (bps === currentBps) return setError("That's the current earn rate.");
-    } else if (number === null) return setError('Enter a whole number of points, at least 1.');
+      if (bps === null) return setError(t('settings.programSettings.enterAnEarnRateFrom0'));
+      if (bps === currentBps)
+        return setError(t('settings.programSettings.thatsTheCurrentEarnRate'));
+    } else if (number === null)
+      return setError(t('settings.programSettings.enterAWholeNumberOfPoints'));
     if (kind === 'TOP_UP' && figures && number! > figures.headroom)
       return setError(
-        `At most ${fmtNumber(figures.headroom)} points fit under the cap. Raise the cap first.`,
+        t('settings.programSettings.atMostHeadroomPointsFitUnder', {
+          headroom: fmtNumber(figures.headroom),
+        }),
       );
     if (kind === 'RAISE_CAP' && figures && capDirection(number!, figures) !== 'raise')
-      return setError(`Enter more than the current ${fmtNumber(figures.cap)} points.`);
+      return setError(
+        t('settings.programSettings.enterMoreThanTheCurrentCap', {
+          cap: fmtNumber(figures.cap),
+        }),
+      );
     if (kind === 'LOWER_CAP' && figures && capDirection(number!, figures) !== 'lower')
       return setError(
-        `Enter less than ${fmtNumber(figures.cap)} and at least ${fmtNumber(figures.funded)} points.`,
+        t('settings.programSettings.enterLessThanCapAndAt', {
+          cap: fmtNumber(figures.cap),
+          funded: fmtNumber(figures.funded),
+        }),
       );
     if (reason.trim().length < 3)
       return setError(
-        reviewed ? 'Add a reason so a System Admin can review it.' : 'Add a reason for the record.',
+        reviewed
+          ? t('settings.programSettings.addAReasonSoASystem')
+          : t('settings.programSettings.addAReasonForTheRecord'),
       );
-    if (confirmed && confirmation !== slug) return setError(`Type ${slug} exactly to confirm.`);
+    if (confirmed && confirmation !== slug)
+      return setError(
+        t('settings.programSettings.typeSlugExactlyToConfirm', {
+          slug: slug,
+        }),
+      );
     setError('');
     propose.mutate(
       {
@@ -329,33 +368,47 @@ function ChangeDialog({
         daysAt(currentBps) !== null && (
           <>
             {' '}
-            With the same member purchases, the {fmtNumber(available!)} points still available (left
-            in the budget plus room under the cap) last about {fmtNumber(daysAt(bps)!)} days instead
-            of {fmtNumber(daysAt(currentBps)!)}.
+            {t('settings.programSettings.daysAtNewRate', {
+              available: fmtNumber(available!),
+              days: fmtNumber(daysAt(bps)!),
+              current: fmtNumber(daysAt(currentBps)!),
+            })}
           </>
         )}
     </>
   ) : kind === 'TOP_UP' ? (
     <>
       {suggestion
-        ? `Suggested: about a month of points at the last ${PACE_DAYS} days' pace (≈ ${fmtNumber(Math.round(pace!))} a day), added to what is left. `
+        ? `${t('settings.programSettings.suggestTopUp', {
+            days: PACE_DAYS,
+            perDay: fmtNumber(Math.round(pace!)),
+          })} `
         : ''}
-      {figures && `Up to ${fmtNumber(figures.headroom)} points fit under the cap. `}
+      {figures &&
+        `${t('settings.programSettings.upToFitUnderCap', { headroom: fmtNumber(figures.headroom) })} `}
       <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   ) : kind === 'RAISE_CAP' ? (
     <>
       {suggestion
-        ? `Suggested: what is funded (${fmtNumber(figures!.funded)}) plus ${SUGGESTED_CAP_MONTHS} months of points at the last ${PACE_DAYS} days' pace (≈ ${fmtNumber(Math.round(pace!))} a day), so you can top up on your own for about ${SUGGESTED_CAP_MONTHS} months. A System Admin reviews it against that pace. `
+        ? `${t('settings.programSettings.suggestCap', {
+            funded: fmtNumber(figures!.funded),
+            months: SUGGESTED_CAP_MONTHS,
+            days: PACE_DAYS,
+            perDay: fmtNumber(Math.round(pace!)),
+          })} `
         : pace && figures
-          ? `At the last ${PACE_DAYS} days' pace, the current cap already leaves about ${fmtNumber(monthsOfHeadroom(figures.headroom, pace))} months of top-ups, so a higher cap isn't needed yet. `
-          : `No points were earned in the last ${PACE_DAYS} days to suggest a figure from. `}
+          ? `${t('settings.programSettings.capEnough', {
+              days: PACE_DAYS,
+              months: fmtNumber(monthsOfHeadroom(figures.headroom, pace)),
+            })} `
+          : `${t('settings.programSettings.noPace', { days: PACE_DAYS })} `}
       <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   ) : (
     <>
       {figures &&
-        `At least ${fmtNumber(figures.funded)} points, what the program is funded with: points already funded stay, a lower cap only limits how far you can top up on your own. `}
+        `${t('settings.programSettings.lowerCapHint', { funded: fmtNumber(figures.funded) })} `}
       <SalesLine points={number} bps={currentBps} pointValueVnd={pointValueVnd} />
     </>
   );
@@ -377,7 +430,7 @@ function ChangeDialog({
       footer={
         <>
           <Button className="btn-ghost" disabled={propose.isPending} onClick={onClose}>
-            Cancel
+            {t('settings.programSettings.cancel')}
           </Button>
           <Button
             type="submit"
@@ -401,7 +454,7 @@ function ChangeDialog({
               value={value}
               onChange={(event) => setValue(event.target.value)}
             />
-            <span className="opacity-60">{rate ? '%' : 'points'}</span>
+            <span className="opacity-60">{rate ? '%' : t('settings.programSettings.points')}</span>
           </label>
         </FormField>
         <ReasonField value={reason} onChange={setReason} reviewed={reviewed} />
@@ -457,76 +510,80 @@ function Terms({
     <Card>
       {settingUp && (
         <p role="status" className="alert alert-info alert-soft mb-4 text-sm">
-          <Loader size="sm" label="Setting up" className="text-info" />
-          Setting the program up. Members can earn once it&apos;s ready.
+          <Loader size="sm" label={t('settings.programSettings.settingUp')} className="text-info" />
+          {t('settings.programSettings.settingTheProgramUpMembersCan')}
         </p>
       )}
       <dl className="grid gap-5 sm:grid-cols-2">
         <Term
-          label="Earn rate"
+          label={t('settings.programSettings.earnRate2')}
           value={percentFromBps(program.earnBps)}
           hint={<EarnExample bps={program.earnBps} pointValueVnd={program.pointValueVnd} />}
         />
         <Term
-          label="1 point is worth"
+          label={t('settings.programSettings.s1PointIsWorth')}
           value={fmtVnd(program.pointValueVnd)}
-          hint="Off a later purchase."
+          hint={t('settings.programSettings.offALaterPurchase')}
         />
         <Term
-          label="Points last"
+          label={t('settings.programSettings.pointsLast')}
           // Both null: points never expire. Days only for a program set up before months.
           value={
             program.expiryMonths !== null
-              ? `${program.expiryMonths} months`
+              ? countOf(program.expiryMonths, 'month')
               : program.expiryDays !== null
-                ? `${fmtNumber(program.expiryDays)} days`
-                : 'Never expire'
+                ? countOf(program.expiryDays, 'day')
+                : t('settings.programSetupWizard.neverExpire')
           }
-          hint="Points already earned keep the expiry they were earned with."
+          hint={t('settings.programSettings.pointsAlreadyEarnedKeepTheExpiry')}
         />
         <Term
-          label="Starting budget"
-          value={`${fmtNumber(program.initialBudget)} points`}
-          hint="Before any top-up. The live figure is on the dashboard."
+          label={t('settings.programSettings.startingBudget')}
+          value={countOf(program.initialBudget, 'point')}
+          hint={t('settings.programSettings.beforeAnyTopUpTheLive')}
         />
         <Term
-          label="Budget cap"
-          value={`${fmtNumber(program.budgetCap)} points`}
+          label={t('settings.programSettings.budgetCap')}
+          value={countOf(program.budgetCap, 'point')}
           hint={
             figures ? (
               <>
                 {figures.headroom > 0
-                  ? `${fmtNumber(figures.headroom)} points left to top up without review${
-                      headroomSales !== null
-                        ? ` (≈ ${fmtVnd(headroomSales)} of member purchases)`
-                        : ''
-                    }.`
-                  : 'Fully funded. Raise the cap to top up again.'}
+                  ? t('settings.programSettings.headroomPointsLeftToTopUp', {
+                      headroom: fmtNumber(figures.headroom),
+
+                      value:
+                        headroomSales !== null
+                          ? t('settings.programSettings.ofMemberPurchases', {
+                              sales: fmtVnd(headroomSales),
+                            })
+                          : '',
+                    })
+                  : t('settings.programSettings.fullyFundedRaiseTheCapTo')}
                 {daysLeft !== null &&
-                  ` At the last ${PACE_DAYS} days' pace, members reach the cap in about ${fmtNumber(daysLeft)} days.`}
+                  ` ${t('settings.programSettings.reachCapIn', { days: PACE_DAYS, left: fmtNumber(daysLeft) })}`}
               </>
             ) : (
-              'The most the budget can grow to with top-ups.'
+              t('settings.programSettings.theMostTheBudgetCanGrow')
             )
           }
         />
       </dl>
       <p className="mt-4 text-xs opacity-60">
-        The budget is split into parts so many purchases can earn at once. So an earn can be refused
-        shortly before the whole budget runs out. Top up when the low-budget warning appears.
+        {t('settings.programSettings.theBudgetIsSplitIntoParts')}
       </p>
       {!settingUp && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box bg-base-200 px-3 py-2 text-xs">
           <p className="flex items-center gap-2">
             <Scales size={16} className="shrink-0" aria-hidden />
-            The earn rate, how long points last and the budget are verified.
+            {t('settings.programSettings.theEarnRateHowLongPoints')}
           </p>
           <div className="flex gap-1">
             <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'program' })}>
-              Check the rules
+              {t('settings.programSettings.checkTheRules')}
             </Button>
             <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'budget' })}>
-              Check the budget
+              {t('settings.programSettings.checkTheBudget')}
             </Button>
           </div>
         </div>
@@ -539,7 +596,7 @@ function Terms({
             disabled={!!rateOpen}
             onClick={() => setDialog('EARN_RATE')}
           >
-            Change earn rate
+            {t('settings.programSettings.changeEarnRate')}
           </Button>
           <Button
             className="btn-sm"
@@ -547,7 +604,7 @@ function Terms({
             disabled={!!topUpOpen || !figures || figures.headroom === 0}
             onClick={() => setDialog('TOP_UP')}
           >
-            Top up budget
+            {t('settings.programSettings.topUpBudget')}
           </Button>
           <Button
             className="btn-sm"
@@ -555,7 +612,7 @@ function Terms({
             disabled={!!capOpen || !figures}
             onClick={() => setDialog('RAISE_CAP')}
           >
-            Raise cap
+            {t('settings.programSettings.raiseCap')}
           </Button>
           <Button
             className="btn-sm"
@@ -563,11 +620,11 @@ function Terms({
             disabled={!!capOpen || !figures || figures.headroom === 0}
             onClick={() => setDialog('LOWER_CAP')}
           >
-            Lower cap
+            {t('settings.programSettings.lowerCap')}
           </Button>
           {(rateOpen || topUpOpen || capOpen) && (
             <span className="text-xs opacity-60">
-              One change of each kind at a time. See its progress below.
+              {t('settings.programSettings.oneChangeOfEachKindAt')}
             </span>
           )}
         </div>
@@ -603,12 +660,12 @@ function RequestHistory({
   const resend = (request: ChangeRequest) =>
     propose.mutate({
       requestType: request.requestType as ProgramRequestType,
-      reason: request.requestReason ?? 'Sending again: it was not applied',
+      reason: request.requestReason ?? t('settings.programSettings.sendingAgainItWasNotApplied'),
       payload: proposalPayload(request.requestType as ProgramRequestType, request.payload),
     });
   if (!requests.length) return null;
   return (
-    <Card title="Program requests">
+    <Card title={t('settings.programSettings.programRequests')}>
       <ol className="-my-2 divide-y divide-base-300">
         {requests.map((request) => {
           const state = requestState(request);
@@ -627,7 +684,9 @@ function RequestHistory({
               <p className="opacity-80">{requestSummary(type, request.payload)}</p>
               {state.detail && <p className="text-xs opacity-70">{state.detail}</p>}
               <p className="text-xs opacity-55">
-                Sent {fmtDate(request.createdAt)}
+                {t('settings.programSettings.sentCreatedat', {
+                  createdAt: fmtDate(request.createdAt),
+                })}
                 {/* A set-up's reason is the summary the console wrote: the line above says it. */}
                 {request.requestReason &&
                   type !== 'PROVISION_PROGRAM' &&
@@ -638,7 +697,9 @@ function RequestHistory({
                   <p className="text-xs opacity-70">{request.reviewReason}</p>
                 ) : (
                   <p className="text-xs opacity-70">
-                    System Admin: &ldquo;{request.reviewReason}&rdquo;
+                    {t('settings.programSettings.systemAdminReviewreason', {
+                      reviewReason: request.reviewReason,
+                    })}
                   </p>
                 ))}
               {request.command?.errorMessage && request.command.status !== 'SUBMITTED' && (
@@ -654,7 +715,7 @@ function RequestHistory({
                   loading={propose.isPending}
                   onClick={() => resend(request)}
                 >
-                  Send again
+                  {t('settings.programSettings.sendAgain')}
                 </Button>
               )}
             </li>
@@ -686,7 +747,8 @@ export function ProgramSettings({
 
   if (requests.error)
     return <ErrorState error={requests.error} onRetry={() => void requests.refetch()} />;
-  if (!requests.data) return <Loader label="Loading the program" block />;
+  if (!requests.data)
+    return <Loader label={t('settings.programSettings.loadingTheProgram')} block />;
 
   const setupOpen = open('PROVISION_PROGRAM');
   // The latest set-up, when OctaP rejected it: the wizard starts from it, with the reason on top.
@@ -702,7 +764,8 @@ export function ProgramSettings({
             icon={Coins}
             title={requestState(setupOpen).label}
             description={`${requestSummary('PROVISION_PROGRAM', setupOpen.payload)}. ${
-              requestState(setupOpen).detail ?? 'A System Admin will review it.'
+              requestState(setupOpen).detail ??
+              t('settings.programSettings.aSystemAdminWillReviewIt')
             }`}
           />
         </Card>
@@ -712,8 +775,8 @@ export function ProgramSettings({
         <Card>
           <EmptyState
             icon={Coins}
-            title="No loyalty program yet"
-            description="The organization's Owner sets it up here, and a System Admin approves it."
+            title={t('settings.programSettings.noLoyaltyProgramYet')}
+            description={t('settings.programSettings.theOrganizationsOwnerSetsItUp')}
           />
         </Card>
       )}

@@ -4,6 +4,7 @@ import { fmtDate, fmtRelative } from '@/utils/format';
 import { usePeople } from '../hooks/usePeople';
 import type { Reward } from '../domain/draft';
 import { stageOf } from '../domain/stage';
+import { t } from '@octap/shared/i18n';
 
 /**
  * The person's own rewards the Owner rejected, at the top of the list, so they find them without
@@ -19,14 +20,16 @@ export function RejectedBanner({
   if (!rewards.length) return null;
   return (
     <section
-      aria-label="Your rejected vouchers"
+      aria-label={t('rewards.rejectionNotice.yourRejectedVouchers')}
       className="mb-4 overflow-hidden rounded-box border border-error/30 bg-error/5"
     >
       <header className="flex items-center gap-2 px-5 py-3 text-sm font-semibold text-error">
         <XCircle size={18} weight="fill" aria-hidden />
         {rewards.length === 1
-          ? 'The Owner rejected one of your vouchers'
-          : `The Owner rejected ${rewards.length} of your vouchers`}
+          ? t('rewards.rejectionNotice.theOwnerRejectedOneOfYour')
+          : t('rewards.rejectionNotice.theOwnerRejectedLengthOfYour', {
+              length: rewards.length,
+            })}
       </header>
       <ul className="divide-y divide-error/15 border-t border-error/15">
         {rewards.map((reward) => (
@@ -35,8 +38,10 @@ export function RejectedBanner({
               <span className="block truncate font-medium">{reward.title}</span>
               <span className="block truncate text-sm opacity-70">
                 {reward.approval?.reason
-                  ? `Reason: ${reward.approval.reason}`
-                  : 'No reason was given.'}
+                  ? t('rewards.rejectionNotice.reasonReason', {
+                      reason: reward.approval.reason,
+                    })
+                  : t('rewards.rejectionNotice.noReasonWasGiven')}
               </span>
             </span>
             <button
@@ -44,7 +49,7 @@ export function RejectedBanner({
               className="btn btn-sm btn-outline btn-error shrink-0"
               onClick={() => onOpen(reward)}
             >
-              Fix it
+              {t('rewards.rejectionNotice.fixIt')}
             </button>
           </li>
         ))}
@@ -67,12 +72,22 @@ export function RejectionNotice({ reward }: { reward: Reward | undefined }) {
       <XCircle size={20} weight="fill" className="mt-0.5 shrink-0" aria-hidden />
       <div className="flex flex-col gap-1">
         <p className="font-semibold">
-          {reviewer ? `Rejected by ${reviewer.name}` : 'The Owner rejected this voucher'}
-          {reviewedAt ? ` on ${fmtDate(reviewedAt)}` : ''}
+          {reviewer
+            ? t('rewards.rejectionNotice.rejectedByName', {
+                name: reviewer.name,
+              })
+            : t('rewards.rejectionNotice.theOwnerRejectedThisVoucher')}
+          {reviewedAt ? t('rewards.rejectionNotice.onDate', { date: fmtDate(reviewedAt) }) : ''}
         </p>
-        <p>{reason ? `Reason: ${reason}` : 'No reason was given.'}</p>
+        <p>
+          {reason
+            ? t('rewards.rejectionNotice.reasonReason', {
+                reason: reason,
+              })
+            : t('rewards.rejectionNotice.noReasonWasGiven')}
+        </p>
         <SubmittedBy reward={reward} />
-        <p className="opacity-75">Change what is needed, save it, then submit it again.</p>
+        <p className="opacity-75">{t('rewards.rejectionNotice.changeWhatIsNeededSaveIt')}</p>
       </div>
     </div>
   );
@@ -89,7 +104,7 @@ export function SubmittedBy({ reward, className }: { reward: Reward; className?:
   if (!approval || !submitter) return null;
   return (
     <p className={cn('flex flex-wrap items-baseline gap-x-1.5', className)}>
-      <span className="opacity-75">Submitted by</span>
+      <span className="opacity-75">{t('rewards.rejectionNotice.submittedBy')}</span>
       <span className="font-medium" title={submitter.detail}>
         {submitter.name}
       </span>
@@ -112,7 +127,9 @@ export function ApprovalNotice({ reward }: { reward: Reward | undefined }) {
       <div role="note" className="alert alert-warning alert-soft mt-4 items-start text-sm">
         <Clock size={20} weight="fill" className="mt-0.5 shrink-0" aria-hidden />
         <div className="flex flex-col gap-1">
-          <p className="font-semibold">Waiting for the Owner to approve it</p>
+          <p className="font-semibold">
+            {t('rewards.rejectionNotice.waitingForTheOwnerToApprove')}
+          </p>
           <SubmittedBy reward={reward} />
         </div>
       </div>
@@ -123,10 +140,14 @@ export function ApprovalNotice({ reward }: { reward: Reward | undefined }) {
     <div className="mt-4 flex flex-col gap-0.5 text-sm">
       <SubmittedBy reward={reward} />
       <p className="flex flex-wrap items-baseline gap-x-1.5">
-        <span className="opacity-75">Approved by</span>
+        <span className="opacity-75">{t('rewards.rejectionNotice.approvedBy')}</span>
         <span className="font-medium">{reviewer.name}</span>
         {reward.approval.reviewedAt && (
-          <span className="opacity-60">on {fmtDate(reward.approval.reviewedAt)}</span>
+          <span className="opacity-60">
+            {t('rewards.rejectionNotice.onReviewedat', {
+              reviewedAt: fmtDate(reward.approval.reviewedAt),
+            })}
+          </span>
         )}
       </p>
     </div>

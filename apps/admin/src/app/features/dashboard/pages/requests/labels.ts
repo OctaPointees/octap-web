@@ -1,19 +1,48 @@
+import { t } from '@octap/shared/i18n';
 /** What each change request is called in the back-office, instead of its raw type. */
 const REQUEST_TYPE_LABELS: Record<string, string> = {
-  CREATE_ORGANIZATION: 'New organization',
-  PROVISION_PROGRAM: 'Program set-up',
-  BUDGET_TOP_UP: 'Budget top-up',
-  UPDATE_EARN_RATE: 'Earn rate change',
-  UPDATE_POINT_VALUE: 'Point value change',
-  UPDATE_POINT_EXPIRY: 'Point expiry change',
-  UPDATE_NOTICE_PERIOD: 'Notice period change',
-  PROGRAM_CAP_CHANGE: 'Budget cap change',
-  TRANSFER_OWNERSHIP: 'Ownership transfer',
-  UPDATE_IDENTITY: 'Legal identity change',
-  UPDATE_PROFILE: 'Profile change',
-  SUSPEND: 'Suspend organization',
-  REINSTATE: 'Reinstate organization',
-  DEACTIVATE: 'Deactivate organization',
+  get CREATE_ORGANIZATION() {
+    return t('requests.labels.newOrganization');
+  },
+  get PROVISION_PROGRAM() {
+    return t('requests.labels.programSetUp');
+  },
+  get BUDGET_TOP_UP() {
+    return t('requests.labels.budgetTopUp');
+  },
+  get UPDATE_EARN_RATE() {
+    return t('requests.labels.earnRateChange');
+  },
+  get UPDATE_POINT_VALUE() {
+    return t('requests.labels.pointValueChange');
+  },
+  get UPDATE_POINT_EXPIRY() {
+    return t('requests.labels.pointExpiryChange');
+  },
+  get UPDATE_NOTICE_PERIOD() {
+    return t('requests.labels.noticePeriodChange');
+  },
+  get PROGRAM_CAP_CHANGE() {
+    return t('requests.labels.budgetCapChange');
+  },
+  get TRANSFER_OWNERSHIP() {
+    return t('requests.labels.ownershipTransfer');
+  },
+  get UPDATE_IDENTITY() {
+    return t('requests.labels.legalIdentityChange');
+  },
+  get UPDATE_PROFILE() {
+    return t('requests.labels.profileChange');
+  },
+  get SUSPEND() {
+    return t('requests.labels.suspendOrganization');
+  },
+  get REINSTATE() {
+    return t('requests.labels.reinstateOrganization');
+  },
+  get DEACTIVATE() {
+    return t('requests.labels.deactivateOrganization');
+  },
 };
 
 /** The label for a request type; an unknown type reads as words rather than an enum. */

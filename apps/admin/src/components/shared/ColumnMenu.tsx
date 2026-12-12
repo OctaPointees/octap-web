@@ -2,6 +2,7 @@ import { Menu } from '@base-ui/react';
 import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 import { CheckCircle, Circle } from 'phosphor-react';
+import { t } from '@octap/shared/i18n';
 
 /** A button that opens a list of table columns to show or hide. */
 export function ColumnMenu({
@@ -20,7 +21,7 @@ export function ColumnMenu({
       <Menu.Trigger
         render={(props) => (
           <Button {...props} className="btn-sm">
-            Columns
+            {t('components.columnMenu.columns')}
             <span className="badge badge-sm badge-ghost tabular-nums">{shown}</span>
           </Button>
         )}

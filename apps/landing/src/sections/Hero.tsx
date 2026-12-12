@@ -1,3 +1,8 @@
+// Its text comes from the plain t(); the React Compiler would cache it and keep the old language
+// after a switch, so this file opts out (the page is static, nothing to gain from memoizing).
+'use no memo';
+
+import { t } from '@octap/shared/i18n';
 export default function Hero() {
   return (
     <section
@@ -10,7 +15,7 @@ export default function Hero() {
       <div className="hidden lg:block absolute inset-y-0 right-0 hero-bleed-layer">
         <img
           src="/hero-octap-app.png"
-          alt="OctaP app showing points balance and available vouchers, with end users, partners and developers connecting through the Sui blockchain to partner brands"
+          alt={t('sections.hero.octapAppShowingPointsBalanceAnd')}
           className="hero-bleed-img absolute inset-0 w-full h-full"
           decoding="async"
           fetchPriority="high"
@@ -20,40 +25,39 @@ export default function Hero() {
         <div className="grid lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 relative z-10">
             <h1 className="font-head text-4xl sm:text-5xl lg:text-6xl leading-[1.05] font-extrabold tracking-tight">
-              Loyalty points your customers can <span className="grad-text">trust</span>
+              {t('sections.hero.loyaltyPointsYourCustomersCan')}{' '}
+              <span className="grad-text">{t('sections.hero.trust')}</span>
             </h1>
             <ul className="mt-7 space-y-2.5 text-base text-muted max-w-md">
               <li className="flex gap-2.5">
-                <i className="ri-checkbox-circle-fill text-pink mt-0.5"></i>Points &amp; vouchers
-                recorded on an immutable Sui ledger
+                <i className="ri-checkbox-circle-fill text-pink mt-0.5"></i>
+                {t('sections.hero.pointsVouchersRecordedOnAnImmutable')}
               </li>
               <li className="flex gap-2.5">
-                <i className="ri-checkbox-circle-fill text-pink mt-0.5"></i>No crypto wallet for
-                customers — sign in with Google, email or phone
+                <i className="ri-checkbox-circle-fill text-pink mt-0.5"></i>
+                {t('sections.hero.noCryptoWalletForCustomersSign')}
               </li>
               <li className="flex gap-2.5">
-                <i className="ri-checkbox-circle-fill text-pink mt-0.5"></i>Each merchant's program
-                fully isolated, from day one
+                <i className="ri-checkbox-circle-fill text-pink mt-0.5"></i>
+                {t('sections.hero.eachMerchantsProgramFullyIsolatedFrom')}
               </li>
               <li className="flex gap-2.5">
-                <i className="ri-checkbox-circle-fill text-pink mt-0.5"></i>TypeScript SDK and an
-                MCP server built for AI agents
+                <i className="ri-checkbox-circle-fill text-pink mt-0.5"></i>
+                {t('sections.hero.typescriptSdkAndAnMcpServer')}
               </li>
             </ul>
             <p className="mt-6 text-base text-muted max-w-md leading-relaxed">
-              OctaP lets businesses run their own loyalty points and vouchers on the Sui blockchain
-              — recorded on an immutable ledger your customers can verify, without anyone managing a
-              crypto wallet.
+              {t('sections.hero.octapLetsBusinessesRunTheirOwn')}
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <a href="#how" className="btn-pill btn-primary text-sm px-7 py-3.5">
-                See how points work
+                {t('sections.hero.seeHowPointsWork')}
               </a>
               <a
                 href="#developers"
                 className="btn-pill btn-outline text-sm px-6 py-3.5 inline-flex items-center gap-1.5 group"
               >
-                Explore the developer SDK{' '}
+                {t('sections.hero.exploreTheDeveloperSdk')}{' '}
                 <i className="ri-arrow-right-line group-hover:translate-x-0.5 transition-transform"></i>
               </a>
             </div>
@@ -61,7 +65,7 @@ export default function Hero() {
           <div className="lg:col-span-6 lg:hidden relative">
             <img
               src="/hero-octap-app.png"
-              alt="OctaP app showing points balance and available vouchers, with end users, partners and developers connecting through the Sui blockchain to partner brands"
+              alt={t('sections.hero.octapAppShowingPointsBalanceAnd')}
               className="w-full h-auto block"
               decoding="async"
               loading="lazy"

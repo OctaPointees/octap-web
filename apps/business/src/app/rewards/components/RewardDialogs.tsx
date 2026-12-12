@@ -27,13 +27,14 @@ import {
 } from '../hooks/useRewards';
 import { approvalChangeMessage, MISSING_APPROVAL } from '../domain/errors';
 import { SubmittedBy } from './RejectionNotice';
+import { t } from '@octap/shared/i18n';
 
 export type RewardConfirmRequest = {
   action: 'activate' | 'submit' | 'approve' | 'pause' | 'reject';
   reward: Reward;
 };
 
-const ACTIVATION = 'Check the details below. Once it goes live, the locked ones can never change.';
+const ACTIVATION = () => t('rewards.rewardDialogs.checkTheDetailsBelowOnceIt');
 
 /**
  * Asks before the steps that need a second look: activating, submitting or approving, pausing,
@@ -91,35 +92,35 @@ export function RewardConfirm({
     }
   > = {
     activate: {
-      title: 'Activate this voucher?',
-      description: ACTIVATION,
-      confirmLabel: 'Activate',
+      title: t('rewards.rewardDialogs.activateThisVoucher'),
+      description: ACTIVATION(),
+      confirmLabel: t('rewards.rewardDialogs.activate'),
       tone: 'primary',
     },
     submit: {
-      title: 'Submit for approval?',
-      description:
-        'The Owner reviews these details. Once they approve, it goes live and the locked ones can never change.',
-      confirmLabel: 'Submit',
+      title: t('rewards.rewardDialogs.submitForApproval'),
+      description: t('rewards.rewardDialogs.theOwnerReviewsTheseDetailsOnce'),
+      confirmLabel: t('rewards.rewardDialogs.submit'),
       tone: 'primary',
     },
     approve: {
-      title: 'Approve and activate?',
-      description: ACTIVATION,
-      confirmLabel: 'Approve',
+      title: t('rewards.rewardDialogs.approveAndActivate'),
+      description: ACTIVATION(),
+      confirmLabel: t('rewards.rewardDialogs.approve'),
       tone: 'primary',
     },
     pause: {
-      title: 'Pause this voucher?',
-      description: `Members can't claim "${reward?.title ?? 'this voucher'}" until you resume it. Those already claimed keep working.`,
-      confirmLabel: 'Pause',
+      title: t('rewards.rewardDialogs.pauseThisVoucher'),
+      description: reward?.title
+        ? t('rewards.rewardDialogs.membersCantClaimValueUntilYou', { value: reward.title })
+        : t('rewards.rewardDialogs.membersCantClaimThisVoucherUntilYou'),
+      confirmLabel: t('rewards.rewardDialogs.pause'),
       tone: 'warning',
     },
     reject: {
-      title: 'Send this voucher back to draft?',
-      description:
-        'Whoever submitted it sees your reason and can change it before submitting again.',
-      confirmLabel: 'Reject',
+      title: t('rewards.rewardDialogs.sendThisVoucherBackToDraft'),
+      description: t('rewards.rewardDialogs.whoeverSubmittedItSeesYourReason'),
+      confirmLabel: t('rewards.rewardDialogs.reject'),
       tone: 'error',
     },
   };
@@ -150,22 +151,25 @@ export function RewardConfirm({
       {reviewGone && (
         <p role="alert" className="alert alert-warning alert-soft text-sm">
           {!latest
-            ? 'This voucher is no longer in the list.'
+            ? t('rewards.rewardDialogs.thisVoucherIsNoLongerIn')
             : stageOf(latest) === 'pending_approval'
-              ? 'It was submitted again with changes since you opened this. Close this and review the new version.'
-              : 'It was taken back to draft while you were reviewing it. There is nothing to approve now.'}
+              ? t('rewards.rewardDialogs.itWasSubmittedAgainWithChanges')
+              : t('rewards.rewardDialogs.itWasTakenBackToDraft')}
         </p>
       )}
       {approvalMissing && !reviewGone && (
         <p role="alert" className="alert alert-warning alert-soft text-sm">
-          {MISSING_APPROVAL}
+          {MISSING_APPROVAL()}
         </p>
       )}
       {(action === 'approve' || action === 'reject') && reward && (
         <SubmittedBy reward={reward} className="text-sm" />
       )}
       {action === 'reject' && (
-        <FormField label="Reason" hint="Required. 1 to 500 characters.">
+        <FormField
+          label={t('rewards.rewardDialogs.reason')}
+          hint={t('rewards.rewardDialogs.required1To500Characters')}
+        >
           <TextInput
             value={reason}
             maxLength={500}
@@ -197,7 +201,12 @@ export function SummaryRow({ label, children }: { label: string; children: React
  */
 function RefundSummaryRows() {
   const { data: policy } = useRefundPolicy();
-  if (!policy) return <SummaryRow label="Refunds">Current refund policy</SummaryRow>;
+  if (!policy)
+    return (
+      <SummaryRow label={t('rewards.rewardDialogs.refunds')}>
+        {t('rewards.rewardDialogs.currentRefundPolicy')}
+      </SummaryRow>
+    );
   return describeRefundRules(policy).map((row) => (
     <SummaryRow key={row.label} label={row.label}>
       {row.value}
@@ -234,27 +243,35 @@ function ActivationSummary({ reward }: { reward: Reward }) {
       <section className="border-t border-base-300 px-3 py-2.5">
         <h3 className="mb-1 flex items-center gap-1.5 text-xs font-semibold">
           <LockSimple size={14} weight="fill" className="text-warning" aria-hidden />
-          Locked once published
+          {t('rewards.rewardDialogs.lockedOncePublished')}
         </h3>
         <dl>
-          <SummaryRow label="Offer">{describeOffer(draft)}</SummaryRow>
+          <SummaryRow label={t('rewards.rewardDialogs.offer')}>{describeOffer(draft)}</SummaryRow>
           {draft.minOrderVnd && (
-            <SummaryRow label="Minimum order">{fmtVnd(Number(draft.minOrderVnd))}</SummaryRow>
+            <SummaryRow label={t('rewards.rewardDialogs.minimumOrder')}>
+              {fmtVnd(Number(draft.minOrderVnd))}
+            </SummaryRow>
           )}
-          {draft.appliesTo && <SummaryRow label="Applies to">{draft.appliesTo}</SummaryRow>}
+          {draft.appliesTo && (
+            <SummaryRow label={t('rewards.rewardDialogs.appliesTo')}>{draft.appliesTo}</SummaryRow>
+          )}
           {draft.description && (
-            <SummaryRow label="Description">
+            <SummaryRow label={t('rewards.rewardDialogs.description')}>
               <span className="line-clamp-3">{draft.description}</span>
             </SummaryRow>
           )}
-          <SummaryRow label="Claims">{describeClaimDates(draft)}</SummaryRow>
-          <SummaryRow label="Validity">{describeValidity(draft)}</SummaryRow>
+          <SummaryRow label={t('rewards.rewardDialogs.claims')}>
+            {describeClaimDates(draft)}
+          </SummaryRow>
+          <SummaryRow label={t('rewards.rewardDialogs.validity')}>
+            {describeValidity(draft)}
+          </SummaryRow>
           <RefundSummaryRows />
         </dl>
         {/* Activating locks the current rules in, so this is the moment to change them. */}
         {owner && (
           <Link to={refundPolicyPath(slug)} className="link link-primary text-xs">
-            Change refund policy
+            {t('rewards.rewardDialogs.changeRefundPolicy')}
           </Link>
         )}
       </section>
@@ -262,16 +279,20 @@ function ActivationSummary({ reward }: { reward: Reward }) {
       <section className="border-t border-base-300 px-3 py-2.5">
         <h3 className="mb-1 flex items-center gap-1.5 text-xs font-semibold">
           <PencilSimple size={14} className="text-success" aria-hidden />
-          Can change later
+          {t('rewards.rewardDialogs.canChangeLater')}
         </h3>
         <dl>
-          <SummaryRow label="Available">
-            {reward.totalSupply == null ? 'Unlimited' : fmtNumber(reward.totalSupply)}
+          <SummaryRow label={t('rewards.rewardDialogs.available')}>
+            {reward.totalSupply == null
+              ? t('rewards.rewardDialogs.unlimited')
+              : fmtNumber(reward.totalSupply)}
           </SummaryRow>
-          <SummaryRow label="Per member">
+          <SummaryRow label={t('rewards.rewardDialogs.perMember')}>
             {reward.perMemberLimit == null
-              ? 'No limit'
-              : `Up to ${fmtNumber(reward.perMemberLimit)}`}
+              ? t('rewards.rewardDialogs.noLimit')
+              : t('rewards.rewardDialogs.upToPermemberlimit', {
+                  perMemberLimit: fmtNumber(reward.perMemberLimit),
+                })}
           </SummaryRow>
         </dl>
       </section>
@@ -315,27 +336,29 @@ export function AvailabilityDialog({
   const supplyError =
     supply.trim() && !(Number.isInteger(supplyNumber) && supplyNumber! >= Math.max(1, claimed))
       ? claimed > 0
-        ? `A whole number, at least the ${fmtNumber(claimed)} already claimed`
-        : 'A positive whole number, or empty for unlimited'
+        ? t('rewards.rewardDialogs.aWholeNumberAtLeastThe', {
+            claimed: fmtNumber(claimed),
+          })
+        : t('rewards.rewardDialogs.aPositiveWholeNumberOrEmpty')
       : undefined;
   // Quick add counts from the number typed, or from what is claimed when it isn't one.
   const addBase = Number.isInteger(supplyNumber) ? supplyNumber! : claimed;
   const limitError =
     limit.trim() && !(Number.isInteger(limitNumber) && limitNumber! > 0)
-      ? 'A positive whole number, or empty for no limit'
+      ? t('rewards.rewardDialogs.aPositiveWholeNumberOrEmpty2')
       : undefined;
 
   return (
     <Modal
       open={!!requested}
       onOpenChange={(open) => !open && onClose()}
-      title="Edit stock and limits"
+      title={t('rewards.rewardDialogs.editStockAndLimits')}
       description={reward?.title}
       size="sm"
       footer={
         <>
           <Button className="btn-ghost" onClick={onClose}>
-            Cancel
+            {t('rewards.rewardDialogs.cancel')}
           </Button>
           <Button
             className="btn-primary"
@@ -349,7 +372,7 @@ export function AvailabilityDialog({
               )
             }
           >
-            Save
+            {t('rewards.rewardDialogs.save')}
           </Button>
         </>
       }
@@ -362,11 +385,15 @@ export function AvailabilityDialog({
               <UsageBar value={reward.claimedCount} max={reward.totalSupply} />
             )}
           </div>
-          <FormField label="Stock (total)" error={supplyError} hint="Empty for no limit.">
+          <FormField
+            label={t('rewards.rewardDialogs.stockTotal')}
+            error={supplyError}
+            hint={t('rewards.rewardDialogs.emptyForNoLimit')}
+          >
             <TextInput
               value={supply}
               inputMode="numeric"
-              placeholder="No limit"
+              placeholder={t('rewards.rewardDialogs.noLimit')}
               invalid={!!supplyError}
               onChange={(event) => setSupply(event.target.value)}
             />
@@ -383,14 +410,14 @@ export function AvailabilityDialog({
             ))}
           </div>
           <FormField
-            label="Per member"
+            label={t('rewards.rewardDialogs.perMember')}
             error={limitError}
-            hint="Used vouchers count, cancelled ones don't."
+            hint={t('rewards.rewardDialogs.usedVouchersCountCancelledOnesDont')}
           >
             <TextInput
               value={limit}
               inputMode="numeric"
-              placeholder="No limit"
+              placeholder={t('rewards.rewardDialogs.noLimit')}
               invalid={!!limitError}
               onChange={(event) => setLimit(event.target.value)}
             />

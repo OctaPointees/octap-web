@@ -31,6 +31,7 @@ import {
   RecordedNotice,
 } from '../components/Bits';
 import { TableCard } from '@/components/shared/TableCard';
+import { useTranslation } from 'react-i18next';
 
 const ACTOR_ICONS = { USER: User, CREDENTIAL: Key, MEMBER: UserCircle, SYSTEM: Cpu } as const;
 
@@ -58,6 +59,8 @@ function Changes({ changes }: { changes: AuditLogEntry['changes'] }) {
  * chosen; every page read is recorded in that log.
  */
 export function AuditLogPage() {
+  // Rebuilds the memoized text below when the language changes.
+  const { t } = useTranslation();
   const [organizationId, setOrganizationId] = useOrganizationScope();
   const organizations = useOrganizations();
   const [choice, setChoice] = useState(() =>
@@ -80,7 +83,7 @@ export function AuditLogPage() {
   const columns = useMemo(
     () => [
       column.accessor('occurredAt', {
-        header: 'When',
+        header: t('observability.auditLogPage.when'),
         size: 160,
         cell: ({ getValue }) => (
           <time dateTime={getValue()} className="text-sm whitespace-nowrap tabular-nums">
@@ -90,7 +93,7 @@ export function AuditLogPage() {
       }),
       column.accessor((entry) => actorLabel(entry.actor), {
         id: 'actor',
-        header: 'Who',
+        header: t('observability.auditLogPage.who'),
         size: 210,
         cell: ({ row }) => {
           const ActorIcon = ACTOR_ICONS[row.original.actor.type];
@@ -123,7 +126,7 @@ export function AuditLogPage() {
         },
       }),
       column.accessor('action', {
-        header: 'Action',
+        header: t('observability.auditLogPage.action'),
         size: 230,
         cell: ({ getValue }) => (
           <span className="flex items-center gap-1">
@@ -131,7 +134,10 @@ export function AuditLogPage() {
               {getValue()}
             </span>
             {isPlatformAction(getValue()) && (
-              <span className="badge badge-outline badge-xs" aria-label="By OctaP">
+              <span
+                className="badge badge-outline badge-xs"
+                aria-label={t('observability.auditLogPage.byOctap')}
+              >
                 OctaP
               </span>
             )}
@@ -140,14 +146,14 @@ export function AuditLogPage() {
       }),
       column.accessor((entry) => targetLabel(entry.target), {
         id: 'target',
-        header: 'Target',
+        header: t('observability.auditLogPage.target'),
         size: 190,
         cell: ({ row }) => (
           <span className="font-mono text-xs">{targetLabel(row.original.target)}</span>
         ),
       }),
       column.accessor('changes', {
-        header: 'Changes',
+        header: t('observability.auditLogPage.changes'),
         size: 300,
         enableSorting: false,
         cell: ({ getValue }) => <Changes changes={getValue()} />,
@@ -163,13 +169,13 @@ export function AuditLogPage() {
           if (organizationId) scope.set('organization', organizationId);
           return (
             <Link className="btn btn-ghost btn-xs" to={`/observability/requests?${scope}`}>
-              View API call
+              {t('observability.auditLogPage.viewApiCall')}
             </Link>
           );
         },
       }),
     ],
-    [organizationId],
+    [organizationId, t],
   );
 
   return (
@@ -192,11 +198,11 @@ export function AuditLogPage() {
             onChange={setChoice}
           />
           <Select<AuditActorType | ''>
-            label="Who"
+            label={t('observability.auditLogPage.who')}
             value={actorType}
             disabled={!!actor}
             options={[
-              { value: '', label: 'Anyone' },
+              { value: '', label: t('observability.auditLogPage.anyone') },
               ...(Object.keys(ACTOR_TYPE_LABELS) as AuditActorType[]).map((type) => ({
                 value: type,
                 label: ACTOR_TYPE_LABELS[type],
@@ -206,9 +212,15 @@ export function AuditLogPage() {
           />
           {actor && (
             <span className="badge badge-primary badge-soft h-auto w-full justify-between gap-1 py-1">
-              <span className="truncate">Only {actor.label}</span>
+              <span className="truncate">
+                {t('observability.auditLogPage.onlyLabel', {
+                  label: actor.label,
+                })}
+              </span>
               <Button
-                aria-label={`Show everyone, not only ${actor.label}`}
+                aria-label={t('observability.auditLogPage.showEveryoneNotOnlyLabel', {
+                  label: actor.label,
+                })}
                 className="btn-ghost btn-xs btn-circle"
                 onClick={() => setActor(null)}
               >
@@ -217,7 +229,7 @@ export function AuditLogPage() {
             </span>
           )}
           <Select
-            label="Action"
+            label={t('observability.auditLogPage.action')}
             value={actionChoice}
             options={ACTION_FILTERS}
             onChange={(next) => {
@@ -234,61 +246,82 @@ export function AuditLogPage() {
             }}
           >
             <label className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="text-xs font-medium opacity-70">Exact action or prefix</span>
+              <span className="text-xs font-medium opacity-70">
+                {t('observability.auditLogPage.exactActionOrPrefix')}
+              </span>
               <input
                 className="input input-sm w-full font-mono"
-                placeholder="budget.topped_up"
+                placeholder={t('observability.auditLogPage.budgetToppedUp')}
                 value={actionText}
                 onChange={(event) => setActionText(event.target.value)}
               />
             </label>
             <Button type="submit" className="btn-sm btn-soft">
-              Filter
+              {t('observability.auditLogPage.filter')}
             </Button>
           </form>
         </>
       }
     >
       <PageTitle
-        title={name ? `Audit log · ${name}` : 'Audit log'}
-        description="Who changed what in an organization, newest first, with OctaP's own decisions on it."
+        title={
+          name
+            ? t('observability.auditLogPage.auditLogName', {
+                name: name,
+              })
+            : t('observability.auditLogPage.auditLog')
+        }
+        description={t('observability.auditLogPage.whoChangedWhatInAnOrganization')}
       />
 
       {organizationId && (
         <RecordedNotice>
-          Reading this log is recorded in it as <code>platform.audit_log.read</code>, so{' '}
-          {name ?? 'the organization'} sees that OctaP looked. Decisions made before platform
-          auditing began aren't in the log.
+          {t('observability.auditLogPage.readingThisLogIsRecordedIn')}{' '}
+          <code>{t('observability.auditLogPage.platformAuditLogRead')}</code>
+          {t('observability.auditLogPage.so')}{' '}
+          {name ?? t('observability.auditLogPage.theOrganization')}{' '}
+          {t('observability.auditLogPage.seesThatOctapLookedDecisionsMade')}
         </RecordedNotice>
       )}
 
       {!organizationId ? (
-        <EmptyState icon={Buildings} title="Choose an organization">
-          Core keeps an audit log for each organization. Pick one on the left to read it.
+        <EmptyState icon={Buildings} title={t('observability.auditLogPage.chooseAnOrganization')}>
+          {t('observability.auditLogPage.coreKeepsAnAuditLogFor')}
         </EmptyState>
       ) : log.error ? (
-        <ErrorState error={log.error} what="the audit log" onRetry={() => void log.refetch()} />
+        <ErrorState
+          error={log.error}
+          what={t('observability.errorState.theAuditLog')}
+          onRetry={() => void log.refetch()}
+        />
       ) : !log.data ? (
-        <Loading label="Loading the audit log" />
+        <Loading label={t('observability.auditLogPage.loadingTheAuditLog')} />
       ) : rows.length === 0 ? (
-        <EmptyState icon={ClockCounterClockwise} title="Nothing recorded">
-          No action matches these filters in this period.
+        <EmptyState
+          icon={ClockCounterClockwise}
+          title={t('observability.auditLogPage.nothingRecorded')}
+        >
+          {t('observability.auditLogPage.noActionMatchesTheseFiltersIn')}
         </EmptyState>
       ) : (
         <TableCard
           data={rows}
           columns={columns}
-          emptyMessage="Nothing recorded."
+          emptyMessage={t('observability.auditLogPage.nothingRecorded2')}
           footer={
             <div className="flex items-center justify-between text-sm">
-              <span className="opacity-60">{rows.length} shown, newest first</span>
+              <span className="opacity-60">
+                {t('observability.auditLogPage.lengthShownNewestFirst', {
+                  length: rows.length,
+                })}
+              </span>
               {log.hasNextPage && (
                 <Button
                   className="btn-sm"
                   loading={log.isFetchingNextPage}
                   onClick={() => void log.fetchNextPage()}
                 >
-                  Load older
+                  {t('observability.auditLogPage.loadOlder')}
                 </Button>
               )}
             </div>

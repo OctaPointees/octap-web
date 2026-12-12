@@ -43,6 +43,7 @@ import { NO_REQUEST_FILTERS, useRequestLogSummary } from '@octap/shared/request-
 import { periodOf } from '@/app/request-log/domain/requestLog';
 import { useRequestLogSource } from '@/app/request-log/hooks/useRequestLogSource';
 import { failedCalls, firstEarnState } from '../domain/signals';
+import { t } from '@octap/shared/i18n';
 
 /** Whether the integration is set up, how keys are used, and how webhooks are delivering. */
 export function DeveloperDashboard() {
@@ -96,49 +97,52 @@ export function DeveloperDashboard() {
   const steps: { state: StepState; title: string; detail: string; action?: ReactNode }[] = [
     {
       state: !keySummary ? 'unknown' : keySummary.active.length ? 'done' : 'todo',
-      title: 'Create an API key',
-      detail: 'Your server uses it to call OctaP. Never put it in a browser or mobile app.',
+      title: t('dashboard.developerDashboard.createAnApiKey'),
+      detail: t('dashboard.developerDashboard.yourServerUsesItToCall'),
       action: (
         <Link className="btn btn-primary btn-sm" to={apiKeysPath}>
-          Create key
+          {t('dashboard.developerDashboard.createKey')}
         </Link>
       ),
     },
     {
       state: firstEarnState(monthOfCalls.data),
-      title: 'Send your first earn',
-      detail: 'This completes once your server earns points through OctaP, in the last 30 days.',
-      action: <DocsLink href={DOCS.quickstart}>Backend quickstart</DocsLink>,
+      title: t('dashboard.developerDashboard.sendYourFirstEarn'),
+      detail: t('dashboard.developerDashboard.thisCompletesOnceYourServerEarns'),
+      action: (
+        <DocsLink href={DOCS.quickstart}>
+          {t('dashboard.developerDashboard.backendQuickstart')}
+        </DocsLink>
+      ),
     },
     {
       state: !origins.data ? 'unknown' : origins.data.origins.length ? 'done' : 'todo',
-      title: 'Allow your site to sign members in',
-      detail:
-        'Customers become members when they sign in from a site on this list, such as your online store.',
+      title: t('dashboard.developerDashboard.allowYourSiteToSignMembers'),
+      detail: t('dashboard.developerDashboard.customersBecomeMembersWhenTheySign'),
       action: (
         <Link className="btn btn-primary btn-sm" to={originsPath}>
-          Add your site
+          {t('dashboard.developerDashboard.addYourSite')}
         </Link>
       ),
     },
     {
       state: budgetState,
-      title: 'Points budget funded',
+      title: t('dashboard.developerDashboard.pointsBudgetFunded'),
       detail: isNoProgram(budget.error)
-        ? 'The Owner sets the points rules in Settings, and OctaP reviews them.'
+        ? t('dashboard.developerDashboard.theOwnerSetsThePointsRules')
         : budgetState === 'unknown'
-          ? 'The budget could not be read right now.'
-          : 'Earning points draws from this budget.',
+          ? t('dashboard.developerDashboard.theBudgetCouldNotBeRead')
+          : t('dashboard.developerDashboard.earningPointsDrawsFromThisBudget'),
     },
     {
       state: activeEndpoints ? 'done' : endpoints.data ? 'todo' : 'unknown',
-      title: 'Add a webhook endpoint',
+      title: t('dashboard.developerDashboard.addAWebhookEndpoint'),
       detail: owner
-        ? 'Get notified on your server when points and vouchers change.'
-        : 'Get notified on your server when points and vouchers change. The Owner adds endpoints.',
+        ? t('dashboard.developerDashboard.getNotifiedOnYourServerWhen')
+        : t('dashboard.developerDashboard.getNotifiedOnYourServerWhen2'),
       action: owner && (
         <Link className="btn btn-primary btn-sm" to={webhooksPath}>
-          Add endpoint
+          {t('dashboard.developerDashboard.addEndpoint')}
         </Link>
       ),
     },
@@ -149,42 +153,50 @@ export function DeveloperDashboard() {
   const parts: DashboardPart[] = [
     {
       id: 'stats',
-      title: 'Key figures',
+      title: t('dashboard.developerDashboard.keyFigures'),
       ...sizing(DEVELOPER_PARTS.stats),
       node: (
         <div className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-5">
           <StatCard
-            label="Active API keys"
+            label={t('dashboard.developerDashboard.activeApiKeys')}
             icon={Key}
             value={keySummary ? <AnimatedNumber value={keySummary.active.length} /> : loadingValue}
-            hint={keys.data && `${fmtNumber(keys.data.length)} in total`}
+            hint={
+              keys.data &&
+              t('dashboard.developerDashboard.lengthInTotal', {
+                length: fmtNumber(keys.data.length),
+              })
+            }
           />
           <StatCard
-            label="Last API activity"
+            label={t('dashboard.developerDashboard.lastApiActivity')}
             icon={Clock}
             value={
               keySummary
                 ? keySummary.latest
                   ? fmtRelative(keySummary.latest.lastUsedAt!)
-                  : 'Never'
+                  : t('dashboard.developerDashboard.never')
                 : loadingValue
             }
-            hint={keySummary?.latest?.name ?? (keySummary && 'No key has been used yet')}
+            hint={
+              keySummary?.latest?.name ??
+              (keySummary && t('dashboard.developerDashboard.noKeyHasBeenUsedYet'))
+            }
           />
           <StatCard
-            label="Live write keys"
+            label={t('dashboard.developerDashboard.liveWriteKeys')}
             icon={PencilSimpleLine}
             value={keySummary ? <AnimatedNumber value={keySummary.write} /> : loadingValue}
-            hint="Keep these on your server"
+            hint={t('dashboard.developerDashboard.keepTheseOnYourServer')}
           />
           <StatCard
-            label="Failed calls (24h)"
+            label={t('dashboard.developerDashboard.failedCalls24h')}
             icon={WarningCircle}
             value={
               dayOfCalls.isPending ? (
                 loadingValue
               ) : failedToday === null ? (
-                'No data'
+                t('dashboard.developerDashboard.noData')
               ) : (
                 <AnimatedNumber value={failedToday} />
               )
@@ -192,24 +204,29 @@ export function DeveloperDashboard() {
             hint={
               dayOfCalls.data && (
                 <Link className="link" to={organizationPath(slug, 'request-log')}>
-                  Of {fmtNumber(dayOfCalls.data.totals.requests)} calls · Open request log
+                  {t('dashboard.developerDashboard.ofRequestsCallsOpenRequestLog', {
+                    requests: fmtNumber(dayOfCalls.data.totals.requests),
+                  })}
                 </Link>
               )
             }
           />
           <StatCard
-            label="Webhook delivery"
+            label={t('dashboard.developerDashboard.webhookDelivery')}
             icon={ShareNetwork}
             value={
               deliveries.isPending
                 ? loadingValue
                 : delivery?.rate != null
                   ? `${delivery.rate}%`
-                  : 'No data'
+                  : t('dashboard.developerDashboard.noData')
             }
             hint={
               delivery?.settled
-                ? `${fmtNumber(delivery.delivered)} of ${fmtNumber(delivery.settled)} recent`
+                ? t('dashboard.developerDashboard.deliveredOfSettledRecent', {
+                    delivered: fmtNumber(delivery.delivered),
+                    settled: fmtNumber(delivery.settled),
+                  })
                 : undefined
             }
           />
@@ -218,25 +235,32 @@ export function DeveloperDashboard() {
     },
     {
       id: 'setup',
-      title: 'Integration setup',
+      title: t('dashboard.developerDashboard.integrationSetup'),
       ...sizing(DEVELOPER_PARTS.setup),
       node: (
         <Card
-          title="Integration setup"
+          title={t('dashboard.developerDashboard.integrationSetup')}
           actions={
             !checking && (
               <span className="text-sm opacity-60">
-                {done} of {checkable.length}
+                {t('dashboard.developerDashboard.doneOfLength', {
+                  done: done,
+                  length: checkable.length,
+                })}
               </span>
             )
           }
         >
           {checking ? (
-            <Loader label="Checking setup" block className="min-h-48" />
+            <Loader
+              label={t('dashboard.developerDashboard.checkingSetup')}
+              block
+              className="min-h-48"
+            />
           ) : (
             <>
               <progress
-                aria-label="Setup progress"
+                aria-label={t('dashboard.developerDashboard.setupProgress')}
                 className={cn(
                   'progress h-1.5 w-full',
                   done === checkable.length ? 'progress-success' : 'progress-primary',
@@ -256,14 +280,14 @@ export function DeveloperDashboard() {
     },
     {
       id: 'keys',
-      title: 'API keys',
+      title: t('dashboard.developerDashboard.apiKeys'),
       ...sizing(DEVELOPER_PARTS.keys),
       node: (
         <Card
-          title="API keys"
+          title={t('dashboard.developerDashboard.apiKeys')}
           actions={
             <Link className="link text-sm font-normal" to={apiKeysPath}>
-              Manage keys
+              {t('dashboard.developerDashboard.manageKeys')}
             </Link>
           }
         >
@@ -283,33 +307,43 @@ export function DeveloperDashboard() {
                   {isStaleKey(key) && (
                     <span
                       className="badge badge-soft badge-warning badge-sm"
-                      title={`Not used in the last ${STALE_KEY_DAYS} days. Revoke it if nothing needs it.`}
+                      title={t('dashboard.developerDashboard.notUsedInTheLastStale', {
+                        STALE_KEY_DAYS: STALE_KEY_DAYS,
+                      })}
                     >
-                      {key.lastUsedAt ? 'Idle' : 'Never used'}
+                      {key.lastUsedAt
+                        ? t('dashboard.developerDashboard.idle')
+                        : t('dashboard.developerDashboard.neverUsed')}
                     </span>
                   )}
                   <span className="w-24 shrink-0 text-right text-xs opacity-60">
-                    {key.lastUsedAt ? fmtRelative(key.lastUsedAt) : 'Not used'}
+                    {key.lastUsedAt
+                      ? fmtRelative(key.lastUsedAt)
+                      : t('dashboard.developerDashboard.notUsed')}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm opacity-60">No active API keys yet.</p>
+            <p className="text-sm opacity-60">
+              {t('dashboard.developerDashboard.noActiveApiKeysYet')}
+            </p>
           )}
         </Card>
       ),
     },
     {
       id: 'webhooks',
-      title: 'Webhook health',
+      title: t('dashboard.developerDashboard.webhookHealth'),
       ...sizing(DEVELOPER_PARTS.webhooks),
       node: (
         <Card
-          title="Webhook health"
+          title={t('dashboard.developerDashboard.webhookHealth')}
           actions={
             <Link className="link text-sm font-normal" to={webhooksPath}>
-              {owner ? 'Manage webhooks' : 'View webhooks'}
+              {owner
+                ? t('dashboard.developerDashboard.manageWebhooks')
+                : t('dashboard.developerDashboard.viewWebhooks')}
             </Link>
           }
         >
@@ -324,14 +358,21 @@ export function DeveloperDashboard() {
           ) : endpoints.isPending || deliveries.isPending ? (
             <Loader block className="min-h-24" />
           ) : !endpoints.data?.length ? (
-            <p className="text-sm opacity-60">No webhook endpoints have been added yet.</p>
+            <p className="text-sm opacity-60">
+              {t('dashboard.developerDashboard.noWebhookEndpointsHaveBeenAdded')}
+            </p>
           ) : (
             <div className="flex flex-col gap-3 text-sm">
               <p className="opacity-70">
-                {fmtNumber(activeEndpoints ?? 0)} of {fmtNumber(endpoints.data.length)} endpoints
-                active
+                {t('dashboard.developerDashboard.valueOfLengthEndpointsActive', {
+                  value: fmtNumber(activeEndpoints ?? 0),
+                  length: fmtNumber(endpoints.data.length),
+                })}
                 {delivery?.retrying
-                  ? `, ${fmtNumber(delivery.retrying)} ${delivery.retrying === 1 ? 'delivery' : 'deliveries'} retrying`
+                  ? t('dashboard.developerDashboard.retrying', {
+                      count: delivery.retrying,
+                      n: fmtNumber(delivery.retrying),
+                    })
                   : ''}
               </p>
               {delivery?.failed.length ? (
@@ -348,8 +389,10 @@ export function DeveloperDashboard() {
                         >
                           {failure.lastResponseStatus
                             ? `HTTP ${failure.lastResponseStatus}`
-                            : (failure.lastError ?? 'No response')}
-                          , {fmtNumber(failure.attemptCount)} attempts
+                            : (failure.lastError ?? t('dashboard.developerDashboard.noResponse'))}
+                          {t('dashboard.developerDashboard.attemptcountAttempts', {
+                            attemptCount: fmtNumber(failure.attemptCount),
+                          })}
                         </p>
                       </div>
                       <StatusBadge status="failed" />
@@ -362,7 +405,7 @@ export function DeveloperDashboard() {
               ) : (
                 <p className="flex items-center gap-2 text-success">
                   <CheckCircle size={16} weight="fill" aria-hidden />
-                  No failed deliveries recently.
+                  {t('dashboard.developerDashboard.noFailedDeliveriesRecently')}
                 </p>
               )}
             </div>
@@ -377,8 +420,8 @@ export function DeveloperDashboard() {
   return (
     <>
       <PageHeader
-        title="Developer dashboard"
-        description="Your integration setup, how API keys are being used, and webhook delivery."
+        title={t('dashboard.developerDashboard.developerDashboard')}
+        description={t('dashboard.developerDashboard.yourIntegrationSetupHowApiKeys')}
         actions={
           <ArrangeControls arranging={arranging} onArrangingChange={setArranging} layout={layout} />
         }

@@ -1,4 +1,5 @@
 import type { VoucherRefundPolicySnapshot } from '@octap/internal-sdk';
+import { t } from '@octap/shared/i18n';
 
 /** The settings of a refund policy, without its version or who published it. */
 export type RefundRules = Pick<
@@ -41,7 +42,9 @@ export function refundWindowError({ limited, windowDays }: RefundDraft) {
   const days = Number(windowDays.trim());
   return /^\d+$/.test(windowDays.trim()) && days >= 1 && days <= MAX_REFUND_WINDOW_DAYS
     ? undefined
-    : `A whole number from 1 to ${MAX_REFUND_WINDOW_DAYS}`;
+    : t('settings.refundPolicy.aWholeNumberFrom1To', {
+        MAX_REFUND_WINDOW_DAYS: MAX_REFUND_WINDOW_DAYS,
+      });
 }
 
 /**
@@ -59,22 +62,28 @@ export function toRefundRules(draft: RefundDraft, base: RefundRules): RefundRule
   };
 }
 
-const refundable = (allowed: boolean) => (allowed ? 'Refundable' : 'Not refundable');
+const refundable = (allowed: boolean) =>
+  allowed ? t('settings.refundPolicy.refundable') : t('settings.refundPolicy.notRefundable');
 
 /** The rules in plain words, one row each. */
 export function describeRefundRules(rules: RefundRules) {
-  const restock = rules.restockUnused ? 'Yes' : 'No';
+  const restock = rules.restockUnused
+    ? t('settings.refundPolicy.yes')
+    : t('settings.refundPolicy.no');
   return [
-    { label: 'Unused', value: refundable(rules.allowUnused) },
-    { label: 'Expired', value: refundable(rules.allowExpired) },
-    { label: 'Already used', value: refundable(rules.allowRedeemed) },
-    { label: 'Return to stock', value: rules.allowUnused ? restock : 'Does not apply' },
+    { label: t('settings.refundPolicy.unused'), value: refundable(rules.allowUnused) },
+    { label: t('settings.refundPolicy.expired'), value: refundable(rules.allowExpired) },
+    { label: t('settings.refundPolicy.alreadyUsed'), value: refundable(rules.allowRedeemed) },
     {
-      label: 'Refund window',
+      label: t('settings.refundPolicy.returnToStock'),
+      value: rules.allowUnused ? restock : t('settings.refundPolicy.doesNotApply'),
+    },
+    {
+      label: t('settings.refundPolicy.refundWindow'),
       value:
         rules.refundWindowDays === null
-          ? 'No limit'
-          : `Within ${rules.refundWindowDays} ${rules.refundWindowDays === 1 ? 'day' : 'days'} of claiming`,
+          ? t('settings.refundPolicy.noLimit')
+          : t('settings.refundPolicy.withinDaysOfClaiming', { count: rules.refundWindowDays }),
     },
   ];
 }

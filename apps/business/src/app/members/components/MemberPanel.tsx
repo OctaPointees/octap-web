@@ -46,6 +46,9 @@ import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { Loader } from '@/components/shared/Loader';
 import { TX_LABEL } from '@/app/transactions/domain/transactions';
 import { useEvidence } from '@/app/evidence/useEvidence';
+import { t } from '@octap/shared/i18n';
+import { countOf } from '@/utils/count';
+import { useLanguage } from '@octap/shared/language';
 
 /** A titled block in the panel. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -79,7 +82,7 @@ export function MemberPanel({
       title={
         <span className="flex items-center gap-3">
           <User size={24} aria-hidden />
-          Member details
+          {t('members.memberPanel.memberDetails')}
         </span>
       }
       headerActions={memberId && <HistoryLink targetType="member" targetId={memberId} />}
@@ -93,7 +96,7 @@ export function MemberPanel({
           variant="loading2"
           size="lg"
           showLabel
-          label="Loading member details"
+          label={t('members.memberPanel.loadingMemberDetails')}
           block
           className="min-h-64"
         />
@@ -176,7 +179,7 @@ function StatusControl({ member, owner }: { member: Member; owner: boolean }) {
   return (
     <>
       <select
-        aria-label="Member status"
+        aria-label={t('members.memberPanel.memberStatus')}
         className={cn('select select-xs w-auto min-w-25 rounded-full font-medium', {
           'select-success': member.status === 'ACTIVE',
           'select-error': member.status === 'BLOCKED',
@@ -185,15 +188,15 @@ function StatusControl({ member, owner }: { member: Member; owner: boolean }) {
         disabled={update.isPending}
         onChange={(event) => change(event.target.value as MemberStatus)}
       >
-        <option value="ACTIVE">Active</option>
-        <option value="BLOCKED">Blocked</option>
+        <option value="ACTIVE">{t('members.memberPanel.active')}</option>
+        <option value="BLOCKED">{t('members.memberPanel.blocked')}</option>
       </select>
       <ConfirmDialog
         open={confirmBlock}
         onOpenChange={setConfirmBlock}
-        title="Block this member?"
-        description="They can't earn or redeem points until you make them active again. Their balance is kept."
-        confirmLabel="Block member"
+        title={t('members.memberPanel.blockThisMember')}
+        description={t('members.memberPanel.theyCantEarnOrRedeemPoints')}
+        confirmLabel={t('members.memberPanel.blockMember')}
         tone="error"
         loading={update.isPending}
         onConfirm={() =>
@@ -216,7 +219,7 @@ function ExternalIdRow({ member, owner }: { member: Member; owner: boolean }) {
   };
 
   return (
-    <Row icon={Barcode} label="External ID">
+    <Row icon={Barcode} label={t('members.memberPanel.externalId')}>
       {draft !== null ? (
         <form
           className="flex min-w-0 flex-1 items-center justify-end gap-2"
@@ -227,39 +230,39 @@ function ExternalIdRow({ member, owner }: { member: Member; owner: boolean }) {
         >
           <input
             autoFocus
-            aria-label="External ID"
+            aria-label={t('members.memberPanel.externalId')}
             className="input input-sm w-full max-w-72 font-mono"
             value={draft}
             maxLength={160}
-            placeholder="Your POS or CRM ID"
+            placeholder={t('members.memberPanel.yourPosOrCrmId')}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => event.key === 'Escape' && setDraft(null)}
           />
           <Button type="submit" className="btn-primary btn-sm" loading={update.isPending}>
-            Save
+            {t('members.memberPanel.save')}
           </Button>
           <Button
             className="btn-ghost btn-sm"
             disabled={update.isPending}
             onClick={() => setDraft(null)}
           >
-            Cancel
+            {t('members.memberPanel.cancel')}
           </Button>
         </form>
       ) : (
         <>
-          <RowValue value={current} emptyText="Not linked" />
+          <RowValue value={current} emptyText={t('members.memberPanel.notLinked')} />
           {current && <CopyButton value={current} size="sm" />}
           {owner &&
             (current ? (
               <RowAction
                 icon={PencilSimple}
-                label="Edit external ID"
+                label={t('members.memberPanel.editExternalId')}
                 onClick={() => setDraft(current)}
               />
             ) : (
               <Button className="btn-ghost btn-sm" onClick={() => setDraft('')}>
-                Link
+                {t('members.memberPanel.link')}
               </Button>
             ))}
         </>
@@ -290,10 +293,10 @@ function MetadataRow({ member, owner }: { member: Member; owner: boolean }) {
     try {
       parsed = JSON.parse(text);
     } catch {
-      return setError('Metadata must be valid JSON.');
+      return setError(t('members.memberPanel.metadataMustBeValidJson'));
     }
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed))
-      return setError('Metadata must be a JSON object, like {"tier": "gold"}.');
+      return setError(t('members.memberPanel.metadataMustBeAJsonObject'));
     update.mutate(
       { metadata: parsed as Record<string, unknown> },
       { onSuccess: () => setOpen(false) },
@@ -301,20 +304,22 @@ function MetadataRow({ member, owner }: { member: Member; owner: boolean }) {
   };
 
   return (
-    <Row icon={BracketsCurly} label="Metadata">
+    <Row icon={BracketsCurly} label={t('members.memberPanel.metadata')}>
       <span className={cn(!keys && 'opacity-50')}>
-        {keys ? `${fmtNumber(keys)} ${keys === 1 ? 'field' : 'fields'}` : 'None'}
+        {keys ? countOf(keys, 'field') : t('members.memberPanel.none')}
       </span>
       <RowAction
         icon={owner ? PencilSimple : Eye}
-        label={owner ? 'Edit metadata' : 'View metadata'}
+        label={
+          owner ? t('members.memberPanel.editMetadata') : t('members.memberPanel.viewMetadata')
+        }
         onClick={show}
       />
       <Modal
         open={open}
         onOpenChange={setOpen}
-        title="Member metadata"
-        description="Extra fields your systems keep on this member, as a JSON object."
+        title={t('members.memberPanel.memberMetadata')}
+        description={t('members.memberPanel.extraFieldsYourSystemsKeepOn')}
         footer={
           owner ? (
             <>
@@ -323,7 +328,7 @@ function MetadataRow({ member, owner }: { member: Member; owner: boolean }) {
                 disabled={update.isPending}
                 onClick={() => setOpen(false)}
               >
-                Cancel
+                {t('members.memberPanel.cancel')}
               </Button>
               <Button
                 className="btn-primary"
@@ -331,18 +336,18 @@ function MetadataRow({ member, owner }: { member: Member; owner: boolean }) {
                 loading={update.isPending}
                 onClick={save}
               >
-                Save
+                {t('members.memberPanel.save')}
               </Button>
             </>
           ) : (
             <Button className="btn-primary" onClick={() => setOpen(false)}>
-              Close
+              {t('members.memberPanel.close')}
             </Button>
           )
         }
       >
         <textarea
-          aria-label="Member metadata"
+          aria-label={t('members.memberPanel.memberMetadata')}
           className={cn('textarea w-full font-mono text-xs', error && 'textarea-error')}
           rows={12}
           readOnly={!owner}
@@ -375,7 +380,7 @@ function MemberDetails({ member }: { member: Member }) {
   const { owner } = useOrganization();
   const membership = useMembershipSettings().data;
   const { balance } = member;
-  const name = member.displayName ?? member.email ?? 'Unnamed member';
+  const name = member.displayName ?? member.email ?? t('members.memberPanel.unnamedMember');
   const contact = member.displayName
     ? (member.email ?? maskPhone(member.phoneNumber))
     : maskPhone(member.phoneNumber);
@@ -398,7 +403,11 @@ function MemberDetails({ member }: { member: Member }) {
             {contact && <p className="max-w-full truncate text-sm opacity-70">{contact}</p>}
             <div className="flex flex-wrap items-center gap-2">
               <StatusControl member={member} owner={owner} />
-              <span className="text-xs opacity-60">Joined {fmtDate(member.joinedAt)}</span>
+              <span className="text-xs opacity-60">
+                {t('members.memberPanel.joinedJoinedat', {
+                  joinedAt: fmtDate(member.joinedAt),
+                })}
+              </span>
             </div>
           </div>
         </div>
@@ -406,25 +415,34 @@ function MemberDetails({ member }: { member: Member }) {
         {/* Wraps onto its own line below the profile when the panel is too narrow for both. */}
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-3 divide-x-2 divide-base-300">
-            <Stat label="Points available" value={balance.confirmedBalance} lead />
-            <Stat label="Pending earn" value={balance.pendingEarn} />
-            <Stat label="Pending redemption" value={balance.pendingRedemption} />
+            <Stat
+              label={t('members.memberPanel.pointsAvailable')}
+              value={balance.confirmedBalance}
+              lead
+            />
+            <Stat label={t('members.memberPanel.pendingEarn')} value={balance.pendingEarn} />
+            <Stat
+              label={t('members.memberPanel.pendingRedemption')}
+              value={balance.pendingRedemption}
+            />
           </div>
           <p className="text-xs opacity-60">
-            {fmtNumber(balance.lifetimeEarned)} earned and {fmtNumber(balance.lifetimeRedeemed)}{' '}
-            redeemed in total.{' '}
-            {balance.stale && 'Pending transactions may still change the balance.'}
+            {t('members.memberPanel.lifetimeearnedEarnedAndLifetimeredeemedR', {
+              lifetimeEarned: fmtNumber(balance.lifetimeEarned),
+              lifetimeRedeemed: fmtNumber(balance.lifetimeRedeemed),
+            })}
+            {balance.stale && t('members.memberPanel.pendingTransactionsMayStillChangeThe')}
           </p>
         </div>
       </section>
 
       <dl className="-mx-6">
-        <Row icon={IdentificationBadge} label="Member ID">
+        <Row icon={IdentificationBadge} label={t('members.memberPanel.memberId')}>
           <RowValue value={member.id} emptyText="" />
           <CopyButton value={member.id} size="sm" />
         </Row>
         {membership && membership.mode !== 'OFF' && (
-          <Row icon={Medal} label="Level">
+          <Row icon={Medal} label={t('members.memberPanel.level')}>
             <MemberLevel memberId={member.id} settings={membership} owner={owner} />
           </Row>
         )}
@@ -434,15 +452,15 @@ function MemberDetails({ member }: { member: Member }) {
         <MetadataRow member={member} owner={owner} />
       </dl>
 
-      <Section title="Points history">
+      <Section title={t('members.memberPanel.pointsHistory')}>
         <BalanceHistory member={member} />
       </Section>
 
-      <Section title="Vouchers">
+      <Section title={t('members.memberPanel.vouchers')}>
         <Vouchers memberId={member.id} />
       </Section>
 
-      <Section title="Sandbox">
+      <Section title={t('members.memberPanel.sandbox')}>
         <SandboxSection memberId={member.id} />
       </Section>
     </>
@@ -455,29 +473,30 @@ function MemberDetails({ member }: { member: Member }) {
  */
 function PhoneRow({ member }: { member: Member }) {
   return (
-    <Row icon={Phone} label="Phone">
+    <Row icon={Phone} label={t('members.memberPanel.phone')}>
       {member.phoneNumber ? (
         <>
           <span className="font-mono text-xs opacity-80">{maskPhone(member.phoneNumber)}</span>
           {member.phoneVerifiedAt ? (
             <span
               className="badge badge-soft badge-success badge-sm"
-              title={`Verified with a code on ${fmtDate(member.phoneVerifiedAt)}`}
+              title={t('members.memberPanel.verifiedWithACodeOnPhoneverifiedat', {
+                phoneVerifiedAt: fmtDate(member.phoneVerifiedAt),
+              })}
             >
-              Verified
+              {t('members.memberPanel.verified')}
             </span>
           ) : (
-            <span className="badge badge-soft badge-sm">Not verified</span>
+            <span className="badge badge-soft badge-sm">
+              {t('members.memberPanel.notVerified')}
+            </span>
           )}
         </>
       ) : (
         // Core sends a number only with the member's consent (OCT-280), and doesn't say whether one
         // was withheld: "not shared" is true either way, without telling a business more.
-        <span
-          className="opacity-50"
-          title="The member hasn't shared a phone number with your business."
-        >
-          Not shared with you
+        <span className="opacity-50" title={t('members.memberPanel.theMemberHasntSharedAPhone')}>
+          {t('members.memberPanel.notSharedWithYou')}
         </span>
       )}
     </Row>
@@ -491,17 +510,17 @@ function PhoneRow({ member }: { member: Member }) {
 function LedgerRow({ member }: { member: Member }) {
   const { open } = useEvidenceLink();
   return (
-    <Row icon={Scales} label="Verified balance">
+    <Row icon={Scales} label={t('members.memberPanel.verifiedBalance')}>
       <span className="flex-1 text-sm opacity-70">
         {member.balance.creditAccountId
-          ? 'Kept in the member’s own account.'
-          : 'No account until the member first earns.'}
+          ? t('members.memberPanel.keptInTheMembersOwnAccount')
+          : t('members.memberPanel.noAccountUntilTheMemberFirst')}
       </span>
       <Button
         className="btn-ghost btn-sm"
         onClick={() => open({ kind: 'balance', memberId: member.id })}
       >
-        Check the balance
+        {t('members.memberPanel.checkTheBalance')}
       </Button>
     </Row>
   );
@@ -519,17 +538,28 @@ function BalanceHistory({ member }: { member: Member }) {
   const { slug } = useOrganization();
   const balance = member.balance.confirmedBalance;
   const items = history.data?.items;
-  const line = useMemo(() => (items ? balanceHistory(items, balance) : []), [items, balance]);
+  const { language } = useLanguage();
+  const line = useMemo(
+    () => (items ? balanceHistory(items, balance) : []),
+    // The language too: balanceHistory writes its dates and labels in it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [items, balance, language],
+  );
   const state = {
-    label: 'Balance',
+    label: t('members.memberPanel.balance'),
     height: 200,
     loading: history.isPending,
     error: history.error,
     retrying: history.isFetching,
     onRetry: () => void history.refetch(),
-    emptyMessage: 'No points activity yet.',
+    emptyMessage: t('members.memberPanel.noPointsActivityYet'),
     placeholder: (
-      <Loader variant="loading2" label="Loading points history" block className="h-full min-h-0" />
+      <Loader
+        variant="loading2"
+        label={t('members.memberPanel.loadingPointsHistory')}
+        block
+        className="h-full min-h-0"
+      />
     ),
   };
 
@@ -541,11 +571,11 @@ function BalanceHistory({ member }: { member: Member }) {
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs opacity-60">
           {history.data?.truncated &&
-            `Drawn from the latest ${fmtNumber(HISTORY_LIMIT)} transactions. `}
-          Reversals are made by your system, through the API.
+            `${t('members.memberPanel.drawnFromTheLatest', { n: fmtNumber(HISTORY_LIMIT) })} `}
+          {t('members.memberPanel.reversalsAreMadeByYourSystem')}
         </p>
         <Link className="btn btn-ghost btn-sm" to={transactionsPath(slug, { member: member.id })}>
-          Show more
+          {t('members.memberPanel.showMore')}
         </Link>
       </div>
     </>
@@ -567,13 +597,19 @@ function RecentTransactions({ items }: { items: LoyaltyTransactionDto[] }) {
               <p className="truncate font-medium">
                 {TX_LABEL[tx.transactionType] ?? tx.transactionType}
                 {amount != null && (
-                  <span className="font-normal opacity-70"> · {fmtNumber(amount)} points</span>
+                  <span className="font-normal opacity-70">
+                    {t('members.memberPanel.amountPoints', {
+                      amount: fmtNumber(amount),
+                    })}
+                  </span>
                 )}
               </p>
               <p className="text-xs opacity-60">{fmtDate(tx.createdAt)}</p>
               {failure && (
                 <p className="truncate text-xs text-error" title={failure.detail}>
-                  Failed: {failure.label}
+                  {t('members.memberPanel.failedLabel', {
+                    label: failure.label,
+                  })}
                 </p>
               )}
             </div>
@@ -595,24 +631,36 @@ function Vouchers({ memberId }: { memberId: string }) {
   const vouchers = useMemberVouchers(memberId);
 
   if (vouchers.isPending)
-    return <Loader variant="loading2" label="Loading vouchers" block className="min-h-16" />;
+    return (
+      <Loader
+        variant="loading2"
+        label={t('members.memberPanel.loadingVouchers')}
+        block
+        className="min-h-16"
+      />
+    );
   if (vouchers.error)
     return (
       <p role="alert" className="text-sm text-error">
         {vouchers.error.message}
       </p>
     );
-  if (!vouchers.data.length) return <p className="text-sm opacity-60">No vouchers claimed.</p>;
+  if (!vouchers.data.length)
+    return <p className="text-sm opacity-60">{t('members.memberPanel.noVouchersClaimed')}</p>;
 
   return (
     <ul className="divide-y divide-base-300 rounded-box border border-base-300">
       {vouchers.data.map((owned) => (
         <li key={owned.id} className="flex items-center gap-3 px-3 py-2 text-sm">
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{owned.voucher?.title ?? 'Voucher'}</p>
+            <p className="truncate font-medium">
+              {owned.voucher?.title ?? t('members.memberPanel.voucher')}
+            </p>
             <p className="text-xs opacity-60">
-              <span className="font-mono">{owned.serialCode}</span>, claimed{' '}
-              {fmtDate(owned.claimedAt)}
+              <span className="font-mono">{owned.serialCode}</span>
+              {t('members.memberPanel.claimedClaimedat', {
+                claimedAt: fmtDate(owned.claimedAt),
+              })}
             </p>
           </div>
           <StatusBadge status={owned.status.toLowerCase()} />

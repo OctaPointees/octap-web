@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 /**
  * The settings pages, one per group, in the order the settings menu lists them. `path` is the
  * route under `settings` (empty: `settings` itself).
@@ -5,37 +6,57 @@
 export const SETTINGS_GROUPS = [
   {
     path: '',
-    label: 'General',
-    description: 'How the organization appears in OctaP. The name saves straight away.',
+    get label() {
+      return t('settings.groups.general');
+    },
+    get description() {
+      return t('settings.groups.howTheOrganizationAppearsInOctap');
+    },
   },
   {
     path: 'identity',
-    label: 'Legal identity',
-    description: 'Who the organization is legally. OctaP approves every change.',
+    get label() {
+      return t('settings.groups.legalIdentity');
+    },
+    get description() {
+      return t('settings.groups.whoTheOrganizationIsLegallyOctap');
+    },
   },
   {
     path: 'program',
-    label: 'Loyalty program',
-    description:
-      'How members earn points, how long points last and how many OctaP can issue. OctaP reviews the set-up and a higher budget cap; top-ups within the cap, earn-rate changes and a lower cap apply without review.',
+    get label() {
+      return t('settings.groups.loyaltyProgram');
+    },
+    get description() {
+      return t('settings.groups.howMembersEarnPointsHowLong');
+    },
   },
   {
     path: 'membership',
-    label: 'Membership',
-    description:
-      'Levels for your members, such as Silver and Gold: who runs them, and how members move up and down.',
+    get label() {
+      return t('settings.groups.membership');
+    },
+    get description() {
+      return t('settings.groups.levelsForYourMembersSuchAs');
+    },
   },
   {
     path: 'vouchers',
-    label: 'Vouchers',
-    description:
-      'Who approves vouchers before members can claim them, and when claims can be refunded.',
+    get label() {
+      return t('settings.groups.vouchers');
+    },
+    get description() {
+      return t('settings.groups.whoApprovesVouchersBeforeMembersCan');
+    },
   },
   {
     path: 'sign-in',
-    label: 'Customer sign-in',
-    description:
-      'The sites where your customers can sign in with OctaP, such as your online store.',
+    get label() {
+      return t('settings.groups.customerSignIn');
+    },
+    get description() {
+      return t('settings.groups.theSitesWhereYourCustomersCan');
+    },
   },
 ] as const;
 

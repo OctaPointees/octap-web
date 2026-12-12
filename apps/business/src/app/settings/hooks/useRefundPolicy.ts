@@ -3,6 +3,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import type { RefundRules } from '../domain/refundPolicy';
+import { t } from '@octap/shared/i18n';
 
 const HISTORY_PAGE_SIZE = 10;
 
@@ -81,13 +82,15 @@ export function usePublishRefundPolicy() {
       cache.setQueryData(refundPolicyKeys.current(organizationId), published);
       void cache.invalidateQueries({ queryKey: refundPolicyKeys.history(organizationId) });
       notify.success(
-        'Refund policy published',
-        `Version ${published.version} applies to vouchers activated from now on.`,
+        t('settings.useRefundPolicy.refundPolicyPublished'),
+        t('settings.useRefundPolicy.versionVersionAppliesToVouchersActivated', {
+          version: published.version,
+        }),
       );
     },
     onError: (cause) => {
       if (!(cause instanceof StaleRefundPolicyError))
-        notify.error(cause, 'Could not publish the refund policy');
+        notify.error(cause, t('settings.useRefundPolicy.couldNotPublishTheRefundPolicy'));
     },
   });
 }

@@ -12,6 +12,7 @@ import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { GoToShop, VerifiedBusiness } from '../components/ShopParts';
 import { formatShortDay, lastUseDay } from '../portal-words';
 import { NotFound } from './NotFound';
+import { t } from '@octap/shared/i18n';
 
 /** M3: one voucher, with how to use it and the number to read out to the shop's staff. */
 export default function VoucherPage() {
@@ -32,7 +33,7 @@ export default function VoucherPage() {
   if (!vouchers.data || !programs.data)
     return (
       <PortalShell>
-        <PortalSkeleton label="Loading the voucher" />
+        <PortalSkeleton label={t('portal.voucherPage.loadingTheVoucher')} />
       </PortalShell>
     );
   const voucher = vouchers.data.vouchers.find((item) => item.serialCode === serial);
@@ -69,10 +70,12 @@ function Voucher({
               )}
             </div>
             <p className="flex flex-wrap items-center gap-x-1 text-xs text-base-content/70">
-              Issued by {shop.name}
+              {t('portal.voucherPage.issuedByName', {
+                name: shop.name,
+              })}
               {shop.verifiedBusiness && <span aria-hidden>·</span>}
               <VerifiedBusiness shop={shop} />
-              <span aria-hidden>·</span> No cash value
+              <span aria-hidden>·</span> {t('portal.voucherPage.noCashValue')}
             </p>
             <Status voucher={voucher} receipt={receipt} />
             {ready && <p className="text-sm">{lastUseDay(voucher)}</p>}
@@ -80,9 +83,11 @@ function Voucher({
 
           {ready && shop.status === 'ACTIVE' && (
             <Card>
-              <h2 className="font-semibold">How to use</h2>
+              <h2 className="font-semibold">{t('portal.voucherPage.howToUse')}</h2>
               <p className="text-sm text-base-content/80">
-                Open {shop.name}&apos;s app or website and pick this voucher at checkout.
+                {t('portal.voucherPage.openNameSAppOrWebsite', {
+                  name: shop.name,
+                })}
               </p>
               <GoToShop shop={shop} className="sm:w-auto sm:self-start" />
             </Card>
@@ -100,7 +105,7 @@ function Voucher({
             to={`/help?shop=${voucher.membershipId}&voucher=${encodeURIComponent(voucher.serialCode)}`}
             className="link min-h-11 self-start text-sm"
           >
-            Something wrong?
+            {t('portal.voucherPage.somethingWrong')}
           </Link>
         </div>
       </div>
@@ -121,19 +126,29 @@ function Status({ voucher, receipt }: { voucher: MemberPortalVoucher; receipt?: 
   )
     return (
       <div role="status">
-        <p className="text-xl font-semibold">Getting your voucher ready…</p>
-        <p className="text-sm text-base-content/70">You can use it in a moment.</p>
+        <p className="text-xl font-semibold">{t('portal.voucherPage.gettingYourVoucherReady')}</p>
+        <p className="text-sm text-base-content/70">{t('portal.voucherPage.youCanUseItInA')}</p>
       </div>
     );
   const used = stepOf(receipt, 'VOUCHER_USED');
   const cancelled = stepOf(receipt, 'VOUCHER_CANCELLED');
   const text = {
-    ISSUING: 'Verifying…',
-    AVAILABLE: 'Ready to use',
-    IN_USE: 'Verifying…',
-    USED: used ? `Used on ${formatWhen(used.at)}` : 'Used',
-    EXPIRED: voucher.expiresAt ? `Expired on ${formatShortDay(voucher.expiresAt)}` : 'Expired',
-    CANCELLED: `Cancelled by ${shop}${cancelled?.points ? ` · ${points(cancelled.points)} returned` : ''}`,
+    ISSUING: t('portal.voucherPage.verifying'),
+    AVAILABLE: t('portal.voucherPage.readyToUse'),
+    IN_USE: t('portal.voucherPage.verifying'),
+    USED: used
+      ? t('portal.voucherPage.usedOnAt', {
+          at: formatWhen(used.at),
+        })
+      : t('portal.voucherPage.used'),
+    EXPIRED: voucher.expiresAt
+      ? t('portal.voucherPage.expiredOnExpiresat', {
+          expiresAt: formatShortDay(voucher.expiresAt),
+        })
+      : t('portal.voucherPage.expired'),
+    CANCELLED: cancelled?.points
+      ? t('portal.voucherPage.cancelledByReturned', { shop, points: points(cancelled.points) })
+      : t('portal.voucherPage.cancelledBy', { shop }),
   }[voucher.status];
   return (
     <p
@@ -154,13 +169,19 @@ function HowYouGotIt({ receipt, shop }: { receipt?: VoucherReceipt; shop: string
   if (claimed?.points)
     return (
       <p className="text-sm">
-        You got this for {points(claimed.points)} on {formatShortDay(claimed.at)}
+        {t('portal.voucherPage.youGotThisForPointsOn', {
+          points: points(claimed.points),
+          at: formatShortDay(claimed.at),
+        })}
       </p>
     );
   if (granted)
     return (
       <p className="text-sm">
-        {shop} gave you this on {formatShortDay(granted.at)}
+        {t('portal.voucherPage.shopGaveYouThisOnAt', {
+          shop: shop,
+          at: formatShortDay(granted.at),
+        })}
       </p>
     );
   return null;
@@ -186,7 +207,7 @@ function SerialNumber({ serial }: { serial: string }) {
   return (
     <div className="flex items-center gap-2 text-xs text-base-content/70">
       <span>
-        Voucher no.{' '}
+        {t('portal.voucherPage.voucherNo')}{' '}
         <span className="font-mono" title={serial}>
           {short}
         </span>
@@ -195,11 +216,11 @@ function SerialNumber({ serial }: { serial: string }) {
         type="button"
         className="btn btn-ghost btn-xs min-h-11 min-w-11"
         onClick={copy}
-        aria-label="Copy the voucher number"
+        aria-label={t('portal.voucherPage.copyTheVoucherNumber')}
       >
         <Copy size={14} aria-hidden />
       </button>
-      {copied && <span role="status">Copied</span>}
+      {copied && <span role="status">{t('portal.voucherPage.copied')}</span>}
     </div>
   );
 }
@@ -209,9 +230,21 @@ function RecordedLink({ receipt, path }: { receipt: VoucherReceipt; path: string
   const state = recordState(receipt);
   if (state === 'none') return null;
   const look = {
-    recorded: { icon: CheckCircle, text: 'Verified', tone: 'text-success' },
-    recording: { icon: HourglassMedium, text: 'Verifying…', tone: 'text-info' },
-    failed: { icon: XCircle, text: "Didn't go through", tone: 'text-error' },
+    recorded: {
+      icon: CheckCircle,
+      text: t('portal.voucherPage.verified'),
+      tone: 'text-success',
+    },
+    recording: {
+      icon: HourglassMedium,
+      text: t('portal.voucherPage.verifying'),
+      tone: 'text-info',
+    },
+    failed: {
+      icon: XCircle,
+      text: t('portal.voucherPage.didntGoThrough'),
+      tone: 'text-error',
+    },
   }[state];
   const Icon = look.icon;
   return (
