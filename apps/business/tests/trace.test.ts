@@ -134,6 +134,44 @@ describe('a trace, step by step', () => {
       );
   });
 
+  it('names the person and the AI app behind a write with no API call', () => {
+    const absent = (write: Partial<Trace['ledger'][number]>) =>
+      traceView({ ...earn, ledger: [{ ...earn.ledger[0], request: null, ...write }] }).writes[0]
+        .request.absent;
+    const minh = { id: 'u-1', label: 'Minh' };
+    assert.equal(
+      absent({ requestAbsent: 'CONSOLE', actor: minh, via: null }),
+      'No API call: done from the console by Minh.',
+    );
+    // An older Core, or a removed account: the console, with no name.
+    assert.equal(
+      absent({ requestAbsent: 'CONSOLE' }),
+      'No API call: this was done from the console.',
+    );
+    assert.equal(
+      absent({ requestAbsent: 'CONSOLE', actor: { id: 'u-1', label: null } }),
+      'No API call: this was done from the console.',
+    );
+    const via = { clientName: 'Claude Code', tool: 'earn_points', user: minh };
+    assert.equal(
+      absent({ requestAbsent: 'MCP', actor: null, via }),
+      'No API call: done by Minh through Claude Code (MCP).',
+    );
+    assert.equal(
+      absent({ requestAbsent: 'MCP', via: { ...via, user: { id: 'u-1', label: null } } }),
+      'No API call: done through Claude Code (MCP).',
+    );
+    assert.equal(
+      absent({ requestAbsent: 'MCP', via: null }),
+      'No API call: done through an AI app (MCP).',
+    );
+    // A reason a newer Core adds is never blank.
+    assert.equal(
+      absent({ requestAbsent: 'SOMETHING_NEW' as never }),
+      'No API call is linked to this step.',
+    );
+  });
+
   it('shows a failed call, a write still verifying, and a dead webhook as such', () => {
     const view = traceView({
       ...earn,
