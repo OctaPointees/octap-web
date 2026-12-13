@@ -69,7 +69,21 @@ export interface CertificateUpload {
   taxId: string;
   representativeName: string;
   nationalId: string;
+  /**
+   * When the person is not the legal representative: the letter the representative signed, photos
+   * of the representative's CCCD, and the letter's dates (`YYYY-MM-DD`).
+   */
+  authorization?: {
+    letter: File;
+    representativeFront: File;
+    representativeBack: File;
+    signedOn: string;
+    expiresOn: string;
+  };
 }
+
+/** Core's limit on an authorization letter's age: signed within this many days. */
+export const AUTHORIZATION_LETTER_MAX_AGE_DAYS = 365;
 
 /** The file types Core takes for a certificate. */
 export const CERTIFICATE_TYPES = 'application/pdf,image/jpeg,image/png,image/webp';
@@ -119,6 +133,19 @@ export async function uploadCertificate({
   form.append('taxId', certificate.taxId);
   form.append('representativeName', certificate.representativeName);
   form.append('nationalId', certificate.nationalId);
+  const authorization = certificate.authorization;
+  if (authorization) {
+    form.append('authorized', 'true');
+    form.append('authorizationLetter', authorization.letter, authorization.letter.name);
+    form.append(
+      'representativeFront',
+      authorization.representativeFront,
+      'representative-front.jpg',
+    );
+    form.append('representativeBack', authorization.representativeBack, 'representative-back.jpg');
+    form.append('authorizationSignedOn', authorization.signedOn);
+    form.append('authorizationExpiresOn', authorization.expiresOn);
+  }
   return postForm({
     apiBaseUrl,
     token,

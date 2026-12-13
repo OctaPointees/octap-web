@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import {
@@ -11,7 +11,7 @@ import {
 } from 'phosphor-react';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Button, notify } from '@octap/shared/components';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 import { Loader } from '@/components/shared/Loader';
 import { EmptyState, ErrorState } from '@/components/shared/Display';
 import { OctapError } from '@octap/internal-sdk';
@@ -19,11 +19,11 @@ import { CertificateStep } from '../components/CertificateStep';
 import { ConsentCheck, ConsentList } from '../components/IdentityConsents';
 import { useConsents } from '../hooks/useConsents';
 import { LivenessCapture } from '../components/LivenessCapture';
+import { PhotoInput } from '../components/PhotoInput';
 import { onboardingKey, useOnboarding, useVerification } from '../hooks/useOnboarding';
 import { useOnboardingStep } from '../hooks/useOnboardingStep';
 import { organizationRequestsKey, useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import {
-  downscalePhoto,
   reasonFix,
   reasonText,
   submitVerification,
@@ -114,10 +114,15 @@ function Verification({
   const queryClient = useQueryClient();
   const onboarding = useOnboarding();
   const company = state.organizationType === 'COMPANY';
-  // A company's CCCD comes from its certificate; a household's is typed when none is on file.
-  const askNationalId = !company && !state.nationalIdOnFile;
   const certificate = state.certificate;
+  // Sent with an authorization letter: the person's own CCCD and face are checked.
+  const authorized = company && !!certificate?.authorization;
+  // A company's CCCD comes from its certificate, unless the person was authorized; a household's
+  // is typed when none is on file.
+  const askNationalId = authorized || (!company && !state.nationalIdOnFile);
   const [replacingCertificate, setReplacingCertificate] = useState(false);
+  // The last try's card was not the representative's: the certificate step starts at the letter.
+  const [authorizing, setAuthorizing] = useState(false);
   const [front, setFront] = useState<File | null>(null);
   const [back, setBack] = useState<File | null>(null);
   const [nationalId, setNationalId] = useState('');
@@ -197,6 +202,7 @@ function Verification({
 
   const certificateSent = async (result: OrganizationVerification) => {
     setReplacingCertificate(false);
+    setAuthorizing(false);
     await queryClient.invalidateQueries({ queryKey: onboardingKey });
     notify.success(
       result.verificationStatus === 'IN_REVIEW'
@@ -235,6 +241,19 @@ function Verification({
         title={t('organization.verificationPage.organizationVerified')}
       >
         <p>{t('organization.verificationPage.yourOrganizationIsReady')}</p>
+        {state.authorizedUntil && (
+          <p className="mt-1 opacity-70">
+            {t('organization.verificationPage.authorizedUntil', {
+              // The letter's last day, as Vietnam counts it.
+              date: dateFormat({
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                timeZone: 'Asia/Ho_Chi_Minh',
+              }).format(new Date(state.authorizedUntil)),
+            })}
+          </p>
+        )}
         <Link to="/organizations" className="btn btn-primary btn-sm mt-3 w-fit">
           {t('organization.verificationPage.goToYourOrganizations')}
         </Link>
@@ -249,9 +268,11 @@ function Verification({
         <p>
           {reasons.includes('not_legal_representative')
             ? t('organization.verificationPage.notTheLegalRepresentative')
-            : company && certificate
-              ? t('organization.certificateStep.octapIsCheckingTheCertificate')
-              : t('organization.verificationPage.theAutomaticCheckCouldNotDecide')}
+            : authorized
+              ? t('organization.authorizationStep.octapIsCheckingTheLetter')
+              : company && certificate
+                ? t('organization.certificateStep.octapIsCheckingTheCertificate')
+                : t('organization.verificationPage.theAutomaticCheckCouldNotDecide')}
         </p>
         <Reasons reasons={reasons} />
         <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
@@ -289,8 +310,16 @@ function Verification({
           representative={
             onboarding.data?.verifiedIdentity?.fullName ?? certificate?.representativeName ?? null
           }
+          authorizedFirst={authorizing}
           onDone={(result) => void certificateSent(result)}
-          onCancel={certificate ? () => setReplacingCertificate(false) : undefined}
+          onCancel={
+            certificate
+              ? () => {
+                  setReplacingCertificate(false);
+                  setAuthorizing(false);
+                }
+              : undefined
+          }
         />
       </div>
     );
@@ -354,7 +383,20 @@ function Verification({
           <div>
             <p className="font-medium">{t('organization.verificationPage.theLastTryDidNotPass')}</p>
             <Reasons reasons={reasons} />
-            <EmailDocuments email={state.reviewEmail} organizationId={organizationId} compact />
+            {company && !authorized && reasons.includes('not_legal_representative') ? (
+              <Button
+                className="btn-sm mt-2"
+                disabled={busy}
+                onClick={() => {
+                  setAuthorizing(true);
+                  setReplacingCertificate(true);
+                }}
+              >
+                {t('organization.authorizationStep.sendALetter')}
+              </Button>
+            ) : (
+              <EmailDocuments email={state.reviewEmail} organizationId={organizationId} compact />
+            )}
           </div>
         </div>
       )}
@@ -365,10 +407,15 @@ function Verification({
       {certificate && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-box bg-base-200 p-4 text-sm">
           <p>
-            {t('organization.certificateStep.sent', {
-              name: certificate.representativeName,
-              last4: certificate.nationalIdLast4,
-            })}
+            {t(
+              authorized
+                ? 'organization.authorizationStep.sent'
+                : 'organization.certificateStep.sent',
+              {
+                name: certificate.representativeName,
+                last4: certificate.nationalIdLast4,
+              },
+            )}
           </p>
           <Button
             className="btn-ghost btn-sm"
@@ -384,14 +431,16 @@ function Verification({
           {t('organization.verificationPage.step1PersonalInformation')}
         </legend>
         <p className="text-sm opacity-80">
-          {company
-            ? t('organization.verificationPage.companyIsVerifiedByItsRepresentative', {
-                name:
-                  certificate?.representativeName ??
-                  representative ??
-                  t('organization.verificationPage.theLegalRepresentative'),
-              })
-            : t('organization.verificationPage.householdIsVerifiedByItsOwner')}
+          {authorized
+            ? t('organization.authorizationStep.yourOwnCccd')
+            : company
+              ? t('organization.verificationPage.companyIsVerifiedByItsRepresentative', {
+                  name:
+                    certificate?.representativeName ??
+                    representative ??
+                    t('organization.verificationPage.theLegalRepresentative'),
+                })
+              : t('organization.verificationPage.householdIsVerifiedByItsOwner')}
         </p>
         {askNationalId && (
           <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -416,9 +465,11 @@ function Verification({
             onChange={(event) => setConfirmed(event.target.checked)}
           />
           <span>
-            {company
-              ? t('organization.verificationPage.iAmTheLegalRepresentative')
-              : t('organization.verificationPage.iAmTheOwner')}
+            {authorized
+              ? t('organization.authorizationStep.iAmAuthorized')
+              : company
+                ? t('organization.verificationPage.iAmTheLegalRepresentative')
+                : t('organization.verificationPage.iAmTheOwner')}
           </span>
         </label>
       </fieldset>
@@ -493,76 +544,6 @@ function EmailDocuments({
         {t('organization.verificationPage.includeTheOrganizationId', { id: organizationId })}
       </p>
     </div>
-  );
-}
-
-export function PhotoInput({
-  label,
-  file,
-  onChange,
-}: {
-  label: string;
-  file: File | null;
-  onChange: (file: File | null) => void;
-}) {
-  const [preview, setPreview] = useState<string | null>(null);
-  const [preparing, setPreparing] = useState(false);
-  // The preview goes when it is replaced and when the page closes.
-  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
-  return (
-    <label className="flex flex-col gap-2 text-sm font-medium">
-      {label}
-      <span className="flex aspect-8/5 items-center justify-center overflow-hidden rounded-field border border-dashed border-base-300 bg-base-200/60">
-        {preview ? (
-          <img
-            src={preview}
-            alt={t('organization.verificationPage.cccdSide', { side: label })}
-            className="size-full object-cover"
-          />
-        ) : (
-          <span className="font-normal opacity-60">
-            {t('organization.verificationPage.chooseOrTakeAPhoto')}
-          </span>
-        )}
-      </span>
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        capture="environment"
-        className="file-input file-input-sm w-full font-normal"
-        disabled={preparing}
-        onChange={async (event) => {
-          const input = event.target;
-          const chosen = input.files?.[0] ?? null;
-          if (!chosen) {
-            setPreview(null);
-            onChange(null);
-            return;
-          }
-          setPreparing(true);
-          try {
-            // A phone photo is shrunk to what eKYC reads, so it fits the 8 MB and 40 MP limits.
-            const next = await downscalePhoto(chosen);
-            if (next.size > 8 * 1024 * 1024) {
-              notify.error(
-                new Error(t('organization.verificationPage.useAPhotoOf8MbOrLess')),
-                t('organization.verificationPage.thatPhotoIsTooLarge'),
-              );
-              input.value = '';
-              return;
-            }
-            setPreview(URL.createObjectURL(next));
-            onChange(next);
-          } catch (cause) {
-            notify.error(cause, t('organization.verificationPage.thePhotoCouldNotBeRead'));
-            input.value = '';
-          } finally {
-            setPreparing(false);
-          }
-        }}
-      />
-      {file && <span className="truncate text-xs font-normal opacity-60">{file.name}</span>}
-    </label>
   );
 }
 

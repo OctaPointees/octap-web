@@ -288,7 +288,8 @@
     "verifyWithMyIdentity": "Xác minh bằng danh tính của tôi",
     "thatDidNotWork": "Không thực hiện được",
     "organizationNotFound": "Không tìm thấy tổ chức",
-    "organizationNotFoundHint": "Đây không phải yêu cầu tạo tổ chức của bạn. Hãy kiểm tra lại liên kết, hoặc mở từ danh sách tổ chức."
+    "organizationNotFoundHint": "Đây không phải yêu cầu tạo tổ chức của bạn. Hãy kiểm tra lại liên kết, hoặc mở từ danh sách tổ chức.",
+    "authorizedUntil": "Được người đại diện theo pháp luật uỷ quyền đến {{date}}. Hãy gửi giấy mới trước ngày đó."
   },
   "verificationReasons": {
     "challenge_invalid": "Phiên kiểm tra camera đã hết hạn hoặc đã dùng. Hãy bắt đầu lại.",
@@ -328,7 +329,7 @@
     "taxId": "Mã số thuế (MST)",
     "representativeName": "Họ và tên người đại diện pháp luật",
     "representativeCccd": "Số CCCD của người đại diện pháp luật",
-    "onlyTheRepresentative": "Chỉ người đại diện pháp luật mới xác minh được công ty, bằng tài khoản của chính họ: nếu danh tính của bạn đã được xác minh, giấy chứng nhận phải ghi tên bạn.",
+    "onlyTheRepresentative": "Người đại diện theo pháp luật xác minh bằng tài khoản của chính họ. Nếu không phải bạn, hãy tích ô bên trên và gửi giấy uỷ quyền của họ.",
     "send": "Gửi giấy chứng nhận",
     "keepTheOneSent": "Giữ giấy đã gửi",
     "theCertificateCouldNotBeSent": "Không gửi được giấy chứng nhận",
@@ -336,7 +337,8 @@
     "nowTheCameraCheck": "Đã nhận giấy chứng nhận. Tiếp theo là CCCD và kiểm tra camera của người đại diện pháp luật.",
     "sent": "Đã gửi giấy chứng nhận: người đại diện pháp luật {{name}}, CCCD ••••••••{{last4}}. Tiếp theo sẽ kiểm tra CCCD của họ.",
     "sendAnother": "Gửi giấy khác",
-    "octapIsCheckingTheCertificate": "OctaP đang kiểm tra giấy chứng nhận đăng ký doanh nghiệp. Công ty được xác minh sau khi OctaP xác nhận."
+    "octapIsCheckingTheCertificate": "OctaP đang kiểm tra giấy chứng nhận đăng ký doanh nghiệp. Công ty được xác minh sau khi OctaP xác nhận.",
+    "notTheRepresentative": "Tôi không phải người đại diện theo pháp luật: người đại diện đã uỷ quyền cho tôi bằng giấy có chữ ký."
   },
   "verificationReasonFixes": {
     "challenge_invalid": "Bắt đầu lại bước kiểm tra camera từ đầu.",
@@ -357,7 +359,7 @@
     "id_expired": "Dùng CCCD còn hạn.",
     "name_mismatch": "CCCD phải là của chủ hộ, hoặc của người đại diện pháp luật của công ty.",
     "name_unreadable": "Chụp lại mặt trước để họ tên rõ nét, không lóa.",
-    "not_legal_representative": "Chỉ người đại diện pháp luật ghi trên giấy chứng nhận mới xác minh được công ty."
+    "not_legal_representative": "Nếu bạn không phải người đại diện theo pháp luật, hãy gửi giấy uỷ quyền có chữ ký của họ."
   },
   "consents": {
     "title": "Dữ liệu định danh của bạn",
@@ -393,5 +395,19 @@
     "cancelHint": "Owner nào cũng huỷ được trong phần Cài đặt.",
     "lost": "Điểm và voucher còn lại vào ngày đó sẽ mất. Sau đó tổ chức được lưu trữ.",
     "paused": "Việc đóng đang tạm dừng trong khi OctaP đình chỉ tổ chức này."
+  },
+  "authorizationStep": {
+    "why": "Gửi giấy uỷ quyền có chữ ký của người đại diện theo pháp luật, cho phép bạn đăng ký và quản trị tài khoản OctaP, cùng ảnh CCCD của họ. OctaP sẽ kiểm tra. Sau đó, CCCD và khuôn mặt của chính bạn được kiểm tra.",
+    "letter": "Giấy uỷ quyền",
+    "letterHint": "Tệp PDF hoặc ảnh (JPEG, PNG, WebP), tối đa 10 MB. Giấy ghi tên và số CCCD của bạn, có dấu công ty nếu công ty dùng con dấu.",
+    "signedOn": "Ngày ký",
+    "expiresOn": "Hiệu lực đến",
+    "datesHint": "Ký trong vòng 12 tháng gần đây và vẫn còn hiệu lực.",
+    "representativeCccd": "CCCD của người đại diện theo pháp luật, hai mặt",
+    "sendALetter": "Gửi giấy uỷ quyền",
+    "sent": "Đã gửi giấy chứng nhận và giấy uỷ quyền: người đại diện {{name}}, CCCD ••••••••{{last4}}. Tiếp theo là kiểm tra CCCD của chính bạn.",
+    "yourOwnCccd": "Người đại diện theo pháp luật đã uỷ quyền cho bạn, nên CCCD và khuôn mặt của chính bạn được kiểm tra.",
+    "iAmAuthorized": "Tôi là người có tên trong giấy uỷ quyền, và CCCD này là của tôi.",
+    "octapIsCheckingTheLetter": "OctaP đang kiểm tra giấy chứng nhận và giấy uỷ quyền. Công ty được xác minh khi OctaP xác nhận."
   }
 }

@@ -5,7 +5,9 @@ import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
 import { useConsents } from '../hooks/useConsents';
 import { ConsentCheck } from './IdentityConsents';
+import { PhotoInput } from './PhotoInput';
 import {
+  AUTHORIZATION_LETTER_MAX_AGE_DAYS,
   CERTIFICATE_TYPES,
   MAX_CERTIFICATE_BYTES,
   uploadCertificate,
@@ -15,20 +17,32 @@ import {
 const field = 'flex flex-col gap-1.5 text-sm font-medium';
 const input = 'input w-full font-normal';
 
+/** A day as `YYYY-MM-DD`, `offset` days from today, in the person's time zone. */
+const day = (offset = 0) => {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+};
+
 /**
  * A company's first verification step: its business registration certificate (Giấy chứng nhận đăng ký
  * doanh nghiệp), and what it says, typed. eKYC then checks the card against the legal representative
  * it names, and OctaP confirms the certificate. A person verified already goes straight to OctaP.
+ * A person who is not the legal representative adds an authorization letter the representative
+ * signed, with photos of the representative's CCCD; their own CCCD and face are checked next.
  */
 export function CertificateStep({
   organizationId,
   representative,
+  authorizedFirst = false,
   onDone,
   onCancel,
 }: {
   organizationId: string;
   /** The name to start from: the person's verified name, or the one on file. */
   representative: string | null;
+  /** Start with "I'm not the legal representative" chosen: the last try's card was not theirs. */
+  authorizedFirst?: boolean;
   onDone: (state: OrganizationVerification) => void;
   /** Shown when there is a certificate already: keep it instead. */
   onCancel?: () => void;
@@ -36,16 +50,37 @@ export function CertificateStep({
   const { apiBaseUrl, getAccessToken } = useAuth();
   const [file, setFile] = useState<File | null>(null);
   const [taxId, setTaxId] = useState('');
-  const [representativeName, setRepresentativeName] = useState(representative ?? '');
+  const [notRepresentative, setNotRepresentative] = useState(authorizedFirst);
+  const [representativeName, setRepresentativeName] = useState(
+    authorizedFirst ? '' : (representative ?? ''),
+  );
+  const [letter, setLetter] = useState<File | null>(null);
+  const [representativeFront, setRepresentativeFront] = useState<File | null>(null);
+  const [representativeBack, setRepresentativeBack] = useState<File | null>(null);
+  const [signedOn, setSignedOn] = useState('');
+  const [expiresOn, setExpiresOn] = useState('');
   const [nationalId, setNationalId] = useState('');
   const [busy, setBusy] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const saveConsents = useConsents(organizationId);
 
   const tooLarge = !!file && file.size > MAX_CERTIFICATE_BYTES;
+  const letterTooLarge = !!letter && letter.size > MAX_CERTIFICATE_BYTES;
+  const today = day();
+  const oldestSigning = day(-AUTHORIZATION_LETTER_MAX_AGE_DAYS);
+  const authorizationReady =
+    !notRepresentative ||
+    (!!letter &&
+      !letterTooLarge &&
+      !!representativeFront &&
+      !!representativeBack &&
+      signedOn >= oldestSigning &&
+      signedOn <= today &&
+      expiresOn > today);
   const ready =
     !!file &&
     !tooLarge &&
+    authorizationReady &&
     taxId.trim().length >= 3 &&
     representativeName.trim().length >= 2 &&
     nationalId.length === 12 &&
@@ -66,6 +101,17 @@ export function CertificateStep({
           taxId: taxId.trim(),
           representativeName: representativeName.trim(),
           nationalId,
+          ...(notRepresentative && letter && representativeFront && representativeBack
+            ? {
+                authorization: {
+                  letter,
+                  representativeFront,
+                  representativeBack,
+                  signedOn,
+                  expiresOn,
+                },
+              }
+            : {}),
         },
       });
       onDone(state);
@@ -141,9 +187,82 @@ export function CertificateStep({
             onChange={(event) => setNationalId(event.target.value.replace(/\D/g, ''))}
           />
         </label>
-        <p className="text-sm opacity-70">
-          {t('organization.certificateStep.onlyTheRepresentative')}
-        </p>
+        <label className="flex cursor-pointer items-start gap-3 text-sm">
+          <input
+            type="checkbox"
+            className="checkbox checkbox-sm mt-0.5"
+            checked={notRepresentative}
+            onChange={(event) => setNotRepresentative(event.target.checked)}
+          />
+          <span>{t('organization.certificateStep.notTheRepresentative')}</span>
+        </label>
+        {notRepresentative ? (
+          <div className="grid gap-4 rounded-box bg-base-200 p-4">
+            <p className="text-sm opacity-80">{t('organization.authorizationStep.why')}</p>
+            <label className={field}>
+              {t('organization.authorizationStep.letter')}
+              <input
+                className="file-input w-full font-normal"
+                type="file"
+                accept={CERTIFICATE_TYPES}
+                required
+                onChange={(event) => setLetter(event.target.files?.[0] ?? null)}
+              />
+              <span
+                className={letterTooLarge ? 'text-xs text-error' : 'text-xs font-normal opacity-60'}
+              >
+                {letterTooLarge
+                  ? t('organization.certificateStep.theFileIsTooLarge')
+                  : t('organization.authorizationStep.letterHint')}
+              </span>
+            </label>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className={field}>
+                {t('organization.authorizationStep.signedOn')}
+                <input
+                  className={input}
+                  type="date"
+                  required
+                  min={oldestSigning}
+                  max={today}
+                  value={signedOn}
+                  onChange={(event) => setSignedOn(event.target.value)}
+                />
+              </label>
+              <label className={field}>
+                {t('organization.authorizationStep.expiresOn')}
+                <input
+                  className={input}
+                  type="date"
+                  required
+                  min={day(1)}
+                  value={expiresOn}
+                  onChange={(event) => setExpiresOn(event.target.value)}
+                />
+              </label>
+            </div>
+            <p className="text-xs opacity-60">{t('organization.authorizationStep.datesHint')}</p>
+            <p className="text-sm font-medium">
+              {t('organization.authorizationStep.representativeCccd')}
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <PhotoInput
+                label={t('organization.verificationPage.front')}
+                file={representativeFront}
+                onChange={setRepresentativeFront}
+              />
+              <PhotoInput
+                label={t('organization.verificationPage.back')}
+                file={representativeBack}
+                onChange={setRepresentativeBack}
+              />
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm opacity-70">
+            {t('organization.certificateStep.onlyTheRepresentative')}
+          </p>
+        )}
         <ConsentCheck purpose="CERTIFICATE" checked={agreed} onChange={setAgreed} />
       </fieldset>
       <div className="flex flex-wrap gap-2">

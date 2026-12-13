@@ -288,7 +288,8 @@
     "verifyWithMyIdentity": "Verify with my identity",
     "thatDidNotWork": "That did not work",
     "organizationNotFound": "Organization not found",
-    "organizationNotFoundHint": "It isn't one of your organization requests. Check the link, or open it from your organizations."
+    "organizationNotFoundHint": "It isn't one of your organization requests. Check the link, or open it from your organizations.",
+    "authorizedUntil": "Authorized by the legal representative until {{date}}. Send a new letter before then."
   },
   "verificationReasons": {
     "challenge_invalid": "The camera check expired or was already used. Start it again.",
@@ -328,7 +329,7 @@
     "taxId": "Tax ID (MST)",
     "representativeName": "Legal representative’s full name",
     "representativeCccd": "Legal representative’s CCCD number",
-    "onlyTheRepresentative": "Only the legal representative can verify the company, with their own account: if your identity is verified already, the certificate must name you.",
+    "onlyTheRepresentative": "The legal representative verifies with their own account. If that isn't you, tick the box above and add their authorization letter.",
     "send": "Send the certificate",
     "keepTheOneSent": "Keep the one sent",
     "theCertificateCouldNotBeSent": "The certificate could not be sent",
@@ -336,7 +337,8 @@
     "nowTheCameraCheck": "Certificate received. Now the legal representative’s CCCD and camera check.",
     "sent": "Certificate sent: legal representative {{name}}, CCCD ••••••••{{last4}}. Their card is checked next.",
     "sendAnother": "Send another",
-    "octapIsCheckingTheCertificate": "OctaP is checking the business registration certificate. The company is verified once they confirm it."
+    "octapIsCheckingTheCertificate": "OctaP is checking the business registration certificate. The company is verified once they confirm it.",
+    "notTheRepresentative": "I'm not the legal representative: they authorized me with a signed letter."
   },
   "verificationReasonFixes": {
     "challenge_invalid": "Start the camera check again from the beginning.",
@@ -357,7 +359,7 @@
     "id_expired": "Use a CCCD that hasn't expired.",
     "name_mismatch": "The CCCD must be the household owner's, or the company's legal representative's.",
     "name_unreadable": "Retake the front so the name is sharp, with no glare.",
-    "not_legal_representative": "Only the legal representative named on the certificate can verify the company."
+    "not_legal_representative": "If you are not the legal representative, send an authorization letter they signed."
   },
   "consents": {
     "title": "Your identity data",
@@ -393,5 +395,19 @@
     "cancelHint": "Any Owner can cancel it in Settings.",
     "lost": "Points and vouchers left on that date are lost. Then the organization is archived.",
     "paused": "Closing is paused while OctaP has suspended this organization."
+  },
+  "authorizationStep": {
+    "why": "Add the letter the legal representative signed, giving you the right to register and manage the OctaP account, and photos of their CCCD. OctaP checks it. Your own CCCD and face are checked next.",
+    "letter": "Authorization letter",
+    "letterHint": "A PDF or a photo (JPEG, PNG or WebP), up to 10 MB. It names you and your CCCD, and carries the company seal if the company uses one.",
+    "signedOn": "Signed on",
+    "expiresOn": "Valid until",
+    "datesHint": "Signed within the last 12 months, and still valid.",
+    "representativeCccd": "Legal representative's CCCD, both sides",
+    "sendALetter": "Send an authorization letter",
+    "sent": "Certificate and authorization letter sent: legal representative {{name}}, CCCD ••••••••{{last4}}. Your own card is checked next.",
+    "yourOwnCccd": "The legal representative authorized you, so your own CCCD and face are checked.",
+    "iAmAuthorized": "I am the person the authorization letter names, and the CCCD is mine.",
+    "octapIsCheckingTheLetter": "OctaP is checking the certificate and the authorization letter. The company is verified once they confirm them."
   }
 }

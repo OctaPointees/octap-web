@@ -73,7 +73,26 @@
     "showCertificate": "Show the certificate",
     "openInNewTab": "Open in a new tab",
     "certificateFileDeleted": "The certificate's file was deleted {{when}} (retention, a newer upload, or consent withdrawn). What was typed from it is above.",
-    "certificateFileExpires": "The file is deleted {{when}}."
+    "certificateFileExpires": "The file is deleted {{when}}.",
+    "authorization": {
+      "title": "Authorization letter",
+      "dates": "The Owner is not the legal representative. Letter signed {{signedOn}}, valid until {{expiresOn}}.",
+      "check": "Check before approving:",
+      "checklist": {
+        "signer": "It is signed by a legal representative the certificate lists, and the signature matches their CCCD.",
+        "names": "It names the Owner and their CCCD, matching the Owner's eKYC.",
+        "scope": "It authorizes registering and managing the OctaP account (\"đăng ký và quản trị tài khoản OctaP\").",
+        "dated": "It is dated within the last 12 months and has an expiry date.",
+        "seal": "It carries the company seal, if the company uses one."
+      },
+      "letter": "Authorization letter",
+      "showLetter": "Show letter",
+      "representative": {
+        "front": "Legal representative's CCCD, front",
+        "back": "Legal representative's CCCD, back"
+      },
+      "filesDeleted": "The letter and the representative's CCCD photos were deleted."
+    }
   },
   "onboarding": {
     "period": "Period",

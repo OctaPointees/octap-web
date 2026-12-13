@@ -73,7 +73,26 @@
     "showCertificate": "Xem giấy chứng nhận",
     "openInNewTab": "Mở trong tab mới",
     "certificateFileDeleted": "Tệp giấy chứng nhận đã bị xóa {{when}} (hết hạn lưu, đã gửi tệp mới, hoặc người dùng rút lại sự đồng ý). Thông tin đã nhập vẫn hiển thị ở trên.",
-    "certificateFileExpires": "Tệp sẽ bị xóa {{when}}."
+    "certificateFileExpires": "Tệp sẽ bị xóa {{when}}.",
+    "authorization": {
+      "title": "Giấy uỷ quyền",
+      "dates": "Owner không phải người đại diện theo pháp luật. Giấy ký ngày {{signedOn}}, hiệu lực đến {{expiresOn}}.",
+      "check": "Kiểm tra trước khi duyệt:",
+      "checklist": {
+        "signer": "Người ký là một người đại diện theo pháp luật có trên giấy chứng nhận, và chữ ký khớp với CCCD của họ.",
+        "names": "Giấy ghi tên Owner và số CCCD của họ, khớp với eKYC của Owner.",
+        "scope": "Phạm vi uỷ quyền là \"đăng ký và quản trị tài khoản OctaP\".",
+        "dated": "Giấy ký trong vòng 12 tháng và có ngày hết hạn.",
+        "seal": "Có dấu công ty, nếu công ty dùng con dấu."
+      },
+      "letter": "Giấy uỷ quyền",
+      "showLetter": "Xem giấy uỷ quyền",
+      "representative": {
+        "front": "CCCD người đại diện, mặt trước",
+        "back": "CCCD người đại diện, mặt sau"
+      },
+      "filesDeleted": "Giấy uỷ quyền và ảnh CCCD người đại diện đã bị xoá."
+    }
   },
   "onboarding": {
     "period": "Khoảng thời gian",

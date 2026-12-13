@@ -1387,6 +1387,7 @@ export interface ConsoleOnboardingSetConsentsResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
+  authorizedUntil: null | string;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1427,6 +1428,7 @@ export interface ConsoleOnboardingSubmitVerificationResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
+  authorizedUntil: null | string;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1443,6 +1445,9 @@ export interface ConsoleOnboardingUploadCertificateInput {
   taxId: string;
   representativeName: string;
   nationalId: string;
+  authorized?: boolean;
+  authorizationSignedOn?: string;
+  authorizationExpiresOn?: string;
 }
 
 export interface ConsoleOnboardingUploadCertificateResponse {
@@ -1456,6 +1461,7 @@ export interface ConsoleOnboardingUploadCertificateResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
+  authorizedUntil: null | string;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1486,6 +1492,7 @@ export interface ConsoleOnboardingVerificationStateResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
+  authorizedUntil: null | string;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1519,6 +1526,7 @@ export interface ConsoleOnboardingVerifyWithIdentityResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
+  authorizedUntil: null | string;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -5667,6 +5675,11 @@ export interface PlatformOpenItemGroup {
   items: Array<OpenItem>;
 }
 
+export interface CertificateAuthorization {
+  signedOn: string;
+  expiresOn: string;
+}
+
 export interface IdentityConsent {
   version: string;
   givenAt: string;
@@ -5724,6 +5737,7 @@ export interface RegistrationCertificate {
   nationalIdLast4: string;
   uploadedAt: string;
   reason: null | string;
+  authorization: CertificateAuthorization | null;
 }
 
 export interface VerificationAttempt {
