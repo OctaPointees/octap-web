@@ -50,7 +50,6 @@
   "requestLog": {
     "goToApiKeys": "Go to API keys",
     "requestLog": "Request log",
-    "everyCallYourServersMadeTo": "Every call your servers made to OctaP's API, how it answered and how fast. Calls are kept 30 days.",
     "readTheLatestCalls": "Read the latest calls",
     "noApiCallsYet": "No API calls yet",
     "callsShowHereOnceYourServer": "Calls show here once your server uses an API key. Create one to connect it to OctaP.",
@@ -62,7 +61,8 @@
     "periodHours24": "24 hours",
     "periodDays7": "7 days",
     "periodDays30": "30 days",
-    "callsFromAiAppsAreInMcp": "Calls from AI apps are in MCP → Activity."
+    "callsFromAiAppsAreInMcp": "Calls from AI apps are in MCP → Activity.",
+    "everyCallYourServersMadeWith": "Every call your servers made with an API key, refused ones too: how OctaP answered and how fast. Kept 30 days."
   },
   "callPanel": {
     "whatStatuscodeMeansAndHowTo": "What {{statusCode}} means and how to fix it",

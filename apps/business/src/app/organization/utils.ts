@@ -122,6 +122,10 @@ export const historyPath = (slug: string, targetType: string, targetId: string) 
 export const sealedDayPath = (slug: string, at: string) =>
   `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', at })}`;
 
+/** One sealed day on the Audit page, by its period's id (the Audit page's `day`). */
+export const sealedPeriodPath = (slug: string, periodId: string) =>
+  `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', day: periodId })}`;
+
 /** A settings page: General by default, or one group's. */
 export const settingsPath = (slug: string, group?: SettingsGroup) =>
   [organizationPath(slug, 'settings'), group].filter(Boolean).join('/');

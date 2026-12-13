@@ -250,3 +250,10 @@ export function transactionParams(filters: TransactionFilters): Record<Transacti
 /** Whether any filter narrows the list. */
 export const hasTransactionFilters = (filters: TransactionFilters) =>
   Object.values(transactionParams({ ...filters, sandbox: false })).some(Boolean);
+
+/**
+ * What clicking a row opens: its trace, the story of what happened. The Verified badge opens the
+ * proof instead. A sandbox row never reaches the ledger, so it has no trace: it opens its member.
+ */
+export const rowOpens = (tx: { isSandbox?: boolean | null }): 'trace' | 'member' =>
+  tx.isSandbox ? 'member' : 'trace';

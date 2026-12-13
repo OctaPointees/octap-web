@@ -165,9 +165,6 @@ function Details({ ids }: { ids: LedgerId[] }) {
     <details className="group rounded-box border border-base-300 text-sm">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 font-medium">
         {t('evidence.evidencePanel.details')}
-        <span className="text-xs font-normal opacity-60">
-          {t('evidence.evidencePanel.forDevelopersAndAuditors')}
-        </span>
         <CaretDown
           size={14}
           className="ml-auto transition-transform group-open:rotate-180"

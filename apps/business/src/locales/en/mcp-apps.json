@@ -92,7 +92,9 @@
     "noCallsHint": "Calls show here as your team uses OctaP from an AI app.",
     "noCalls2": "No calls.",
     "showOlder": "Show older calls",
-    "viewChange": "View change"
+    "viewChange": "View change",
+    "everyRequestAiAppsMade": "Every request AI apps made for your team, reads and refused ones too. Kept 1 year.",
+    "changesTheyMadeAreAlsoIn": "Changes they made are also in Audit."
   },
   "people": {
     "you": "(you)",

@@ -621,6 +621,8 @@ export interface ReceiptHead {
   amount: { figure: string; unit: string } | { voucher: string; serial: string };
   memberId: string;
   at: string;
+  /** A failed transaction moved nothing: its figure is struck through. */
+  failed: boolean;
 }
 
 export function receiptHead(trace: Trace): ReceiptHead | null {
@@ -638,6 +640,7 @@ export function receiptHead(trace: Trace): ReceiptHead | null {
       },
       memberId: transaction.organizationEndUserId,
       at: transaction.createdAt,
+      failed: transaction.status === 'FAILED',
     };
   }
   if (voucherCopy)
@@ -646,6 +649,7 @@ export function receiptHead(trace: Trace): ReceiptHead | null {
       amount: { voucher: voucherCopy.voucherTitle, serial: voucherCopy.serialCode },
       memberId: voucherCopy.organizationEndUserId,
       at: voucherCopy.claimedAt,
+      failed: false,
     };
   return null;
 }

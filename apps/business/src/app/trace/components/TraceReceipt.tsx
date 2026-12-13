@@ -5,6 +5,7 @@ import { EvidenceStateBadge, SealCheck } from '@octap/shared/evidence';
 import { CopyButton } from '@/components/shared/Controls';
 import { COPY_FILTER_LABELS } from '@/app/rewards/domain/copies';
 import { useMember } from '@/app/members/hooks/useMembers';
+import { useEvidence } from '@/app/evidence/useEvidence';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { memberPath } from '@/app/organization/utils';
 import { cn } from '@/utils/cn';
@@ -97,12 +98,19 @@ function ReceiptStep({
   );
 }
 
-/** The receipt's head: what happened and how much, the seal, the member and when. */
+/** The receipt's head: what happened and how much, the seal, the member, the purchase and when. */
 function Head({ trace }: { trace: Trace }) {
   const { slug } = useOrganization();
   const head = receiptHead(trace);
   const seal = receiptSeal(trace);
   const member = useMember(head?.memberId ?? null).data;
+  // The purchase and any extra points, as the transaction's proof words them (one read for both).
+  const proof = useEvidence(
+    trace.transaction ? { kind: 'transaction', transactionId: trace.transaction.id } : null,
+  ).data?.evidence;
+  const fact = (label: string) => proof?.receipt.find((item) => item.label === label)?.value;
+  const purchase = fact(t('evidence.model.purchase'));
+  const extra = fact(t('evidence.model.extraPoints'));
   if (!head) return null;
   const signer = traceView(trace).writes.find((write) => write.signedBy)?.signedBy;
   const memberName = member?.displayName ?? member?.email ?? null;
@@ -113,7 +121,12 @@ function Head({ trace }: { trace: Trace }) {
         <CopyButton value={window.location.href} label={t('trace.tracePanel.copyLink')} />
       </div>
       {'figure' in head.amount ? (
-        <p className="text-4xl leading-tight font-bold tabular-nums">
+        <p
+          className={cn(
+            'text-4xl leading-tight font-bold tabular-nums',
+            head.failed && 'line-through opacity-50',
+          )}
+        >
           {head.amount.figure} <span className="text-lg font-semibold">{head.amount.unit}</span>
         </p>
       ) : (
@@ -142,6 +155,18 @@ function Head({ trace }: { trace: Trace }) {
           <>
             <dt className="opacity-60">{t('trace.tracePanel.serial')}</dt>
             <dd className="font-mono">{head.amount.serial}</dd>
+          </>
+        )}
+        {purchase && (
+          <>
+            <dt className="opacity-60">{t('evidence.model.purchase')}</dt>
+            <dd>{purchase}</dd>
+          </>
+        )}
+        {extra && (
+          <>
+            <dt className="opacity-60">{t('evidence.model.extraPoints')}</dt>
+            <dd>{extra}</dd>
           </>
         )}
         <dt className="opacity-60">{t('trace.tracePanel.at')}</dt>

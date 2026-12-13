@@ -76,7 +76,7 @@ export default function RequestLogPage() {
         title={t('request-log.requestLog.requestLog')}
         description={
           <>
-            {t('request-log.requestLog.everyCallYourServersMadeTo')}{' '}
+            {t('request-log.requestLog.everyCallYourServersMadeWith')}{' '}
             {/* AI apps reach OctaP through MCP, which keeps its own log. Its Activity is the Owner's. */}
             {owner ? (
               <Link className="link" to={`${organizationPath(slug, 'mcp-apps')}?tab=activity`}>

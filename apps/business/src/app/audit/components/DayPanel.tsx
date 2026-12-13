@@ -12,13 +12,17 @@ import {
   WarningOctagon,
   type Icon,
 } from 'phosphor-react';
+import { Link } from 'react-router';
 import { OctapError } from '@octap/internal-sdk';
 import { Button, SidePanel } from '@octap/shared/components';
 import { explorerUrl, ledgerNetworkOf } from '@octap/shared/evidence';
 import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { organizationPath } from '@/app/organization/utils';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
+  dayHistoryFilters,
   periodLabel,
   SEALED_FACTS_SHOWN,
   VERIFY_COMMAND,
@@ -160,6 +164,7 @@ export function DayPanel({
   onClose: () => void;
   onHowTo: () => void;
 }) {
+  const { slug } = useOrganization();
   const day = useSealedDay(periodId);
   const check = useCheckDay();
   const download = useDownloadDay();
@@ -219,6 +224,18 @@ export function DayPanel({
               {data.seal ? fmtDateTime(data.seal.sealedAt) : t('audit.dayPanel.notYet')}
             </Tile>
           </dl>
+          {data.auditCount > 0 && (
+            <Link
+              to={`${organizationPath(slug, 'audit')}?${new URLSearchParams({
+                tab: 'history',
+                from: dayHistoryFilters(data).from,
+                to: dayHistoryFilters(data).to,
+              })}`}
+              className="link link-primary w-fit text-sm"
+            >
+              {t('audit.dayPanel.seeThisDaysActions')}
+            </Link>
+          )}
 
           {!sealed ? (
             <p className="rounded-box border border-base-300 bg-base-100 p-4 text-sm opacity-70">

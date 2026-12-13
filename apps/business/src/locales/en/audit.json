@@ -22,7 +22,9 @@
     "item": "Item",
     "changed": "Changed",
     "viaApp": "via {{app}}",
-    "viaAppTool": "Made through {{app}} (MCP), tool {{tool}}"
+    "viaAppTool": "Made through {{app}} (MCP), tool {{tool}}",
+    "openItsSealedDay": "Open its sealed day",
+    "integrationChangesShowHere": "Changes to API keys, webhooks and the sandbox show here."
   },
   "auditExplainer": {
     "everyDayOctapSealsYourRecords": "Every day OctaP seals your records. If anything changes afterwards, a check shows it. Give the file to your auditor: they can check it without trusting OctaP.",
@@ -68,14 +70,12 @@
     "voucherClaimed": "Voucher claimed",
     "voucherGiven": "Voucher given",
     "voucherUsed": "Voucher used",
-    "voucherReturned": "Voucher returned"
+    "voucherReturned": "Voucher returned",
+    "seeThisDaysActions": "See this day's actions"
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "The day holding {{at}} hasn't been sealed yet. It is sealed shortly after it ends at midnight UTC.",
     "audit": "Audit",
-    "youCantViewThisSection": "You can't view this section",
-    "onlyTheOrganizationsOwnerCanSee": "Only the organization's Owner can see its action history and sealed records.",
-    "whoDidWhatInYourOrganization": "Who did what in your organization, and each day's records sealed for your auditor.",
     "actionHistory": "Action history",
     "sealedRecords": "Sealed records",
     "theDaysPointsTransactionsChangedAfter": "The day's points transactions changed after sealing.",
@@ -85,7 +85,9 @@
     "noGenuineSealOfThisDay": "No genuine seal of this day was found where OctaP says it is.",
     "waitingToBeSealed": "Waiting to be sealed",
     "noActivity": "No activity",
-    "sealed": "Sealed"
+    "sealed": "Sealed",
+    "whoChangedYourApiKeysWebhooks": "Who changed your API keys, webhooks and sandbox, and when.",
+    "whoDidWhatYourTeamApiKeys": "Who did what: your team, your API keys and AI apps. Each day is sealed for your auditor."
   },
   "howToCheck": {
     "downloadTheDayFromSealedRecords": "Download the day from Sealed records and send them the file.",
