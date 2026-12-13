@@ -12,6 +12,7 @@ import {
   Tag,
   UserFocus,
   Users,
+  Funnel,
 } from 'phosphor-react';
 import { useAuth } from '@octap/shared/authentication';
 import {
@@ -34,6 +35,7 @@ import { useUnmatchedCount } from './pages/billing/hooks';
 import { NotificationsPage } from './pages/notifications';
 import { usePlatformNotificationSummary } from './pages/notifications/hooks';
 import { VerificationsPage } from './pages/verifications';
+import { OnboardingPage } from './pages/onboarding';
 import { useVerificationQueue } from './pages/verifications/hooks';
 import { StatusBar } from '@/components/layout/StatusBar';
 import { t } from '@octap/shared/i18n';
@@ -94,6 +96,7 @@ export default function AdminDashboard() {
       icon: UserFocus,
       badge: verifications.data?.length || undefined,
     },
+    { label: t('dashboard.dashboard.onboarding'), path: '/onboarding', icon: Funnel },
     {
       label: t('dashboard.dashboard.notifications'),
       path: '/notifications',
@@ -199,6 +202,18 @@ export default function AdminDashboard() {
                 description={t('dashboard.dashboard.identityChecksDescription')}
               />
               <VerificationsPage />
+            </>
+          }
+        />
+        <Route
+          path="/onboarding"
+          element={
+            <>
+              <PageHeading
+                title={t('dashboard.dashboard.onboarding')}
+                description={t('dashboard.dashboard.onboardingDescription')}
+              />
+              <OnboardingPage />
             </>
           }
         />

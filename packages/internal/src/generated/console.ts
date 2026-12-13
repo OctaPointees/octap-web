@@ -1837,6 +1837,16 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/invitations/${encodeURIComponent(input.token)}/accept`,
     });
   }
+  /** Sends a POST request to /v1/console/me/onboarding/steps. */
+  onboardingStep(
+    input: OpenApi.ConsoleOnboardingOnboardingStepInput,
+  ): Promise<OctapResponse<OpenApi.ConsoleOnboardingOnboardingStepResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingOnboardingStepResponse>({
+      method: 'post',
+      url: `/v1/console/me/onboarding/steps`,
+      data: input,
+    });
+  }
   /** Sends a PUT request to /v1/console/me/profile. */
   setProfile(
     input: OpenApi.ConsoleOnboardingSetProfileInput,

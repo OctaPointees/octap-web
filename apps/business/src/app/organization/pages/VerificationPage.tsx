@@ -16,6 +16,7 @@ import { Loader } from '@/components/shared/Loader';
 import { CertificateStep } from '../components/CertificateStep';
 import { LivenessCapture } from '../components/LivenessCapture';
 import { onboardingKey, useOnboarding, useVerification } from '../hooks/useOnboarding';
+import { useOnboardingStep } from '../hooks/useOnboardingStep';
 import { organizationRequestsKey, useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import {
   reasonText,
@@ -37,6 +38,7 @@ export default function VerificationPage() {
   const { organizationId } = useParams();
   const state = useVerification(organizationId);
   const requests = useOrganizationRequests();
+  useOnboardingStep(organizationId ? 'VERIFY' : undefined, organizationId);
   const request = requests.data?.find((item) => item.organizationId === organizationId);
 
   return (

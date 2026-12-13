@@ -11,6 +11,7 @@ import { unwrap } from '@octap/shared/authentication';
 import { organizationTypeLabel } from '../utils';
 import { useSlugCheck } from '../hooks/useSlugCheck';
 import { onboardingKey, useOnboarding } from '../hooks/useOnboarding';
+import { useOnboardingStep, type OnboardingPage } from '../hooks/useOnboardingStep';
 import {
   normalizeSlug,
   slugBlocksContinue,
@@ -69,6 +70,14 @@ export function OrganizationSetup() {
   const onboarding = useOnboarding();
   const [type, setType] = useState<OrganizationType>();
   const [step, setStep] = useState<StepKey>('type');
+  // The wizard's pages, for the System Admin's onboarding monitor (the phone and name steps are
+  // known to Core already).
+  const pages: Partial<Record<StepKey, OnboardingPage>> = {
+    type: 'TYPE',
+    details: 'DETAILS',
+    review: 'REVIEW',
+  };
+  useOnboardingStep(pages[step]);
   const [details, setDetails] = useState(() => initialDetails(identity?.user.fullName ?? ''));
   // The slug follows the name until the person types one of their own.
   const [slugEdited, setSlugEdited] = useState(false);

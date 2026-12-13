@@ -709,6 +709,18 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/platform/onboarding/metrics. */
+  metrics(input: {
+    days?: number;
+  }): Promise<OctapResponse<OpenApi.PlatformOnboardingMetricsResponse>> {
+    return this.request<OpenApi.PlatformOnboardingMetricsResponse>({
+      method: 'get',
+      url: `/v1/platform/onboarding/metrics`,
+      params: {
+        days: input.days,
+      },
+    });
+  }
   /** Sends a POST request to /v1/platform/organizations/{organizationId}/owner. */
   bootstrap(input: {
     organizationId: string;

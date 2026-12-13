@@ -962,6 +962,15 @@ export interface ConsoleOnboardingApplicationCheckResponse {
   ok: boolean;
 }
 
+export interface ConsoleOnboardingOnboardingStepInput {
+  step: OnboardingWizardStep;
+  organizationId?: string;
+}
+
+export interface ConsoleOnboardingOnboardingStepResponse {
+  ok: boolean;
+}
+
 export interface ConsoleOnboardingOnboardingResponse {
   firstName: null | string;
   lastName: null | string;
@@ -2418,6 +2427,23 @@ export interface MyMembershipMyMembershipResponse {
 
 export type NotificationSeverity = 'ACTION' | 'INFO' | 'WARNING';
 
+export type OnboardingFunnelStep =
+  | 'APPLIED'
+  | 'DETAILS_PASSED'
+  | 'EKYC_ATTEMPTED'
+  | 'EKYC_PASSED'
+  | 'EKYC_STARTED'
+  | 'PHONE_CODE_SENT'
+  | 'PHONE_VERIFIED'
+  | 'SIGNED_IN'
+  | 'VERIFIED'
+  | 'VERIFY_OPENED'
+  | 'WIZARD_DETAILS'
+  | 'WIZARD_REVIEW'
+  | 'WIZARD_TYPE';
+
+export type OnboardingWizardStep = 'DETAILS' | 'REVIEW' | 'TYPE' | 'VERIFY';
+
 export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
 
 export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'TEST';
@@ -2930,6 +2956,68 @@ export interface PlatformObservabilityRequestLogTimeseriesResponse {
 }
 
 export type PlatformObservabilityRequestLogResponse = RequestLogDetail & PlatformOrganizationRef;
+
+export interface PlatformOnboardingMetricsParams {
+  days?: number;
+}
+
+export interface PlatformOnboardingMetricsResponse {
+  since: string;
+  until: string;
+  funnel: Array<{
+    step: OnboardingFunnelStep;
+    accounts: number;
+  }>;
+  detailsRefusals: Array<OnboardingCount>;
+  ekyc: {
+    started: number;
+    attempts: number;
+    passed: number;
+    review: number;
+    failed: number;
+    firstTryPassRate: null | number;
+    averageAttemptsToPass: null | number;
+    reasons: Array<OnboardingCount>;
+    scores: Array<{
+      outcome: 'FAILED' | 'PASSED' | 'REVIEW';
+      faceMatch: null | number;
+      liveness: null | number;
+    }>;
+    service: {
+      calls: number;
+      errors: number;
+      averageMs: null | number;
+      p95Ms: null | number;
+    };
+  };
+  reviews: {
+    waiting: number;
+    oldestWaitingSince: null | string;
+    approved: number;
+    rejected: number;
+    averageHoursToDecision: null | number;
+  };
+  certificates: {
+    pending: number;
+    accepted: number;
+    rejected: number;
+    replaced: number;
+  };
+  daily: Array<{
+    day: string;
+    signedIn: number;
+    applied: number;
+    ekycPassed: number;
+    ekycFailed: number;
+  }>;
+  stuck: Array<{
+    userId: string;
+    email: string;
+    name: string;
+    lastStep: OnboardingFunnelStep;
+    since: string;
+  }>;
+}
 
 export interface PlatformOrganizationLicenseHistoryResponse {
   organizationId: string;
@@ -4611,6 +4699,11 @@ export interface PlatformOpenItemGroup {
   organizationId: null | string;
   organizationName: null | string;
   items: Array<OpenItem>;
+}
+
+export interface OnboardingCount {
+  reason: string;
+  count: number;
 }
 
 export interface PlatformVerification {
