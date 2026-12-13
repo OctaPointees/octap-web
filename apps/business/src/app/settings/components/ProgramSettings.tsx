@@ -494,7 +494,7 @@ function Terms({
     : null;
   const rateOpen = open('UPDATE_EARN_RATE');
   const topUpOpen = open('BUDGET_TOP_UP');
-  // A higher cap waiting for review blocks another cap change of either kind (409 on Core).
+  // A cap change from before, still waiting for a System Admin, blocks another (409 on Core).
   const capOpen = open('PROGRAM_CAP_CHANGE');
   const { open: openEvidence } = useEvidenceLink();
 
@@ -719,10 +719,10 @@ function RequestHistory({
 }
 
 /**
- * The loyalty program's terms (OCT-348). Nobody edits them directly: the Owner requests a set-up or
- * a higher budget cap, which a System Admin reviews; a top-up within the cap applies at once
- * (OCT-406), and an earn-rate change or a lower cap applies once the Owner types the organization's
- * slug (OCT-407). OctaP applies what needs the chain on the blockchain. Business Developers see the
+ * The loyalty program's terms (OCT-348). Nobody edits them directly: the Owner requests a set-up,
+ * which a System Admin reviews; a top-up within the cap applies at once (OCT-406), an earn-rate
+ * change once the Owner types the organization's slug (OCT-407), and a cap change, up or down, at
+ * once after a code from the Owner's sign-in email (core#229, the shared email code dialog). OctaP applies what needs the chain on the blockchain. Business Developers see the
  * same, read-only.
  */
 export function ProgramSettings({

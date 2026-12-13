@@ -99,7 +99,9 @@ export function InvitationsCard({
                       <Button
                         className="btn-ghost btn-sm"
                         loading={resendingId === invite.id}
-                        disabled={!!resendingId || invite.emailDelivery === 'SENDING'}
+                        // A queued email may wait hours between retries: a new link is always fine,
+                        // Core stops the old one. Only a resend already running holds it.
+                        disabled={!!resendingId}
                         title={t('team.invitationsCard.resendTitle')}
                         onClick={() => resend.mutate(invite)}
                       >

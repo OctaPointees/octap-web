@@ -18,9 +18,9 @@ import { numberFormat, t } from '@octap/shared/i18n';
 
 /**
  * The loyalty program's terms and the requests that change them (OCT-348). The Owner proposes
- * them. A set-up and a higher budget cap wait for a System Admin; a top-up within the cap applies
- * without review (OCT-406), and so do an earn-rate change and a lower cap once the Owner types the
- * organization's slug (OCT-407). Core's worker then applies what needs the chain on Sui. Plain
+ * them. A set-up waits for a System Admin; a top-up within the cap applies without review
+ * (OCT-406), an earn-rate change once the Owner types the organization's slug (OCT-407), and a cap
+ * change, up or down, once the Owner entered a code from their sign-in email (core#229). Core's worker then applies what needs the chain on Sui. Plain
  * functions with no React, so `node --test` can check them.
  */
 
@@ -488,7 +488,9 @@ export function daysUntilCap(
 }
 
 /** Core's words for a refusal the Owner can act on: they name the program, the cap or the figures. */
-const ACTIONABLE = /program|budget|cap|top-up|earn rate|earn-rate|funded|slug|review|code/i;
+// Core's refusals the Owner can act on, by their own words: not any message that says "code".
+const ACTIONABLE =
+  /program|budget|cap|top-up|earn rate|earn-rate|funded|slug|review|wrong or has expired|code from your sign-in email/i;
 
 /**
  * What a program dialog says when Core refuses a change, in the same voice as the rest of the

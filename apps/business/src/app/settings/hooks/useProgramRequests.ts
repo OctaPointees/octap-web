@@ -63,8 +63,9 @@ export function useProgramRequests() {
 /**
  * The Owner proposes a program change. A set-up waits for a System Admin; a top-up within the cap
  * applies at once, and so does an earn-rate change, which carries the organization's slug as
- * `confirmation` (OCT-407), and a cap change up or down, which carries the code from the Owner's
- * email as `verificationCode`. Core answers which happened, so the message
+ * `confirmation` (OCT-407), and a cap change up or down, once the Owner entered a code from their
+ * sign-in email (the shared email code dialog answers Core's `EMAIL_CODE_REQUIRED` and sends it
+ * again). Core answers which happened, so the message
  * follows its answer. The budget and the program terms are reloaded too, since a top-up or a cap
  * change moves them.
  */
@@ -90,8 +91,6 @@ export function useProposeProgramChange({
       reason: string;
       payload: ProgramPayload;
       confirmation?: string;
-      /** The code from the Owner's sign-in email: a higher cap within the bounds applies at once. */
-      verificationCode?: string;
     }) => unwrap(api.console.propose({ organizationId, body: input })),
     onSuccess: (request, input) =>
       notify.success(

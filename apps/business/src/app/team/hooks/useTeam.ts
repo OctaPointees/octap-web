@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
+import { emailPollInterval } from '../domain/invitations';
 import type {
   ConsoleOrganizationsInvitationsResponse,
   ConsoleOrganizationsInviteResponse,
@@ -34,19 +36,25 @@ export function useTeam() {
     queryFn: () => unwrap(api.console.staff({ organizationId })),
     enabled: owner,
   });
+  // When an email was first seen still sending, so the polling slows and then stops.
+  const sendingSince = useRef<number | null>(null);
   const invitations = useQuery({
     queryKey: teamKeys.invitations(organizationId),
     queryFn: () => unwrap(api.console.invitations({ organizationId })),
     enabled: owner,
-    // Core sends an invitation email in the background when SMTP is slow or refuses it: read the
-    // list again until no pending invitation's email is still being sent.
-    refetchInterval: (query) => (emailStillSending(query.state.data) ? EMAIL_POLL_MS : false),
+    // Core sends an invitation email in the background when SMTP is slow or refuses it, retrying
+    // for hours: read the list again, less and less often, while a pending email is still sending.
+    refetchInterval: (query) => {
+      if (!emailStillSending(query.state.data)) {
+        sendingSince.current = null;
+        return false;
+      }
+      sendingSince.current ??= Date.now();
+      return emailPollInterval(Date.now() - sendingSince.current);
+    },
   });
   return { staff, invitations };
 }
-
-/** How often the invitations are read again while an email is being sent. */
-const EMAIL_POLL_MS = 5000;
 
 /** Whether a pending invitation's email is still on its way (Core is still trying it). */
 export function emailStillSending(invitations: Invitation[] | undefined): boolean {

@@ -88,3 +88,14 @@ describe('a change Core refuses for want of an email code', () => {
     assert.equal(answer.error?.message, 'Owner access required');
   });
 });
+
+describe('reading invitations while an email is still sending', () => {
+  it('reads often at first, then less, then stops', async () => {
+    const { emailPollInterval } = await import('../src/app/team/domain/invitations.ts');
+    assert.equal(emailPollInterval(0), 5_000);
+    assert.equal(emailPollInterval(59_000), 5_000);
+    assert.equal(emailPollInterval(60_000), 30_000);
+    assert.equal(emailPollInterval(4 * 60_000), 30_000);
+    assert.equal(emailPollInterval(5 * 60_000), false);
+  });
+});
