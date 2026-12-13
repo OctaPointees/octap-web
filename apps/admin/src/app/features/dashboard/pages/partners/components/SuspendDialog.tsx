@@ -9,6 +9,9 @@ import { Button, Modal } from '@octap/shared/components';
 import { fmt, t } from '@octap/shared/i18n';
 
 import { IMMEDIATE, REASONS } from './suspensionReasons';
+
+/** As Core (`MIN_`, `DEFAULT_`, `MAX_SUSPENSION_NOTICE_DAYS`): 0 at once, otherwise 5–30 days. */
+const MIN_NOTICE_DAYS = 5;
 const DEFAULT_NOTICE_DAYS = 7;
 const MAX_NOTICE_DAYS = 30;
 
@@ -150,8 +153,11 @@ export function SuspendDialog({
 
   const days = Number(noticeDays);
   const daysProblem =
-    !Number.isInteger(days) || days < 0 || days > MAX_NOTICE_DAYS
-      ? t('partners.suspendDialog.daysRange', { max: MAX_NOTICE_DAYS })
+    !Number.isInteger(days) ||
+    days < 0 ||
+    days > MAX_NOTICE_DAYS ||
+    (days > 0 && days < MIN_NOTICE_DAYS)
+      ? t('partners.suspendDialog.daysRange', { min: MIN_NOTICE_DAYS, max: MAX_NOTICE_DAYS })
       : days === 0 && reasonCode && !IMMEDIATE.includes(reasonCode)
         ? t('partners.suspendDialog.atOnceOnlyFor')
         : '';
