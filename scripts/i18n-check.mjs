@@ -109,6 +109,13 @@ for (const target of targets) {
     }
     if (typeof value !== 'string' || value.trim() === '')
       problems.push(`${target.name}: "${key}" is empty in English`);
+    // i18next reads `{{x}}` only: `{{{{x}}}}` (an escape gone twice) shows on screen as it is.
+    for (const [language, text] of [
+      ['en', value],
+      ['vi', vi.get(key)],
+    ])
+      if (typeof text === 'string' && /\{{3,}|\}{3,}/.test(text))
+        problems.push(`${target.name}: "${key}" has a broken placeholder in ${language}: ${text}`);
   }
   for (const key of vi.keys())
     if (!en.has(key)) problems.push(`${target.name}: "${key}" is only in Vietnamese`);

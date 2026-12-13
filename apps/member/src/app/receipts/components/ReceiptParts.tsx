@@ -9,12 +9,20 @@ import {
   WarningOctagon,
   XCircle,
 } from 'phosphor-react';
+import { SealCheck } from '@octap/shared/evidence';
 import type { ReceiptIssuer, ReceiptStep } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
 import { explorerUrl, LedgerExplainer, shortId, type LedgerId } from '@octap/shared/evidence';
 import { useChainCheck } from '@/queries/chain-check';
 import type { Receipt } from '@/services/receipts.service';
-import { formatWhen, recordState, signerSentence, stepSentence, stepsOf } from '../receipt-words';
+import {
+  atSentenceEnd,
+  formatWhen,
+  recordState,
+  signerSentence,
+  stepSentence,
+  stepsOf,
+} from '../receipt-words';
 import { t } from '@octap/shared/i18n';
 
 /** Who issued the points or voucher: the shop's promise, not OctaP's. */
@@ -93,17 +101,13 @@ export function PromiseText({ receipt, shop }: { receipt: Receipt; shop: string 
   if (state === 'failed')
     return (
       <p className="text-sm text-base-content/80">
-        {t('receipts.receiptParts.thisDidntGoThroughSoNothing', {
-          shop: shop,
-        })}
+        {t('receipts.receiptParts.thisDidntGoThroughSoNothing', { shop: atSentenceEnd(shop) })}
       </p>
     );
   if (state === 'none') return null;
   return (
     <p className="text-sm text-base-content/80">
-      {t('receipts.receiptParts.thisIsInAPublicRecord', {
-        shop: shop,
-      })}
+      {t('receipts.receiptParts.thisIsInAPublicRecord', { shop: atSentenceEnd(shop) })}
     </p>
   );
 }
@@ -163,8 +167,8 @@ export function DoubleCheck({ receipt }: { receipt: Receipt }) {
       )}
       {check.state === 'matches' && (
         <div className="flex flex-col gap-2" role="status">
-          <p className="flex items-center gap-2 font-medium text-success">
-            <ShieldCheck size={18} weight="fill" aria-hidden />
+          <p className="flex items-center gap-2 font-medium text-secondary">
+            <SealCheck size={18} weight="fill" aria-hidden />
             {t('receipts.receiptParts.matchesThePublicRecord')}
           </p>
           <CheckLines lines={check.lines} />
@@ -221,7 +225,16 @@ function CheckLines({ lines }: { lines: { label: string; ok: boolean }[] }) {
 }
 
 /** Help when something looks wrong: who to ask, and the page to send them. */
-export function SomethingWrong({ shop, summary }: { shop: string; summary: string }) {
+export function SomethingWrong({
+  shop,
+  summary,
+  note = null,
+}: {
+  shop: string;
+  summary: string;
+  /** Said instead of "given and taken back by the shop", for a step OctaP did itself. */
+  note?: string | null;
+}) {
   const [copied, setCopied] = useState(false);
   async function share() {
     const url = window.location.href;
@@ -255,9 +268,10 @@ export function SomethingWrong({ shop, summary }: { shop: string; summary: strin
       </summary>
       <div className="flex flex-col gap-3 px-4 pb-4 text-base-content/80">
         <p>
-          {t('receipts.receiptParts.pointsAndVouchersAreGivenAnd', {
-            shop: shop,
-          })}
+          {note ??
+            t('receipts.receiptParts.pointsAndVouchersAreGivenAnd', {
+              shop: shop,
+            })}
         </p>
         <p>
           {t('receipts.receiptParts.contactShopFirstAndSendThem', {
@@ -274,9 +288,7 @@ export function SomethingWrong({ shop, summary }: { shop: string; summary: strin
         </button>
         {copied && (
           <p role="status">
-            {t('receipts.receiptParts.copiedPasteItIntoYourMessage', {
-              shop: shop,
-            })}
+            {t('receipts.receiptParts.copiedPasteItIntoYourMessage', { shop: atSentenceEnd(shop) })}
           </p>
         )}
       </div>

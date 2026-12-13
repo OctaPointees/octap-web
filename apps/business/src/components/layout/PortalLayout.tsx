@@ -29,6 +29,8 @@ type Props = {
    * its rail while it is open, and goes back to how it was after.
    */
   immersive?: boolean;
+  /** The assistant's button floats over the bottom-right corner: pages get room to scroll clear. */
+  floatingCorner?: boolean;
   /** A last breadcrumb segment, after the page. */
   crumb?: ReactNode;
   /** The bar along the bottom of the window. */

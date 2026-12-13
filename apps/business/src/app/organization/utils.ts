@@ -63,6 +63,8 @@ export interface TransactionsLink {
   env?: 'sandbox';
   /** The earns one campaign boosted. */
   campaign?: string;
+  /** What one API key wrote, past 30 days too. */
+  key?: string;
 }
 
 export const transactionsPath = (slug: string, filters: TransactionsLink = {}) =>
@@ -119,6 +121,10 @@ export const historyPath = (slug: string, targetType: string, targetId: string) 
 /** The sealed day that holds an instant, such as a transaction's confirmation, on the Audit page. */
 export const sealedDayPath = (slug: string, at: string) =>
   `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', at })}`;
+
+/** One sealed day on the Audit page, by its period's id (the Audit page's `day`). */
+export const sealedPeriodPath = (slug: string, periodId: string) =>
+  `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', day: periodId })}`;
 
 /** A settings page: General by default, or one group's. */
 export const settingsPath = (slug: string, group?: SettingsGroup) =>

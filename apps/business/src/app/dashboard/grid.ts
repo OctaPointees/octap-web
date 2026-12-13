@@ -40,6 +40,8 @@ export const BUSINESS_PARTS = {
   activity: { w: 3, h: 5, minW: 2, minH: 3 },
   campaigns: { w: 2, h: 5, minH: 3 },
   flow: { w: 5, h: 5, minW: 2, minH: 4 },
+  /** The Owner only. Upright when narrow, side by side when wide. */
+  assistant: { w: 2, h: 5, minH: 4 },
 } satisfies Record<string, PartSizeSetting>;
 
 /** The Developer dashboard, in its default order. */
@@ -48,6 +50,8 @@ export const DEVELOPER_PARTS = {
   setup: { w: 3, h: 6, minH: 3 },
   keys: { w: 2, h: 3 },
   webhooks: { w: 2, h: 3 },
+  /** The Owner only. Upright when narrow, side by side when wide. */
+  assistant: { w: 2, h: 5, minH: 4 },
 } satisfies Record<string, PartSizeSetting>;
 
 /** A setting above as the size and minimum the layout works with. */

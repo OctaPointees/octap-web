@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import { ClockCounterClockwise, X } from 'phosphor-react';
+import { Archive, ClockCounterClockwise, X } from 'phosphor-react';
 import type { AuditLogEntry } from '@octap/internal-sdk';
 import { Button, createColumnHelper, DateField, Table } from '@octap/shared/components';
 import {
-  ACTION_FILTERS,
+  actionLabel,
   actionTone,
   actorLabel,
   changeLines,
@@ -20,16 +20,29 @@ import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
 import { useRewards } from '@/app/rewards/hooks/useRewards';
 import { useMemberNames } from '@/app/transactions/hooks/useTransactions';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { organizationPath } from '@/app/organization/utils';
+import { organizationPath, sealedDayPath } from '@/app/organization/utils';
 import { useTeam } from '@/app/team/hooks/useTeam';
 import { cn } from '@/utils/cn';
 import { fmtDateTime } from '@/utils/format';
-import { NO_HISTORY_FILTERS, type HistoryFilters } from '../domain/audit';
+import {
+  actionFiltersFor,
+  foldMcpCalls,
+  mcpCallsSearch,
+  NO_HISTORY_FILTERS,
+  readsHistoryOf,
+  traceKeyOfAudit,
+  type HistoryFilters,
+  type McpVia,
+} from '../domain/audit';
+import { TraceButton } from '@/app/trace/components/TraceButton';
 import { useActionHistory } from '../hooks/useAudit';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
 
-const column = createColumnHelper<AuditLogEntry>();
+/** A history row, with the AI app that made it when an MCP tool call did. */
+type HistoryRow = AuditLogEntry & { via?: McpVia };
+
+const column = createColumnHelper<HistoryRow>();
 
 /** Opens the API call behind an entry an API key made, in the request log. */
 function ApiCallLink({ entry }: { entry: AuditLogEntry }) {
@@ -39,6 +52,47 @@ function ApiCallLink({ entry }: { entry: AuditLogEntry }) {
   return (
     <Link className="btn btn-ghost btn-xs" to={`${organizationPath(slug, 'request-log')}${search}`}>
       {t('audit.actionHistory.viewApiCall')}
+    </Link>
+  );
+}
+
+/**
+ * "Through Claude Code": opens the person's tool calls of that day in MCP → Activity, where the call
+ * that made this change is. Only the Owner reads both, and only the Owner sees such rows.
+ */
+function ViaBadge({ row, via }: { row: HistoryRow; via: McpVia }) {
+  const { slug } = useOrganization();
+  const search = mcpCallsSearch({ ...row, via });
+  const title = t('audit.actionHistory.viaAppTool', { app: via.client, tool: via.tool });
+  const label = t('audit.actionHistory.viaApp', { app: via.client });
+  return search ? (
+    <Link
+      to={`${organizationPath(slug, 'mcp-apps')}${search}`}
+      className="badge badge-ghost badge-sm hover:underline"
+      title={title}
+    >
+      {label}
+    </Link>
+  ) : (
+    <span className="badge badge-ghost badge-sm" title={title}>
+      {label}
+    </span>
+  );
+}
+
+/** The sealed day that keeps an entry: the Owner's, as the sealed records are. */
+function SealedDayLink({ at }: { at: string }) {
+  const { slug, owner } = useOrganization();
+  if (!owner) return null;
+  const text = t('audit.actionHistory.openItsSealedDay');
+  return (
+    <Link
+      to={sealedDayPath(slug, at)}
+      className="btn btn-ghost btn-xs btn-square min-w-0"
+      aria-label={text}
+      title={text}
+    >
+      <Archive size={14} aria-hidden />
     </Link>
   );
 }
@@ -88,7 +142,11 @@ function AuditItem({ target }: { target: AuditLogEntry['target'] }) {
   );
 }
 
-const columns = [
+/**
+ * Built per language: tanstack copies each column when it is made, so a header read once at load
+ * would stay in the language (or the empty text) of that moment.
+ */
+const buildColumns = () => [
   column.accessor('occurredAt', {
     get header() {
       return t('audit.actionHistory.when');
@@ -105,17 +163,23 @@ const columns = [
     get header() {
       return t('audit.actionHistory.who');
     },
-    size: 190,
+    size: 170,
     cell: ({ getValue }) => <span className="truncate">{getValue()}</span>,
   }),
   column.accessor('action', {
     get header() {
       return t('audit.actionHistory.action');
     },
-    size: 230,
-    cell: ({ getValue }) => (
-      <span className={cn('badge badge-soft badge-sm font-mono', actionTone(getValue()))}>
-        {getValue()}
+    size: 200,
+    cell: ({ row, getValue }) => (
+      <span className="flex flex-wrap items-center gap-1">
+        <span
+          className={cn('badge badge-soft badge-sm', actionTone(getValue()))}
+          title={getValue()}
+        >
+          {actionLabel(getValue())}
+        </span>
+        {row.original.via && <ViaBadge row={row.original} via={row.original.via} />}
       </span>
     ),
   }),
@@ -131,7 +195,7 @@ const columns = [
     get header() {
       return t('audit.actionHistory.changed');
     },
-    size: 320,
+    size: 270,
     cell: ({ getValue }) => {
       const lines = changeLines(getValue());
       return lines.length ? (
@@ -145,11 +209,28 @@ const columns = [
   }),
   column.display({
     id: 'call',
-    size: 130,
+    size: 190,
     enableSorting: false,
-    cell: ({ row }) => <ApiCallLink entry={row.original} />,
+    cell: ({ row }) => {
+      const traceKey = traceKeyOfAudit(row.original);
+      return (
+        <span className="flex items-center justify-end">
+          <ApiCallLink entry={row.original} />
+          {traceKey && <TraceButton traceKey={traceKey} />}
+          <SealedDayLink at={row.original.occurredAt} />
+        </span>
+      );
+    },
   }),
 ];
+
+/** The columns in the page's language, rebuilt when it changes. */
+function useColumns() {
+  const { i18n } = useTranslation();
+  // The language is the only input: `buildColumns` reads it through `t`.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => buildColumns(), [i18n.language]);
+}
 
 /** Who: anyone, OctaP itself, one person on the team, or one API key, as `type:id`. */
 function useWhoOptions() {
@@ -184,6 +265,8 @@ function Filters({
   value: HistoryFilters;
   onChange: (filters: HistoryFilters) => void;
 }) {
+  const { owner } = useOrganization();
+  const actions = actionFiltersFor(owner);
   const who = useWhoOptions();
   const whoValue = value.actorType ? `${value.actorType}:${value.actorId}` : '';
   return (
@@ -228,7 +311,11 @@ function Filters({
           value={value.action}
           onChange={(event) => onChange({ ...value, action: event.target.value })}
         >
-          {ACTION_FILTERS.map((option) => (
+          {/* A link can ask for one exact action (Trace's "Who gave it"): show it, not "Any". */}
+          {value.action && !actions.some((option) => option.value === value.action) && (
+            <option value={value.action}>{actionLabel(value.action)}</option>
+          )}
+          {actions.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
             </option>
@@ -247,16 +334,24 @@ export function ActionHistory({
   filters: HistoryFilters;
   onChange: (filters: HistoryFilters) => void;
 }) {
+  const { owner } = useOrganization();
+  const columns = useColumns();
   const history = useActionHistory(filters);
-  const rows = history.data?.pages.flatMap((page) => page.items);
+  // An MCP tool call's own row reads as a "via …" badge on the changes it made.
+  const rows = useMemo(
+    () =>
+      history.data ? foldMcpCalls(history.data.pages.flatMap((page) => page.items)) : undefined,
+    [history.data],
+  );
   const filtered = Object.values(filters).some(Boolean);
   // The item's name where the console knows it, like the rows: an ID says little to the Owner.
   const itemName = useItemName({ type: filters.targetType, id: filters.targetId || null });
-  const item = !filters.targetType
-    ? null
-    : itemName
-      ? `${TARGET_TYPE_LABELS[filters.targetType] ?? filters.targetType} “${itemName}”`
-      : targetName({ type: filters.targetType, id: filters.targetId || null });
+  const item =
+    !filters.targetType || !readsHistoryOf(owner, filters.targetType)
+      ? null
+      : itemName
+        ? `${TARGET_TYPE_LABELS[filters.targetType] ?? filters.targetType} “${itemName}”`
+        : targetName({ type: filters.targetType, id: filters.targetId || null });
 
   return (
     <div className="flex flex-col gap-4">
@@ -301,7 +396,9 @@ export function ActionHistory({
             description={
               filtered
                 ? t('audit.actionHistory.nothingMatchesTheseFiltersWidenThe')
-                : t('audit.actionHistory.actionsShowHereAsYourTeam')
+                : owner
+                  ? t('audit.actionHistory.actionsShowHereAsYourTeam')
+                  : t('audit.actionHistory.integrationChangesShowHere')
             }
           />
         </Card>

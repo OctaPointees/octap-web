@@ -86,7 +86,7 @@ export function categoriesFor(viewer: 'owner' | 'developer' | 'platform') {
 /** The category of an event type, or `null` for one this build doesn't know. */
 export function categoryOf(type: string): NotificationCategory | null {
   if (type.startsWith('voucher.')) return 'vouchers';
-  if (type.startsWith('credits.')) return 'credits';
+  if (type.startsWith('credits.') || type === 'activity.unrecognised') return 'credits';
   if (type.startsWith('license.')) return 'billing';
   if (type.startsWith('program.') || type.startsWith('budget.')) return 'program';
   if (type === 'organization.change_request.decided') return 'requests';
@@ -248,6 +248,12 @@ export function titleOf(
       return t('notifications.model.titleWasArchived', {
         title: quoted(data.title),
       });
+    case 'activity.unrecognised':
+      if (data.kind === 'CLAIM') return t('notifications.model.voucherClaimedOutsideOctap');
+      if (data.kind === 'USE') return t('notifications.model.voucherUsedOutsideOctap');
+      return t('notifications.model.pointsSpentOutsideOctap', {
+        value: points(Math.abs(number(data.pointsAmount))),
+      });
     case 'credits.earn.failed':
       return data.failureCode === 'BUDGET_EXHAUSTED'
         ? t('notifications.model.earnFailedBudgetExhausted')
@@ -377,6 +383,10 @@ export function detailOf(
       return t('notifications.model.membersCanReceiveAndRedeemIt');
     case 'voucher.expired':
       return t('notifications.model.membersCanNoLongerRedeemIt');
+    case 'activity.unrecognised':
+      if (data.kind === 'CLAIM') return t('notifications.model.unrecognisedClaimDetail');
+      if (data.kind === 'USE') return t('notifications.model.unrecognisedUseDetail');
+      return t('notifications.model.unrecognisedSpendDetail');
     case 'credits.earn.failed':
       return data.failureCode === 'BUDGET_EXHAUSTED'
         ? t(`notifications.model.theIssuanceBudgetHasNoPoints${platform ? 'Platform' : ''}`)

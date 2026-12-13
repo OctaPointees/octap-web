@@ -40,6 +40,7 @@ import { isNoProgram, useIssuanceBudget } from '../hooks/useDashboardData';
 import { useDashboardLayout } from '../hooks/useDashboardLayout';
 import { BUSINESS_PARTS, sizing } from '../grid';
 import { ArrangeableParts, ArrangeControls, type DashboardPart } from './ArrangeableParts';
+import { AssistantUsagePart } from './AssistantUsagePart';
 import { ExportMenu } from '@/app/exports/ExportControls';
 import { AttentionCard } from './AttentionCard';
 import { SetupChecklist } from './SetupChecklist';
@@ -57,7 +58,7 @@ function BudgetCard() {
   const { open: openEvidence } = useEvidenceLink();
 
   return (
-    <div className="flex h-full flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-4">
+    <div className="flex h-full flex-col gap-2 rounded-box border border-base-300 bg-base-100 part-wash p-4">
       <div className="flex items-center justify-between text-sm opacity-70">
         <span>{t('dashboard.businessDashboard.pointsBudget')}</span>
         <span className="flex items-center gap-2">
@@ -80,16 +81,19 @@ function BudgetCard() {
             <AnimatedNumber value={data.remaining} />
           </div>
           <UsageBar value={data.capacity - data.remaining} max={data.capacity} className="w-full" />
-          <div className="text-xs opacity-60">
-            {t('dashboard.businessDashboard.leftOfCapacity', {
-              capacity: fmtNumber(data.capacity),
-            })}
+          {/* One line under the bar, so the card fits its two-row slot like the others. */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
+            <span className="opacity-60">
+              {t('dashboard.businessDashboard.leftOfCapacity', {
+                capacity: fmtNumber(data.capacity),
+              })}
+            </span>
+            {owner && (
+              <Link className="link w-fit" to={programSettingsPath(slug)}>
+                {budgetAction(data.topUpHeadroom).label}
+              </Link>
+            )}
           </div>
-          {owner && (
-            <Link className="link mt-auto w-fit text-xs" to={programSettingsPath(slug)}>
-              {budgetAction(data.topUpHeadroom).label}
-            </Link>
-          )}
         </>
       ) : isNoProgram(budget.error) ? (
         <>
@@ -530,6 +534,17 @@ export function BusinessDashboard() {
       ...sizing(BUSINESS_PARTS.flow),
       node: <FlowPart />,
     },
+    // Core shows the assistant's token use to the Owner only.
+    ...(owner
+      ? [
+          {
+            id: 'assistant',
+            title: t('billing.assistantUsage.assistantUsage'),
+            ...sizing(BUSINESS_PARTS.assistant),
+            node: <AssistantUsagePart />,
+          },
+        ]
+      : []),
   ];
   const layout = useDashboardLayout('business', parts);
   const [arranging, setArranging] = useState(false);

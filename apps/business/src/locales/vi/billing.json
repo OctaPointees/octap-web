@@ -18,10 +18,10 @@
     "current": "Hiện tại",
     "upgrade": "Nâng cấp",
     "belowWhatYouUseToday": "Thấp hơn mức bạn đang dùng",
-    "pricesAreInVndPaidOnce": "Giá tính bằng VND, thanh toán một lần cho cả kỳ hạn bằng chuyển khoản ngân hàng. Không tự động gia hạn. Cần gói riêng? Hãy liên hệ OctaP.",
+    "pricesAreInVndPaidOnce": "Giá bằng VND, trả một lần cho cả kỳ hạn bằng chuyển khoản. Không tự gia hạn. Cần gói riêng? Liên hệ OctaP.",
     "orderSummary": "Tóm tắt đơn hàng",
     "theNextStepShowsAVietqr": "Bước tiếp theo hiển thị mã VietQR. Bạn có 24 giờ để thanh toán.",
-    "youHaveAnotherPaymentWaitingContinuing": "Bạn đang có một khoản thanh toán khác đang chờ. Tiếp tục sẽ hủy khoản đó: đừng thanh toán mã QR của khoản đó nữa.",
+    "youHaveAnotherPaymentWaitingContinuing": "Đang có một khoản thanh toán khác chờ. Tiếp tục sẽ hủy khoản đó, nên đừng thanh toán mã QR của nó.",
     "noPlansOnSaleRightNow": "Hiện không có gói nào đang bán",
     "contactOctapToRenewOrChange": "Hãy liên hệ OctaP để gia hạn hoặc đổi license.",
     "thatPlanIsNoLongerOn": "Gói đó không còn được bán",
@@ -48,14 +48,14 @@
     "startsAsSoonAsWeReceive": "Bắt đầu ngay khi chúng tôi nhận được tiền chuyển khoản.",
     "upgradeFromValue": "Nâng cấp từ {{value}}",
     "changeFromValue": "Đổi từ {{value}}",
-    "startsAfterYourCurrentLicenseAnd": "Bắt đầu sau license hiện tại và các lần gia hạn bạn đã mua: vào {{startsAt}} nếu chưa có lần gia hạn nào. Không mất ngày nào.",
+    "startsAfterYourCurrentLicenseAnd": "Bắt đầu sau license hiện tại và các lần gia hạn đã mua (vào {{startsAt}} nếu chưa có). Không mất ngày nào.",
     "perMonth": "/ tháng",
     "startsOnTransferWithBonusDays": "Bắt đầu ngay khi chúng tôi nhận được tiền chuyển khoản. Thời gian chưa dùng của gói {{planName}} được đổi thành ngày dùng thêm của gói {{newPlan}}."
   },
   "checkoutNavbar": {
     "backToPlanBilling": "Về Gói & Thanh toán",
     "owner": "Chủ sở hữu",
-    "developer": "Nhà phát triển"
+    "developer": "Business Developer"
   },
   "licenseSummary": {
     "nothingIsRefusedDuringThe7": "Không có gì bị từ chối trong 7 ngày ân hạn. Hãy gia hạn trước {{graceEndsAt}} để giao dịch mới tiếp tục hoạt động.",
@@ -87,11 +87,11 @@
     "onlinePaymentIsntAvailableYetContact": "Chưa hỗ trợ thanh toán trực tuyến. Hãy liên hệ OctaP để gia hạn hoặc đổi license.",
     "chooseAPlan": "Chọn gói",
     "planBilling": "Gói & Thanh toán",
-    "yourOctapLicenseWhatYouveUsed": "License OctaP của bạn, mức đã dùng trong tháng license này, và các khoản thanh toán. Điểm và voucher của thành viên không bao giờ bị ảnh hưởng bởi thanh toán.",
+    "yourOctapLicenseWhatYouveUsed": "License, mức dùng trong tháng license này và các khoản thanh toán.",
     "youCantViewBilling": "Bạn không xem được thanh toán",
-    "onlyTheOrganizationsOwnerAndDevelopers": "Chỉ Chủ sở hữu và Nhà phát triển của tổ chức mới xem được license.",
+    "onlyTheOrganizationsOwnerAndDevelopers": "Chỉ Chủ sở hữu và Business Developer xem được license.",
     "noLicenseYet": "Chưa có license",
-    "yourOrganizationIsntLimitedForNow": "Tổ chức của bạn hiện chưa bị giới hạn. Hãy chọn gói để tiếp tục dùng OctaP khi license được áp dụng cho bạn.",
+    "yourOrganizationIsntLimitedForNow": "Hiện chưa áp dụng giới hạn. Chọn gói để tiếp tục dùng OctaP khi license được áp dụng.",
     "cancelThisPayment": "Hủy khoản thanh toán này?",
     "itsQrCodeStopsWorkingDont": "Mã QR sẽ ngừng hoạt động. Đừng chuyển tiền cho khoản này nữa.",
     "cancelPayment": "Hủy thanh toán",
@@ -118,7 +118,7 @@
     "content": "Nội dung",
     "thisPaymentExpired": "Khoản thanh toán này đã hết hạn",
     "thisPaymentWasCanceled": "Khoản thanh toán này đã bị hủy",
-    "itsQrCodeCantBePaid": "Mã QR không thanh toán được nữa. Nếu bạn đã chuyển tiền, chúng tôi sẽ đối soát cho tổ chức của bạn; không cần thanh toán lại.",
+    "itsQrCodeCantBePaid": "Mã QR này không thanh toán được nữa. Nếu bạn đã chuyển tiền, chúng tôi sẽ đối soát cho tổ chức của bạn; đừng thanh toán lại.",
     "dontTransferMoneyForItCreate": "Đừng chuyển tiền cho khoản này. Hãy tạo thanh toán mới để mua gói.",
     "theyStartAfterYourCurrentLicense": ". Các tháng này bắt đầu sau license hiện tại và các lần gia hạn bạn đã mua: vào {{startsLater}} nếu chưa có lần gia hạn nào",
     "vietqrCodeToTransferAmountvndWith": "Mã VietQR để chuyển {{amountVnd}} với nội dung {{paymentCode}}"
@@ -198,5 +198,21 @@
     "paymentCanceled": "Đã hủy thanh toán",
     "dontTransferMoneyForItNow": "Đừng chuyển tiền cho khoản này nữa.",
     "couldNotCancelThePayment": "Không hủy được thanh toán"
+  },
+  "assistantUsage": {
+    "assistantUsage": "Mức dùng trợ lý",
+    "fromTo": "{{from}} đến {{to}}",
+    "totalTokens": "Tổng token",
+    "inputAndOutput": "Đầu vào và đầu ra",
+    "inputTokens": "Token đầu vào",
+    "cachedValue": "{{cached}} trong số đó được lưu đệm",
+    "outputTokens": "Token đầu ra",
+    "writtenByTheModel": "Do mô hình viết",
+    "replies": "Câu trả lời",
+    "modelCalls_one": "{{calls}} lần gọi mô hình",
+    "modelCalls_other": "{{calls}} lần gọi mô hình",
+    "someRepliesWereCutOff_one": "{{partial}} câu trả lời bị ngắt trước khi OpenAI báo đủ số token, nên tổng có thể thấp hơn một chút.",
+    "someRepliesWereCutOff_other": "{{partial}} câu trả lời bị ngắt trước khi OpenAI báo đủ số token, nên tổng có thể thấp hơn một chút.",
+    "lastThirtyDays": "30 ngày qua"
   }
 }

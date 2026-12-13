@@ -1,6 +1,8 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { Gift, MagnifyingGlass, Receipt, ShieldCheck, Ticket } from 'phosphor-react';
+import { TraceButton } from '@/app/trace/components/TraceButton';
+import { Gift, MagnifyingGlass, Receipt, Ticket } from 'phosphor-react';
+import { SealCheck } from '@octap/shared/evidence';
 import type { VoucherCopyDto } from '@octap/internal-sdk';
 import { explorerUrl, useEvidenceLink, useLedgerNetwork } from '@octap/shared/evidence';
 import { Button, createColumnHelper, Table, useRowFlash } from '@octap/shared/components';
@@ -76,7 +78,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         size: 170,
         cell: ({ getValue }) => <span className="font-mono text-xs break-all">{getValue()}</span>,
       }),
-      column.accessor((copy) => copy.member.displayName ?? copy.member.externalMemberId ?? '', {
+      column.accessor((copy) => copy.member.displayName ?? '', {
         id: 'member',
         header: t('rewards.voucherCopies.member'),
         size: 180,
@@ -90,11 +92,6 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
               <span className="truncate font-medium">
                 {member.displayName ?? t('rewards.voucherCopies.unnamedMember')}
               </span>
-              {member.externalMemberId && (
-                <span className="truncate font-mono text-xs opacity-60">
-                  {member.externalMemberId}
-                </span>
-              )}
             </Link>
           );
         },
@@ -201,25 +198,28 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       }),
       column.display({
         id: 'receipt',
-        size: 50,
+        size: 80,
         enableSorting: false,
         cell: ({ row }) => (
-          <Button
-            className="btn-ghost btn-xs btn-square"
-            aria-label={t('rewards.voucherCopies.evidenceForSerialcode', {
-              serialCode: row.original.serialCode,
-            })}
-            title={t('rewards.voucherCopies.showTheEvidence')}
-            onClick={() =>
-              evidence.open({
-                kind: 'memberVoucher',
-                memberId: row.original.member.id,
-                voucherOwnershipId: row.original.id,
-              })
-            }
-          >
-            <Receipt size={16} />
-          </Button>
+          <span className="flex items-center">
+            <Button
+              className="btn-ghost btn-xs btn-square"
+              aria-label={t('rewards.voucherCopies.evidenceForSerialcode', {
+                serialCode: row.original.serialCode,
+              })}
+              title={t('rewards.voucherCopies.showTheEvidence')}
+              onClick={() =>
+                evidence.open({
+                  kind: 'memberVoucher',
+                  memberId: row.original.member.id,
+                  voucherOwnershipId: row.original.id,
+                })
+              }
+            >
+              <Receipt size={16} />
+            </Button>
+            <TraceButton traceKey={row.original.id} />
+          </span>
         ),
       }),
     ],
@@ -355,10 +355,10 @@ function FilterChip({
 function ChainLink({ href, label, title }: { href: string | null; label: string; title: string }) {
   const content = (
     <>
-      <ShieldCheck size={12} weight="bold" aria-hidden /> {label}
+      <SealCheck size={12} weight="bold" aria-hidden /> {label}
     </>
   );
-  const className = 'badge badge-soft badge-success badge-sm gap-1 whitespace-nowrap';
+  const className = 'badge badge-soft badge-secondary badge-sm gap-1 whitespace-nowrap';
   return href ? (
     <a
       href={href}

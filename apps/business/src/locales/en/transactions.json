@@ -21,14 +21,12 @@
     "estimatedUntilTheChainConfirmsIt": "Estimated until the chain confirms it",
     "showEveryMember": "Show every member",
     "extraPointsFromTheMembersLevel": "Extra points from the member's level or a campaign",
-    "traceThisTransaction": "Trace this transaction",
     "transactions": "Transactions",
     "showEveryCampaignsTransactions": "Show every campaign's transactions",
     "fetchingTheLatestTransactionsForYou": "Fetching the latest transactions for you",
     "transactionPages": "Transaction pages",
     "campaign2": "Campaign",
     "testActivityFromYourSandboxKeys": "Test activity from your sandbox keys and the console, newest first.",
-    "everyTimeMembersEarnRedeemOr": "Every time members earn, redeem or lose points, newest first.",
     "noTransactionsMatchTheseFilters": "No transactions match these filters.",
     "theSandboxIsEmptyTryA": "The sandbox is empty. Try a sandbox earn from a member's panel, or call the API with a sandbox key.",
     "noPointsActivityYet": "No points activity yet.",
@@ -55,8 +53,11 @@
     "member2": "Member",
     "points": "Points",
     "date": "Date",
-    "verified": "Verified",
-    "live": "Live"
+    "live": "Live",
+    "writtenByOneKey": "written by one API key ({{credentialId}})",
+    "apiKey": "API key",
+    "showEveryKeysTransactions": "Show every key's transactions",
+    "everyPointsChangeForYourMembers": "Every points change for your members, from any source. Kept for good and sealed daily."
   },
   "activityHeatmap": {
     "lastDaysDays": ", last {{DAYS}} days",

@@ -19,6 +19,7 @@ import {
 } from '../domain/steps';
 import { StepLink, VerifyDetails, WordBadge } from './TraceParts';
 import { t } from '@octap/shared/i18n';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { countOf } from '@/utils/count';
 
 /** Each stage on one time axis; a row opens its details below. */
@@ -122,6 +123,7 @@ export function TraceWaterfall({ trace, spans }: { trace: Trace; spans: TraceSpa
 
 /** What one row stands for, in full. */
 function SpanDetails({ trace, span }: { trace: Trace; span: TraceSpan }) {
+  const { owner } = useOrganization();
   const view = traceView(trace);
   const write = span.writeIndex === undefined ? null : trace.ledger[span.writeIndex];
   const steps = span.writeIndex === undefined ? null : view.writes[span.writeIndex];
@@ -242,7 +244,7 @@ function SpanDetails({ trace, span }: { trace: Trace; span: TraceSpan }) {
       )}
       {step && (
         <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
-          {pageLinks(step)
+          {pageLinks(step, owner)
             .filter((link) => span.kind !== 'delivery' || link.id === span.deliveryId)
             .map((link) => (
               <StepLink key={`${link.type}:${link.id}`} link={link} />

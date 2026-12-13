@@ -105,6 +105,7 @@ export function transactionQuery(filters: TransactionFilters, now = Date.now()) 
     ...(filters.status && { status: filters.status }),
     ...(filters.memberId && { memberId: filters.memberId }),
     ...(filters.campaignId && !filters.sandbox && { campaignId: filters.campaignId }),
+    ...(filters.credentialId && { credentialId: filters.credentialId }),
     ...rangeBounds(filters.range, now),
   };
 }
@@ -142,6 +143,11 @@ export interface TransactionFilters {
   /** The earns one campaign boosted, by the campaign's ID (W-7). The live history only. */
   campaignId: string;
   /**
+   * What one API key wrote (Core 0.6.8): its earns, the redemptions it opened, the points its
+   * voucher claims took and its reversals. Read from the audit log, so it reaches past 30 days.
+   */
+  credentialId: string;
+  /**
    * The sandbox history instead of the live one: what sandbox keys and the console's test buttons
    * did. Not a filter: Clear keeps it.
    */
@@ -154,6 +160,7 @@ export const NO_TRANSACTION_FILTERS: TransactionFilters = {
   range: ALL_TIME,
   memberId: '',
   campaignId: '',
+  credentialId: '',
   sandbox: false,
 };
 
@@ -168,6 +175,7 @@ export const TRANSACTION_PARAMS = [
   'to',
   'env',
   'campaign',
+  'key',
 ] as const;
 export type TransactionParam = (typeof TRANSACTION_PARAMS)[number];
 
@@ -217,6 +225,7 @@ export function readTransactionFilters(
           : ALL_TIME,
     memberId: values.member && UUID.test(values.member) ? values.member : '',
     campaignId: values.campaign && UUID.test(values.campaign) ? values.campaign : '',
+    credentialId: values.key && UUID.test(values.key) ? values.key : '',
     sandbox: values.env?.toLowerCase() === 'sandbox',
   };
 }
@@ -227,6 +236,7 @@ export function transactionParams(filters: TransactionFilters): Record<Transacti
   return {
     member: filters.memberId,
     campaign: filters.campaignId,
+    key: filters.credentialId,
     type: filters.type.toLowerCase(),
     status: filters.status.toLowerCase(),
     range: 'preset' in range && range.preset !== 'all' ? range.preset : '',
@@ -240,3 +250,10 @@ export function transactionParams(filters: TransactionFilters): Record<Transacti
 /** Whether any filter narrows the list. */
 export const hasTransactionFilters = (filters: TransactionFilters) =>
   Object.values(transactionParams({ ...filters, sandbox: false })).some(Boolean);
+
+/**
+ * What clicking a row opens: its trace, the story of what happened. The Verified badge opens the
+ * proof instead. A sandbox row never reaches the ledger, so it has no trace: it opens its member.
+ */
+export const rowOpens = (tx: { isSandbox?: boolean | null }): 'trace' | 'member' =>
+  tx.isSandbox ? 'member' : 'trace';

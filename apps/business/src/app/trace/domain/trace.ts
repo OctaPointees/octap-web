@@ -1,4 +1,4 @@
-import { numberFormat, t } from '@octap/shared/i18n';
+import { dateFormat, numberFormat, t } from '@octap/shared/i18n';
 /**
  * Trace by one key (trust T-W4): one business fact followed from the API call that made it to the
  * chain and its webhooks, each step linked to its object. Core finds the fact
@@ -14,7 +14,20 @@ export type TraceKeyKind =
 export type TraceSubject =
   { type: 'transaction'; id: string } | { type: 'voucherCopy'; id: string; voucherId: string };
 
-export type TraceRequestAbsent = 'CONSOLE' | 'PORTAL' | 'WORKER' | 'EXPIRED' | 'NOT_LOGGED';
+export type TraceRequestAbsent = 'CONSOLE' | 'MCP' | 'PORTAL' | 'WORKER' | 'EXPIRED' | 'NOT_LOGGED';
+
+/** A team member who did a write; `label` is their name, never an email, null once the account is gone. */
+export interface TraceActor {
+  id: string;
+  label: string | null;
+}
+
+/** The AI app behind a write made over MCP: its name as text, the tool it called, and the person. */
+export interface TraceVia {
+  clientName: string;
+  tool: string;
+  user: TraceActor;
+}
 export type TraceDeliveriesAbsent = 'NO_ENDPOINT';
 
 /** The parts of a request-log row the trace shows. */
@@ -41,7 +54,37 @@ export interface TraceWrite {
   record: TraceLedgerRecord | null;
   request: TraceRequest | null;
   requestAbsent: TraceRequestAbsent | null;
+  /** Who did a console write (Core 0.6.9). Absent from an older Core. */
+  actor?: TraceActor | null;
+  /** The AI app, tool and person of a write made over MCP (Core 0.6.9). */
+  via?: TraceVia | null;
+  /** The key and request of an API call past the request log's 30 days (Core 0.6.8). */
+  expiredRequest?: TraceExpiredRequest | null;
+  /** The sealed day the write belongs to (Core 0.6.8); `sealedAbsent` says why there is none. */
+  sealedIn?: TraceSealedIn | null;
+  sealedAbsent?: TraceSealedAbsent | null;
 }
+
+/** An API call past the request log: which key made it, in which request, and when. */
+export interface TraceExpiredRequest {
+  requestId: string;
+  credential: { id: string; name: string; keyPrefix: string };
+  occurredAt: string;
+}
+
+/** The organization's evidence period (a UTC day) a write's chain confirmation falls in. */
+export interface TraceSealedIn {
+  periodId: string;
+  periodStart: string;
+  periodEnd: string;
+  status: 'SEALING' | 'SEALED';
+}
+
+/**
+ * Why a write has no sealed day: its chain write is not done yet (`NOT_CONFIRMED`), its day is not
+ * sealed yet (`NOT_SEALED_YET`), or the sealed record does not hold it (`NOT_IN_LEDGER`).
+ */
+export type TraceSealedAbsent = 'NOT_CONFIRMED' | 'NOT_SEALED_YET' | 'NOT_IN_LEDGER';
 
 export interface TraceTransaction {
   id: string;
@@ -179,12 +222,35 @@ export type TraceLink =
   | { type: 'memberTransactions'; id: string }
   | { type: 'voucherCopies'; id: string }
   | { type: 'suiTransaction'; id: string }
-  | { type: 'delivery'; id: string };
+  | { type: 'delivery'; id: string }
+  /** The sealed day on the Audit page (Owner only); `id` is the period's. */
+  | { type: 'sealedDay'; id: string }
+  /** What one API key wrote, on Transactions, past 30 days too. */
+  | { type: 'keyTransactions'; id: string }
+  /** This fact's rows in the audit history (Owner only). */
+  | { type: 'auditRows'; id: string; targetType: 'loyalty_transaction' | 'voucher_ownership' }
+  /** One person's MCP tool calls, in MCP → Activity (Owner only); `id` is the user's. */
+  | { type: 'mcpActivity'; id: string }
+  /**
+   * The console gives of one voucher (`id`) on a UTC day, by one person when Core names them
+   * (Owner only). Core files a give under the voucher, so the copy's own rows don't hold it.
+   */
+  | { type: 'voucherGives'; id: string; actorId: string | null; day: string };
+
+/** Links to Owner-only pages: a Business Developer reads the step in words without them. */
+export const OWNER_ONLY_LINKS: ReadonlySet<TraceLink['type']> = new Set([
+  'sealedDay',
+  'auditRows',
+  'mcpActivity',
+  'voucherGives',
+]);
 
 export interface TraceViewStep {
   state: StepState;
   /** Why the step has nothing (yet), in words, shown in place of its content. */
   absent?: string;
+  /** What the step says when it has no richer content of its own. */
+  note?: string;
   links: TraceLink[];
 }
 
@@ -198,6 +264,8 @@ export interface TraceView {
     verify: TraceViewStep;
     /** Who signed the write on the chain; set only once it is verified. */
     signedBy: Signer | null;
+    /** Where the write is kept for an auditor; null from a Core that doesn't say. */
+    kept: TraceViewStep | null;
   }>;
   webhooks: TraceViewStep;
   /** Every write the fact needs is verified. Never true with nothing to verify. */
@@ -207,6 +275,9 @@ export interface TraceView {
 const REQUEST_ABSENT: Record<TraceRequestAbsent, string> = {
   get CONSOLE() {
     return t('trace.trace.noApiCallThisWasDone');
+  },
+  get MCP() {
+    return t('trace.trace.noApiCallAiApp');
   },
   get PORTAL() {
     return t('trace.trace.noApiCallTheMemberDid');
@@ -229,19 +300,53 @@ const DELIVERIES_ABSENT: Record<TraceDeliveriesAbsent, string> = {
 };
 
 function requestStep(write: TraceWrite): TraceViewStep {
+  const expired = write.requestAbsent === 'EXPIRED' ? write.expiredRequest : null;
+  if (!write.request && expired)
+    return {
+      state: 'absent',
+      absent: t('trace.trace.keyAskedPastTheLog', {
+        name: expired.credential.name,
+        prefix: expired.credential.keyPrefix,
+      }),
+      links: [
+        { type: 'apiKey', id: expired.credential.id },
+        { type: 'keyTransactions', id: expired.credential.id },
+      ],
+    };
   if (!write.request)
     return {
       state: 'absent',
-      absent: REQUEST_ABSENT[write.requestAbsent ?? 'NOT_LOGGED'],
-      links: [],
+      absent: whyNoCall(write),
+      // A write an AI app made: the person's tool calls, the change among them.
+      links:
+        write.requestAbsent === 'MCP' && write.via
+          ? [{ type: 'mcpActivity', id: write.via.user.id }]
+          : [],
     };
   return {
     state: write.request.statusCode < 400 ? 'done' : 'failed',
     links: [
       { type: 'request', id: write.request.requestId },
       { type: 'apiKey', id: write.request.credential.id },
+      { type: 'keyTransactions', id: write.request.credential.id },
     ],
   };
+}
+
+/**
+ * Why a write has no API call, naming the person and the AI app when Core gives them. A reason this
+ * build doesn't know yet (a newer Core) reads as "not linked", never as blank.
+ */
+function whyNoCall(write: TraceWrite): string {
+  const via = write.via;
+  if (write.requestAbsent === 'MCP' && via)
+    return via.user.label
+      ? t('trace.trace.noApiCallDoneByThroughApp', { name: via.user.label, app: via.clientName })
+      : t('trace.trace.noApiCallDoneThroughApp', { app: via.clientName });
+  if (write.requestAbsent === 'CONSOLE' && write.actor?.label)
+    return t('trace.trace.noApiCallConsoleBy', { name: write.actor.label });
+  const reason = write.requestAbsent ?? 'NOT_LOGGED';
+  return Object.hasOwn(REQUEST_ABSENT, reason) ? REQUEST_ABSENT[reason] : REQUEST_ABSENT.NOT_LOGGED;
 }
 
 export type Signer = 'customer' | 'OctaP';
@@ -272,6 +377,76 @@ function verifyStep(record: TraceLedgerRecord | null): TraceViewStep {
   return { state: record.status === 'CONFIRMED' ? 'done' : 'failed', links };
 }
 
+/** A sealed day as people read it: "11 Dec 2026". Periods are UTC days. */
+const sealedDay = (iso: string) =>
+  dateFormat({ day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(iso),
+  );
+
+/**
+ * Where a write is kept for an auditor (the fifth step): the sealed day that holds it, the day it
+ * goes into once that day ends, or why no sealed record holds it. `null` when Core doesn't say.
+ */
+function keptStep(write: TraceWrite): TraceViewStep | null {
+  const period = write.sealedIn;
+  if (period)
+    return period.status === 'SEALED'
+      ? {
+          state: 'done',
+          links: [{ type: 'sealedDay', id: period.periodId }],
+          note: t('trace.trace.keptInTheSealedRecordOf', { day: sealedDay(period.periodStart) }),
+        }
+      : {
+          state: 'pending',
+          links: [{ type: 'sealedDay', id: period.periodId }],
+          note: t('trace.trace.keptBeingSealed', { day: sealedDay(period.periodStart) }),
+        };
+  switch (write.sealedAbsent) {
+    case 'NOT_SEALED_YET':
+      return {
+        state: 'pending',
+        links: [],
+        note: write.record?.confirmedAt
+          ? t('trace.trace.keptOnceTheDayEnds', { day: sealedDay(write.record.confirmedAt) })
+          : t('trace.trace.keptOnceItsDayEnds'),
+      };
+    case 'NOT_CONFIRMED':
+      return write.record?.status === 'FAILED'
+        ? { state: 'absent', absent: t('trace.trace.keptNotItFailed'), links: [] }
+        : { state: 'pending', links: [], note: t('trace.trace.keptOnceVerified') };
+    case 'NOT_IN_LEDGER':
+      return {
+        state: 'absent',
+        absent:
+          write.step === 'expiry'
+            ? t('trace.trace.keptNotExpiry')
+            : write.step === 'grant' || write.step === 'use'
+              ? t('trace.trace.keptNotBeforeVouchers')
+              : t('trace.trace.keptNotOffChain'),
+        links: [],
+      };
+    default:
+      return null;
+  }
+}
+
+/** The give row of a copy given from the console, which Core files under the voucher. */
+function voucherGives(trace: Trace): TraceLink[] {
+  const copy = trace.voucherCopy;
+  const give = trace.ledger.find(
+    (write) => write.step === 'grant' && write.requestAbsent === 'CONSOLE',
+  );
+  if (!copy || !give) return [];
+  return [
+    {
+      type: 'voucherGives',
+      id: copy.voucherId,
+      actorId: give.actor?.id ?? null,
+      day: copy.claimedAt.slice(0, 10),
+    },
+  ];
+}
+
 function recordedStep(trace: Trace): TraceViewStep {
   if (trace.transaction) {
     const member = trace.transaction.organizationEndUserId;
@@ -280,6 +455,7 @@ function recordedStep(trace: Trace): TraceViewStep {
       links: [
         { type: 'member', id: member },
         { type: 'memberTransactions', id: member },
+        { type: 'auditRows', id: trace.transaction.id, targetType: 'loyalty_transaction' },
       ],
     };
   }
@@ -289,18 +465,31 @@ function recordedStep(trace: Trace): TraceViewStep {
       links: [
         { type: 'voucherCopies', id: trace.voucherCopy.voucherId },
         { type: 'member', id: trace.voucherCopy.organizationEndUserId },
+        { type: 'auditRows', id: trace.voucherCopy.id, targetType: 'voucher_ownership' },
+        ...voucherGives(trace),
       ],
     };
   return { state: 'absent', absent: t('trace.trace.octapHasNoRecordOfThis'), links: [] };
 }
 
+/**
+ * Writes whose event Core sends when it accepts them, before the chain has them, and whether another
+ * follows once verified: an earn's `credits.earned` (then `credits.earn.confirmed`), a reversal's
+ * `credits.reversed` (nothing after). Every other write's event waits for the chain
+ * (`voucher.granted`, `voucher.redeemed`, `credits.redemption.confirmed`…).
+ */
+const SENT_ON_ACCEPT: Partial<Record<string, { followUp: boolean }>> = {
+  earn: { followUp: true },
+  reversal: { followUp: false },
+};
+
 function webhooksStep(trace: Trace): TraceViewStep {
-  // Core sends most events once the chain has the write, so while one is verifying, no webhook yet
-  // is expected: saying none was sent, or that no endpoint takes it, would read as a fault.
-  if (
-    trace.deliveries.length === 0 &&
-    trace.ledger.some((write) => write.record?.status === 'PENDING')
-  )
+  const pending = trace.ledger.filter((write) => write.record?.status === 'PENDING');
+  const earlyEvent = pending.some((write) => SENT_ON_ACCEPT[write.step]);
+  const followUp = pending.some((write) => SENT_ON_ACCEPT[write.step]?.followUp);
+  // While a write whose event waits for the chain is verifying, no webhook yet is expected: saying
+  // none was sent, or that no endpoint takes it, would read as a fault.
+  if (trace.deliveries.length === 0 && pending.length > 0 && !earlyEvent)
     return { state: 'pending', absent: t('trace.trace.webhooksAreSentOnceItIs'), links: [] };
   if (trace.deliveries.length === 0)
     return {
@@ -317,6 +506,8 @@ function webhooksStep(trace: Trace): TraceViewStep {
       : statuses.every((status) => status === 'DELIVERED')
         ? 'done'
         : 'pending',
+    // An earn still verifying has sent its first event; the confirmed one is still to come.
+    note: followUp ? t('trace.trace.anotherGoesOutOnceVerified') : undefined,
     links: trace.deliveries.map((delivery) => ({ type: 'delivery', id: delivery.id })),
   };
 }
@@ -330,6 +521,7 @@ export function traceView(trace: Trace): TraceView {
       verify,
       // Only once the chain has it: a use still waiting may not be signed yet.
       signedBy: verify.state === 'done' ? (SIGNER[write.step] ?? null) : null,
+      kept: keptStep(write),
     };
   });
   return {
@@ -410,6 +602,94 @@ export function stillVerifying(result: TraceResult | undefined): boolean {
     result?.status === 'FOUND' &&
     result.trace.ledger.some((write) => write.record?.status === 'PENDING')
   );
+}
+
+/* ------------------------------------------------------------------ Receipt */
+
+/** Which way a transaction moves the member's points, for the receipt's amount. */
+const POINTS_SIGN: Partial<Record<string, '+' | '−'>> = {
+  EARN: '+',
+  REDEEM: '−',
+  EXPIRY: '−',
+};
+
+/** The head of the receipt: what happened, how much, for whom, under which order, and when. */
+export interface ReceiptHead {
+  /** "Points earned · order TC-10482". */
+  title: string;
+  /** The big figure: "+120" with "points", or the voucher's title with its serial. */
+  amount: { figure: string; unit: string } | { voucher: string; serial: string };
+  memberId: string;
+  at: string;
+  /** A failed transaction moved nothing: its figure is struck through. */
+  failed: boolean;
+}
+
+export function receiptHead(trace: Trace): ReceiptHead | null {
+  const { transaction, voucherCopy } = trace;
+  if (transaction) {
+    const what = writeTitle(transaction.transactionType.toLowerCase());
+    const sign = POINTS_SIGN[transaction.transactionType] ?? '';
+    return {
+      title: transaction.receiptReference
+        ? `${what} · ${t('trace.tracePanel.orderRef', { ref: transaction.receiptReference })}`
+        : what,
+      amount: {
+        figure: `${sign}${numberFormat().format(transaction.pointsAmount)}`,
+        unit: t('trace.trace.pointsUnit', { count: transaction.pointsAmount }),
+      },
+      memberId: transaction.organizationEndUserId,
+      at: transaction.createdAt,
+      failed: transaction.status === 'FAILED',
+    };
+  }
+  if (voucherCopy)
+    return {
+      title: writeTitle(trace.ledger[0]?.step ?? 'claim'),
+      amount: { voucher: voucherCopy.voucherTitle, serial: voucherCopy.serialCode },
+      memberId: voucherCopy.organizationEndUserId,
+      at: voucherCopy.claimedAt,
+      failed: false,
+    };
+  return null;
+}
+
+/**
+ * The receipt's seal: Verified once every write is on the chain, else where the first open one
+ * stands. Null when nothing needs verifying (an expiry, a grant not queued yet).
+ */
+export function receiptSeal(trace: Trace): 'confirmed' | 'pending' | 'failed' | null {
+  const records = trace.ledger.map((write) => write.record).filter((record) => record !== null);
+  if (records.length === 0) return null;
+  if (records.some((record) => record.status === 'FAILED')) return 'failed';
+  if (records.some((record) => record.status === 'PENDING')) return 'pending';
+  return 'confirmed';
+}
+
+/**
+ * The time beside each step, right-aligned: the first moment as a clock time, every later one as an
+ * offset from it ("+2.4 s"), so a reader sees at once how long each step took.
+ */
+export function stepClock(at: string | null | undefined, start: number | null): string | null {
+  if (!at || start === null) return null;
+  const time = ms(at);
+  if (time <= start)
+    return dateFormat({ hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(time);
+  return `+${fmtDuration(time - start)}`;
+}
+
+/** When the fact began: its first call, record, confirmation or delivery. */
+export function traceStart(trace: Trace): number | null {
+  const times = [
+    trace.transaction?.createdAt,
+    trace.voucherCopy?.claimedAt,
+    ...trace.ledger.map((write) => write.request?.createdAt),
+    ...trace.ledger.map((write) => write.record?.confirmedAt),
+    ...trace.deliveries.map((delivery) => delivery.createdAt),
+  ]
+    .filter((at): at is string => !!at)
+    .map(ms);
+  return times.length ? Math.min(...times) : null;
 }
 
 /* ------------------------------------------------------------------ Waterfall */
@@ -596,4 +876,50 @@ export function fmtDuration(durationMs: number): string {
       ? t('trace.trace.nHoursMinutes', { h: hours, m: minutes % 60 })
       : t('trace.trace.nHours', { n: hours });
   return t('trace.trace.nDays', { n: Math.round(hours / 24) });
+}
+
+/* ---------------------------------------------------------------------------- the trail back */
+
+/**
+ * How the Owner got to the trace that is open, kept in the browser history's state: the traces
+ * before it (each a page with its `?trace=`), and the page the first one opened over. Following a
+ * key to its transactions and tracing one of them adds a step; Back goes one step back; closing
+ * returns to the first page with its own filters.
+ */
+export interface TraceTrail {
+  back: string[];
+  origin: string | null;
+}
+
+const NO_TRAIL: TraceTrail = { back: [], origin: null };
+
+/** The trail a history state carries, or none. */
+export function readTrail(state: unknown): TraceTrail {
+  const trail = (state as { traceTrail?: Partial<TraceTrail> } | null)?.traceTrail;
+  if (!trail || !Array.isArray(trail.back)) return NO_TRAIL;
+  return {
+    back: trail.back.filter((href): href is string => typeof href === 'string'),
+    origin: typeof trail.origin === 'string' ? trail.origin : null,
+  };
+}
+
+/** The history state for leaving the trace open at `current` (path and search) for another. */
+export function trailOnward(trail: TraceTrail, current: string): { traceTrail: TraceTrail } {
+  const [pathname, search = ''] = current.split('?');
+  return {
+    traceTrail: {
+      back: [...trail.back, current],
+      origin: trail.origin ?? `${pathname}${traceSearch(search ? `?${search}` : '', null)}`,
+    },
+  };
+}
+
+/** Where Back goes, and the state to carry there; `null` on the first trace. */
+export function trailBack(
+  trail: TraceTrail,
+): { to: string; state: { traceTrail: TraceTrail } } | null {
+  const to = trail.back.at(-1);
+  return to
+    ? { to, state: { traceTrail: { back: trail.back.slice(0, -1), origin: trail.origin } } }
+    : null;
 }

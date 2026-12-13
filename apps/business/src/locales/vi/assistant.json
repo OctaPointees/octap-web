@@ -38,13 +38,14 @@
   },
   "assistantChat": {
     "aboutValue": "Về {{value}}",
-    "octapAssistantPoweredByOpenaiThe": "OctaP Assistant | Sử dụng OpenAI. Assistant có thể nhầm lẫn, hãy kiểm tra lại dữ liệu.",
+    "octapAssistantPoweredByOpenaiThe": "OctaP Assistant | Sử dụng OpenAI. Câu trả lời có thể sai, hãy kiểm tra lại dữ liệu.",
     "askWithoutThisPage": "Hỏi không kèm trang này",
     "newTextBelow": "Có nội dung mới bên dưới",
     "jumpToLatest": "Tới tin mới nhất",
-    "theLastAnswerWasCutOff": "Câu trả lời cuối bị cắt, hoặc vẫn đang được trả về ở tab khác. Nếu vẫn thiếu, hãy dùng Hỏi lại bên dưới câu hỏi của bạn.",
-    "thisBrowsersStorageIsFullOr": "Bộ nhớ của trình duyệt đã đầy hoặc bị chặn, nên các tin nhắn mới nhất có thể mất khi bạn đóng trang. Xóa các cuộc trò chuyện cũ để giải phóng dung lượng.",
-    "thisChatIsArchivedSendingA": "Cuộc trò chuyện này đã được lưu trữ. Gửi tin nhắn sẽ đưa nó trở lại."
+    "theLastAnswerWasCutOff": "Câu trả lời cuối bị cắt, hoặc đang được trả về ở tab khác. Nếu vẫn thiếu, chọn Hỏi lại.",
+    "couldntSaveTheLatest": "Chưa lưu được các tin nhắn mới nhất lên OctaP. Hệ thống sẽ thử lại ở tin nhắn hoặc thay đổi tiếp theo.",
+    "thisChatIsArchivedSendingA": "Cuộc trò chuyện này đã lưu trữ. Gửi tin nhắn để đưa nó trở lại.",
+    "loadingThisChat": "Đang tải cuộc trò chuyện..."
   },
   "historyList": {
     "archivedLength": "Đã lưu trữ ({{length}})",
@@ -56,7 +57,9 @@
     "chatUnarchived": "Đã bỏ lưu trữ cuộc trò chuyện",
     "chatArchived": "Đã lưu trữ cuộc trò chuyện",
     "chatDeleted": "Đã xóa cuộc trò chuyện",
-    "valueIsRemovedFromThisBrowser": "\"{{value}}\" sẽ bị xóa vĩnh viễn khỏi trình duyệt này. Hãy lưu trữ nếu chỉ muốn ẩn đi."
+    "valueIsDeletedForGood": "\"{{value}}\" sẽ bị xóa vĩnh viễn trên mọi thiết bị. Hãy lưu trữ nếu chỉ muốn ẩn đi.",
+    "loadingChats": "Đang tải các cuộc trò chuyện...",
+    "couldntLoadChats": "Không tải được các cuộc trò chuyện. Quay lại tab này để thử lại."
   },
   "historyRow": {
     "draft": "Bản nháp",
@@ -71,7 +74,7 @@
   },
   "welcome": {
     "connectedToNameAs": "Đã kết nối {{name}} với vai trò",
-    "answersComeFromOpenaiWhatThe": "Câu trả lời đến từ OpenAI. Những gì Assistant đọc, bao gồm thông tin thành viên, được gửi tới OpenAI.",
+    "answersComeFromOpenaiWhatThe": "Câu trả lời đến từ OpenAI. Những gì Assistant đọc, kể cả thông tin thành viên, đều được gửi tới OpenAI.",
     "welcomeBack": "Chào mừng trở lại",
     "owner": "Chủ sở hữu",
     "developer": "Nhà phát triển",
@@ -110,7 +113,7 @@
     "live": "Đang phát hành",
     "publishFailed": "Phát hành thất bại",
     "waitingForAnOwner": "Đang chờ Chủ sở hữu",
-    "doneTheVoucherGoesLiveOnce": "Xong. Voucher sẽ phát hành khi điều kiện được xác minh, thường trong vài giây.",
+    "doneTheVoucherGoesLiveOnce": "Xong. Voucher sẽ phát hành khi điều kiện được xác minh.",
     "liveMembersCanClaimIt": "Đang phát hành. Thành viên có thể nhận.",
     "itDidntGoLiveOpenThe": "Chưa phát hành được. Mở voucher để thử lại.",
     "anOwnerHasToApproveIt": "Chủ sở hữu phải duyệt trước khi voucher phát hành.",
@@ -118,7 +121,7 @@
     "expiresInLeftMin": "Hết hạn sau {{left}} phút"
   },
   "assistantProvider": {
-    "thisNeededMoreLookupsThanOne": "Câu hỏi này cần tra cứu nhiều hơn mức một câu trả lời cho phép. Hãy hỏi cụ thể hơn.",
+    "thisNeededMoreLookupsThanOne": "Câu hỏi này cần tra cứu quá nhiều cho một câu trả lời. Hãy hỏi cụ thể hơn.",
     "theAnswerWasCutOffAt": "Câu trả lời bị cắt vì chạm giới hạn độ dài.",
     "theAssistantDeclinedToAnswerThat": "Assistant từ chối trả lời câu này.",
     "stopped": "Đã dừng.",
@@ -129,9 +132,9 @@
   },
   "assistant": {
     "history": "Lịch sử",
-    "keptInThisBrowserUntilYou": "Lưu trong trình duyệt này cho đến khi bạn đăng xuất.",
-    "thisChatIsntInThisBrowser": "Cuộc trò chuyện này không có trong trình duyệt",
-    "itMayHaveBeenDeletedCleared": "Có thể đã bị xóa, bị dọn khi đăng xuất, hoặc được bắt đầu trên thiết bị khác.",
+    "keptForYouAlone": "Được lưu trên OctaP, chỉ mình bạn xem được, cho đến khi bạn xóa.",
+    "thisChatIsntHere": "Không tìm thấy cuộc trò chuyện này",
+    "itMayHaveBeenDeleted": "Có thể cuộc trò chuyện đã bị xóa, hoặc thuộc về tài khoản khác.",
     "newChat": "Cuộc trò chuyện mới",
     "chatHistory": "Lịch sử trò chuyện",
     "chat": "Trò chuyện"
@@ -142,7 +145,7 @@
     "youAreInTheCopyNow": "Bạn đang ở bản sao."
   },
   "confirmations": {
-    "octapMayHaveMadeThisChange": "OctaP có thể đã thực hiện thay đổi này. Hãy kiểm tra trước khi hỏi lại.",
+    "octapMayHaveMadeThisChange": "Thay đổi này có thể đã được thực hiện. Hãy kiểm tra trước khi hỏi lại.",
     "thisChangeExpiredOrWasAlready": "Thay đổi này đã hết hạn hoặc đã được thực hiện. Hãy hỏi lại Assistant.",
     "notInYourPlanSeePlan": "Gói của bạn không có. Xem Gói & Thanh toán.",
     "youCantMakeThisChange": "Bạn không thực hiện được thay đổi này.",
@@ -210,10 +213,10 @@
   },
   "stream": {
     "theAssistantIsNotAvailableRight": "Assistant hiện không khả dụng. Hãy thử lại sau.",
-    "youDontHaveAccessToThe": "Bạn không có quyền dùng Assistant trong tổ chức này. Nếu quyền của bạn vừa thay đổi, hãy đăng nhập lại.",
+    "youDontHaveAccessToThe": "Bạn không có quyền dùng Assistant trong tổ chức này. Nếu quyền vừa thay đổi, hãy đăng nhập lại.",
     "theAssistantCouldNotAnswerCheck": "Assistant không trả lời được. Hãy kiểm tra kết nối và thử lại.",
     "theAssistantCouldNotAnswerRight": "Assistant hiện không trả lời được.",
-    "notInYourPlan": "Gói của bạn không có: {{message}} Xem Gói & Thanh toán để đổi license."
+    "notInYourPlan": "Gói của bạn không có: {{message}} Xem Gói & Thanh toán."
   },
   "followUps": {
     "whatChangedComparedWithBefore": "So với trước thì có gì thay đổi?",
@@ -275,7 +278,8 @@
     "justNow": "vừa xong"
   },
   "chatStore": {
-    "thinking": "Đang suy nghĩ"
+    "thinking": "Đang suy nghĩ",
+    "couldntLoadThisChat": "Không tải được cuộc trò chuyện này. Mở lại để thử lần nữa."
   },
   "answeringDot": {
     "theAssistantIsWritingAnAnswer": "Assistant đang viết câu trả lời"

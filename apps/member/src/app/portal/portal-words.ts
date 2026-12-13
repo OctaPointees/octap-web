@@ -58,7 +58,7 @@ export const lastUseDay = (voucher: Pick<MemberPortalVoucher, 'expiresAt'>) =>
 
 /** Points coming in are "+", going out "−". */
 export const isIncoming = (kind: MemberPortalActivity['kind']) =>
-  kind === 'POINTS_EARNED' || kind === 'POINTS_RETURNED';
+  kind === 'POINTS_EARNED' || kind === 'POINTS_RETURNED' || kind === 'POINTS_RETURNED_BY_OCTAP';
 
 /** One history line, read like a statement: what happened, its details, and the points it moved. */
 export interface ActivityText {
@@ -103,6 +103,11 @@ export function activityLine(line: MemberPortalActivity, shop: string): Activity
       };
     case 'POINTS_ADJUSTED':
       return of(t('portal.words.adjustedBy', { shop }));
+    // Spent from this account without going through OctaP; OctaP gives them back.
+    case 'POINTS_SPENT_UNPREPARED':
+      return of(t('portal.words.spentOutsideOctap'), t('portal.words.octapIsGivingTheseBack'));
+    case 'POINTS_RETURNED_BY_OCTAP':
+      return of(t('portal.words.returnedByOctap'), t('portal.words.forASpendOctapDidntPrepare'));
     default:
       return of(t('portal.words.changeAt', { shop }));
   }

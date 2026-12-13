@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
-import { CaretRight, Flask, Path, X } from 'phosphor-react';
+import { Link, useNavigate } from 'react-router';
+import { CaretRight, Flask, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, ConfirmDialog, createColumnHelper, Table } from '@octap/shared/components';
 import {
+  EVIDENCE_STATES,
   EvidenceMarker,
   extraPoints,
   failureReason,
@@ -31,6 +32,7 @@ import {
   rangeDayLabel,
   rangeSpanLabel,
   readTransactionFilters,
+  rowOpens,
   TRANSACTION_PARAMS,
   transactionParams,
   TX_LABEL,
@@ -47,7 +49,8 @@ import {
   type Transaction,
 } from './hooks/useTransactions';
 import { Loader } from '@/components/shared/Loader';
-import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
+import { useTraceLink, useTrailState } from '@/app/trace/hooks/useTraceLink';
+import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
 
@@ -78,6 +81,28 @@ function SandboxNotice() {
   );
 }
 
+/** The chip of the key the list is narrowed to, by its name, with a way back to every key. */
+function KeyFilter({ credentialId, onClear }: { credentialId: string; onClear: () => void }) {
+  const keys = useApiKeys();
+  const key = keys.data?.find((candidate) => candidate.id === credentialId);
+  return (
+    <span className="badge badge-soft badge-primary h-auto gap-1 py-1">
+      {t('transactions.transactions.apiKey')}{' '}
+      <span className="font-medium">
+        {key ? `${key.name} (${key.keyPrefix}…)` : `${credentialId.slice(0, 8)}…`}
+      </span>
+      <button
+        type="button"
+        aria-label={t('transactions.transactions.showEveryKeysTransactions')}
+        className="ml-1 cursor-pointer"
+        onClick={onClear}
+      >
+        <X size={12} aria-hidden />
+      </button>
+    </span>
+  );
+}
+
 /** The filters in words, for the assistant. */
 function describeFilters({
   type,
@@ -85,6 +110,7 @@ function describeFilters({
   range,
   memberId,
   campaignId,
+  credentialId,
   sandbox,
 }: TransactionFilters): string {
   return [
@@ -98,6 +124,7 @@ function describeFilters({
       t('transactions.transactions.earnsBoostedByOneCampaignCampaignid', {
         campaignId: campaignId,
       }),
+    credentialId && t('transactions.transactions.writtenByOneKey', { credentialId }),
     type
       ? t('transactions.transactions.typeType', {
           type: TX_LABEL[type],
@@ -190,15 +217,17 @@ export default function TransactionsPage() {
   );
 
   const { open: openEvidence } = useEvidenceLink();
-  const traceTo = useTraceLink();
   const openMember = (id: string) => {
     setMemberId(id);
     setPanelOpen(true);
   };
-  // A row opens its proof of points. One with nothing to prove (an expiry, the sandbox) opens its member.
+  const navigate = useNavigate();
+  const traceTo = useTraceLink();
+  const trail = useTrailState();
+  // A row opens its trace; the Verified badge opens its proof.
   const openRow = (tx: Transaction) =>
-    transactionState(tx)
-      ? openEvidence({ kind: 'transaction', transactionId: tx.id })
+    rowOpens({ isSandbox: filters.sandbox || tx.isSandbox }) === 'trace'
+      ? navigate(traceTo(tx.id), { state: trail })
       : openMember(tx.organizationEndUserId);
   const filter = (next: TransactionFilters) => {
     setTrigger(null);
@@ -229,7 +258,7 @@ export default function TransactionsPage() {
         size: 260,
         cell: ({ row }) => {
           const name = names.get(row.original.organizationEndUserId);
-          // The row opens the proof, so the member is its own target.
+          // The row opens the trace, so the member is its own target.
           return (
             <button
               type="button"
@@ -284,12 +313,28 @@ export default function TransactionsPage() {
       }),
       column.accessor('status', {
         header: t('transactions.transactions.status'),
-        size: 160,
+        size: 240,
         cell: ({ row, getValue }) => {
           const failure = failureReason(row.original);
+          // The sandbox never reaches the public ledger: no seal and no trace there.
+          const state = filters.sandbox ? null : transactionState(row.original);
+          // Confirmed and verified say one thing: the seal alone. Anything else shows both, so a
+          // confirmed row still being verified, or a failed one, reads as such.
+          const sealedOnly = getValue() === 'CONFIRMED' && !!state && EVIDENCE_STATES[state].proven;
           return (
             <span className="flex flex-col items-start gap-0.5">
-              <StatusBadge status={getValue().toLowerCase()} />
+              <span className="flex items-center gap-1">
+                {!sealedOnly && <StatusBadge status={getValue().toLowerCase()} />}
+                {/* An expiry never goes to the ledger: nothing to show, rather than a "no". */}
+                {state && (
+                  <EvidenceMarker
+                    state={state}
+                    onOpen={() =>
+                      openEvidence({ kind: 'transaction', transactionId: row.original.id })
+                    }
+                  />
+                )}
+              </span>
               {failure && (
                 <span className="max-w-full truncate text-xs text-error" title={failure.detail}>
                   {failure.label}
@@ -306,38 +351,6 @@ export default function TransactionsPage() {
         cell: ({ row }) => <span className="text-sm">{fmtDateTime(row.original.createdAt)}</span>,
       }),
       column.display({
-        id: 'ledger',
-        header: t('transactions.transactions.verified'),
-        size: 200,
-        enableSorting: false,
-        cell: ({ row }) => {
-          const state = transactionState(row.original);
-          // An expiry never goes to the ledger: nothing to show, rather than a "no".
-          return (
-            <span className="flex items-center gap-1">
-              {/* The row opens the proof: the trace is its own target. */}
-              <Link
-                to={traceTo(row.original.id)}
-                onClick={(event) => event.stopPropagation()}
-                className="btn btn-ghost btn-xs btn-square min-w-0"
-                aria-label={t('transactions.transactions.traceThisTransaction')}
-                title={t('transactions.transactions.traceThisTransaction')}
-              >
-                <Path size={14} aria-hidden />
-              </Link>
-              {state && (
-                <EvidenceMarker
-                  state={state}
-                  onOpen={() =>
-                    openEvidence({ kind: 'transaction', transactionId: row.original.id })
-                  }
-                />
-              )}
-            </span>
-          );
-        },
-      }),
-      column.display({
         id: 'open',
         size: 48,
         enableSorting: false,
@@ -348,13 +361,9 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names, openEvidence, slug, campaignNames, filters.sandbox, traceTo, t],
+    [names, openEvidence, slug, campaignNames, filters.sandbox, t],
   );
-  // The sandbox never reaches the public ledger: no Ledger column there.
-  const columns = useMemo(
-    () => (filters.sandbox ? allColumns.filter((col) => col.id !== 'ledger') : allColumns),
-    [allColumns, filters.sandbox],
-  );
+  const columns = allColumns;
 
   return (
     <>
@@ -364,7 +373,7 @@ export default function TransactionsPage() {
           description={
             filters.sandbox
               ? t('transactions.transactions.testActivityFromYourSandboxKeys')
-              : t('transactions.transactions.everyTimeMembersEarnRedeemOr')
+              : t('transactions.transactions.everyPointsChangeForYourMembers')
           }
           // The export is the live history: the sandbox has none.
           actions={!filters.sandbox && <ExportButton dataset="transactions" />}
@@ -480,12 +489,18 @@ export default function TransactionsPage() {
         )}
       </div>
       {filters.sandbox && <SandboxNotice />}
-      {(filters.memberId || (filters.campaignId && !filters.sandbox)) && (
+      {(filters.memberId || filters.credentialId || (filters.campaignId && !filters.sandbox)) && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {filters.memberId && (
             <MemberFilter
               memberId={filters.memberId}
               onClear={() => filter({ ...filters, memberId: '' })}
+            />
+          )}
+          {filters.credentialId && (
+            <KeyFilter
+              credentialId={filters.credentialId}
+              onClear={() => filter({ ...filters, credentialId: '' })}
             />
           )}
           {/* The sandbox keeps no campaign: the chip and the filter are the live history's. */}

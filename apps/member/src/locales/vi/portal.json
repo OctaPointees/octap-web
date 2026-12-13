@@ -1,26 +1,26 @@
 {
   "activityRow": {
     "includesPointsLevelnameMemberBonus": "Đã gồm {{points}} thưởng hạng {{levelName}}",
-    "ifYouExpectedPointsHereContact": "Nếu bạn nghĩ lẽ ra phải có điểm ở đây, hãy liên hệ {{shop}}."
+    "ifYouExpectedPointsHereContact": "Thiếu điểm ở đây? Liên hệ {{shop}}."
   },
   "portalStates": {
-    "weCantLoadYourRewardsRight": "Hiện chưa tải được điểm thưởng của bạn.",
+    "weCantLoadYourRewardsRight": "Chưa tải được điểm thưởng của bạn.",
     "pleaseTryAgainInAMoment": "Vui lòng thử lại sau ít phút.",
     "tryAgain": "Thử lại",
     "youreOffline": "Bạn đang ngoại tuyến.",
-    "youreOfflineShowingWhatWeLoaded": "Bạn đang ngoại tuyến. Đang hiển thị dữ liệu tải lúc {{value}}."
+    "youreOfflineShowingWhatWeLoaded": "Bạn đang ngoại tuyến. Đang hiện dữ liệu lúc {{value}}."
   },
   "balanceCheck": {
     "tellName": "Báo {{name}}",
     "suiNetworkFromYourBrowser": "Sui {{network}}, từ trình duyệt của bạn",
-    "theRecordShowsADifferentBalance": "Bản ghi cho thấy số dư khác.",
+    "theRecordShowsADifferentBalance": "Bản ghi công khai cho thấy số dư khác.",
     "checkedOn": "Kiểm tra lúc",
     "account": "Tài khoản",
     "checkItOnSuiYourself": "Tự kiểm tra trên Sui",
     "verifying": "Đang xác minh…",
     "verified": "Đã xác minh",
-    "notVerified": "Chưa xác minh được",
-    "cantVerifyNow": "Hiện chưa thể xác minh"
+    "notVerified": "Chưa xác minh",
+    "cantVerifyNow": "Chưa thể xác minh lúc này"
   },
   "portalShell": {
     "portal": "Cổng thành viên",
@@ -29,18 +29,18 @@
     "account": "Tài khoản"
   },
   "shopParts": {
-    "useYourPointsAtName": "Dùng điểm của bạn tại {{name}}.",
+    "useYourPointsAtName": "Dùng điểm tại {{name}}.",
     "goToNameSWebsite": "Vào website {{name}}",
     "verifiedBusiness": "Doanh nghiệp đã xác minh"
   },
   "helpPage": {
-    "pointsAreGivenAndTakenBack": "Điểm do {{shopName}} tặng và thu hồi, không phải OctaP. Hãy liên hệ họ trước.",
+    "pointsAreGivenAndTakenBack": "{{shopName}} cộng và thu hồi điểm, không phải OctaP. Hãy liên hệ họ trước.",
     "copiedPasteItIntoYourMessage": "Đã sao chép. Dán vào tin nhắn gửi {{shopName}}.",
-    "somethingWrong": "Có gì sai sót?",
-    "somePointsAreStillBeingVerified": "Một số điểm vẫn đang được xác minh. Hãy kiểm tra lại sau một phút.",
-    "pointsFromAPurchaseUsuallyAppear": "Điểm từ một lần mua thường xuất hiện trong vòng một phút.",
+    "somethingWrong": "Có vấn đề?",
+    "somePointsAreStillBeingVerified": "Một số điểm đang được xác minh. Kiểm tra lại sau một phút.",
+    "pointsFromAPurchaseUsuallyAppear": "Điểm từ một đơn mua thường hiện trong vòng một phút.",
     "shareDetails": "Chia sẻ thông tin",
-    "stillStuckWriteToOctapSupport": "Vẫn chưa xong? Hãy viết cho bộ phận hỗ trợ OctaP tại",
+    "stillStuckWriteToOctapSupport": "Vẫn chưa được? Gửi email cho hỗ trợ OctaP tại",
     "loading": "Đang tải",
     "pointsShownPoints": "Điểm hiển thị: {{points}}",
     "rewardsAtShopname": "Điểm thưởng tại {{shopName}}",
@@ -64,15 +64,15 @@
     "stopSharingYourPhoneNumber": "Ngừng chia sẻ số điện thoại?",
     "yourGoogleAccount": "Tài khoản Google của bạn",
     "noPhoneNumberAdded": "Chưa thêm số điện thoại.",
-    "weCouldntStopSharingRightNow": "Hiện chưa ngừng chia sẻ được.",
+    "weCouldntStopSharingRightNow": "Chưa ngừng chia sẻ được.",
     "pleaseTryAgainInAMoment": "Vui lòng thử lại sau ít phút.",
     "shopCanNoLongerSeeYour": "{{shop}} không còn thấy số điện thoại của bạn nữa.",
-    "toShareItAgainDoIt": "Muốn chia sẻ lại, hãy thực hiện tại {{shop}}.",
+    "toShareItAgainDoIt": "Muốn chia sẻ lại, hãy làm tại {{shop}}.",
     "nameWillNoLongerSeeYour": "{{name}} sẽ không còn thấy số điện thoại của bạn. Điểm của bạn vẫn giữ nguyên."
   },
   "homePage": {
-    "nameNoLongerRunsRewardsWith": "{{name}} không còn dùng OctaP cho chương trình điểm thưởng.",
-    "yourHistoryStaysHerePointsCould": "Lịch sử của bạn vẫn được giữ ở đây. Điểm chỉ dùng được tại {{name}}.",
+    "nameNoLongerRunsRewardsWith": "{{name}} đã ngừng chương trình điểm thưởng trên OctaP.",
+    "yourHistoryStaysHerePointsCould": "Lịch sử vẫn được giữ ở đây. Số điểm này chỉ dùng được tại {{name}}.",
     "earnPointsWhenYouBuyAt": "Tích điểm khi mua hàng tại {{name}}.",
     "levelnameMember": "Thành viên {{levelName}}",
     "pointsExpireExpiresat": "{{points}} hết hạn {{expiresAt}}",
@@ -89,15 +89,15 @@
   },
   "shopPage": {
     "levelnameMember": "Thành viên {{levelName}}",
-    "nameNoLongerRunsRewardsWith": "{{name}} không còn dùng OctaP cho chương trình điểm thưởng.",
-    "yourHistoryStaysHerePointsCould": "Lịch sử của bạn vẫn được giữ ở đây. Điểm chỉ dùng được tại {{name}}.",
+    "nameNoLongerRunsRewardsWith": "{{name}} đã ngừng chương trình điểm thưởng trên OctaP.",
+    "yourHistoryStaysHerePointsCould": "Lịch sử vẫn được giữ ở đây. Số điểm này chỉ dùng được tại {{name}}.",
     "yourPoints": "Điểm của bạn",
     "expiringSoon": "Sắp hết hạn",
     "yourVouchersHere": "Voucher của bạn tại đây",
     "allVouchersHere": "Tất cả voucher tại đây",
-    "somethingWrong": "Có gì sai sót?",
+    "somethingWrong": "Có vấn đề?",
     "history": "Lịch sử",
-    "weCantLoadYourHistoryRight": "Hiện chưa tải được lịch sử. Vui lòng thử lại sau ít phút.",
+    "weCantLoadYourHistoryRight": "Chưa tải được lịch sử. Vui lòng thử lại sau ít phút.",
     "tryAgain": "Thử lại",
     "nothingHereYet": "Chưa có gì ở đây.",
     "showEarlier": "Xem cũ hơn",
@@ -117,10 +117,10 @@
     "seeYourPointsAndVouchersAt": "Xem điểm và voucher của bạn tại mọi cửa hàng dùng OctaP.",
     "pleaseSignInAgain": "Vui lòng đăng nhập lại.",
     "continueWithGoogle": "Tiếp tục với Google",
-    "onlyYouCanSeeThisPage": "Chỉ bạn thấy được trang này. Trang chỉ để xem: không thao tác nào ở đây tiêu điểm của bạn.",
+    "onlyYouCanSeeThisPage": "Chỉ bạn xem được trang này. Không thao tác nào ở đây tiêu điểm của bạn.",
     "useTheSameGoogleAccountYou": "Dùng đúng tài khoản Google bạn dùng tại cửa hàng.",
     "noRewardsYet": "Chưa có điểm thưởng",
-    "whenYouJoinAShopsRewards": "Khi bạn tham gia chương trình điểm thưởng của một cửa hàng bằng tài khoản Google này, nó sẽ hiện ở đây.",
+    "whenYouJoinAShopsRewards": "Cửa hàng bạn tham gia bằng tài khoản Google này sẽ hiện ở đây.",
     "useADifferentGoogleAccount": "Dùng tài khoản Google khác",
     "yourBrowserBlockedTheSignIn": "Trình duyệt đã chặn cửa sổ đăng nhập. Hãy cho phép cửa sổ bật lên cho trang này rồi thử lại."
   },
@@ -129,11 +129,11 @@
     "openNameSAppOrWebsite": "Mở ứng dụng hoặc website của {{name}} và chọn voucher này khi thanh toán.",
     "youGotThisForPointsOn": "Bạn nhận voucher này với {{points}} lúc {{at}}",
     "shopGaveYouThisOnAt": "{{shop}} tặng bạn voucher này lúc {{at}}",
-    "noCashValue": "Không có giá trị quy đổi tiền mặt",
+    "noCashValue": "Không đổi được thành tiền mặt",
     "howToUse": "Cách sử dụng",
-    "somethingWrong": "Có gì sai sót?",
+    "somethingWrong": "Có vấn đề?",
     "gettingYourVoucherReady": "Đang chuẩn bị voucher…",
-    "youCanUseItInA": "Bạn có thể dùng sau ít phút.",
+    "youCanUseItInA": "Bạn sẽ dùng được sau giây lát.",
     "voucherNo": "Số voucher",
     "copied": "Đã sao chép",
     "loadingTheVoucher": "Đang tải voucher",
@@ -151,7 +151,7 @@
   },
   "vouchersPage": {
     "vouchers": "Voucher",
-    "noVouchersYetVouchersYouGet": "Chưa có voucher. Voucher bạn nhận tại cửa hàng sẽ hiện ở đây.",
+    "noVouchersYetVouchersYouGet": "Chưa có voucher. Voucher từ các cửa hàng sẽ hiện ở đây.",
     "loadingYourVouchers": "Đang tải voucher",
     "shop": "Cửa hàng",
     "readyToUse": "Sẵn sàng sử dụng",
@@ -160,7 +160,7 @@
     "allShops": "Tất cả cửa hàng"
   },
   "words": {
-    "pointValue": "1 điểm = giảm {{value}} tại {{shop}} · Không quy đổi tiền mặt",
+    "pointValue": "1 điểm = giảm {{value}} tại {{shop}} · Không đổi được thành tiền mặt",
     "arriving": "{{amount}} từ các lần mua gần đây, sắp được cộng",
     "onDay": "vào {{day}}",
     "today": "hôm nay",
@@ -183,7 +183,11 @@
       "verifying": "Đang xác minh…",
       "slow": "Lâu hơn bình thường",
       "failed": "Không thành công"
-    }
+    },
+    "spentOutsideOctap": "Đã dùng bên ngoài OctaP",
+    "octapIsGivingTheseBack": "OctaP đang trả lại số điểm này",
+    "returnedByOctap": "OctaP trả lại",
+    "forASpendOctapDidntPrepare": "Cho một lần dùng điểm bên ngoài OctaP"
   },
   "voucherCard": {
     "verifying": "Đang xác minh…",

@@ -180,7 +180,7 @@ describe('membership levels (OCT-410)', () => {
         cause: 'MOVED_UP',
         rule: { rule: 'MONEY_SPENT', total: 2_500_000, target: 2_000_000, countedSince: null },
       }),
-      'Moved up: 2,500,000 ₫ spent',
+      'Moved up: 2.500.000 ₫ spent',
     );
     assert.equal(
       describeChange({ ...change, cause: 'SET_BY_OWNER', reason: 'VIP guest', rule: null }),
@@ -190,7 +190,7 @@ describe('membership levels (OCT-410)', () => {
     assert.equal(describeNext('PURCHASE_COUNT', gold), '1 more purchase for Gold');
     assert.equal(
       describeNext('POINTS_EARNED', { ...gold, remaining: 1350 }),
-      '1,350 more points for Gold',
+      '1.350 more points for Gold',
     );
     assert.equal(describeNext('MONEY_SPENT', null), 'Highest level');
   });

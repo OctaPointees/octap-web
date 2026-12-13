@@ -38,17 +38,18 @@
   },
   "assistantChat": {
     "aboutValue": "About {{value}}",
-    "octapAssistantPoweredByOpenaiThe": "OctaP Assistant | Powered by OpenAI. The assistant can make mistakes, please double check your data.",
+    "octapAssistantPoweredByOpenaiThe": "OctaP Assistant | Powered by OpenAI. Answers can be wrong, so check your data.",
     "askWithoutThisPage": "Ask without this page",
     "newTextBelow": "New text below",
     "jumpToLatest": "Jump to latest",
-    "theLastAnswerWasCutOff": "The last answer was cut off, or is still arriving in another tab. If it stays missing, use Ask this again under your question.",
-    "thisBrowsersStorageIsFullOr": "This browser's storage is full or blocked, so the latest messages may be gone after you close the page. Deleting old chats frees space.",
-    "thisChatIsArchivedSendingA": "This chat is archived. Sending a message brings it back."
+    "theLastAnswerWasCutOff": "The last answer was cut off, or is still arriving in another tab. If it stays missing, choose Ask this again.",
+    "couldntSaveTheLatest": "Couldn't save the latest messages to OctaP. It tries again with your next message or change.",
+    "thisChatIsArchivedSendingA": "This chat is archived. Sending a message brings it back.",
+    "loadingThisChat": "Loading this chat..."
   },
   "historyList": {
     "archivedLength": "Archived ({{length}})",
-    "noChatsYetTheOnesYou": "No chats yet. The ones you start show up here.",
+    "noChatsYetTheOnesYou": "No chats yet. Chats you start show here.",
     "deleteThisChat": "Delete this chat?",
     "delete": "Delete",
     "chatForked": "Chat forked",
@@ -56,7 +57,9 @@
     "chatUnarchived": "Chat unarchived",
     "chatArchived": "Chat archived",
     "chatDeleted": "Chat deleted",
-    "valueIsRemovedFromThisBrowser": "\"{{value}}\" is removed from this browser for good. Archive it instead to keep it out of the way."
+    "valueIsDeletedForGood": "\"{{value}}\" is deleted for good, on every device. Archive it instead to keep it out of the way.",
+    "loadingChats": "Loading your chats...",
+    "couldntLoadChats": "Couldn't load your chats. Come back to this tab to try again."
   },
   "historyRow": {
     "draft": "Draft",
@@ -71,7 +74,7 @@
   },
   "welcome": {
     "connectedToNameAs": "Connected to {{name}} as",
-    "answersComeFromOpenaiWhatThe": "Answers come from OpenAI. What the assistant reads, including member details, is sent to OpenAI.",
+    "answersComeFromOpenaiWhatThe": "Answers come from OpenAI. What the assistant reads, member details included, is sent to OpenAI.",
     "welcomeBack": "Welcome back",
     "owner": "Owner",
     "developer": "Developer",
@@ -95,7 +98,7 @@
     "openTheVoucher": "Open the voucher",
     "expiresWithinAMinute": "Expires within a minute",
     "theChangeWasMade": "The change was made.",
-    "nothingWasChangedAskTheAssistant": "Nothing was changed. Ask the assistant again to prepare it.",
+    "nothingWasChangedAskTheAssistant": "Nothing was changed. Ask the assistant to prepare it again.",
     "nothingWasChanged": "Nothing was changed.",
     "notLiveYetMembersCanClaim": "Not live yet. Members can claim it once it is.",
     "openCampaigns": "Open Campaigns",
@@ -110,15 +113,15 @@
     "live": "Live",
     "publishFailed": "Publish failed",
     "waitingForAnOwner": "Waiting for an Owner",
-    "doneTheVoucherGoesLiveOnce": "Done. The voucher goes live once its terms are verified, usually in seconds.",
+    "doneTheVoucherGoesLiveOnce": "Done. The voucher goes live once its terms are verified.",
     "liveMembersCanClaimIt": "Live. Members can claim it.",
     "itDidntGoLiveOpenThe": "It didn't go live. Open the voucher to try again.",
-    "anOwnerHasToApproveIt": "An Owner has to approve it before it goes live.",
+    "anOwnerHasToApproveIt": "An Owner must approve it before it goes live.",
     "stillPublishing": "Still publishing",
     "expiresInLeftMin": "Expires in {{left}} min"
   },
   "assistantProvider": {
-    "thisNeededMoreLookupsThanOne": "This needed more lookups than one answer allows. Try a narrower question.",
+    "thisNeededMoreLookupsThanOne": "This needs more lookups than one answer allows. Ask a narrower question.",
     "theAnswerWasCutOffAt": "The answer was cut off at its length limit.",
     "theAssistantDeclinedToAnswerThat": "The assistant declined to answer that.",
     "stopped": "Stopped.",
@@ -129,9 +132,9 @@
   },
   "assistant": {
     "history": "History",
-    "keptInThisBrowserUntilYou": "Kept in this browser until you sign out.",
-    "thisChatIsntInThisBrowser": "This chat isn't in this browser",
-    "itMayHaveBeenDeletedCleared": "It may have been deleted, cleared by signing out, or started on another device.",
+    "keptForYouAlone": "Kept in OctaP for you alone, until you delete them.",
+    "thisChatIsntHere": "This chat isn't here",
+    "itMayHaveBeenDeleted": "It may have been deleted, or it belongs to another account.",
     "newChat": "New chat",
     "chatHistory": "Chat history",
     "chat": "Chat"
@@ -142,7 +145,7 @@
     "youAreInTheCopyNow": "You are in the copy now."
   },
   "confirmations": {
-    "octapMayHaveMadeThisChange": "OctaP may have made this change. Check before asking again.",
+    "octapMayHaveMadeThisChange": "This change may already be made. Check before asking again.",
     "thisChangeExpiredOrWasAlready": "This change expired or was already made. Ask the assistant again.",
     "notInYourPlanSeePlan": "Not in your plan. See Plan & Billing.",
     "youCantMakeThisChange": "You can't make this change.",
@@ -210,10 +213,10 @@
   },
   "stream": {
     "theAssistantIsNotAvailableRight": "The assistant is not available right now. Try again later.",
-    "youDontHaveAccessToThe": "You don't have access to the assistant in this organization. If your access changed, sign in again.",
+    "youDontHaveAccessToThe": "You don't have access to the assistant here. If your access changed, sign in again.",
     "theAssistantCouldNotAnswerCheck": "The assistant could not answer. Check your connection and try again.",
     "theAssistantCouldNotAnswerRight": "The assistant could not answer right now.",
-    "notInYourPlan": "Not in your plan: {{message}} See Plan & Billing to change your license."
+    "notInYourPlan": "Not in your plan: {{message}} See Plan & Billing."
   },
   "followUps": {
     "whatChangedComparedWithBefore": "What changed compared with before?",
@@ -275,7 +278,8 @@
     "justNow": "just now"
   },
   "chatStore": {
-    "thinking": "Thinking"
+    "thinking": "Thinking",
+    "couldntLoadThisChat": "Couldn't load this chat. Open it again to try once more."
   },
   "answeringDot": {
     "theAssistantIsWritingAnAnswer": "The assistant is writing an answer"

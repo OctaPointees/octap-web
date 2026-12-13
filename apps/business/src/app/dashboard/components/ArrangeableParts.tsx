@@ -79,8 +79,24 @@ function measureCell(grid: HTMLElement, columns: number) {
   return { width, row, gap };
 }
 
+/**
+ * Each part's wash, a faint tint of one of the decorative tones that fades into the card. A part
+ * keeps its tone wherever it is moved, as it goes by the part's place in the dashboard's list.
+ * Cards and stat cards inside the part tint themselves `--part-strength` of `--part-tone`, and
+ * `--part-strength-hover` with a glowing ring on hover; outside a part they stay plain.
+ */
+const PART_TONES = [
+  '[--part-tone:var(--color-tone-teal)] [--part-strength:4%] [--part-strength-hover:8%]',
+  '[--part-tone:var(--color-tone-violet)] [--part-strength:4%] [--part-strength-hover:8%]',
+  '[--part-tone:var(--color-tone-sky)] [--part-strength:4%] [--part-strength-hover:8%]',
+  '[--part-tone:var(--color-tone-coral)] [--part-strength:4%] [--part-strength-hover:8%]',
+  // Peach is paler, so it needs more to show as much.
+  '[--part-tone:var(--color-tone-peach)] [--part-strength:8%] [--part-strength-hover:14%]',
+] as const;
+
 function SortablePart({
   part,
+  tone,
   arranging,
   columns,
   first,
@@ -89,6 +105,8 @@ function SortablePart({
   grid,
 }: {
   part: DashboardPart;
+  /** One of `PART_TONES`. */
+  tone: string;
   arranging: boolean;
   columns: number;
   first: boolean;
@@ -152,6 +170,7 @@ function SortablePart({
         inert={arranging}
         className={cn(
           '@container',
+          tone,
           // `relative` so positioned content inside scrolls and clips with the part too.
           sized && 'relative h-full overflow-auto rounded-box [&>*]:min-h-full',
           arranging && 'pointer-events-none select-none',
@@ -359,6 +378,7 @@ export function ArrangeableParts({
                 <SortablePart
                   key={part.id}
                   part={part}
+                  tone={PART_TONES[parts.indexOf(part) % PART_TONES.length]}
                   arranging={arranging}
                   columns={columns}
                   first={index === 0}

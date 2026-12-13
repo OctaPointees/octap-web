@@ -1,8 +1,6 @@
-import { Code, Copy, LockSimple, PencilSimple, SlidersHorizontal } from 'phosphor-react';
+import { Copy, LockSimple, PencilSimple, SlidersHorizontal } from 'phosphor-react';
 import { VoucherTicket } from '@octap/shared/evidence';
 import { Button } from '@octap/shared/components';
-import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { CodeBlock } from '@/components/assistant/CodeBlock';
 import { describeRefundRules } from '@/app/settings/domain/refundPolicy';
 import { fmtNumber, fmtVnd } from '@/utils/format';
 import type { RewardIntent } from '../components/intents';
@@ -17,14 +15,10 @@ import {
 } from '../domain/describe';
 import { fromReward, type Reward } from '../domain/draft';
 import { isLocked, type RewardPermissions } from '../domain/stage';
-import { catalogSnippet, claimSnippet, grantSnippet, redeemedSnippet } from '../domain/snippets';
 import { t } from '@octap/shared/i18n';
 
-const DOCS = 'https://docs.octap.biz/reference/node/vouchers/';
-
 /**
- * The voucher as members see it, the terms the ledger holds, what can still change, and how the
- * merchant's app uses it.
+ * The voucher as members see it, the terms the ledger holds and what can still change.
  */
 export function VoucherOverview({
   reward,
@@ -35,7 +29,6 @@ export function VoucherOverview({
   permissions: RewardPermissions;
   onIntent: (intent: RewardIntent, reward: Reward) => void;
 }) {
-  const { owner } = useOrganization();
   const draft = fromReward(reward);
   const locked = isLocked(reward);
   const policy = reward.refundPolicy;
@@ -139,38 +132,6 @@ export function VoucherOverview({
             </Button>
           )}
         </section>
-
-        {/* Code is for the business's developer: closed for the Owner unless they open it. */}
-        <details
-          className="collapse-arrow collapse rounded-box border border-base-300 bg-base-100"
-          open={!owner}
-        >
-          <summary className="collapse-title flex items-center gap-2 text-sm font-semibold">
-            <Code size={16} aria-hidden /> {t('rewards.voucherOverview.forDevelopers')}
-          </summary>
-          <div className="collapse-content flex flex-col gap-2 text-sm">
-            <p className="opacity-70">
-              {t('rewards.voucherOverview.yourDeveloperConnectsThisVoucherTo')}
-            </p>
-            <CodeBlock language="ts" code={catalogSnippet()} />
-            <p className="opacity-70">
-              {draft.useCase === 'gift'
-                ? t('rewards.voucherOverview.giveItToAMemberFrom')
-                : draft.useCase === 'exchange'
-                  ? t('rewards.voucherOverview.aMemberExchangesPointsForIt')
-                  : t('rewards.voucherOverview.aMemberClaimsItWhileStock')}
-            </p>
-            <CodeBlock
-              language="ts"
-              code={draft.useCase === 'gift' ? grantSnippet(reward.id) : claimSnippet(reward.id)}
-            />
-            <p className="opacity-70">{t('rewards.voucherOverview.hearWhenAMemberUsesIt')}</p>
-            <CodeBlock language="ts" code={redeemedSnippet()} />
-            <a href={DOCS} target="_blank" rel="noreferrer" className="link link-primary text-xs">
-              {t('rewards.voucherOverview.voucherReference')}
-            </a>
-          </div>
-        </details>
       </div>
     </div>
   );

@@ -1,20 +1,28 @@
 import { strict as assert } from 'node:assert';
+import { pageLinks } from '../src/app/trace/domain/steps.ts';
 import { describe, it } from 'node:test';
 import {
   fmtDuration,
   readTraceKey,
+  receiptHead,
+  receiptSeal,
   recordState,
+  stepClock,
   stillVerifying,
   traceableCall,
   traceHit,
   traceKeyOfEvent,
   traceSearch,
   traceSpans,
+  traceStart,
   traceSummary,
   traceView,
   waterfallAxis,
   writeTitle,
   type Trace,
+  readTrail,
+  trailBack,
+  trailOnward,
 } from '../src/app/trace/domain/trace.ts';
 
 const at = '2026-12-09T03:00:00.000Z';
@@ -98,6 +106,7 @@ describe('a trace, step by step', () => {
     assert.deepEqual(view.recorded.links, [
       { type: 'member', id: 'm-1' },
       { type: 'memberTransactions', id: 'm-1' },
+      { type: 'auditRows', id: 'tx-1', targetType: 'loyalty_transaction' },
     ]);
     assert.equal(view.writes.length, 1);
     const [write] = view.writes;
@@ -106,6 +115,7 @@ describe('a trace, step by step', () => {
     assert.deepEqual(write.request.links, [
       { type: 'request', id: 'req-1' },
       { type: 'apiKey', id: 'key-1' },
+      { type: 'keyTransactions', id: 'key-1' },
     ]);
     assert.equal(write.verify.state, 'done');
     assert.deepEqual(write.verify.links, [{ type: 'suiTransaction', id: '9QxDigest' }]);
@@ -132,6 +142,44 @@ describe('a trace, step by step', () => {
           ledger: [{ ...earn.ledger[0], request: null, requestAbsent: reason }],
         }).writes[0].request.absent,
       );
+  });
+
+  it('names the person and the AI app behind a write with no API call', () => {
+    const absent = (write: Partial<Trace['ledger'][number]>) =>
+      traceView({ ...earn, ledger: [{ ...earn.ledger[0], request: null, ...write }] }).writes[0]
+        .request.absent;
+    const minh = { id: 'u-1', label: 'Minh' };
+    assert.equal(
+      absent({ requestAbsent: 'CONSOLE', actor: minh, via: null }),
+      'No API call: done from the console by Minh.',
+    );
+    // An older Core, or a removed account: the console, with no name.
+    assert.equal(
+      absent({ requestAbsent: 'CONSOLE' }),
+      'No API call: this was done from the console.',
+    );
+    assert.equal(
+      absent({ requestAbsent: 'CONSOLE', actor: { id: 'u-1', label: null } }),
+      'No API call: this was done from the console.',
+    );
+    const via = { clientName: 'Claude Code', tool: 'earn_points', user: minh };
+    assert.equal(
+      absent({ requestAbsent: 'MCP', actor: null, via }),
+      'No API call: done by Minh through Claude Code (MCP).',
+    );
+    assert.equal(
+      absent({ requestAbsent: 'MCP', via: { ...via, user: { id: 'u-1', label: null } } }),
+      'No API call: done through Claude Code (MCP).',
+    );
+    assert.equal(
+      absent({ requestAbsent: 'MCP', via: null }),
+      'No API call: done through an AI app (MCP).',
+    );
+    // A reason a newer Core adds is never blank.
+    assert.equal(
+      absent({ requestAbsent: 'SOMETHING_NEW' as never }),
+      'No API call is linked to this step.',
+    );
   });
 
   it('shows a failed call, a write still verifying, and a dead webhook as such', () => {
@@ -188,6 +236,7 @@ describe('a trace, step by step', () => {
     assert.deepEqual(view.recorded.links, [
       { type: 'voucherCopies', id: 'v-1' },
       { type: 'member', id: 'm-1' },
+      { type: 'auditRows', id: 'vo-1', targetType: 'voucher_ownership' },
     ]);
     assert.deepEqual(
       view.writes.map((write) => [write.step, write.request.links[0], write.verify.state]),
@@ -214,12 +263,13 @@ describe('a trace, step by step', () => {
     assert.equal(signed('use', 'FAILED'), null);
   });
 
-  it('while a write is still verifying, says webhooks come once it is verified, not that none will', () => {
+  it('while a voucher write is verifying, says webhooks come once it is verified, not that none will', () => {
     const verifying = {
       ...earn,
       ledger: [
         {
           ...earn.ledger[0],
+          step: 'use',
           record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
         },
       ],
@@ -239,6 +289,55 @@ describe('a trace, step by step', () => {
       traceView({ ...earn, deliveries: [], deliveriesAbsent: null }).webhooks.absent,
       'No webhook was sent for this.',
     );
+  });
+
+  it('an earn still verifying has sent credits.earned already: lists it, says another follows, or says why none', () => {
+    const verifying = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+        },
+      ],
+    };
+    const sent = traceView(verifying).webhooks;
+    assert.equal(sent.state, 'done');
+    assert.deepEqual(sent.links, [{ type: 'delivery', id: 'd-1' }]);
+    assert.equal(sent.note, "Another goes out once it's verified.");
+    // None found: no endpoint takes credits.earned, said plainly, never "sent once it is verified".
+    const none = traceView({
+      ...verifying,
+      deliveries: [],
+      deliveriesAbsent: 'NO_ENDPOINT',
+    }).webhooks;
+    assert.equal(none.state, 'absent');
+    assert.match(none.absent ?? '', /no webhook endpoint/i);
+    // Verified: nothing more to come.
+    assert.equal(traceView(earn).webhooks.note, undefined);
+  });
+
+  it('a reversal still verifying has sent credits.reversed already, with nothing after it', () => {
+    const reversal = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          step: 'reversal',
+          record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+        },
+      ],
+    };
+    const sent = traceView(reversal).webhooks;
+    assert.equal(sent.state, 'done');
+    assert.equal(sent.note, undefined);
+    const none = traceView({
+      ...reversal,
+      deliveries: [],
+      deliveriesAbsent: 'NO_ENDPOINT',
+    }).webhooks;
+    assert.equal(none.state, 'absent');
+    assert.match(none.absent ?? '', /no webhook endpoint/i);
   });
 
   it("names each write in a shop owner's words, and a transaction's status as its verification", () => {
@@ -291,6 +390,127 @@ describe('a trace, step by step', () => {
   });
 });
 
+describe('the trace as a receipt', () => {
+  const kept = (write: Partial<Trace['ledger'][number]>) =>
+    traceView({ ...earn, ledger: [{ ...earn.ledger[0], ...write }] }).writes[0].kept;
+  const day = {
+    periodId: 'p-1',
+    periodStart: '2026-12-09T00:00:00.000Z',
+    periodEnd: '2026-12-10T00:00:00.000Z',
+  };
+
+  it('heads with what happened, the signed amount, the member, the order and when', () => {
+    assert.deepEqual(receiptHead(earn), {
+      title: 'Points earned · order A-1029',
+      amount: { figure: '+400', unit: 'points' },
+      memberId: 'm-1',
+      at,
+      failed: false,
+    });
+    // A failed transaction moved nothing: the receipt strikes its figure through.
+    assert.equal(
+      receiptHead({ ...earn, transaction: { ...earn.transaction!, status: 'FAILED' } })?.failed,
+      true,
+    );
+    const redeem = {
+      ...earn,
+      transaction: { ...earn.transaction!, transactionType: 'REDEEM', receiptReference: null },
+    };
+    assert.deepEqual(receiptHead(redeem)?.amount, { figure: '−400', unit: 'points' });
+    assert.equal(receiptHead(redeem)?.title, 'Points redeemed');
+    const one = { ...earn, transaction: { ...earn.transaction!, pointsAmount: 1 } };
+    assert.deepEqual(receiptHead(one)?.amount, { figure: '+1', unit: 'point' });
+  });
+
+  it('seals Verified only once every write is on the chain', () => {
+    assert.equal(receiptSeal(earn), 'confirmed');
+    const pending = {
+      ...earn.ledger[0],
+      record: { status: 'PENDING' as const, digest: null, confirmedAt: null },
+    };
+    assert.equal(receiptSeal({ ...earn, ledger: [earn.ledger[0], pending] }), 'pending');
+    const failed = { ...pending, record: { ...pending.record, status: 'FAILED' as const } };
+    assert.equal(receiptSeal({ ...earn, ledger: [pending, failed] }), 'failed');
+    // Nothing to verify (an expiry): no seal at all, rather than a false one.
+    assert.equal(receiptSeal({ ...earn, ledger: [{ ...earn.ledger[0], record: null }] }), null);
+  });
+
+  it('times the first step on the clock and every later one as an offset', () => {
+    const start = traceStart(earn)!;
+    assert.equal(start, new Date(at).getTime());
+    assert.match(stepClock(at, start) ?? '', /^\d{2}:\d{2}:\d{2}$/);
+    assert.equal(stepClock('2026-12-09T03:00:02.400Z', start), '+2.4 s');
+    assert.equal(stepClock(null, start), null);
+  });
+
+  it('says where a write is kept for an auditor, or why no sealed record holds it', () => {
+    assert.deepEqual(kept({ sealedIn: { ...day, status: 'SEALED' }, sealedAbsent: null }), {
+      state: 'done',
+      links: [{ type: 'sealedDay', id: day.periodId }],
+      note: 'In the sealed record of 9 Dec 2026. No one can change it now.',
+    });
+    assert.equal(
+      kept({ sealedIn: { ...day, status: 'SEALING' }, sealedAbsent: null })?.state,
+      'pending',
+    );
+    assert.deepEqual(kept({ sealedIn: null, sealedAbsent: 'NOT_SEALED_YET' }), {
+      state: 'pending',
+      links: [],
+      note: 'Goes into the sealed record of 9 Dec 2026 once that day ends.',
+    });
+    assert.match(
+      kept({ sealedIn: null, sealedAbsent: 'NOT_CONFIRMED' })?.note ?? '',
+      /once it is verified/,
+    );
+    assert.match(
+      kept({
+        sealedIn: null,
+        sealedAbsent: 'NOT_CONFIRMED',
+        record: { status: 'FAILED', digest: null, confirmedAt: null },
+      })?.absent ?? '',
+      /nothing changed/,
+    );
+    assert.match(
+      kept({ step: 'expiry', sealedIn: null, sealedAbsent: 'NOT_IN_LEDGER' })?.absent ?? '',
+      /sealed when they were earned/,
+    );
+    assert.match(
+      kept({ step: 'use', sealedIn: null, sealedAbsent: 'NOT_IN_LEDGER' })?.absent ?? '',
+      /before vouchers were/,
+    );
+    assert.match(
+      kept({ sealedIn: null, sealedAbsent: 'NOT_IN_LEDGER' })?.absent ?? '',
+      /never needed the chain/,
+    );
+    // An older Core says nothing: no fifth step rather than a guess.
+    assert.equal(kept({}), null);
+  });
+
+  it('still names the key of a call past the request log, with a way to its calls', () => {
+    const request = traceView({
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          request: null,
+          requestAbsent: 'EXPIRED',
+          expiredRequest: {
+            requestId: 'req-old',
+            credential: { id: 'key-1', name: 'POS prod', keyPrefix: 'octap_live_ab' },
+            occurredAt: at,
+          },
+        },
+      ],
+    }).writes[0].request;
+    assert.equal(request.state, 'absent');
+    assert.match(request.absent ?? '', /Key “POS prod” \(octap_live_ab…\) asked/);
+    assert.deepEqual(request.links, [
+      { type: 'apiKey', id: 'key-1' },
+      { type: 'keyTransactions', id: 'key-1' },
+    ]);
+  });
+});
+
 describe('an open trace', () => {
   it('reads again by itself only while a write is still verifying', () => {
     assert.equal(stillVerifying(undefined), false);
@@ -325,7 +545,7 @@ describe('Trace from the top-bar search', () => {
       {
         id: 'trace',
         title: 'Trace “A-1029”',
-        subtitle: 'Request ID, transaction ID, serial, digest or order',
+        subtitle: 'Request ID, transaction ID, serial, record ID or order',
         type: 'Trace',
         to: '/organizations/coffee/transactions?status=failed&trace=A-1029',
       },
@@ -438,5 +658,115 @@ describe('the trace as a waterfall', () => {
     assert.equal(fmtDuration(4 * 60_000), '4 min');
     assert.equal(fmtDuration(125 * 60_000), '2 h 5 min');
     assert.equal(fmtDuration(3 * 86_400_000), '3 d');
+  });
+});
+
+describe('the trail back through traces', () => {
+  it('reads no trail from a state without one', () => {
+    assert.deepEqual(readTrail(undefined), { back: [], origin: null });
+    assert.deepEqual(readTrail({ traceTrail: { back: 'x' } }), { back: [], origin: null });
+  });
+
+  it('remembers the first page without its trace, and each trace on the way', () => {
+    const first = trailOnward(readTrail(null), '/o/acme/transactions?status=failed&trace=tx-1');
+    assert.deepEqual(first.traceTrail, {
+      back: ['/o/acme/transactions?status=failed&trace=tx-1'],
+      origin: '/o/acme/transactions?status=failed',
+    });
+    const second = trailOnward(first.traceTrail, '/o/acme/transactions?key=k-1&trace=tx-2');
+    assert.equal(second.traceTrail.origin, '/o/acme/transactions?status=failed');
+    assert.equal(second.traceTrail.back.length, 2);
+  });
+
+  it('goes back one trace at a time, and nowhere from the first', () => {
+    const trail = { back: ['/a?trace=1', '/b?trace=2'], origin: '/a' };
+    assert.deepEqual(trailBack(trail), {
+      to: '/b?trace=2',
+      state: { traceTrail: { back: ['/a?trace=1'], origin: '/a' } },
+    });
+    assert.equal(trailBack({ back: [], origin: '/a' }), null);
+  });
+});
+
+describe('exits from a trace', () => {
+  it("leads an MCP-made write to the person's tool calls, and keeps Owner pages from a Business Developer", () => {
+    const mcp = {
+      ...earn,
+      ledger: [
+        {
+          ...earn.ledger[0],
+          request: null,
+          requestAbsent: 'MCP' as const,
+          via: { clientName: 'Claude Code', tool: 'earn_points', user: { id: 'u-1', label: 'An' } },
+        },
+      ],
+    };
+    const [write] = traceView(mcp).writes;
+    assert.deepEqual(write.request.links, [{ type: 'mcpActivity', id: 'u-1' }]);
+    assert.deepEqual(pageLinks(write.request, false), []);
+    assert.deepEqual(
+      pageLinks(traceView(earn).recorded, false).map((link) => link.type),
+      ['member', 'memberTransactions'],
+    );
+  });
+});
+
+describe('a voucher given from the console', () => {
+  const given = (actor: { id: string; label: string | null } | null) =>
+    traceView({
+      ...earn,
+      subject: { type: 'voucherCopy', id: 'c-1', voucherId: 'v-1' },
+      transaction: null,
+      voucherCopy: {
+        id: 'c-1',
+        voucherId: 'v-1',
+        voucherTitle: 'Free latte',
+        serialCode: 'LATTE-1',
+        status: 'ACTIVE',
+        organizationEndUserId: 'm-1',
+        claimedAt: '2026-12-03T23:30:00.000Z',
+      },
+      ledger: [
+        { ...earn.ledger[0], step: 'grant', request: null, requestAbsent: 'CONSOLE', actor },
+      ],
+    } as Trace);
+
+  it("reaches the give row, which Core files under the voucher: that person's gives of it that day", () => {
+    assert.deepEqual(given({ id: 'u-1', label: 'An' }).recorded.links.at(-1), {
+      type: 'voucherGives',
+      id: 'v-1',
+      actorId: 'u-1',
+      day: '2026-12-03',
+    });
+  });
+
+  it('without an actor from an older Core, every give of the voucher that day', () => {
+    assert.deepEqual(given(null).recorded.links.at(-1), {
+      type: 'voucherGives',
+      id: 'v-1',
+      actorId: null,
+      day: '2026-12-03',
+    });
+  });
+
+  it('a claimed copy has no give to reach', () => {
+    const claimed = traceView({
+      ...earn,
+      transaction: null,
+      voucherCopy: {
+        id: 'c-1',
+        voucherId: 'v-1',
+        voucherTitle: 'Free latte',
+        serialCode: 'LATTE-1',
+        status: 'ACTIVE',
+        organizationEndUserId: 'm-1',
+        claimedAt: '2026-12-03T10:00:00.000Z',
+      },
+      ledger: [{ ...earn.ledger[0], step: 'claim' }],
+    } as Trace);
+    assert.equal(
+      claimed.recorded.links.some((link) => link.type === 'voucherGives'),
+      false,
+    );
   });
 });

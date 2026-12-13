@@ -11,25 +11,25 @@
     "systemAdmin": "Quản trị hệ thống",
     "systemUser": "Người dùng hệ thống",
     "accessRefreshed": "Đã làm mới quyền truy cập",
-    "thatDidNotWork": "Không thực hiện được"
+    "thatDidNotWork": "Không làm mới được quyền truy cập. Hãy thử lại."
   },
   "authProvider": {
-    "yourSessionHasEndedSignIn": "Phiên làm việc đã kết thúc. Vui lòng đăng nhập lại."
+    "yourSessionHasEndedSignIn": "Phiên đăng nhập đã hết. Hãy đăng nhập lại."
   },
   "restoringSession": {
-    "signingYouBackIn": "Đang đăng nhập lại cho bạn!",
-    "pleaseHoldWhileWeAuthorizeYour": "Vui lòng chờ trong lúc chúng tôi xác thực quyền truy cập của bạn.",
-    "signInWithGoogleInstead": "Đăng nhập bằng Google"
+    "signingYouBackIn": "Đang đăng nhập lại…",
+    "pleaseHoldWhileWeAuthorizeYour": "Đang kiểm tra quyền truy cập.",
+    "signInWithGoogleInstead": "Đăng nhập bằng Google thay thế"
   },
   "useGoogleSignInButton": {
-    "signInFailedTryAgain": "Đăng nhập không thành công. Hãy thử lại.",
+    "signInFailedTryAgain": "Đăng nhập thất bại. Hãy thử lại.",
     "googleSignInCouldNotLoad": "Không tải được đăng nhập Google."
   },
   "identity": {
-    "coreReturnedAnInvalidPortalIdentity": "Core trả về thông tin danh tính không hợp lệ."
+    "coreReturnedAnInvalidPortalIdentity": "Không đọc được thông tin tài khoản. Hãy đăng nhập lại."
   },
   "google": {
     "googleSignInCouldNotLoad": "Không tải được đăng nhập Google. Hãy kiểm tra kết nối rồi thử lại.",
-    "googleLoginResponseDidNotMatch": "Phản hồi đăng nhập Google không khớp với lần đăng nhập này. Vui lòng thử lại."
+    "googleLoginResponseDidNotMatch": "Phản hồi đăng nhập Google không khớp. Hãy thử lại."
   }
 }

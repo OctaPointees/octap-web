@@ -8,11 +8,12 @@
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --import ./tests/i18n-setup.ts --test tests/*.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
-    "@octap/contracts": "^0.6.5",
+    "@octap/contracts": "^0.6.10",
     "@octap/internal-sdk": "*",
     "@octap/shared": "*",
     "@tailwindcss/vite": "^4.3.3",

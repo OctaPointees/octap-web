@@ -8,17 +8,17 @@
   "accountControls": {
     "refreshAccess": "Refresh access",
     "signOut": "Sign out",
-    "systemAdmin": "System Admin",
-    "systemUser": "System User",
+    "systemAdmin": "System admin",
+    "systemUser": "System user",
     "accessRefreshed": "Access refreshed",
-    "thatDidNotWork": "That did not work"
+    "thatDidNotWork": "Couldn't refresh access. Try again."
   },
   "authProvider": {
     "yourSessionHasEndedSignIn": "Your session has ended. Sign in again."
   },
   "restoringSession": {
-    "signingYouBackIn": "Signing you back in!",
-    "pleaseHoldWhileWeAuthorizeYour": "Please hold while we authorize your access request.",
+    "signingYouBackIn": "Signing you back in…",
+    "pleaseHoldWhileWeAuthorizeYour": "Checking your access.",
     "signInWithGoogleInstead": "Sign in with Google instead"
   },
   "useGoogleSignInButton": {
@@ -26,10 +26,10 @@
     "googleSignInCouldNotLoad": "Google sign-in could not load."
   },
   "identity": {
-    "coreReturnedAnInvalidPortalIdentity": "Core returned an invalid portal identity."
+    "coreReturnedAnInvalidPortalIdentity": "Couldn't read your account. Sign in again."
   },
   "google": {
     "googleSignInCouldNotLoad": "Google sign-in could not load. Check your connection and try again.",
-    "googleLoginResponseDidNotMatch": "Google login response did not match this sign-in attempt. Please retry."
+    "googleLoginResponseDidNotMatch": "Google sign-in didn't match this attempt. Try again."
   }
 }

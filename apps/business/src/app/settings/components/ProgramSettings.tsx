@@ -11,8 +11,6 @@ import {
 } from 'phosphor-react';
 import type { ConsoleOrganizationsOrganizationResponse } from '@octap/internal-sdk';
 import { Button, Modal } from '@octap/shared/components';
-import { unwrap, useAuth } from '@octap/shared/authentication';
-import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useEvidenceLink } from '@octap/shared/evidence';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
@@ -190,77 +188,9 @@ function ConfirmSlugField({
 }
 
 /**
- * The code a budget cap change needs, up or down: the Owner asks for it at their own sign-in email
- * and types it. With it the change applies at once; no one reviews it.
- */
-function CapCodeField({
-  sentTo,
-  onSent,
-  code,
-  onCode,
-}: {
-  sentTo: string | null;
-  onSent: (sentTo: string) => void;
-  code: string;
-  onCode: (code: string) => void;
-}) {
-  const { api } = useAuth();
-  const { organizationId } = useOrganization();
-  const [sending, setSending] = useState(false);
-  const [failure, setFailure] = useState('');
-
-  async function send() {
-    setSending(true);
-    setFailure('');
-    try {
-      const sent = await unwrap(api.console.capChangeCode({ organizationId }));
-      onSent(sent.sentTo);
-    } catch (cause) {
-      setFailure(
-        cause instanceof Error && cause.message
-          ? cause.message
-          : t('settings.programSettings.codeNotSent'),
-      );
-    } finally {
-      setSending(false);
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-2 rounded-box bg-base-200 px-3 py-3 text-sm">
-      <p className="font-medium">{t('settings.programSettings.capCodeTitle')}</p>
-      <p className="text-xs opacity-70">{t('settings.programSettings.capCodeHint')}</p>
-      {sentTo ? (
-        <FormField label={t('settings.programSettings.codeSentTo', { email: sentTo })}>
-          <TextInput
-            className="w-40 font-mono tracking-widest"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            maxLength={6}
-            value={code}
-            onChange={(event) => onCode(event.target.value.replace(/\D/g, ''))}
-          />
-        </FormField>
-      ) : null}
-      <div>
-        <Button className="btn-sm" loading={sending} onClick={() => void send()}>
-          {sentTo
-            ? t('settings.programSettings.sendANewCode')
-            : t('settings.programSettings.emailMeACode')}
-        </Button>
-      </div>
-      {failure && (
-        <p role="alert" className="text-xs text-error">
-          {failure}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/**
  * One program change in a dialog: a new earn rate (applies once confirmed), a top-up (applies within
- * the cap), or a higher or lower cap (applies at once with a code from the Owner's email).
+ * the cap), or a higher or lower cap (applies at once; Core asks for a code from the Owner's email,
+ * through the shared email code dialog).
  */
 function ChangeDialog({
   dialog,
@@ -291,9 +221,6 @@ function ChangeDialog({
   const [reason, setReason] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState('');
-  // A cap change, up or down, applies at once with a code sent to the Owner's own email.
-  const [code, setCode] = useState('');
-  const [sentTo, setSentTo] = useState<string | null>(null);
   const kind = dialog ?? 'EARN_RATE';
   // A higher cap and a top-up start from a figure worked out from the real pace (core #153).
   const suggestion =
@@ -308,7 +235,6 @@ function ChangeDialog({
   const capChange = kind === 'RAISE_CAP' || kind === 'LOWER_CAP';
   const bps = rate ? bpsFromPercent(value) : null;
   const number = rate ? null : wholeNumber(value);
-  const codeTyped = /^\d{6}$/.test(code);
 
   const copy: Record<
     Dialog,
@@ -360,7 +286,9 @@ function ChangeDialog({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (rate) {
-      if (bps === null) return setError(t('settings.programSettings.enterAnEarnRateFrom0'));
+      // Core takes more than 0% and at most 50% (`EARN_BPS_RANGE`, 1 to 5000 basis points).
+      if (bps === null || bps < 1 || bps > 5000)
+        return setError(t('settings.programSettings.enterAnEarnRateFrom0'));
       if (bps === currentBps)
         return setError(t('settings.programSettings.thatsTheCurrentEarnRate'));
     } else if (number === null)
@@ -386,7 +314,6 @@ function ChangeDialog({
       );
     if (reason.trim().length < 3)
       return setError(t('settings.programSettings.addAReasonForTheRecord'));
-    if (capChange && !codeTyped) return setError(t('settings.programSettings.typeTheCode'));
     if (confirmed && confirmation !== slug)
       return setError(
         t('settings.programSettings.typeSlugExactlyToConfirm', {
@@ -408,7 +335,6 @@ function ChangeDialog({
             ? { amount: number! }
             : { budgetCap: number! },
         ...(confirmed ? { confirmation } : {}),
-        ...(capChange ? { verificationCode: code } : {}),
       },
       { onSuccess: onClose },
     );
@@ -486,8 +412,6 @@ function ChangeDialog({
         setReason('');
         setConfirmation('');
         setError('');
-        setCode('');
-        setSentTo(null);
       }}
       size="sm"
       title={text.title}
@@ -523,7 +447,7 @@ function ChangeDialog({
           </label>
         </FormField>
         {capChange && (
-          <CapCodeField sentTo={sentTo} onSent={setSentTo} code={code} onCode={setCode} />
+          <p className="text-xs opacity-70">{t('settings.programSettings.capCodeHint')}</p>
         )}
         <ReasonField value={reason} onChange={setReason} />
         {confirmed && (

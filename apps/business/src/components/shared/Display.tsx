@@ -45,7 +45,7 @@ export function PageHeader({
       <div className="flex min-w-0 items-center">
         <div className="pr-4">{icon ?? <PageIcon />}</div>
         <div className="min-w-0">
-          <h1 className="text-3xl font-bold tracking-tight capitalize">{title}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
           {description && <p className="mt-1 max-w-4xl text-sm opacity-65">{description}</p>}
         </div>
       </div>
@@ -73,7 +73,7 @@ export function Card({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn('rounded-box border border-base-300 bg-base-100', className)}>
+    <section className={cn('rounded-box border border-base-300 bg-base-100 part-wash', className)}>
       {(title || actions) && (
         <header className="flex items-center justify-between gap-2 px-5 pt-4">
           <h2 className="font-semibold">{title}</h2>
@@ -108,7 +108,7 @@ export function StatCard({
 }: StatCardProps) {
   const good = delta === undefined ? undefined : invertDelta ? delta <= 0 : delta >= 0;
   return (
-    <div className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-4">
+    <div className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 part-wash p-4">
       <div className="flex items-center justify-between text-sm opacity-70">
         <span>{label}</span>
         {IconCmp && <IconCmp size={18} />}

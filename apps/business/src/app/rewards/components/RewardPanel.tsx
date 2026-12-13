@@ -10,7 +10,6 @@ import { Gift, LockSimple, PencilSimple, Storefront, Ticket, WarningCircle } fro
 import { Button, ConfirmDialog, DateField, SidePanel } from '@octap/shared/components';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { describeRefundRules } from '@/app/settings/domain/refundPolicy';
-import { CodeBlock } from '@/components/assistant/CodeBlock';
 import { cn } from '@/utils/cn';
 import { fmtNumber, fmtPercent, fmtVnd } from '@/utils/format';
 import {
@@ -21,13 +20,13 @@ import {
   suggestTitle,
   ticketPrice,
 } from '../domain/describe';
-import { grantSnippet } from '../domain/snippets';
 import {
   emptyDraft,
   fromReward,
   OFFER_FIELDS,
   suggestCode,
   TEMPLATES,
+  planInput,
   toRewardInput,
   vndEcho,
   withTemplate,
@@ -52,6 +51,7 @@ import { CampaignSelect } from '@/app/campaigns/components/CampaignParts';
 import { ApprovalNotice, RejectionNotice } from './RejectionNotice';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { t } from '@octap/shared/i18n';
+import { localDay } from '@octap/shared/utils';
 
 /** What the panel is for: a new reward (maybe from a copy), editing a draft, or viewing one. */
 export type RewardPanelMode =
@@ -219,6 +219,8 @@ export function RewardPanel({
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => set(key, event.target.value as never),
   });
   const date = (key: 'startsOn' | 'closesOn') => ({
+    // Past days can't be picked; a saved one stays shown as it is.
+    min: localDay(),
     value: draft[key],
     error: errors[key],
     disabled: readOnly,
@@ -260,8 +262,11 @@ export function RewardPanel({
           : t('rewards.rewardPanel.savedAsADraftUntilIt');
 
   const useCase = draft.useCase ? USE_CASES[draft.useCase] : undefined;
-  const checked = toRewardInput(draft, { metadata: reward?.metadata });
-  const plan = useVoucherPlan(readOnly ? undefined : checked.input, campaignId || undefined);
+  const checked = toRewardInput(draft, { metadata: reward?.metadata, saved: reward });
+  const plan = useVoucherPlan(
+    readOnly ? undefined : planInput(checked.input),
+    campaignId || undefined,
+  );
   const kind = KINDS[draft.kind];
   const showValue = draft.kind === 'PERCENT_OFF' || draft.kind === 'AMOUNT_OFF';
   const showItem = ['FREE_ITEM', 'BUY_X_GET_Y', 'FIXED_PRICE'].includes(draft.kind);
@@ -313,6 +318,7 @@ export function RewardPanel({
           event.preventDefault();
           const { input: body, errors: found } = toRewardInput(draft, {
             metadata: reward?.metadata,
+            saved: reward,
           });
           setLocalErrors(found);
           save.reset();
@@ -333,7 +339,7 @@ export function RewardPanel({
                   validity: describeValidity(draft),
                   code: draft.code || undefined,
                   price: ticketPrice(draft),
-                  serial: `${draft.code || 'CODE'}-3F9A…`,
+                  serial: `${draft.code || 'CODE'}-3F9A`,
                 }}
               />
               <p className="text-xs opacity-60">
@@ -394,23 +400,6 @@ export function RewardPanel({
             </div>
             {errors.useCase && <p className="text-xs text-error">{errors.useCase}</p>}
             {useCase && <p className="text-sm opacity-70">{useCase.note}</p>}
-            {draft.useCase === 'gift' && !readOnly && (
-              // Code is for the business's developer, not the Owner: closed unless they open it.
-              <details
-                className="collapse-arrow collapse rounded-box border border-base-300"
-                open={!owner}
-              >
-                <summary className="collapse-title min-h-0 py-2 text-sm font-medium">
-                  {t('rewards.rewardPanel.forDevelopers')}
-                </summary>
-                <div className="collapse-content flex flex-col gap-2 text-xs">
-                  <p className="opacity-70">
-                    {t('rewards.rewardPanel.yourDeveloperConnectsThisToYour')}
-                  </p>
-                  <CodeBlock language="ts" code={grantSnippet(reward?.id)} />
-                </div>
-              </details>
-            )}
             {mode.type === 'create' && useCase && (
               <CampaignSelect value={campaignId} onChange={setCampaignId} />
             )}

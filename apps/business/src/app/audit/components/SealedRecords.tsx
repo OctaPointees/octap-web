@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { ArrowRight, ShieldCheck } from 'phosphor-react';
+import { ArrowRight, DownloadSimple, ShieldCheck } from 'phosphor-react';
 import type { EvidencePeriodSummary } from '@octap/internal-sdk';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
-import { periodLabel, VERIFY_COMMAND } from '../domain/audit';
-import { useSealedDays } from '../hooks/useAudit';
+import { periodLabel, VERIFY_COMMAND, VERIFY_HISTORY_COMMAND } from '../domain/audit';
+import { useDownloadHistory, useSealedDays } from '../hooks/useAudit';
 import { DayStatus } from './DayStatus';
 import { useTranslation } from 'react-i18next';
 
@@ -23,6 +23,7 @@ export function SealedRecords({
   // Rebuilds the memoized text below when the language changes.
   const { t } = useTranslation();
   const days = useSealedDays();
+  const history = useDownloadHistory();
   const rows = days.data?.pages.flatMap((page) => page.items);
   const sealedThrough = days.data?.pages[0]?.sealedThrough;
   const columns = useMemo(
@@ -36,6 +37,20 @@ export function SealedRecords({
         header: t('audit.sealedRecords.transactions'),
         size: 120,
         cell: ({ getValue }) => <span className="tabular-nums">{fmtNumber(getValue())}</span>,
+      }),
+      column.accessor('voucherCount', {
+        header: t('audit.sealedRecords.vouchers'),
+        size: 110,
+        cell: ({ getValue }) => {
+          const count = getValue();
+          return count === null ? (
+            <span className="opacity-40" title={t('audit.sealedRecords.notCountedOnThisDay')}>
+              —
+            </span>
+          ) : (
+            <span className="tabular-nums">{fmtNumber(count)}</span>
+          );
+        },
       }),
       column.accessor('auditCount', {
         header: t('audit.sealedRecords.actions'),
@@ -87,6 +102,25 @@ export function SealedRecords({
         </Card>
       ) : (
         <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm opacity-70">
+              {t('audit.sealedRecords.toCheckEveryDayAtOnce')}{' '}
+              <code className="font-mono">{VERIFY_HISTORY_COMMAND} &lt;file&gt;</code>.
+            </p>
+            <Button
+              className="btn-outline btn-sm border-base-300"
+              loading={history.isPending}
+              onClick={() => history.mutate()}
+            >
+              <DownloadSimple size={16} className="mr-1.5" aria-hidden />{' '}
+              {t('audit.sealedRecords.downloadFullHistory')}
+            </Button>
+          </div>
+          {history.error && (
+            <p role="alert" className="text-sm text-error">
+              {history.error instanceof Error ? history.error.message : String(history.error)}
+            </p>
+          )}
           <Table
             data={rows}
             columns={columns}

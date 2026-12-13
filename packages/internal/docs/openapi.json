@@ -3184,56 +3184,6 @@
         "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
       }
     },
-    "/v1/console/organizations/{organizationId}/change-requests/cap-change-code": {
-      "post": {
-        "operationId": "ConsoleChangeRequestsController_capChangeCode",
-        "parameters": [
-          {
-            "name": "organizationId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConsoleChangeRequestsController_capChangeCode_Response"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Request rejected. `message` says why.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Console Change Requests"
-        ],
-        "security": [
-          {
-            "consoleSession": []
-          }
-        ],
-        "x-octap-auth": {
-          "kind": "console",
-          "platformAdminOnly": false
-        },
-        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
-      }
-    },
     "/v1/platform/change-requests": {
       "get": {
         "operationId": "PlatformChangeRequestsController_list",
@@ -3542,14 +3492,6 @@
                 "ACTIVE",
                 "BLOCKED"
               ],
-              "type": "string"
-            }
-          },
-          {
-            "name": "externalMemberId",
-            "in": "query",
-            "required": false,
-            "schema": {
               "type": "string"
             }
           },
@@ -5377,6 +5319,406 @@
         },
         "tags": [
           "Console Mcp Tool Calls"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/mcp-tool-calls/summary": {
+      "get": {
+        "operationId": "ConsoleMcpToolCallsController_mcpToolCallSummary",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleMcpToolCallsController_mcpToolCallSummary_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Mcp Tool Calls"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/mcp-settings": {
+      "get": {
+        "operationId": "ConsoleMcpSettingsController_getMcpSettings",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleMcpSettingsController_getMcpSettings_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Mcp Settings"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      },
+      "put": {
+        "operationId": "ConsoleMcpSettingsController_updateMcpSettings",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleMcpSettingsController_updateMcpSettings_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Mcp Settings"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleMcpSettingsController_updateMcpSettings_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/organizations/{organizationId}/mcp/connections": {
+      "get": {
+        "operationId": "ConsoleMcpSettingsController_listTeamMcpConnections",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleMcpSettingsController_listTeamMcpConnections_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Mcp Settings"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/mcp/people": {
+      "get": {
+        "operationId": "ConsoleMcpSettingsController_listMcpPeople",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleMcpSettingsController_listMcpPeople_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Mcp Settings"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/mcp/people/{userId}": {
+      "put": {
+        "operationId": "ConsoleMcpSettingsController_setMcpPersonAccess",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleMcpSettingsController_setMcpPersonAccess_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Mcp Settings"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleMcpSettingsController_setMcpPersonAccess_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/organizations/{organizationId}/mcp/connections/{connectionId}": {
+      "delete": {
+        "operationId": "ConsoleMcpSettingsController_signOutTeamMcpConnection",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "connectionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleMcpSettingsController_signOutTeamMcpConnection_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Mcp Settings"
         ],
         "security": [
           {
@@ -15460,53 +15802,6 @@
         }
       }
     },
-    "/v1/identity/sign-in/phone/share": {
-      "post": {
-        "operationId": "IdentityController_sharePhone",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/IdentityController_sharePhone_Response"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Request rejected. `message` says why.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Identity"
-        ],
-        "security": [],
-        "x-octap-auth": {
-          "kind": "public",
-          "rateLimited": true
-        },
-        "description": "**Auth:** none (public), rate limited per client IP.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/IdentityController_sharePhone_Body"
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/identity/verify": {
       "post": {
         "operationId": "CustomerVerificationController_verify",
@@ -16437,64 +16732,6 @@
         "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
       }
     },
-    "/v1/console/organizations/{organizationId}/invitations/{id}/resend": {
-      "post": {
-        "operationId": "ConsoleOrganizationsController_resendInvitation",
-        "parameters": [
-          {
-            "name": "organizationId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConsoleOrganizationsController_resendInvitation_Response"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Request rejected. `message` says why.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Console Organizations"
-        ],
-        "security": [
-          {
-            "consoleSession": []
-          }
-        ],
-        "x-octap-auth": {
-          "kind": "console",
-          "platformAdminOnly": false
-        },
-        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
-      }
-    },
     "/v1/console/organizations/{organizationId}/invitations/{id}/revoke": {
       "post": {
         "operationId": "ConsoleOrganizationsController_revoke",
@@ -16823,6 +17060,784 @@
           }
         }
       }
+    },
+    "/v1/console/organizations/{organizationId}/evidence/history": {
+      "get": {
+        "operationId": "ConsoleEvidenceController_fullHistory",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleEvidenceController_fullHistory_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Evidence"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/assistant-usage": {
+      "get": {
+        "operationId": "ConsoleAssistantUsageController_assistantUsage",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "timeZone",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleAssistantUsageController_assistantUsage_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Assistant Usage"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/assistant/chats": {
+      "get": {
+        "operationId": "ConsoleAssistantChatsController_listChats",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleAssistantChatsController_listChats_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Assistant Chats"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/assistant/chats/{chatId}": {
+      "get": {
+        "operationId": "ConsoleAssistantChatsController_getChat",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleAssistantChatsController_getChat_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Assistant Chats"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      },
+      "put": {
+        "operationId": "ConsoleAssistantChatsController_saveChatDetails",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleAssistantChatsController_saveChatDetails_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Assistant Chats"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleAssistantChatsController_saveChatDetails_Body"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "ConsoleAssistantChatsController_deleteChat",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleAssistantChatsController_deleteChat_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Assistant Chats"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/assistant/chats/{chatId}/turns": {
+      "put": {
+        "operationId": "ConsoleAssistantChatsController_saveChatTurns",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "chatId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleAssistantChatsController_saveChatTurns_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Assistant Chats"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleAssistantChatsController_saveChatTurns_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/programs/{membershipId}/marketing": {
+      "put": {
+        "operationId": "MemberPortalController_setMarketing",
+        "parameters": [
+          {
+            "name": "membershipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberPortalController_setMarketing_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Member Portal"
+        ],
+        "security": [],
+        "x-octap-auth": {
+          "kind": "public",
+          "rateLimited": true
+        },
+        "description": "**Auth:** none (public), rate limited per client IP.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MemberPortalController_setMarketing_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/organizations/{organizationId}/sign-in-profile-fields": {
+      "get": {
+        "operationId": "ConsoleOrganizationsController_signInProfileFields",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOrganizationsController_signInProfileFields_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Organizations"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      },
+      "put": {
+        "operationId": "ConsoleOrganizationsController_setSignInProfileFields",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOrganizationsController_setSignInProfileFields_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Organizations"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleOrganizationsController_setSignInProfileFields_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/organizations/{organizationId}/verification-code": {
+      "post": {
+        "operationId": "ConsoleEmailCodeController_sendEmailCode",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleEmailCodeController_sendEmailCode_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Email Code"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/invitations/{id}/resend": {
+      "post": {
+        "operationId": "ConsoleOrganizationsController_resendInvitation",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOrganizationsController_resendInvitation_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Organizations"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/verification": {
+      "post": {
+        "operationId": "ConsoleEmailCodeController_verifyEmailCode",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleEmailCodeController_verifyEmailCode_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Email Code"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleEmailCodeController_verifyEmailCode_Body"
+              }
+            }
+          }
+        }
+      }
     }
   },
   "info": {
@@ -16888,6 +17903,9 @@
     },
     {
       "name": "Console Mcp Connections"
+    },
+    {
+      "name": "Console Mcp Settings"
     },
     {
       "name": "Console Mcp Token"
@@ -18362,26 +19380,6 @@
         "$ref": "#/components/schemas/CampaignDto",
         "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it."
       },
-      "ConsoleChangeRequestsController_capChangeCode_Response": {
-        "description": "Where the code to change the cap went: the Owner's sign-in email, masked.",
-        "type": "object",
-        "properties": {
-          "sentTo": {
-            "type": "string"
-          },
-          "expiresAt": {
-            "type": "string"
-          },
-          "resendAfter": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "expiresAt",
-          "resendAfter",
-          "sentTo"
-        ]
-      },
       "ConsoleChangeRequestsController_list_Query": {
         "type": "object",
         "properties": {
@@ -18454,7 +19452,7 @@
             "type": "string"
           },
           "payload": {
-            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs `verificationCode`, the code sent to the Owner's own sign-in email\n  (`POST …/change-requests/cap-change-code`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.",
+            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs a code from the Owner's own sign-in email first (`EMAIL_CODE_REQUIRED`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.",
             "allOf": [
               {
                 "type": "object",
@@ -18510,11 +19508,7 @@
             ]
           },
           "confirmation": {
-            "description": "The organization's slug, typed exactly by the Owner, for a change that applies without review: an\n`UPDATE_EARN_RATE`, `UPDATE_POINT_VALUE`, `UPDATE_POINT_EXPIRY` or `UPDATE_NOTICE_PERIOD`. Without\nit such a change is a 400. It guards against a slip, not a taken-over session, so a cap change\nneeds `verificationCode` instead, and an ownership transfer still waits for a System Admin. Only\nthose request types accept it.",
-            "type": "string"
-          },
-          "verificationCode": {
-            "description": "The 6-digit code sent to the Owner's own sign-in email (`CAP_CHANGE`), which a\n`PROGRAM_CAP_CHANGE` needs, up or down. A wrong, expired or used code is a 400 and nothing is\nrecorded. Only that request type accepts it.",
+            "description": "The organization's slug, typed exactly by the Owner, for a change that applies without review: an\n`UPDATE_EARN_RATE`, `UPDATE_POINT_VALUE`, `UPDATE_POINT_EXPIRY` or `UPDATE_NOTICE_PERIOD`. Without\nit such a change is a 400. It guards against a slip, not a taken-over session, so a cap change\nneeds a code from the Owner's email instead, and an ownership transfer still waits for a System\nAdmin. Only those request types accept it.",
             "type": "string"
           }
         },
@@ -18622,6 +19616,9 @@
           },
           {
             "$ref": "#/components/schemas/EvidenceBundleV2"
+          },
+          {
+            "$ref": "#/components/schemas/EvidenceBundleV3"
           }
         ]
       },
@@ -18665,9 +19662,33 @@
                   "null",
                   "string"
                 ]
+              },
+              "anchoredIn": {
+                "description": "The later period whose seal names this copy (manifest v3), null until one does. Only then is\nthe copy's id itself under a seal.",
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "periodId": {
+                        "type": "string"
+                      },
+                      "periodStart": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "periodId",
+                      "periodStart"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
+              "anchoredIn",
               "archivedAt",
               "status",
               "walrusBlobId"
@@ -19140,7 +20161,6 @@
                 }
               },
               "required": [
-                "logoUrl",
                 "name",
                 "organizationId",
                 "organizationType",
@@ -19242,7 +20262,6 @@
                 }
               },
               "required": [
-                "logoUrl",
                 "name",
                 "organizationId",
                 "organizationType",
@@ -19925,6 +20944,134 @@
           "signedOut"
         ]
       },
+      "ConsoleMcpSettingsController_getMcpSettings_Response": {
+        "description": "Whether MCP hosts may use the organization (OCT-437):\n`GET`/`PUT /v1/console/organizations/{organizationId}/mcp-settings`. Owners change them, never with\nan MCP token. The dashboard assistant is Core's own and ignores both.",
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "description": "Off: sign-in refuses the organization, and every connection to it is signed out.",
+            "type": "boolean"
+          },
+          "writesEnabled": {
+            "description": "Off: every connection is read-only; tokens already out lose `mcp:write` on their next use.",
+            "type": "boolean"
+          },
+          "yourAccess": {
+            "$ref": "#/components/schemas/McpPersonAccess",
+            "description": "The caller's own MCP access here, which an Owner sets for each person (`McpPersonAccess`)."
+          }
+        },
+        "required": [
+          "enabled",
+          "writesEnabled",
+          "yourAccess"
+        ]
+      },
+      "ConsoleMcpSettingsController_listMcpPeople_Response": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpPerson"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ConsoleMcpSettingsController_listTeamMcpConnections_Response": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpTeamConnection"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ConsoleMcpSettingsController_setMcpPersonAccess_Body": {
+        "type": "object",
+        "properties": {
+          "access": {
+            "$ref": "#/components/schemas/McpPersonAccess"
+          }
+        },
+        "required": [
+          "access"
+        ]
+      },
+      "ConsoleMcpSettingsController_setMcpPersonAccess_Response": {
+        "description": "The person's access after a change, and how many of their connections it signed out.",
+        "type": "object",
+        "properties": {
+          "access": {
+            "$ref": "#/components/schemas/McpPersonAccess"
+          },
+          "signedOut": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "access",
+          "signedOut"
+        ]
+      },
+      "ConsoleMcpSettingsController_signOutTeamMcpConnection_Response": {
+        "description": "`DELETE /v1/console/mcp/connections` (all of the user's) or `…/{connectionId}` (one): how many were signed out.",
+        "type": "object",
+        "properties": {
+          "signedOut": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "signedOut"
+        ]
+      },
+      "ConsoleMcpSettingsController_updateMcpSettings_Body": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "writesEnabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ConsoleMcpSettingsController_updateMcpSettings_Response": {
+        "description": "`McpSettings` after a change, and how many connections the change signed out.",
+        "type": "object",
+        "properties": {
+          "signedOut": {
+            "type": "number"
+          },
+          "enabled": {
+            "description": "Off: sign-in refuses the organization, and every connection to it is signed out.",
+            "type": "boolean"
+          },
+          "writesEnabled": {
+            "description": "Off: every connection is read-only; tokens already out lose `mcp:write` on their next use.",
+            "type": "boolean"
+          },
+          "yourAccess": {
+            "$ref": "#/components/schemas/McpPersonAccess",
+            "description": "The caller's own MCP access here, which an Owner sets for each person (`McpPersonAccess`)."
+          }
+        },
+        "required": [
+          "enabled",
+          "signedOut",
+          "writesEnabled",
+          "yourAccess"
+        ]
+      },
       "ConsoleMcpTokenController_token_Response": {
         "description": "`GET /v1/console/mcp/token`: what an MCP access token is bound to, for the MCP server (an OAuth\nresource server) to check on every request. Answered only for a live token; any other is a 401.",
         "type": "object",
@@ -20026,6 +21173,113 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "ConsoleMcpToolCallsController_mcpToolCallSummary_Query": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      },
+      "ConsoleMcpToolCallsController_mcpToolCallSummary_Response": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "ISO 8601, as used.",
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/McpToolCallCounts"
+          },
+          "days": {
+            "description": "One entry per UTC day with calls, oldest first. `day` is `YYYY-MM-DD`.",
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/McpToolCallCounts"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "day": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "day"
+                  ]
+                }
+              ]
+            }
+          },
+          "tools": {
+            "description": "The 10 most used tools, most used first.",
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/McpToolCallCounts"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "tool"
+                  ]
+                }
+              ]
+            }
+          },
+          "users": {
+            "description": "Everyone who made a call, most calls first. `label` as in `McpToolCallEntry.user`.",
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/McpToolCallCounts"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "days",
+          "from",
+          "to",
+          "tools",
+          "totals",
+          "users"
         ]
       },
       "ConsoleMembershipController_memberLevelHistory_Query": {
@@ -21185,61 +22439,6 @@
         },
         "required": [
           "updated"
-        ]
-      },
-      "ConsoleOrganizationsController_resendInvitation_Response": {
-        "description": "A new invitation, or a pending one sent again (`POST …/invitations/:id/resend`), with its link's\none-time `token`: shown once, never stored in plain. Core emails the link when email is set up,\ntrying for up to 3 seconds before it answers; `emailDelivery` says how far it got.",
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string"
-          },
-          "id": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "persona": {
-            "type": "string",
-            "const": "BUSINESS_DEVELOPER"
-          },
-          "status": {
-            "enum": [
-              "ACCEPTED",
-              "EXPIRED",
-              "PENDING",
-              "REVOKED"
-            ],
-            "type": "string"
-          },
-          "expiresAt": {
-            "type": "string"
-          },
-          "emailDelivery": {
-            "anyOf": [
-              {
-                "enum": [
-                  "FAILED",
-                  "SENDING",
-                  "SENT"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "email",
-          "emailDelivery",
-          "expiresAt",
-          "id",
-          "persona",
-          "status",
-          "token"
         ]
       },
       "ConsoleOrganizationsController_revoke_Response": {
@@ -24745,10 +25944,11 @@
         ]
       },
       "EvidenceArchiveStatus": {
-        "description": "The encrypted copy on Walrus. `DISABLED` when this deployment keeps no copy, `SKIPPED` for an empty period.",
+        "description": "The encrypted copy on Walrus. `DISABLED` when this deployment keeps no copy, `SKIPPED` for an empty\nperiod. `MISMATCH` when the period's data no longer matched its seal at copy time: no copy is kept,\nbecause it would not be the data that was sealed.",
         "enum": [
           "ARCHIVED",
           "DISABLED",
+          "MISMATCH",
           "PENDING",
           "SKIPPED"
         ],
@@ -24885,9 +26085,6 @@
           },
           {
             "$ref": "#/components/schemas/CustomerSignInPhoneRequired"
-          },
-          {
-            "$ref": "#/components/schemas/CustomerSignInPhoneShare"
           }
         ]
       },
@@ -24914,7 +26111,7 @@
         "type": "string"
       },
       "IdentityController_sendPhoneCode_Body": {
-        "description": "The phone step of a new customer's sign-in (OCT-280).",
+        "description": "The phone step of a sign-in by a customer new to the business (OCT-280).",
         "type": "object",
         "properties": {
           "requestId": {
@@ -24925,12 +26122,62 @@
             "type": "string"
           },
           "consent": {
-            "description": "The customer agrees to share the number with the business. Must be `true`.",
+            "description": "The customer agrees to give the business the number and the details below. Must be `true`.",
             "type": "boolean"
           },
           "displayName": {
-            "description": "The customer's name, 1 to 80 characters, saved once the number is verified. Google's name when left out.",
+            "description": "The name the business keeps for them, 1 to 80 characters, once the number is verified. Google's name when left out.",
             "type": "string"
+          },
+          "dateOfBirth": {
+            "description": "`YYYY-MM-DD`, from 1900 to today. Like the details after it: optional, accepted only when the\nbusiness's sign-in page asks for it, and given to the business once the number is verified.",
+            "type": "string"
+          },
+          "gender": {
+            "enum": [
+              "FEMALE",
+              "MALE",
+              "OTHER"
+            ],
+            "type": "string"
+          },
+          "address": {
+            "description": "Up to 200 characters.",
+            "type": "string"
+          },
+          "occupation": {
+            "description": "Up to 100 characters.",
+            "type": "string"
+          },
+          "monthlyIncome": {
+            "description": "A band in VND (millions).",
+            "enum": [
+              "FROM_10M_TO_20M",
+              "FROM_20M_TO_50M",
+              "FROM_5M_TO_10M",
+              "OVER_50M",
+              "UNDER_5M"
+            ],
+            "type": "string"
+          },
+          "maritalStatus": {
+            "enum": [
+              "DIVORCED",
+              "MARRIED",
+              "SINGLE",
+              "WIDOWED"
+            ],
+            "type": "string"
+          },
+          "marketingEmail": {
+            "description": "`true`: the customer agrees to get offers from the business by email. Like SMS and Zalo after it:\nseparate from `consent`, never required, and `true` only for a channel the page asks about.",
+            "type": "boolean"
+          },
+          "marketingSms": {
+            "type": "boolean"
+          },
+          "marketingZalo": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -24959,27 +26206,6 @@
           "phoneNumber",
           "resendAfter"
         ]
-      },
-      "IdentityController_sharePhone_Body": {
-        "description": "A returning customer joining a business (OCT-424): share their verified number with it or not.",
-        "type": "object",
-        "properties": {
-          "requestId": {
-            "type": "string"
-          },
-          "share": {
-            "description": "`true` to share the number with this business; `false` joins it without the number.",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "requestId",
-          "share"
-        ]
-      },
-      "IdentityController_sharePhone_Response": {
-        "$ref": "#/components/schemas/CustomerSignInResult",
-        "description": "What Core's hosted sign-in page posts to the merchant page that opened it (OCT-394), and the\nresponse of `POST /v1/identity/sign-in/complete`. Google's id_token is not in it."
       },
       "IdentityController_verifyPhone_Body": {
         "type": "object",
@@ -25382,6 +26608,15 @@
           "token_type"
         ]
       },
+      "McpPersonAccess": {
+        "description": "One person's own MCP access in an organization (OCT-437), on top of the organization's settings:\nthe stricter one applies. `BLOCKED` refuses their MCP sign-in and ends their connections at once;\n`READ_ONLY` takes `mcp:write` from them. Neither touches their dashboard access.",
+        "enum": [
+          "ALLOWED",
+          "BLOCKED",
+          "READ_ONLY"
+        ],
+        "type": "string"
+      },
       "McpToolCallOutcome": {
         "description": "`DENIED`: Core refused the caller (401 or 403). `ERROR`: any other failure, including a 404.\nWhen a call's requests end differently, the record keeps the first failure.",
         "enum": [
@@ -25604,14 +26839,102 @@
               "string"
             ]
           },
-          "status": {
-            "type": "string"
-          },
-          "externalMemberId": {
+          "dateOfBirth": {
             "type": [
               "null",
               "string"
             ]
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "enum": [
+                  "FEMALE",
+                  "MALE",
+                  "OTHER"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "occupation": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "monthlyIncome": {
+            "anyOf": [
+              {
+                "enum": [
+                  "FROM_10M_TO_20M",
+                  "FROM_20M_TO_50M",
+                  "FROM_5M_TO_10M",
+                  "OVER_50M",
+                  "UNDER_5M"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maritalStatus": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DIVORCED",
+                  "MARRIED",
+                  "SINGLE",
+                  "WIDOWED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marketingConsent": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "sms": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "zalo": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "sms",
+              "zalo"
+            ]
+          },
+          "status": {
+            "type": "string"
           },
           "metadata": {},
           "joinedAt": {
@@ -25629,15 +26952,21 @@
           }
         },
         "required": [
+          "address",
           "balance",
+          "dateOfBirth",
           "displayName",
           "email",
           "endUserId",
-          "externalMemberId",
+          "gender",
           "id",
           "joinedAt",
           "level",
+          "maritalStatus",
+          "marketingConsent",
           "metadata",
+          "monthlyIncome",
+          "occupation",
           "phoneNumber",
           "phoneVerifiedAt",
           "status"
@@ -25660,9 +26989,6 @@
               "ACTIVE",
               "BLOCKED"
             ],
-            "type": "string"
-          },
-          "externalMemberId": {
             "type": "string"
           },
           "levelId": {
@@ -25701,12 +27027,6 @@
               "BLOCKED"
             ],
             "type": "string"
-          },
-          "externalMemberId": {
-            "type": [
-              "null",
-              "string"
-            ]
           },
           "metadata": {
             "$ref": "#/components/schemas/Record_string_unknown"
@@ -26211,10 +27531,10 @@
         "type": "string"
       },
       "OneTimeCodePurpose": {
-        "description": "What a code is for. `TEST` is a code a System Admin sends from the test-message page; `CAP_CHANGE`\nis the code an Owner gets at their own sign-in email to change the budget cap.",
+        "description": "What a code is for. `TEST` is a code a System Admin sends from the test-message page;\n`PHONE_VERIFY` a customer's code to prove their number; `SENSITIVE_CHANGE` the code a console\nuser gets at their own sign-in email before a change that affects the business's customers.",
         "enum": [
-          "CAP_CHANGE",
           "PHONE_VERIFY",
+          "SENSITIVE_CHANGE",
           "TEST"
         ],
         "type": "string"
@@ -26691,7 +28011,7 @@
             "type": "string"
           },
           "payload": {
-            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs `verificationCode`, the code sent to the Owner's own sign-in email\n  (`POST …/change-requests/cap-change-code`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.",
+            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs a code from the Owner's own sign-in email first (`EMAIL_CODE_REQUIRED`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.",
             "allOf": [
               {
                 "type": "object",
@@ -26747,11 +28067,7 @@
             ]
           },
           "confirmation": {
-            "description": "The organization's slug, typed exactly by the Owner, for a change that applies without review: an\n`UPDATE_EARN_RATE`, `UPDATE_POINT_VALUE`, `UPDATE_POINT_EXPIRY` or `UPDATE_NOTICE_PERIOD`. Without\nit such a change is a 400. It guards against a slip, not a taken-over session, so a cap change\nneeds `verificationCode` instead, and an ownership transfer still waits for a System Admin. Only\nthose request types accept it.",
-            "type": "string"
-          },
-          "verificationCode": {
-            "description": "The 6-digit code sent to the Owner's own sign-in email (`CAP_CHANGE`), which a\n`PROGRAM_CAP_CHANGE` needs, up or down. A wrong, expired or used code is a 400 and nothing is\nrecorded. Only that request type accepts it.",
+            "description": "The organization's slug, typed exactly by the Owner, for a change that applies without review: an\n`UPDATE_EARN_RATE`, `UPDATE_POINT_VALUE`, `UPDATE_POINT_EXPIRY` or `UPDATE_NOTICE_PERIOD`. Without\nit such a change is a 400. It guards against a slip, not a taken-over session, so a cap change\nneeds a code from the Owner's email instead, and an ownership transfer still waits for a System\nAdmin. Only those request types accept it.",
             "type": "string"
           }
         },
@@ -31914,56 +33230,6 @@
           "status"
         ]
       },
-      "ConsoleInvitation": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "email": {
-            "type": "string"
-          },
-          "persona": {
-            "type": "string",
-            "const": "BUSINESS_DEVELOPER"
-          },
-          "status": {
-            "enum": [
-              "ACCEPTED",
-              "EXPIRED",
-              "PENDING",
-              "REVOKED"
-            ],
-            "type": "string"
-          },
-          "expiresAt": {
-            "type": "string"
-          },
-          "emailDelivery": {
-            "anyOf": [
-              {
-                "enum": [
-                  "FAILED",
-                  "SENDING",
-                  "SENT"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "required": [
-          "email",
-          "emailDelivery",
-          "expiresAt",
-          "id",
-          "persona",
-          "status"
-        ]
-      },
       "EvidenceAuditFact": {
         "description": "One audit log row of the period (OCT-333). Append-only, so it never changes.",
         "type": "object",
@@ -32173,6 +33439,9 @@
           },
           {
             "$ref": "#/components/schemas/EvidenceManifestV2"
+          },
+          {
+            "$ref": "#/components/schemas/EvidenceManifestV3"
           }
         ]
       },
@@ -32644,7 +33913,7 @@
         }
       },
       "CustomerSignInPhoneRequired": {
-        "description": "`POST /v1/identity/sign-in/complete` for a new customer (OCT-280): Google is done, but sign-in\nfinishes only once they verify a phone number on the same page. Nothing is enrolled or returned\nuntil then.",
+        "description": "`POST /v1/identity/sign-in/complete` for a customer new to this business: Google is done, but sign-in\nfinishes only once they give this business a name and verify a phone number on the same page. A\ncustomer of other businesses is asked too: each business keeps its own name and number for them.\nNothing is enrolled or returned until then.",
         "type": "object",
         "properties": {
           "phoneRequired": {
@@ -32652,7 +33921,7 @@
             "const": true
           },
           "displayName": {
-            "description": "The name on the customer, from Google, that the page offers to keep or change.",
+            "description": "Google's name for the customer, that the page offers to keep or change.",
             "type": [
               "null",
               "string"
@@ -32662,24 +33931,6 @@
         "required": [
           "displayName",
           "phoneRequired"
-        ]
-      },
-      "CustomerSignInPhoneShare": {
-        "description": "`POST /v1/identity/sign-in/complete` for a customer who has a verified number and joins this business\nfor the first time (OCT-424): the page asks once whether to share the number with it, with no new\ncode, then posts `…/sign-in/phone/share`. Nothing is enrolled or returned until then.",
-        "type": "object",
-        "properties": {
-          "phoneShareRequired": {
-            "type": "boolean",
-            "const": true
-          },
-          "phoneNumberEnding": {
-            "description": "The last 4 digits of the customer's number, so they know which one they share.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "phoneNumberEnding",
-          "phoneShareRequired"
         ]
       },
       "CustomerSignInResult": {
@@ -33970,6 +35221,121 @@
           "signedInAt"
         ]
       },
+      "McpPerson": {
+        "description": "A team member who could use MCP (an active Owner or Business Developer), with their MCP access\nand how many connections they have open: `GET /v1/console/organizations/{organizationId}/mcp/people`,\nOwner only.",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ]
+          },
+          "persona": {
+            "$ref": "#/components/schemas/OrganizationPersona"
+          },
+          "access": {
+            "$ref": "#/components/schemas/McpPersonAccess"
+          },
+          "connections": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "access",
+          "connections",
+          "persona",
+          "user"
+        ]
+      },
+      "McpTeamConnection": {
+        "description": "One live MCP connection in an organization, whoever signed in (OCT-437):\n`GET /v1/console/organizations/{organizationId}/mcp/connections`, Owner only.",
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ]
+          },
+          "expiresAt": {
+            "description": "ISO 8601. The host has to sign in again after this.",
+            "type": "string"
+          },
+          "id": {
+            "description": "Opaque; pass it to `DELETE /v1/console/mcp/connections/{connectionId}` to sign the host out.",
+            "type": "string"
+          },
+          "clientName": {
+            "description": "The name the host registered with, e.g. \"Claude Code\". Chosen by the host, so shown as given.",
+            "type": "string"
+          },
+          "persona": {
+            "$ref": "#/components/schemas/OrganizationPersona"
+          },
+          "canMakeChanges": {
+            "description": "Whether the connection may make changes (`mcp:write`), not only read.",
+            "type": "boolean"
+          },
+          "signedInAt": {
+            "description": "ISO 8601.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "canMakeChanges",
+          "clientName",
+          "expiresAt",
+          "id",
+          "persona",
+          "signedInAt",
+          "user"
+        ]
+      },
+      "McpToolCallCounts": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "success": {
+            "type": "number"
+          },
+          "denied": {
+            "type": "number"
+          },
+          "error": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "denied",
+          "error",
+          "success",
+          "total"
+        ]
+      },
       "McpToolCallEntry": {
         "type": "object",
         "properties": {
@@ -34002,6 +35368,10 @@
           },
           "clientId": {
             "description": "The MCP host's OAuth client id, or `octap-dashboard-assistant` for the dashboard assistant.",
+            "type": "string"
+          },
+          "clientName": {
+            "description": "The name the host registered with, e.g. \"Claude Code\" (OCT-437); \"Dashboard assistant\" for the\nassistant, \"MCP client\" when the client id no longer verifies. Chosen by the host: show as text.",
             "type": "string"
           },
           "persona": {
@@ -34076,6 +35446,7 @@
         "required": [
           "callId",
           "clientId",
+          "clientName",
           "durationMs",
           "httpStatus",
           "occurredAt",
@@ -34101,13 +35472,6 @@
               "string"
             ]
           },
-          "externalMemberId": {
-            "description": "The merchant's own id for this member, when it has one.",
-            "type": [
-              "null",
-              "string"
-            ]
-          },
           "status": {
             "type": "string"
           },
@@ -34121,7 +35485,6 @@
         },
         "required": [
           "balance",
-          "externalMemberId",
           "joinedAt",
           "memberId",
           "name",
@@ -34150,13 +35513,6 @@
               "string"
             ]
           },
-          "externalMemberId": {
-            "description": "The merchant's own id for this member, when it has one.",
-            "type": [
-              "null",
-              "string"
-            ]
-          },
           "status": {
             "type": "string"
           },
@@ -34171,7 +35527,6 @@
         "required": [
           "balance",
           "earned",
-          "externalMemberId",
           "joinedAt",
           "memberId",
           "name",
@@ -34317,6 +35672,33 @@
             "description": "Whether this shop may see the customer's phone number.",
             "type": "boolean"
           },
+          "marketing": {
+            "description": "Whether this shop may send the customer offers on each channel. A channel the shop doesn't ask\nabout can only be turned off here, never on.",
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "boolean"
+              },
+              "sms": {
+                "type": "boolean"
+              },
+              "zalo": {
+                "type": "boolean"
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MarketingChannel"
+                }
+              }
+            },
+            "required": [
+              "channels",
+              "email",
+              "sms",
+              "zalo"
+            ]
+          },
           "lastActivityAt": {
             "description": "The latest points change or voucher here: shops are listed by it, newest first.",
             "type": "string"
@@ -34331,6 +35713,7 @@
           "expiring",
           "lastActivityAt",
           "levelName",
+          "marketing",
           "membershipId",
           "pointValueVnd",
           "points",
@@ -34437,19 +35820,21 @@
             "type": "string"
           },
           "displayName": {
+            "description": "The name the customer gave this organization when they joined it.",
             "type": [
               "null",
               "string"
             ]
           },
           "email": {
+            "description": "Their Google email, the same at every organization.",
             "type": [
               "null",
               "string"
             ]
           },
           "phoneNumber": {
-            "description": "The full number, `+84…`. The console shows only its last 4 digits.",
+            "description": "The number the customer gave and verified at this organization, `+84…`; another organization may\nhave another one for them. Null when they gave none here, or stopped sharing it. The console shows\nonly its last 4 digits.",
             "type": [
               "null",
               "string"
@@ -34462,14 +35847,105 @@
               "string"
             ]
           },
-          "status": {
-            "type": "string"
-          },
-          "externalMemberId": {
+          "dateOfBirth": {
+            "description": "`YYYY-MM-DD`. Like the details after it: what the customer gave this organization at sign-up, when\nits sign-in page asked for it; null when it didn't, or they left it empty.",
             "type": [
               "null",
               "string"
             ]
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "enum": [
+                  "FEMALE",
+                  "MALE",
+                  "OTHER"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "address": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "occupation": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "monthlyIncome": {
+            "description": "A band in VND (millions).",
+            "anyOf": [
+              {
+                "enum": [
+                  "FROM_10M_TO_20M",
+                  "FROM_20M_TO_50M",
+                  "FROM_5M_TO_10M",
+                  "OVER_50M",
+                  "UNDER_5M"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maritalStatus": {
+            "anyOf": [
+              {
+                "enum": [
+                  "DIVORCED",
+                  "MARRIED",
+                  "SINGLE",
+                  "WIDOWED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marketingConsent": {
+            "description": "When the member agreed to get offers from this organization on each channel; null while they\nhaven't, or after they withdrew it. Send offers only on a channel with a time here.",
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "sms": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "zalo": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "email",
+              "sms",
+              "zalo"
+            ]
+          },
+          "status": {
+            "type": "string"
           },
           "metadata": {},
           "joinedAt": {
@@ -34488,14 +35964,20 @@
           }
         },
         "required": [
+          "address",
+          "dateOfBirth",
           "displayName",
           "email",
           "endUserId",
-          "externalMemberId",
+          "gender",
           "id",
           "joinedAt",
           "level",
+          "maritalStatus",
+          "marketingConsent",
           "metadata",
+          "monthlyIncome",
+          "occupation",
           "phoneNumber",
           "phoneVerifiedAt",
           "status"
@@ -36876,12 +38358,6 @@
               "id": {
                 "type": "string"
               },
-              "externalMemberId": {
-                "type": [
-                  "null",
-                  "string"
-                ]
-              },
               "displayName": {
                 "type": [
                   "null",
@@ -36891,7 +38367,6 @@
             },
             "required": [
               "displayName",
-              "externalMemberId",
               "id"
             ]
           },
@@ -37943,6 +39418,913 @@
             "example": "Bad Request"
           }
         }
+      },
+      "ConsoleEvidenceController_fullHistory_Response": {
+        "description": "Every sealed period of an organization, oldest first, as one file for an auditor\n(`npx",
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "const": "octap.evidence.history/v1"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "exportedAt": {
+            "type": "string"
+          },
+          "walrusNetwork": {
+            "description": "The Walrus network the copies are on, null when no period has a copy.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceHistoryPeriod"
+            }
+          }
+        },
+        "required": [
+          "exportedAt",
+          "format",
+          "organizationId",
+          "periods",
+          "walrusNetwork"
+        ]
+      },
+      "EvidenceArchiveAnchor": {
+        "description": "An earlier period's Walrus copy, as a later seal names it.",
+        "type": "object",
+        "properties": {
+          "periodStart": {
+            "description": "The start of the period the copy is of.",
+            "type": "string"
+          },
+          "walrusBlobId": {
+            "description": "The copy's Walrus blob id: a content address, so it names exactly one file.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "periodStart",
+          "walrusBlobId"
+        ]
+      },
+      "EvidenceBundleV3": {
+        "description": "The file of a period sealed as v3.",
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "const": "octap.evidence/v3"
+          },
+          "manifest": {
+            "$ref": "#/components/schemas/EvidenceManifestV3"
+          },
+          "vouchers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceVoucherFact"
+            }
+          },
+          "ledger": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceLedgerFact"
+            }
+          },
+          "audit": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceAuditFact"
+            }
+          },
+          "manifestHash": {
+            "type": "string"
+          },
+          "seal": {
+            "$ref": "#/components/schemas/EvidenceSealReference"
+          }
+        },
+        "required": [
+          "audit",
+          "format",
+          "ledger",
+          "manifest",
+          "manifestHash",
+          "seal",
+          "vouchers"
+        ]
+      },
+      "EvidenceHistoryPeriod": {
+        "description": "One sealed period in an organization's evidence history.",
+        "type": "object",
+        "properties": {
+          "manifest": {
+            "$ref": "#/components/schemas/EvidenceManifest",
+            "description": "As sealed."
+          },
+          "manifestHash": {
+            "type": "string"
+          },
+          "seal": {
+            "$ref": "#/components/schemas/EvidenceSealReference"
+          },
+          "archive": {
+            "description": "The period's own copy: where OctaP says it is. A later period's seal says whether that is so.",
+            "type": "object",
+            "properties": {
+              "status": {
+                "$ref": "#/components/schemas/EvidenceArchiveStatus"
+              },
+              "walrusBlobId": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "status",
+              "walrusBlobId"
+            ]
+          }
+        },
+        "required": [
+          "archive",
+          "manifest",
+          "manifestHash",
+          "seal"
+        ]
+      },
+      "EvidenceManifestV3": {
+        "description": "v2 with the Walrus copies of earlier periods that reached Walrus since the last seal, oldest\nfirst. Each copy is named by exactly one later seal.",
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "const": "octap.evidence.manifest/v3"
+          },
+          "archives": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EvidenceArchiveAnchor"
+            }
+          },
+          "vouchers": {
+            "$ref": "#/components/schemas/EvidenceSection"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "periodStart": {
+            "type": "string"
+          },
+          "periodEnd": {
+            "type": "string"
+          },
+          "ledger": {
+            "$ref": "#/components/schemas/EvidenceSection"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/EvidenceSection"
+          },
+          "previousManifestHash": {
+            "description": "The organization's previous sealed manifest, null on its first.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "archives",
+          "audit",
+          "format",
+          "ledger",
+          "organizationId",
+          "periodEnd",
+          "periodStart",
+          "previousManifestHash",
+          "vouchers"
+        ]
+      },
+      "ConsoleAssistantUsageController_assistantUsage_Response": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/AssistantUsageTotals"
+          },
+          "byDay": {
+            "description": "Oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantUsageDay"
+            }
+          },
+          "byUser": {
+            "description": "Most tokens (input plus output) first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantUsageUser"
+            }
+          },
+          "byModel": {
+            "description": "Most tokens (input plus output) first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantUsageModel"
+            }
+          }
+        },
+        "required": [
+          "byDay",
+          "byModel",
+          "byUser",
+          "from",
+          "timeZone",
+          "to",
+          "totals"
+        ]
+      },
+      "AssistantUsageTotals": {
+        "type": "object",
+        "properties": {
+          "turns": {
+            "description": "Assistant turns that reached the model.",
+            "type": "number"
+          },
+          "inputTokens": {
+            "type": "number"
+          },
+          "outputTokens": {
+            "type": "number"
+          },
+          "cacheReadTokens": {
+            "description": "Input tokens the provider read from its prompt cache; part of `inputTokens`, not added to it.",
+            "type": "number"
+          },
+          "modelCalls": {
+            "description": "Model calls: a turn makes more than one when Core asks the model to correct its answer.",
+            "type": "number"
+          },
+          "partialTurns": {
+            "description": "Turns whose counts are short: a model call was cut off before the provider reported its final\nusage, so the figures hold only what it had reported.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "cacheReadTokens",
+          "inputTokens",
+          "modelCalls",
+          "outputTokens",
+          "partialTurns",
+          "turns"
+        ]
+      },
+      "AssistantUsageDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "description": "`YYYY-MM-DD` in the query's time zone. Days with no turns are left out.",
+            "type": "string"
+          },
+          "turns": {
+            "description": "Assistant turns that reached the model.",
+            "type": "number"
+          },
+          "inputTokens": {
+            "type": "number"
+          },
+          "outputTokens": {
+            "type": "number"
+          },
+          "cacheReadTokens": {
+            "description": "Input tokens the provider read from its prompt cache; part of `inputTokens`, not added to it.",
+            "type": "number"
+          },
+          "modelCalls": {
+            "description": "Model calls: a turn makes more than one when Core asks the model to correct its answer.",
+            "type": "number"
+          },
+          "partialTurns": {
+            "description": "Turns whose counts are short: a model call was cut off before the provider reported its final\nusage, so the figures hold only what it had reported.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "cacheReadTokens",
+          "date",
+          "inputTokens",
+          "modelCalls",
+          "outputTokens",
+          "partialTurns",
+          "turns"
+        ]
+      },
+      "AssistantUsageUser": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "description": "The user's name or email as it is now; null once the user is removed.",
+                "type": [
+                  "null",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ]
+          },
+          "turns": {
+            "description": "Assistant turns that reached the model.",
+            "type": "number"
+          },
+          "inputTokens": {
+            "type": "number"
+          },
+          "outputTokens": {
+            "type": "number"
+          },
+          "cacheReadTokens": {
+            "description": "Input tokens the provider read from its prompt cache; part of `inputTokens`, not added to it.",
+            "type": "number"
+          },
+          "modelCalls": {
+            "description": "Model calls: a turn makes more than one when Core asks the model to correct its answer.",
+            "type": "number"
+          },
+          "partialTurns": {
+            "description": "Turns whose counts are short: a model call was cut off before the provider reported its final\nusage, so the figures hold only what it had reported.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "cacheReadTokens",
+          "inputTokens",
+          "modelCalls",
+          "outputTokens",
+          "partialTurns",
+          "turns",
+          "user"
+        ]
+      },
+      "AssistantUsageModel": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "description": "The provider's model id, such as `gpt-5`.",
+            "type": "string"
+          },
+          "turns": {
+            "description": "Assistant turns that reached the model.",
+            "type": "number"
+          },
+          "inputTokens": {
+            "type": "number"
+          },
+          "outputTokens": {
+            "type": "number"
+          },
+          "cacheReadTokens": {
+            "description": "Input tokens the provider read from its prompt cache; part of `inputTokens`, not added to it.",
+            "type": "number"
+          },
+          "modelCalls": {
+            "description": "Model calls: a turn makes more than one when Core asks the model to correct its answer.",
+            "type": "number"
+          },
+          "partialTurns": {
+            "description": "Turns whose counts are short: a model call was cut off before the provider reported its final\nusage, so the figures hold only what it had reported.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "cacheReadTokens",
+          "inputTokens",
+          "model",
+          "modelCalls",
+          "outputTokens",
+          "partialTurns",
+          "turns"
+        ]
+      },
+      "ConsoleAssistantChatsController_listChats_Response": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantChatSummary"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "AssistantChatSummary": {
+        "description": "A chat as the list gives it, without its turns. Times are ISO 8601.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "When a question was last asked in it, as the console says: the list is newest first.",
+            "type": "string"
+          },
+          "turnCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "archived",
+          "createdAt",
+          "id",
+          "title",
+          "turnCount",
+          "updatedAt"
+        ]
+      },
+      "ConsoleAssistantChatsController_getChat_Response": {
+        "type": "object",
+        "properties": {
+          "turns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantChatTurn"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "When a question was last asked in it, as the console says: the list is newest first.",
+            "type": "string"
+          },
+          "turnCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "archived",
+          "createdAt",
+          "id",
+          "title",
+          "turnCount",
+          "turns",
+          "updatedAt"
+        ]
+      },
+      "AssistantChatTurn": {
+        "description": "One turn as the console records it. Fields other than `role` and `text` are the console's own.",
+        "type": "object",
+        "properties": {
+          "role": {
+            "enum": [
+              "assistant",
+              "user"
+            ],
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "tools": {
+            "description": "The tools an answer read with, as the console shows them.",
+            "type": "array",
+            "items": {}
+          },
+          "confirmations": {
+            "description": "Changes an answer prepared, and what became of each, as the console shows them.",
+            "type": "array",
+            "items": {}
+          },
+          "at": {
+            "description": "Epoch ms, as the console records them.",
+            "type": "number"
+          },
+          "startedAt": {
+            "type": "number"
+          },
+          "durationMs": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ]
+      },
+      "ConsoleAssistantChatsController_saveChatDetails_Response": {
+        "$ref": "#/components/schemas/AssistantChatSummary",
+        "description": "A chat as the list gives it, without its turns. Times are ISO 8601."
+      },
+      "ConsoleAssistantChatsController_saveChatDetails_Body": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "description": "ISO 8601 with an offset or Z, not in the future.",
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "createdAt",
+          "title",
+          "updatedAt"
+        ]
+      },
+      "ConsoleAssistantChatsController_deleteChat_Response": {
+        "description": "`DELETE .../assistant/chats/{chatId}`: `deleted` is false when there was no such chat, which is fine.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted",
+          "id"
+        ]
+      },
+      "ConsoleAssistantChatsController_saveChatTurns_Response": {
+        "$ref": "#/components/schemas/AssistantChatSummary",
+        "description": "A chat as the list gives it, without its turns. Times are ISO 8601."
+      },
+      "ConsoleAssistantChatsController_saveChatTurns_Body": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "number"
+          },
+          "turns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantChatTurn"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "turns"
+        ]
+      },
+      "MemberPortalController_setMarketing_Body": {
+        "description": "`PUT /v1/me/programs/:membershipId/marketing`: one channel's offers from this shop, on or off.",
+        "type": "object",
+        "properties": {
+          "channel": {
+            "enum": [
+              "EMAIL",
+              "SMS",
+              "ZALO"
+            ],
+            "type": "string"
+          },
+          "consent": {
+            "description": "`true` to get offers from this shop on the channel; `false` to stop them.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel",
+          "consent"
+        ]
+      },
+      "ConsoleOrganizationsController_setSignInProfileFields_Response": {
+        "description": "The details an organization's sign-in page asks a new customer for, besides name and phone.",
+        "type": "object",
+        "properties": {
+          "fields": {
+            "description": "In the page's order (date of birth, gender, address, occupation, monthly income, marital status,\nthen the marketing channels: email, SMS, Zalo); empty asks for name and phone only.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "ADDRESS",
+                "DATE_OF_BIRTH",
+                "GENDER",
+                "MARITAL_STATUS",
+                "MARKETING_EMAIL",
+                "MARKETING_SMS",
+                "MARKETING_ZALO",
+                "MONTHLY_INCOME",
+                "OCCUPATION"
+              ],
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "fields"
+        ]
+      },
+      "ConsoleOrganizationsController_setSignInProfileFields_Body": {
+        "description": "What a customer new to the business is asked for besides name and phone, in the page's order.",
+        "type": "object",
+        "properties": {
+          "fields": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "ADDRESS",
+                "DATE_OF_BIRTH",
+                "GENDER",
+                "MARITAL_STATUS",
+                "MARKETING_EMAIL",
+                "MARKETING_SMS",
+                "MARKETING_ZALO",
+                "MONTHLY_INCOME",
+                "OCCUPATION"
+              ],
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "fields"
+        ]
+      },
+      "ConsoleOrganizationsController_signInProfileFields_Response": {
+        "description": "The details an organization's sign-in page asks a new customer for, besides name and phone.",
+        "type": "object",
+        "properties": {
+          "fields": {
+            "description": "In the page's order (date of birth, gender, address, occupation, monthly income, marital status,\nthen the marketing channels: email, SMS, Zalo); empty asks for name and phone only.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "ADDRESS",
+                "DATE_OF_BIRTH",
+                "GENDER",
+                "MARITAL_STATUS",
+                "MARKETING_EMAIL",
+                "MARKETING_SMS",
+                "MARKETING_ZALO",
+                "MONTHLY_INCOME",
+                "OCCUPATION"
+              ],
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "fields"
+        ]
+      },
+      "MemberPortalController_setMarketing_Response": {
+        "type": "object",
+        "properties": {
+          "membershipId": {
+            "type": "string"
+          },
+          "marketing": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "boolean"
+              },
+              "sms": {
+                "type": "boolean"
+              },
+              "zalo": {
+                "type": "boolean"
+              },
+              "channels": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/MarketingChannel"
+                }
+              }
+            },
+            "required": [
+              "channels",
+              "email",
+              "sms",
+              "zalo"
+            ]
+          }
+        },
+        "required": [
+          "marketing",
+          "membershipId"
+        ]
+      },
+      "MarketingChannel": {
+        "description": "A channel a business may send a member offers on, once the member agreed to it there.",
+        "enum": [
+          "EMAIL",
+          "SMS",
+          "ZALO"
+        ],
+        "type": "string"
+      },
+      "ConsoleInvitation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "persona": {
+            "type": "string",
+            "const": "BUSINESS_DEVELOPER"
+          },
+          "status": {
+            "enum": [
+              "ACCEPTED",
+              "EXPIRED",
+              "PENDING",
+              "REVOKED"
+            ],
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "emailDelivery": {
+            "anyOf": [
+              {
+                "enum": [
+                  "FAILED",
+                  "SENDING",
+                  "SENT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "emailDelivery",
+          "expiresAt",
+          "id",
+          "persona",
+          "status"
+        ]
+      },
+      "ConsoleOrganizationsController_resendInvitation_Response": {
+        "description": "A new invitation, or a pending one sent again (`POST …/invitations/:id/resend`), with its link's\none-time `token`: shown once, never stored in plain. Core emails the link when email is set up,\ntrying for up to 3 seconds before it answers; `emailDelivery` says how far it got.",
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "persona": {
+            "type": "string",
+            "const": "BUSINESS_DEVELOPER"
+          },
+          "status": {
+            "enum": [
+              "ACCEPTED",
+              "EXPIRED",
+              "PENDING",
+              "REVOKED"
+            ],
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "emailDelivery": {
+            "anyOf": [
+              {
+                "enum": [
+                  "FAILED",
+                  "SENDING",
+                  "SENT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "emailDelivery",
+          "expiresAt",
+          "id",
+          "persona",
+          "status",
+          "token"
+        ]
+      },
+      "ConsoleEmailCodeController_verifyEmailCode_Response": {
+        "description": "A right code: changes that need one are allowed until `verifiedUntil`.",
+        "type": "object",
+        "properties": {
+          "verifiedUntil": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verifiedUntil"
+        ]
+      },
+      "ConsoleEmailCodeController_sendEmailCode_Response": {
+        "description": "`POST /v1/console/organizations/:id/verification-code`: where the code went, masked.",
+        "type": "object",
+        "properties": {
+          "sentTo": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "resendAfter": {
+            "description": "When another code can be asked for.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expiresAt",
+          "resendAfter",
+          "sentTo"
+        ]
+      },
+      "ConsoleEmailCodeController_verifyEmailCode_Body": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "description": "The 6-digit code from the email.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ]
       }
     },
     "parameters": {

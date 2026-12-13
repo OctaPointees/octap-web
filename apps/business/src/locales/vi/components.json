@@ -39,9 +39,9 @@
     "helpAndDocs": "Trợ giúp và tài liệu",
     "howOctapWorks": "Cách OctaP hoạt động",
     "backendQuickstart": "Hướng dẫn nhanh cho backend",
-    "apiKeysAndScopes": "API key và phạm vi quyền",
+    "apiKeysAndScopes": "API key và quyền",
     "receiveWebhooks": "Nhận webhook",
-    "connectAnMcpApp": "Kết nối ứng dụng MCP"
+    "useOctapWithClaude": "Dùng OctaP với Claude"
   },
   "notificationBell": {
     "unreadUnread": "{{unread}} chưa đọc",

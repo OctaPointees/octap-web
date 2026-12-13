@@ -216,15 +216,6 @@ export class ConsoleApi extends ApiGroup {
       },
     });
   }
-  /** Sends a POST request to /v1/console/organizations/{organizationId}/change-requests/cap-change-code. */
-  capChangeCode(input: {
-    organizationId: string;
-  }): Promise<OctapResponse<OpenApi.ConsoleChangeRequestsCapChangeCodeResponse>> {
-    return this.request<OpenApi.ConsoleChangeRequestsCapChangeCodeResponse>({
-      method: 'post',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/change-requests/cap-change-code`,
-    });
-  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/members. */
   listMembers(input: {
     organizationId: string;
@@ -232,7 +223,6 @@ export class ConsoleApi extends ApiGroup {
     cursor?: string;
     q?: string;
     status?: 'ACTIVE' | 'BLOCKED';
-    externalMemberId?: string;
     levelId?: string;
   }): Promise<OctapResponse<OpenApi.MembersListResponse>> {
     return this.request<OpenApi.MembersListResponse>({
@@ -243,7 +233,6 @@ export class ConsoleApi extends ApiGroup {
         cursor: input.cursor,
         q: input.q,
         status: input.status,
-        externalMemberId: input.externalMemberId,
         levelId: input.levelId,
       },
     });
@@ -528,6 +517,81 @@ export class ConsoleApi extends ApiGroup {
         tool: input.tool,
         outcome: input.outcome,
       },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/mcp-tool-calls/summary. */
+  mcpToolCallSummary(input: {
+    organizationId: string;
+    from?: string;
+    to?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpToolCallsMcpToolCallSummaryResponse>> {
+    return this.request<OpenApi.ConsoleMcpToolCallsMcpToolCallSummaryResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp-tool-calls/summary`,
+      params: {
+        from: input.from,
+        to: input.to,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/mcp-settings. */
+  getMcpSettings(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpSettingsGetMcpSettingsResponse>> {
+    return this.request<OpenApi.ConsoleMcpSettingsGetMcpSettingsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp-settings`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/mcp-settings. */
+  updateMcpSettings(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleMcpSettingsUpdateMcpSettingsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpSettingsUpdateMcpSettingsResponse>> {
+    return this.request<OpenApi.ConsoleMcpSettingsUpdateMcpSettingsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp-settings`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/mcp/connections. */
+  listTeamMcpConnections(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpSettingsListTeamMcpConnectionsResponse>> {
+    return this.request<OpenApi.ConsoleMcpSettingsListTeamMcpConnectionsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp/connections`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/mcp/people. */
+  listMcpPeople(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpSettingsListMcpPeopleResponse>> {
+    return this.request<OpenApi.ConsoleMcpSettingsListMcpPeopleResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp/people`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/mcp/people/{userId}. */
+  setMcpPersonAccess(input: {
+    organizationId: string;
+    userId: string;
+    body: OpenApi.ConsoleMcpSettingsSetMcpPersonAccessInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpSettingsSetMcpPersonAccessResponse>> {
+    return this.request<OpenApi.ConsoleMcpSettingsSetMcpPersonAccessResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp/people/${encodeURIComponent(input.userId)}`,
+      data: input.body,
+    });
+  }
+  /** Sends a DELETE request to /v1/console/organizations/{organizationId}/mcp/connections/{connectionId}. */
+  signOutTeamMcpConnection(input: {
+    organizationId: string;
+    connectionId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleMcpSettingsSignOutTeamMcpConnectionResponse>> {
+    return this.request<OpenApi.ConsoleMcpSettingsSignOutTeamMcpConnectionResponse>({
+      method: 'delete',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/mcp/connections/${encodeURIComponent(input.connectionId)}`,
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence. */
@@ -1752,16 +1816,6 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/invitations`,
     });
   }
-  /** Sends a POST request to /v1/console/organizations/{organizationId}/invitations/{id}/resend. */
-  resendInvitation(input: {
-    organizationId: string;
-    id: string;
-  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsResendInvitationResponse>> {
-    return this.request<OpenApi.ConsoleOrganizationsResendInvitationResponse>({
-      method: 'post',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/invitations/${encodeURIComponent(input.id)}/resend`,
-    });
-  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/invitations/{id}/revoke. */
   revokeOrganizations(input: {
     organizationId: string;
@@ -1779,6 +1833,143 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOrganizationsAcceptResponse>({
       method: 'post',
       url: `/v1/console/invitations/${encodeURIComponent(input.token)}/accept`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/history. */
+  fullHistory(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceFullHistoryResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceFullHistoryResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/history`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/assistant-usage. */
+  assistantUsage(input: {
+    organizationId: string;
+    from?: string;
+    to?: string;
+    timeZone?: string;
+    userId?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantUsageAssistantUsageResponse>> {
+    return this.request<OpenApi.ConsoleAssistantUsageAssistantUsageResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant-usage`,
+      params: {
+        from: input.from,
+        to: input.to,
+        timeZone: input.timeZone,
+        userId: input.userId,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/assistant/chats. */
+  listChats(input: {
+    organizationId: string;
+    limit?: number;
+    cursor?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantChatsListChatsResponse>> {
+    return this.request<OpenApi.ConsoleAssistantChatsListChatsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant/chats`,
+      params: {
+        limit: input.limit,
+        cursor: input.cursor,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/assistant/chats/{chatId}. */
+  getChat(input: {
+    organizationId: string;
+    chatId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantChatsGetChatResponse>> {
+    return this.request<OpenApi.ConsoleAssistantChatsGetChatResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant/chats/${encodeURIComponent(input.chatId)}`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/assistant/chats/{chatId}. */
+  saveChatDetails(input: {
+    organizationId: string;
+    chatId: string;
+    body: OpenApi.ConsoleAssistantChatsSaveChatDetailsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantChatsSaveChatDetailsResponse>> {
+    return this.request<OpenApi.ConsoleAssistantChatsSaveChatDetailsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant/chats/${encodeURIComponent(input.chatId)}`,
+      data: input.body,
+    });
+  }
+  /** Sends a DELETE request to /v1/console/organizations/{organizationId}/assistant/chats/{chatId}. */
+  deleteChat(input: {
+    organizationId: string;
+    chatId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantChatsDeleteChatResponse>> {
+    return this.request<OpenApi.ConsoleAssistantChatsDeleteChatResponse>({
+      method: 'delete',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant/chats/${encodeURIComponent(input.chatId)}`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/assistant/chats/{chatId}/turns. */
+  saveChatTurns(input: {
+    organizationId: string;
+    chatId: string;
+    body: OpenApi.ConsoleAssistantChatsSaveChatTurnsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantChatsSaveChatTurnsResponse>> {
+    return this.request<OpenApi.ConsoleAssistantChatsSaveChatTurnsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant/chats/${encodeURIComponent(input.chatId)}/turns`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/sign-in-profile-fields. */
+  signInProfileFields(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsSignInProfileFieldsResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsSignInProfileFieldsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sign-in-profile-fields`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/sign-in-profile-fields. */
+  setSignInProfileFields(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleOrganizationsSetSignInProfileFieldsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsSetSignInProfileFieldsResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsSetSignInProfileFieldsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sign-in-profile-fields`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification-code. */
+  sendEmailCode(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEmailCodeSendEmailCodeResponse>> {
+    return this.request<OpenApi.ConsoleEmailCodeSendEmailCodeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification-code`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/invitations/{id}/resend. */
+  resendInvitation(input: {
+    organizationId: string;
+    id: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsResendInvitationResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsResendInvitationResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/invitations/${encodeURIComponent(input.id)}/resend`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification. */
+  verifyEmailCode(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleEmailCodeVerifyEmailCodeInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleEmailCodeVerifyEmailCodeResponse>> {
+    return this.request<OpenApi.ConsoleEmailCodeVerifyEmailCodeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification`,
+      data: input.body,
     });
   }
 }

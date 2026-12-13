@@ -12,7 +12,7 @@ export function AnimatedNumber({
   className,
 }: {
   value: number;
-  /** Show "+" on a gain as well as "-" on a loss, such as "+1,200". */
+  /** Show "+" on a gain as well as "-" on a loss, such as "+1.200". */
   signed?: boolean;
   className?: string;
 }) {
@@ -25,7 +25,8 @@ export function AnimatedNumber({
   return (
     <NumberFlow
       value={entered ? Math.round(value) : 0}
-      locales="en-US"
+      // Whole numbers, grouped with dots like every amount (`1.712.400`).
+      locales="vi-VN"
       format={{ signDisplay: signed ? 'exceptZero' : 'auto' }}
       className={className}
     />
