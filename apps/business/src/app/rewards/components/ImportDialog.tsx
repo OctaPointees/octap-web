@@ -70,7 +70,7 @@ function checkRows(text: string): { rows: FileRow[]; error?: string } {
   const parsed = draftsFromCsv(text);
   const seen = new Map<string, number>();
   const rows = parsed.rows.map((row): FileRow => {
-    const { input, errors } = toRewardInput(row.draft);
+    const { input, errors } = toRewardInput(row.draft, { today: 'empty' });
     const problems = [
       row.problem,
       ...Object.entries(errors).map(([field, message]) => `${columnOf(field)}: ${message}`),

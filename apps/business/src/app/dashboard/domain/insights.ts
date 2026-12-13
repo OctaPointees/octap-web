@@ -237,7 +237,6 @@ export interface MemberStats {
   capped: boolean;
   active: number;
   blocked: number;
-  linked: number;
   withEmail: number;
   withPhone: number;
   newLast7Days: number;
@@ -258,7 +257,6 @@ export function emptyMemberStats(now = new Date()): MemberStats {
     capped: false,
     active: 0,
     blocked: 0,
-    linked: 0,
     withEmail: 0,
     withPhone: 0,
     newLast7Days: 0,
@@ -279,7 +277,6 @@ export function countMember(stats: MemberStats, member: MemberRow, now = new Dat
   stats.counted += 1;
   if (member.status === 'BLOCKED') stats.blocked += 1;
   else stats.active += 1;
-  if (member.externalMemberId) stats.linked += 1;
   if (member.email) stats.withEmail += 1;
   if (member.phoneNumber) stats.withPhone += 1;
 

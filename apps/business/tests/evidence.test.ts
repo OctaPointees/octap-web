@@ -245,7 +245,7 @@ describe('evidence words (OCT-328)', () => {
       ledger: confirmed,
       createdAt: AT,
     };
-    assert.equal(topUpEvidence(topUp).happened, '10,000 points added to the points budget');
+    assert.equal(topUpEvidence(topUp).happened, '10.000 points added to the points budget');
     const budget = budgetEvidence({
       organizationId: ID2,
       remaining: 9_000,

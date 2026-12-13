@@ -3,7 +3,7 @@ import { Path } from 'phosphor-react';
 import { Link } from 'react-router';
 import { SidePanel } from '@octap/shared/components';
 import { traceableCall } from '@/app/trace/domain/trace';
-import { useTraceLink } from '@/app/trace/hooks/useTraceLink';
+import { useTraceLink, useTrailState } from '@/app/trace/hooks/useTraceLink';
 import {
   CATEGORY_LABELS,
   fmtLatency,
@@ -40,6 +40,7 @@ export function CallPanel({
   const call = useRequestLog(source, requestId);
   // Over this panel: closing the trace comes back to the call.
   const traceTo = useTraceLink();
+  const trailState = useTrailState();
   const data = call.data;
   return (
     <SidePanel
@@ -66,7 +67,11 @@ export function CallPanel({
         <div className="flex flex-col gap-4">
           {/* The call's main action: follow it to verification and its webhooks. */}
           {traceableCall(data) && (
-            <Link className="btn btn-primary btn-sm self-start" to={traceTo(data.requestId)}>
+            <Link
+              className="btn btn-primary btn-sm self-start"
+              to={traceTo(data.requestId)}
+              state={trailState}
+            >
               <Path size={16} aria-hidden /> {t('request-log.callPanel.traceThisCall')}
             </Link>
           )}

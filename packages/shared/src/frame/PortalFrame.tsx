@@ -25,6 +25,11 @@ type Props = {
   immersive?: boolean;
   /** The bar along the bottom of the window. */
   statusBar: ReactNode;
+  /**
+   * A button floats over the bottom-right corner, such as the assistant's. The page gets room below
+   * its last row, so it can scroll clear of the button instead of hiding under it.
+   */
+  floatingCorner?: boolean;
   /** The tones of the soft wash at the top of every page; the brand's when left out. */
   glow?: { a: string; b: string; strength?: string; height?: string };
   /** A notice above every page. Left out of immersive pages. */
@@ -48,6 +53,7 @@ export default function PortalFrame({
   outlined = false,
   immersive = false,
   statusBar,
+  floatingCorner = false,
   glow,
   banner,
   pageKey,
@@ -91,6 +97,7 @@ export default function PortalFrame({
               'rounded-tl-frame': !hideSidebar,
               'border-l border-base-300': outlined && !hideSidebar,
               'p-4': !immersive,
+              'pb-24': floatingCorner && !immersive,
               'md:pl-6': !immersive && !hideSidebar,
               'h-[calc(100dvh-var(--size-main-toolbar)-var(--size-status-bar))]': immersive,
             })}

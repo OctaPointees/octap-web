@@ -223,7 +223,6 @@ export class ConsoleApi extends ApiGroup {
     cursor?: string;
     q?: string;
     status?: 'ACTIVE' | 'BLOCKED';
-    externalMemberId?: string;
     levelId?: string;
   }): Promise<OctapResponse<OpenApi.MembersListResponse>> {
     return this.request<OpenApi.MembersListResponse>({
@@ -234,7 +233,6 @@ export class ConsoleApi extends ApiGroup {
         cursor: input.cursor,
         q: input.q,
         status: input.status,
-        externalMemberId: input.externalMemberId,
         levelId: input.levelId,
       },
     });
@@ -1835,6 +1833,15 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOrganizationsAcceptResponse>({
       method: 'post',
       url: `/v1/console/invitations/${encodeURIComponent(input.token)}/accept`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/history. */
+  fullHistory(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceFullHistoryResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceFullHistoryResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/history`,
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/sign-in-profile-fields. */

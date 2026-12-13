@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { LockSimple } from 'phosphor-react';
 import { useSearchParams } from 'react-router';
 import { Segmented } from '@/components/shared/Controls';
-import { EmptyState, PageHeader } from '@/components/shared/Display';
+import { PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { fmtDateTime } from '@/utils/format';
 import { ExportButton } from '@/app/exports/ExportControls';
@@ -39,8 +38,9 @@ const TABS: { value: AuditTab; label: string }[] = [
 
 /**
  * The organization's records for an auditor (OCT-349): who did what, and each day sealed on a
- * public ledger that an auditor checks with their own tool. Owner only, as Core reads them. The
- * tab, the history filters and the open day live in the URL, so other pages link straight in.
+ * public ledger that an auditor checks with their own tool. The Owner reads both; a Business
+ * Developer reads only who changed the integration (API keys, webhooks, sandbox), as Core filters
+ * it. The tab, the history filters and the open day live in the URL, so other pages link straight in.
  */
 export default function AuditPage() {
   const { owner } = useOrganization();
@@ -96,15 +96,17 @@ export default function AuditPage() {
       else next.delete(SEALED_DAY_PARAM);
     });
 
+  // A Business Developer reads the integration's part of the history; the sealed days are the Owner's.
   if (!owner)
     return (
       <>
-        <PageHeader title={t('audit.audit.audit')} />
-        <EmptyState
-          icon={LockSimple}
-          title={t('audit.audit.youCantViewThisSection')}
-          description={t('audit.audit.onlyTheOrganizationsOwnerCanSee')}
+        <PageHeader
+          title={t('audit.audit.audit')}
+          description={t('audit.audit.whoChangedYourApiKeysWebhooks')}
         />
+        <div className="animate-reveal">
+          <ActionHistory filters={filters} onChange={setFilters} />
+        </div>
       </>
     );
 
@@ -112,7 +114,7 @@ export default function AuditPage() {
     <>
       <PageHeader
         title={t('audit.audit.audit')}
-        description={t('audit.audit.whoDidWhatInYourOrganization')}
+        description={t('audit.audit.whoDidWhatYourTeamApiKeys')}
         actions={
           <>
             {tab === 'history' && <ExportButton dataset="audit-log" />}

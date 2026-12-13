@@ -4,7 +4,6 @@
     "asPersona": "as {{persona}}",
     "signOut": "Sign out",
     "signOutAll": "Sign out all",
-    "connectedMcpApps": "Connected MCP apps",
     "noAppsConnected": "No apps connected",
     "mcpLetsAnAiAppRead": "MCP lets an AI app read your organization's data and, if you allow it, make changes, with your access. In the Claude app, add a custom connector with this URL, then sign in when it asks:",
     "noAppsConnected2": "No apps connected.",
@@ -92,7 +91,10 @@
     "noMatchHint": "Nothing matches these filters. Widen the dates or clear a filter.",
     "noCallsHint": "Calls show here as your team uses OctaP from an AI app.",
     "noCalls2": "No calls.",
-    "showOlder": "Show older calls"
+    "showOlder": "Show older calls",
+    "viewChange": "View change",
+    "everyRequestAiAppsMade": "Every request AI apps made for your team, reads and refused ones too. Kept 1 year.",
+    "changesTheyMadeAreAlsoIn": "Changes they made are also in Audit."
   },
   "people": {
     "you": "(you)",
@@ -142,7 +144,7 @@
     "vsStep3": "Sign in with Google when VS Code asks, and pick the organization.",
     "vsCommands": "Type / in the Copilot chat.",
     "prompts": {
-      "findCustomer": "Find a customer by name, email, phone or POS id, and sum up their status",
+      "findCustomer": "Find a customer by name, email or phone, and sum up their status",
       "summarizeMember": "A member's balance, recent points activity and vouchers",
       "checkMemberTransactions": "Pending or failed points transactions of a member",
       "programSummary": "How the program did over the last days, compared with the period before",

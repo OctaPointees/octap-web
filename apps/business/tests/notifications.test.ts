@@ -57,7 +57,7 @@ describe('detailOf', () => {
       ['voucher.returned', { outcome: 'WITHDRAWN' }, 'It is back to draft.'],
       ['program.provision.failed', { reason: 'chain busy' }, 'chain busy'],
       ['program.provision.failed', {}, null],
-      ['budget.low', { remaining: 2000, capacity: 10000 }, '2,000 of 10,000 points left.'],
+      ['budget.low', { remaining: 2000, capacity: 10000 }, '2.000 of 10.000 points left.'],
       [
         'license.payment_needs_attention',
         { reason: 'UNDERPAID', expectedVnd: 500000, receivedVnd: 200000 },
@@ -131,7 +131,7 @@ describe('titleOf', () => {
       [
         'activity.unrecognised',
         { kind: 'SPEND', pointsAmount: -1200 },
-        '1,200 points were spent outside OctaP',
+        '1.200 points were spent outside OctaP',
       ],
       [
         'activity.unrecognised',
@@ -143,7 +143,7 @@ describe('titleOf', () => {
         { kind: 'USE', pointsAmount: 0 },
         'A voucher was used outside OctaP',
       ],
-      ['budget.low', { threshold: 80 }, 'Issuance budget 80% used'],
+      ['budget.low', { threshold: 80 }, 'Points budget 80% used'],
       ['license.usage_threshold', { threshold: 100 }, "100% of this month's transactions used"],
       [
         'license.expiry_notice',
@@ -207,7 +207,7 @@ describe('titleOf', () => {
       ['license.renewed', { planName: 'Growth' }, 'Growth license renewed'],
       ['program.provisioned', {}, 'Your loyalty program is live'],
       ['program.provision.failed', { reason: 'chain busy' }, 'Program set-up failed'],
-      ['budget.topped_up', { amount: 50000 }, 'Budget topped up by 50,000 points'],
+      ['budget.topped_up', { amount: 50000 }, 'Budget topped up by 50.000 points'],
       ['program.earn_rate.changed', { earnBps: 250 }, 'Earn rate is now 2.5%'],
       [
         'organization.change_request.decided',
@@ -234,7 +234,7 @@ describe('titleOf', () => {
     );
     assert.match(
       detailOf(notification('activity.unrecognised', { kind: 'SPEND' })) ?? '',
-      /giving the points back/,
+      /returning the points/,
     );
     assert.deepEqual(visibleNotifications([notification('something.new')]), []);
   });
@@ -292,8 +292,11 @@ describe('a webhook endpoint turned off for failing', () => {
 
   it('says what to do, with the last error when Core has one', () => {
     const withError = detailOf(notification('webhook.endpoint.auto_disabled', data));
-    assert.match(withError!, /^Its deliveries failed since 1 Dec 2026 with no success\./);
-    assert.match(withError!, /turn it back on, then resend what failed\. Last error: HTTP 503$/);
+    assert.match(withError!, /^No delivery has succeeded since 1 Dec 2026\./);
+    assert.match(
+      withError!,
+      /turn the endpoint back on, then resend what failed\. Last error: HTTP 503$/,
+    );
     const without = detailOf(
       notification('webhook.endpoint.auto_disabled', { ...data, lastError: null }),
     );

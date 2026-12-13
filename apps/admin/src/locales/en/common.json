@@ -1,10 +1,10 @@
 {
   "app": {
-    "fetchingTheLatestDataForYou": "Fetching the latest data for you! Hang tight!",
-    "signInWithGoogleInstead": "Sign in with Google instead",
+    "fetchingTheLatestDataForYou": "Loading…",
+    "signInWithGoogleInstead": "Sign in again",
     "version100": "Version 1.0.0 |",
     "accessDenied": "Access denied",
-    "thisAccountDoesNotHaveSystem": "This account does not have system administrator access.",
+    "thisAccountDoesNotHaveSystem": "This account doesn't have System admin access.",
     "signOut": "Sign out",
     "checkingSession": "Checking session"
   },

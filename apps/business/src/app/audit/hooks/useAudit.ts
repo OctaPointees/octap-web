@@ -9,6 +9,7 @@ import {
   utcDay,
   type DayCheck,
   type HistoryFilters,
+  sealedFacts,
 } from '../domain/audit';
 import { t } from '@octap/shared/i18n';
 
@@ -31,19 +32,19 @@ export function useActionHistory(filters: HistoryFilters) {
   const { api } = useAuth();
   const { organizationId, owner } = useOrganization();
   return useInfiniteQuery({
-    queryKey: auditKeys.history(organizationId, filters),
+    queryKey: [...auditKeys.history(organizationId, filters), owner],
     initialPageParam: undefined as string | undefined,
+    // A Business Developer reads the integration's part: Core filters it to that.
     queryFn: ({ pageParam }) =>
       unwrap(
         api.console.listAuditLog({
           organizationId,
-          ...historyParams(filters),
+          ...historyParams(filters, owner),
           cursor: pageParam,
           limit: PAGE_SIZE,
         }),
       ),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
-    enabled: owner,
   });
 }
 
@@ -134,7 +135,40 @@ export function useCheckDay() {
   });
 }
 
+/** The facts a sealed day holds, read from its file once the Owner opens the list. */
+export function useSealedFacts(periodId: string, enabled: boolean) {
+  const { api } = useAuth();
+  const { organizationId, owner } = useOrganization();
+  return useQuery({
+    queryKey: [...auditKeys.day(organizationId, periodId), 'facts'] as const,
+    queryFn: async () =>
+      sealedFacts(await unwrap(api.console.bundle({ organizationId, periodId }))),
+    enabled: owner && enabled,
+    // A sealed day never changes.
+    staleTime: Infinity,
+  });
+}
+
 /** Saves the day's file for an auditor, with the facts exactly as Core sends them. */
+/** Every sealed day in one file, for `npx @octap/verify history`. */
+export function useDownloadHistory() {
+  const { api } = useAuth();
+  const { organizationId, slug } = useOrganization();
+  return useMutation({
+    meta: { invalidates: [] },
+    mutationFn: async () => {
+      const history = await unwrap(api.console.fullHistory({ organizationId }));
+      const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `octap-history-${slug}-${utcDay(history.exportedAt)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+  });
+}
+
 export function useDownloadDay() {
   const { api } = useAuth();
   const { organizationId, slug } = useOrganization();

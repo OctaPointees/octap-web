@@ -19,7 +19,7 @@
   },
   "status": {
     "checkingStatus": "Checking status",
-    "askingOctapHowItIsDoing": "Asking OctaP how it is doing.",
+    "askingOctapHowItIsDoing": "Checking OctaP.",
     "allSystemsNormal": "All systems normal",
     "allServicesAreResponding": "All services are responding.",
     "verificationDelayed": "Verification delayed",
@@ -29,7 +29,7 @@
     "youreOffline": "You're offline",
     "changesWontSaveUntilYouReconnect": "Changes won't save until you reconnect.",
     "statusUnavailable": "Status unavailable",
-    "theStatusCheckDidntAnswerEverything": "The status check didn't answer. Everything else may still be working."
+    "theStatusCheckDidntAnswerEverything": "The status check didn't answer. Everything else may still work."
   },
   "ago": {
     "justNow": "just now",

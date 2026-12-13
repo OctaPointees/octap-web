@@ -61,7 +61,7 @@ describe('budget wording (W-1/W-2)', () => {
       label: 'Raise the cap (reviewed by OctaP)',
       reviewed: true,
     });
-    assert.match(budgetAdvice(false, 0), /OctaP reviews/i);
+    assert.match(budgetAdvice(false, 0), /ask OctaP to raise it/i);
   });
 
   it('says how urgent it is', () => {

@@ -4,6 +4,7 @@ import { Button, DateField, Modal } from '@octap/shared/components';
 import { FormField, Segmented, TextInput } from '@/components/shared/Controls';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
 import { cn } from '@/utils/cn';
+import { localDay } from '@octap/shared/utils';
 import {
   boostFromText,
   boostLabel,
@@ -12,6 +13,7 @@ import {
   campaignMessage,
   campaignView,
   takesVouchers,
+  windowProblem,
   type Campaign,
 } from '../domain/campaigns';
 import { useCampaigns, useCreateCampaign } from '../hooks/useCampaigns';
@@ -83,11 +85,8 @@ export function CreateCampaignDialog({
     const start = new Date(startsAt);
     const end = new Date(endsAt);
     if (!name.trim()) return setError(t('campaigns.campaignParts.giveTheCampaignAName'));
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()))
-      return setError(t('campaigns.campaignParts.pickWhenItStartsAndEnds'));
-    if (end <= start) return setError(t('campaigns.campaignParts.itMustEndAfterItStarts'));
-    if (end.getTime() <= Date.now())
-      return setError(t('campaigns.campaignParts.itMustEndInTheFuture'));
+    const problem = windowProblem(start, end, Date.now());
+    if (problem) return setError(problem);
     if (!bps && kind === 'boost')
       return setError(
         t('campaigns.campaignParts.enterABoostAbove1xAnd', {
@@ -153,6 +152,7 @@ export function CreateCampaignDialog({
           <DateField
             label={t('campaigns.campaignParts.starts')}
             withTime
+            min={localDay()}
             value={startsAt}
             onValueChange={setStartsAt}
           />
@@ -160,6 +160,7 @@ export function CreateCampaignDialog({
             label={t('campaigns.campaignParts.ends')}
             hint={t('campaigns.campaignParts.itEndsByItselfAtThis')}
             withTime
+            min={localDay()}
             value={endsAt}
             onValueChange={setEndsAt}
           />

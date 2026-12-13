@@ -26,6 +26,38 @@ import {
   type McpOutcome,
 } from '../domain/activity';
 import { useMcpToolCalls, useMcpToolCallSummary } from '../hooks/useMcpControls';
+import { Link } from 'react-router';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { historyPath, organizationPath } from '@/app/organization/utils';
+import { traceKeyOfAudit } from '@/app/audit/domain/audit';
+import { TraceButton } from '@/app/trace/components/TraceButton';
+
+/**
+ * Where a change an AI app made leads: its row in the audit history, and its trace when it touched
+ * a transaction or a member's voucher. A read or a refused call changed nothing: no links.
+ */
+function CallLinks({ call }: { call: McpToolCallEntry }) {
+  const { slug } = useOrganization();
+  const write = call.write;
+  if (!write?.targetType || !write.targetId || call.outcome !== 'SUCCESS') return null;
+  const traceKey = traceKeyOfAudit({
+    action: call.tool,
+    target: { type: write.targetType, id: write.targetId },
+    requestId: call.requestId,
+    changes: null,
+  });
+  return (
+    <span className="flex items-center justify-end">
+      <Link
+        className="btn btn-ghost btn-xs"
+        to={historyPath(slug, write.targetType, write.targetId)}
+      >
+        {translate('mcp-apps.activity.viewChange')}
+      </Link>
+      {traceKey && <TraceButton traceKey={traceKey} />}
+    </span>
+  );
+}
 
 const column = createColumnHelper<McpToolCallEntry>();
 
@@ -89,6 +121,12 @@ const columnsOf = (t: (key: string) => string) => [
     cell: ({ getValue }) => (
       <span className="text-xs tabular-nums opacity-70">{durationLabel(getValue())}</span>
     ),
+  }),
+  column.display({
+    id: 'links',
+    size: 130,
+    enableSorting: false,
+    cell: ({ row }) => <CallLinks call={row.original} />,
   }),
 ];
 
@@ -350,6 +388,7 @@ export function Activity({
   filters: ActivityFilters;
   onChange: (next: ActivityFilters) => void;
 }) {
+  const { slug } = useOrganization();
   // Core refuses a malformed tool name: ask only once it could be one.
   const query = filters.tool && !TOOL_NAME.test(filters.tool) ? { ...filters, tool: '' } : filters;
   const calls = useMcpToolCalls(query, true);
@@ -358,6 +397,12 @@ export function Activity({
   const filtered = Object.values(filters).some(Boolean);
   return (
     <div className="animate-reveal flex flex-col gap-4">
+      <p className="text-sm opacity-70">
+        {translate('mcp-apps.activity.everyRequestAiAppsMade')}{' '}
+        <Link className="link" to={organizationPath(slug, 'audit')}>
+          {translate('mcp-apps.activity.changesTheyMadeAreAlsoIn')}
+        </Link>
+      </p>
       <Summary filters={filters} onTool={(tool) => onChange({ ...filters, tool })} />
       <Filters value={filters} onChange={onChange} />
       {filtered && (

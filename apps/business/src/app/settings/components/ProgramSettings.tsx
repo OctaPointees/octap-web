@@ -295,7 +295,9 @@ function ChangeDialog({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (rate) {
-      if (bps === null) return setError(t('settings.programSettings.enterAnEarnRateFrom0'));
+      // Core takes more than 0% and at most 50% (`EARN_BPS_RANGE`, 1 to 5000 basis points).
+      if (bps === null || bps < 1 || bps > 5000)
+        return setError(t('settings.programSettings.enterAnEarnRateFrom0'));
       if (bps === currentBps)
         return setError(t('settings.programSettings.thatsTheCurrentEarnRate'));
     } else if (number === null)

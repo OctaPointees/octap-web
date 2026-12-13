@@ -18,10 +18,10 @@
     "current": "Current",
     "upgrade": "Upgrade",
     "belowWhatYouUseToday": "Below what you use today",
-    "pricesAreInVndPaidOnce": "Prices are in VND, paid once for the whole term by bank transfer. Nothing renews by itself. Need a custom plan? Contact OctaP.",
+    "pricesAreInVndPaidOnce": "Prices in VND, paid once for the whole term by bank transfer. Nothing renews automatically. Need a custom plan? Contact OctaP.",
     "orderSummary": "Order summary",
     "theNextStepShowsAVietqr": "The next step shows a VietQR code. You have 24 hours to pay it.",
-    "youHaveAnotherPaymentWaitingContinuing": "You have another payment waiting. Continuing cancels it: don't pay its QR code after this.",
+    "youHaveAnotherPaymentWaitingContinuing": "Another payment is waiting. Continuing cancels it, so don't pay its QR code.",
     "noPlansOnSaleRightNow": "No plans on sale right now",
     "contactOctapToRenewOrChange": "Contact OctaP to renew or change your license.",
     "thatPlanIsNoLongerOn": "That plan is no longer on sale",
@@ -48,14 +48,14 @@
     "startsAsSoonAsWeReceive": "Starts as soon as we receive your transfer.",
     "upgradeFromValue": "Upgrade from {{value}}",
     "changeFromValue": "Change from {{value}}",
-    "startsAfterYourCurrentLicenseAnd": "Starts after your current license and any renewal you've already bought: on {{startsAt}} if there's none. No days are lost.",
+    "startsAfterYourCurrentLicenseAnd": "Starts after your current license and any renewal already bought (on {{startsAt}} if none). No days are lost.",
     "perMonth": "/ month",
     "startsOnTransferWithBonusDays": "Starts as soon as we receive your transfer. The unused time on {{planName}} becomes extra days of {{newPlan}}."
   },
   "checkoutNavbar": {
     "backToPlanBilling": "Back to Plan & Billing",
     "owner": "Owner",
-    "developer": "Developer"
+    "developer": "Business Developer"
   },
   "licenseSummary": {
     "nothingIsRefusedDuringThe7": "Nothing is refused during the 7-day grace period. Renew before {{graceEndsAt}} so new transactions keep working.",
@@ -87,11 +87,11 @@
     "onlinePaymentIsntAvailableYetContact": "Online payment isn't available yet. Contact OctaP to renew or change your license.",
     "chooseAPlan": "Choose a plan",
     "planBilling": "Plan & Billing",
-    "yourOctapLicenseWhatYouveUsed": "Your OctaP license, what you've used of it this license month, and its payments. Members' points and vouchers are never affected by billing.",
+    "yourOctapLicenseWhatYouveUsed": "Your license, this license month's usage, and payments.",
     "youCantViewBilling": "You can't view billing",
-    "onlyTheOrganizationsOwnerAndDevelopers": "Only the organization's Owner and Developers can see its license.",
+    "onlyTheOrganizationsOwnerAndDevelopers": "Only the Owner and Business Developers can see the license.",
     "noLicenseYet": "No license yet",
-    "yourOrganizationIsntLimitedForNow": "Your organization isn't limited for now. Choose a plan to keep using OctaP once licenses apply to you.",
+    "yourOrganizationIsntLimitedForNow": "No limits apply for now. Choose a plan to keep using OctaP once licenses apply.",
     "cancelThisPayment": "Cancel this payment?",
     "itsQrCodeStopsWorkingDont": "Its QR code stops working. Don't transfer money for it after this.",
     "cancelPayment": "Cancel payment",
@@ -118,7 +118,7 @@
     "content": "Content",
     "thisPaymentExpired": "This payment expired",
     "thisPaymentWasCanceled": "This payment was canceled",
-    "itsQrCodeCantBePaid": "Its QR code can't be paid any more. If you already sent the money, we'll match it to your organization; there's no need to pay again.",
+    "itsQrCodeCantBePaid": "This QR code can't be paid any more. If you already sent the money, we'll match it to your organization; don't pay again.",
     "dontTransferMoneyForItCreate": "Don't transfer money for it. Create a new payment to buy the plan.",
     "theyStartAfterYourCurrentLicense": ". They start after your current license and any renewal you've already bought: on {{startsLater}} if there's none",
     "vietqrCodeToTransferAmountvndWith": "VietQR code to transfer {{amountVnd}} with content {{paymentCode}}"

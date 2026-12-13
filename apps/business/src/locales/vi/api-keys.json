@@ -4,10 +4,10 @@
     "saveName": "Lưu tên",
     "keyName": "Tên key",
     "renameApiKey": "Đổi tên API key",
-    "theNewNameOnlyChangesHow": "Tên mới chỉ thay đổi cách key hiển thị ở đây. Bản thân key vẫn hoạt động bình thường."
+    "theNewNameOnlyChangesHow": "Chỉ đổi tên hiển thị ở đây. Key vẫn hoạt động."
   },
   "revokeKeyDialog": {
-    "thisKeyWasUsedLastusedatSo": "Key này được dùng {{lastUsedAt}}, nên có thể vẫn còn hệ thống phụ thuộc vào nó.",
+    "thisKeyWasUsedLastusedatSo": "Dùng lần cuối {{lastUsedAt}}, nên có thể vẫn có hệ thống phụ thuộc vào key.",
     "anythingUsingThisKeyStopsWorking": "Mọi thứ đang dùng key này sẽ ngừng hoạt động ở yêu cầu tiếp theo. Không thể hoàn tác.",
     "revokeKey": "Thu hồi key",
     "revokeValue": "Thu hồi “{{value}}”?",
@@ -15,7 +15,7 @@
   },
   "keyTable": {
     "viewCalls": "Xem lệnh gọi",
-    "idle": "Không dùng",
+    "idle": "Lâu không dùng",
     "revoke": "Thu hồi",
     "onlyTheOwnerCanManageA": "Chỉ Chủ sở hữu mới quản lý được key live có quyền ghi",
     "onlyTheOwnerCanManageThis": "Chỉ Chủ sở hữu mới quản lý được key này",
@@ -29,18 +29,20 @@
     "revokeName": "Thu hồi {{name}}",
     "key": "Key",
     "access": "Quyền truy cập",
-    "created": "Ngày tạo"
+    "created": "Ngày tạo",
+    "transactions": "Giao dịch",
+    "transactionsWrittenWithName": "Giao dịch tạo bằng {{name}}"
   },
   "sandboxBadge": {
     "sandbox": "Sandbox",
-    "forTestingNeverTouchesRealPoints": "Dùng để thử. Không bao giờ chạm tới điểm thật"
+    "forTestingNeverTouchesRealPoints": "Dùng để thử. Không ảnh hưởng điểm thật"
   },
   "createKeyDialog": {
     "done": "Xong",
     "cancel": "Hủy",
     "createKey": "Tạo key",
-    "keepItOnYourServerNever": "Giữ key trên máy chủ của bạn. Không bao giờ đặt key trong trình duyệt hay ứng dụng di động.",
-    "thisIsASandboxKeyIts": "Đây là key sandbox. Điểm của key nằm trên một sổ cái thử nghiệm riêng, nên mọi thao tác không ảnh hưởng tới thành viên, blockchain hay webhook của bạn.",
+    "keepItOnYourServerNever": "Giữ key trên máy chủ, không bao giờ để trong trình duyệt hay ứng dụng di động.",
+    "thisIsASandboxKeyIts": "Đây là key sandbox. Điểm của key là dữ liệu thử riêng: mọi thao tác không ảnh hưởng tới thành viên hay webhook.",
     "next": "Tiếp theo:",
     "setItAs": "đặt key làm",
     "onYourServerAndSendRequests": "trên máy chủ của bạn và gửi request tới",
@@ -54,17 +56,17 @@
     "copy": "Sao chép",
     "copyYourApiKey": "Sao chép API key",
     "createApiKey": "Tạo API key",
-    "nameItAfterWhereItWill": "Đặt tên theo nơi key sẽ chạy, và chỉ cấp quyền cần thiết. Không thể đổi môi trường sau này.",
+    "nameItAfterWhereItWill": "Đặt tên theo nơi key chạy, và chỉ cấp quyền cần thiết. Không đổi được môi trường sau này.",
     "eGLocalDevelopment": "vd. Phát triển trên máy",
     "eGProductionBackend": "vd. Backend production",
-    "sandboxKeysArentInYourPlan": "Gói của bạn chưa có key sandbox. Xem Gói & Thanh toán để thêm.",
+    "sandboxKeysArentInYourPlan": "Gói của bạn chưa có key sandbox. Xem Gói & Thanh toán.",
     "sandboxKeysArentInYourPlan2": "Gói của bạn chưa có key sandbox. Hãy nhờ Chủ sở hữu thêm sandbox hoặc tạo key live có quyền ghi.",
     "onlyTheOwnerCanCreateA": "Chỉ Chủ sở hữu mới tạo được key live có quyền ghi. Key sandbox thì có thể.",
     "onlyTheOwnerCanCreateA2": "Chỉ Chủ sở hữu mới tạo được key live có quyền ghi. Hãy nhờ Chủ sở hữu tạo hoặc thêm sandbox.",
     "live": "Live",
     "earnsAndRedeemsRealPointsFor": "Tích và đổi điểm thật cho thành viên.",
     "sandbox": "Sandbox",
-    "forTestingNeverTouchesRealPoints": "Dùng để thử. Không bao giờ chạm tới điểm thật.",
+    "forTestingNeverTouchesRealPoints": "Dùng để thử. Không ảnh hưởng điểm thật.",
     "readOnly": "Chỉ đọc",
     "checkBalancesTransactionsAndThePoints": "Xem số dư, giao dịch và ngân sách điểm.",
     "readAndWrite": "Đọc và ghi",
@@ -80,8 +82,8 @@
     "apiKeys": "API key",
     "yourServerUsesTheseKeysTo": "Máy chủ của bạn dùng các key này để gọi OctaP. Đừng để chúng trong trình duyệt hay ứng dụng di động.",
     "noApiKeysYet": "Chưa có API key",
-    "createAKeyToConnectYour": "Tạo một key để kết nối máy chủ với OctaP, rồi làm theo hướng dẫn nhanh để gửi lượt tích điểm đầu tiên.",
-    "noActiveKeysCreateOneTo": "Chưa có key đang hoạt động. Hãy tạo một key để kết nối máy chủ.",
+    "createAKeyToConnectYour": "Tạo key để kết nối máy chủ, rồi làm theo hướng dẫn nhanh để gửi lượt tích điểm đầu tiên.",
+    "noActiveKeysCreateOneTo": "Chưa có key đang hoạt động. Tạo một key để kết nối máy chủ.",
     "noRevokedKeys": "Không có key đã thu hồi.",
     "active": "Đang hoạt động",
     "revoked": "Đã thu hồi"
