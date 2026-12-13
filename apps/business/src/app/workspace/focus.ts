@@ -53,4 +53,5 @@ export const NAV_GROUPS: Array<{
 ];
 
 /** Pages only the Owner can open, left out of everyone else's menu. */
-export const OWNER_PAGES: ReadonlySet<OrganizationPage | ''> = new Set(['team', 'audit']);
+// Audit is not one: a Business Developer reads its integration part (API keys, webhooks, sandbox).
+export const OWNER_PAGES: ReadonlySet<OrganizationPage | ''> = new Set(['team']);

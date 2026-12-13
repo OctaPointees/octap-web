@@ -12,13 +12,18 @@ import {
   WarningOctagon,
   type Icon,
 } from 'phosphor-react';
+import { Link } from 'react-router';
 import { OctapError } from '@octap/internal-sdk';
 import { Button, SidePanel } from '@octap/shared/components';
 import { explorerUrl, ledgerNetworkOf } from '@octap/shared/evidence';
 import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { organizationPath } from '@/app/organization/utils';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
+  backupCopyLabel,
+  dayHistoryFilters,
   periodLabel,
   SEALED_FACTS_SHOWN,
   VERIFY_COMMAND,
@@ -160,6 +165,7 @@ export function DayPanel({
   onClose: () => void;
   onHowTo: () => void;
 }) {
+  const { slug } = useOrganization();
   const day = useSealedDay(periodId);
   const check = useCheckDay();
   const download = useDownloadDay();
@@ -219,6 +225,28 @@ export function DayPanel({
               {data.seal ? fmtDateTime(data.seal.sealedAt) : t('audit.dayPanel.notYet')}
             </Tile>
           </dl>
+          {data.auditCount > 0 && (
+            <Link
+              to={`${organizationPath(slug, 'audit')}?${new URLSearchParams({
+                tab: 'history',
+                from: dayHistoryFilters(data).from,
+                to: dayHistoryFilters(data).to,
+              })}`}
+              className="link link-primary w-fit text-sm"
+            >
+              {t('audit.dayPanel.seeThisDaysActions')}
+            </Link>
+          )}
+
+          {data.archive.status === 'MISMATCH' && (
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-box border border-error/40 bg-error/5 p-4 text-sm"
+            >
+              <WarningOctagon size={18} className="mt-0.5 shrink-0 text-error" aria-hidden />
+              {t('audit.dayPanel.recordsChangedNoBackup')}
+            </p>
+          )}
 
           {!sealed ? (
             <p className="rounded-box border border-base-300 bg-base-100 p-4 text-sm opacity-70">
@@ -320,6 +348,26 @@ export function DayPanel({
                     <code className="font-mono text-xs">{data.seal.transactionDigest}</code>
                   </Row>
                 </>
+              )}
+              <Row label={t('audit.dayPanel.backupCopy')}>
+                {backupCopyLabel(
+                  data.archive,
+                  data.archive.anchoredIn
+                    ? periodLabel({
+                        periodStart: data.archive.anchoredIn.periodStart,
+                        // A later period is as long as this one.
+                        periodEnd: new Date(
+                          Date.parse(data.archive.anchoredIn.periodStart) +
+                            (Date.parse(data.periodEnd) - Date.parse(data.periodStart)),
+                        ).toISOString(),
+                      })
+                    : null,
+                )}
+              </Row>
+              {data.archive.walrusBlobId && (
+                <Row label={t('audit.dayPanel.walrusCopyId')}>
+                  <code className="font-mono text-xs break-all">{data.archive.walrusBlobId}</code>
+                </Row>
               )}
             </dl>
           </details>

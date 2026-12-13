@@ -143,7 +143,7 @@ describe('titleOf', () => {
         { kind: 'USE', pointsAmount: 0 },
         'A voucher was used outside OctaP',
       ],
-      ['budget.low', { threshold: 80 }, 'Issuance budget 80% used'],
+      ['budget.low', { threshold: 80 }, 'Points budget 80% used'],
       ['license.usage_threshold', { threshold: 100 }, "100% of this month's transactions used"],
       [
         'license.expiry_notice',
@@ -234,7 +234,7 @@ describe('titleOf', () => {
     );
     assert.match(
       detailOf(notification('activity.unrecognised', { kind: 'SPEND' })) ?? '',
-      /giving the points back/,
+      /returning the points/,
     );
     assert.deepEqual(visibleNotifications([notification('something.new')]), []);
   });
@@ -292,8 +292,11 @@ describe('a webhook endpoint turned off for failing', () => {
 
   it('says what to do, with the last error when Core has one', () => {
     const withError = detailOf(notification('webhook.endpoint.auto_disabled', data));
-    assert.match(withError!, /^Its deliveries failed since 1 Dec 2026 with no success\./);
-    assert.match(withError!, /turn it back on, then resend what failed\. Last error: HTTP 503$/);
+    assert.match(withError!, /^No delivery has succeeded since 1 Dec 2026\./);
+    assert.match(
+      withError!,
+      /turn the endpoint back on, then resend what failed\. Last error: HTTP 503$/,
+    );
     const without = detailOf(
       notification('webhook.endpoint.auto_disabled', { ...data, lastError: null }),
     );

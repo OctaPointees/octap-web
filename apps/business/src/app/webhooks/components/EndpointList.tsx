@@ -240,15 +240,16 @@ function EndpointMore({
                 {t('webhooks.endpointList.resendFailed')}
               </Menu.Item>
             )}
+            {/* A Business Developer reads an endpoint's history too: it is the integration's. */}
+            <Menu.Item
+              className={menuItem}
+              onClick={() => void navigate(historyPath(slug, 'webhook_endpoint', endpoint.id))}
+            >
+              <ClockCounterClockwise size={16} className="opacity-70" />{' '}
+              {t('audit.historyLink.viewHistory')}
+            </Menu.Item>
             {owner && (
               <>
-                <Menu.Item
-                  className={menuItem}
-                  onClick={() => void navigate(historyPath(slug, 'webhook_endpoint', endpoint.id))}
-                >
-                  <ClockCounterClockwise size={16} className="opacity-70" />{' '}
-                  {t('audit.historyLink.viewHistory')}
-                </Menu.Item>
                 <Menu.Item className={menuItem} onClick={() => onRotate(endpoint)}>
                   <ArrowsClockwise size={16} className="opacity-70" />{' '}
                   {t('webhooks.endpointList.newSecret')}

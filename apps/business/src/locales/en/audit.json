@@ -22,7 +22,9 @@
     "item": "Item",
     "changed": "Changed",
     "viaApp": "via {{app}}",
-    "viaAppTool": "Made through {{app}} (MCP), tool {{tool}}"
+    "viaAppTool": "Made through {{app}} (MCP), tool {{tool}}",
+    "openItsSealedDay": "Open its sealed day",
+    "integrationChangesShowHere": "Changes to API keys, webhooks and the sandbox show here."
   },
   "auditExplainer": {
     "everyDayOctapSealsYourRecords": "Every day OctaP seals your records. If anything changes afterwards, a check shows it. Give the file to your auditor: they can check it without trusting OctaP.",
@@ -68,23 +70,34 @@
     "voucherClaimed": "Voucher claimed",
     "voucherGiven": "Voucher given",
     "voucherUsed": "Voucher used",
-    "voucherReturned": "Voucher returned"
+    "voucherReturned": "Voucher returned",
+    "seeThisDaysActions": "See this day's actions",
+    "backupCopy": "Backup copy",
+    "walrusCopyId": "Walrus copy ID",
+    "backupKeptLockedBy": "Kept · locked in by the seal of {{day}}",
+    "backupKeptLockedNext": "Kept · locked in by the next seal",
+    "backupBeingKept": "Being kept",
+    "backupNone": "None: nothing to keep this day",
+    "backupOff": "Not kept by this deployment",
+    "backupRefused": "Not kept: the day's records changed after sealing",
+    "recordsChangedNoBackup": "This day's records no longer match their seal, so no backup copy was kept of them. Press Verify to see what changed."
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "The day holding {{at}} hasn't been sealed yet. It is sealed shortly after it ends at midnight UTC.",
     "audit": "Audit",
-    "youCantViewThisSection": "You can't view this section",
-    "onlyTheOrganizationsOwnerCanSee": "Only the organization's Owner can see its action history and sealed records.",
-    "whoDidWhatInYourOrganization": "Who did what in your organization, and each day's records sealed for your auditor.",
     "actionHistory": "Action history",
     "sealedRecords": "Sealed records",
     "theDaysPointsTransactionsChangedAfter": "The day's points transactions changed after sealing.",
     "theDaysActionHistoryChangedAfter": "The day's action history changed after sealing.",
+    "theDaysVoucherRecordsChangedAfter": "The day's voucher records changed after sealing.",
     "octapsRecordOfThisDayDoesnt": "OctaP's record of this day doesn't match its seal.",
     "noGenuineSealOfThisDay": "No genuine seal of this day was found where OctaP says it is.",
     "waitingToBeSealed": "Waiting to be sealed",
     "noActivity": "No activity",
-    "sealed": "Sealed"
+    "sealed": "Sealed",
+    "whoChangedYourApiKeysWebhooks": "Who changed your API keys, webhooks and sandbox, and when.",
+    "whoDidWhatYourTeamApiKeys": "Who did what: your team, your API keys and AI apps. Each day is sealed for your auditor.",
+    "theDaysBackupCopiesChangedAfter": "The list of backup copies this day locks in changed after sealing."
   },
   "howToCheck": {
     "downloadTheDayFromSealedRecords": "Download the day from Sealed records and send them the file.",
@@ -94,7 +107,8 @@
     "eachDayIsChainedToThe": "Each day is chained to the one before, so a day can't be swapped for another without the check showing it.",
     "auditorGuide": "Auditor guide",
     "howYourAuditorChecksADay": "How your auditor checks a day",
-    "theyNeedNoOctapAccountAnd": "They need no OctaP account, and they don't have to trust OctaP."
+    "theyNeedNoOctapAccountAnd": "They need no OctaP account, and they don't have to trust OctaP.",
+    "everyDayAlsoKeepsABackup": "Each day with activity also keeps an encrypted backup copy outside OctaP. The next seal locks in which copy it is, so nobody, OctaP included, can swap or delete a copy unnoticed. To check every day and every copy at once, download the full history and run:"
   },
   "historyLink": {
     "viewHistory": "View history",
@@ -115,7 +129,9 @@
     "actions": "Actions",
     "status": "Status",
     "vouchers": "Vouchers",
-    "notCountedOnThisDay": "Not counted: this day was sealed before vouchers were counted"
+    "notCountedOnThisDay": "Not counted: this day was sealed before vouchers were counted",
+    "downloadFullHistory": "Download full history",
+    "toCheckEveryDayAtOnce": "To check every day at once, including that each backup copy is still there, your auditor runs"
   },
   "useAudit": {
     "thisDayIsNotSealedYet": "This day is not sealed yet."

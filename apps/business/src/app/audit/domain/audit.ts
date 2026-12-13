@@ -1,9 +1,11 @@
 import type {
   AuditActorType,
   ConsoleAuditLogListParams,
+  EvidenceArchiveStatus,
   EvidencePeriodSummary,
 } from '@octap/internal-sdk';
 import type { MismatchedPart } from '@octap/verify';
+import { ACTION_FILTERS } from '@octap/shared/audit-log';
 import { dateFormat, t } from '@octap/shared/i18n';
 
 /** The page's two tabs, as `?tab=`. */
@@ -47,24 +49,62 @@ export const NO_HISTORY_FILTERS: HistoryFilters = {
 const DAY_MS = 86_400_000;
 
 /**
+ * The part of the history a Business Developer reads, as Core filters it: the integration's own
+ * entries (API keys, webhooks, a sandbox reset). The Owner reads all of it.
+ */
+const DEVELOPER_TARGETS: ReadonlySet<string> = new Set([
+  'api_key',
+  'webhook_endpoint',
+  'webhook_delivery',
+  'sandbox',
+]);
+
+export const readsHistoryOf = (owner: boolean, targetType: string) =>
+  owner || DEVELOPER_TARGETS.has(targetType);
+
+const DEVELOPER_ACTIONS: ReadonlySet<string> = new Set([
+  '',
+  'api_key.',
+  'webhook_endpoint.',
+  'webhook_delivery.',
+]);
+
+/** The action filters worth offering: a Business Developer's would only ever find nothing. */
+export const actionFiltersFor = (owner: boolean) =>
+  owner ? ACTION_FILTERS : ACTION_FILTERS.filter((option) => DEVELOPER_ACTIONS.has(option.value));
+
+/**
  * The filters as Core takes them. Dates are whole days in UTC, as the seals count them: `to` is
- * the end of the last day picked.
+ * the end of the last day picked. A Business Developer's link to an item Core keeps from them
+ * (a member, a voucher) asks for no item, rather than be refused.
  */
 export function historyParams(
   filters: HistoryFilters,
+  owner = true,
 ): Omit<ConsoleAuditLogListParams, 'limit' | 'cursor'> {
   const day = (value: string, plus = 0) =>
     new Date(Date.parse(`${value}T00:00:00Z`) + plus).toISOString();
+  const item = !filters.targetType || readsHistoryOf(owner, filters.targetType);
   return {
     ...(filters.from ? { from: day(filters.from) } : {}),
     ...(filters.to ? { to: day(filters.to, DAY_MS) } : {}),
     ...(filters.actorType ? { actorType: filters.actorType } : {}),
     ...(filters.actorId ? { actorId: filters.actorId } : {}),
     ...(filters.action ? { action: filters.action } : {}),
-    ...(filters.targetType ? { targetType: filters.targetType } : {}),
-    ...(filters.targetId ? { targetId: filters.targetId } : {}),
+    ...(item && filters.targetType ? { targetType: filters.targetType } : {}),
+    ...(item && filters.targetId ? { targetId: filters.targetId } : {}),
   };
 }
+
+/** A sealed period's actions in the history: the UTC days it covers (one, for a whole day). */
+export const dayHistoryFilters = (period: {
+  periodStart: string;
+  periodEnd: string;
+}): HistoryFilters => ({
+  ...NO_HISTORY_FILTERS,
+  from: utcDay(period.periodStart),
+  to: utcDay(new Date(Date.parse(period.periodEnd) - 1).toISOString()),
+});
 
 /** `YYYY-MM-DD` of an instant, in UTC: the day whose seal holds it. */
 export const utcDay = (iso: string) => new Date(iso).toISOString().slice(0, 10);
@@ -102,6 +142,12 @@ export const CHANGED_PART: Record<MismatchedPart, string> = {
   get audit() {
     return t('audit.audit.theDaysActionHistoryChangedAfter');
   },
+  get vouchers() {
+    return t('audit.audit.theDaysVoucherRecordsChangedAfter');
+  },
+  get archives() {
+    return t('audit.audit.theDaysBackupCopiesChangedAfter');
+  },
   get manifest() {
     return t('audit.audit.octapsRecordOfThisDayDoesnt');
   },
@@ -112,6 +158,33 @@ export const CHANGED_PART: Record<MismatchedPart, string> = {
 
 /** The command an auditor runs on the downloaded file. */
 export const VERIFY_COMMAND = 'npx @octap/verify';
+
+/** The command an auditor runs on the full history file. */
+export const VERIFY_HISTORY_COMMAND = 'npx @octap/verify history';
+
+/**
+ * The day's backup copy, in words: whether it is kept, and whether a later day's seal already
+ * locks in which copy it is. `anchoredDay` is the label of that later day, when there is one.
+ */
+export function backupCopyLabel(
+  archive: { status: EvidenceArchiveStatus; anchoredIn: unknown },
+  anchoredDay: string | null,
+): string {
+  switch (archive.status) {
+    case 'ARCHIVED':
+      return anchoredDay
+        ? t('audit.dayPanel.backupKeptLockedBy', { day: anchoredDay })
+        : t('audit.dayPanel.backupKeptLockedNext');
+    case 'PENDING':
+      return t('audit.dayPanel.backupBeingKept');
+    case 'SKIPPED':
+      return t('audit.dayPanel.backupNone');
+    case 'DISABLED':
+      return t('audit.dayPanel.backupOff');
+    case 'MISMATCH':
+      return t('audit.dayPanel.backupRefused');
+  }
+}
 
 /**
  * Sealed, waiting to be sealed, or sealed with nothing in it. A day sealed in the second format
@@ -161,6 +234,26 @@ export function traceKeyOfAudit(row: AuditRowLike): string | null {
 export interface McpVia {
   client: string;
   tool: string;
+}
+
+/**
+ * A change an AI app made, among the tool calls in MCP → Activity: that person's calls with that
+ * tool on that UTC day. Null for a row no person made.
+ */
+export function mcpCallsSearch(row: {
+  actor: { type: string; id: string | null };
+  occurredAt: string;
+  via?: McpVia;
+}): string | null {
+  if (!row.via || row.actor.type !== 'USER' || !row.actor.id) return null;
+  const day = utcDay(row.occurredAt);
+  return `?${new URLSearchParams({
+    tab: 'activity',
+    userId: row.actor.id,
+    ...(row.via.tool ? { tool: row.via.tool } : {}),
+    from: day,
+    to: day,
+  })}`;
 }
 
 /**

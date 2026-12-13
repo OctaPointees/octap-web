@@ -289,9 +289,12 @@ describe('program refusals', () => {
 
   it('says something plain for technical or unexpected failures', async () => {
     const { refusalMessage } = await import('../src/app/settings/domain/program.ts');
-    assert.match(refusalMessage(refused(400, 'Unexpected request fields')), /could not accept/);
+    assert.match(
+      refusalMessage(refused(400, 'Unexpected request fields')),
+      /didn't accept these figures/,
+    );
     assert.match(refusalMessage(refused(403, 'Forbidden')), /Owner/);
-    assert.match(refusalMessage(new TypeError('Failed to fetch')), /couldn't be reached/);
+    assert.match(refusalMessage(new TypeError('Failed to fetch')), /Couldn't reach OctaP/);
   });
 });
 

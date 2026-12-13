@@ -19,17 +19,17 @@
   },
   "status": {
     "checkingStatus": "Đang kiểm tra trạng thái",
-    "askingOctapHowItIsDoing": "Đang hỏi OctaP tình trạng hoạt động.",
+    "askingOctapHowItIsDoing": "Đang kiểm tra OctaP.",
     "allSystemsNormal": "Mọi hệ thống bình thường",
     "allServicesAreResponding": "Mọi dịch vụ đều đang phản hồi.",
     "verificationDelayed": "Xác minh bị chậm",
     "newVouchersAndPointsMayTake": "Voucher và điểm mới có thể mất nhiều thời gian hơn để xác minh.",
     "octapIsUnavailable": "OctaP không khả dụng",
-    "someActionsWontWorkUntilIts": "Một số thao tác sẽ không hoạt động cho đến khi OctaP hoạt động lại.",
+    "someActionsWontWorkUntilIts": "Một số thao tác chưa dùng được cho đến khi OctaP hoạt động lại.",
     "youreOffline": "Bạn đang ngoại tuyến",
     "changesWontSaveUntilYouReconnect": "Thay đổi sẽ không được lưu cho đến khi bạn kết nối lại.",
     "statusUnavailable": "Không xem được trạng thái",
-    "theStatusCheckDidntAnswerEverything": "Kiểm tra trạng thái không phản hồi. Mọi thứ khác có thể vẫn hoạt động."
+    "theStatusCheckDidntAnswerEverything": "Kiểm tra trạng thái không phản hồi. Các phần khác có thể vẫn hoạt động."
   },
   "ago": {
     "justNow": "vừa xong",

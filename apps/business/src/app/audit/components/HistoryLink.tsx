@@ -3,11 +3,13 @@ import { Link } from 'react-router';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { historyPath } from '@/app/organization/utils';
 import { cn } from '@/utils/cn';
+import { readsHistoryOf } from '../domain/audit';
 import { t } from '@octap/shared/i18n';
 
 /**
- * "View history" for one item: the Audit page's action history, filtered to it. Only the Owner
- * reads the history, so no one else sees the link.
+ * "View history" for one item: the Audit page's action history, filtered to it. A Business
+ * Developer reads only the integration's items (an API key, a webhook endpoint), so sees the link
+ * on those alone.
  */
 export function HistoryLink({
   targetType,
@@ -23,7 +25,7 @@ export function HistoryLink({
   className?: string;
 }) {
   const { owner, slug } = useOrganization();
-  if (!owner) return null;
+  if (!readsHistoryOf(owner, targetType)) return null;
   if (compact)
     return (
       <Link

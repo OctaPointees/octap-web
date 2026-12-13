@@ -2,7 +2,7 @@
   "organizationPicker": {
     "newOrganization": "Tổ chức mới",
     "noOrganizationsYet": "Chưa có tổ chức",
-    "requestANewOrganizationOrAsk": "Yêu cầu tạo tổ chức mới, hoặc nhờ Chủ sở hữu mời bạn rồi mở liên kết mời.",
+    "requestANewOrganizationOrAsk": "Yêu cầu tạo tổ chức mới, hoặc mở liên kết mời từ Chủ sở hữu.",
     "createAnOrganization": "Tạo tổ chức",
     "profileNotSet": "Chưa có hồ sơ",
     "idCopied": "Đã sao chép ID",
@@ -15,10 +15,10 @@
     "thisRequestWasRejected": "Yêu cầu này đã bị từ chối.",
     "suspended": "Tạm ngưng",
     "archived": "Đã lưu trữ",
-    "ownersManageOrganizationSettingsTheTeam": "Chủ sở hữu quản lý cài đặt tổ chức, nhóm, voucher và API key.",
-    "developersManageApiKeysWebhooksAnd": "Nhà phát triển quản lý API key, webhook và tích hợp của tổ chức này.",
+    "ownersManageOrganizationSettingsTheTeam": "Chủ sở hữu quản lý cài đặt, nhóm, voucher và API key.",
+    "developersManageApiKeysWebhooksAnd": "Business Developer xây dựng tích hợp: API key, thử webhook và bản nháp voucher.",
     "ownerAccess": "Quyền Chủ sở hữu",
-    "developerAccess": "Quyền Nhà phát triển",
+    "developerAccess": "Quyền Business Developer",
     "requestRejectedReason": "Yêu cầu bị từ chối: {{reason}}",
     "moreActionsForName": "Thao tác khác cho {{name}}",
     "pendingReview_one": "{{count}} đang chờ duyệt.",
@@ -35,8 +35,8 @@
     "goodNight": "Chúc ngủ ngon",
     "activeOrganization": "Tổ chức đang hoạt động",
     "activeOrganizations": "Tổ chức đang hoạt động",
-    "youHaveAccessTo_one": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở bảng điều khiển.",
-    "youHaveAccessTo_other": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở bảng điều khiển.",
+    "youHaveAccessTo_one": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở.",
+    "youHaveAccessTo_other": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở.",
     "nPendingReview_one": "{{count}} đang chờ duyệt.",
     "nPendingReview_other": "{{count}} đang chờ duyệt.",
     "notVerified": "Chưa xác minh",
@@ -75,12 +75,12 @@
     "useAnotherAccount": "Dùng tài khoản khác",
     "acceptInvitation": "Chấp nhận lời mời",
     "youreInvited": "Bạn được mời",
-    "joinAnOrganizationOnOctapAs": "Tham gia một tổ chức trên OctaP với vai trò Nhà phát triển. Bạn sẽ thấy tên tổ chức ngay khi chấp nhận.",
-    "createReadOnlyApiKeysFor": "Tạo API key chỉ đọc cho các tích hợp",
+    "joinAnOrganizationOnOctapAs": "Tham gia một tổ chức trên OctaP với vai trò Business Developer. Tên tổ chức hiện ra khi bạn chấp nhận.",
+    "createReadOnlyApiKeysFor": "Tạo API key live chỉ đọc và key sandbox",
     "createAndEditVoucherDrafts": "Tạo và sửa bản nháp voucher",
     "viewMembersVouchersAndThePoints": "Xem thành viên, voucher và ngân sách điểm",
     "thisInvitationLinkIsntValid": "Liên kết mời không hợp lệ",
-    "checkThatYouOpenedTheFull": "Hãy kiểm tra bạn đã mở đúng toàn bộ liên kết, hoặc nhờ Chủ sở hữu gửi liên kết mới.",
+    "checkThatYouOpenedTheFull": "Hãy mở đúng toàn bộ liên kết, hoặc nhờ Chủ sở hữu gửi liên kết mới.",
     "thisInvitationIsForAnotherAccount": "Lời mời này dành cho tài khoản khác",
     "signInWithTheGoogleAccount": "Hãy đăng nhập bằng tài khoản Google đã nhận lời mời.",
     "youAlreadyHaveAccess": "Bạn đã có quyền truy cập",
@@ -105,11 +105,11 @@
   "organizationProvider": {
     "thisOrganizationCouldNotBeLoaded": "Không tải được tổ chức này.",
     "backToOrganizations": "Về danh sách tổ chức",
-    "fetchingTheLatestDataForYou": "Đang tải dữ liệu mới nhất cho bạn, chờ chút nhé!"
+    "fetchingTheLatestDataForYou": "Đang tải tổ chức…"
   },
   "onboardingPage": {
     "createAnOrganization": "Tạo tổ chức",
-    "yourAccountHasNoActiveOrganization": "Tài khoản của bạn chưa có quyền truy cập tổ chức nào. Hãy yêu cầu tạo tổ chức mới hoặc chấp nhận một lời mời.",
+    "yourAccountHasNoActiveOrganization": "Tài khoản của bạn chưa thuộc tổ chức nào. Hãy yêu cầu tạo tổ chức hoặc chấp nhận lời mời.",
     "backToOrganizations": "Về danh sách tổ chức",
     "loading": "Đang tải",
     "organizationLimitReached": "Bạn đã có {{count}} / {{limit}} tổ chức, mức tối đa của một tài khoản. Hãy lưu trữ một tổ chức để tạo tổ chức khác."
@@ -193,10 +193,10 @@
   },
   "slug": {
     "anotherOrganizationAlreadyUsesThisSlug": "Tổ chức khác đã dùng slug này",
-    "thisSlugIsReservedByOctap": "Slug này được OctaP giữ riêng; hãy chọn slug khác",
+    "thisSlugIsReservedByOctap": "Slug này đã được giữ. Hãy chọn slug khác.",
     "thisIsAlreadyTheSlug": "Đây đã là slug hiện tại",
-    "tooManyChecksInAMinute": "Kiểm tra quá nhiều lần trong một phút. Hãy chờ một chút, hoặc cứ tiếp tục: slug sẽ được kiểm tra lại khi bạn gửi.",
-    "couldntCheckThisSlugRightNow": "Chưa kiểm tra được slug lúc này. Bạn có thể tiếp tục: slug sẽ được kiểm tra lại khi bạn gửi.",
+    "tooManyChecksInAMinute": "Kiểm tra quá nhiều lần. Chờ một chút, hoặc cứ tiếp tục: slug được kiểm tra lại khi gửi.",
+    "couldntCheckThisSlugRightNow": "Chưa kiểm tra được slug. Cứ tiếp tục: slug được kiểm tra lại khi gửi.",
     "useSlugMinLengthSlugMax": "Dùng {{SLUG_MIN_LENGTH}}–{{SLUG_MAX_LENGTH}} chữ thường, số hoặc dấu gạch ngang đơn, không bắt đầu hay kết thúc bằng dấu gạch ngang"
   },
   "utils": {
