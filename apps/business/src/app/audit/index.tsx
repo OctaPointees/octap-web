@@ -11,6 +11,8 @@ import { DayPanel } from './components/DayPanel';
 import { HowToCheck } from './components/HowToCheck';
 import { SealedRecords } from './components/SealedRecords';
 import {
+  DRIVE_OUTCOME_PARAM,
+  driveOutcomeOf,
   HISTORY_PARAMS,
   NO_HISTORY_FILTERS,
   SEALED_AT_PARAM,
@@ -47,7 +49,9 @@ export default function AuditPage() {
   const [params, setParams] = useSearchParams();
   const [howTo, setHowTo] = useState(false);
 
-  const tab: AuditTab = params.get('tab') === 'sealed' ? 'sealed' : 'history';
+  const driveOutcome = owner ? driveOutcomeOf(params.get(DRIVE_OUTCOME_PARAM)) : null;
+  // Back from Google: the outcome belongs with the copy, on the sealed records.
+  const tab: AuditTab = params.get('tab') === 'sealed' || driveOutcome ? 'sealed' : 'history';
   const filters = HISTORY_PARAMS.reduce<HistoryFilters>(
     (picked, key) => ({ ...picked, [key]: params.get(key) ?? '' }),
     NO_HISTORY_FILTERS,
@@ -134,7 +138,12 @@ export default function AuditPage() {
         {tab === 'history' ? (
           <ActionHistory filters={filters} onChange={setFilters} />
         ) : (
-          <SealedRecords onOpen={setDay} onHowTo={() => setHowTo(true)} />
+          <SealedRecords
+            onOpen={setDay}
+            onHowTo={() => setHowTo(true)}
+            driveOutcome={driveOutcome}
+            onDriveOutcomeSeen={() => update((next) => next.delete(DRIVE_OUTCOME_PARAM))}
+          />
         )}
       </div>
       <DayPanel periodId={openDay} onClose={() => setDay(null)} onHowTo={() => setHowTo(true)} />

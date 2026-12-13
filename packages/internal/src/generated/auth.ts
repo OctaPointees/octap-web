@@ -25,6 +25,18 @@ export class AuthApi extends ApiGroup {
       url: `/v1/export-jobs/${encodeURIComponent(input.token)}`,
     });
   }
+  /** Sends a GET request to /v1/evidence-drive/callback. */
+  callback(input: { code: string; state: string; error: string }): Promise<OctapResponse<unknown>> {
+    return this.request<unknown>({
+      method: 'get',
+      url: `/v1/evidence-drive/callback`,
+      params: {
+        code: input.code,
+        state: input.state,
+        error: input.error,
+      },
+    });
+  }
   /** Sends a POST request to /v1/identity/phone/send. */
   send(
     input: OpenApi.CustomerPhoneSendInput,

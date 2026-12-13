@@ -94,16 +94,29 @@ function Shop({ program }: { program: MemberPortalProgram }) {
             ) : (
               <div className="flex flex-col gap-1">
                 <p className="text-2xl font-semibold">{points(program.points)}</p>
-                <p className="font-medium">
-                  {t('portal.shopPage.nameNoLongerRunsRewardsWith', {
-                    name: shop.name,
-                  })}
-                </p>
-                <p className="text-sm text-base-content/70">
-                  {t('portal.shopPage.yourHistoryStaysHerePointsCould', {
-                    name: shop.name,
-                  })}
-                </p>
+                {shop.status === 'PAUSED' ? (
+                  <>
+                    <p className="font-medium">
+                      {t('portal.homePage.namePaused', { name: shop.name })}
+                    </p>
+                    <p className="text-sm text-base-content/70">
+                      {t('portal.homePage.pointsKeptWhilePaused')}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-medium">
+                      {t('portal.shopPage.nameNoLongerRunsRewardsWith', {
+                        name: shop.name,
+                      })}
+                    </p>
+                    <p className="text-sm text-base-content/70">
+                      {t('portal.shopPage.yourHistoryStaysHerePointsCould', {
+                        name: shop.name,
+                      })}
+                    </p>
+                  </>
+                )}
               </div>
             )}
           </Card>

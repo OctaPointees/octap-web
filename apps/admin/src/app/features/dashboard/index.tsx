@@ -10,7 +10,9 @@ import {
   Layout,
   ListChecks,
   Tag,
+  UserFocus,
   Users,
+  Funnel,
 } from 'phosphor-react';
 import { useAuth } from '@octap/shared/authentication';
 import {
@@ -25,6 +27,7 @@ import {
 
 import { NotFoundTemplate } from '@/components/pages/NotFoundTemplate';
 import { RequestsPage } from './pages/requests';
+import { RequestPage } from './pages/requests/RequestPage';
 import { ObservabilityPages } from './pages/observability';
 import { IndexPages } from './pages/index/index';
 import { PartnersPages } from './pages/partners';
@@ -32,6 +35,9 @@ import { BillingPages } from './pages/billing';
 import { useUnmatchedCount } from './pages/billing/hooks';
 import { NotificationsPage } from './pages/notifications';
 import { usePlatformNotificationSummary } from './pages/notifications/hooks';
+import { VerificationsPage } from './pages/verifications';
+import { OnboardingPage } from './pages/onboarding';
+import { useVerificationQueue } from './pages/verifications/hooks';
 import { StatusBar } from '@/components/layout/StatusBar';
 import { t } from '@octap/shared/i18n';
 import { LanguageToggle } from '@octap/shared/language';
@@ -69,6 +75,8 @@ export default function AdminDashboard() {
   const notifications = usePlatformNotificationSummary();
   // Transfers waiting for a System Admin, read again every minute.
   const unmatched = useUnmatchedCount();
+  // eKYC checks waiting for a System Admin.
+  const verifications = useVerificationQueue();
 
   // Grouped by the job: what waits for a decision, the organizations, money, the platform itself.
   const nav: NavOption[] = [
@@ -83,6 +91,13 @@ export default function AdminDashboard() {
         (notifications.data?.openItems.byKind.organizationApplication ?? 0) +
           (notifications.data?.openItems.byKind.changeRequest ?? 0) || undefined,
     },
+    {
+      label: t('dashboard.dashboard.identityChecks'),
+      path: '/verifications',
+      icon: UserFocus,
+      badge: verifications.data?.length || undefined,
+    },
+    { label: t('dashboard.dashboard.onboarding'), path: '/onboarding', icon: Funnel },
     {
       label: t('dashboard.dashboard.notifications'),
       path: '/notifications',
@@ -152,7 +167,7 @@ export default function AdminDashboard() {
           }
           actions={
             <>
-              <LanguageToggle />
+              <LanguageToggle className="h-9" />
               <AccountMenu
                 roles={
                   auth.identity?.user.systemRole === 'SYSTEM_ADMIN'
@@ -168,6 +183,18 @@ export default function AdminDashboard() {
     >
       <Routes>
         <Route
+          path="/requests/:id"
+          element={
+            <>
+              <PageHeading
+                title={t('dashboard.dashboard.requests')}
+                description={t('dashboard.dashboard.applicationsAndChangeRequestsFromOrganiz')}
+              />
+              <RequestPage />
+            </>
+          }
+        />
+        <Route
           path="/requests/*"
           element={
             <>
@@ -176,6 +203,30 @@ export default function AdminDashboard() {
                 description={t('dashboard.dashboard.applicationsAndChangeRequestsFromOrganiz')}
               />
               <RequestsPage />
+            </>
+          }
+        />
+        <Route
+          path="/verifications"
+          element={
+            <>
+              <PageHeading
+                title={t('dashboard.dashboard.identityChecks')}
+                description={t('dashboard.dashboard.identityChecksDescription')}
+              />
+              <VerificationsPage />
+            </>
+          }
+        />
+        <Route
+          path="/onboarding"
+          element={
+            <>
+              <PageHeading
+                title={t('dashboard.dashboard.onboarding')}
+                description={t('dashboard.dashboard.onboardingDescription')}
+              />
+              <OnboardingPage />
             </>
           }
         />

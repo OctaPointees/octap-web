@@ -203,7 +203,19 @@
     "company": "Company",
     "percentBack": "% back",
     "onePointIsWorth": "1 point is worth",
-    "expectedMonthlySales": "Expected monthly sales"
+    "expectedMonthlySales": "Expected monthly sales",
+    "slug": "Address on OctaP",
+    "registeredAddress": "Registered address",
+    "cccd": "Owner’s CCCD",
+    "identityCheck": "Identity check",
+    "website": "Website",
+    "termsOfUse": "Terms of use",
+    "description": "What the business does",
+    "verification": {
+      "NOT_VERIFIED": "Not verified yet",
+      "IN_REVIEW": "Waiting in Identity checks",
+      "VERIFIED": "Verified"
+    }
   },
   "features": {
     "request": "Request",
@@ -212,5 +224,42 @@
     "awaitingReviewOldestFirst": "Awaiting review, oldest first",
     "approvedByASystemAdmin": "Approved by a System admin",
     "everyOrganizationLessThoseAppliedWithout": "Every request except those applied without review"
+  },
+  "identityCheck": {
+    "title": "Identity check (eKYC / eKYB)",
+    "loading": "Loading the identity check…",
+    "couldNotLoad": "The identity check could not be loaded.",
+    "verifiedOn": "Verified on {{when}}.",
+    "waitingInReview": "Waiting for a System Admin in Identity checks.",
+    "notPassedYet": "Not passed yet: the applicant can try again.",
+    "notStarted": "Not started: the applicant hasn't sent a certificate or done eKYC yet.",
+    "openIdentityChecks": "Open Identity checks",
+    "attempts_one": "{{count}} eKYC attempt",
+    "attempts_other": "{{count}} eKYC attempts",
+    "when": "When",
+    "outcome": "Outcome",
+    "nameRead": "Name read from the CCCD",
+    "scores": "Face / liveness",
+    "reasons": "Reasons",
+    "outcomes": {
+      "PASSED": "Passed",
+      "REVIEW": "To review",
+      "FAILED": "Failed"
+    },
+    "decisions": "Decisions",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "byOn": "by {{who}}, {{when}}"
+  },
+  "requestPage": {
+    "backToRequests": "Back to requests",
+    "couldNotLoad": "The request could not be loaded.",
+    "notFound": "No such request. It may have been withdrawn."
+  },
+  "registerFill": {
+    "notFilledYet": "This company applied while the national business register couldn't be reached, so its legal name and address aren't filled in yet. Look it up before approving.",
+    "lookUp": "Look up in the register",
+    "filled": "Legal name and address filled in from the register",
+    "couldNotFill": "Could not fill in from the register"
   }
 }

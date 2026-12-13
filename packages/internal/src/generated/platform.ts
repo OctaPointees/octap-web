@@ -253,6 +253,48 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/suspension-impact. */
+  suspensionImpact(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsSuspensionImpactResponse>> {
+    return this.request<OpenApi.PlatformChangeRequestsSuspensionImpactResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/suspension-impact`,
+    });
+  }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/suspend. */
+  suspend(input: {
+    organizationId: string;
+    body: OpenApi.PlatformChangeRequestsSuspendInput;
+  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsSuspendResponse>> {
+    return this.request<OpenApi.PlatformChangeRequestsSuspendResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/suspend`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/suspension/cancel. */
+  cancelSuspension(input: {
+    organizationId: string;
+    body: OpenApi.PlatformChangeRequestsCancelSuspensionInput;
+  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsCancelSuspensionResponse>> {
+    return this.request<OpenApi.PlatformChangeRequestsCancelSuspensionResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/suspension/cancel`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/reinstate. */
+  reinstate(input: {
+    organizationId: string;
+    body: OpenApi.PlatformChangeRequestsReinstateInput;
+  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsReinstateResponse>> {
+    return this.request<OpenApi.PlatformChangeRequestsReinstateResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/reinstate`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/platform/change-requests/{id}/approve. */
   approve(input: {
     id: string;
@@ -666,6 +708,116 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/platform/verifications. */
+  listVerifications(): Promise<OctapResponse<OpenApi.PlatformVerificationsListResponse>> {
+    return this.request<OpenApi.PlatformVerificationsListResponse>({
+      method: 'get',
+      url: `/v1/platform/verifications`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/verifications/{organizationId}. */
+  detailVerifications(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformVerificationsDetailResponse>> {
+    return this.request<OpenApi.PlatformVerificationsDetailResponse>({
+      method: 'get',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/verifications/{organizationId}/photos/{name}. */
+  photo(input: { organizationId: string; name: string }): Promise<OctapResponse<unknown>> {
+    return this.request<unknown>({
+      method: 'get',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}/photos/${encodeURIComponent(input.name)}`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/verifications/{organizationId}/certificate. */
+  certificate(input: { organizationId: string }): Promise<OctapResponse<unknown>> {
+    return this.request<unknown>({
+      method: 'get',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}/certificate`,
+    });
+  }
+  /** Sends a POST request to /v1/platform/verifications/{organizationId}/approve. */
+  approveVerifications(input: {
+    organizationId: string;
+    body: OpenApi.PlatformVerificationsApproveInput;
+  }): Promise<OctapResponse<OpenApi.PlatformVerificationsApproveResponse>> {
+    return this.request<OpenApi.PlatformVerificationsApproveResponse>({
+      method: 'post',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}/approve`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/platform/verifications/{organizationId}/reject. */
+  rejectVerifications(input: {
+    organizationId: string;
+    body: OpenApi.PlatformVerificationsRejectInput;
+  }): Promise<OctapResponse<OpenApi.PlatformVerificationsRejectResponse>> {
+    return this.request<OpenApi.PlatformVerificationsRejectResponse>({
+      method: 'post',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}/reject`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/platform/onboarding/metrics. */
+  metrics(input: {
+    days?: number;
+  }): Promise<OctapResponse<OpenApi.PlatformOnboardingMetricsResponse>> {
+    return this.request<OpenApi.PlatformOnboardingMetricsResponse>({
+      method: 'get',
+      url: `/v1/platform/onboarding/metrics`,
+      params: {
+        days: input.days,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/users. */
+  find(input: {
+    email: string;
+  }): Promise<OctapResponse<OpenApi.PlatformAccountLimitsFindResponse>> {
+    return this.request<OpenApi.PlatformAccountLimitsFindResponse>({
+      method: 'get',
+      url: `/v1/platform/users`,
+      params: {
+        email: input.email,
+      },
+    });
+  }
+  /** Sends a PUT request to /v1/platform/users/{userId}/organization-limit. */
+  setLimit(input: {
+    userId: string;
+    body: OpenApi.PlatformAccountLimitsSetLimitInput;
+  }): Promise<OctapResponse<OpenApi.PlatformAccountLimitsSetLimitResponse>> {
+    return this.request<OpenApi.PlatformAccountLimitsSetLimitResponse>({
+      method: 'put',
+      url: `/v1/platform/users/${encodeURIComponent(input.userId)}/organization-limit`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/platform/identity-access. */
+  identityAccess(input: {
+    days?: number;
+  }): Promise<OctapResponse<OpenApi.PlatformIdentityAccessIdentityAccessResponse>> {
+    return this.request<OpenApi.PlatformIdentityAccessIdentityAccessResponse>({
+      method: 'get',
+      url: `/v1/platform/identity-access`,
+      params: {
+        days: input.days,
+      },
+    });
+  }
+  /** Sends a POST request to /v1/platform/identity-alerts/{alertId}/resolve. */
+  resolveIdentityAlert(input: {
+    alertId: string;
+    body: OpenApi.PlatformIdentityAccessResolveIdentityAlertInput;
+  }): Promise<OctapResponse<OpenApi.PlatformIdentityAccessResolveIdentityAlertResponse>> {
+    return this.request<OpenApi.PlatformIdentityAccessResolveIdentityAlertResponse>({
+      method: 'post',
+      url: `/v1/platform/identity-alerts/${encodeURIComponent(input.alertId)}/resolve`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/platform/organizations/{organizationId}/owner. */
   bootstrap(input: {
     organizationId: string;
@@ -675,6 +827,15 @@ export class PlatformApi extends ApiGroup {
       method: 'post',
       url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/owner`,
       data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/register. */
+  fillFromRegister(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformOrganizationOwnersFillFromRegisterResponse>> {
+    return this.request<OpenApi.PlatformOrganizationOwnersFillFromRegisterResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/register`,
     });
   }
 }

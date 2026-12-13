@@ -90,6 +90,9 @@ export function categoryOf(type: string): NotificationCategory | null {
   if (type.startsWith('license.')) return 'billing';
   if (type.startsWith('program.') || type.startsWith('budget.')) return 'program';
   if (type === 'organization.change_request.decided') return 'requests';
+  // News from OctaP for the whole team, Business Developers too, like an announcement.
+  if (type.startsWith('organization.suspen') || type === 'organization.reinstated')
+    return 'announcements';
   if (type === 'platform.announcement') return 'announcements';
   if (type.startsWith('webhook.')) return 'webhooks';
   return null;
@@ -326,6 +329,14 @@ export function titleOf(
       });
     case 'program.earn_rate.failed':
       return t('notifications.model.earnRateChangeFailed');
+    case 'organization.suspension_scheduled':
+      return t('notifications.model.suspensionScheduled', { date: day(data.effectiveAt) });
+    case 'organization.suspended':
+      return t('notifications.model.suspended');
+    case 'organization.suspension_cancelled':
+      return t('notifications.model.suspensionCancelled');
+    case 'organization.reinstated':
+      return t('notifications.model.reinstated');
     case 'platform.announcement':
       return text(data.title) || t('notifications.model.announcementFromOctap');
     case 'organization.change_request.decided':
@@ -448,6 +459,14 @@ export function detailOf(
     case 'budget.top_up.failed':
     case 'program.earn_rate.failed':
       return reasonOr(data.reason, null);
+    case 'organization.suspension_scheduled':
+    case 'organization.suspended': {
+      const notice = text(data.notice);
+      const contact = text(data.contactEmail)
+        ? t('notifications.model.suspensionContact', { email: text(data.contactEmail) })
+        : '';
+      return [notice, contact].filter(Boolean).join(' ') || null;
+    }
     case 'platform.announcement':
       return text(data.body).split('\n')[0] || null;
     case 'organization.change_request.decided':
@@ -576,7 +595,38 @@ export function openItemTitle(item: OpenItem, voice: NotificationVoice = 'organi
             item.reason,
           );
   }
+  return identityItemTitle(item as unknown as IdentityOpenItem);
 }
+
+/**
+ * Core's identity open items (`identityDataAlert`, `identityRetentionOverdue`), newer than the
+ * `@octap/contracts` this app is built with: read by name until it is bumped.
+ */
+interface IdentityOpenItem {
+  kind: string;
+  alertKind?: 'MANY_READS' | 'READ_OUTSIDE_REVIEW';
+  actorEmail?: string | null;
+  photos?: number;
+  certificates?: number;
+}
+
+function identityItemTitle(item: IdentityOpenItem): string {
+  if (item.kind === 'identityDataAlert')
+    return item.alertKind === 'MANY_READS'
+      ? t('notifications.model.manyIdentityLooks', { actor: item.actorEmail ?? '?' })
+      : t('notifications.model.identityLookOutsideReview', { actor: item.actorEmail ?? '?' });
+  if (item.kind === 'identityRetentionOverdue')
+    return t('notifications.model.identityFilesOverdue', {
+      photos: item.photos ?? 0,
+      certificates: item.certificates ?? 0,
+    });
+  return item.kind;
+}
+
+/** The button an open item has; the identity ones lead to the identity access page. */
+export const openItemAction = (kind: string): string =>
+  (OPEN_ITEM_ACTIONS as Record<string, string>)[kind] ??
+  (kind.startsWith('identity') ? t('notifications.model.reviewIdentityAccess') : '');
 
 /** The one button an open item has, which leads to the screen that resolves it. */
 export const OPEN_ITEM_ACTIONS: Record<OpenItemKind, string> = {

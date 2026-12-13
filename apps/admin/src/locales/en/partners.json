@@ -23,7 +23,6 @@
     "enterTheReasonForThisRequest": "Enter the reason for this request",
     "theOrganizationActionFailedPleaseTry": "Action failed. Try again.",
     "renameOrganization2": "Rename organization",
-    "suspendOrganization2": "Suspend organization",
     "reinstateOrganization2": "Reinstate organization",
     "archiveOrganization2": "Archive organization",
     "confirmForOrg": "Request this for <strong>{{name}}</strong>. A reason is required."
@@ -229,5 +228,51 @@
   "partners": {
     "organizations": "Organizations",
     "everyOrganizationOnOctapFindOne": "Every organization on OctaP."
+  },
+  "suspendDialog": {
+    "title": "Suspend {{name}}?",
+    "description": "The team sees the date, your message and whom to write, never why. Each Owner is emailed.",
+    "close": "Close",
+    "suspendNow": "Suspend now",
+    "scheduleIn": "Suspend in {{n}} days",
+    "whatItStops": "What this stops",
+    "loadingImpact": "Reading what this would stop…",
+    "impactFailed": "Could not read what this would stop.",
+    "alreadyScheduled": "A suspension is already scheduled for {{date}}. A new one replaces it.",
+    "cancelScheduled": "Cancel it",
+    "reasonCode": "Why (internal)",
+    "noticeDays": "Days of notice",
+    "noticeDaysHint": "7 by default. 0 suspends at once: only for fraud, a security incident or a legal request.",
+    "daysRange": "A whole number of days, 0–{{max}}.",
+    "atOnceOnlyFor": "Only fraud, a security incident or a legal request suspend at once.",
+    "reason": "Reason, for OctaP only",
+    "reasonPlaceholder": "What happened, and what you checked",
+    "reasonHint": "Also the reason when you cancel a scheduled suspension.",
+    "notice": "Message to the team (optional)",
+    "noticePlaceholder": "For example: your license is unpaid; pay it under Plan & Billing.",
+    "noticeHint": "Without one, the team reads \"Suspended by OctaP\".",
+    "failed": "The suspension could not be saved. Try again.",
+    "reasons": {
+      "UNPAID_LICENSE": "Unpaid license",
+      "TERMS_VIOLATION": "Terms violation",
+      "SUSPECTED_FRAUD": "Suspected fraud",
+      "SECURITY_INCIDENT": "Security incident",
+      "LEGAL_REQUEST": "Legal request",
+      "OTHER": "Other"
+    },
+    "impact": {
+      "customers": "Customers",
+      "activeLast30Days": "{{n}} active in 30 days",
+      "points": "Points held",
+      "worth": "worth {{value}}",
+      "vouchers": "Live vouchers",
+      "heldUnused": "{{n}} held unused",
+      "campaigns": "Active campaigns",
+      "licenseOrders": "Unpaid license orders",
+      "licenseEnds": "license ends {{date}}",
+      "noLicense": "no license",
+      "integrations": "Live API keys",
+      "webhooks": "{{n}} webhook endpoints"
+    }
   }
 }

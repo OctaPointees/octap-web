@@ -228,6 +228,7 @@ const ACTION_SUBJECTS: Record<string, () => string> = {
   sandbox: () => t('audit-log.model.sandbox'),
   platform: () => 'OctaP',
   mcp: () => t('audit-log.model.aiApp'),
+  evidence_drive: () => t('audit-log.model.evidenceDrive'),
 };
 
 const ACTION_VERBS: Record<string, () => string> = {
@@ -259,6 +260,9 @@ const ACTION_VERBS: Record<string, () => string> = {
   renamed: () => t('audit-log.model.verbRenamed'),
   topped_up: () => t('audit-log.model.verbToppedUp'),
   tool_call_made: () => t('audit-log.model.verbToolUsed'),
+  connected: () => t('audit-log.model.verbConnected'),
+  disconnected: () => t('audit-log.model.verbDisconnected'),
+  stopped: () => t('audit-log.model.verbStopped'),
 };
 
 /**

@@ -60,5 +60,17 @@
     "amountOff": "Giảm {{value}}",
     "free": "Miễn phí",
     "itemFor": "{{item}} giá {{price}}"
+  },
+  "emailCode": {
+    "title": "Nhập mã trong email của bạn",
+    "description": "Thay đổi này ảnh hưởng đến khách hàng của bạn, nên OctaP kiểm tra đúng là bạn. Chúng tôi đã gửi mã 6 chữ số đến email đăng nhập của bạn. Một mã dùng được cho các thay đổi của bạn trong doanh nghiệp này trong 10 phút.",
+    "sending": "Đang gửi mã đến email đăng nhập của bạn…",
+    "sentTo": "Đã gửi mã đến {{email}}",
+    "sendAgain": "Gửi mã mới",
+    "confirm": "Xác nhận",
+    "cancel": "Huỷ",
+    "typeSixDigits": "Nhập 6 chữ số trong email.",
+    "wrongCode": "Mã sai hoặc đã hết hạn. Kiểm tra lại, hoặc gửi mã mới.",
+    "notSent": "Không gửi được mã. Thử lại sau giây lát."
   }
 }

@@ -60,5 +60,17 @@
     "amountOff": "{{value}} off",
     "free": "Free",
     "itemFor": "{{item}} for {{price}}"
+  },
+  "emailCode": {
+    "title": "Enter the code from your email",
+    "description": "This change affects your customers, so OctaP checks it's you. We sent a 6-digit code to your sign-in email. One code covers your changes in this business for 10 minutes.",
+    "sending": "Sending a code to your sign-in email…",
+    "sentTo": "Code sent to {{email}}",
+    "sendAgain": "Send a new code",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "typeSixDigits": "Type the 6 digits from the email.",
+    "wrongCode": "That code is wrong or has expired. Check it, or send a new code.",
+    "notSent": "The code could not be sent. Try again in a moment."
   }
 }

@@ -20,6 +20,7 @@ import MagnetLines from '@/components/shared/MagnetLines';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '@octap/shared/authentication';
 import { initials } from '@/app/members/components/initials';
+import { useOnboarding } from '../hooks/useOnboarding';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import { organizationPath } from '../utils';
 import type { ConsoleIdentity } from '@octap/shared/authentication';
@@ -29,6 +30,7 @@ import type {
   OrganizationType,
 } from '@octap/internal-sdk';
 import { t } from '@octap/shared/i18n';
+import { fmtDate } from '@/utils/format';
 
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
 
@@ -64,8 +66,9 @@ const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW', 'SUSPENDED', 'ARCHIVED'];
 /**
  * Active organizations come from the sign-in identity (Core lists only active memberships of
  * active organizations). Pending review and archived ones come from your own organization
- * requests: Core archives an organization when its request is rejected. Core has no way to
- * suspend an organization yet; a SUSPENDED status still renders if it ever arrives.
+ * requests: Core archives an organization when its request is rejected. Suspended ones come from
+ * the identity too (`suspendedOrganizations`, OCT-439): OctaP's notice, the date and whom to write,
+ * never why.
  */
 function entries(identity: ConsoleIdentity, applications: OrganizationApplication[] = []): Entry[] {
   const active: Entry[] = identity.organizations.map((org) => ({
@@ -79,7 +82,28 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
     status: 'ACTIVE',
     persona: org.persona,
   }));
-  const known = new Set(identity.organizations.map((org) => org.organizationId));
+  const suspended: Entry[] = (identity.suspendedOrganizations ?? []).map((org) => ({
+    key: `suspended-${org.organizationId}`,
+    organizationId: org.organizationId,
+    name: org.name,
+    slug: org.slug,
+    status: 'SUSPENDED',
+    persona: org.persona,
+    note: [
+      t('organization.organizationPicker.suspendedByOctapOn', { date: fmtDate(org.suspendedAt) }),
+      org.notice,
+      org.contactEmail
+        ? t('organization.organizationPicker.suspendedContact', { email: org.contactEmail })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(' '),
+  }));
+  const known = new Set(
+    [...identity.organizations, ...(identity.suspendedOrganizations ?? [])].map(
+      (org) => org.organizationId,
+    ),
+  );
   const requested: Entry[] = applications
     .filter((request) => request.status !== 'APPROVED' && !known.has(request.organizationId))
     .map((request) => ({
@@ -92,7 +116,9 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
       status: request.status === 'PENDING' ? 'PENDING_REVIEW' : 'ARCHIVED',
       note:
         request.status === 'PENDING'
-          ? t('organization.organizationPicker.aSystemAdminIsReviewingThis')
+          ? request.verificationStatus === 'IN_REVIEW'
+            ? t('organization.organizationPicker.octapIsReviewingItsVerification')
+            : t('organization.organizationPicker.verifyItToStartUsingIt')
           : request.status === 'CANCELLED'
             ? t('organization.organizationPicker.thisRequestWasCancelled')
             : request.reason
@@ -101,7 +127,7 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
                 })
               : t('organization.organizationPicker.thisRequestWasRejected'),
     }));
-  return [...active, ...requested].sort(
+  return [...active, ...suspended, ...requested].sort(
     (a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status),
   );
 }
@@ -119,8 +145,10 @@ export function OrganizationPicker() {
   const { identity } = useAuth();
   const navigate = useNavigate();
   const requests = useOrganizationRequests();
+  const onboarding = useOnboarding();
   if (!identity) return null;
   const list = entries(identity, requests.data);
+  const usage = onboarding.data;
   const active = list.filter((entry) => entry.status === 'ACTIVE').length;
   const pending = list.filter((entry) => entry.status === 'PENDING_REVIEW').length;
 
@@ -141,7 +169,15 @@ export function OrganizationPicker() {
                 ` ${t('organization.organizationPicker.nPendingReview', { count: pending })}`}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            {usage && (
+              <span className="text-xs tabular-nums opacity-70">
+                {t('organization.organizationPicker.organizationsUsed', {
+                  count: usage.organizationCount,
+                  limit: usage.organizationLimit,
+                })}
+              </span>
+            )}
             <Link className="btn btn-primary btn-sm" to="/onboarding">
               {t('organization.organizationPicker.newOrganization')}
             </Link>
@@ -176,7 +212,10 @@ export function OrganizationPicker() {
                   onOpen={
                     entry.persona && entry.slug
                       ? () => navigate(organizationPath(entry.slug!))
-                      : undefined
+                      : // Created but not verified: it opens on its verification, the only page it has.
+                        entry.status === 'PENDING_REVIEW' && entry.organizationId
+                        ? () => navigate(`/verify/${entry.organizationId}`)
+                        : undefined
                   }
                   onSettings={
                     // Every member can read the settings; only the Owner can change them.
@@ -319,7 +358,7 @@ const chip =
 const STATUS: Record<Exclude<Status, 'ACTIVE'>, { label: string; icon: Icon; card?: string }> = {
   PENDING_REVIEW: {
     get label() {
-      return t('organization.organizationPicker.pendingReview');
+      return t('organization.organizationPicker.notVerified');
     },
 
     icon: Hourglass,

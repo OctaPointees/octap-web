@@ -170,7 +170,7 @@ export default function MainToolbar({
         aria-label={translate('frame.mainToolbar.openSearch')}
         aria-haspopup="dialog"
         onClick={() => setSearching(true)}
-        className="input input-sm h-9 w-56 cursor-pointer gap-2 rounded-field text-base-content/60 hover:border-base-content/30 max-sm:hidden lg:w-72"
+        className="input input-sm h-9 w-56 cursor-pointer gap-2 rounded-full text-base-content/60 hover:border-base-content/30 max-sm:hidden lg:w-72"
       >
         <MagnifyingGlass size={16} className="shrink-0" aria-hidden />
         <span className="flex-1 truncate text-left">{placeholder}</span>

@@ -18,6 +18,270 @@
     "groupBilling": "Thanh toán",
     "groupPlatform": "Nền tảng",
     "systemAdmin": "Quản trị hệ thống",
-    "typeOrg": "tổ chức"
+    "typeOrg": "tổ chức",
+    "identityChecks": "Kiểm tra danh tính",
+    "identityChecksDescription": "Các lượt eKYC mà bước kiểm tra tự động chưa kết luận được, CCCD công ty không phải của người đại diện, và người nộp đã hết lượt thử.",
+    "onboarding": "Đăng ký",
+    "onboardingDescription": "Người dùng dừng ở đâu trên đường tới tổ chức được xác minh, và tình hình eKYC, giấy chứng nhận và duyệt."
+  },
+  "verifications": {
+    "cccdFront": "CCCD mặt trước",
+    "cccdBack": "CCCD mặt sau",
+    "cameraN": "Camera {{n}}",
+    "loading": "Đang tải các lượt kiểm tra danh tính…",
+    "couldNotBeLoaded": "Không tải được các lượt kiểm tra danh tính.",
+    "noneWaiting": "Không có lượt kiểm tra danh tính nào đang chờ.",
+    "outOfTries": "Hết lượt thử",
+    "notTheRepresentative": "Không phải người đại diện",
+    "unclear": "Chưa rõ",
+    "identityApproved": "Đã duyệt danh tính",
+    "identityRejected": "Đã từ chối danh tính",
+    "decisionNotSaved": "Không lưu được quyết định",
+    "companyRegisteredAs": "{{legalName}} (MST {{taxId}}), đại diện bởi {{representative}}",
+    "newOrganization": "Tổ chức mới, chưa xác minh",
+    "activeOrganization": "Tổ chức đang hoạt động",
+    "appliedBy": "do {{name}} ({{email}}) đăng ký",
+    "tries_other": "{{count}} lần thử",
+    "registeredAs": "Đăng ký là",
+    "cccdOnFile": "CCCD đã lưu",
+    "none": "Không có",
+    "readFromTheCccd": "Đọc từ CCCD",
+    "nameUnreadable": "không đọc được tên",
+    "numberUnreadable": "không đọc được số",
+    "born": "sinh {{date}}",
+    "expires": "hết hạn {{date}}",
+    "nothingCouldBeRead": "Không đọc được gì",
+    "disagreesOn": "Không khớp ở: {{fields}}",
+    "faceMatchLiveness": "Khớp khuôn mặt / người thật",
+    "reasons": "Lý do",
+    "actionsAsked": "Động tác được yêu cầu",
+    "photos": "Ảnh",
+    "photosDeleted": "Không có ảnh được lưu: đã xóa sau quyết định hoặc khi hết hạn lưu, hoặc người dùng không đồng ý lưu ảnh.",
+    "photosExpire": "Ảnh sẽ bị xóa {{when}} nếu không có quyết định. Mỗi ảnh bạn mở đều được ghi vào nhật ký kiểm toán.",
+    "reasonShownToTheApplicant": "Lý do (hiển thị cho người nộp)",
+    "reject": "Từ chối",
+    "approve": "Duyệt",
+    "couldNotLoadRetry": "Không tải được. Thử lại",
+    "loadingPhoto": "Đang tải…",
+    "showPhoto": "Xem ảnh",
+    "tries_one": "{{count}} lần thử",
+    "certificateToConfirm": "Cần xác nhận giấy chứng nhận",
+    "certificate": "Giấy chứng nhận đăng ký doanh nghiệp",
+    "certificateSays": "Thông tin đã nhập: MST {{taxId}}, người đại diện pháp luật {{name}}, CCCD ••••••••{{last4}}.",
+    "certificateCheckWithCard": "Kiểm tra giấy là thật, đúng với thông tin đã nhập, và CCCD bên dưới là của người đại diện ghi trên giấy.",
+    "certificateNamesVerifiedPerson": "Giấy ghi tên một chủ tài khoản đã được xác minh danh tính bằng eKYC trước đó (cùng CCCD và họ tên): kiểm tra giấy là thật và đúng với thông tin đã nhập.",
+    "showCertificate": "Xem giấy chứng nhận",
+    "openInNewTab": "Mở trong tab mới",
+    "certificateFileDeleted": "Tệp giấy chứng nhận đã bị xóa {{when}} (hết hạn lưu, đã gửi tệp mới, hoặc người dùng rút lại sự đồng ý). Thông tin đã nhập vẫn hiển thị ở trên.",
+    "certificateFileExpires": "Tệp sẽ bị xóa {{when}}."
+  },
+  "onboarding": {
+    "period": "Khoảng thời gian",
+    "lastNDays": "{{n}} ngày qua",
+    "loading": "Đang tải theo dõi đăng ký…",
+    "couldNotBeLoaded": "Không tải được theo dõi đăng ký.",
+    "ekyc": "eKYC",
+    "started": "Đã mở camera",
+    "attempts": "Lượt xác minh",
+    "passRate": "Tỉ lệ đạt",
+    "passedReviewFailed": "{{passed}} đạt · {{review}} chờ duyệt · {{failed}} không đạt",
+    "firstTry": "Đạt ngay lần đầu",
+    "attemptsToPass": "trung bình {{n}} lượt để đạt",
+    "service": "Dịch vụ eKYC",
+    "calls": "Lượt gọi",
+    "errors": "Lỗi",
+    "averageTime": "Thời gian trung bình",
+    "p95Time": "95% trong vòng",
+    "review": "Duyệt và eKYB",
+    "waiting": "Chờ System Admin",
+    "oldest": "cũ nhất gửi {{when}}",
+    "timeToDecide": "Thời gian quyết định",
+    "hours": "{{n}} giờ",
+    "decided": "Đã quyết định",
+    "approvedRejected": "{{approved}} duyệt · {{rejected}} từ chối",
+    "certificates": "Giấy chứng nhận công ty",
+    "certificateStates": "{{pending}} chờ · {{accepted}} chấp nhận · {{rejected}} từ chối · {{replaced}} thay thế",
+    "openTheQueue": "Mở Kiểm tra danh tính",
+    "funnel": "Người dùng dừng ở đâu",
+    "funnelDescription": "Tài khoản đăng nhập trong khoảng thời gian, và bao nhiêu người đã tới từng bước. Bước màu cam mất nhiều người nhất.",
+    "noSignIns": "Không có ai đăng nhập trong khoảng thời gian này.",
+    "lost": "−{{n}} dừng ở đây",
+    "detailsRefusals": "Lý do bước thông tin bị từ chối",
+    "detailsRefusalsDescription": "Mỗi lần thông tin tổ chức bị từ chối, trước khi gửi đăng ký.",
+    "ekycReasons": "Lý do eKYC không đạt",
+    "ekycReasonsDescription": "Lý do của các lượt không đạt hoặc phải chờ duyệt.",
+    "scores": "Điểm theo kết quả",
+    "scoresDescription": "Trung bình, từ 0 đến 1: dùng để điều chỉnh ngưỡng.",
+    "outcome": "Kết quả",
+    "faceMatch": "Khớp khuôn mặt",
+    "liveness": "Người thật",
+    "outcomes": {
+      "PASSED": "Đạt",
+      "REVIEW": "Chờ duyệt",
+      "FAILED": "Không đạt"
+    },
+    "none": "Không có trong khoảng thời gian này.",
+    "daily": "Theo ngày",
+    "signedIn": "Đăng nhập",
+    "applied": "Gửi đăng ký",
+    "ekycPassed": "Đạt eKYC",
+    "stuck": "Ai đã dừng, và ở đâu",
+    "stuckDescription": "Tài khoản trong khoảng thời gian chưa có tổ chức được xác minh, mới nhất trước (tối đa 50).",
+    "noneStuck": "Mọi người trong khoảng thời gian này đều đã có tổ chức được xác minh.",
+    "account": "Tài khoản",
+    "stoppedAfter": "Bước cuối đã tới",
+    "since": "Từ",
+    "steps": {
+      "SIGNED_IN": "Đăng nhập",
+      "PHONE_CODE_SENT": "Yêu cầu mã điện thoại",
+      "PHONE_VERIFIED": "Xác minh điện thoại",
+      "WIZARD_TYPE": "Chọn loại hình",
+      "WIZARD_DETAILS": "Mở bước thông tin",
+      "DETAILS_PASSED": "Thông tin hợp lệ",
+      "WIZARD_REVIEW": "Xem lại",
+      "APPLIED": "Gửi đăng ký",
+      "VERIFY_OPENED": "Mở trang xác minh",
+      "EKYC_STARTED": "Mở camera",
+      "EKYC_ATTEMPTED": "Gửi lượt eKYC",
+      "EKYC_PASSED": "Đạt eKYC",
+      "VERIFIED": "Tổ chức được xác minh"
+    },
+    "refusals": {
+      "register_unreachable": "Không kết nối được CSDL thuế",
+      "national_id_taken": "CCCD thuộc tài khoản khác",
+      "tax_id_taken": "MST thuộc tài khoản khác",
+      "tax_id_not_registered": "MST không có trong CSDL",
+      "company_not_operating": "Công ty không còn hoạt động",
+      "terms_other_domain": "Điều khoản ở tên miền khác",
+      "terms_page_problem": "Trang điều khoản không truy cập được hoặc trống",
+      "website_problem": "Website không truy cập được hoặc trống",
+      "conflict": "Xung đột khác",
+      "invalid_input": "Dữ liệu không hợp lệ",
+      "error": "Lỗi máy chủ"
+    }
+  },
+  "ekycReasons": {
+    "challenge_invalid": {
+      "label": "Kiểm tra camera không hợp lệ",
+      "check": "Mã của lượt kiểm tra bị giả, bị sửa hoặc dùng lại. Một lần thường vô hại; lặp lại nhiều lần thì có dấu hiệu can thiệp."
+    },
+    "challenge_expired": {
+      "label": "Kiểm tra camera hết hạn",
+      "check": "Ảnh được gửi sau hơn 5 phút kể từ lúc bắt đầu. Không đáng ngại."
+    },
+    "frames_mismatch": {
+      "label": "Sai số lượng ảnh",
+      "check": "Không đủ một ảnh cho mỗi hành động: thường do ứng dụng hoặc lỗi tải lên."
+    },
+    "no_face": {
+      "label": "Không thấy khuôn mặt",
+      "check": "Một ảnh camera không có khuôn mặt: xem lại khung hình và ánh sáng."
+    },
+    "multiple_faces": {
+      "label": "Nhiều hơn một khuôn mặt",
+      "check": "Có người khác trong khung hình, hoặc khuôn mặt trên áp phích, màn hình phía sau."
+    },
+    "action_not_performed": {
+      "label": "Chưa thực hiện hành động",
+      "check": "Không thấy quay đầu, nhắm mắt hoặc cười như yêu cầu, hoặc cùng một ảnh được gửi cho mọi hành động."
+    },
+    "different_person_in_frames": {
+      "label": "Nhiều người khác nhau trong ảnh",
+      "check": "Có người khác xuất hiện giữa chừng: cần nghi ngờ."
+    },
+    "spoof_suspected": {
+      "label": "Nghi là ảnh chụp hoặc màn hình",
+      "check": "Điểm chống giả mạo thấp. Tìm viền màn hình, vân moiré, lóa sáng hoặc vân giấy."
+    },
+    "face_mismatch": {
+      "label": "Khuôn mặt không khớp CCCD",
+      "check": "Dưới ngưỡng xét duyệt. So ảnh chân dung với ảnh trên thẻ."
+    },
+    "national_id_mismatch": {
+      "label": "Số CCCD không khớp",
+      "check": "Số trên thẻ khác với số CCCD đã nhập."
+    },
+    "face_match_uncertain": {
+      "label": "Khớp khuôn mặt chưa chắc chắn",
+      "check": "Nằm giữa hai ngưỡng: hãy tự so ảnh chân dung với ảnh trên thẻ."
+    },
+    "portrait_not_found": {
+      "label": "Không thấy ảnh chân dung trên thẻ",
+      "check": "Ảnh mặt trước bị cắt, mờ hoặc lóa ở ảnh chân dung."
+    },
+    "id_unreadable": {
+      "label": "Không đọc được thẻ",
+      "check": "Không đọc được mã QR, dòng mã mặt sau hay chữ in: hãy đọc thẻ trong ảnh."
+    },
+    "id_read_by_ocr_only": {
+      "label": "Chỉ đọc được chữ in",
+      "check": "Không có mã QR hoặc dòng mã: nhận dạng chữ kém tin cậy, hãy đối chiếu số và tên với ảnh."
+    },
+    "id_sources_disagree": {
+      "label": "Mã QR và dòng mã không khớp",
+      "check": "Xem các trường được liệt kê. Có thể đọc sai, hoặc thẻ giả."
+    },
+    "id_expired": {
+      "label": "CCCD hết hạn",
+      "check": "Kiểm tra ngày hết hạn trên thẻ."
+    },
+    "name_mismatch": {
+      "label": "Họ tên không khớp",
+      "check": "Tên trên thẻ khác với chủ hộ hoặc người đại diện đã khai (so không dấu)."
+    },
+    "name_unreadable": {
+      "label": "Không đọc được họ tên",
+      "check": "Đọc họ tên từ ảnh mặt trước."
+    },
+    "not_legal_representative": {
+      "label": "Không phải người đại diện pháp luật",
+      "check": "Thẻ không khớp người đại diện ghi trên giấy chứng nhận."
+    }
+  },
+  "accountLimits": {
+    "title": "Số tổ chức mỗi tài khoản",
+    "description": "Mỗi tài khoản được giữ số tổ chức mặc định, tính cả các tổ chức đang chờ duyệt. Đặt giới hạn riêng cho một tài khoản tại đây.",
+    "email": "Email tài khoản",
+    "find": "Tìm",
+    "notFound": "Không tìm thấy tài khoản này",
+    "holds": "Đang giữ",
+    "limit": "Giới hạn",
+    "default": "Mặc định",
+    "hasDefault": "Tài khoản này dùng giới hạn mặc định.",
+    "hasOwn": "Tài khoản này có giới hạn riêng là {{n}}.",
+    "newLimit": "Giới hạn riêng ({{min}}–{{max}})",
+    "reason": "Lý do (được lưu cùng thay đổi)",
+    "save": "Lưu giới hạn",
+    "backToDefault": "Về mặc định ({{n}})",
+    "saved": "{{email}} giờ được giữ {{n}} tổ chức",
+    "notSaved": "Chưa lưu được giới hạn",
+    "history": "Lịch sử thay đổi",
+    "noChanges": "Chưa có thay đổi.",
+    "defaultShort": "mặc định",
+    "byOn": "bởi {{who}}, {{when}}"
+  },
+  "identityAccess": {
+    "title": "Truy cập dữ liệu định danh",
+    "description": "Ai đã xem ảnh eKYC và giấy chứng nhận đăng ký. Core cảnh báo khi một người xem nhiều lần trong một giờ, hoặc xem hồ sơ của tổ chức không trong diện xét duyệt; một System Admin khác xử lý cảnh báo.",
+    "days": "{{n}} ngày",
+    "couldNotLoad": "Không tải được dữ liệu truy cập định danh",
+    "overdue": "Tệp định danh quá hạn lưu vẫn còn ({{photos}} bộ ảnh, {{certificates}} giấy chứng nhận): tác vụ xóa theo hạn đã dừng hoặc bị lỗi. Kiểm tra log của worker.",
+    "openAlerts": "Cảnh báo đang mở ({{n}})",
+    "noAlerts": "Không có cảnh báo nào.",
+    "kind": {
+      "MANY_READS": "Xem nhiều lần",
+      "READ_OUTSIDE_REVIEW": "Ngoài xét duyệt"
+    },
+    "whatYouFound": "Kết quả kiểm tra",
+    "resolve": "Đã xử lý",
+    "resolved": "Đã xử lý cảnh báo",
+    "notResolved": "Không xử lý được cảnh báo",
+    "byAdmin": "Lượt xem theo System Admin",
+    "noLooks": "Không có lượt xem nào trong khoảng này.",
+    "admin": "System Admin",
+    "photos": "Ảnh",
+    "certificates": "Giấy chứng nhận",
+    "organizations": "Tổ chức",
+    "resolvedAlerts": "Cảnh báo đã xử lý ({{n}})"
   }
 }

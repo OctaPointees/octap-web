@@ -203,7 +203,19 @@
     "company": "Công ty",
     "percentBack": "% hoàn điểm",
     "onePointIsWorth": "1 điểm có giá trị",
-    "expectedMonthlySales": "Doanh số dự kiến mỗi tháng"
+    "expectedMonthlySales": "Doanh số dự kiến mỗi tháng",
+    "slug": "Địa chỉ trên OctaP",
+    "registeredAddress": "Địa chỉ đăng ký",
+    "cccd": "CCCD của chủ hộ",
+    "identityCheck": "Xác minh danh tính",
+    "website": "Website",
+    "termsOfUse": "Điều khoản sử dụng",
+    "description": "Mô tả hoạt động kinh doanh",
+    "verification": {
+      "NOT_VERIFIED": "Chưa xác minh",
+      "IN_REVIEW": "Đang chờ ở Kiểm tra danh tính",
+      "VERIFIED": "Đã xác minh"
+    }
   },
   "features": {
     "request": "Yêu cầu",
@@ -212,5 +224,42 @@
     "awaitingReviewOldestFirst": "Đang chờ duyệt, cũ nhất trước",
     "approvedByASystemAdmin": "Do Quản trị hệ thống duyệt",
     "everyOrganizationLessThoseAppliedWithout": "Mọi yêu cầu, trừ loại áp dụng không cần duyệt"
+  },
+  "identityCheck": {
+    "title": "Xác minh danh tính (eKYC / eKYB)",
+    "loading": "Đang tải kết quả xác minh…",
+    "couldNotLoad": "Không tải được kết quả xác minh.",
+    "verifiedOn": "Đã xác minh lúc {{when}}.",
+    "waitingInReview": "Đang chờ System Admin ở Kiểm tra danh tính.",
+    "notPassedYet": "Chưa đạt: người đăng ký có thể thử lại.",
+    "notStarted": "Chưa bắt đầu: người đăng ký chưa gửi giấy chứng nhận hoặc chưa làm eKYC.",
+    "openIdentityChecks": "Mở Kiểm tra danh tính",
+    "attempts_one": "{{count}} lượt eKYC",
+    "attempts_other": "{{count}} lượt eKYC",
+    "when": "Thời gian",
+    "outcome": "Kết quả",
+    "nameRead": "Họ tên đọc từ CCCD",
+    "scores": "Khuôn mặt / người thật",
+    "reasons": "Lý do",
+    "outcomes": {
+      "PASSED": "Đạt",
+      "REVIEW": "Chờ duyệt",
+      "FAILED": "Không đạt"
+    },
+    "decisions": "Quyết định",
+    "approved": "Đã duyệt",
+    "rejected": "Đã từ chối",
+    "byOn": "bởi {{who}}, {{when}}"
+  },
+  "requestPage": {
+    "backToRequests": "Quay lại danh sách yêu cầu",
+    "couldNotLoad": "Không tải được yêu cầu.",
+    "notFound": "Không có yêu cầu này. Có thể nó đã bị rút lại."
+  },
+  "registerFill": {
+    "notFilledYet": "Công ty này nộp hồ sơ khi không kết nối được cơ sở dữ liệu đăng ký doanh nghiệp quốc gia, nên chưa có tên pháp lý và địa chỉ. Hãy tra cứu trước khi duyệt.",
+    "lookUp": "Tra cứu trong cơ sở dữ liệu đăng ký",
+    "filled": "Đã điền tên pháp lý và địa chỉ từ cơ sở dữ liệu đăng ký",
+    "couldNotFill": "Không điền được từ cơ sở dữ liệu đăng ký"
   }
 }

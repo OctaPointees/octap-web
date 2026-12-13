@@ -95,20 +95,10 @@ function EarnExample({ bps, pointValueVnd }: { bps: number | null; pointValueVnd
  * The reason every program request carries: for the System Admin who reviews it, or, for a change
  * that applies without review, for the organization's audit log.
  */
-function ReasonField({
-  value,
-  onChange,
-  reviewed = true,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  reviewed?: boolean;
-}) {
+function ReasonField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
     <label className="flex flex-col gap-1 text-sm font-medium">
-      {reviewed
-        ? t('settings.programSettings.reasonForTheSystemAdmin')
-        : t('settings.programSettings.reasonKeptInTheAuditLog')}
+      {t('settings.programSettings.reasonKeptInTheAuditLog')}
       <textarea
         className="textarea w-full font-normal"
         rows={2}
@@ -199,7 +189,8 @@ function ConfirmSlugField({
 
 /**
  * One program change in a dialog: a new earn rate (applies once confirmed), a top-up (applies within
- * the cap), a higher cap (waits for a System Admin) or a lower cap (applies once confirmed).
+ * the cap), or a higher or lower cap (applies at once; Core asks for a code from the Owner's email,
+ * through the shared email code dialog).
  */
 function ChangeDialog({
   dialog,
@@ -240,8 +231,8 @@ function ChangeDialog({
         : null;
   const value = typed ?? (suggestion ? fmtNumber(suggestion) : '');
   const rate = kind === 'EARN_RATE';
-  const confirmed = kind === 'EARN_RATE' || kind === 'LOWER_CAP';
-  const reviewed = kind === 'RAISE_CAP';
+  const confirmed = kind === 'EARN_RATE';
+  const capChange = kind === 'RAISE_CAP' || kind === 'LOWER_CAP';
   const bps = rate ? bpsFromPercent(value) : null;
   const number = rate ? null : wholeNumber(value);
 
@@ -271,21 +262,21 @@ function ChangeDialog({
     RAISE_CAP: {
       title: t('settings.programSettings.raiseTheBudgetCap'),
       description: figures
-        ? t('settings.programSettings.nowCapPointsASystemAdmin', {
+        ? t('settings.programSettings.nowCapPointsWithCode', {
             cap: fmtNumber(figures.cap),
           })
-        : t('settings.programSettings.aSystemAdminReviewsAHigher'),
+        : t('settings.programSettings.capChangeWithCode'),
       label: t('settings.programSettings.newBudgetCap'),
-      submit: t('settings.programSettings.sendForReview'),
+      submit: t('settings.programSettings.raiseTheCap'),
     },
     LOWER_CAP: {
       title: t('settings.programSettings.lowerTheBudgetCap'),
       description: figures
-        ? t('settings.programSettings.nowCapPointsAndTheProgram', {
+        ? t('settings.programSettings.nowCapFundedWithCode', {
             cap: fmtNumber(figures.cap),
             funded: fmtNumber(figures.funded),
           })
-        : t('settings.programSettings.appliesWithoutReviewOnceYouConfirm'),
+        : t('settings.programSettings.lowerCapWithCode'),
       label: t('settings.programSettings.newBudgetCap'),
       submit: t('settings.programSettings.lowerTheCap'),
     },
@@ -322,11 +313,7 @@ function ChangeDialog({
         }),
       );
     if (reason.trim().length < 3)
-      return setError(
-        reviewed
-          ? t('settings.programSettings.addAReasonSoASystem')
-          : t('settings.programSettings.addAReasonForTheRecord'),
-      );
+      return setError(t('settings.programSettings.addAReasonForTheRecord'));
     if (confirmed && confirmation !== slug)
       return setError(
         t('settings.programSettings.typeSlugExactlyToConfirm', {
@@ -459,7 +446,10 @@ function ChangeDialog({
             <span className="opacity-60">{rate ? '%' : t('settings.programSettings.points')}</span>
           </label>
         </FormField>
-        <ReasonField value={reason} onChange={setReason} reviewed={reviewed} />
+        {capChange && (
+          <p className="text-xs opacity-70">{t('settings.programSettings.capCodeHint')}</p>
+        )}
+        <ReasonField value={reason} onChange={setReason} />
         {confirmed && (
           <ConfirmSlugField slug={slug} value={confirmation} onChange={setConfirmation} />
         )}
@@ -504,7 +494,7 @@ function Terms({
     : null;
   const rateOpen = open('UPDATE_EARN_RATE');
   const topUpOpen = open('BUDGET_TOP_UP');
-  // A higher cap waiting for review blocks another cap change of either kind (409 on Core).
+  // A cap change from before, still waiting for a System Admin, blocks another (409 on Core).
   const capOpen = open('PROGRAM_CAP_CHANGE');
   const { open: openEvidence } = useEvidenceLink();
 
@@ -729,10 +719,10 @@ function RequestHistory({
 }
 
 /**
- * The loyalty program's terms (OCT-348). Nobody edits them directly: the Owner requests a set-up or
- * a higher budget cap, which a System Admin reviews; a top-up within the cap applies at once
- * (OCT-406), and an earn-rate change or a lower cap applies once the Owner types the organization's
- * slug (OCT-407). OctaP applies what needs the chain on the blockchain. Business Developers see the
+ * The loyalty program's terms (OCT-348). Nobody edits them directly: the Owner requests a set-up,
+ * which a System Admin reviews; a top-up within the cap applies at once (OCT-406), an earn-rate
+ * change once the Owner types the organization's slug (OCT-407), and a cap change, up or down, at
+ * once after a code from the Owner's sign-in email (core#229, the shared email code dialog). OctaP applies what needs the chain on the blockchain. Business Developers see the
  * same, read-only.
  */
 export function ProgramSettings({

@@ -6,9 +6,18 @@ import { useInviteDeveloper } from '../hooks/useTeam';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 /**
- * Invites a Developer by email, then shows the one-time invitation link to send them. Core does
- * not email it, and the link is shown only here, so it is shown until the dialog closes.
+ * Invites a Developer by email, then shows the one-time invitation link. Where email is set up,
+ * Core also emails it, and says whether it went out yet; the link is still shown, only here, until
+ * the dialog closes, so the Owner can send it another way.
  */
+/** What happened to the link: emailed, on its way, or only here to send by hand. */
+function sentLine(email: string, delivery: 'SENDING' | 'SENT' | 'FAILED' | null): string {
+  if (delivery === 'SENT') return t('team.inviteDialog.emailedLink', { email });
+  if (delivery === 'SENDING') return t('team.inviteDialog.emailingLink', { email });
+  if (delivery === 'FAILED') return t('team.inviteDialog.emailFailed', { email });
+  return t('team.inviteDialog.sendThisLink', { email });
+}
+
 export function InviteDialog({
   open,
   onOpenChange,
@@ -40,12 +49,16 @@ export function InviteDialog({
       onOpenChange={close}
       onExited={reset}
       title={
-        created ? t('team.inviteDialog.invitationCreated') : t('team.inviteDialog.inviteADeveloper')
+        created
+          ? created.emailDelivery
+            ? t('team.inviteDialog.invitationSent')
+            : t('team.inviteDialog.invitationCreated')
+          : t('team.inviteDialog.inviteADeveloper')
       }
       description={
         created
-          ? t('team.inviteDialog.sendThisLinkToEmailIt', {
-              email: created.email,
+          ? t('team.inviteDialog.linkLineWorksOnce', {
+              line: sentLine(created.email, created.emailDelivery),
               value: format(new Date(created.expiresAt), 'PP', { locale: dateFnsLocale() }),
             })
           : t('team.inviteDialog.theyJoinAsADeveloperApi')

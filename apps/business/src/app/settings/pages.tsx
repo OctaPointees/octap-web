@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { MembershipLevels } from '@/app/membership';
 import { ProgramSettings } from './components/ProgramSettings';
@@ -84,6 +85,22 @@ export function IdentitySettings() {
   ].join('-');
   return (
     <SingleSection group="identity">
+      {/* An organization from before eKYC, or one whose representative changed, verifies here. */}
+      {owner && organization.verificationStatus !== 'VERIFIED' && (
+        <div
+          role="status"
+          className="alert alert-warning mb-6 flex flex-wrap justify-between gap-3"
+        >
+          <span>
+            {organization.verificationStatus === 'IN_REVIEW'
+              ? t('settings.pages.identityInReview')
+              : t('settings.pages.organizationNotVerified')}
+          </span>
+          <Link to={`/verify/${organization.id}`} className="btn btn-sm">
+            {t('settings.pages.identityVerification')}
+          </Link>
+        </div>
+      )}
       <OrganizationIdentityForm key={key} organization={organization} readOnly={!owner} />
     </SingleSection>
   );
