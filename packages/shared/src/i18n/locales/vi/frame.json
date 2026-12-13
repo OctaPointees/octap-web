@@ -4,9 +4,9 @@
     "refreshAccess": "Làm mới quyền truy cập",
     "signOut": "Đăng xuất",
     "accountMenu": "Menu tài khoản",
-    "refreshingRoles": "Đang làm mới vai trò…",
+    "refreshingRoles": "Đang làm mới quyền truy cập…",
     "accessRefreshed": "Đã làm mới quyền truy cập",
-    "thatDidNotWork": "Không thực hiện được"
+    "thatDidNotWork": "Không làm mới được quyền truy cập. Hãy thử lại."
   },
   "mainToolbar": {
     "askAssistantValue": "Hỏi Assistant: “{{value}}”",
@@ -16,7 +16,7 @@
     "openNavigation": "Mở điều hướng",
     "breadcrumb": "Đường dẫn trang",
     "octapConsoleHome": "Trang chủ OctaP Console",
-    "octapIcon": "Biểu tượng OctaP",
+    "octapIcon": "Logo OctaP",
     "openSearch": "Mở tìm kiếm",
     "ctrlK": "Ctrl K",
     "results": "Kết quả",
