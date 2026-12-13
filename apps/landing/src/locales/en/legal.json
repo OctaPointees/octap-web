@@ -1,0 +1,176 @@
+{
+  "page": {
+    "home": "OctaP home",
+    "backToHome": "Back to OctaP",
+    "updated": "Last updated: {{date}}",
+    "contact": "Questions? Email us at",
+    "privacyLink": "Privacy policy",
+    "termsLink": "Terms of service"
+  },
+  "privacy": {
+    "title": "Privacy policy",
+    "about": {
+      "title": "About this policy",
+      "p1": "OctaP is a loyalty points and voucher service for businesses. This policy explains what personal data OctaP handles, why, who it is shared with, and what you can do about it.",
+      "p2": "It covers octap.biz, the business console, the member portal and the OctaP API."
+    },
+    "who": {
+      "title": "Who this covers",
+      "p1": "We handle data about three groups of people:",
+      "li1": "Business users: the Owner and Business Developers who use the OctaP console for their business.",
+      "li2": "Members: customers who join a business's loyalty program run on OctaP.",
+      "li3": "Visitors to octap.biz."
+    },
+    "business": {
+      "title": "Data about business users",
+      "p1": "When you use the console, we keep:",
+      "li1": "Your name, email and profile picture from Google, when you sign in.",
+      "li2": "Your organization's details, such as its legal name and type.",
+      "li3": "The Owner's ID document, used to verify the business. The ID number is stored encrypted.",
+      "li4": "What your team does in the console, in your organization's audit log.",
+      "li5": "Calls made with your API keys, in a request log kept for 30 days."
+    },
+    "members": {
+      "title": "Data about members",
+      "p1": "When you join a business's program, OctaP keeps, for that business:",
+      "li1": "Your name and email from Google sign-in.",
+      "li2": "Your phone number, confirmed with a one-time code.",
+      "li3": "Extra details only if the business asks for them: date of birth, gender, address, occupation, monthly income or marital status.",
+      "li4": "Whether you agree to marketing from that business, for each channel (email, SMS, Zalo).",
+      "li5": "Your points, vouchers and their history.",
+      "a1": "The business decides what it asks for. Each business sees only its own members, and OctaP handles members' data on the business's instructions."
+    },
+    "visitors": {
+      "title": "Visitors to octap.biz",
+      "p1": "The website has no ads and no tracking cookies. It remembers your language choice in your browser. Cloudflare, which hosts the site, processes technical data such as your IP address to deliver the pages."
+    },
+    "google": {
+      "title": "Google user data",
+      "p1": "OctaP uses Google data in two places only:",
+      "li1": "Sign-in: your name, email and profile picture, to create and identify your account.",
+      "li2": "Google Drive, only if an Owner connects it on the Audit page. OctaP asks for the drive.file permission, which lets it see only the files it creates.",
+      "li3": "With Drive connected, OctaP creates one \"OctaP records\" folder and saves a copy of each sealed day of the business's records there. It can't see or change any other file.",
+      "li4": "The Drive access is stored encrypted and used only to save those records.",
+      "li5": "We don't use Google data for ads, don't sell it, don't use it to train AI models, and no person reads it except for security or when the law requires.",
+      "li6": "You can disconnect Drive on the Audit page or at myaccount.google.com/permissions. Files already saved stay in your Drive.",
+      "a1": "OctaP's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements."
+    },
+    "use": {
+      "title": "How we use data",
+      "p1": "We use personal data to:",
+      "li1": "Run the service: sign-in, points, vouchers, and the console and member portal.",
+      "li2": "Verify businesses and keep their records checkable.",
+      "li3": "Keep the service secure and find misuse.",
+      "li4": "Answer support requests.",
+      "li5": "Meet legal duties.",
+      "a1": "We don't sell personal data and don't use it for advertising."
+    },
+    "public": {
+      "title": "Public records",
+      "p1": "Points and vouchers are recorded on the Sui public blockchain so anyone can check them.",
+      "li1": "These records use random IDs only, never a name, email or phone number.",
+      "li2": "Each day, a fingerprint (hash) of each business's records is written to Sui, and an encrypted copy of the records is stored on Walrus.",
+      "li3": "Records on the blockchain can't be erased. If you delete your profile, the IDs are no longer linked to you."
+    },
+    "providers": {
+      "title": "Who we share data with",
+      "p1": "We use these providers to run OctaP:",
+      "li1": "Amazon Web Services: hosting the service and its data.",
+      "li2": "Cloudflare: hosting the websites.",
+      "li3": "Google: sign-in, and Drive when an Owner connects it.",
+      "li4": "Mysten Labs (Enoki): member sign-in, and paying blockchain fees for members.",
+      "li5": "The Sui and Walrus networks: public records and the encrypted daily copy.",
+      "li6": "SePay: payments for OctaP licenses.",
+      "li7": "OpenAI: the console assistant. It receives the questions you type and the figures needed to answer them.",
+      "a1": "Each business sees the data of its own members and team. We don't sell personal data to anyone."
+    },
+    "retention": {
+      "title": "How long we keep data",
+      "li1": "API request log: 30 days.",
+      "li2": "Webhook deliveries: 30 days.",
+      "li3": "MCP tool-call records: 1 year.",
+      "li4": "Sealed daily records: 5 years.",
+      "li5": "Accounts and member profiles: while they are in use, then deleted or anonymised, except what the law requires us to keep.",
+      "li6": "Public blockchain records: permanently, without personal details."
+    },
+    "rights": {
+      "title": "Your choices and rights",
+      "li1": "You can ask to see, correct or delete your personal data.",
+      "li2": "Members can ask the business or OctaP. OctaP acts on the business's instructions for its members.",
+      "li3": "Members can withdraw marketing consent at any time by asking the business or OctaP.",
+      "li4": "Owners can disconnect Google Drive and remove API keys in the console."
+    },
+    "security": {
+      "title": "Security",
+      "li1": "All traffic uses HTTPS.",
+      "li2": "Sensitive fields, such as ID numbers and stored Google access, are encrypted at rest.",
+      "li3": "The keys that sign blockchain records stay in a managed key service."
+    },
+    "changes": {
+      "title": "Changes",
+      "p1": "If this policy changes, we update this page and the date at the top."
+    },
+    "contact": {
+      "title": "Contact",
+      "p1": "For questions or requests about your data, email us at the address below."
+    }
+  },
+  "terms": {
+    "title": "Terms of service",
+    "service": {
+      "title": "The service",
+      "p1": "OctaP lets businesses run loyalty points and vouchers for their customers, through a console, a member portal and an API. By using OctaP you agree to these terms."
+    },
+    "accounts": {
+      "title": "Accounts",
+      "p1": "You sign in with Google. Keep your account and your API keys safe: what is done with them counts as done by you or your business.",
+      "p2": "Tell us at once if you think your account or a key was misused."
+    },
+    "businesses": {
+      "title": "Businesses",
+      "p1": "Each business sets its own program rules: how points are earned, what vouchers offer, and when they expire.",
+      "p2": "A business must have its members' consent for the data it collects and the marketing it sends, and must follow the law that applies to it."
+    },
+    "points": {
+      "title": "Points and vouchers",
+      "p1": "Points and vouchers are the business's promise to its members. They are not money and not cryptocurrency.",
+      "p2": "OctaP doesn't buy them back or pay their value. Questions about a balance or a voucher go to the business first."
+    },
+    "use": {
+      "title": "Acceptable use",
+      "p1": "Don't use OctaP to:",
+      "li1": "Break the law or mislead customers.",
+      "li2": "Collect data you have no right to collect.",
+      "li3": "Attack, overload or probe the service, or get around its limits.",
+      "li4": "Use another person's account or keys."
+    },
+    "public": {
+      "title": "Public records",
+      "p1": "Points and vouchers are recorded on a public blockchain. These records are permanent: a correction is a new record, not a change to the old one."
+    },
+    "fees": {
+      "title": "Fees",
+      "p1": "Businesses pay for OctaP through a license, as shown in the console. OctaP pays the blockchain fees."
+    },
+    "availability": {
+      "title": "Availability",
+      "p1": "OctaP currently runs on the Sui test network. Data may be reset, and the service may change or pause."
+    },
+    "liability": {
+      "title": "Liability",
+      "p1": "OctaP is provided as is. To the extent the law allows, we are not liable for indirect losses or for losses caused by a business's own rules or actions."
+    },
+    "ending": {
+      "title": "Ending",
+      "p1": "You can stop using OctaP at any time. We may suspend an account that breaks these terms. Sealed daily records are kept for 5 years after that."
+    },
+    "law": {
+      "title": "Governing law",
+      "p1": "These terms are governed by the law of Vietnam."
+    },
+    "contact": {
+      "title": "Contact",
+      "p1": "Questions about these terms: email us at the address below."
+    }
+  }
+}
