@@ -223,6 +223,13 @@ export function toRewardInput(
      * even one that has passed, so Core keeps it; only a new or moved day must be today or later.
      */
     saved?: Pick<Reward, 'startsAt' | 'expiresAt'>;
+    /**
+     * How an opening day of today is sent: from the current minute (`now`, the form, which shows the
+     * day again when the voucher is opened), or as no opening day (`empty`, the import). A draft opens
+     * when it is activated anyway, so both mean the same; `empty` stays the same while the file is
+     * reviewed and when the same file is sent again, so Core finds those rows unchanged.
+     */
+    today?: 'now' | 'empty';
     now?: number;
   } = {},
 ): {
@@ -343,7 +350,9 @@ export function toRewardInput(
           : // Today opens now (to the minute, so the plan preview's input stays the same while it
             // is shown): its midnight has passed, and Core refuses a start in the past.
             draft.startsOn === localDay(now)
-            ? new Date(now - (now % 60_000)).toISOString()
+            ? options.today === 'empty'
+              ? null
+              : new Date(now - (now % 60_000)).toISOString()
             : dayToIso(draft.startsOn, 'start'),
       expiresAt: !draft.closesOn
         ? null
@@ -355,6 +364,18 @@ export function toRewardInput(
       metadata: { ...options.metadata, useCase: draft.useCase },
     },
   };
+}
+
+/**
+ * The voucher as the plan preview reads it. A saved opening day that has passed is sent as none:
+ * for the plan both open now, and Core's preview refuses a start in the past as it would on a new
+ * voucher.
+ */
+export function planInput(
+  input: RewardInput | undefined,
+  now = Date.now(),
+): RewardInput | undefined {
+  return input?.startsAt && Date.parse(input.startsAt) < now ? { ...input, startsAt: null } : input;
 }
 
 /**

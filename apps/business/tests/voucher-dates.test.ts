@@ -4,6 +4,7 @@ import { localDay } from '@octap/shared/utils';
 import {
   dayToIso,
   emptyDraft,
+  planInput,
   toRewardInput,
   type RewardDraft,
 } from '../src/app/rewards/domain/draft';
@@ -62,5 +63,21 @@ describe('voucher dates: none in the past', () => {
   it('refuses a closing day in the past', () => {
     const { errors } = toRewardInput(draft({ closesOn: yesterday }), { now });
     assert.match(errors.closesOn ?? '', /at least 24 hours/);
+  });
+});
+
+describe('voucher dates: import and plan preview', () => {
+  it('sends an import row opening today with no opening day, the same each time', () => {
+    const { input, errors } = toRewardInput(draft({ startsOn: today }), { now, today: 'empty' });
+    assert.deepEqual(errors, {});
+    assert.equal(input?.startsAt, null);
+  });
+
+  it('shows the plan a saved start that has passed as no start', () => {
+    const saved = { startsAt: new Date(now - 2 * DAY).toISOString(), expiresAt: null };
+    const { input } = toRewardInput(draft({ startsOn: localDay(now - 2 * DAY) }), { now, saved });
+    assert.equal(planInput(input, now)?.startsAt, null);
+    const later = toRewardInput(draft({ startsOn: nextWeek }), { now }).input;
+    assert.equal(planInput(later, now)?.startsAt, later?.startsAt);
   });
 });

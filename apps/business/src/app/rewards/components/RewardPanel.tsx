@@ -28,6 +28,7 @@ import {
   OFFER_FIELDS,
   suggestCode,
   TEMPLATES,
+  planInput,
   toRewardInput,
   vndEcho,
   withTemplate,
@@ -264,7 +265,10 @@ export function RewardPanel({
 
   const useCase = draft.useCase ? USE_CASES[draft.useCase] : undefined;
   const checked = toRewardInput(draft, { metadata: reward?.metadata, saved: reward });
-  const plan = useVoucherPlan(readOnly ? undefined : checked.input, campaignId || undefined);
+  const plan = useVoucherPlan(
+    readOnly ? undefined : planInput(checked.input),
+    campaignId || undefined,
+  );
   const kind = KINDS[draft.kind];
   const showValue = draft.kind === 'PERCENT_OFF' || draft.kind === 'AMOUNT_OFF';
   const showItem = ['FREE_ITEM', 'BUY_X_GET_Y', 'FIXED_PRICE'].includes(draft.kind);
