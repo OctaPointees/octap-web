@@ -98,7 +98,7 @@ export async function submitVerification({
   // The camera frames are taken from the video as it is, not the mirrored preview.
   form.append('mirrored', 'false');
   if (photos.nationalId) form.append('nationalId', photos.nationalId);
-  return postForm({ apiBaseUrl, token, organizationId, path: 'verification', form });
+  return postForm({ apiBaseUrl, token, organizationId, path: 'verification/attempts', form });
 }
 
 /** Sends a company's certificate and what it says, as `multipart/form-data`. */

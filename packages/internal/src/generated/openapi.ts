@@ -472,7 +472,29 @@ export interface ConsoleChangeRequestsProposeResponse {
   reviewedAt: string | null;
 }
 
+export interface ConsoleEmailCodeSendEmailCodeResponse {
+  sentTo: string;
+  expiresAt: string;
+  resendAfter: string;
+}
+
+export interface ConsoleEmailCodeVerifyEmailCodeInput {
+  code: string;
+}
+
+export interface ConsoleEmailCodeVerifyEmailCodeResponse {
+  verifiedUntil: string;
+}
+
 export type ConsoleEvidenceBundleResponse = EvidenceBundleV1 | EvidenceBundleV2 | EvidenceBundleV3;
+
+export interface ConsoleEvidenceConnectDriveInput {
+  returnUrl: string;
+}
+
+export interface ConsoleEvidenceConnectDriveResponse {
+  url: string;
+}
 
 export interface ConsoleEvidenceDetailResponse {
   manifestHash: string;
@@ -495,6 +517,33 @@ export interface ConsoleEvidenceDetailResponse {
   voucherCount: null | number;
   status: EvidencePeriodStatus;
   archiveStatus: EvidenceArchiveStatus;
+  driveSavedAt: null | string;
+  checkResult: 'MATCH' | 'MISMATCH' | null;
+  checkedAt: null | string;
+}
+
+export interface ConsoleEvidenceDisconnectDriveResponse {
+  available: boolean;
+  state: EvidenceDriveState;
+  accountEmail: null | string;
+  folderUrl: null | string;
+  connectedAt: null | string;
+  lastSavedPeriodStart: null | string;
+  lastSavedAt: null | string;
+  pendingCount: number;
+  problem: null | string;
+}
+
+export interface ConsoleEvidenceDriveStatusResponse {
+  available: boolean;
+  state: EvidenceDriveState;
+  accountEmail: null | string;
+  folderUrl: null | string;
+  connectedAt: null | string;
+  lastSavedPeriodStart: null | string;
+  lastSavedAt: null | string;
+  pendingCount: number;
+  problem: null | string;
 }
 
 export interface ConsoleEvidenceFullHistoryResponse {
@@ -513,6 +562,8 @@ export interface ConsoleEvidenceListParams {
 export interface ConsoleEvidenceListResponse {
   sealedThrough: null | string;
   periodCount: number;
+  changedPeriodCount: number;
+  lastCheckedAt: null | string;
   items: Array<EvidencePeriodSummary>;
   nextCursor: null | string;
 }
@@ -1305,13 +1356,7 @@ export interface ConsoleOrganizationsChangeSlugResponse {
   redirectUntil: string;
 }
 
-export type ConsoleOrganizationsInvitationsResponse = Array<{
-  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
-  expiresAt: string;
-  persona: string;
-  id: string;
-  email: string;
-}>;
+export type ConsoleOrganizationsInvitationsResponse = Array<ConsoleInvitation>;
 
 export interface ConsoleOrganizationsInviteInput {
   email: string;
@@ -1319,12 +1364,13 @@ export interface ConsoleOrganizationsInviteInput {
 }
 
 export interface ConsoleOrganizationsInviteResponse {
+  token: string;
   id: string;
   email: string;
+  persona: string;
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
-  persona: string;
-  token: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
 }
 
 export interface ConsoleOrganizationsOrganizationResponse {
@@ -1360,6 +1406,16 @@ export interface ConsoleOrganizationsProfileInput {
 
 export interface ConsoleOrganizationsProfileResponse {
   updated: boolean;
+}
+
+export interface ConsoleOrganizationsResendInvitationResponse {
+  token: string;
+  id: string;
+  email: string;
+  persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
 }
 
 export interface ConsoleOrganizationsRevokeResponse {
@@ -2210,6 +2266,14 @@ export type EventsListResponse =
 
 export type EvidenceArchiveStatus = 'ARCHIVED' | 'DISABLED' | 'MISMATCH' | 'PENDING' | 'SKIPPED';
 
+export interface EvidenceDriveCallbackParams {
+  code: string;
+  state: string;
+  error: string;
+}
+
+export type EvidenceDriveState = 'BROKEN' | 'CONNECTED' | 'NOT_CONNECTED';
+
 export type EvidencePeriodStatus = 'SEALED' | 'SEALING';
 
 export type EvidenceVoucherFactKind = 'CLAIM' | 'GRANT' | 'REFUND' | 'USE';
@@ -2634,7 +2698,7 @@ export type OnboardingWizardStep = 'DETAILS' | 'REVIEW' | 'TYPE' | 'VERIFY';
 
 export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
 
-export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'TEST';
+export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'SENSITIVE_CHANGE' | 'TEST';
 
 export type OrganizationEventType =
   | 'activity.unrecognised'
@@ -3606,7 +3670,7 @@ export interface PlatformTestMessagesSendTestCodeResponse {
 }
 
 export interface PlatformTestMessagesTestMessagesStatusResponse {
-  delivery: 'mock' | 'off';
+  delivery: 'mock' | 'off' | 'smtp';
 }
 
 export interface PlatformTestMessagesVerifyTestCodeInput {
@@ -4286,6 +4350,15 @@ export interface ConsoleCredential {
   lastUsedAt: null | string;
 }
 
+export interface ConsoleInvitation {
+  id: string;
+  email: string;
+  persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
+}
+
 export interface EvidenceArchiveAnchor {
   periodStart: string;
   walrusBlobId: string;
@@ -4398,6 +4471,9 @@ export interface EvidencePeriodSummary {
   voucherCount: null | number;
   status: EvidencePeriodStatus;
   archiveStatus: EvidenceArchiveStatus;
+  driveSavedAt: null | string;
+  checkResult: 'MATCH' | 'MISMATCH' | null;
+  checkedAt: null | string;
 }
 
 export interface EvidenceSealReference {

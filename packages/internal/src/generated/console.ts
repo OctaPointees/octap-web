@@ -216,6 +216,35 @@ export class ConsoleApi extends ApiGroup {
       },
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification-code. */
+  sendEmailCode(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEmailCodeSendEmailCodeResponse>> {
+    return this.request<OpenApi.ConsoleEmailCodeSendEmailCodeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification-code`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification. */
+  verifyEmailCode(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleEmailCodeVerifyEmailCodeInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleEmailCodeVerifyEmailCodeResponse>> {
+    return this.request<OpenApi.ConsoleEmailCodeVerifyEmailCodeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/verification. */
+  verificationState(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingVerificationStateResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingVerificationStateResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification`,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/members. */
   listMembers(input: {
     organizationId: string;
@@ -694,6 +723,35 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleEvidenceFullHistoryResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/history`,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/drive. */
+  driveStatus(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDriveStatusResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceDriveStatusResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive`,
+    });
+  }
+  /** Sends a DELETE request to /v1/console/organizations/{organizationId}/evidence/drive. */
+  disconnectDrive(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDisconnectDriveResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceDisconnectDriveResponse>({
+      method: 'delete',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/evidence/drive/connect. */
+  connectDrive(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleEvidenceConnectDriveInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceConnectDriveResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceConnectDriveResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/connect`,
+      data: input.body,
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/{periodId}. */
@@ -1923,6 +1981,16 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/invitations`,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/invitations/{id}/resend. */
+  resendInvitation(input: {
+    organizationId: string;
+    id: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsResendInvitationResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsResendInvitationResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/invitations/${encodeURIComponent(input.id)}/resend`,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/invitations/{id}/revoke. */
   revokeOrganizations(input: {
     organizationId: string;
@@ -2008,24 +2076,6 @@ export class ConsoleApi extends ApiGroup {
       data: input,
     });
   }
-  /** Sends a GET request to /v1/console/organizations/{organizationId}/verification. */
-  verificationState(input: {
-    organizationId: string;
-  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingVerificationStateResponse>> {
-    return this.request<OpenApi.ConsoleOnboardingVerificationStateResponse>({
-      method: 'get',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification`,
-    });
-  }
-  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification. */
-  submitVerification(input: {
-    organizationId: string;
-  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingSubmitVerificationResponse>> {
-    return this.request<OpenApi.ConsoleOnboardingSubmitVerificationResponse>({
-      method: 'post',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification`,
-    });
-  }
   /** Sends a PUT request to /v1/console/organizations/{organizationId}/verification/consents. */
   setConsents(input: {
     organizationId: string;
@@ -2062,6 +2112,15 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOnboardingVerificationChallengeResponse>({
       method: 'post',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/challenge`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification/attempts. */
+  submitVerification(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingSubmitVerificationResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingSubmitVerificationResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/attempts`,
     });
   }
 }
