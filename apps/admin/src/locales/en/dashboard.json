@@ -6,7 +6,7 @@
     "organizations": "Organizations",
     "notifications": "Notifications",
     "searchOrganizations": "Search organizations…",
-    "applicationsAndChangeRequestsFromOrganiz": "Applications and change requests from organizations, waiting for a decision.",
+    "applicationsAndChangeRequestsFromOrganiz": "Applications and change requests waiting for a decision.",
     "licenses": "Licenses",
     "transfers": "Transfers",
     "plans": "Plans",
@@ -17,7 +17,7 @@
     "groupOrganizations": "Organizations",
     "groupBilling": "Billing",
     "groupPlatform": "Platform",
-    "systemAdmin": "System Admin",
+    "systemAdmin": "System admin",
     "typeOrg": "org"
   }
 }
