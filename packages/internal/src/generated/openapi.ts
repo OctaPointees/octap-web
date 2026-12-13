@@ -3049,6 +3049,11 @@ export interface PlatformOrganizationOwnersBootstrapResponse {
   created: boolean;
 }
 
+export interface PlatformOrganizationOwnersFillFromRegisterResponse {
+  legalName: string;
+  address: null | string;
+}
+
 export interface PlatformOrganizationRequestsApproveInput {
   reason: string;
 }

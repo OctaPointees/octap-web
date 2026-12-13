@@ -255,5 +255,11 @@
     "backToRequests": "Quay lại danh sách yêu cầu",
     "couldNotLoad": "Không tải được yêu cầu.",
     "notFound": "Không có yêu cầu này. Có thể nó đã bị rút lại."
+  },
+  "registerFill": {
+    "notFilledYet": "Công ty này nộp hồ sơ khi không kết nối được cơ sở dữ liệu đăng ký doanh nghiệp quốc gia, nên chưa có tên pháp lý và địa chỉ. Hãy tra cứu trước khi duyệt.",
+    "lookUp": "Tra cứu trong cơ sở dữ liệu đăng ký",
+    "filled": "Đã điền tên pháp lý và địa chỉ từ cơ sở dữ liệu đăng ký",
+    "couldNotFill": "Không điền được từ cơ sở dữ liệu đăng ký"
   }
 }

@@ -157,5 +157,83 @@
       "invalid_input": "Dữ liệu không hợp lệ",
       "error": "Lỗi máy chủ"
     }
+  },
+  "ekycReasons": {
+    "challenge_invalid": {
+      "label": "Kiểm tra camera không hợp lệ",
+      "check": "Mã của lượt kiểm tra bị giả, bị sửa hoặc dùng lại. Một lần thường vô hại; lặp lại nhiều lần thì có dấu hiệu can thiệp."
+    },
+    "challenge_expired": {
+      "label": "Kiểm tra camera hết hạn",
+      "check": "Ảnh được gửi sau hơn 5 phút kể từ lúc bắt đầu. Không đáng ngại."
+    },
+    "frames_mismatch": {
+      "label": "Sai số lượng ảnh",
+      "check": "Không đủ một ảnh cho mỗi hành động: thường do ứng dụng hoặc lỗi tải lên."
+    },
+    "no_face": {
+      "label": "Không thấy khuôn mặt",
+      "check": "Một ảnh camera không có khuôn mặt: xem lại khung hình và ánh sáng."
+    },
+    "multiple_faces": {
+      "label": "Nhiều hơn một khuôn mặt",
+      "check": "Có người khác trong khung hình, hoặc khuôn mặt trên áp phích, màn hình phía sau."
+    },
+    "action_not_performed": {
+      "label": "Chưa thực hiện hành động",
+      "check": "Không thấy quay đầu, nhắm mắt hoặc cười như yêu cầu, hoặc cùng một ảnh được gửi cho mọi hành động."
+    },
+    "different_person_in_frames": {
+      "label": "Nhiều người khác nhau trong ảnh",
+      "check": "Có người khác xuất hiện giữa chừng: cần nghi ngờ."
+    },
+    "spoof_suspected": {
+      "label": "Nghi là ảnh chụp hoặc màn hình",
+      "check": "Điểm chống giả mạo thấp. Tìm viền màn hình, vân moiré, lóa sáng hoặc vân giấy."
+    },
+    "face_mismatch": {
+      "label": "Khuôn mặt không khớp CCCD",
+      "check": "Dưới ngưỡng xét duyệt. So ảnh chân dung với ảnh trên thẻ."
+    },
+    "national_id_mismatch": {
+      "label": "Số CCCD không khớp",
+      "check": "Số trên thẻ khác với số CCCD đã nhập."
+    },
+    "face_match_uncertain": {
+      "label": "Khớp khuôn mặt chưa chắc chắn",
+      "check": "Nằm giữa hai ngưỡng: hãy tự so ảnh chân dung với ảnh trên thẻ."
+    },
+    "portrait_not_found": {
+      "label": "Không thấy ảnh chân dung trên thẻ",
+      "check": "Ảnh mặt trước bị cắt, mờ hoặc lóa ở ảnh chân dung."
+    },
+    "id_unreadable": {
+      "label": "Không đọc được thẻ",
+      "check": "Không đọc được mã QR, dòng mã mặt sau hay chữ in: hãy đọc thẻ trong ảnh."
+    },
+    "id_read_by_ocr_only": {
+      "label": "Chỉ đọc được chữ in",
+      "check": "Không có mã QR hoặc dòng mã: nhận dạng chữ kém tin cậy, hãy đối chiếu số và tên với ảnh."
+    },
+    "id_sources_disagree": {
+      "label": "Mã QR và dòng mã không khớp",
+      "check": "Xem các trường được liệt kê. Có thể đọc sai, hoặc thẻ giả."
+    },
+    "id_expired": {
+      "label": "CCCD hết hạn",
+      "check": "Kiểm tra ngày hết hạn trên thẻ."
+    },
+    "name_mismatch": {
+      "label": "Họ tên không khớp",
+      "check": "Tên trên thẻ khác với chủ hộ hoặc người đại diện đã khai (so không dấu)."
+    },
+    "name_unreadable": {
+      "label": "Không đọc được họ tên",
+      "check": "Đọc họ tên từ ảnh mặt trước."
+    },
+    "not_legal_representative": {
+      "label": "Không phải người đại diện pháp luật",
+      "check": "Thẻ không khớp người đại diện ghi trên giấy chứng nhận."
+    }
   }
 }

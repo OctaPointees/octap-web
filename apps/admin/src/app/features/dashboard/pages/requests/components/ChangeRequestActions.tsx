@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
+import { RegisterFill } from './RegisterFill';
 
 import { useAuth } from '@octap/shared/authentication';
 import { Button } from '@octap/shared/components';
@@ -411,6 +412,12 @@ export function ChangeRequestReview({
       <div className="flex flex-col gap-4">
         {!pending && <Outcome request={request} />}
         <Summary request={request} layout={layout} settled={!pending} />
+        {/* Applied while the register was down: its name and address come from it before approval. */}
+        {pending &&
+          request.organizationId &&
+          request.requestType === 'CREATE_ORGANIZATION' &&
+          organization.data?.organizationType === 'COMPANY' &&
+          !organization.data.legalName && <RegisterFill organizationId={request.organizationId} />}
         {/* An application or a change of legal details: what eKYC and eKYB found. */}
         {request.organizationId &&
           (request.requestType === 'CREATE_ORGANIZATION' ||

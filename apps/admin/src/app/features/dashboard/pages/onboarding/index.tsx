@@ -6,6 +6,7 @@ import type { OnboardingFunnelStep, PlatformOnboardingMetricsResponse } from '@o
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { cn } from '@octap/shared/utils';
 import { useOnboardingMetrics } from './hooks';
+import { isEkycReason, reasonCheck, reasonLabel } from '../verifications/reasons';
 
 type Metrics = PlatformOnboardingMetricsResponse;
 
@@ -31,7 +32,9 @@ const DETAILS_REFUSALS = new Set([
 const REFUSAL_LABEL = (code: string) =>
   DETAILS_REFUSALS.has(code)
     ? t(`dashboard.onboarding.refusals.${code}`)
-    : code.replaceAll('_', ' ');
+    : isEkycReason(code)
+      ? reasonLabel(code)
+      : code.replaceAll('_', ' ');
 
 const percent = (part: number, whole: number) =>
   whole === 0 ? '–' : `${Math.round((part / whole) * 100)}%`;
@@ -324,7 +327,7 @@ function Reasons({
         <ul className="flex flex-col gap-1.5 text-sm">
           {rows.map((row) => (
             <li key={row.reason} className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 truncate" title={row.reason}>
+              <span className="min-w-0 truncate" title={reasonCheck(row.reason) ?? row.reason}>
                 {REFUSAL_LABEL(row.reason)}
               </span>
               <span className="tabular-nums">

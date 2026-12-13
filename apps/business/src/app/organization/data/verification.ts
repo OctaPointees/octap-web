@@ -38,6 +38,10 @@ const REASONS = [
   'not_legal_representative',
 ];
 
+/** What to do about a reason, or null for one Core added since. */
+export const reasonFix = (reason: string) =>
+  REASONS.includes(reason) ? t(`organization.verificationReasonFixes.${reason}`) : null;
+
 export const reasonText = (reason: string) =>
   REASONS.includes(reason)
     ? t(`organization.verificationReasons.${reason}`)

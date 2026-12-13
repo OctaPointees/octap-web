@@ -5,6 +5,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { cn } from '@octap/shared/utils';
 import { CheckDetails } from '../../verifications/CheckDetails';
+import { reasonCheck, reasonLabel } from '../../verifications/reasons';
 
 const STATUS_TONE: Record<string, string> = {
   NOT_VERIFIED: 'badge-neutral',
@@ -116,7 +117,19 @@ export function IdentityCheck({ organizationId }: { organizationId: string }) {
                       <td className="text-right tabular-nums whitespace-nowrap">
                         {score(attempt.faceMatchScore)} / {score(attempt.liveScore)}
                       </td>
-                      <td>{attempt.reasons.join(', ') || '–'}</td>
+                      <td>
+                        {attempt.reasons.length === 0
+                          ? '–'
+                          : attempt.reasons.map((code) => (
+                              <span
+                                key={code}
+                                title={reasonCheck(code) ?? code}
+                                className="badge badge-ghost badge-sm mr-1 mb-1 h-auto"
+                              >
+                                {reasonLabel(code)}
+                              </span>
+                            ))}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

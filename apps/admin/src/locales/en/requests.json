@@ -255,5 +255,11 @@
     "backToRequests": "Back to requests",
     "couldNotLoad": "The request could not be loaded.",
     "notFound": "No such request. It may have been withdrawn."
+  },
+  "registerFill": {
+    "notFilledYet": "This company applied while the national business register couldn't be reached, so its legal name and address aren't filled in yet. Look it up before approving.",
+    "lookUp": "Look up in the register",
+    "filled": "Legal name and address filled in from the register",
+    "couldNotFill": "Could not fill in from the register"
   }
 }

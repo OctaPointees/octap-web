@@ -184,7 +184,9 @@
     "youNameFromYourCccd": "Bạn (họ tên được lấy từ CCCD ở bước eKYC)",
     "lookingUpTheRegister": "Đang tra cứu cơ sở dữ liệu doanh nghiệp…",
     "filledFromTheRegister": "Tự điền từ cơ sở dữ liệu đăng ký doanh nghiệp khi bạn nhập MST",
-    "registerHasNoAddress": "Cơ sở dữ liệu không có địa chỉ của công ty này"
+    "registerHasNoAddress": "Cơ sở dữ liệu không có địa chỉ của công ty này",
+    "registerDown": "Hiện không kết nối được với cơ sở dữ liệu đăng ký doanh nghiệp quốc gia. Bạn vẫn có thể tiếp tục: OctaP sẽ điền tên pháp lý và địa chỉ công ty từ đó trước khi duyệt hồ sơ.",
+    "filledBeforeApproval": "Sẽ được điền từ cơ sở dữ liệu đăng ký trước khi duyệt"
   },
   "useOrganizationAction": {
     "thatDidNotWork": "Không thực hiện được"
@@ -327,5 +329,26 @@
     "sent": "Đã gửi giấy chứng nhận: người đại diện pháp luật {{name}}, CCCD ••••••••{{last4}}. Tiếp theo sẽ kiểm tra CCCD của họ.",
     "sendAnother": "Gửi giấy khác",
     "octapIsCheckingTheCertificate": "OctaP đang kiểm tra giấy chứng nhận đăng ký doanh nghiệp. Công ty được xác minh sau khi OctaP xác nhận."
+  },
+  "verificationReasonFixes": {
+    "challenge_invalid": "Bắt đầu lại bước kiểm tra camera từ đầu.",
+    "challenge_expired": "Hoàn thành các hành động trong vòng 5 phút.",
+    "frames_mismatch": "Chụp một ảnh cho mỗi hành động, theo đúng thứ tự.",
+    "no_face": "Giữ cả khuôn mặt trong khung hình, ở nơi đủ sáng.",
+    "multiple_faces": "Chỉ có mình bạn trước camera, không có ảnh hay màn hình phía sau.",
+    "action_not_performed": "Làm rõ từng hành động khi được yêu cầu: quay hẳn đầu sang bên, nhắm hẳn mắt, hoặc cười.",
+    "different_person_in_frames": "Cùng một người phải thực hiện mọi hành động.",
+    "spoof_suspected": "Dùng camera trực tiếp với chính bạn, không dùng ảnh, màn hình hay video.",
+    "face_mismatch": "Chỉ chủ thẻ mới xác minh được. Dùng CCCD của chính bạn, nhìn thẳng camera, không đeo kính, mũ hay khẩu trang.",
+    "national_id_mismatch": "Kiểm tra số CCCD đã nhập đúng với số trên thẻ.",
+    "face_match_uncertain": "System Admin sẽ so sánh ảnh. Bạn cũng có thể thử lại ở nơi sáng đều.",
+    "portrait_not_found": "Chụp toàn bộ mặt trước thẻ, đặt phẳng, rõ nét, không lóa ở ảnh chân dung.",
+    "id_unreadable": "Đặt thẻ phẳng trên nền tối, chụp kín khung, không lóa, để mã QR rõ nét. Chụp cả hai mặt.",
+    "id_read_by_ocr_only": "Đảm bảo mã QR mặt trước và các dòng mã mặt sau rõ nét và nằm trọn trong ảnh.",
+    "id_sources_disagree": "Chụp lại cả hai mặt thẻ. Nếu vẫn lặp lại, System Admin sẽ kiểm tra thẻ.",
+    "id_expired": "Dùng CCCD còn hạn.",
+    "name_mismatch": "CCCD phải là của chủ hộ, hoặc của người đại diện pháp luật của công ty.",
+    "name_unreadable": "Chụp lại mặt trước để họ tên rõ nét, không lóa.",
+    "not_legal_representative": "Chỉ người đại diện pháp luật ghi trên giấy chứng nhận mới xác minh được công ty."
   }
 }

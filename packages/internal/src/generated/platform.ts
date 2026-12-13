@@ -741,4 +741,13 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/register. */
+  fillFromRegister(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformOrganizationOwnersFillFromRegisterResponse>> {
+    return this.request<OpenApi.PlatformOrganizationOwnersFillFromRegisterResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/register`,
+    });
+  }
 }

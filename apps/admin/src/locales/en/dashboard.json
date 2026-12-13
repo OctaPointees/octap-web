@@ -157,5 +157,83 @@
       "invalid_input": "Invalid input",
       "error": "Server error"
     }
+  },
+  "ekycReasons": {
+    "challenge_invalid": {
+      "label": "Camera check invalid",
+      "check": "The check's token was forged, changed or reused. Once is usually harmless; repeated, it suggests tampering."
+    },
+    "challenge_expired": {
+      "label": "Camera check expired",
+      "check": "The photos came more than 5 minutes after the check started. Harmless."
+    },
+    "frames_mismatch": {
+      "label": "Wrong number of photos",
+      "check": "Not one photo per action: usually an app or upload problem."
+    },
+    "no_face": {
+      "label": "No face in a photo",
+      "check": "A camera photo has no face: check framing and light."
+    },
+    "multiple_faces": {
+      "label": "More than one face",
+      "check": "Someone else was in frame, or a face on a poster or screen behind them."
+    },
+    "action_not_performed": {
+      "label": "Action not done",
+      "check": "A head turn, closed eyes or smile wasn't seen, or the same photo was sent for every action."
+    },
+    "different_person_in_frames": {
+      "label": "Different people in the photos",
+      "check": "Someone else appears partway through the check: treat as suspicious."
+    },
+    "spoof_suspected": {
+      "label": "Looks like a photo or screen",
+      "check": "Anti-spoofing scored low. Look for screen edges, moiré, glare or paper texture."
+    },
+    "face_mismatch": {
+      "label": "Face doesn't match the CCCD",
+      "check": "Below the review threshold. Compare the selfie with the card's portrait."
+    },
+    "national_id_mismatch": {
+      "label": "CCCD number differs",
+      "check": "The card's number isn't the CCCD that was typed."
+    },
+    "face_match_uncertain": {
+      "label": "Face match uncertain",
+      "check": "Between the thresholds: compare the selfie with the portrait yourself."
+    },
+    "portrait_not_found": {
+      "label": "No portrait found on the card",
+      "check": "The front photo is cropped, blurred, or has glare over the portrait."
+    },
+    "id_unreadable": {
+      "label": "Card couldn't be read",
+      "check": "Neither the QR code, the back's code lines nor the printed text gave the details: read the card in the photos."
+    },
+    "id_read_by_ocr_only": {
+      "label": "Read from printed text only",
+      "check": "No QR code or code lines: text recognition is unreliable, so check the number and name against the photos."
+    },
+    "id_sources_disagree": {
+      "label": "QR code and code lines disagree",
+      "check": "See the fields listed below. A misread, or a forged card."
+    },
+    "id_expired": {
+      "label": "CCCD expired",
+      "check": "Check the expiry date on the card."
+    },
+    "name_mismatch": {
+      "label": "Name differs",
+      "check": "The card's name isn't the owner or representative on file (compared without accents)."
+    },
+    "name_unreadable": {
+      "label": "Name couldn't be read",
+      "check": "Read the name from the front photo."
+    },
+    "not_legal_representative": {
+      "label": "Not the legal representative",
+      "check": "The card doesn't match the representative named on the certificate."
+    }
   }
 }

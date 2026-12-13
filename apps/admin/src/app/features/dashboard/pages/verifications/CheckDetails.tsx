@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { consoleCredentials, useAuth } from '@octap/shared/authentication';
 import type { PlatformVerification } from '@octap/internal-sdk';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
+import { ReasonList } from './ReasonList';
 
 const PHOTO_LABEL = (name: string) =>
   name === 'front'
@@ -90,7 +91,9 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
             {score(attempt.faceMatchScore)} / {score(attempt.liveScore)}
           </dd>
           <dt className="opacity-65">{t('dashboard.verifications.reasons')}</dt>
-          <dd>{attempt.reasons.join(', ') || '–'}</dd>
+          <dd>
+            <ReasonList reasons={attempt.reasons} />
+          </dd>
           <dt className="opacity-65">{t('dashboard.verifications.actionsAsked')}</dt>
           <dd>{item.actions.join(', ') || '–'}</dd>
         </dl>

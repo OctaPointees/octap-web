@@ -6,7 +6,7 @@ import { cn } from '@/utils/cn';
 import { organizationRequestsKey } from '../hooks/useOrganizationRequests';
 import { useAuth } from '@octap/shared/authentication';
 import { useOrganizationAction } from '../hooks/useOrganizationAction';
-import type { OrganizationType } from '@octap/internal-sdk';
+import { OctapError, type OrganizationType } from '@octap/internal-sdk';
 import { unwrap } from '@octap/shared/authentication';
 import { organizationTypeLabel } from '../utils';
 import { useSlugCheck } from '../hooks/useSlugCheck';
@@ -88,6 +88,9 @@ export function OrganizationSetup() {
     status: string | null;
     address: string | null;
   } | null>(null);
+  // The MST whose lookup found the register down: the person may go on, and a System Admin fills the
+  // name and address in from the register before approving.
+  const [registerDown, setRegisterDown] = useState<string | null>(null);
   const [lookingUp, setLookingUp] = useState(false);
   const [checkingSites, setCheckingSites] = useState(false);
   // Steps already done on this account (the phone, the name) are not asked again.
@@ -133,6 +136,7 @@ export function OrganizationSetup() {
   }
   function setTaxId(value: string) {
     set('taxId', value);
+    if (registerDown && registerDown !== value.trim()) setRegisterDown(null);
     if (registered && registered.taxId !== value.trim()) {
       setRegistered(null);
       setDetails((current) => ({ ...current, legalName: '', address: '' }));
@@ -158,10 +162,16 @@ export function OrganizationSetup() {
         address: business.address ?? '',
       }));
       setRegistered({ taxId, status: business.status, address: business.address });
+      setRegisterDown(null);
     } catch (cause) {
       setRegistered(null);
       setDetails((current) => ({ ...current, legalName: '', address: '' }));
-      notify.error(cause, t('organization.organizationSetup.mstLookupFailed'));
+      // Down, not a wrong MST: shown in the card, and the person can go on.
+      if (cause instanceof OctapError && cause.status === 503) setRegisterDown(taxId);
+      else {
+        setRegisterDown(null);
+        notify.error(cause, t('organization.organizationSetup.mstLookupFailed'));
+      }
     } finally {
       setLookingUp(false);
     }
@@ -170,7 +180,7 @@ export function OrganizationSetup() {
     event.preventDefault();
     if (slugBlocksContinue(hint)) return;
     // A company's name comes from the tax register: look the MST up first.
-    if (type === 'COMPANY' && !registered) {
+    if (type === 'COMPANY' && !registered && registerDown !== details.taxId.trim()) {
       void lookUp();
       return;
     }
@@ -214,9 +224,9 @@ export function OrganizationSetup() {
       website: details.website.trim(),
       ...(company
         ? {
-            legalName: details.legalName.trim(),
+            ...(registered ? { legalName: details.legalName.trim() } : {}),
             taxId: details.taxId.trim(),
-            ...(details.address.trim() ? { address: details.address.trim() } : {}),
+            ...(registered && details.address.trim() ? { address: details.address.trim() } : {}),
           }
         : verified
           ? { representativeName: verified.fullName ?? details.representativeName.trim() }
@@ -361,6 +371,11 @@ export function OrganizationSetup() {
                             : t('organization.organizationSetup.mstFillsTheName')}
                         </span>
                       </label>
+                      {registerDown === details.taxId.trim() && !registered && (
+                        <div role="status" className="alert alert-warning alert-soft text-sm">
+                          {t('organization.organizationSetup.registerDown')}
+                        </div>
+                      )}
                       {/* From the register only: shown, never typed. */}
                       <dl className="grid gap-3 rounded-box border border-base-300 p-3 text-sm">
                         <div>
@@ -374,7 +389,9 @@ export function OrganizationSetup() {
                               <span className="font-normal opacity-50">
                                 {lookingUp
                                   ? t('organization.organizationSetup.lookingUpTheRegister')
-                                  : t('organization.organizationSetup.filledFromTheRegister')}
+                                  : registerDown
+                                    ? t('organization.organizationSetup.filledBeforeApproval')
+                                    : t('organization.organizationSetup.filledFromTheRegister')}
                               </span>
                             )}
                           </dd>
@@ -394,7 +411,9 @@ export function OrganizationSetup() {
                               <span className="opacity-50">
                                 {lookingUp
                                   ? t('organization.organizationSetup.lookingUpTheRegister')
-                                  : t('organization.organizationSetup.filledFromTheRegister')}
+                                  : registerDown
+                                    ? t('organization.organizationSetup.filledBeforeApproval')
+                                    : t('organization.organizationSetup.filledFromTheRegister')}
                               </span>
                             )}
                           </dd>
@@ -654,9 +673,15 @@ export function OrganizationSetup() {
                     <>
                       <Row label={t('organization.organizationSetup.mst')}>{details.taxId}</Row>
                       <Row label={t('organization.organizationSetup.legalName')}>
-                        {details.legalName}
+                        {registered ? (
+                          details.legalName
+                        ) : (
+                          <span className="opacity-60">
+                            {t('organization.organizationSetup.filledBeforeApproval')}
+                          </span>
+                        )}
                       </Row>
-                      {details.address.trim() && (
+                      {registered && details.address.trim() && (
                         <Row label={t('organization.organizationSetup.companyAddress')}>
                           {details.address}
                         </Row>
