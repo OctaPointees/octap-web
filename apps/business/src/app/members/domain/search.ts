@@ -1,10 +1,10 @@
 /**
- * Core's member search matches a substring of the name, email, phone or external ID, in member
+ * Core's member search matches a substring of the name, email or phone, in member
  * order. The top bar shows only a few, so it ranks them first:
  * 0. a word of the name starts with the query,
  * 1. the name contains it,
  * 2. the email starts with it,
- * 3. anything else Core matched (the rest of the email, the phone, the external ID).
+ * 3. anything else Core matched (the rest of the email, the phone).
  * Case and Vietnamese accents are ignored. Ties keep Core's order.
  */
 export interface SearchableMember {

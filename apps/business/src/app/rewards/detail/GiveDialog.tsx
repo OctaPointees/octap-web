@@ -170,7 +170,7 @@ export function GiveDialog({
   );
 }
 
-/** Search by name or external id; the picked member replaces the search until changed. */
+/** Search by name, email or phone; the picked member replaces the search until changed. */
 function MemberPicker({
   picked,
   onPick,
@@ -221,7 +221,7 @@ function MemberPicker({
           id={`${listId}-q`}
           type="search"
           autoFocus
-          placeholder={t('rewards.giveDialog.nameOrExternalId')}
+          placeholder={t('rewards.giveDialog.nameEmailOrPhone')}
           aria-controls={listId}
           value={q}
           onChange={(event) => setQ(event.target.value)}

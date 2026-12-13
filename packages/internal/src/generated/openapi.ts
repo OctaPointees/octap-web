@@ -1912,8 +1912,7 @@ export interface IdentityCompleteInput {
   credential: string;
 }
 
-export type IdentityCompleteResponse =
-  CustomerSignInResult | CustomerSignInPhoneRequired | CustomerSignInPhoneShare;
+export type IdentityCompleteResponse = CustomerSignInResult | CustomerSignInPhoneRequired;
 
 export interface IdentityPageParams {
   organizationId: string;
@@ -1928,6 +1927,16 @@ export interface IdentitySendPhoneCodeInput {
   phoneNumber: string;
   consent: boolean;
   displayName?: string;
+  dateOfBirth?: string;
+  gender?: 'FEMALE' | 'MALE' | 'OTHER';
+  address?: string;
+  occupation?: string;
+  monthlyIncome?:
+    'FROM_10M_TO_20M' | 'FROM_20M_TO_50M' | 'FROM_5M_TO_10M' | 'OVER_50M' | 'UNDER_5M';
+  maritalStatus?: 'DIVORCED' | 'MARRIED' | 'SINGLE' | 'WIDOWED';
+  marketingEmail?: boolean;
+  marketingSms?: boolean;
+  marketingZalo?: boolean;
 }
 
 export interface IdentitySendPhoneCodeResponse {
@@ -1935,13 +1944,6 @@ export interface IdentitySendPhoneCodeResponse {
   expiresAt: string;
   resendAfter: string;
 }
-
-export interface IdentitySharePhoneInput {
-  requestId: string;
-  share: boolean;
-}
-
-export type IdentitySharePhoneResponse = CustomerSignInResult;
 
 export interface IdentityVerifyPhoneInput {
   requestId: string;
@@ -2119,8 +2121,19 @@ export interface MembersDetailResponse {
   email: null | string;
   phoneNumber: null | string;
   phoneVerifiedAt: null | string;
+  dateOfBirth: null | string;
+  gender: 'FEMALE' | 'MALE' | 'OTHER' | null;
+  address: null | string;
+  occupation: null | string;
+  monthlyIncome:
+    'FROM_10M_TO_20M' | 'FROM_20M_TO_50M' | 'FROM_5M_TO_10M' | 'OVER_50M' | 'UNDER_5M' | null;
+  maritalStatus: 'DIVORCED' | 'MARRIED' | 'SINGLE' | 'WIDOWED' | null;
+  marketingConsent: {
+    email: null | string;
+    sms: null | string;
+    zalo: null | string;
+  };
   status: string;
-  externalMemberId: null | string;
   metadata: unknown;
   joinedAt: string;
   level: MembershipCustomerLevel | null;
@@ -2131,7 +2144,6 @@ export interface MembersListParams {
   cursor?: string;
   q?: string;
   status?: 'ACTIVE' | 'BLOCKED';
-  externalMemberId?: string;
   levelId?: string;
 }
 
@@ -2142,7 +2154,6 @@ export interface MembersListResponse {
 
 export interface MembersPatchInput {
   status?: 'ACTIVE' | 'BLOCKED';
-  externalMemberId?: null | string;
   metadata?: Record_string_unknown;
 }
 
@@ -3807,11 +3818,6 @@ export interface CustomerSignInPhoneRequired {
   displayName: null | string;
 }
 
-export interface CustomerSignInPhoneShare {
-  phoneShareRequired: boolean;
-  phoneNumberEnding: string;
-}
-
 export interface CustomerSignInResult {
   customerToken: string;
   user: {
@@ -4160,7 +4166,6 @@ export interface McpToolCallEntry {
 export interface InsightMember {
   memberId: string;
   name: null | string;
-  externalMemberId: null | string;
   status: string;
   balance: number;
   joinedAt: string;
@@ -4172,7 +4177,6 @@ export interface TopMember {
   transactions: number;
   memberId: string;
   name: null | string;
-  externalMemberId: null | string;
   status: string;
   balance: number;
   joinedAt: string;
@@ -4206,6 +4210,12 @@ export interface MemberPortalProgram {
   levelName: null | string;
   expiring: Array<MemberPortalExpiring>;
   sharesPhone: boolean;
+  marketing: {
+    email: boolean;
+    sms: boolean;
+    zalo: boolean;
+    channels: Array<MarketingChannel>;
+  };
   lastActivityAt: string;
   chain: ReceiptChain;
 }
@@ -4236,8 +4246,19 @@ export interface MemberProfile {
   email: null | string;
   phoneNumber: null | string;
   phoneVerifiedAt: null | string;
+  dateOfBirth: null | string;
+  gender: 'FEMALE' | 'MALE' | 'OTHER' | null;
+  address: null | string;
+  occupation: null | string;
+  monthlyIncome:
+    'FROM_10M_TO_20M' | 'FROM_20M_TO_50M' | 'FROM_5M_TO_10M' | 'OVER_50M' | 'UNDER_5M' | null;
+  maritalStatus: 'DIVORCED' | 'MARRIED' | 'SINGLE' | 'WIDOWED' | null;
+  marketingConsent: {
+    email: null | string;
+    sms: null | string;
+    zalo: null | string;
+  };
   status: string;
-  externalMemberId: null | string;
   metadata: unknown;
   joinedAt: string;
   level: MembershipCustomerLevel | null;
@@ -4781,7 +4802,6 @@ export interface VoucherCopyDto {
   reissuedFromOwnershipId: null | string;
   member: {
     id: string;
-    externalMemberId: null | string;
     displayName: null | string;
   };
   issuedVia: 'FREE_CLAIM' | 'GRANT' | 'PAID_CLAIM' | 'REISSUE' | null;
@@ -5047,4 +5067,63 @@ export interface EvidenceManifestV3 {
   ledger: EvidenceSection;
   audit: EvidenceSection;
   previousManifestHash: null | string;
+}
+
+export interface ConsoleOrganizationsSignInProfileFieldsResponse {
+  fields: Array<
+    | 'ADDRESS'
+    | 'DATE_OF_BIRTH'
+    | 'GENDER'
+    | 'MARITAL_STATUS'
+    | 'MARKETING_EMAIL'
+    | 'MARKETING_SMS'
+    | 'MARKETING_ZALO'
+    | 'MONTHLY_INCOME'
+    | 'OCCUPATION'
+  >;
+}
+
+export interface ConsoleOrganizationsSetSignInProfileFieldsResponse {
+  fields: Array<
+    | 'ADDRESS'
+    | 'DATE_OF_BIRTH'
+    | 'GENDER'
+    | 'MARITAL_STATUS'
+    | 'MARKETING_EMAIL'
+    | 'MARKETING_SMS'
+    | 'MARKETING_ZALO'
+    | 'MONTHLY_INCOME'
+    | 'OCCUPATION'
+  >;
+}
+
+export interface MemberPortalSetMarketingResponse {
+  membershipId: string;
+  marketing: {
+    email: boolean;
+    sms: boolean;
+    zalo: boolean;
+    channels: Array<MarketingChannel>;
+  };
+}
+
+export type MarketingChannel = 'EMAIL' | 'SMS' | 'ZALO';
+
+export interface ConsoleOrganizationsSetSignInProfileFieldsInput {
+  fields: Array<
+    | 'ADDRESS'
+    | 'DATE_OF_BIRTH'
+    | 'GENDER'
+    | 'MARITAL_STATUS'
+    | 'MARKETING_EMAIL'
+    | 'MARKETING_SMS'
+    | 'MARKETING_ZALO'
+    | 'MONTHLY_INCOME'
+    | 'OCCUPATION'
+  >;
+}
+
+export interface MemberPortalSetMarketingInput {
+  channel: 'EMAIL' | 'SMS' | 'ZALO';
+  consent: boolean;
 }

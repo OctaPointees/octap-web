@@ -142,11 +142,6 @@ function MemberFigures({ stats }: { stats: MemberStats }) {
             </p>
           </div>
           <Coverage
-            label={t('dashboard.memberInsights.linkedToYourSystem')}
-            count={stats.linked}
-            total={counted}
-          />
-          <Coverage
             label={t('dashboard.memberInsights.hasAnEmail')}
             count={stats.withEmail}
             total={counted}

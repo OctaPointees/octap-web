@@ -18,7 +18,6 @@ export type Member = MembersDetailResponse;
 /** What Core filters the list by. Empty values are left out of the request. */
 export interface MemberFilters {
   q: string;
-  externalMemberId: string;
   levelId: string;
 }
 
@@ -53,7 +52,6 @@ export function useMemberList(filters: MemberFilters, cursor: string) {
           organizationId,
           limit: PAGE_SIZE,
           q: filters.q || undefined,
-          externalMemberId: filters.externalMemberId || undefined,
           levelId: filters.levelId || undefined,
           cursor: cursor || undefined,
         }),
@@ -75,11 +73,7 @@ export function useMemberSearch(q: string) {
   const { organizationId, slug } = useOrganization();
   const query = q.trim();
   return useQuery({
-    queryKey: memberKeys.list(
-      organizationId,
-      { q: query, externalMemberId: '', levelId: '' },
-      'search',
-    ),
+    queryKey: memberKeys.list(organizationId, { q: query, levelId: '' }, 'search'),
     enabled: query.length >= 2,
     queryFn: async () => {
       // A page to rank from: Core matches in member order, not by how well each one matches.
@@ -161,7 +155,7 @@ export function useMemberVouchers(memberId: string | null) {
 }
 
 /**
- * Saves the Owner's changes to a member: status, external ID and metadata. Core answers only
+ * Saves the Owner's changes to a member: status and metadata. Core answers only
  * `{ updated }`, so the member and every cached list row are patched with what was sent instead
  * of fetching the lists again.
  */
@@ -176,7 +170,6 @@ export function useUpdateMember(member: Member) {
     onSuccess: (_result, body) => {
       const patch = {
         ...(body.status !== undefined && { status: body.status }),
-        ...(body.externalMemberId !== undefined && { externalMemberId: body.externalMemberId }),
         ...(body.metadata !== undefined && { metadata: body.metadata }),
       };
       cache.setQueryData<Member>(memberKeys.detail(organizationId, member.id), (current) =>
@@ -190,7 +183,7 @@ export function useUpdateMember(member: Member) {
             items: page.items.map((row) => (row.id === member.id ? { ...row, ...patch } : row)),
           },
       );
-      if (body.status !== undefined || body.externalMemberId !== undefined)
+      if (body.status !== undefined)
         void cache.invalidateQueries({ queryKey: memberKeys.stats(organizationId) });
     },
     onError: (cause) => notify.error(cause, t('members.useMembers.couldNotSaveTheMember')),

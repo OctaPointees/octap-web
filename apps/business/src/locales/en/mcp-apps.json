@@ -144,7 +144,7 @@
     "vsStep3": "Sign in with Google when VS Code asks, and pick the organization.",
     "vsCommands": "Type / in the Copilot chat.",
     "prompts": {
-      "findCustomer": "Find a customer by name, email, phone or POS id, and sum up their status",
+      "findCustomer": "Find a customer by name, email or phone, and sum up their status",
       "summarizeMember": "A member's balance, recent points activity and vouchers",
       "checkMemberTransactions": "Pending or failed points transactions of a member",
       "programSummary": "How the program did over the last days, compared with the period before",

@@ -286,11 +286,11 @@
     "verified": "Verified",
     "notVerifiedTheCopyWasCancelled": "Not verified. The copy was cancelled.",
     "birthdayTreat": "Birthday treat",
-    "nameOrExternalId": "Name or external id",
     "membersFound": "Members found",
     "voucherGiven": "Voucher given",
     "giveToAMember": "Give to a member",
-    "changeMemberName": "Change member: {{name}}"
+    "changeMemberName": "Change member: {{name}}",
+    "nameEmailOrPhone": "Name, email or phone"
   },
   "voucherCopies": {
     "noDate": "No date",
