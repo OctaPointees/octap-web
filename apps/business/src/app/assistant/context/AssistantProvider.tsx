@@ -5,6 +5,7 @@ import { MemberPanel } from '@/app/members/components/MemberPanel';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { OpenMemberContext } from '@/components/assistant/contexts';
 import { ChatStore } from '../data/chatStore';
+import { coreChats } from '../data/coreChats';
 import { chatScope, readConfirmation, type AssistantConfirmation } from '../data/conversation';
 import {
   MAY_HAVE_BEEN_MADE,
@@ -74,7 +75,12 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   // The layout remounts for another organization, and signing in as someone else goes through the
   // sign-in page, so one store serves the whole mount.
   const [store] = useState(
-    () => new ChatStore(localStore(), chatScope(identity?.user.id ?? 'signed-out', organizationId)),
+    () =>
+      new ChatStore(
+        localStore(),
+        chatScope(identity?.user.id ?? 'signed-out', organizationId),
+        coreChats(api, organizationId),
+      ),
   );
   // A member opened from an answer. The id stays while the panel slides away, like on Members.
   const [memberId, setMemberId] = useState<string | null>(null);
@@ -157,7 +163,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
           else {
             store.patch(id, { error: assistantErrorMessage(cause) });
             // Asking who is signed in ends an expired session as expired. Signing out here would
-            // count as the user's own sign-out, which clears their chats.
+            // count as the user's own sign-out, which clears their drafts.
             if (cause instanceof AssistantRequestError && cause.status === 401)
               refresh().catch(() => {});
           }
@@ -262,6 +268,15 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
 
   // Leaving the organization (or the app) stops the answers in progress.
   useEffect(() => store.open(), [store]);
+
+  // Back on the tab: chats started, changed or deleted in another tab or browser show up.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void store.refresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [store]);
 
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {

@@ -198,5 +198,21 @@
     "paymentCanceled": "Đã hủy thanh toán",
     "dontTransferMoneyForItNow": "Đừng chuyển tiền cho khoản này nữa.",
     "couldNotCancelThePayment": "Không hủy được thanh toán"
+  },
+  "assistantUsage": {
+    "assistantUsage": "Mức dùng trợ lý",
+    "fromTo": "{{from}} đến {{to}}",
+    "totalTokens": "Tổng token",
+    "inputAndOutput": "Đầu vào và đầu ra",
+    "inputTokens": "Token đầu vào",
+    "cachedValue": "{{cached}} trong số đó được lưu đệm",
+    "outputTokens": "Token đầu ra",
+    "writtenByTheModel": "Do mô hình viết",
+    "replies": "Câu trả lời",
+    "modelCalls_one": "{{calls}} lần gọi mô hình",
+    "modelCalls_other": "{{calls}} lần gọi mô hình",
+    "someRepliesWereCutOff_one": "{{partial}} câu trả lời bị ngắt trước khi OpenAI báo đủ số token, nên tổng có thể thấp hơn một chút.",
+    "someRepliesWereCutOff_other": "{{partial}} câu trả lời bị ngắt trước khi OpenAI báo đủ số token, nên tổng có thể thấp hơn một chút.",
+    "lastThirtyDays": "30 ngày qua"
   }
 }

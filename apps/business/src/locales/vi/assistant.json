@@ -43,8 +43,9 @@
     "newTextBelow": "Có nội dung mới bên dưới",
     "jumpToLatest": "Tới tin mới nhất",
     "theLastAnswerWasCutOff": "Câu trả lời cuối bị cắt, hoặc đang được trả về ở tab khác. Nếu vẫn thiếu, chọn Hỏi lại.",
-    "thisBrowsersStorageIsFullOr": "Bộ nhớ trình duyệt đã đầy hoặc bị chặn, nên tin nhắn mới có thể mất khi đóng trang. Xóa cuộc trò chuyện cũ để giải phóng dung lượng.",
-    "thisChatIsArchivedSendingA": "Cuộc trò chuyện này đã lưu trữ. Gửi tin nhắn để đưa nó trở lại."
+    "couldntSaveTheLatest": "Chưa lưu được các tin nhắn mới nhất lên OctaP. Hệ thống sẽ thử lại ở tin nhắn hoặc thay đổi tiếp theo.",
+    "thisChatIsArchivedSendingA": "Cuộc trò chuyện này đã lưu trữ. Gửi tin nhắn để đưa nó trở lại.",
+    "loadingThisChat": "Đang tải cuộc trò chuyện..."
   },
   "historyList": {
     "archivedLength": "Đã lưu trữ ({{length}})",
@@ -56,7 +57,9 @@
     "chatUnarchived": "Đã bỏ lưu trữ cuộc trò chuyện",
     "chatArchived": "Đã lưu trữ cuộc trò chuyện",
     "chatDeleted": "Đã xóa cuộc trò chuyện",
-    "valueIsRemovedFromThisBrowser": "\"{{value}}\" sẽ bị xóa vĩnh viễn khỏi trình duyệt này. Muốn ẩn thì hãy lưu trữ."
+    "valueIsDeletedForGood": "\"{{value}}\" sẽ bị xóa vĩnh viễn trên mọi thiết bị. Hãy lưu trữ nếu chỉ muốn ẩn đi.",
+    "loadingChats": "Đang tải các cuộc trò chuyện...",
+    "couldntLoadChats": "Không tải được các cuộc trò chuyện. Quay lại tab này để thử lại."
   },
   "historyRow": {
     "draft": "Bản nháp",
@@ -129,9 +132,9 @@
   },
   "assistant": {
     "history": "Lịch sử",
-    "keptInThisBrowserUntilYou": "Lưu trong trình duyệt này cho đến khi bạn đăng xuất.",
-    "thisChatIsntInThisBrowser": "Cuộc trò chuyện này không có trong trình duyệt",
-    "itMayHaveBeenDeletedCleared": "Có thể đã bị xóa, bị dọn khi đăng xuất, hoặc được bắt đầu trên thiết bị khác.",
+    "keptForYouAlone": "Được lưu trên OctaP, chỉ mình bạn xem được, cho đến khi bạn xóa.",
+    "thisChatIsntHere": "Không tìm thấy cuộc trò chuyện này",
+    "itMayHaveBeenDeleted": "Có thể cuộc trò chuyện đã bị xóa, hoặc thuộc về tài khoản khác.",
     "newChat": "Cuộc trò chuyện mới",
     "chatHistory": "Lịch sử trò chuyện",
     "chat": "Trò chuyện"
@@ -275,7 +278,8 @@
     "justNow": "vừa xong"
   },
   "chatStore": {
-    "thinking": "Đang suy nghĩ"
+    "thinking": "Đang suy nghĩ",
+    "couldntLoadThisChat": "Không tải được cuộc trò chuyện này. Mở lại để thử lần nữa."
   },
   "answeringDot": {
     "theAssistantIsWritingAnAnswer": "Assistant đang viết câu trả lời"

@@ -6,23 +6,21 @@ import {
   MAX_TITLE_CHARS,
   chatOfKey,
   chatScope,
+  chunkTurns,
   clearAllChats,
-  deleteChat,
+  deleteDraft,
+  firstChange,
   historyFor,
-  listChats,
   listDrafts,
   loadDraft,
   loadPageChat,
-  loadTurns,
-  readChat,
-  saveChat,
+  readChatMeta,
+  readConversation,
   saveDraft,
   savePageChat,
-  saveTurns,
   takeTitle,
   titleFrom,
   type AssistantTurn,
-  type ChatMeta,
   type ChatStorage,
 } from '../src/app/assistant/data/conversation.ts';
 
@@ -43,68 +41,67 @@ function memoryStorage(): ChatStorage & { keys(): string[] } {
 
 const user = (text: string): AssistantTurn => ({ role: 'user', text });
 const answer = (text: string): AssistantTurn => ({ role: 'assistant', text });
-const chat = (id: string, updatedAt: number, archived = false): ChatMeta => ({
-  id,
-  title: `Chat ${id}`,
-  createdAt: 1,
-  updatedAt,
-  archived,
-});
 const A = chatScope('user-1', 'org-a');
 const B = chatScope('user-1', 'org-b');
 
-describe('assistant chat storage (OCT-309)', () => {
-  it('lists the chats of one user and organization, newest first', () => {
-    const storage = memoryStorage();
-    assert.deepEqual(listChats(storage, A), []);
-    saveChat(storage, A, chat('old', 10));
-    saveChat(storage, A, chat('new', 30, true));
-    saveChat(storage, B, chat('elsewhere', 40));
-    assert.deepEqual(listChats(storage, A), [chat('new', 30, true), chat('old', 10)]);
-    assert.deepEqual(listChats(storage, chatScope('user-2', 'org-a')), []);
-    assert.deepEqual(readChat(storage, A, 'old'), chat('old', 10));
-    assert.equal(readChat(storage, A, 'elsewhere'), null);
+describe('assistant chats (OCT-309)', () => {
+  it('reads a chat as Core lists it, and nothing else', () => {
+    const meta = { id: 'one', title: 'Top members', createdAt: 1, updatedAt: 2, archived: true };
+    assert.deepEqual(readChatMeta({ ...meta, turnCount: 4 }), meta);
+    assert.deepEqual(readChatMeta({ ...meta, archived: undefined }), { ...meta, archived: false });
+    for (const bad of [null, 'x', { ...meta, id: 5 }, { ...meta, updatedAt: 'now' }])
+      assert.equal(readChatMeta(bad), null);
   });
 
-  it('keeps the turns of each chat apart', () => {
-    const storage = memoryStorage();
-    saveTurns(storage, A, 'one', [user('Top members?'), answer('Lan and Minh.')], false);
-    saveTurns(storage, A, 'two', [user('Hi')], false);
-    assert.deepEqual(loadTurns(storage, A, 'one'), {
-      turns: [user('Top members?'), answer('Lan and Minh.')],
-      interrupted: false,
-    });
-    assert.deepEqual(loadTurns(storage, A, 'two').turns, [user('Hi')]);
-    assert.deepEqual(loadTurns(storage, B, 'one').turns, []);
-  });
-
-  it('keeps when each lookup ran and how long it took, and reads ones kept without', () => {
-    const storage = memoryStorage();
+  it('reads turns back from Core, keeping known fields only', () => {
     const tools = [
       { name: 'get_budget', failed: false, id: 'm1', at: 5, durationMs: 1200 },
       { name: 'get_program', failed: true },
     ];
-    saveTurns(storage, A, 'one', [user('Hi'), { ...answer('Hello'), tools }], false);
-    assert.deepEqual(loadTurns(storage, A, 'one').turns[1].tools, tools);
+    assert.deepEqual(readConversation([user('Hi'), { ...answer('Hello'), tools }]), {
+      turns: [user('Hi'), { ...answer('Hello'), tools }],
+      interrupted: false,
+    });
     const odd = [{ name: 'get_budget', failed: false, at: 'noon', durationMs: -1 }];
-    storage.setItem(
-      `${A}turns.two`,
-      JSON.stringify({ v: 1, streaming: false, turns: [{ ...answer('Hello'), tools: odd }] }),
-    );
-    assert.deepEqual(loadTurns(storage, A, 'two').turns[0].tools, [
+    assert.deepEqual(readConversation([{ ...answer('Hello'), tools: odd }]).turns[0].tools, [
       { name: 'get_budget', failed: false },
     ]);
+    assert.deepEqual(
+      readConversation([user('ok'), { role: 'system', text: 'x' }, null]).turns.length,
+      1,
+    );
+    for (const bad of [null, 'x', { turns: [] }])
+      assert.deepEqual(readConversation(bad), { turns: [], interrupted: false });
   });
 
-  it('drops an answer that never finished, and says so until it is asked again', () => {
-    const storage = memoryStorage();
-    saveTurns(storage, A, 'one', [user('Hi'), answer('Hel')], true);
-    const cutOff = { turns: [user('Hi')], interrupted: true };
-    assert.deepEqual(loadTurns(storage, A, 'one'), cutOff);
-    // Reading changes nothing: the answer may still be arriving in another tab.
-    assert.deepEqual(loadTurns(storage, A, 'one'), cutOff);
-    saveTurns(storage, A, 'one', [user('Hi'), answer('Hello')], false);
-    assert.equal(loadTurns(storage, A, 'one').interrupted, false);
+  it('says an answer was cut off when the chat was saved ending with its question', () => {
+    assert.equal(readConversation([user('Hi')]).interrupted, true);
+    assert.equal(readConversation([user('Hi'), answer('Hello')]).interrupted, false);
+    assert.equal(readConversation([]).interrupted, false);
+  });
+
+  it('finds the first turn Core does not have', () => {
+    const one = user('a');
+    const two = answer('b');
+    const three = user('c');
+    assert.equal(firstChange([one, two], [one, two]), null);
+    assert.equal(firstChange([one, two], [one, two, three]), 2);
+    assert.equal(firstChange([one, two], [one, { ...two }]), 1);
+    // An earlier question asked again: the cut.
+    assert.equal(firstChange([one, two, three], [one]), 1);
+    assert.equal(firstChange(null, [one]), 0);
+    assert.equal(firstChange([], []), null);
+  });
+
+  it('sends a long chat in pieces under the size Core takes', () => {
+    const turns = Array.from({ length: 10 }, (_, i) => user('x'.repeat(30) + i));
+    const chunks = chunkTurns(turns, 100);
+    assert.deepEqual(chunks.flat(), turns);
+    assert.ok(chunks.length > 1);
+    for (const chunk of chunks) assert.ok(JSON.stringify(chunk).length <= 100 + chunk.length);
+    // A turn larger than a piece goes alone.
+    assert.deepEqual(chunkTurns([user('y'.repeat(500))], 100), [[user('y'.repeat(500))]]);
+    assert.deepEqual(chunkTurns([]), []);
   });
 
   it('keeps a draft per chat, and one for a new chat', () => {
@@ -115,7 +112,7 @@ describe('assistant chat storage (OCT-309)', () => {
     assert.equal(loadDraft(storage, A, 'one'), 'A follow-up');
     assert.equal(loadDraft(storage, B, null), '');
     assert.deepEqual(listDrafts(storage, A), ['one']);
-    saveDraft(storage, A, 'one', '');
+    deleteDraft(storage, A, 'one');
     assert.deepEqual(listDrafts(storage, A), []);
   });
 
@@ -128,35 +125,46 @@ describe('assistant chat storage (OCT-309)', () => {
     assert.equal(loadPageChat(storage, A, 'insights'), 'three');
     assert.equal(loadPageChat(storage, A, 'members'), 'two');
     assert.equal(loadPageChat(storage, B, 'insights'), null);
-    const [key] = storage.keys();
-    assert.deepEqual(chatOfKey(A, key), { kind: 'page', id: 'insights' });
-    clearAllChats(storage);
-    assert.deepEqual(storage.keys(), []);
-  });
-
-  it('deletes one chat whole, and everything on sign-out', () => {
-    const storage = memoryStorage();
-    for (const id of ['one', 'two']) {
-      saveChat(storage, A, chat(id, 1));
-      saveTurns(storage, A, id, [user('Hi')], false);
-      saveDraft(storage, A, id, 'typing');
-    }
-    deleteChat(storage, A, 'one');
-    assert.equal(storage.keys().length, 3);
-    assert.deepEqual(listChats(storage, A), [chat('two', 1)]);
-
-    storage.setItem('octap.business.focus', 'kept');
-    clearAllChats(storage);
-    assert.deepEqual(storage.keys(), ['octap.business.focus']);
   });
 
   it('recognizes its own keys in another tab, and no others', () => {
     const storage = memoryStorage();
-    saveChat(storage, A, chat('one', 1));
-    const [key] = storage.keys();
-    assert.deepEqual(chatOfKey(A, key), { kind: 'meta', id: 'one' });
-    assert.equal(chatOfKey(B, key), null);
+    savePageChat(storage, A, 'insights', 'one');
+    saveDraft(storage, A, 'one', 'typing');
+    const [page, draft] = storage.keys();
+    assert.deepEqual(chatOfKey(A, page), { kind: 'page', id: 'insights' });
+    assert.deepEqual(chatOfKey(A, draft), { kind: 'draft', id: 'one' });
+    assert.equal(chatOfKey(B, page), null);
+    // Chats kept here before they moved to Core.
+    assert.equal(chatOfKey(A, `${A}meta.one`), null);
     assert.equal(chatOfKey(A, `${A}other.one`), null);
+  });
+
+  it('forgets the drafts, page chats and old local chats of this browser on sign-out', () => {
+    const storage = memoryStorage();
+    saveDraft(storage, A, 'one', 'typing');
+    savePageChat(storage, B, 'insights', 'two');
+    storage.setItem(`${A}meta.old`, '{}');
+    storage.setItem('octap.business.focus', 'kept');
+    clearAllChats(storage);
+    assert.deepEqual(storage.keys(), ['octap.business.focus']);
+    clearAllChats(null);
+  });
+
+  it('works without storage, or with storage that refuses', () => {
+    assert.equal(loadDraft(null, A, null), '');
+    saveDraft(null, A, null, 'x');
+    const broken = {
+      ...memoryStorage(),
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('full');
+      },
+    };
+    assert.equal(loadDraft(broken, A, 'one'), '');
+    assert.equal(savePageChat(broken, A, 'insights', 'one'), false);
   });
 
   it('titles a chat on one short line', () => {
@@ -182,40 +190,6 @@ describe('assistant chat storage (OCT-309)', () => {
       title: null,
     });
     assert.equal(takeTitle(block(JSON.stringify('x'.repeat(200)))).title?.length, MAX_TITLE_CHARS);
-  });
-
-  it('ignores damaged or foreign data, and works without storage', () => {
-    const storage = memoryStorage();
-    for (const raw of ['not json', '{"v":2,"turns":[]}', '{"v":1}', 'null']) {
-      storage.setItem(`${A}turns.one`, raw);
-      storage.setItem(`${A}meta.one`, raw);
-      assert.deepEqual(loadTurns(storage, A, 'one'), { turns: [], interrupted: false });
-      assert.deepEqual(listChats(storage, A), []);
-    }
-    storage.setItem(
-      `${A}turns.one`,
-      JSON.stringify({
-        v: 1,
-        turns: [user('ok'), { role: 'system', text: 'x' }, null],
-        streaming: false,
-      }),
-    );
-    assert.deepEqual(loadTurns(storage, A, 'one').turns, [user('ok')]);
-
-    assert.deepEqual(listChats(null, A), []);
-    assert.equal(saveChat(null, A, chat('one', 1)), false);
-    clearAllChats(null);
-    const broken = {
-      ...memoryStorage(),
-      getItem: () => {
-        throw new Error('blocked');
-      },
-      setItem: () => {
-        throw new Error('full');
-      },
-    };
-    assert.deepEqual(loadTurns(broken, A, 'one'), { turns: [], interrupted: false });
-    assert.equal(saveTurns(broken, A, 'one', [user('x')], false), false);
   });
 
   it('sends only turns with text, starting with a question, within Core limits', () => {
