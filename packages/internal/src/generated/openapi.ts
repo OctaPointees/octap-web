@@ -234,6 +234,47 @@ export interface ConsoleApiCredentialsRevokeResponse {
   revoked: boolean;
 }
 
+export interface ConsoleAssistantChatsDeleteChatResponse {
+  id: string;
+  deleted: boolean;
+}
+
+export interface ConsoleAssistantChatsGetChatResponse {
+  turns: Array<AssistantChatTurn>;
+  id: string;
+  title: string;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+  turnCount: number;
+}
+
+export interface ConsoleAssistantChatsListChatsParams {
+  limit?: number;
+  cursor?: string;
+}
+
+export interface ConsoleAssistantChatsListChatsResponse {
+  items: Array<AssistantChatSummary>;
+  nextCursor: null | string;
+}
+
+export interface ConsoleAssistantChatsSaveChatDetailsInput {
+  title: string;
+  archived?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ConsoleAssistantChatsSaveChatDetailsResponse = AssistantChatSummary;
+
+export interface ConsoleAssistantChatsSaveChatTurnsInput {
+  from: number;
+  turns: Array<AssistantChatTurn>;
+}
+
+export type ConsoleAssistantChatsSaveChatTurnsResponse = AssistantChatSummary;
+
 export interface ConsoleAssistantCancelConfirmationResponse {
   confirmationId: string;
   cancelled: boolean;
@@ -254,6 +295,23 @@ export interface ConsoleAssistantMessageInput {
   timeZone?: string;
   chatId?: string;
   page?: AssistantPage;
+}
+
+export interface ConsoleAssistantUsageAssistantUsageParams {
+  from?: string;
+  to?: string;
+  timeZone?: string;
+  userId?: string;
+}
+
+export interface ConsoleAssistantUsageAssistantUsageResponse {
+  from: string;
+  to: string;
+  timeZone: string;
+  totals: AssistantUsageTotals;
+  byDay: Array<AssistantUsageDay>;
+  byUser: Array<AssistantUsageUser>;
+  byModel: Array<AssistantUsageModel>;
 }
 
 export interface ConsoleAuditLogListParams {
@@ -2271,7 +2329,6 @@ export type McpOAuthAuthorizeResponse = string;
 export interface McpOAuthGoogleInput {
   requestId?: string;
   credential?: string;
-  allowWrite?: boolean;
 }
 
 export type McpOAuthGoogleResponse =
@@ -2303,6 +2360,7 @@ export interface McpOAuthMetadataResponse {
 export interface McpOAuthOrganizationInput {
   requestId?: string;
   organizationId?: string;
+  allowWrite?: boolean;
 }
 
 export type McpOAuthOrganizationResponse =
@@ -4118,6 +4176,67 @@ export interface AssistantPage {
 export interface AssistantTurn {
   role: 'assistant' | 'user';
   text: string;
+}
+
+export interface AssistantChatSummary {
+  id: string;
+  title: string;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+  turnCount: number;
+}
+
+export interface AssistantChatTurn {
+  role: 'assistant' | 'user';
+  text: string;
+  tools?: Array<unknown>;
+  confirmations?: Array<unknown>;
+  at?: number;
+  startedAt?: number;
+  durationMs?: number;
+}
+
+export interface AssistantUsageDay {
+  date: string;
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageModel {
+  model: string;
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageTotals {
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageUser {
+  user: {
+    id: string;
+    label: null | string;
+  };
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
 }
 
 export interface AuditActorRef {

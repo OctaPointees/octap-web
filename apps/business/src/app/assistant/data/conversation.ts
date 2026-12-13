@@ -1,16 +1,15 @@
 import { t } from '@octap/shared/i18n';
 /**
- * The dashboard assistant's chats, kept in the browser (OCT-309). Core stores no conversation: every
- * message sends the history with it (`POST .../assistant/messages`, OCT-308), so resuming a chat
- * sends its earlier turns again and the assistant picks up where it left off.
+ * The dashboard assistant's chats (OCT-309). Core keeps each chat for its user (`.../assistant/chats`):
+ * its details and its turns, which are the console's own record. Every message still sends the history
+ * with it (`POST .../assistant/messages`, OCT-308), so resuming a chat sends its earlier turns again
+ * and the assistant picks up where it left off.
  *
- * They live in `localStorage`, under one prefix per user and organization (the scope), so another
- * account or organization never sees them. Each chat has its own keys: its details, its turns, and
- * the message being typed in it. Each page of the dashboard also remembers its chat. There is no shared list to keep in step, so two tabs working in
- * different chats never overwrite each other.
+ * What stays in this browser, in `localStorage` under one prefix per user and organization (the scope):
+ * the message being typed in each chat, and the chat each page of the dashboard last had.
  *
- * Plain functions over a `Storage`, with no React and no imports, so `node --test` can check them.
- * Every storage call is guarded: private mode or blocked site data only means nothing is kept.
+ * Plain functions, with no React, so `node --test` can check them. Every storage call is guarded:
+ * private mode or blocked site data only means nothing is kept.
  */
 
 /** One tool the assistant read data with while answering, such as `find_member`. */
@@ -95,8 +94,9 @@ export interface ChatMeta {
 export interface Conversation {
   turns: AssistantTurn[];
   /**
-   * The last answer never finished: the page went away while it was streaming. Core aborts that turn
-   * when the request closes, so it can't be resumed and the user asks again.
+   * The last answer never finished: the page went away while it was streaming, so the chat was saved
+   * ending with its question. Core aborts that turn when the request closes, so it can't be resumed
+   * and the user asks again.
    */
   interrupted: boolean;
 }
@@ -112,22 +112,24 @@ export const MAX_CONVERSATION_CHARS = 60_000;
 /** The longest title kept, as the rename box allows. */
 export const MAX_TITLE_CHARS = 60;
 
+/**
+ * The most turns JSON one save sends: Core takes request bodies up to 100 kB, so a long chat goes in
+ * several saves, each starting where the last ended.
+ */
+export const MAX_SAVE_BYTES = 80_000;
+
 const PREFIX = 'octap.business.assistant.';
-const VERSION = 1;
 /** Stands for the id in the draft key of a chat that isn't started yet. */
 const NEW_CHAT = 'new';
 
-const KEY_KINDS = ['meta', 'turns', 'draft', 'page'] as const;
+/**
+ * What this browser keeps. Before chats moved to Core, `meta` and `turns` keys held them here; sign-out
+ * still clears any that are left.
+ */
+const KEY_KINDS = ['draft', 'page'] as const;
 type KeyKind = (typeof KEY_KINDS)[number];
 
-interface Stored {
-  v: typeof VERSION;
-  turns: AssistantTurn[];
-  /** Set while an answer streams; still set on load means the page went away mid-answer. */
-  streaming: boolean;
-}
-
-/** The key prefix of one user's chats in one organization. */
+/** The key prefix of one user's drafts and page chats in one organization. */
 export function chatScope(userId: string, organizationId: string): string {
   return `${PREFIX}${userId}.${organizationId}.`;
 }
@@ -148,48 +150,76 @@ export function chatOfKey(scope: string, key: string): { kind: KeyKind; id: stri
 /** For sorting: the most recently asked first. */
 export const byNewest = (a: ChatMeta, b: ChatMeta) => b.updatedAt - a.updatedAt;
 
-/** Every chat of this scope, archived ones included, newest first. */
-export function listChats(storage: ChatStorage | null, scope: string): ChatMeta[] {
-  return keysUnder(storage, `${scope}meta.`)
-    .map((key) => parseMeta(read(storage, key)))
-    .filter((meta) => meta !== null)
-    .sort(byNewest);
+/** A chat as Core lists it; `null` when it isn't one. */
+export function readChatMeta(value: unknown): ChatMeta | null {
+  if (!value || typeof value !== 'object') return null;
+  const chat = value as Partial<ChatMeta>;
+  if (
+    typeof chat.id !== 'string' ||
+    typeof chat.title !== 'string' ||
+    typeof chat.createdAt !== 'number' ||
+    typeof chat.updatedAt !== 'number'
+  )
+    return null;
+  return {
+    id: chat.id,
+    title: chat.title,
+    createdAt: chat.createdAt,
+    updatedAt: chat.updatedAt,
+    archived: chat.archived === true,
+  };
 }
 
-export function readChat(storage: ChatStorage | null, scope: string, id: string): ChatMeta | null {
-  return parseMeta(read(storage, keyOf(scope, 'meta', id)));
+/**
+ * A chat's turns as Core gives them back. A chat saved ending with a question lost its answer: the
+ * page went away while it streamed.
+ */
+export function readConversation(value: unknown): Conversation {
+  const turns = readTurns(value);
+  return { turns, interrupted: turns.at(-1)?.role === 'user' };
 }
 
-/** Saves a chat's details. False when the browser refused, such as when its storage is full. */
-export function saveChat(storage: ChatStorage | null, scope: string, meta: ChatMeta): boolean {
-  return write(storage, keyOf(scope, 'meta', meta.id), JSON.stringify({ v: VERSION, ...meta }));
+/** Forgets what was being typed in a chat. */
+export function deleteDraft(storage: ChatStorage | null, scope: string, id: string): void {
+  safely(() => storage?.removeItem(keyOf(scope, 'draft', id)), undefined);
 }
 
-/** Loads a chat's turns. An answer that was still streaming is dropped and marked interrupted. */
-export function loadTurns(storage: ChatStorage | null, scope: string, id: string): Conversation {
-  const stored = parseTurns(read(storage, keyOf(scope, 'turns', id)));
-  if (!stored) return { turns: [], interrupted: false };
-  if (!stored.streaming) return { turns: stored.turns, interrupted: false };
-  return { turns: withoutOpenAnswer(stored.turns), interrupted: true };
+/**
+ * Where `turns` first differs from what Core has (`saved`): every turn from there on is sent again.
+ * Turns are replaced, never changed, so an unchanged turn is the same object. `null` when nothing
+ * changed. With `saved` unknown (`null`, such as after a save that failed), from the start.
+ */
+export function firstChange(
+  saved: readonly AssistantTurn[] | null,
+  turns: readonly AssistantTurn[],
+): number | null {
+  if (saved === null) return 0;
+  const shared = Math.min(saved.length, turns.length);
+  for (let index = 0; index < shared; index++) if (saved[index] !== turns[index]) return index;
+  return saved.length === turns.length ? null : shared;
 }
 
-/** Saves a chat's turns; `streaming` while its last answer is still arriving. */
-export function saveTurns(
-  storage: ChatStorage | null,
-  scope: string,
-  id: string,
-  turns: AssistantTurn[],
-  streaming: boolean,
-): boolean {
-  const value: Stored = { v: VERSION, turns, streaming };
-  return write(storage, keyOf(scope, 'turns', id), JSON.stringify(value));
-}
-
-/** Forgets a chat, with what was being typed in it. */
-export function deleteChat(storage: ChatStorage | null, scope: string, id: string): void {
-  // Details last: that is when another tab drops the chat, and by then nothing is left behind.
-  for (const kind of ['turns', 'draft', 'meta'] as const)
-    safely(() => storage?.removeItem(keyOf(scope, kind, id)), undefined);
+/** `turns` in runs of at most `maxBytes` of JSON each; a turn larger than that goes alone. */
+export function chunkTurns(
+  turns: readonly AssistantTurn[],
+  maxBytes = MAX_SAVE_BYTES,
+): AssistantTurn[][] {
+  const encoder = new TextEncoder();
+  const chunks: AssistantTurn[][] = [];
+  let current: AssistantTurn[] = [];
+  let size = 0;
+  for (const turn of turns) {
+    const length = encoder.encode(JSON.stringify(turn)).length + 1;
+    if (current.length > 0 && size + length > maxBytes) {
+      chunks.push(current);
+      current = [];
+      size = 0;
+    }
+    current.push(turn);
+    size += length;
+  }
+  if (current.length > 0) chunks.push(current);
+  return chunks;
 }
 
 /** The message being typed in a chat, or in a new one (`null`). */
@@ -234,7 +264,10 @@ export function savePageChat(
   return write(storage, keyOf(scope, 'page', page), id);
 }
 
-/** Sign-out: forgets every chat and draft kept in this browser. */
+/**
+ * Sign-out: forgets the drafts and page chats kept in this browser, and any chats kept here before
+ * they moved to Core. The chats in Core stay.
+ */
 export function clearAllChats(storage: ChatStorage | null): void {
   for (const key of keysUnder(storage, PREFIX)) safely(() => storage?.removeItem(key), undefined);
 }
@@ -339,30 +372,6 @@ export function historyFor(
   return history;
 }
 
-function parseMeta(raw: string | null): ChatMeta | null {
-  if (!raw) return null;
-  try {
-    const value = JSON.parse(raw) as Partial<ChatMeta & { v: number }> | null;
-    if (
-      value?.v !== VERSION ||
-      typeof value.id !== 'string' ||
-      typeof value.title !== 'string' ||
-      typeof value.createdAt !== 'number' ||
-      typeof value.updatedAt !== 'number'
-    )
-      return null;
-    return {
-      id: value.id,
-      title: value.title,
-      createdAt: value.createdAt,
-      updatedAt: value.updatedAt,
-      archived: value.archived === true,
-    };
-  } catch {
-    return null;
-  }
-}
-
 const CONFIRMATION_METHODS = ['POST', 'PATCH', 'PUT', 'DELETE'];
 const CONFIRMATION_STATES: ConfirmationState[] = [
   'pending',
@@ -412,51 +421,45 @@ export function readConfirmation(value: unknown): AssistantConfirmation | null {
   };
 }
 
-function parseTurns(raw: string | null): Stored | null {
-  if (!raw) return null;
-  try {
-    const value = JSON.parse(raw) as Partial<Stored>;
-    if (value?.v !== VERSION || !Array.isArray(value.turns)) return null;
-    const turns = value.turns
-      .filter(
-        (turn): turn is AssistantTurn =>
-          !!turn &&
-          (turn.role === 'user' || turn.role === 'assistant') &&
-          typeof turn.text === 'string',
-      )
-      .map((turn): AssistantTurn => {
-        const time = (ms: unknown) => (typeof ms === 'number' && ms >= 0 ? ms : undefined);
-        const tools = Array.isArray(turn.tools)
-          ? turn.tools
-              .filter(
-                (tool): tool is AssistantToolUse =>
-                  !!tool && typeof tool.name === 'string' && typeof tool.failed === 'boolean',
-              )
-              .map(({ name, failed, id, at, durationMs }): AssistantToolUse => ({
-                name,
-                failed,
-                ...(typeof id === 'string' ? { id } : {}),
-                ...(time(at) !== undefined ? { at } : {}),
-                ...(time(durationMs) !== undefined ? { durationMs } : {}),
-              }))
-          : undefined;
-        const confirmations = Array.isArray(turn.confirmations)
-          ? turn.confirmations.map(readConfirmation).filter((card) => card !== null)
-          : undefined;
-        return {
-          role: turn.role,
-          text: turn.text,
-          ...(tools?.length ? { tools } : {}),
-          ...(confirmations?.length ? { confirmations } : {}),
-          ...(time(turn.at) !== undefined ? { at: turn.at } : {}),
-          ...(time(turn.startedAt) !== undefined ? { startedAt: turn.startedAt } : {}),
-          ...(time(turn.durationMs) !== undefined ? { durationMs: turn.durationMs } : {}),
-        };
-      });
-    return { v: VERSION, turns, streaming: value.streaming === true };
-  } catch {
-    return null;
-  }
+/** Turns read back from Core, rebuilt from their known fields only; anything else is left out. */
+export function readTurns(value: unknown): AssistantTurn[] {
+  if (!Array.isArray(value)) return [];
+  return (value as AssistantTurn[])
+    .filter(
+      (turn): turn is AssistantTurn =>
+        !!turn &&
+        (turn.role === 'user' || turn.role === 'assistant') &&
+        typeof turn.text === 'string',
+    )
+    .map((turn): AssistantTurn => {
+      const time = (ms: unknown) => (typeof ms === 'number' && ms >= 0 ? ms : undefined);
+      const tools = Array.isArray(turn.tools)
+        ? turn.tools
+            .filter(
+              (tool): tool is AssistantToolUse =>
+                !!tool && typeof tool.name === 'string' && typeof tool.failed === 'boolean',
+            )
+            .map(({ name, failed, id, at, durationMs }): AssistantToolUse => ({
+              name,
+              failed,
+              ...(typeof id === 'string' ? { id } : {}),
+              ...(time(at) !== undefined ? { at } : {}),
+              ...(time(durationMs) !== undefined ? { durationMs } : {}),
+            }))
+        : undefined;
+      const confirmations = Array.isArray(turn.confirmations)
+        ? turn.confirmations.map(readConfirmation).filter((card) => card !== null)
+        : undefined;
+      return {
+        role: turn.role,
+        text: turn.text,
+        ...(tools?.length ? { tools } : {}),
+        ...(confirmations?.length ? { confirmations } : {}),
+        ...(time(turn.at) !== undefined ? { at: turn.at } : {}),
+        ...(time(turn.startedAt) !== undefined ? { startedAt: turn.startedAt } : {}),
+        ...(time(turn.durationMs) !== undefined ? { durationMs: turn.durationMs } : {}),
+      };
+    });
 }
 
 function keysUnder(storage: ChatStorage | null, prefix: string): string[] {

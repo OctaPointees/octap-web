@@ -8,7 +8,13 @@ import { cn } from '@/utils/cn';
 import type { ChatMeta } from '../data/conversation';
 import { HistoryRow } from './HistoryRow';
 import { useNow } from '../hooks/useNow';
-import { useAssistant, useChats, useDraftIds, useRunningIds } from '../hooks/useAssistant';
+import {
+  useAssistant,
+  useChats,
+  useChatsState,
+  useDraftIds,
+  useRunningIds,
+} from '../hooks/useAssistant';
 import { t } from '@octap/shared/i18n';
 
 interface HistoryListProps {
@@ -17,7 +23,7 @@ interface HistoryListProps {
   onOpen?: () => void;
 }
 
-/** The chats kept in this browser, newest first, with the archived ones folded away at the end. */
+/** The user's chats, newest first, with the archived ones folded away at the end. */
 export function HistoryList({ currentId, onOpen }: HistoryListProps) {
   const { store } = useAssistant();
   const { slug } = useOrganization();
@@ -27,6 +33,7 @@ export function HistoryList({ currentId, onOpen }: HistoryListProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const navigate = useNavigate();
   const chats = useChats();
+  const listState = useChatsState();
   const drafts = useDraftIds();
   const running = useRunningIds();
   const now = useNow(true);
@@ -87,8 +94,12 @@ export function HistoryList({ currentId, onOpen }: HistoryListProps) {
   return (
     <>
       {chats.length === 0 && (
-        <p className="px-3 py-6 text-center text-sm opacity-60">
-          {t('assistant.historyList.noChatsYetTheOnesYou')}
+        <p className="px-3 py-6 text-center text-sm opacity-60" role="status">
+          {listState === 'loading'
+            ? t('assistant.historyList.loadingChats')
+            : listState === 'failed'
+              ? t('assistant.historyList.couldntLoadChats')
+              : t('assistant.historyList.noChatsYetTheOnesYou')}
         </p>
       )}
       <ul className="flex flex-col gap-1">{active.map(row)}</ul>
@@ -118,7 +129,7 @@ export function HistoryList({ currentId, onOpen }: HistoryListProps) {
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title={t('assistant.historyList.deleteThisChat')}
-        description={t('assistant.historyList.valueIsRemovedFromThisBrowser', {
+        description={t('assistant.historyList.valueIsDeletedForGood', {
           value: deleting?.title ?? '',
         })}
         confirmLabel={t('assistant.historyList.delete')}
