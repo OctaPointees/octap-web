@@ -52,6 +52,7 @@ import { CampaignSelect } from '@/app/campaigns/components/CampaignParts';
 import { ApprovalNotice, RejectionNotice } from './RejectionNotice';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { t } from '@octap/shared/i18n';
+import { localDay } from '@octap/shared/utils';
 
 /** What the panel is for: a new reward (maybe from a copy), editing a draft, or viewing one. */
 export type RewardPanelMode =
@@ -219,6 +220,8 @@ export function RewardPanel({
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => set(key, event.target.value as never),
   });
   const date = (key: 'startsOn' | 'closesOn') => ({
+    // Past days can't be picked; a saved one stays shown as it is.
+    min: localDay(),
     value: draft[key],
     error: errors[key],
     disabled: readOnly,
@@ -260,7 +263,7 @@ export function RewardPanel({
           : t('rewards.rewardPanel.savedAsADraftUntilIt');
 
   const useCase = draft.useCase ? USE_CASES[draft.useCase] : undefined;
-  const checked = toRewardInput(draft, { metadata: reward?.metadata });
+  const checked = toRewardInput(draft, { metadata: reward?.metadata, saved: reward });
   const plan = useVoucherPlan(readOnly ? undefined : checked.input, campaignId || undefined);
   const kind = KINDS[draft.kind];
   const showValue = draft.kind === 'PERCENT_OFF' || draft.kind === 'AMOUNT_OFF';
@@ -313,6 +316,7 @@ export function RewardPanel({
           event.preventDefault();
           const { input: body, errors: found } = toRewardInput(draft, {
             metadata: reward?.metadata,
+            saved: reward,
           });
           setLocalErrors(found);
           save.reset();

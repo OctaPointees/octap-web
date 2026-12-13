@@ -13,6 +13,7 @@ import {
 } from './kinds';
 import { closesTooSoon, USE_CASES, voucherUseCase, type UseCase } from './useCase';
 import { t } from '@octap/shared/i18n';
+import { localDay } from '@octap/shared/utils';
 
 /** A reward as Core returns it. */
 export type Reward = VoucherDto;
@@ -217,6 +218,11 @@ export function toRewardInput(
   options: {
     /** The voucher's saved metadata, kept alongside the use case when a draft is saved again. */
     metadata?: Record<string, unknown> | null;
+    /**
+     * The voucher's saved dates, when it is edited. A day left as it was goes back exactly as saved,
+     * even one that has passed, so Core keeps it; only a new or moved day must be today or later.
+     */
+    saved?: Pick<Reward, 'startsAt' | 'expiresAt'>;
     now?: number;
   } = {},
 ): {
@@ -252,9 +258,14 @@ export function toRewardInput(
     });
   for (const key of ['startsOn', 'closesOn'] as const)
     if (draft[key] && !DATE_PATTERN.test(draft[key])) errors[key] = t('rewards.draft.pickADate');
+  const now = options.now ?? Date.now();
+  const savedStart = options.saved?.startsAt;
+  const keepsStart = !!savedStart && draft.startsOn === isoToDay(savedStart);
+  if (DATE_PATTERN.test(draft.startsOn) && !keepsStart && draft.startsOn < localDay(now))
+    errors.startsOn = t('rewards.draft.todayOrLater');
   if (draft.startsOn && draft.closesOn && draft.startsOn > draft.closesOn)
     errors.closesOn = t('rewards.draft.onOrAfterTheOpeningDate');
-  else if (DATE_PATTERN.test(draft.closesOn) && closesTooSoon(draft.closesOn, options.now))
+  else if (DATE_PATTERN.test(draft.closesOn) && closesTooSoon(draft.closesOn, now))
     errors.closesOn = t('rewards.draft.membersNeedAtLeast24Hours');
   const optionalVnd = (key: 'maxDiscountVnd' | 'minOrderVnd' | 'priceVnd') => {
     if (text(key) && !wholeNumber(draft[key])) errors[key] = t('rewards.draft.enterAnAmountInVnd');
@@ -325,8 +336,20 @@ export function toRewardInput(
       terms,
       totalSupply: text('totalSupply') ? Number(draft.totalSupply) : null,
       perMemberLimit: text('perMemberLimit') ? Number(draft.perMemberLimit) : null,
-      startsAt: draft.startsOn ? dayToIso(draft.startsOn, 'start') : null,
-      expiresAt: draft.closesOn ? dayToIso(draft.closesOn, 'end') : null,
+      startsAt: !draft.startsOn
+        ? null
+        : keepsStart
+          ? savedStart
+          : // Today opens now (to the minute, so the plan preview's input stays the same while it
+            // is shown): its midnight has passed, and Core refuses a start in the past.
+            draft.startsOn === localDay(now)
+            ? new Date(now - (now % 60_000)).toISOString()
+            : dayToIso(draft.startsOn, 'start'),
+      expiresAt: !draft.closesOn
+        ? null
+        : options.saved?.expiresAt && draft.closesOn === isoToDay(options.saved.expiresAt)
+          ? options.saved.expiresAt
+          : dayToIso(draft.closesOn, 'end'),
       validForDays: draft.expiry === 'days' ? Number(draft.validForDays) : null,
       // Core replaces metadata as a whole, so the rest of it goes back too.
       metadata: { ...options.metadata, useCase: draft.useCase },

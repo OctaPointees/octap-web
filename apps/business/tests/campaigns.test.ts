@@ -10,6 +10,7 @@ import {
   boostedEarnsLink,
   takesVouchers,
   transitionsFor,
+  windowProblem,
 } from '../src/app/campaigns/domain/campaigns.ts';
 
 const now = Date.parse('2026-12-03T12:00:00.000Z');
@@ -123,5 +124,24 @@ describe('a campaign’s results open the earns they count (W-7)', () => {
         to: figures.to.slice(0, 10),
       },
     );
+  });
+});
+
+describe('windowProblem', () => {
+  const now = Date.parse('2026-12-13T10:30:45Z');
+  const at = (ms: number) => new Date(now + ms);
+  const HOUR = 3_600_000;
+
+  it('takes a window from the current minute on', () => {
+    assert.equal(windowProblem(at(HOUR), at(48 * HOUR), now), null);
+    // The time field has no seconds: 10:30 is still "now" at 10:30:45.
+    assert.equal(windowProblem(at(-45_000), at(HOUR), now), null);
+  });
+
+  it('refuses a start in the past and a window that is over', () => {
+    assert.equal(windowProblem(at(-HOUR), at(HOUR), now), "It can't start in the past.");
+    assert.equal(windowProblem(at(-2 * HOUR), at(-HOUR), now), 'It must end in the future.');
+    assert.equal(windowProblem(at(2 * HOUR), at(HOUR), now), 'It must end after it starts.');
+    assert.equal(windowProblem(new Date('x'), at(HOUR), now), 'Pick when it starts and ends.');
   });
 });

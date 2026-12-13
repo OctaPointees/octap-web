@@ -6,3 +6,4 @@ export const cn = (...inputs: ClassArray) => {
 };
 export { wait } from './wait';
 export { maskPhone } from './phone';
+export { localDay } from './localDay';

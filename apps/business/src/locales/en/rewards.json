@@ -548,6 +548,7 @@
     "aPositiveWholeNumberOrEmpty": "A positive whole number, or empty for unlimited",
     "aPositiveWholeNumberOrEmpty2": "A positive whole number, or empty for no limit",
     "pickADate": "Pick a date",
+    "todayOrLater": "Pick today or a later day",
     "onOrAfterTheOpeningDate": "On or after the opening date",
     "membersNeedAtLeast24Hours": "Members need at least 24 hours to use it: pick a later closing date",
     "enterAnAmountInVnd": "Enter an amount in VND",

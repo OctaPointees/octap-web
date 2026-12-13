@@ -1,3 +1,4 @@
+import { localDay } from '@octap/shared/utils';
 import { MAX_VALID_FOR_DAYS } from './kinds';
 import { CSV_TEMPLATE, CSV_TYPES, MAX_IMPORT_ROWS, parseCsv } from './csv';
 
@@ -87,7 +88,7 @@ function templateSheet(header: string[], rows: string[][]): string {
     `<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="Unknown type" error="Pick a type from the list." promptTitle="type" prompt="Pick the kind of voucher; the Guide sheet says which columns it needs." showInputMessage="1" sqref="${range('type')}"><formula1>"${CSV_TYPES.join(',')}"</formula1></dataValidation>`,
     ...[...DATES].map(
       (column) =>
-        `<dataValidation type="date" operator="greaterThan" allowBlank="1" showErrorMessage="1" errorTitle="Not a date" error="Enter a date, e.g. 2027-12-31." sqref="${range(column)}"><formula1>${serialOf('2000-01-01')}</formula1></dataValidation>`,
+        `<dataValidation type="date" operator="greaterThanOrEqual" allowBlank="1" showErrorMessage="1" errorTitle="Not a date from today" error="Enter today or a later date, e.g. 2027-12-31." sqref="${range(column)}"><formula1>${serialOf(localDay())}</formula1></dataValidation>`,
     ),
     ...Object.entries(WHOLE_NUMBERS).map(
       ([column, [min, max]]) =>

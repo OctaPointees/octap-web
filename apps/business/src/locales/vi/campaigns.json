@@ -93,6 +93,7 @@
     "pickWhenItStartsAndEnds": "Chọn thời điểm bắt đầu và kết thúc.",
     "itMustEndAfterItStarts": "Thời điểm kết thúc phải sau thời điểm bắt đầu.",
     "itMustEndInTheFuture": "Thời điểm kết thúc phải ở tương lai.",
+    "itCantStartInThePast": "Thời điểm bắt đầu không được ở quá khứ.",
     "enterABoostAbove1xAnd": "Nhập hệ số lớn hơn 1x và tối đa {{maxBoost}}x.",
     "membersEarnBpsTheUsualPoints": "Thành viên tích gấp {{bps}} số điểm thường. Lớn hơn 1x, tối đa {{maxBoost}}x.",
     "above1xUpToMaxboostX": "Lớn hơn 1x, tối đa {{maxBoost}}x, ví dụ 2 hoặc 1.5.",
