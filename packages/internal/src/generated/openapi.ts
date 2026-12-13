@@ -5110,8 +5110,8 @@ export interface AssistantChatSummary {
   id: string;
   title: string;
   archived: boolean;
-  createdAt: number;
-  updatedAt: number;
+  createdAt: string;
+  updatedAt: string;
   turnCount: number;
 }
 
@@ -5120,8 +5120,8 @@ export interface ConsoleAssistantChatsGetChatResponse {
   id: string;
   title: string;
   archived: boolean;
-  createdAt: number;
-  updatedAt: number;
+  createdAt: string;
+  updatedAt: string;
   turnCount: number;
 }
 
@@ -5140,8 +5140,8 @@ export type ConsoleAssistantChatsSaveChatDetailsResponse = AssistantChatSummary;
 export interface ConsoleAssistantChatsSaveChatDetailsInput {
   title: string;
   archived?: boolean;
-  createdAt: number;
-  updatedAt: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ConsoleAssistantChatsDeleteChatResponse {

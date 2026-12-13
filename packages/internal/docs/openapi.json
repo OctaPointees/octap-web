@@ -39389,7 +39389,7 @@
         ]
       },
       "AssistantChatSummary": {
-        "description": "A chat as the list gives it, without its turns. Times are epoch ms.",
+        "description": "A chat as the list gives it, without its turns. Times are ISO 8601.",
         "type": "object",
         "properties": {
           "id": {
@@ -39402,11 +39402,11 @@
             "type": "boolean"
           },
           "createdAt": {
-            "type": "number"
+            "type": "string"
           },
           "updatedAt": {
             "description": "When a question was last asked in it, as the console says: the list is newest first.",
-            "type": "number"
+            "type": "string"
           },
           "turnCount": {
             "type": "number"
@@ -39440,11 +39440,11 @@
             "type": "boolean"
           },
           "createdAt": {
-            "type": "number"
+            "type": "string"
           },
           "updatedAt": {
             "description": "When a question was last asked in it, as the console says: the list is newest first.",
-            "type": "number"
+            "type": "string"
           },
           "turnCount": {
             "type": "number"
@@ -39485,7 +39485,7 @@
             "items": {}
           },
           "at": {
-            "description": "Epoch ms.",
+            "description": "Epoch ms, as the console records them.",
             "type": "number"
           },
           "startedAt": {
@@ -39502,7 +39502,7 @@
       },
       "ConsoleAssistantChatsController_saveChatDetails_Response": {
         "$ref": "#/components/schemas/AssistantChatSummary",
-        "description": "A chat as the list gives it, without its turns. Times are epoch ms."
+        "description": "A chat as the list gives it, without its turns. Times are ISO 8601."
       },
       "ConsoleAssistantChatsController_saveChatDetails_Body": {
         "type": "object",
@@ -39514,10 +39514,11 @@
             "type": "boolean"
           },
           "createdAt": {
-            "type": "number"
+            "description": "ISO 8601 with an offset or Z, not in the future.",
+            "type": "string"
           },
           "updatedAt": {
-            "type": "number"
+            "type": "string"
           }
         },
         "required": [
@@ -39544,7 +39545,7 @@
       },
       "ConsoleAssistantChatsController_saveChatTurns_Response": {
         "$ref": "#/components/schemas/AssistantChatSummary",
-        "description": "A chat as the list gives it, without its turns. Times are epoch ms."
+        "description": "A chat as the list gives it, without its turns. Times are ISO 8601."
       },
       "ConsoleAssistantChatsController_saveChatTurns_Body": {
         "type": "object",

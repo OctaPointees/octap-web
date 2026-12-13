@@ -2,6 +2,8 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { ChatStore, type ChatRemote } from '../src/app/assistant/data/chatStore.ts';
 import type { AssistantTurn, ChatMeta } from '../src/app/assistant/data/conversation.ts';
+import { readChatMeta } from '../src/app/assistant/data/conversation.ts';
+import { chatFromCore, isoTime } from '../src/app/assistant/data/chatTimes.ts';
 
 /** Core's chats over a Map, recording each call. */
 function fakeCore(chats: Array<ChatMeta & { turns?: AssistantTurn[] }> = []) {
@@ -226,5 +228,32 @@ describe('assistant chat store over Core', () => {
       ['two'],
     );
     assert.equal(store.thread('two').loaded, false);
+  });
+});
+
+describe('chat times between Core and the store', () => {
+  it("turns Core's ISO times into epoch ms, and epoch ms into ISO", () => {
+    const listed = chatFromCore({
+      id: 'one',
+      title: 'One',
+      archived: false,
+      createdAt: '2026-12-13T08:00:00.000Z',
+      updatedAt: '2026-12-13T15:30:00.000+07:00',
+      turnCount: 0,
+    });
+    assert.equal(listed.createdAt, Date.parse('2026-12-13T08:00:00Z'));
+    assert.equal(listed.updatedAt, Date.parse('2026-12-13T08:30:00Z'));
+    assert.equal(isoTime(1_800_000_000_000), '2027-01-15T08:00:00.000Z');
+  });
+
+  it('leaves out a time that does not parse, so the chat is dropped', () => {
+    const chat = chatFromCore({
+      id: 'x',
+      title: 'X',
+      createdAt: 'soon',
+      updatedAt: '2026-12-13T08:00:00Z',
+    });
+    assert.equal(chat.createdAt, undefined);
+    assert.equal(readChatMeta(chat), null);
   });
 });
