@@ -2,7 +2,6 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { LineChart } from '@octap/shared/components/charts';
 import {
-  Barcode,
   BracketsCurly,
   Eye,
   IdentificationBadge,
@@ -208,70 +207,6 @@ function StatusControl({ member, owner }: { member: Member; owner: boolean }) {
   );
 }
 
-/** The member's ID in the business's own POS or CRM. The Owner edits it in place. */
-function ExternalIdRow({ member, owner }: { member: Member; owner: boolean }) {
-  const update = useUpdateMember(member);
-  const [draft, setDraft] = useState<string | null>(null);
-  const current = member.externalMemberId;
-  const save = () => {
-    const next = draft?.trim() || null;
-    if (next === current) return setDraft(null);
-    update.mutate({ externalMemberId: next }, { onSuccess: () => setDraft(null) });
-  };
-
-  return (
-    <Row icon={Barcode} label={t('members.memberPanel.externalId')}>
-      {draft !== null ? (
-        <form
-          className="flex min-w-0 flex-1 items-center justify-end gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            save();
-          }}
-        >
-          <input
-            autoFocus
-            aria-label={t('members.memberPanel.externalId')}
-            className="input input-sm w-full max-w-72 font-mono"
-            value={draft}
-            maxLength={160}
-            placeholder={t('members.memberPanel.yourPosOrCrmId')}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => event.key === 'Escape' && setDraft(null)}
-          />
-          <Button type="submit" className="btn-primary btn-sm" loading={update.isPending}>
-            {t('members.memberPanel.save')}
-          </Button>
-          <Button
-            className="btn-ghost btn-sm"
-            disabled={update.isPending}
-            onClick={() => setDraft(null)}
-          >
-            {t('members.memberPanel.cancel')}
-          </Button>
-        </form>
-      ) : (
-        <>
-          <RowValue value={current} emptyText={t('members.memberPanel.notLinked')} />
-          {current && <CopyButton value={current} size="sm" />}
-          {owner &&
-            (current ? (
-              <RowAction
-                icon={PencilSimple}
-                label={t('members.memberPanel.editExternalId')}
-                onClick={() => setDraft(current)}
-              />
-            ) : (
-              <Button className="btn-ghost btn-sm" onClick={() => setDraft('')}>
-                {t('members.memberPanel.link')}
-              </Button>
-            ))}
-        </>
-      )}
-    </Row>
-  );
-}
-
 const formatMetadata = (metadata: unknown) => JSON.stringify(metadata ?? {}, null, 2);
 
 /** The member's metadata, a JSON object. Opens in a dialog: editable by the Owner, read-only otherwise. */
@@ -448,7 +383,6 @@ function MemberDetails({ member }: { member: Member }) {
           </Row>
         )}
         <PhoneRow member={member} />
-        <ExternalIdRow member={member} owner={owner} />
         <LedgerRow member={member} />
         <MetadataRow member={member} owner={owner} />
       </dl>

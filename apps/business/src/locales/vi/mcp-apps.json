@@ -144,7 +144,7 @@
     "vsStep3": "Đăng nhập bằng Google khi VS Code hỏi, và chọn tổ chức.",
     "vsCommands": "Gõ / trong khung chat Copilot.",
     "prompts": {
-      "findCustomer": "Tìm một khách hàng theo tên, email, số điện thoại hoặc mã POS, và tóm tắt tình trạng của họ",
+      "findCustomer": "Tìm một khách hàng theo tên, email hoặc số điện thoại, và tóm tắt tình trạng của họ",
       "summarizeMember": "Số dư, hoạt động điểm gần đây và voucher của một thành viên",
       "checkMemberTransactions": "Các giao dịch điểm đang chờ hoặc thất bại của một thành viên",
       "programSummary": "Chương trình hoạt động thế nào trong những ngày qua, so với giai đoạn trước",

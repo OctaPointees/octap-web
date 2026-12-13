@@ -78,7 +78,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         size: 170,
         cell: ({ getValue }) => <span className="font-mono text-xs break-all">{getValue()}</span>,
       }),
-      column.accessor((copy) => copy.member.displayName ?? copy.member.externalMemberId ?? '', {
+      column.accessor((copy) => copy.member.displayName ?? '', {
         id: 'member',
         header: t('rewards.voucherCopies.member'),
         size: 180,
@@ -92,11 +92,6 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
               <span className="truncate font-medium">
                 {member.displayName ?? t('rewards.voucherCopies.unnamedMember')}
               </span>
-              {member.externalMemberId && (
-                <span className="truncate font-mono text-xs opacity-60">
-                  {member.externalMemberId}
-                </span>
-              )}
             </Link>
           );
         },

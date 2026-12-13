@@ -55,7 +55,6 @@ export function PartnerMembersTable() {
       member.email,
       member.phoneNumber,
       member.status,
-      member.externalMemberId,
     ]
       .filter(Boolean)
       .join(' ')
@@ -160,12 +159,6 @@ export function PartnerMembersTable() {
                   </span>
                 );
               },
-            },
-            {
-              accessorKey: 'externalMemberId',
-              header: () => t('partners.partnerMembersTable.externalMemberId'),
-              cell: ({ getValue }) =>
-                getValue<string | null>() ?? t('partners.partnerMembersTable.notProvided'),
             },
             {
               accessorKey: 'joinedAt',

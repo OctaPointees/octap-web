@@ -20,10 +20,10 @@ import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<MemberRow>();
 
-const noFilters: MemberFilters = { q: '', externalMemberId: '', levelId: '' };
+const noFilters: MemberFilters = { q: '', levelId: '' };
 
 /** The `?` parameters the search keeps its filters in, so a level or a search can be linked. */
-const MEMBER_PARAMS = ['q', 'external', 'level'] as const;
+const MEMBER_PARAMS = ['q', 'level'] as const;
 
 /** Remembered per browser; storage can be unavailable, so then it only stays closed this visit. */
 const teamNoteKey = 'octap.business.membersTeamNoteDismissed';
@@ -73,7 +73,7 @@ function TeamPageNote() {
 }
 
 /**
- * The organization's loyalty members. Search, external ID and level go to Core, which pages the
+ * The organization's loyalty members. Search and level go to Core, which pages the
  * list; they live in the URL (`?q=`, `?external=`, `?level=`). The table sorts and filters the page
  * on screen. Opening a member shows their balance and activity in a side panel.
  */
@@ -83,7 +83,6 @@ export default function MembersPage() {
   const url = useUrlFilters(MEMBER_PARAMS);
   const filters: MemberFilters = {
     q: url.values.q,
-    externalMemberId: url.values.external,
     levelId: url.values.level,
   };
   // The search box follows the URL when a link changes it; typing only changes the draft.
@@ -133,7 +132,7 @@ export default function MembersPage() {
   const membership = useMembershipSettings().data;
   const levels = membership && membership.mode !== 'OFF' ? membership.levels : null;
   const levelsOn = !!levels;
-  const filtered = !!(filters.q || filters.externalMemberId || filters.levelId);
+  const filtered = !!(filters.q || filters.levelId);
   // The first load, or a new page while the last one stays on screen.
   const loadingBy = (control: typeof trigger) =>
     list.isFetching && (!rows || (list.isPlaceholderData && trigger === control));
@@ -191,16 +190,6 @@ export default function MembersPage() {
             }),
           ]
         : []),
-      column.accessor('externalMemberId', {
-        header: t('members.members.externalId'),
-        size: 200,
-        cell: ({ getValue }) =>
-          getValue() ? (
-            <span className="font-mono text-sm">{getValue()}</span>
-          ) : (
-            <span className="text-sm opacity-50">{t('members.members.notLinked')}</span>
-          ),
-      }),
       column.accessor('joinedAt', {
         header: t('members.members.joined'),
         size: 140,
@@ -227,7 +216,7 @@ export default function MembersPage() {
 
   const search = (next: MemberFilters) => {
     setTrigger('search');
-    url.set({ q: next.q, external: next.externalMemberId, level: next.levelId });
+    url.set({ q: next.q, level: next.levelId });
   };
 
   return (
@@ -251,18 +240,11 @@ export default function MembersPage() {
           <input
             type="search"
             aria-label={t('members.members.searchMembers')}
-            placeholder={t('members.members.searchByNameEmailPhoneOr')}
+            placeholder={t('members.members.searchByNameEmailOrPhone')}
             value={draft.q}
             onChange={(event) => setDraft({ ...draft, q: event.target.value })}
           />
         </label>
-        <input
-          aria-label={t('members.members.externalMemberId')}
-          className="input w-56 font-mono"
-          placeholder={t('members.members.externalMemberId')}
-          value={draft.externalMemberId}
-          onChange={(event) => setDraft({ ...draft, externalMemberId: event.target.value })}
-        />
         {levels && levels.length > 0 && (
           <select
             aria-label={t('members.members.level')}
