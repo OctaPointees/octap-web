@@ -27,6 +27,7 @@ import {
 
 import { NotFoundTemplate } from '@/components/pages/NotFoundTemplate';
 import { RequestsPage } from './pages/requests';
+import { RequestPage } from './pages/requests/RequestPage';
 import { ObservabilityPages } from './pages/observability';
 import { IndexPages } from './pages/index/index';
 import { PartnersPages } from './pages/partners';
@@ -181,6 +182,18 @@ export default function AdminDashboard() {
       statusBar={<StatusBar />}
     >
       <Routes>
+        <Route
+          path="/requests/:id"
+          element={
+            <>
+              <PageHeading
+                title={t('dashboard.dashboard.requests')}
+                description={t('dashboard.dashboard.applicationsAndChangeRequestsFromOrganiz')}
+              />
+              <RequestPage />
+            </>
+          }
+        />
         <Route
           path="/requests/*"
           element={

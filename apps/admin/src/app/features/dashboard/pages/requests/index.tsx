@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { requestTypeLabel } from './labels';
-import { Link, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { formatDistanceToNow } from 'date-fns';
 import {
   ArrowClockwise,
@@ -16,13 +16,18 @@ import {
   XCircle,
 } from 'phosphor-react';
 
-import { Button, useExitValue } from '@octap/shared/components';
+import { Button } from '@octap/shared/components';
 import { TableCard } from '@/components/shared/TableCard';
 
-import { ChangeRequestActions } from './components/ChangeRequestActions';
 import type { ChangeRequest } from './types';
 import { useChangeRequests } from './hooks';
-import { inRequestView, oldestFirst, readRequestView, type RequestView } from './queue';
+import {
+  inRequestView,
+  oldestFirst,
+  readRequestView,
+  requestsPath,
+  type RequestView,
+} from './queue';
 import { appliedWithoutReview, isProgramRequestType, programSummaryTerms } from './program';
 import { cn } from '@octap/shared/utils';
 import type { ColumnDef } from '@tanstack/react-table';
@@ -36,14 +41,16 @@ const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 8)}…` : id);
 
 /**
  * The review queue: every change request across organizations. It opens on Pending, oldest first.
- * The view (`?status=pending|approved|rejected|auto|all`) and the request whose dialog is open
- * (`?id=`) live in the URL, so the dashboard and notifications link straight to one request.
+ * The view (`?status=pending|approved|rejected|auto|all`) lives in the URL; a row opens the
+ * request's own page (`/requests/:id`), which the dashboard and notifications link to as well.
  */
 export function RequestsPage() {
   const requestsQuery = useChangeRequests();
   const [params, setParams] = useSearchParams();
   const view = readRequestView(params.get('status'));
-  const openedId = params.get('id');
+  const navigate = useNavigate();
+  // An older link to a request's dialog (`?id=`) opens its page.
+  const legacyId = params.get('id');
   const setView = (next: RequestView) =>
     setParams(
       (current) => {
@@ -54,17 +61,7 @@ export function RequestsPage() {
       },
       { replace: true },
     );
-  // Opening adds to the history, so Back closes the dialog.
-  const setOpened = (id: string | null) =>
-    setParams(
-      (current) => {
-        const updated = new URLSearchParams(current);
-        if (id) updated.set('id', id);
-        else updated.delete('id');
-        return updated;
-      },
-      { replace: !id },
-    );
+  const setOpened = (id: string) => void navigate(requestsPath({ id, status: view }));
 
   const [searchInput, setSearchInput] = useState('');
   const [appliedSearch, setAppliedSearch] = useState('');
@@ -99,18 +96,13 @@ export function RequestsPage() {
 
     return matchesStatus && (!normalizedSearch || searchableText.includes(normalizedSearch));
   });
-  // A link can open a request outside the view (an approved one from a partner's page): keep its
-  // row, so its dialog has somewhere to open.
-  const opened = requests.find((request) => request.id === openedId);
-  if (opened && !filteredRequests.includes(opened)) filteredRequests.unshift(opened);
-  // The dialog keeps its request while it closes.
-  const lastOpened = useExitValue(opened);
 
   const applySearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setAppliedSearch(searchInput);
   };
 
+  if (legacyId) return <Navigate to={requestsPath({ id: legacyId, status: view })} replace />;
   if (requestsQuery.isPending) {
     return (
       <div className="flex flex-col gap-4 screen-wrapper place-center">
@@ -466,15 +458,6 @@ export function RequestsPage() {
           })}
         />
       </section>
-
-      {lastOpened && (
-        <ChangeRequestActions
-          request={lastOpened}
-          open={!!opened}
-          onOpenChange={(open) => !open && setOpened(null)}
-          hideTrigger
-        />
-      )}
     </div>
   );
 }

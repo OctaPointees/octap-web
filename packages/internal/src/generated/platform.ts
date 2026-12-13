@@ -673,6 +673,15 @@ export class PlatformApi extends ApiGroup {
       url: `/v1/platform/verifications`,
     });
   }
+  /** Sends a GET request to /v1/platform/verifications/{organizationId}. */
+  detailVerifications(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformVerificationsDetailResponse>> {
+    return this.request<OpenApi.PlatformVerificationsDetailResponse>({
+      method: 'get',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}`,
+    });
+  }
   /** Sends a GET request to /v1/platform/verifications/{organizationId}/photos/{name}. */
   photo(input: { organizationId: string; name: string }): Promise<OctapResponse<unknown>> {
     return this.request<unknown>({

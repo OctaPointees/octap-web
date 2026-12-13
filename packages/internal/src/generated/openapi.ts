@@ -3125,9 +3125,16 @@ export interface PlatformOrganizationsDetailResponse {
   representativeName: null | string;
   legalName: null | string;
   taxId: null | string;
+  address: null | string;
+  website: null | string;
   logoUrl: null | string;
+  termsUrl: null | string;
+  description: null | string;
   status: 'ACTIVE' | 'ARCHIVED' | 'PENDING_APPROVAL' | 'SUSPENDED';
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+  verifiedAt: string | null;
   createdAt: string;
+  nationalIdLast4: null | string;
   programControlId: null | string;
   programStatus: null | string;
   program: ProgramTerms | null;
@@ -3348,6 +3355,20 @@ export interface PlatformVerificationsApproveInput {
 export interface PlatformVerificationsApproveResponse {
   organizationId: string;
   verificationStatus: 'REJECTED' | 'VERIFIED';
+}
+
+export interface PlatformVerificationsDetailResponse {
+  organizationId: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  check: PlatformVerification | null;
+  history: Array<VerificationAttempt>;
+  reviews: Array<{
+    approved: boolean;
+    reason: string;
+    reviewerEmail: null | string;
+    decidedAt: string;
+  }>;
 }
 
 export type PlatformVerificationsListResponse = Array<PlatformVerification>;

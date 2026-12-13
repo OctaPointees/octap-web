@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowClockwise, Check, DotsThree, XCircle } from 'phosphor-react';
 
@@ -7,7 +8,7 @@ import { Button, Modal } from '@octap/shared/components';
 import { TableCard } from '@/components/shared/TableCard';
 import { cn } from '@octap/shared/utils';
 
-import { ChangeRequestActions } from '../../requests/components/ChangeRequestActions';
+import { requestsPath } from '../../requests/queue';
 import type { ChangeRequest } from '../../requests/types';
 import {
   usePartnerApplications,
@@ -124,7 +125,17 @@ export function PartnerRequestsTab({ organizationId }: { organizationId: string 
                 cell: ({ row }) => (
                   <div className="flex items-center justify-between gap-3">
                     <RequestStatus status={row.original.status} />
-                    <ChangeRequestActions request={row.original} />
+                    <Link
+                      to={requestsPath({ id: row.original.id, status: 'all' })}
+                      className={cn(
+                        'btn btn-sm',
+                        row.original.status === 'PENDING' ? 'btn-outline' : 'btn-ghost',
+                      )}
+                    >
+                      {row.original.status === 'PENDING'
+                        ? t('requests.changeRequestActions.actions')
+                        : t('requests.changeRequestActions.view')}
+                    </Link>
                   </div>
                 ),
               },

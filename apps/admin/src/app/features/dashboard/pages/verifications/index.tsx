@@ -1,26 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { formatDistanceToNow } from 'date-fns';
-import { consoleCredentials, unwrap, useAuth } from '@octap/shared/authentication';
+import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Button, notify } from '@octap/shared/components';
 import type { PlatformVerification } from '@octap/internal-sdk';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { useVerificationQueue, verificationKeys } from './hooks';
+import { CheckDetails } from './CheckDetails';
 
 const OUTCOME: Record<string, string> = {
   PASSED: 'badge-success',
   REVIEW: 'badge-warning',
   FAILED: 'badge-error',
 };
-
-const PHOTO_LABEL = (name: string) =>
-  name === 'front'
-    ? t('dashboard.verifications.cccdFront')
-    : name === 'back'
-      ? t('dashboard.verifications.cccdBack')
-      : t('dashboard.verifications.cameraN', { n: Number(name.replace('frame-', '')) + 1 });
-
-const score = (value: number | null) => (value === null ? '–' : value.toFixed(2));
 
 /** When the item came to review: its newest eKYC attempt, or its certificate. */
 const sentAt = (item: PlatformVerification) =>
@@ -123,16 +115,6 @@ function Review({ item }: { item: PlatformVerification }) {
     },
     onError: (cause) => notify.error(cause, t('dashboard.verifications.decisionNotSaved')),
   });
-  const attempt = item.attempt;
-  const card = attempt?.idCard ?? null;
-  const expected =
-    item.organizationType === 'COMPANY'
-      ? t('dashboard.verifications.companyRegisteredAs', {
-          legalName: item.legalName ?? '–',
-          taxId: item.taxId ?? '–',
-          representative: item.representativeName ?? '–',
-        })
-      : (item.representativeName ?? '–');
 
   return (
     <article className="grid gap-5">
@@ -152,92 +134,7 @@ function Review({ item }: { item: PlatformVerification }) {
         </p>
       </header>
 
-      {item.certificate && (
-        <section className="grid gap-2 rounded-box border border-primary/30 bg-primary/5 p-4 text-sm">
-          <h3 className="font-semibold">{t('dashboard.verifications.certificate')}</h3>
-          <p>
-            {t('dashboard.verifications.certificateSays', {
-              taxId: item.certificate.taxId,
-              name: item.certificate.representativeName,
-              last4: item.certificate.nationalIdLast4,
-            })}
-          </p>
-          <p className="opacity-70">
-            {attempt
-              ? t('dashboard.verifications.certificateCheckWithCard')
-              : t('dashboard.verifications.certificateNamesVerifiedPerson')}
-          </p>
-          <CertificateFile
-            organizationId={item.organizationId}
-            mimetype={item.certificate.mimetype}
-          />
-        </section>
-      )}
-
-      {attempt && (
-        <dl className="grid gap-x-6 gap-y-2 rounded-box border border-base-300 p-4 text-sm sm:grid-cols-[12rem_1fr]">
-          <dt className="opacity-65">{t('dashboard.verifications.registeredAs')}</dt>
-          <dd>{expected}</dd>
-          <dt className="opacity-65">{t('dashboard.verifications.cccdOnFile')}</dt>
-          <dd>
-            {item.nationalIdLast4
-              ? `••••••••${item.nationalIdLast4}`
-              : t('dashboard.verifications.none')}
-          </dd>
-          <dt className="opacity-65">{t('dashboard.verifications.readFromTheCccd')}</dt>
-          <dd>
-            {card
-              ? [
-                  card.fullName ?? t('dashboard.verifications.nameUnreadable'),
-                  card.nationalIdLast4
-                    ? `••••••••${card.nationalIdLast4}`
-                    : t('dashboard.verifications.numberUnreadable'),
-                  card.dateOfBirth && t('dashboard.verifications.born', { date: card.dateOfBirth }),
-                  card.expiryDate &&
-                    t('dashboard.verifications.expires', { date: card.expiryDate }),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')
-              : t('dashboard.verifications.nothingCouldBeRead')}
-            {card && card.conflicts.length > 0 && (
-              <span className="block text-warning">
-                {t('dashboard.verifications.disagreesOn', { fields: card.conflicts.join(', ') })}
-              </span>
-            )}
-          </dd>
-          <dt className="opacity-65">{t('dashboard.verifications.faceMatchLiveness')}</dt>
-          <dd>
-            {score(attempt.faceMatchScore)} / {score(attempt.liveScore)}
-          </dd>
-          <dt className="opacity-65">{t('dashboard.verifications.reasons')}</dt>
-          <dd>{attempt.reasons.join(', ') || '–'}</dd>
-          <dt className="opacity-65">{t('dashboard.verifications.actionsAsked')}</dt>
-          <dd>{item.actions.join(', ') || '–'}</dd>
-        </dl>
-      )}
-
-      {!attempt ? null : item.photos.length > 0 ? (
-        <section
-          aria-label={t('dashboard.verifications.photos')}
-          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
-        >
-          {item.photos.map((name) => (
-            <Photo key={name} organizationId={item.organizationId} name={name} />
-          ))}
-        </section>
-      ) : (
-        <p className="text-sm opacity-70">{t('dashboard.verifications.photosDeleted')}</p>
-      )}
-      {item.photosExpireAt && (
-        <p className="-mt-3 text-xs opacity-60">
-          {t('dashboard.verifications.photosExpire', {
-            when: formatDistanceToNow(new Date(item.photosExpireAt), {
-              addSuffix: true,
-              locale: dateFnsLocale(),
-            }),
-          })}
-        </p>
-      )}
+      <CheckDetails item={item} />
 
       <section className="grid gap-3 rounded-box border border-base-300 p-4">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
@@ -270,112 +167,5 @@ function Review({ item }: { item: PlatformVerification }) {
         </div>
       </section>
     </article>
-  );
-}
-
-/** Fetches a review file as a Blob URL, only when asked: each read is audited. */
-function useReviewFile(path: string) {
-  const { apiBaseUrl, getAccessToken } = useAuth();
-  const [url, setUrl] = useState<string | null>(null);
-  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
-  useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
-  async function load() {
-    setState('loading');
-    try {
-      const credentials = consoleCredentials(getAccessToken());
-      const base = (apiBaseUrl.trim() || window.location.origin).replace(/\/+$/, '');
-      const response = await fetch(`${base}${path}`, {
-        cache: 'no-store',
-        credentials: credentials.credentials,
-        headers: credentials.headers,
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      setUrl(URL.createObjectURL(await response.blob()));
-      setState('idle');
-    } catch {
-      setState('error');
-    }
-  }
-  return { url, state, load };
-}
-
-/** A company's certificate: a PDF in a frame, or a photo. */
-function CertificateFile({
-  organizationId,
-  mimetype,
-}: {
-  organizationId: string;
-  mimetype: string;
-}) {
-  const { url, state, load } = useReviewFile(
-    `/v1/platform/verifications/${encodeURIComponent(organizationId)}/certificate`,
-  );
-  if (url)
-    return (
-      <div className="grid gap-2">
-        {mimetype === 'application/pdf' ? (
-          <iframe
-            src={url}
-            title={t('dashboard.verifications.certificate')}
-            className="h-[70vh] w-full rounded-field border border-base-300 bg-base-100"
-          />
-        ) : (
-          <img
-            src={url}
-            alt={t('dashboard.verifications.certificate')}
-            className="max-h-[70vh] w-full rounded-field border border-base-300 object-contain"
-          />
-        )}
-        <a href={url} target="_blank" rel="noreferrer" className="link text-xs">
-          {t('dashboard.verifications.openInNewTab')}
-        </a>
-      </div>
-    );
-  return (
-    <div>
-      <button
-        type="button"
-        className="btn btn-sm"
-        disabled={state === 'loading'}
-        onClick={() => void load()}
-      >
-        {state === 'error'
-          ? t('dashboard.verifications.couldNotLoadRetry')
-          : state === 'loading'
-            ? t('dashboard.verifications.loadingPhoto')
-            : t('dashboard.verifications.showCertificate')}
-      </button>
-    </div>
-  );
-}
-
-/** One photo, fetched only when the System Admin asks for it: each read is audited. */
-function Photo({ organizationId, name }: { organizationId: string; name: string }) {
-  const { url, state, load } = useReviewFile(
-    `/v1/platform/verifications/${encodeURIComponent(organizationId)}/photos/${encodeURIComponent(name)}`,
-  );
-
-  return (
-    <figure className="grid gap-1">
-      <div className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-field border border-base-300 bg-base-200/60">
-        {url ? (
-          <img src={url} alt={PHOTO_LABEL(name)} className="size-full object-contain" />
-        ) : (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            disabled={state === 'loading'}
-            onClick={() => void load()}
-          >
-            {state === 'error'
-              ? t('dashboard.verifications.couldNotLoadRetry')
-              : state === 'loading'
-                ? t('dashboard.verifications.loadingPhoto')
-                : t('dashboard.verifications.showPhoto')}
-          </button>
-        )}
-      </div>
-      <figcaption className="text-xs opacity-65">{PHOTO_LABEL(name)}</figcaption>
-    </figure>
   );
 }

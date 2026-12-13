@@ -20,6 +20,10 @@ export type ReviewValue =
   | { kind: 'text'; text: string; requested?: boolean; muted?: boolean }
   | { kind: 'mono'; text: string; requested?: boolean }
   | { kind: 'status'; text: string; tone: Tone }
+  /** A page the applicant gave, opened in a new tab. */
+  | { kind: 'link'; href: string; text: string }
+  /** Several lines of prose, such as a description: under its label, not beside it. */
+  | { kind: 'paragraph'; text: string }
   /** A value the request changes: as it was when proposed → as requested. */
   | { kind: 'change'; from: string; to: string; mono?: boolean };
 
@@ -133,6 +137,13 @@ const status = (s: string | undefined): ReviewValue =>
 /** A long id with its middle left out: u-0005-…0005. */
 const shortId = (id: string) => (id.length > 14 ? `${id.slice(0, 7)}…${id.slice(-4)}` : id);
 
+const link = (href: string): ReviewValue => ({ kind: 'link', href, text: href });
+const paragraph = (value: string): ReviewValue => ({ kind: 'paragraph', text: value });
+const VERIFICATION_TONE: Record<string, Tone> = {
+  NOT_VERIFIED: 'neutral',
+  IN_REVIEW: 'warning',
+  VERIFIED: 'success',
+};
 const change = (from: string, to: string, isMono?: boolean): ReviewValue => ({
   kind: 'change',
   from,
@@ -215,7 +226,15 @@ export function reviewLayout(
   const pending = request.status === 'PENDING';
   switch (request.requestType) {
     case 'CREATE_ORGANIZATION': {
-      const type = str(request, 'organizationType');
+      // What the applicant sent lives on the pending organization; older requests kept it in the
+      // payload too.
+      const applied = (key: keyof Organization) => {
+        const value = str(request, key) ?? organization?.[key];
+        return typeof value === 'string' && value ? value : null;
+      };
+      const type = applied('organizationType');
+      const slug = str(request, 'requestedSlug') ?? organization?.slug ?? null;
+      const verification = organization?.verificationStatus;
       return {
         tag: { label: translate('requests.review.newOrg'), tone: 'primary' },
         get hint() {
@@ -226,21 +245,50 @@ export function reviewLayout(
             label: translate('requests.review.organizationName'),
             value: text(str(request, 'name')!),
           },
+          !!slug && { label: translate('requests.review.slug'), value: mono(slug) },
           !!type && {
             label: translate('requests.review.entityType'),
             value: text(TYPE_LABELS[type] ?? type),
           },
-          !!str(request, 'legalName') && {
+          !!applied('legalName') && {
             label: translate('requests.review.legalName'),
-            value: text(str(request, 'legalName')!),
+            value: text(applied('legalName')!),
           },
-          !!str(request, 'taxId') && {
+          !!applied('taxId') && {
             label: translate('requests.review.taxId'),
-            value: mono(str(request, 'taxId')!),
+            value: mono(applied('taxId')!),
           },
-          !!str(request, 'representativeName') && {
+          !!applied('address') && {
+            label: translate('requests.review.registeredAddress'),
+            value: text(applied('address')!),
+          },
+          !!applied('representativeName') && {
             label: translate('requests.review.representative'),
-            value: text(str(request, 'representativeName')!),
+            value: text(applied('representativeName')!),
+          },
+          !!organization?.nationalIdLast4 && {
+            label: translate('requests.review.cccd'),
+            value: mono(`•••• ${organization.nationalIdLast4}`),
+          },
+          !!verification && {
+            label: translate('requests.review.identityCheck'),
+            value: {
+              kind: 'status',
+              text: translate(`requests.review.verification.${verification}`),
+              tone: VERIFICATION_TONE[verification] ?? 'neutral',
+            },
+          },
+          !!applied('website') && {
+            label: translate('requests.review.website'),
+            value: link(applied('website')!),
+          },
+          !!applied('termsUrl') && {
+            label: translate('requests.review.termsOfUse'),
+            value: link(applied('termsUrl')!),
+          },
+          !!applied('description') && {
+            label: translate('requests.review.description'),
+            value: paragraph(applied('description')!),
           },
           !!(request.initialOwnerEmail ?? request.initialOwnerName) && {
             label: translate('requests.review.initialOwner'),
