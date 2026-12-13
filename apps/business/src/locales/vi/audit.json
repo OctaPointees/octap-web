@@ -71,7 +71,16 @@
     "voucherGiven": "Đã tặng voucher",
     "voucherUsed": "Đã dùng voucher",
     "voucherReturned": "Đã hoàn voucher",
-    "seeThisDaysActions": "Xem thao tác trong ngày"
+    "seeThisDaysActions": "Xem thao tác trong ngày",
+    "backupCopy": "Bản sao dự phòng",
+    "walrusCopyId": "Mã bản sao trên Walrus",
+    "backupKeptLockedBy": "Đã lưu · được khoá bởi niêm phong của {{day}}",
+    "backupKeptLockedNext": "Đã lưu · sẽ được khoá bởi niêm phong của ngày kế tiếp",
+    "backupBeingKept": "Đang lưu",
+    "backupNone": "Không có: ngày này không có gì để lưu",
+    "backupOff": "Hệ thống này không lưu bản sao",
+    "backupRefused": "Không lưu: bản ghi của ngày đã thay đổi sau khi niêm phong",
+    "recordsChangedNoBackup": "Bản ghi của ngày này không còn khớp với niêm phong, nên không có bản sao dự phòng nào được lưu. Bấm Verify để xem phần nào đã thay đổi."
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "Ngày chứa {{at}} chưa được niêm phong. Ngày được niêm phong ngay sau khi kết thúc lúc nửa đêm UTC.",
@@ -87,7 +96,8 @@
     "noActivity": "Không có hoạt động",
     "sealed": "Đã niêm phong",
     "whoChangedYourApiKeysWebhooks": "Ai đã thay đổi API key, webhook và sandbox, vào lúc nào.",
-    "whoDidWhatYourTeamApiKeys": "Ai đã làm gì: nhân viên, API key và ứng dụng AI. Mỗi ngày được niêm phong cho kiểm toán viên."
+    "whoDidWhatYourTeamApiKeys": "Ai đã làm gì: nhân viên, API key và ứng dụng AI. Mỗi ngày được niêm phong cho kiểm toán viên.",
+    "theDaysBackupCopiesChangedAfter": "Danh sách bản sao dự phòng mà ngày này khoá lại đã thay đổi sau khi niêm phong."
   },
   "howToCheck": {
     "downloadTheDayFromSealedRecords": "Tải ngày đó từ mục Bản ghi đã niêm phong và gửi tệp cho họ.",
@@ -97,7 +107,8 @@
     "eachDayIsChainedToThe": "Mỗi ngày được nối với ngày trước, nên không thể tráo một ngày mà việc kiểm tra không phát hiện.",
     "auditorGuide": "Hướng dẫn cho kiểm toán viên",
     "howYourAuditorChecksADay": "Cách kiểm toán viên kiểm tra một ngày",
-    "theyNeedNoOctapAccountAnd": "Họ không cần tài khoản OctaP, và không cần tin OctaP."
+    "theyNeedNoOctapAccountAnd": "Họ không cần tài khoản OctaP, và không cần tin OctaP.",
+    "everyDayAlsoKeepsABackup": "Mỗi ngày còn có một bản sao dự phòng đã mã hoá, lưu bên ngoài OctaP. Niêm phong của ngày kế tiếp khoá lại đúng bản sao đó, nên không ai, kể cả OctaP, có thể đổi hay xoá bản sao mà không bị phát hiện. Để kiểm tra mọi ngày và mọi bản sao cùng lúc, hãy tải toàn bộ lịch sử và chạy:"
   },
   "historyLink": {
     "viewHistory": "Xem lịch sử",
@@ -118,7 +129,9 @@
     "actions": "Thao tác",
     "status": "Trạng thái",
     "vouchers": "Voucher",
-    "notCountedOnThisDay": "Không có số: ngày này được niêm phong trước khi voucher được đếm"
+    "notCountedOnThisDay": "Không có số: ngày này được niêm phong trước khi voucher được đếm",
+    "downloadFullHistory": "Tải toàn bộ lịch sử",
+    "toCheckEveryDayAtOnce": "Để kiểm tra mọi ngày cùng lúc, kể cả việc từng bản sao dự phòng vẫn còn, kiểm toán viên chạy"
   },
   "useAudit": {
     "thisDayIsNotSealedYet": "Ngày này chưa được niêm phong."

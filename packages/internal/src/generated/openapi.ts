@@ -414,7 +414,7 @@ export interface ConsoleChangeRequestsProposeResponse {
   reviewedAt: string | null;
 }
 
-export type ConsoleEvidenceBundleResponse = EvidenceBundleV1 | EvidenceBundleV2;
+export type ConsoleEvidenceBundleResponse = EvidenceBundleV1 | EvidenceBundleV2 | EvidenceBundleV3;
 
 export interface ConsoleEvidenceDetailResponse {
   manifestHash: string;
@@ -424,6 +424,10 @@ export interface ConsoleEvidenceDetailResponse {
     status: EvidenceArchiveStatus;
     walrusBlobId: null | string;
     archivedAt: null | string;
+    anchoredIn: {
+      periodId: string;
+      periodStart: string;
+    } | null;
   };
   id: string;
   periodStart: string;
@@ -1863,7 +1867,7 @@ export type EventsListResponse =
       isSandbox: boolean;
     };
 
-export type EvidenceArchiveStatus = 'ARCHIVED' | 'DISABLED' | 'PENDING' | 'SKIPPED';
+export type EvidenceArchiveStatus = 'ARCHIVED' | 'DISABLED' | 'MISMATCH' | 'PENDING' | 'SKIPPED';
 
 export type EvidencePeriodStatus = 'SEALED' | 'SEALING';
 
@@ -3679,7 +3683,7 @@ export interface EvidenceLedgerFact {
   confirmedAt: string;
 }
 
-export type EvidenceManifest = EvidenceManifestV1 | EvidenceManifestV2;
+export type EvidenceManifest = EvidenceManifestV1 | EvidenceManifestV2 | EvidenceManifestV3;
 
 export interface EvidenceManifestV1 {
   format: string;
@@ -4998,4 +5002,49 @@ export interface ErrorResponse {
   statusCode: number;
   message: string | Array<string>;
   error?: string;
+}
+
+export interface ConsoleEvidenceFullHistoryResponse {
+  format: string;
+  organizationId: string;
+  exportedAt: string;
+  walrusNetwork: null | string;
+  periods: Array<EvidenceHistoryPeriod>;
+}
+
+export interface EvidenceArchiveAnchor {
+  periodStart: string;
+  walrusBlobId: string;
+}
+
+export interface EvidenceBundleV3 {
+  format: string;
+  manifest: EvidenceManifestV3;
+  vouchers: Array<EvidenceVoucherFact>;
+  ledger: Array<EvidenceLedgerFact>;
+  audit: Array<EvidenceAuditFact>;
+  manifestHash: string;
+  seal: EvidenceSealReference;
+}
+
+export interface EvidenceHistoryPeriod {
+  manifest: EvidenceManifest;
+  manifestHash: string;
+  seal: EvidenceSealReference;
+  archive: {
+    status: EvidenceArchiveStatus;
+    walrusBlobId: null | string;
+  };
+}
+
+export interface EvidenceManifestV3 {
+  format: string;
+  archives: Array<EvidenceArchiveAnchor>;
+  vouchers: EvidenceSection;
+  organizationId: string;
+  periodStart: string;
+  periodEnd: string;
+  ledger: EvidenceSection;
+  audit: EvidenceSection;
+  previousManifestHash: null | string;
 }

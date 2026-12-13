@@ -150,6 +150,25 @@ export function useSealedFacts(periodId: string, enabled: boolean) {
 }
 
 /** Saves the day's file for an auditor, with the facts exactly as Core sends them. */
+/** Every sealed day in one file, for `npx @octap/verify history`. */
+export function useDownloadHistory() {
+  const { api } = useAuth();
+  const { organizationId, slug } = useOrganization();
+  return useMutation({
+    meta: { invalidates: [] },
+    mutationFn: async () => {
+      const history = await unwrap(api.console.fullHistory({ organizationId }));
+      const blob = new Blob([JSON.stringify(history, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `octap-history-${slug}-${utcDay(history.exportedAt)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    },
+  });
+}
+
 export function useDownloadDay() {
   const { api } = useAuth();
   const { organizationId, slug } = useOrganization();

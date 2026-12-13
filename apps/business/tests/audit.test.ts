@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
   actionFiltersFor,
+  backupCopyLabel,
   CHANGED_PART,
   dayHistoryFilters,
   dayStatus,
@@ -65,6 +66,39 @@ describe('sealed days', () => {
 
   it("names a changed voucher section when a day sealed in the second format doesn't match", () => {
     assert.equal(CHANGED_PART.vouchers, "The day's voucher records changed after sealing.");
+  });
+});
+
+describe('backup copy', () => {
+  it('says whether the copy is kept, and which later seal locks it in', () => {
+    assert.equal(
+      backupCopyLabel({ status: 'ARCHIVED', anchoredIn: { periodId: 'p' } }, '4 Dec 2026'),
+      'Kept · locked in by the seal of 4 Dec 2026',
+    );
+    assert.equal(
+      backupCopyLabel({ status: 'ARCHIVED', anchoredIn: null }, null),
+      "Kept · locked in by the next day's seal",
+    );
+    assert.equal(backupCopyLabel({ status: 'PENDING', anchoredIn: null }, null), 'Being kept');
+    assert.equal(
+      backupCopyLabel({ status: 'SKIPPED', anchoredIn: null }, null),
+      'None: nothing to keep this day',
+    );
+    assert.equal(
+      backupCopyLabel({ status: 'DISABLED', anchoredIn: null }, null),
+      'Not kept by this deployment',
+    );
+    assert.equal(
+      backupCopyLabel({ status: 'MISMATCH', anchoredIn: null }, null),
+      "Not kept: the day's records changed after sealing",
+    );
+  });
+
+  it('names a changed list of backup copies', () => {
+    assert.equal(
+      CHANGED_PART.archives,
+      'The list of backup copies this day locks in changed after sealing.',
+    );
   });
 });
 
