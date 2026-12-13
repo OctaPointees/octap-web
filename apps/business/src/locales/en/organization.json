@@ -41,7 +41,8 @@
     "nPendingReview_other": "{{count}} pending review.",
     "notVerified": "Not verified",
     "verifyItToStartUsingIt": "Created, not verified yet. Open it to verify it and start using it.",
-    "octapIsReviewingItsVerification": "OctaP is reviewing its verification."
+    "octapIsReviewingItsVerification": "OctaP is reviewing its verification.",
+    "organizationsUsed": "{{count}} of {{limit}} organizations"
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",
@@ -112,7 +113,8 @@
     "yourAccountHasNoActiveOrganization": "Your account has no organization yet. Request one or accept an invitation.",
     "backToOrganizations": "Back to organizations",
     "loading": "Loading",
-    "organizationLimitReached": "You already have {{count}} of {{limit}} organizations, the most one account can hold. Archive one to create another."
+    "organizationLimitReached": "You already have {{count}} of {{limit}} organizations, counting those waiting for approval: the most this account can hold. To create another, ask OctaP to archive one you no longer use, or to raise your limit.",
+    "organizationsLeft": "You hold {{held}} of {{limit}} organizations: you can create {{count}} more."
   },
   "organizationSetup": {
     "continue": "Continue",

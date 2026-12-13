@@ -41,7 +41,8 @@
     "nPendingReview_other": "{{count}} đang chờ duyệt.",
     "notVerified": "Chưa xác minh",
     "verifyItToStartUsingIt": "Đã tạo, chưa xác minh. Mở để xác minh và bắt đầu sử dụng.",
-    "octapIsReviewingItsVerification": "OctaP đang xem xét việc xác minh."
+    "octapIsReviewingItsVerification": "OctaP đang xem xét việc xác minh.",
+    "organizationsUsed": "{{count}}/{{limit}} tổ chức"
   },
   "organizationRequestList": {
     "requestedCreated": "Yêu cầu lúc {{created}}",
@@ -112,7 +113,8 @@
     "yourAccountHasNoActiveOrganization": "Tài khoản của bạn chưa thuộc tổ chức nào. Hãy yêu cầu tạo tổ chức hoặc chấp nhận lời mời.",
     "backToOrganizations": "Về danh sách tổ chức",
     "loading": "Đang tải",
-    "organizationLimitReached": "Bạn đã có {{count}} / {{limit}} tổ chức, mức tối đa của một tài khoản. Hãy lưu trữ một tổ chức để tạo tổ chức khác."
+    "organizationLimitReached": "Bạn đã có {{count}}/{{limit}} tổ chức, tính cả những tổ chức đang chờ duyệt: mức tối đa của tài khoản này. Để tạo thêm, hãy đề nghị OctaP lưu trữ một tổ chức bạn không còn dùng, hoặc nâng giới hạn cho bạn.",
+    "organizationsLeft": "Bạn đang có {{held}}/{{limit}} tổ chức: có thể tạo thêm {{count}}."
   },
   "organizationSetup": {
     "continue": "Tiếp tục",
