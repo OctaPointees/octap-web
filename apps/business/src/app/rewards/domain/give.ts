@@ -106,11 +106,10 @@ export function givePicks(found: FoundMember[]): GivePick[] {
     .filter((member) => !seen.has(member.id) && seen.add(member.id))
     .map((member) => {
       const blocked = member.status !== 'ACTIVE';
-      const detail = member.displayName && member.email ? member.email : undefined;
       return {
         id: member.id,
         name: member.displayName ?? member.email ?? t('rewards.give.unnamedMember'),
-        detail,
+        detail: (member.displayName && member.email) || undefined,
         disabled: blocked,
         note: blocked ? t('rewards.give.blocked') : undefined,
       };

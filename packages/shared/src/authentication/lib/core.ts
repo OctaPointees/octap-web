@@ -4,6 +4,23 @@ import {
   type OctapResponse,
 } from '@octap/internal-sdk';
 
+/** What asks the user for a code from their sign-in email, when the app has mounted one. */
+let emailCodeHandler: ((organizationId: string) => Promise<boolean>) | null = null;
+
+/**
+ * Lets an app answer Core's `EMAIL_CODE_REQUIRED`: `handler` asks the user for the code and resolves
+ * `true` once it checked out, and the refused request is sent once more. Returns a function that
+ * removes it. Without a handler, the 403 reaches the caller as it came.
+ */
+export function setEmailCodeHandler(
+  handler: (organizationId: string) => Promise<boolean>,
+): () => void {
+  emailCodeHandler = handler;
+  return () => {
+    if (emailCodeHandler === handler) emailCodeHandler = null;
+  };
+}
+
 /**
  * The `@octap/internal-sdk` client `AuthProvider` hands out as `useAuth().api`. It reads the
  * Google ID token through `getAccessToken` for every request and never stores it. An empty
@@ -22,6 +39,8 @@ export function createCoreClient({
     apiBaseUrl: apiBaseUrl.trim() || window.location.origin,
     getAccessToken,
     ...(onUnauthorized ? { onUnauthorized } : {}),
+    onEmailCodeRequired: (organizationId) =>
+      emailCodeHandler ? emailCodeHandler(organizationId) : Promise.resolve(false),
   });
 }
 

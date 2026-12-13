@@ -69,6 +69,10 @@
     "verbRenamed": "đã đổi tên",
     "verbToppedUp": "đã nạp thêm",
     "aiApp": "Ứng dụng AI",
-    "verbToolUsed": "đã dùng công cụ"
+    "verbToolUsed": "đã dùng công cụ",
+    "evidenceDrive": "Bản sao Google Drive",
+    "verbConnected": "đã kết nối",
+    "verbDisconnected": "đã ngắt kết nối",
+    "verbStopped": "đã dừng"
   }
 }

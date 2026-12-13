@@ -73,8 +73,8 @@ function TeamPageNote() {
 }
 
 /**
- * The organization's loyalty members. Search and level go to Core, which pages the list; they
- * live in the URL (`?q=`, `?level=`). The table sorts and filters the page
+ * The organization's loyalty members. Search and level go to Core, which pages the
+ * list; they live in the URL (`?q=`, `?external=`, `?level=`). The table sorts and filters the page
  * on screen. Opening a member shows their balance and activity in a side panel.
  */
 export default function MembersPage() {
@@ -240,7 +240,7 @@ export default function MembersPage() {
           <input
             type="search"
             aria-label={t('members.members.searchMembers')}
-            placeholder={t('members.members.searchByNameEmailPhoneOr')}
+            placeholder={t('members.members.searchByNameEmailOrPhone')}
             value={draft.q}
             onChange={(event) => setDraft({ ...draft, q: event.target.value })}
           />

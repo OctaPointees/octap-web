@@ -21,6 +21,10 @@ export interface RequestConfig {
   anonymous?: boolean;
 }
 
+/** Core's `code` when a console change needs a code from the user's sign-in email first. */
+export const EMAIL_CODE_REQUIRED = 'EMAIL_CODE_REQUIRED';
+const CONSOLE_ORGANIZATION = /^\/v1\/console\/organizations\/([^/?]+)\//;
+
 const REQUEST_TIMEOUT_MS = 30_000;
 /** Core refuses a request its console session cookie authenticates without this header. */
 export const CONSOLE_REQUEST_HEADER = 'X-OctaP-Console';
@@ -35,12 +39,39 @@ export class HttpClient {
     private readonly getAccessToken: () => string | null,
     /** Called when Core answers 401: the credential, token or session, no longer works. */
     private readonly onUnauthorized?: () => void,
+    /** Called on 403 `EMAIL_CODE_REQUIRED`: `true` once the user entered the code (`ClientProps`). */
+    private readonly onEmailCodeRequired?: (organizationId: string) => Promise<boolean>,
   ) {
     this.baseUrl = apiBaseUrl.replace(/\/+$/, '');
   }
 
-  /** Sends a request and converts success or failure to the common result shape. */
+  /**
+   * Sends a request and converts success or failure to the common result shape. A console change
+   * Core refuses for want of an email code is sent once more after the app got the code.
+   */
   async request<T>(config: RequestConfig): Promise<OctapResponse<T>> {
+    const result = await this.send<T>(config);
+    const organizationId = CONSOLE_ORGANIZATION.exec(config.url)?.[1];
+    if (
+      this.onEmailCodeRequired &&
+      organizationId !== undefined &&
+      result.error?.status === 403 &&
+      isEmailCodeRequired(result.error.body) &&
+      (await this.askForEmailCode(decodeURIComponent(organizationId)))
+    )
+      return this.send<T>(config);
+    return result;
+  }
+
+  private async askForEmailCode(organizationId: string): Promise<boolean> {
+    try {
+      return (await this.onEmailCodeRequired?.(organizationId)) === true;
+    } catch {
+      return false;
+    }
+  }
+
+  private async send<T>(config: RequestConfig): Promise<OctapResponse<T>> {
     const anonymous = config.anonymous === true;
     const token = anonymous ? null : this.getAccessToken();
     let response: Response;
@@ -105,6 +136,14 @@ export class HttpClient {
     const search = query.toString();
     return `${this.baseUrl}${url}${search === '' ? '' : `?${search}`}`;
   }
+}
+
+function isEmailCodeRequired(body: unknown): boolean {
+  return (
+    typeof body === 'object' &&
+    body !== null &&
+    (body as { code?: unknown }).code === EMAIL_CODE_REQUIRED
+  );
 }
 
 /** Parses JSON when possible, falls back to text, and returns `null` for an empty body. */

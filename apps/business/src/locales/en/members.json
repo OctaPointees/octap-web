@@ -105,7 +105,6 @@
     "members": "Members",
     "membersEnrolledInThisOrganizationsLoyalt": "Everyone enrolled in your loyalty program",
     "searchMembers": "Search members",
-    "searchByNameEmailPhoneOr": "Search by name, email or phone",
     "level": "Level",
     "fetchingMembersLatestInfo": "Loading the latest member details",
     "memberPages": "Member pages",
@@ -116,7 +115,8 @@
     "openValue": "Open {{value}}",
     "member": "Member",
     "status": "Status",
-    "joined": "Joined"
+    "joined": "Joined",
+    "searchByNameEmailOrPhone": "Search by name, email or phone"
   },
   "useMembers": {
     "couldNotSaveTheMember": "Could not save the member",

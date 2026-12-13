@@ -105,7 +105,6 @@
     "members": "Thành viên",
     "membersEnrolledInThisOrganizationsLoyalt": "Mọi người đã tham gia chương trình khách hàng thân thiết của bạn",
     "searchMembers": "Tìm thành viên",
-    "searchByNameEmailPhoneOr": "Tìm theo tên, email hoặc số điện thoại",
     "level": "Hạng",
     "fetchingMembersLatestInfo": "Đang tải thông tin thành viên mới nhất",
     "memberPages": "Các trang thành viên",
@@ -116,7 +115,8 @@
     "openValue": "Mở {{value}}",
     "member": "Thành viên",
     "status": "Trạng thái",
-    "joined": "Ngày tham gia"
+    "joined": "Ngày tham gia",
+    "searchByNameEmailOrPhone": "Tìm theo tên, email hoặc số điện thoại"
   },
   "useMembers": {
     "couldNotSaveTheMember": "Không lưu được thành viên",

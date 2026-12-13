@@ -90,7 +90,7 @@ describe('giveStockLine: stock left and the per-member limit, before giving', ()
   });
 });
 
-describe('givePicks: the members a search found', () => {
+describe('givePicks: members a search found', () => {
   const member = (id: string, patch: Record<string, unknown> = {}) => ({
     id,
     displayName: `Member ${id}`,
@@ -99,15 +99,21 @@ describe('givePicks: the members a search found', () => {
     status: 'ACTIVE',
     ...patch,
   });
-  it('lists each member once, with their email when they have a name', () => {
-    const picks = givePicks([member('a', { email: 'a@example.com' }), member('b'), member('a')]);
+  it('lists each member once, in the order Core found them', () => {
+    const picks = givePicks([member('a'), member('b'), member('a')]);
     assert.deepEqual(
-      picks.map((pick) => [pick.id, pick.detail]),
-      [
-        ['a', 'a@example.com'],
-        ['b', undefined],
-      ],
+      picks.map((pick) => pick.id),
+      ['a', 'b'],
     );
+  });
+  it('names a member without a name by their email, with the email as detail only beside a name', () => {
+    const [unnamed, named] = givePicks([
+      member('a', { displayName: null, email: 'lan@example.com' }),
+      member('b', { email: 'binh@example.com' }),
+    ]);
+    assert.equal(unnamed.name, 'lan@example.com');
+    assert.equal(unnamed.detail, undefined);
+    assert.equal(named.detail, 'binh@example.com');
   });
   it('shows a blocked member but does not let them be picked', () => {
     const [pick] = givePicks([member('a', { status: 'BLOCKED' })]);

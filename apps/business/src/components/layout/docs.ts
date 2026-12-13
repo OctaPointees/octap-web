@@ -18,4 +18,5 @@ export const DOCS = {
   mcpTools: `${DOCS_URL}/mcp/tools-and-prompts/`,
   concepts: `${DOCS_URL}/concepts/how-octap-works/`,
   verifySealedDay: `${DOCS_URL}/guides/verify-a-sealed-day/`,
+  verifyWithoutOctap: `${DOCS_URL}/guides/verify-a-sealed-day/#without-any-octap-tool-from-the-owners-google-drive`,
 } as const;

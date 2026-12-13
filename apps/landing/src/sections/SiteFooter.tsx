@@ -3,10 +3,12 @@
 'use no memo';
 
 import { DOCS_URL } from '../config';
+import { CONTACT_EMAIL } from '../legal/content';
 import { t } from '@octap/shared/i18n';
 import LanguageSwitch from './LanguageSwitch';
 
-export default function SiteFooter() {
+/** `legal`: on the privacy and terms pages, which mustn't read as sample text, the demo note is left out. */
+export default function SiteFooter({ legal = false }: { legal?: boolean }) {
   return (
     <footer
       className="pt-16 pb-10"
@@ -32,32 +34,31 @@ export default function SiteFooter() {
             </p>
             <div className="flex items-center gap-2 mt-4 text-sm text-muted">
               <i className="ri-mail-line text-purple"></i>
-              {t('sections.siteFooter.helloOctapExample')}
-            </div>
-            <div className="flex items-center gap-2 mt-1.5 text-sm text-muted">
-              <i className="ri-phone-line text-purple"></i>1900 000 000
+              <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-purple">
+                {CONTACT_EMAIL}
+              </a>
             </div>
           </div>
           <div>
             <h4 className="font-head font-bold text-sm mb-3">{t('sections.siteFooter.product')}</h4>
             <ul className="space-y-2 text-sm text-muted">
               <li>
-                <a href="#features" className="hover:text-purple">
+                <a href="/#features" className="hover:text-purple">
                   {t('sections.siteFooter.features')}
                 </a>
               </li>
               <li>
-                <a href="#who" className="hover:text-purple">
+                <a href="/#who" className="hover:text-purple">
                   {t('sections.siteFooter.whoItsFor')}
                 </a>
               </li>
               <li>
-                <a href="#how" className="hover:text-purple">
+                <a href="/#how" className="hover:text-purple">
                   {t('sections.siteFooter.howItWorks')}
                 </a>
               </li>
               <li>
-                <a href="#compare" className="hover:text-purple">
+                <a href="/#compare" className="hover:text-purple">
                   {t('sections.siteFooter.compare')}
                 </a>
               </li>
@@ -79,7 +80,7 @@ export default function SiteFooter() {
                 </a>
               </li>
               <li>
-                <a href="#developers" className="hover:text-purple">
+                <a href="/#developers" className="hover:text-purple">
                   {t('sections.siteFooter.sandbox')}
                 </a>
               </li>
@@ -89,12 +90,12 @@ export default function SiteFooter() {
             <h4 className="font-head font-bold text-sm mb-3">{t('sections.siteFooter.company')}</h4>
             <ul className="space-y-2 text-sm text-muted">
               <li>
-                <a href="#partners" className="hover:text-purple">
+                <a href="/#partners" className="hover:text-purple">
                   {t('sections.siteFooter.partners')}
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-purple">
+                <a href="/#faq" className="hover:text-purple">
                   {t('sections.siteHeader.faq')}
                 </a>
               </li>
@@ -105,8 +106,16 @@ export default function SiteFooter() {
           </div>
         </div>
         <div className="pt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
-          <span>{t('sections.siteFooter.s2026Octap')}</span>
-          <span>{t('sections.siteFooter.capstoneProjectAllDataOnThis')}</span>
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>{t('sections.siteFooter.s2026Octap')}</span>
+            <a href="/privacy" className="hover:text-purple">
+              {t('legal.page.privacyLink')}
+            </a>
+            <a href="/terms" className="hover:text-purple">
+              {t('legal.page.termsLink')}
+            </a>
+          </span>
+          {!legal && <span>{t('sections.siteFooter.capstoneProjectAllDataOnThis')}</span>}
         </div>
       </div>
     </footer>
