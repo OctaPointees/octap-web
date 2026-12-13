@@ -14,6 +14,13 @@ export interface ClientProps {
    * Requests sent without a token don't trigger it.
    */
   onUnauthorized?: () => void;
+  /**
+   * Called when Core refuses a console change with 403 `EMAIL_CODE_REQUIRED`: the user must enter a
+   * code from their own sign-in email first. The app asks for it (sends the code, checks it) and
+   * resolves `true` once the window is open, and the client sends the refused request once more;
+   * `false` (cancelled) returns the 403 as it came.
+   */
+  onEmailCodeRequired?: (organizationId: string) => Promise<boolean>;
 }
 
 /** Standard result returned by all asynchronous API methods. */

@@ -1019,13 +1019,7 @@ export interface ConsoleOrganizationsChangeSlugResponse {
   redirectUntil: string;
 }
 
-export type ConsoleOrganizationsInvitationsResponse = Array<{
-  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
-  expiresAt: string;
-  persona: string;
-  id: string;
-  email: string;
-}>;
+export type ConsoleOrganizationsInvitationsResponse = Array<ConsoleInvitation>;
 
 export interface ConsoleOrganizationsInviteInput {
   email: string;
@@ -1033,12 +1027,13 @@ export interface ConsoleOrganizationsInviteInput {
 }
 
 export interface ConsoleOrganizationsInviteResponse {
+  token: string;
   id: string;
   email: string;
+  persona: string;
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
-  persona: string;
-  token: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
 }
 
 export interface ConsoleOrganizationsOrganizationResponse {
@@ -2266,7 +2261,7 @@ export type NotificationSeverity = 'ACTION' | 'INFO' | 'WARNING';
 
 export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
 
-export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'TEST';
+export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'SENSITIVE_CHANGE' | 'TEST';
 
 export type OrganizationEventType =
   | 'activity.unrecognised'
@@ -3073,7 +3068,7 @@ export interface PlatformTestMessagesSendTestCodeResponse {
 }
 
 export interface PlatformTestMessagesTestMessagesStatusResponse {
-  delivery: 'mock' | 'off';
+  delivery: 'mock' | 'off' | 'smtp';
 }
 
 export interface PlatformTestMessagesVerifyTestCodeInput {
@@ -5282,3 +5277,36 @@ export interface EvidenceDriveCallbackParams {
 }
 
 export type EvidenceDriveState = 'BROKEN' | 'CONNECTED' | 'NOT_CONNECTED';
+
+export interface ConsoleInvitation {
+  id: string;
+  email: string;
+  persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
+}
+
+export interface ConsoleEmailCodeVerifyEmailCodeResponse {
+  verifiedUntil: string;
+}
+
+export interface ConsoleEmailCodeVerifyEmailCodeInput {
+  code: string;
+}
+
+export interface ConsoleOrganizationsResendInvitationResponse {
+  token: string;
+  id: string;
+  email: string;
+  persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
+}
+
+export interface ConsoleEmailCodeSendEmailCodeResponse {
+  sentTo: string;
+  expiresAt: string;
+  resendAfter: string;
+}
