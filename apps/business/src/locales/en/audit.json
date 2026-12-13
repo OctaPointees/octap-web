@@ -71,7 +71,16 @@
     "voucherGiven": "Voucher given",
     "voucherUsed": "Voucher used",
     "voucherReturned": "Voucher returned",
-    "seeThisDaysActions": "See this day's actions"
+    "seeThisDaysActions": "See this day's actions",
+    "backupCopy": "Backup copy",
+    "walrusCopyId": "Walrus copy ID",
+    "backupKeptLockedBy": "Kept · locked in by the seal of {{day}}",
+    "backupKeptLockedNext": "Kept · locked in by the next seal",
+    "backupBeingKept": "Being kept",
+    "backupNone": "None: nothing to keep this day",
+    "backupOff": "Not kept by this deployment",
+    "backupRefused": "Not kept: the day's records changed after sealing",
+    "recordsChangedNoBackup": "This day's records no longer match their seal, so no backup copy was kept of them. Press Verify to see what changed."
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "The day holding {{at}} hasn't been sealed yet. It is sealed shortly after it ends at midnight UTC.",
@@ -87,7 +96,8 @@
     "noActivity": "No activity",
     "sealed": "Sealed",
     "whoChangedYourApiKeysWebhooks": "Who changed your API keys, webhooks and sandbox, and when.",
-    "whoDidWhatYourTeamApiKeys": "Who did what: your team, your API keys and AI apps. Each day is sealed for your auditor."
+    "whoDidWhatYourTeamApiKeys": "Who did what: your team, your API keys and AI apps. Each day is sealed for your auditor.",
+    "theDaysBackupCopiesChangedAfter": "The list of backup copies this day locks in changed after sealing."
   },
   "howToCheck": {
     "downloadTheDayFromSealedRecords": "Download the day from Sealed records and send them the file.",
@@ -97,7 +107,8 @@
     "eachDayIsChainedToThe": "Each day is chained to the one before, so a day can't be swapped for another without the check showing it.",
     "auditorGuide": "Auditor guide",
     "howYourAuditorChecksADay": "How your auditor checks a day",
-    "theyNeedNoOctapAccountAnd": "They need no OctaP account, and they don't have to trust OctaP."
+    "theyNeedNoOctapAccountAnd": "They need no OctaP account, and they don't have to trust OctaP.",
+    "everyDayAlsoKeepsABackup": "Each day with activity also keeps an encrypted backup copy outside OctaP. The next seal locks in which copy it is, so nobody, OctaP included, can swap or delete a copy unnoticed. To check every day and every copy at once, download the full history and run:"
   },
   "historyLink": {
     "viewHistory": "View history",
@@ -118,7 +129,9 @@
     "actions": "Actions",
     "status": "Status",
     "vouchers": "Vouchers",
-    "notCountedOnThisDay": "Not counted: this day was sealed before vouchers were counted"
+    "notCountedOnThisDay": "Not counted: this day was sealed before vouchers were counted",
+    "downloadFullHistory": "Download full history",
+    "toCheckEveryDayAtOnce": "To check every day at once, including that each backup copy is still there, your auditor runs"
   },
   "useAudit": {
     "thisDayIsNotSealedYet": "This day is not sealed yet."

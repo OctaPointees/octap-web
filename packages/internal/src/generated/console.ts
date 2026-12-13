@@ -1837,4 +1837,13 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/invitations/${encodeURIComponent(input.token)}/accept`,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/history. */
+  fullHistory(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceFullHistoryResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceFullHistoryResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/history`,
+    });
+  }
 }
