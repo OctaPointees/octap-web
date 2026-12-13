@@ -1152,8 +1152,8 @@ export interface ConsoleOrganizationsApplyInput {
   organizationType: OrganizationType;
   termsUrl: string;
   description: string;
-  address?: string;
   website: string;
+  address?: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -3008,8 +3008,8 @@ export interface PlatformOrganizationsCreateInput {
   organizationType: OrganizationType;
   termsUrl: string;
   description: string;
-  address?: string;
   website: string;
+  address?: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;

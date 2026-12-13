@@ -181,7 +181,10 @@
     "afterSubmitVerified": "Danh tính của bạn đã được xác minh: tổ chức được tạo và xác minh ngay, sẵn sàng sử dụng.",
     "organizationCreatedAndVerified": "Đã tạo và xác minh tổ chức bằng danh tính của bạn.",
     "checkTheseDetails": "Hãy kiểm tra lại các thông tin này",
-    "youNameFromYourCccd": "Bạn (họ tên được lấy từ CCCD ở bước eKYC)"
+    "youNameFromYourCccd": "Bạn (họ tên được lấy từ CCCD ở bước eKYC)",
+    "lookingUpTheRegister": "Đang tra cứu cơ sở dữ liệu doanh nghiệp…",
+    "filledFromTheRegister": "Tự điền từ cơ sở dữ liệu đăng ký doanh nghiệp khi bạn nhập MST",
+    "registerHasNoAddress": "Cơ sở dữ liệu không có địa chỉ của công ty này"
   },
   "useOrganizationAction": {
     "thatDidNotWork": "Không thực hiện được"

@@ -25,6 +25,8 @@ import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
 
 const TAX_ID = /^[A-Za-z0-9][A-Za-z0-9-]{1,30}[A-Za-z0-9]$/;
+/** A whole MST: 10 digits, or 10-3 for a branch. */
+const FULL_TAX_ID = /^\d{10}(-\d{3})?$/;
 
 const initialDetails = (fullName: string) => ({
   name: '',
@@ -71,10 +73,12 @@ export function OrganizationSetup() {
   // The slug follows the name until the person types one of their own.
   const [slugEdited, setSlugEdited] = useState(false);
   const [agreed, setAgreed] = useState(false);
-  // The tax register's entry for the MST typed: its name and address fill the form.
-  const [registered, setRegistered] = useState<{ taxId: string; status: string | null } | null>(
-    null,
-  );
+  // The tax register's entry for the MST typed: the company's name and address, never typed.
+  const [registered, setRegistered] = useState<{
+    taxId: string;
+    status: string | null;
+    address: string | null;
+  } | null>(null);
   const [lookingUp, setLookingUp] = useState(false);
   const [checkingSites, setCheckingSites] = useState(false);
   // Steps already done on this account (the phone, the name) are not asked again.
@@ -120,10 +124,15 @@ export function OrganizationSetup() {
   }
   function setTaxId(value: string) {
     set('taxId', value);
-    if (registered && registered.taxId !== value.trim()) setRegistered(null);
+    if (registered && registered.taxId !== value.trim()) {
+      setRegistered(null);
+      setDetails((current) => ({ ...current, legalName: '', address: '' }));
+    }
+    // A whole MST (10 digits, or 10-3 for a branch) is looked up at once.
+    if (FULL_TAX_ID.test(value.trim()) && !lookingUp) void lookUp(value);
   }
-  async function lookUp() {
-    const taxId = details.taxId.trim();
+  async function lookUp(typed = details.taxId) {
+    const taxId = typed.trim();
     if (!TAX_ID.test(taxId)) {
       notify.error(
         new Error(t('organization.organizationSetup.enterAValidMst')),
@@ -137,11 +146,12 @@ export function OrganizationSetup() {
       setDetails((current) => ({
         ...current,
         legalName: business.name,
-        address: business.address ?? current.address,
+        address: business.address ?? '',
       }));
-      setRegistered({ taxId, status: business.status });
+      setRegistered({ taxId, status: business.status, address: business.address });
     } catch (cause) {
       setRegistered(null);
+      setDetails((current) => ({ ...current, legalName: '', address: '' }));
       notify.error(cause, t('organization.organizationSetup.mstLookupFailed'));
     } finally {
       setLookingUp(false);
@@ -342,29 +352,45 @@ export function OrganizationSetup() {
                             : t('organization.organizationSetup.mstFillsTheName')}
                         </span>
                       </label>
-                      <label className={field}>
-                        {t('organization.organizationSetup.companyLegalName')}
-                        <input
-                          className={cn(input, registered && 'bg-base-200')}
-                          name="legalName"
-                          required
-                          minLength={2}
-                          maxLength={160}
-                          readOnly={!!registered}
-                          value={details.legalName}
-                          onChange={(event) => set('legalName', event.target.value)}
-                        />
-                      </label>
-                      <label className={field}>
-                        {t('organization.organizationSetup.companyAddress')}
-                        <input
-                          className={input}
-                          name="address"
-                          maxLength={500}
-                          value={details.address}
-                          onChange={(event) => set('address', event.target.value)}
-                        />
-                      </label>
+                      {/* From the register only: shown, never typed. */}
+                      <dl className="grid gap-3 rounded-box border border-base-300 p-3 text-sm">
+                        <div>
+                          <dt className="text-xs opacity-60">
+                            {t('organization.organizationSetup.companyLegalName')}
+                          </dt>
+                          <dd className="font-medium">
+                            {registered ? (
+                              details.legalName
+                            ) : (
+                              <span className="font-normal opacity-50">
+                                {lookingUp
+                                  ? t('organization.organizationSetup.lookingUpTheRegister')
+                                  : t('organization.organizationSetup.filledFromTheRegister')}
+                              </span>
+                            )}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs opacity-60">
+                            {t('organization.organizationSetup.companyAddress')}
+                          </dt>
+                          <dd>
+                            {registered ? (
+                              (registered.address ?? (
+                                <span className="opacity-50">
+                                  {t('organization.organizationSetup.registerHasNoAddress')}
+                                </span>
+                              ))
+                            ) : (
+                              <span className="opacity-50">
+                                {lookingUp
+                                  ? t('organization.organizationSetup.lookingUpTheRegister')
+                                  : t('organization.organizationSetup.filledFromTheRegister')}
+                              </span>
+                            )}
+                          </dd>
+                        </div>
+                      </dl>
                       <div className="rounded-box bg-base-200 p-3 text-sm font-normal">
                         <p className="font-medium">
                           {t('organization.organizationSetup.legalRepresentative')}: {holderName}

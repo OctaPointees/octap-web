@@ -181,7 +181,10 @@
     "afterSubmitVerified": "Your identity is verified already: the organization is created and verified at once, ready to use.",
     "organizationCreatedAndVerified": "Organization created and verified with your identity.",
     "checkTheseDetails": "Check these details",
-    "youNameFromYourCccd": "You (your name is read from your CCCD at eKYC)"
+    "youNameFromYourCccd": "You (your name is read from your CCCD at eKYC)",
+    "lookingUpTheRegister": "Looking it up in the national business register…",
+    "filledFromTheRegister": "Filled in from the national business register once you enter the MST",
+    "registerHasNoAddress": "The register has no address for this company"
   },
   "useOrganizationAction": {
     "thatDidNotWork": "That did not work"
