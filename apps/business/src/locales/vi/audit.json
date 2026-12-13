@@ -144,7 +144,8 @@
     "openTheRedDays": "Lần kiểm tra hằng ngày của OctaP thấy có sổ không còn khớp với niêm phong. Mở các ngày màu đỏ để xem phần bị sửa.",
     "sealedUpTo": "Mọi ngày đã được niêm phong, tới {{at}}. Mỗi ngày OctaP kiểm lại toàn bộ các ngày đã niêm phong.",
     "nothingSealedYet": "Ngày đầu tiên được niêm phong ngay sau nửa đêm UTC.",
-    "lastChecked": "Kiểm tra lần cuối {{at}}."
+    "lastChecked": "Kiểm tra lần cuối {{at}}.",
+    "daysChanged_one": "{{count}} ngày đã bị sửa sau khi niêm phong"
   },
   "driveCopy": {
     "keepYourOwnCopy": "Giữ bản sao của riêng bạn",
@@ -167,6 +168,7 @@
     "outcomeCancelled": "Chưa kết nối Google Drive.",
     "outcomeNoPermission": "Chưa kết nối Google Drive: hãy cho phép OctaP lưu file vào Drive của bạn, rồi thử lại.",
     "outcomeNotOwner": "Chỉ Owner mới kết nối được Google Drive.",
-    "outcomeFailed": "Không kết nối được Google Drive. Hãy thử lại."
+    "outcomeFailed": "Không kết nối được Google Drive. Hãy thử lại.",
+    "daysWaiting_one": "{{count}} ngày đang chờ"
   }
 }
