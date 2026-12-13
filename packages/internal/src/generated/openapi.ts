@@ -4241,7 +4241,7 @@ export interface MemberPortalShop {
   logoUrl: null | string;
   verifiedBusiness: boolean;
   websiteUrl: null | string;
-  status: 'ACTIVE' | 'CLOSED';
+  status: 'ACTIVE' | 'CLOSED' | 'PAUSED';
 }
 
 export interface MemberPortalVoucher {

@@ -20,6 +20,7 @@ export function SuspensionNoticeBanner() {
           {t('organization.suspensionNotice.title', { date: fmtDateTime(scheduled.effectiveAt) })}
         </span>
         <span className="opacity-80">{t('organization.suspensionNotice.whatStops')}</span>
+        <span className="opacity-80">{t('organization.suspensionNotice.customers')}</span>
         {scheduled.notice && <span>{scheduled.notice}</span>}
         <span className="opacity-80">
           {scheduled.contactEmail

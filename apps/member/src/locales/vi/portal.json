@@ -85,7 +85,9 @@
     "hi": "Xin chào",
     "hiName": "Xin chào, {{name}}",
     "s1VoucherReadyToUse": "1 voucher sẵn sàng sử dụng",
-    "lengthVouchersReadyToUse": "{{length}} voucher sẵn sàng sử dụng"
+    "lengthVouchersReadyToUse": "{{length}} voucher sẵn sàng sử dụng",
+    "namePaused": "{{name}} đang tạm dừng chương trình điểm.",
+    "pointsKeptWhilePaused": "Điểm và voucher của bạn vẫn được giữ. Bạn chưa tích hay dùng được ở cửa hàng này cho đến khi cửa hàng hoạt động lại."
   },
   "shopPage": {
     "levelnameMember": "Thành viên {{levelName}}",
