@@ -84,7 +84,6 @@ interface FoundMember {
   id: string;
   displayName: string | null;
   email: string | null;
-  externalMemberId: string | null;
   status: string;
 }
 
@@ -98,27 +97,20 @@ export interface GivePick {
 }
 
 /**
- * The members a search found, by name (or email) and by exact external id, as one list: the
- * external id match first, each member once. A blocked member is listed, so the Owner sees why
- * they are missing, but can't be picked: Core refuses them.
+ * The members a search found (by name, email or phone), each once. A blocked member is listed, so
+ * the Owner sees why they are missing, but can't be picked: Core refuses them.
  */
-export function givePicks(byName: FoundMember[], byExternalId: FoundMember[]): GivePick[] {
+export function givePicks(found: FoundMember[]): GivePick[] {
   const seen = new Set<string>();
-  return [...byExternalId, ...byName]
+  return found
     .filter((member) => !seen.has(member.id) && seen.add(member.id))
     .map((member) => {
       const blocked = member.status !== 'ACTIVE';
-      const detail = [member.externalMemberId, member.displayName && member.email]
-        .filter(Boolean)
-        .join(' · ');
+      const detail = member.displayName && member.email ? member.email : undefined;
       return {
         id: member.id,
-        name:
-          member.displayName ??
-          member.email ??
-          member.externalMemberId ??
-          t('rewards.give.unnamedMember'),
-        detail: detail || undefined,
+        name: member.displayName ?? member.email ?? t('rewards.give.unnamedMember'),
+        detail,
         disabled: blocked,
         note: blocked ? t('rewards.give.blocked') : undefined,
       };

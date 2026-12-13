@@ -64,8 +64,6 @@
     "member": "Thành viên",
     "contact": "Liên hệ",
     "status": "Trạng thái",
-    "externalMemberId": "ID thành viên bên ngoài",
-    "notProvided": "Chưa cung cấp",
     "joined": "Ngày tham gia"
   },
   "partnerFiltersPanel": {

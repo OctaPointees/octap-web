@@ -90,28 +90,27 @@ describe('giveStockLine: stock left and the per-member limit, before giving', ()
   });
 });
 
-describe('givePicks: members found by name or external id', () => {
+describe('givePicks: the members a search found', () => {
   const member = (id: string, patch: Record<string, unknown> = {}) => ({
     id,
     displayName: `Member ${id}`,
     email: null,
     phoneNumber: null,
-    externalMemberId: null,
     status: 'ACTIVE',
     ...patch,
   });
-  it('puts the exact external id first and lists each member once', () => {
-    const picks = givePicks(
-      [member('a'), member('b')],
-      [member('b', { externalMemberId: 'CUS-1' })],
-    );
+  it('lists each member once, with their email when they have a name', () => {
+    const picks = givePicks([member('a', { email: 'a@example.com' }), member('b'), member('a')]);
     assert.deepEqual(
-      picks.map((pick) => pick.id),
-      ['b', 'a'],
+      picks.map((pick) => [pick.id, pick.detail]),
+      [
+        ['a', 'a@example.com'],
+        ['b', undefined],
+      ],
     );
   });
   it('shows a blocked member but does not let them be picked', () => {
-    const [pick] = givePicks([member('a', { status: 'BLOCKED' })], []);
+    const [pick] = givePicks([member('a', { status: 'BLOCKED' })]);
     assert.equal(pick.disabled, true);
     assert.match(pick.note!, /blocked/i);
   });

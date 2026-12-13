@@ -223,7 +223,6 @@ export class ConsoleApi extends ApiGroup {
     cursor?: string;
     q?: string;
     status?: 'ACTIVE' | 'BLOCKED';
-    externalMemberId?: string;
     levelId?: string;
   }): Promise<OctapResponse<OpenApi.MembersListResponse>> {
     return this.request<OpenApi.MembersListResponse>({
@@ -234,7 +233,6 @@ export class ConsoleApi extends ApiGroup {
         cursor: input.cursor,
         q: input.q,
         status: input.status,
-        externalMemberId: input.externalMemberId,
         levelId: input.levelId,
       },
     });
@@ -609,6 +607,15 @@ export class ConsoleApi extends ApiGroup {
         limit: input.limit,
         cursor: input.cursor,
       },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/history. */
+  fullHistory(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceFullHistoryResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceFullHistoryResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/history`,
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/{periodId}. */
@@ -1774,6 +1781,26 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOrganizationsSetSignInOriginsResponse>({
       method: 'put',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sign-in-origins`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/sign-in-profile-fields. */
+  signInProfileFields(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsSignInProfileFieldsResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsSignInProfileFieldsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sign-in-profile-fields`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/sign-in-profile-fields. */
+  setSignInProfileFields(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleOrganizationsSetSignInProfileFieldsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsSetSignInProfileFieldsResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsSetSignInProfileFieldsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/sign-in-profile-fields`,
       data: input.body,
     });
   }

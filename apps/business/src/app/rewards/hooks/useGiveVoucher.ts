@@ -7,10 +7,7 @@ import { rewardKeys } from './useRewards';
 
 const NAME_MATCHES = 8;
 
-/**
- * Members to give a voucher to, from two characters on: Core's search by name, email or phone,
- * and the member whose external id is exactly what was typed, first.
- */
+/** Members to give a voucher to, from two characters on: Core's search by name, email or phone. */
 export function useGiveMemberSearch(q: string) {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
@@ -19,11 +16,10 @@ export function useGiveMemberSearch(q: string) {
     queryKey: [...memberKeys.all(organizationId), 'give-search', query] as const,
     enabled: query.length >= 2,
     queryFn: async () => {
-      const [byName, byExternalId] = await Promise.all([
-        unwrap(api.console.listMembers({ organizationId, q: query, limit: NAME_MATCHES })),
-        unwrap(api.console.listMembers({ organizationId, externalMemberId: query, limit: 1 })),
-      ]);
-      return givePicks(byName.items, byExternalId.items);
+      const found = await unwrap(
+        api.console.listMembers({ organizationId, q: query, limit: NAME_MATCHES }),
+      );
+      return givePicks(found.items);
     },
     staleTime: 30_000,
   });

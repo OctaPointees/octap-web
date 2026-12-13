@@ -64,8 +64,6 @@
     "member": "Member",
     "contact": "Contact",
     "status": "Status",
-    "externalMemberId": "External Member ID",
-    "notProvided": "Not provided",
     "joined": "Joined"
   },
   "partnerFiltersPanel": {

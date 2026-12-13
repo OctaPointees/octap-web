@@ -730,6 +730,29 @@ export class PlatformApi extends ApiGroup {
       },
     });
   }
+  /** Sends a GET request to /v1/platform/users. */
+  find(input: {
+    email: string;
+  }): Promise<OctapResponse<OpenApi.PlatformAccountLimitsFindResponse>> {
+    return this.request<OpenApi.PlatformAccountLimitsFindResponse>({
+      method: 'get',
+      url: `/v1/platform/users`,
+      params: {
+        email: input.email,
+      },
+    });
+  }
+  /** Sends a PUT request to /v1/platform/users/{userId}/organization-limit. */
+  setLimit(input: {
+    userId: string;
+    body: OpenApi.PlatformAccountLimitsSetLimitInput;
+  }): Promise<OctapResponse<OpenApi.PlatformAccountLimitsSetLimitResponse>> {
+    return this.request<OpenApi.PlatformAccountLimitsSetLimitResponse>({
+      method: 'put',
+      url: `/v1/platform/users/${encodeURIComponent(input.userId)}/organization-limit`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/platform/organizations/{organizationId}/owner. */
   bootstrap(input: {
     organizationId: string;
