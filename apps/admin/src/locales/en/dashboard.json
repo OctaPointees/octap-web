@@ -235,5 +235,27 @@
       "label": "Not the legal representative",
       "check": "The card doesn't match the representative named on the certificate."
     }
+  },
+  "accountLimits": {
+    "title": "Organizations per account",
+    "description": "Every account may hold the default number of organizations, counting those waiting for approval. Give one account its own limit here.",
+    "email": "Account email",
+    "find": "Find",
+    "notFound": "Could not find that account",
+    "holds": "Holds",
+    "limit": "Limit",
+    "default": "Default",
+    "hasDefault": "This account has the default limit.",
+    "hasOwn": "This account has its own limit of {{n}}.",
+    "newLimit": "Its own limit ({{min}}–{{max}})",
+    "reason": "Why (kept with the change)",
+    "save": "Save limit",
+    "backToDefault": "Back to the default ({{n}})",
+    "saved": "{{email}} may now hold {{n}} organizations",
+    "notSaved": "The limit was not saved",
+    "history": "Changes",
+    "noChanges": "No changes yet.",
+    "defaultShort": "default",
+    "byOn": "by {{who}}, {{when}}"
   }
 }

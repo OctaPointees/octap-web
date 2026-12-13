@@ -235,5 +235,27 @@
       "label": "Không phải người đại diện pháp luật",
       "check": "Thẻ không khớp người đại diện ghi trên giấy chứng nhận."
     }
+  },
+  "accountLimits": {
+    "title": "Số tổ chức mỗi tài khoản",
+    "description": "Mỗi tài khoản được giữ số tổ chức mặc định, tính cả các tổ chức đang chờ duyệt. Đặt giới hạn riêng cho một tài khoản tại đây.",
+    "email": "Email tài khoản",
+    "find": "Tìm",
+    "notFound": "Không tìm thấy tài khoản này",
+    "holds": "Đang giữ",
+    "limit": "Giới hạn",
+    "default": "Mặc định",
+    "hasDefault": "Tài khoản này dùng giới hạn mặc định.",
+    "hasOwn": "Tài khoản này có giới hạn riêng là {{n}}.",
+    "newLimit": "Giới hạn riêng ({{min}}–{{max}})",
+    "reason": "Lý do (được lưu cùng thay đổi)",
+    "save": "Lưu giới hạn",
+    "backToDefault": "Về mặc định ({{n}})",
+    "saved": "{{email}} giờ được giữ {{n}} tổ chức",
+    "notSaved": "Chưa lưu được giới hạn",
+    "history": "Lịch sử thay đổi",
+    "noChanges": "Chưa có thay đổi.",
+    "defaultShort": "mặc định",
+    "byOn": "bởi {{who}}, {{when}}"
   }
 }

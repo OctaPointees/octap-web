@@ -6,6 +6,7 @@ import type { OnboardingFunnelStep, PlatformOnboardingMetricsResponse } from '@o
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { cn } from '@octap/shared/utils';
 import { useOnboardingMetrics } from './hooks';
+import { AccountLimits } from './AccountLimits';
 import { isEkycReason, reasonCheck, reasonLabel } from '../verifications/reasons';
 
 type Metrics = PlatformOnboardingMetricsResponse;
@@ -207,6 +208,7 @@ function Monitor({ data }: { data: Metrics }) {
       </Card>
 
       <Stuck rows={data.stuck} />
+      <AccountLimits />
     </>
   );
 }
