@@ -1,10 +1,10 @@
 {
   "portalService": {
-    "signInFailedPleaseTryAgain": "Sign-in failed. Please try again."
+    "signInFailedPleaseTryAgain": "Sign-in failed. Try again."
   },
   "chainCheckService": {
     "itsInThePublicRecord": "It's in the public record",
-    "theVouchersTermsAreLockedAnd": "The voucher's terms are locked and haven't changed",
+    "theVouchersTermsAreLockedAnd": "The voucher's terms can't be changed",
     "customerApprovedItFromTheirOwn": "The customer approved it from their own account"
   }
 }
