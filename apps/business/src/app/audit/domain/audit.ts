@@ -102,6 +102,9 @@ export const CHANGED_PART: Record<MismatchedPart, string> = {
   get audit() {
     return t('audit.audit.theDaysActionHistoryChangedAfter');
   },
+  get vouchers() {
+    return t('audit.audit.theDaysVoucherRecordsChangedAfter');
+  },
   get manifest() {
     return t('audit.audit.octapsRecordOfThisDayDoesnt');
   },
