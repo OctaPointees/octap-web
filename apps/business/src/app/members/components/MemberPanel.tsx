@@ -3,11 +3,15 @@ import { Link } from 'react-router';
 import { LineChart } from '@octap/shared/components/charts';
 import {
   BracketsCurly,
+  Briefcase,
   Cake,
   Eye,
   GenderIntersex,
+  Heart,
   IdentificationBadge,
   MapPin,
+  Megaphone,
+  Money,
   Medal,
   PencilSimple,
   Phone,
@@ -443,9 +447,10 @@ function PhoneRow({ member }: { member: Member }) {
 }
 
 /**
- * The date of birth, gender and address the member gave at sign-up, when this business's sign-in
- * page asked for them and the member shared them (Settings → Sign-in). Only what Core sent shows: a
- * business that asks for nothing sees no extra rows.
+ * What the member told this business at sign-up, when its sign-in page asked (Settings → Sign-in):
+ * date of birth, gender, address, occupation, monthly income, marital status, and the channels they
+ * agreed to get offers on. Only what Core sent shows: a business that asks for nothing sees no extra
+ * rows.
  */
 function ProfileRows({ member }: { member: Member }) {
   return (
@@ -473,7 +478,52 @@ function ProfileRows({ member }: { member: Member }) {
           <span className="min-w-0 text-sm break-words">{member.address}</span>
         </Row>
       )}
+      {member.occupation && (
+        <Row icon={Briefcase} label={t('members.memberPanel.occupation')}>
+          <span className="min-w-0 text-sm break-words">{member.occupation}</span>
+        </Row>
+      )}
+      {member.monthlyIncome && (
+        <Row icon={Money} label={t('members.memberPanel.monthlyIncome')}>
+          <span className="text-sm">
+            {t(`members.memberPanel.incomeValue.${member.monthlyIncome}`)}
+          </span>
+        </Row>
+      )}
+      {member.maritalStatus && (
+        <Row icon={Heart} label={t('members.memberPanel.maritalStatus')}>
+          <span className="text-sm">
+            {t(`members.memberPanel.maritalValue.${member.maritalStatus}`)}
+          </span>
+        </Row>
+      )}
+      <OffersRow member={member} />
     </>
+  );
+}
+
+const CHANNELS = ['email', 'sms', 'zalo'] as const;
+
+/** The channels the member agreed to get this business's offers on, each with when; none, no row. */
+function OffersRow({ member }: { member: Member }) {
+  const agreed = CHANNELS.flatMap((channel) => {
+    const since = member.marketingConsent?.[channel];
+    return since ? [{ channel, since }] : [];
+  });
+  if (!agreed.length) return null;
+  return (
+    <Row icon={Megaphone} label={t('members.memberPanel.offersBy')}>
+      <span className="flex min-w-0 flex-wrap justify-end gap-1.5">
+        {agreed.map(({ channel, since }) => (
+          <span key={channel} className="badge badge-soft badge-success badge-sm">
+            {t('members.memberPanel.channelSince', {
+              channel: t(`members.memberPanel.channel.${channel}`),
+              date: fmtDate(since),
+            })}
+          </span>
+        ))}
+      </span>
+    </Row>
   );
 }
 

@@ -80,6 +80,29 @@
       "MALE": "Nam",
       "FEMALE": "Nữ",
       "OTHER": "Khác"
+    },
+    "occupation": "Nghề nghiệp",
+    "monthlyIncome": "Thu nhập hàng tháng",
+    "maritalStatus": "Tình trạng hôn nhân",
+    "incomeValue": {
+      "UNDER_5M": "Dưới 5 triệu ₫",
+      "FROM_5M_TO_10M": "5–10 triệu ₫",
+      "FROM_10M_TO_20M": "10–20 triệu ₫",
+      "FROM_20M_TO_50M": "20–50 triệu ₫",
+      "OVER_50M": "Trên 50 triệu ₫"
+    },
+    "maritalValue": {
+      "SINGLE": "Độc thân",
+      "MARRIED": "Đã kết hôn",
+      "DIVORCED": "Đã ly hôn",
+      "WIDOWED": "Góa"
+    },
+    "offersBy": "Nhận ưu đãi qua",
+    "channelSince": "{{channel}}, từ {{date}}",
+    "channel": {
+      "email": "Email",
+      "sms": "SMS",
+      "zalo": "Zalo"
     }
   },
   "noMembers": {

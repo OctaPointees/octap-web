@@ -342,16 +342,31 @@
   "signInProfileFields": {
     "loading": "Loading sign-up details",
     "save": "Save",
-    "intro": "Only new customers are asked, once, on the sign-in page. You see what they fill in on their member page and in the members export.",
+    "intro": "Only customers new to your store are asked, once, on the sign-in page. You see what they fill in on their member page and in the members export.",
     "label": {
       "DATE_OF_BIRTH": "Ask for date of birth",
       "GENDER": "Ask for gender",
-      "ADDRESS": "Ask for address"
+      "ADDRESS": "Ask for address",
+      "OCCUPATION": "Ask for occupation",
+      "MONTHLY_INCOME": "Ask for monthly income",
+      "MARITAL_STATUS": "Ask for marital status",
+      "MARKETING_EMAIL": "Offers by email",
+      "MARKETING_SMS": "Offers by SMS",
+      "MARKETING_ZALO": "Offers by Zalo"
     },
     "hint": {
       "DATE_OF_BIRTH": "Useful for birthday rewards.",
       "GENDER": "Male, female or other; the customer can choose not to say.",
-      "ADDRESS": "Written freely, up to 200 characters."
-    }
+      "ADDRESS": "Written freely, up to 200 characters.",
+      "OCCUPATION": "Written freely, up to 100 characters.",
+      "MONTHLY_INCOME": "In bands, from under 5 to over 50 million ₫; the customer can choose not to say.",
+      "MARITAL_STATUS": "Single, married, divorced or widowed; the customer can choose not to say.",
+      "MARKETING_EMAIL": "The customer ticks a box to get your offers by email.",
+      "MARKETING_SMS": "The customer ticks a box to get your offers by SMS.",
+      "MARKETING_ZALO": "The customer ticks a box to get your offers on Zalo."
+    },
+    "detailsHeading": "Details about the customer",
+    "marketingHeading": "Consent to offers",
+    "marketingNote": "A box per channel that the customer ticks themselves. Send offers only on a channel they ticked; their member page shows which, and since when."
   }
 }
