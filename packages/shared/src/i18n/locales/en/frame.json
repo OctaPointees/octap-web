@@ -4,9 +4,9 @@
     "refreshAccess": "Refresh access",
     "signOut": "Sign out",
     "accountMenu": "Account menu",
-    "refreshingRoles": "Refreshing roles. . .",
+    "refreshingRoles": "Refreshing access…",
     "accessRefreshed": "Access refreshed",
-    "thatDidNotWork": "That did not work"
+    "thatDidNotWork": "Couldn't refresh access. Try again."
   },
   "mainToolbar": {
     "askAssistantValue": "Ask Assistant: “{{value}}”",
@@ -16,7 +16,7 @@
     "openNavigation": "Open navigation",
     "breadcrumb": "Breadcrumb",
     "octapConsoleHome": "OctaP Console home",
-    "octapIcon": "OctaP Icon",
+    "octapIcon": "OctaP logo",
     "openSearch": "Open search",
     "ctrlK": "Ctrl K",
     "results": "Results",

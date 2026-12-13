@@ -8,9 +8,9 @@
     "byName": "bởi {{name}}",
     "download": "Tải xuống",
     "exports": "Bản xuất dữ liệu",
-    "filesTooLargeToDownloadAt": "Các tệp quá lớn để tải ngay được chuẩn bị ở đây và giữ trong một ngày. Mỗi liên kết tải chỉ dùng được một lần.",
+    "filesTooLargeToDownloadAt": "Tệp quá lớn để tải ngay được chuẩn bị ở đây và giữ trong một ngày.",
     "noLargeExports": "Chưa có bản xuất lớn",
-    "anExportOver100000Rows": "Bản xuất trên 100.000 dòng được chuẩn bị ở chế độ nền và hiện ở đây. Bản nhỏ hơn được tải về ngay.",
+    "anExportOver100000Rows": "Bản xuất trên 100.000 dòng được chuẩn bị ở đây. Bản nhỏ hơn tải về ngay.",
     "noLargeExports2": "Chưa có bản xuất lớn.",
     "askedFor": "Yêu cầu lúc",
     "keptUntil": "Giữ đến",
@@ -42,7 +42,7 @@
     "preparingALargeExport": "Đang chuẩn bị bản xuất lớn",
     "downloadStarted": "Đã bắt đầu tải",
     "couldNotExport": "Không xuất được dữ liệu",
-    "valueRowsIsTooManyTo": "{{value}} dòng là quá nhiều để tải ngay. Bản xuất sẽ có trong mục Xuất dữ liệu, sẵn sàng tải về sau vài phút.",
-    "valueRowsTheLinkWorksOnce": "{{value}} dòng. Liên kết chỉ dùng được một lần, trong 5 phút."
+    "valueRowsIsTooManyTo": "{{value}} dòng là quá nhiều để tải ngay. Bản xuất sẽ sẵn sàng trong mục Bản xuất dữ liệu.",
+    "valueRowsTheLinkWorksOnce": "{{value}} dòng."
   }
 }

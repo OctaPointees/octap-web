@@ -39,7 +39,7 @@
     "helpAndDocs": "Help and docs",
     "howOctapWorks": "How OctaP works",
     "backendQuickstart": "Backend quickstart",
-    "apiKeysAndScopes": "API keys and scopes",
+    "apiKeysAndScopes": "API keys and permissions",
     "receiveWebhooks": "Receive webhooks",
     "useOctapWithClaude": "Use OctaP with Claude"
   },
@@ -61,7 +61,7 @@
     "pages": "Pages",
     "owner": "Owner",
     "developer": "Developer",
-    "systemAdmin": "System Admin",
+    "systemAdmin": "System admin",
     "switchOrganizationCurrentName": "Switch organization (current: {{name}})",
     "switchPageCurrentLabel": "Switch page (current: {{label}})"
   },
@@ -95,7 +95,7 @@
     "scheduled": "Scheduled",
     "provisioning": "Provisioning",
     "pending": "Pending",
-    "pending_review": "Pending Review",
+    "pending_review": "Pending review",
     "invited": "Invited",
     "paused": "Paused",
     "degraded": "Degraded",

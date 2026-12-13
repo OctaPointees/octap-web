@@ -8,9 +8,9 @@
     "byName": "by {{name}}",
     "download": "Download",
     "exports": "Exports",
-    "filesTooLargeToDownloadAt": "Files too large to download at once are prepared here, then kept for a day. Each download link works once.",
+    "filesTooLargeToDownloadAt": "Files too large to download at once are prepared here and kept for a day.",
     "noLargeExports": "No large exports",
-    "anExportOver100000Rows": "An export over 100,000 rows is prepared in the background and shows up here. Smaller ones download straight away.",
+    "anExportOver100000Rows": "Exports over 100,000 rows are prepared here. Smaller ones download straight away.",
     "noLargeExports2": "No large exports.",
     "askedFor": "Asked for",
     "keptUntil": "Kept until",
@@ -42,7 +42,7 @@
     "preparingALargeExport": "Preparing a large export",
     "downloadStarted": "Download started",
     "couldNotExport": "Could not export",
-    "valueRowsIsTooManyTo": "{{value}} rows is too many to download at once. It will appear under Exports, ready to download, in a few minutes.",
-    "valueRowsTheLinkWorksOnce": "{{value}} rows. The link works once, for 5 minutes."
+    "valueRowsIsTooManyTo": "{{value}} rows is too many to download at once. It will be ready under Exports.",
+    "valueRowsTheLinkWorksOnce": "{{value}} rows."
   }
 }
