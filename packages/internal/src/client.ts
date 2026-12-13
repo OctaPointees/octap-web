@@ -30,11 +30,11 @@ export class OctapClient {
   readonly platform: PlatformApi;
 
   /** Creates a client for the supplied API origin. */
-  constructor({ apiBaseUrl, getAccessToken, onUnauthorized }: ClientProps) {
+  constructor({ apiBaseUrl, getAccessToken, onUnauthorized, onEmailCodeRequired }: ClientProps) {
     if (apiBaseUrl.trim().length === 0) {
       throw new TypeError('apiBaseUrl must be a non-empty URL.');
     }
-    const http = new HttpClient(apiBaseUrl, getAccessToken, onUnauthorized);
+    const http = new HttpClient(apiBaseUrl, getAccessToken, onUnauthorized, onEmailCodeRequired);
     this.console = new ConsoleApi(http);
     this.health = new HealthApi(http);
     this.identity = new IdentityApi(http);

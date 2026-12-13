@@ -1971,4 +1971,34 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification. */
+  verifyEmailCode(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleEmailCodeVerifyEmailCodeInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleEmailCodeVerifyEmailCodeResponse>> {
+    return this.request<OpenApi.ConsoleEmailCodeVerifyEmailCodeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification-code. */
+  sendEmailCode(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEmailCodeSendEmailCodeResponse>> {
+    return this.request<OpenApi.ConsoleEmailCodeSendEmailCodeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification-code`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/invitations/{id}/resend. */
+  resendInvitation(input: {
+    organizationId: string;
+    id: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsResendInvitationResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsResendInvitationResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/invitations/${encodeURIComponent(input.id)}/resend`,
+    });
+  }
 }

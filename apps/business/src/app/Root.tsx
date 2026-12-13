@@ -5,6 +5,7 @@ import { LanguageBoundary } from '@octap/shared/language';
 import { queryClient } from '../queries/client';
 import { clearAllChats } from './assistant/data/conversation';
 import { suiNetwork } from './status/domain/status';
+import { EmailCodeDialog } from '@/components/shared/EmailCodeDialog';
 
 /**
  * What the assistant keeps in this browser (OCT-309), its drafts and each page's chat, goes with the
@@ -39,6 +40,7 @@ export default function BusinessRoot() {
         <ResumeGate>
           <LanguageBoundary>
             <Outlet />
+            <EmailCodeDialog />
           </LanguageBoundary>
         </ResumeGate>
       </EvidenceProvider>

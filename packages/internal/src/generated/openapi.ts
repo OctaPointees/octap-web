@@ -1023,13 +1023,7 @@ export interface ConsoleOrganizationsChangeSlugResponse {
   redirectUntil: string;
 }
 
-export type ConsoleOrganizationsInvitationsResponse = Array<{
-  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
-  expiresAt: string;
-  persona: string;
-  id: string;
-  email: string;
-}>;
+export type ConsoleOrganizationsInvitationsResponse = Array<ConsoleInvitation>;
 
 export interface ConsoleOrganizationsInviteInput {
   email: string;
@@ -1037,12 +1031,13 @@ export interface ConsoleOrganizationsInviteInput {
 }
 
 export interface ConsoleOrganizationsInviteResponse {
+  token: string;
   id: string;
   email: string;
+  persona: string;
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
-  persona: string;
-  token: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
 }
 
 export interface ConsoleOrganizationsOrganizationResponse {
@@ -2270,7 +2265,7 @@ export type NotificationSeverity = 'ACTION' | 'INFO' | 'WARNING';
 
 export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
 
-export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'TEST';
+export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'SENSITIVE_CHANGE' | 'TEST';
 
 export type OrganizationEventType =
   | 'activity.unrecognised'
@@ -3081,7 +3076,7 @@ export interface PlatformTestMessagesSendTestCodeResponse {
 }
 
 export interface PlatformTestMessagesTestMessagesStatusResponse {
-  delivery: 'mock' | 'off';
+  delivery: 'mock' | 'off' | 'smtp';
 }
 
 export interface PlatformTestMessagesVerifyTestCodeInput {
@@ -5291,20 +5286,38 @@ export interface EvidenceDriveCallbackParams {
 
 export type EvidenceDriveState = 'BROKEN' | 'CONNECTED' | 'NOT_CONNECTED';
 
-export interface PlatformChangeRequestsSuspendInput {
-  reasonCode: OrganizationSuspensionReason;
-  reason: string;
-  notice?: string;
-  noticeDays?: number;
+export interface ConsoleInvitation {
+  id: string;
+  email: string;
+  persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
 }
 
-export type OrganizationSuspensionReason =
-  | 'LEGAL_REQUEST'
-  | 'OTHER'
-  | 'SECURITY_INCIDENT'
-  | 'SUSPECTED_FRAUD'
-  | 'TERMS_VIOLATION'
-  | 'UNPAID_LICENSE';
+export interface ConsoleEmailCodeVerifyEmailCodeResponse {
+  verifiedUntil: string;
+}
+
+export interface ConsoleEmailCodeVerifyEmailCodeInput {
+  code: string;
+}
+
+export interface ConsoleOrganizationsResendInvitationResponse {
+  token: string;
+  id: string;
+  email: string;
+  persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
+}
+
+export interface ConsoleEmailCodeSendEmailCodeResponse {
+  sentTo: string;
+  expiresAt: string;
+  resendAfter: string;
+}
 
 export interface SuspendedOrganization {
   organizationId: string;
@@ -5318,6 +5331,45 @@ export interface SuspendedOrganization {
 
 export interface PlatformChangeRequestsCancelSuspensionInput {
   reason: string;
+}
+
+export type OrganizationSuspensionReason =
+  | 'LEGAL_REQUEST'
+  | 'OTHER'
+  | 'SECURITY_INCIDENT'
+  | 'SUSPECTED_FRAUD'
+  | 'TERMS_VIOLATION'
+  | 'UNPAID_LICENSE';
+
+export interface PlatformChangeRequestsReinstateResponse {
+  organizationId: string;
+  status: string;
+  changeRequestId: string;
+  changedAt: string;
+}
+
+export interface PlatformChangeRequestsReinstateInput {
+  reason: string;
+}
+
+export interface ScheduledSuspension {
+  effectiveAt: string;
+  notice: null | string;
+  contactEmail: null | string;
+}
+
+export interface PlatformChangeRequestsSuspendInput {
+  reasonCode: OrganizationSuspensionReason;
+  reason: string;
+  notice?: string;
+  noticeDays?: number;
+}
+
+export interface PlatformChangeRequestsSuspendResponse {
+  organizationId: string;
+  status: 'ACTIVE' | 'SUSPENDED';
+  changeRequestId: string;
+  effectiveAt: string;
 }
 
 export interface PlatformChangeRequestsSuspensionImpactResponse {
@@ -5354,32 +5406,8 @@ export interface PlatformChangeRequestsSuspensionImpactResponse {
   } | null;
 }
 
-export interface PlatformChangeRequestsReinstateResponse {
-  organizationId: string;
-  status: string;
-  changeRequestId: string;
-  changedAt: string;
-}
-
-export interface ScheduledSuspension {
-  effectiveAt: string;
-  notice: null | string;
-  contactEmail: null | string;
-}
-
 export interface PlatformChangeRequestsCancelSuspensionResponse {
   organizationId: string;
   status: string;
   changeRequestId: string;
-}
-
-export interface PlatformChangeRequestsReinstateInput {
-  reason: string;
-}
-
-export interface PlatformChangeRequestsSuspendResponse {
-  organizationId: string;
-  status: 'ACTIVE' | 'SUSPENDED';
-  changeRequestId: string;
-  effectiveAt: string;
 }

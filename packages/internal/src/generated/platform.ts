@@ -677,14 +677,14 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
-  /** Sends a POST request to /v1/platform/organizations/{organizationId}/reinstate. */
-  reinstate(input: {
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/suspend. */
+  suspend(input: {
     organizationId: string;
-    body: OpenApi.PlatformChangeRequestsReinstateInput;
-  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsReinstateResponse>> {
-    return this.request<OpenApi.PlatformChangeRequestsReinstateResponse>({
+    body: OpenApi.PlatformChangeRequestsSuspendInput;
+  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsSuspendResponse>> {
+    return this.request<OpenApi.PlatformChangeRequestsSuspendResponse>({
       method: 'post',
-      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/reinstate`,
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/suspend`,
       data: input.body,
     });
   }
@@ -699,17 +699,6 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
-  /** Sends a POST request to /v1/platform/organizations/{organizationId}/suspend. */
-  suspend(input: {
-    organizationId: string;
-    body: OpenApi.PlatformChangeRequestsSuspendInput;
-  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsSuspendResponse>> {
-    return this.request<OpenApi.PlatformChangeRequestsSuspendResponse>({
-      method: 'post',
-      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/suspend`,
-      data: input.body,
-    });
-  }
   /** Sends a GET request to /v1/platform/organizations/{organizationId}/suspension-impact. */
   suspensionImpact(input: {
     organizationId: string;
@@ -717,6 +706,17 @@ export class PlatformApi extends ApiGroup {
     return this.request<OpenApi.PlatformChangeRequestsSuspensionImpactResponse>({
       method: 'get',
       url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/suspension-impact`,
+    });
+  }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/reinstate. */
+  reinstate(input: {
+    organizationId: string;
+    body: OpenApi.PlatformChangeRequestsReinstateInput;
+  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsReinstateResponse>> {
+    return this.request<OpenApi.PlatformChangeRequestsReinstateResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/reinstate`,
+      data: input.body,
     });
   }
 }
