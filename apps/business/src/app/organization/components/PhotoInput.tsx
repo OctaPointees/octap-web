@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
 import { downscalePhoto } from '../data/verification';
@@ -13,10 +13,11 @@ export function PhotoInput({
   file: File | null;
   onChange: (file: File | null) => void;
 }) {
-  const [preview, setPreview] = useState<string | null>(null);
-  const [preparing, setPreparing] = useState(false);
-  // The preview goes when it is replaced and when the page closes.
+  // The preview is the parent's photo: it goes when the photo is replaced or cleared (a reset, a new
+  // try), and when the page closes.
+  const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
+  const [preparing, setPreparing] = useState(false);
   return (
     <label className="flex flex-col gap-2 text-sm font-medium">
       {label}
@@ -43,7 +44,6 @@ export function PhotoInput({
           const input = event.target;
           const chosen = input.files?.[0] ?? null;
           if (!chosen) {
-            setPreview(null);
             onChange(null);
             return;
           }
@@ -59,7 +59,6 @@ export function PhotoInput({
               input.value = '';
               return;
             }
-            setPreview(URL.createObjectURL(next));
             onChange(next);
           } catch (cause) {
             notify.error(cause, t('organization.verificationPage.thePhotoCouldNotBeRead'));

@@ -1,5 +1,5 @@
 import { Check, MagnifyingGlass } from 'phosphor-react';
-import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
 import { cn } from '@/utils/cn';
@@ -28,6 +28,8 @@ import { t } from '@octap/shared/i18n';
 const TAX_ID = /^[A-Za-z0-9][A-Za-z0-9-]{1,30}[A-Za-z0-9]$/;
 /** A whole MST: 10 digits, or 10-3 for a branch. */
 const FULL_TAX_ID = /^\d{10}(-\d{3})?$/;
+/** How long typing pauses before a whole MST is looked up. */
+const TAX_ID_LOOKUP_DELAY_MS = 400;
 
 const initialDetails = (fullName: string) => ({
   name: '',
@@ -95,6 +97,8 @@ export function OrganizationSetup() {
   // The tax ID typed last: a lookup answer for any other one came too late and is dropped.
   const latestTaxId = useRef('');
   const lookupSeq = useRef(0);
+  const lookupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => void (lookupTimer.current && clearTimeout(lookupTimer.current)), []);
   const [checkingSites, setCheckingSites] = useState(false);
   // Steps already done on this account (the phone, the name) are not asked again.
   const [askPhone] = useState(() => !onboarding.data?.phoneVerifiedAt);
@@ -145,8 +149,11 @@ export function OrganizationSetup() {
       setRegistered(null);
       setDetails((current) => ({ ...current, legalName: '', address: '' }));
     }
-    // A whole MST (10 digits, or 10-3 for a branch) is looked up at once.
-    if (FULL_TAX_ID.test(value.trim())) void lookUp(value);
+    // A whole MST (10 digits, or 10-3 for a branch) is looked up once typing pauses, so fixing a digit
+    // doesn't spend the register lookups Core allows a minute.
+    if (lookupTimer.current) clearTimeout(lookupTimer.current);
+    if (FULL_TAX_ID.test(value.trim()))
+      lookupTimer.current = setTimeout(() => void lookUp(value), TAX_ID_LOOKUP_DELAY_MS);
   }
   async function lookUp(typed = details.taxId) {
     const taxId = typed.trim();

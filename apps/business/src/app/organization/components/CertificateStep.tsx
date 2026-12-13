@@ -17,12 +17,14 @@ import {
 const field = 'flex flex-col gap-1.5 text-sm font-medium';
 const input = 'input w-full font-normal';
 
-/** A day as `YYYY-MM-DD`, `offset` days from today, in the person's time zone. */
-const day = (offset = 0) => {
-  const date = new Date();
-  date.setDate(date.getDate() + offset);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-};
+/**
+ * A day as `YYYY-MM-DD`, `offset` days from today, in Vietnam time (Asia/Ho_Chi_Minh), as Core
+ * counts the letter's dates: someone abroad near midnight sees the same limits Core applies.
+ */
+const day = (offset = 0) =>
+  new Date(Date.now() + offset * 86_400_000).toLocaleDateString('en-CA', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+  });
 
 /**
  * A company's first verification step: its business registration certificate (Giấy chứng nhận đăng ký
