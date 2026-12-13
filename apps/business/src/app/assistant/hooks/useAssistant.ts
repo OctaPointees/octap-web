@@ -1,4 +1,4 @@
-import { useContext, useSyncExternalStore } from 'react';
+import { useContext, useEffect, useSyncExternalStore } from 'react';
 import { AssistantContext, type Assistant } from '../context/AssistantContext';
 import type { ChatMeta } from '../data/conversation';
 import type { ChatStore, ChatThread } from '../data/chatStore';
@@ -20,8 +20,17 @@ export const useChats = (): ChatMeta[] => useChatStore((store) => store.chats);
 export const useChat = (id: string | null): ChatMeta | undefined =>
   useChatStore((store) => store.chat(id));
 
-export const useThread = (id: string | null): ChatThread =>
-  useChatStore((store) => store.thread(id));
+/** A chat's turns, read from Core when it opens. */
+export function useThread(id: string | null): ChatThread {
+  const { store } = useAssistant();
+  useEffect(() => {
+    if (id !== null) void store.load(id);
+  }, [store, id]);
+  return useChatStore((store) => store.thread(id));
+}
+
+/** Whether the list of chats has come from Core yet. */
+export const useChatsState = (): ChatStore['listState'] => useChatStore((store) => store.listState);
 
 export const useDraft = (id: string | null): string => useChatStore((store) => store.draft(id));
 

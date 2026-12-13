@@ -43,6 +43,7 @@ import { NO_REQUEST_FILTERS, useRequestLogSummary } from '@octap/shared/request-
 import { periodOf } from '@/app/request-log/domain/requestLog';
 import { useRequestLogSource } from '@/app/request-log/hooks/useRequestLogSource';
 import { failedCalls, firstEarnState } from '../domain/signals';
+import { AssistantUsagePart } from './AssistantUsagePart';
 import { t } from '@octap/shared/i18n';
 
 /** Whether the integration is set up, how keys are used, and how webhooks are delivering. */
@@ -413,6 +414,17 @@ export function DeveloperDashboard() {
         </Card>
       ),
     },
+    // Core shows the assistant's token use to the Owner only.
+    ...(owner
+      ? [
+          {
+            id: 'assistant',
+            title: t('billing.assistantUsage.assistantUsage'),
+            ...sizing(DEVELOPER_PARTS.assistant),
+            node: <AssistantUsagePart />,
+          },
+        ]
+      : []),
   ];
   const layout = useDashboardLayout('developer', parts);
   const [arranging, setArranging] = useState(false);

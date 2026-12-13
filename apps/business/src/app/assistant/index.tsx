@@ -6,7 +6,8 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { chatPath } from '@/app/organization/utils';
 import { AssistantChat } from './components/AssistantChat';
 import { HistoryList } from './components/HistoryList';
-import { useChat } from './hooks/useAssistant';
+import { OctopusParade } from './components/OctopusParade';
+import { useChat, useChatsState } from './hooks/useAssistant';
 import { t } from '@octap/shared/i18n';
 
 /** The assistant as a page: the chat history beside the open chat, or a new one. */
@@ -17,7 +18,10 @@ export default function ChatPage() {
   const navigate = useNavigate();
   const chat = useChat(chatId);
 
-  const isMissing = chatId !== null && !chat;
+  const listState = useChatsState();
+  // Until the list comes from Core, a chat that isn't in it yet may still be.
+  const isWaiting = chatId !== null && !chat && listState === 'loading';
+  const isMissing = chatId !== null && !chat && !isWaiting;
 
   const handleNew = () => navigate(chatPath(slug));
 
@@ -43,7 +47,7 @@ export default function ChatPage() {
           <HistoryList currentId={chatId} />
         </div>
         <p className="border-t border-base-300 px-5 py-2.5 text-xs opacity-60">
-          {t('assistant.assistant.keptInThisBrowserUntilYou')}
+          {t('assistant.assistant.keptForYouAlone')}
         </p>
       </aside>
 
@@ -72,14 +76,16 @@ export default function ChatPage() {
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col">
-          {isMissing ? (
+          {isWaiting ? (
+            <div className="flex flex-1 items-center justify-center py-6">
+              <OctopusParade label={t('assistant.assistantChat.loadingThisChat')} />
+            </div>
+          ) : isMissing ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
               <ChatCircleDots size={40} className="opacity-40" aria-hidden />
-              <h1 className="text-lg font-semibold">
-                {t('assistant.assistant.thisChatIsntInThisBrowser')}
-              </h1>
+              <h1 className="text-lg font-semibold">{t('assistant.assistant.thisChatIsntHere')}</h1>
               <p className="max-w-sm text-sm opacity-60">
-                {t('assistant.assistant.itMayHaveBeenDeletedCleared')}
+                {t('assistant.assistant.itMayHaveBeenDeleted')}
               </p>
               <Button className="btn-primary" onClick={handleNew}>
                 {t('assistant.assistant.newChat')}
