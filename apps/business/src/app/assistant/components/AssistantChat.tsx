@@ -10,6 +10,7 @@ import { Composer } from './Composer';
 import { DotField } from './DotField';
 import { NoticeTab, type Notice } from './MessageParts';
 import { useAssistant, useChat, useDraft, useSaveFailed, useThread } from '../hooks/useAssistant';
+import { OctopusParade } from './OctopusParade';
 import { Welcome } from './Welcome';
 import { t } from '@octap/shared/i18n';
 
@@ -44,7 +45,7 @@ function noticeFor(thread: ChatThread, isArchived: boolean, saveFailed: boolean)
   if (saveFailed)
     return {
       tone: 'warning',
-      text: t('assistant.assistantChat.thisBrowsersStorageIsFullOr'),
+      text: t('assistant.assistantChat.couldntSaveTheLatest'),
     };
   if (isArchived)
     return { tone: 'info', text: t('assistant.assistantChat.thisChatIsArchivedSendingA') };
@@ -145,6 +146,14 @@ export function AssistantChat({
       )}
     />
   );
+
+  // An existing chat whose turns are still on their way from Core: nothing to show or ask in yet.
+  if (chatId !== null && !thread.loaded && !thread.error)
+    return (
+      <div className="flex flex-1 items-center justify-center py-6">
+        <OctopusParade label={t('assistant.assistantChat.loadingThisChat')} />
+      </div>
+    );
 
   if (!isStarted)
     return (

@@ -5069,7 +5069,119 @@ export interface EvidenceManifestV3 {
   previousManifestHash: null | string;
 }
 
-export interface ConsoleOrganizationsSignInProfileFieldsResponse {
+export interface ConsoleAssistantUsageAssistantUsageResponse {
+  from: string;
+  to: string;
+  timeZone: string;
+  totals: AssistantUsageTotals;
+  byDay: Array<AssistantUsageDay>;
+  byUser: Array<AssistantUsageUser>;
+  byModel: Array<AssistantUsageModel>;
+}
+
+export interface AssistantUsageTotals {
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageDay {
+  date: string;
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageUser {
+  user: {
+    id: string;
+    label: null | string;
+  };
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageModel {
+  model: string;
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface ConsoleAssistantChatsListChatsResponse {
+  items: Array<AssistantChatSummary>;
+  nextCursor: null | string;
+}
+
+export interface AssistantChatSummary {
+  id: string;
+  title: string;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+  turnCount: number;
+}
+
+export interface ConsoleAssistantChatsGetChatResponse {
+  turns: Array<AssistantChatTurn>;
+  id: string;
+  title: string;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+  turnCount: number;
+}
+
+export interface AssistantChatTurn {
+  role: 'assistant' | 'user';
+  text: string;
+  tools?: Array<unknown>;
+  confirmations?: Array<unknown>;
+  at?: number;
+  startedAt?: number;
+  durationMs?: number;
+}
+
+export type ConsoleAssistantChatsSaveChatDetailsResponse = AssistantChatSummary;
+
+export interface ConsoleAssistantChatsSaveChatDetailsInput {
+  title: string;
+  archived?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ConsoleAssistantChatsDeleteChatResponse {
+  id: string;
+  deleted: boolean;
+}
+
+export type ConsoleAssistantChatsSaveChatTurnsResponse = AssistantChatSummary;
+
+export interface ConsoleAssistantChatsSaveChatTurnsInput {
+  from: number;
+  turns: Array<AssistantChatTurn>;
+}
+
+export interface MemberPortalSetMarketingInput {
+  channel: 'EMAIL' | 'SMS' | 'ZALO';
+  consent: boolean;
+}
+
+export interface ConsoleOrganizationsSetSignInProfileFieldsResponse {
   fields: Array<
     | 'ADDRESS'
     | 'DATE_OF_BIRTH'
@@ -5083,7 +5195,21 @@ export interface ConsoleOrganizationsSignInProfileFieldsResponse {
   >;
 }
 
-export interface ConsoleOrganizationsSetSignInProfileFieldsResponse {
+export interface ConsoleOrganizationsSetSignInProfileFieldsInput {
+  fields: Array<
+    | 'ADDRESS'
+    | 'DATE_OF_BIRTH'
+    | 'GENDER'
+    | 'MARITAL_STATUS'
+    | 'MARKETING_EMAIL'
+    | 'MARKETING_SMS'
+    | 'MARKETING_ZALO'
+    | 'MONTHLY_INCOME'
+    | 'OCCUPATION'
+  >;
+}
+
+export interface ConsoleOrganizationsSignInProfileFieldsResponse {
   fields: Array<
     | 'ADDRESS'
     | 'DATE_OF_BIRTH'
@@ -5108,22 +5234,3 @@ export interface MemberPortalSetMarketingResponse {
 }
 
 export type MarketingChannel = 'EMAIL' | 'SMS' | 'ZALO';
-
-export interface ConsoleOrganizationsSetSignInProfileFieldsInput {
-  fields: Array<
-    | 'ADDRESS'
-    | 'DATE_OF_BIRTH'
-    | 'GENDER'
-    | 'MARITAL_STATUS'
-    | 'MARKETING_EMAIL'
-    | 'MARKETING_SMS'
-    | 'MARKETING_ZALO'
-    | 'MONTHLY_INCOME'
-    | 'OCCUPATION'
-  >;
-}
-
-export interface MemberPortalSetMarketingInput {
-  channel: 'EMAIL' | 'SMS' | 'ZALO';
-  consent: boolean;
-}
