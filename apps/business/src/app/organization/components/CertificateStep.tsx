@@ -3,6 +3,8 @@ import { FileText } from 'phosphor-react';
 import { useAuth } from '@octap/shared/authentication';
 import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
+import { useConsents } from '../hooks/useConsents';
+import { ConsentCheck } from './IdentityConsents';
 import {
   CERTIFICATE_TYPES,
   MAX_CERTIFICATE_BYTES,
@@ -37,6 +39,8 @@ export function CertificateStep({
   const [representativeName, setRepresentativeName] = useState(representative ?? '');
   const [nationalId, setNationalId] = useState('');
   const [busy, setBusy] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const saveConsents = useConsents(organizationId);
 
   const tooLarge = !!file && file.size > MAX_CERTIFICATE_BYTES;
   const ready =
@@ -44,13 +48,15 @@ export function CertificateStep({
     !tooLarge &&
     taxId.trim().length >= 3 &&
     representativeName.trim().length >= 2 &&
-    nationalId.length === 12;
+    nationalId.length === 12 &&
+    agreed;
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!file || !ready) return;
     setBusy(true);
     try {
+      await saveConsents({ CERTIFICATE: true });
       const state = await uploadCertificate({
         apiBaseUrl,
         token: getAccessToken(),
@@ -138,6 +144,7 @@ export function CertificateStep({
         <p className="text-sm opacity-70">
           {t('organization.certificateStep.onlyTheRepresentative')}
         </p>
+        <ConsentCheck purpose="CERTIFICATE" checked={agreed} onChange={setAgreed} />
       </fieldset>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" className="btn-primary" loading={busy} disabled={!ready}>

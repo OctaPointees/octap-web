@@ -45,7 +45,8 @@ function openItemHref(item: OpenItem): string | null {
     case 'paymentTransfer':
       return `/billing/transfers/${encodeURIComponent(item.id)}`;
     default:
-      return null;
+      // Core's identity items, newer than this app's @octap/contracts.
+      return (item.kind as string).startsWith('identity') ? '/onboarding#identity-access' : null;
   }
 }
 

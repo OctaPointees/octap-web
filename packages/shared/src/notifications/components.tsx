@@ -28,7 +28,7 @@ import {
   NOTIFICATION_ACTIONS,
   notificationAction,
   type NotificationVoice,
-  OPEN_ITEM_ACTIONS,
+  openItemAction,
   openItemTitle,
   SEVERITIES,
   type SeverityCounts,
@@ -558,7 +558,7 @@ export function OpenItemList({
             </div>
             {href && (
               <Link to={href} className="btn btn-primary btn-sm shrink-0 self-center">
-                {OPEN_ITEM_ACTIONS[item.kind]}
+                {openItemAction(item.kind)}
               </Link>
             )}
           </li>
@@ -671,7 +671,7 @@ export function OpenItemPreviewList({
               </span>
               {href && (
                 <span aria-hidden className="btn btn-primary btn-xs mt-2">
-                  {OPEN_ITEM_ACTIONS[item.kind]}
+                  {openItemAction(item.kind)}
                 </span>
               )}
             </span>

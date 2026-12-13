@@ -57,7 +57,7 @@
     "reasons": "Reasons",
     "actionsAsked": "Actions asked",
     "photos": "Photos",
-    "photosDeleted": "The photos were deleted.",
+    "photosDeleted": "No photos are kept: deleted after a decision or their retention, or the person did not agree to keeping them.",
     "photosExpire": "Photos are deleted {{when}} if no decision is made. Every photo you open is recorded in the audit log.",
     "reasonShownToTheApplicant": "Reason (shown to the applicant)",
     "reject": "Reject",
@@ -71,7 +71,9 @@
     "certificateCheckWithCard": "Check that it is genuine, that it says what was typed, and that the CCCD below is its representative’s.",
     "certificateNamesVerifiedPerson": "It names an account holder whose identity eKYC verified before (same CCCD and name): check that it is genuine and says what was typed.",
     "showCertificate": "Show the certificate",
-    "openInNewTab": "Open in a new tab"
+    "openInNewTab": "Open in a new tab",
+    "certificateFileDeleted": "The certificate's file was deleted {{when}} (retention, a newer upload, or consent withdrawn). What was typed from it is above.",
+    "certificateFileExpires": "The file is deleted {{when}}."
   },
   "onboarding": {
     "period": "Period",
@@ -257,5 +259,29 @@
     "noChanges": "No changes yet.",
     "defaultShort": "default",
     "byOn": "by {{who}}, {{when}}"
+  },
+  "identityAccess": {
+    "title": "Identity access",
+    "description": "Who looked at eKYC photos and registration certificates. Core raises an alert for many looks in an hour, or for looks at an organization not in review; another System Admin resolves it.",
+    "days": "{{n}} days",
+    "couldNotLoad": "Identity access could not be loaded",
+    "overdue": "Identity files past their retention are still stored ({{photos}} photo sets, {{certificates}} certificates): the retention sweep has stopped or fails. Check the worker's logs.",
+    "openAlerts": "Open alerts ({{n}})",
+    "noAlerts": "No open alerts.",
+    "kind": {
+      "MANY_READS": "Many looks",
+      "READ_OUTSIDE_REVIEW": "Outside a review"
+    },
+    "whatYouFound": "What you found",
+    "resolve": "Resolve",
+    "resolved": "Alert resolved",
+    "notResolved": "The alert could not be resolved",
+    "byAdmin": "Looks by System Admin",
+    "noLooks": "No looks in this period.",
+    "admin": "System Admin",
+    "photos": "Photos",
+    "certificates": "Certificates",
+    "organizations": "Organizations",
+    "resolvedAlerts": "Resolved alerts ({{n}})"
   }
 }

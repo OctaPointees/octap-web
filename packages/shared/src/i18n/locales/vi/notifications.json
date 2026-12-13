@@ -194,6 +194,10 @@
     "pointsSpentOutsideOctap": "{{value}} điểm đã bị dùng bên ngoài OctaP",
     "unrecognisedClaimDetail": "Thực hiện từ chính tài khoản của khách hàng, nhưng không qua trang thanh toán của bạn. OctaP đang hủy voucher và trả lại điểm.",
     "unrecognisedUseDetail": "Thực hiện từ chính tài khoản của khách hàng, nhưng không qua trang thanh toán của bạn. OctaP đang cấp cho khách hàng một bản voucher mới.",
-    "unrecognisedSpendDetail": "Thực hiện từ chính tài khoản của khách hàng, nhưng không qua trang thanh toán của bạn. OctaP đang trả lại điểm."
+    "unrecognisedSpendDetail": "Thực hiện từ chính tài khoản của khách hàng, nhưng không qua trang thanh toán của bạn. OctaP đang trả lại điểm.",
+    "manyIdentityLooks": "{{actor}} đã xem nhiều tệp định danh trong một giờ",
+    "identityLookOutsideReview": "{{actor}} đã xem tệp định danh của tổ chức không trong diện xét duyệt",
+    "identityFilesOverdue": "Tệp định danh quá hạn lưu vẫn còn: {{photos}} bộ ảnh, {{certificates}} giấy chứng nhận",
+    "reviewIdentityAccess": "Kiểm tra truy cập định danh"
   }
 }

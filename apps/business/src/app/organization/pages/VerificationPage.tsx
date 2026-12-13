@@ -14,6 +14,8 @@ import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
 import { Loader } from '@/components/shared/Loader';
 import { CertificateStep } from '../components/CertificateStep';
+import { ConsentCheck, ConsentList } from '../components/IdentityConsents';
+import { useConsents } from '../hooks/useConsents';
 import { LivenessCapture } from '../components/LivenessCapture';
 import { onboardingKey, useOnboarding, useVerification } from '../hooks/useOnboarding';
 import { useOnboardingStep } from '../hooks/useOnboardingStep';
@@ -102,10 +104,16 @@ function Verification({
   const [confirmed, setConfirmed] = useState(false);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
+  const saveConsents = useConsents(organizationId);
+  const [biometric, setBiometric] = useState(!!state.consents.BIOMETRIC_CHECK);
+  // Off unless given before: keeping photos is a choice, never a default.
+  const [keepPhotos, setKeepPhotos] = useState(!!state.consents.REVIEW_PHOTOS);
 
   const start = async () => {
     setBusy(true);
     try {
+      if (!state.consents.BIOMETRIC_CHECK || !!state.consents.REVIEW_PHOTOS !== keepPhotos)
+        await saveConsents({ BIOMETRIC_CHECK: true, REVIEW_PHOTOS: keepPhotos });
       setChallenge(await unwrap(api.console.verificationChallenge({ organizationId })));
     } catch (cause) {
       notify.error(cause, t('organization.verificationPage.theCameraCheckCouldNotStart'));
@@ -227,6 +235,9 @@ function Verification({
         </p>
         <Reasons reasons={reasons} />
         <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
+        <div className="mt-4">
+          <ConsentList organizationId={organizationId} state={state} />
+        </div>
       </Outcome>
     );
   if (state.verificationStatus === 'REJECTED')
@@ -411,17 +422,20 @@ function Verification({
       <section className="grid gap-3 rounded-box border border-base-300 p-5">
         <h2 className="font-semibold">{t('organization.verificationPage.step3CameraCheck')}</h2>
         <p className="text-sm opacity-70">{t('organization.verificationPage.theCameraAsksYou')}</p>
+        <ConsentCheck purpose="BIOMETRIC_CHECK" checked={biometric} onChange={setBiometric} />
+        <ConsentCheck purpose="REVIEW_PHOTOS" checked={keepPhotos} onChange={setKeepPhotos} />
         <div>
           <Button
             className="btn-primary"
             loading={busy}
-            disabled={!front || !back || !detailsReady}
+            disabled={!front || !back || !detailsReady || !biometric}
             onClick={() => void start()}
           >
             {t('organization.verificationPage.startCameraCheck')}
           </Button>
         </div>
       </section>
+      <ConsentList organizationId={organizationId} state={state} />
     </div>
   );
 }

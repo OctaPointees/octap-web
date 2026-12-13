@@ -7,6 +7,7 @@ import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { cn } from '@octap/shared/utils';
 import { useOnboardingMetrics } from './hooks';
 import { AccountLimits } from './AccountLimits';
+import { IdentityAccess } from './IdentityAccess';
 import { isEkycReason, reasonCheck, reasonLabel } from '../verifications/reasons';
 
 type Metrics = PlatformOnboardingMetricsResponse;
@@ -209,6 +210,7 @@ function Monitor({ data }: { data: Metrics }) {
 
       <Stuck rows={data.stuck} />
       <AccountLimits />
+      <IdentityAccess />
     </>
   );
 }

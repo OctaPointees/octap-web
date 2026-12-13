@@ -56,7 +56,7 @@
     "reasons": "Lý do",
     "actionsAsked": "Động tác được yêu cầu",
     "photos": "Ảnh",
-    "photosDeleted": "Ảnh đã bị xóa.",
+    "photosDeleted": "Không có ảnh được lưu: đã xóa sau quyết định hoặc khi hết hạn lưu, hoặc người dùng không đồng ý lưu ảnh.",
     "photosExpire": "Ảnh sẽ bị xóa {{when}} nếu không có quyết định. Mỗi ảnh bạn mở đều được ghi vào nhật ký kiểm toán.",
     "reasonShownToTheApplicant": "Lý do (hiển thị cho người nộp)",
     "reject": "Từ chối",
@@ -71,7 +71,9 @@
     "certificateCheckWithCard": "Kiểm tra giấy là thật, đúng với thông tin đã nhập, và CCCD bên dưới là của người đại diện ghi trên giấy.",
     "certificateNamesVerifiedPerson": "Giấy ghi tên một chủ tài khoản đã được xác minh danh tính bằng eKYC trước đó (cùng CCCD và họ tên): kiểm tra giấy là thật và đúng với thông tin đã nhập.",
     "showCertificate": "Xem giấy chứng nhận",
-    "openInNewTab": "Mở trong tab mới"
+    "openInNewTab": "Mở trong tab mới",
+    "certificateFileDeleted": "Tệp giấy chứng nhận đã bị xóa {{when}} (hết hạn lưu, đã gửi tệp mới, hoặc người dùng rút lại sự đồng ý). Thông tin đã nhập vẫn hiển thị ở trên.",
+    "certificateFileExpires": "Tệp sẽ bị xóa {{when}}."
   },
   "onboarding": {
     "period": "Khoảng thời gian",
@@ -257,5 +259,29 @@
     "noChanges": "Chưa có thay đổi.",
     "defaultShort": "mặc định",
     "byOn": "bởi {{who}}, {{when}}"
+  },
+  "identityAccess": {
+    "title": "Truy cập dữ liệu định danh",
+    "description": "Ai đã xem ảnh eKYC và giấy chứng nhận đăng ký. Core cảnh báo khi một người xem nhiều lần trong một giờ, hoặc xem hồ sơ của tổ chức không trong diện xét duyệt; một System Admin khác xử lý cảnh báo.",
+    "days": "{{n}} ngày",
+    "couldNotLoad": "Không tải được dữ liệu truy cập định danh",
+    "overdue": "Tệp định danh quá hạn lưu vẫn còn ({{photos}} bộ ảnh, {{certificates}} giấy chứng nhận): tác vụ xóa theo hạn đã dừng hoặc bị lỗi. Kiểm tra log của worker.",
+    "openAlerts": "Cảnh báo đang mở ({{n}})",
+    "noAlerts": "Không có cảnh báo nào.",
+    "kind": {
+      "MANY_READS": "Xem nhiều lần",
+      "READ_OUTSIDE_REVIEW": "Ngoài xét duyệt"
+    },
+    "whatYouFound": "Kết quả kiểm tra",
+    "resolve": "Đã xử lý",
+    "resolved": "Đã xử lý cảnh báo",
+    "notResolved": "Không xử lý được cảnh báo",
+    "byAdmin": "Lượt xem theo System Admin",
+    "noLooks": "Không có lượt xem nào trong khoảng này.",
+    "admin": "System Admin",
+    "photos": "Ảnh",
+    "certificates": "Giấy chứng nhận",
+    "organizations": "Tổ chức",
+    "resolvedAlerts": "Cảnh báo đã xử lý ({{n}})"
   }
 }

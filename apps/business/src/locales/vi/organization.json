@@ -350,5 +350,26 @@
     "name_mismatch": "CCCD phải là của chủ hộ, hoặc của người đại diện pháp luật của công ty.",
     "name_unreadable": "Chụp lại mặt trước để họ tên rõ nét, không lóa.",
     "not_legal_representative": "Chỉ người đại diện pháp luật ghi trên giấy chứng nhận mới xác minh được công ty."
+  },
+  "consents": {
+    "title": "Dữ liệu định danh của bạn",
+    "intro": "OctaP xin phép riêng cho từng mục đích sử dụng dữ liệu định danh. Bạn có thể rút lại bất kỳ mục nào tại đây; dữ liệu của mục đó sẽ bị xóa.",
+    "BIOMETRIC_CHECK": {
+      "label": "So khớp khuôn mặt với CCCD và kiểm tra người thật (bắt buộc)",
+      "detail": "Ảnh chỉ được so khớp một lần và không lưu lại khi đã có kết quả. Chỉ dùng để xác minh tổ chức này."
+    },
+    "REVIEW_PHOTOS": {
+      "label": "Lưu ảnh để chuyên viên OctaP xem lại khi kết quả chưa chắc chắn (không bắt buộc)",
+      "detail": "Được mã hóa, chỉ System Admin của OctaP xem được, xóa khi có quyết định hoặc tối đa sau 30 ngày. Nếu không đồng ý, hồ sơ chưa chắc chắn sẽ được quyết định mà không có ảnh."
+    },
+    "CERTIFICATE": {
+      "label": "Lưu giấy chứng nhận và số CCCD ghi trên đó để chuyên viên OctaP xem xét (bắt buộc)",
+      "detail": "Được mã hóa, chỉ System Admin của OctaP xem được. Tệp bị xóa 30 ngày sau quyết định, hoặc ngay khi bạn gửi tệp khác; thông tin bạn đã nhập vẫn được giữ."
+    },
+    "given": "Đã đồng ý {{date}}",
+    "notGiven": "Chưa đồng ý",
+    "withdraw": "Rút lại",
+    "withdrawn": "Đã rút lại sự đồng ý",
+    "couldNotSave": "Không lưu được lựa chọn của bạn"
   }
 }

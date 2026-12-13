@@ -1948,6 +1948,17 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification`,
     });
   }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/verification/consents. */
+  setConsents(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleOnboardingSetConsentsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingSetConsentsResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingSetConsentsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/consents`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/verification/identity. */
   verifyWithIdentity(input: {
     organizationId: string;

@@ -48,10 +48,33 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
               ? t('dashboard.verifications.certificateCheckWithCard')
               : t('dashboard.verifications.certificateNamesVerifiedPerson')}
           </p>
-          <CertificateFile
-            organizationId={item.organizationId}
-            mimetype={item.certificate.mimetype}
-          />
+          {item.certificate.fileDeletedAt ? (
+            <p className="opacity-70">
+              {t('dashboard.verifications.certificateFileDeleted', {
+                when: formatDistanceToNow(new Date(item.certificate.fileDeletedAt), {
+                  addSuffix: true,
+                  locale: dateFnsLocale(),
+                }),
+              })}
+            </p>
+          ) : (
+            <>
+              <CertificateFile
+                organizationId={item.organizationId}
+                mimetype={item.certificate.mimetype}
+              />
+              {item.certificate.fileExpiresAt && (
+                <p className="text-xs opacity-60">
+                  {t('dashboard.verifications.certificateFileExpires', {
+                    when: formatDistanceToNow(new Date(item.certificate.fileExpiresAt), {
+                      addSuffix: true,
+                      locale: dateFnsLocale(),
+                    }),
+                  })}
+                </p>
+              )}
+            </>
+          )}
         </section>
       )}
 

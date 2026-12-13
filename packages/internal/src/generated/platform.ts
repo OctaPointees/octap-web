@@ -753,6 +753,29 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/platform/identity-access. */
+  identityAccess(input: {
+    days?: number;
+  }): Promise<OctapResponse<OpenApi.PlatformIdentityAccessIdentityAccessResponse>> {
+    return this.request<OpenApi.PlatformIdentityAccessIdentityAccessResponse>({
+      method: 'get',
+      url: `/v1/platform/identity-access`,
+      params: {
+        days: input.days,
+      },
+    });
+  }
+  /** Sends a POST request to /v1/platform/identity-alerts/{alertId}/resolve. */
+  resolveIdentityAlert(input: {
+    alertId: string;
+    body: OpenApi.PlatformIdentityAccessResolveIdentityAlertInput;
+  }): Promise<OctapResponse<OpenApi.PlatformIdentityAccessResolveIdentityAlertResponse>> {
+    return this.request<OpenApi.PlatformIdentityAccessResolveIdentityAlertResponse>({
+      method: 'post',
+      url: `/v1/platform/identity-alerts/${encodeURIComponent(input.alertId)}/resolve`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/platform/organizations/{organizationId}/owner. */
   bootstrap(input: {
     organizationId: string;

@@ -350,5 +350,26 @@
     "name_mismatch": "The CCCD must be the household owner's, or the company's legal representative's.",
     "name_unreadable": "Retake the front so the name is sharp, with no glare.",
     "not_legal_representative": "Only the legal representative named on the certificate can verify the company."
+  },
+  "consents": {
+    "title": "Your identity data",
+    "intro": "OctaP asks for each use of your identity data separately. You can withdraw any of them here; what it covered is deleted.",
+    "BIOMETRIC_CHECK": {
+      "label": "Compare my face with my CCCD and check I am present (required)",
+      "detail": "Your photos are compared once and not kept when the check decides. Only used to verify this organization."
+    },
+    "REVIEW_PHOTOS": {
+      "label": "Keep my photos for an OctaP reviewer if the check is unsure (optional)",
+      "detail": "Encrypted, seen only by OctaP System Admins, deleted when they decide or after 30 days at most. Without it, an unsure check is decided without your photos."
+    },
+    "CERTIFICATE": {
+      "label": "Keep the certificate and the CCCD it names for an OctaP reviewer (required)",
+      "detail": "Encrypted, seen only by OctaP System Admins. The file is deleted 30 days after their decision, or at once when you send another; what you typed from it stays."
+    },
+    "given": "Given {{date}}",
+    "notGiven": "Not given",
+    "withdraw": "Withdraw",
+    "withdrawn": "Consent withdrawn",
+    "couldNotSave": "Your choice could not be saved"
   }
 }

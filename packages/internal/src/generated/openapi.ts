@@ -1015,6 +1015,36 @@ export interface ConsoleOnboardingSendPhoneCodeResponse {
   resendAfter: string;
 }
 
+export interface ConsoleOnboardingSetConsentsInput {
+  version: string;
+  BIOMETRIC_CHECK?: boolean;
+  REVIEW_PHOTOS?: boolean;
+  CERTIFICATE?: boolean;
+}
+
+export interface ConsoleOnboardingSetConsentsResponse {
+  organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
+  reviewReason: null | string;
+  reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
+}
+
 export interface ConsoleOnboardingSetProfileInput {
   firstName: string;
   lastName: string;
@@ -1048,6 +1078,11 @@ export interface ConsoleOnboardingSubmitVerificationResponse {
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
 }
 
 export interface ConsoleOnboardingUploadCertificateInput {
@@ -1072,6 +1107,11 @@ export interface ConsoleOnboardingUploadCertificateResponse {
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
 }
 
 export interface ConsoleOnboardingVerificationChallengeResponse {
@@ -1097,6 +1137,11 @@ export interface ConsoleOnboardingVerificationStateResponse {
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
 }
 
 export interface ConsoleOnboardingVerifyPhoneInput {
@@ -1125,6 +1170,11 @@ export interface ConsoleOnboardingVerifyWithIdentityResponse {
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
 }
 
 export interface ConsoleOrganizationSlugsCheckSlugParams {
@@ -2786,6 +2836,41 @@ export interface PlatformHealthReportResponse {
   checkedAt: string;
   checks: HealthChecks;
 }
+
+export interface PlatformIdentityAccessIdentityAccessParams {
+  days?: number;
+}
+
+export interface PlatformIdentityAccessIdentityAccessResponse {
+  from: string;
+  to: string;
+  byActor: Array<{
+    actorEmail: null | string;
+    photos: number;
+    certificates: number;
+    organizations: number;
+  }>;
+  reads: Array<{
+    at: string;
+    actorEmail: null | string;
+    organizationId: string;
+    organizationName: null | string;
+    file: 'certificate' | 'photo';
+    name: null | string;
+  }>;
+  openAlerts: Array<IdentityDataAlert>;
+  resolvedAlerts: Array<IdentityDataAlert>;
+  overdue: {
+    photos: number;
+    certificates: number;
+  };
+}
+
+export interface PlatformIdentityAccessResolveIdentityAlertInput {
+  resolution: string;
+}
+
+export type PlatformIdentityAccessResolveIdentityAlertResponse = IdentityDataAlert;
 
 export interface PlatformIssuanceBudgetReadResponse {
   organizationId: string;
@@ -4875,6 +4960,22 @@ export type OpenItem =
       reason: null | string;
       amountVnd: number;
       owedRefundVnd: number;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: null | string;
+      createdAt: string;
+      alertKind: 'MANY_READS' | 'READ_OUTSIDE_REVIEW';
+      actorEmail: null | string;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: null;
+      createdAt: string;
+      photos: number;
+      certificates: number;
     };
 
 export interface OpenItemCounts {
@@ -4891,12 +4992,32 @@ export interface OpenItemCountsByKind {
   organizationApplication?: number;
   changeRequest?: number;
   paymentTransfer?: number;
+  identityDataAlert?: number;
+  identityRetentionOverdue?: number;
 }
 
 export interface PlatformOpenItemGroup {
   organizationId: null | string;
   organizationName: null | string;
   items: Array<OpenItem>;
+}
+
+export interface IdentityConsent {
+  version: string;
+  givenAt: string;
+}
+
+export interface IdentityDataAlert {
+  id: string;
+  kind: 'MANY_READS' | 'READ_OUTSIDE_REVIEW';
+  organizationId: null | string;
+  organizationName: null | string;
+  actorEmail: null | string;
+  detail: Record_string_unknown;
+  createdAt: string;
+  resolvedAt: null | string;
+  resolvedByEmail: null | string;
+  resolution: null | string;
 }
 
 export interface OnboardingCount {
@@ -4921,6 +5042,8 @@ export interface PlatformVerification {
   certificate:
     | (RegistrationCertificate & {
         mimetype: string;
+        fileExpiresAt: null | string;
+        fileDeletedAt: null | string;
       })
     | null;
   photos: Array<string>;

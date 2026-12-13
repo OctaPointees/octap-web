@@ -4,6 +4,13 @@ import type { ConsoleOnboardingVerificationStateResponse } from '@octap/internal
 
 export type OrganizationVerification = ConsoleOnboardingVerificationStateResponse;
 
+/**
+ * The consent wording's version shown here: Core's `IDENTITY_CONSENT_VERSION`. Change both together
+ * when the wording in `organization.consents` changes, so people are asked again.
+ */
+export const CONSENT_VERSION = '2026-12-13';
+export type ConsentPurpose = 'BIOMETRIC_CHECK' | 'REVIEW_PHOTOS' | 'CERTIFICATE';
+
 /** What the person sends for one eKYC attempt. */
 export interface VerificationPhotos {
   token: string;

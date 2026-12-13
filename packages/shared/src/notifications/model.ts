@@ -576,7 +576,38 @@ export function openItemTitle(item: OpenItem, voice: NotificationVoice = 'organi
             item.reason,
           );
   }
+  return identityItemTitle(item as unknown as IdentityOpenItem);
 }
+
+/**
+ * Core's identity open items (`identityDataAlert`, `identityRetentionOverdue`), newer than the
+ * `@octap/contracts` this app is built with: read by name until it is bumped.
+ */
+interface IdentityOpenItem {
+  kind: string;
+  alertKind?: 'MANY_READS' | 'READ_OUTSIDE_REVIEW';
+  actorEmail?: string | null;
+  photos?: number;
+  certificates?: number;
+}
+
+function identityItemTitle(item: IdentityOpenItem): string {
+  if (item.kind === 'identityDataAlert')
+    return item.alertKind === 'MANY_READS'
+      ? t('notifications.model.manyIdentityLooks', { actor: item.actorEmail ?? '?' })
+      : t('notifications.model.identityLookOutsideReview', { actor: item.actorEmail ?? '?' });
+  if (item.kind === 'identityRetentionOverdue')
+    return t('notifications.model.identityFilesOverdue', {
+      photos: item.photos ?? 0,
+      certificates: item.certificates ?? 0,
+    });
+  return item.kind;
+}
+
+/** The button an open item has; the identity ones lead to the identity access page. */
+export const openItemAction = (kind: string): string =>
+  (OPEN_ITEM_ACTIONS as Record<string, string>)[kind] ??
+  (kind.startsWith('identity') ? t('notifications.model.reviewIdentityAccess') : '');
 
 /** The one button an open item has, which leads to the screen that resolves it. */
 export const OPEN_ITEM_ACTIONS: Record<OpenItemKind, string> = {
