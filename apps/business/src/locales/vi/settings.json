@@ -323,7 +323,9 @@
     "whenCustomersCanGetPointsBack": "Khi nào khách hàng được nhận lại điểm cho voucher đã nhận. Mỗi thay đổi là một phiên bản mới, áp dụng cho voucher kích hoạt sau đó.",
     "organizationNotVerified": "Tổ chức này chưa được xác minh. Hãy xác minh bằng eKYC.",
     "identityInReview": "OctaP đang xem xét việc xác minh tổ chức này.",
-    "identityVerification": "Xác minh tổ chức"
+    "identityVerification": "Xác minh tổ chức",
+    "signUpDetails": "Thông tin hỏi khách mới",
+    "whatTheSignInPageAsksANewCustomer": "Ngoài tên và số điện thoại, trang đăng nhập hỏi thêm gì khi khách đăng nhập lần đầu ở cửa hàng của bạn. Khách có thể bỏ trống từng mục."
   },
   "groups": {
     "general": "Chung",
@@ -338,5 +340,35 @@
     "whoApprovesVouchersBeforeMembersCan": "Duyệt voucher và hoàn điểm.",
     "customerSignIn": "Đăng nhập của khách hàng",
     "theSitesWhereYourCustomersCan": "Các website khách hàng đăng nhập bằng OctaP, như cửa hàng trực tuyến của bạn."
+  },
+  "signInProfileFields": {
+    "loading": "Đang tải thông tin đăng ký",
+    "save": "Lưu",
+    "intro": "Chỉ khách mới với cửa hàng của bạn được hỏi, một lần, trên trang đăng nhập. Bạn xem những gì khách điền trong trang thành viên và file xuất danh sách thành viên.",
+    "label": {
+      "DATE_OF_BIRTH": "Hỏi ngày sinh",
+      "GENDER": "Hỏi giới tính",
+      "ADDRESS": "Hỏi địa chỉ",
+      "OCCUPATION": "Hỏi nghề nghiệp",
+      "MONTHLY_INCOME": "Hỏi thu nhập hàng tháng",
+      "MARITAL_STATUS": "Hỏi tình trạng hôn nhân",
+      "MARKETING_EMAIL": "Ưu đãi qua email",
+      "MARKETING_SMS": "Ưu đãi qua SMS",
+      "MARKETING_ZALO": "Ưu đãi qua Zalo"
+    },
+    "hint": {
+      "DATE_OF_BIRTH": "Hữu ích để tặng quà sinh nhật.",
+      "GENDER": "Nam, nữ hoặc khác; khách có thể chọn không trả lời.",
+      "ADDRESS": "Nhập tự do, tối đa 200 ký tự.",
+      "OCCUPATION": "Nhập tự do, tối đa 100 ký tự.",
+      "MONTHLY_INCOME": "Theo khoảng, từ dưới 5 đến trên 50 triệu ₫; khách có thể chọn không trả lời.",
+      "MARITAL_STATUS": "Độc thân, đã kết hôn, đã ly hôn hoặc góa; khách có thể chọn không trả lời.",
+      "MARKETING_EMAIL": "Khách tick ô để nhận ưu đãi của bạn qua email.",
+      "MARKETING_SMS": "Khách tick ô để nhận ưu đãi của bạn qua SMS.",
+      "MARKETING_ZALO": "Khách tick ô để nhận ưu đãi của bạn qua Zalo."
+    },
+    "detailsHeading": "Thông tin về khách",
+    "marketingHeading": "Đồng ý nhận ưu đãi",
+    "marketingNote": "Mỗi kênh là một ô khách tự tick. Chỉ gửi ưu đãi qua kênh khách đã tick; trang thành viên ghi rõ kênh nào và từ khi nào."
   }
 }

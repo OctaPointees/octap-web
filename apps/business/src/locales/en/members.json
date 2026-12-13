@@ -72,7 +72,38 @@
     "balance": "Balance",
     "noPointsActivityYet": "No points activity yet.",
     "verifiedWithACodeOnPhoneverifiedat": "Verified with a code on {{phoneVerifiedAt}}",
-    "drawnFromTheLatest": "Drawn from the latest {{n}} transactions."
+    "drawnFromTheLatest": "Drawn from the latest {{n}} transactions.",
+    "dateOfBirth": "Date of birth",
+    "gender": "Gender",
+    "address": "Address",
+    "genderValue": {
+      "MALE": "Male",
+      "FEMALE": "Female",
+      "OTHER": "Other"
+    },
+    "occupation": "Occupation",
+    "monthlyIncome": "Monthly income",
+    "maritalStatus": "Marital status",
+    "incomeValue": {
+      "UNDER_5M": "Under 5 million ₫",
+      "FROM_5M_TO_10M": "5–10 million ₫",
+      "FROM_10M_TO_20M": "10–20 million ₫",
+      "FROM_20M_TO_50M": "20–50 million ₫",
+      "OVER_50M": "Over 50 million ₫"
+    },
+    "maritalValue": {
+      "SINGLE": "Single",
+      "MARRIED": "Married",
+      "DIVORCED": "Divorced",
+      "WIDOWED": "Widowed"
+    },
+    "offersBy": "Offers by",
+    "channelSince": "{{channel}}, since {{date}}",
+    "channel": {
+      "email": "Email",
+      "sms": "SMS",
+      "zalo": "Zalo"
+    }
   },
   "noMembers": {
     "signInOrigins": "Sign-in origins",
