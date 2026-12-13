@@ -548,6 +548,7 @@
     "aPositiveWholeNumberOrEmpty": "Số nguyên dương, hoặc để trống nếu không giới hạn",
     "aPositiveWholeNumberOrEmpty2": "Số nguyên dương, hoặc để trống nếu không giới hạn",
     "pickADate": "Chọn ngày",
+    "todayOrLater": "Chọn hôm nay hoặc một ngày sau đó",
     "onOrAfterTheOpeningDate": "Trùng hoặc sau ngày mở nhận",
     "membersNeedAtLeast24Hours": "Thành viên cần ít nhất 24 giờ để dùng: hãy chọn ngày đóng muộn hơn",
     "enterAnAmountInVnd": "Nhập số tiền bằng VND",

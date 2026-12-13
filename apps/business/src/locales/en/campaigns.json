@@ -93,6 +93,7 @@
     "pickWhenItStartsAndEnds": "Pick when it starts and ends.",
     "itMustEndAfterItStarts": "It must end after it starts.",
     "itMustEndInTheFuture": "It must end in the future.",
+    "itCantStartInThePast": "It can't start in the past.",
     "enterABoostAbove1xAnd": "Enter a boost above 1x and up to {{maxBoost}}x.",
     "membersEarnBpsTheUsualPoints": "Members earn {{bps}} the usual points. Above 1x, up to {{maxBoost}}x.",
     "above1xUpToMaxboostX": "Above 1x, up to {{maxBoost}}x, such as 2 or 1.5.",

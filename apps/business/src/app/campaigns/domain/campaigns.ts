@@ -248,6 +248,20 @@ export function boostFromText(text: string): number | null | undefined {
   return bps > 10_000 && bps <= CAMPAIGN_LIMITS.maxBoost * 10_000 ? bps : undefined;
 }
 
+/**
+ * What is wrong with a new campaign's window, or `null`. Neither end can be in the past: the start
+ * may be the current minute (the time field has no seconds), and the end must be after now.
+ */
+export function windowProblem(start: Date, end: Date, now: number): string | null {
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()))
+    return t('campaigns.campaignParts.pickWhenItStartsAndEnds');
+  if (end <= start) return t('campaigns.campaignParts.itMustEndAfterItStarts');
+  if (end.getTime() <= now) return t('campaigns.campaignParts.itMustEndInTheFuture');
+  if (start.getTime() < now - (now % 60_000))
+    return t('campaigns.campaignParts.itCantStartInThePast');
+  return null;
+}
+
 /** Core's refusals, as a sentence for the merchant. */
 export function campaignMessage(error: unknown): string {
   if (!(error instanceof Error)) return t('campaigns.campaigns.somethingWentWrong');
