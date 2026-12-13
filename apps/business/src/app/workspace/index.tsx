@@ -1,4 +1,5 @@
 import { useMatch } from 'react-router';
+import { SuspensionNoticeBanner } from '@/app/organization/components/SuspensionNoticeBanner';
 import PortalLayout from '@/components/layout/PortalLayout';
 import type { NavOption } from '@octap/shared/frame';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -72,6 +73,7 @@ export default function WorkspaceLayout() {
         }
         banner={
           <>
+            <SuspensionNoticeBanner />
             <LicenseBanner />
             <ProgramNotLiveBanner />
           </>

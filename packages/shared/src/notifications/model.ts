@@ -90,6 +90,9 @@ export function categoryOf(type: string): NotificationCategory | null {
   if (type.startsWith('license.')) return 'billing';
   if (type.startsWith('program.') || type.startsWith('budget.')) return 'program';
   if (type === 'organization.change_request.decided') return 'requests';
+  // News from OctaP for the whole team, Business Developers too, like an announcement.
+  if (type.startsWith('organization.suspen') || type === 'organization.reinstated')
+    return 'announcements';
   if (type === 'platform.announcement') return 'announcements';
   if (type.startsWith('webhook.')) return 'webhooks';
   return null;
@@ -326,6 +329,14 @@ export function titleOf(
       });
     case 'program.earn_rate.failed':
       return t('notifications.model.earnRateChangeFailed');
+    case 'organization.suspension_scheduled':
+      return t('notifications.model.suspensionScheduled', { date: day(data.effectiveAt) });
+    case 'organization.suspended':
+      return t('notifications.model.suspended');
+    case 'organization.suspension_cancelled':
+      return t('notifications.model.suspensionCancelled');
+    case 'organization.reinstated':
+      return t('notifications.model.reinstated');
     case 'platform.announcement':
       return text(data.title) || t('notifications.model.announcementFromOctap');
     case 'organization.change_request.decided':
@@ -448,6 +459,14 @@ export function detailOf(
     case 'budget.top_up.failed':
     case 'program.earn_rate.failed':
       return reasonOr(data.reason, null);
+    case 'organization.suspension_scheduled':
+    case 'organization.suspended': {
+      const notice = text(data.notice);
+      const contact = text(data.contactEmail)
+        ? t('notifications.model.suspensionContact', { email: text(data.contactEmail) })
+        : '';
+      return [notice, contact].filter(Boolean).join(' ') || null;
+    }
     case 'platform.announcement':
       return text(data.body).split('\n')[0] || null;
     case 'organization.change_request.decided':

@@ -198,6 +198,11 @@
     "manyIdentityLooks": "{{actor}} đã xem nhiều tệp định danh trong một giờ",
     "identityLookOutsideReview": "{{actor}} đã xem tệp định danh của tổ chức không trong diện xét duyệt",
     "identityFilesOverdue": "Tệp định danh quá hạn lưu vẫn còn: {{photos}} bộ ảnh, {{certificates}} giấy chứng nhận",
-    "reviewIdentityAccess": "Kiểm tra truy cập định danh"
+    "reviewIdentityAccess": "Kiểm tra truy cập định danh",
+    "suspensionScheduled": "OctaP sẽ tạm ngưng tổ chức này vào {{date}}",
+    "suspended": "OctaP đã tạm ngưng tổ chức này",
+    "suspensionCancelled": "Việc tạm ngưng đã lên lịch đã được huỷ",
+    "reinstated": "Tổ chức này đã hoạt động lại",
+    "suspensionContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}."
   }
 }

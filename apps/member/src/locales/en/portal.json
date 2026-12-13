@@ -85,7 +85,9 @@
     "hi": "Hi",
     "s1VoucherReadyToUse": "1 voucher ready to use",
     "lengthVouchersReadyToUse": "{{length}} vouchers ready to use",
-    "hiName": "Hi, {{name}}"
+    "hiName": "Hi, {{name}}",
+    "namePaused": "{{name}} has paused its rewards for now.",
+    "pointsKeptWhilePaused": "Your points and vouchers are kept. You can't earn or use them at this shop until it's back."
   },
   "shopPage": {
     "levelnameMember": "{{levelName}} member",

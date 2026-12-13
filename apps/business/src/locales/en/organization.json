@@ -42,7 +42,9 @@
     "notVerified": "Not verified",
     "verifyItToStartUsingIt": "Created, not verified yet. Open it to verify it and start using it.",
     "octapIsReviewingItsVerification": "OctaP is reviewing its verification.",
-    "organizationsUsed": "{{count}} of {{limit}} organizations"
+    "organizationsUsed": "{{count}} of {{limit}} organizations",
+    "suspendedByOctapOn": "Suspended by OctaP on {{date}}.",
+    "suspendedContact": "If you think this is a mistake, write to {{email}}."
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",
@@ -373,5 +375,12 @@
     "withdraw": "Withdraw",
     "withdrawn": "Consent withdrawn",
     "couldNotSave": "Your choice could not be saved"
+  },
+  "suspensionNotice": {
+    "title": "OctaP will suspend this organization on {{date}}",
+    "whatStops": "Until then everything works as usual. Once suspended, your API keys stop working and customers can't earn or redeem with you.",
+    "contact": "If you think this is a mistake, write to {{email}}.",
+    "contactOctap": "If you think this is a mistake, contact OctaP.",
+    "customers": "Your customers keep their points and see your shop as paused. OctaP doesn't tell them; what to tell them is up to you."
   }
 }

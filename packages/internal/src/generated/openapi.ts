@@ -663,7 +663,9 @@ export interface ConsoleIdentityLoginResponse {
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
     logoUrl: null | string;
+    scheduledSuspension?: ScheduledSuspension;
   }>;
+  suspendedOrganizations: Array<SuspendedOrganization>;
   expiresAt: string;
 }
 
@@ -683,7 +685,9 @@ export interface ConsoleIdentityMeResponse {
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
     logoUrl: null | string;
+    scheduledSuspension?: ScheduledSuspension;
   }>;
+  suspendedOrganizations: Array<SuspendedOrganization>;
   expiresAt: string;
 }
 
@@ -2722,6 +2726,10 @@ export type OrganizationEventType =
   | 'membership.level.changed'
   | 'membership.settings.changed'
   | 'organization.change_request.decided'
+  | 'organization.reinstated'
+  | 'organization.suspended'
+  | 'organization.suspension_cancelled'
+  | 'organization.suspension_scheduled'
   | 'platform.announcement'
   | 'program.earn_rate.changed'
   | 'program.earn_rate.failed'
@@ -2754,6 +2762,14 @@ export interface OrganizationResolutionResolveResponse {
   slug: string;
   redirectTo?: string;
 }
+
+export type OrganizationSuspensionReason =
+  | 'LEGAL_REQUEST'
+  | 'OTHER'
+  | 'SECURITY_INCIDENT'
+  | 'SUSPECTED_FRAUD'
+  | 'TERMS_VIOLATION'
+  | 'UNPAID_LICENSE';
 
 export type OrganizationType = 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
 
@@ -2850,6 +2866,16 @@ export interface PlatformChangeRequestsApproveResponse {
   organizationId: string;
 }
 
+export interface PlatformChangeRequestsCancelSuspensionInput {
+  reason: string;
+}
+
+export interface PlatformChangeRequestsCancelSuspensionResponse {
+  organizationId: string;
+  status: string;
+  changeRequestId: string;
+}
+
 export interface PlatformChangeRequestsListParams {
   limit?: number;
   cursor?: string;
@@ -2944,12 +2970,71 @@ export interface PlatformChangeRequestsProposeResponse {
   reviewedAt: string | null;
 }
 
+export interface PlatformChangeRequestsReinstateInput {
+  reason: string;
+}
+
+export interface PlatformChangeRequestsReinstateResponse {
+  organizationId: string;
+  status: string;
+  changeRequestId: string;
+  changedAt: string;
+}
+
 export interface PlatformChangeRequestsRejectInput {
   reason: string;
 }
 
 export interface PlatformChangeRequestsRejectResponse {
   organizationId: string;
+}
+
+export interface PlatformChangeRequestsSuspendInput {
+  reasonCode: OrganizationSuspensionReason;
+  reason: string;
+  notice?: string;
+  noticeDays?: number;
+}
+
+export interface PlatformChangeRequestsSuspendResponse {
+  organizationId: string;
+  status: 'ACTIVE' | 'SUSPENDED';
+  changeRequestId: string;
+  effectiveAt: string;
+}
+
+export interface PlatformChangeRequestsSuspensionImpactResponse {
+  organizationId: string;
+  name: string;
+  status: string;
+  customers: {
+    total: number;
+    activeLast30Days: number;
+  };
+  points: {
+    held: number;
+    valueVnd: number;
+  };
+  vouchers: {
+    live: number;
+    heldUnused: number;
+  };
+  campaigns: {
+    active: number;
+  };
+  money: {
+    openLicenseOrders: number;
+    openLicenseOrdersVnd: number;
+    licenseEndsAt: null | string;
+  };
+  integrations: {
+    activeApiKeys: number;
+    activeWebhookEndpoints: number;
+  };
+  scheduledSuspension: {
+    changeRequestId: string;
+    effectiveAt: string;
+  } | null;
 }
 
 export interface PlatformHealthReportResponse {
@@ -4975,7 +5060,7 @@ export interface MemberPortalShop {
   logoUrl: null | string;
   verifiedBusiness: boolean;
   websiteUrl: null | string;
-  status: 'ACTIVE' | 'CLOSED';
+  status: 'ACTIVE' | 'CLOSED' | 'PAUSED';
 }
 
 export interface MemberPortalVoucher {
@@ -5723,6 +5808,22 @@ export interface VoucherUseItem {
   voucherTitle: string;
   discountType?: null | string;
   discountValue?: null | string;
+}
+
+export interface ScheduledSuspension {
+  effectiveAt: string;
+  notice: null | string;
+  contactEmail: null | string;
+}
+
+export interface SuspendedOrganization {
+  organizationId: string;
+  name: string;
+  slug: string;
+  persona: OrganizationPersona;
+  suspendedAt: string;
+  notice: null | string;
+  contactEmail: null | string;
 }
 
 export interface Trace {

@@ -198,6 +198,11 @@
     "manyIdentityLooks": "{{actor}} looked at many identity files in an hour",
     "identityLookOutsideReview": "{{actor}} looked at identity files of an organization not in review",
     "identityFilesOverdue": "Identity files past their retention are still stored: {{photos}} photo sets, {{certificates}} certificates",
-    "reviewIdentityAccess": "Check identity access"
+    "reviewIdentityAccess": "Check identity access",
+    "suspensionScheduled": "OctaP will suspend this organization on {{date}}",
+    "suspended": "OctaP suspended this organization",
+    "suspensionCancelled": "The scheduled suspension is cancelled",
+    "reinstated": "This organization is active again",
+    "suspensionContact": "If you think this is a mistake, write to {{email}}."
   }
 }

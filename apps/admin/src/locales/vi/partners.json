@@ -23,7 +23,6 @@
     "enterTheReasonForThisRequest": "Nhập lý do cho yêu cầu này",
     "theOrganizationActionFailedPleaseTry": "Thao tác thất bại. Vui lòng thử lại.",
     "renameOrganization2": "Đổi tên tổ chức",
-    "suspendOrganization2": "Tạm ngưng tổ chức",
     "reinstateOrganization2": "Khôi phục tổ chức",
     "archiveOrganization2": "Lưu trữ tổ chức",
     "confirmForOrg": "Gửi yêu cầu này cho <strong>{{name}}</strong>. Cần nêu lý do."
@@ -229,5 +228,51 @@
   "partners": {
     "organizations": "Tổ chức",
     "everyOrganizationOnOctapFindOne": "Mọi tổ chức trên OctaP."
+  },
+  "suspendDialog": {
+    "title": "Tạm ngưng {{name}}?",
+    "description": "Đội của tổ chức thấy ngày, lời nhắn của bạn và nơi liên hệ, không bao giờ thấy lý do. Mỗi Owner nhận email.",
+    "close": "Đóng",
+    "suspendNow": "Tạm ngưng ngay",
+    "scheduleIn": "Tạm ngưng sau {{n}} ngày",
+    "whatItStops": "Việc này dừng những gì",
+    "loadingImpact": "Đang đọc những gì sẽ bị dừng…",
+    "impactFailed": "Không đọc được những gì sẽ bị dừng.",
+    "alreadyScheduled": "Đã có lịch tạm ngưng vào {{date}}. Lịch mới sẽ thay thế.",
+    "cancelScheduled": "Huỷ lịch",
+    "reasonCode": "Lý do (nội bộ)",
+    "noticeDays": "Số ngày báo trước",
+    "noticeDaysHint": "Mặc định 7. 0 là tạm ngưng ngay: chỉ cho gian lận, sự cố bảo mật hoặc yêu cầu pháp lý.",
+    "daysRange": "Số ngày nguyên, 0–{{max}}.",
+    "atOnceOnlyFor": "Chỉ gian lận, sự cố bảo mật hoặc yêu cầu pháp lý mới tạm ngưng ngay.",
+    "reason": "Lý do, chỉ OctaP thấy",
+    "reasonPlaceholder": "Chuyện gì đã xảy ra, và bạn đã kiểm tra gì",
+    "reasonHint": "Cũng là lý do khi bạn huỷ lịch tạm ngưng.",
+    "notice": "Lời nhắn cho đội (không bắt buộc)",
+    "noticePlaceholder": "Ví dụ: license chưa thanh toán; hãy thanh toán trong Gói & Thanh toán.",
+    "noticeHint": "Nếu để trống, đội sẽ thấy \"Suspended by OctaP\".",
+    "failed": "Không lưu được việc tạm ngưng. Hãy thử lại.",
+    "reasons": {
+      "UNPAID_LICENSE": "License chưa thanh toán",
+      "TERMS_VIOLATION": "Vi phạm điều khoản",
+      "SUSPECTED_FRAUD": "Nghi gian lận",
+      "SECURITY_INCIDENT": "Sự cố bảo mật",
+      "LEGAL_REQUEST": "Yêu cầu pháp lý",
+      "OTHER": "Khác"
+    },
+    "impact": {
+      "customers": "Khách hàng",
+      "activeLast30Days": "{{n}} hoạt động trong 30 ngày",
+      "points": "Điểm đang giữ",
+      "worth": "trị giá {{value}}",
+      "vouchers": "Voucher đang chạy",
+      "heldUnused": "{{n}} đang giữ chưa dùng",
+      "campaigns": "Chiến dịch đang chạy",
+      "licenseOrders": "Đơn license chưa thanh toán",
+      "licenseEnds": "license hết hạn {{date}}",
+      "noLicense": "không có license",
+      "integrations": "API key đang hoạt động",
+      "webhooks": "{{n}} webhook endpoint"
+    }
   }
 }
