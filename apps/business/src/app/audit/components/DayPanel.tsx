@@ -210,13 +210,12 @@ export function DayPanel({
           )}
 
           {data.checkResult === 'MISMATCH' && data.checkedAt && (
-            <p
-              role="alert"
-              className="flex items-start gap-2 rounded-box border border-error/40 bg-error/5 p-4 text-sm"
-            >
-              <WarningOctagon size={18} className="mt-0.5 shrink-0 text-error" aria-hidden />
-              {t('audit.dayPanel.dailyCheckChanged', { at: fmtDateTime(data.checkedAt) })}
-            </p>
+            <div role="alert" className="alert alert-error alert-soft items-start text-sm">
+              <WarningOctagon size={18} aria-hidden />
+              <span>
+                {t('audit.dayPanel.dailyCheckChanged', { at: fmtDateTime(data.checkedAt) })}
+              </span>
+            </div>
           )}
 
           {data.archive.status === 'MISMATCH' && (

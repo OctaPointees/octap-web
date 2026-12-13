@@ -1,6 +1,5 @@
 import { ShieldCheck, WarningOctagon } from 'phosphor-react';
 import type { ConsoleEvidenceListResponse } from '@octap/internal-sdk';
-import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtRelative } from '@/utils/format';
 import { t } from '@octap/shared/i18n';
 
@@ -18,24 +17,16 @@ export function RecordsCheck({
   return (
     <div
       role={changed ? 'alert' : 'status'}
-      className={cn(
-        'flex items-start gap-3 rounded-box border p-4',
-        changed ? 'border-error/40 bg-error/5' : 'border-success/30 bg-success/5',
-      )}
+      className={`alert alert-soft items-start text-sm ${changed ? 'alert-error' : 'alert-success'}`}
     >
-      <Icon
-        size={24}
-        weight="duotone"
-        className={cn('shrink-0', changed ? 'text-error' : 'text-success')}
-        aria-hidden
-      />
-      <div className="flex flex-col gap-0.5 text-sm">
+      <Icon size={22} weight="duotone" aria-hidden />
+      <div>
         <p className="font-semibold">
           {changed
             ? t('audit.recordsCheck.daysChanged', { count: page.changedPeriodCount })
             : t('audit.recordsCheck.noChangesFound')}
         </p>
-        <p className="opacity-70">
+        <p className="opacity-80">
           {changed
             ? t('audit.recordsCheck.openTheRedDays')
             : page.sealedThrough
