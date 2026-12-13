@@ -159,23 +159,14 @@
     "everyVoucherHasTheSameValue": "Mọi voucher có cùng giá trị.",
     "claimsCloseBetween": "Hạn nhận trong khoảng",
     "vouchersWithNoClosingDateAre": "Voucher không có ngày đóng sẽ không được tính.",
-    "filter": "Lọc",
-    "none": "Không có",
-    "clear": "Xóa",
     "status": "Trạng thái",
     "type": "Loại",
     "campaign": "Chiến dịch",
     "numbersAndDates": "Số liệu và ngày",
     "points": "Điểm",
     "claimed": "Đã nhận",
-    "from": "Từ",
-    "to": "Đến",
-    "hideFilters": "Ẩn bộ lọc",
-    "showFilters": "Hiện bộ lọc",
     "aCampaign": "Một chiến dịch",
     "noCampaign": "Không thuộc chiến dịch",
-    "removeFilterLabel": "Bỏ lọc: {{label}}",
-    "hiddenMoreFilters": "{{hidden}} bộ lọc khác",
     "unitPoints": "điểm",
     "unitClaimed": "lượt nhận"
   },
@@ -315,11 +306,16 @@
     "copiesAppearHereAsMembersClaim": "Các bản voucher sẽ hiện ở đây khi thành viên nhận, hoặc khi bạn tặng cho họ.",
     "gotIt": "Đã hiểu",
     "useBy": "Hạn dùng",
-    "evidenceForSerialcode": "Bằng chứng cho {{serialCode}}",
     "serial": "Số seri",
     "member": "Thành viên",
     "verified": "Đã xác minh",
-    "nPts": "{{n}} điểm"
+    "nPts": "{{n}} điểm",
+    "openTheMember": "Mở thành viên",
+    "copyTheSerial": "Sao chép số seri",
+    "copyTheOrderNumber": "Sao chép mã đơn hàng",
+    "orderNumber": "Mã đơn hàng",
+    "copiedLabel": "Đã sao chép {{label}}",
+    "actionsForSerial": "Thao tác cho {{serialCode}}"
   },
   "voucherOverview": {
     "stockAndLimits": "Số lượng và giới hạn",
@@ -339,7 +335,13 @@
     "lockedOnceLive": "Khóa khi phát hành",
     "membersWerePromisedTheseTermsSo": "Thành viên đã được cam kết các điều kiện này nên không thể thay đổi. Muốn điều kiện khác, hãy nhân bản.",
     "cantChangeAfterItGoesLive": "Không thay đổi được sau khi phát hành.",
-    "upToPermemberlimit": "Tối đa {{perMemberLimit}}"
+    "upToPermemberlimit": "Tối đa {{perMemberLimit}}",
+    "details": "Chi tiết",
+    "theOffer": "Ưu đãi",
+    "dates": "Thời gian",
+    "refunds": "Hoàn tiền",
+    "whatMembersSee": "Thành viên sẽ thấy",
+    "copyCode": "Sao chép mã"
   },
   "rewardDialogs": {
     "currentRefundPolicy": "Chính sách hoàn điểm hiện tại",
@@ -415,7 +417,6 @@
     "vouchers": "Voucher",
     "importedTogether": "Nhập cùng lô",
     "standalone": "Riêng lẻ",
-    "everyChangePauseAndStockEdit": "Mọi thay đổi, tạm dừng và chỉnh số lượng đều có trong lịch sử thao tác.",
     "loadingTheVoucher": "Đang tải voucher",
     "voucherNotFound": "Không tìm thấy voucher",
     "itMayHaveBeenRemovedOr": "Liên kết có thể sai hoặc thuộc tổ chức khác.",
@@ -678,7 +679,8 @@
     "resume": "Tiếp tục",
     "pause": "Tạm dừng",
     "editStockAndLimits": "Sửa số lượng và giới hạn",
-    "duplicate": "Nhân bản"
+    "duplicate": "Nhân bản",
+    "giveToAMember": "Tặng cho thành viên"
   },
   "usePeople": {
     "you": "Bạn",

@@ -67,7 +67,11 @@
     "createACampaignToRunA": "Run a promotion for a set time, such as double points for a week.",
     "noCampaignsYet": "No campaigns yet",
     "allOpen": "All open",
-    "noValueCampaigns": "No {{value}} campaigns"
+    "noValueCampaigns": "No {{value}} campaigns",
+    "open": "Open",
+    "copyTheCampaignId": "Copy the campaign ID",
+    "campaignIdCopied": "Campaign ID copied",
+    "actionsForName": "Actions for {{name}}"
   },
   "campaignParts": {
     "cancel": "Cancel",
@@ -81,9 +85,7 @@
     "savedAsADraftTheOwner": "Saved as a draft for the Owner to activate. Drafts can't be edited: archive it and create another.",
     "name": "Name",
     "forExampleYearEndDoublePoints": "For example: Year-end double points",
-    "starts": "Starts",
-    "ends": "Ends",
-    "itEndsByItselfAtThis": "It ends by itself at this time.",
+    "itEndsByItselfAtThis": "It starts and ends by itself at these times.",
     "pointsMultiplier": "Points multiplier",
     "putsVouchersTogetherForTheCampaign": "Puts vouchers together for the campaign. Members earn the usual points.",
     "membersEarnMorePointsDuringThe": "Members earn more points during the campaign, within your budget. It can hold vouchers too.",
@@ -99,7 +101,8 @@
     "above1xUpToMaxboostX": "Above 1x, up to {{maxBoost}}x, such as 2 or 1.5.",
     "groupVouchers": "Group vouchers",
     "boostPoints": "Boost points",
-    "boostSuffix": " ({{boost}} points)"
+    "boostSuffix": " ({{boost}} points)",
+    "whenItRuns": "When it runs"
   },
   "campaigns": {
     "draft": "Draft",

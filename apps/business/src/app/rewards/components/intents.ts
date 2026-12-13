@@ -3,6 +3,7 @@ import {
   CheckCircle,
   Copy,
   Eye,
+  Gift,
   Lightning,
   PaperPlaneTilt,
   Pause,
@@ -12,12 +13,14 @@ import {
   XCircle,
   type Icon,
 } from 'phosphor-react';
+import type { MenuAction } from '@octap/shared/components';
+import type { Reward } from '../domain/draft';
 import type { RewardPermissions } from '../domain/stage';
 import type { RewardAction } from '../hooks/useRewards';
 import { t } from '@octap/shared/i18n';
 
 /** Anything a user can ask for on a reward: open it, change its availability, or move it along. */
-export type RewardIntent = 'view' | 'edit' | 'duplicate' | 'availability' | RewardAction;
+export type RewardIntent = 'view' | 'edit' | 'duplicate' | 'availability' | 'give' | RewardAction;
 
 export const INTENTS: { intent: RewardIntent; label: string; icon: Icon; tone?: string }[] = [
   {
@@ -102,6 +105,14 @@ export const INTENTS: { intent: RewardIntent; label: string; icon: Icon; tone?: 
     icon: SlidersHorizontal,
   },
   {
+    intent: 'give',
+    get label() {
+      return t('rewards.intents.giveToAMember');
+    },
+
+    icon: Gift,
+  },
+  {
     intent: 'duplicate',
     get label() {
       return t('rewards.intents.duplicate');
@@ -130,3 +141,42 @@ export function primaryIntent(permissions: RewardPermissions): RewardIntent | un
 }
 
 export const intentOf = (intent: RewardIntent) => INTENTS.find((item) => item.intent === intent)!;
+
+/** How a reward's menu is split: open it, move it along, change it, and turning it down last. */
+const MENU_GROUPS = ['open', 'stage', 'give', 'change', 'refuse'] as const;
+const MENU_GROUP: Record<RewardIntent, (typeof MENU_GROUPS)[number]> = {
+  edit: 'open',
+  view: 'open',
+  activate: 'stage',
+  submit: 'stage',
+  approve: 'stage',
+  withdraw: 'stage',
+  resume: 'stage',
+  pause: 'stage',
+  availability: 'change',
+  duplicate: 'change',
+  give: 'give',
+  reject: 'refuse',
+};
+
+/**
+ * What can be done to a reward, as menu items: the same in its "more" menu and its row's
+ * right-click menu.
+ */
+export function rewardMenuActions(
+  reward: Reward,
+  permissions: RewardPermissions,
+  onIntent: (intent: RewardIntent, reward: Reward) => void,
+): MenuAction[] {
+  const intents = intentsFor(permissions);
+  return INTENTS.filter((item) => intents.includes(item.intent))
+    .map(({ intent, label, icon, tone }) => ({
+      id: intent,
+      label,
+      icon,
+      tone,
+      group: MENU_GROUP[intent],
+      onSelect: () => onIntent(intent, reward),
+    }))
+    .sort((a, b) => MENU_GROUPS.indexOf(a.group) - MENU_GROUPS.indexOf(b.group));
+}

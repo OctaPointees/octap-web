@@ -7,8 +7,6 @@
     "action": "Thao tác",
     "clearFilters": "Xóa bộ lọc",
     "showOlderActions": "Xem thao tác cũ hơn",
-    "from": "Từ",
-    "to": "Đến",
     "showEveryItem": "Hiện mọi mục",
     "noActions": "Không có thao tác.",
     "noActionsMatch": "Không có thao tác nào khớp",
@@ -24,7 +22,8 @@
     "viaApp": "qua {{app}}",
     "viaAppTool": "Thực hiện qua {{app}} (MCP), công cụ {{tool}}",
     "openItsSealedDay": "Mở ngày niêm phong",
-    "integrationChangesShowHere": "Các thay đổi về API key, webhook và sandbox sẽ hiện ở đây."
+    "integrationChangesShowHere": "Các thay đổi về API key, webhook và sandbox sẽ hiện ở đây.",
+    "dates": "Khoảng ngày"
   },
   "auditExplainer": {
     "everyDayOctapSealsYourRecords": "Mỗi ngày OctaP niêm phong các bản ghi của bạn. Nếu có gì thay đổi sau đó, việc kiểm tra sẽ phát hiện. Hãy gửi tệp cho kiểm toán viên: họ có thể kiểm tra mà không cần tin OctaP.",

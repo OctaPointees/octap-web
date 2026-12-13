@@ -23,15 +23,12 @@
     "never": "Never",
     "unknown": "Unknown",
     "lastUsed": "Last used",
-    "viewCallsMadeWithName": "View calls made with {{name}}",
     "notUsedInTheLastStale": "Not used in the last {{STALE_KEY_DAYS}} days. Revoke it if nothing needs it.",
-    "renameName": "Rename {{name}}",
-    "revokeName": "Revoke {{name}}",
     "key": "Key",
     "access": "Access",
     "created": "Created",
     "transactions": "Transactions",
-    "transactionsWrittenWithName": "Transactions written with {{name}}"
+    "actionForName": "{{action}}: {{name}}"
   },
   "sandboxBadge": {
     "sandbox": "Sandbox",

@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { SidePanel } from '@octap/shared/components';
+import { Link, useLocation, useParams } from 'react-router';
+import { ArrowLeft } from 'phosphor-react';
 import { cn } from '@octap/shared/utils';
 import { CATEGORY_LABELS, fmtLatency, fmtMoment, statusTone } from '../domain';
 import { useRequestLog } from '../hooks';
-import { ErrorState, Loading, RecordedNotice } from '../components/Bits';
+import { ErrorState, Loading, PageTitle, RecordedNotice } from '../components/Bits';
 import { t } from '@octap/shared/i18n';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -15,23 +16,33 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** One call, with Core's error body. Opening it is recorded in the organization that made it. */
-export function RequestDetailPanel({
-  requestId,
-  onClose,
-}: {
-  requestId: string | null;
-  onClose: () => void;
-}) {
+/**
+ * One call on its own page (`/observability/requests/:requestId`), with Core's error body. Opening
+ * it is recorded in the organization that made it. Back keeps the request log's filters.
+ */
+export function RequestDetailPage() {
+  const { requestId = '' } = useParams();
+  const { search } = useLocation();
   const call = useRequestLog(requestId);
   const data = call.data;
   return (
-    <SidePanel
-      open={!!requestId}
-      onOpenChange={(open) => !open && onClose()}
-      title={data ? `${data.method} ${data.route}` : t('observability.requestDetailPanel.request')}
-      description={requestId ?? ''}
-    >
+    <div className="flex flex-col gap-4">
+      <Link
+        to={{ pathname: '/observability/requests', search }}
+        className="btn btn-ghost btn-sm w-fit"
+      >
+        <ArrowLeft size={16} aria-hidden /> {t('observability.requestDetailPanel.requestLog')}
+      </Link>
+      <PageTitle
+        title={
+          data ? (
+            <span className="font-mono">{`${data.method} ${data.route}`}</span>
+          ) : (
+            t('observability.requestDetailPanel.request')
+          )
+        }
+        description={<code className="text-xs">{requestId}</code>}
+      />
       {call.error ? (
         <ErrorState
           error={call.error}
@@ -41,13 +52,13 @@ export function RequestDetailPanel({
       ) : !data ? (
         <Loading label={t('observability.requestDetailPanel.loadingTheRequest')} />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex max-w-3xl flex-col gap-4">
           <RecordedNotice>
             {t('observability.requestDetailPanel.openingACallIsRecordedIn', {
               organizationName: data.organizationName,
             })}
           </RecordedNotice>
-          <dl>
+          <dl className="rounded-box border border-base-300 bg-base-100 px-4">
             <Row label={t('observability.requestDetailPanel.organization')}>
               {data.organizationName}
             </Row>
@@ -96,6 +107,6 @@ export function RequestDetailPanel({
           )}
         </div>
       )}
-    </SidePanel>
+    </div>
   );
 }

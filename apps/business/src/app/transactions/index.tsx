@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { CaretRight, Flask, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
-import { Button, ConfirmDialog, createColumnHelper, Table } from '@octap/shared/components';
+import { Button, ConfirmDialog, createColumnHelper, Table, Select } from '@octap/shared/components';
 import {
   EVIDENCE_STATES,
   EvidenceMarker,
@@ -395,8 +395,10 @@ export default function TransactionsPage() {
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex flex-col gap-1 text-sm">
           {t('transactions.transactions.history')}
+          {/* As tall as the selects beside it. */}
           <Segmented
             size="md"
+            fill
             value={filters.sandbox ? 'sandbox' : 'live'}
             onValueChange={(next) =>
               filter({
@@ -414,42 +416,44 @@ export default function TransactionsPage() {
         </div>
         <label className="flex flex-col gap-1 text-sm">
           {t('transactions.transactions.type')}
-          <select
-            className="select w-48"
+          <Select
+            className="w-48 font-normal"
+            label={t('transactions.transactions.type')}
             value={filters.type}
-            onChange={(event) =>
-              filter({ ...filters, type: event.target.value as LoyaltyTxType | '' })
-            }
-          >
-            <option value="">{t('transactions.transactions.allTypes')}</option>
-            {TX_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {TX_LABEL[type]}
-              </option>
-            ))}
-          </select>
+            onValueChange={(type) => filter({ ...filters, type })}
+            options={[
+              { value: '' as LoyaltyTxType | '', label: t('transactions.transactions.allTypes') },
+              ...TX_TYPES.map((type) => ({
+                value: type as LoyaltyTxType | '',
+                label: TX_LABEL[type],
+              })),
+            ]}
+          />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {t('transactions.transactions.status')}
-          <select
-            className="select w-48"
+          <Select
+            className="w-48 font-normal"
+            label={t('transactions.transactions.status')}
             value={filters.status}
-            onChange={(event) =>
-              filter({ ...filters, status: event.target.value as LoyaltyTxStatus | '' })
-            }
-          >
-            <option value="">{t('transactions.transactions.allStatuses')}</option>
-            {TX_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {TX_STATUS_LABEL[status]}
-              </option>
-            ))}
-          </select>
+            onValueChange={(status) => filter({ ...filters, status })}
+            options={[
+              {
+                value: '' as LoyaltyTxStatus | '',
+                label: t('transactions.transactions.allStatuses'),
+              },
+              ...TX_STATUSES.map((status) => ({
+                value: status as LoyaltyTxStatus | '',
+                label: TX_STATUS_LABEL[status],
+              })),
+            ]}
+          />
         </label>
         <label className="flex flex-col gap-1 text-sm">
           {t('transactions.transactions.range')}
-          <select
-            className="select w-auto min-w-48"
+          <Select
+            className="w-auto min-w-48 font-normal"
+            label={t('transactions.transactions.range')}
             value={
               pickedDay !== null
                 ? 'day'
@@ -459,24 +463,26 @@ export default function TransactionsPage() {
                     ? filters.range.preset
                     : 'all'
             }
-            onChange={(event) =>
-              event.target.value !== 'day' &&
-              event.target.value !== 'span' &&
-              filter({ ...filters, range: { preset: event.target.value as RangePreset } })
+            onValueChange={(next: string) =>
+              next !== 'day' &&
+              next !== 'span' &&
+              filter({ ...filters, range: { preset: next as RangePreset } })
             }
-          >
-            {RANGE_PRESETS.map((preset) => (
-              <option key={preset.value} value={preset.value}>
-                {preset.label}
-              </option>
-            ))}
-            {/* A day picked on the activity heatmap. */}
-            {pickedDay !== null && <option value="day">{rangeDayLabel().format(pickedDay)}</option>}
-            {/* A span of days a link asked for, such as an Insights period. */}
-            {'from' in filters.range && (
-              <option value="span">{rangeSpanLabel(filters.range)}</option>
-            )}
-          </select>
+            options={[
+              ...RANGE_PRESETS.map((preset) => ({
+                value: preset.value as string,
+                label: preset.label,
+              })),
+              // A day picked on the activity heatmap.
+              ...(pickedDay !== null
+                ? [{ value: 'day', label: rangeDayLabel().format(pickedDay) }]
+                : []),
+              // A span of days a link asked for, such as an Insights period.
+              ...('from' in filters.range
+                ? [{ value: 'span', label: rangeSpanLabel(filters.range) }]
+                : []),
+            ]}
+          />
         </label>
         {filtered && (
           <button

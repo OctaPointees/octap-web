@@ -23,15 +23,31 @@ import {
   type SetupDraft,
 } from '../src/app/settings/domain/program.ts';
 
-/** 3% back, 1 point = 10 ₫, 12 months, 2,000 orders a month at 100,000 ₫. */
-const draft = (changes: Partial<SetupDraft> = {}): SetupDraft => ({
-  ...EMPTY_DRAFT,
-  pointValue: '10',
-  percent: '3',
-  orders: '2,000',
-  averageOrder: '100,000',
-  ...changes,
-});
+/**
+ * 3% back, 1 point = 10 ₫, 12 months, 2,000 orders a month at 100,000 ₫. Unless given, the budget
+ * and cap are the suggestion for those numbers, as if the Owner pressed "Use these".
+ */
+const draft = (changes: Partial<SetupDraft> = {}): SetupDraft => {
+  const typed: SetupDraft = {
+    ...EMPTY_DRAFT,
+    pointValue: '10',
+    percent: '3',
+    orders: '2,000',
+    averageOrder: '100,000',
+    ...changes,
+  };
+  const numbers = setupNumbers(typed);
+  const suggestion = suggestedScale(
+    numbers.expectedMonthlySales,
+    numbers.earnBps,
+    numbers.pointValueVnd,
+  );
+  return {
+    ...typed,
+    budget: changes.budget ?? (suggestion ? String(suggestion.totalBudget) : ''),
+    cap: changes.cap ?? (suggestion ? String(suggestion.budgetCap) : ''),
+  };
+};
 
 describe('program set-up wizard', () => {
   it('starts at 1 point = 1 ₫, 12 months and a 30-day notice', () => {
@@ -64,8 +80,12 @@ describe('program set-up wizard', () => {
     assert.equal(numbers.totalBudget, 600_000);
     assert.equal(numbers.budgetCap, 7_200_000);
     assert.equal(daysOfPoints(numbers.totalBudget, numbers), 30);
-    // What the Owner types replaces the suggestion.
+    // What the Owner types is what is sent; the suggestion never fills an empty field.
     assert.equal(setupNumbers(draft({ budget: '1,000,000' })).totalBudget, 1_000_000);
+    const empty = setupNumbers(draft({ budget: '', cap: '' }));
+    assert.equal(empty.totalBudget, undefined);
+    assert.equal(empty.budgetCap, undefined);
+    assert.deepEqual(stepProblems('scale', empty), ['Enter a budget of at least 1 point.']);
     assert.equal(suggestedScale(undefined, 300, 10), null);
   });
 

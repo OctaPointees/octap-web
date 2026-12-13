@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { ArrowCounterClockwise, CaretRight, ShareNetwork } from 'phosphor-react';
-import { Button, Modal, useExitValue } from '@octap/shared/components';
+import { Button, Modal, Select, useExitValue } from '@octap/shared/components';
 import { CopyButton, Segmented } from '@/components/shared/Controls';
 import { Card, EmptyState } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
@@ -262,18 +262,30 @@ function DeliveryDetails({
  * then by outcome. All of it is in the URL, the open delivery too, so a link can show it (D-14). A
  * failed one, that gave up after every retry, can be sent again with the same event ID.
  */
+/** How many of the newest deliveries the Webhooks page shows, besides the failed ones. */
+const BRIEF_LATEST = 5;
+
 export function DeliveryList({
   deliveries,
   loading,
   endpoints,
   filters,
   onFilter,
+  oneEndpoint = false,
+  brief = false,
 }: {
   deliveries: WebhookDeliveryRecord[];
   loading: boolean;
   endpoints: WebhookEndpoint[];
   filters: DeliveryFilters;
   onFilter: (next: DeliveryFilters) => void;
+  /** On an endpoint's own page: its deliveries only, with no endpoint to choose. */
+  oneEndpoint?: boolean;
+  /**
+   * On the Webhooks page: the latest few and every failed one, with no filters. An endpoint's own
+   * page lists all of its deliveries.
+   */
+  brief?: boolean;
 }) {
   const replay = useReplayDelivery();
   const filter = filters.status;
@@ -281,7 +293,7 @@ export function DeliveryList({
   const openId = filters.deliveryId || null;
   const setOpenId = (deliveryId: string | null) =>
     onFilter({ ...filters, deliveryId: deliveryId ?? '' });
-  const narrowed = !!(filters.endpointId || filters.eventType);
+  const narrowed = !!((!oneEndpoint && filters.endpointId) || filters.eventType);
   // An endpoint that takes only some events offers only those (and its test events).
   const subscribed = endpoints.find((endpoint) => endpoint.id === filters.endpointId)?.eventTypes;
   const eventChoices = subscribed
@@ -296,8 +308,55 @@ export function DeliveryList({
     counts.all += 1;
     counts[DELIVERY_STATE[delivery.status].filter] += 1;
   }
-  const shown = deliveries.filter(
-    (delivery) => filter === 'all' || DELIVERY_STATE[delivery.status].filter === filter,
+  const shown = brief
+    ? deliveries.filter(
+        (delivery, index) => index < BRIEF_LATEST || delivery.status === 'DEAD_LETTER',
+      )
+    : deliveries.filter(
+        (delivery) => filter === 'all' || DELIVERY_STATE[delivery.status].filter === filter,
+      );
+  // The Webhooks page narrows with the tabs and the selects below them; an endpoint's own page
+  // keeps its event select and tabs on the title's line.
+  const toolbar = !brief && !oneEndpoint && (deliveries.length > 0 || narrowed);
+  const outcomes = (
+    <Segmented
+      value={filter}
+      onValueChange={setFilter}
+      options={FILTERS.map(({ value, label }) => ({
+        value,
+        label: (
+          <>
+            {label}
+            <span className="text-xs opacity-70 tabular-nums">{counts[value]}</span>
+          </>
+        ),
+      }))}
+    />
+  );
+  // Each event with how many of these deliveries it has; "All events" first.
+  const eventSelect = (
+    <Select
+      size="sm"
+      className="w-60"
+      label={t('webhooks.deliveryList.event')}
+      value={filters.eventType}
+      onValueChange={(eventType) => onFilter({ ...filters, eventType, deliveryId: '' })}
+      options={[
+        { value: '', label: t('webhooks.deliveryList.allEvents') },
+        ...eventChoices.map(({ type }) => ({
+          value: type,
+          label: type,
+          hint: fmtNumber(deliveries.filter((delivery) => delivery.eventType === type).length),
+        })),
+      ]}
+    />
+  );
+  const headerFilters = oneEndpoint && (deliveries.length > 0 || narrowed) && (
+    <div className="flex flex-wrap items-center justify-end gap-2">
+      {loading && <span className="loading loading-spinner loading-xs opacity-60" />}
+      {eventSelect}
+      {outcomes}
+    </div>
   );
   // Looked up again on every render, so the dialog shows a replay's new status.
   const open = deliveries.find((delivery) => delivery.id === openId) ?? null;
@@ -307,68 +366,46 @@ export function DeliveryList({
     <Card
       title={t('webhooks.deliveryList.recentDeliveries')}
       bodyClassName="p-0 pt-3"
-      actions={
-        (deliveries.length > 0 || narrowed) && (
-          <Segmented
-            value={filter}
-            onValueChange={setFilter}
-            options={FILTERS.map(({ value, label }) => ({
-              value,
-              label: (
-                <>
-                  {label}
-                  <span className="text-xs opacity-70 tabular-nums">{counts[value]}</span>
-                </>
-              ),
-            }))}
-          />
-        )
-      }
+      actions={(toolbar && outcomes) || headerFilters}
     >
-      {(deliveries.length > 0 || narrowed) && (
+      {toolbar && (
         <div className="flex flex-wrap items-end gap-3 px-5 pb-3">
-          <label className="flex flex-col gap-1 text-xs">
-            {t('webhooks.deliveryList.endpoint')}
-            <select
-              className="select select-sm w-64"
-              value={filters.endpointId}
-              onChange={(event) =>
-                onFilter({ ...filters, endpointId: event.target.value, deliveryId: '' })
-              }
-            >
-              <option value="">{t('webhooks.deliveryList.allEndpoints')}</option>
-              {endpoints.map((endpoint) => (
-                <option key={endpoint.id} value={endpoint.id}>
-                  {endpoint.description
-                    ? `${endpoint.description} (${hostOf(endpoint.url)})`
-                    : hostOf(endpoint.url)}
-                </option>
-              ))}
-            </select>
-          </label>
+          {!oneEndpoint && (
+            <label className="flex flex-col gap-1 text-xs">
+              {t('webhooks.deliveryList.endpoint')}
+              <Select
+                size="sm"
+                className="w-64"
+                label={t('webhooks.deliveryList.endpoint')}
+                value={filters.endpointId}
+                onValueChange={(endpointId) => onFilter({ ...filters, endpointId, deliveryId: '' })}
+                options={[
+                  { value: '', label: t('webhooks.deliveryList.allEndpoints') },
+                  ...endpoints.map((endpoint) => ({
+                    value: endpoint.id,
+                    label: endpoint.description
+                      ? `${endpoint.description} (${hostOf(endpoint.url)})`
+                      : hostOf(endpoint.url),
+                  })),
+                ]}
+              />
+            </label>
+          )}
           <label className="flex flex-col gap-1 text-xs">
             {t('webhooks.deliveryList.event')}
-            <select
-              className="select select-sm w-56"
-              value={filters.eventType}
-              onChange={(event) =>
-                onFilter({ ...filters, eventType: event.target.value, deliveryId: '' })
-              }
-            >
-              <option value="">{t('webhooks.deliveryList.allEvents')}</option>
-              {eventChoices.map(({ type }) => (
-                <option key={type} value={type}>
-                  {type}
-                </option>
-              ))}
-            </select>
+            {eventSelect}
           </label>
           {narrowed && (
             <button
               type="button"
               className="btn btn-ghost btn-sm"
               onClick={() =>
-                onFilter({ ...filters, endpointId: '', eventType: '', deliveryId: '' })
+                onFilter({
+                  ...filters,
+                  endpointId: oneEndpoint ? filters.endpointId : '',
+                  eventType: '',
+                  deliveryId: '',
+                })
               }
             >
               {t('webhooks.deliveryList.clear')}
@@ -443,6 +480,11 @@ export function DeliveryList({
             );
           })}
         </ul>
+      )}
+      {brief && deliveries.length > shown.length && (
+        <p className="border-t border-base-300 px-5 py-3 text-xs opacity-60">
+          {t('webhooks.deliveryList.latestAndFailedOnly', { count: BRIEF_LATEST })}
+        </p>
       )}
 
       <DeliveryDetails

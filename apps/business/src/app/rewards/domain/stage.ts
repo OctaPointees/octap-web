@@ -1,5 +1,6 @@
 import type { Reward } from './draft';
 import { t } from '@octap/shared/i18n';
+import { giveBlockedReason } from './give';
 
 /**
  * Where a reward is in its life, from Core's `status` and `publishStatus`. A live reward is also
@@ -198,6 +199,8 @@ export function rewardPermissions(
     resume: owner && stage === 'paused',
     availability: owner && published,
     duplicate: true,
+    // Core lets only the Owner give from the console, and only while claims are open.
+    give: owner && giveBlockedReason(reward) === null,
   };
 }
 export type RewardPermissions = ReturnType<typeof rewardPermissions>;

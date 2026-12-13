@@ -124,5 +124,14 @@
     "reversal": "Reversal",
     "transfer": "Transfer",
     "refund": "Refund"
+  },
+  "filterBar": {
+    "filter": "Filter",
+    "clear": "Clear",
+    "hiddenMoreFilters": "{{hidden}} more filters",
+    "hideFilters": "Hide filters",
+    "showFilters": "Show filters",
+    "none": "None",
+    "removeFilterLabel": "Remove filter: {{label}}"
   }
 }

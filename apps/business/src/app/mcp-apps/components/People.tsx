@@ -1,8 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { t as translate } from '@octap/shared/i18n';
-import { UsersThree } from 'phosphor-react';
-import { ConfirmDialog, createColumnHelper, Table, useExitValue } from '@octap/shared/components';
+import { UsersThree, LockSimple } from 'phosphor-react';
+import {
+  ConfirmDialog,
+  createColumnHelper,
+  Table,
+  useExitValue,
+  Select,
+} from '@octap/shared/components';
 import { useAuth } from '@octap/shared/authentication';
 import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
@@ -80,25 +86,25 @@ export function People() {
         enableSorting: false,
         cell: ({ row }) =>
           row.original.user.id === me ? (
-            <span className="text-sm opacity-60">
-              {t('mcp-apps.people.ownRow', {
-                access: personAccessLabel(row.original.access),
-              })}
+            // Your own access, which you can't change: the reason is on hover, not spelled out.
+            <span
+              className="flex items-center gap-1.5 text-sm opacity-60"
+              title={t('mcp-apps.people.youCantChangeYourOwn')}
+            >
+              <LockSimple size={14} aria-hidden />
+              {personAccessLabel(row.original.access)}
+              <span className="sr-only">{t('mcp-apps.people.youCantChangeYourOwn')}</span>
             </span>
           ) : (
-            <select
-              className="select select-sm w-full font-normal"
-              aria-label={t('mcp-apps.people.accessOf', { name: row.original.user.label })}
+            <Select
+              size="sm"
+              className="w-full font-normal"
+              label={t('mcp-apps.people.accessOf', { name: row.original.user.label })}
               value={row.original.access}
               disabled={setAccess.isPending}
-              onChange={(event) => choose(row.original, event.target.value as McpPersonAccess)}
-            >
-              {PERSON_ACCESS_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              options={PERSON_ACCESS_OPTIONS}
+              onValueChange={(access: McpPersonAccess) => choose(row.original, access)}
+            />
           ),
       }),
     ],

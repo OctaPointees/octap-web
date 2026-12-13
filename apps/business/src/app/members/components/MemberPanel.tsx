@@ -19,7 +19,7 @@ import {
   User,
   type Icon,
 } from 'phosphor-react';
-import { Button, ConfirmDialog, Modal, SidePanel } from '@octap/shared/components';
+import { Button, ConfirmDialog, Modal, SidePanel, Select } from '@octap/shared/components';
 import { maskPhone } from '@octap/shared/utils';
 import {
   EvidenceMarker,
@@ -185,19 +185,21 @@ function StatusControl({ member, owner }: { member: Member; owner: boolean }) {
 
   return (
     <>
-      <select
-        aria-label={t('members.memberPanel.memberStatus')}
-        className={cn('select select-xs w-auto min-w-25 rounded-full font-medium', {
-          'select-success': member.status === 'ACTIVE',
-          'select-error': member.status === 'BLOCKED',
+      <Select
+        size="xs"
+        label={t('members.memberPanel.memberStatus')}
+        className={cn('w-auto min-w-25 rounded-full font-medium', {
+          'input-success text-success': member.status === 'ACTIVE',
+          'input-error text-error': member.status === 'BLOCKED',
         })}
-        value={member.status}
+        value={member.status as MemberStatus}
         disabled={update.isPending}
-        onChange={(event) => change(event.target.value as MemberStatus)}
-      >
-        <option value="ACTIVE">{t('members.memberPanel.active')}</option>
-        <option value="BLOCKED">{t('members.memberPanel.blocked')}</option>
-      </select>
+        onValueChange={change}
+        options={[
+          { value: 'ACTIVE' as MemberStatus, label: t('members.memberPanel.active') },
+          { value: 'BLOCKED' as MemberStatus, label: t('members.memberPanel.blocked') },
+        ]}
+      />
       <ConfirmDialog
         open={confirmBlock}
         onOpenChange={setConfirmBlock}

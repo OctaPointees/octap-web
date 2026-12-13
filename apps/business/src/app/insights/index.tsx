@@ -10,8 +10,13 @@ import {
   Warning,
   type Icon,
 } from 'phosphor-react';
-import { FlowChart } from '@octap/shared/components/charts';
-import { Button, DateField } from '@octap/shared/components';
+import {
+  DonutChart,
+  FlowChart,
+  SeriesChart,
+  type SharePoint,
+} from '@octap/shared/components/charts';
+import { DateRangeField, type DayRange } from '@octap/shared/components';
 import { Segmented } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
@@ -20,12 +25,12 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { membersPath, transactionsPath, type TransactionsLink } from '@/app/organization/utils';
 import { isNoProgram, useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import { cn } from '@/utils/cn';
-import { fmtNumber } from '@/utils/format';
 import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
 import {
   customPeriod,
   DEFAULT_PRESET,
   hasActivity,
+  MAX_DAYS,
   PERIOD_PRESETS,
   periodLink,
   presetPeriod,
@@ -80,10 +85,10 @@ function Figure({
   to?: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-sm opacity-70">{label}</dt>
+    <div className="flex min-w-0 flex-col gap-1">
+      <dt className="text-xs opacity-70">{label}</dt>
       <dd
-        className={cn('text-2xl font-bold tracking-tight tabular-nums', {
+        className={cn('text-lg font-semibold tracking-tight tabular-nums', {
           'text-success': tone === 'good',
           'text-warning': tone === 'warning',
         })}
@@ -103,7 +108,7 @@ function Figure({
         )}
       </dd>
       {note && <dd className="text-xs tabular-nums opacity-70">{note}</dd>}
-      <dd className="mt-1 text-xs opacity-55">{explanation}</dd>
+      <dd className="mt-1 text-xs leading-relaxed opacity-55">{explanation}</dd>
     </div>
   );
 }
@@ -120,7 +125,7 @@ function Group({
   title: string;
   question: string;
   children: ReactNode;
-  /** A small chart under the figures, showing how they relate. */
+  /** The card's main chart, above the figures, showing how they relate. */
   chart?: ReactNode;
 }) {
   return (
@@ -132,109 +137,99 @@ function Group({
         </span>
       }
     >
-      <p className="-mt-2 mb-4 text-sm opacity-60">{question}</p>
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-5">{children}</dl>
-      {chart && <div className="mt-5 border-t border-base-300 pt-4">{chart}</div>}
+      <p className="-mt-2 mb-6 text-sm opacity-60">{question}</p>
+      {chart}
+      <dl className="grid grid-cols-2 gap-x-8 gap-y-6">{children}</dl>
     </Card>
   );
 }
 
+/** A chart at the top of a card, set off from the figures under it. */
+const chartBlock = 'mb-6 flex flex-col border-b border-base-300 pb-6';
+
 /**
- * One share as a bar out of 100%, with a tick where it becomes worth a look (the "What to watch"
- * rule of thumb). The figures above carry the numbers; this shows at a glance how far along it is.
+ * How a whole splits into parts, as a donut with the total in the hole and a legend of shares
+ * beside it. `note` says when the split is worth a look (the "What to watch" rule of thumb).
  */
-function ShareMeter({
+function ShareDonut({
   label,
-  value,
-  watchBelow,
+  slices,
+  totalCaption,
+  note,
 }: {
   label: string;
-  value: number | null;
-  /** Below this percent, "What to watch" flags it. */
-  watchBelow: number;
+  slices: SharePoint[];
+  /** Under the total in the hole, such as "enrolled". */
+  totalCaption: string;
+  note?: string;
 }) {
-  if (value === null) return null;
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-baseline justify-between gap-2 text-xs">
-        <span className="opacity-70">{label}</span>
-        <span className="font-semibold tabular-nums">{value}%</span>
-      </div>
-      <div
-        role="img"
-        aria-label={t('insights.insights.labelValueWorthALookBelow', {
-          label: label,
-          value: value,
-          watchBelow: watchBelow,
-        })}
-        className="relative h-2 rounded-full bg-base-300"
-      >
-        <div
-          className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out motion-reduce:transition-none"
-          // The share itself, so a dynamic width.
-          style={{ width: `${Math.min(value, 100)}%` }}
-        />
-        <span
-          aria-hidden
-          className="absolute -inset-y-1 w-0.5 rounded-full bg-base-content/45"
-          style={{ left: `${watchBelow}%` }}
-        />
-      </div>
-      <p className="text-xs opacity-55">
-        {t('insights.insights.worthALookBelowWatchbelowAt', {
-          watchBelow: watchBelow,
-        })}
-      </p>
-    </div>
-  );
-}
-
-/** One part of a {@link SplitBar}. Colours are the status ones the figures already use. */
-interface Part {
-  label: string;
-  value: number;
-  className: string;
-}
-
-/** How a whole splits into a few parts, as one bar with a legend of counts under it. */
-function SplitBar({ label, parts }: { label: string; parts: Part[] }) {
-  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  const total = slices.reduce((sum, slice) => sum + slice.value, 0);
   if (!total) return null;
-  const pct = (value: number) => Math.round((value / total) * 100);
   return (
-    <div className="flex flex-col gap-2">
-      <p className="text-xs opacity-70">{label}</p>
-      <div
-        role="img"
-        aria-label={`${label}: ${parts.map((part) => `${part.label} ${fmtNumber(part.value)}`).join(', ')}.`}
-        className="flex h-2 gap-0.5 overflow-hidden rounded-full"
-      >
-        {parts
-          .filter((part) => part.value > 0)
-          .map((part) => (
-            <div
-              key={part.label}
-              title={`${part.label}: ${fmtNumber(part.value)} (${pct(part.value)}%)`}
-              className={cn('h-full transition-[flex-grow] duration-500 ease-out', part.className)}
-              // Each part's share of the bar, so a dynamic size.
-              style={{ flexGrow: part.value }}
-            />
+    <div className={cn(chartBlock, 'gap-4')}>
+      <p className="text-sm font-medium opacity-80">{label}</p>
+      <div className="flex items-center gap-6">
+        <div className="size-44 shrink-0">
+          <DonutChart data={slices} label={label} totalCaption={totalCaption} height={176} />
+        </div>
+        <ul className="flex min-w-0 flex-1 flex-col gap-2.5 text-sm">
+          {slices.map((slice) => (
+            <li key={slice.label} className="flex items-center gap-2">
+              <span
+                aria-hidden
+                className="size-2.5 shrink-0 rounded-full"
+                // The slice's own colour, so the legend matches the ring.
+                style={{ backgroundColor: slice.color }}
+              />
+              <span className="truncate opacity-80">{slice.label}</span>
+              <span className="ml-auto pl-3 font-semibold tabular-nums">
+                {Math.round((slice.value / total) * 100)}%
+              </span>
+            </li>
           ))}
+        </ul>
       </div>
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        {parts.map((part) => (
-          <li key={part.label} className="flex items-center gap-1.5">
-            <span aria-hidden className={cn('size-2 rounded-full', part.className)} />
-            <span className="opacity-70">{part.label}</span>
-            <span className="font-semibold tabular-nums">{pct(part.value)}%</span>
-          </li>
-        ))}
-      </ul>
+      {note && <p className="text-xs opacity-55">{note}</p>}
     </div>
   );
 }
 
-/** The period: quick choices, or two dates. */
+/**
+ * Points earned and redeemed so far in the period, as two running totals: the gap between the
+ * lines is what members haven't spent yet.
+ */
+function RunningTotals({ days }: { days: ProgramSummary['dailyTrend'] }) {
+  // Each day adds to the totals of the day before it.
+  const data = days.reduce<{ label: string; values: [number, number] }[]>((points, day) => {
+    const [earned, redeemed] = points.at(-1)?.values ?? [0, 0];
+    points.push({
+      label: dayLabel().format(Date.parse(day.start)),
+      values: [earned + day.earned, redeemed + day.redeemed],
+    });
+    return points;
+  }, []);
+  const [earned, redeemed] = data.at(-1)?.values ?? [0, 0];
+  if (!earned && !redeemed) return null;
+  return (
+    <div className={cn(chartBlock, 'gap-3')}>
+      <p className="text-sm font-medium opacity-80">
+        {t('insights.insights.pointsSoFarInThisPeriod')}
+      </p>
+      <SeriesChart
+        data={data}
+        series={[
+          { name: t('insights.insights.earned'), type: 'line' },
+          { name: t('insights.insights.redeemed'), type: 'line' },
+        ]}
+        label={t('insights.insights.pointsSoFarInThisPeriod')}
+        height={220}
+      />
+      <p className="text-xs opacity-55">{t('insights.insights.theGapIsPointsNotSpentYet')}</p>
+    </div>
+  );
+}
+
+/** The period: quick choices, or a range of days, applied once its last day is picked. */
 function PeriodPicker({
   preset,
   onPreset,
@@ -247,13 +242,15 @@ function PeriodPicker({
   // Read once when the picker mounts, not on every render.
   const [today] = useState(() => isoDay(Date.now()));
   const [custom, setCustom] = useState(preset === 'custom');
-  const [first, setFirst] = useState(() => isoDay(Date.now() - 29 * 86_400_000));
-  const [last, setLast] = useState(today);
-  const checked = customPeriod(first, last);
+  const [range, setRange] = useState<DayRange>(() => ({
+    from: isoDay(Date.now() - 29 * 86_400_000),
+    to: today,
+  }));
+  const checked = customPeriod(range.from, range.to);
 
   return (
-    // A row of its own under the heading: the quick choices, then, for Custom, the two dates
-    // opening to their right. On a narrow screen the dates wrap onto the next line.
+    // A row of its own under the heading: the quick choices, then, for Custom, the range opening
+    // to their right. On a narrow screen it wraps onto the next line.
     <div className="mb-4 flex max-w-full flex-wrap items-center gap-x-3 gap-y-2">
       <Segmented
         className="max-w-full overflow-x-auto"
@@ -269,42 +266,27 @@ function PeriodPicker({
         ]}
       />
       {custom && (
-        <form
-          className="animate-reveal flex flex-wrap items-center gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (checked.period) onCustom(checked.period);
-          }}
-        >
-          <DateField
-            label={t('insights.insights.from')}
+        <div className="animate-reveal flex flex-wrap items-center gap-2">
+          <DateRangeField
+            label={t('insights.insights.customPeriod')}
             labelClassName="sr-only"
             size="sm"
-            className="w-40"
-            value={first}
-            max={last}
-            onValueChange={setFirst}
-          />
-          <span className="text-sm opacity-60">{t('insights.insights.to')}</span>
-          <DateField
-            label={t('insights.insights.to2')}
-            labelClassName="sr-only"
-            size="sm"
-            className="w-40"
-            value={last}
-            min={first}
+            className="w-72"
+            value={range}
             max={today}
-            onValueChange={setLast}
+            maxDays={MAX_DAYS}
+            onValueChange={(next) => {
+              setRange(next);
+              const picked = customPeriod(next.from, next.to);
+              if (picked.period) onCustom(picked.period);
+            }}
           />
-          <Button type="submit" className="btn-primary btn-sm" disabled={!checked.period}>
-            {t('insights.insights.apply')}
-          </Button>
           {checked.error && (
             <p role="alert" className="text-xs text-error">
               {checked.error}
             </p>
           )}
-        </form>
+        </div>
       )}
     </div>
   );
@@ -336,19 +318,13 @@ function Insights({
   }));
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 xl:grid-cols-3">
+    <div className="flex flex-col gap-6">
+      <div className="grid gap-6 xl:grid-cols-3">
         <Group
           icon={Coins}
           title={t('insights.insights.points')}
           question={t('insights.insights.pointsQuestion')}
-          chart={
-            <ShareMeter
-              label={t('insights.insights.pointsEarnedThatWereRedeemed')}
-              value={redeemedShare}
-              watchBelow={WATCH.redeemedPercent}
-            />
-          }
+          chart={<RunningTotals days={summary.dailyTrend} />}
         >
           <Figure
             label={t('insights.insights.earned')}
@@ -397,10 +373,24 @@ function Insights({
           title={t('insights.insights.members')}
           question={t('insights.insights.membersQuestion')}
           chart={
-            <ShareMeter
+            <ShareDonut
               label={t('insights.insights.enrolledMembersWhoWereActive')}
-              value={activeShare}
-              watchBelow={WATCH.activePercent}
+              totalCaption={t('insights.insights.enrolledCaption')}
+              note={t('insights.insights.worthALookBelowActive', {
+                watchBelow: WATCH.activePercent,
+              })}
+              slices={[
+                {
+                  label: t('insights.insights.active'),
+                  value: Math.min(engagement.activeMembers, engagement.enrolledMembers),
+                  color: 'var(--color-primary)',
+                },
+                {
+                  label: t('insights.insights.notActive'),
+                  value: Math.max(engagement.enrolledMembers - engagement.activeMembers, 0),
+                  color: 'color-mix(in oklab, var(--color-base-content) 20%, transparent)',
+                },
+              ]}
             />
           }
         >
@@ -427,24 +417,28 @@ function Insights({
           title={t('insights.insights.vouchers')}
           question={t('insights.insights.vouchersQuestion')}
           chart={
-            <SplitBar
+            <ShareDonut
               label={t('insights.insights.whatHappenedToVouchersInThis')}
-              parts={[
+              totalCaption={t('insights.insights.vouchersCaption')}
+              note={t('insights.insights.worthALookAboveExpired', {
+                watchAbove: WATCH.expiredPercent,
+              })}
+              slices={[
                 {
                   label: t('insights.insights.redeemed'),
                   value: vouchers.redeemed,
-                  className: 'bg-success',
+                  color: 'var(--color-success)',
                 },
                 {
                   label: t('insights.insights.expiredUnused'),
                   value: vouchers.expiredUnused,
-                  className: 'bg-warning',
+                  color: 'var(--color-warning)',
                 },
                 {
                   label: t('insights.insights.notUsedYet'),
                   // Redeemed and expired can include vouchers claimed before the period.
                   value: Math.max(vouchers.claimed - vouchers.redeemed - vouchers.expiredUnused, 0),
-                  className: 'bg-base-content/20',
+                  color: 'color-mix(in oklab, var(--color-base-content) 20%, transparent)',
                 },
               ]}
             />
@@ -476,7 +470,7 @@ function Insights({
         </Group>
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid gap-6 xl:grid-cols-3">
         <Card title={t('insights.insights.earnedAndRedeemedPerDay')} className="xl:col-span-2">
           <p className="-mt-2 mb-3 text-xs opacity-60">
             {t('insights.insights.earnedAboveTheLineRedeemedBelow')}

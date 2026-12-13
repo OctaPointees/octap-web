@@ -7,6 +7,36 @@
     "calendar": "Lịch",
     "labelTime": "{{label}} (giờ)"
   },
+  "dateRangeField": {
+    "pickDates": "Chọn hoặc nhập khoảng ngày",
+    "calendar": "Lịch chọn khoảng ngày",
+    "dayCount_one": "{{count}} ngày",
+    "dayCount_other": "{{count}} ngày",
+    "betweenMinAndMax": "ngày từ {{min}} đến {{max}}",
+    "fromMin": "ngày từ {{min}} trở đi",
+    "untilMax": "ngày đến {{max}}",
+    "atMostDays": "tối đa {{maxDays}} ngày mỗi lần",
+    "limits": "Bạn có thể chọn {{limits}}.",
+    "clear": "Xóa",
+    "confirm": "Xác nhận",
+    "openCalendar": "Mở lịch",
+    "tooManyDays": "Khoảng này có {{days}} ngày. Chọn tối đa {{maxDays}} ngày.",
+    "from": "Từ",
+    "to": "Đến",
+    "dayWithCount": "{{day}} ({{days}})",
+    "pickTheLastDay": "Chọn ngày cuối",
+    "typeARange": "Nhập một khoảng, ví dụ 01/01/2026 - 31/01/2026, last 30 days hoặc quý 1 2026.",
+    "allAfter": "Các ngày này đều sau {{max}}, ngày cuối cùng có thể chọn.",
+    "allBefore": "Các ngày này đều trước {{min}}, ngày đầu tiên có thể chọn.",
+    "fromTime": "Giờ bắt đầu",
+    "toTime": "Giờ kết thúc",
+    "hourCount_one": "{{count}} giờ",
+    "hourCount_other": "{{count}} giờ",
+    "minuteCount_one": "{{count}} phút",
+    "minuteCount_other": "{{count}} phút",
+    "endsBeforeItStarts": "Thời điểm kết thúc đang trước thời điểm bắt đầu.",
+    "cancel": "Hủy"
+  },
   "modal": {
     "cancel": "Hủy",
     "close": "Đóng"
@@ -47,5 +77,14 @@
     "close": "Đóng cửa",
     "high": "Cao nhất",
     "low": "Thấp nhất"
+  },
+  "clockDial": {
+    "hour": "Giờ",
+    "minute": "Phút"
+  },
+  "select": {
+    "search": "Tìm kiếm",
+    "noMatches": "Không có kết quả",
+    "showChoices": "Hiện các lựa chọn cho {{label}}"
   }
 }

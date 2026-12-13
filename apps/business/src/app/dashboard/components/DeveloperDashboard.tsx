@@ -160,6 +160,7 @@ export function DeveloperDashboard() {
         <div className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-5">
           <StatCard
             label={t('dashboard.developerDashboard.activeApiKeys')}
+            tone="green"
             icon={Key}
             value={keySummary ? <AnimatedNumber value={keySummary.active.length} /> : loadingValue}
             hint={
@@ -171,6 +172,7 @@ export function DeveloperDashboard() {
           />
           <StatCard
             label={t('dashboard.developerDashboard.lastApiActivity')}
+            tone="amber"
             icon={Clock}
             value={
               keySummary
@@ -186,12 +188,14 @@ export function DeveloperDashboard() {
           />
           <StatCard
             label={t('dashboard.developerDashboard.liveWriteKeys')}
+            tone="violet"
             icon={PencilSimpleLine}
             value={keySummary ? <AnimatedNumber value={keySummary.write} /> : loadingValue}
             hint={t('dashboard.developerDashboard.keepTheseOnYourServer')}
           />
           <StatCard
             label={t('dashboard.developerDashboard.failedCalls24h')}
+            tone="red"
             icon={WarningCircle}
             value={
               dayOfCalls.isPending ? (
@@ -214,6 +218,7 @@ export function DeveloperDashboard() {
           />
           <StatCard
             label={t('dashboard.developerDashboard.webhookDelivery')}
+            tone="blue"
             icon={ShareNetwork}
             value={
               deliveries.isPending

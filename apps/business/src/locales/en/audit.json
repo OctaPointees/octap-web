@@ -7,8 +7,6 @@
     "action": "Action",
     "clearFilters": "Clear filters",
     "showOlderActions": "Show older actions",
-    "from": "From",
-    "to": "To",
     "showEveryItem": "Show every item",
     "noActions": "No actions.",
     "noActionsMatch": "No actions match",
@@ -24,7 +22,8 @@
     "viaApp": "via {{app}}",
     "viaAppTool": "Made through {{app}} (MCP), tool {{tool}}",
     "openItsSealedDay": "Open its sealed day",
-    "integrationChangesShowHere": "Changes to API keys, webhooks and the sandbox show here."
+    "integrationChangesShowHere": "Changes to API keys, webhooks and the sandbox show here.",
+    "dates": "Dates"
   },
   "auditExplainer": {
     "everyDayOctapSealsYourRecords": "Every day OctaP seals your records. If anything changes afterwards, a check shows it. Give the file to your auditor: they can check it without trusting OctaP.",

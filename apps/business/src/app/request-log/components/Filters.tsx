@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { RequestLogCategory } from '@octap/internal-sdk';
 import type { ConsoleCredential } from '@octap/services';
-import { Button } from '@octap/shared/components';
+import { Button, Select } from '@octap/shared/components';
 import { isActiveKey, isSandboxKey } from '@/app/api-keys/domain/keys';
 import {
   CATEGORY_LABELS,
@@ -27,17 +27,14 @@ function Choice({
   return (
     <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
       {label}
-      <select
-        className="select select-sm w-full font-normal"
+      <Select
+        size="sm"
+        className="w-full font-normal"
+        label={label}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        options={options}
+        onValueChange={onChange}
+      />
     </label>
   );
 }

@@ -3,6 +3,7 @@ import { NotFoundTemplate } from '@/components/pages/NotFoundTemplate';
 import { AnalyticsPage } from './analytics/AnalyticsPage';
 import { AuditLogPage } from './audit-log/AuditLogPage';
 import { RequestLogPage } from './request-log/RequestLogPage';
+import { RequestDetailPage } from './request-log/RequestDetailPage';
 
 /**
  * Platform observability for the System Admin (OCT-345): how businesses are doing, what changed in
@@ -16,6 +17,7 @@ export function ObservabilityPages() {
       <Route path="analytics" element={<AnalyticsPage />} />
       <Route path="audit-log" element={<AuditLogPage />} />
       <Route path="requests" element={<RequestLogPage />} />
+      <Route path="requests/:requestId" element={<RequestDetailPage />} />
       <Route
         index
         element={<Navigate to={{ pathname: '/observability/analytics', search }} replace />}
