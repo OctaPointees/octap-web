@@ -868,6 +868,7 @@ export interface ConsoleIdentityLoginResponse {
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
     logoUrl: null | string;
+    verificationStatus: OrganizationVerificationStatus;
     scheduledSuspension?: ScheduledSuspension;
     scheduledClosure?: ScheduledClosure;
   }>;
@@ -892,6 +893,7 @@ export interface ConsoleIdentityMeResponse {
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
     logoUrl: null | string;
+    verificationStatus: OrganizationVerificationStatus;
     scheduledSuspension?: ScheduledSuspension;
     scheduledClosure?: ScheduledClosure;
   }>;
@@ -2962,7 +2964,8 @@ export type OnboardingWizardStep = 'DETAILS' | 'REVIEW' | 'TYPE' | 'VERIFY';
 
 export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
 
-export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'SENSITIVE_CHANGE' | 'TEST';
+export type OneTimeCodePurpose =
+  'CONSOLE_PHONE_VERIFY' | 'PHONE_VERIFY' | 'SENSITIVE_CHANGE' | 'TEST';
 
 export type OrganizationEventType =
   | 'activity.unrecognised'

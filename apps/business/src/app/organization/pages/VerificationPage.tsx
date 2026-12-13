@@ -46,10 +46,15 @@ const isUnknownOrganization = (error: unknown) =>
  */
 export default function VerificationPage() {
   const { organizationId } = useParams();
-  const state = useVerification(organizationId);
+  const { identity } = useAuth();
+  // A Business Developer of an active organization made before eKYC: only its Owner can verify it.
+  const membership = identity?.organizations.find((org) => org.organizationId === organizationId);
+  const developer = membership?.persona === 'BUSINESS_DEVELOPER';
+  const state = useVerification(developer ? undefined : organizationId);
   const requests = useOrganizationRequests();
-  useOnboardingStep(organizationId ? 'VERIFY' : undefined, organizationId);
+  useOnboardingStep(organizationId && !developer ? 'VERIFY' : undefined, organizationId);
   const request = requests.data?.find((item) => item.organizationId === organizationId);
+  const name = request?.name ?? membership?.name;
 
   return (
     <section className="mx-auto w-full max-w-(--size-article) pt-4 pb-8">
@@ -63,13 +68,18 @@ export default function VerificationPage() {
         <h1 className="text-2xl font-bold">
           {t('organization.verificationPage.verifyTheOrganization')}
         </h1>
-        {request && (
-          <p className="-mt-3 opacity-70">
-            {t('organization.verificationPage.forName', { name: request.name })}
-          </p>
+        {name && (
+          <p className="-mt-3 opacity-70">{t('organization.verificationPage.forName', { name })}</p>
         )}
 
-        {state.isPending ? (
+        {developer ? (
+          <Outcome
+            icon={<Clock size={28} className="text-warning" />}
+            title={t('organization.verificationPage.ownerVerifiesTitle')}
+          >
+            <p>{t('organization.verificationPage.ownerVerifiesBody')}</p>
+          </Outcome>
+        ) : state.isPending ? (
           <Loader label={t('organization.verificationPage.loadingVerification')} block />
         ) : isUnknownOrganization(state.error) ? (
           <EmptyState

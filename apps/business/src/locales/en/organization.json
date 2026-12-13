@@ -34,6 +34,8 @@
     "notVerified": "Not verified",
     "verifyItToStartUsingIt": "Created, not verified yet. Open it to verify it and start using it.",
     "octapIsReviewingItsVerification": "OctaP is reviewing its verification.",
+    "verifyBeforeUsingIt": "Verify it to keep using it. OctaP now checks who is behind every organization.",
+    "theOwnerMustVerifyIt": "Its Owner must verify it before the team can use it again.",
     "organizationsUsed": "{{count}} of {{limit}} organizations",
     "suspendedByOctapOn": "Suspended by OctaP on {{date}}.",
     "suspendedContact": "If you think this is a mistake, write to {{email}}.",
@@ -233,6 +235,8 @@
   },
   "verificationPage": {
     "backToOrganizations": "Back to organizations",
+    "ownerVerifiesTitle": "Waiting for the Owner",
+    "ownerVerifiesBody": "Only the Owner can verify this organization. The team can use it again once it is verified. Your API keys and customers keep working meanwhile.",
     "verifyTheOrganization": "Verify the organization",
     "forName": "For {{name}}",
     "loadingVerification": "Loading the verification",

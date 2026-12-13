@@ -77,6 +77,8 @@ const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW', 'SUSPENDED', 'ARCHIVED'];
  * sealed records.
  */
 function entries(identity: ConsoleIdentity, applications: OrganizationApplication[] = []): Entry[] {
+  // An active organization that isn't verified (made before eKYC, or its identity changed) opens
+  // only on its verification, like a new one: Core refuses the rest (`VERIFICATION_REQUIRED`).
   const active: Entry[] = identity.organizations.map((org) => ({
     key: `org-${org.organizationId}`,
     organizationId: org.organizationId,
@@ -85,8 +87,18 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
     organizationType: org.organizationType,
     representativeName: org.representativeName,
     logoUrl: org.logoUrl,
-    status: 'ACTIVE',
     persona: org.persona,
+    ...(org.verificationStatus === 'VERIFIED'
+      ? { status: 'ACTIVE' as const }
+      : {
+          status: 'PENDING_REVIEW' as const,
+          note:
+            org.verificationStatus === 'IN_REVIEW'
+              ? t('organization.organizationPicker.octapIsReviewingItsVerification')
+              : org.persona === 'BUSINESS_OWNER'
+                ? t('organization.organizationPicker.verifyBeforeUsingIt')
+                : t('organization.organizationPicker.theOwnerMustVerifyIt'),
+        }),
   }));
   const suspended: Entry[] = (identity.suspendedOrganizations ?? []).map((org) => ({
     key: `suspended-${org.organizationId}`,
@@ -232,18 +244,18 @@ export function OrganizationPicker() {
                 <OrganizationCard
                   entry={entry}
                   onOpen={
-                    entry.persona && entry.slug
-                      ? () => navigate(organizationPath(entry.slug!))
-                      : // Created but not verified: it opens on its verification, the only page it has.
-                        entry.status === 'PENDING_REVIEW' && entry.organizationId
-                        ? () => navigate(`/verify/${entry.organizationId}`)
+                    // Not verified: it opens on its verification, the only page it has.
+                    entry.status === 'PENDING_REVIEW' && entry.organizationId
+                      ? () => navigate(`/verify/${entry.organizationId}`)
+                      : entry.persona && entry.slug
+                        ? () => navigate(organizationPath(entry.slug!))
                         : entry.sealedRecords && entry.slug
                           ? () => navigate(archivedAuditPath(entry.slug!))
                           : undefined
                   }
                   onSettings={
                     // Every member can read the settings; only the Owner can change them.
-                    entry.persona && entry.slug
+                    entry.status !== 'PENDING_REVIEW' && entry.persona && entry.slug
                       ? () => navigate(organizationPath(entry.slug!, 'settings'))
                       : undefined
                   }

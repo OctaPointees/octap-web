@@ -34,6 +34,8 @@
     "notVerified": "Chưa xác minh",
     "verifyItToStartUsingIt": "Đã tạo, chưa xác minh. Mở để xác minh và bắt đầu sử dụng.",
     "octapIsReviewingItsVerification": "OctaP đang xem xét việc xác minh.",
+    "verifyBeforeUsingIt": "Hãy xác minh để tiếp tục sử dụng. OctaP nay kiểm tra người đứng sau mọi tổ chức.",
+    "theOwnerMustVerifyIt": "Chủ sở hữu cần xác minh tổ chức trước khi cả nhóm dùng lại được.",
     "organizationsUsed": "{{count}}/{{limit}} tổ chức",
     "suspendedByOctapOn": "OctaP đã tạm ngưng vào {{date}}.",
     "suspendedContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}.",
@@ -233,6 +235,8 @@
   },
   "verificationPage": {
     "backToOrganizations": "Quay lại danh sách tổ chức",
+    "ownerVerifiesTitle": "Đang chờ Chủ sở hữu",
+    "ownerVerifiesBody": "Chỉ Chủ sở hữu mới xác minh được tổ chức này. Cả nhóm dùng lại được khi tổ chức đã xác minh. Trong lúc chờ, API key và khách hàng vẫn hoạt động bình thường.",
     "verifyTheOrganization": "Xác minh tổ chức",
     "forName": "Cho {{name}}",
     "loadingVerification": "Đang tải thông tin xác minh",

@@ -23,6 +23,8 @@ export interface RequestConfig {
 
 /** Core's `code` when a console change needs a code from the user's sign-in email first. */
 export const EMAIL_CODE_REQUIRED = 'EMAIL_CODE_REQUIRED';
+/** Core's `code` when an active organization must be verified before the console uses it. */
+export const VERIFICATION_REQUIRED = 'VERIFICATION_REQUIRED';
 const CONSOLE_ORGANIZATION = /^\/v1\/console\/organizations\/([^/?]+)\//;
 
 const REQUEST_TIMEOUT_MS = 30_000;
@@ -41,6 +43,8 @@ export class HttpClient {
     private readonly onUnauthorized?: () => void,
     /** Called on 403 `EMAIL_CODE_REQUIRED`: `true` once the user entered the code (`ClientProps`). */
     private readonly onEmailCodeRequired?: (organizationId: string) => Promise<boolean>,
+    /** Called on 403 `VERIFICATION_REQUIRED`: the organization must be verified first (`ClientProps`). */
+    private readonly onVerificationRequired?: (organizationId: string) => void,
   ) {
     this.baseUrl = apiBaseUrl.replace(/\/+$/, '');
   }
@@ -60,6 +64,18 @@ export class HttpClient {
       (await this.askForEmailCode(decodeURIComponent(organizationId)))
     )
       return this.send<T>(config);
+    if (
+      this.onVerificationRequired &&
+      organizationId !== undefined &&
+      result.error?.status === 403 &&
+      hasCode(result.error.body, VERIFICATION_REQUIRED)
+    ) {
+      try {
+        this.onVerificationRequired(decodeURIComponent(organizationId));
+      } catch {
+        // The app's handler must never turn the refusal into another error.
+      }
+    }
     return result;
   }
 
@@ -139,11 +155,11 @@ export class HttpClient {
 }
 
 function isEmailCodeRequired(body: unknown): boolean {
-  return (
-    typeof body === 'object' &&
-    body !== null &&
-    (body as { code?: unknown }).code === EMAIL_CODE_REQUIRED
-  );
+  return hasCode(body, EMAIL_CODE_REQUIRED);
+}
+
+function hasCode(body: unknown, code: string): boolean {
+  return typeof body === 'object' && body !== null && (body as { code?: unknown }).code === code;
 }
 
 /** Parses JSON when possible, falls back to text, and returns `null` for an empty body. */
