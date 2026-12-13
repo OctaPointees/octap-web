@@ -51,9 +51,7 @@ export function VoucherOverview({
             {t('rewards.voucherOverview.stockAndLimits')}
           </h2>
           <p className="mb-2 text-xs opacity-60">
-            {reward.status === 'REVOKED'
-              ? t('rewards.voucherOverview.revokedNoLongerChange')
-              : t('rewards.voucherOverview.theseCanChangeWhileItRuns')}
+            {t('rewards.voucherOverview.theseCanChangeWhileItRuns')}
           </p>
           <dl>
             <SummaryRow label={t('rewards.voucherOverview.stock')}>

@@ -339,8 +339,7 @@
     "lockedOnceLive": "Khóa khi phát hành",
     "membersWerePromisedTheseTermsSo": "Thành viên đã được cam kết các điều kiện này nên không thể thay đổi. Muốn điều kiện khác, hãy nhân bản.",
     "cantChangeAfterItGoesLive": "Không thay đổi được sau khi phát hành.",
-    "upToPermemberlimit": "Tối đa {{perMemberLimit}}",
-    "revokedNoLongerChange": "Đã thu hồi nên không thay đổi được nữa."
+    "upToPermemberlimit": "Tối đa {{perMemberLimit}}"
   },
   "rewardDialogs": {
     "currentRefundPolicy": "Chính sách hoàn điểm hiện tại",

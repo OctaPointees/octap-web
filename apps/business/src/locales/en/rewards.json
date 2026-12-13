@@ -339,8 +339,7 @@
     "lockedOnceLive": "Locked once live",
     "membersWerePromisedTheseTermsSo": "Members were promised these terms, so they can't change. For different terms, duplicate it.",
     "cantChangeAfterItGoesLive": "Can't change after it goes live.",
-    "upToPermemberlimit": "Up to {{perMemberLimit}}",
-    "revokedNoLongerChange": "Revoked, so these no longer change."
+    "upToPermemberlimit": "Up to {{perMemberLimit}}"
   },
   "rewardDialogs": {
     "currentRefundPolicy": "Current refund policy",
