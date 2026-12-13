@@ -69,6 +69,10 @@
     "verbRenamed": "renamed",
     "verbToppedUp": "topped up",
     "aiApp": "AI app",
-    "verbToolUsed": "tool used"
+    "verbToolUsed": "tool used",
+    "evidenceDrive": "Google Drive copy",
+    "verbConnected": "connected",
+    "verbDisconnected": "disconnected",
+    "verbStopped": "stopped"
   }
 }

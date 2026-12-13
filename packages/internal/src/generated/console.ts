@@ -1942,4 +1942,33 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/drive. */
+  driveStatus(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDriveStatusResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceDriveStatusResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive`,
+    });
+  }
+  /** Sends a DELETE request to /v1/console/organizations/{organizationId}/evidence/drive. */
+  disconnectDrive(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDisconnectDriveResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceDisconnectDriveResponse>({
+      method: 'delete',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/evidence/drive/connect. */
+  connectDrive(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleEvidenceConnectDriveInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceConnectDriveResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceConnectDriveResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/connect`,
+      data: input.body,
+    });
+  }
 }

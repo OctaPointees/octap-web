@@ -15,6 +15,22 @@ export type AuditTab = 'history' | 'sealed';
 export const SEALED_DAY_PARAM = 'day';
 export const SEALED_AT_PARAM = 'at';
 
+/** `?drive=`: how connecting Google Drive went, as Core sends the Owner back. */
+export const DRIVE_OUTCOME_PARAM = 'drive';
+
+export type DriveOutcome = 'connected' | 'cancelled' | 'no-permission' | 'not-owner' | 'failed';
+
+const DRIVE_OUTCOMES: readonly string[] = [
+  'connected',
+  'cancelled',
+  'no-permission',
+  'not-owner',
+  'failed',
+] satisfies DriveOutcome[];
+
+export const driveOutcomeOf = (value: string | null): DriveOutcome | null =>
+  value && DRIVE_OUTCOMES.includes(value) ? (value as DriveOutcome) : null;
+
 /** Filters of the action history, as `?` parameters, so "View history" links can set them. */
 export interface HistoryFilters {
   from: string;
@@ -187,15 +203,19 @@ export function backupCopyLabel(
 }
 
 /**
- * Sealed, waiting to be sealed, or sealed with nothing in it. A day sealed in the second format
+ * Sealed, waiting to be sealed, or sealed with nothing in it; or changed since, as OctaP's daily
+ * check found. A day sealed in the second format
  * also counts its voucher writes (`voucherCount`; null on the first format), so a day with only
  * voucher activity is not "No activity".
  */
 export function dayStatus(
   day: Pick<EvidencePeriodSummary, 'status' | 'ledgerCount' | 'auditCount'> & {
     voucherCount?: number | null;
+    checkResult?: EvidencePeriodSummary['checkResult'];
   },
 ): { label: string; tone: string } {
+  if (day.checkResult === 'MISMATCH')
+    return { label: t('audit.audit.changedAfterSealing'), tone: 'badge-error' };
   if (day.status === 'SEALING')
     return { label: t('audit.audit.waitingToBeSealed'), tone: 'badge-warning' };
   if (day.ledgerCount + day.auditCount + (day.voucherCount ?? 0) === 0)

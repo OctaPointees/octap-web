@@ -1,31 +1,42 @@
 import { useMemo } from 'react';
-import { ArrowRight, DownloadSimple, ShieldCheck } from 'phosphor-react';
+import { ArrowRight, CheckCircle, ShieldCheck } from 'phosphor-react';
 import type { EvidencePeriodSummary } from '@octap/internal-sdk';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
-import { periodLabel, VERIFY_COMMAND, VERIFY_HISTORY_COMMAND } from '../domain/audit';
-import { useDownloadHistory, useSealedDays } from '../hooks/useAudit';
+import { periodLabel, type DriveOutcome } from '../domain/audit';
+import { useDriveCopy, useSealedDays } from '../hooks/useAudit';
 import { DayStatus } from './DayStatus';
+import { DriveCopy } from './DriveCopy';
+import { RecordsCheck } from './RecordsCheck';
 import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<EvidencePeriodSummary>();
 
-/** Tab 2: one row per day, newest first. A row opens the day. */
+/**
+ * Tab 2: whether OctaP's daily check found any change, the Owner's own copy in Google Drive, then
+ * one row per day, newest first. A row opens the day.
+ */
 export function SealedRecords({
   onOpen,
   onHowTo,
+  driveOutcome,
+  onDriveOutcomeSeen,
 }: {
   onOpen: (periodId: string) => void;
   onHowTo: () => void;
+  driveOutcome: DriveOutcome | null;
+  onDriveOutcomeSeen: () => void;
 }) {
   // Rebuilds the memoized text below when the language changes.
   const { t } = useTranslation();
   const days = useSealedDays();
-  const history = useDownloadHistory();
+  const drive = useDriveCopy();
   const rows = days.data?.pages.flatMap((page) => page.items);
-  const sealedThrough = days.data?.pages[0]?.sealedThrough;
+  const first = days.data?.pages[0];
+  // The copy column means something only once a Drive has been connected.
+  const copies = !!drive.data?.available && drive.data.state !== 'NOT_CONNECTED';
   const columns = useMemo(
     () => [
       column.accessor('periodStart', {
@@ -62,6 +73,28 @@ export function SealedRecords({
         size: 170,
         cell: ({ row }) => <DayStatus day={row.original} />,
       }),
+      ...(copies
+        ? [
+            column.accessor('driveSavedAt', {
+              header: t('audit.sealedRecords.yourCopy'),
+              size: 130,
+              cell: ({ getValue }) => {
+                const saved = getValue();
+                return saved ? (
+                  <span
+                    className="inline-flex items-center gap-1 text-sm text-success"
+                    title={fmtDateTime(saved)}
+                  >
+                    <CheckCircle size={14} weight="fill" aria-hidden />
+                    {t('audit.sealedRecords.inDrive')}
+                  </span>
+                ) : (
+                  <span className="opacity-40">—</span>
+                );
+              },
+            }),
+          ]
+        : []),
       column.display({
         id: 'open',
         header: '',
@@ -73,21 +106,13 @@ export function SealedRecords({
         ),
       }),
     ],
-    [onOpen, t],
+    [onOpen, t, copies],
   );
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm opacity-70">
-        {t('audit.sealedRecords.eachDayClosesAtMidnightUtc')}
-        {sealedThrough &&
-          ` ${t('audit.sealedRecords.sealedUpTo', { at: fmtDateTime(sealedThrough) })}`}{' '}
-        {t('audit.sealedRecords.yourAuditorChecksADownloadedDay')}{' '}
-        <code className="font-mono">{VERIFY_COMMAND} &lt;file&gt;</code>.{' '}
-        <button type="button" className="link link-primary" onClick={onHowTo}>
-          {t('audit.sealedRecords.howItWorks')}
-        </button>
-      </p>
+      {first && <RecordsCheck page={first} />}
+      <DriveCopy outcome={driveOutcome} onOutcomeSeen={onDriveOutcomeSeen} />
       {days.error ? (
         <ErrorState error={days.error} onRetry={() => void days.refetch()} />
       ) : !rows ? (
@@ -102,25 +127,12 @@ export function SealedRecords({
         </Card>
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm opacity-70">
-              {t('audit.sealedRecords.toCheckEveryDayAtOnce')}{' '}
-              <code className="font-mono">{VERIFY_HISTORY_COMMAND} &lt;file&gt;</code>.
-            </p>
-            <Button
-              className="btn-outline btn-sm border-base-300"
-              loading={history.isPending}
-              onClick={() => history.mutate()}
-            >
-              <DownloadSimple size={16} className="mr-1.5" aria-hidden />{' '}
-              {t('audit.sealedRecords.downloadFullHistory')}
-            </Button>
-          </div>
-          {history.error && (
-            <p role="alert" className="text-sm text-error">
-              {history.error instanceof Error ? history.error.message : String(history.error)}
-            </p>
-          )}
+          <p className="text-sm opacity-70">
+            {t('audit.sealedRecords.eachDayClosesAtMidnightUtc')}{' '}
+            <button type="button" className="link link-primary" onClick={onHowTo}>
+              {t('audit.sealedRecords.howToCheckADay')}
+            </button>
+          </p>
           <Table
             data={rows}
             columns={columns}

@@ -437,6 +437,9 @@ export interface ConsoleEvidenceDetailResponse {
   voucherCount: null | number;
   status: EvidencePeriodStatus;
   archiveStatus: EvidenceArchiveStatus;
+  driveSavedAt: null | string;
+  checkResult: 'MATCH' | 'MISMATCH' | null;
+  checkedAt: null | string;
 }
 
 export interface ConsoleEvidenceListParams {
@@ -447,6 +450,8 @@ export interface ConsoleEvidenceListParams {
 export interface ConsoleEvidenceListResponse {
   sealedThrough: null | string;
   periodCount: number;
+  changedPeriodCount: number;
+  lastCheckedAt: null | string;
   items: Array<EvidencePeriodSummary>;
   nextCursor: null | string;
 }
@@ -3726,6 +3731,9 @@ export interface EvidencePeriodSummary {
   voucherCount: null | number;
   status: EvidencePeriodStatus;
   archiveStatus: EvidenceArchiveStatus;
+  driveSavedAt: null | string;
+  checkResult: 'MATCH' | 'MISMATCH' | null;
+  checkedAt: null | string;
 }
 
 export interface EvidenceSealReference {
@@ -5234,3 +5242,43 @@ export interface MemberPortalSetMarketingResponse {
 }
 
 export type MarketingChannel = 'EMAIL' | 'SMS' | 'ZALO';
+
+export interface ConsoleEvidenceConnectDriveInput {
+  returnUrl: string;
+}
+
+export interface ConsoleEvidenceConnectDriveResponse {
+  url: string;
+}
+
+export interface ConsoleEvidenceDisconnectDriveResponse {
+  available: boolean;
+  state: EvidenceDriveState;
+  accountEmail: null | string;
+  folderUrl: null | string;
+  connectedAt: null | string;
+  lastSavedPeriodStart: null | string;
+  lastSavedAt: null | string;
+  pendingCount: number;
+  problem: null | string;
+}
+
+export interface ConsoleEvidenceDriveStatusResponse {
+  available: boolean;
+  state: EvidenceDriveState;
+  accountEmail: null | string;
+  folderUrl: null | string;
+  connectedAt: null | string;
+  lastSavedPeriodStart: null | string;
+  lastSavedAt: null | string;
+  pendingCount: number;
+  problem: null | string;
+}
+
+export interface EvidenceDriveCallbackParams {
+  code: string;
+  state: string;
+  error: string;
+}
+
+export type EvidenceDriveState = 'BROKEN' | 'CONNECTED' | 'NOT_CONNECTED';

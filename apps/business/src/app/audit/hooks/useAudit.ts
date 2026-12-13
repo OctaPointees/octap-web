@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import {
   CHANGED_PART,
+  DRIVE_OUTCOME_PARAM,
   historyParams,
   holds,
   utcDay,
@@ -25,6 +26,8 @@ export const auditKeys = {
     ['console', 'organization', organizationId, 'sealed-days'] as const,
   day: (organizationId: string, periodId: string) =>
     [...auditKeys.days(organizationId), periodId] as const,
+  drive: (organizationId: string) =>
+    ['console', 'organization', organizationId, 'evidence-drive'] as const,
 };
 
 /** Who did what, newest first, a page at a time. Core lets only the Owner read it. */
@@ -149,7 +152,6 @@ export function useSealedFacts(periodId: string, enabled: boolean) {
   });
 }
 
-/** Saves the day's file for an auditor, with the facts exactly as Core sends them. */
 /** Every sealed day in one file, for `npx @octap/verify history`. */
 export function useDownloadHistory() {
   const { api } = useAuth();
@@ -169,6 +171,7 @@ export function useDownloadHistory() {
   });
 }
 
+/** Saves the day's file for an auditor, with the facts exactly as Core sends them. */
 export function useDownloadDay() {
   const { api } = useAuth();
   const { organizationId, slug } = useOrganization();
@@ -184,5 +187,50 @@ export function useDownloadDay() {
       link.click();
       URL.revokeObjectURL(url);
     },
+  });
+}
+
+/** The Owner's own copy in Google Drive: connected or not, and how far saving has got. */
+export function useDriveCopy() {
+  const { api } = useAuth();
+  const { organizationId, owner } = useOrganization();
+  return useQuery({
+    queryKey: auditKeys.drive(organizationId),
+    queryFn: () => unwrap(api.console.driveStatus({ organizationId })),
+    enabled: owner,
+    // Saving follows each seal; a minute is soon enough to see it move.
+    refetchInterval: 60_000,
+  });
+}
+
+/**
+ * Sends the Owner to Google to allow the copy. Google brings them back to this page, with
+ * `?drive=` saying how it went.
+ */
+export function useConnectDrive() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  return useMutation({
+    meta: { invalidates: [] },
+    mutationFn: async () => {
+      const returnUrl = new URL(window.location.href);
+      returnUrl.searchParams.delete(DRIVE_OUTCOME_PARAM);
+      const { url } = await unwrap(
+        api.console.connectDrive({ organizationId, body: { returnUrl: returnUrl.toString() } }),
+      );
+      window.location.assign(url);
+    },
+  });
+}
+
+/** Stops new copies. The files already saved stay in the Owner's Drive. */
+export function useDisconnectDrive() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: { invalidates: [] },
+    mutationFn: () => unwrap(api.console.disconnectDrive({ organizationId })),
+    onSuccess: (status) => queryClient.setQueryData(auditKeys.drive(organizationId), status),
   });
 }
