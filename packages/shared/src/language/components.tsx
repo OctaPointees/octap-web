@@ -66,7 +66,7 @@ export function LanguageToggle({ className }: { className?: string }) {
             title={choice.value === 'vi' ? 'Tiếng Việt' : 'English'}
             onClick={() => pick(choice.value)}
             className={cn(
-              'min-w-8 cursor-pointer rounded-full px-2 py-0.5 font-semibold tracking-wide transition-colors duration-150',
+              'h-full min-w-8 cursor-pointer rounded-full px-2 py-0.5 font-semibold tracking-wide transition-colors duration-150',
               active
                 ? 'bg-primary text-primary-content shadow-sm'
                 : 'text-base-content/60 hover:bg-base-content/8 hover:text-base-content',

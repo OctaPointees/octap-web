@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mockMe } from './core';
+import { mockMe, mockOnboarding, SESSION_COOKIE } from './core';
 
 const identity = {
   user: {
@@ -183,6 +183,7 @@ test('new users submit organization requests through Core and see pending approv
   page,
 }) => {
   await google(page);
+  await mockOnboarding(page);
   let applications: unknown[] = [];
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
   await mockMe(page, identity);
@@ -192,6 +193,7 @@ test('new users submit organization requests through Core and see pending approv
       expect(route.request().postDataJSON()).toMatchObject({
         name: 'My Business',
         slug: 'my-business',
+        termsUrl: 'https://shop.example/terms',
       });
       applications = [{ id: 'request-1', name: 'My Business', status: 'PENDING' }];
       return route.fulfill({ json: { id: 'request-1' } });
@@ -205,12 +207,15 @@ test('new users submit organization requests through Core and see pending approv
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByLabel('Organization name', { exact: true }).fill('My Business');
   await page.getByLabel('Organization slug').fill('my-business');
+  await page.getByLabel('Terms of use (URL)').fill('https://shop.example/terms');
+  await page.getByLabel('Business description').fill('A small shop');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByLabel(/I agree to the/).check();
   await page.getByRole('button', { name: 'Submit', exact: true }).click();
   await expect(page).toHaveURL(/\/organizations$/);
-  await expect(page.getByText(/submitted for approval/)).toBeVisible();
+  await expect(page.getByText(/request submitted/)).toBeVisible();
   await page.screenshot({ path: 'test-results/organization-onboarding.png', fullPage: true });
-  await expect(page.getByText(/submitted for approval/)).toBeVisible();
+  await expect(page.getByText(/request submitted/)).toBeVisible();
 });
 
 test('an owner reaches settings and team while invitation links contain a one-time token', async ({
@@ -436,6 +441,7 @@ test('organization setup offers both types and company registration is required 
   page,
 }) => {
   await google(page);
+  await mockOnboarding(page);
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
   await mockMe(page, identity);
   let requests = 0;
@@ -466,6 +472,8 @@ test('organization setup offers both types and company registration is required 
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByLabel('Organization name', { exact: true }).fill('Brand');
   await page.getByLabel('Organization slug').fill('registered-company');
+  await page.getByLabel('Terms of use (URL)').fill('https://shop.example/terms');
+  await page.getByLabel('Business description').fill('A small shop');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Submit', exact: true })).toHaveCount(0);
   expect(requests).toBe(0);
@@ -473,9 +481,10 @@ test('organization setup offers both types and company registration is required 
   await page.getByLabel('Business registration / tax number').fill('0123456789');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeVisible();
+  await page.getByLabel(/I agree to the/).check();
   await page.getByRole('button', { name: 'Submit', exact: true }).click();
   await expect(page).toHaveURL(/\/organizations$/);
-  await expect(page.getByText(/submitted for approval/)).toBeVisible();
+  await expect(page.getByText(/request submitted/)).toBeVisible();
   expect(requests).toBe(1);
 });
 
@@ -483,6 +492,7 @@ test('individual setup masks CCCD during review and can go back without losing d
   page,
 }) => {
   await google(page);
+  await mockOnboarding(page);
   await page.route('**/v1/console/auth/google', (route) => route.fulfill({ json: identity }));
   await mockMe(page, identity);
   await page.route('**/v1/console/organization-requests', (route) => {
@@ -502,16 +512,19 @@ test('individual setup masks CCCD during review and can go back without losing d
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByLabel('Organization name', { exact: true }).fill('Household');
   await page.getByLabel('Organization slug').fill('household');
+  await page.getByLabel('Terms of use (URL)').fill('https://shop.example/terms');
+  await page.getByLabel('Business description').fill('A small shop');
   await page.getByLabel('CCCD number (optional)').fill('000000000001');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
-  await expect(page.getByText('••••••••0001 (not verified)')).toBeVisible();
+  await expect(page.getByText('••••••••0001', { exact: true })).toBeVisible();
   await expect(page.getByText('000000000001', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByLabel('Organization name', { exact: true })).toHaveValue('Household');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByLabel(/I agree to the/).check();
   await page.getByRole('button', { name: 'Submit', exact: true }).click();
   await expect(page).toHaveURL(/\/organizations$/);
-  await expect(page.getByText(/submitted for approval/)).toBeVisible();
+  await expect(page.getByText(/request submitted/)).toBeVisible();
   expect(
     await page.evaluate(() =>
       Object.values(localStorage).some((value) => value.includes('000000000001')),
@@ -698,3 +711,109 @@ for (const persona of ['BUSINESS_OWNER', 'BUSINESS_DEVELOPER']) {
     } else await expect(page.getByRole('button', { name: 'Save member' })).toHaveCount(0);
   });
 }
+
+test('onboarding asks for a verified phone first, then eKYC opens from the request', async ({
+  page,
+}) => {
+  await google(page);
+  // Core answers sign-in with its session cookie, which signs in every later request.
+  await page.route('**/v1/console/auth/google', (route) =>
+    route.fulfill({
+      json: identity,
+      headers: { 'set-cookie': `${SESSION_COOKIE}=test; Path=/; HttpOnly; SameSite=Lax` },
+    }),
+  );
+  await page.route('**/v1/console/organization-slugs/check*', (route) =>
+    route.fulfill({
+      json: { slug: 'my-business', available: true, reason: null, suggestions: [] },
+    }),
+  );
+  await mockMe(page, identity);
+  let phoneVerifiedAt: string | null = null;
+  await page.route('**/v1/console/me/onboarding', (route) =>
+    route.fulfill({
+      json: {
+        phoneNumber: phoneVerifiedAt && '+84912345678',
+        phoneVerifiedAt,
+        organizationCount: 0,
+        organizationLimit: 5,
+      },
+    }),
+  );
+  await page.route('**/v1/console/me/phone/code', (route) => {
+    expect(route.request().postDataJSON()).toEqual({ phoneNumber: '0912345678' });
+    return route.fulfill({
+      json: { phoneNumber: '+84912345678', expiresAt: new Date().toISOString() },
+    });
+  });
+  let verifyBody: unknown;
+  await page.route('**/v1/console/me/phone', (route) => {
+    verifyBody = route.request().postDataJSON();
+    phoneVerifiedAt = new Date().toISOString();
+    return route.fulfill({ json: { phoneNumber: '+84912345678', phoneVerifiedAt } });
+  });
+  const request = {
+    id: 'request-1',
+    organizationId: 'org-1',
+    name: 'My Business',
+    status: 'PENDING',
+    organizationType: 'INDIVIDUAL_HOUSEHOLD',
+    verificationStatus: 'NOT_VERIFIED',
+    createdAt: new Date().toISOString(),
+  };
+  let applications: unknown[] = [];
+  await page.route('**/v1/console/organization-requests', (route) => {
+    if (route.request().method() === 'POST') {
+      expect(route.request().postDataJSON()).toMatchObject({
+        termsUrl: 'https://shop.example/terms',
+        description: 'Coffee and tea',
+      });
+      applications = [request];
+      return route.fulfill({ json: { id: 'request-1' } });
+    }
+    return route.fulfill({ json: applications });
+  });
+  await page.route('**/v1/console/organizations/org-1/verification', (route) =>
+    route.fulfill({
+      json: {
+        organizationId: 'org-1',
+        organizationStatus: 'PENDING_APPROVAL',
+        verificationStatus: 'NOT_VERIFIED',
+        verifiedAt: null,
+        attemptsLeft: 5,
+        latest: null,
+        reviewReason: null,
+      },
+    }),
+  );
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+  await expect(page.getByRole('button', { name: /Individual \/ Household business/ })).toHaveCount(
+    0,
+  );
+  await page.getByLabel('Mobile number').fill('0912345678');
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await page.getByLabel('Code sent to +84912345678').fill('123456');
+  await page.getByRole('button', { name: 'Verify', exact: true }).click();
+  await expect(page.getByText('Phone number verified')).toBeVisible();
+  expect(verifyBody).toEqual({ phoneNumber: '+84912345678', code: '123456' });
+
+  await page.getByRole('button', { name: /Individual \/ Household business/ }).click();
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByLabel('Organization name', { exact: true }).fill('My Business');
+  await page.getByLabel('Organization slug').fill('my-business');
+  await page.getByLabel('Terms of use (URL)').fill('https://shop.example/terms');
+  await page.getByLabel('Business description').fill('Coffee and tea');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByText('https://shop.example/terms')).toBeVisible();
+  await page.getByLabel(/I agree to the/).check();
+  await page.getByRole('button', { name: 'Submit', exact: true }).click();
+
+  await expect(page).toHaveURL(/\/verify\/org-1$/);
+  await expect(page.getByRole('heading', { name: 'Verify your identity' })).toBeVisible();
+  await expect(page.getByText('You have 5 tries left.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start camera check' })).toBeDisabled();
+  await page.screenshot({ path: 'test-results/organization-verification.png', fullPage: true });
+});

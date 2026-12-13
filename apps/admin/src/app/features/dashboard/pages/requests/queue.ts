@@ -44,13 +44,14 @@ export function inRequestView(request: QueuedRequest, view: RequestView): boolea
 export const oldestFirst = (view: RequestView) => view === 'pending';
 
 /**
- * The review queue, in a view, with one request's dialog open: what the dashboard, notifications
- * and a partner's page link to. Pending requests need no `status`, as it is the default.
+ * The review queue in a view, or one request's page (`/requests/:id`, keeping the view to go back
+ * to): what the dashboard, notifications and a partner's page link to. Pending requests need no
+ * `status`, as it is the default.
  */
 export function requestsPath(link: { id?: string; status?: RequestView } = {}): string {
   const params = new URLSearchParams();
   if (link.status && link.status !== DEFAULT_REQUEST_VIEW) params.set('status', link.status);
-  if (link.id) params.set('id', link.id);
   const search = params.toString();
-  return search ? `/requests?${search}` : '/requests';
+  const path = link.id ? `/requests/${encodeURIComponent(link.id)}` : '/requests';
+  return search ? `${path}?${search}` : path;
 }

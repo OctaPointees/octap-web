@@ -234,6 +234,47 @@ export interface ConsoleApiCredentialsRevokeResponse {
   revoked: boolean;
 }
 
+export interface ConsoleAssistantChatsDeleteChatResponse {
+  id: string;
+  deleted: boolean;
+}
+
+export interface ConsoleAssistantChatsGetChatResponse {
+  turns: Array<AssistantChatTurn>;
+  id: string;
+  title: string;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+  turnCount: number;
+}
+
+export interface ConsoleAssistantChatsListChatsParams {
+  limit?: number;
+  cursor?: string;
+}
+
+export interface ConsoleAssistantChatsListChatsResponse {
+  items: Array<AssistantChatSummary>;
+  nextCursor: null | string;
+}
+
+export interface ConsoleAssistantChatsSaveChatDetailsInput {
+  title: string;
+  archived?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ConsoleAssistantChatsSaveChatDetailsResponse = AssistantChatSummary;
+
+export interface ConsoleAssistantChatsSaveChatTurnsInput {
+  from: number;
+  turns: Array<AssistantChatTurn>;
+}
+
+export type ConsoleAssistantChatsSaveChatTurnsResponse = AssistantChatSummary;
+
 export interface ConsoleAssistantCancelConfirmationResponse {
   confirmationId: string;
   cancelled: boolean;
@@ -254,6 +295,23 @@ export interface ConsoleAssistantMessageInput {
   timeZone?: string;
   chatId?: string;
   page?: AssistantPage;
+}
+
+export interface ConsoleAssistantUsageAssistantUsageParams {
+  from?: string;
+  to?: string;
+  timeZone?: string;
+  userId?: string;
+}
+
+export interface ConsoleAssistantUsageAssistantUsageResponse {
+  from: string;
+  to: string;
+  timeZone: string;
+  totals: AssistantUsageTotals;
+  byDay: Array<AssistantUsageDay>;
+  byUser: Array<AssistantUsageUser>;
+  byModel: Array<AssistantUsageModel>;
 }
 
 export interface ConsoleAuditLogListParams {
@@ -392,6 +450,7 @@ export interface ConsoleChangeRequestsProposeResponse {
   createdAt: string;
   updatedAt: string;
   organizationId: null | string;
+  reason: null | string;
   requestedById: string;
   reviewedById: null | string;
   requestType:
@@ -410,11 +469,32 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
-  reason: null | string;
   reviewedAt: string | null;
 }
 
+export interface ConsoleEmailCodeSendEmailCodeResponse {
+  sentTo: string;
+  expiresAt: string;
+  resendAfter: string;
+}
+
+export interface ConsoleEmailCodeVerifyEmailCodeInput {
+  code: string;
+}
+
+export interface ConsoleEmailCodeVerifyEmailCodeResponse {
+  verifiedUntil: string;
+}
+
 export type ConsoleEvidenceBundleResponse = EvidenceBundleV1 | EvidenceBundleV2 | EvidenceBundleV3;
+
+export interface ConsoleEvidenceConnectDriveInput {
+  returnUrl: string;
+}
+
+export interface ConsoleEvidenceConnectDriveResponse {
+  url: string;
+}
 
 export interface ConsoleEvidenceDetailResponse {
   manifestHash: string;
@@ -440,6 +520,38 @@ export interface ConsoleEvidenceDetailResponse {
   driveSavedAt: null | string;
   checkResult: 'MATCH' | 'MISMATCH' | null;
   checkedAt: null | string;
+}
+
+export interface ConsoleEvidenceDisconnectDriveResponse {
+  available: boolean;
+  state: EvidenceDriveState;
+  accountEmail: null | string;
+  folderUrl: null | string;
+  connectedAt: null | string;
+  lastSavedPeriodStart: null | string;
+  lastSavedAt: null | string;
+  pendingCount: number;
+  problem: null | string;
+}
+
+export interface ConsoleEvidenceDriveStatusResponse {
+  available: boolean;
+  state: EvidenceDriveState;
+  accountEmail: null | string;
+  folderUrl: null | string;
+  connectedAt: null | string;
+  lastSavedPeriodStart: null | string;
+  lastSavedAt: null | string;
+  pendingCount: number;
+  problem: null | string;
+}
+
+export interface ConsoleEvidenceFullHistoryResponse {
+  format: string;
+  organizationId: string;
+  exportedAt: string;
+  walrusNetwork: null | string;
+  periods: Array<EvidenceHistoryPeriod>;
 }
 
 export interface ConsoleEvidenceListParams {
@@ -550,8 +662,8 @@ export interface ConsoleIdentityLoginResponse {
     persona: OrganizationPersona;
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
+    logoUrl: null | string;
     scheduledSuspension?: ScheduledSuspension;
-    logoUrl?: null | string;
   }>;
   suspendedOrganizations: Array<SuspendedOrganization>;
   expiresAt: string;
@@ -572,8 +684,8 @@ export interface ConsoleIdentityMeResponse {
     persona: OrganizationPersona;
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
+    logoUrl: null | string;
     scheduledSuspension?: ScheduledSuspension;
-    logoUrl?: null | string;
   }>;
   suspendedOrganizations: Array<SuspendedOrganization>;
   expiresAt: string;
@@ -964,6 +1076,220 @@ export interface ConsoleNotificationsSummaryResponse {
   lastReadSequence: number;
 }
 
+export interface ConsoleOnboardingApplicationCheckInput {
+  website: string;
+  termsUrl: string;
+  taxId?: string;
+  nationalId?: string;
+}
+
+export interface ConsoleOnboardingApplicationCheckResponse {
+  ok: boolean;
+}
+
+export interface ConsoleOnboardingOnboardingStepInput {
+  step: OnboardingWizardStep;
+  organizationId?: string;
+}
+
+export interface ConsoleOnboardingOnboardingStepResponse {
+  ok: boolean;
+}
+
+export interface ConsoleOnboardingOnboardingResponse {
+  firstName: null | string;
+  lastName: null | string;
+  phoneNumber: null | string;
+  phoneVerifiedAt: null | string;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationCount: number;
+  organizationLimit: number;
+}
+
+export interface ConsoleOnboardingRegisteredBusinessResponse {
+  taxId: string;
+  name: string;
+  internationalName: null | string;
+  shortName: null | string;
+  address: null | string;
+  status: null | string;
+}
+
+export interface ConsoleOnboardingSendPhoneCodeInput {
+  phoneNumber: string;
+}
+
+export interface ConsoleOnboardingSendPhoneCodeResponse {
+  phoneNumber: string;
+  expiresAt: string;
+  resendAfter: string;
+}
+
+export interface ConsoleOnboardingSetConsentsInput {
+  version: string;
+  BIOMETRIC_CHECK?: boolean;
+  REVIEW_PHOTOS?: boolean;
+  CERTIFICATE?: boolean;
+}
+
+export interface ConsoleOnboardingSetConsentsResponse {
+  organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
+  reviewReason: null | string;
+  reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
+}
+
+export interface ConsoleOnboardingSetProfileInput {
+  firstName: string;
+  lastName: string;
+}
+
+export interface ConsoleOnboardingSetProfileResponse {
+  firstName: string;
+  lastName: string;
+  fullName: string;
+}
+
+export interface ConsoleOnboardingSubmitVerificationInput {
+  token: string;
+  mirrored?: string;
+  nationalId?: string;
+}
+
+export interface ConsoleOnboardingSubmitVerificationResponse {
+  organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
+  reviewReason: null | string;
+  reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
+}
+
+export interface ConsoleOnboardingUploadCertificateInput {
+  taxId: string;
+  representativeName: string;
+  nationalId: string;
+}
+
+export interface ConsoleOnboardingUploadCertificateResponse {
+  organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
+  reviewReason: null | string;
+  reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
+}
+
+export interface ConsoleOnboardingVerificationChallengeResponse {
+  challengeId: string;
+  actions: Array<string>;
+  expiresAt: string;
+  token: string;
+}
+
+export interface ConsoleOnboardingVerificationStateResponse {
+  organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
+  reviewReason: null | string;
+  reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
+}
+
+export interface ConsoleOnboardingVerifyPhoneInput {
+  phoneNumber: string;
+  code: string;
+}
+
+export interface ConsoleOnboardingVerifyPhoneResponse {
+  phoneNumber: string;
+  phoneVerifiedAt: string;
+}
+
+export interface ConsoleOnboardingVerifyWithIdentityResponse {
+  organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
+  reviewReason: null | string;
+  reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
+}
+
 export interface ConsoleOrganizationSlugsCheckSlugParams {
   slug?: string;
   name?: string;
@@ -995,6 +1321,11 @@ export type ConsoleOrganizationsApplicationsResponse = Array<{
   legalName: null | string;
   taxId: null | string;
   nationalIdLast4: null | string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+  termsUrl: null | string;
+  description: null | string;
+  address: null | string;
+  website: null | string;
   initialOwnerName: null | string;
   initialOwnerEmail: null | string;
 }>;
@@ -1003,6 +1334,10 @@ export interface ConsoleOrganizationsApplyInput {
   name: string;
   slug: string;
   organizationType: OrganizationType;
+  termsUrl: string;
+  description: string;
+  website: string;
+  address?: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -1011,6 +1346,8 @@ export interface ConsoleOrganizationsApplyInput {
 
 export interface ConsoleOrganizationsApplyResponse {
   id: string;
+  organizationId: string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 }
 
 export interface ConsoleOrganizationsChangeSlugInput {
@@ -1053,6 +1390,11 @@ export interface ConsoleOrganizationsOrganizationResponse {
   organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
   representativeName: null | string;
   logoUrl: null | string;
+  termsUrl: null | string;
+  description: null | string;
+  address: null | string;
+  website: null | string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
   voucherApprovalRequired: boolean;
   timeZone: string;
   currency: string;
@@ -1061,10 +1403,23 @@ export interface ConsoleOrganizationsOrganizationResponse {
 export interface ConsoleOrganizationsProfileInput {
   name?: string;
   logoUrl?: null | string;
+  termsUrl?: string;
+  description?: string;
+  website?: string;
 }
 
 export interface ConsoleOrganizationsProfileResponse {
   updated: boolean;
+}
+
+export interface ConsoleOrganizationsResendInvitationResponse {
+  token: string;
+  id: string;
+  email: string;
+  persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
 }
 
 export interface ConsoleOrganizationsRevokeResponse {
@@ -1079,6 +1434,34 @@ export interface ConsoleOrganizationsSetSignInOriginsResponse {
   origins: Array<string>;
 }
 
+export interface ConsoleOrganizationsSetSignInProfileFieldsInput {
+  fields: Array<
+    | 'ADDRESS'
+    | 'DATE_OF_BIRTH'
+    | 'GENDER'
+    | 'MARITAL_STATUS'
+    | 'MARKETING_EMAIL'
+    | 'MARKETING_SMS'
+    | 'MARKETING_ZALO'
+    | 'MONTHLY_INCOME'
+    | 'OCCUPATION'
+  >;
+}
+
+export interface ConsoleOrganizationsSetSignInProfileFieldsResponse {
+  fields: Array<
+    | 'ADDRESS'
+    | 'DATE_OF_BIRTH'
+    | 'GENDER'
+    | 'MARITAL_STATUS'
+    | 'MARKETING_EMAIL'
+    | 'MARKETING_SMS'
+    | 'MARKETING_ZALO'
+    | 'MONTHLY_INCOME'
+    | 'OCCUPATION'
+  >;
+}
+
 export interface ConsoleOrganizationsSettingsInput {
   voucherApprovalRequired?: boolean;
   timeZone?: string;
@@ -1091,6 +1474,20 @@ export interface ConsoleOrganizationsSettingsResponse {
 
 export interface ConsoleOrganizationsSignInOriginsResponse {
   origins: Array<string>;
+}
+
+export interface ConsoleOrganizationsSignInProfileFieldsResponse {
+  fields: Array<
+    | 'ADDRESS'
+    | 'DATE_OF_BIRTH'
+    | 'GENDER'
+    | 'MARITAL_STATUS'
+    | 'MARKETING_EMAIL'
+    | 'MARKETING_SMS'
+    | 'MARKETING_ZALO'
+    | 'MONTHLY_INCOME'
+    | 'OCCUPATION'
+  >;
 }
 
 export interface ConsoleOrganizationsStaffAccessInput {
@@ -1873,6 +2270,14 @@ export type EventsListResponse =
 
 export type EvidenceArchiveStatus = 'ARCHIVED' | 'DISABLED' | 'MISMATCH' | 'PENDING' | 'SKIPPED';
 
+export interface EvidenceDriveCallbackParams {
+  code: string;
+  state: string;
+  error: string;
+}
+
+export type EvidenceDriveState = 'BROKEN' | 'CONNECTED' | 'NOT_CONNECTED';
+
 export type EvidencePeriodStatus = 'SEALED' | 'SEALING';
 
 export type EvidenceVoucherFactKind = 'CLAIM' | 'GRANT' | 'REFUND' | 'USE';
@@ -1992,7 +2397,6 @@ export type McpOAuthAuthorizeResponse = string;
 export interface McpOAuthGoogleInput {
   requestId?: string;
   credential?: string;
-  allowWrite?: boolean;
 }
 
 export type McpOAuthGoogleResponse =
@@ -2024,6 +2428,7 @@ export interface McpOAuthMetadataResponse {
 export interface McpOAuthOrganizationInput {
   requestId?: string;
   organizationId?: string;
+  allowWrite?: boolean;
 }
 
 export type McpOAuthOrganizationResponse =
@@ -2086,6 +2491,21 @@ export interface MemberPortalProfileResponse {
 
 export interface MemberPortalProgramsResponse {
   programs: Array<MemberPortalProgram>;
+}
+
+export interface MemberPortalSetMarketingInput {
+  channel: 'EMAIL' | 'SMS' | 'ZALO';
+  consent: boolean;
+}
+
+export interface MemberPortalSetMarketingResponse {
+  membershipId: string;
+  marketing: {
+    email: boolean;
+    sms: boolean;
+    zalo: boolean;
+    channels: Array<MarketingChannel>;
+  };
 }
 
 export interface MemberPortalStopSharingPhoneResponse {
@@ -2263,6 +2683,23 @@ export interface MyMembershipMyMembershipResponse {
 
 export type NotificationSeverity = 'ACTION' | 'INFO' | 'WARNING';
 
+export type OnboardingFunnelStep =
+  | 'APPLIED'
+  | 'DETAILS_PASSED'
+  | 'EKYC_ATTEMPTED'
+  | 'EKYC_PASSED'
+  | 'EKYC_STARTED'
+  | 'PHONE_CODE_SENT'
+  | 'PHONE_VERIFIED'
+  | 'SIGNED_IN'
+  | 'VERIFIED'
+  | 'VERIFY_OPENED'
+  | 'WIZARD_DETAILS'
+  | 'WIZARD_REVIEW'
+  | 'WIZARD_TYPE';
+
+export type OnboardingWizardStep = 'DETAILS' | 'REVIEW' | 'TYPE' | 'VERIFY';
+
 export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
 
 export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'SENSITIVE_CHANGE' | 'TEST';
@@ -2326,13 +2763,66 @@ export interface OrganizationResolutionResolveResponse {
   redirectTo?: string;
 }
 
+export type OrganizationSuspensionReason =
+  | 'LEGAL_REQUEST'
+  | 'OTHER'
+  | 'SECURITY_INCIDENT'
+  | 'SUSPECTED_FRAUD'
+  | 'TERMS_VIOLATION'
+  | 'UNPAID_LICENSE';
+
 export type OrganizationType = 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
+
+export type OrganizationVerificationStatus = 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 
 export type PaymentTransferAction = 'IGNORE' | 'PAY' | 'REFUND';
 
 export type PaymentTransferSource = 'RECONCILE' | 'WEBHOOK';
 
 export type PaymentTransferStatus = 'IGNORED' | 'MATCHED' | 'RECEIVED' | 'REFUNDED' | 'UNMATCHED';
+
+export interface PlatformAccountLimitsFindParams {
+  email: string;
+}
+
+export interface PlatformAccountLimitsFindResponse {
+  userId: string;
+  email: string;
+  fullName: string;
+  organizationCount: number;
+  organizationLimit: number;
+  customLimit: null | number;
+  defaultLimit: number;
+  history: Array<{
+    from: null | number;
+    to: null | number;
+    reason: string;
+    changedBy: null | string;
+    changedAt: string;
+  }>;
+}
+
+export interface PlatformAccountLimitsSetLimitInput {
+  limit: null | number;
+  reason: string;
+}
+
+export interface PlatformAccountLimitsSetLimitResponse {
+  userId: string;
+  email: string;
+  fullName: string;
+  organizationCount: number;
+  organizationLimit: number;
+  customLimit: null | number;
+  defaultLimit: number;
+  history: Array<{
+    from: null | number;
+    to: null | number;
+    reason: string;
+    changedBy: null | string;
+    changedAt: string;
+  }>;
+}
 
 export interface PlatformAnnouncementsListParams {
   cursor?: string;
@@ -2374,6 +2864,16 @@ export interface PlatformChangeRequestsApproveInput {
 
 export interface PlatformChangeRequestsApproveResponse {
   organizationId: string;
+}
+
+export interface PlatformChangeRequestsCancelSuspensionInput {
+  reason: string;
+}
+
+export interface PlatformChangeRequestsCancelSuspensionResponse {
+  organizationId: string;
+  status: string;
+  changeRequestId: string;
 }
 
 export interface PlatformChangeRequestsListParams {
@@ -2448,6 +2948,7 @@ export interface PlatformChangeRequestsProposeResponse {
   createdAt: string;
   updatedAt: string;
   organizationId: null | string;
+  reason: null | string;
   requestedById: string;
   reviewedById: null | string;
   requestType:
@@ -2466,8 +2967,18 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
-  reason: null | string;
   reviewedAt: string | null;
+}
+
+export interface PlatformChangeRequestsReinstateInput {
+  reason: string;
+}
+
+export interface PlatformChangeRequestsReinstateResponse {
+  organizationId: string;
+  status: string;
+  changeRequestId: string;
+  changedAt: string;
 }
 
 export interface PlatformChangeRequestsRejectInput {
@@ -2478,12 +2989,95 @@ export interface PlatformChangeRequestsRejectResponse {
   organizationId: string;
 }
 
+export interface PlatformChangeRequestsSuspendInput {
+  reasonCode: OrganizationSuspensionReason;
+  reason: string;
+  notice?: string;
+  noticeDays?: number;
+}
+
+export interface PlatformChangeRequestsSuspendResponse {
+  organizationId: string;
+  status: 'ACTIVE' | 'SUSPENDED';
+  changeRequestId: string;
+  effectiveAt: string;
+}
+
+export interface PlatformChangeRequestsSuspensionImpactResponse {
+  organizationId: string;
+  name: string;
+  status: string;
+  customers: {
+    total: number;
+    activeLast30Days: number;
+  };
+  points: {
+    held: number;
+    valueVnd: number;
+  };
+  vouchers: {
+    live: number;
+    heldUnused: number;
+  };
+  campaigns: {
+    active: number;
+  };
+  money: {
+    openLicenseOrders: number;
+    openLicenseOrdersVnd: number;
+    licenseEndsAt: null | string;
+  };
+  integrations: {
+    activeApiKeys: number;
+    activeWebhookEndpoints: number;
+  };
+  scheduledSuspension: {
+    changeRequestId: string;
+    effectiveAt: string;
+  } | null;
+}
+
 export interface PlatformHealthReportResponse {
   workerLag: WorkerLag | null;
   status: HealthStatus;
   checkedAt: string;
   checks: HealthChecks;
 }
+
+export interface PlatformIdentityAccessIdentityAccessParams {
+  days?: number;
+}
+
+export interface PlatformIdentityAccessIdentityAccessResponse {
+  from: string;
+  to: string;
+  byActor: Array<{
+    actorEmail: null | string;
+    photos: number;
+    certificates: number;
+    organizations: number;
+  }>;
+  reads: Array<{
+    at: string;
+    actorEmail: null | string;
+    organizationId: string;
+    organizationName: null | string;
+    file: 'certificate' | 'photo';
+    name: null | string;
+  }>;
+  openAlerts: Array<IdentityDataAlert>;
+  resolvedAlerts: Array<IdentityDataAlert>;
+  overdue: {
+    photos: number;
+    certificates: number;
+  };
+}
+
+export interface PlatformIdentityAccessResolveIdentityAlertInput {
+  resolution: string;
+}
+
+export type PlatformIdentityAccessResolveIdentityAlertResponse = IdentityDataAlert;
 
 export interface PlatformIssuanceBudgetReadResponse {
   organizationId: string;
@@ -2778,6 +3372,68 @@ export interface PlatformObservabilityRequestLogTimeseriesResponse {
 
 export type PlatformObservabilityRequestLogResponse = RequestLogDetail & PlatformOrganizationRef;
 
+export interface PlatformOnboardingMetricsParams {
+  days?: number;
+}
+
+export interface PlatformOnboardingMetricsResponse {
+  since: string;
+  until: string;
+  funnel: Array<{
+    step: OnboardingFunnelStep;
+    accounts: number;
+  }>;
+  detailsRefusals: Array<OnboardingCount>;
+  ekyc: {
+    started: number;
+    attempts: number;
+    passed: number;
+    review: number;
+    failed: number;
+    firstTryPassRate: null | number;
+    averageAttemptsToPass: null | number;
+    reasons: Array<OnboardingCount>;
+    scores: Array<{
+      outcome: 'FAILED' | 'PASSED' | 'REVIEW';
+      faceMatch: null | number;
+      liveness: null | number;
+    }>;
+    service: {
+      calls: number;
+      errors: number;
+      averageMs: null | number;
+      p95Ms: null | number;
+    };
+  };
+  reviews: {
+    waiting: number;
+    oldestWaitingSince: null | string;
+    approved: number;
+    rejected: number;
+    averageHoursToDecision: null | number;
+  };
+  certificates: {
+    pending: number;
+    accepted: number;
+    rejected: number;
+    replaced: number;
+  };
+  daily: Array<{
+    day: string;
+    signedIn: number;
+    applied: number;
+    ekycPassed: number;
+    ekycFailed: number;
+  }>;
+  stuck: Array<{
+    userId: string;
+    email: string;
+    name: string;
+    lastStep: OnboardingFunnelStep;
+    since: string;
+  }>;
+}
+
 export interface PlatformOrganizationLicenseHistoryResponse {
   organizationId: string;
   licenses: Array<LicenseHistoryEntry>;
@@ -2808,6 +3464,11 @@ export interface PlatformOrganizationOwnersBootstrapResponse {
   created: boolean;
 }
 
+export interface PlatformOrganizationOwnersFillFromRegisterResponse {
+  legalName: string;
+  address: null | string;
+}
+
 export interface PlatformOrganizationRequestsApproveInput {
   reason: string;
 }
@@ -2831,6 +3492,11 @@ export type PlatformOrganizationRequestsListResponse = Array<{
   legalName: null | string;
   taxId: null | string;
   nationalIdLast4: null | string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+  termsUrl: null | string;
+  description: null | string;
+  address: null | string;
+  website: null | string;
   initialOwnerName: null | string;
   initialOwnerEmail: null | string;
 }>;
@@ -2848,6 +3514,10 @@ export interface PlatformOrganizationsCreateInput {
   name: string;
   slug: string;
   organizationType: OrganizationType;
+  termsUrl: string;
+  description: string;
+  website: string;
+  address?: string;
   legalName?: string;
   taxId?: string;
   representativeName?: string;
@@ -2856,6 +3526,8 @@ export interface PlatformOrganizationsCreateInput {
 
 export interface PlatformOrganizationsCreateResponse {
   id: string;
+  organizationId: string;
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 }
 
 export interface PlatformOrganizationsDetailResponse {
@@ -2873,9 +3545,16 @@ export interface PlatformOrganizationsDetailResponse {
   representativeName: null | string;
   legalName: null | string;
   taxId: null | string;
+  address: null | string;
+  website: null | string;
   logoUrl: null | string;
+  termsUrl: null | string;
+  description: null | string;
   status: 'ACTIVE' | 'ARCHIVED' | 'PENDING_APPROVAL' | 'SUSPENDED';
+  verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+  verifiedAt: string | null;
   createdAt: string;
+  nationalIdLast4: null | string;
   programControlId: null | string;
   programStatus: null | string;
   program: ProgramTerms | null;
@@ -3087,6 +3766,40 @@ export interface PlatformTestMessagesVerifyTestCodeInput {
 
 export interface PlatformTestMessagesVerifyTestCodeResponse {
   valid: boolean;
+}
+
+export interface PlatformVerificationsApproveInput {
+  reason: string;
+}
+
+export interface PlatformVerificationsApproveResponse {
+  organizationId: string;
+  verificationStatus: 'REJECTED' | 'VERIFIED';
+}
+
+export interface PlatformVerificationsDetailResponse {
+  organizationId: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  check: PlatformVerification | null;
+  history: Array<VerificationAttempt>;
+  reviews: Array<{
+    approved: boolean;
+    reason: string;
+    reviewerEmail: null | string;
+    decidedAt: string;
+  }>;
+}
+
+export type PlatformVerificationsListResponse = Array<PlatformVerification>;
+
+export interface PlatformVerificationsRejectInput {
+  reason: string;
+}
+
+export interface PlatformVerificationsRejectResponse {
+  organizationId: string;
+  verificationStatus: 'REJECTED' | 'VERIFIED';
 }
 
 export type ProgramRuleChange =
@@ -3372,6 +4085,8 @@ export type TraceStep =
   | 'transfer'
   | 'use';
 
+export type VerificationOutcome = 'FAILED' | 'PASSED' | 'REVIEW';
+
 export type VoucherApprovalStatus = 'APPROVED' | 'PENDING' | 'REJECTED' | 'WITHDRAWN';
 
 export type VoucherBatchItemErrorCode = 'DUPLICATE_IN_BATCH' | 'INVALID';
@@ -3612,6 +4327,67 @@ export interface AssistantTurn {
   text: string;
 }
 
+export interface AssistantChatSummary {
+  id: string;
+  title: string;
+  archived: boolean;
+  createdAt: string;
+  updatedAt: string;
+  turnCount: number;
+}
+
+export interface AssistantChatTurn {
+  role: 'assistant' | 'user';
+  text: string;
+  tools?: Array<unknown>;
+  confirmations?: Array<unknown>;
+  at?: number;
+  startedAt?: number;
+  durationMs?: number;
+}
+
+export interface AssistantUsageDay {
+  date: string;
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageModel {
+  model: string;
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageTotals {
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageUser {
+  user: {
+    id: string;
+    label: null | string;
+  };
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
 export interface AuditActorRef {
   type: AuditActorType;
   id: null | string;
@@ -3659,6 +4435,20 @@ export interface ConsoleCredential {
   lastUsedAt: null | string;
 }
 
+export interface ConsoleInvitation {
+  id: string;
+  email: string;
+  persona: string;
+  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
+  expiresAt: string;
+  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
+}
+
+export interface EvidenceArchiveAnchor {
+  periodStart: string;
+  walrusBlobId: string;
+}
+
 export interface EvidenceAuditFact {
   id: string;
   occurredAt: string;
@@ -3690,6 +4480,26 @@ export interface EvidenceBundleV2 {
   seal: EvidenceSealReference;
 }
 
+export interface EvidenceBundleV3 {
+  format: string;
+  manifest: EvidenceManifestV3;
+  vouchers: Array<EvidenceVoucherFact>;
+  ledger: Array<EvidenceLedgerFact>;
+  audit: Array<EvidenceAuditFact>;
+  manifestHash: string;
+  seal: EvidenceSealReference;
+}
+
+export interface EvidenceHistoryPeriod {
+  manifest: EvidenceManifest;
+  manifestHash: string;
+  seal: EvidenceSealReference;
+  archive: {
+    status: EvidenceArchiveStatus;
+    walrusBlobId: null | string;
+  };
+}
+
 export interface EvidenceLedgerFact {
   id: string;
   type: string;
@@ -3716,6 +4526,18 @@ export interface EvidenceManifestV1 {
 
 export interface EvidenceManifestV2 {
   format: string;
+  vouchers: EvidenceSection;
+  organizationId: string;
+  periodStart: string;
+  periodEnd: string;
+  ledger: EvidenceSection;
+  audit: EvidenceSection;
+  previousManifestHash: null | string;
+}
+
+export interface EvidenceManifestV3 {
+  format: string;
+  archives: Array<EvidenceArchiveAnchor>;
   vouchers: EvidenceSection;
   organizationId: string;
   periodStart: string;
@@ -3842,6 +4664,8 @@ export interface CustomerSignInResult {
     expiresAt: number;
   };
 }
+
+export type MarketingChannel = 'EMAIL' | 'SMS' | 'ZALO';
 
 export interface ZkLoginProofInputs {
   proofPoints: {
@@ -4416,6 +5240,22 @@ export type OpenItem =
       reason: null | string;
       amountVnd: number;
       owedRefundVnd: number;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: null | string;
+      createdAt: string;
+      alertKind: 'MANY_READS' | 'READ_OUTSIDE_REVIEW';
+      actorEmail: null | string;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: null;
+      createdAt: string;
+      photos: number;
+      certificates: number;
     };
 
 export interface OpenItemCounts {
@@ -4432,12 +5272,92 @@ export interface OpenItemCountsByKind {
   organizationApplication?: number;
   changeRequest?: number;
   paymentTransfer?: number;
+  identityDataAlert?: number;
+  identityRetentionOverdue?: number;
 }
 
 export interface PlatformOpenItemGroup {
   organizationId: null | string;
   organizationName: null | string;
   items: Array<OpenItem>;
+}
+
+export interface IdentityConsent {
+  version: string;
+  givenAt: string;
+}
+
+export interface IdentityDataAlert {
+  id: string;
+  kind: 'MANY_READS' | 'READ_OUTSIDE_REVIEW';
+  organizationId: null | string;
+  organizationName: null | string;
+  actorEmail: null | string;
+  detail: Record_string_unknown;
+  createdAt: string;
+  resolvedAt: null | string;
+  resolvedByEmail: null | string;
+  resolution: null | string;
+}
+
+export interface OnboardingCount {
+  reason: string;
+  count: number;
+}
+
+export interface PlatformVerification {
+  organizationId: string;
+  organizationName: string;
+  organizationSlug: string;
+  organizationStatus: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  legalName: null | string;
+  taxId: null | string;
+  representativeName: null | string;
+  nationalIdLast4: null | string;
+  verificationStatus: OrganizationVerificationStatus;
+  applicantName: string;
+  applicantEmail: string;
+  attempt: VerificationAttempt | null;
+  certificate:
+    | (RegistrationCertificate & {
+        mimetype: string;
+        fileExpiresAt: null | string;
+        fileDeletedAt: null | string;
+      })
+    | null;
+  photos: Array<string>;
+  actions: Array<string>;
+  photosExpireAt: null | string;
+  attempts: number;
+}
+
+export interface RegistrationCertificate {
+  status: 'ACCEPTED' | 'PENDING' | 'REJECTED';
+  taxId: string;
+  representativeName: string;
+  nationalIdLast4: string;
+  uploadedAt: string;
+  reason: null | string;
+}
+
+export interface VerificationAttempt {
+  id: string;
+  outcome: VerificationOutcome;
+  reasons: Array<string>;
+  idCard: VerificationIdCard | null;
+  faceMatchScore: null | number;
+  liveScore: null | number;
+  createdAt: string;
+}
+
+export interface VerificationIdCard {
+  nationalIdLast4: null | string;
+  fullName: null | string;
+  dateOfBirth: null | string;
+  expiryDate: null | string;
+  sources: Array<string>;
+  conflicts: Array<string>;
 }
 
 export interface TestMessage {
@@ -4890,6 +5810,22 @@ export interface VoucherUseItem {
   discountValue?: null | string;
 }
 
+export interface ScheduledSuspension {
+  effectiveAt: string;
+  notice: null | string;
+  contactEmail: null | string;
+}
+
+export interface SuspendedOrganization {
+  organizationId: string;
+  name: string;
+  slug: string;
+  persona: OrganizationPersona;
+  suspendedAt: string;
+  notice: null | string;
+  contactEmail: null | string;
+}
+
 export interface Trace {
   subject: TraceSubject;
   transaction: TraceTransaction | null;
@@ -4897,6 +5833,11 @@ export interface Trace {
   ledger: Array<TraceWrite>;
   deliveries: Array<TraceDelivery>;
   deliveriesAbsent: string | null;
+}
+
+export interface TraceActor {
+  id: string;
+  label: null | string;
 }
 
 export interface TraceChoice {
@@ -4967,6 +5908,12 @@ export interface TraceTransaction {
   createdAt: string;
 }
 
+export interface TraceVia {
+  clientName: string;
+  tool: string;
+  user: TraceActor;
+}
+
 export interface TraceVoucherCopy {
   id: string;
   voucherId: string;
@@ -4981,8 +5928,10 @@ export interface TraceWrite {
   step: TraceStep;
   record: LedgerRecord | null;
   request: TraceRequest | null;
-  requestAbsent: 'CONSOLE' | 'EXPIRED' | 'NOT_LOGGED' | 'PORTAL' | 'WORKER' | null;
+  requestAbsent: 'CONSOLE' | 'EXPIRED' | 'MCP' | 'NOT_LOGGED' | 'PORTAL' | 'WORKER' | null;
   expiredRequest: TraceExpiredRequest | null;
+  actor: TraceActor | null;
+  via: TraceVia | null;
   sealedIn: TraceSealedIn | null;
   sealedAbsent: 'NOT_CONFIRMED' | 'NOT_IN_LEDGER' | 'NOT_SEALED_YET' | null;
 }
@@ -5033,381 +5982,4 @@ export interface ErrorResponse {
   statusCode: number;
   message: string | Array<string>;
   error?: string;
-}
-
-export interface ConsoleEvidenceFullHistoryResponse {
-  format: string;
-  organizationId: string;
-  exportedAt: string;
-  walrusNetwork: null | string;
-  periods: Array<EvidenceHistoryPeriod>;
-}
-
-export interface EvidenceArchiveAnchor {
-  periodStart: string;
-  walrusBlobId: string;
-}
-
-export interface EvidenceBundleV3 {
-  format: string;
-  manifest: EvidenceManifestV3;
-  vouchers: Array<EvidenceVoucherFact>;
-  ledger: Array<EvidenceLedgerFact>;
-  audit: Array<EvidenceAuditFact>;
-  manifestHash: string;
-  seal: EvidenceSealReference;
-}
-
-export interface EvidenceHistoryPeriod {
-  manifest: EvidenceManifest;
-  manifestHash: string;
-  seal: EvidenceSealReference;
-  archive: {
-    status: EvidenceArchiveStatus;
-    walrusBlobId: null | string;
-  };
-}
-
-export interface EvidenceManifestV3 {
-  format: string;
-  archives: Array<EvidenceArchiveAnchor>;
-  vouchers: EvidenceSection;
-  organizationId: string;
-  periodStart: string;
-  periodEnd: string;
-  ledger: EvidenceSection;
-  audit: EvidenceSection;
-  previousManifestHash: null | string;
-}
-
-export interface ConsoleAssistantUsageAssistantUsageResponse {
-  from: string;
-  to: string;
-  timeZone: string;
-  totals: AssistantUsageTotals;
-  byDay: Array<AssistantUsageDay>;
-  byUser: Array<AssistantUsageUser>;
-  byModel: Array<AssistantUsageModel>;
-}
-
-export interface AssistantUsageTotals {
-  turns: number;
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-  modelCalls: number;
-  partialTurns: number;
-}
-
-export interface AssistantUsageDay {
-  date: string;
-  turns: number;
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-  modelCalls: number;
-  partialTurns: number;
-}
-
-export interface AssistantUsageUser {
-  user: {
-    id: string;
-    label: null | string;
-  };
-  turns: number;
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-  modelCalls: number;
-  partialTurns: number;
-}
-
-export interface AssistantUsageModel {
-  model: string;
-  turns: number;
-  inputTokens: number;
-  outputTokens: number;
-  cacheReadTokens: number;
-  modelCalls: number;
-  partialTurns: number;
-}
-
-export interface ConsoleAssistantChatsListChatsResponse {
-  items: Array<AssistantChatSummary>;
-  nextCursor: null | string;
-}
-
-export interface AssistantChatSummary {
-  id: string;
-  title: string;
-  archived: boolean;
-  createdAt: string;
-  updatedAt: string;
-  turnCount: number;
-}
-
-export interface ConsoleAssistantChatsGetChatResponse {
-  turns: Array<AssistantChatTurn>;
-  id: string;
-  title: string;
-  archived: boolean;
-  createdAt: string;
-  updatedAt: string;
-  turnCount: number;
-}
-
-export interface AssistantChatTurn {
-  role: 'assistant' | 'user';
-  text: string;
-  tools?: Array<unknown>;
-  confirmations?: Array<unknown>;
-  at?: number;
-  startedAt?: number;
-  durationMs?: number;
-}
-
-export type ConsoleAssistantChatsSaveChatDetailsResponse = AssistantChatSummary;
-
-export interface ConsoleAssistantChatsSaveChatDetailsInput {
-  title: string;
-  archived?: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface ConsoleAssistantChatsDeleteChatResponse {
-  id: string;
-  deleted: boolean;
-}
-
-export type ConsoleAssistantChatsSaveChatTurnsResponse = AssistantChatSummary;
-
-export interface ConsoleAssistantChatsSaveChatTurnsInput {
-  from: number;
-  turns: Array<AssistantChatTurn>;
-}
-
-export interface MemberPortalSetMarketingInput {
-  channel: 'EMAIL' | 'SMS' | 'ZALO';
-  consent: boolean;
-}
-
-export interface ConsoleOrganizationsSetSignInProfileFieldsResponse {
-  fields: Array<
-    | 'ADDRESS'
-    | 'DATE_OF_BIRTH'
-    | 'GENDER'
-    | 'MARITAL_STATUS'
-    | 'MARKETING_EMAIL'
-    | 'MARKETING_SMS'
-    | 'MARKETING_ZALO'
-    | 'MONTHLY_INCOME'
-    | 'OCCUPATION'
-  >;
-}
-
-export interface ConsoleOrganizationsSetSignInProfileFieldsInput {
-  fields: Array<
-    | 'ADDRESS'
-    | 'DATE_OF_BIRTH'
-    | 'GENDER'
-    | 'MARITAL_STATUS'
-    | 'MARKETING_EMAIL'
-    | 'MARKETING_SMS'
-    | 'MARKETING_ZALO'
-    | 'MONTHLY_INCOME'
-    | 'OCCUPATION'
-  >;
-}
-
-export interface ConsoleOrganizationsSignInProfileFieldsResponse {
-  fields: Array<
-    | 'ADDRESS'
-    | 'DATE_OF_BIRTH'
-    | 'GENDER'
-    | 'MARITAL_STATUS'
-    | 'MARKETING_EMAIL'
-    | 'MARKETING_SMS'
-    | 'MARKETING_ZALO'
-    | 'MONTHLY_INCOME'
-    | 'OCCUPATION'
-  >;
-}
-
-export interface MemberPortalSetMarketingResponse {
-  membershipId: string;
-  marketing: {
-    email: boolean;
-    sms: boolean;
-    zalo: boolean;
-    channels: Array<MarketingChannel>;
-  };
-}
-
-export type MarketingChannel = 'EMAIL' | 'SMS' | 'ZALO';
-
-export interface ConsoleEvidenceConnectDriveInput {
-  returnUrl: string;
-}
-
-export interface ConsoleEvidenceConnectDriveResponse {
-  url: string;
-}
-
-export interface ConsoleEvidenceDisconnectDriveResponse {
-  available: boolean;
-  state: EvidenceDriveState;
-  accountEmail: null | string;
-  folderUrl: null | string;
-  connectedAt: null | string;
-  lastSavedPeriodStart: null | string;
-  lastSavedAt: null | string;
-  pendingCount: number;
-  problem: null | string;
-}
-
-export interface ConsoleEvidenceDriveStatusResponse {
-  available: boolean;
-  state: EvidenceDriveState;
-  accountEmail: null | string;
-  folderUrl: null | string;
-  connectedAt: null | string;
-  lastSavedPeriodStart: null | string;
-  lastSavedAt: null | string;
-  pendingCount: number;
-  problem: null | string;
-}
-
-export interface EvidenceDriveCallbackParams {
-  code: string;
-  state: string;
-  error: string;
-}
-
-export type EvidenceDriveState = 'BROKEN' | 'CONNECTED' | 'NOT_CONNECTED';
-
-export interface ConsoleInvitation {
-  id: string;
-  email: string;
-  persona: string;
-  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
-  expiresAt: string;
-  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
-}
-
-export interface ConsoleEmailCodeVerifyEmailCodeResponse {
-  verifiedUntil: string;
-}
-
-export interface ConsoleEmailCodeVerifyEmailCodeInput {
-  code: string;
-}
-
-export interface ConsoleOrganizationsResendInvitationResponse {
-  token: string;
-  id: string;
-  email: string;
-  persona: string;
-  status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
-  expiresAt: string;
-  emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
-}
-
-export interface ConsoleEmailCodeSendEmailCodeResponse {
-  sentTo: string;
-  expiresAt: string;
-  resendAfter: string;
-}
-
-export interface SuspendedOrganization {
-  organizationId: string;
-  name: string;
-  slug: string;
-  persona: OrganizationPersona;
-  suspendedAt: string;
-  notice: null | string;
-  contactEmail: null | string;
-}
-
-export interface PlatformChangeRequestsCancelSuspensionInput {
-  reason: string;
-}
-
-export type OrganizationSuspensionReason =
-  | 'LEGAL_REQUEST'
-  | 'OTHER'
-  | 'SECURITY_INCIDENT'
-  | 'SUSPECTED_FRAUD'
-  | 'TERMS_VIOLATION'
-  | 'UNPAID_LICENSE';
-
-export interface PlatformChangeRequestsReinstateResponse {
-  organizationId: string;
-  status: string;
-  changeRequestId: string;
-  changedAt: string;
-}
-
-export interface PlatformChangeRequestsReinstateInput {
-  reason: string;
-}
-
-export interface ScheduledSuspension {
-  effectiveAt: string;
-  notice: null | string;
-  contactEmail: null | string;
-}
-
-export interface PlatformChangeRequestsSuspendInput {
-  reasonCode: OrganizationSuspensionReason;
-  reason: string;
-  notice?: string;
-  noticeDays?: number;
-}
-
-export interface PlatformChangeRequestsSuspendResponse {
-  organizationId: string;
-  status: 'ACTIVE' | 'SUSPENDED';
-  changeRequestId: string;
-  effectiveAt: string;
-}
-
-export interface PlatformChangeRequestsSuspensionImpactResponse {
-  organizationId: string;
-  name: string;
-  status: string;
-  customers: {
-    total: number;
-    activeLast30Days: number;
-  };
-  points: {
-    held: number;
-    valueVnd: number;
-  };
-  vouchers: {
-    live: number;
-    heldUnused: number;
-  };
-  campaigns: {
-    active: number;
-  };
-  money: {
-    openLicenseOrders: number;
-    openLicenseOrdersVnd: number;
-    licenseEndsAt: null | string;
-  };
-  integrations: {
-    activeApiKeys: number;
-    activeWebhookEndpoints: number;
-  };
-  scheduledSuspension: {
-    changeRequestId: string;
-    effectiveAt: string;
-  } | null;
-}
-
-export interface PlatformChangeRequestsCancelSuspensionResponse {
-  organizationId: string;
-  status: string;
-  changeRequestId: string;
 }

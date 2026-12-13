@@ -20,6 +20,7 @@ import MagnetLines from '@/components/shared/MagnetLines';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '@octap/shared/authentication';
 import { initials } from '@/app/members/components/initials';
+import { useOnboarding } from '../hooks/useOnboarding';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import { organizationPath } from '../utils';
 import type { ConsoleIdentity } from '@octap/shared/authentication';
@@ -115,7 +116,9 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
       status: request.status === 'PENDING' ? 'PENDING_REVIEW' : 'ARCHIVED',
       note:
         request.status === 'PENDING'
-          ? t('organization.organizationPicker.aSystemAdminIsReviewingThis')
+          ? request.verificationStatus === 'IN_REVIEW'
+            ? t('organization.organizationPicker.octapIsReviewingItsVerification')
+            : t('organization.organizationPicker.verifyItToStartUsingIt')
           : request.status === 'CANCELLED'
             ? t('organization.organizationPicker.thisRequestWasCancelled')
             : request.reason
@@ -142,8 +145,10 @@ export function OrganizationPicker() {
   const { identity } = useAuth();
   const navigate = useNavigate();
   const requests = useOrganizationRequests();
+  const onboarding = useOnboarding();
   if (!identity) return null;
   const list = entries(identity, requests.data);
+  const usage = onboarding.data;
   const active = list.filter((entry) => entry.status === 'ACTIVE').length;
   const pending = list.filter((entry) => entry.status === 'PENDING_REVIEW').length;
 
@@ -164,7 +169,15 @@ export function OrganizationPicker() {
                 ` ${t('organization.organizationPicker.nPendingReview', { count: pending })}`}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            {usage && (
+              <span className="text-xs tabular-nums opacity-70">
+                {t('organization.organizationPicker.organizationsUsed', {
+                  count: usage.organizationCount,
+                  limit: usage.organizationLimit,
+                })}
+              </span>
+            )}
             <Link className="btn btn-primary btn-sm" to="/onboarding">
               {t('organization.organizationPicker.newOrganization')}
             </Link>
@@ -199,7 +212,10 @@ export function OrganizationPicker() {
                   onOpen={
                     entry.persona && entry.slug
                       ? () => navigate(organizationPath(entry.slug!))
-                      : undefined
+                      : // Created but not verified: it opens on its verification, the only page it has.
+                        entry.status === 'PENDING_REVIEW' && entry.organizationId
+                        ? () => navigate(`/verify/${entry.organizationId}`)
+                        : undefined
                   }
                   onSettings={
                     // Every member can read the settings; only the Owner can change them.
@@ -342,7 +358,7 @@ const chip =
 const STATUS: Record<Exclude<Status, 'ACTIVE'>, { label: string; icon: Icon; card?: string }> = {
   PENDING_REVIEW: {
     get label() {
-      return t('organization.organizationPicker.pendingReview');
+      return t('organization.organizationPicker.notVerified');
     },
 
     icon: Hourglass,

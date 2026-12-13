@@ -320,7 +320,10 @@
     "voucherApproval": "Voucher approval",
     "whetherVouchersADeveloperCreatesWait": "Whether vouchers from a Business Developer or an API key wait for the Owner's approval. The Owner's own vouchers don't.",
     "refundPolicy": "Refund policy",
-    "whenCustomersCanGetPointsBack": "When customers get points back for a claimed voucher. Each change is a new version, for vouchers activated after it."
+    "whenCustomersCanGetPointsBack": "When customers get points back for a claimed voucher. Each change is a new version, for vouchers activated after it.",
+    "organizationNotVerified": "This organization is not verified yet. Verify it with eKYC.",
+    "identityInReview": "OctaP is reviewing this organization’s verification.",
+    "identityVerification": "Verify organization"
   },
   "groups": {
     "general": "General",
