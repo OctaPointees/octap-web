@@ -1,5 +1,5 @@
 import { Check, MagnifyingGlass } from 'phosphor-react';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
 import { cn } from '@/utils/cn';
@@ -92,6 +92,9 @@ export function OrganizationSetup() {
   // name and address in from the register before approving.
   const [registerDown, setRegisterDown] = useState<string | null>(null);
   const [lookingUp, setLookingUp] = useState(false);
+  // The tax ID typed last: a lookup answer for any other one came too late and is dropped.
+  const latestTaxId = useRef('');
+  const lookupSeq = useRef(0);
   const [checkingSites, setCheckingSites] = useState(false);
   // Steps already done on this account (the phone, the name) are not asked again.
   const [askPhone] = useState(() => !onboarding.data?.phoneVerifiedAt);
@@ -136,13 +139,14 @@ export function OrganizationSetup() {
   }
   function setTaxId(value: string) {
     set('taxId', value);
+    latestTaxId.current = value.trim();
     if (registerDown && registerDown !== value.trim()) setRegisterDown(null);
     if (registered && registered.taxId !== value.trim()) {
       setRegistered(null);
       setDetails((current) => ({ ...current, legalName: '', address: '' }));
     }
     // A whole MST (10 digits, or 10-3 for a branch) is looked up at once.
-    if (FULL_TAX_ID.test(value.trim()) && !lookingUp) void lookUp(value);
+    if (FULL_TAX_ID.test(value.trim())) void lookUp(value);
   }
   async function lookUp(typed = details.taxId) {
     const taxId = typed.trim();
@@ -153,9 +157,13 @@ export function OrganizationSetup() {
       );
       return;
     }
+    latestTaxId.current = taxId;
+    const mine = ++lookupSeq.current;
     setLookingUp(true);
+    const stale = () => latestTaxId.current !== taxId;
     try {
       const business = await unwrap(api.console.registeredBusiness({ taxId }));
+      if (stale()) return;
       setDetails((current) => ({
         ...current,
         legalName: business.name,
@@ -164,6 +172,7 @@ export function OrganizationSetup() {
       setRegistered({ taxId, status: business.status, address: business.address });
       setRegisterDown(null);
     } catch (cause) {
+      if (stale()) return;
       setRegistered(null);
       setDetails((current) => ({ ...current, legalName: '', address: '' }));
       // Down, not a wrong MST: shown in the card, and the person can go on.
@@ -173,14 +182,18 @@ export function OrganizationSetup() {
         notify.error(cause, t('organization.organizationSetup.mstLookupFailed'));
       }
     } finally {
-      setLookingUp(false);
+      if (lookupSeq.current === mine) setLookingUp(false);
     }
   }
   async function continueDetails(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (slugBlocksContinue(hint)) return;
     // A company's name comes from the tax register: look the MST up first.
-    if (type === 'COMPANY' && !registered && registerDown !== details.taxId.trim()) {
+    if (
+      type === 'COMPANY' &&
+      registered?.taxId !== details.taxId.trim() &&
+      registerDown !== details.taxId.trim()
+    ) {
       void lookUp();
       return;
     }

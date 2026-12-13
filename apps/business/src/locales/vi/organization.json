@@ -228,7 +228,8 @@
     "beAloneInGoodLight": "Chỉ một mình bạn, đủ ánh sáng, cả khuôn mặt nằm trong khung oval.",
     "takeOffGlasses": "Bỏ kính, mũ và khẩu trang. Không dùng ảnh chụp hay màn hình.",
     "cancel": "Hủy",
-    "start": "Bắt đầu"
+    "start": "Bắt đầu",
+    "startAgain": "Bắt đầu lại"
   },
   "verificationPage": {
     "backToOrganizations": "Quay lại danh sách tổ chức",
@@ -273,6 +274,7 @@
     "cccdSide": "CCCD {{side}}",
     "chooseOrTakeAPhoto": "Chọn hoặc chụp ảnh",
     "useAPhotoOf8MbOrLess": "Hãy dùng ảnh từ 8 MB trở xuống.",
+    "thePhotoCouldNotBeRead": "Không đọc được ảnh. Hãy thử ảnh khác.",
     "thatPhotoIsTooLarge": "Ảnh quá lớn",
     "triesLeft_one": "Còn {{count}} lần thử.",
     "yourIdentityIsVerified": "Danh tính của bạn đã được xác minh",
@@ -298,7 +300,7 @@
     "face_match_uncertain": "Chưa đối chiếu được khuôn mặt một cách chắc chắn.",
     "portrait_not_found": "Không tìm thấy ảnh chân dung trên CCCD.",
     "id_unreadable": "Không đọc được CCCD. Hãy chụp ảnh rõ hơn.",
-    "id_read_by_ocr_only": "Không đọc được chip CCCD; chỉ đọc được chữ in.",
+    "id_read_by_ocr_only": "Không đọc được mã QR và các dòng mã; chỉ đọc được chữ in.",
     "id_sources_disagree": "Chữ in và mã QR trên CCCD không khớp nhau.",
     "id_expired": "CCCD đã hết hạn.",
     "name_mismatch": "Tên trên CCCD không khớp với chủ hộ hoặc người đại diện đã nhập.",

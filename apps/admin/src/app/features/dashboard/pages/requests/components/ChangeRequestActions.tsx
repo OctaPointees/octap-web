@@ -21,6 +21,7 @@ import {
 } from '../review';
 import { BURN_WINDOW_DAYS } from '../program';
 import { usePartnerBudget } from '../../partners/usePartnerBudget';
+import { verificationKeys } from '../../verifications/hooks';
 import { dateFormat, t } from '@octap/shared/i18n';
 
 type Decision = 'APPROVE' | 'REJECT';
@@ -381,6 +382,8 @@ export function ChangeRequestReview({
         queryClient.invalidateQueries({ queryKey: ['requests', 'change-requests'] }),
         queryClient.invalidateQueries({ queryKey: ['partners', 'change-requests'] }),
         queryClient.invalidateQueries({ queryKey: ['partners', 'organizations'] }),
+        // An application's decision settles its identity check too: the queue and its badge.
+        queryClient.invalidateQueries({ queryKey: verificationKeys.all }),
         ...(request.organizationId
           ? [
               queryClient.invalidateQueries({

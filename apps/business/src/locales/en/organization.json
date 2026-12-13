@@ -228,7 +228,8 @@
     "beAloneInGoodLight": "Be alone, in good light, with your whole face in the oval.",
     "takeOffGlasses": "Take off glasses, hats and masks. Do not use a photo or a screen.",
     "cancel": "Cancel",
-    "start": "Start"
+    "start": "Start",
+    "startAgain": "Start again"
   },
   "verificationPage": {
     "backToOrganizations": "Back to organizations",
@@ -274,6 +275,7 @@
     "cccdSide": "CCCD {{side}}",
     "chooseOrTakeAPhoto": "Choose or take a photo",
     "useAPhotoOf8MbOrLess": "Use a photo of 8 MB or less.",
+    "thePhotoCouldNotBeRead": "The photo could not be read. Try another one.",
     "thatPhotoIsTooLarge": "That photo is too large",
     "yourIdentityIsVerified": "Your identity is verified",
     "verifiedAs": "{{name}}, CCCD ••••••••{{last4}}, verified by eKYC.",
@@ -298,7 +300,7 @@
     "face_match_uncertain": "Your face could not be matched with certainty.",
     "portrait_not_found": "The portrait on the CCCD could not be found.",
     "id_unreadable": "The CCCD could not be read. Take clearer photos.",
-    "id_read_by_ocr_only": "The CCCD chip could not be read; only the printed text was.",
+    "id_read_by_ocr_only": "The QR code and the code lines could not be read; only the printed text was.",
     "id_sources_disagree": "The CCCD’s printed text and QR code disagree.",
     "id_expired": "The CCCD has expired.",
     "name_mismatch": "The name on the CCCD does not match the owner or representative given.",

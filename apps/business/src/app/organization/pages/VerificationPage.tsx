@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import {
@@ -23,6 +23,8 @@ import { onboardingKey, useOnboarding, useVerification } from '../hooks/useOnboa
 import { useOnboardingStep } from '../hooks/useOnboardingStep';
 import { organizationRequestsKey, useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import {
+  downscalePhoto,
+  reasonFix,
   reasonText,
   submitVerification,
   type OrganizationVerification,
@@ -319,9 +321,12 @@ function Verification({
   if (challenge)
     return (
       <LivenessCapture
+        // A fresh challenge starts the camera step over.
+        key={challenge.token}
         actions={challenge.actions}
         onDone={(frames) => void send(frames)}
         onCancel={() => setChallenge(null)}
+        onRetry={() => void start()}
       />
     );
 
@@ -491,6 +496,9 @@ export function PhotoInput({
   onChange: (file: File | null) => void;
 }) {
   const [preview, setPreview] = useState<string | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  // The preview goes when it is replaced and when the page closes.
+  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
   return (
     <label className="flex flex-col gap-2 text-sm font-medium">
       {label}
@@ -512,19 +520,35 @@ export function PhotoInput({
         accept="image/jpeg,image/png,image/webp"
         capture="environment"
         className="file-input file-input-sm w-full font-normal"
-        onChange={(event) => {
-          const next = event.target.files?.[0] ?? null;
-          if (next && next.size > 8 * 1024 * 1024) {
-            notify.error(
-              new Error(t('organization.verificationPage.useAPhotoOf8MbOrLess')),
-              t('organization.verificationPage.thatPhotoIsTooLarge'),
-            );
-            event.target.value = '';
+        disabled={preparing}
+        onChange={async (event) => {
+          const input = event.target;
+          const chosen = input.files?.[0] ?? null;
+          if (!chosen) {
+            setPreview(null);
+            onChange(null);
             return;
           }
-          if (preview) URL.revokeObjectURL(preview);
-          setPreview(next ? URL.createObjectURL(next) : null);
-          onChange(next);
+          setPreparing(true);
+          try {
+            // A phone photo is shrunk to what eKYC reads, so it fits the 8 MB and 40 MP limits.
+            const next = await downscalePhoto(chosen);
+            if (next.size > 8 * 1024 * 1024) {
+              notify.error(
+                new Error(t('organization.verificationPage.useAPhotoOf8MbOrLess')),
+                t('organization.verificationPage.thatPhotoIsTooLarge'),
+              );
+              input.value = '';
+              return;
+            }
+            setPreview(URL.createObjectURL(next));
+            onChange(next);
+          } catch (cause) {
+            notify.error(cause, t('organization.verificationPage.thePhotoCouldNotBeRead'));
+            input.value = '';
+          } finally {
+            setPreparing(false);
+          }
         }}
       />
       {file && <span className="truncate text-xs font-normal opacity-60">{file.name}</span>}
@@ -536,9 +560,15 @@ export function Reasons({ reasons }: { reasons: string[] }) {
   if (reasons.length === 0) return null;
   return (
     <ul className="mt-1 list-disc pl-5 text-sm">
-      {reasons.map((reason) => (
-        <li key={reason}>{reasonText(reason)}</li>
-      ))}
+      {reasons.map((reason) => {
+        const fix = reasonFix(reason);
+        return (
+          <li key={reason}>
+            {reasonText(reason)}
+            {fix && <span className="block text-xs opacity-70">{fix}</span>}
+          </li>
+        );
+      })}
     </ul>
   );
 }

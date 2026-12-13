@@ -1,6 +1,7 @@
 import { consoleCredentials } from '@octap/shared/authentication';
 import { t } from '@octap/shared/i18n';
 import type { ConsoleOnboardingVerificationStateResponse } from '@octap/internal-sdk';
+import { scaledSize } from './photoSize';
 
 export type OrganizationVerification = ConsoleOnboardingVerificationStateResponse;
 
@@ -167,6 +168,37 @@ async function postForm({
     );
   }
   return body;
+}
+
+/**
+ * A CCCD photo made small enough to send: a phone's 48-50 MP photo is over the 8 MB and 40 MP limits.
+ * Redrawn as a JPEG with its longest side at most `PHOTO_MAX_SIDE`, upright as the photo's own
+ * orientation says. One already that small is sent as it is.
+ */
+export async function downscalePhoto(file: File, quality = 0.9): Promise<File> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  try {
+    const { width, height } = scaledSize(bitmap.width, bitmap.height);
+    if (width === bitmap.width && height === bitmap.height && file.size <= 8 * 1024 * 1024)
+      return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, width, height);
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (result) =>
+          result
+            ? resolve(result)
+            : reject(new Error(t('organization.verificationPage.thePhotoCouldNotBeRead'))),
+        'image/jpeg',
+        quality,
+      ),
+    );
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } finally {
+    bitmap.close();
+  }
 }
 
 /** A JPEG of the video's current frame, as the camera sees it (not mirrored). */
