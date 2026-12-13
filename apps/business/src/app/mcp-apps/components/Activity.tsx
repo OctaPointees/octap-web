@@ -28,7 +28,7 @@ import {
 import { useMcpToolCalls, useMcpToolCallSummary } from '../hooks/useMcpControls';
 import { Link } from 'react-router';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { historyPath } from '@/app/organization/utils';
+import { historyPath, organizationPath } from '@/app/organization/utils';
 import { traceKeyOfAudit } from '@/app/audit/domain/audit';
 import { TraceButton } from '@/app/trace/components/TraceButton';
 
@@ -388,6 +388,7 @@ export function Activity({
   filters: ActivityFilters;
   onChange: (next: ActivityFilters) => void;
 }) {
+  const { slug } = useOrganization();
   // Core refuses a malformed tool name: ask only once it could be one.
   const query = filters.tool && !TOOL_NAME.test(filters.tool) ? { ...filters, tool: '' } : filters;
   const calls = useMcpToolCalls(query, true);
@@ -396,6 +397,12 @@ export function Activity({
   const filtered = Object.values(filters).some(Boolean);
   return (
     <div className="animate-reveal flex flex-col gap-4">
+      <p className="text-sm opacity-70">
+        {translate('mcp-apps.activity.everyRequestAiAppsMade')}{' '}
+        <Link className="link" to={organizationPath(slug, 'audit')}>
+          {translate('mcp-apps.activity.changesTheyMadeAreAlsoIn')}
+        </Link>
+      </p>
       <Summary filters={filters} onTool={(tool) => onChange({ ...filters, tool })} />
       <Filters value={filters} onChange={onChange} />
       {filtered && (

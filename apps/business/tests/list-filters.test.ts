@@ -5,6 +5,7 @@ import {
   NO_TRANSACTION_FILTERS,
   rangeBounds,
   readTransactionFilters,
+  rowOpens,
   transactionParams,
   transactionQuery,
 } from '../src/app/transactions/domain/transactions.ts';
@@ -107,6 +108,13 @@ describe('transaction filters in the URL', () => {
   it('knows when the list is narrowed', () => {
     assert.equal(hasTransactionFilters(NO_TRANSACTION_FILTERS), false);
     assert.equal(hasTransactionFilters({ ...NO_TRANSACTION_FILTERS, memberId: member }), true);
+  });
+});
+
+describe('what a transaction row opens', () => {
+  it('opens the trace; a sandbox row, which never reaches the ledger, opens its member', () => {
+    assert.equal(rowOpens({ isSandbox: false }), 'trace');
+    assert.equal(rowOpens({ isSandbox: true }), 'member');
   });
 });
 

@@ -405,7 +405,13 @@ describe('the trace as a receipt', () => {
       amount: { figure: '+400', unit: 'points' },
       memberId: 'm-1',
       at,
+      failed: false,
     });
+    // A failed transaction moved nothing: the receipt strikes its figure through.
+    assert.equal(
+      receiptHead({ ...earn, transaction: { ...earn.transaction!, status: 'FAILED' } })?.failed,
+      true,
+    );
     const redeem = {
       ...earn,
       transaction: { ...earn.transaction!, transactionType: 'REDEEM', receiptReference: null },

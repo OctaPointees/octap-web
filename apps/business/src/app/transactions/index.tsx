@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { CaretRight, Flask, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, ConfirmDialog, createColumnHelper, Table } from '@octap/shared/components';
@@ -32,6 +32,7 @@ import {
   rangeDayLabel,
   rangeSpanLabel,
   readTransactionFilters,
+  rowOpens,
   TRANSACTION_PARAMS,
   transactionParams,
   TX_LABEL,
@@ -48,7 +49,7 @@ import {
   type Transaction,
 } from './hooks/useTransactions';
 import { Loader } from '@/components/shared/Loader';
-import { TraceButton } from '@/app/trace/components/TraceButton';
+import { useTraceLink, useTrailState } from '@/app/trace/hooks/useTraceLink';
 import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
@@ -220,10 +221,13 @@ export default function TransactionsPage() {
     setMemberId(id);
     setPanelOpen(true);
   };
-  // A row opens its proof of points. One with nothing to prove (an expiry, the sandbox) opens its member.
+  const navigate = useNavigate();
+  const traceTo = useTraceLink();
+  const trail = useTrailState();
+  // A row opens its trace; the Verified badge opens its proof.
   const openRow = (tx: Transaction) =>
-    transactionState(tx)
-      ? openEvidence({ kind: 'transaction', transactionId: tx.id })
+    rowOpens({ isSandbox: filters.sandbox || tx.isSandbox }) === 'trace'
+      ? navigate(traceTo(tx.id), { state: trail })
       : openMember(tx.organizationEndUserId);
   const filter = (next: TransactionFilters) => {
     setTrigger(null);
@@ -254,7 +258,7 @@ export default function TransactionsPage() {
         size: 260,
         cell: ({ row }) => {
           const name = names.get(row.original.organizationEndUserId);
-          // The row opens the proof, so the member is its own target.
+          // The row opens the trace, so the member is its own target.
           return (
             <button
               type="button"
@@ -330,13 +334,6 @@ export default function TransactionsPage() {
                     }
                   />
                 )}
-                {/* The row opens the proof: the trace is its own target. */}
-                {!filters.sandbox && (
-                  <TraceButton
-                    traceKey={row.original.id}
-                    label={t('transactions.transactions.traceThisTransaction')}
-                  />
-                )}
               </span>
               {failure && (
                 <span className="max-w-full truncate text-xs text-error" title={failure.detail}>
@@ -376,7 +373,7 @@ export default function TransactionsPage() {
           description={
             filters.sandbox
               ? t('transactions.transactions.testActivityFromYourSandboxKeys')
-              : t('transactions.transactions.everyTimeMembersEarnRedeemOr')
+              : t('transactions.transactions.everyPointsChangeForYourMembers')
           }
           // The export is the live history: the sandbox has none.
           actions={!filters.sandbox && <ExportButton dataset="transactions" />}

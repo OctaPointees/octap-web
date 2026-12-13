@@ -50,7 +50,6 @@
   "requestLog": {
     "goToApiKeys": "Tới API key",
     "requestLog": "Nhật ký request",
-    "everyCallYourServersMadeTo": "Mọi lệnh gọi máy chủ của bạn gửi tới API của OctaP, cách OctaP phản hồi và tốc độ. Lệnh gọi được lưu 30 ngày.",
     "readTheLatestCalls": "Đọc các lệnh gọi mới nhất",
     "noApiCallsYet": "Chưa có lệnh gọi API",
     "callsShowHereOnceYourServer": "Lệnh gọi sẽ hiện ở đây khi máy chủ của bạn dùng API key. Hãy tạo một key để kết nối với OctaP.",
@@ -62,7 +61,8 @@
     "periodHours24": "24 giờ",
     "periodDays7": "7 ngày",
     "periodDays30": "30 ngày",
-    "callsFromAiAppsAreInMcp": "Lệnh gọi từ ứng dụng AI nằm ở MCP → Hoạt động."
+    "callsFromAiAppsAreInMcp": "Lệnh gọi từ ứng dụng AI nằm ở MCP → Hoạt động.",
+    "everyCallYourServersMadeWith": "Mọi lời gọi máy chủ của bạn gửi bằng API key, kể cả lời gọi bị từ chối: OctaP trả lời ra sao và nhanh thế nào. Giữ 30 ngày."
   },
   "callPanel": {
     "whatStatuscodeMeansAndHowTo": "Ý nghĩa của {{statusCode}} và cách xử lý",

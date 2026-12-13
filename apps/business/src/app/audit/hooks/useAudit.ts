@@ -32,19 +32,19 @@ export function useActionHistory(filters: HistoryFilters) {
   const { api } = useAuth();
   const { organizationId, owner } = useOrganization();
   return useInfiniteQuery({
-    queryKey: auditKeys.history(organizationId, filters),
+    queryKey: [...auditKeys.history(organizationId, filters), owner],
     initialPageParam: undefined as string | undefined,
+    // A Business Developer reads the integration's part: Core filters it to that.
     queryFn: ({ pageParam }) =>
       unwrap(
         api.console.listAuditLog({
           organizationId,
-          ...historyParams(filters),
+          ...historyParams(filters, owner),
           cursor: pageParam,
           limit: PAGE_SIZE,
         }),
       ),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
-    enabled: owner,
   });
 }
 

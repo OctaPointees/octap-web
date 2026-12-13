@@ -22,7 +22,9 @@
     "item": "Mục",
     "changed": "Thay đổi",
     "viaApp": "qua {{app}}",
-    "viaAppTool": "Thực hiện qua {{app}} (MCP), công cụ {{tool}}"
+    "viaAppTool": "Thực hiện qua {{app}} (MCP), công cụ {{tool}}",
+    "openItsSealedDay": "Mở ngày niêm phong",
+    "integrationChangesShowHere": "Các thay đổi về API key, webhook và sandbox sẽ hiện ở đây."
   },
   "auditExplainer": {
     "everyDayOctapSealsYourRecords": "Mỗi ngày OctaP niêm phong các bản ghi của bạn. Nếu có gì thay đổi sau đó, việc kiểm tra sẽ phát hiện. Hãy gửi tệp cho kiểm toán viên: họ có thể kiểm tra mà không cần tin OctaP.",
@@ -68,14 +70,12 @@
     "voucherClaimed": "Đã nhận voucher",
     "voucherGiven": "Đã tặng voucher",
     "voucherUsed": "Đã dùng voucher",
-    "voucherReturned": "Đã hoàn voucher"
+    "voucherReturned": "Đã hoàn voucher",
+    "seeThisDaysActions": "Xem thao tác trong ngày"
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "Ngày chứa {{at}} chưa được niêm phong. Ngày được niêm phong ngay sau khi kết thúc lúc nửa đêm UTC.",
     "audit": "Kiểm toán",
-    "youCantViewThisSection": "Bạn không xem được mục này",
-    "onlyTheOrganizationsOwnerCanSee": "Chỉ Chủ sở hữu của tổ chức mới xem được lịch sử thao tác và bản ghi đã niêm phong.",
-    "whoDidWhatInYourOrganization": "Ai đã làm gì trong tổ chức của bạn, và bản ghi mỗi ngày được niêm phong cho kiểm toán viên.",
     "actionHistory": "Lịch sử thao tác",
     "sealedRecords": "Bản ghi đã niêm phong",
     "theDaysPointsTransactionsChangedAfter": "Giao dịch điểm trong ngày đã thay đổi sau khi niêm phong.",
@@ -85,7 +85,9 @@
     "noGenuineSealOfThisDay": "Không tìm thấy niêm phong hợp lệ của ngày này ở nơi OctaP chỉ ra.",
     "waitingToBeSealed": "Đang chờ niêm phong",
     "noActivity": "Không có hoạt động",
-    "sealed": "Đã niêm phong"
+    "sealed": "Đã niêm phong",
+    "whoChangedYourApiKeysWebhooks": "Ai đã thay đổi API key, webhook và sandbox, vào lúc nào.",
+    "whoDidWhatYourTeamApiKeys": "Ai đã làm gì: nhân viên, API key và ứng dụng AI. Mỗi ngày được niêm phong cho kiểm toán viên."
   },
   "howToCheck": {
     "downloadTheDayFromSealedRecords": "Tải ngày đó từ mục Bản ghi đã niêm phong và gửi tệp cho họ.",
