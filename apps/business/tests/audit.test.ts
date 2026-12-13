@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
+  CHANGED_PART,
   dayStatus,
   foldMcpCalls,
   historyParams,
@@ -56,6 +57,10 @@ describe('sealed days', () => {
       dayStatus({ status: 'SEALED', ledgerCount: 0, auditCount: 0, voucherCount: null }).label,
       'No activity',
     );
+  });
+
+  it("names a changed voucher section when a day sealed in the second format doesn't match", () => {
+    assert.equal(CHANGED_PART.vouchers, "The day's voucher records changed after sealing.");
   });
 });
 

@@ -80,6 +80,7 @@
     "sealedRecords": "Sealed records",
     "theDaysPointsTransactionsChangedAfter": "The day's points transactions changed after sealing.",
     "theDaysActionHistoryChangedAfter": "The day's action history changed after sealing.",
+    "theDaysVoucherRecordsChangedAfter": "The day's voucher records changed after sealing.",
     "octapsRecordOfThisDayDoesnt": "OctaP's record of this day doesn't match its seal.",
     "noGenuineSealOfThisDay": "No genuine seal of this day was found where OctaP says it is.",
     "waitingToBeSealed": "Waiting to be sealed",

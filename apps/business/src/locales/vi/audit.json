@@ -80,6 +80,7 @@
     "sealedRecords": "Bản ghi đã niêm phong",
     "theDaysPointsTransactionsChangedAfter": "Giao dịch điểm trong ngày đã thay đổi sau khi niêm phong.",
     "theDaysActionHistoryChangedAfter": "Lịch sử thao tác trong ngày đã thay đổi sau khi niêm phong.",
+    "theDaysVoucherRecordsChangedAfter": "Dữ liệu voucher trong ngày đã thay đổi sau khi niêm phong.",
     "octapsRecordOfThisDayDoesnt": "Bản ghi của OctaP cho ngày này không khớp với niêm phong.",
     "noGenuineSealOfThisDay": "Không tìm thấy niêm phong hợp lệ của ngày này ở nơi OctaP chỉ ra.",
     "waitingToBeSealed": "Đang chờ niêm phong",
