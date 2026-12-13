@@ -6,6 +6,7 @@ import {
   CHANGED_PART,
   dayHistoryFilters,
   dayStatus,
+  driveOutcomeOf,
   mcpCallsSearch,
   readsHistoryOf,
   foldMcpCalls,
@@ -17,7 +18,11 @@ import {
   NO_HISTORY_FILTERS,
   periodLabel,
 } from '../src/app/audit/domain/audit.ts';
-import { actionParam, ACTION_FILTERS } from '../../../packages/shared/src/audit-log/model.ts';
+import {
+  actionLabel,
+  actionParam,
+  ACTION_FILTERS,
+} from '../../../packages/shared/src/audit-log/model.ts';
 import { apiCallSearch } from '../../../packages/shared/src/request-log/link.ts';
 
 const day = { periodStart: '2026-12-03T00:00:00.000Z', periodEnd: '2026-12-04T00:00:00.000Z' };
@@ -309,5 +314,34 @@ describe("a sealed day's facts", () => {
       }).length,
       1,
     );
+  });
+});
+
+describe("the Owner's Google Drive copy", () => {
+  it('marks a day the daily check found changed, whatever its counts', () => {
+    const status = dayStatus({
+      status: 'SEALED',
+      ledgerCount: 0,
+      auditCount: 0,
+      checkResult: 'MISMATCH',
+    });
+    assert.equal(status.tone, 'badge-error');
+    assert.equal(status.label, 'Changed after sealing');
+    assert.equal(
+      dayStatus({ status: 'SEALED', ledgerCount: 1, auditCount: 0, checkResult: 'MATCH' }).label,
+      'Sealed',
+    );
+  });
+
+  it('reads only the outcomes Core sends back from Google', () => {
+    assert.equal(driveOutcomeOf('connected'), 'connected');
+    assert.equal(driveOutcomeOf('no-permission'), 'no-permission');
+    assert.equal(driveOutcomeOf('something-else'), null);
+    assert.equal(driveOutcomeOf(null), null);
+  });
+
+  it('names the copy in the action history', () => {
+    assert.equal(actionLabel('evidence_drive.connected'), 'Google Drive copy connected');
+    assert.equal(actionLabel('evidence_drive.stopped'), 'Google Drive copy stopped');
   });
 });

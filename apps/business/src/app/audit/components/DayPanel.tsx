@@ -2,9 +2,7 @@ import { useState, type ReactNode } from 'react';
 import {
   ArrowSquareOut,
   CaretDown,
-  Check,
   CheckCircle,
-  Copy,
   DownloadSimple,
   Exam,
   ShieldCheck,
@@ -16,6 +14,7 @@ import { Link } from 'react-router';
 import { OctapError } from '@octap/internal-sdk';
 import { Button, SidePanel } from '@octap/shared/components';
 import { explorerUrl, ledgerNetworkOf } from '@octap/shared/evidence';
+import { DOCS } from '@/components/layout/docs';
 import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -26,7 +25,6 @@ import {
   dayHistoryFilters,
   periodLabel,
   SEALED_FACTS_SHOWN,
-  VERIFY_COMMAND,
   type DayCheck,
   type SealedFact,
 } from '../domain/audit';
@@ -70,33 +68,6 @@ function Section({
       </div>
       {children}
     </section>
-  );
-}
-
-/** A command on one line in a code box, with a button to copy it. */
-function CommandBox({ command }: { command: string }) {
-  const [copied, setCopied] = useState(false);
-  return (
-    <div className="flex items-center gap-2 rounded-field bg-base-200 py-1.5 pr-1.5 pl-3">
-      <code className="min-w-0 flex-1 truncate font-mono text-sm">{command}</code>
-      <button
-        type="button"
-        className="btn btn-ghost btn-xs gap-1"
-        aria-label={t('audit.dayPanel.copyTheCommand')}
-        onClick={() => {
-          void navigator.clipboard?.writeText(command);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1200);
-        }}
-      >
-        {copied ? (
-          <Check size={14} className="text-success" aria-hidden />
-        ) : (
-          <Copy size={14} aria-hidden />
-        )}
-        {copied ? t('audit.dayPanel.copied') : t('audit.dayPanel.copy')}
-      </button>
-    </div>
   );
 }
 
@@ -254,10 +225,8 @@ export function DayPanel({
             </p>
           ) : (
             <>
-              <Section icon={ShieldCheck} title={t('audit.dayPanel.checkIt')}>
-                <p className="text-sm opacity-70">
-                  {t('audit.dayPanel.yourBrowserRebuildsTheDayFrom')}
-                </p>
+              <Section icon={ShieldCheck} title={t('audit.dayPanel.octapsCheck')}>
+                <p className="text-sm opacity-70">{t('audit.dayPanel.octapsCheckText')}</p>
                 <div className="flex flex-wrap items-center gap-4">
                   <Button
                     className="btn-primary"
@@ -265,20 +234,24 @@ export function DayPanel({
                     onClick={() => check.mutate(data.id)}
                   >
                     <ShieldCheck size={18} className="mr-1.5" aria-hidden />{' '}
-                    {t('audit.dayPanel.verify')}
+                    {t('audit.dayPanel.runOctapsCheck')}
                   </Button>
-                  {ledgerLink && (
-                    <a
-                      href={ledgerLink}
-                      target="_blank"
-                      rel="noreferrer noopener"
-                      className="link link-primary inline-flex items-center gap-1 text-sm"
-                    >
-                      {t('audit.dayPanel.viewOnSuiExplorer')}{' '}
-                      <ArrowSquareOut size={14} aria-hidden />
-                    </a>
-                  )}
+                  <a
+                    href={DOCS.verifyWithoutOctap}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="link link-primary inline-flex items-center gap-1 text-sm"
+                  >
+                    {t('audit.dayPanel.checkWithoutOctap')}
+                  </a>
                 </div>
+                {data.checkedAt && !result && (
+                  <p className="text-xs opacity-60">
+                    {data.checkResult === 'MISMATCH'
+                      ? t('audit.dayPanel.dailyCheckChanged', { at: fmtDateTime(data.checkedAt) })
+                      : t('audit.dayPanel.dailyCheckMatched', { at: fmtDateTime(data.checkedAt) })}
+                  </p>
+                )}
                 {check.isPending ? null : result ? (
                   <CheckResult check={result} />
                 ) : check.error && check.variables === periodId ? (
@@ -300,7 +273,6 @@ export function DayPanel({
                 <p className="text-sm opacity-70">
                   {t('audit.dayPanel.theyCheckItWithoutAnOctap')}
                 </p>
-                <CommandBox command={`${VERIFY_COMMAND} <file>`} />
                 <Button
                   className="btn-outline btn-block border-base-300"
                   loading={download.isPending}
@@ -346,6 +318,17 @@ export function DayPanel({
                   </Row>
                   <Row label={t('audit.dayPanel.transaction')}>
                     <code className="font-mono text-xs">{data.seal.transactionDigest}</code>
+                    {ledgerLink && (
+                      <a
+                        href={ledgerLink}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="link link-primary ml-2 inline-flex items-center gap-1"
+                      >
+                        {t('audit.dayPanel.viewOnSuiExplorer')}{' '}
+                        <ArrowSquareOut size={14} aria-hidden />
+                      </a>
+                    )}
                   </Row>
                 </>
               )}
