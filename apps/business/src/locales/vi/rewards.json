@@ -430,7 +430,8 @@
     "performance": "Hiệu quả",
     "history": "Lịch sử",
     "activatedTermsLocked": "Đã kích hoạt: điều kiện đã được khóa",
-    "created": "Tạo"
+    "created": "Tạo",
+    "endedEarly": "Kết thúc sớm: không nhận mới nữa"
   },
   "rewards": {
     "byName": "bởi {{name}}",
@@ -621,7 +622,11 @@
     "membernameAlreadyHasPermemberlimitTheLim": "{{memberName}} đã có {{perMemberLimit}}, đạt giới hạn mỗi thành viên.",
     "membernameAlreadyHasTheLimitPer": "{{memberName}} đã đạt giới hạn mỗi thành viên.",
     "membernameIsBlocked": "{{memberName}} đang bị chặn.",
-    "membernameHasntSignedInYetSo": "{{memberName}} chưa đăng nhập lần nào, nên chưa nhận được voucher."
+    "membernameHasntSignedInYetSo": "{{memberName}} chưa đăng nhập lần nào, nên chưa nhận được voucher.",
+    "finalUntil": "Đã tặng thì không thu hồi được. Voucher dùng được đến {{until}}.",
+    "finalUntilNamed": "Đã tặng thì không thu hồi được. {{memberName}} dùng được đến {{until}}.",
+    "finalNoExpiry": "Đã tặng thì không thu hồi được. Voucher không có hạn dùng.",
+    "finalNoExpiryNamed": "Đã tặng thì không thu hồi được. {{memberName}} dùng được không giới hạn thời gian."
   },
   "kinds": {
     "percentOff": "Giảm theo %",
@@ -678,7 +683,8 @@
     "resume": "Tiếp tục",
     "pause": "Tạm dừng",
     "editStockAndLimits": "Sửa số lượng và giới hạn",
-    "duplicate": "Nhân bản"
+    "duplicate": "Nhân bản",
+    "endNow": "Kết thúc ngay"
   },
   "usePeople": {
     "you": "Bạn",
@@ -705,5 +711,29 @@
     "couldNotPublishTitle": "Không phát hành được {{title}}",
     "activating": "Đang kích hoạt",
     "approved": "Đã duyệt"
+  },
+  "end": {
+    "title": "Kết thúc voucher này ngay?",
+    "description": "Thành viên sẽ không nhận được \"{{value}}\" nữa. Voucher chuyển sang Hết hạn và không khôi phục được. Muốn mở lại thì nhân bản voucher này.",
+    "confirm": "Kết thúc ngay",
+    "counting": "Đang đếm các bản thành viên đang giữ…",
+    "refundOption": "Hoàn điểm và huỷ các bản đổi bằng điểm chưa dùng",
+    "paidKept_one": "{{value}} bản đổi bằng điểm chưa dùng vẫn dùng được đến hạn",
+    "paidKept_other": "{{value}} bản đổi bằng điểm chưa dùng vẫn dùng được đến hạn",
+    "paidRefunded_one": "{{value}} bản đổi bằng điểm chưa dùng sẽ bị huỷ và được hoàn điểm",
+    "paidRefunded_other": "{{value}} bản đổi bằng điểm chưa dùng sẽ bị huỷ và được hoàn điểm",
+    "freeKept_one": "{{value}} bản được tặng hoặc nhận miễn phí chưa dùng vẫn dùng được đến hạn",
+    "freeKept_other": "{{value}} bản được tặng hoặc nhận miễn phí chưa dùng vẫn dùng được đến hạn",
+    "used_one": "{{value}} bản đã dùng giữ nguyên",
+    "used_other": "{{value}} bản đã dùng giữ nguyên",
+    "pending_one": "{{value}} bản đang xác minh được giữ nguyên",
+    "pending_other": "{{value}} bản đang xác minh được giữ nguyên",
+    "nobodyHoldsIt": "Chưa ai giữ bản nào.",
+    "ended": "Đã kết thúc voucher.",
+    "refundedAll_one": "Đã hoàn {{value}} bản.",
+    "refundedAll_other": "Đã hoàn {{value}} bản.",
+    "refundedSome": "Đã hoàn {{value}} bản, {{failed}} bản không hoàn được do chính sách hoàn hoặc đang được dùng.",
+    "activatePaid": "Thành viên giữ voucher đã nhận đến khi hết hạn. Kết thúc sớm chỉ dừng nhận mới: bản đổi bằng điểm chưa dùng có thể hoàn điểm, bản được tặng thì không thu hồi được.",
+    "activateFree": "Bản đã nhận hoặc đã tặng không thu hồi được, kể cả khi kết thúc sớm."
   }
 }

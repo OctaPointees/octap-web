@@ -283,6 +283,12 @@ function VoucherHistory({ reward }: { reward: Reward }) {
         />
       ),
     });
+  if (reward.endedEarly)
+    steps.push({
+      when: reward.endedEarly.endedAt,
+      what: t('rewards.voucherDetailPage.endedEarly'),
+      who: people.actor(reward.endedEarly.endedBy)?.name,
+    });
   steps.sort((a, b) => b.when.localeCompare(a.when));
 
   return (

@@ -19,6 +19,7 @@ import {
 import { fromReward, type Reward } from '../domain/draft';
 import { KINDS } from '../domain/kinds';
 import { stageOf } from '../domain/stage';
+import { activationFinalLine } from '../domain/end';
 import {
   useRewardAction,
   useRewardAvailability,
@@ -179,7 +180,10 @@ export function RewardConfirm({
         </FormField>
       )}
       {(action === 'activate' || action === 'submit' || action === 'approve') && reward && (
-        <ActivationSummary reward={reward} />
+        <>
+          <p className="alert alert-warning alert-soft text-sm">{activationFinalLine(reward)}</p>
+          <ActivationSummary reward={reward} />
+        </>
       )}
     </ConfirmDialog>
   );

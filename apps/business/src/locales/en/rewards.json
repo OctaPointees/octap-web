@@ -430,7 +430,8 @@
     "performance": "Performance",
     "history": "History",
     "activatedTermsLocked": "Activated: its terms were locked",
-    "created": "Created"
+    "created": "Created",
+    "endedEarly": "Ended early: no more claims"
   },
   "rewards": {
     "byName": "by {{name}}",
@@ -621,7 +622,11 @@
     "membernameAlreadyHasPermemberlimitTheLim": "{{memberName}} already has {{perMemberLimit}}, the limit per member.",
     "membernameAlreadyHasTheLimitPer": "{{memberName}} already has the limit per member.",
     "membernameIsBlocked": "{{memberName}} is blocked.",
-    "membernameHasntSignedInYetSo": "{{memberName}} hasn't signed in yet, so they can't receive vouchers."
+    "membernameHasntSignedInYetSo": "{{memberName}} hasn't signed in yet, so they can't receive vouchers.",
+    "finalUntil": "Once given, it can't be taken back. It can be used until {{until}}.",
+    "finalUntilNamed": "Once given, it can't be taken back. {{memberName}} can use it until {{until}}.",
+    "finalNoExpiry": "Once given, it can't be taken back. It never expires.",
+    "finalNoExpiryNamed": "Once given, it can't be taken back. {{memberName}} can use it with no time limit."
   },
   "kinds": {
     "percentOff": "Percent off",
@@ -678,7 +683,8 @@
     "resume": "Resume",
     "pause": "Pause",
     "editStockAndLimits": "Edit stock and limits",
-    "duplicate": "Duplicate"
+    "duplicate": "Duplicate",
+    "endNow": "End now"
   },
   "usePeople": {
     "you": "You",
@@ -705,5 +711,29 @@
     "couldNotPublishTitle": "Could not publish {{title}}",
     "activating": "Activating",
     "approved": "Approved"
+  },
+  "end": {
+    "title": "End this voucher now?",
+    "description": "Members can no longer claim \"{{value}}\". It becomes Expired and can't be restored. To offer it again, duplicate it.",
+    "confirm": "End now",
+    "counting": "Counting the copies members hold…",
+    "refundOption": "Refund the points and cancel the unused copies bought with points",
+    "paidKept_one": "{{value}} unused copy bought with points stays usable until it expires",
+    "paidKept_other": "{{value}} unused copies bought with points stay usable until they expire",
+    "paidRefunded_one": "{{value}} unused copy bought with points is cancelled and its points refunded",
+    "paidRefunded_other": "{{value}} unused copies bought with points are cancelled and their points refunded",
+    "freeKept_one": "{{value}} unused copy given or claimed for free stays usable until it expires",
+    "freeKept_other": "{{value}} unused copies given or claimed for free stay usable until they expire",
+    "used_one": "{{value}} used copy stays as it is",
+    "used_other": "{{value}} used copies stay as they are",
+    "pending_one": "{{value}} copy still being verified is left as it is",
+    "pending_other": "{{value}} copies still being verified are left as they are",
+    "nobodyHoldsIt": "Nobody holds a copy yet.",
+    "ended": "Voucher ended.",
+    "refundedAll_one": "{{value}} copy refunded.",
+    "refundedAll_other": "{{value}} copies refunded.",
+    "refundedSome": "{{value}} refunded, {{failed}} not allowed by their refund policy or still in use.",
+    "activatePaid": "Members keep what they claim until it expires. Ending early only stops new claims: unused copies bought with points can be refunded, given ones can't be taken back.",
+    "activateFree": "Copies claimed or given can't be taken back, even if you end it early."
   }
 }

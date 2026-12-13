@@ -197,6 +197,8 @@ export function rewardPermissions(
     pause: owner && ['scheduled', 'live'].includes(stage),
     resume: owner && stage === 'paused',
     availability: owner && published,
+    // Ends it for good (Expired); one whose claims already closed is ending by itself.
+    end: owner && published && ['scheduled', 'live', 'paused', 'sold_out'].includes(stage),
     duplicate: true,
   };
 }

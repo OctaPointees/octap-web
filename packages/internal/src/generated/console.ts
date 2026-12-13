@@ -902,6 +902,18 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/vouchers/{id}/end. */
+  end(input: {
+    organizationId: string;
+    id: string;
+    body: OpenApi.ConsoleRewardsEndInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleRewardsEndResponse>> {
+    return this.request<OpenApi.ConsoleRewardsEndResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/vouchers/${encodeURIComponent(input.id)}/end`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/voucher-batches. */
   createVoucherBatches(input: {
     organizationId: string;
@@ -1043,7 +1055,7 @@ export class ConsoleApi extends ApiGroup {
     });
   }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}/end. */
-  end(input: {
+  endCampaigns(input: {
     organizationId: string;
     campaignId: string;
   }): Promise<OctapResponse<OpenApi.ConsoleCampaignsEndResponse>> {
