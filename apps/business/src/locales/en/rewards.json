@@ -386,7 +386,12 @@
     "submit": "Submit",
     "approve": "Approve",
     "pause": "Pause",
-    "reject": "Reject"
+    "reject": "Reject",
+    "revokeThisVoucher": "Revoke this voucher?",
+    "revokeNobodyHoldsIt": "Nobody has claimed or been given it yet. Once revoked, members can't claim it, it can't be restored, and its code can't be used again. It moves to the Revoked tab. Its terms stay on the blockchain, as every published voucher's do.",
+    "revoke": "Revoke",
+    "revokeReasonHint": "Required, 1 to 500 characters. Shown in the Revoked tab.",
+    "revokeClaimedSince": "Someone claimed or was given this voucher since the list was loaded, so it can no longer be revoked. Pause it instead."
   },
   "voucherPerformance": {
     "stockTaken": "Stock taken",
@@ -430,7 +435,9 @@
     "performance": "Performance",
     "history": "History",
     "activatedTermsLocked": "Activated: its terms were locked",
-    "created": "Created"
+    "created": "Created",
+    "revokedOnByName": "Revoked on {{date}} by {{name}}:",
+    "someone": "someone"
   },
   "rewards": {
     "byName": "by {{name}}",
@@ -462,7 +469,9 @@
     "claimed": "Claimed",
     "cards": "Cards",
     "table": "Table",
-    "ofTotal": " of {{total}}"
+    "ofTotal": " of {{total}}",
+    "catalogTab": "All vouchers",
+    "revokedTab": "Revoked"
   },
   "copies": {
     "pendingSignature": "Pending signature",
@@ -621,7 +630,8 @@
     "membernameAlreadyHasPermemberlimitTheLim": "{{memberName}} already has {{perMemberLimit}}, the limit per member.",
     "membernameAlreadyHasTheLimitPer": "{{memberName}} already has the limit per member.",
     "membernameIsBlocked": "{{memberName}} is blocked.",
-    "membernameHasntSignedInYetSo": "{{memberName}} hasn't signed in yet, so they can't receive vouchers."
+    "membernameHasntSignedInYetSo": "{{memberName}} hasn't signed in yet, so they can't receive vouchers.",
+    "revoked": "Revoked, so it can't be given."
   },
   "kinds": {
     "percentOff": "Percent off",
@@ -665,7 +675,8 @@
     "claimsClosed": "Claims closed",
     "soldOut": "Sold out",
     "expired": "Expired",
-    "archived": "Archived"
+    "archived": "Archived",
+    "revoked": "Revoked"
   },
   "intents": {
     "editDraft": "Edit draft",
@@ -678,7 +689,8 @@
     "resume": "Resume",
     "pause": "Pause",
     "editStockAndLimits": "Edit stock and limits",
-    "duplicate": "Duplicate"
+    "duplicate": "Duplicate",
+    "revoke": "Revoke"
   },
   "usePeople": {
     "you": "You",
@@ -704,6 +716,17 @@
     "couldNotSaveAvailability": "Could not save availability",
     "couldNotPublishTitle": "Could not publish {{title}}",
     "activating": "Activating",
-    "approved": "Approved"
+    "approved": "Approved",
+    "voucherRevoked": "Voucher revoked"
+  },
+  "revokedVouchers": {
+    "voucher": "Voucher",
+    "revokedOn": "Revoked on",
+    "revokedBy": "Revoked by",
+    "unknownPerson": "Unknown",
+    "reason": "Reason",
+    "loading": "Loading revoked vouchers",
+    "noneRevoked": "No revoked vouchers",
+    "noneRevokedHint": "A published voucher nobody has claimed yet can be revoked from its menu. It shows up here, with who revoked it and why."
   }
 }

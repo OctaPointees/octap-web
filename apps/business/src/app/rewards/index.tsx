@@ -31,7 +31,12 @@ import { filterChips, matchesFilters } from './domain/filters';
 import { rejectedFor, STAGES, stageOf } from './domain/stage';
 import { useRewardFilters } from './hooks/useRewardFilters';
 import { FilterBar } from './components/FilterBar';
-import { useRewardPermissions, useRewards, type RewardReport } from './hooks/useRewards';
+import {
+  useRevokedRewards,
+  useRewardPermissions,
+  useRewards,
+  type RewardReport,
+} from './hooks/useRewards';
 import { useRewardIntents } from './hooks/useRewardIntents';
 import { useBatches } from './hooks/useBatches';
 import { usePeople } from './hooks/usePeople';
@@ -39,6 +44,7 @@ import { ImportDialog } from './components/ImportDialog';
 import { RewardActions, RewardPrimaryAction } from './components/RewardActions';
 import { RewardCard } from './components/RewardCard';
 import { RejectedBanner } from './components/RejectionNotice';
+import { RevokedVouchers } from './components/RevokedVouchers';
 import { Loader } from '@/components/shared/Loader';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
@@ -46,6 +52,8 @@ import { fmtNumber } from '@/utils/format';
 import { useTranslation } from 'react-i18next';
 
 type View = 'cards' | 'table';
+/** The catalog, or the vouchers the Owner revoked (`?tab=revoked`). */
+type Tab = 'catalog' | 'revoked';
 const viewKey = 'octap.business.rewardsView';
 /** The view picked in this browser, if any. */
 const savedView = (): View | null => {
@@ -106,6 +114,17 @@ export default function RewardsPage() {
   // a draft in the panel, anything else on its own page. Closing the panel drops the parameter.
   const [params, setParams] = useSearchParams();
   const openId = params.get('open');
+  const tab: Tab = params.get('tab') === 'revoked' ? 'revoked' : 'catalog';
+  const revoked = useRevokedRewards();
+  const chooseTab = (next: Tab) =>
+    setParams(
+      (current) => {
+        if (next === 'revoked') current.set('tab', next);
+        else current.delete('tab');
+        return current;
+      },
+      { replace: true },
+    );
   const { onIntent, openPanel, busyWith, dialogs } = useRewardIntents({
     report,
     // A voucher that can no longer be edited has its own page: its copies, figures and history.
@@ -274,40 +293,8 @@ export default function RewardsPage() {
     [busyWith, permissionsOf, people, openEvidence, t],
   );
 
-  return (
+  const catalog = (
     <>
-      <PageHeader
-        title={t('rewards.rewards.vouchers')}
-        description={t('rewards.rewards.offersYourMembersGetInExchange')}
-        actions={
-          <>
-            {/* Core lets only the Owner read or change the refund policy. */}
-            {owner && (
-              <Link to={refundPolicyPath(slug)} className="btn btn-ghost btn-sm">
-                <ArrowUUpLeft size={16} className="mr-1.5" /> {t('rewards.rewards.refundPolicy')}
-              </Link>
-            )}
-            <Link to="imports" className="btn btn-ghost btn-sm">
-              <ClockCounterClockwise size={16} className="mr-1.5" />{' '}
-              {t('rewards.rewards.importHistory')}
-            </Link>
-            <ExportButton dataset="vouchers" label={t('rewards.rewards.exportClaims')} />
-            {batchesIncluded ? (
-              <Button className="btn-ghost btn-sm" onClick={() => setImporting(true)}>
-                <FileArrowUp size={16} className="mr-1.5" /> {t('rewards.rewards.importCsv')}
-              </Button>
-            ) : (
-              <PlanLockedButton feature="voucher.batches" className="btn-ghost btn-sm">
-                {t('rewards.rewards.importCsv')}
-              </PlanLockedButton>
-            )}
-            <Button className="btn-primary btn-sm" onClick={() => openPanel({ type: 'create' })}>
-              <Plus size={16} className="mr-1.5" /> {t('rewards.rewards.newVoucher')}
-            </Button>
-          </>
-        }
-      />
-
       <RejectedBanner rewards={rejected} onOpen={openReward} />
 
       {waitingBatches.length > 0 && (
@@ -429,6 +416,77 @@ export default function RewardsPage() {
           })}
         />
       )}
+    </>
+  );
+
+  return (
+    <>
+      <PageHeader
+        title={t('rewards.rewards.vouchers')}
+        description={t('rewards.rewards.offersYourMembersGetInExchange')}
+        actions={
+          <>
+            {/* Core lets only the Owner read or change the refund policy. */}
+            {owner && (
+              <Link to={refundPolicyPath(slug)} className="btn btn-ghost btn-sm">
+                <ArrowUUpLeft size={16} className="mr-1.5" /> {t('rewards.rewards.refundPolicy')}
+              </Link>
+            )}
+            <Link to="imports" className="btn btn-ghost btn-sm">
+              <ClockCounterClockwise size={16} className="mr-1.5" />{' '}
+              {t('rewards.rewards.importHistory')}
+            </Link>
+            <ExportButton dataset="vouchers" label={t('rewards.rewards.exportClaims')} />
+            {batchesIncluded ? (
+              <Button className="btn-ghost btn-sm" onClick={() => setImporting(true)}>
+                <FileArrowUp size={16} className="mr-1.5" /> {t('rewards.rewards.importCsv')}
+              </Button>
+            ) : (
+              <PlanLockedButton feature="voucher.batches" className="btn-ghost btn-sm">
+                {t('rewards.rewards.importCsv')}
+              </PlanLockedButton>
+            )}
+            <Button className="btn-primary btn-sm" onClick={() => openPanel({ type: 'create' })}>
+              <Plus size={16} className="mr-1.5" /> {t('rewards.rewards.newVoucher')}
+            </Button>
+          </>
+        }
+      />
+
+      <div
+        role="tablist"
+        aria-label={t('rewards.rewards.vouchers')}
+        className="tabs tabs-border mb-4"
+      >
+        {(
+          [
+            ['catalog', t('rewards.rewards.catalogTab')],
+            ['revoked', t('rewards.rewards.revokedTab')],
+          ] as const
+        ).map(([name, label]) => (
+          <button
+            key={name}
+            type="button"
+            role="tab"
+            id={`rewards-tab-${name}`}
+            aria-selected={tab === name}
+            aria-controls="rewards-panel"
+            className={cn('tab gap-1.5', tab === name && 'tab-active')}
+            onClick={() => chooseTab(name)}
+          >
+            {label}
+            {name === 'revoked' && !!revoked.data?.length && (
+              <span className="badge badge-ghost badge-sm tabular-nums">
+                {fmtNumber(revoked.data.length)}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" id="rewards-panel" aria-labelledby={`rewards-tab-${tab}`}>
+        {tab === 'revoked' ? <RevokedVouchers /> : catalog}
+      </div>
 
       {dialogs}
       <ImportDialog

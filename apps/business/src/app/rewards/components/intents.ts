@@ -8,6 +8,7 @@ import {
   Pause,
   PencilSimple,
   Play,
+  Prohibit,
   SlidersHorizontal,
   XCircle,
   type Icon,
@@ -108,6 +109,15 @@ export const INTENTS: { intent: RewardIntent; label: string; icon: Icon; tone?: 
     },
 
     icon: Copy,
+  },
+  {
+    intent: 'revoke',
+    get label() {
+      return t('rewards.intents.revoke');
+    },
+
+    icon: Prohibit,
+    tone: 'text-error',
   },
 ];
 

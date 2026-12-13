@@ -2750,6 +2750,7 @@ export type OrganizationEventType =
   | 'voucher.publish.failed'
   | 'voucher.redeemed'
   | 'voucher.returned'
+  | 'voucher.revoked'
   | 'voucher.submitted'
   | 'webhook.endpoint.auto_disabled'
   | 'webhook.test';
@@ -4158,7 +4159,14 @@ export type VoucherPlanAudience = 'active' | 'all' | 'dormant' | 'lapsing' | 'ne
 export type VoucherPublishStatus = 'FAILED' | 'NOT_PUBLISHED' | 'PUBLISHED' | 'PUBLISHING';
 
 export type VoucherStatus =
-  'ACTIVE' | 'ARCHIVED' | 'DEPLETED' | 'DRAFT' | 'EXPIRED' | 'PAUSED' | 'PENDING_APPROVAL';
+  | 'ACTIVE'
+  | 'ARCHIVED'
+  | 'DEPLETED'
+  | 'DRAFT'
+  | 'EXPIRED'
+  | 'PAUSED'
+  | 'PENDING_APPROVAL'
+  | 'REVOKED';
 
 export type WebhookDeliveryStatus = 'DEAD_LETTER' | 'DELIVERED' | 'PENDING';
 
@@ -5709,6 +5717,7 @@ export interface VoucherBatchStatusCounts {
   EXPIRED?: number;
   DEPLETED?: number;
   ARCHIVED?: number;
+  REVOKED?: number;
 }
 
 export interface VoucherCopyCounts {
@@ -5770,6 +5779,7 @@ export interface VoucherDto {
   createdBy: VoucherActorRef;
   activatedBy: VoucherActorRef;
   activatedAt: null | string;
+  revocation: VoucherRevocationDto | null;
   createdAt: string;
   updatedAt: string;
   copyCounts?: VoucherCopyCounts;
@@ -5982,4 +5992,24 @@ export interface ErrorResponse {
   statusCode: number;
   message: string | Array<string>;
   error?: string;
+}
+
+export interface ConsoleRewardsListParams {
+  revoked?: 'false' | 'true';
+}
+
+export interface ConsoleRewardsRevokeInput {
+  reason: string;
+}
+
+export type ConsoleRewardsRevokeResponse = VoucherDto;
+
+export interface RewardsListVouchersParams {
+  revoked?: 'false' | 'true';
+}
+
+export interface VoucherRevocationDto {
+  revokedAt: string;
+  revokedBy: VoucherActorRef;
+  reason: string;
 }

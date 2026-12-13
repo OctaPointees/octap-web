@@ -1,4 +1,5 @@
 import type { Reward } from './draft';
+import { totalCopies } from './copies';
 import { t } from '@octap/shared/i18n';
 
 /**
@@ -18,7 +19,8 @@ export type Stage =
   | 'claims_closed'
   | 'sold_out'
   | 'expired'
-  | 'archived';
+  | 'archived'
+  | 'revoked';
 
 /**
  * Each stage's name and colors: `tone` for a badge (cards, imports), `text` and `dot` for the
@@ -133,9 +135,20 @@ export const STAGES: Record<Stage, { label: string; tone: string; text: string; 
     text: 'text-base-content/60',
     dot: 'bg-base-content/40',
   },
+  revoked: {
+    get label() {
+      return t('rewards.stage.revoked');
+    },
+
+    tone: 'badge-error',
+    text: 'text-error',
+    dot: 'bg-error',
+  },
 };
 
 export function stageOf(reward: Reward, now = Date.now()): Stage {
+  // Taken back by the Owner before anyone held it: closed for good.
+  if (reward.status === 'REVOKED') return 'revoked';
   // A draft of an import that was archived (OCT-303): it never went live and can't any more.
   if (reward.status === 'ARCHIVED') return 'archived';
   if (reward.status === 'DEPLETED') return 'sold_out';
@@ -175,6 +188,13 @@ export const isLocked = (reward: Pick<Reward, 'publishStatus'>) =>
   reward.publishStatus === 'PUBLISHING' || reward.publishStatus === 'PUBLISHED';
 
 /**
+ * Whether nobody ever claimed or was given a copy. The catalog reads count copies by status; a write
+ * answers without them, and then `claimedCount` is all there is. Core checks again on revoke.
+ */
+export const neverHeld = (reward: Pick<Reward, 'claimedCount' | 'copyCounts'>) =>
+  reward.claimedCount === 0 && (!reward.copyCounts || totalCopies(reward.copyCounts) === 0);
+
+/**
  * What the signed-in user may do with a reward, as Core decides it (OCT-236, OCT-59): Owners and
  * Developers write drafts; only the Owner pauses, resumes or changes a published reward. When the
  * organization requires approval, a Developer submits a draft instead of activating it, and the
@@ -196,8 +216,11 @@ export function rewardPermissions(
     withdraw: stage === 'pending_approval',
     pause: owner && ['scheduled', 'live'].includes(stage),
     resume: owner && stage === 'paused',
-    availability: owner && published,
+    availability: owner && published && stage !== 'revoked',
     duplicate: true,
+    // Only a voucher already on-chain (a draft is simply left unused) that nobody ever held.
+    revoke:
+      owner && reward.publishStatus === 'PUBLISHED' && stage !== 'revoked' && neverHeld(reward),
   };
 }
 export type RewardPermissions = ReturnType<typeof rewardPermissions>;
