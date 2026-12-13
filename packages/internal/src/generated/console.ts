@@ -787,14 +787,10 @@ export class ConsoleApi extends ApiGroup {
   /** Sends a GET request to /v1/console/organizations/{organizationId}/vouchers. */
   listRewards(input: {
     organizationId: string;
-    revoked?: 'false' | 'true';
   }): Promise<OctapResponse<OpenApi.ConsoleRewardsListResponse>> {
     return this.request<OpenApi.ConsoleRewardsListResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/vouchers`,
-      params: {
-        revoked: input.revoked,
-      },
     });
   }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/vouchers. */
@@ -2125,18 +2121,6 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOnboardingSubmitVerificationResponse>({
       method: 'post',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/attempts`,
-    });
-  }
-  /** Sends a POST request to /v1/console/organizations/{organizationId}/vouchers/{id}/revoke. */
-  revokeRewards(input: {
-    organizationId: string;
-    id: string;
-    body: OpenApi.ConsoleRewardsRevokeInput;
-  }): Promise<OctapResponse<OpenApi.VoucherDto>> {
-    return this.request<OpenApi.VoucherDto>({
-      method: 'post',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/vouchers/${encodeURIComponent(input.id)}/revoke`,
-      data: input.body,
     });
   }
 }

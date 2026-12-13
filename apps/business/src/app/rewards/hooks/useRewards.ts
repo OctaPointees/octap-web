@@ -23,9 +23,6 @@ const PUBLISH_POLL_LIVE_MS = 30_000;
 
 export const rewardKeys = {
   list: (organizationId: string) => ['console', 'organization', organizationId, 'rewards'] as const,
-  /** The revoked ones, which the list above leaves out (Core's `?revoked=true`). */
-  revoked: (organizationId: string) =>
-    ['console', 'organization', organizationId, 'rewards', 'revoked'] as const,
   /** One voucher's copies (every page and filter), or every voucher's without `voucherId`. */
   copies: (organizationId: string, voucherId?: string) =>
     voucherId
@@ -102,17 +99,6 @@ export function useRewards() {
   });
 }
 
-/** The vouchers the Owner revoked, newest first. Read only where they are shown. */
-export function useRevokedRewards(enabled = true) {
-  const { api } = useAuth();
-  const { organizationId } = useOrganization();
-  return useQuery({
-    queryKey: rewardKeys.revoked(organizationId),
-    queryFn: () => unwrap(api.console.listRewards({ organizationId, revoked: 'true' })),
-    enabled,
-  });
-}
-
 /**
  * How many rewards are waiting on the signed-in user, for the badge beside Vouchers in the
  * sidebar: for the Owner, those awaiting their approval; for anyone else, their own rewards the
@@ -163,7 +149,7 @@ export function useSaveReward(editing: Reward | undefined, report: RewardReport)
 }
 
 export type RewardAction =
-  'activate' | 'pause' | 'resume' | 'submit' | 'withdraw' | 'approve' | 'reject' | 'revoke';
+  'activate' | 'pause' | 'resume' | 'submit' | 'withdraw' | 'approve' | 'reject';
 
 const DONE: Record<RewardAction, string> = {
   get activate() {
@@ -187,16 +173,9 @@ const DONE: Record<RewardAction, string> = {
   get reject() {
     return t('rewards.useRewards.sentBackToDraft');
   },
-  get revoke() {
-    return t('rewards.useRewards.voucherRevoked');
-  },
 };
 
-/**
- * Moves a reward through its life: activate, pause and resume, the approval steps, and revoking. A
- * revoked reward leaves the list for the Revoked tab, so it is announced here: nothing is left on
- * the page to point at.
- */
+/** Moves a reward through its life: activate, pause and resume, and the approval steps. */
 export function useRewardAction(report: RewardReport) {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
@@ -242,24 +221,9 @@ export function useRewardAction(report: RewardReport) {
         return unwrap(
           api.console.reject({ organizationId, id, body: { approvalRequestId, reason } }),
         );
-      if (action === 'revoke')
-        return unwrap(api.console.revokeRewards({ organizationId, id, body: { reason } }));
       return unwrap(api.console[action]({ organizationId, id }));
     },
     onSuccess: (saved, { action }) => {
-      if (action === 'revoke') {
-        cache.setQueryData<Reward[]>(rewardKeys.list(organizationId), (list) =>
-          list?.filter((reward) => reward.id !== saved.id),
-        );
-        // Shown at once where the tab or its page already read the list; then read from Core.
-        cache.setQueryData<Reward[]>(
-          rewardKeys.revoked(organizationId),
-          (list) => list && [saved, ...list.filter((reward) => reward.id !== saved.id)],
-        );
-        void cache.invalidateQueries({ queryKey: rewardKeys.revoked(organizationId) });
-        notify.success(DONE.revoke, saved.title);
-        return;
-      }
       store(saved);
       report(
         saved,

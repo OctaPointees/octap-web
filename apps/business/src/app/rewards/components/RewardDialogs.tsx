@@ -18,7 +18,7 @@ import {
 } from '../domain/describe';
 import { fromReward, type Reward } from '../domain/draft';
 import { KINDS } from '../domain/kinds';
-import { neverHeld, stageOf } from '../domain/stage';
+import { stageOf } from '../domain/stage';
 import {
   useRewardAction,
   useRewardAvailability,
@@ -30,7 +30,7 @@ import { SubmittedBy } from './RejectionNotice';
 import { t } from '@octap/shared/i18n';
 
 export type RewardConfirmRequest = {
-  action: 'activate' | 'submit' | 'approve' | 'pause' | 'reject' | 'revoke';
+  action: 'activate' | 'submit' | 'approve' | 'pause' | 'reject';
   reward: Reward;
 };
 
@@ -38,7 +38,7 @@ const ACTIVATION = () => t('rewards.rewardDialogs.checkTheDetailsBelowOnceIt');
 
 /**
  * Asks before the steps that need a second look: activating, submitting or approving, pausing,
- * rejecting, revoking.
+ * rejecting.
  * Stays mounted, so it animates in and out; `request` opens it.
  */
 export function RewardConfirm({
@@ -81,10 +81,7 @@ export function RewardConfirm({
   // A review needs the submission's id. A list loaded before it was sent doesn't have it yet.
   const approvalMissing =
     !!request && (action === 'approve' || action === 'reject') && !!reward && !reward.approval;
-  const asksReason = action === 'reject' || action === 'revoke';
-  const reasonMissing = asksReason && !reason.trim();
-  // Someone claimed it since the list was read: Core would refuse, so say why before the click.
-  const claimedSince = !!request && !sent && action === 'revoke' && !!latest && !neverHeld(latest);
+  const reasonMissing = action === 'reject' && !reason.trim();
   const copies: Record<
     RewardConfirmRequest['action'],
     {
@@ -126,12 +123,6 @@ export function RewardConfirm({
       confirmLabel: t('rewards.rewardDialogs.reject'),
       tone: 'error',
     },
-    revoke: {
-      title: t('rewards.rewardDialogs.revokeThisVoucher'),
-      description: t('rewards.rewardDialogs.revokeNobodyHoldsIt'),
-      confirmLabel: t('rewards.rewardDialogs.revoke'),
-      tone: 'error',
-    },
   };
 
   return (
@@ -140,9 +131,9 @@ export function RewardConfirm({
       onOpenChange={(open) => !open && onClose()}
       {...copies[action]}
       loading={run.isPending}
-      confirmDisabled={reviewGone || approvalMissing || reasonMissing || claimedSince}
+      confirmDisabled={reviewGone || approvalMissing || reasonMissing}
       onConfirm={() => {
-        if (!reward || reviewGone || approvalMissing || reasonMissing || claimedSince) return;
+        if (!reward || reviewGone || approvalMissing || reasonMissing) return;
         setSent(true);
         run.mutate(
           { reward, action, reason: reason.trim() },
@@ -171,22 +162,13 @@ export function RewardConfirm({
           {MISSING_APPROVAL()}
         </p>
       )}
-      {claimedSince && (
-        <p role="alert" className="alert alert-warning alert-soft text-sm">
-          {t('rewards.rewardDialogs.revokeClaimedSince')}
-        </p>
-      )}
       {(action === 'approve' || action === 'reject') && reward && (
         <SubmittedBy reward={reward} className="text-sm" />
       )}
-      {asksReason && (
+      {action === 'reject' && (
         <FormField
           label={t('rewards.rewardDialogs.reason')}
-          hint={
-            action === 'revoke'
-              ? t('rewards.rewardDialogs.revokeReasonHint')
-              : t('rewards.rewardDialogs.required1To500Characters')
-          }
+          hint={t('rewards.rewardDialogs.required1To500Characters')}
         >
           <TextInput
             value={reason}

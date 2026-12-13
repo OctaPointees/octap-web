@@ -39,8 +39,6 @@ export function giveBlockedReason(voucher: GivenVoucher, now = Date.now()): stri
       return t('rewards.give.claimsClosed');
     case 'ARCHIVED':
       return t('rewards.give.archived');
-    case 'REVOKED':
-      return t('rewards.give.revoked');
     default:
       return t('rewards.give.notLiveYet');
   }

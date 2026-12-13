@@ -46,8 +46,7 @@ export function useRewardIntents({
       intent === 'submit' ||
       intent === 'approve' ||
       intent === 'pause' ||
-      intent === 'reject' ||
-      intent === 'revoke'
+      intent === 'reject'
     )
       setConfirming({ action: intent, reward });
     else run.mutate({ reward, action: intent });

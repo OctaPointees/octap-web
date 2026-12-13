@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, Prohibit, Ticket } from 'phosphor-react';
+import { ArrowLeft, Ticket } from 'phosphor-react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { EvidenceMarker, useEvidenceLink, voucherTermsState } from '@octap/shared/evidence';
 import { notify, useRowFlash } from '@octap/shared/components';
@@ -19,12 +19,7 @@ import { USE_CASES, voucherUseCase } from '../domain/useCase';
 import type { Reward } from '../domain/draft';
 import { usePeople } from '../hooks/usePeople';
 import { useRewardIntents } from '../hooks/useRewardIntents';
-import {
-  useRevokedRewards,
-  useRewardPermissions,
-  useRewards,
-  type RewardReport,
-} from '../hooks/useRewards';
+import { useRewardPermissions, useRewards, type RewardReport } from '../hooks/useRewards';
 import { VoucherCopies } from './VoucherCopies';
 import { VoucherOverview } from './VoucherOverview';
 import { VoucherPerformance } from './VoucherPerformance';
@@ -61,10 +56,7 @@ export default function VoucherDetailPage() {
   const campaigns = useCampaigns(true);
   const evidence = useEvidenceLink();
   const { flashRow, isFlashing } = useRowFlash();
-  const listed = list.data?.find((item) => item.id === voucherId);
-  // The catalog leaves revoked vouchers out: look there only when this one isn't in it.
-  const revoked = useRevokedRewards(!!list.data && !listed);
-  const reward = listed ?? revoked.data?.find((item) => item.id === voucherId);
+  const reward = list.data?.find((item) => item.id === voucherId);
   // The id only: a title is text someone wrote, and this goes in as the user's own words.
   useTellAssistant(
     reward
@@ -106,7 +98,7 @@ export default function VoucherDetailPage() {
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
       </>
     );
-  if (!list.data || (!reward && revoked.isLoading))
+  if (!list.data)
     return (
       <>
         {back}
@@ -202,21 +194,6 @@ export default function VoucherDetailPage() {
           </>
         }
       />
-
-      {reward.revocation && (
-        <div role="status" className="alert alert-error alert-soft mb-4 text-sm">
-          <Prohibit size={18} aria-hidden />
-          <span>
-            {t('rewards.voucherDetailPage.revokedOnByName', {
-              date: fmtDateTime(reward.revocation.revokedAt),
-              name:
-                people.actor(reward.revocation.revokedBy)?.name ??
-                t('rewards.voucherDetailPage.someone'),
-            })}{' '}
-            <span className="font-medium">{reward.revocation.reason}</span>
-          </span>
-        </div>
-      )}
 
       <div
         role="tablist"

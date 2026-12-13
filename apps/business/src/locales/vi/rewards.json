@@ -386,12 +386,7 @@
     "submit": "Gửi",
     "approve": "Duyệt",
     "pause": "Tạm dừng",
-    "reject": "Từ chối",
-    "revokeThisVoucher": "Thu hồi voucher này?",
-    "revokeNobodyHoldsIt": "Chưa ai nhận hay được tặng voucher này. Sau khi thu hồi, khách không nhận được nữa, voucher không khôi phục được và mã của nó không dùng lại được. Voucher chuyển sang tab Đã thu hồi. Điều khoản của nó vẫn nằm trên blockchain, như mọi voucher đã phát hành.",
-    "revoke": "Thu hồi",
-    "revokeReasonHint": "Bắt buộc, từ 1 đến 500 ký tự. Hiện trong tab Đã thu hồi.",
-    "revokeClaimedSince": "Đã có người nhận hoặc được tặng voucher này từ lúc tải danh sách, nên không thu hồi được nữa. Hãy tạm dừng nó."
+    "reject": "Từ chối"
   },
   "voucherPerformance": {
     "stockTaken": "Số lượng đã lấy",
@@ -435,9 +430,7 @@
     "performance": "Hiệu quả",
     "history": "Lịch sử",
     "activatedTermsLocked": "Đã kích hoạt: điều kiện đã được khóa",
-    "created": "Tạo",
-    "revokedOnByName": "Đã thu hồi lúc {{date}} bởi {{name}}:",
-    "someone": "một người"
+    "created": "Tạo"
   },
   "rewards": {
     "byName": "bởi {{name}}",
@@ -469,9 +462,7 @@
     "claimed": "Đã nhận",
     "cards": "Thẻ",
     "table": "Bảng",
-    "ofTotal": " / {{total}}",
-    "catalogTab": "Tất cả voucher",
-    "revokedTab": "Đã thu hồi"
+    "ofTotal": " / {{total}}"
   },
   "copies": {
     "pendingSignature": "Chờ ký",
@@ -630,8 +621,7 @@
     "membernameAlreadyHasPermemberlimitTheLim": "{{memberName}} đã có {{perMemberLimit}}, đạt giới hạn mỗi thành viên.",
     "membernameAlreadyHasTheLimitPer": "{{memberName}} đã đạt giới hạn mỗi thành viên.",
     "membernameIsBlocked": "{{memberName}} đang bị chặn.",
-    "membernameHasntSignedInYetSo": "{{memberName}} chưa đăng nhập lần nào, nên chưa nhận được voucher.",
-    "revoked": "Đã thu hồi nên không tặng được."
+    "membernameHasntSignedInYetSo": "{{memberName}} chưa đăng nhập lần nào, nên chưa nhận được voucher."
   },
   "kinds": {
     "percentOff": "Giảm theo %",
@@ -675,8 +665,7 @@
     "claimsClosed": "Hết hạn nhận",
     "soldOut": "Đã hết",
     "expired": "Đã hết hạn",
-    "archived": "Đã lưu trữ",
-    "revoked": "Đã thu hồi"
+    "archived": "Đã lưu trữ"
   },
   "intents": {
     "editDraft": "Sửa bản nháp",
@@ -689,8 +678,7 @@
     "resume": "Tiếp tục",
     "pause": "Tạm dừng",
     "editStockAndLimits": "Sửa số lượng và giới hạn",
-    "duplicate": "Nhân bản",
-    "revoke": "Thu hồi"
+    "duplicate": "Nhân bản"
   },
   "usePeople": {
     "you": "Bạn",
@@ -716,17 +704,6 @@
     "couldNotSaveAvailability": "Không lưu được số lượng",
     "couldNotPublishTitle": "Không phát hành được {{title}}",
     "activating": "Đang kích hoạt",
-    "approved": "Đã duyệt",
-    "voucherRevoked": "Đã thu hồi voucher"
-  },
-  "revokedVouchers": {
-    "voucher": "Voucher",
-    "revokedOn": "Thu hồi lúc",
-    "revokedBy": "Người thu hồi",
-    "unknownPerson": "Không rõ",
-    "reason": "Lý do",
-    "loading": "Đang tải voucher đã thu hồi",
-    "noneRevoked": "Chưa có voucher nào bị thu hồi",
-    "noneRevokedHint": "Voucher đã phát hành mà chưa ai nhận có thể thu hồi từ menu của nó. Voucher đó sẽ hiện ở đây, kèm người thu hồi và lý do."
+    "approved": "Đã duyệt"
   }
 }
