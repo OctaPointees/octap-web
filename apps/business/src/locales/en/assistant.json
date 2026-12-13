@@ -43,8 +43,9 @@
     "newTextBelow": "New text below",
     "jumpToLatest": "Jump to latest",
     "theLastAnswerWasCutOff": "The last answer was cut off, or is still arriving in another tab. If it stays missing, choose Ask this again.",
-    "thisBrowsersStorageIsFullOr": "This browser's storage is full or blocked, so recent messages may be lost when you close the page. Delete old chats to free space.",
-    "thisChatIsArchivedSendingA": "This chat is archived. Sending a message brings it back."
+    "couldntSaveTheLatest": "Couldn't save the latest messages to OctaP. It tries again with your next message or change.",
+    "thisChatIsArchivedSendingA": "This chat is archived. Sending a message brings it back.",
+    "loadingThisChat": "Loading this chat..."
   },
   "historyList": {
     "archivedLength": "Archived ({{length}})",
@@ -56,7 +57,9 @@
     "chatUnarchived": "Chat unarchived",
     "chatArchived": "Chat archived",
     "chatDeleted": "Chat deleted",
-    "valueIsRemovedFromThisBrowser": "\"{{value}}\" is deleted from this browser for good. To hide it instead, archive it."
+    "valueIsDeletedForGood": "\"{{value}}\" is deleted for good, on every device. Archive it instead to keep it out of the way.",
+    "loadingChats": "Loading your chats...",
+    "couldntLoadChats": "Couldn't load your chats. Come back to this tab to try again."
   },
   "historyRow": {
     "draft": "Draft",
@@ -129,9 +132,9 @@
   },
   "assistant": {
     "history": "History",
-    "keptInThisBrowserUntilYou": "Kept in this browser until you sign out.",
-    "thisChatIsntInThisBrowser": "This chat isn't in this browser",
-    "itMayHaveBeenDeletedCleared": "It may have been deleted, cleared at sign-out, or started on another device.",
+    "keptForYouAlone": "Kept in OctaP for you alone, until you delete them.",
+    "thisChatIsntHere": "This chat isn't here",
+    "itMayHaveBeenDeleted": "It may have been deleted, or it belongs to another account.",
     "newChat": "New chat",
     "chatHistory": "Chat history",
     "chat": "Chat"
@@ -275,7 +278,8 @@
     "justNow": "just now"
   },
   "chatStore": {
-    "thinking": "Thinking"
+    "thinking": "Thinking",
+    "couldntLoadThisChat": "Couldn't load this chat. Open it again to try once more."
   },
   "answeringDot": {
     "theAssistantIsWritingAnAnswer": "The assistant is writing an answer"

@@ -12,15 +12,17 @@ import { pendingOrder, PURCHASE_KIND_WORDS, purchaseTiming } from './domain/lice
 import { useCancelOrder, useLicense, useLicenseOrders, useLicensePlans } from './hooks/useLicense';
 import { LicenseCard, UsageCard } from './components/LicenseSummary';
 import { OrdersCard, PendingOrderCard } from './components/OrdersCard';
+import { AssistantUsageCard } from './components/AssistantUsageCard';
+import { useAssistantUsage } from './hooks/useAssistantUsage';
 import { t } from '@octap/shared/i18n';
 
 const statusOf = (error: unknown) => (error as { status?: unknown } | null)?.status;
 
 /**
  * Plan & Billing (OCT-331): the license in force, what is used of it, and, for the Owner, its
- * payments. Buying or renewing happens on the checkout page. A Business Developer sees the license
- * and usage only. The page follows Core's event stream, so a matched transfer shows here without a
- * reload.
+ * payments and what the dashboard assistant used. Buying or renewing happens on the checkout page. A
+ * Business Developer sees the license and usage only. The page follows Core's event stream, so a
+ * matched transfer shows here without a reload.
  */
 export default function BillingPage() {
   const { slug, owner, organization } = useOrganization();
@@ -30,6 +32,7 @@ export default function BillingPage() {
   // For the plan's price beside its name. Only the Owner buys, so only the Owner asks.
   const plans = useLicensePlans(owner);
   const cancel = useCancelOrder();
+  const assistantUsage = useAssistantUsage();
   const now = useNow(1000);
   const [params] = useSearchParams();
   const [canceling, setCanceling] = useState<LicenseOrderDto | null>(null);
@@ -150,6 +153,14 @@ export default function BillingPage() {
             <div id="usage" className="scroll-mt-20">
               <UsageCard license={current} usage={usage} />
             </div>
+          )}
+
+          {owner && (
+            <AssistantUsageCard
+              summary={assistantUsage.data}
+              error={assistantUsage.error}
+              onRetry={() => void assistantUsage.refetch()}
+            />
           )}
 
           {owner && !paymentsOff && (

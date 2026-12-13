@@ -198,5 +198,21 @@
     "paymentCanceled": "Payment canceled",
     "dontTransferMoneyForItNow": "Don't transfer money for it now.",
     "couldNotCancelThePayment": "Could not cancel the payment"
+  },
+  "assistantUsage": {
+    "assistantUsage": "Assistant usage",
+    "fromTo": "{{from}} to {{to}}",
+    "totalTokens": "Total tokens",
+    "inputAndOutput": "Input and output",
+    "inputTokens": "Input tokens",
+    "cachedValue": "{{cached}} of them cached",
+    "outputTokens": "Output tokens",
+    "writtenByTheModel": "Written by the model",
+    "replies": "Replies",
+    "modelCalls_one": "{{calls}} model call",
+    "modelCalls_other": "{{calls}} model calls",
+    "someRepliesWereCutOff_one": "{{partial}} reply was cut off before OpenAI reported its full count, so the totals may be a little low.",
+    "someRepliesWereCutOff_other": "{{partial}} replies were cut off before OpenAI reported their full count, so the totals may be a little low.",
+    "lastThirtyDays": "Last 30 days"
   }
 }

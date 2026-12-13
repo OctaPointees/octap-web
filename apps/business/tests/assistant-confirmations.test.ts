@@ -15,14 +15,11 @@ import {
 } from '../src/app/assistant/data/confirmations.ts';
 import { changeRows, changeTitle } from '../src/app/assistant/domain/confirmationView.ts';
 import {
-  chatScope,
   historyFor,
-  loadTurns,
   readConfirmation,
-  saveTurns,
+  readConversation,
   type AssistantConfirmation,
   type AssistantTurn,
-  type ChatStorage,
 } from '../src/app/assistant/data/conversation.ts';
 
 const ORG = '11111111-1111-4111-8111-111111111111';
@@ -42,23 +39,8 @@ const CARD: AssistantConfirmation = pendingCard({
   expiresAt: '2026-12-05T10:05:00.000Z',
 });
 
-function memoryStorage(): ChatStorage {
-  const store = new Map<string, string>();
-  return {
-    getItem: (key) => store.get(key) ?? null,
-    setItem: (key, value) => void store.set(key, value),
-    removeItem: (key) => void store.delete(key),
-    key: (index) => [...store.keys()][index] ?? null,
-    get length() {
-      return store.size;
-    },
-  };
-}
-
 describe('confirmation cards (OCT-422)', () => {
-  it('keeps a card with its answer across a reload, and drops what is not a card', () => {
-    const storage = memoryStorage();
-    const scope = chatScope('user-1', ORG);
+  it('keeps a card with its answer when read back from Core, and drops what is not a card', () => {
     const done = {
       ...CARD,
       confirmationId: 'conf-2',
@@ -69,18 +51,16 @@ describe('confirmation cards (OCT-422)', () => {
       { role: 'user', text: 'Create NOEL' },
       { role: 'assistant', text: 'Press Confirm.', confirmations: [CARD, done] },
     ];
-    saveTurns(storage, scope, 'chat', turns, false);
-    assert.deepEqual(loadTurns(storage, scope, 'chat').turns, turns);
+    const saved = JSON.parse(JSON.stringify(turns));
+    assert.deepEqual(readConversation(saved).turns, turns);
 
     // A damaged or foreign card is left out, and the answer stays.
-    const raw = JSON.parse(storage.getItem(storage.key(0) as string) as string);
-    raw.turns[1].confirmations.push(
+    saved[1].confirmations.push(
       { ...CARD, method: 'GET' },
       { ...CARD, path: 'https://evil.test' },
       'x',
     );
-    storage.setItem(storage.key(0) as string, JSON.stringify(raw));
-    assert.equal(loadTurns(storage, scope, 'chat').turns[1].confirmations?.length, 2);
+    assert.equal(readConversation(saved).turns[1].confirmations?.length, 2);
   });
 
   it('reads a streamed card only when it is a whole one', () => {

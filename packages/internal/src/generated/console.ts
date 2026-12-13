@@ -1846,4 +1846,82 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/history`,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/assistant-usage. */
+  assistantUsage(input: {
+    organizationId: string;
+    from?: string;
+    to?: string;
+    timeZone?: string;
+    userId?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantUsageAssistantUsageResponse>> {
+    return this.request<OpenApi.ConsoleAssistantUsageAssistantUsageResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant-usage`,
+      params: {
+        from: input.from,
+        to: input.to,
+        timeZone: input.timeZone,
+        userId: input.userId,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/assistant/chats. */
+  listChats(input: {
+    organizationId: string;
+    limit?: number;
+    cursor?: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantChatsListChatsResponse>> {
+    return this.request<OpenApi.ConsoleAssistantChatsListChatsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant/chats`,
+      params: {
+        limit: input.limit,
+        cursor: input.cursor,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/assistant/chats/{chatId}. */
+  getChat(input: {
+    organizationId: string;
+    chatId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantChatsGetChatResponse>> {
+    return this.request<OpenApi.ConsoleAssistantChatsGetChatResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant/chats/${encodeURIComponent(input.chatId)}`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/assistant/chats/{chatId}. */
+  saveChatDetails(input: {
+    organizationId: string;
+    chatId: string;
+    body: OpenApi.ConsoleAssistantChatsSaveChatDetailsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantChatsSaveChatDetailsResponse>> {
+    return this.request<OpenApi.ConsoleAssistantChatsSaveChatDetailsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant/chats/${encodeURIComponent(input.chatId)}`,
+      data: input.body,
+    });
+  }
+  /** Sends a DELETE request to /v1/console/organizations/{organizationId}/assistant/chats/{chatId}. */
+  deleteChat(input: {
+    organizationId: string;
+    chatId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantChatsDeleteChatResponse>> {
+    return this.request<OpenApi.ConsoleAssistantChatsDeleteChatResponse>({
+      method: 'delete',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant/chats/${encodeURIComponent(input.chatId)}`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/assistant/chats/{chatId}/turns. */
+  saveChatTurns(input: {
+    organizationId: string;
+    chatId: string;
+    body: OpenApi.ConsoleAssistantChatsSaveChatTurnsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleAssistantChatsSaveChatTurnsResponse>> {
+    return this.request<OpenApi.ConsoleAssistantChatsSaveChatTurnsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/assistant/chats/${encodeURIComponent(input.chatId)}/turns`,
+      data: input.body,
+    });
+  }
 }

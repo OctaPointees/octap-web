@@ -5048,3 +5048,110 @@ export interface EvidenceManifestV3 {
   audit: EvidenceSection;
   previousManifestHash: null | string;
 }
+
+export interface ConsoleAssistantUsageAssistantUsageResponse {
+  from: string;
+  to: string;
+  timeZone: string;
+  totals: AssistantUsageTotals;
+  byDay: Array<AssistantUsageDay>;
+  byUser: Array<AssistantUsageUser>;
+  byModel: Array<AssistantUsageModel>;
+}
+
+export interface AssistantUsageTotals {
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageDay {
+  date: string;
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageUser {
+  user: {
+    id: string;
+    label: null | string;
+  };
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface AssistantUsageModel {
+  model: string;
+  turns: number;
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens: number;
+  modelCalls: number;
+  partialTurns: number;
+}
+
+export interface ConsoleAssistantChatsListChatsResponse {
+  items: Array<AssistantChatSummary>;
+  nextCursor: null | string;
+}
+
+export interface AssistantChatSummary {
+  id: string;
+  title: string;
+  archived: boolean;
+  createdAt: number;
+  updatedAt: number;
+  turnCount: number;
+}
+
+export interface ConsoleAssistantChatsGetChatResponse {
+  turns: Array<AssistantChatTurn>;
+  id: string;
+  title: string;
+  archived: boolean;
+  createdAt: number;
+  updatedAt: number;
+  turnCount: number;
+}
+
+export interface AssistantChatTurn {
+  role: 'assistant' | 'user';
+  text: string;
+  tools?: Array<unknown>;
+  confirmations?: Array<unknown>;
+  at?: number;
+  startedAt?: number;
+  durationMs?: number;
+}
+
+export type ConsoleAssistantChatsSaveChatDetailsResponse = AssistantChatSummary;
+
+export interface ConsoleAssistantChatsSaveChatDetailsInput {
+  title: string;
+  archived?: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ConsoleAssistantChatsDeleteChatResponse {
+  id: string;
+  deleted: boolean;
+}
+
+export type ConsoleAssistantChatsSaveChatTurnsResponse = AssistantChatSummary;
+
+export interface ConsoleAssistantChatsSaveChatTurnsInput {
+  from: number;
+  turns: Array<AssistantChatTurn>;
+}
