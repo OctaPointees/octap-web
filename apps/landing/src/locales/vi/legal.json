@@ -1,0 +1,176 @@
+{
+  "page": {
+    "home": "Trang chủ OctaP",
+    "backToHome": "Về trang OctaP",
+    "updated": "Cập nhật lần cuối: {{date}}",
+    "contact": "Có câu hỏi? Gửi email cho chúng tôi tại",
+    "privacyLink": "Chính sách quyền riêng tư",
+    "termsLink": "Điều khoản dịch vụ"
+  },
+  "privacy": {
+    "title": "Chính sách quyền riêng tư",
+    "about": {
+      "title": "Về chính sách này",
+      "p1": "OctaP là dịch vụ điểm thưởng và voucher dành cho doanh nghiệp. Chính sách này nói rõ OctaP xử lý dữ liệu cá nhân nào, để làm gì, chia sẻ với ai, và bạn có những lựa chọn gì.",
+      "p2": "Chính sách áp dụng cho octap.biz, trang quản trị doanh nghiệp, cổng thành viên và API của OctaP."
+    },
+    "who": {
+      "title": "Áp dụng cho ai",
+      "p1": "Chúng tôi xử lý dữ liệu của ba nhóm người:",
+      "li1": "Người dùng doanh nghiệp: Chủ sở hữu và Business Developer dùng trang quản trị OctaP cho doanh nghiệp của mình.",
+      "li2": "Thành viên: khách hàng tham gia chương trình khách hàng thân thiết của một doanh nghiệp chạy trên OctaP.",
+      "li3": "Người truy cập octap.biz."
+    },
+    "business": {
+      "title": "Dữ liệu của người dùng doanh nghiệp",
+      "p1": "Khi bạn dùng trang quản trị, chúng tôi lưu:",
+      "li1": "Tên, email và ảnh đại diện từ Google khi bạn đăng nhập.",
+      "li2": "Thông tin của tổ chức, như tên pháp lý và loại hình.",
+      "li3": "Giấy tờ tùy thân của Chủ sở hữu, dùng để xác minh doanh nghiệp. Số giấy tờ được lưu dưới dạng mã hóa.",
+      "li4": "Thao tác của nhóm bạn trong trang quản trị, trong nhật ký kiểm toán của tổ chức.",
+      "li5": "Các lệnh gọi bằng API key của bạn, trong nhật ký request được giữ 30 ngày."
+    },
+    "members": {
+      "title": "Dữ liệu của thành viên",
+      "p1": "Khi bạn tham gia chương trình của một doanh nghiệp, OctaP lưu cho doanh nghiệp đó:",
+      "li1": "Tên và email từ đăng nhập Google.",
+      "li2": "Số điện thoại, được xác nhận bằng mã dùng một lần.",
+      "li3": "Thông tin thêm chỉ khi doanh nghiệp yêu cầu: ngày sinh, giới tính, địa chỉ, nghề nghiệp, thu nhập hàng tháng hoặc tình trạng hôn nhân.",
+      "li4": "Bạn có đồng ý nhận tin tiếp thị từ doanh nghiệp đó hay không, theo từng kênh (email, SMS, Zalo).",
+      "li5": "Điểm, voucher và lịch sử của chúng.",
+      "a1": "Doanh nghiệp quyết định thông tin cần hỏi. Mỗi doanh nghiệp chỉ thấy thành viên của mình, và OctaP xử lý dữ liệu thành viên theo chỉ dẫn của doanh nghiệp."
+    },
+    "visitors": {
+      "title": "Người truy cập octap.biz",
+      "p1": "Trang web không có quảng cáo và không dùng cookie theo dõi. Trang ghi nhớ ngôn ngữ bạn chọn trong trình duyệt. Cloudflare, đơn vị lưu trữ trang, xử lý dữ liệu kỹ thuật như địa chỉ IP để hiển thị trang cho bạn."
+    },
+    "google": {
+      "title": "Dữ liệu người dùng Google",
+      "p1": "OctaP chỉ dùng dữ liệu Google ở hai chỗ:",
+      "li1": "Đăng nhập: tên, email và ảnh đại diện, để tạo và nhận diện tài khoản.",
+      "li2": "Google Drive, chỉ khi Chủ sở hữu kết nối trên trang Audit. OctaP xin quyền drive.file, quyền này chỉ cho OctaP thấy các tệp do OctaP tạo.",
+      "li3": "Khi Drive được kết nối, OctaP tạo một thư mục \"OctaP records\" và lưu vào đó bản sao của từng ngày dữ liệu đã niêm phong của doanh nghiệp. OctaP không thể xem hay sửa bất kỳ tệp nào khác.",
+      "li4": "Quyền truy cập Drive được lưu dưới dạng mã hóa và chỉ dùng để lưu các bản ghi đó.",
+      "li5": "Chúng tôi không dùng dữ liệu Google cho quảng cáo, không bán, không dùng để huấn luyện mô hình AI, và không ai đọc dữ liệu này trừ khi cần cho bảo mật hoặc khi pháp luật yêu cầu.",
+      "li6": "Bạn có thể ngắt kết nối Drive trên trang Audit hoặc tại myaccount.google.com/permissions. Các tệp đã lưu vẫn ở trong Drive của bạn.",
+      "a1": "Việc OctaP sử dụng và chuyển giao thông tin nhận được từ Google API tuân thủ Chính sách dữ liệu người dùng của Google API Services (Google API Services User Data Policy), bao gồm các yêu cầu về Sử dụng giới hạn (Limited Use)."
+    },
+    "use": {
+      "title": "Chúng tôi dùng dữ liệu để làm gì",
+      "p1": "Chúng tôi dùng dữ liệu cá nhân để:",
+      "li1": "Vận hành dịch vụ: đăng nhập, điểm, voucher, trang quản trị và cổng thành viên.",
+      "li2": "Xác minh doanh nghiệp và giữ cho dữ liệu của họ kiểm tra được.",
+      "li3": "Bảo mật dịch vụ và phát hiện hành vi lạm dụng.",
+      "li4": "Trả lời yêu cầu hỗ trợ.",
+      "li5": "Thực hiện nghĩa vụ pháp lý.",
+      "a1": "Chúng tôi không bán dữ liệu cá nhân và không dùng cho quảng cáo."
+    },
+    "public": {
+      "title": "Dữ liệu công khai",
+      "p1": "Điểm và voucher được ghi trên blockchain công khai Sui để ai cũng có thể kiểm tra.",
+      "li1": "Các bản ghi này chỉ dùng mã định danh ngẫu nhiên, không bao giờ có tên, email hay số điện thoại.",
+      "li2": "Mỗi ngày, một dấu vân tay (hash) của dữ liệu từng doanh nghiệp được ghi lên Sui, và một bản sao đã mã hóa được lưu trên Walrus.",
+      "li3": "Bản ghi trên blockchain không thể xóa. Nếu bạn xóa hồ sơ, các mã định danh không còn gắn với bạn."
+    },
+    "providers": {
+      "title": "Chúng tôi chia sẻ dữ liệu với ai",
+      "p1": "Chúng tôi dùng các nhà cung cấp sau để vận hành OctaP:",
+      "li1": "Amazon Web Services: lưu trữ dịch vụ và dữ liệu.",
+      "li2": "Cloudflare: lưu trữ các trang web.",
+      "li3": "Google: đăng nhập, và Drive khi Chủ sở hữu kết nối.",
+      "li4": "Mysten Labs (Enoki): đăng nhập cho thành viên, và trả phí blockchain thay thành viên.",
+      "li5": "Mạng Sui và Walrus: dữ liệu công khai và bản sao hằng ngày đã mã hóa.",
+      "li6": "SePay: thanh toán giấy phép OctaP.",
+      "li7": "OpenAI: trợ lý trong trang quản trị. OpenAI nhận câu hỏi bạn nhập và các số liệu cần để trả lời.",
+      "a1": "Mỗi doanh nghiệp thấy dữ liệu của thành viên và nhóm của mình. Chúng tôi không bán dữ liệu cá nhân cho bất kỳ ai."
+    },
+    "retention": {
+      "title": "Chúng tôi giữ dữ liệu bao lâu",
+      "li1": "Nhật ký request API: 30 ngày.",
+      "li2": "Lượt gửi webhook: 30 ngày.",
+      "li3": "Bản ghi lệnh gọi công cụ MCP: 1 năm.",
+      "li4": "Dữ liệu hằng ngày đã niêm phong: 5 năm.",
+      "li5": "Tài khoản và hồ sơ thành viên: trong thời gian còn sử dụng, sau đó được xóa hoặc ẩn danh, trừ phần pháp luật yêu cầu giữ lại.",
+      "li6": "Bản ghi trên blockchain công khai: vĩnh viễn, không kèm thông tin cá nhân."
+    },
+    "rights": {
+      "title": "Lựa chọn và quyền của bạn",
+      "li1": "Bạn có thể yêu cầu xem, sửa hoặc xóa dữ liệu cá nhân của mình.",
+      "li2": "Thành viên có thể yêu cầu doanh nghiệp hoặc OctaP. OctaP làm theo chỉ dẫn của doanh nghiệp đối với thành viên của họ.",
+      "li3": "Thành viên có thể rút lại đồng ý nhận tin tiếp thị bất cứ lúc nào bằng cách báo doanh nghiệp hoặc OctaP.",
+      "li4": "Chủ sở hữu có thể ngắt kết nối Google Drive và xóa API key trong trang quản trị."
+    },
+    "security": {
+      "title": "Bảo mật",
+      "li1": "Mọi kết nối đều dùng HTTPS.",
+      "li2": "Các trường nhạy cảm, như số giấy tờ tùy thân và quyền truy cập Google đã lưu, được mã hóa khi lưu trữ.",
+      "li3": "Khóa dùng để ký bản ghi blockchain nằm trong dịch vụ quản lý khóa chuyên dụng."
+    },
+    "changes": {
+      "title": "Thay đổi",
+      "p1": "Nếu chính sách thay đổi, chúng tôi sẽ cập nhật trang này và ngày ở đầu trang."
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "p1": "Nếu có câu hỏi hoặc yêu cầu về dữ liệu của bạn, hãy gửi email theo địa chỉ dưới đây."
+    }
+  },
+  "terms": {
+    "title": "Điều khoản dịch vụ",
+    "service": {
+      "title": "Dịch vụ",
+      "p1": "OctaP giúp doanh nghiệp vận hành điểm thưởng và voucher cho khách hàng, qua trang quản trị, cổng thành viên và API. Khi dùng OctaP, bạn đồng ý với các điều khoản này."
+    },
+    "accounts": {
+      "title": "Tài khoản",
+      "p1": "Bạn đăng nhập bằng Google. Hãy giữ an toàn tài khoản và API key: mọi thao tác thực hiện bằng chúng được tính là của bạn hoặc doanh nghiệp của bạn.",
+      "p2": "Hãy báo ngay cho chúng tôi nếu bạn nghĩ tài khoản hoặc key đã bị dùng trái phép."
+    },
+    "businesses": {
+      "title": "Doanh nghiệp",
+      "p1": "Mỗi doanh nghiệp tự đặt quy định cho chương trình của mình: cách tích điểm, ưu đãi của voucher và thời hạn.",
+      "p2": "Doanh nghiệp phải có sự đồng ý của thành viên cho dữ liệu mình thu thập và tin tiếp thị mình gửi, và phải tuân thủ pháp luật áp dụng cho mình."
+    },
+    "points": {
+      "title": "Điểm và voucher",
+      "p1": "Điểm và voucher là cam kết của doanh nghiệp với thành viên. Chúng không phải tiền và không phải tiền mã hóa.",
+      "p2": "OctaP không mua lại hay trả giá trị của chúng. Thắc mắc về số điểm hay voucher, hãy hỏi doanh nghiệp trước."
+    },
+    "use": {
+      "title": "Sử dụng hợp lệ",
+      "p1": "Không dùng OctaP để:",
+      "li1": "Vi phạm pháp luật hoặc lừa dối khách hàng.",
+      "li2": "Thu thập dữ liệu bạn không có quyền thu thập.",
+      "li3": "Tấn công, gây quá tải, dò quét dịch vụ hoặc lách các giới hạn của dịch vụ.",
+      "li4": "Dùng tài khoản hoặc key của người khác."
+    },
+    "public": {
+      "title": "Dữ liệu công khai",
+      "p1": "Điểm và voucher được ghi trên blockchain công khai. Các bản ghi này là vĩnh viễn: một lần sửa là một bản ghi mới, không thay đổi bản ghi cũ."
+    },
+    "fees": {
+      "title": "Phí",
+      "p1": "Doanh nghiệp trả phí dùng OctaP qua giấy phép, như hiển thị trong trang quản trị. OctaP trả phí blockchain."
+    },
+    "availability": {
+      "title": "Tình trạng dịch vụ",
+      "p1": "OctaP hiện chạy trên mạng thử nghiệm của Sui. Dữ liệu có thể bị đặt lại, và dịch vụ có thể thay đổi hoặc tạm dừng."
+    },
+    "liability": {
+      "title": "Trách nhiệm",
+      "p1": "OctaP được cung cấp theo hiện trạng. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm về thiệt hại gián tiếp hoặc thiệt hại do chính quy định hay hành động của doanh nghiệp gây ra."
+    },
+    "ending": {
+      "title": "Chấm dứt",
+      "p1": "Bạn có thể ngừng dùng OctaP bất cứ lúc nào. Chúng tôi có thể tạm ngưng tài khoản vi phạm các điều khoản này. Dữ liệu hằng ngày đã niêm phong được giữ 5 năm sau đó."
+    },
+    "law": {
+      "title": "Luật áp dụng",
+      "p1": "Các điều khoản này được điều chỉnh bởi pháp luật Việt Nam."
+    },
+    "contact": {
+      "title": "Liên hệ",
+      "p1": "Nếu có câu hỏi về các điều khoản này, hãy gửi email theo địa chỉ dưới đây."
+    }
+  }
+}
