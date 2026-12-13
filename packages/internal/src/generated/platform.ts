@@ -677,4 +677,46 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/reinstate. */
+  reinstate(input: {
+    organizationId: string;
+    body: OpenApi.PlatformChangeRequestsReinstateInput;
+  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsReinstateResponse>> {
+    return this.request<OpenApi.PlatformChangeRequestsReinstateResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/reinstate`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/suspension/cancel. */
+  cancelSuspension(input: {
+    organizationId: string;
+    body: OpenApi.PlatformChangeRequestsCancelSuspensionInput;
+  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsCancelSuspensionResponse>> {
+    return this.request<OpenApi.PlatformChangeRequestsCancelSuspensionResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/suspension/cancel`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/suspend. */
+  suspend(input: {
+    organizationId: string;
+    body: OpenApi.PlatformChangeRequestsSuspendInput;
+  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsSuspendResponse>> {
+    return this.request<OpenApi.PlatformChangeRequestsSuspendResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/suspend`,
+      data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/suspension-impact. */
+  suspensionImpact(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformChangeRequestsSuspensionImpactResponse>> {
+    return this.request<OpenApi.PlatformChangeRequestsSuspensionImpactResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/suspension-impact`,
+    });
+  }
 }

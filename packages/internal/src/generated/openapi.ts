@@ -550,8 +550,10 @@ export interface ConsoleIdentityLoginResponse {
     persona: OrganizationPersona;
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
+    scheduledSuspension?: ScheduledSuspension;
     logoUrl?: null | string;
   }>;
+  suspendedOrganizations: Array<SuspendedOrganization>;
   expiresAt: string;
 }
 
@@ -570,8 +572,10 @@ export interface ConsoleIdentityMeResponse {
     persona: OrganizationPersona;
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
+    scheduledSuspension?: ScheduledSuspension;
     logoUrl?: null | string;
   }>;
+  suspendedOrganizations: Array<SuspendedOrganization>;
   expiresAt: string;
 }
 
@@ -2290,6 +2294,10 @@ export type OrganizationEventType =
   | 'membership.level.changed'
   | 'membership.settings.changed'
   | 'organization.change_request.decided'
+  | 'organization.reinstated'
+  | 'organization.suspended'
+  | 'organization.suspension_cancelled'
+  | 'organization.suspension_scheduled'
   | 'platform.announcement'
   | 'program.earn_rate.changed'
   | 'program.earn_rate.failed'
@@ -5282,3 +5290,96 @@ export interface EvidenceDriveCallbackParams {
 }
 
 export type EvidenceDriveState = 'BROKEN' | 'CONNECTED' | 'NOT_CONNECTED';
+
+export interface PlatformChangeRequestsSuspendInput {
+  reasonCode: OrganizationSuspensionReason;
+  reason: string;
+  notice?: string;
+  noticeDays?: number;
+}
+
+export type OrganizationSuspensionReason =
+  | 'LEGAL_REQUEST'
+  | 'OTHER'
+  | 'SECURITY_INCIDENT'
+  | 'SUSPECTED_FRAUD'
+  | 'TERMS_VIOLATION'
+  | 'UNPAID_LICENSE';
+
+export interface SuspendedOrganization {
+  organizationId: string;
+  name: string;
+  slug: string;
+  persona: OrganizationPersona;
+  suspendedAt: string;
+  notice: null | string;
+  contactEmail: null | string;
+}
+
+export interface PlatformChangeRequestsCancelSuspensionInput {
+  reason: string;
+}
+
+export interface PlatformChangeRequestsSuspensionImpactResponse {
+  organizationId: string;
+  name: string;
+  status: string;
+  customers: {
+    total: number;
+    activeLast30Days: number;
+  };
+  points: {
+    held: number;
+    valueVnd: number;
+  };
+  vouchers: {
+    live: number;
+    heldUnused: number;
+  };
+  campaigns: {
+    active: number;
+  };
+  money: {
+    openLicenseOrders: number;
+    openLicenseOrdersVnd: number;
+    licenseEndsAt: null | string;
+  };
+  integrations: {
+    activeApiKeys: number;
+    activeWebhookEndpoints: number;
+  };
+  scheduledSuspension: {
+    changeRequestId: string;
+    effectiveAt: string;
+  } | null;
+}
+
+export interface PlatformChangeRequestsReinstateResponse {
+  organizationId: string;
+  status: string;
+  changeRequestId: string;
+  changedAt: string;
+}
+
+export interface ScheduledSuspension {
+  effectiveAt: string;
+  notice: null | string;
+  contactEmail: null | string;
+}
+
+export interface PlatformChangeRequestsCancelSuspensionResponse {
+  organizationId: string;
+  status: string;
+  changeRequestId: string;
+}
+
+export interface PlatformChangeRequestsReinstateInput {
+  reason: string;
+}
+
+export interface PlatformChangeRequestsSuspendResponse {
+  organizationId: string;
+  status: 'ACTIVE' | 'SUSPENDED';
+  changeRequestId: string;
+  effectiveAt: string;
+}

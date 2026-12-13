@@ -29,6 +29,7 @@ import type {
   OrganizationType,
 } from '@octap/internal-sdk';
 import { t } from '@octap/shared/i18n';
+import { fmtDate } from '@/utils/format';
 
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
 
@@ -64,8 +65,9 @@ const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW', 'SUSPENDED', 'ARCHIVED'];
 /**
  * Active organizations come from the sign-in identity (Core lists only active memberships of
  * active organizations). Pending review and archived ones come from your own organization
- * requests: Core archives an organization when its request is rejected. Core has no way to
- * suspend an organization yet; a SUSPENDED status still renders if it ever arrives.
+ * requests: Core archives an organization when its request is rejected. Suspended ones come from
+ * the identity too (`suspendedOrganizations`, OCT-439): OctaP's notice, the date and whom to write,
+ * never why.
  */
 function entries(identity: ConsoleIdentity, applications: OrganizationApplication[] = []): Entry[] {
   const active: Entry[] = identity.organizations.map((org) => ({
@@ -79,7 +81,28 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
     status: 'ACTIVE',
     persona: org.persona,
   }));
-  const known = new Set(identity.organizations.map((org) => org.organizationId));
+  const suspended: Entry[] = (identity.suspendedOrganizations ?? []).map((org) => ({
+    key: `suspended-${org.organizationId}`,
+    organizationId: org.organizationId,
+    name: org.name,
+    slug: org.slug,
+    status: 'SUSPENDED',
+    persona: org.persona,
+    note: [
+      t('organization.organizationPicker.suspendedByOctapOn', { date: fmtDate(org.suspendedAt) }),
+      org.notice,
+      org.contactEmail
+        ? t('organization.organizationPicker.suspendedContact', { email: org.contactEmail })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(' '),
+  }));
+  const known = new Set(
+    [...identity.organizations, ...(identity.suspendedOrganizations ?? [])].map(
+      (org) => org.organizationId,
+    ),
+  );
   const requested: Entry[] = applications
     .filter((request) => request.status !== 'APPROVED' && !known.has(request.organizationId))
     .map((request) => ({
@@ -101,7 +124,7 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
                 })
               : t('organization.organizationPicker.thisRequestWasRejected'),
     }));
-  return [...active, ...requested].sort(
+  return [...active, ...suspended, ...requested].sort(
     (a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status),
   );
 }
