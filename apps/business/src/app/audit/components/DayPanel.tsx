@@ -209,6 +209,16 @@ export function DayPanel({
             </Link>
           )}
 
+          {data.checkResult === 'MISMATCH' && data.checkedAt && (
+            <p
+              role="alert"
+              className="flex items-start gap-2 rounded-box border border-error/40 bg-error/5 p-4 text-sm"
+            >
+              <WarningOctagon size={18} className="mt-0.5 shrink-0 text-error" aria-hidden />
+              {t('audit.dayPanel.dailyCheckChanged', { at: fmtDateTime(data.checkedAt) })}
+            </p>
+          )}
+
           {data.archive.status === 'MISMATCH' && (
             <p
               role="alert"
@@ -245,11 +255,9 @@ export function DayPanel({
                     {t('audit.dayPanel.checkWithoutOctap')}
                   </a>
                 </div>
-                {data.checkedAt && !result && (
+                {data.checkedAt && data.checkResult === 'MATCH' && !result && (
                   <p className="text-xs opacity-60">
-                    {data.checkResult === 'MISMATCH'
-                      ? t('audit.dayPanel.dailyCheckChanged', { at: fmtDateTime(data.checkedAt) })
-                      : t('audit.dayPanel.dailyCheckMatched', { at: fmtDateTime(data.checkedAt) })}
+                    {t('audit.dayPanel.dailyCheckMatched', { at: fmtDateTime(data.checkedAt) })}
                   </p>
                 )}
                 {check.isPending ? null : result ? (

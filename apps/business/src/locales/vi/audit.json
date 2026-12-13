@@ -80,7 +80,7 @@
     "runOctapsCheck": "Chạy kiểm tra của OctaP",
     "checkWithoutOctap": "Kiểm tra không cần OctaP →",
     "dailyCheckMatched": "Kiểm tra hằng ngày {{at}}: khớp với niêm phong.",
-    "dailyCheckChanged": "Kiểm tra hằng ngày {{at}}: không còn khớp với niêm phong."
+    "dailyCheckChanged": "Lần kiểm tra hằng ngày của OctaP lúc {{at}} thấy sổ của ngày này không còn khớp với niêm phong. Chạy kiểm tra của OctaP để xem phần nào bị sửa."
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "Ngày chứa {{at}} chưa được niêm phong. Ngày được niêm phong ngay sau khi kết thúc lúc nửa đêm UTC.",

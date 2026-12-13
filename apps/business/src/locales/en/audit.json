@@ -80,7 +80,7 @@
     "runOctapsCheck": "Run OctaP's check",
     "checkWithoutOctap": "Check without OctaP →",
     "dailyCheckMatched": "Daily check {{at}}: matches the seal.",
-    "dailyCheckChanged": "Daily check {{at}}: no longer matches the seal."
+    "dailyCheckChanged": "OctaP's daily check on {{at}} found that this day's records no longer match their seal. Run OctaP's check to see which part changed."
   },
   "audit": {
     "theDayHoldingAtHasntBeen": "The day holding {{at}} hasn't been sealed yet. It is sealed shortly after it ends at midnight UTC.",

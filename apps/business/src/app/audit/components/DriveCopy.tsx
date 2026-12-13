@@ -43,12 +43,7 @@ export function DriveCopy({
   const error = connect.error ?? disconnect.error;
 
   return (
-    <section
-      className={cn(
-        'flex flex-col gap-3 rounded-box border bg-base-100 p-5',
-        broken ? 'border-error/40' : 'border-base-300',
-      )}
-    >
+    <>
       {outcome && (
         <div
           role="status"
@@ -64,121 +59,128 @@ export function DriveCopy({
         </div>
       )}
 
-      <div className="flex flex-wrap items-start gap-4">
-        <FolderLock
-          size={28}
-          weight="duotone"
-          className={cn('shrink-0', broken ? 'text-error' : 'text-primary')}
-          aria-hidden
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 className="flex flex-wrap items-center gap-2 font-semibold">
-            {t('audit.driveCopy.keepYourOwnCopy')}
-            {connected && (
-              <span className="badge badge-soft badge-success badge-sm">
-                {t('audit.driveCopy.savingToDrive')}
-              </span>
-            )}
-            {broken && (
-              <span className="badge badge-soft badge-error badge-sm">
-                {t('audit.driveCopy.stopped')}
-              </span>
-            )}
-          </h2>
-          {status.state === 'NOT_CONNECTED' ? (
-            <p className="text-sm opacity-70">{t('audit.driveCopy.whyConnect')}</p>
-          ) : (
-            <>
-              <p className="text-sm opacity-70">
-                {t('audit.driveCopy.savedTo', { account: status.accountEmail ?? '—' })}
-                {status.lastSavedAt &&
-                  ` · ${t('audit.driveCopy.lastSaved', { at: fmtRelative(status.lastSavedAt) })}`}
-                {status.pendingCount > 0 &&
-                  ` · ${t('audit.driveCopy.daysWaiting', { count: status.pendingCount })}`}
-              </p>
-              {status.problem && (
-                <p
-                  role={broken ? 'alert' : undefined}
-                  className={cn(
-                    'flex items-start gap-1.5 text-sm',
-                    broken ? 'text-error' : 'opacity-70',
-                  )}
-                >
-                  <WarningCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
-                  {status.problem}
-                </p>
+      <section
+        className={cn(
+          'flex flex-col gap-3 rounded-box border bg-base-100 p-5',
+          broken ? 'border-error/40' : 'border-base-300',
+        )}
+      >
+        <div className="flex flex-wrap items-start gap-4">
+          <FolderLock
+            size={28}
+            weight="duotone"
+            className={cn('shrink-0', broken ? 'text-error' : 'text-primary')}
+            aria-hidden
+          />
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h2 className="flex flex-wrap items-center gap-2 font-semibold">
+              {t('audit.driveCopy.keepYourOwnCopy')}
+              {connected && (
+                <span className="badge badge-soft badge-success badge-sm">
+                  {t('audit.driveCopy.savingToDrive')}
+                </span>
               )}
-            </>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {status.state === 'NOT_CONNECTED' ? (
-            <Button
-              className="btn-primary btn-sm"
-              loading={connect.isPending}
-              onClick={() => connect.mutate()}
-            >
-              {t('audit.driveCopy.connectGoogleDrive')}
-            </Button>
-          ) : (
-            <>
               {broken && (
-                <Button
-                  className="btn-primary btn-sm"
-                  loading={connect.isPending}
-                  onClick={() => connect.mutate()}
-                >
-                  {t('audit.driveCopy.reconnect')}
-                </Button>
+                <span className="badge badge-soft badge-error badge-sm">
+                  {t('audit.driveCopy.stopped')}
+                </span>
               )}
-              {status.folderUrl && !broken && (
-                <a
-                  href={status.folderUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="btn btn-outline btn-sm border-base-300"
-                >
-                  {t('audit.driveCopy.openFolder')} <ArrowSquareOut size={14} aria-hidden />
-                </a>
-              )}
-              <Button className="btn-ghost btn-sm" onClick={() => setConfirming(true)}>
-                {t('audit.driveCopy.disconnect')}
+            </h2>
+            {status.state === 'NOT_CONNECTED' ? (
+              <p className="text-sm opacity-70">{t('audit.driveCopy.whyConnect')}</p>
+            ) : (
+              <>
+                <p className="text-sm opacity-70">
+                  {t('audit.driveCopy.savedTo', { account: status.accountEmail ?? '—' })}
+                  {status.lastSavedAt &&
+                    ` · ${t('audit.driveCopy.lastSaved', { at: fmtRelative(status.lastSavedAt) })}`}
+                  {status.pendingCount > 0 &&
+                    ` · ${t('audit.driveCopy.daysWaiting', { count: status.pendingCount })}`}
+                </p>
+                {status.problem && (
+                  <p
+                    role={broken ? 'alert' : undefined}
+                    className={cn(
+                      'flex items-start gap-1.5 text-sm',
+                      broken ? 'text-error' : 'opacity-70',
+                    )}
+                  >
+                    <WarningCircle size={16} className="mt-0.5 shrink-0" aria-hidden />
+                    {status.problem}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {status.state === 'NOT_CONNECTED' ? (
+              <Button
+                className="btn-primary btn-sm"
+                loading={connect.isPending}
+                onClick={() => connect.mutate()}
+              >
+                {t('audit.driveCopy.connectGoogleDrive')}
               </Button>
-            </>
-          )}
+            ) : (
+              <>
+                {broken && (
+                  <Button
+                    className="btn-primary btn-sm"
+                    loading={connect.isPending}
+                    onClick={() => connect.mutate()}
+                  >
+                    {t('audit.driveCopy.reconnect')}
+                  </Button>
+                )}
+                {status.folderUrl && !broken && (
+                  <a
+                    href={status.folderUrl}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="btn btn-outline btn-sm border-base-300"
+                  >
+                    {t('audit.driveCopy.openFolder')} <ArrowSquareOut size={14} aria-hidden />
+                  </a>
+                )}
+                <Button className="btn-ghost btn-sm" onClick={() => setConfirming(true)}>
+                  {t('audit.driveCopy.disconnect')}
+                </Button>
+              </>
+            )}
+          </div>
         </div>
-      </div>
 
-      {connected && (
-        <a
-          href={DOCS.verifyWithoutOctap}
-          target="_blank"
-          rel="noreferrer noopener"
-          className="link link-primary w-fit text-sm"
-        >
-          {t('audit.driveCopy.checkWithoutOctap')}
-        </a>
-      )}
+        {connected && (
+          <a
+            href={DOCS.verifyWithoutOctap}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="link link-primary w-fit text-sm"
+          >
+            {t('audit.driveCopy.checkWithoutOctap')}
+          </a>
+        )}
 
-      {error && (
-        <p role="alert" className="text-sm text-error">
-          {refusal(error)}
-        </p>
-      )}
+        {error && (
+          <p role="alert" className="text-sm text-error">
+            {refusal(error)}
+          </p>
+        )}
 
-      <ConfirmDialog
-        open={confirming}
-        onOpenChange={setConfirming}
-        title={t('audit.driveCopy.disconnectTitle')}
-        description={t('audit.driveCopy.disconnectDescription', {
-          since: status.connectedAt ? fmtDateTime(status.connectedAt) : '—',
-        })}
-        confirmLabel={t('audit.driveCopy.disconnect')}
-        tone="error"
-        loading={disconnect.isPending}
-        onConfirm={() => disconnect.mutate(undefined, { onSuccess: () => setConfirming(false) })}
-      />
-    </section>
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title={t('audit.driveCopy.disconnectTitle')}
+          description={t('audit.driveCopy.disconnectDescription', {
+            since: status.connectedAt ? fmtDateTime(status.connectedAt) : '—',
+          })}
+          confirmLabel={t('audit.driveCopy.disconnect')}
+          tone="error"
+          loading={disconnect.isPending}
+          onConfirm={() => disconnect.mutate(undefined, { onSuccess: () => setConfirming(false) })}
+        />
+      </section>
+    </>
   );
 }
