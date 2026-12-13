@@ -90,6 +90,8 @@ export default function HomePage() {
 /** One shop's card: its own points, its own point value, and what is arriving or ending. */
 export function ShopCard({ program }: { program: MemberPortalProgram }) {
   const { shop } = program;
+  // PAUSED: OctaP suspended the shop for now; the points are kept and shown (OCT-439).
+  const paused = shop.status === 'PAUSED';
   const closed = shop.status !== 'ACTIVE';
   const firstExpiring = program.expiring[0];
   return (
@@ -107,7 +109,13 @@ export function ShopCard({ program }: { program: MemberPortalProgram }) {
           <VerifiedBusiness shop={shop} />
         </div>
       </div>
-      {closed ? (
+      {paused ? (
+        <div className="flex flex-col gap-1 text-sm">
+          <p className="text-3xl font-semibold tracking-tight">{points(program.points)}</p>
+          <p className="font-medium">{t('portal.homePage.namePaused', { name: shop.name })}</p>
+          <p className="text-base-content/70">{t('portal.homePage.pointsKeptWhilePaused')}</p>
+        </div>
+      ) : closed ? (
         <div className="text-sm">
           <p className="font-medium">
             {t('portal.homePage.nameNoLongerRunsRewardsWith', {

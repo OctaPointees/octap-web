@@ -194,6 +194,11 @@
     "pointsSpentOutsideOctap": "{{value}} points were spent outside OctaP",
     "unrecognisedClaimDetail": "Made from the customer's own account, but not through your checkout. OctaP is cancelling the voucher and returning the points.",
     "unrecognisedUseDetail": "Made from the customer's own account, but not through your checkout. OctaP is giving the customer a new copy of the voucher.",
-    "unrecognisedSpendDetail": "Made from the customer's own account, but not through your checkout. OctaP is returning the points."
+    "unrecognisedSpendDetail": "Made from the customer's own account, but not through your checkout. OctaP is returning the points.",
+    "suspensionScheduled": "OctaP will suspend this organization on {{date}}",
+    "suspended": "OctaP suspended this organization",
+    "suspensionCancelled": "The scheduled suspension is cancelled",
+    "reinstated": "This organization is active again",
+    "suspensionContact": "If you think this is a mistake, write to {{email}}."
   }
 }

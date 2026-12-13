@@ -21,12 +21,14 @@ import { Button, Modal, useExitValue } from '@octap/shared/components';
 
 import { useOrganizationLicense } from '../../billing/hooks';
 import { GrantDialog } from '../../billing/licenses/LicenseDetailPage';
+import { SuspendDialog } from './SuspendDialog';
 import { t } from '@octap/shared/i18n';
 import { Trans } from '@octap/shared/language';
 
 type Organization = PlatformOrganizationsDetailResponse;
 
-type PartnerAction = 'EDIT' | 'SUSPEND' | 'REINSTATE' | 'ARCHIVE';
+/** Suspending has its own dialog (`SuspendDialog`): what it would stop, notice and the team's message. */
+type PartnerAction = 'EDIT' | 'REINSTATE' | 'ARCHIVE';
 
 interface ActionForm {
   action: PartnerAction;
@@ -37,9 +39,6 @@ interface ActionForm {
 const ACTION_LABELS: Record<PartnerAction, string> = {
   get EDIT() {
     return t('partners.partnerActionsPanel.renameOrganization2');
-  },
-  get SUSPEND() {
-    return t('partners.partnerActionsPanel.suspendOrganization2');
   },
   get REINSTATE() {
     return t('partners.partnerActionsPanel.reinstateOrganization2');
@@ -82,9 +81,19 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
   const [reason, setReason] = useState('');
   const [name, setName] = useState('');
   const [granting, setGranting] = useState(false);
+  const [suspending, setSuspending] = useState(false);
   const license = useOrganizationLicense(id);
   const actionMutation = useMutation({
     mutationFn: async (form: ActionForm) => {
+      // OctaP lifts its own suspension at once (core#235), not through a reviewed request.
+      if (form.action === 'REINSTATE') {
+        const response = await client.platform.reinstate({
+          organizationId: id,
+          body: { reason: form.reason.trim() },
+        });
+        if (response.error) throw response.error;
+        return response.data;
+      }
       const requestType =
         form.action === 'EDIT'
           ? 'UPDATE_PROFILE'
@@ -172,12 +181,12 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
                 type="button"
                 icon={PauseCircle}
                 className="btn-block text-warning"
-                onClick={() => openAction('SUSPEND')}
+                onClick={() => setSuspending(true)}
               >
                 {t('partners.partnerActionsPanel.suspendOrganization')}
               </Button>
             )}
-            {/* A suspended organization comes back the same way it left: a reviewed request. */}
+            {/* OctaP lifts its suspension in one step, with a reason kept for OctaP. */}
             {org.status === 'SUSPENDED' && (
               <Button
                 type="button"
@@ -225,6 +234,13 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
         </fieldset>
       </section>
 
+      <SuspendDialog
+        organizationId={id}
+        name={org.name}
+        open={suspending}
+        onOpenChange={setSuspending}
+      />
+
       <GrantDialog
         open={granting}
         onOpenChange={setGranting}
@@ -259,11 +275,9 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
                 className={
                   action === 'ARCHIVE'
                     ? 'btn-error'
-                    : action === 'SUSPEND'
-                      ? 'btn-warning'
-                      : action === 'REINSTATE'
-                        ? 'btn-success'
-                        : 'btn-primary'
+                    : action === 'REINSTATE'
+                      ? 'btn-success'
+                      : 'btn-primary'
                 }
                 disabled={!canSubmit || isPending}
                 onClick={() =>

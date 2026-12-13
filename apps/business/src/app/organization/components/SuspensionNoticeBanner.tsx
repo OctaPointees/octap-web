@@ -1,0 +1,33 @@
+import { WarningOctagon } from 'phosphor-react';
+import { t } from '@octap/shared/i18n';
+import { fmtDateTime } from '@/utils/format';
+import { useOrganization } from '../hooks/useOrganization';
+
+/**
+ * OctaP scheduled a suspension of this organization (OCT-439): the date, OctaP's notice and whom to
+ * write if it is a mistake, above every page until it takes effect or is cancelled. Never why: Core
+ * keeps the reason to itself. Not dismissible, as the date matters to the whole team.
+ */
+export function SuspensionNoticeBanner() {
+  const { membership } = useOrganization();
+  const scheduled = membership.scheduledSuspension;
+  if (!scheduled) return null;
+  return (
+    <div role="alert" className="alert alert-soft alert-error mt-4 text-sm">
+      <WarningOctagon size={20} aria-hidden />
+      <div className="flex flex-col gap-1">
+        <span className="font-medium">
+          {t('organization.suspensionNotice.title', { date: fmtDateTime(scheduled.effectiveAt) })}
+        </span>
+        <span className="opacity-80">{t('organization.suspensionNotice.whatStops')}</span>
+        <span className="opacity-80">{t('organization.suspensionNotice.customers')}</span>
+        {scheduled.notice && <span>{scheduled.notice}</span>}
+        <span className="opacity-80">
+          {scheduled.contactEmail
+            ? t('organization.suspensionNotice.contact', { email: scheduled.contactEmail })
+            : t('organization.suspensionNotice.contactOctap')}
+        </span>
+      </div>
+    </div>
+  );
+}

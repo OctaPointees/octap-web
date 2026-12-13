@@ -40,7 +40,9 @@
     "youHaveAccessTo_one": "You have access to {{count}} organization. Pick one to open it.",
     "youHaveAccessTo_other": "You have access to {{count}} organizations. Pick one to open it.",
     "nPendingReview_one": "{{count}} pending review.",
-    "nPendingReview_other": "{{count}} pending review."
+    "nPendingReview_other": "{{count}} pending review.",
+    "suspendedByOctapOn": "Suspended by OctaP on {{date}}.",
+    "suspendedContact": "If you think this is a mistake, write to {{email}}."
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",
@@ -158,5 +160,12 @@
     "companyRegisteredLegalEntity": "Company (registered legal entity)",
     "individualHouseholdBusiness": "Individual / Household business",
     "typeNotSet": "Type not set"
+  },
+  "suspensionNotice": {
+    "title": "OctaP will suspend this organization on {{date}}",
+    "whatStops": "Until then everything works as usual. Once suspended, your API keys stop working and customers can't earn or redeem with you.",
+    "contact": "If you think this is a mistake, write to {{email}}.",
+    "contactOctap": "If you think this is a mistake, contact OctaP.",
+    "customers": "Your customers keep their points and see your shop as paused. OctaP doesn't tell them; what to tell them is up to you."
   }
 }

@@ -194,6 +194,11 @@
     "pointsSpentOutsideOctap": "{{value}} điểm đã bị dùng bên ngoài OctaP",
     "unrecognisedClaimDetail": "Thực hiện từ chính tài khoản của khách hàng, nhưng không qua trang thanh toán của bạn. OctaP đang hủy voucher và trả lại điểm.",
     "unrecognisedUseDetail": "Thực hiện từ chính tài khoản của khách hàng, nhưng không qua trang thanh toán của bạn. OctaP đang cấp cho khách hàng một bản voucher mới.",
-    "unrecognisedSpendDetail": "Thực hiện từ chính tài khoản của khách hàng, nhưng không qua trang thanh toán của bạn. OctaP đang trả lại điểm."
+    "unrecognisedSpendDetail": "Thực hiện từ chính tài khoản của khách hàng, nhưng không qua trang thanh toán của bạn. OctaP đang trả lại điểm.",
+    "suspensionScheduled": "OctaP sẽ tạm ngưng tổ chức này vào {{date}}",
+    "suspended": "OctaP đã tạm ngưng tổ chức này",
+    "suspensionCancelled": "Việc tạm ngưng đã lên lịch đã được huỷ",
+    "reinstated": "Tổ chức này đã hoạt động lại",
+    "suspensionContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}."
   }
 }
