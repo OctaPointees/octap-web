@@ -75,7 +75,7 @@
     "backupCopy": "Bản sao dự phòng",
     "walrusCopyId": "Mã bản sao trên Walrus",
     "backupKeptLockedBy": "Đã lưu · được khoá bởi niêm phong của {{day}}",
-    "backupKeptLockedNext": "Đã lưu · sẽ được khoá bởi niêm phong của ngày kế tiếp",
+    "backupKeptLockedNext": "Đã lưu · sẽ được khoá bởi lần niêm phong kế tiếp",
     "backupBeingKept": "Đang lưu",
     "backupNone": "Không có: ngày này không có gì để lưu",
     "backupOff": "Hệ thống này không lưu bản sao",
@@ -108,7 +108,7 @@
     "auditorGuide": "Hướng dẫn cho kiểm toán viên",
     "howYourAuditorChecksADay": "Cách kiểm toán viên kiểm tra một ngày",
     "theyNeedNoOctapAccountAnd": "Họ không cần tài khoản OctaP, và không cần tin OctaP.",
-    "everyDayAlsoKeepsABackup": "Mỗi ngày còn có một bản sao dự phòng đã mã hoá, lưu bên ngoài OctaP. Niêm phong của ngày kế tiếp khoá lại đúng bản sao đó, nên không ai, kể cả OctaP, có thể đổi hay xoá bản sao mà không bị phát hiện. Để kiểm tra mọi ngày và mọi bản sao cùng lúc, hãy tải toàn bộ lịch sử và chạy:"
+    "everyDayAlsoKeepsABackup": "Mỗi ngày có hoạt động còn có một bản sao dự phòng đã mã hoá, lưu bên ngoài OctaP. Lần niêm phong kế tiếp khoá lại đúng bản sao đó, nên không ai, kể cả OctaP, có thể đổi hay xoá bản sao mà không bị phát hiện. Để kiểm tra mọi ngày và mọi bản sao cùng lúc, hãy tải toàn bộ lịch sử và chạy:"
   },
   "historyLink": {
     "viewHistory": "Xem lịch sử",

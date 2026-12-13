@@ -77,7 +77,7 @@ describe('backup copy', () => {
     );
     assert.equal(
       backupCopyLabel({ status: 'ARCHIVED', anchoredIn: null }, null),
-      "Kept · locked in by the next day's seal",
+      'Kept · locked in by the next seal',
     );
     assert.equal(backupCopyLabel({ status: 'PENDING', anchoredIn: null }, null), 'Being kept');
     assert.equal(
