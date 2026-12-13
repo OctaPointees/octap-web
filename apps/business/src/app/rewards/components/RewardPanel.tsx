@@ -10,7 +10,6 @@ import { Gift, LockSimple, PencilSimple, Storefront, Ticket, WarningCircle } fro
 import { Button, ConfirmDialog, DateField, SidePanel } from '@octap/shared/components';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { describeRefundRules } from '@/app/settings/domain/refundPolicy';
-import { CodeBlock } from '@/components/assistant/CodeBlock';
 import { cn } from '@/utils/cn';
 import { fmtNumber, fmtPercent, fmtVnd } from '@/utils/format';
 import {
@@ -21,7 +20,6 @@ import {
   suggestTitle,
   ticketPrice,
 } from '../domain/describe';
-import { grantSnippet } from '../domain/snippets';
 import {
   emptyDraft,
   fromReward,
@@ -394,23 +392,6 @@ export function RewardPanel({
             </div>
             {errors.useCase && <p className="text-xs text-error">{errors.useCase}</p>}
             {useCase && <p className="text-sm opacity-70">{useCase.note}</p>}
-            {draft.useCase === 'gift' && !readOnly && (
-              // Code is for the business's developer, not the Owner: closed unless they open it.
-              <details
-                className="collapse-arrow collapse rounded-box border border-base-300"
-                open={!owner}
-              >
-                <summary className="collapse-title min-h-0 py-2 text-sm font-medium">
-                  {t('rewards.rewardPanel.forDevelopers')}
-                </summary>
-                <div className="collapse-content flex flex-col gap-2 text-xs">
-                  <p className="opacity-70">
-                    {t('rewards.rewardPanel.yourDeveloperConnectsThisToYour')}
-                  </p>
-                  <CodeBlock language="ts" code={grantSnippet(reward?.id)} />
-                </div>
-              </details>
-            )}
             {mode.type === 'create' && useCase && (
               <CampaignSelect value={campaignId} onChange={setCampaignId} />
             )}
