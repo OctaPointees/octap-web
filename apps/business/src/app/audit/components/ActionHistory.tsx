@@ -2,7 +2,13 @@ import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { Archive, ClockCounterClockwise, X } from 'phosphor-react';
 import type { AuditLogEntry } from '@octap/internal-sdk';
-import { Button, createColumnHelper, DateField, Table } from '@octap/shared/components';
+import {
+  Button,
+  createColumnHelper,
+  DateRangeField,
+  Table,
+  Select,
+} from '@octap/shared/components';
 import {
   actionLabel,
   actionTone,
@@ -271,56 +277,44 @@ function Filters({
   const whoValue = value.actorType ? `${value.actorType}:${value.actorId}` : '';
   return (
     <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-4">
-      <DateField
-        label={t('audit.actionHistory.from')}
+      <DateRangeField
+        label={t('audit.actionHistory.dates')}
         size="sm"
         clearable
-        value={value.from}
-        max={value.to || undefined}
-        onValueChange={(from) => onChange({ ...value, from })}
-      />
-      <DateField
-        label={t('audit.actionHistory.to')}
-        size="sm"
-        clearable
-        value={value.to}
-        min={value.from || undefined}
-        onValueChange={(to) => onChange({ ...value, to })}
+        className="col-span-2"
+        value={{ from: value.from, to: value.to }}
+        onValueChange={(range) => onChange({ ...value, ...range })}
       />
       <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
         {t('audit.actionHistory.who')}
-        <select
-          className="select select-sm w-full font-normal"
+        <Select
+          size="sm"
+          className="w-full font-normal"
+          label={t('audit.actionHistory.who')}
           value={whoValue}
-          onChange={(event) => {
-            const [actorType = '', actorId = ''] = event.target.value.split(':');
+          options={who}
+          onValueChange={(next) => {
+            const [actorType = '', actorId = ''] = next.split(':');
             onChange({ ...value, actorType: actorType as HistoryFilters['actorType'], actorId });
           }}
-        >
-          {who.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        />
       </label>
       <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
         {t('audit.actionHistory.action')}
-        <select
-          className="select select-sm w-full font-normal"
+        <Select
+          size="sm"
+          className="w-full font-normal"
+          label={t('audit.actionHistory.action')}
           value={value.action}
-          onChange={(event) => onChange({ ...value, action: event.target.value })}
-        >
-          {/* A link can ask for one exact action (Trace's "Who gave it"): show it, not "Any". */}
-          {value.action && !actions.some((option) => option.value === value.action) && (
-            <option value={value.action}>{actionLabel(value.action)}</option>
-          )}
-          {actions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          onValueChange={(action) => onChange({ ...value, action })}
+          options={[
+            // A link can ask for one exact action (Trace's "Who gave it"): show it, not "Any".
+            ...(value.action && !actions.some((option) => option.value === value.action)
+              ? [{ value: value.action, label: actionLabel(value.action) }]
+              : []),
+            ...actions,
+          ]}
+        />
       </label>
     </div>
   );

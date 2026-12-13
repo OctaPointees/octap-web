@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Slider } from '@base-ui/react/slider';
 import { CaretDown, Funnel, X } from 'phosphor-react';
-import { Button, DateField } from '@octap/shared/components';
+import { Button, DateRangeField } from '@octap/shared/components';
 import { cn } from '@/utils/cn';
 import { fmtNumber } from '@/utils/format';
 import {
@@ -221,25 +221,15 @@ function FilterPanel({
             onCommit={(claimed) => set({ claimed })}
           />
           <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium">{t('rewards.filterBar.claimsCloseBetween')}</span>
-            <div className="grid gap-2 sm:grid-cols-2">
-              <DateField
-                label={t('rewards.filterBar.from')}
-                labelClassName="text-xs font-normal opacity-60"
+            <div>
+              <DateRangeField
+                label={t('rewards.filterBar.claimsCloseBetween')}
                 size="sm"
                 clearable
-                value={filters.closesFrom ?? ''}
-                max={filters.closesTo ?? undefined}
-                onValueChange={(day) => set({ closesFrom: day || null })}
-              />
-              <DateField
-                label={t('rewards.filterBar.to')}
-                labelClassName="text-xs font-normal opacity-60"
-                size="sm"
-                clearable
-                value={filters.closesTo ?? ''}
-                min={filters.closesFrom ?? undefined}
-                onValueChange={(day) => set({ closesTo: day || null })}
+                value={{ from: filters.closesFrom ?? '', to: filters.closesTo ?? '' }}
+                onValueChange={(range) =>
+                  set({ closesFrom: range.from || null, closesTo: range.to || null })
+                }
               />
             </div>
             <p className="text-xs opacity-50">

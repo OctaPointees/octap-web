@@ -10,7 +10,7 @@ import type {
   IdentityChangePayload,
   OrganizationType,
 } from '@octap/internal-sdk';
-import { Button } from '@octap/shared/components';
+import { Button, Select } from '@octap/shared/components';
 import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
 import { StatusBadge } from '@/components/shared/Display';
 import { useOrganizationAction } from '@/app/organization/hooks/useOrganizationAction';
@@ -333,20 +333,21 @@ export function OrganizationIdentityForm({
         </ReadOnlyField>
       ) : (
         <FormField label={t('settings.settingsForms.type')}>
-          <select
-            className="select w-full"
+          <Select
+            className="w-full"
+            label={t('settings.settingsForms.type')}
+            placeholder={t('settings.settingsForms.selectAnOrganizationType')}
             value={values.type}
             required
-            onChange={(event) => set('type')(event.target.value)}
-          >
-            <option value="">{t('settings.settingsForms.selectAnOrganizationType')}</option>
-            <option value="INDIVIDUAL_HOUSEHOLD">
-              {t('settings.settingsForms.individualHouseholdBusiness')}
-            </option>
-            <option value="COMPANY">
-              {t('settings.settingsForms.companyRegisteredLegalEntity')}
-            </option>
-          </select>
+            onValueChange={set('type')}
+            options={[
+              {
+                value: 'INDIVIDUAL_HOUSEHOLD',
+                label: t('settings.settingsForms.individualHouseholdBusiness'),
+              },
+              { value: 'COMPANY', label: t('settings.settingsForms.companyRegisteredLegalEntity') },
+            ]}
+          />
         </FormField>
       )}
 

@@ -83,10 +83,12 @@ function measureCell(grid: HTMLElement, columns: number) {
  * Each part's wash, a faint tint of one of the decorative tones that fades into the card. A part
  * keeps its tone wherever it is moved, as it goes by the part's place in the dashboard's list.
  * Cards and stat cards inside the part tint themselves `--part-strength` of `--part-tone`, and
- * `--part-strength-hover` with a glowing ring on hover; outside a part they stay plain.
+ * `--part-strength-hover` with a glowing ring on hover, `--part-ring` and `--part-glow` strong;
+ * outside a part they stay plain.
  */
 const PART_TONES = [
-  '[--part-tone:var(--color-tone-teal)] [--part-strength:4%] [--part-strength-hover:8%]',
+  // Teal is the deepest tone, so its ring and glow are turned down to look like the others'.
+  '[--part-tone:var(--color-tone-teal)] [--part-strength:4%] [--part-strength-hover:8%] [--part-ring:25%] [--part-glow:30%]',
   '[--part-tone:var(--color-tone-violet)] [--part-strength:4%] [--part-strength-hover:8%]',
   '[--part-tone:var(--color-tone-sky)] [--part-strength:4%] [--part-strength-hover:8%]',
   '[--part-tone:var(--color-tone-coral)] [--part-strength:4%] [--part-strength-hover:8%]',

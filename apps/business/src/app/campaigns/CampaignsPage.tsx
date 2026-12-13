@@ -1,7 +1,24 @@
 import { useState } from 'react';
-import { Megaphone, Plus, Sparkle } from 'phosphor-react';
+import {
+  Archive,
+  ArrowSquareOut,
+  Copy,
+  Megaphone,
+  Pause,
+  Play,
+  Plus,
+  Sparkle,
+  Stop,
+  type Icon,
+} from 'phosphor-react';
 import { Link, useNavigate } from 'react-router';
-import { Button } from '@octap/shared/components';
+import {
+  Button,
+  ContextMenuArea,
+  MoreMenu,
+  notify,
+  type MenuAction,
+} from '@octap/shared/components';
 import { CAMPAIGN_SUGGESTION } from '@/app/assistant/domain/starters';
 import { openPage } from '@/app/assistant/domain/openPage';
 import { useAssistant } from '@/app/assistant/hooks/useAssistant';
@@ -11,20 +28,32 @@ import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display'
 import { Loader } from '@/components/shared/Loader';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
 import { Segmented } from '@/components/shared/Controls';
-import { CampaignBadge, CreateCampaignDialog } from './components/CampaignParts';
+import { CampaignBadge, CreateCampaignDialog, TransitionConfirm } from './components/CampaignParts';
 import {
   CAMPAIGN_VIEWS,
   campaignView,
   describeBoost,
   describeFigures,
   describeWindow,
+  TRANSITIONS,
+  transitionsFor,
   type Campaign,
+  type CampaignTransition,
   type CampaignView,
 } from './domain/campaigns';
 import { useCampaignFigures, useCampaigns } from './hooks/useCampaigns';
 import { t } from '@octap/shared/i18n';
 
 type Filter = 'all' | CampaignView;
+
+/** How each Owner transition shows in a campaign's menu; ending and archiving are kept apart. */
+const TRANSITION_ITEM: Record<CampaignTransition, { icon: Icon; group: string; tone?: string }> = {
+  activate: { icon: Play, group: 'stage' },
+  resume: { icon: Play, group: 'stage' },
+  pause: { icon: Pause, group: 'stage' },
+  end: { icon: Stop, group: 'stop', tone: 'text-error' },
+  archive: { icon: Archive, group: 'stop', tone: 'text-error' },
+};
 const FILTERS: Filter[] = ['all', 'DRAFT', 'ACTIVE', 'PAUSED', 'ENDED', 'ARCHIVED'];
 
 /**
@@ -36,7 +65,40 @@ export default function CampaignsPage() {
   const now = useNow(30_000);
   const [filter, setFilter] = useState<Filter>('all');
   const [creating, setCreating] = useState(false);
-  const { slug } = useOrganization();
+  const { slug, owner } = useOrganization();
+  const [confirming, setConfirming] = useState<{
+    campaign: Campaign;
+    transition: CampaignTransition;
+  } | null>(null);
+  // A campaign's menu, the same on right-click and behind its ⋯: open it, the Owner's transitions,
+  // and its ID for the merchant's developers.
+  const actionsFor = (campaign: Campaign): MenuAction[] => [
+    {
+      id: 'open',
+      label: t('campaigns.campaignsPage.open'),
+      icon: ArrowSquareOut,
+      group: 'open',
+      onSelect: () => navigate(campaign.id),
+    },
+    ...(owner ? transitionsFor(campaign, now) : [])
+      .map((transition) => ({
+        id: transition,
+        label: TRANSITIONS[transition].label,
+        ...TRANSITION_ITEM[transition],
+        onSelect: () => setConfirming({ campaign, transition }),
+      }))
+      .sort((a, b) => Number(a.group === 'stop') - Number(b.group === 'stop')),
+    {
+      id: 'copy-id',
+      label: t('campaigns.campaignsPage.copyTheCampaignId'),
+      icon: Copy,
+      group: 'copy',
+      onSelect: () => {
+        void navigator.clipboard?.writeText(campaign.id);
+        notify.success(t('campaigns.campaignsPage.campaignIdCopied'), campaign.id);
+      },
+    },
+  ];
   const { send } = useAssistant();
   // A new chat on the assistant's page, where there is room for the suggestion and its draft (W-9).
   const suggest = () => {
@@ -127,25 +189,49 @@ export default function CampaignsPage() {
           {campaigns.map((campaign) => {
             const done = figuresOf(campaign);
             return (
-              <li key={campaign.id}>
-                <Link
-                  to={campaign.id}
-                  className="flex flex-col gap-1.5 rounded-box border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold">{campaign.name}</span>
+              // The card opens the campaign; right-click it, or its ⋯ on hover, for its menu.
+              // Its name stays a link, so it keeps the browser's menu (open in a new tab).
+              <ContextMenuArea
+                key={campaign.id}
+                render={<li />}
+                actions={actionsFor(campaign)}
+                onClick={(event) => {
+                  const target = event.target as Element;
+                  // Not for clicks in its menu, which React passes up from the portal, or its links.
+                  if (!event.currentTarget.contains(target) || target.closest('a, button')) return;
+                  navigate(campaign.id);
+                }}
+                className="group flex cursor-pointer flex-col gap-1.5 rounded-box border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary data-popup-open:border-primary has-data-popup-open:border-primary"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Link to={campaign.id} className="font-semibold hover:underline">
+                    {campaign.name}
+                  </Link>
+                  <span className="flex items-center gap-1">
                     <CampaignBadge campaign={campaign} />
-                  </div>
-                  <span className="text-sm opacity-75">{describeWindow(campaign)}</span>
-                  <span className="text-xs opacity-60">{describeBoost(campaign)}</span>
-                  {done && <span className="text-sm tabular-nums">{done}</span>}
-                </Link>
-              </li>
+                    <MoreMenu
+                      actions={actionsFor(campaign)}
+                      label={t('campaigns.campaignsPage.actionsForName', { name: campaign.name })}
+                      className="btn-xs pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:data-popup-open:opacity-100"
+                    />
+                  </span>
+                </div>
+                <span className="text-sm opacity-75">{describeWindow(campaign)}</span>
+                <span className="text-xs opacity-60">{describeBoost(campaign)}</span>
+                {done && <span className="text-sm tabular-nums">{done}</span>}
+              </ContextMenuArea>
             );
           })}
         </ul>
       )}
 
+      {confirming && (
+        <TransitionConfirm
+          campaign={confirming.campaign}
+          transition={confirming.transition}
+          onDone={() => setConfirming(null)}
+        />
+      )}
       <CreateCampaignDialog
         open={creating}
         onClose={() => setCreating(false)}

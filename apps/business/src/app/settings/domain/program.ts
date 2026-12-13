@@ -552,7 +552,11 @@ const STEP_OF: Record<ProgramTerm, SetupStep> = {
 /** Points that never expire, as the expiry field holds it. */
 export const NEVER = 'never';
 
-/** What the Owner has typed, as text. `budget` and `cap` left empty take the suggestion. */
+/**
+ * What the Owner has typed, as text. `orders` and `averageOrder` only feed the estimate (Core keeps
+ * their product, the monthly sales). `budget` and `cap` are what the Owner sets: empty until they
+ * type them or take the suggestion.
+ */
 export interface SetupDraft {
   pointValue: string;
   percent: string;
@@ -607,7 +611,7 @@ export function suggestedScale(
   return { totalBudget: roundUpNicely(month), budgetCap: roundUpNicely(month * 12) };
 }
 
-/** Reads the draft; an empty budget or cap is the suggestion. */
+/** Reads the draft. */
 export function setupNumbers(draft: SetupDraft): SetupNumbers {
   const orders = wholeNumber(draft.orders);
   const averageOrder = wholeNumber(draft.averageOrder);
@@ -617,7 +621,6 @@ export function setupNumbers(draft: SetupDraft): SetupNumbers {
       : undefined;
   const pointValueVnd = orUndefined(wholeNumber(draft.pointValue));
   const earnBps = orUndefined(bpsFromPercent(draft.percent));
-  const suggestion = suggestedScale(sales, earnBps, pointValueVnd);
   const expiry = draft.expiry.trim();
   return {
     pointValueVnd,
@@ -625,10 +628,8 @@ export function setupNumbers(draft: SetupDraft): SetupNumbers {
     expiryMonths: expiry === NEVER ? null : orUndefined(wholeNumber(expiry)),
     noticeDays: orUndefined(wholeNumber(draft.noticeDays)),
     expectedMonthlySales: sales,
-    totalBudget: draft.budget.trim()
-      ? orUndefined(wholeNumber(draft.budget))
-      : suggestion?.totalBudget,
-    budgetCap: draft.cap.trim() ? orUndefined(wholeNumber(draft.cap)) : suggestion?.budgetCap,
+    totalBudget: orUndefined(wholeNumber(draft.budget)),
+    budgetCap: orUndefined(wholeNumber(draft.cap)),
   };
 }
 

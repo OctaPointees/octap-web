@@ -219,8 +219,9 @@ export function RewardPanel({
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => set(key, event.target.value as never),
   });
   const date = (key: 'startsOn' | 'closesOn') => ({
-    // Past days can't be picked; a saved one stays shown as it is.
-    min: localDay(),
+    // Past days can't be picked; a saved one stays shown as it is. Nor can a closing day before
+    // the opening day.
+    min: key === 'closesOn' && draft.startsOn > localDay() ? draft.startsOn : localDay(),
     value: draft[key],
     error: errors[key],
     disabled: readOnly,

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Modal, useExitValue } from '@octap/shared/components';
+import { Button, Modal, useExitValue, Select } from '@octap/shared/components';
 import { Loader } from '@/components/shared/Loader';
 import { fmtNumber } from '@/utils/format';
 import {
@@ -113,24 +113,20 @@ export function ReviewDialog({
                 name: level.name,
               })}
             </span>
-            <select
-              aria-label={t('membership.reviewDialog.newLevelForMembersWithName', {
+            <Select
+              label={t('membership.reviewDialog.newLevelForMembersWithName', {
                 name: level.name,
               })}
-              className="select"
+              className="w-full font-normal"
+              placeholder={t('membership.reviewDialog.choose')}
               value={moves[level.id] === undefined ? '' : (moves[level.id] ?? 'none')}
-              onChange={(event) => setMoves({ ...moves, [level.id]: toMove(event.target.value) })}
-            >
-              <option value="" disabled>
-                {t('membership.reviewDialog.choose')}
-              </option>
-              {kept.map((other) => (
-                <option key={other.id} value={other.id}>
-                  {other.name}
-                </option>
-              ))}
-              <option value="none">{t('membership.reviewDialog.noLevel')}</option>
-            </select>
+              onValueChange={(next) => setMoves({ ...moves, [level.id]: toMove(next) })}
+              options={[
+                // Kept levels all have an ID (the filter above).
+                ...kept.map((other) => ({ value: other.id as string, label: other.name })),
+                { value: 'none', label: t('membership.reviewDialog.noLevel') },
+              ]}
+            />
           </label>
         ))}
 

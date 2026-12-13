@@ -27,6 +27,7 @@ import ChatPage from './assistant';
 import InsightsPage from './insights';
 import ApiKeysPage from './api-keys';
 import WebhooksPage from './webhooks';
+import WebhookDetailPage from './webhooks/WebhookDetailPage';
 import RequestLogPage from './request-log';
 import TeamPage from './team';
 import AuditPage from './audit';
@@ -71,6 +72,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'insights', element: <InsightsPage /> },
       { path: 'api-keys', element: <ApiKeysPage /> },
       { path: 'webhooks', element: <WebhooksPage /> },
+      { path: 'webhooks/:endpointId', element: <WebhookDetailPage /> },
       { path: 'request-log', element: <RequestLogPage /> },
       { path: 'team', element: <TeamPage /> },
       { path: 'audit', element: <AuditPage /> },

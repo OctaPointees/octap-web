@@ -81,8 +81,6 @@
     "toolsUsed": "Tool đã dùng",
     "mostUsedTools": "Tool dùng nhiều nhất",
     "anyone": "Bất kỳ ai",
-    "from": "Từ ngày",
-    "to": "Đến ngày",
     "anyTool": "Mọi tool",
     "anyResult": "Mọi kết quả",
     "clearFilters": "Xóa bộ lọc",
@@ -94,13 +92,14 @@
     "showOlder": "Xem các lệnh gọi cũ hơn",
     "viewChange": "Xem thay đổi",
     "everyRequestAiAppsMade": "Mọi yêu cầu ứng dụng AI gửi thay cho nhân viên, kể cả đọc và bị từ chối. Giữ 1 năm.",
-    "changesTheyMadeAreAlsoIn": "Các thay đổi chúng tạo ra cũng có trong Audit."
+    "changesTheyMadeAreAlsoIn": "Các thay đổi chúng tạo ra cũng có trong Audit.",
+    "dates": "Khoảng ngày",
+    "showCallsOfTool": "Xem các lệnh gọi {{tool}}"
   },
   "people": {
     "you": "(bạn)",
     "throughMcp": "Qua MCP",
     "theirAccess": "Quyền của họ",
-    "ownRow": "{{access}} · bạn không thể tự đổi quyền của mình",
     "accessOf": "Quyền MCP của {{name}}",
     "hint": "Quyền MCP riêng của từng người, cộng thêm với cài đặt của tổ chức: áp dụng mức chặt hơn. Chặn một người sẽ đăng xuất các ứng dụng AI của họ và không cho đăng nhập lại; họ vẫn dùng dashboard. Owner nào cũng đặt được quyền của Owner khác, nhưng không tự đổi quyền của mình.",
     "nobody": "Chưa ai có thể dùng MCP",
@@ -109,7 +108,8 @@
     "blockTitle": "Chặn {{name}} dùng MCP?",
     "readOnlyTitle": "Chuyển MCP của {{name}} sang chỉ đọc?",
     "changeTitle": "Đổi quyền MCP của họ?",
-    "block": "Chặn"
+    "block": "Chặn",
+    "youCantChangeYourOwn": "Bạn không thể tự đổi quyền của mình"
   },
   "settings": {
     "allowAiApps": "Cho phép ứng dụng AI",

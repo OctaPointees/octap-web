@@ -159,23 +159,14 @@
     "everyVoucherHasTheSameValue": "Every voucher has the same value.",
     "claimsCloseBetween": "Claims close between",
     "vouchersWithNoClosingDateAre": "Vouchers with no closing date are left out.",
-    "filter": "Filter",
-    "none": "None",
-    "clear": "Clear",
     "status": "Status",
     "type": "Type",
     "campaign": "Campaign",
     "numbersAndDates": "Numbers and dates",
     "points": "Points",
     "claimed": "Claimed",
-    "from": "From",
-    "to": "To",
-    "hideFilters": "Hide filters",
-    "showFilters": "Show filters",
     "aCampaign": "A campaign",
     "noCampaign": "No campaign",
-    "removeFilterLabel": "Remove filter: {{label}}",
-    "hiddenMoreFilters": "{{hidden}} more filters",
     "unitPoints": "points",
     "unitClaimed": "claimed"
   },
@@ -315,11 +306,16 @@
     "copiesAppearHereAsMembersClaim": "Copies appear here as members claim it, or as you give it to them.",
     "gotIt": "Got it",
     "useBy": "Use by",
-    "evidenceForSerialcode": "Evidence for {{serialCode}}",
     "serial": "Serial",
     "member": "Member",
     "verified": "Verified",
-    "nPts": "{{n}} pts"
+    "nPts": "{{n}} pts",
+    "openTheMember": "Open the member",
+    "copyTheSerial": "Copy the serial",
+    "copyTheOrderNumber": "Copy the order number",
+    "orderNumber": "Order number",
+    "copiedLabel": "{{label}} copied",
+    "actionsForSerial": "Actions for {{serialCode}}"
   },
   "voucherOverview": {
     "stockAndLimits": "Stock and limits",
@@ -339,7 +335,13 @@
     "lockedOnceLive": "Locked once live",
     "membersWerePromisedTheseTermsSo": "Members were promised these terms, so they can't change. For different terms, duplicate it.",
     "cantChangeAfterItGoesLive": "Can't change after it goes live.",
-    "upToPermemberlimit": "Up to {{perMemberLimit}}"
+    "upToPermemberlimit": "Up to {{perMemberLimit}}",
+    "details": "Details",
+    "theOffer": "The offer",
+    "dates": "Dates",
+    "refunds": "Refunds",
+    "whatMembersSee": "What members see",
+    "copyCode": "Copy code"
   },
   "rewardDialogs": {
     "currentRefundPolicy": "Current refund policy",
@@ -415,7 +417,6 @@
     "vouchers": "Vouchers",
     "importedTogether": "Imported together",
     "standalone": "Standalone",
-    "everyChangePauseAndStockEdit": "Every change, pause and stock edit is in the action history.",
     "loadingTheVoucher": "Loading the voucher",
     "voucherNotFound": "Voucher not found",
     "itMayHaveBeenRemovedOr": "The link may be wrong or for another organization.",
@@ -685,7 +686,8 @@
     "editStockAndLimits": "Edit stock and limits",
     "duplicate": "Duplicate",
     "endNow": "End now",
-    "refundTheRest": "Refund the rest"
+    "refundTheRest": "Refund the rest",
+    "giveToAMember": "Give to a member"
   },
   "usePeople": {
     "you": "You",

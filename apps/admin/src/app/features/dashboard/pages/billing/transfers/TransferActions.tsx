@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { LicenseOrderDto, PaymentTransferDto } from '@octap/internal-sdk';
-import { Button } from '@octap/shared/components';
+import { Button, Select } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 import { useOrganizations } from '../../observability/hooks';
 import { fmtVnd, refundable } from '../domain';
@@ -123,28 +123,30 @@ function PayDialog({
     >
       <label className="flex flex-col gap-1">
         <span className="text-sm font-medium">{t('billing.transferActions.order')}</span>
-        <select
-          className="select w-full"
+        <Select
+          className="w-full font-normal"
+          label={t('billing.transferActions.order')}
           value={orderId}
           disabled={!orders.data && !matchedOrderId}
-          onChange={(event) => setOrderId(event.target.value)}
-        >
-          <option value="">
-            {matchedOrderId
-              ? t('billing.transferActions.theOrderThisTransferWasMatched', {
-                  value: matched
-                    ? `: ${nameOf(matched.organizationId)} · ${matched.planName} · ${fmtVnd(matched.amountVnd)} · ${matched.paymentCode}`
-                    : '',
-                })
-              : orders.data
-                ? t('billing.transferActions.pickAnOrder')
-                : orders.error
-                  ? t('billing.transferActions.ordersUnavailable')
-                  : t('billing.transferActions.loadingOrders')}
-          </option>
-          {ranked.map((order) => (
-            <option key={order.id} value={order.id}>
-              {[
+          onValueChange={setOrderId}
+          options={[
+            {
+              value: '',
+              label: matchedOrderId
+                ? t('billing.transferActions.theOrderThisTransferWasMatched', {
+                    value: matched
+                      ? `: ${nameOf(matched.organizationId)} · ${matched.planName} · ${fmtVnd(matched.amountVnd)} · ${matched.paymentCode}`
+                      : '',
+                  })
+                : orders.data
+                  ? t('billing.transferActions.pickAnOrder')
+                  : orders.error
+                    ? t('billing.transferActions.ordersUnavailable')
+                    : t('billing.transferActions.loadingOrders'),
+            },
+            ...ranked.map((order) => ({
+              value: order.id,
+              label: [
                 nameOf(order.organizationId),
                 `${order.planName}, ${countOf(order.termMonths, 'month')}`,
                 fmtVnd(order.amountVnd),
@@ -153,10 +155,10 @@ function PayDialog({
                 order.amountVnd === transfer.amountVnd && t('billing.transferActions.sameAmount'),
               ]
                 .filter(Boolean)
-                .join(' · ')}
-            </option>
-          ))}
-        </select>
+                .join(' · '),
+            })),
+          ]}
+        />
         {orders.error ? (
           <span role="alert" className="flex items-center gap-2 text-xs text-error">
             {t('billing.transferActions.couldntLoadTheOrders')}

@@ -1,12 +1,18 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { t as translate } from '@octap/shared/i18n';
-import { Activity as ActivityIcon } from 'phosphor-react';
+import { Activity as ActivityIcon, CaretRight } from 'phosphor-react';
 import type {
   ConsoleMcpToolCallsMcpToolCallSummaryResponse as McpToolCallSummary,
   McpToolCallEntry,
 } from '@octap/internal-sdk';
-import { Button, createColumnHelper, DateField, Table } from '@octap/shared/components';
+import {
+  Button,
+  createColumnHelper,
+  DateRangeField,
+  Table,
+  Select,
+} from '@octap/shared/components';
 import { useNow } from '@octap/shared/notifications';
 import { Card, EmptyState, ErrorState, StatCard } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
@@ -203,6 +209,7 @@ function Summary({
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           label={translate('mcp-apps.activity.calls')}
+          tone="blue"
           value={fmtNumber(totals.total)}
           hint={
             filters.from || filters.to
@@ -212,6 +219,7 @@ function Summary({
         />
         <StatCard
           label={translate('mcp-apps.activity.failureRate')}
+          tone="red"
           value={fmtPercent(failureRate(totals))}
           hint={translate('mcp-apps.activity.refusedOrFailed', {
             count: fmtNumber(totals.denied + totals.error),
@@ -219,6 +227,7 @@ function Summary({
         />
         <StatCard
           label={translate('mcp-apps.mcpApps.tabTeam')}
+          tone="violet"
           value={fmtNumber(users.length)}
           hint={
             users[0]?.label
@@ -228,6 +237,7 @@ function Summary({
         />
         <StatCard
           label={translate('mcp-apps.activity.toolsUsed')}
+          tone="teal"
           value={fmtNumber(tools.length)}
           hint={
             tools[0]
@@ -245,16 +255,21 @@ function Summary({
             <h3 className="text-sm font-semibold">
               {translate('mcp-apps.activity.mostUsedTools')}
             </h3>
-            <ul className="flex flex-col gap-1 text-sm">
+            {/* Each row filters the calls below to that tool: a padded row with a chevron that
+                tints on hover, so it reads as something to click. */}
+            <ul className="-mx-2 flex flex-col text-sm">
               {tools.slice(0, 6).map((row) => (
                 <li key={row.tool}>
                   <button
                     type="button"
-                    className="flex w-full cursor-pointer items-center justify-between gap-2 rounded px-1 hover:bg-base-200"
+                    className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-field px-2 py-1.5 text-left transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:outline-none"
+                    title={translate('mcp-apps.activity.showCallsOfTool', { tool: row.tool })}
                     onClick={() => onTool(row.tool)}
                   >
-                    <span className="truncate font-mono text-xs">{row.tool}</span>
-                    <span className="tabular-nums">
+                    <span className="truncate font-mono text-xs group-hover:text-primary">
+                      {row.tool}
+                    </span>
+                    <span className="flex shrink-0 items-center gap-1 tabular-nums">
                       {fmtNumber(row.total)}
                       {row.denied + row.error > 0 && (
                         <span className="ml-1 text-xs text-error">
@@ -265,6 +280,11 @@ function Summary({
                           )
                         </span>
                       )}
+                      <CaretRight
+                        size={12}
+                        className="opacity-40 transition-[opacity,translate] group-hover:translate-x-0.5 group-hover:opacity-100"
+                        aria-hidden
+                      />
                     </span>
                   </button>
                 </li>
@@ -308,68 +328,56 @@ function Filters({
   );
   return (
     <div className="grid grid-cols-2 items-end gap-3 lg:grid-cols-5">
-      <DateField
-        label={t('mcp-apps.activity.from')}
+      <DateRangeField
+        label={t('mcp-apps.activity.dates')}
         size="sm"
         clearable
-        value={value.from}
-        max={value.to && value.to < today ? value.to : today}
-        onValueChange={(from) => onChange({ ...value, from })}
-      />
-      <DateField
-        label={t('mcp-apps.activity.to')}
-        size="sm"
-        clearable
-        value={value.to}
-        min={value.from || undefined}
+        className="col-span-2"
+        value={{ from: value.from, to: value.to }}
         max={today}
-        onValueChange={(to) => onChange({ ...value, to })}
+        onValueChange={(range) => onChange({ ...value, ...range })}
       />
       <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
         {t('mcp-apps.setupGuide.who')}
-        <select
-          className="select select-sm w-full font-normal"
+        <Select
+          size="sm"
+          className="w-full font-normal"
+          label={t('mcp-apps.setupGuide.who')}
           value={value.userId}
-          onChange={(event) => onChange({ ...value, userId: event.target.value })}
-        >
-          {people.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          options={people}
+          onValueChange={(userId) => onChange({ ...value, userId })}
+        />
       </label>
       <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
         {t('mcp-apps.activity.tool')}
-        <select
-          className="select select-sm w-full font-mono font-normal"
+        <Select
+          size="sm"
+          className="w-full font-normal"
+          label={t('mcp-apps.activity.tool')}
           value={value.tool}
-          onChange={(event) => onChange({ ...value, tool: event.target.value })}
-        >
-          <option value="">{t('mcp-apps.activity.anyTool')}</option>
-          {tools.map((tool) => (
-            <option key={tool} value={tool}>
-              {tool}
-            </option>
-          ))}
-        </select>
+          onValueChange={(tool) => onChange({ ...value, tool })}
+          options={[
+            { value: '', label: t('mcp-apps.activity.anyTool') },
+            ...tools.map((tool) => ({ value: tool, label: tool })),
+          ]}
+        />
       </label>
       <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
         {t('mcp-apps.activity.result')}
-        <select
-          className="select select-sm w-full font-normal"
+        <Select
+          size="sm"
+          className="w-full font-normal"
+          label={t('mcp-apps.activity.result')}
           value={value.outcome}
-          onChange={(event) =>
-            onChange({ ...value, outcome: event.target.value as ActivityFilters['outcome'] })
-          }
-        >
-          <option value="">{t('mcp-apps.activity.anyResult')}</option>
-          {(Object.keys(OUTCOME_LABELS) as McpOutcome[]).map((outcome) => (
-            <option key={outcome} value={outcome}>
-              {OUTCOME_LABELS[outcome]}
-            </option>
-          ))}
-        </select>
+          onValueChange={(outcome) => onChange({ ...value, outcome })}
+          options={[
+            { value: '' as ActivityFilters['outcome'], label: t('mcp-apps.activity.anyResult') },
+            ...(Object.keys(OUTCOME_LABELS) as McpOutcome[]).map((outcome) => ({
+              value: outcome as ActivityFilters['outcome'],
+              label: OUTCOME_LABELS[outcome],
+            })),
+          ]}
+        />
       </label>
     </div>
   );

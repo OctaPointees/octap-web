@@ -8,21 +8,18 @@ import {
 } from 'react';
 import { Popover } from '@base-ui/react/popover';
 import { DayPicker, type Matcher } from '@daypicker/react';
-import { vi } from '@daypicker/react/locale/vi';
 import { addYears, format, isValid, parseISO } from 'date-fns';
 import { CalendarBlank } from 'phosphor-react';
 import { Button } from './Button';
 import { cn } from '../utils';
 import { parseDate } from '../utils/parseDate';
-import { currentLanguage, t } from '../i18n';
+import { t } from '../i18n';
+import { calendarLocale, shownDay } from './calendarLocale';
 
 /** How many years before and after today the calendar goes when there is no `min` or `max`. */
 const YEARS_AROUND = 10;
 
 const DAY_FORMAT = 'yyyy-MM-dd';
-
-/** How a chosen day reads in the field. */
-const SHOWN_FORMAT = 'd MMM yyyy';
 
 /** A `YYYY-MM-DD` day as a local date, or undefined when it is empty or not a date. */
 function toDate(day: string | undefined) {
@@ -83,8 +80,8 @@ function Calendar({ selected, from, to, onSelect }: CalendarProps) {
       {...monthBounds(selected, from, to)}
       disabled={outside}
       captionLayout="dropdown"
-      // Month and weekday names in the page's language (English is the default).
-      locale={currentLanguage() === 'vi' ? vi : undefined}
+      // Month and weekday names in the page's language, with Vietnamese months numbered.
+      {...calendarLocale()}
       weekStartsOn={1}
       className="react-day-picker border-0"
       classNames={{
@@ -247,7 +244,7 @@ export function DateField({
               aria-invalid={error ? true : undefined}
               aria-describedby={note ? `${id}-note` : undefined}
               disabled={disabled}
-              value={draft ?? (selected ? format(selected, SHOWN_FORMAT) : '')}
+              value={draft ?? (selected ? shownDay(selected) : '')}
               onChange={(event) => {
                 setDraft(event.target.value);
                 openFromInput(false);

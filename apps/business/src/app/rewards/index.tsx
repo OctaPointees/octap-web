@@ -13,7 +13,14 @@ import {
 } from 'phosphor-react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '@octap/shared/authentication';
-import { Button, createColumnHelper, notify, Table, useRowFlash } from '@octap/shared/components';
+import {
+  Button,
+  createColumnHelper,
+  MoreMenu,
+  notify,
+  Table,
+  useRowFlash,
+} from '@octap/shared/components';
 import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
@@ -36,7 +43,7 @@ import { useRewardIntents } from './hooks/useRewardIntents';
 import { useBatches } from './hooks/useBatches';
 import { usePeople } from './hooks/usePeople';
 import { ImportDialog } from './components/ImportDialog';
-import { RewardActions, RewardPrimaryAction } from './components/RewardActions';
+import { rewardMenuActions } from './components/intents';
 import { RewardCard } from './components/RewardCard';
 import { RejectedBanner } from './components/RejectionNotice';
 import { Loader } from '@/components/shared/Loader';
@@ -250,23 +257,18 @@ export default function RewardsPage() {
       }),
       column.display({
         id: 'actions',
-        size: 200,
+        size: 48,
         enableSorting: false,
-        cell: ({ row }) => {
-          const reward = row.original;
-          const permissions = permissionsOf(reward);
-          return (
-            <span className="flex items-center justify-end gap-1">
-              <RewardPrimaryAction
-                reward={reward}
-                permissions={permissions}
-                busy={busyWith === reward.id}
-                onIntent={onIntent}
-              />
-              <RewardActions reward={reward} permissions={permissions} onIntent={onIntent} />
-            </span>
-          );
-        },
+        // Every action, the next step included, behind ⋯, the same as the right-click menu. On a
+        // mouse it shows on hover or focus, and stays while its menu is open; on touch it's always
+        // there.
+        cell: ({ row }) => (
+          <MoreMenu
+            actions={rewardMenuActions(row.original, permissionsOf(row.original), onIntent)}
+            label={t('rewards.rewardActions.actionsForTitle', { title: row.original.title })}
+            className="pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:data-popup-open:opacity-100"
+          />
+        ),
       }),
     ],
     // The handlers read the latest state on every render; the column shape never changes.
@@ -415,9 +417,12 @@ export default function RewardsPage() {
           data={rewards}
           columns={columns}
           highlightRow={(reward) => isFlashing(reward.id)}
+          // Right-click a row for what its "more" button offers.
+          rowMenu={(reward) => rewardMenuActions(reward, permissionsOf(reward), onIntent)}
           rowProps={(reward) => ({
             tabIndex: 0,
-            className: 'cursor-pointer hover:bg-primary/5',
+            // The table tints it on hover and while its menu is open, as it has a row menu.
+            className: 'cursor-pointer',
             onClick: () => openReward(reward),
             onKeyDown: (event) => {
               if (event.target !== event.currentTarget) return;

@@ -1,5 +1,6 @@
+import { STAT_TONES, type StatTone } from '@octap/shared/components';
 import { ArrowDownRight, ArrowUpRight, Warning, type Icon } from 'phosphor-react';
-import type { ReactNode } from 'react';
+import type { ReactNode, CSSProperties } from 'react';
 import { cn } from '../../utils/cn';
 import { fmtPercent, toTitle } from '../../utils/format';
 import { Sparkline } from '../charts/Sparkline';
@@ -75,7 +76,7 @@ export function Card({
   return (
     <section className={cn('rounded-box border border-base-300 bg-base-100 part-wash', className)}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-2 px-5 pt-4">
+        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 pt-4">
           <h2 className="font-semibold">{title}</h2>
           {actions}
         </header>
@@ -89,6 +90,8 @@ export function Card({
 
 type StatCardProps = {
   label: string;
+  /** Its colour, by what the figure is about. Without one it takes the brand's, or its part's. */
+  tone?: StatTone;
   value: ReactNode;
   delta?: number;
   icon?: Icon;
@@ -99,6 +102,7 @@ type StatCardProps = {
 
 export function StatCard({
   label,
+  tone,
   value,
   delta,
   icon: IconCmp,
@@ -108,11 +112,26 @@ export function StatCard({
 }: StatCardProps) {
   const good = delta === undefined ? undefined : invertDelta ? delta <= 0 : delta >= 0;
   return (
-    <div className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 part-wash p-4">
-      <div className="flex items-center justify-between text-sm opacity-70">
-        <span>{label}</span>
-        {IconCmp && <IconCmp size={18} />}
-      </div>
+    // Its icon sits large and faint in the bottom-right corner, over a soft brand-tinted wash from
+    // that corner; inside a dashboard part the part's own tone and strength take over.
+    <div
+      className={cn(
+        'relative flex flex-col gap-2 overflow-hidden rounded-box border border-base-300 bg-base-100 part-wash p-4 [--wash-strength:8%] [--wash-tone:var(--color-primary)]',
+        { 'pr-16': IconCmp },
+      )}
+      style={tone ? ({ '--card-tone': STAT_TONES[tone] } as CSSProperties) : undefined}
+    >
+      <div className="text-sm opacity-70">{label}</div>
+      {IconCmp && (
+        <IconCmp
+          size={44}
+          className={cn('pointer-events-none absolute right-4 bottom-4', {
+            'opacity-25': !tone,
+            'text-(--card-tone) opacity-45': tone,
+          })}
+          aria-hidden
+        />
+      )}
       <div className="flex items-end justify-between gap-2">
         <div className="text-2xl font-bold tracking-tight">{value}</div>
         {spark && spark.length > 1 && <Sparkline values={spark} className="h-8 w-24" />}

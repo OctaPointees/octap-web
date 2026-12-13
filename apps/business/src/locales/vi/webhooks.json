@@ -57,16 +57,12 @@
   "endpointList": {
     "valueAddedCreatedat": "{{value}}, thêm {{createdAt}}",
     "failedFailed": "{{failed}} thất bại",
-    "deliveries": "Lần gửi",
     "sendTest": "Gửi thử",
     "resendFailed": "Gửi lại lần thất bại",
     "edit": "Sửa",
     "newSecret": "Secret mới",
     "endpoints": "Endpoint",
     "deliveriesThatGaveUpAfterEvery": "Lần gửi thất bại sau mọi lần thử lại, trong 100 lần gần nhất: xem danh sách",
-    "showOnlyThisEndpointsDeliveries": "Chỉ hiện lần gửi của endpoint này",
-    "sendASignedWebhookTestEvent": "Chỉ gửi sự kiện webhook.test có chữ ký tới endpoint này",
-    "sendEveryFailedDeliveryToThis": "Gửi lại mọi lần gửi thất bại tới endpoint này, kể từ thời điểm bạn chọn",
     "on": "Bật",
     "offFailing": "Tắt: đang lỗi",
     "off": "Tắt",
@@ -191,7 +187,9 @@
     "attempts": "Số lần thử",
     "attemptsOf": "{{n}}/{{max}}",
     "created": "Ngày tạo",
-    "about": "Liên quan"
+    "about": "Liên quan",
+    "latestAndFailedOnly_one": "Lần gửi mới nhất và các lần gửi thất bại. Mở một endpoint để xem mọi lần gửi của nó.",
+    "latestAndFailedOnly_other": "{{count}} lần gửi mới nhất và các lần gửi thất bại. Mở một endpoint để xem mọi lần gửi của nó."
   },
   "useWebhooks": {
     "couldNotAddTheEndpoint": "Không thêm được endpoint",
@@ -206,5 +204,29 @@
     "deliveryQueuedAgain": "Đã xếp hàng gửi lại",
     "couldNotSendTheDeliveryAgain": "Không gửi lại được",
     "couldNotSendTheDeliveriesAgain": "Không gửi lại được các lần gửi"
+  },
+  "endpointActions": {
+    "open": "Mở"
+  },
+  "webhookDetailPage": {
+    "noSuchEndpoint": "Không tìm thấy endpoint",
+    "itMayBelongToAnother": "Có thể endpoint thuộc tổ chức khác, hoặc liên kết đã cũ.",
+    "status": "Trạng thái",
+    "events": "Sự kiện",
+    "failingSince": "Lỗi từ",
+    "added": "Ngày thêm"
+  },
+  "webhookStats": {
+    "endpointsOn": "Endpoint đang bật",
+    "ofN": "trên {{n}}",
+    "lastDelivery": "Lần gửi gần nhất",
+    "none": "Chưa có",
+    "deliveries": "Lần gửi",
+    "theLatestN": "{{n}} lần gần nhất",
+    "deliveredRate": "Gửi thành công",
+    "nDelivered": "{{n}} lần đến nơi",
+    "failed": "Thất bại",
+    "nStillRetrying": "{{n}} lần đang thử lại",
+    "gaveUpAfterEveryTry": "Đã bỏ cuộc sau mọi lần thử"
   }
 }

@@ -17,9 +17,17 @@ import {
   WarningOctagon,
   PaperPlaneTilt,
   type Icon,
+  Buildings,
+  Coins,
+  Gift,
+  UsersThree,
+  Hourglass,
+  Clock,
+  Lightning,
+  Gauge,
 } from 'phosphor-react';
 import type { OpenItemCountsByKind } from '@octap/internal-sdk';
-import { Button } from '@octap/shared/components';
+import { Button, FigureCard, type StatTone } from '@octap/shared/components';
 import { TableCard } from '@/components/shared/TableCard';
 import { FlowChart, SeriesChart } from '@octap/shared/components/charts';
 import { NO_REQUEST_FILTERS } from '@octap/shared/request-log';
@@ -365,18 +373,26 @@ function PlatformActivity({
       <dl className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <Stat
           label={t('overview.dashboardOverview.activeOrganizations')}
+          hue="violet"
+          icon={Buildings}
           value={data?.activeOrganizations}
         />
         <Stat
           label={t('overview.dashboardOverview.pointsEarned')}
+          hue="teal"
+          icon={Coins}
           value={data?.circulation.earned}
         />
         <Stat
           label={t('overview.dashboardOverview.pointsRedeemed')}
+          hue="teal"
+          icon={Gift}
           value={data?.circulation.redeemed}
         />
         <Stat
           label={t('overview.dashboardOverview.activeMembers')}
+          hue="violet"
+          icon={UsersThree}
           value={data?.engagement.activeMembers}
           note={
             data &&
@@ -387,6 +403,8 @@ function PlatformActivity({
         />
         <Stat
           label={t('overview.dashboardOverview.vouchersClaimed')}
+          hue="blue"
+          icon={Ticket}
           value={data?.vouchers.claimed}
           note={
             data &&
@@ -490,19 +508,27 @@ function Health() {
           <dl className="grid grid-cols-2 gap-3">
             <Stat
               label={t('overview.dashboardOverview.oldestWorkWaiting')}
+              hue="amber"
+              icon={Hourglass}
               text={fmtAge(lag?.operations.oldestWorkerOwedAgeSeconds)}
               tone={behind ? 'warning' : undefined}
             />
             <Stat
               label={t('overview.dashboardOverview.webhooksDue')}
+              hue="blue"
+              icon={PaperPlaneTilt}
               value={lag?.webhookDeliveries.due}
             />
             <Stat
               label={t('overview.dashboardOverview.oldestWebhookDue')}
+              hue="amber"
+              icon={Clock}
               text={fmtAge(lag?.webhookDeliveries.oldestDueAgeSeconds)}
             />
             <Stat
               label={t('overview.dashboardOverview.givenUpOn')}
+              hue="red"
+              icon={WarningOctagon}
               value={lag?.webhookDeliveries.deadLettered}
               tone={(lag?.webhookDeliveries.deadLettered ?? 0) > 0 ? 'error' : undefined}
             />
@@ -532,14 +558,23 @@ function Traffic({ scope }: { scope: RequestLogScope }) {
       })}
     >
       <dl className="mb-3 grid grid-cols-3 gap-3">
-        <Stat label={t('overview.dashboardOverview.calls')} value={totals?.requests} />
+        <Stat
+          label={t('overview.dashboardOverview.calls')}
+          hue="blue"
+          icon={Lightning}
+          value={totals?.requests}
+        />
         <Stat
           label={t('overview.dashboardOverview.errorRate')}
+          hue="red"
+          icon={WarningOctagon}
           text={totals && fmtRate(totals.errorRate)}
           tone={totals && totals.errorRate >= ERROR_RATE_WATCH ? 'error' : undefined}
         />
         <Stat
           label={t('overview.dashboardOverview.p95Latency')}
+          hue="amber"
+          icon={Gauge}
           text={totals && fmtLatency(totals.latencyMs.p95)}
         />
       </dl>
@@ -661,14 +696,19 @@ function TitleLink({ to, title }: { to: string; title: string }) {
   );
 }
 
-/** One figure without a box: a label over a number, with an optional note. */
+/** One figure in its own card: a label over a number, with an optional note. */
 function Stat({
   label,
   value,
   text,
   note,
   tone,
+  hue,
+  icon,
 }: {
+  /** The card's colour, by what the figure is about. */
+  hue: StatTone;
+  icon: Icon;
   label: string;
   value?: number;
   /** Already formatted, in place of `value`. */
@@ -678,18 +718,13 @@ function Stat({
 }) {
   const shown = text ?? (value === undefined ? undefined : fmtNumber(value));
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      <dt className="text-xs text-base-content/70">{label}</dt>
-      <dd
-        className={cn(
-          'text-lg leading-tight font-bold tabular-nums',
-          tone === 'error' && 'text-error',
-          tone === 'warning' && 'text-warning',
-        )}
-      >
-        {shown ?? <span className="inline-block h-6 w-14 animate-pulse rounded bg-base-200" />}
-      </dd>
-      {note && <dd className="text-xs text-base-content/60">{note}</dd>}
-    </div>
+    <FigureCard
+      label={label}
+      tone={hue}
+      icon={icon}
+      note={note}
+      valueClassName={cn({ 'text-error': tone === 'error', 'text-warning': tone === 'warning' })}
+      value={shown ?? <span className="inline-block h-6 w-14 animate-pulse rounded bg-base-200" />}
+    />
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ClockCounterClockwise, PencilSimple } from 'phosphor-react';
-import { Button, Modal } from '@octap/shared/components';
+import { Button, Modal, Select } from '@octap/shared/components';
 import { FormField, TextInput } from '@/components/shared/Controls';
 import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
@@ -211,18 +211,16 @@ function ChangeDialog({
         )}
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t('members.levelRow.level')}
-          <select
-            className="select w-full"
+          <Select
+            className="w-full font-normal"
+            label={t('members.levelRow.level')}
             value={levelId ?? ''}
-            onChange={(event) => setLevelId(event.target.value || null)}
-          >
-            <option value="">{t('members.levelRow.noLevel')}</option>
-            {settings.levels.map((level) => (
-              <option key={level.id} value={level.id}>
-                {level.name}
-              </option>
-            ))}
-          </select>
+            onValueChange={(next) => setLevelId(next || null)}
+            options={[
+              { value: '', label: t('members.levelRow.noLevel') },
+              ...settings.levels.map((level) => ({ value: level.id, label: level.name })),
+            ]}
+          />
         </label>
         <FormField
           label={t('members.levelRow.reason')}

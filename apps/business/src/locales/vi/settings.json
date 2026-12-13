@@ -81,7 +81,6 @@
     "octapAskedForChanges": "OctaP yêu cầu chỉnh sửa",
     "changeWhatWasAskedAndSend": "Sửa theo yêu cầu và gửi lại.",
     "pointsNeverExpire": "Điểm không bao giờ hết hạn.",
-    "suggestedABudgetOfAboutOne": "Gợi ý: ngân sách khoảng một tháng điểm để sai sót không phát quá mức đó, và mức trần khoảng một năm. Nạp thêm trong mức trần không cần duyệt.",
     "back": "Quay lại",
     "next": "Tiếp",
     "forExampleLaunchMonthOnlyBack": "Ví dụ: chỉ trong tháng ra mắt, sau đó về lại 5%",
@@ -117,7 +116,14 @@
     "unitMonths": "tháng",
     "unitDays": "ngày",
     "unitOrders": "đơn",
-    "unitPoints": "điểm"
+    "unitPoints": "điểm",
+    "estimateYourBudget": "Ước tính ngân sách",
+    "estimateHelp": "Chưa biết đặt bao nhiêu? Nhập doanh số và chúng tôi gợi ý ngân sách. Chỉ doanh số mỗi tháng được gửi cho OctaP để người duyệt đối chiếu với ngân sách.",
+    "suggestedBudgetAndCap": "Gợi ý: ngân sách <b>{{budget}} điểm</b> (khoảng một tháng, để sai sót không phát quá mức đó) và mức trần <b>{{cap}} điểm</b> (khoảng một năm).",
+    "useTheseNumbers": "Dùng gợi ý",
+    "suggestionInUse": "Đang dùng",
+    "yourBudget": "Ngân sách của bạn",
+    "yourBudgetHelp": "Những gì OctaP duyệt và thiết lập. Nạp thêm trong mức trần không cần duyệt."
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Voucher nào được hoàn điểm",

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import type { RequestLogCategory } from '@octap/internal-sdk';
 import { Button } from '@octap/shared/components';
 import { useOpenedCall } from '@octap/shared/request-log';
@@ -34,7 +35,6 @@ import {
 } from '../components/Bits';
 import { RequestOverview, Totals } from './RequestOverview';
 import { Calls } from './Calls';
-import { RequestDetailPanel } from './RequestDetailPanel';
 import { t } from '@octap/shared/i18n';
 
 /** The exact route to match, applied with Enter or Filter. Remounted when the filter changes. */
@@ -101,11 +101,32 @@ export function RequestLogPage() {
     setChoice(initialPeriod(REQUEST_LOG_PERIODS.presets, REQUEST_LOG_PERIODS.initial));
   const [live, setLive] = useState(false);
   // In the link, so an audit entry can open its call here.
-  const { opened, open: setOpened, close } = useOpenedCall();
+  // A call opens on its own page, the filters coming along for Back. An old `?request=` link
+  // (from the audit log) lands there too.
+  const { opened } = useOpenedCall();
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  const setOpened = (requestId: string) =>
+    navigate({ pathname: `/observability/requests/${encodeURIComponent(requestId)}`, search });
   const scope: RequestLogScope = { organizationId, period: choice.period, filters };
   const name = organizations.data?.find((org) => org.id === organizationId)?.name;
   // The same read as the overview's: one request, shared through the query cache.
   const summary = useRequestLogSummary(scope);
+
+  if (opened) {
+    const rest = new URLSearchParams(search);
+    rest.delete('request');
+    const left = rest.toString();
+    return (
+      <Navigate
+        to={{
+          pathname: `/observability/requests/${encodeURIComponent(opened)}`,
+          search: left ? `?${left}` : '',
+        }}
+        replace
+      />
+    );
+  }
 
   return (
     <ObservabilityLayout
@@ -231,7 +252,6 @@ export function RequestLogPage() {
 
       <RequestOverview scope={scope} onOpen={setOpened} onOrganization={setOrganizationId} />
       <Calls scope={scope} live={live} onLive={setLive} onOpen={setOpened} />
-      <RequestDetailPanel requestId={opened} onClose={close} />
     </ObservabilityLayout>
   );
 }

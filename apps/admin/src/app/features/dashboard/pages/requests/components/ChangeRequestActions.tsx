@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { requestTypeLabel } from '../labels';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
@@ -7,6 +7,7 @@ import { IdentityCheck } from './IdentityCheck';
 import { RegisterFill } from './RegisterFill';
 
 import { useAuth } from '@octap/shared/authentication';
+import { Link } from 'react-router';
 import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 
@@ -148,60 +149,98 @@ function Value({ value }: { value: ReviewValue }) {
   );
 }
 
-/** The request's details, who asked and why, and what approving does. */
-function Summary({
+/** A titled card of the page: a small heading strip over its body. */
+function Section({
+  title,
+  aside,
+  children,
+}: {
+  title: string;
+  aside?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-box border border-base-300 bg-base-100">
+      <header className="flex items-center justify-between gap-3 border-b border-base-300 bg-base-200/50 px-4 py-2.5">
+        <h2 className="text-sm font-semibold">{title}</h2>
+        {aside}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+/** One label and value row, the label left and the value right, lines between rows. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4 border-b border-base-300 px-4 py-2.5 text-sm last:border-0">
+      <dt className="shrink-0 text-base-content/70">{label}</dt>
+      <dd className="min-w-0 text-right break-words">{children}</dd>
+    </div>
+  );
+}
+
+/** What the request asks for: the set-up's summary, the changes row by row, and its flags. */
+function Details({
   request,
   layout,
   settled,
 }: {
   request: ChangeRequest;
   layout: ReviewLayout | null;
-  /** Decided already: "current" values are today's, not those at the time. */
+  /** Decided already: "current" values are those of when it was sent. */
   settled: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-200/50 p-3 text-sm">
+    <div className="flex flex-col gap-4">
       {!!layout?.summary?.length && (
-        <ul className="flex flex-col gap-1.5 border-b border-base-300 pb-3">
-          {layout.summary.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
+        <Section title={t('requests.changeRequestActions.whatMembersGet')}>
+          <ul className="flex list-disc flex-col gap-1.5 py-3 pr-4 pl-9 text-sm">
+            {layout.summary.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </Section>
       )}
-      {layout ? (
-        <dl className="flex flex-col gap-2">
-          {layout.rows.map((row) =>
-            row.value.kind === 'paragraph' ? (
-              <div key={row.label} className="flex flex-col gap-1">
-                <dt className="text-base-content/70">{row.label}</dt>
-                <dd className="min-w-0 break-words">
+      <Section
+        title={t('requests.changeRequestActions.requestDetails')}
+        aside={
+          layout &&
+          settled && (
+            <span className="text-xs text-base-content/60">
+              {t('requests.changeRequestActions.earlierValuesAreAsTheyWere')}
+            </span>
+          )
+        }
+      >
+        {layout ? (
+          <dl>
+            {layout.rows.map((row) =>
+              row.value.kind === 'paragraph' ? (
+                <div
+                  key={row.label}
+                  className="flex flex-col gap-1 border-b border-base-300 px-4 py-2.5 text-sm last:border-0"
+                >
+                  <dt className="text-base-content/70">{row.label}</dt>
+                  <dd className="min-w-0 break-words">
+                    <Value value={row.value} />
+                  </dd>
+                </div>
+              ) : (
+                <Fact key={row.label} label={row.label}>
                   <Value value={row.value} />
-                </dd>
-              </div>
-            ) : (
-              <div key={row.label} className="flex items-baseline justify-between gap-4">
-                <dt className="shrink-0 text-base-content/70">{row.label}</dt>
-                <dd className="min-w-0 break-words">
-                  <Value value={row.value} />
-                </dd>
-              </div>
-            ),
-          )}
-        </dl>
-      ) : (
-        <div className="flex flex-col gap-1.5">
-          <span className="text-xs text-base-content/60">
-            {t('requests.changeRequestActions.requestDetails')}
-          </span>
-          <pre className="max-h-64 overflow-auto rounded-field border border-base-300 bg-base-100 p-3 font-mono text-xs">
-            {payloadJson(request)}
-          </pre>
-        </div>
-      )}
+                </Fact>
+              ),
+            )}
+          </dl>
+        ) : (
+          <pre className="max-h-96 overflow-auto p-4 font-mono text-xs">{payloadJson(request)}</pre>
+        )}
+      </Section>
       {layout?.flags?.map((flag) => (
         <div
           key={flag.message}
-          className="flex flex-col gap-1 rounded-box border border-warning/40 bg-warning/10 p-3"
+          className="flex flex-col gap-1 rounded-box border border-warning/40 bg-warning/10 p-4 text-sm"
         >
           <p className="flex items-start gap-2 font-medium">
             <Warning size={16} className="mt-0.5 shrink-0 text-warning" aria-hidden />
@@ -221,24 +260,14 @@ function Summary({
           </p>
         </div>
       ))}
-      <div className="flex flex-col gap-1 border-t border-base-300 pt-3">
-        <p>
-          {t('requests.changeRequestActions.proposedBy')}{' '}
-          <span className="font-mono text-base-content/80">{request.requesterEmail}</span>
-          {/* A set-up's reason is its summary and flags, written by the console: shown above. */}
-          {request.reason && !layout?.summary?.length && <>: &ldquo;{request.reason}&rdquo;</>}
-        </p>
-        {layout && !settled && (
-          <p className={layout.effectWarning ? 'text-warning' : 'text-base-content/70'}>
-            {layout.effect}
-          </p>
-        )}
-        {layout && settled && (
-          <p className="text-xs text-base-content/60">
-            {t('requests.changeRequestActions.earlierValuesAreAsTheyWere')}
-          </p>
-        )}
-      </div>
+      {/* A set-up's reason is its summary and flags, written by the console: shown above. */}
+      {request.reason && !layout?.summary?.length && (
+        <Section title={t('requests.changeRequestActions.requestersReason')}>
+          <blockquote className="border-l-4 border-primary/40 mx-4 my-3 pl-3 text-sm italic">
+            {request.reason}
+          </blockquote>
+        </Section>
+      )}
     </div>
   );
 }
@@ -278,9 +307,9 @@ function Choice({
 }
 
 /**
- * One change request on its own page (`/requests/:id`), inside the dashboard: its details, an
- * organization's identity check (eKYC and eKYB) where it has one, and, while pending, the
- * decision. `onDone` runs once it is decided, or when the System Admin leaves without deciding.
+ * One change request on its own page (`/requests/:id`): what it asks for and how it would land, an
+ * organization's identity check (eKYC and eKYB) where it has one, and while pending the decision
+ * in a side column. `onDone` runs once it is decided.
  */
 export function ChangeRequestReview({
   request,
@@ -291,17 +320,13 @@ export function ChangeRequestReview({
 }) {
   const { api: client } = useAuth();
   const queryClient = useQueryClient();
-  const isOpen = true;
   const [message, setMessage] = useState('');
   const [decision, setDecision] = useState<Decision | null>(null);
   const pending = request.status === 'PENDING';
 
-  const organization = useOrganization(request.organizationId, isOpen);
+  const organization = useOrganization(request.organizationId, true);
   const program = organization.data?.program ?? null;
-  const budget = usePartnerBudget(
-    request.organizationId ?? '',
-    isOpen && program?.status === 'ACTIVE',
-  );
+  const budget = usePartnerBudget(request.organizationId ?? '', program?.status === 'ACTIVE');
   // A higher cap lets more top-ups skip review, so the reviewer sees how fast points are earned.
   const capChange = request.requestType === 'PROGRAM_CAP_CHANGE';
   const earned = useQuery({
@@ -315,7 +340,7 @@ export function ChangeRequestReview({
       if (result.error) throw result.error;
       return result.data.circulation.earned;
     },
-    enabled: isOpen && capChange && Boolean(request.organizationId),
+    enabled: capChange && Boolean(request.organizationId),
     staleTime: 5 * 60_000,
   });
   const layout = reviewLayout(
@@ -361,173 +386,206 @@ export function ChangeRequestReview({
     },
   });
 
-  const leave = () => {
-    if (reviewMutation.isPending) return;
-    onDone();
-  };
-
   const choose = (next: Decision) => {
     setDecision(next);
     reviewMutation.reset();
   };
 
+  const reviewed = request.reviewedAt ?? (pending ? null : request.updatedAt);
   return (
-    <article className="flex max-w-3xl flex-col gap-4" aria-busy={reviewMutation.isPending}>
-      <header className="flex flex-col gap-1">
-        <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
-          <span className="contents">
-            {pending
-              ? t('requests.changeRequestActions.reviewChangeRequest')
-              : t('requests.changeRequestActions.changeRequest')}
+    <div className="flex flex-col gap-5">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-bold tracking-tight">
+              {requestTypeLabel(request.requestType)}
+            </h1>
             {layout && (
-              <span className={cn('badge badge-sm font-semibold', TAG_TONES[layout.tag.tone])}>
+              <span className={cn('badge font-semibold', TAG_TONES[layout.tag.tone])}>
                 {layout.tag.label}
               </span>
             )}
-          </span>
-        </h2>
-        <p className="text-sm text-base-content/70">
-          <>
-            {requestTypeLabel(request.requestType)}
-            {request.organizationName && (
-              <>
-                {' '}
-                {t('requests.changeRequestActions.for')}{' '}
-                <span className="text-base-content">{request.organizationName}</span>
-              </>
-            )}
-            .{' '}
-            {pending
-              ? (layout?.hint ?? t('requests.changeRequestActions.addAMessageForYourDecision'))
-              : t('requests.changeRequestActions.sentCreatedat', {
-                  createdAt: dateFormat({
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric',
-                  }).format(new Date(request.createdAt)),
-                })}
-          </>
-        </p>
-      </header>
-      <div className="flex flex-col gap-4">
-        {!pending && <Outcome request={request} />}
-        <Summary request={request} layout={layout} settled={!pending} />
-        {/* Applied while the register was down: its name and address come from it before approval. */}
-        {pending &&
-          request.organizationId &&
-          request.requestType === 'CREATE_ORGANIZATION' &&
-          organization.data?.organizationType === 'COMPANY' &&
-          !organization.data.legalName && <RegisterFill organizationId={request.organizationId} />}
-        {/* An application or a change of legal details: what eKYC and eKYB found. */}
-        {request.organizationId &&
-          (request.requestType === 'CREATE_ORGANIZATION' ||
-            request.requestType === 'UPDATE_IDENTITY') && (
-            <IdentityCheck organizationId={request.organizationId} />
-          )}
-
-        {pending && (
-          <>
-            <div
-              role="group"
-              aria-label={t('requests.changeRequestActions.decision')}
-              className="flex gap-3"
-            >
-              <Choice
-                decision="REJECT"
-                chosen={decision === 'REJECT'}
-                onChoose={() => choose('REJECT')}
-              />
-              <Choice
-                decision="APPROVE"
-                chosen={decision === 'APPROVE'}
-                onChoose={() => choose('APPROVE')}
-              />
-            </div>
-
-            <label className="flex w-full flex-col gap-2">
-              <span className="font-semibold">
-                {t('requests.changeRequestActions.messageReason')}
+            {pending && (
+              <span className="badge badge-warning badge-soft font-semibold">
+                {t('requests.changeRequestActions.waitingForReview')}
               </span>
-              <textarea
-                className="textarea block min-h-20 w-full"
-                value={message}
-                onChange={(event) => setMessage(event.target.value)}
-                disabled={reviewMutation.isPending}
-                maxLength={1000}
-                placeholder={t('requests.changeRequestActions.explainTheDecision')}
-              />
-            </label>
-          </>
-        )}
+            )}
+          </div>
+          <p className="text-sm text-base-content/70">
+            {request.organizationName
+              ? t('requests.changeRequestActions.forOrganizationSentOn', {
+                  organization: request.organizationName,
+                  on: dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(
+                    new Date(request.createdAt),
+                  ),
+                })
+              : t('requests.changeRequestActions.sentOn', {
+                  on: dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(
+                    new Date(request.createdAt),
+                  ),
+                })}
+          </p>
+        </div>
+      </header>
 
-        {reviewMutation.isError && (
-          <div className="alert alert-error alert-soft" role="alert">
-            {reviewMutation.error instanceof Error
-              ? reviewMutation.error.message
-              : t('requests.changeRequestActions.couldNotReviewThisRequestPlease')}
-          </div>
-        )}
-      </div>
-      <footer className="sticky bottom-0 flex justify-end border-t border-base-300 bg-base-100 py-3">
-        {!pending ? (
-          <Button type="button" className="btn-ghost" onClick={leave}>
-            {t('requests.changeRequestActions.close')}
-          </Button>
-        ) : (
-          <div className="flex w-full flex-wrap items-center justify-end gap-2">
-            <span
-              className={cn('mr-auto flex items-center gap-1.5 text-sm', {
-                'text-warning': !decision,
-                'text-success': decision === 'APPROVE',
-                'text-error': decision === 'REJECT',
-              })}
-            >
-              {decision === 'APPROVE' ? (
-                <>
-                  <CheckCircle size={16} aria-hidden />
-                  {layout?.approveNote ?? t('requests.changeRequestActions.appliesOnApproval')}
-                </>
-              ) : decision === 'REJECT' ? (
-                <>
-                  <XCircle size={16} aria-hidden />
-                  {t('requests.changeRequestActions.requesterWillBeNotified')}
-                </>
-              ) : (
-                <>
-                  <Info size={16} aria-hidden />
-                  {t('requests.changeRequestActions.selectAnOptionToContinue')}
-                </>
+      {!pending && <Outcome request={request} />}
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Details request={request} layout={layout} settled={!pending} />
+          {/* Applied while the register was down: its name and address come from it before approval. */}
+          {pending &&
+            request.organizationId &&
+            request.requestType === 'CREATE_ORGANIZATION' &&
+            organization.data?.organizationType === 'COMPANY' &&
+            !organization.data.legalName && (
+              <RegisterFill organizationId={request.organizationId} />
+            )}
+          {/* An application or a change of legal details: what eKYC and eKYB found. */}
+          {request.organizationId &&
+            (request.requestType === 'CREATE_ORGANIZATION' ||
+              request.requestType === 'UPDATE_IDENTITY') && (
+              <IdentityCheck organizationId={request.organizationId} />
+            )}
+        </div>
+
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-(--size-main-toolbar)">
+          <Section title={t('requests.changeRequestActions.about')}>
+            <dl>
+              {request.organizationId && (
+                <Fact label={t('requests.changeRequestActions.organization')}>
+                  <Link
+                    to={`/partners/${request.organizationId}`}
+                    className="link link-hover font-medium"
+                  >
+                    {request.organizationName ?? request.organizationId}
+                  </Link>
+                </Fact>
               )}
-            </span>
-            <Button
-              type="button"
-              className="btn-ghost"
-              disabled={reviewMutation.isPending}
-              onClick={leave}
-            >
-              {t('requests.changeRequestActions.cancel')}
-            </Button>
-            <Button
-              type="button"
-              className={cn({
-                'btn-primary': decision === 'APPROVE',
-                'btn-error': decision === 'REJECT',
-              })}
-              disabled={!decision}
-              loading={reviewMutation.isPending}
-              onClick={() =>
-                decision && reviewMutation.mutate({ decision, reason: message.trim() })
-              }
-            >
-              {decision === 'APPROVE'
-                ? t('requests.changeRequestActions.approveRequest')
-                : decision === 'REJECT'
-                  ? t('requests.changeRequestActions.rejectRequest')
-                  : t('requests.changeRequestActions.confirmDecision')}
-            </Button>
-          </div>
-        )}
-      </footer>
-    </article>
+              <Fact label={t('requests.changeRequestActions.proposedBy')}>
+                <span className="font-mono text-xs">{request.requesterEmail}</span>
+              </Fact>
+              <Fact label={t('requests.changeRequestActions.sent')}>
+                {format(request.createdAt, 'd MMM yyyy, HH:mm')}
+              </Fact>
+              {reviewed && (
+                <Fact label={t('requests.changeRequestActions.decided')}>
+                  {format(reviewed, 'd MMM yyyy, HH:mm')}
+                </Fact>
+              )}
+              {request.reviewerEmail && (
+                <Fact label={t('requests.changeRequestActions.reviewedBy')}>
+                  <span className="font-mono text-xs">{request.reviewerEmail}</span>
+                </Fact>
+              )}
+              <Fact label={t('requests.changeRequestActions.requestId')}>
+                <span className="font-mono text-xs break-all">{request.id}</span>
+              </Fact>
+            </dl>
+          </Section>
+
+          {pending && (
+            <Section title={t('requests.changeRequestActions.yourDecision')}>
+              <div className="flex flex-col gap-3 p-4" aria-busy={reviewMutation.isPending}>
+                {layout && (
+                  <p
+                    className={cn('text-sm', {
+                      'text-warning': layout.effectWarning,
+                      'text-base-content/70': !layout.effectWarning,
+                    })}
+                  >
+                    {layout.effect}
+                  </p>
+                )}
+                <div
+                  role="group"
+                  aria-label={t('requests.changeRequestActions.decision')}
+                  className="flex flex-col gap-2"
+                >
+                  <Choice
+                    decision="REJECT"
+                    chosen={decision === 'REJECT'}
+                    onChoose={() => choose('REJECT')}
+                  />
+                  <Choice
+                    decision="APPROVE"
+                    chosen={decision === 'APPROVE'}
+                    onChoose={() => choose('APPROVE')}
+                  />
+                </div>
+
+                <label className="flex w-full flex-col gap-2">
+                  <span className="font-semibold">
+                    {t('requests.changeRequestActions.messageReason')}
+                  </span>
+                  <textarea
+                    className="textarea block min-h-24 w-full"
+                    value={message}
+                    onChange={(event) => setMessage(event.target.value)}
+                    disabled={reviewMutation.isPending}
+                    maxLength={1000}
+                    placeholder={t('requests.changeRequestActions.explainTheDecision')}
+                  />
+                </label>
+
+                {reviewMutation.isError && (
+                  <div className="alert alert-error alert-soft" role="alert">
+                    {reviewMutation.error instanceof Error
+                      ? reviewMutation.error.message
+                      : t('requests.changeRequestActions.couldNotReviewThisRequestPlease')}
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-2 border-t border-base-300 pt-3">
+                  <span
+                    className={cn('flex items-center gap-1.5 text-sm', {
+                      'text-warning': !decision,
+                      'text-success': decision === 'APPROVE',
+                      'text-error': decision === 'REJECT',
+                    })}
+                  >
+                    {decision === 'APPROVE' ? (
+                      <>
+                        <CheckCircle size={16} aria-hidden />
+                        {layout?.approveNote ??
+                          t('requests.changeRequestActions.appliesOnApproval')}
+                      </>
+                    ) : decision === 'REJECT' ? (
+                      <>
+                        <XCircle size={16} aria-hidden />
+                        {t('requests.changeRequestActions.requesterWillBeNotified')}
+                      </>
+                    ) : (
+                      <>
+                        <Info size={16} aria-hidden />
+                        {t('requests.changeRequestActions.selectAnOptionToContinue')}
+                      </>
+                    )}
+                  </span>
+                  <Button
+                    type="button"
+                    className={cn('w-full', {
+                      'btn-primary': decision === 'APPROVE',
+                      'btn-error': decision === 'REJECT',
+                    })}
+                    disabled={!decision}
+                    loading={reviewMutation.isPending}
+                    onClick={() =>
+                      decision && reviewMutation.mutate({ decision, reason: message.trim() })
+                    }
+                  >
+                    {decision === 'APPROVE'
+                      ? t('requests.changeRequestActions.approveRequest')
+                      : decision === 'REJECT'
+                        ? t('requests.changeRequestActions.rejectRequest')
+                        : t('requests.changeRequestActions.confirmDecision')}
+                  </Button>
+                </div>
+              </div>
+            </Section>
+          )}
+        </aside>
+      </div>
+    </div>
   );
 }
