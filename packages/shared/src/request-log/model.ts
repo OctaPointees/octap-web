@@ -1,5 +1,5 @@
 /**
- * The API request log (Core's OCT-298), as both portals read it: an organization's Owner and
+ * The API request log, as both portals read it: an organization's Owner and
  * Developers on the console routes, a System Admin on the platform routes. The two answer in the
  * same shape, the platform's adding which organization made each call. Labels, filters and pure
  * rules here; no React.

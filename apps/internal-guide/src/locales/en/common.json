@@ -13,5 +13,11 @@
   "markdown": {
     "copied": "Copied",
     "copyCode": "Copy code"
+  },
+  "content": {
+    "developersTitle": "Developers",
+    "developersAudience": "For developers building on OctaP",
+    "teamTitle": "Team",
+    "teamAudience": "For the OctaP team"
   }
 }

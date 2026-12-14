@@ -14,7 +14,7 @@ import {
 } from '../components/ReceiptParts';
 import { ReceiptFooter } from '../components/ReceiptFooter';
 import { ReceiptProblemView, ReceiptSkeleton } from '../components/ReceiptStates';
-import { benefitOf, formatDay, points, voucherStatus } from '../receipt-words';
+import { benefitOf, formatDay, points, shortSerial, voucherStatus } from '../receipt-words';
 import { t } from '@octap/shared/i18n';
 
 /** `/r/:serial`: one customer's voucher, opened from a shared link with no sign-in. */
@@ -32,12 +32,6 @@ export default function VoucherReceiptPage() {
       )}
     </MemberShell>
   );
-}
-
-/** `SANG20-…9F2A`: enough to read out to staff, without spelling the whole link. */
-function shortSerial(serial: string): string {
-  const cut = serial.lastIndexOf('-');
-  return cut < 0 ? serial : `${serial.slice(0, cut)}-…${serial.slice(-4)}`;
 }
 
 function VoucherReceiptView({ receipt, serial }: { receipt: VoucherReceipt; serial: string }) {
@@ -60,7 +54,7 @@ function VoucherReceiptView({ receipt, serial }: { receipt: VoucherReceipt; seri
               validity: voucher.expiresAt
                 ? t('receipts.voucherReceiptPage.useBy', { day: formatDay(voucher.expiresAt) })
                 : t('receipts.voucherReceiptPage.noEndDate'),
-              serial: shortSerial(serial.toUpperCase()),
+              serial: shortSerial(serial),
               stamp: status.stamp,
             }}
           />

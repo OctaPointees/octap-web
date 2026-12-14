@@ -19,7 +19,7 @@
   "restoringSession": {
     "signingYouBackIn": "Đang đăng nhập lại…",
     "pleaseHoldWhileWeAuthorizeYour": "Đang kiểm tra quyền truy cập.",
-    "signInWithGoogleInstead": "Đăng nhập bằng Google thay thế"
+    "signInWithGoogleInstead": "Đăng nhập bằng Google"
   },
   "useGoogleSignInButton": {
     "signInFailedTryAgain": "Đăng nhập thất bại. Hãy thử lại.",

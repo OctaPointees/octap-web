@@ -158,3 +158,10 @@ export function benefitOf(voucher: VoucherReceipt): string | undefined {
  * sentence's own one would make it "Thread & Co..".
  */
 export const atSentenceEnd = (name: string) => name.replace(/\.+$/, '');
+
+/** `SANG20-…9F2A`: enough to read out to staff, without spelling the whole number. */
+export function shortSerial(serial: string): string {
+  const upper = serial.toUpperCase();
+  const cut = upper.lastIndexOf('-');
+  return cut < 0 ? upper : `${upper.slice(0, cut)}-…${upper.slice(-4)}`;
+}

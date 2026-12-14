@@ -20,7 +20,7 @@ export interface AuthProviderProps {
 }
 
 /**
- * Holds the signed-in identity for everything below it (OCT-432).
+ * Holds the signed-in identity for everything below it.
  *
  * Signing in with Google also starts a console session in Core, kept in an `HttpOnly` cookie no
  * script can read. On load, the provider asks Core for that session first, so a reload or a new tab

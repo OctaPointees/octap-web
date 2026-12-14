@@ -4,7 +4,7 @@ import { Button } from '@octap/shared/components';
 import { useDeliveryStatus } from './hooks';
 import { Messages } from './Messages';
 import { SendCode } from './SendCode';
-import { LanguageToggle } from '@octap/shared/language';
+import { LanguageToggle, Trans } from '@octap/shared/language';
 import { t } from '@octap/shared/i18n';
 
 const ENVIRONMENT = import.meta.env.VITE_ENVIRONMENT ?? 'local';
@@ -63,8 +63,7 @@ function Workspace() {
         <div className="card-body items-center py-16 text-center">
           <h2 className="card-title">{t('common.app.codesArentMockDeliveredOnThis')}</h2>
           <p className="max-w-md text-sm opacity-70">
-            {t('common.app.set')} <code>{t('common.app.otpDeliveryMock')}</code>{' '}
-            {t('common.app.and')} <code>OTP_CODE_KEY</code> {t('common.app.onCoreToKeepCodesAs')}
+            <Trans i18nKey="common.app.setMockDelivery" components={{ code: <code /> }} />
           </p>
         </div>
       </div>

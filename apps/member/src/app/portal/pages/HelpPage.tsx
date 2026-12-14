@@ -5,7 +5,7 @@ import { Card } from '@/app/layout/MemberShell';
 import { atSentenceEnd, points } from '@/app/receipts/receipt-words';
 import { usePrograms, useVouchers } from '@/queries/portal';
 import { PortalShell } from '../components/PortalShell';
-import { PortalSkeleton } from '../components/PortalStates';
+import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { GoToShop } from '../components/ShopParts';
 import { formatShortDay } from '../portal-words';
 import { t } from '@octap/shared/i18n';
@@ -23,6 +23,12 @@ export default function HelpPage() {
   const vouchers = useVouchers();
   const [copied, setCopied] = useState(false);
 
+  if (programs.isError)
+    return (
+      <PortalShell>
+        <PortalProblem onRetry={() => void programs.refetch()} />
+      </PortalShell>
+    );
   if (!programs.data)
     return (
       <PortalShell>

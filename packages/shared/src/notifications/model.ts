@@ -1,9 +1,9 @@
 /**
- * In-app notifications (OCT-395), the part both portals share: what a notification or open item
- * says, which category it belongs to, and how a list is grouped by day. Core (OCT-30) decides
+ * In-app notifications, the part both portals share: what a notification or open item
+ * says, which category it belongs to, and how a list is grouped by day. Core decides
  * what notifies, for whom and how urgently; this file only puts it into words.
  *
- * Plain functions with no React and no relative imports, so `node --test` can check them.
+ * Plain functions with no React, so `node --test` can check them.
  */
 import {
   NOTIFICATION_GROUP_WINDOW_MINUTES,
@@ -16,7 +16,7 @@ import {
   type OpenItemKind,
 } from '@octap/contracts';
 import { featureLabel, listOf } from '@octap/shared/license';
-import { dateFormat, numberFormat, t } from '../i18n';
+import { dateFormat, fmt, numberFormat, t } from '../i18n';
 
 export type { Notification, NotificationSeverity, OpenItem, OpenItemKind };
 
@@ -148,12 +148,7 @@ export function visibleNotifications<T extends Pick<Notification, 'type' | 'data
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
 const number = (value: unknown) => (typeof value === 'number' ? value : 0);
 /** Money in ₫ reads the console's way everywhere: `1.470.000 ₫`. */
-const vndFormat = new Intl.NumberFormat('vi-VN', {
-  style: 'currency',
-  currency: 'VND',
-  maximumFractionDigits: 0,
-});
-const vnd = (value: number) => vndFormat.format(value);
+const vnd = fmt.vnd;
 const points = (value: number) => numberFormat().format(value);
 const quoted = (value: unknown) => `"${text(value) || t('notifications.model.aVoucher')}"`;
 const withReason = (lead: string, reason: unknown) =>
@@ -727,7 +722,7 @@ export function agoLabel(iso: string, now = Date.now()) {
  */
 const LOCAL_RULES: Record<string, { console: true; groupBy?: string; resolves?: OpenItemKind[] }> =
   {
-    // OCT-396: a System Admin's announcement, for every member.
+    // A System Admin's announcement, for every member.
     'platform.announcement': { console: true },
   };
 
@@ -775,7 +770,7 @@ export const bellLabel = (unread: number, openItems: number) =>
 
 /* --------------------------------------------------------- Announcements */
 
-/** What an announcement notification (OCT-396) says in full, or `null` for any other type. */
+/** What an announcement notification says in full, or `null` for any other type. */
 export function announcementOf(notification: Pick<Notification, 'type' | 'data'>) {
   if ((notification.type as string) !== 'platform.announcement') return null;
   const data = notification.data;
@@ -788,7 +783,7 @@ export function announcementOf(notification: Pick<Notification, 'type' | 'data'>
   };
 }
 
-/** Core's limits for an announcement (OCT-396). */
+/** Core's limits for an announcement. */
 export const ANNOUNCEMENT_LIMITS = { title: 120, body: 1000, organizations: 500 } as const;
 
 export interface AnnouncementDraft {

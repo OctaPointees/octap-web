@@ -39,7 +39,8 @@
   },
   "modal": {
     "cancel": "Hủy",
-    "close": "Đóng"
+    "close": "Đóng",
+    "confirm": "Xác nhận"
   },
   "table": {
     "filterValues": "Lọc giá trị",
@@ -51,9 +52,6 @@
     "noResults": "Không có kết quả.",
     "filterColumn": "Lọc {{column}}",
     "empty": "(trống)"
-  },
-  "candleChart": {
-    "openedOpenClosedCloseHighHigh": "mở {{open}}, đóng {{close}}, cao nhất {{high}}, thấp nhất {{low}}"
   },
   "chartFrame": {
     "couldntLoadThisChart": "Không tải được biểu đồ này.",
@@ -72,12 +70,6 @@
   "donutPlot": {
     "percentOfTotal": "{{percent}} trên {{total}}"
   },
-  "candlePlot": {
-    "open": "Mở cửa",
-    "close": "Đóng cửa",
-    "high": "Cao nhất",
-    "low": "Thấp nhất"
-  },
   "clockDial": {
     "hour": "Giờ",
     "minute": "Phút"
@@ -86,5 +78,8 @@
     "search": "Tìm kiếm",
     "noMatches": "Không có kết quả",
     "showChoices": "Hiện các lựa chọn cho {{label}}"
+  },
+  "button": {
+    "saved": "Đã lưu"
   }
 }

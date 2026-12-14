@@ -1,4 +1,4 @@
-import type { TestMessageStatus } from '@octap/internal-sdk';
+import type { TestMessage, TestMessageStatus } from '@octap/internal-sdk';
 import { dateFormat, t } from '@octap/shared/i18n';
 
 export const STATUS: Record<TestMessageStatus, { label: string; tone: string; hint: string }> = {
@@ -53,6 +53,18 @@ export const STATUS: Record<TestMessageStatus, { label: string; tone: string; hi
     },
   },
 };
+
+/** What each code was sent for, as a short label. */
+export function purposeLabel(purpose: TestMessage['purpose']): string {
+  switch (purpose) {
+    case 'PHONE_VERIFY':
+      return t('common.format.purposePhoneVerify');
+    case 'SENSITIVE_CHANGE':
+      return t('common.format.purposeSensitiveChange');
+    case 'TEST':
+      return t('common.format.purposeTest');
+  }
+}
 
 const timeFormat = () =>
   dateFormat({

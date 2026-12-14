@@ -24,8 +24,6 @@ export type NavOption = {
   external?: boolean;
   /** Shown at the icon's corner, such as a dot while the Assistant is writing an answer. */
   adornment?: React.ReactNode;
-
-  active?: (path: string) => boolean;
 };
 
 type Props = {
@@ -154,6 +152,7 @@ export default function SidePanel({
   autoRetract = false,
   iconToggle = false,
   className,
+  ...rest
 }: Props) {
   const pages = options.filter((opt) => !opt.external);
   const external = options.filter((opt) => opt.external);
@@ -184,15 +183,12 @@ export default function SidePanel({
 
   return (
     <aside
+      {...rest}
       className={cn(
-        // Background turned off for now: 'bg-primary'
         'flex w-52 shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-base-200 text-base-content transition-[width] duration-200 max-md:hidden max-lg:w-(--size-sidebar-retract)',
         retracted && 'w-(--size-sidebar-retract)',
         className,
       )}
-      // style={{
-      //   background: 'linear-gradient(165deg, var(--color-primary) 0%, #a2007b 48%, #7a1068 100%)',
-      // }}
     >
       {/* Below lg the panel is always a rail, so the toggle only shows on larger screens. */}
       {iconToggle ? (
@@ -285,8 +281,7 @@ export default function SidePanel({
               </div>
             )}
             <NavLink to={opt.path} end={opt.end} title={opt.label}>
-              {({ isActive: pathActive }) => {
-                const isActive = opt.active ? opt.active(opt.path) : pathActive;
+              {({ isActive }) => {
                 const iconClass = cn(
                   'shrink-0 transition-transform duration-(--motion-base) ease-enter',
                   { '-translate-x-1': isActive },
