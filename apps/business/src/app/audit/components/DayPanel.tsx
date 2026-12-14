@@ -354,11 +354,6 @@ export function DayPanel({
                     : null,
                 )}
               </Row>
-              {data.archive.walrusBlobId && (
-                <Row label={t('audit.dayPanel.walrusCopyId')}>
-                  <code className="font-mono text-xs break-all">{data.archive.walrusBlobId}</code>
-                </Row>
-              )}
             </dl>
           </details>
         </div>

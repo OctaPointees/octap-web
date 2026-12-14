@@ -62,7 +62,6 @@
     "voucherReturned": "Đã hoàn voucher",
     "seeThisDaysActions": "Xem thao tác trong ngày",
     "backupCopy": "Bản sao dự phòng",
-    "walrusCopyId": "Mã bản sao trên Walrus",
     "backupKeptLockedBy": "Đã lưu · được khoá bởi niêm phong của {{day}}",
     "backupKeptLockedNext": "Đã lưu · sẽ được khoá bởi lần niêm phong kế tiếp",
     "backupBeingKept": "Đang lưu",
