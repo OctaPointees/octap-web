@@ -1,6 +1,6 @@
 /**
- * The organization's sandbox, driven from the console: test earns for a member and a reset.
- * Nothing here reaches a real balance, the public ledger or a webhook.
+ * The organization's sandbox, driven from the console: test earns and redemptions for a member, and
+ * a reset. Nothing here reaches a real balance, the public ledger or a webhook.
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notify } from '@octap/shared/components';

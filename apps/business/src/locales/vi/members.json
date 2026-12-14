@@ -123,7 +123,9 @@
     "sandboxPointsEarnedInTotal": "điểm sandbox, tổng cộng đã tích {{earned}}.",
     "pointsToRedeem": "Số điểm đổi",
     "discountAmount": "Số tiền giảm (₫)",
-    "tryASandboxRedeem": "Thử trừ điểm sandbox"
+    "tryASandboxRedeem": "Thử đổi điểm sandbox",
+    "createASandboxWriteKeyFirst": "Hãy tạo trước một key sandbox có quyền ghi, trong mục",
+    "discountAtYourPointValue": "Để trống thì số tiền giảm là {{amount}}: số điểm theo giá trị điểm của bạn."
   },
   "members": {
     "pageLengthPageSizePerPage": "Trang {{length}}, {{PAGE_SIZE}} mục mỗi trang",

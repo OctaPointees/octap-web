@@ -5,7 +5,7 @@
     "couldNotResetTheSandbox": "Không đặt lại được sandbox",
     "pointsearnedSandboxPointsEarned": "Đã tích {{pointsEarned}} điểm sandbox",
     "sandboxClearedTransactionsclearedTransac": "Đã xóa sandbox: {{transactionsCleared}} giao dịch, {{balancesCleared}} số dư",
-    "pointsRedeemedSandboxPointsRedeemed": "Đã trừ {{pointsRedeemed}} điểm sandbox",
-    "couldNotRedeemInTheSandbox": "Không trừ được điểm sandbox"
+    "pointsRedeemedSandboxPointsRedeemed": "Đã đổi {{pointsRedeemed}} điểm sandbox",
+    "couldNotRedeemInTheSandbox": "Không đổi được điểm sandbox"
   }
 }

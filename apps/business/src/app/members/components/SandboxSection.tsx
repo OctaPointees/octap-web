@@ -1,33 +1,57 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@octap/shared/components';
+import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath, transactionsPath } from '@/app/organization/utils';
+import { defaultDiscountVnd, hasSandboxWriteKey } from '@/app/sandbox/domain';
 import { useSandboxBalance, useSandboxEarn, useSandboxRedeem } from '@/app/sandbox/useSandbox';
-import { fmtNumber } from '@/utils/format';
+import { wholeNumber } from '@/app/settings/domain/program';
+import { fmtNumber, fmtVnd } from '@/utils/format';
 import { t } from '@octap/shared/i18n';
 
 /**
- * The member in the sandbox (OCT-433): their sandbox balance, kept apart from the real one, a test
- * earn on a purchase and a test redemption for a discount, with the same rules as live. It is recorded under the newest
- * sandbox write key, so the call also shows in the Request log. Without the sandbox in the license,
- * Core refuses the earn (402): the button says so instead, while the balance and history stay readable.
+ * The member in the sandbox: their sandbox balance, kept apart from the real one, a test
+ * earn on a purchase and a test redemption for a discount, with the same rules as live. Both are
+ * recorded under the newest sandbox write key, so the calls also show in the Request log.
+ *
+ * Without the sandbox in the license, Core refuses both (402): the buttons say so instead, and the
+ * fields can't be filled or submitted, while the balance and history stay readable. Without a sandbox
+ * write key, Core answers 409: the section says to create one first.
  */
 export function SandboxSection({ memberId }: { memberId: string }) {
-  const { slug } = useOrganization();
+  const { slug, organization } = useOrganization();
   const balance = useSandboxBalance(memberId);
   const earn = useSandboxEarn(memberId);
-  const included = useLicenseFeature('sandbox');
   const redeem = useSandboxRedeem(memberId);
+  const included = useLicenseFeature('sandbox');
+  const keys = useApiKeys();
+  // While the keys load, as while the license loads, Core has the last word.
+  const noKey = keys.data !== undefined && !hasSandboxWriteKey(keys.data);
+  const usable = included && !noKey;
+
   const [amount, setAmount] = useState('');
   const purchase = wholeNumber(amount);
-  const valid = purchase > 0;
   const [points, setPoints] = useState('');
   const [discount, setDiscount] = useState('');
-  const redeemable = wholeNumber(points) > 0 && wholeNumber(discount) > 0;
-  const available = balance.data?.confirmedBalance;
+  const pointsAmount = wholeNumber(points);
+  // Left empty, the discount is what the points are worth at the program's point value.
+  const suggested = defaultDiscountVnd(pointsAmount, organization.program?.pointValueVnd);
+  const discountAmount = discount.trim() ? wholeNumber(discount) : suggested;
+  const available = balance.data?.confirmedBalance ?? 0;
+
+  const action = (label: string, busy: boolean, ready: boolean) =>
+    included ? (
+      <Button type="submit" className="btn-sm" loading={busy} disabled={!usable || !ready}>
+        {label}
+      </Button>
+    ) : (
+      <PlanLockedButton feature="sandbox" className="btn-sm">
+        {label}
+      </PlanLockedButton>
+    );
 
   return (
     <div className="flex flex-col gap-3">
@@ -52,11 +76,20 @@ export function SandboxSection({ memberId }: { memberId: string }) {
           {t('members.sandboxSection.separateFromTheirRealPoints')}
         </span>
       </p>
+      {included && noKey && (
+        <p role="status" className="alert alert-warning alert-soft text-sm">
+          {t('members.sandboxSection.createASandboxWriteKeyFirst')}{' '}
+          <Link className="link" to={organizationPath(slug, 'api-keys')}>
+            {t('members.sandboxSection.apiKeys')}
+          </Link>
+        </p>
+      )}
       <form
         className="flex flex-wrap items-end gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          if (valid) earn.mutate(purchase, { onSuccess: () => setAmount('') });
+          // Enter submits a one-field form even with its button locked: the lock holds here too.
+          if (usable && purchase) earn.mutate(purchase, { onSuccess: () => setAmount('') });
         }}
       >
         <label className="flex flex-col gap-1 text-xs">
@@ -64,20 +97,13 @@ export function SandboxSection({ memberId }: { memberId: string }) {
           <input
             className="input input-sm w-44"
             inputMode="numeric"
-            placeholder="100000"
+            placeholder="100.000"
             value={amount}
+            disabled={!usable}
             onChange={(event) => setAmount(event.target.value)}
           />
         </label>
-        {included ? (
-          <Button type="submit" className="btn-sm" loading={earn.isPending} disabled={!valid}>
-            {t('members.sandboxSection.tryASandboxEarn')}
-          </Button>
-        ) : (
-          <PlanLockedButton feature="sandbox" className="btn-sm">
-            {t('members.sandboxSection.tryASandboxEarn')}
-          </PlanLockedButton>
-        )}
+        {action(t('members.sandboxSection.tryASandboxEarn'), earn.isPending, !!purchase)}
         <Link
           className="btn btn-ghost btn-sm"
           to={transactionsPath(slug, { member: memberId, env: 'sandbox' })}
@@ -89,9 +115,9 @@ export function SandboxSection({ memberId }: { memberId: string }) {
         className="flex flex-wrap items-end gap-2"
         onSubmit={(event) => {
           event.preventDefault();
-          if (!redeemable) return;
+          if (!usable || !pointsAmount || !discountAmount) return;
           redeem.mutate(
-            { pointsAmount: wholeNumber(points), discountAmount: wholeNumber(discount) },
+            { pointsAmount, discountAmount },
             {
               onSuccess: () => {
                 setPoints('');
@@ -106,8 +132,9 @@ export function SandboxSection({ memberId }: { memberId: string }) {
           <input
             className="input input-sm w-32"
             inputMode="numeric"
-            placeholder={available ? String(Math.min(available, 100)) : '100'}
+            placeholder={available > 0 ? fmtNumber(Math.min(available, 100)) : undefined}
             value={points}
+            disabled={!usable}
             onChange={(event) => setPoints(event.target.value)}
           />
         </label>
@@ -116,26 +143,23 @@ export function SandboxSection({ memberId }: { memberId: string }) {
           <input
             className="input input-sm w-36"
             inputMode="numeric"
-            placeholder="10000"
+            placeholder={suggested ? fmtNumber(suggested) : undefined}
             value={discount}
+            disabled={!usable}
             onChange={(event) => setDiscount(event.target.value)}
           />
         </label>
-        {included ? (
-          <Button
-            type="submit"
-            className="btn-sm"
-            loading={redeem.isPending}
-            disabled={!redeemable}
-          >
-            {t('members.sandboxSection.tryASandboxRedeem')}
-          </Button>
-        ) : (
-          <PlanLockedButton feature="sandbox" className="btn-sm">
-            {t('members.sandboxSection.tryASandboxRedeem')}
-          </PlanLockedButton>
+        {action(
+          t('members.sandboxSection.tryASandboxRedeem'),
+          redeem.isPending,
+          !!pointsAmount && !!discountAmount,
         )}
       </form>
+      {usable && suggested && !discount.trim() && (
+        <p className="text-xs opacity-60">
+          {t('members.sandboxSection.discountAtYourPointValue', { amount: fmtVnd(suggested) })}
+        </p>
+      )}
       <p className="text-xs opacity-60">
         {t('members.sandboxSection.usesYourNewestSandboxWriteKey')}{' '}
         <Link className="link" to={organizationPath(slug, 'api-keys')}>
@@ -145,10 +169,4 @@ export function SandboxSection({ memberId }: { memberId: string }) {
       </p>
     </div>
   );
-}
-
-/** A whole number typed with or without thousands separators; 0 for anything else. */
-function wholeNumber(text: string): number {
-  const value = Number(text.replace(/[.,\s]/g, ''));
-  return Number.isSafeInteger(value) && value > 0 ? value : 0;
 }

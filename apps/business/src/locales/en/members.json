@@ -123,7 +123,9 @@
     "sandboxPointsEarnedInTotal": "sandbox points, {{earned}} earned in total.",
     "pointsToRedeem": "Points to redeem",
     "discountAmount": "Discount (₫)",
-    "tryASandboxRedeem": "Try a sandbox redeem"
+    "tryASandboxRedeem": "Try a sandbox redeem",
+    "createASandboxWriteKeyFirst": "Create a sandbox key with write access first, under",
+    "discountAtYourPointValue": "Left empty, the discount is {{amount}}: the points at your point value."
   },
   "members": {
     "pageLengthPageSizePerPage": "Page {{length}}, {{PAGE_SIZE}} per page",
