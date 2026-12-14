@@ -732,8 +732,10 @@
     "ended": "Voucher ended.",
     "refundedAll_one": "{{value}} copy refunded.",
     "refundedAll_other": "{{value}} copies refunded.",
-    "refundedSome": "{{value}} refunded, {{failed}} not allowed by their refund policy or still in use.",
-    "activatePaid": "Members keep what they claim until it expires. Ending early only stops new claims: unused copies bought with points can be refunded, given ones can't be taken back.",
-    "activateFree": "Copies claimed or given can't be taken back, even if you end it early."
+    "activatePaid": "Claimed copies stay usable until they expire. Ending it early can refund unused copies bought with points, never given ones.",
+    "activateFree": "Claimed or given copies can't be taken back, even if it's ended early.",
+    "refundedSome_one": "{{value}} refunded, {{failed}} could not be refunded.",
+    "refundedSome_other": "{{value}} refunded, {{failed}} could not be refunded.",
+    "couldNotEnd": "Could not end the voucher"
   }
 }

@@ -714,14 +714,14 @@
   },
   "end": {
     "title": "Kết thúc voucher này ngay?",
-    "description": "Thành viên sẽ không nhận được \"{{value}}\" nữa. Voucher chuyển sang Hết hạn và không khôi phục được. Muốn mở lại thì nhân bản voucher này.",
+    "description": "Thành viên sẽ không nhận được \"{{value}}\" nữa. Voucher chuyển sang Đã hết hạn và không khôi phục được. Muốn mở lại thì nhân bản voucher này.",
     "confirm": "Kết thúc ngay",
     "counting": "Đang đếm các bản thành viên đang giữ…",
-    "refundOption": "Hoàn điểm và huỷ các bản đổi bằng điểm chưa dùng",
-    "paidKept_one": "{{value}} bản đổi bằng điểm chưa dùng vẫn dùng được đến hạn",
-    "paidKept_other": "{{value}} bản đổi bằng điểm chưa dùng vẫn dùng được đến hạn",
-    "paidRefunded_one": "{{value}} bản đổi bằng điểm chưa dùng sẽ bị huỷ và được hoàn điểm",
-    "paidRefunded_other": "{{value}} bản đổi bằng điểm chưa dùng sẽ bị huỷ và được hoàn điểm",
+    "refundOption": "Hoàn điểm và hủy các bản đổi điểm chưa dùng",
+    "paidKept_one": "{{value}} bản đổi điểm chưa dùng vẫn dùng được đến hạn",
+    "paidKept_other": "{{value}} bản đổi điểm chưa dùng vẫn dùng được đến hạn",
+    "paidRefunded_one": "{{value}} bản đổi điểm chưa dùng sẽ bị hủy và được hoàn điểm",
+    "paidRefunded_other": "{{value}} bản đổi điểm chưa dùng sẽ bị hủy và được hoàn điểm",
     "freeKept_one": "{{value}} bản được tặng hoặc nhận miễn phí chưa dùng vẫn dùng được đến hạn",
     "freeKept_other": "{{value}} bản được tặng hoặc nhận miễn phí chưa dùng vẫn dùng được đến hạn",
     "used_one": "{{value}} bản đã dùng giữ nguyên",
@@ -732,8 +732,10 @@
     "ended": "Đã kết thúc voucher.",
     "refundedAll_one": "Đã hoàn {{value}} bản.",
     "refundedAll_other": "Đã hoàn {{value}} bản.",
-    "refundedSome": "Đã hoàn {{value}} bản, {{failed}} bản không hoàn được do chính sách hoàn hoặc đang được dùng.",
-    "activatePaid": "Thành viên giữ voucher đã nhận đến khi hết hạn. Kết thúc sớm chỉ dừng nhận mới: bản đổi bằng điểm chưa dùng có thể hoàn điểm, bản được tặng thì không thu hồi được.",
-    "activateFree": "Bản đã nhận hoặc đã tặng không thu hồi được, kể cả khi kết thúc sớm."
+    "activatePaid": "Bản đã nhận dùng được đến hạn. Kết thúc sớm có thể hoàn điểm cho bản đổi điểm chưa dùng, không thu hồi được bản được tặng.",
+    "activateFree": "Bản đã nhận hoặc được tặng không thu hồi được, kể cả khi kết thúc sớm.",
+    "refundedSome_one": "Đã hoàn {{value}} bản, {{failed}} bản không hoàn được.",
+    "refundedSome_other": "Đã hoàn {{value}} bản, {{failed}} bản không hoàn được.",
+    "couldNotEnd": "Không kết thúc được voucher"
   }
 }

@@ -58,6 +58,7 @@ export function endDoneMessage(outcome: EndOutcome, fmt: (n: number) => string =
   const ended = t('rewards.end.ended');
   if (outcome.notRefunded.length > 0)
     return `${ended} ${t('rewards.end.refundedSome', {
+      count: outcome.notRefunded.length,
       value: fmt(outcome.refunded),
       failed: fmt(outcome.notRefunded.length),
     })}`;

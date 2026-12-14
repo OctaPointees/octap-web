@@ -47,6 +47,9 @@ describe('End now: who sees it', () => {
       { publishStatus: 'PUBLISHING' },
       { status: 'EXPIRED' },
       { expiresAt: new Date(Date.now() - DAY).toISOString() },
+      // Paused or sold out past its window: ending by itself; Core would refuse.
+      { status: 'PAUSED', expiresAt: new Date(Date.now() - DAY).toISOString() },
+      { status: 'DEPLETED', expiresAt: new Date(Date.now() - DAY).toISOString() },
     ] as Partial<Reward>[])
       assert.equal(rewardPermissions(reward(patch), owner).end, false, JSON.stringify(patch));
   });
@@ -82,15 +85,18 @@ describe('End now: what the dialog says', () => {
     );
     assert.equal(
       endDoneMessage({ refunded: 1, notRefunded: [{ serialCode: 'S', reason: 'x' }] }),
-      'Voucher ended. 1 refunded, 1 not allowed by their refund policy or still in use.',
+      'Voucher ended. 1 refunded, 1 could not be refunded.',
     );
   });
 
   it('warns before activating: paid copies can be refunded, free ones never taken back', () => {
-    assert.match(activationFinalLine({ pointsCost: 100 }), /can be refunded, given ones can't/);
+    assert.match(
+      activationFinalLine({ pointsCost: 100 }),
+      /can refund unused copies bought with points, never given ones/,
+    );
     assert.match(
       activationFinalLine({ pointsCost: 0 }),
-      /can't be taken back, even if you end it early/,
+      /can't be taken back, even if it's ended early/,
     );
   });
 });

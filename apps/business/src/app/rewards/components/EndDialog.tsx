@@ -3,7 +3,8 @@ import { WarningCircle } from 'phosphor-react';
 import { ConfirmDialog, useExitValue } from '@octap/shared/components';
 import { fmtNumber } from '@/utils/format';
 import type { Reward } from '../domain/draft';
-import { endCopyLines, endDoneMessage } from '../domain/end';
+import { endCopyLines } from '../domain/end';
+import { coreMessage } from '../domain/errors';
 import { useEndPreview, useEndVoucher } from '../hooks/useEndVoucher';
 import type { RewardReport } from '../hooks/useRewards';
 import { t } from '@octap/shared/i18n';
@@ -29,9 +30,10 @@ export function EndDialog({
     setSession(reward);
     setRefund(false);
   }
-  const preview = useEndPreview(reward?.id ?? null);
-  const end = useEndVoucher();
-  const copies = preview.data;
+  const preview = useEndPreview(shown?.id, !!reward);
+  const end = useEndVoucher(onDone);
+  // Only a fresh count: a re-opened dialog waits for its own.
+  const copies = preview.isFetching ? undefined : preview.data;
 
   return (
     <ConfirmDialog
@@ -47,22 +49,15 @@ export function EndDialog({
         if (!reward || !copies) return;
         end.mutate(
           { voucherId: reward.id, refundUnused: refund && copies.paidUnused > 0 },
-          {
-            onSuccess: (result) => {
-              onDone(result.voucher, endDoneMessage(result, fmtNumber));
-              onClose();
-            },
-          },
+          { onSuccess: onClose },
         );
       }}
     >
-      {preview.isPending && !!reward && (
-        <p className="text-sm opacity-60">{t('rewards.end.counting')}</p>
-      )}
-      {preview.isError && (
+      {preview.isFetching && <p className="text-sm opacity-60">{t('rewards.end.counting')}</p>}
+      {preview.isError && !preview.isFetching && (
         <p role="alert" className="alert alert-error alert-soft text-sm">
           <WarningCircle size={18} aria-hidden />
-          <span>{preview.error.message}</span>
+          <span>{coreMessage(preview.error)}</span>
         </p>
       )}
       {copies && (

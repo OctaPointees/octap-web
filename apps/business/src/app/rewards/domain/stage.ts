@@ -198,7 +198,11 @@ export function rewardPermissions(
     resume: owner && stage === 'paused',
     availability: owner && published,
     // Ends it for good (Expired); one whose claims already closed is ending by itself.
-    end: owner && published && ['scheduled', 'live', 'paused', 'sold_out'].includes(stage),
+    end:
+      owner &&
+      published &&
+      ['scheduled', 'live', 'paused', 'sold_out'].includes(stage) &&
+      !(reward.expiresAt && Date.parse(reward.expiresAt) <= Date.now()),
     duplicate: true,
   };
 }

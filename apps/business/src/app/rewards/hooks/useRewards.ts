@@ -34,9 +34,10 @@ export const rewardKeys = {
  * Every reward route answers with the reward as it now is, so a write only replaces that reward in
  * the cached list: one request, nothing fetched again.
  */
-const cacheOnly = { invalidates: [] };
+export const cacheOnly = { invalidates: [] };
 
-function useRewardCache() {
+/** Puts a reward a write answered with into the cached list, in place. */
+export function useRewardCache() {
   const { organizationId } = useOrganization();
   const cache = useQueryClient();
   // A write answers without `copyCounts` (catalog reads only), so the cached counts stay.
