@@ -218,7 +218,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = 'Confirm',
+  confirmLabel = t('components.modal.confirm'),
   tone = 'primary',
   loading,
   onConfirm,

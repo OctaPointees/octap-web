@@ -1,5 +1,6 @@
-/** Chart colors, taken from the app's theme so charts follow it. */
 import { numberFormat } from '@octap/shared/i18n';
+
+/** Chart colors, taken from the app's theme so charts follow it. */
 export const chartTheme = {
   mark: 'var(--color-primary)',
   /** Opacity of marks that aren't the latest or the one being hovered. */

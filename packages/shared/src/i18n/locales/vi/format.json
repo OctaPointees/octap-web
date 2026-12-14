@@ -1,0 +1,11 @@
+{
+  "relative": {
+    "justNow": "vừa xong",
+    "minutesAgo": "{{n}} phút trước",
+    "minutesFromNow": "{{n}} phút nữa",
+    "hoursAgo": "{{n}} giờ trước",
+    "hoursFromNow": "{{n}} giờ nữa",
+    "daysAgo": "{{n}} ngày trước",
+    "daysFromNow": "{{n}} ngày nữa"
+  }
+}

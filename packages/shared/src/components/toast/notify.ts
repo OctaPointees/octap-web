@@ -20,7 +20,7 @@ export const notify = {
     toastManager.add({ title, description, type: 'warning' }),
   error: (error: unknown, title = t('components.notify.somethingWentWrong')) => {
     const status = statusOf(error);
-    // 402: the organization's license refuses it (OCT-329). Core's message says which limit or
+    // 402: the organization's license refuses it. Core's message says which limit or
     // feature; it's a plan to change, not a fault.
     if (status === 402)
       return toastManager.add({

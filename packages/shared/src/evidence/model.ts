@@ -1,5 +1,5 @@
 /**
- * On-chain evidence (OCT-328), the part both portals share: what a ledger record proves, in plain
+ * On-chain evidence, the part both portals share: what a ledger record proves, in plain
  * words, and how sure we are of it. Core decides each record's state (`LedgerRecord`); this file
  * only puts it into words, so every screen says the same thing the same way.
  *
@@ -7,7 +7,7 @@
  * its state and when it was confirmed, and how to check it yourself. Ledger identifiers only
  * appear in `ids`, which the view keeps under "Details".
  *
- * Plain functions with no React and no relative imports, so `node --test` can check them.
+ * Plain functions with no React, so `node --test` can check them.
  */
 import type {
   ConsoleIssuanceBudgetReadResponse,
@@ -21,7 +21,7 @@ import type {
   VoucherOwnershipStatus,
   VoucherPublishStatus,
 } from '@octap/internal-sdk';
-import { dateFormat, numberFormat, t } from '../i18n';
+import { dateFormat, fmt, numberFormat, t } from '../i18n';
 
 export type { LedgerRecord };
 
@@ -215,8 +215,6 @@ const points = (amount: number) =>
 /** A time as the evidence view shows it, in the viewer's own time zone. */
 export const formatWhen = (iso: string) =>
   dateFormat({ dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
-
-const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
 
 /** How long the ledger took to accept something, in words: "under a minute", "3 minutes". */
 export function confirmedWithin(from: string, to: string): string {
@@ -423,7 +421,7 @@ const TX_SUBJECT: Record<LoyaltyTransactionDto['transactionType'], string> = {
  * Why an earn got extra points: the boost and level as text, such as "2.5x · Gold", and the campaign
  * that added to it, or `null` for none.
  * `multiplierBps` is the whole boost (10000 is 1x). The level is the member's level at the time.
- * Shown on the transactions page and in an earn's evidence (OCT-413), since the ledger names the level.
+ * Shown on the transactions page and in an earn's evidence, since the ledger names the level.
  */
 export function extraPoints(tx: {
   multiplierBps?: number;
@@ -549,7 +547,7 @@ export function transactionEvidence(
         ? [{ label: t('evidence.model.order'), value: tx.receiptReference }]
         : []),
       ...(tx.purchaseAmount
-        ? [{ label: t('evidence.model.purchase'), value: vnd.format(tx.purchaseAmount) }]
+        ? [{ label: t('evidence.model.purchase'), value: fmt.vnd(tx.purchaseAmount) }]
         : []),
       { label: t('evidence.model.recordedByOctap'), value: formatWhen(tx.createdAt) },
       ...(at

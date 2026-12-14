@@ -704,7 +704,7 @@ export function NotificationsEmpty({ children }: { children: ReactNode }) {
   );
 }
 
-/** An announcement from OctaP (OCT-396) in full: its body, and its link as a button. */
+/** An announcement from OctaP in full: its body, and its link as a button. */
 export function AnnouncementPanel({
   notification,
   onClose,

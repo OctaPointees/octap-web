@@ -64,28 +64,6 @@ export interface LineChartProps extends ChartStateProps {
   brand?: boolean;
 }
 
-/** One period in a candlestick chart. */
-export interface CandlePoint {
-  /** Short text for the axis, such as "Nov 15". */
-  label: string;
-  /** The value when the period began, and when it ended. */
-  open: number;
-  close: number;
-  /** The highest and lowest the value reached in the period. */
-  high: number;
-  low: number;
-  /** Longer text for the tooltip heading, such as "15 Nov 2026". Defaults to `label`. */
-  detail?: string;
-}
-
-export interface CandleChartProps extends ChartStateProps {
-  /** Oldest period first. */
-  data: CandlePoint[];
-  /** What is measured, such as "Balance". */
-  label: string;
-  formatValue?: (value: number) => string;
-}
-
 /** One period in a flow chart: what came in and what went out. */
 export interface FlowPoint {
   /** Short text for the axis, such as "Nov 15". */
