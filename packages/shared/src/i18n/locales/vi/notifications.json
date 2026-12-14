@@ -90,6 +90,7 @@
     "receivedValueOfValue2": "Đã nhận {{value}} trên {{value2}}.",
     "termmonthsMonthsUntilEndsat": "{{termMonths}} tháng, đến {{endsAt}}.",
     "membersEarnValueBackAndPoints": "Thành viên được hoàn {{value}}% bằng điểm, và điểm có hạn {{expiryDays}} ngày.",
+    "membersEarnValueBackPointsLastMonths_one": "Thành viên được hoàn {{value}}% bằng điểm, và điểm có hạn {{count}} tháng.",
     "membersEarnValueBackPointsLastMonths_other": "Thành viên được hoàn {{value}}% bằng điểm, và điểm có hạn {{count}} tháng.",
     "membersEarnValueBackPointsNeverExpire": "Thành viên được hoàn {{value}}% bằng điểm, và điểm không hết hạn.",
     "leadLastErrorLasterror": "{{lead}} Lỗi gần nhất: {{lastError}}",
