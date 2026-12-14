@@ -262,3 +262,8 @@ summary {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Code needs a real fixed-width face; the brand's mono token is Space Grotesk, which is proportional. */
+.code-sample {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}

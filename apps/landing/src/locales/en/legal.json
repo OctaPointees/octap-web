@@ -1,7 +1,5 @@
 {
   "page": {
-    "home": "OctaP home",
-    "backToHome": "Back to OctaP",
     "updated": "Last updated: {{date}}",
     "contact": "Questions? Email us at",
     "privacyLink": "Privacy policy",
