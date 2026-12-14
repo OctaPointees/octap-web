@@ -10,6 +10,7 @@ import {
   isoDay,
   isNotFound,
   lastPeriod,
+  ORGANIZATION_STATUS_LABELS,
   type PeriodChoice,
   type PeriodPreset,
 } from '../domain';
@@ -99,7 +100,10 @@ export function OrganizationPicker({
     ...(value && !known ? [{ value, label: organizations.isPending ? '…' : value }] : []),
     ...(organizations.data ?? []).map((org) => ({
       value: org.id,
-      label: `${org.name}${org.status === 'ACTIVE' ? '' : ` (${org.status.toLowerCase().replace('_', ' ')})`}`,
+      label:
+        org.status === 'ACTIVE'
+          ? org.name
+          : `${org.name} (${(ORGANIZATION_STATUS_LABELS[org.status] ?? org.status).toLowerCase()})`,
     })),
   ];
   return (

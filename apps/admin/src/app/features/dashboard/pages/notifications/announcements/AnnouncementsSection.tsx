@@ -9,8 +9,8 @@ import { dateFormat, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 
 /**
- * The Announcements tab's header (OCT-397): what it is for, and a way to send a new one. Each
- * reaches every member of its organizations as a notification (Core's OCT-396).
+ * The Announcements tab's header: what it is for, and a way to send a new one. Each reaches every
+ * member of its organizations as a notification.
  */
 export function AnnouncementsToolbar() {
   const [creating, setCreating] = useState(false);
@@ -67,7 +67,9 @@ export function AnnouncementList() {
                       a.severity === 'WARNING' ? 'badge-warning' : 'badge-info',
                     )}
                   >
-                    {a.severity}
+                    {a.severity === 'WARNING'
+                      ? t('notifications.announcementForm.warning')
+                      : t('notifications.announcementForm.info')}
                   </span>
                 </div>
                 {a.body && <p className="truncate text-base-content/70">{a.body}</p>}

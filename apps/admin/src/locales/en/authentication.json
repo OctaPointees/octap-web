@@ -7,8 +7,6 @@
     "useYourGoogleAccountYourPermissions": "Use the Google account that has System admin access.",
     "signInTo": "Sign in to",
     "octapBackOffice": "OctaP back-office",
-    "systemDashboardLoginAreYouA": "For System admins only. Owner or Business Developer?",
-    "logInHere": "Sign in here",
-    "lookingForTheCustomerPortal": ". Looking for the member portal?"
+    "forSystemAdminsOnly": "For System admins only."
   }
 }

@@ -128,12 +128,12 @@ function useOnline() {
   );
 }
 
-/** A duration in seconds as a short text, such as "45s", "12m" or "3h". */
+/** A duration in seconds as a short text, such as "45 s", "12 min" or "3 h". */
 function age(seconds: number | null) {
   if (seconds == null) return t('components.statusBar.none');
-  if (seconds < 60) return `${Math.round(seconds)}s`;
-  if (seconds < 3600) return `${Math.round(seconds / 60)}m`;
-  return `${Math.round(seconds / 3600)}h`;
+  if (seconds < 60) return t('components.statusBar.nSeconds', { n: Math.round(seconds) });
+  if (seconds < 3600) return t('components.statusBar.nMinutes', { n: Math.round(seconds / 60) });
+  return t('components.statusBar.nHours', { n: Math.round(seconds / 3600) });
 }
 
 /** What the bar shows: offline first, then the report, then whether it could be read. */

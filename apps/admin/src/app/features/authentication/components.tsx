@@ -19,7 +19,7 @@ export function SignInPanel() {
 export function LeftPanel() {
   return (
     <div className="flex flex-1 flex-col p-4">
-      <img src="/favicon.svg" className="size-24" />
+      <img src="/favicon.svg" alt="" className="size-24" />
 
       <div className="space-y-1 my-4">
         <div className="text-lg">{t('authentication.components.signInTo')}</div>
@@ -31,15 +31,7 @@ export function LeftPanel() {
       <div className="flex-1"></div>
 
       <div className="text-justify max-w-2xl mt-4 text-base-content/67">
-        {t('authentication.components.systemDashboardLoginAreYouA')}{' '}
-        <a href="#" className="underline font-medium hover:text-primary">
-          {t('authentication.components.logInHere')}
-        </a>
-        {t('authentication.components.lookingForTheCustomerPortal')}{' '}
-        <a href="#" className="underline font-medium hover:text-primary">
-          {t('authentication.components.logInHere')}
-        </a>
-        .
+        {t('authentication.components.forSystemAdminsOnly')}
       </div>
     </div>
   );

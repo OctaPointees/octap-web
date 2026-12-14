@@ -52,3 +52,34 @@ export function requestTypeLabel(type: string): string {
   const words = type.toLowerCase().replaceAll('_', ' ');
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
+
+/** What each request status reads as; a request its sender took back is "Withdrawn". */
+const REQUEST_STATUS_LABELS: Record<string, string> = {
+  get PENDING() {
+    return t('requests.labels.pending');
+  },
+  get APPROVED() {
+    return t('requests.labels.approved');
+  },
+  get REJECTED() {
+    return t('requests.labels.rejected');
+  },
+  get CANCELLED() {
+    return t('requests.labels.withdrawn');
+  },
+};
+
+/** The badge colour for each request status; any other reads neutral. */
+export const REQUEST_STATUS_TONES: Record<string, string> = {
+  APPROVED: 'badge-success',
+  PENDING: 'badge-warning',
+  REJECTED: 'badge-error',
+};
+
+/** The label for a request status; an unknown one reads as words rather than an enum. */
+export function requestStatusLabel(status: string): string {
+  const label = REQUEST_STATUS_LABELS[status];
+  if (label) return label;
+  const words = status.toLowerCase().replaceAll('_', ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}

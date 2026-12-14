@@ -3,6 +3,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Link } from 'react-router';
 import { SeriesChart } from '@octap/shared/components/charts';
 import type { OnboardingFunnelStep, PlatformOnboardingMetricsResponse } from '@octap/internal-sdk';
+import { Button } from '@octap/shared/components';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { cn } from '@octap/shared/utils';
 import { useOnboardingMetrics } from './hooks';
@@ -78,10 +79,16 @@ export function OnboardingPage() {
           {metrics.error instanceof Error
             ? metrics.error.message
             : t('dashboard.onboarding.couldNotBeLoaded')}
+          <Button className="btn-sm" onClick={() => void metrics.refetch()}>
+            {t('dashboard.onboarding.retry')}
+          </Button>
         </div>
       ) : (
         <Monitor data={metrics.data} />
       )}
+      {/* Their own reads: they show while the figures load or fail, and `#identity-access` lands. */}
+      <AccountLimits />
+      <IdentityAccess />
     </div>
   );
 }
@@ -209,8 +216,6 @@ function Monitor({ data }: { data: Metrics }) {
       </Card>
 
       <Stuck rows={data.stuck} />
-      <AccountLimits />
-      <IdentityAccess />
     </>
   );
 }

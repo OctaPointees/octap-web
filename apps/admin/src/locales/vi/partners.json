@@ -1,6 +1,5 @@
 {
   "partnerActionsPanel": {
-    "confirmValue": "Xác nhận {{value}}",
     "logged": "Có ghi nhật ký",
     "grantRenewLicense": "Cấp / gia hạn license",
     "archivedNoFurtherChangesCanBe": "Đã lưu trữ. Không đổi được nữa.",
@@ -9,9 +8,9 @@
     "suspendOrganization": "Tạm ngưng tổ chức",
     "reinstateOrganization": "Khôi phục tổ chức",
     "archiveOrganization": "Lưu trữ tổ chức",
-    "eachChangeIsARequestA": "Mỗi thay đổi được gửi tới mục",
+    "eachChangeIsARequestA": "Đổi tên và lưu trữ được gửi tới mục",
     "requests": "Yêu cầu",
-    "theOwnerProposesTheLoyaltyPrograms": " để duyệt. Điều khoản chương trình do Chủ sở hữu đề xuất.",
+    "theOwnerProposesTheLoyaltyPrograms": " để duyệt. Tạm ngưng và khôi phục không cần duyệt. Điều khoản chương trình do Chủ sở hữu đề xuất.",
     "loggedViews": "Lượt xem có ghi nhật ký",
     "apiTraffic": "Lưu lượng API",
     "auditLog": "Nhật ký kiểm toán",
@@ -25,7 +24,11 @@
     "renameOrganization2": "Đổi tên tổ chức",
     "reinstateOrganization2": "Khôi phục tổ chức",
     "archiveOrganization2": "Lưu trữ tổ chức",
-    "confirmForOrg": "Gửi yêu cầu này cho <strong>{{name}}</strong>. Cần nêu lý do."
+    "confirmForOrg": "Gửi yêu cầu này cho <strong>{{name}}</strong>. Cần nêu lý do.",
+    "confirmEdit": "Gửi yêu cầu đổi tên",
+    "confirmArchive": "Gửi yêu cầu lưu trữ",
+    "confirmReinstate": "Khôi phục ngay",
+    "reinstateForOrg": "Khôi phục <strong>{{name}}</strong> ngay. Cần nêu lý do."
   },
   "partnerDetailsPanel": {
     "loadingPartnerDetails": "Đang tải chi tiết đối tác",
@@ -63,7 +66,9 @@
     "member": "Thành viên",
     "contact": "Liên hệ",
     "status": "Trạng thái",
-    "joined": "Ngày tham gia"
+    "joined": "Ngày tham gia",
+    "active": "Đang hoạt động",
+    "blocked": "Bị chặn"
   },
   "partnerFiltersPanel": {
     "updatedUpdatedat": "Cập nhật {{updatedAt}}",
@@ -83,7 +88,7 @@
     "searchOrganizations": "Tìm tổ chức"
   },
   "partnerOverview": {
-    "netNet": "Ròng {{net}}",
+    "netNet": "Chênh lệch {{net}}",
     "openInBilling": "Mở trong Thanh toán",
     "history": "Lịch sử",
     "logged": "Có ghi nhật ký",
@@ -145,7 +150,11 @@
     "noProgramYetTheOwnerProposes": "Chưa có chương trình. Chủ sở hữu đề xuất điều khoản trong mục Yêu cầu.",
     "loadingTheBudget": "Đang tải ngân sách…",
     "theBudgetIsUnavailableRightNow": "Hiện không xem được ngân sách.",
-    "never": "Không bao giờ"
+    "never": "Không bao giờ",
+    "setupPending": "đang chờ",
+    "setupProcessing": "đang xử lý",
+    "setupFailed": "thất bại",
+    "setupUnknown": "chưa rõ kết quả"
   },
   "partnerRequestsTab": {
     "changeRequests": "Yêu cầu thay đổi",
@@ -214,13 +223,14 @@
     "taxTaxid": "MST {{taxId}}",
     "capBudgetcap": "Trần {{budgetCap}}",
     "capBudgetcapQueuedUpdatedat": "Trần {{budgetCap}} · Chờ từ {{updatedAt}}",
-    "budgetInitialbudgetValue": "Ngân sách {{initialBudget}}{{value}}",
     "company": "Công ty",
     "household": "Hộ kinh doanh",
     "unknown": "Không rõ",
     "organizationsRange": "{{from}}–{{to}} trên {{total}} tổ chức",
     "percentEarn": "tích {{rate}}%",
-    "nDays": "{{n}} ngày"
+    "nDays": "{{n}} ngày",
+    "budgetInitialbudget": "Ngân sách {{initialBudget}}",
+    "budgetInitialbudgetUpdated": "Ngân sách {{initialBudget}} · Cập nhật {{updatedAt}}"
   },
   "usePartnerEvidence": {
     "thisTopUpIsNotAmong": "Lần nạp này không nằm trong các lần gần đây."
@@ -231,7 +241,7 @@
   },
   "suspendDialog": {
     "title": "Tạm ngưng {{name}}?",
-    "description": "Đội của tổ chức thấy ngày, lời nhắn của bạn và nơi liên hệ, không bao giờ thấy lý do. Mỗi Owner nhận email.",
+    "description": "Đội của tổ chức thấy ngày, lời nhắn của bạn và nơi liên hệ, không bao giờ thấy lý do. Mỗi Chủ sở hữu nhận email.",
     "close": "Đóng",
     "suspendNow": "Tạm ngưng ngay",
     "scheduleIn": "Tạm ngưng sau {{n}} ngày",

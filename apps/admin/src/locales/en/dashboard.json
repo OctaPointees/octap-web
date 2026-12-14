@@ -158,7 +158,8 @@
       "conflict": "Other conflict",
       "invalid_input": "Invalid input",
       "error": "Server error"
-    }
+    },
+    "retry": "Retry"
   },
   "ekycReasons": {
     "challenge_invalid": {
@@ -262,7 +263,7 @@
   },
   "identityAccess": {
     "title": "Identity access",
-    "description": "Who looked at eKYC photos and registration certificates. Core raises an alert for many looks in an hour, or for looks at an organization not in review; another System Admin resolves it.",
+    "description": "Who looked at eKYC photos and registration certificates. An alert is raised for many looks in an hour, or for looks at an organization not in review; another System Admin resolves it.",
     "days": "{{n}} days",
     "couldNotLoad": "Identity access could not be loaded",
     "overdue": "Identity files past their retention are still stored ({{photos}} photo sets, {{certificates}} certificates): the retention sweep has stopped or fails. Check the worker's logs.",
@@ -282,6 +283,8 @@
     "photos": "Photos",
     "certificates": "Certificates",
     "organizations": "Organizations",
-    "resolvedAlerts": "Resolved alerts ({{n}})"
+    "resolvedAlerts": "Resolved alerts ({{n}})",
+    "retry": "Retry",
+    "loading": "Loading identity access…"
   }
 }
