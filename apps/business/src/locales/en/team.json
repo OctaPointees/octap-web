@@ -31,10 +31,15 @@
     "owner": "Owner",
     "developer": "Business Developer",
     "restore": "Restore",
-    "thisDeveloper": "This Business Developer",
     "valueCantOpenThisOrganizationUntil": "{{value}} can't open this organization until you restore their access.",
     "makeOwnerTitle": "Make {{name}} an Owner?",
-    "makeOwnerBody": "Owners manage the team, billing, the budget cap and program rules. An Owner can’t be made a Business Developer or suspended afterwards, by you or anyone on the team."
+    "makeOwnerBody": "Owners manage the team, billing, the budget cap and program rules. Only the founder can make an Owner a Business Developer again or suspend them.",
+    "makeDeveloper": "Make Business Developer",
+    "thisMember": "This team member",
+    "founder": "Founder",
+    "founderHint": "Created the organization and passed eKYC. Only the founder changes another Owner, and nobody changes the founder.",
+    "makeDeveloperTitle": "Make {{name}} a Business Developer?",
+    "makeDeveloperBody": "They keep access, but can no longer do what only Owners can."
   },
   "team": {
     "inviteDeveloper": "Invite Business Developer",

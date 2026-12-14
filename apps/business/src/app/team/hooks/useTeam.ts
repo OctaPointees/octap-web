@@ -147,10 +147,11 @@ export function useRevokeInvitation() {
 }
 
 /**
- * One change to a Business Developer: suspend or restore them (`status`), or make them an Owner
- * (`persona`). Core never lets anyone change an Owner's access.
+ * One change to another member: suspend or restore them (`status`), or make them an Owner or a
+ * Business Developer (`persona`). Only the founder changes another Owner; Core enforces it.
  */
-export type MemberChange = { status: 'ACTIVE' | 'SUSPENDED' } | { persona: 'BUSINESS_OWNER' };
+export type MemberChange =
+  { status: 'ACTIVE' | 'SUSPENDED' } | { persona: 'BUSINESS_OWNER' | 'BUSINESS_DEVELOPER' };
 
 export function useMemberAccess() {
   const { api } = useAuth();

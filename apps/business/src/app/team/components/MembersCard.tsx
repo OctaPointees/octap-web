@@ -15,10 +15,17 @@ const initials = (name: string) =>
     .map((word) => word[0]!.toUpperCase())
     .join('');
 
+/** A role change waiting for the Owner to confirm it. */
+interface RoleChange {
+  member: TeamMember;
+  persona: 'BUSINESS_OWNER' | 'BUSINESS_DEVELOPER';
+}
+
 /**
  * Everyone with access: Owners first, then Business Developers. An organization may have several of
- * each. An Owner suspends or restores a Developer, or makes one another Owner; nobody changes an
- * Owner's access, so co-Owners can't lock each other out. Ownership is never handed over.
+ * each. Any Owner suspends or restores a Developer, or makes one another Owner. Only the founder,
+ * the Owner who created the organization, demotes, suspends or restores another Owner, and nobody
+ * changes the founder or themselves. Ownership is never handed over.
  */
 export function MembersCard({
   members,
@@ -36,8 +43,9 @@ export function MembersCard({
   const { flashRow, isFlashing } = useRowFlash();
   const [suspending, setSuspending] = useState<TeamMember | null>(null);
   const suspendingShown = useExitValue(suspending);
-  const [promoting, setPromoting] = useState<TeamMember | null>(null);
-  const promotingShown = useExitValue(promoting);
+  const [changingRole, setChangingRole] = useState<RoleChange | null>(null);
+  const changingRoleShown = useExitValue(changingRole);
+  const iAmFounder = !!members?.some((member) => member.founder && member.id === identity?.user.id);
   const sorted = [...(members ?? [])].sort(
     (a, b) =>
       Number(b.persona === 'BUSINESS_OWNER') - Number(a.persona === 'BUSINESS_OWNER') ||
@@ -57,6 +65,7 @@ export function MembersCard({
             const owner = member.persona === 'BUSINESS_OWNER';
             const you = member.id === identity?.user.id;
             const suspended = member.status === 'SUSPENDED';
+            const changeable = !you && !member.founder && (!owner || iAmFounder);
             return (
               <li
                 key={member.id}
@@ -81,6 +90,14 @@ export function MembersCard({
                         {t('team.membersCard.you')}
                       </span>
                     )}
+                    {member.founder && (
+                      <span
+                        className="badge badge-ghost badge-xs"
+                        title={t('team.membersCard.founderHint')}
+                      >
+                        {t('team.membersCard.founder')}
+                      </span>
+                    )}
                   </p>
                   <p className="truncate text-sm opacity-65">{member.email}</p>
                 </div>
@@ -93,15 +110,22 @@ export function MembersCard({
                   {owner ? t('team.membersCard.owner') : t('team.membersCard.developer')}
                 </span>
                 <StatusBadge status={member.status.toLowerCase()} />
-                {!owner && (
-                  <div className="flex w-56 justify-end gap-1">
+                {changeable && (
+                  <div className="flex w-60 justify-end gap-1">
                     {!suspended && (
                       <Button
                         className="btn-ghost btn-sm"
                         disabled={!!busyWith}
-                        onClick={() => setPromoting(member)}
+                        onClick={() =>
+                          setChangingRole({
+                            member,
+                            persona: owner ? 'BUSINESS_DEVELOPER' : 'BUSINESS_OWNER',
+                          })
+                        }
                       >
-                        {t('team.membersCard.makeOwner')}
+                        {owner
+                          ? t('team.membersCard.makeDeveloper')
+                          : t('team.membersCard.makeOwner')}
                       </Button>
                     )}
                     <Button
@@ -132,7 +156,7 @@ export function MembersCard({
         onOpenChange={(open) => !open && setSuspending(null)}
         title={t('team.membersCard.suspendAccess')}
         description={t('team.membersCard.valueCantOpenThisOrganizationUntil', {
-          value: suspendingShown?.fullName ?? t('team.membersCard.thisDeveloper'),
+          value: suspendingShown?.fullName ?? t('team.membersCard.thisMember'),
         })}
         confirmLabel={t('team.membersCard.suspend')}
         tone="warning"
@@ -152,23 +176,37 @@ export function MembersCard({
       />
 
       <ConfirmDialog
-        open={!!promoting}
-        onOpenChange={(open) => !open && setPromoting(null)}
-        title={t('team.membersCard.makeOwnerTitle', {
-          name: promotingShown?.fullName ?? t('team.membersCard.thisDeveloper'),
-        })}
-        description={t('team.membersCard.makeOwnerBody')}
-        confirmLabel={t('team.membersCard.makeOwner')}
+        open={!!changingRole}
+        onOpenChange={(open) => !open && setChangingRole(null)}
+        title={
+          changingRoleShown?.persona === 'BUSINESS_DEVELOPER'
+            ? t('team.membersCard.makeDeveloperTitle', {
+                name: changingRoleShown.member.fullName,
+              })
+            : t('team.membersCard.makeOwnerTitle', {
+                name: changingRoleShown?.member.fullName ?? t('team.membersCard.thisMember'),
+              })
+        }
+        description={
+          changingRoleShown?.persona === 'BUSINESS_DEVELOPER'
+            ? t('team.membersCard.makeDeveloperBody')
+            : t('team.membersCard.makeOwnerBody')
+        }
+        confirmLabel={
+          changingRoleShown?.persona === 'BUSINESS_DEVELOPER'
+            ? t('team.membersCard.makeDeveloper')
+            : t('team.membersCard.makeOwner')
+        }
         tone="warning"
         loading={access.isPending}
         onConfirm={() =>
-          promoting &&
+          changingRole &&
           access.mutate(
-            { member: promoting, change: { persona: 'BUSINESS_OWNER' } },
+            { member: changingRole.member, change: { persona: changingRole.persona } },
             {
               onSuccess: ({ member }) => {
                 flashRow(member.id);
-                setPromoting(null);
+                setChangingRole(null);
               },
             },
           )

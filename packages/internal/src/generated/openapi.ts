@@ -1492,7 +1492,7 @@ export interface ConsoleOrganizationsSignInProfileFieldsResponse {
 
 export interface ConsoleOrganizationsStaffAccessInput {
   status?: 'ACTIVE' | 'SUSPENDED';
-  persona?: string;
+  persona?: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
 }
 
 export interface ConsoleOrganizationsStaffAccessResponse {
@@ -1500,7 +1500,8 @@ export interface ConsoleOrganizationsStaffAccessResponse {
 }
 
 export type ConsoleOrganizationsStaffResponse = Array<{
-  persona: string;
+  persona: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
+  founder: boolean;
   id: string;
   fullName: string;
   email: string;

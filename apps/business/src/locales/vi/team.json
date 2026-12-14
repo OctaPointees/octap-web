@@ -31,10 +31,15 @@
     "owner": "Chủ sở hữu",
     "developer": "Business Developer",
     "restore": "Khôi phục",
-    "thisDeveloper": "Business Developer này",
     "valueCantOpenThisOrganizationUntil": "{{value}} không mở được tổ chức này cho đến khi bạn khôi phục quyền truy cập.",
     "makeOwnerTitle": "Đặt {{name}} làm Chủ sở hữu?",
-    "makeOwnerBody": "Chủ sở hữu quản lý nhóm, thanh toán, hạn mức ngân sách và quy tắc chương trình. Sau đó không ai trong nhóm, kể cả bạn, hạ họ xuống Business Developer hay tạm khóa họ được."
+    "makeOwnerBody": "Chủ sở hữu quản lý nhóm, thanh toán, hạn mức ngân sách và quy tắc chương trình. Chỉ người tạo tổ chức mới hạ được Chủ sở hữu xuống Business Developer hoặc tạm khóa họ.",
+    "makeDeveloper": "Đặt làm Business Developer",
+    "thisMember": "Thành viên này",
+    "founder": "Người tạo",
+    "founderHint": "Người đã tạo tổ chức và đã eKYC. Chỉ người tạo thay đổi được quyền của Chủ sở hữu khác, và không ai thay đổi được quyền của người tạo.",
+    "makeDeveloperTitle": "Đặt {{name}} làm Business Developer?",
+    "makeDeveloperBody": "Họ vẫn có quyền truy cập, nhưng không còn làm được những việc chỉ Chủ sở hữu làm được."
   },
   "team": {
     "inviteDeveloper": "Mời Business Developer",
