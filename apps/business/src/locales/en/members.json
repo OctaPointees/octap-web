@@ -120,7 +120,10 @@
     "sandboxHistory": "Sandbox history",
     "usesYourNewestSandboxWriteKey": "Uses your newest sandbox write key, from",
     "apiKeys": "API keys",
-    "sandboxPointsEarnedInTotal": "sandbox points, {{earned}} earned in total."
+    "sandboxPointsEarnedInTotal": "sandbox points, {{earned}} earned in total.",
+    "pointsToRedeem": "Points to redeem",
+    "discountAmount": "Discount (₫)",
+    "tryASandboxRedeem": "Try a sandbox redeem"
   },
   "members": {
     "pageLengthPageSizePerPage": "Page {{length}}, {{PAGE_SIZE}} per page",

@@ -62,6 +62,42 @@ export function useSandboxEarn(memberId: string) {
   });
 }
 
+/**
+ * Redeems a member's sandbox points for a discount, reserved and settled at once (there is no
+ * customer device to sign in the sandbox), under the organization's newest sandbox write key.
+ */
+export function useSandboxRedeem(memberId: string) {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const refresh = useRefreshSandbox();
+  return useMutation({
+    mutationFn: ({
+      pointsAmount,
+      discountAmount,
+    }: {
+      pointsAmount: number;
+      discountAmount: number;
+    }) =>
+      unwrap(
+        api.console.redeem({
+          organizationId,
+          memberId,
+          // The console works in VND, as the rest of it does.
+          body: { pointsAmount, discountAmount, currency: 'VND' },
+        }),
+      ),
+    onSuccess: (result) => {
+      refresh();
+      notify.success(
+        t('sandbox.useSandbox.pointsRedeemedSandboxPointsRedeemed', {
+          pointsRedeemed: fmtNumber(result.pointsRedeemed),
+        }),
+      );
+    },
+    onError: (cause) => notify.error(cause, t('sandbox.useSandbox.couldNotRedeemInTheSandbox')),
+  });
+}
+
 /** Clears every sandbox balance and transaction of the organization. */
 export function useResetSandbox() {
   const { api } = useAuth();

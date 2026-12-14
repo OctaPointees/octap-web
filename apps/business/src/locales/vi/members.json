@@ -120,7 +120,10 @@
     "sandboxHistory": "Lịch sử sandbox",
     "usesYourNewestSandboxWriteKey": "Dùng key sandbox có quyền ghi mới nhất của bạn, trong mục",
     "apiKeys": "API key",
-    "sandboxPointsEarnedInTotal": "điểm sandbox, tổng cộng đã tích {{earned}}."
+    "sandboxPointsEarnedInTotal": "điểm sandbox, tổng cộng đã tích {{earned}}.",
+    "pointsToRedeem": "Số điểm đổi",
+    "discountAmount": "Số tiền giảm (₫)",
+    "tryASandboxRedeem": "Thử trừ điểm sandbox"
   },
   "members": {
     "pageLengthPageSizePerPage": "Trang {{length}}, {{PAGE_SIZE}} mục mỗi trang",
