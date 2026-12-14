@@ -7,6 +7,11 @@ import {
   MagnifyingGlass,
   Ticket,
   UsersThree,
+  Gift,
+  ArrowCounterClockwise,
+  TrendUp,
+  UserPlus,
+  CheckCircle,
 } from 'phosphor-react';
 import type { PlatformOrganizationAnalytics, ProgramAnalyticsDay } from '@octap/internal-sdk';
 import { FlowChart } from '@octap/shared/components/charts';
@@ -91,10 +96,14 @@ function Figures({
       <FigureGroup icon={Coins} title={t('observability.analyticsPage.points')}>
         <Figure
           label={t('observability.analyticsPage.earned')}
+          hue="teal"
+          icon={Coins}
           value={fmtNumber(circulation.earned)}
         />
         <Figure
           label={t('observability.analyticsPage.redeemed')}
+          hue="teal"
+          icon={Gift}
           value={fmtNumber(circulation.redeemed)}
           note={t('observability.analyticsPage.ofEarned', {
             share: fmtShare(share(circulation.redeemed, circulation.earned)),
@@ -102,12 +111,16 @@ function Figures({
         />
         <Figure
           label={t('observability.analyticsPage.reversed')}
+          hue="slate"
+          icon={ArrowCounterClockwise}
           value={fmtNumber(circulation.reversed)}
           note={t('observability.analyticsPage.ofEarned', { share: fmtShare(reversed) })}
           tone={reversed !== null && reversed >= 5 ? 'warning' : undefined}
         />
         <Figure
           label={t('observability.analyticsPage.netChange')}
+          hue="green"
+          icon={TrendUp}
           value={`${circulation.net > 0 ? '+' : ''}${fmtNumber(circulation.net)}`}
           tone={circulation.net > 0 ? 'good' : undefined}
         />
@@ -115,6 +128,8 @@ function Figures({
       <FigureGroup icon={UsersThree} title={t('observability.analyticsPage.members')}>
         <Figure
           label={t('observability.analyticsPage.active')}
+          hue="violet"
+          icon={UsersThree}
           value={fmtNumber(engagement.activeMembers)}
           note={t('observability.analyticsPage.ofEnrolled', {
             share: fmtShare(share(engagement.activeMembers, engagement.enrolledMembers)),
@@ -122,6 +137,8 @@ function Figures({
         />
         <Figure
           label={t('observability.analyticsPage.enrolled')}
+          hue="violet"
+          icon={UserPlus}
           value={fmtNumber(engagement.enrolledMembers)}
           note={t('observability.analyticsPage.allTime')}
         />
@@ -129,10 +146,14 @@ function Figures({
       <FigureGroup icon={Ticket} title={t('observability.analyticsPage.vouchers')}>
         <Figure
           label={t('observability.analyticsPage.claimed')}
+          hue="blue"
+          icon={Ticket}
           value={fmtNumber(vouchers.claimed)}
         />
         <Figure
           label={t('observability.analyticsPage.redeemed')}
+          hue="green"
+          icon={CheckCircle}
           value={fmtNumber(vouchers.redeemed)}
           note={t('observability.analyticsPage.ofClaimed', {
             share: fmtShare(share(vouchers.redeemed, vouchers.claimed)),

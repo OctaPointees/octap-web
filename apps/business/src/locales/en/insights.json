@@ -1,13 +1,9 @@
 {
   "insights": {
-    "to": "to",
-    "apply": "Apply",
     "earnedAboveTheLineRedeemedBelow": "Earned above the line, redeemed below, net as a line. Days are in UTC.",
     "nothingStandsOutInThisPeriod": "Nothing stands out in this period.",
     "rulesOfThumbNotTargetsEach": "Rules of thumb, not targets. Each flags something worth a look.",
     "yourProgramIsntActiveRightNow": "Your program isn't active, so members can't earn points. These figures are its history.",
-    "from": "From",
-    "to2": "To",
     "points": "Points",
     "earned": "Earned",
     "redeemed": "Redeemed",
@@ -54,11 +50,8 @@
     "presetDays90": "90 days",
     "presetYear1": "1 year",
     "periodRange": "{{from}} to {{to}}",
-    "worthALookBelowWatchbelowAt": "Worth a look below {{watchBelow}}% (the tick).",
-    "pointsEarnedThatWereRedeemed": "Points earned that were redeemed",
     "enrolledMembersWhoWereActive": "Enrolled members who were active",
     "whatHappenedToVouchersInThis": "What happened to vouchers in this period",
-    "labelValueWorthALookBelow": "{{label}}: {{value}}%. Worth a look below {{watchBelow}}%.",
     "notUsedYet": "Not used yet",
     "activeExplanation": "Members who earned or redeemed at least once in this period.",
     "claimedExplanation": "Vouchers members took, with points or for free.",
@@ -66,6 +59,14 @@
     "ofClaimed": "{{share}} of claimed",
     "ofEveryoneEnrolled": "{{percent}}% of everyone enrolled",
     "pointsQuestion": "Are points being used, or only handed out?",
-    "vouchersQuestion": "Are vouchers redeemed, or claimed and forgotten?"
+    "vouchersQuestion": "Are vouchers redeemed, or claimed and forgotten?",
+    "pointsSoFarInThisPeriod": "Points earned and redeemed so far in this period",
+    "theGapIsEarnedMinusRedeemed": "The gap between the lines is the points earned minus the points redeemed in this period.",
+    "enrolledCaption": "enrolled",
+    "notActive": "Not active",
+    "worthALookBelowActive": "Worth a look when fewer than {{watchBelow}}% are active.",
+    "vouchersCaption": "vouchers",
+    "worthALookAboveExpired": "Worth a look when {{watchAbove}}% or more expire unused.",
+    "customPeriod": "Custom period"
   }
 }

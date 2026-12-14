@@ -1,11 +1,19 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router';
-import { TraceButton } from '@/app/trace/components/TraceButton';
-import { Gift, MagnifyingGlass, Receipt, Ticket } from 'phosphor-react';
+import { Link, useNavigate } from 'react-router';
+import { useTraceLink, useTrailState } from '@/app/trace/hooks/useTraceLink';
+import { Copy, Gift, MagnifyingGlass, Path, Receipt, Ticket, User } from 'phosphor-react';
 import { SealCheck } from '@octap/shared/evidence';
 import type { VoucherCopyDto } from '@octap/internal-sdk';
 import { explorerUrl, useEvidenceLink, useLedgerNetwork } from '@octap/shared/evidence';
-import { Button, createColumnHelper, Table, useRowFlash } from '@octap/shared/components';
+import {
+  Button,
+  createColumnHelper,
+  notify,
+  Table,
+  useRowFlash,
+  MoreMenu,
+  type MenuAction,
+} from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { memberPath } from '@/app/organization/utils';
 import { EmptyState, ErrorState } from '@/components/shared/Display';
@@ -58,6 +66,64 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
   const copies = useVoucherCopies(reward.id, { statuses: status ? [status] : [], serial });
   const rows = useMemo(() => copies.data?.pages.flatMap((page) => page.items) ?? [], [copies.data]);
   const { flashRow, isFlashing } = useRowFlash();
+  const navigate = useNavigate();
+  const traceTo = useTraceLink();
+  const trail = useTrailState();
+
+  /** A copy's right-click menu: what its row's buttons and links do, and copying what it shows. */
+  const copyActions = (copy: VoucherCopyDto): MenuAction[] => {
+    const copyText = (label: string, text: string) => {
+      void navigator.clipboard?.writeText(text);
+      notify.success(t('rewards.voucherCopies.copiedLabel', { label }), text);
+    };
+    return [
+      {
+        id: 'evidence',
+        group: 'inspect',
+        label: t('rewards.voucherCopies.showTheEvidence'),
+        icon: Receipt,
+        onSelect: () =>
+          evidence.open({
+            kind: 'memberVoucher',
+            memberId: copy.member.id,
+            voucherOwnershipId: copy.id,
+          }),
+      },
+      {
+        id: 'trace',
+        group: 'inspect',
+        label: t('trace.traceButton.traceThis'),
+        icon: Path,
+        onSelect: () => void navigate(traceTo(copy.id), { state: trail }),
+      },
+      {
+        id: 'member',
+        group: 'member',
+        label: t('rewards.voucherCopies.openTheMember'),
+        icon: User,
+        onSelect: () => void navigate(memberPath(slug, copy.member.id)),
+      },
+      {
+        id: 'serial',
+        group: 'copy',
+        label: t('rewards.voucherCopies.copyTheSerial'),
+        icon: Copy,
+        onSelect: () => copyText(t('rewards.voucherCopies.serial'), copy.serialCode),
+      },
+      ...(copy.orderReference
+        ? [
+            {
+              id: 'order',
+              group: 'copy',
+              label: t('rewards.voucherCopies.copyTheOrderNumber'),
+              icon: Copy,
+              onSelect: () =>
+                copyText(t('rewards.voucherCopies.orderNumber'), copy.orderReference!),
+            },
+          ]
+        : []),
+    ];
+  };
 
   // After a refresh with the same filters, point at the copy that just changed.
   const shown = useRef<{ key: string; rows: VoucherCopyDto[] }>(undefined);
@@ -197,34 +263,24 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         },
       }),
       column.display({
-        id: 'receipt',
-        size: 80,
+        id: 'actions',
+        size: 48,
         enableSorting: false,
+        // The row's actions behind ⋯, the same as its right-click menu. On a mouse it shows on
+        // hover or focus, and stays while its menu is open; on touch it's always there.
         cell: ({ row }) => (
-          <span className="flex items-center">
-            <Button
-              className="btn-ghost btn-xs btn-square"
-              aria-label={t('rewards.voucherCopies.evidenceForSerialcode', {
-                serialCode: row.original.serialCode,
-              })}
-              title={t('rewards.voucherCopies.showTheEvidence')}
-              onClick={() =>
-                evidence.open({
-                  kind: 'memberVoucher',
-                  memberId: row.original.member.id,
-                  voucherOwnershipId: row.original.id,
-                })
-              }
-            >
-              <Receipt size={16} />
-            </Button>
-            <TraceButton traceKey={row.original.id} />
-          </span>
+          <MoreMenu
+            actions={copyActions(row.original)}
+            label={t('rewards.voucherCopies.actionsForSerial', {
+              serialCode: row.original.serialCode,
+            })}
+            className="btn-xs pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-visible:opacity-100 pointer-fine:data-popup-open:opacity-100"
+          />
         ),
       }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [slug, network, t],
+    [slug, network, t, evidence, navigate, traceTo, trail],
   );
 
   return (
@@ -310,6 +366,8 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
             data={rows}
             columns={columns}
             highlightRow={(copy) => isFlashing(copy.id)}
+            // Right-click a copy for what its row's buttons and links do.
+            rowMenu={copyActions}
           />
           {copies.hasNextPage && (
             <Button

@@ -136,6 +136,25 @@ export const TRANSITIONS: Record<
   },
 };
 
+/** What each Owner transition does, said in its confirm. */
+export const TRANSITION_NOTES: Record<CampaignTransition, string> = {
+  get activate() {
+    return t('campaigns.campaignDetailPage.activatingApprovesItItsEarnBoost');
+  },
+  get pause() {
+    return t('campaigns.campaignDetailPage.theEarnBoostStopsUntilYou');
+  },
+  get resume() {
+    return t('campaigns.campaignDetailPage.theEarnBoostAppliesAgainUntil');
+  },
+  get end() {
+    return t('campaigns.campaignDetailPage.itEndsNowAndCanNever');
+  },
+  get archive() {
+    return t('campaigns.campaignDetailPage.itTakesNoNewVouchersAnd');
+  },
+};
+
 /** What the Owner can do to the campaign now. An expired draft can only be archived. */
 export const transitionsFor = (campaign: Pick<Campaign, 'status' | 'endsAt'>, now: number) =>
   (Object.keys(TRANSITIONS) as CampaignTransition[]).filter((transition) =>

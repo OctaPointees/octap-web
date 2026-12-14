@@ -18,6 +18,7 @@ import {
 import { ArrowDown, ArrowUp, DotsThree } from 'phosphor-react';
 import { Menu } from '@base-ui/react/menu';
 import { cn } from '../utils';
+import { ContextMenuArea, type MenuAction } from './ActionMenu';
 import { t } from '../i18n';
 
 const CLSS = {
@@ -78,6 +79,11 @@ interface TableProps<TData extends RowData> {
   rowProps?: (item: TData, index: number, row: Row<TData>) => ComponentProps<'tr'>;
   /** Rows that just changed, tinted for a moment. See `useRowFlash`. */
   highlightRow?: (item: TData) => boolean;
+  /**
+   * What a row's right-click menu offers. Give the same actions as its "more" button, which stays
+   * the way to them on touch and for anyone who doesn't right-click.
+   */
+  rowMenu?: (item: TData) => MenuAction[];
 }
 
 function ColumnFilter<TData extends RowData>({
@@ -164,6 +170,7 @@ export function Table<TData extends RowData>({
   emptyMessage = t('components.table.noResults'),
   initialState,
   rowProps,
+  rowMenu,
   highlightRow,
 }: TableProps<TData>) {
   const [sorting, setSorting] = useState<SortingState>(() => initialState?.sorting ?? []);
@@ -297,12 +304,21 @@ export function Table<TData extends RowData>({
           {table.getRowModel().rows.length ? (
             table.getRowModel().rows.map((row, index) => {
               const props = rowProps?.(row.original, index, row);
+              const actions = rowMenu?.(row.original) ?? [];
               return (
-                <tr
-                  {...props}
+                <ContextMenuArea
                   key={row.id}
+                  actions={actions}
+                  render={<tr />}
+                  {...(props as ComponentProps<'div'>)}
                   className={cn(props?.className, {
                     'animate-flash-row': highlightRow?.(row.original),
+                    // `group` lets buttons inside show only on the row's hover.
+                    group: rowMenu,
+                    // A row with something in its menu is tinted on hover and while the menu is
+                    // open, so it's clear which row the menu is for.
+                    'transition-colors hover:bg-primary/5 data-popup-open:bg-primary/5 has-data-popup-open:bg-primary/5':
+                      actions.length > 0,
                   })}
                 >
                   {row.getVisibleCells().map((cell) => (
@@ -323,7 +339,7 @@ export function Table<TData extends RowData>({
                       </div>
                     </td>
                   ))}
-                </tr>
+                </ContextMenuArea>
               );
             })
           ) : (

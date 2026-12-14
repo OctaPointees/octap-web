@@ -15,7 +15,6 @@ import { fmtDate, fmtDateTime, fmtNumber } from '@/utils/format';
 import { RewardActions, RewardPrimaryAction } from '../components/RewardActions';
 import { totalCopies, voucherTabOf, VOUCHER_TABS, type VoucherTab } from '../domain/copies';
 import { STAGES, stageOf } from '../domain/stage';
-import { USE_CASES, voucherUseCase } from '../domain/useCase';
 import type { Reward } from '../domain/draft';
 import { usePeople } from '../hooks/usePeople';
 import { useRewardIntents } from '../hooks/useRewardIntents';
@@ -126,7 +125,6 @@ export default function VoucherDetailPage() {
   const permissions = permissionsOf(reward);
   const stage = stageOf(reward);
   const terms = voucherTermsState(reward.publishStatus);
-  const useCase = USE_CASES[voucherUseCase(reward)];
   const campaign = reward.campaignId
     ? campaigns.data?.find((item) => item.id === reward.campaignId)
     : undefined;
@@ -140,11 +138,8 @@ export default function VoucherDetailPage() {
         // The merchant's own words, as typed: not the header's title case.
         title={<span className="normal-case">{reward.title}</span>}
         description={
+          // Only what the ticket below doesn't show: its code and price are there, as members see them.
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="font-mono">{reward.code}</span>
-            <span aria-hidden>·</span>
-            <span>{useCase.label}</span>
-            <span aria-hidden>·</span>
             {reward.campaignId ? (
               <Link
                 to={`${organizationPath(slug, 'campaigns')}/${reward.campaignId}`}

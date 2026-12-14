@@ -300,6 +300,7 @@ export function BusinessDashboard() {
           <BudgetCard />
           <StatCard
             label={t('dashboard.businessDashboard.liveVouchers')}
+            tone="green"
             icon={Lightning}
             value={
               summary ? (
@@ -322,6 +323,7 @@ export function BusinessDashboard() {
           />
           <StatCard
             label={t('dashboard.businessDashboard.vouchersClaimed')}
+            tone="blue"
             icon={Ticket}
             value={
               summary ? (
@@ -339,6 +341,7 @@ export function BusinessDashboard() {
           />
           <StatCard
             label={t('dashboard.businessDashboard.drafts')}
+            tone="slate"
             icon={NotePencil}
             value={
               summary ? (

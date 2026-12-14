@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Gauge, Lightning, WarningOctagon } from 'phosphor-react';
+import { Gauge, Lightning, WarningOctagon, CheckCircle, Bug, Timer } from 'phosphor-react';
 import type {
   PlatformObservabilityRequestLogSummaryResponse,
   PlatformRequestLogErrorGroup,
@@ -41,10 +41,14 @@ export function Totals({ totals }: { totals: Summary['totals'] }) {
       <FigureGroup icon={Lightning} title={t('observability.requestOverview.traffic')}>
         <Figure
           label={t('observability.requestOverview.requests')}
+          hue="blue"
+          icon={Lightning}
           value={fmtNumber(totals.requests)}
         />
         <Figure
           label={t('observability.requestOverview.succeeded')}
+          hue="green"
+          icon={CheckCircle}
           value={fmtNumber(totals.succeeded)}
           tone="good"
         />
@@ -52,19 +56,25 @@ export function Totals({ totals }: { totals: Summary['totals'] }) {
       <FigureGroup icon={WarningOctagon} title={t('observability.requestOverview.errors')}>
         <Figure
           label={t('observability.requestOverview.errorRate')}
+          hue="red"
+          icon={WarningOctagon}
           value={fmtRate(totals.errorRate)}
           tone={totals.errorRate >= ERROR_RATE_WATCH ? 'error' : undefined}
         />
         <Figure
           label={t('observability.requestOverview.s4xx5xx')}
+          hue="red"
+          icon={Bug}
           value={`${fmtNumber(totals.clientErrors)} · ${fmtNumber(totals.serverErrors)}`}
           tone={totals.serverErrors > 0 ? 'warning' : undefined}
         />
       </FigureGroup>
       <FigureGroup icon={Gauge} title={t('observability.requestOverview.latency')}>
-        <Figure label="p50" value={fmtLatency(totals.latencyMs.p50)} />
+        <Figure label="p50" hue="amber" icon={Timer} value={fmtLatency(totals.latencyMs.p50)} />
         <Figure
           label="p95"
+          hue="amber"
+          icon={Gauge}
           value={fmtLatency(totals.latencyMs.p95)}
           note={`p99 ${fmtLatency(totals.latencyMs.p99)}`}
         />

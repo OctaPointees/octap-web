@@ -1,6 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Field } from '@base-ui/react/field';
-import { Button, DateField, Modal } from '@octap/shared/components';
+import { Button, ConfirmDialog, DateRangeField, Modal, Select } from '@octap/shared/components';
 import { FormField, Segmented, TextInput } from '@/components/shared/Controls';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
 import { cn } from '@/utils/cn';
@@ -13,10 +13,13 @@ import {
   campaignMessage,
   campaignView,
   takesVouchers,
+  TRANSITION_NOTES,
+  TRANSITIONS,
   windowProblem,
   type Campaign,
+  type CampaignTransition,
 } from '../domain/campaigns';
-import { useCampaigns, useCreateCampaign } from '../hooks/useCampaigns';
+import { useCampaignTransition, useCampaigns, useCreateCampaign } from '../hooks/useCampaigns';
 import { t } from '@octap/shared/i18n';
 
 /** The campaign's status as it stands now, so one past its end reads Ended without a reload. */
@@ -126,7 +129,13 @@ export function CreateCampaignDialog({
         </>
       }
     >
-      <form id={formId} noValidate onSubmit={submit} className="flex flex-col gap-4">
+      {/* Two columns on wider screens: name beside its dates, what it does beside its boost. */}
+      <form
+        id={formId}
+        noValidate
+        onSubmit={submit}
+        className="grid items-start gap-x-6 gap-y-4 sm:grid-cols-2"
+      >
         <FormField label={t('campaigns.campaignParts.name')}>
           <TextInput
             value={name}
@@ -135,7 +144,18 @@ export function CreateCampaignDialog({
             onChange={(event) => setName(event.target.value)}
           />
         </FormField>
-        <Field.Root className="flex flex-col gap-1">
+        <DateRangeField
+          label={t('campaigns.campaignParts.whenItRuns')}
+          hint={t('campaigns.campaignParts.itEndsByItselfAtThis')}
+          withTime
+          min={localDay()}
+          value={{ from: startsAt, to: endsAt }}
+          onValueChange={(range) => {
+            setStartsAt(range.from);
+            setEndsAt(range.to);
+          }}
+        />
+        <Field.Root className="flex flex-col gap-1 sm:col-span-2">
           <Field.Label className="text-sm font-medium">
             {t('campaigns.campaignParts.description')}{' '}
             <span className="font-normal opacity-50">{t('campaigns.campaignParts.optional')}</span>
@@ -148,27 +168,12 @@ export function CreateCampaignDialog({
             onChange={(event) => setDescription(event.target.value)}
           />
         </Field.Root>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <DateField
-            label={t('campaigns.campaignParts.starts')}
-            withTime
-            min={localDay()}
-            value={startsAt}
-            onValueChange={setStartsAt}
-          />
-          <DateField
-            label={t('campaigns.campaignParts.ends')}
-            hint={t('campaigns.campaignParts.itEndsByItselfAtThis')}
-            withTime
-            min={localDay()}
-            value={endsAt}
-            onValueChange={setEndsAt}
-          />
-        </div>
-        <div className="flex flex-col gap-2">
+        {/* Spaced like the form fields beside it, so the two line up. */}
+        <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">{t('campaigns.campaignParts.whatItDoes')}</span>
           <Segmented
             size="md"
+            fill
             value={kind}
             onValueChange={setKind}
             options={[
@@ -206,7 +211,7 @@ export function CreateCampaignDialog({
           </FormField>
         )}
         {(error || create.error) && (
-          <p role="alert" className="alert alert-error alert-soft text-sm">
+          <p role="alert" className="alert alert-error alert-soft text-sm sm:col-span-2">
             {error || campaignMessage(create.error)}
           </p>
         )}
@@ -241,29 +246,56 @@ export function CampaignSelect({
         {t('campaigns.campaignParts.campaign')}{' '}
         <span className="font-normal opacity-50">{t('campaigns.campaignParts.optional')}</span>
       </Field.Label>
-      <select
-        className="select w-full"
+      <Select
+        className="w-full"
+        label={t('campaigns.campaignParts.campaign')}
         value={value}
         disabled={disabled || campaigns.isPending}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">{t('campaigns.campaignParts.noCampaign')}</option>
-        {options.map((campaign) => (
-          <option key={campaign.id} value={campaign.id}>
-            {campaign.name}
-            {campaign.multiplierBps
-              ? t('campaigns.campaignParts.boostSuffix', {
-                  boost: boostLabel(campaign.multiplierBps),
-                })
-              : ''}
-          </option>
-        ))}
-      </select>
+        onValueChange={onChange}
+        options={[
+          { value: '', label: t('campaigns.campaignParts.noCampaign') },
+          ...options.map((campaign) => ({
+            value: campaign.id,
+            label:
+              campaign.name +
+              (campaign.multiplierBps
+                ? t('campaigns.campaignParts.boostSuffix', {
+                    boost: boostLabel(campaign.multiplierBps),
+                  })
+                : ''),
+          })),
+        ]}
+      />
       <Field.Description className="text-xs opacity-60">
         {picked && !takesVouchers(picked, now)
           ? t('campaigns.campaignParts.thisCampaignHasClosedSoIt')
           : t('campaigns.campaignParts.aVoucherJoinsACampaignOnly')}
       </Field.Description>
     </Field.Root>
+  );
+}
+
+/** Confirms an Owner transition of one campaign, from a list's menu, and runs it. */
+export function TransitionConfirm({
+  campaign,
+  transition,
+  onDone,
+}: {
+  campaign: Pick<Campaign, 'id' | 'name'>;
+  transition: CampaignTransition;
+  onDone: () => void;
+}) {
+  const run = useCampaignTransition(campaign.id);
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={(next) => !next && onDone()}
+      title={`${TRANSITIONS[transition].label} “${campaign.name}”?`}
+      description={TRANSITION_NOTES[transition]}
+      confirmLabel={TRANSITIONS[transition].label}
+      tone={transition === 'archive' || transition === 'end' ? 'error' : undefined}
+      loading={run.isPending}
+      onConfirm={() => run.mutate(transition, { onSettled: onDone })}
+    />
   );
 }

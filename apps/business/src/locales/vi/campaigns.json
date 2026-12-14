@@ -67,7 +67,11 @@
     "createACampaignToRunA": "Chạy khuyến mãi trong một khoảng thời gian, như nhân đôi điểm trong một tuần.",
     "noCampaignsYet": "Chưa có chiến dịch",
     "allOpen": "Tất cả đang mở",
-    "noValueCampaigns": "Không có chiến dịch {{value}}"
+    "noValueCampaigns": "Không có chiến dịch {{value}}",
+    "open": "Mở",
+    "copyTheCampaignId": "Sao chép ID chiến dịch",
+    "campaignIdCopied": "Đã sao chép ID chiến dịch",
+    "actionsForName": "Thao tác cho {{name}}"
   },
   "campaignParts": {
     "cancel": "Hủy",
@@ -81,9 +85,7 @@
     "savedAsADraftTheOwner": "Lưu dạng bản nháp để Chủ sở hữu kích hoạt. Bản nháp không sửa được: hãy lưu trữ rồi tạo bản khác.",
     "name": "Tên",
     "forExampleYearEndDoublePoints": "Ví dụ: Nhân đôi điểm cuối năm",
-    "starts": "Bắt đầu",
-    "ends": "Kết thúc",
-    "itEndsByItselfAtThis": "Chiến dịch tự kết thúc vào thời điểm này.",
+    "itEndsByItselfAtThis": "Chiến dịch tự bắt đầu và kết thúc vào các thời điểm này.",
     "pointsMultiplier": "Hệ số nhân điểm",
     "putsVouchersTogetherForTheCampaign": "Gom voucher cho chiến dịch. Thành viên tích điểm như thường.",
     "membersEarnMorePointsDuringThe": "Thành viên tích thêm điểm trong thời gian chiến dịch, trong giới hạn ngân sách. Có thể gom cả voucher.",
@@ -99,7 +101,8 @@
     "above1xUpToMaxboostX": "Lớn hơn 1x, tối đa {{maxBoost}}x, ví dụ 2 hoặc 1.5.",
     "groupVouchers": "Gom voucher",
     "boostPoints": "Tăng điểm",
-    "boostSuffix": " ({{boost}} điểm)"
+    "boostSuffix": " ({{boost}} điểm)",
+    "whenItRuns": "Thời gian diễn ra"
   },
   "campaigns": {
     "draft": "Bản nháp",

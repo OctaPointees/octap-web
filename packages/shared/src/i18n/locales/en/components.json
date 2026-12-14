@@ -7,6 +7,36 @@
     "calendar": "Calendar",
     "labelTime": "{{label}} time"
   },
+  "dateRangeField": {
+    "pickDates": "Pick or type dates",
+    "calendar": "Date range calendar",
+    "dayCount_one": "{{count}} day",
+    "dayCount_other": "{{count}} days",
+    "betweenMinAndMax": "days from {{min}} to {{max}}",
+    "fromMin": "days from {{min}} on",
+    "untilMax": "days up to {{max}}",
+    "atMostDays": "at most {{maxDays}} days at a time",
+    "limits": "You can pick {{limits}}.",
+    "clear": "Clear",
+    "confirm": "Confirm",
+    "openCalendar": "Open calendar",
+    "tooManyDays": "That's {{days}} days. Pick at most {{maxDays}}.",
+    "from": "From",
+    "to": "To",
+    "dayWithCount": "{{day}} ({{days}})",
+    "pickTheLastDay": "Pick the last day",
+    "typeARange": "Type a range, such as 1 Jan 2026 - 31 Jan 2026, last 30 days or Q1 2026.",
+    "allAfter": "Those days are all after {{max}}, the last day you can pick.",
+    "allBefore": "Those days are all before {{min}}, the first day you can pick.",
+    "fromTime": "Start time",
+    "toTime": "End time",
+    "hourCount_one": "{{count}} hour",
+    "hourCount_other": "{{count}} hours",
+    "minuteCount_one": "{{count}} minute",
+    "minuteCount_other": "{{count}} minutes",
+    "endsBeforeItStarts": "The end is before the start.",
+    "cancel": "Cancel"
+  },
   "modal": {
     "cancel": "Cancel",
     "close": "Close"
@@ -47,5 +77,14 @@
     "close": "Close",
     "high": "High",
     "low": "Low"
+  },
+  "clockDial": {
+    "hour": "Hour",
+    "minute": "Minute"
+  },
+  "select": {
+    "search": "Search",
+    "noMatches": "No matches",
+    "showChoices": "Show the choices for {{label}}"
   }
 }

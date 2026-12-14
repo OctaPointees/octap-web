@@ -382,50 +382,54 @@ export function AvailabilityDialog({
       }
     >
       {reward && (
-        <div className="flex flex-col gap-5">
+        <div className="@container flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
             <p className="text-sm">{describeSupply(reward)}</p>
             {reward.totalSupply != null && (
               <UsageBar value={reward.claimedCount} max={reward.totalSupply} />
             )}
           </div>
-          <FormField
-            label={t('rewards.rewardDialogs.stockTotal')}
-            error={supplyError}
-            hint={t('rewards.rewardDialogs.emptyForNoLimit')}
-          >
-            <TextInput
-              value={supply}
-              inputMode="numeric"
-              placeholder={t('rewards.rewardDialogs.noLimit')}
-              invalid={!!supplyError}
-              onChange={(event) => setSupply(event.target.value)}
-            />
-          </FormField>
-          <div className="-mt-3 flex gap-2">
-            {QUICK_ADD.map((add) => (
-              <Button
-                key={add}
-                className="btn-xs btn-outline min-w-0 font-normal"
-                onClick={() => setSupply(String(addBase + add))}
-              >
-                +{add}
-              </Button>
-            ))}
+          {/* Stock beside the per-member limit when the dialog is wide enough, quick adds joined to its box. */}
+          <div className="grid items-start gap-x-6 gap-y-5 @lg:grid-cols-2">
+            <FormField
+              label={t('rewards.rewardDialogs.stockTotal')}
+              error={supplyError}
+              hint={t('rewards.rewardDialogs.emptyForNoLimit')}
+            >
+              <div className="join w-full">
+                <TextInput
+                  className="join-item min-w-0"
+                  value={supply}
+                  inputMode="numeric"
+                  placeholder={t('rewards.rewardDialogs.noLimit')}
+                  invalid={!!supplyError}
+                  onChange={(event) => setSupply(event.target.value)}
+                />
+                {QUICK_ADD.map((add) => (
+                  <Button
+                    key={add}
+                    className="join-item btn-soft border-base-300 px-3 font-normal tabular-nums"
+                    onClick={() => setSupply(String(addBase + add))}
+                  >
+                    +{add}
+                  </Button>
+                ))}
+              </div>
+            </FormField>
+            <FormField
+              label={t('rewards.rewardDialogs.perMember')}
+              error={limitError}
+              hint={t('rewards.rewardDialogs.usedVouchersCountCancelledOnesDont')}
+            >
+              <TextInput
+                value={limit}
+                inputMode="numeric"
+                placeholder={t('rewards.rewardDialogs.noLimit')}
+                invalid={!!limitError}
+                onChange={(event) => setLimit(event.target.value)}
+              />
+            </FormField>
           </div>
-          <FormField
-            label={t('rewards.rewardDialogs.perMember')}
-            error={limitError}
-            hint={t('rewards.rewardDialogs.usedVouchersCountCancelledOnesDont')}
-          >
-            <TextInput
-              value={limit}
-              inputMode="numeric"
-              placeholder={t('rewards.rewardDialogs.noLimit')}
-              invalid={!!limitError}
-              onChange={(event) => setLimit(event.target.value)}
-            />
-          </FormField>
         </div>
       )}
     </Modal>

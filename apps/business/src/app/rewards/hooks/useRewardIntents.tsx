@@ -8,12 +8,13 @@ import {
 } from '../components/RewardDialogs';
 import { RewardPanel, type RewardPanelMode } from '../components/RewardPanel';
 import { EndDialog } from '../components/EndDialog';
+import { GiveDialog } from '../detail/GiveDialog';
 import { useRewardAction, type RewardReport } from './useRewards';
 
 /**
  * What a reward's buttons and menu do, shared by the Vouchers page and a voucher's own page: the
  * side panel for creating and editing drafts, the confirm for the steps that need a second look,
- * the stock dialog and End now. `onView` opens a reward that can't be edited (its page); `onPanelClose`
+ * the stock dialog, End now and giving a copy to a member. `onView` opens a reward that can't be edited (its page); `onPanelClose`
  * runs when the panel closes. Render `dialogs` once on the page.
  */
 export function useRewardIntents({
@@ -32,6 +33,7 @@ export function useRewardIntents({
   const [confirming, setConfirming] = useState<RewardConfirmRequest | null>(null);
   const [editingAvailability, setEditingAvailability] = useState<Reward | null>(null);
   const [ending, setEnding] = useState<Reward | null>(null);
+  const [giving, setGiving] = useState<Reward | null>(null);
 
   const openPanel = (mode: RewardPanelMode) => {
     setPanelMode(mode);
@@ -44,6 +46,7 @@ export function useRewardIntents({
     else if (intent === 'duplicate') openPanel({ type: 'create', from: duplicateOf(reward) });
     else if (intent === 'availability') setEditingAvailability(reward);
     else if (intent === 'end' || intent === 'refundRest') setEnding(reward);
+    else if (intent === 'give') setGiving(reward);
     else if (
       intent === 'activate' ||
       intent === 'submit' ||
@@ -73,6 +76,7 @@ export function useRewardIntents({
         onClose={() => setEditingAvailability(null)}
       />
       <EndDialog reward={ending} onDone={report} onClose={() => setEnding(null)} />
+      {giving && <GiveDialog reward={giving} open onClose={() => setGiving(null)} />}
     </>
   );
 

@@ -23,14 +23,19 @@
 /*
  * A card's tint inside a dashboard part: the part's tone glowing from the bottom-right corner,
  * fading into the card, `--part-strength` strong and `--part-strength-hover` on hover. The part
- * sets those and `--part-tone`; anywhere else the tone is unset, the gradient is dropped and the
- * card stays plain.
+ * sets those and `--part-tone`. Outside a part a card may set its own fainter `--wash-tone` and
+ * `--wash-strength` (a figure card does), and a card's own `--card-tone` beats both; with neither, the gradient is dropped and the card stays
+ * plain.
  */
 @utility part-wash {
-  --part-mix: var(--part-strength, 0%);
+  --part-mix: var(--part-strength, var(--wash-strength, 0%));
   background-image: radial-gradient(
     circle at 100% 100%,
-    color-mix(in oklab, var(--part-tone) var(--part-mix), var(--color-base-100)),
+    color-mix(
+      in oklab,
+      var(--card-tone, var(--part-tone, var(--wash-tone))) var(--part-mix),
+      var(--color-base-100)
+    ),
     var(--color-base-100) 60%
   );
   transition-property: border-color, box-shadow, --part-mix;
@@ -38,20 +43,21 @@
   transition-timing-function: ease-out;
 
   /*
-   * On hover, the edge takes the part's tone and glows softly around the card. Outside a part
+   * On hover, the edge takes the part's tone and glows softly around the card, `--part-ring` and
+   * `--part-glow` strong, so a deeper tone can glow less. Outside a part
    * `--part-tone` is unset: the border keeps its usual colour and the shadow is dropped.
    */
   @media (hover: hover) {
     &:hover {
-      --part-mix: var(--part-strength-hover, 0%);
+      --part-mix: var(--part-strength-hover, var(--wash-strength, 0%));
       border-color: color-mix(
         in oklab,
         var(--part-tone, var(--color-base-300)) 70%,
         var(--color-base-300)
       );
       box-shadow:
-        0 0 0 1px color-mix(in oklab, var(--part-tone) 40%, transparent),
-        0 0 18px -4px color-mix(in oklab, var(--part-tone) 55%, transparent);
+        0 0 0 1px color-mix(in oklab, var(--part-tone) var(--part-ring, 40%), transparent),
+        0 0 18px -4px color-mix(in oklab, var(--part-tone) var(--part-glow, 55%), transparent);
     }
   }
 }

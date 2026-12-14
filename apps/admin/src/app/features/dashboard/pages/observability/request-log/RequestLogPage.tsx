@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import type { RequestLogCategory } from '@octap/internal-sdk';
 import { Button } from '@octap/shared/components';
 import { useOpenedCall } from '@octap/shared/request-log';
@@ -15,6 +16,7 @@ import {
   NO_REQUEST_FILTERS,
   REQUEST_LOG_PERIODS,
   STATUS_FILTERS,
+  type PeriodChoice,
   type RequestLogFilters,
   initialPeriod,
   periodLabel,
@@ -34,7 +36,6 @@ import {
 } from '../components/Bits';
 import { RequestOverview, Totals } from './RequestOverview';
 import { Calls } from './Calls';
-import { RequestDetailPanel } from './RequestDetailPanel';
 import { t } from '@octap/shared/i18n';
 
 /** The exact route to match, applied with Enter or Filter. Remounted when the filter changes. */
@@ -84,6 +85,29 @@ const AREA_OPTIONS = [
   })),
 ];
 
+const startingPeriod = () =>
+  initialPeriod(REQUEST_LOG_PERIODS.presets, REQUEST_LOG_PERIODS.initial);
+
+/**
+ * The period, filters and live switch, kept while the app is open: a call opens on its own page,
+ * and Back to the log finds them as they were. A preset ("last 24 hours") runs up to now again.
+ */
+const kept: { choice?: PeriodChoice; filters: RequestLogFilters; live: boolean } = {
+  filters: NO_REQUEST_FILTERS,
+  live: false,
+};
+/** Keeps part of it, returning what was kept, so a setter can pass it on. */
+function keep<K extends keyof typeof kept>(key: K, value: (typeof kept)[K]) {
+  kept[key] = value;
+  return value;
+}
+const keptPeriod = ({ choice } = kept) =>
+  !choice
+    ? startingPeriod()
+    : REQUEST_LOG_PERIODS.presets.some((preset) => preset.value === choice.preset)
+      ? initialPeriod(REQUEST_LOG_PERIODS.presets, choice.preset)
+      : choice;
+
 /**
  * The request log (OCT-345 part 3): API calls across organizations, or one, with grouped errors
  * and a summary to spot an integration in trouble. Keys show by name and prefix only. Calls are
@@ -92,20 +116,42 @@ const AREA_OPTIONS = [
 export function RequestLogPage() {
   const [organizationId, setOrganizationId] = useOrganizationScope();
   const organizations = useOrganizations();
-  const [choice, setChoice] = useState(() =>
-    initialPeriod(REQUEST_LOG_PERIODS.presets, REQUEST_LOG_PERIODS.initial),
-  );
-  const [filters, setFilters] = useState<RequestLogFilters>(NO_REQUEST_FILTERS);
-  const set = (patch: Partial<RequestLogFilters>) => setFilters((now) => ({ ...now, ...patch }));
-  const resetPeriod = () =>
-    setChoice(initialPeriod(REQUEST_LOG_PERIODS.presets, REQUEST_LOG_PERIODS.initial));
-  const [live, setLive] = useState(false);
+  const [choice, keepChoice] = useState(() => keptPeriod());
+  const [filters, keepFilters] = useState<RequestLogFilters>(() => kept.filters);
+  const [live, keepLive] = useState(() => kept.live);
+  // Each change is also kept for Back from a call's page (see `kept`).
+  const setChoice = (next: PeriodChoice) => keepChoice(keep('choice', next)!);
+  const setFilters = (next: RequestLogFilters) => keepFilters(keep('filters', next));
+  const setLive = (next: boolean) => keepLive(keep('live', next));
+  const set = (patch: Partial<RequestLogFilters>) => setFilters({ ...filters, ...patch });
+  const resetPeriod = () => setChoice(startingPeriod());
   // In the link, so an audit entry can open its call here.
-  const { opened, open: setOpened, close } = useOpenedCall();
+  // A call opens on its own page, the filters coming along for Back. An old `?request=` link
+  // (from the audit log) lands there too.
+  const { opened } = useOpenedCall();
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  const setOpened = (requestId: string) =>
+    navigate({ pathname: `/observability/requests/${encodeURIComponent(requestId)}`, search });
   const scope: RequestLogScope = { organizationId, period: choice.period, filters };
   const name = organizations.data?.find((org) => org.id === organizationId)?.name;
   // The same read as the overview's: one request, shared through the query cache.
   const summary = useRequestLogSummary(scope);
+
+  if (opened) {
+    const rest = new URLSearchParams(search);
+    rest.delete('request');
+    const left = rest.toString();
+    return (
+      <Navigate
+        to={{
+          pathname: `/observability/requests/${encodeURIComponent(opened)}`,
+          search: left ? `?${left}` : '',
+        }}
+        replace
+      />
+    );
+  }
 
   return (
     <ObservabilityLayout
@@ -231,7 +277,6 @@ export function RequestLogPage() {
 
       <RequestOverview scope={scope} onOpen={setOpened} onOrganization={setOrganizationId} />
       <Calls scope={scope} live={live} onLive={setLive} onOpen={setOpened} />
-      <RequestDetailPanel requestId={opened} onClose={close} />
     </ObservabilityLayout>
   );
 }

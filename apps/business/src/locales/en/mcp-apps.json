@@ -81,8 +81,6 @@
     "toolsUsed": "Tools used",
     "mostUsedTools": "Most used tools",
     "anyone": "Anyone",
-    "from": "From",
-    "to": "To",
     "anyTool": "Any tool",
     "anyResult": "Any result",
     "clearFilters": "Clear filters",
@@ -94,13 +92,14 @@
     "showOlder": "Show older calls",
     "viewChange": "View change",
     "everyRequestAiAppsMade": "Every request AI apps made for your team, reads and refused ones too. Kept 1 year.",
-    "changesTheyMadeAreAlsoIn": "Changes they made are also in Audit."
+    "changesTheyMadeAreAlsoIn": "Changes they made are also in Audit.",
+    "dates": "Dates",
+    "showCallsOfTool": "Show the calls of {{tool}}"
   },
   "people": {
     "you": "(you)",
     "throughMcp": "Through MCP",
     "theirAccess": "Their access",
-    "ownRow": "{{access}} · you can’t change your own",
     "accessOf": "{{name}}'s MCP access",
     "hint": "Each person's own MCP access, on top of the organization's settings: the stricter one applies. Blocking someone signs their AI apps out and stops them signing in again; they keep using the dashboard. Any Owner can set another Owner's access too, but not their own.",
     "nobody": "Nobody could use MCP yet",
@@ -109,7 +108,8 @@
     "blockTitle": "Block {{name}} from MCP?",
     "readOnlyTitle": "Make {{name}}'s MCP read only?",
     "changeTitle": "Change their MCP access?",
-    "block": "Block"
+    "block": "Block",
+    "youCantChangeYourOwn": "You can’t change your own"
   },
   "settings": {
     "allowAiApps": "Allow AI apps",

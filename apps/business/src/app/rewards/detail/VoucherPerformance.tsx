@@ -40,6 +40,7 @@ export function VoucherPerformance({ reward }: { reward: Reward }) {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           label={t('rewards.voucherPerformance.used')}
+          tone="green"
           value={fmtNumber(figures.used)}
           hint={
             figures.useRate === null
@@ -51,15 +52,18 @@ export function VoucherPerformance({ reward }: { reward: Reward }) {
         />
         <StatCard
           label={t('rewards.voucherPerformance.readyNotUsedYet')}
+          tone="blue"
           value={fmtNumber(figures.held)}
         />
         <StatCard
           label={t('rewards.voucherPerformance.expiringWithin7Days')}
+          tone="amber"
           value={fmtNumber(figures.expiringSoon)}
           hint={t('rewards.voucherPerformance.readyCopiesCloseToTheirUse')}
         />
         <StatCard
           label={t('rewards.voucherPerformance.pointsTakenIn')}
+          tone="teal"
           value={fmtNumber(figures.pointsTakenIn)}
           hint={
             reward.pointsCost > 0
@@ -72,11 +76,13 @@ export function VoucherPerformance({ reward }: { reward: Reward }) {
         />
         <StatCard
           label={t('rewards.voucherPerformance.expiredUnused')}
+          tone="slate"
           value={fmtNumber(figures.expiredUnused)}
           hint={t('rewards.voucherPerformance.membersGotTheseButNeverUsed')}
         />
         <StatCard
           label={t('rewards.voucherPerformance.copiesIssued')}
+          tone="violet"
           value={fmtNumber(figures.issued)}
           hint={t('rewards.voucherPerformance.cancelledCancelledReservedPending', {
             cancelled: fmtNumber(counts.cancelled),

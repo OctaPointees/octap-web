@@ -1,11 +1,21 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router';
-import { Eye, LockSimple, PencilSimple, PencilSimpleLine } from 'phosphor-react';
+import { useNavigate } from 'react-router';
+import {
+  ArrowsLeftRight,
+  ClockCounterClockwise,
+  Eye,
+  ListBullets,
+  LockSimple,
+  PencilSimple,
+  PencilSimpleLine,
+  Prohibit,
+} from 'phosphor-react';
 import type { ConsoleCredential } from '@octap/services';
-import { Button, createColumnHelper, Table } from '@octap/shared/components';
-import { HistoryLink } from '@/app/audit/components/HistoryLink';
+import { Button, createColumnHelper, Table, type MenuAction } from '@octap/shared/components';
+import { cn } from '@/utils/cn';
+import { readsHistoryOf } from '@/app/audit/domain/audit';
+import { historyPath, requestLogPath, transactionsPath } from '@/app/organization/utils';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { requestLogPath, transactionsPath } from '@/app/organization/utils';
 import { fmtDate, fmtRelative } from '@/utils/format';
 import {
   accessLabel,
@@ -17,45 +27,11 @@ import {
   STALE_KEY_DAYS,
 } from '../domain/keys';
 import { SandboxBadge } from './SandboxBadge';
-import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
 
 const column = createColumnHelper<ConsoleCredential>();
 
 const timeOf = (iso: string | null) => (iso ? Date.parse(iso) : 0);
-
-/** Opens the calls a key made, revoked keys included: their calls stay in the log. */
-function ViewCalls({ keyId, name }: { keyId: string; name: string }) {
-  const { slug } = useOrganization();
-  return (
-    <Link
-      className="btn btn-ghost btn-xs min-w-0"
-      to={requestLogPath(slug, { credentialId: keyId })}
-      aria-label={t('api-keys.keyTable.viewCallsMadeWithName', {
-        name: name,
-      })}
-    >
-      {t('api-keys.keyTable.viewCalls')}
-    </Link>
-  );
-}
-
-/**
- * What a key changed, kept for good: its earns, redemptions, voucher claims and reversals. Calls
- * says how often it knocked (30 days); Transactions says what it did.
- */
-function KeyTransactions({ keyId, name }: { keyId: string; name: string }) {
-  const { slug } = useOrganization();
-  return (
-    <Link
-      className="btn btn-ghost btn-xs min-w-0"
-      to={transactionsPath(slug, { key: keyId })}
-      aria-label={t('api-keys.keyTable.transactionsWrittenWithName', { name })}
-    >
-      {t('api-keys.keyTable.transactions')}
-    </Link>
-  );
-}
 
 /** The keys in one tab, most recently used first. Revoked keys are a record, with no actions. */
 export function KeyTable({
@@ -73,6 +49,66 @@ export function KeyTable({
   onRename: (key: ConsoleCredential) => void;
   onRevoke: (key: ConsoleCredential) => void;
 }) {
+  const { slug } = useOrganization();
+  const navigate = useNavigate();
+  /**
+   * A key's actions, the same on right-click and as the row's icon buttons: where to read what it did, then
+   * renaming and revoking it for whoever may manage it. A revoked key keeps the first part.
+   */
+  const actionsFor = (key: ConsoleCredential): MenuAction[] => {
+    const manage = isActiveKey(key) && canManageKey(key, owner);
+    return [
+      {
+        id: 'calls',
+        label: t('api-keys.keyTable.viewCalls'),
+        icon: ListBullets,
+        group: 'read',
+        onSelect: () => void navigate(requestLogPath(slug, { credentialId: key.id })),
+      },
+      // A sandbox key's writes stay in the sandbox: only a live key has transactions here.
+      ...(isSandboxKey(key)
+        ? []
+        : [
+            {
+              id: 'transactions',
+              label: t('api-keys.keyTable.transactions'),
+              icon: ArrowsLeftRight,
+              group: 'read',
+              onSelect: () => void navigate(transactionsPath(slug, { key: key.id })),
+            },
+          ]),
+      ...(readsHistoryOf(owner, 'api_key')
+        ? [
+            {
+              id: 'history',
+              label: t('audit.historyLink.viewHistory'),
+              icon: ClockCounterClockwise,
+              group: 'read',
+              onSelect: () => void navigate(historyPath(slug, 'api_key', key.id)),
+            },
+          ]
+        : []),
+      ...(manage
+        ? [
+            {
+              id: 'rename',
+              label: t('api-keys.keyTable.rename'),
+              icon: PencilSimple,
+              group: 'change',
+              onSelect: () => onRename(key),
+            },
+            {
+              id: 'revoke',
+              label: t('api-keys.keyTable.revoke'),
+              icon: Prohibit,
+              tone: 'text-error',
+              group: 'revoke',
+              onSelect: () => onRevoke(key),
+            },
+          ]
+        : []),
+    ];
+  };
   // Rebuilds the memoized text below when the language changes.
   const { t } = useTranslation();
   const columns = useMemo(
@@ -144,34 +180,17 @@ export function KeyTable({
       }),
       column.display({
         id: 'actions',
-        size: 320,
+        size: 168,
         enableSorting: false,
+        // Its actions as icon buttons, shown on hover, the same as its right-click menu. A live key only the Owner
+        // may manage keeps its lock, so it's clear why there's no Rename or Revoke.
         cell: ({ row }) => {
           const key = row.original;
-          // A sandbox key's writes stay in the sandbox: only a live key has transactions here.
-          const calls = (
-            <>
-              <ViewCalls keyId={key.id} name={key.name} />
-              {!isSandboxKey(key) && <KeyTransactions keyId={key.id} name={key.name} />}
-            </>
-          );
-          // A revoked key's history stays readable.
-          const history = (
-            <HistoryLink targetType="api_key" targetId={key.id} compact={{ label: key.name }} />
-          );
-          if (!isActiveKey(key))
-            return (
-              <span className="flex items-center justify-end gap-1">
-                {calls}
-                {history}
-              </span>
-            );
-          if (!canManageKey(key, owner))
-            return (
-              <span className="flex items-center justify-end gap-1">
-                {calls}
+          return (
+            <span className="flex items-center justify-end gap-1">
+              {isActiveKey(key) && !canManageKey(key, owner) && (
                 <span
-                  className="flex pr-2 opacity-50"
+                  className="flex opacity-50"
                   title={t('api-keys.keyTable.onlyTheOwnerCanManageA')}
                 >
                   <LockSimple
@@ -179,37 +198,32 @@ export function KeyTable({
                     aria-label={t('api-keys.keyTable.onlyTheOwnerCanManageThis')}
                   />
                 </span>
-              </span>
-            );
-          return (
-            <span className="flex items-center justify-end gap-1">
-              {calls}
-              {history}
-              <Button
-                className="btn-ghost btn-xs btn-square min-w-0"
-                aria-label={t('api-keys.keyTable.renameName', {
-                  name: key.name,
-                })}
-                title={t('api-keys.keyTable.rename')}
-                onClick={() => onRename(key)}
-              >
-                <PencilSimple size={14} />
-              </Button>
-              <Button
-                className="btn-ghost btn-xs min-w-0 text-error"
-                aria-label={t('api-keys.keyTable.revokeName', {
-                  name: key.name,
-                })}
-                onClick={() => onRevoke(key)}
-              >
-                {t('api-keys.keyTable.revoke')}
-              </Button>
+              )}
+              {actionsFor(key).map(({ id, label, icon: ActionIcon, tone, onSelect }) => (
+                <Button
+                  key={id}
+                  className={cn(
+                    // Shown on the row's hover, or while one has keyboard focus; always on touch.
+                    'btn-ghost btn-xs btn-square min-w-0 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100',
+                    tone,
+                  )}
+                  aria-label={t('api-keys.keyTable.actionForName', {
+                    action: label,
+                    name: key.name,
+                  })}
+                  title={label}
+                  onClick={onSelect}
+                >
+                  {ActionIcon && <ActionIcon size={14} aria-hidden />}
+                </Button>
+              ))}
             </span>
           );
         },
       }),
     ],
-    [owner, onRename, onRevoke, t],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [owner, onRename, onRevoke, slug, t],
   );
 
   return (
@@ -219,6 +233,8 @@ export function KeyTable({
       emptyMessage={emptyMessage}
       highlightRow={(key) => isHighlighted(key.id)}
       initialState={{ sorting: [{ id: 'lastUsed', desc: true }] }}
+      // Right-click a key for the same menu as its ⋯.
+      rowMenu={actionsFor}
     />
   );
 }

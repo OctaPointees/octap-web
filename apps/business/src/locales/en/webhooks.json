@@ -57,16 +57,12 @@
   "endpointList": {
     "valueAddedCreatedat": "{{value}}, added {{createdAt}}",
     "failedFailed": "{{failed}} failed",
-    "deliveries": "Deliveries",
     "sendTest": "Send test",
     "resendFailed": "Resend failed",
     "edit": "Edit",
     "newSecret": "New secret",
     "endpoints": "Endpoints",
     "deliveriesThatGaveUpAfterEvery": "Deliveries that failed every retry, among the latest 100: show them",
-    "showOnlyThisEndpointsDeliveries": "Show only this endpoint's deliveries",
-    "sendASignedWebhookTestEvent": "Send a signed webhook.test event to this endpoint only",
-    "sendEveryFailedDeliveryToThis": "Send every failed delivery to this endpoint again, since a time you choose",
     "on": "On",
     "offFailing": "Off: failing",
     "off": "Off",
@@ -191,7 +187,9 @@
     "attempts": "Attempts",
     "attemptsOf": "{{n}} of {{max}}",
     "created": "Created",
-    "about": "About"
+    "about": "About",
+    "latestAndFailedOnly_one": "The latest delivery and the failed ones. Open an endpoint for all of its deliveries.",
+    "latestAndFailedOnly_other": "The latest {{count}} deliveries and the failed ones. Open an endpoint for all of its deliveries."
   },
   "useWebhooks": {
     "couldNotAddTheEndpoint": "Could not add the endpoint",
@@ -206,5 +204,29 @@
     "deliveryQueuedAgain": "Delivery queued again",
     "couldNotSendTheDeliveryAgain": "Could not send the delivery again",
     "couldNotSendTheDeliveriesAgain": "Could not send the deliveries again"
+  },
+  "endpointActions": {
+    "open": "Open"
+  },
+  "webhookDetailPage": {
+    "noSuchEndpoint": "No such endpoint",
+    "itMayBelongToAnother": "It may belong to another organization, or the link is out of date.",
+    "status": "Status",
+    "events": "Events",
+    "failingSince": "Failing since",
+    "added": "Added"
+  },
+  "webhookStats": {
+    "endpointsOn": "Endpoints on",
+    "ofN": "of {{n}}",
+    "lastDelivery": "Last delivery",
+    "none": "None yet",
+    "deliveries": "Deliveries",
+    "theLatestN": "The latest {{n}}",
+    "deliveredRate": "Delivered",
+    "nDelivered": "{{n}} got through",
+    "failed": "Failed",
+    "nStillRetrying": "{{n}} still retrying",
+    "gaveUpAfterEveryTry": "Gave up after every try"
   }
 }

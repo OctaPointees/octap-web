@@ -29,6 +29,7 @@ import {
   takesVouchers,
   TRANSITIONS,
   transitionsFor,
+  TRANSITION_NOTES,
   type Campaign,
   type CampaignTransition,
 } from './domain/campaigns';
@@ -41,25 +42,6 @@ import {
 } from './hooks/useCampaigns';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
-
-/** What each Owner transition does, said in its confirm. */
-const TRANSITION_NOTES: Record<CampaignTransition, string> = {
-  get activate() {
-    return t('campaigns.campaignDetailPage.activatingApprovesItItsEarnBoost');
-  },
-  get pause() {
-    return t('campaigns.campaignDetailPage.theEarnBoostStopsUntilYou');
-  },
-  get resume() {
-    return t('campaigns.campaignDetailPage.theEarnBoostAppliesAgainUntil');
-  },
-  get end() {
-    return t('campaigns.campaignDetailPage.itEndsNowAndCanNever');
-  },
-  get archive() {
-    return t('campaigns.campaignDetailPage.itTakesNoNewVouchersAnd');
-  },
-};
 
 /**
  * One campaign (OCT-350): its window and boost, the Owner's transitions, its vouchers with the
