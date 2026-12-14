@@ -8,7 +8,7 @@ const STEPS = ['signUp', 'verify', 'program', 'connect', 'members'] as const;
 
 export default function HowItWorks() {
   return (
-    <section id="how" className="bg-surface py-24">
+    <section id="how" className="py-24">
       <div className="max-w-320 mx-auto px-8">
         <div className="max-w-2xl">
           <h2 className="font-head text-4xl font-extrabold tracking-tight">

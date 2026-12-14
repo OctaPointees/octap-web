@@ -7,26 +7,52 @@ import { t } from '@octap/shared/i18n';
 
 const v = (key: string) => t(`sections.hero.visual.${key}`);
 
-/** The product as it looks: two rows of the console's Transactions, one sealed and one from today. */
-function ConsolePreview() {
+/** One earn as a developer sees it: the call, its answer, the webhook, then the row in the console. */
+function PlatformPreview() {
   return (
     <figure
       aria-label={t('sections.hero.visualLabel')}
       className="relative mx-auto w-full max-w-130"
     >
-      <div className="rounded-box border border-line bg-surface shadow-float">
-        <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
-          <span className="font-head text-sm font-bold">{v('transactions')}</span>
-          <span className="flex gap-1.5" aria-hidden="true">
-            <span className="size-2.5 rounded-full bg-line" />
-            <span className="size-2.5 rounded-full bg-line" />
-            <span className="size-2.5 rounded-full bg-line" />
-          </span>
+      <div className="code-sample overflow-hidden rounded-box bg-[#1d1330] text-[13px] leading-relaxed text-[#e7defb] shadow-float">
+        <div className="flex items-center justify-between border-b border-white/10 px-5 py-2.5 text-xs">
+          <span className="text-bloom">{v('request')}</span>
+          <span className="text-white/50">@octap/sdk</span>
+        </div>
+        <pre className="overflow-x-auto px-5 py-3">
+          <code>
+            <span className="text-[#7ee0b5]">POST</span> /v1/credits/earn{'\n'}
+            {'{ "purchaseAmount": 100000, "idempotencyKey": "order-4821" }'}
+          </code>
+        </pre>
+        <div className="border-t border-white/10 px-5 py-2.5 text-xs text-bloom">
+          {v('response')}
+        </div>
+        <pre className="overflow-x-auto px-5 pb-3">
+          <code>
+            <span className="text-[#7ee0b5]">201</span>
+            {'  { "status": "PENDING", "estimatedPoints": 1000 }'}
+          </code>
+        </pre>
+        <div className="border-t border-white/10 px-5 py-2.5 text-xs text-bloom">
+          {v('webhook')}
+        </div>
+        <pre className="overflow-x-auto px-5 pb-10">
+          <code>
+            <span className="text-[#ffd479]">credits.earn.confirmed</span>
+            {'  { "pointsEarned": 1000 }'}
+          </code>
+        </pre>
+      </div>
+
+      <div className="relative -mt-6 ml-10 rounded-box border border-line bg-surface shadow-float-sm sm:-mr-6">
+        <div className="border-b border-line px-5 py-3 font-head text-sm font-bold">
+          {v('transactions')}
         </div>
         <ul className="divide-y divide-line">
-          <li className="flex items-center gap-4 px-5 py-4">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-field bg-tint text-purple">
-              <i className="ri-add-circle-line text-lg" aria-hidden="true" />
+          <li className="flex items-center gap-4 px-5 py-3.5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-field bg-tint text-purple">
+              <i className="ri-add-circle-line" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold">{v('earn')}</div>
@@ -40,9 +66,9 @@ function ConsolePreview() {
               </span>
             </div>
           </li>
-          <li className="flex items-center gap-4 px-5 py-4">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-field bg-tint text-purple">
-              <i className="ri-shopping-bag-3-line text-lg" aria-hidden="true" />
+          <li className="flex items-center gap-4 px-5 py-3.5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-field bg-tint text-purple">
+              <i className="ri-shopping-bag-3-line" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="text-sm font-semibold">{v('redeem')}</div>
@@ -59,26 +85,9 @@ function ConsolePreview() {
             </div>
           </li>
         </ul>
-        <div className="flex items-center gap-2 rounded-b-box bg-tint px-5 pt-3 pb-10 text-xs font-medium text-purple">
+        <div className="flex items-center gap-2 rounded-b-box bg-tint px-5 py-2.5 text-xs font-medium text-purple">
           <i className="ri-lock-2-line" aria-hidden="true" />
           {v('sealedDay')}
-        </div>
-      </div>
-
-      <div className="absolute top-full right-10 -mt-7 hidden w-52 rounded-box border border-line bg-surface p-4 shadow-float-sm sm:block">
-        <div className="text-xs font-semibold uppercase tracking-wide text-muted">
-          {v('voucher')}
-        </div>
-        <div className="mt-1 font-head text-base font-bold">{v('voucherName')}</div>
-        <div className="mt-2 inline-flex rounded-field bg-tint px-2 py-1 text-xs font-bold text-purple">
-          {v('voucherPrice')}
-        </div>
-      </div>
-      <div className="absolute -top-8 -right-6 hidden rounded-box border border-line bg-surface px-4 py-3 shadow-float-sm sm:block">
-        <div className="text-xs font-semibold uppercase tracking-wide text-muted">{v('level')}</div>
-        <div className="mt-0.5 flex items-center gap-1.5 font-head text-base font-bold">
-          <i className="ri-vip-crown-2-fill text-amber" aria-hidden="true" />
-          {v('levelName')}
         </div>
       </div>
     </figure>
@@ -88,7 +97,7 @@ function ConsolePreview() {
 export default function Hero() {
   return (
     <section
-      className="relative overflow-hidden pt-20 pb-28"
+      className="relative overflow-hidden pt-20 pb-24"
       style={{ background: 'linear-gradient(180deg, #FDF1F8 0%, #FAFAFA 100%)' }}
     >
       <div className="max-w-320 mx-auto grid items-center gap-16 px-8 lg:grid-cols-12">
@@ -119,8 +128,8 @@ export default function Hero() {
             </a>
           </div>
         </div>
-        <div className="lg:col-span-6 lg:pl-8">
-          <ConsolePreview />
+        <div className="lg:col-span-6 lg:pl-6">
+          <PlatformPreview />
         </div>
       </div>
     </section>

@@ -267,3 +267,7 @@ summary {
 .code-sample {
   font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
+.code-sample pre,
+.code-sample code {
+  font-family: inherit;
+}

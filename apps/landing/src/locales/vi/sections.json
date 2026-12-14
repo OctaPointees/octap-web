@@ -15,13 +15,13 @@
     "getStarted": "Bắt đầu"
   },
   "hero": {
-    "eyebrow": "Nền tảng khách hàng thân thiết cho doanh nghiệp",
-    "titleStart": "Điểm thưởng mà khách hàng",
-    "titleAccent": "tự kiểm tra được",
-    "lead": "Vận hành điểm thưởng, voucher, chiến dịch và hạng thành viên ngay trên console của OctaP hoặc từ hệ thống của bạn. Mọi thay đổi đều được ghi lại, và mỗi ngày được niêm phong để ai cũng kiểm tra được.",
+    "eyebrow": "Hạ tầng khách hàng thân thiết cho doanh nghiệp",
+    "titleStart": "Hạ tầng điểm thưởng",
+    "titleAccent": "kiểm chứng được",
+    "lead": "API, SDK TypeScript và console cho điểm thưởng, voucher, chiến dịch và hạng thành viên. Mọi thay đổi đều được ghi lại, và mỗi ngày được niêm phong để ai cũng kiểm chứng được.",
     "getStarted": "Bắt đầu",
     "readTheDocs": "Xem tài liệu",
-    "visualLabel": "Ví dụ các giao dịch điểm trên console OctaP",
+    "visualLabel": "Ví dụ: một lệnh tích điểm, webhook của nó và giao dịch trên console",
     "visual": {
       "transactions": "Transactions",
       "earn": "Earn",
@@ -34,16 +34,14 @@
       "redeemPoints": "−500 điểm",
       "verifying": "Verifying…",
       "today": "Hôm nay",
-      "voucher": "Voucher",
-      "voucherName": "Cà phê miễn phí",
-      "voucherPrice": "500 điểm",
-      "level": "Hạng",
-      "levelName": "Gold"
+      "request": "Request",
+      "response": "Response",
+      "webhook": "Webhook"
     }
   },
   "product": {
-    "title": "Doanh nghiệp nhận được gì",
-    "lead": "Một chương trình khách hàng thân thiết cho cửa hàng hay chuỗi của bạn, chạy trên console hoặc qua API.",
+    "title": "Nền tảng có gì",
+    "lead": "Các khối dựng nên một chương trình khách hàng thân thiết. Mỗi khối đều có API, webhook và màn hình riêng trên console.",
     "points": {
       "title": "Điểm thưởng",
       "body": "Thành viên được hoàn một phần giá trị đơn hàng dưới dạng điểm và dùng điểm khi thanh toán. Bạn đặt giá trị điểm, tỉ lệ hoàn và hạn mức ngân sách."
@@ -71,8 +69,8 @@
     }
   },
   "howItWorks": {
-    "title": "Từ lúc đăng ký đến khi có điểm đầu tiên",
-    "lead": "Phần lớn việc thiết lập làm trên console. Lập trình viên kết nối khi bạn sẵn sàng.",
+    "title": "Từ đăng ký đến chạy thật",
+    "lead": "Thiết lập doanh nghiệp trên console, phát triển trên sandbox, rồi chạy thật.",
     "signUp": {
       "title": "Tạo doanh nghiệp",
       "body": "Đăng nhập bằng Google, xác nhận số điện thoại và điền thông tin doanh nghiệp."
@@ -86,17 +84,17 @@
       "body": "Chọn giá trị điểm, tỉ lệ hoàn và ngân sách. Thêm voucher, chiến dịch và hạng thành viên khi cần."
     },
     "connect": {
-      "title": "Kết nối",
-      "body": "Thử mọi thứ bằng API key sandbox, sau đó chuyển sang key thật và thêm webhook."
+      "title": "Phát triển trên sandbox",
+      "body": "Tạo API key sandbox và phát triển trên dữ liệu riêng của nó, tách khỏi thành viên thật."
     },
     "members": {
-      "title": "Thành viên tích điểm",
-      "body": "Khách đăng nhập bằng Google trên trang của bạn, tích và dùng điểm. Họ xem điểm và voucher tại me.octap.biz."
+      "title": "Chạy thật",
+      "body": "Chuyển sang key thật và thêm webhook. Khách đăng nhập bằng Google qua @octap/browser-sdk."
     }
   },
   "proof": {
     "title": "Bằng chứng bạn tự kiểm tra được",
-    "lead": "Điểm thưởng chỉ có giá trị khi mọi người tin vào con số. OctaP để ai cũng kiểm tra được.",
+    "lead": "Đừng chỉ tin lời OctaP về các con số. Hãy tự kiểm tra.",
     "recorded": {
       "title": "Mỗi thay đổi đều có biên nhận",
       "body": "Mỗi lần tích điểm, dùng điểm, hoàn tiền hay phát voucher đều nằm trong Transactions. Mở một dòng để xem Trace của nó từ đầu đến cuối."
@@ -172,13 +170,13 @@
     }
   },
   "finalCta": {
-    "title": "Bắt đầu chương trình của bạn",
-    "body": "Tạo doanh nghiệp, xác minh và thử mọi thứ trong sandbox.",
+    "title": "Bắt đầu xây dựng",
+    "body": "Tạo doanh nghiệp, xác minh và gọi API đầu tiên trên sandbox.",
     "getStarted": "Bắt đầu"
   },
   "siteFooter": {
     "octapLogo": "Logo OctaP",
-    "tagline": "Điểm thưởng, voucher và hạng thành viên mà ai cũng kiểm tra được.",
+    "tagline": "Hạ tầng điểm thưởng kiểm chứng được.",
     "product": "Sản phẩm",
     "features": "Tính năng",
     "howItWorks": "Cách hoạt động",

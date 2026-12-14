@@ -4,7 +4,7 @@
 
 import { t } from '@octap/shared/i18n';
 
-const QUESTIONS = ['what', 'wallet', 'cash', 'shared', 'verified', 'integrate', 'ai'] as const;
+const QUESTIONS = ['what', 'integrate', 'verified', 'ai', 'wallet', 'shared', 'cash'] as const;
 
 export default function Faq() {
   return (

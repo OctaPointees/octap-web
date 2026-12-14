@@ -15,13 +15,13 @@
     "getStarted": "Get started"
   },
   "hero": {
-    "eyebrow": "Loyalty platform for businesses",
-    "titleStart": "Loyalty points your customers can",
-    "titleAccent": "check",
-    "lead": "Run points, vouchers, campaigns and membership levels from the OctaP console or your own systems. Every change is recorded, and each day is sealed so anyone can check it.",
+    "eyebrow": "Loyalty infrastructure for businesses",
+    "titleStart": "Loyalty infrastructure you can",
+    "titleAccent": "verify",
+    "lead": "An API, TypeScript SDKs and a console for points, vouchers, campaigns and membership levels. Every change is recorded, and each day is sealed so anyone can verify it.",
     "getStarted": "Get started",
     "readTheDocs": "Read the docs",
-    "visualLabel": "Example of points transactions in the OctaP console",
+    "visualLabel": "Example: an earn request, its webhook, and the transaction in the console",
     "visual": {
       "transactions": "Transactions",
       "earn": "Earn",
@@ -34,16 +34,14 @@
       "redeemPoints": "−500 points",
       "verifying": "Verifying…",
       "today": "Today",
-      "voucher": "Voucher",
-      "voucherName": "Free coffee",
-      "voucherPrice": "500 points",
-      "level": "Level",
-      "levelName": "Gold"
+      "request": "Request",
+      "response": "Response",
+      "webhook": "Webhook"
     }
   },
   "product": {
-    "title": "What a business gets",
-    "lead": "One loyalty program for your shop or chain, run from the console or through the API.",
+    "title": "What's in the platform",
+    "lead": "The building blocks of a loyalty program. Each one has its API, its webhooks and its console screen.",
     "points": {
       "title": "Points",
       "body": "Members get a share of each purchase back as points and spend them at checkout. You set the point value, the % back and a budget cap."
@@ -71,8 +69,8 @@
     }
   },
   "howItWorks": {
-    "title": "From sign-up to your first points",
-    "lead": "Most of the setup happens in the console. Your developers connect when you're ready.",
+    "title": "From sign-up to production",
+    "lead": "Set up the business in the console, build against the sandbox, then go live.",
     "signUp": {
       "title": "Create your business",
       "body": "Sign in with Google, confirm your phone and fill in your business details."
@@ -86,17 +84,17 @@
       "body": "Choose the point value, the % back and the budget. Add vouchers, campaigns and levels when you want them."
     },
     "connect": {
-      "title": "Connect",
-      "body": "Try everything with a sandbox key, then switch to a live key and add webhooks."
+      "title": "Build on the sandbox",
+      "body": "Create a sandbox key and build against its own data, apart from your live members."
     },
     "members": {
-      "title": "Members earn",
-      "body": "Customers sign in on your site with Google, earn and spend. They see their points and vouchers at me.octap.biz."
+      "title": "Go live",
+      "body": "Switch to a live key and add webhooks. Customers sign in with Google through @octap/browser-sdk."
     }
   },
   "proof": {
     "title": "Proof you can check yourself",
-    "lead": "Points only matter if people believe the numbers. OctaP lets anyone check them.",
+    "lead": "Don't take OctaP's word for the numbers. Check them.",
     "recorded": {
       "title": "Every change has a receipt",
       "body": "Each earn, redemption, refund and voucher copy appears in Transactions. Open one to see its Trace, from start to finish."
@@ -172,13 +170,13 @@
     }
   },
   "finalCta": {
-    "title": "Start your loyalty program",
-    "body": "Create your business, get verified and try everything in the sandbox.",
+    "title": "Start building",
+    "body": "Create your business, get verified and make your first call on the sandbox.",
     "getStarted": "Get started"
   },
   "siteFooter": {
     "octapLogo": "OctaP logo",
-    "tagline": "Loyalty points, vouchers and levels that anyone can check.",
+    "tagline": "Loyalty infrastructure you can verify.",
     "product": "Product",
     "features": "Features",
     "howItWorks": "How it works",
