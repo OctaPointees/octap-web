@@ -1,7 +1,6 @@
 import type {
   AuditActorType,
   ConsoleAuditLogListParams,
-  EvidenceArchiveStatus,
   EvidencePeriodSummary,
 } from '@octap/internal-sdk';
 import type { MismatchedPart } from '@octap/verify';
@@ -177,30 +176,6 @@ export const VERIFY_COMMAND = 'npx @octap/verify';
 
 /** The command an auditor runs on the full history file. */
 export const VERIFY_HISTORY_COMMAND = 'npx @octap/verify history';
-
-/**
- * The day's backup copy, in words: whether it is kept, and whether a later day's seal already
- * locks in which copy it is. `anchoredDay` is the label of that later day, when there is one.
- */
-export function backupCopyLabel(
-  archive: { status: EvidenceArchiveStatus; anchoredIn: unknown },
-  anchoredDay: string | null,
-): string {
-  switch (archive.status) {
-    case 'ARCHIVED':
-      return anchoredDay
-        ? t('audit.dayPanel.backupKeptLockedBy', { day: anchoredDay })
-        : t('audit.dayPanel.backupKeptLockedNext');
-    case 'PENDING':
-      return t('audit.dayPanel.backupBeingKept');
-    case 'SKIPPED':
-      return t('audit.dayPanel.backupNone');
-    case 'DISABLED':
-      return t('audit.dayPanel.backupOff');
-    case 'MISMATCH':
-      return t('audit.dayPanel.backupRefused');
-  }
-}
 
 /**
  * Sealed, waiting to be sealed, or sealed with nothing in it; or changed since, as OctaP's daily
