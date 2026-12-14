@@ -1,0 +1,48 @@
+# Landing design
+
+The landing page sells speed to launch: a loyalty program on ready infrastructure, built on a sandbox first. Trust (receipts, sealed days, `@octap/verify`) is the foundation, not the headline. Besides the hero's one abstract object, every illustration is a real fragment of OctaP: SDK calls copied from the docs, the console's Transactions rows, a sealed day, the `@octap/verify` output, and screenshots of the console with a sample store's data.
+
+## Visual rules
+
+- **Rhythm:** dark sections open and close the page, with light ones in between: liquid hero → light sections → a pink-tinted Console band → dark Proof → liquid final call to action.
+- **Liquid:**
+  - A WebGL shader (`LiquidField`) runs in the hero and the final call to action. It flows deep aubergine → magenta → rose under a fine grain (`.hero-grain`).
+  - It runs at half resolution, pauses off screen, and draws a still frame with reduced motion. The CSS gradient on `.hero-dark` is the fallback.
+- **Glass:** only on the dark sections (`.glass`, `.btn-glass`): white at 8% with an inset hairline and a backdrop blur. It is never used on white, where glass doesn't show.
+- **The hero object:**
+  - A CSS 3D stack of frosted slabs (`.chain-scene`): Sealed records, Points, Vouchers, Campaigns & levels, with Your app glowing on top.
+  - Lights run down from the app through every layer, and the stack sways slowly.
+- **Light sections:** white, hairlines (`--line`), `#fafafb` bands.
+- **Ink and colour:**
+  - Ink is `#141418` and muted text is `#5c5c66`.
+  - Magenta `--purple` (`#9f0261`) marks actions and live state. On dark ground the accent is `#ffb3d1` / `--bloom`.
+  - Green `--ok` means Verified and amber `--wait` means Verifying…, as in the console.
+- **Type:**
+  - Google Sans for everything, with display sizes at weight 500 and tight tracking.
+  - JetBrains Mono only for code, key prefixes, routes and numbers from the API.
+- **Surfaces:**
+  - `.panel` and `.panel-flat` are white cards for product UI.
+  - `.code-panel` is a deep aubergine (`#160d22`) block.
+  - Corners are 14px on panels and pill-shaped on buttons.
+- **Buttons:**
+  - On light ground: primary (ink) and quiet (hairline).
+  - On dark ground: light (white) and glass.
+  - "Get started" always opens the console and "Read the docs" always opens the docs.
+- **Motion:**
+  - **Scroll:**
+    - Sections reveal as they scroll in (`[data-reveal]`).
+    - "How it works" pins the demo while a vertical track fills.
+    - The console screenshot tilts flat as it lands.
+  - **Hero:** the stack and the light running through it.
+  - **Platform:** tiles carry a pointer spotlight; the budget bar fills and the campaign's boosted days light in turn.
+  - **Demo:** the member card's balance counts up when the earn is confirmed.
+  - **Reduced motion:** nothing animates.
+
+## Refused
+
+- Grids of icon cards that are all the same size.
+- Gradient text.
+- Glass on white.
+- Decorative line grids.
+- Stock or AI imagery.
+- Partner logos, testimonials, metrics or prices.

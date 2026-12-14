@@ -2,26 +2,29 @@
 // after a switch, so this file opts out (the page is static, nothing to gain from memoizing).
 'use no memo';
 
-import { BUSINESS_URL } from '../config';
+import { BUSINESS_URL, DOCS_URL } from '../config';
 import { t } from '@octap/shared/i18n';
+import { LiquidField } from './motion';
 
 export default function FinalCta() {
   return (
-    <section className="py-16">
-      <div className="max-w-250 mx-auto px-8 text-center rounded-box py-16 px-10 relative overflow-hidden grad-brand text-white shadow-float">
-        <h2 className="relative font-head text-3xl font-extrabold mb-4">
-          {t('sections.finalCta.startBuildingYourOwnLoyaltyProgram')}
+    <section className="hero-dark relative isolate overflow-hidden text-white">
+      <LiquidField className="absolute inset-0 -z-10 size-full" />
+      <div className="hero-grain -z-10" aria-hidden="true" />
+      <div data-reveal className="mx-auto max-w-[76rem] px-6 py-32 text-center lg:px-8">
+        <h2 className="display mx-auto max-w-3xl text-5xl sm:text-6xl">
+          {t('sections.finalCta.title')}
         </h2>
-        <p className="relative text-white/85 max-w-lg mx-auto mb-8">
-          {t('sections.finalCta.runPointsAndVouchersForYour')}
-        </p>
-        <a
-          href={BUSINESS_URL}
-          className="relative btn-pill text-sm font-bold px-7 py-3.5"
-          style={{ background: '#fff', color: 'var(--purple)' }}
-        >
-          {t('sections.finalCta.getStarted')}
-        </a>
+        <p className="mx-auto mt-5 max-w-xl text-lg text-white/75">{t('sections.finalCta.body')}</p>
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <a href={BUSINESS_URL} className="btn btn-light">
+            {t('sections.finalCta.getStarted')}
+            <i className="ri-arrow-right-line" aria-hidden="true" />
+          </a>
+          <a href={DOCS_URL} className="btn btn-glass">
+            {t('sections.finalCta.readTheDocs')}
+          </a>
+        </div>
       </div>
     </section>
   );

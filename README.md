@@ -42,9 +42,8 @@ npm run dev:landing
 
 `npm run dev` starts landing and business together. Landing requests port 3000; if Core
 also uses that port, choose a different landing port and use Vite's printed URL. The
-landing page links to the business app on its default port
-(`http://localhost:4000/login`); set `VITE_BUSINESS_URL` in its local environment if you
-run business elsewhere. Explicit CLI port overrides take precedence.
+landing page links to the live console (`https://dash.octap.biz`); set `VITE_BUSINESS_URL`
+(for example `http://localhost:4000`) in its local environment to use a local business app. Explicit CLI port overrides take precedence.
 
 ## Live portal flows
 
