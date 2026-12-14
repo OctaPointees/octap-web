@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { format } from 'date-fns';
 import { Button, Modal } from '@octap/shared/components';
-import { CopyButton, FormField, Segmented, TextInput } from '@/components/shared/Controls';
-import { useInvite, type TeamPersona } from '../hooks/useTeam';
+import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
+import { useInviteDeveloper } from '../hooks/useTeam';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 /**
- * Invites an Owner or a Business Developer by email, then shows the one-time invitation link. An
- * organization may have several of each; whoever accepts verifies a phone number, and only the
- * first Owner ever passes eKYC. Where email is set up,
+ * Invites a Developer by email, then shows the one-time invitation link. Where email is set up,
  * Core also emails it, and says whether it went out yet; the link is still shown, only here, until
  * the dialog closes, so the Owner can send it another way.
  */
@@ -30,9 +28,8 @@ export function InviteDialog({
   /** Once the link has been shown and the dialog is closing. */
   onInvited: (id: string) => void;
 }) {
-  const invite = useInvite();
+  const invite = useInviteDeveloper();
   const [email, setEmail] = useState('');
-  const [persona, setPersona] = useState<TeamPersona>('BUSINESS_DEVELOPER');
   const created = invite.data;
   const link = created ? `${window.location.origin}/?invitation=${created.token}` : '';
 
@@ -43,7 +40,6 @@ export function InviteDialog({
   // After the close animation, so the link doesn't flip back to the form as it slides away.
   const reset = () => {
     setEmail('');
-    setPersona('BUSINESS_DEVELOPER');
     invite.reset();
   };
 
@@ -57,7 +53,7 @@ export function InviteDialog({
           ? created.emailDelivery
             ? t('team.inviteDialog.invitationSent')
             : t('team.inviteDialog.invitationCreated')
-          : t('team.inviteDialog.inviteToTeam')
+          : t('team.inviteDialog.inviteADeveloper')
       }
       description={
         created
@@ -65,7 +61,7 @@ export function InviteDialog({
               line: sentLine(created.email, created.emailDelivery),
               value: format(new Date(created.expiresAt), 'PP', { locale: dateFnsLocale() }),
             })
-          : t('team.inviteDialog.theyVerifyAPhone')
+          : t('team.inviteDialog.theyJoinAsADeveloperApi')
       }
       footer={
         created ? (
@@ -105,28 +101,9 @@ export function InviteDialog({
           id="invite-developer"
           onSubmit={(event) => {
             event.preventDefault();
-            invite.mutate({ email: email.trim(), persona });
+            invite.mutate(email.trim());
           }}
-          className="flex flex-col gap-4"
         >
-          <FormField
-            label={t('team.inviteDialog.role')}
-            hint={
-              persona === 'BUSINESS_OWNER'
-                ? t('team.inviteDialog.ownerCanDo')
-                : t('team.inviteDialog.developerCanDo')
-            }
-          >
-            <Segmented
-              value={persona}
-              onValueChange={setPersona}
-              size="md"
-              options={[
-                { value: 'BUSINESS_DEVELOPER', label: t('team.inviteDialog.roleDeveloper') },
-                { value: 'BUSINESS_OWNER', label: t('team.inviteDialog.roleOwner') },
-              ]}
-            />
-          </FormField>
           <FormField
             label={t('team.inviteDialog.developerEmail')}
             hint={t('team.inviteDialog.useTheGoogleAccountTheySign')}

@@ -13,8 +13,6 @@ import { t } from '@octap/shared/i18n';
 
 export type TeamMember = ConsoleOrganizationsStaffResponse[number];
 export type Invitation = ConsoleOrganizationsInvitationsResponse[number];
-/** An organization may have several Owners and several Business Developers. */
-export type TeamPersona = Invitation['persona'];
 
 /** Query keys for an organization's team. Signing out clears them. */
 export const teamKeys = {
@@ -79,17 +77,20 @@ const listed = (created: ConsoleOrganizationsInviteResponse): Invitation => ({
 });
 
 /**
- * Invites an Owner or a Business Developer by email. Core answers with the invitation, its one-time
- * token, and how far the invitation email got (`emailDelivery`, null when Core sends no email).
+ * Invites a Developer by email. Core answers with the invitation, its one-time token, and how far
+ * the invitation email got (`emailDelivery`, null when Core sends no email). Invitations are always
+ * for Business Developers; an Owner makes one an Owner afterwards.
  */
-export function useInvite() {
+export function useInviteDeveloper() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   const cache = useQueryClient();
   return useMutation({
     meta: cacheOnly,
-    mutationFn: ({ email, persona }: { email: string; persona: TeamPersona }) =>
-      unwrap(api.console.invite({ organizationId, body: { email, persona } })),
+    mutationFn: (email: string) =>
+      unwrap(
+        api.console.invite({ organizationId, body: { email, persona: 'BUSINESS_DEVELOPER' } }),
+      ),
     onSuccess: (created) => {
       cache.setQueryData<Invitation[]>(teamKeys.invitations(organizationId), (list = []) => [
         listed(created),
@@ -146,10 +147,10 @@ export function useRevokeInvitation() {
 }
 
 /**
- * One change to another member: suspend or restore them (`status`), or make them an Owner or a
- * Business Developer (`persona`). Core never lets an Owner change their own access.
+ * One change to a Business Developer: suspend or restore them (`status`), or make them an Owner
+ * (`persona`). Core never lets anyone change an Owner's access.
  */
-export type MemberChange = { status: 'ACTIVE' | 'SUSPENDED' } | { persona: TeamPersona };
+export type MemberChange = { status: 'ACTIVE' | 'SUSPENDED' } | { persona: 'BUSINESS_OWNER' };
 
 export function useMemberAccess() {
   const { api } = useAuth();

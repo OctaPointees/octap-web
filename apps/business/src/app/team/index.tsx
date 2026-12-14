@@ -10,9 +10,9 @@ import { MembersCard } from './components/MembersCard';
 import { t } from '@octap/shared/i18n';
 
 /**
- * The organization's members and invitations: several Owners and Business Developers. Core lets
- * only Owners read or change them, so anyone else sees why the section is closed instead of a
- * failed request.
+ * The organization's members and Developer invitations. An organization may have several Owners;
+ * Core lets only Owners read or change the team, so anyone else sees why the section is closed
+ * instead of a failed request.
  */
 export default function TeamPage() {
   const { owner } = useOrganization();
@@ -28,7 +28,7 @@ export default function TeamPage() {
         actions={
           owner && (
             <Button className="btn-primary btn-sm" onClick={() => setInviting(true)}>
-              <Plus size={16} className="mr-1.5" /> {t('team.team.invite')}
+              <Plus size={16} className="mr-1.5" /> {t('team.team.inviteDeveloper')}
             </Button>
           )
         }

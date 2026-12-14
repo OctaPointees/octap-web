@@ -28,11 +28,12 @@ Only the public client ID belongs in Vite configuration; never add a Google clie
 
 ## Access and current scope
 
-An organization may have several Owners and several Business Developers. From **Team**, any
-Owner invites either role, and suspends, restores, promotes or demotes anyone but themselves, so the
-organization always keeps an Owner. Ownership is never transferred: another Owner is added. Whoever
-accepts an invitation verifies a phone number first; only the first Owner passes eKYC. Suspension
-blocks protected requests and removes the tenant from that person's refreshed organization list.
+An organization may have several Owners and several Business Developers. From **Team**, an Owner
+invites Business Developers (invitations are never for Owners), suspends or restores them, and makes
+one another Owner. Nobody changes an Owner's access, so co-Owners can't lock each other out, and
+ownership is never transferred. Whoever accepts an invitation verifies a phone number first; only
+the first Owner passes eKYC. Suspension blocks protected requests and removes the tenant from that
+person's refreshed organization list.
 First-Owner bootstrap for active ownerless organizations is a System Admin API operation in Core;
 there is no bootstrap form in this Web delivery.
 

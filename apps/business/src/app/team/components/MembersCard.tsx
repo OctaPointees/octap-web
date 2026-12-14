@@ -3,7 +3,7 @@ import { useAuth } from '@octap/shared/authentication';
 import { Button, ConfirmDialog, useExitValue, useRowFlash } from '@octap/shared/components';
 import { StatusBadge } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
-import { useMemberAccess, type TeamMember, type TeamPersona } from '../hooks/useTeam';
+import { useMemberAccess, type TeamMember } from '../hooks/useTeam';
 import { TeamCard, TeamCardMessage, TeamCardLoader } from './TeamCard';
 import { t } from '@octap/shared/i18n';
 
@@ -15,16 +15,10 @@ const initials = (name: string) =>
     .map((word) => word[0]!.toUpperCase())
     .join('');
 
-/** A role change waiting for the Owner to confirm it. */
-interface RoleChange {
-  member: TeamMember;
-  persona: TeamPersona;
-}
-
 /**
  * Everyone with access: Owners first, then Business Developers. An organization may have several of
- * each. Any Owner suspends, restores, promotes or demotes anyone but themselves, so the organization
- * always keeps an Owner. Ownership is never handed over: another Owner is simply added.
+ * each. An Owner suspends or restores a Developer, or makes one another Owner; nobody changes an
+ * Owner's access, so co-Owners can't lock each other out. Ownership is never handed over.
  */
 export function MembersCard({
   members,
@@ -42,8 +36,8 @@ export function MembersCard({
   const { flashRow, isFlashing } = useRowFlash();
   const [suspending, setSuspending] = useState<TeamMember | null>(null);
   const suspendingShown = useExitValue(suspending);
-  const [changingRole, setChangingRole] = useState<RoleChange | null>(null);
-  const changingRoleShown = useExitValue(changingRole);
+  const [promoting, setPromoting] = useState<TeamMember | null>(null);
+  const promotingShown = useExitValue(promoting);
   const sorted = [...(members ?? [])].sort(
     (a, b) =>
       Number(b.persona === 'BUSINESS_OWNER') - Number(a.persona === 'BUSINESS_OWNER') ||
@@ -99,26 +93,15 @@ export function MembersCard({
                   {owner ? t('team.membersCard.owner') : t('team.membersCard.developer')}
                 </span>
                 <StatusBadge status={member.status.toLowerCase()} />
-                {you ? (
-                  <span className="w-56 text-right text-xs opacity-60">
-                    {t('team.membersCard.cantChangeYourself')}
-                  </span>
-                ) : (
+                {!owner && (
                   <div className="flex w-56 justify-end gap-1">
                     {!suspended && (
                       <Button
                         className="btn-ghost btn-sm"
                         disabled={!!busyWith}
-                        onClick={() =>
-                          setChangingRole({
-                            member,
-                            persona: owner ? 'BUSINESS_DEVELOPER' : 'BUSINESS_OWNER',
-                          })
-                        }
+                        onClick={() => setPromoting(member)}
                       >
-                        {owner
-                          ? t('team.membersCard.makeDeveloper')
-                          : t('team.membersCard.makeOwner')}
+                        {t('team.membersCard.makeOwner')}
                       </Button>
                     )}
                     <Button
@@ -149,7 +132,7 @@ export function MembersCard({
         onOpenChange={(open) => !open && setSuspending(null)}
         title={t('team.membersCard.suspendAccess')}
         description={t('team.membersCard.valueCantOpenThisOrganizationUntil', {
-          value: suspendingShown?.fullName ?? t('team.membersCard.thisMember'),
+          value: suspendingShown?.fullName ?? t('team.membersCard.thisDeveloper'),
         })}
         confirmLabel={t('team.membersCard.suspend')}
         tone="warning"
@@ -169,35 +152,23 @@ export function MembersCard({
       />
 
       <ConfirmDialog
-        open={!!changingRole}
-        onOpenChange={(open) => !open && setChangingRole(null)}
-        title={
-          changingRoleShown?.persona === 'BUSINESS_OWNER'
-            ? t('team.membersCard.makeOwnerTitle', { name: changingRoleShown.member.fullName })
-            : t('team.membersCard.makeDeveloperTitle', {
-                name: changingRoleShown?.member.fullName ?? t('team.membersCard.thisMember'),
-              })
-        }
-        description={
-          changingRoleShown?.persona === 'BUSINESS_OWNER'
-            ? t('team.membersCard.makeOwnerBody')
-            : t('team.membersCard.makeDeveloperBody')
-        }
-        confirmLabel={
-          changingRoleShown?.persona === 'BUSINESS_OWNER'
-            ? t('team.membersCard.makeOwner')
-            : t('team.membersCard.makeDeveloper')
-        }
+        open={!!promoting}
+        onOpenChange={(open) => !open && setPromoting(null)}
+        title={t('team.membersCard.makeOwnerTitle', {
+          name: promotingShown?.fullName ?? t('team.membersCard.thisDeveloper'),
+        })}
+        description={t('team.membersCard.makeOwnerBody')}
+        confirmLabel={t('team.membersCard.makeOwner')}
         tone="warning"
         loading={access.isPending}
         onConfirm={() =>
-          changingRole &&
+          promoting &&
           access.mutate(
-            { member: changingRole.member, change: { persona: changingRole.persona } },
+            { member: promoting, change: { persona: 'BUSINESS_OWNER' } },
             {
               onSuccess: ({ member }) => {
                 flashRow(member.id);
-                setChangingRole(null);
+                setPromoting(null);
               },
             },
           )

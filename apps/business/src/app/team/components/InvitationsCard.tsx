@@ -84,11 +84,7 @@ export function InvitationsCard({
                         locale: dateFnsLocale(),
                       })}
                     >
-                      {t('team.invitationsCard.roleExpiresValue', {
-                        role:
-                          invite.persona === 'BUSINESS_OWNER'
-                            ? t('team.inviteDialog.roleOwner')
-                            : t('team.inviteDialog.roleDeveloper'),
+                      {t('team.invitationsCard.developerExpiresValue', {
                         value: formatDistanceToNow(new Date(invite.expiresAt), {
                           addSuffix: true,
                           locale: dateFnsLocale(),

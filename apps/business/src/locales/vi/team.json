@@ -12,19 +12,14 @@
     "useTheGoogleAccountTheySign": "Tài khoản Google họ dùng để đăng nhập.",
     "nameCompanyCom": "ten@congty.com",
     "invitationCreated": "Đã tạo lời mời",
+    "inviteADeveloper": "Mời Business Developer",
+    "theyJoinAsADeveloperApi": "Họ quản lý API key, thử webhook, soạn voucher và xem thành viên.",
     "emailedLink": "Chúng tôi đã gửi liên kết này qua email đến {{email}}. Bạn cũng có thể tự gửi.",
     "emailingLink": "Chúng tôi đang gửi liên kết này qua email đến {{email}}; danh sách sẽ báo khi gửi xong. Bạn cũng có thể tự gửi.",
     "emailFailed": "Email đến {{email}} không gửi được. Hãy tự gửi liên kết này cho họ.",
     "sendThisLink": "Gửi liên kết này cho {{email}}.",
     "invitationSent": "Đã gửi lời mời",
-    "linkLineWorksOnce": "{{line}} Link dùng được một lần, cho đúng tài khoản Google đó, đến {{value}}.",
-    "inviteToTeam": "Mời vào nhóm",
-    "role": "Vai trò",
-    "roleDeveloper": "Business Developer",
-    "roleOwner": "Chủ sở hữu",
-    "developerCanDo": "Business Developer quản lý API key, thử webhook, soạn voucher và xem thành viên.",
-    "ownerCanDo": "Chủ sở hữu làm được mọi việc, kể cả nhóm, thanh toán, hạn mức ngân sách và quy tắc chương trình.",
-    "theyVerifyAPhone": "Họ đăng nhập bằng Google và xác minh số điện thoại để chấp nhận. Không cần eKYC."
+    "linkLineWorksOnce": "{{line}} Link dùng được một lần, cho đúng tài khoản Google đó, đến {{value}}."
   },
   "membersCard": {
     "you": "Bạn",
@@ -36,23 +31,20 @@
     "owner": "Chủ sở hữu",
     "developer": "Business Developer",
     "restore": "Khôi phục",
+    "thisDeveloper": "Business Developer này",
     "valueCantOpenThisOrganizationUntil": "{{value}} không mở được tổ chức này cho đến khi bạn khôi phục quyền truy cập.",
-    "makeDeveloper": "Đặt làm Business Developer",
-    "thisMember": "Thành viên này",
     "makeOwnerTitle": "Đặt {{name}} làm Chủ sở hữu?",
-    "makeOwnerBody": "Chủ sở hữu quản lý nhóm, thanh toán, hạn mức ngân sách và quy tắc chương trình, và có thể thay đổi các Chủ sở hữu khác. Chỉ Chủ sở hữu đầu tiên cần eKYC.",
-    "makeDeveloperTitle": "Đặt {{name}} làm Business Developer?",
-    "makeDeveloperBody": "Họ vẫn có quyền truy cập, nhưng không còn làm được những việc chỉ Chủ sở hữu làm được.",
-    "cantChangeYourself": "Một Chủ sở hữu khác có thể thay đổi quyền của bạn; bạn không tự thay đổi được."
+    "makeOwnerBody": "Chủ sở hữu quản lý nhóm, thanh toán, hạn mức ngân sách và quy tắc chương trình. Sau đó không ai trong nhóm, kể cả bạn, hạ họ xuống Business Developer hay tạm khóa họ được."
   },
   "team": {
+    "inviteDeveloper": "Mời Business Developer",
     "team": "Nhóm",
     "whoCanOpenThisOrganizationIn": "Những người mở được tổ chức này, và lời mời đang chờ.",
     "youCantViewThisSection": "Bạn không xem được mục này",
-    "onlyTheOrganizationsOwnerCanSee": "Chỉ Chủ sở hữu xem và quản lý được nhóm.",
-    "invite": "Mời vào nhóm"
+    "onlyTheOrganizationsOwnerCanSee": "Chỉ Chủ sở hữu xem và quản lý được nhóm."
   },
   "invitationsCard": {
+    "developerExpiresValue": "Business Developer, hết hạn {{value}}",
     "pastInvitationsLength": "lời mời trước đây ({{length}})",
     "noPendingInvitationsInviteADeveloper": "Không có lời mời đang chờ.",
     "revoke": "Thu hồi",
@@ -67,8 +59,7 @@
     "sendingEmail": "Đang gửi email…",
     "emailFailed": "Gửi email thất bại: gửi lại hoặc chia sẻ liên kết mới",
     "resendTitle": "Gửi một liên kết mới qua email; liên kết đã gửi trước đó sẽ hết hiệu lực",
-    "resend": "Gửi lại",
-    "roleExpiresValue": "{{role}}, hết hạn {{value}}"
+    "resend": "Gửi lại"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Không tạo được lời mời",

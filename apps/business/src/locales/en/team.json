@@ -12,19 +12,14 @@
     "useTheGoogleAccountTheySign": "The Google account they sign in with.",
     "nameCompanyCom": "name@company.com",
     "invitationCreated": "Invitation created",
+    "inviteADeveloper": "Invite a Business Developer",
+    "theyJoinAsADeveloperApi": "They manage API keys, test webhooks, draft vouchers and view members.",
     "emailedLink": "We emailed this link to {{email}}. You can also send it yourself.",
     "emailingLink": "We're emailing this link to {{email}}; the list shows when it's sent. You can also send it yourself.",
     "emailFailed": "The email to {{email}} failed. Send them this link yourself.",
     "sendThisLink": "Send this link to {{email}}.",
     "invitationSent": "Invitation sent",
-    "linkLineWorksOnce": "{{line}} It works once, for that Google account, until {{value}}.",
-    "inviteToTeam": "Invite to the team",
-    "role": "Role",
-    "roleDeveloper": "Business Developer",
-    "roleOwner": "Owner",
-    "developerCanDo": "Business Developers manage API keys, test webhooks, draft vouchers and view members.",
-    "ownerCanDo": "Owners can do everything, including the team, billing, the budget cap and program rules.",
-    "theyVerifyAPhone": "They sign in with Google and verify a phone number to accept. No eKYC."
+    "linkLineWorksOnce": "{{line}} It works once, for that Google account, until {{value}}."
   },
   "membersCard": {
     "you": "You",
@@ -36,23 +31,20 @@
     "owner": "Owner",
     "developer": "Business Developer",
     "restore": "Restore",
+    "thisDeveloper": "This Business Developer",
     "valueCantOpenThisOrganizationUntil": "{{value}} can't open this organization until you restore their access.",
-    "makeDeveloper": "Make Business Developer",
-    "thisMember": "This team member",
     "makeOwnerTitle": "Make {{name}} an Owner?",
-    "makeOwnerBody": "Owners manage the team, billing, the budget cap and program rules, and can change other Owners. Only the first Owner passes eKYC.",
-    "makeDeveloperTitle": "Make {{name}} a Business Developer?",
-    "makeDeveloperBody": "They keep access, but can no longer do what only Owners can.",
-    "cantChangeYourself": "Another Owner can change your access; you can’t change your own."
+    "makeOwnerBody": "Owners manage the team, billing, the budget cap and program rules. An Owner can’t be made a Business Developer or suspended afterwards, by you or anyone on the team."
   },
   "team": {
+    "inviteDeveloper": "Invite Business Developer",
     "team": "Team",
     "whoCanOpenThisOrganizationIn": "People who can open this organization, and pending invitations.",
     "youCantViewThisSection": "You can't view this section",
-    "onlyTheOrganizationsOwnerCanSee": "Only Owners can see and manage the team.",
-    "invite": "Invite to team"
+    "onlyTheOrganizationsOwnerCanSee": "Only Owners can see and manage the team."
   },
   "invitationsCard": {
+    "developerExpiresValue": "Business Developer, expires {{value}}",
     "pastInvitationsLength": "past invitations ({{length}})",
     "noPendingInvitationsInviteADeveloper": "No pending invitations.",
     "revoke": "Revoke",
@@ -67,8 +59,7 @@
     "sendingEmail": "Sending email…",
     "emailFailed": "Email failed: resend it or share a new link",
     "resendTitle": "Email a new link; the link sent before stops working",
-    "resend": "Resend",
-    "roleExpiresValue": "{{role}}, expires {{value}}"
+    "resend": "Resend"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Could not create the invitation",
