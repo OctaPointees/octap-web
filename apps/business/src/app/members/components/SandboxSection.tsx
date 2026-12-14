@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@octap/shared/components';
+import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
+import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath, transactionsPath } from '@/app/organization/utils';
 import { useSandboxBalance, useSandboxEarn } from '@/app/sandbox/useSandbox';
@@ -10,12 +12,14 @@ import { t } from '@octap/shared/i18n';
 /**
  * The member in the sandbox: their sandbox balance, kept apart from the real one, and a
  * test earn on a purchase, with the same rules as a live earn. It is recorded under the newest
- * sandbox write key, so the call also shows in the Request log.
+ * sandbox write key, so the call also shows in the Request log. Without the sandbox in the license,
+ * Core refuses the earn (402): the button says so instead, while the balance and history stay readable.
  */
 export function SandboxSection({ memberId }: { memberId: string }) {
   const { slug } = useOrganization();
   const balance = useSandboxBalance(memberId);
   const earn = useSandboxEarn(memberId);
+  const included = useLicenseFeature('sandbox');
   const [amount, setAmount] = useState('');
   const purchase = Number(amount.replace(/[.,\s]/g, ''));
   const valid = Number.isInteger(purchase) && purchase > 0;
@@ -60,9 +64,15 @@ export function SandboxSection({ memberId }: { memberId: string }) {
             onChange={(event) => setAmount(event.target.value)}
           />
         </label>
-        <Button type="submit" className="btn-sm" loading={earn.isPending} disabled={!valid}>
-          {t('members.sandboxSection.tryASandboxEarn')}
-        </Button>
+        {included ? (
+          <Button type="submit" className="btn-sm" loading={earn.isPending} disabled={!valid}>
+            {t('members.sandboxSection.tryASandboxEarn')}
+          </Button>
+        ) : (
+          <PlanLockedButton feature="sandbox" className="btn-sm">
+            {t('members.sandboxSection.tryASandboxEarn')}
+          </PlanLockedButton>
+        )}
         <Link
           className="btn btn-ghost btn-sm"
           to={transactionsPath(slug, { member: memberId, env: 'sandbox' })}
