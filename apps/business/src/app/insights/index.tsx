@@ -224,7 +224,7 @@ function RunningTotals({ days }: { days: ProgramSummary['dailyTrend'] }) {
         label={t('insights.insights.pointsSoFarInThisPeriod')}
         height={220}
       />
-      <p className="text-xs opacity-55">{t('insights.insights.theGapIsPointsNotSpentYet')}</p>
+      <p className="text-xs opacity-55">{t('insights.insights.theGapIsEarnedMinusRedeemed')}</p>
     </div>
   );
 }

@@ -118,7 +118,7 @@
     "unitOrders": "đơn",
     "unitPoints": "điểm",
     "estimateYourBudget": "Ước tính ngân sách",
-    "estimateHelp": "Chưa biết đặt bao nhiêu? Nhập doanh số và chúng tôi gợi ý ngân sách. Chỉ doanh số mỗi tháng được gửi cho OctaP để người duyệt đối chiếu với ngân sách.",
+    "estimateHelp": "Nhập số đơn và giá trị đơn của thành viên, phần này là bắt buộc. Người duyệt của OctaP đối chiếu ngân sách với doanh số mỗi tháng, và từ đó chúng tôi gợi ý một ngân sách để bạn dùng hoặc sửa.",
     "suggestedBudgetAndCap": "Gợi ý: ngân sách <b>{{budget}} điểm</b> (khoảng một tháng, để sai sót không phát quá mức đó) và mức trần <b>{{cap}} điểm</b> (khoảng một năm).",
     "useTheseNumbers": "Dùng gợi ý",
     "suggestionInUse": "Đang dùng",

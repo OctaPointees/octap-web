@@ -118,7 +118,7 @@
     "unitOrders": "orders",
     "unitPoints": "points",
     "estimateYourBudget": "Estimate your budget",
-    "estimateHelp": "Not sure what to set? Enter your sales and we suggest a budget. Only the monthly sales goes to OctaP, so the reviewer can check the budget against it.",
+    "estimateHelp": "Enter your members' orders and order value: they are needed. OctaP's reviewer checks your budget against the monthly sales, and from them we suggest a budget you can use or change.",
     "suggestedBudgetAndCap": "Suggested: a budget of <b>{{budget}} points</b> (about a month, so a mistake can't issue more) and a cap of <b>{{cap}} points</b> (about a year).",
     "useTheseNumbers": "Use these",
     "suggestionInUse": "In use",

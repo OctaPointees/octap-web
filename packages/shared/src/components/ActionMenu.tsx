@@ -129,6 +129,8 @@ export function ContextMenuArea({
         render={render}
         {...(props as ComponentProps<typeof ContextMenu.Trigger>)}
         onContextMenu={(event: MouseEvent & { preventBaseUIHandler?: () => void }) => {
+          // A caller's own handler (from `rowProps`) still runs.
+          (props.onContextMenu as ((event: MouseEvent) => void) | undefined)?.(event);
           const target = event.target as Element;
           const selected = !!window.getSelection()?.toString();
           if (selected || target.closest('a, button, input, textarea, select')) {

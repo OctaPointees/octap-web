@@ -52,7 +52,7 @@ export function KeyTable({
   const { slug } = useOrganization();
   const navigate = useNavigate();
   /**
-   * A key's menu, the same on right-click and behind its ⋯: where to read what it did, then
+   * A key's actions, the same on right-click and as the row's icon buttons: where to read what it did, then
    * renaming and revoking it for whoever may manage it. A revoked key keeps the first part.
    */
   const actionsFor = (key: ConsoleCredential): MenuAction[] => {

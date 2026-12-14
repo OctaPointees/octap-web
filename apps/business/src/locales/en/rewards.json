@@ -431,7 +431,8 @@
     "performance": "Performance",
     "history": "History",
     "activatedTermsLocked": "Activated: its terms were locked",
-    "created": "Created"
+    "created": "Created",
+    "everyChangePauseAndStockEdit": "Every change, pause and stock edit is in the action history."
   },
   "rewards": {
     "byName": "by {{name}}",

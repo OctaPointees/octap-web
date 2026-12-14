@@ -88,6 +88,7 @@ export function Select<V extends string>({
         onValueChange={onValueChange}
         options={options}
         label={label}
+        placeholder={placeholder}
         size={size}
         disabled={disabled}
         required={required}
@@ -142,6 +143,7 @@ function SearchableSelect<V extends string>({
   onValueChange,
   options,
   label,
+  placeholder,
   size,
   disabled,
   required,
@@ -152,6 +154,7 @@ function SearchableSelect<V extends string>({
   onValueChange: (value: V) => void;
   options: readonly SelectOption<V>[];
   label: string;
+  placeholder?: ReactNode;
   size: Size;
   disabled?: boolean;
   required?: boolean;
@@ -174,7 +177,10 @@ function SearchableSelect<V extends string>({
       {/* The box itself takes the search: it shows the choice, and typing narrows the list. */}
       <Combobox.InputGroup className={cn(trigger(size, className), 'cursor-text')}>
         <Combobox.Input
-          placeholder={t('components.select.search')}
+          // The empty choice's own words ("Choose a level") when it has them, as a plain select shows.
+          placeholder={
+            typeof placeholder === 'string' ? placeholder : t('components.select.search')
+          }
           aria-label={label}
           className="min-w-0 grow truncate"
         />

@@ -61,7 +61,7 @@
     "pointsQuestion": "Are points being used, or only handed out?",
     "vouchersQuestion": "Are vouchers redeemed, or claimed and forgotten?",
     "pointsSoFarInThisPeriod": "Points earned and redeemed so far in this period",
-    "theGapIsPointsNotSpentYet": "The gap between the lines is points members haven't redeemed yet.",
+    "theGapIsEarnedMinusRedeemed": "The gap between the lines is the points earned minus the points redeemed in this period.",
     "enrolledCaption": "enrolled",
     "notActive": "Not active",
     "worthALookBelowActive": "Worth a look when fewer than {{watchBelow}}% are active.",

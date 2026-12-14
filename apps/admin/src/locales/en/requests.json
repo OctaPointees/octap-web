@@ -77,6 +77,7 @@
     "organization": "Organization",
     "sent": "Sent",
     "decided": "Decided",
+    "withdrawn": "Withdrawn",
     "reviewedBy": "Reviewed by",
     "requestId": "Request ID",
     "yourDecision": "Your decision"

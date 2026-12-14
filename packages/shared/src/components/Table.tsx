@@ -304,19 +304,21 @@ export function Table<TData extends RowData>({
           {table.getRowModel().rows.length ? (
             table.getRowModel().rows.map((row, index) => {
               const props = rowProps?.(row.original, index, row);
+              const actions = rowMenu?.(row.original) ?? [];
               return (
                 <ContextMenuArea
                   key={row.id}
-                  actions={rowMenu?.(row.original) ?? []}
+                  actions={actions}
                   render={<tr />}
                   {...(props as ComponentProps<'div'>)}
                   className={cn(props?.className, {
                     'animate-flash-row': highlightRow?.(row.original),
-                    // A row with a menu has something to do: tinted on hover and while the menu
-                    // is open, so it's clear which row the menu is for.
-                    // `group` lets a "more" button inside show only on the row's hover.
-                    'group transition-colors hover:bg-primary/5 data-popup-open:bg-primary/5 has-data-popup-open:bg-primary/5':
-                      rowMenu,
+                    // `group` lets buttons inside show only on the row's hover.
+                    group: rowMenu,
+                    // A row with something in its menu is tinted on hover and while the menu is
+                    // open, so it's clear which row the menu is for.
+                    'transition-colors hover:bg-primary/5 data-popup-open:bg-primary/5 has-data-popup-open:bg-primary/5':
+                      actions.length > 0,
                   })}
                 >
                   {row.getVisibleCells().map((cell) => (

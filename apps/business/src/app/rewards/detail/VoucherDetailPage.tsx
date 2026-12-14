@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { EvidenceMarker, useEvidenceLink, voucherTermsState } from '@octap/shared/evidence';
 import { notify, useRowFlash } from '@octap/shared/components';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
+import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
@@ -234,6 +235,7 @@ export default function VoucherDetailPage() {
 
 /** What happened to the voucher, from its own record; the Owner also gets the full audit trail. */
 function VoucherHistory({ reward }: { reward: Reward }) {
+  const { owner } = useOrganization();
   const people = usePeople();
   const evidence = useEvidenceLink();
   const terms = voucherTermsState(reward.publishStatus);
@@ -299,6 +301,12 @@ function VoucherHistory({ reward }: { reward: Reward }) {
           </li>
         ))}
       </ol>
+      {owner && (
+        <p className="flex flex-wrap items-center gap-2 text-sm opacity-80">
+          {t('rewards.voucherDetailPage.everyChangePauseAndStockEdit')}
+          <HistoryLink targetType="voucher" targetId={reward.id} />
+        </p>
+      )}
     </div>
   );
 }

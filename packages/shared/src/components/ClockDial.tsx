@@ -24,8 +24,8 @@ const hourSpot = (hour: number) => {
 
 /**
  * A Material-style clock for an `HH:mm` time: the hour on one face, then the minute on the next.
- * Press or drag on the face to set it; picking the hour moves on to the minutes. It only helps the
- * pointer: the time box beside the day stays the way to type a time.
+ * Press or drag on the face to set it; picking the hour moves on to the minutes. From the keyboard,
+ * the arrow keys move it a step, and a time can also be typed into the range's text box.
  */
 export function ClockDial({
   label,

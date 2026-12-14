@@ -431,7 +431,8 @@
     "performance": "Hiệu quả",
     "history": "Lịch sử",
     "activatedTermsLocked": "Đã kích hoạt: điều kiện đã được khóa",
-    "created": "Tạo"
+    "created": "Tạo",
+    "everyChangePauseAndStockEdit": "Mọi thay đổi, tạm dừng và chỉnh số lượng đều có trong lịch sử thao tác."
   },
   "rewards": {
     "byName": "bởi {{name}}",

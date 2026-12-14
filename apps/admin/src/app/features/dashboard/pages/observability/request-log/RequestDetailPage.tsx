@@ -18,7 +18,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 
 /**
  * One call on its own page (`/observability/requests/:requestId`), with Core's error body. Opening
- * it is recorded in the organization that made it. Back keeps the request log's filters.
+ * it is recorded in the organization that made it. Back finds the request log's period and filters
+ * as they were (kept by `RequestLogPage`).
  */
 export function RequestDetailPage() {
   const { requestId = '' } = useParams();

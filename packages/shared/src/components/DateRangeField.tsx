@@ -109,7 +109,15 @@ export function DateRangeField({
   const to = toDate(value.to);
   const shownEnd = (date: Date) =>
     withTime ? `${shownDay(date)} ${format(date, 'HH:mm')}` : shownDay(date);
-  const shown = from && to ? `${shownEnd(from)} - ${shownEnd(to)}` : '';
+  // A filter can have one end only ("closes from"): show that end rather than nothing.
+  const shown =
+    from && to
+      ? `${shownEnd(from)} - ${shownEnd(to)}`
+      : from
+        ? `${t('components.dateRangeField.from')} ${shownEnd(from)}`
+        : to
+          ? `${t('components.dateRangeField.to')} ${shownEnd(to)}`
+          : '';
   /** A day, with the time it starts or ends at when the field has times. */
   const withTimeOf = (day: Date, time: string) =>
     withTime ? `${format(day, DAY_FORMAT)}T${time}` : format(day, DAY_FORMAT);
@@ -136,13 +144,19 @@ export function DateRangeField({
     const days = daysIn(first, last);
     if (maxDays && days > maxDays)
       return { problem: t('components.dateRangeField.tooManyDays', { days, maxDays }) };
-    // A typed time wins; otherwise the time already chosen, or the start and end of the day.
-    return {
-      range: {
-        from: withTimeOf(first, range.fromTime ?? timePart(value.from) ?? START_TIME),
-        to: withTimeOf(last, range.toTime ?? timePart(value.to) ?? END_TIME),
-      },
+    // A typed time wins; otherwise the time already chosen, or the start and end of the day. A
+    // start typed with a time and no end runs to the end of its last day.
+    const chosen = {
+      from: withTimeOf(first, range.fromTime ?? timePart(value.from) ?? START_TIME),
+      to: withTimeOf(
+        last,
+        range.toTime ?? (range.fromTime ? END_TIME : (timePart(value.to) ?? END_TIME)),
+      ),
     };
+    // The calendar refuses an end at or before the start; typing doesn't get round it.
+    if (withTime && chosen.to <= chosen.from)
+      return { problem: t('components.dateRangeField.endsBeforeItStarts') };
+    return { range: chosen };
   };
   /** Reads what was typed: a range that can be chosen is kept; anything else says why. */
   const readDraft = () => {
