@@ -7,10 +7,19 @@ import { Button, notify } from '@octap/shared/components';
 import { initials } from '@/app/members/components/initials';
 import { cn } from '@/utils/cn';
 import { useAcceptInvitation } from '../hooks/useAcceptInvitation';
+import { useOnboarding } from '../hooks/useOnboarding';
+import { PhoneVerification } from './PhoneVerification';
 import { dashboardPath } from '../utils';
 import { t } from '@octap/shared/i18n';
 
 const TOKEN = /^[a-f0-9]{64}$/;
+/** Core's 409 `code` for an invitee with no verified phone number: verify one, then accept again. */
+const PHONE_REQUIRED = 'PHONE_REQUIRED';
+
+const phoneRequired = (error: unknown) =>
+  error instanceof OctapError &&
+  error.status === 409 &&
+  (error.body as { code?: unknown } | null)?.code === PHONE_REQUIRED;
 
 const CAN_DO: { icon: Icon; text: string }[] = [
   {
@@ -48,6 +57,8 @@ const INVALID: Problem = {
 
 /** Core's answers that retrying can't fix. Anything else leaves the invitation ready to retry. */
 function problemOf(error: unknown): Problem | null {
+  // Not a dead end: the form asks for the phone number instead.
+  if (phoneRequired(error)) return null;
   const status = error instanceof OctapError ? error.status : null;
   if (status === 403)
     return {
@@ -97,14 +108,20 @@ const leaveLink = (label: ReactNode, primary: boolean) => (
 /**
  * Accepts a Developer invitation from its link. Core can't describe an invitation before it is
  * accepted, so this explains the role instead of naming the organization. The token is a
- * credential, so it is never shown.
+ * credential, so it is never shown. Every team member has a verified phone number, so an account
+ * without one verifies it here first (`PHONE_REQUIRED`); the same link then works.
  */
 export function InvitationForm({ token }: { token: string }) {
   const { identity, signOut } = useAuth();
   const accept = useAcceptInvitation();
   const navigate = useNavigate();
+  const onboarding = useOnboarding();
   const problem = TOKEN.test(token) ? problemOf(accept.error) : INVALID;
-  const failed = !!accept.error && !problem;
+  const phoneVerified = !!onboarding.data?.phoneVerifiedAt;
+  // Asked before accepting when the account has none, or when Core refused for want of one.
+  const needsPhone =
+    !problem && !phoneVerified && (!!onboarding.data || phoneRequired(accept.error));
+  const failed = !!accept.error && !problem && !phoneRequired(accept.error);
   const user = identity?.user;
 
   return (
@@ -172,6 +189,19 @@ export function InvitationForm({ token }: { token: string }) {
           </div>
         ) : problem ? (
           leaveLink(t('organization.invitationForm.goToOrganizations'), true)
+        ) : needsPhone ? (
+          <section className="flex flex-col gap-3" aria-labelledby="invitation-phone">
+            <div>
+              <h2 id="invitation-phone" className="font-semibold">
+                {t('organization.invitationForm.verifyYourPhoneToJoin')}
+              </h2>
+              <p className="mt-1 text-sm opacity-70">
+                {t('organization.invitationForm.everyTeamMemberHasAPhone')}
+              </p>
+            </div>
+            <PhoneVerification />
+            {leaveLink(t('organization.invitationForm.notNow'), false)}
+          </section>
         ) : (
           <div className="flex flex-col gap-1">
             <Button
