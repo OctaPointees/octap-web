@@ -21,7 +21,7 @@ export default function Faq() {
             <i className="ri-arrow-right-line" aria-hidden="true" />
           </a>
         </div>
-        <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+        <div data-reveal className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {QUESTIONS.map((id) => (
             <details key={id} className="group py-5">
               <summary className="flex list-none items-center justify-between gap-6 text-[17px] font-medium">

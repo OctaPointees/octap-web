@@ -4,6 +4,7 @@
 
 import SiteHeader from './sections/SiteHeader';
 import Hero from './sections/Hero';
+import Flow from './sections/Flow';
 import Platform from './sections/Platform';
 import Developers from './sections/Developers';
 import ConsoleShowcase from './sections/ConsoleShowcase';
@@ -13,8 +14,10 @@ import Faq from './sections/Faq';
 import FinalCta from './sections/FinalCta';
 import SiteFooter from './sections/SiteFooter';
 import { t } from '@octap/shared/i18n';
+import { useReveal } from './sections/motion-hooks';
 
 export default function App() {
+  useReveal();
   return (
     <div className="font-body antialiased relative bg-white text-ink" style={{ overflowX: 'clip' }}>
       <a href="#main-content" className="skip-link">
@@ -23,6 +26,7 @@ export default function App() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
         <Hero />
+        <Flow />
         <Platform />
         <Developers />
         <ConsoleShowcase />

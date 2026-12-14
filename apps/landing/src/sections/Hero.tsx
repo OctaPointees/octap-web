@@ -2,197 +2,73 @@
 // after a switch, so this file opts out (the page is static, nothing to gain from memoizing).
 'use no memo';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { BUSINESS_URL, DOCS_URL } from '../config';
 import { t } from '@octap/shared/i18n';
-import Code from './Code';
+import { LiquidField } from './motion';
 
-const STEPS = ['earn', 'webhook', 'console', 'seal', 'verify'] as const;
-type Step = (typeof STEPS)[number];
-const STEP_MS = 4200;
 const INSTALL = 'npm install @octap/sdk';
+const SANDBOX_PREFIX = 'octap_test_';
 
-const u = (key: string) => t(`sections.hero.ui.${key}`);
+const s = (key: string) => t(`sections.hero.stack.${key}`);
+/** The layers OctaP runs, bottom to top, with the business's own app on top. */
+const LAYERS = [
+  ['records', 'ri-shield-check-line'],
+  ['points', 'ri-copper-coin-line'],
+  ['vouchers', 'ri-coupon-3-line'],
+  ['campaigns', 'ri-vip-crown-2-line'],
+] as const;
+/** API calls leaving the app, spread over its face (x, y in % of the slab). */
+const CALLS = [
+  [24, 34],
+  [66, 28],
+  [46, 62],
+  [80, 58],
+  [34, 78],
+  [58, 44],
+];
 
-const EARN = [
-  'const earn = await client.earnPoints({',
-  '  organizationEndUserId: memberId,',
-  '  purchaseAmount: 100000,',
-  "  idempotencyKey: 'order-4821',",
-  '});',
-  '',
-  "// { status: 'PENDING', estimatedPoints: 1000 }",
-].join('\n');
-
-const WEBHOOK = [
-  'POST /webhooks/octap',
-  'x-octap-event-type: credits.earn.confirmed',
-  'x-octap-webhook-signature: t=1765670712,v1=9f3a…c21e',
-  '',
-  '{',
-  '  "type": "credits.earn.confirmed",',
-  '  "data": { "pointsAmount": 1000 }',
-  '}',
-].join('\n');
-
-const VERIFY = [
-  '$ npx @octap/verify bundle.json',
-  '',
-  '✓ MATCH — 6f1c…a92e, 2026-12-13T00:00:00.000Z → 2026-12-14T00:00:00.000Z',
-  '  sealed on-chain at 2026-12-14T00:05:12.000Z',
-  '  1520 ledger facts, 84 audit facts',
-].join('\n');
-
-function ConsoleStage() {
-  const rows = [
-    ['earn', 'ri-add-circle-line', '+1.000', 'today', 'wait'],
-    ['claim', 'ri-coupon-3-line', '−15.000', 'yesterday', 'ok'],
-    ['redeem', 'ri-shopping-bag-3-line', '−4.200', 'yesterday', 'ok'],
-    ['earn', 'ri-add-circle-line', '+860', 'yesterday', 'ok'],
-  ] as const;
+/**
+ * The concept in one object: a stack of glass layers that OctaP runs (points, vouchers, campaigns
+ * and levels, on sealed records), with your app on top and its calls running down through them.
+ */
+function PlatformStack() {
   return (
-    <div className="panel-flat overflow-hidden">
-      <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-3">
-        <span className="text-sm font-medium">{u('transactions')}</span>
-        <span className="flex h-7 w-44 items-center gap-1.5 rounded-md bg-[#f5f5f7] px-2.5 text-xs text-[var(--muted)]">
-          <i className="ri-search-line" aria-hidden="true" />
-          {u('search')}
-        </span>
-      </div>
-      <ul>
-        {rows.map(([kind, icon, amount, when, state], index) => (
-          <li
-            key={index}
-            className={`flex items-center gap-3 border-b border-[var(--line)] px-4 py-2.5 last:border-0 ${index === 0 ? 'bg-[var(--tint)]' : ''}`}
-          >
-            <i className={`${icon} text-base text-[var(--purple)]`} aria-hidden="true" />
-            <span className="flex-1 text-sm">{u(kind)}</span>
-            <span className="w-20 text-xs text-[var(--muted)]">{u(when)}</span>
-            <span className="w-24 text-right font-mono text-[13px] tabular-nums">{amount}</span>
-            <span className="flex w-24 justify-end">
-              <span className={`badge ${state === 'ok' ? 'badge-ok' : 'badge-wait'}`}>
-                <i
-                  className={state === 'ok' ? 'ri-shield-check-fill' : 'ri-time-line'}
-                  aria-hidden="true"
-                />
-                {state === 'ok' ? u('verified') : u('verifying')}
-              </span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function SealStage() {
-  return (
-    <div className="panel-flat p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <div className="text-xs text-[var(--muted)]">{u('sealedDay')}</div>
-          <div className="heading mt-1 text-2xl">{u('sealedDate')}</div>
-          <div className="mt-1 text-sm text-[var(--muted)]">
-            {u('records')} · {u('sealedAt')}
+    <figure aria-label={s('label')} className="chain-scene">
+      <div className="chain-rig">
+        <span className="chain-core" aria-hidden="true" />
+        {LAYERS.map(([id, icon], i) => (
+          <div key={id} className="slab" style={{ '--z': i } as CSSProperties} aria-hidden="true">
+            <i className={`${icon} text-xl text-[var(--bloom)]`} />
+            <span className="heading mt-auto text-lg">{s(`${id}.title`)}</span>
           </div>
-        </div>
-        <span className="badge badge-ok">
-          <i className="ri-shield-check-fill" aria-hidden="true" />
-          {u('verified')}
-        </span>
-      </div>
-      <ul className="mt-5 space-y-2 border-t border-[var(--line)] pt-4 text-sm">
-        <li className="flex items-center gap-2">
-          <i className="ri-google-fill text-[var(--muted)]" aria-hidden="true" />
-          {u('driveCopy')}
-          <i className="ri-check-line ml-auto text-[var(--ok)]" aria-hidden="true" />
-        </li>
-        <li className="flex items-center gap-2">
-          <i className="ri-refresh-line text-[var(--muted)]" aria-hidden="true" />
-          {u('dailyCheck')}
-          <i className="ri-check-line ml-auto text-[var(--ok)]" aria-hidden="true" />
-        </li>
-      </ul>
-      <span className="btn btn-quiet mt-5 h-9 px-3.5 text-sm">
-        <i className="ri-download-2-line" aria-hidden="true" />
-        {u('download')}
-      </span>
-    </div>
-  );
-}
-
-function Stage({ step }: { step: Step }) {
-  if (step === 'console') return <ConsoleStage />;
-  if (step === 'seal') return <SealStage />;
-  const source = step === 'earn' ? EARN : step === 'webhook' ? WEBHOOK : VERIFY;
-  return (
-    <div className="code-panel overflow-hidden">
-      <Code source={source} numbers={step === 'earn'} />
-    </div>
-  );
-}
-
-/** One earn, from the server call to an auditor's check: the product's whole promise in five frames. */
-function LiveDemo() {
-  const [active, setActive] = useState(0);
-  const [playing, setPlaying] = useState(true);
-
-  useEffect(() => {
-    if (!playing || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setTimeout(() => setActive((i) => (i + 1) % STEPS.length), STEP_MS);
-    return () => window.clearTimeout(timer);
-  }, [active, playing]);
-
-  const step = STEPS[active];
-  return (
-    <figure aria-label={t('sections.hero.demoLabel')} className="panel relative p-2">
-      <div
-        className="flex items-center gap-1 overflow-x-auto rounded-[10px] bg-[#f6f6f8] p-1"
-        role="tablist"
-      >
-        {STEPS.map((id, index) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={index === active}
-            onClick={() => setActive(index)}
-            className={`relative flex-1 overflow-hidden whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
-              index === active
-                ? 'bg-white text-[var(--ink)] shadow-sm'
-                : 'text-[var(--muted)] hover:text-[var(--ink)]'
-            }`}
-          >
-            <span className="mr-1 font-mono text-[11px] text-[var(--muted)]">{index + 1}</span>
-            {t(`sections.hero.steps.${id}`)}
-            {index === active && (
-              <span
-                key={`${active}-${playing}`}
-                aria-hidden="true"
-                style={{ '--step-ms': `${STEP_MS}ms` } as CSSProperties}
-                className={`step-bar absolute inset-x-2 bottom-0.5 h-0.5 rounded-full bg-[var(--purple)] ${playing ? '' : 'paused'}`}
-              />
-            )}
-          </button>
         ))}
-      </div>
-      <div className="relative flex min-h-[15.5rem] flex-col justify-center p-3">
-        <div key={step} className="stage-enter">
-          <Stage step={step} />
+        <div
+          className="slab slab-today"
+          style={{ '--z': LAYERS.length } as CSSProperties}
+          aria-hidden="true"
+        >
+          <i className="ri-code-s-slash-line text-xl" />
+          <span className="heading mt-auto text-lg">{s('app.title')}</span>
+          <span className="text-xs text-white/80">{s('app.body')}</span>
+          {CALLS.map(([x, y], i) => (
+            <span
+              key={i}
+              className="drop"
+              style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.55}s` }}
+            />
+          ))}
         </div>
       </div>
-      <figcaption className="flex items-center justify-between gap-3 border-t border-[var(--line)] px-4 py-3 text-sm text-[var(--muted)]">
-        <span key={step} className="stage-enter">
-          {t(`sections.hero.captions.${step}`)}
+      <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-white/70">
+        <span className="flex items-center gap-2">
+          <span className="size-2 rounded-full bg-[var(--bloom)] shadow-[0_0_10px_2px_rgb(255_138_181/0.8)]" />
+          {s('legendCalls')}
         </span>
-        <button
-          type="button"
-          onClick={() => setPlaying(!playing)}
-          aria-label={playing ? t('sections.hero.pause') : t('sections.hero.play')}
-          className="flex size-7 shrink-0 items-center justify-center rounded-full text-[var(--ink)] hover:bg-[#f2f2f5]"
-        >
-          <i className={playing ? 'ri-pause-fill' : 'ri-play-fill'} aria-hidden="true" />
-        </button>
+        <span className="flex items-center gap-2">
+          <span className="h-3 w-4 rounded-[3px] border border-white/50 bg-white/10" />
+          {s('legendLayers')}
+        </span>
       </figcaption>
     </figure>
   );
@@ -201,8 +77,8 @@ function LiveDemo() {
 function InstallLine() {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="mt-8 inline-flex h-11 items-center gap-3 rounded-full border border-[var(--line)] bg-white/80 pr-1.5 pl-4 font-mono text-[13px] backdrop-blur">
-      <span className="text-[var(--muted)]">$</span>
+    <div className="glass inline-flex h-11 items-center gap-3 rounded-full pr-1.5 pl-4 font-mono text-[13px] text-white">
+      <span className="text-white/50">$</span>
       <span>{INSTALL}</span>
       <button
         type="button"
@@ -211,7 +87,7 @@ function InstallLine() {
           setCopied(true);
           window.setTimeout(() => setCopied(false), 1600);
         }}
-        className="flex h-8 items-center gap-1 rounded-full px-3 font-sans text-xs font-medium text-[var(--muted)] hover:bg-[#f2f2f5] hover:text-[var(--ink)]"
+        className="flex h-8 items-center gap-1 rounded-full px-3 font-sans text-xs font-medium text-white/70 hover:bg-white/10 hover:text-white"
       >
         <i className={copied ? 'ri-check-line' : 'ri-file-copy-line'} aria-hidden="true" />
         {copied ? t('sections.hero.copied') : t('sections.hero.copy')}
@@ -222,30 +98,45 @@ function InstallLine() {
 
 export default function Hero() {
   return (
-    <section className="relative isolate overflow-hidden">
-      <div className="aurora -z-10" aria-hidden="true" />
-      <div className="mx-auto grid max-w-[76rem] grid-cols-1 items-center gap-14 px-6 pt-16 pb-20 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:px-8 lg:pt-24 lg:pb-28">
+    <section className="hero-dark relative isolate overflow-hidden text-white">
+      <LiquidField className="absolute inset-0 -z-10 size-full" />
+      <div className="hero-grain -z-10" aria-hidden="true" />
+      <div className="mx-auto grid max-w-[76rem] grid-cols-1 items-center gap-12 px-6 pt-16 pb-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:px-8 lg:pt-20 lg:pb-24">
         <div>
-          <h1 className="display text-[2.75rem] sm:text-6xl lg:text-[4.25rem]">
+          <a
+            href={`${DOCS_URL}/get-started/backend-quickstart/`}
+            className="stage-enter glass inline-flex items-center gap-2 rounded-full py-1 pr-3 pl-1 text-xs text-white/80 transition-colors hover:text-white sm:text-sm"
+          >
+            <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-xs text-white">
+              {SANDBOX_PREFIX}
+            </span>
+            {t('sections.hero.pill')}
+            <i className="ri-arrow-right-line" aria-hidden="true" />
+          </a>
+          <h1 className="stage-enter display mt-6 text-[2.75rem] [animation-delay:80ms] sm:text-6xl lg:text-[3.75rem]">
             {t('sections.hero.titleStart')}
             <br />
-            <span className="text-[var(--purple)]">{t('sections.hero.titleEnd')}</span>
+            <span className="hero-accent">{t('sections.hero.titleEnd')}</span>
           </h1>
-          <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-[var(--muted)]">
+          <p className="stage-enter mt-6 max-w-[34rem] text-lg leading-relaxed text-white/75 [text-wrap:pretty] [animation-delay:160ms]">
             {t('sections.hero.lead')}
           </p>
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <a href={BUSINESS_URL} className="btn btn-primary">
+          <div className="stage-enter mt-9 flex flex-wrap items-center gap-3 [animation-delay:240ms]">
+            <a href={BUSINESS_URL} className="btn btn-light">
               {t('sections.hero.getStarted')}
               <i className="ri-arrow-right-line" aria-hidden="true" />
             </a>
-            <a href={DOCS_URL} className="btn btn-quiet">
+            <a href={DOCS_URL} className="btn btn-glass">
               {t('sections.hero.readTheDocs')}
             </a>
           </div>
-          <InstallLine />
+          <div className="stage-enter mt-6 [animation-delay:300ms]">
+            <InstallLine />
+          </div>
         </div>
-        <LiveDemo />
+        <div className="stage-enter [animation-delay:380ms]">
+          <PlatformStack />
+        </div>
       </div>
     </section>
   );

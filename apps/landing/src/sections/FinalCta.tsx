@@ -4,24 +4,24 @@
 
 import { BUSINESS_URL, DOCS_URL } from '../config';
 import { t } from '@octap/shared/i18n';
+import { LiquidField } from './motion';
 
 export default function FinalCta() {
   return (
-    <section className="relative isolate overflow-hidden border-t border-[var(--line)]">
-      <div className="aurora aurora-soft -z-10" aria-hidden="true" />
-      <div className="mx-auto max-w-[76rem] px-6 py-32 text-center lg:px-8">
+    <section className="hero-dark relative isolate overflow-hidden text-white">
+      <LiquidField className="absolute inset-0 -z-10 size-full" />
+      <div className="hero-grain -z-10" aria-hidden="true" />
+      <div data-reveal className="mx-auto max-w-[76rem] px-6 py-32 text-center lg:px-8">
         <h2 className="display mx-auto max-w-3xl text-5xl sm:text-6xl">
           {t('sections.finalCta.title')}
         </h2>
-        <p className="mx-auto mt-5 max-w-xl text-lg text-[var(--muted)]">
-          {t('sections.finalCta.body')}
-        </p>
+        <p className="mx-auto mt-5 max-w-xl text-lg text-white/75">{t('sections.finalCta.body')}</p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a href={BUSINESS_URL} className="btn btn-primary">
+          <a href={BUSINESS_URL} className="btn btn-light">
             {t('sections.finalCta.getStarted')}
             <i className="ri-arrow-right-line" aria-hidden="true" />
           </a>
-          <a href={DOCS_URL} className="btn btn-quiet">
+          <a href={DOCS_URL} className="btn btn-glass">
             {t('sections.finalCta.readTheDocs')}
           </a>
         </div>

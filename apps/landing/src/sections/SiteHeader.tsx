@@ -9,11 +9,11 @@ import { t } from '@octap/shared/i18n';
 
 /** `/#…` rather than `#…`, so the same header works on the privacy and terms pages. */
 const links = () => [
+  [t('sections.siteHeader.howItWorks'), '/#how'],
   [t('sections.siteHeader.platform'), '/#platform'],
   [t('sections.siteHeader.developers'), '/#developers'],
   [t('sections.siteHeader.console'), '/#console'],
   [t('sections.siteHeader.proof'), '/#proof'],
-  [t('sections.siteHeader.faq'), '/#faq'],
   [t('sections.siteHeader.docs'), DOCS_URL],
 ];
 

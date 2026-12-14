@@ -5,39 +5,78 @@
     "mobileNavigation": "Điều hướng trên di động",
     "openNavigation": "Mở menu",
     "closeNavigation": "Đóng menu",
+    "howItWorks": "Cách hoạt động",
     "platform": "Nền tảng",
     "developers": "Lập trình viên",
     "console": "Console",
     "proof": "Kiểm chứng",
-    "faq": "Hỏi đáp",
     "docs": "Tài liệu",
     "signIn": "Đăng nhập",
     "getStarted": "Bắt đầu"
   },
   "hero": {
-    "titleStart": "Hạ tầng điểm thưởng",
-    "titleEnd": "kiểm chứng được",
-    "lead": "Điểm thưởng, voucher, chiến dịch và hạng thành viên sau một API và một console. Mọi thay đổi đều có biên nhận, và mỗi ngày được niêm phong để ai cũng kiểm tra được.",
+    "titleStart": "Ra mắt chương trình thành viên",
+    "titleEnd": "mà không phải tự xây",
+    "lead": "Điểm thưởng, voucher, chiến dịch và hạng thành viên có sẵn sau một API và một console. Phát triển trên sandbox, chuyển sang key thật, và mọi thay đổi đều có biên nhận ai cũng kiểm tra được.",
+    "pill": "Key sandbox: phát triển trước khi chạy thật",
     "getStarted": "Bắt đầu",
     "readTheDocs": "Xem tài liệu",
     "copy": "Sao chép",
     "copied": "Đã sao chép",
-    "demoLabel": "Một lần tích điểm đi qua OctaP như thế nào",
-    "pause": "Tạm dừng",
-    "play": "Chạy",
+    "stack": {
+      "label": "Các tầng OctaP vận hành (dữ liệu niêm phong, điểm thưởng, voucher, chiến dịch và hạng) với ứng dụng của bạn ở trên cùng, các lệnh gọi API chạy xuyên xuống.",
+      "records": {
+        "title": "Dữ liệu niêm phong"
+      },
+      "points": {
+        "title": "Điểm thưởng"
+      },
+      "vouchers": {
+        "title": "Voucher"
+      },
+      "campaigns": {
+        "title": "Chiến dịch & hạng"
+      },
+      "app": {
+        "title": "Ứng dụng của bạn",
+        "body": "Một API, sandbox trước"
+      },
+      "legendCalls": "Lệnh gọi từ ứng dụng của bạn",
+      "legendLayers": "Các tầng OctaP vận hành cho bạn"
+    }
+  },
+  "flow": {
+    "kicker": "Cách hoạt động",
+    "title": "Một lần tích điểm, từ thanh toán đến kiểm chứng",
+    "lead": "Theo một đơn hàng đi qua OctaP.",
+    "stepOf": "Bước {{n}}/{{total}}",
+    "sample": "Cửa hàng mẫu",
     "steps": {
-      "earn": "Tích điểm",
-      "webhook": "Webhook",
-      "console": "Console",
-      "seal": "Niêm phong",
-      "verify": "Kiểm tra"
-    },
-    "captions": {
-      "earn": "Máy chủ của bạn gửi đơn hàng. OctaP tự tính số điểm.",
-      "webhook": "OctaP báo cho máy chủ của bạn khi điểm đã được xác nhận.",
-      "console": "Lần tích điểm hiện trong Transactions, kèm biên nhận riêng.",
-      "seal": "Cuối ngày, dữ liệu của ngày đó được niêm phong.",
-      "verify": "Ai có file đều đối chiếu được với niêm phong."
+      "earn": {
+        "label": "Tích điểm",
+        "title": "Gửi đơn hàng",
+        "body": "Máy chủ của bạn gọi earnPoints với số tiền và một idempotency key. OctaP tính điểm theo tỉ lệ, chiến dịch và hạng của thành viên."
+      },
+      "webhook": {
+        "label": "Webhook",
+        "title": "Nhận xác nhận",
+        "body": "OctaP gửi webhook credits.earn.confirmed có chữ ký. Lần gửi lại giữ nguyên ID sự kiện, nên bạn chỉ xử lý mỗi sự kiện một lần."
+      },
+      "console": {
+        "label": "Console",
+        "title": "Xem trên console",
+        "body": "Lần tích điểm hiện trong Transactions, kèm Trace riêng: ai yêu cầu, ghi lại gì và đã báo cho ai."
+      },
+      "seal": {
+        "label": "Niêm phong",
+        "title": "Ngày được niêm phong",
+        "body": "Hết ngày, dữ liệu của ngày đó được niêm phong. Owner có thể lưu một bản trong Google Drive, và OctaP kiểm tra lại mọi ngày đã niêm phong mỗi ngày."
+      },
+      "verify": {
+        "label": "Kiểm tra",
+        "title": "Ai cũng kiểm tra được",
+        "body": "Kiểm toán viên chạy @octap/verify trên file của ngày đó. Chỉ cần một dữ liệu bị sửa là kết quả báo sai."
+      }
     },
     "ui": {
       "transactions": "Transactions",
@@ -56,7 +95,10 @@
       "sealedAt": "Niêm phong lúc 00:05 UTC",
       "driveCopy": "Đã lưu bản sao trong Google Drive",
       "dailyCheck": "Lần kiểm tra hằng ngày: khớp",
-      "download": "Tải cho kiểm toán viên"
+      "download": "Tải cho kiểm toán viên",
+      "cardStore": "Thread & Co.",
+      "cardLevel": "Gold",
+      "cardBalance": "Số dư điểm"
     }
   },
   "platform": {
@@ -119,7 +161,7 @@
   "developers": {
     "kicker": "Lập trình viên",
     "title": "Vài lệnh gọi, từ thanh toán đến xác nhận",
-    "lead": "SDK TypeScript cho máy chủ và website. Gửi kèm idempotency key với mỗi thay đổi, để gửi lại không bao giờ cộng điểm hai lần.",
+    "lead": "SDK TypeScript cho máy chủ và website. Bắt đầu với key sandbox, rồi chuyển sang key thật. Gửi kèm idempotency key với mỗi thay đổi để gửi lại không bao giờ cộng điểm hai lần.",
     "tabs": {
       "server": "Máy chủ",
       "website": "Website",
@@ -133,7 +175,19 @@
     "api": "REST API",
     "apiNote": "Mỗi lệnh SDK tương ứng với một endpoint dưới đây. Mỗi lệnh gọi được giữ trong Request log 30 ngày.",
     "quickstart": "Bắt đầu nhanh cho backend",
-    "reference": "Tham chiếu API"
+    "reference": "Tham chiếu API",
+    "sandbox": {
+      "sandboxLabel": "Sandbox",
+      "liveLabel": "Live",
+      "switch": "Giữ nguyên code. Chỉ đổi key.",
+      "s1": "Kiểm tra và phản hồi giống hệt live",
+      "s2": "Sổ riêng: không làm thay đổi số dư thật, không tính vào ngân sách",
+      "s3": "Tích, dùng điểm và reset ngay trên console",
+      "s4": "Mọi phản hồi đều có isSandbox: true",
+      "l1": "Điểm thật cho thành viên thật",
+      "l2": "Webhook có chữ ký cho mỗi thay đổi đã xác nhận",
+      "l3": "Mọi thay đổi được ghi lại, mỗi ngày được niêm phong"
+    }
   },
   "console": {
     "kicker": "Console",

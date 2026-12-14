@@ -5,39 +5,78 @@
     "mobileNavigation": "Mobile navigation",
     "openNavigation": "Open navigation",
     "closeNavigation": "Close navigation",
+    "howItWorks": "How it works",
     "platform": "Platform",
     "developers": "Developers",
     "console": "Console",
     "proof": "Proof",
-    "faq": "FAQ",
     "docs": "Docs",
     "signIn": "Sign in",
     "getStarted": "Get started"
   },
   "hero": {
-    "titleStart": "Loyalty infrastructure",
-    "titleEnd": "you can verify",
-    "lead": "Points, vouchers, campaigns and membership levels behind one API and one console. Every change gets a receipt, and every day is sealed so anyone can check it.",
+    "titleStart": "Ship a loyalty program",
+    "titleEnd": "without building one",
+    "lead": "Points, vouchers, campaigns and membership levels, ready behind one API and one console. Build on a sandbox, switch to a live key, and every change comes with a receipt anyone can check.",
+    "pill": "Sandbox keys: build before you go live",
     "getStarted": "Get started",
     "readTheDocs": "Read the docs",
     "copy": "Copy",
     "copied": "Copied",
-    "demoLabel": "How one earn moves through OctaP",
-    "pause": "Pause",
-    "play": "Play",
+    "stack": {
+      "label": "A stack of layers that OctaP runs (sealed records, points, vouchers, campaigns and levels) with your app on top, its API calls running down through them.",
+      "records": {
+        "title": "Sealed records"
+      },
+      "points": {
+        "title": "Points"
+      },
+      "vouchers": {
+        "title": "Vouchers"
+      },
+      "campaigns": {
+        "title": "Campaigns & levels"
+      },
+      "app": {
+        "title": "Your app",
+        "body": "One API, sandbox first"
+      },
+      "legendCalls": "Calls from your app",
+      "legendLayers": "Layers OctaP runs for you"
+    }
+  },
+  "flow": {
+    "kicker": "How it works",
+    "title": "One earn, from checkout to proof",
+    "lead": "Follow a single purchase through OctaP.",
+    "stepOf": "Step {{n}} of {{total}}",
+    "sample": "Sample store",
     "steps": {
-      "earn": "Earn",
-      "webhook": "Webhook",
-      "console": "Console",
-      "seal": "Seal",
-      "verify": "Verify"
-    },
-    "captions": {
-      "earn": "Your server sends the purchase. OctaP works out the points.",
-      "webhook": "OctaP tells your server when the points are confirmed.",
-      "console": "The earn shows in Transactions, with its own receipt.",
-      "seal": "At the end of the day, the day's records are sealed.",
-      "verify": "Anyone with the file checks it against the seal."
+      "earn": {
+        "label": "Earn",
+        "title": "Send the purchase",
+        "body": "Your server calls earnPoints with the amount and an idempotency key. OctaP works out the points from your rate, campaigns and the member's level."
+      },
+      "webhook": {
+        "label": "Webhook",
+        "title": "Hear it's confirmed",
+        "body": "OctaP sends a signed credits.earn.confirmed webhook. Retries keep the same event ID, so you handle each one once."
+      },
+      "console": {
+        "label": "Console",
+        "title": "See it in the console",
+        "body": "The earn shows in Transactions with its own Trace: who asked, what was recorded and who was told."
+      },
+      "seal": {
+        "label": "Seal",
+        "title": "The day is sealed",
+        "body": "When the day ends, its records are sealed. The Owner can keep a copy in Google Drive, and OctaP checks every sealed day again, daily."
+      },
+      "verify": {
+        "label": "Verify",
+        "title": "Anyone can check",
+        "body": "An auditor runs @octap/verify on the day's file. If a single record changed, the check fails."
+      }
     },
     "ui": {
       "transactions": "Transactions",
@@ -56,7 +95,10 @@
       "sealedAt": "Sealed at 00:05 UTC",
       "driveCopy": "Copy in Google Drive",
       "dailyCheck": "Daily check passed",
-      "download": "Download for auditor"
+      "download": "Download for auditor",
+      "cardStore": "Thread & Co.",
+      "cardLevel": "Gold",
+      "cardBalance": "Points balance"
     }
   },
   "platform": {
@@ -119,7 +161,7 @@
   "developers": {
     "kicker": "Developers",
     "title": "A few calls, from checkout to confirmed",
-    "lead": "TypeScript SDKs for your server and your website. Send an idempotency key with each change, so a retry never gives points twice.",
+    "lead": "TypeScript SDKs for your server and your website. Start with a sandbox key, then switch to a live one. An idempotency key on each change means a retry never gives points twice.",
     "tabs": {
       "server": "Server",
       "website": "Website",
@@ -133,7 +175,19 @@
     "api": "REST API",
     "apiNote": "Every SDK call maps to one of these. Each call is kept in the Request log for 30 days.",
     "quickstart": "Backend quickstart",
-    "reference": "API reference"
+    "reference": "API reference",
+    "sandbox": {
+      "sandboxLabel": "Sandbox",
+      "liveLabel": "Live",
+      "switch": "Same code. Change the key.",
+      "s1": "Same checks and the same responses as live",
+      "s2": "A separate ledger: no real balance moves and no budget is spent",
+      "s3": "Earn, redeem and reset from the console as well",
+      "s4": "Every response says isSandbox: true",
+      "l1": "Real points for real members",
+      "l2": "A signed webhook for every confirmed change",
+      "l3": "Every change recorded, every day sealed"
+    }
   },
   "console": {
     "kicker": "Console",

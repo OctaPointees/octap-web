@@ -2,7 +2,9 @@
 // after a switch, so this file opts out (the page is static, nothing to gain from memoizing).
 'use no memo';
 
+import type { CSSProperties } from 'react';
 import { fmt, t } from '@octap/shared/i18n';
+import { trackSpotlight } from './motion-hooks';
 
 const p = (key: string, values: Record<string, string> = {}) =>
   t(`sections.platform.${key}`, values);
@@ -10,14 +12,21 @@ const p = (key: string, values: Record<string, string> = {}) =>
 function Tile({
   id,
   className = '',
+  delay = 0,
   children,
 }: {
   id: string;
   className?: string;
+  delay?: number;
   children: React.ReactNode;
 }) {
   return (
-    <article className={`panel-flat flex flex-col overflow-hidden ${className}`}>
+    <article
+      data-reveal
+      onPointerMove={trackSpotlight}
+      style={{ '--d': `${delay}ms` } as CSSProperties}
+      className={`panel-flat spotlight flex flex-col overflow-hidden transition-colors ${className}`}
+    >
       <div className="p-6 pb-0">
         <h3 className="heading text-xl">{p(`${id}.title`)}</h3>
         <p className="mt-2 max-w-md text-[15px] leading-relaxed text-[var(--muted)]">
@@ -51,7 +60,7 @@ function PointsUi() {
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#efeff3]">
           <div
-            className="h-full rounded-full bg-[var(--purple)]"
+            className="fill-bar h-full origin-left rounded-full bg-gradient-to-r from-[var(--pink)] to-[var(--purple)]"
             style={{ width: `${used * 100}%` }}
           />
         </div>
@@ -102,8 +111,9 @@ function CampaignsUi() {
           return (
             <li
               key={day}
+              style={on ? ({ '--d': `${600 + (index - 5) * 180}ms` } as CSSProperties) : undefined}
               className={`flex h-14 flex-col items-center justify-center rounded-lg text-xs ${
-                on ? 'bg-[var(--purple)] text-white' : 'bg-[#f4f4f7] text-[var(--muted)]'
+                on ? 'day-on bg-[var(--purple)] text-white' : 'bg-[#f4f4f7] text-[var(--muted)]'
               }`}
             >
               <span>{day}</span>
@@ -149,7 +159,7 @@ export default function Platform() {
   return (
     <section id="platform" className="border-t border-[var(--line)] bg-[#fafafb] py-28">
       <div className="mx-auto max-w-[76rem] px-6 lg:px-8">
-        <div className="max-w-2xl">
+        <div className="max-w-2xl" data-reveal>
           <p className="kicker">{p('kicker')}</p>
           <h2 className="heading mt-3 text-4xl sm:text-5xl">{p('title')}</h2>
           <p className="mt-5 text-lg text-[var(--muted)]">{p('lead')}</p>
@@ -158,17 +168,20 @@ export default function Platform() {
           <Tile id="points" className="lg:col-span-4">
             <PointsUi />
           </Tile>
-          <Tile id="vouchers" className="lg:col-span-2">
+          <Tile id="vouchers" className="lg:col-span-2" delay={90}>
             <VouchersUi />
           </Tile>
-          <Tile id="campaigns" className="lg:col-span-3">
+          <Tile id="campaigns" className="lg:col-span-3" delay={150}>
             <CampaignsUi />
           </Tile>
-          <Tile id="levels" className="lg:col-span-3">
+          <Tile id="levels" className="lg:col-span-3" delay={240}>
             <LevelsUi />
           </Tile>
         </div>
-        <dl className="mt-12 grid gap-x-10 gap-y-8 border-t border-[var(--line)] pt-10 sm:grid-cols-2 lg:grid-cols-4">
+        <dl
+          data-reveal
+          className="mt-12 grid gap-x-10 gap-y-8 border-t border-[var(--line)] pt-10 sm:grid-cols-2 lg:grid-cols-4"
+        >
           {MORE.map(([id, icon]) => (
             <div key={id}>
               <dt className="flex items-center gap-2 text-[15px] font-medium">

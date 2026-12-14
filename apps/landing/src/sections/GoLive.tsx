@@ -13,7 +13,10 @@ export default function GoLive() {
       <div className="mx-auto max-w-[76rem] px-6 lg:px-8">
         <p className="kicker">{t('sections.goLive.kicker')}</p>
         <h2 className="heading mt-3 text-3xl sm:text-4xl">{t('sections.goLive.title')}</h2>
-        <ol className="mt-12 grid border-t border-[var(--line)] sm:grid-cols-2 lg:grid-cols-5">
+        <ol
+          data-reveal
+          className="mt-12 grid border-t border-[var(--line)] sm:grid-cols-2 lg:grid-cols-5"
+        >
           {STEPS.map((id, index) => (
             <li
               key={id}
