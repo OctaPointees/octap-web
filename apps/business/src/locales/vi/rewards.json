@@ -432,6 +432,7 @@
     "history": "Lịch sử",
     "activatedTermsLocked": "Đã kích hoạt: điều kiện đã được khóa",
     "created": "Tạo",
+    "everyChangePauseAndStockEdit": "Mọi thay đổi, tạm dừng và chỉnh số lượng đều có trong lịch sử thao tác.",
     "endedEarly": "Kết thúc sớm: không nhận mới nữa"
   },
   "rewards": {
@@ -685,9 +686,9 @@
     "pause": "Tạm dừng",
     "editStockAndLimits": "Sửa số lượng và giới hạn",
     "duplicate": "Nhân bản",
+    "giveToAMember": "Tặng cho thành viên",
     "endNow": "Kết thúc ngay",
-    "refundTheRest": "Hoàn các bản còn lại",
-    "giveToAMember": "Tặng cho thành viên"
+    "refundTheRest": "Hoàn các bản còn lại"
   },
   "usePeople": {
     "you": "Bạn",

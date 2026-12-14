@@ -1,6 +1,7 @@
 import { GB } from 'chrono-node/en';
 import type { ParsedComponents } from 'chrono-node';
 import {
+  addDays,
   addYears,
   format,
   endOfMonth,
@@ -60,6 +61,75 @@ const QUARTER_WORDS: Record<string, number> = {
   '4th': 4,
 };
 
+/**
+ * Month names cut short, written out in full: chrono reads "Jan" or "Nov - Jan" only as "January"
+ * or "November - January".
+ */
+const SHORT_MONTH = /\b(jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\.?(?=\s|$|[-–—,/])/gi;
+const MONTHS: Record<string, string> = {
+  jan: 'January',
+  feb: 'February',
+  mar: 'March',
+  apr: 'April',
+  jun: 'June',
+  jul: 'July',
+  aug: 'August',
+  sep: 'September',
+  sept: 'September',
+  oct: 'October',
+  nov: 'November',
+  dec: 'December',
+};
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const monthName = (number: string) => MONTH_NAMES[Number(number) - 1];
+
+/** Vietnamese phrases, turned into the English chrono reads. Months by number: "tháng 3". */
+const VIETNAMESE: [RegExp, string | ((...groups: string[]) => string)][] = [
+  [/\bhôm nay\b|\bbây giờ\b/giu, 'today'],
+  [/\bhôm qua\b/giu, 'yesterday'],
+  [/(\d+)\s+(ngày|tuần|tháng|năm)\s+qua\b/giu, (_, n, unit) => `last ${n} ${UNIT[unit]}`],
+  [/(\d+)\s+(ngày|tuần|tháng|năm)\s+trước\b/giu, (_, n, unit) => `${n} ${UNIT[unit]} ago`],
+  [/\b(tuần|tháng|quý)\s+này\b/giu, (_, unit) => `this ${PERIOD[unit]}`],
+  [/\b(tuần|tháng|quý)\s+trước\b/giu, (_, unit) => `last ${PERIOD[unit]}`],
+  [/\bnăm nay\b/giu, 'this year'],
+  [/\bnăm (?:ngoái|trước)\b/giu, 'last year'],
+  // "15 tháng 3 2026", "15 tháng 3 năm 2026", then "tháng 3 2026", "tháng 3".
+  [
+    /(\d{1,2})\s+tháng\s+(\d{1,2})(?:\s*,?\s*(?:năm\s+)?(\d{4}))?/giu,
+    (_, day, m, year) => `${day} ${monthName(m)}${year ? ` ${year}` : ''}`,
+  ],
+  [
+    /\btháng\s+(\d{1,2})(?:\s*,?\s*(?:năm\s+)?(\d{4}))?/giu,
+    (_, m, year) => `${monthName(m)}${year ? ` ${year}` : ''}`,
+  ],
+];
+const UNIT: Record<string, string> = { ngày: 'days', tuần: 'weeks', tháng: 'months', năm: 'years' };
+const PERIOD: Record<string, string> = { tuần: 'week', tháng: 'month', quý: 'quarter' };
+const fromVietnamese = (text: string) =>
+  VIETNAMESE.reduce(
+    (out, [pattern, to]) =>
+      out.replace(pattern, (...m: string[]) =>
+        typeof to === 'string' ? to : (to as (...g: string[]) => string)(...m),
+      ),
+    text,
+  );
+
+/** "last 7 days", "past 3 months": that many days, today the last of them. */
+const LAST_SOME = /^(?:last|past|previous)\s+\d+\s+(?:day|week|month|year)s?$/i;
+
 const span = (from: Date, to: Date): TypedRange => ({
   from: startOfDay(from),
   to: startOfDay(to),
@@ -72,7 +142,10 @@ const span = (from: Date, to: Date): TypedRange => ({
 function guessYear(from: Date, to: Date, now: Date, ahead: boolean) {
   if (ahead)
     return to < startOfDay(now) ? 1 : from > now && addYears(to, -1) >= startOfDay(now) ? -1 : 0;
-  return from > now ? -1 : 0;
+  // Without `ahead`, a range across a new year ("Nov - Jan" in December) is the last one, not
+  // one that runs on into the year still to come.
+  if (from > now) return -1;
+  return to.getFullYear() > from.getFullYear() && startOfMonth(to) > now ? -1 : 0;
 }
 
 /** A quarter, by number and year. Without a year, see `guessYear`. */
@@ -181,7 +254,8 @@ function typedPart(text: string, now: Date, ahead: boolean): TypedRange | null {
   if (namesMonth(start, relative)) return month(start, now, ahead);
   // "30 days ago", "last 30 days", "past 3 months", "yesterday": from then up to today.
   if (relative && !time) {
-    const day = start.date();
+    // "last 7 days" is seven days with today, not eight.
+    const day = LAST_SOME.test(text) ? addDays(start.date(), 1) : start.date();
     return day <= now ? span(day, now) : span(now, day);
   }
   // A time alone ("09:00") is on today.
@@ -190,7 +264,8 @@ function typedPart(text: string, now: Date, ahead: boolean): TypedRange | null {
   let day = start.date();
   if (!start.isCertain('year'))
     day = addYears(day, guessYear(startOfDay(day), startOfDay(day), now, ahead));
-  return { ...span(day, day), fromTime: time, toTime: time };
+  // A time typed on one day is when it starts; when it ends is left to the field.
+  return { ...span(day, day), fromTime: time };
 }
 
 /**
@@ -219,11 +294,13 @@ function chronoRange(text: string, now: Date, ahead: boolean): TypedRange | null
  *
  * - Two ends: "13 Jan 2025 - 27 Jan 2025", "13/01/2025 - 27/01/2025", "13-27 Jan 2025",
  *   "Jan - Mar 2026", "10 months ago - today", "from 10 months ago to now", "1/1 đến 31/1".
- * - A start that runs to today: "last 30 days", "30 days before today", "past 3 months",
- *   "since 1 Jan 2026".
+ * - A start that runs to today: "last 30 days" (30 days, today the last), "30 days before today",
+ *   "past 3 months", "since 1 Jan 2026". With `ahead`, "since 1 Dec" is just that day.
  * - A named period: "this month", "last week", "this year", "2025", "March", "Jan 2026",
  *   "Q1 2026", "first quarter", "quý 2", all of it, even the part still to come.
- * - One day: "13 Jan 2026".
+ * - One day: "13 Jan 2026"; with a time, "13 Jan 2026 09:00" starts then.
+ * - Vietnamese: "hôm nay", "30 ngày qua", "tháng này", "quý trước", "tháng 3 2026", "15 tháng 3",
+ *   "1/1 đến 31/1", "quý 1 2026".
  *
  * Nothing is cut at today here: the field cuts a range at its own first and last day. Dates typed
  * without a year are the latest that has begun, or with `ahead` (for planning, as a campaign does),
@@ -235,7 +312,12 @@ export function parseDateRange(
   { now = new Date(), ahead = false }: { now?: Date; ahead?: boolean } = {},
 ): TypedRange | null {
   const today = startOfDay(now);
-  const spaced = dayBeforeMonth(text.trim().replace(/\s+/g, ' '));
+  const spaced = dayBeforeMonth(
+    fromVietnamese(text.trim().replace(/\s+/g, ' ')).replace(
+      SHORT_MONTH,
+      (word) => MONTHS[word.replace('.', '').toLowerCase()],
+    ),
+  );
   // "since 1 Jan 2026" runs to today; "from 1 Jan" alone too.
   const sinceDay = LEAD.test(spaced);
   const typed = spaced.replace(LEAD, '');
@@ -252,8 +334,16 @@ export function parseDateRange(
           ? (typedPart(`${sides[0]} ${last.to.getFullYear()}`, now, ahead) ??
             typedPart(sides[0], now, ahead))
           : typedPart(sides[0], now, ahead);
-      if (first && last)
-        range = { from: first.from, to: last.to, fromTime: first.fromTime, toTime: last.toTime };
+      if (first && last) {
+        // "Nov - Jan" with no year: the November before that January.
+        const back = first.from > last.to && !/\d{4}/.test(typed) ? -1 : 0;
+        range = {
+          from: addYears(first.from, back),
+          to: last.to,
+          fromTime: first.fromTime,
+          toTime: last.toTime ?? last.fromTime,
+        };
+      }
     } else if (sides.length === 1) {
       const part = typedPart(typed, now, ahead);
       range = part && sinceDay && part.from <= today ? { from: part.from, to: today } : part;

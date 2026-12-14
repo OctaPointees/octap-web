@@ -432,6 +432,7 @@
     "history": "History",
     "activatedTermsLocked": "Activated: its terms were locked",
     "created": "Created",
+    "everyChangePauseAndStockEdit": "Every change, pause and stock edit is in the action history.",
     "endedEarly": "Ended early: no more claims"
   },
   "rewards": {
@@ -685,9 +686,9 @@
     "pause": "Pause",
     "editStockAndLimits": "Edit stock and limits",
     "duplicate": "Duplicate",
+    "giveToAMember": "Give to a member",
     "endNow": "End now",
-    "refundTheRest": "Refund the rest",
-    "giveToAMember": "Give to a member"
+    "refundTheRest": "Refund the rest"
   },
   "usePeople": {
     "you": "You",

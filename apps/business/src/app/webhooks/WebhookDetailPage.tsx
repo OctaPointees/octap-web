@@ -13,6 +13,7 @@ import { EndpointStatus } from './components/EndpointList';
 import {
   DELIVERY_PARAMS,
   deliveryParams,
+  isId,
   NO_DELIVERY_FILTERS,
   readDeliveryFilters,
   type DeliveryFilters,
@@ -42,9 +43,11 @@ export default function WebhookDetailPage() {
   const url = useUrlFilters(DELIVERY_PARAMS);
   const filters = { ...readDeliveryFilters(url.values), endpointId };
   const setFilters = (next: DeliveryFilters) => url.set({ ...deliveryParams(next), endpoint: '' });
-  const shown = useWebhookDeliveries(filters);
+  // An id that can't be Core's is "No such endpoint" below; its deliveries aren't asked for.
+  const enabled = isId(endpointId);
+  const shown = useWebhookDeliveries(filters, { enabled });
   // Every one of its latest deliveries, whatever the list below is narrowed to, for the figures.
-  const all = useWebhookDeliveries({ ...NO_DELIVERY_FILTERS, endpointId });
+  const all = useWebhookDeliveries({ ...NO_DELIVERY_FILTERS, endpointId }, { enabled });
   const { actionsFor, dialogs, busyId } = useEndpointActions();
 
   const back = (
@@ -159,14 +162,21 @@ export default function WebhookDetailPage() {
             </Detail>
           </dl>
         </Card>
-        <DeliveryList
-          deliveries={shown.data ?? []}
-          loading={shown.isPlaceholderData || !shown.data}
-          endpoints={endpoints.data}
-          filters={filters}
-          onFilter={setFilters}
-          oneEndpoint
-        />
+        {/* Not "No deliveries yet" while they load or when they couldn't be read. */}
+        {shown.error ? (
+          <ErrorState error={shown.error} onRetry={() => void shown.refetch()} />
+        ) : !shown.data ? (
+          <Loader variant="loading2" size="lg" block className="min-h-40" />
+        ) : (
+          <DeliveryList
+            deliveries={shown.data}
+            loading={shown.isPlaceholderData}
+            endpoints={endpoints.data}
+            filters={filters}
+            onFilter={setFilters}
+            oneEndpoint
+          />
+        )}
       </div>
       {dialogs}
     </>

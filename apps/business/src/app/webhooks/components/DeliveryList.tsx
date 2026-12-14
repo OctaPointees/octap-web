@@ -259,14 +259,14 @@ function DeliveryDetails({
   );
 }
 
+/** How many of the newest deliveries the Webhooks page shows, besides the failed ones. */
+const BRIEF_LATEST = 5;
+
 /**
  * The latest deliveries (100), newest first: every endpoint's or one's, every event type or one,
  * then by outcome. All of it is in the URL, the open delivery too, so a link can show it (D-14). A
  * failed one, that gave up after every retry, can be sent again with the same event ID.
  */
-/** How many of the newest deliveries the Webhooks page shows, besides the failed ones. */
-const BRIEF_LATEST = 5;
-
 export function DeliveryList({
   deliveries,
   loading,

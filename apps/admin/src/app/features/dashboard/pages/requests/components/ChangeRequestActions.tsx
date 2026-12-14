@@ -77,6 +77,16 @@ function Outcome({ request }: { request: ChangeRequest }) {
   );
 }
 
+/** A day and time in the admin's language: "14 thg 12, 2026, 09:30" in Vietnamese. */
+const dateTime = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
 const TAG_TONES: Record<Tone, string> = {
   primary: 'badge-primary badge-soft',
   info: 'badge-info badge-soft',
@@ -466,11 +476,18 @@ export function ChangeRequestReview({
                 <span className="font-mono text-xs">{request.requesterEmail}</span>
               </Fact>
               <Fact label={t('requests.changeRequestActions.sent')}>
-                {format(request.createdAt, 'd MMM yyyy, HH:mm')}
+                {dateTime().format(new Date(request.createdAt))}
               </Fact>
               {reviewed && (
-                <Fact label={t('requests.changeRequestActions.decided')}>
-                  {format(reviewed, 'd MMM yyyy, HH:mm')}
+                <Fact
+                  label={
+                    // Withdrawn by its sender: nobody decided it.
+                    request.status === 'CANCELLED'
+                      ? t('requests.changeRequestActions.withdrawn')
+                      : t('requests.changeRequestActions.decided')
+                  }
+                >
+                  {dateTime().format(new Date(reviewed))}
                 </Fact>
               )}
               {request.reviewerEmail && (
@@ -487,6 +504,8 @@ export function ChangeRequestReview({
           {pending && (
             <Section title={t('requests.changeRequestActions.yourDecision')}>
               <div className="flex flex-col gap-3 p-4" aria-busy={reviewMutation.isPending}>
+                {/* What to check before deciding this kind of request, such as its legal details. */}
+                {layout?.hint && <p className="text-sm font-medium">{layout.hint}</p>}
                 {layout && (
                   <p
                     className={cn('text-sm', {

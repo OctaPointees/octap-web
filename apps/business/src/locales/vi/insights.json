@@ -61,7 +61,7 @@
     "pointsQuestion": "Điểm có được dùng, hay chỉ được phát ra?",
     "vouchersQuestion": "Voucher có được dùng, hay nhận rồi bỏ quên?",
     "pointsSoFarInThisPeriod": "Điểm đã tích và đã đổi tính đến nay trong kỳ này",
-    "theGapIsPointsNotSpentYet": "Khoảng cách giữa hai đường là số điểm thành viên chưa đổi.",
+    "theGapIsEarnedMinusRedeemed": "Khoảng cách giữa hai đường là số điểm đã tích trừ số điểm đã đổi trong kỳ này.",
     "enrolledCaption": "đã đăng ký",
     "notActive": "Không hoạt động",
     "worthALookBelowActive": "Nên xem lại khi dưới {{watchBelow}}% thành viên hoạt động.",

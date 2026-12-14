@@ -25,7 +25,7 @@
     "to": "Đến",
     "dayWithCount": "{{day}} ({{days}})",
     "pickTheLastDay": "Chọn ngày cuối",
-    "typeARange": "Nhập một khoảng, ví dụ 01/01/2026 - 31/01/2026, last 30 days hoặc quý 1 2026.",
+    "typeARange": "Nhập một khoảng, ví dụ 01/01/2026 - 31/01/2026, 30 ngày qua, tháng 3 hoặc quý 1 2026.",
     "allAfter": "Các ngày này đều sau {{max}}, ngày cuối cùng có thể chọn.",
     "allBefore": "Các ngày này đều trước {{min}}, ngày đầu tiên có thể chọn.",
     "fromTime": "Giờ bắt đầu",

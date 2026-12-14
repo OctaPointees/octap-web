@@ -16,6 +16,7 @@ import {
   NO_REQUEST_FILTERS,
   REQUEST_LOG_PERIODS,
   STATUS_FILTERS,
+  type PeriodChoice,
   type RequestLogFilters,
   initialPeriod,
   periodLabel,
@@ -84,6 +85,29 @@ const AREA_OPTIONS = [
   })),
 ];
 
+const startingPeriod = () =>
+  initialPeriod(REQUEST_LOG_PERIODS.presets, REQUEST_LOG_PERIODS.initial);
+
+/**
+ * The period, filters and live switch, kept while the app is open: a call opens on its own page,
+ * and Back to the log finds them as they were. A preset ("last 24 hours") runs up to now again.
+ */
+const kept: { choice?: PeriodChoice; filters: RequestLogFilters; live: boolean } = {
+  filters: NO_REQUEST_FILTERS,
+  live: false,
+};
+/** Keeps part of it, returning what was kept, so a setter can pass it on. */
+function keep<K extends keyof typeof kept>(key: K, value: (typeof kept)[K]) {
+  kept[key] = value;
+  return value;
+}
+const keptPeriod = ({ choice } = kept) =>
+  !choice
+    ? startingPeriod()
+    : REQUEST_LOG_PERIODS.presets.some((preset) => preset.value === choice.preset)
+      ? initialPeriod(REQUEST_LOG_PERIODS.presets, choice.preset)
+      : choice;
+
 /**
  * The request log (OCT-345 part 3): API calls across organizations, or one, with grouped errors
  * and a summary to spot an integration in trouble. Keys show by name and prefix only. Calls are
@@ -92,14 +116,15 @@ const AREA_OPTIONS = [
 export function RequestLogPage() {
   const [organizationId, setOrganizationId] = useOrganizationScope();
   const organizations = useOrganizations();
-  const [choice, setChoice] = useState(() =>
-    initialPeriod(REQUEST_LOG_PERIODS.presets, REQUEST_LOG_PERIODS.initial),
-  );
-  const [filters, setFilters] = useState<RequestLogFilters>(NO_REQUEST_FILTERS);
-  const set = (patch: Partial<RequestLogFilters>) => setFilters((now) => ({ ...now, ...patch }));
-  const resetPeriod = () =>
-    setChoice(initialPeriod(REQUEST_LOG_PERIODS.presets, REQUEST_LOG_PERIODS.initial));
-  const [live, setLive] = useState(false);
+  const [choice, keepChoice] = useState(() => keptPeriod());
+  const [filters, keepFilters] = useState<RequestLogFilters>(() => kept.filters);
+  const [live, keepLive] = useState(() => kept.live);
+  // Each change is also kept for Back from a call's page (see `kept`).
+  const setChoice = (next: PeriodChoice) => keepChoice(keep('choice', next)!);
+  const setFilters = (next: RequestLogFilters) => keepFilters(keep('filters', next));
+  const setLive = (next: boolean) => keepLive(keep('live', next));
+  const set = (patch: Partial<RequestLogFilters>) => setFilters({ ...filters, ...patch });
+  const resetPeriod = () => setChoice(startingPeriod());
   // In the link, so an audit entry can open its call here.
   // A call opens on its own page, the filters coming along for Back. An old `?request=` link
   // (from the audit log) lands there too.
