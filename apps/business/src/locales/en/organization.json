@@ -387,7 +387,8 @@
   },
   "closureNotice": {
     "title": "This organization closes on {{date}}",
-    "whatStops": "Until then customers can use the points and vouchers they hold, but nobody earns, and no voucher or campaign starts. Then the organization is archived for good and its API keys stop working.",
-    "cancelHint": "The Owner who created the organization can cancel it in Settings."
+    "whatStops": "Nobody earns and no campaign starts until then; vouchers you run still let customers spend their points. Points left on that date are lost, and the organization is archived for good.",
+    "cancelHint": "The Owner who created the organization can cancel it in Settings.",
+    "drive": "Before that date, connect the Google Drive copy in Audit › Sealed records to keep your sealed records."
   }
 }

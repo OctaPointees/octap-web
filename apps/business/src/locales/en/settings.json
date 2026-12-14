@@ -379,8 +379,8 @@
   },
   "closeOrganization": {
     "title": "Close organization",
-    "description": "Stop running this loyalty program for good. Only the Owner who created the organization can ask; OctaP reviews it, then gives your customers notice.",
-    "intro": "Closing ends the program for good after {{days}} days' notice. During the notice customers use what they hold; nobody earns and no voucher or campaign starts. Then the organization is archived: API keys revoked, webhooks off, pending invitations revoked.",
+    "description": "Stop running this loyalty program for good. Only the Owner who created the organization can ask; OctaP reviews it, then your customers get notice.",
+    "intro": "Closing ends the program for good after {{days}} days' notice, the longest notice your program promises members. Once OctaP approves, live vouchers end and unused vouchers customers bought with points are refunded as points. During the notice nobody earns and no campaign starts, but you can still run vouchers so customers can spend their points. Points left on the closing date are lost. Then the organization is archived: API keys revoked, webhooks off, pending invitations revoked.",
     "whatItEnds": "What closing would end today",
     "customers": "Customers",
     "activeCustomers": "{{count}} active in the last 30 days",
@@ -399,7 +399,7 @@
     "withdraw": "Withdraw request",
     "cancel": "Cancel closing",
     "dialogTitle": "Close {{name}}?",
-    "dialogBody": "OctaP reviews the request. Once approved, the organization closes {{days}} days later, and that can't be undone after the date. We'll ask for a code from your sign-in email first.",
+    "dialogBody": "OctaP reviews the request. Once approved, live vouchers end, unused paid copies are refunded, and the organization closes {{days}} days later; that can't be undone after the date. We'll ask for a code from your sign-in email first.",
     "reason": "Why are you closing?",
     "reasonPlaceholder": "For OctaP's review, such as: the shop is closing",
     "type": "Type",
@@ -410,6 +410,7 @@
     "cancelled": "Closing cancelled",
     "couldNotSend": "Couldn't send the request",
     "couldNotCancel": "Couldn't cancel",
-    "couldNotLoad": "Couldn't load the closing status"
+    "couldNotLoad": "Couldn't load the closing status",
+    "drive": "Before the closing date, connect the Google Drive copy in Audit › Sealed records: after it, the console is closed and that copy is how you keep your sealed records."
   }
 }

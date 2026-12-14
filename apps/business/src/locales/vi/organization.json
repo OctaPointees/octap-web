@@ -387,7 +387,8 @@
   },
   "closureNotice": {
     "title": "Tổ chức này sẽ đóng vào {{date}}",
-    "whatStops": "Đến lúc đó khách hàng vẫn dùng được điểm và voucher đang có, nhưng không ai tích thêm điểm, và không voucher hay chiến dịch nào được bắt đầu. Sau đó tổ chức bị lưu trữ vĩnh viễn và API key ngừng hoạt động.",
-    "cancelHint": "Owner đã tạo tổ chức có thể huỷ trong phần Cài đặt."
+    "whatStops": "Từ giờ đến lúc đó không ai tích thêm điểm và không chiến dịch nào bắt đầu; voucher bạn cho chạy vẫn giúp khách dùng điểm. Điểm còn lại vào ngày đó sẽ mất, và tổ chức bị lưu trữ vĩnh viễn.",
+    "cancelHint": "Owner đã tạo tổ chức có thể huỷ trong phần Cài đặt.",
+    "drive": "Trước ngày đó, hãy kết nối bản sao Google Drive trong Audit › Sealed records để giữ các bản ghi đã niêm phong."
   }
 }

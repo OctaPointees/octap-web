@@ -200,6 +200,6 @@
   },
   "shopClosing": {
     "closesOn": "{{name}} ngừng chương trình ưu đãi vào {{date}}",
-    "useFirst": "Hãy dùng điểm và voucher trước ngày đó. Bạn không tích thêm điểm ở đây được nữa."
+    "useFirst": "Từ hôm nay bạn không tích thêm điểm ở đây. Hãy dùng điểm trước ngày đó: điểm còn lại vào ngày đó sẽ mất."
   }
 }

@@ -21,6 +21,7 @@ export function ClosureNoticeBanner() {
           {t('organization.closureNotice.title', { date: fmtDateTime(scheduled.closesAt) })}
         </span>
         <span className="opacity-80">{t('organization.closureNotice.whatStops')}</span>
+        <span className="opacity-80">{t('organization.closureNotice.drive')}</span>
         {owner && (
           <Link to={`${settingsPath(slug)}#close-organization`} className="link opacity-80">
             {t('organization.closureNotice.cancelHint')}

@@ -96,6 +96,7 @@ export function CloseOrganizationCard() {
         </dl>
       </div>
       <p className="text-sm opacity-75">{t('settings.closeOrganization.tellCustomers')}</p>
+      <p className="text-sm opacity-75">{t('settings.closeOrganization.drive')}</p>
 
       <div className="flex flex-wrap items-center justify-end gap-3">
         {!view.canRequest ? (

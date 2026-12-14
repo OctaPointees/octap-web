@@ -472,7 +472,7 @@ export interface ConsoleChangeRequestsProposeResponse {
   reviewedAt: string | null;
 }
 
-export interface ConsoleClosureCancelResponse {
+export interface ConsoleClosureCancelClosureResponse {
   state: 'NONE' | 'PENDING' | 'SCHEDULED';
   changeRequestId: null | string;
   requestedAt: null | string;
@@ -482,7 +482,7 @@ export interface ConsoleClosureCancelResponse {
   impact: OrganizationClosureImpact;
 }
 
-export interface ConsoleClosureViewResponse {
+export interface ConsoleClosureClosureResponse {
   state: 'NONE' | 'PENDING' | 'SCHEDULED';
   changeRequestId: null | string;
   requestedAt: null | string;

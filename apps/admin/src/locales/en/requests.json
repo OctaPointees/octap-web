@@ -233,7 +233,7 @@
     "founderObjects": "The founder objects",
     "founderChangeEffect": "Makes this Owner the founder, the only Owner who changes other Owners' access. The founder today stays an Owner. Nobody is emailed.",
     "founderChangeApproveNote": "Applies at once if the new founder has passed eKYC, otherwise once they do.",
-    "closesAfterNotice": "The founder asks to close the organization. Approving schedules it {{days}} days from now: until then customers use what they hold but earn nothing new, and the founder can still cancel. Then it is archived for good: API keys revoked, webhooks off."
+    "closesAfterNotice": "The founder asks to close the organization. Approving ends its live vouchers at once and refunds unused copies bought with points, then closes it {{days}} days from now: until then nobody earns and no campaign starts, but vouchers can still run, and the founder can still cancel. Then it is archived for good: API keys revoked, webhooks off."
   },
   "features": {
     "request": "Request",

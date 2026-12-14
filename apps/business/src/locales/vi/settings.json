@@ -379,8 +379,8 @@
   },
   "closeOrganization": {
     "title": "Đóng tổ chức",
-    "description": "Ngừng chương trình khách hàng thân thiết này vĩnh viễn. Chỉ Owner đã tạo tổ chức mới được yêu cầu; OctaP xét duyệt rồi báo trước cho khách hàng của bạn.",
-    "intro": "Đóng tổ chức sẽ kết thúc chương trình vĩnh viễn sau {{days}} ngày báo trước. Trong thời gian đó khách hàng dùng điểm và voucher đang có; không ai tích thêm và không voucher hay chiến dịch nào bắt đầu. Sau đó tổ chức được lưu trữ: thu hồi API key, tắt webhook, thu hồi lời mời đang chờ.",
+    "description": "Ngừng chương trình khách hàng thân thiết này vĩnh viễn. Chỉ Owner đã tạo tổ chức mới được yêu cầu; OctaP xét duyệt, rồi khách hàng của bạn được báo trước.",
+    "intro": "Đóng tổ chức sẽ kết thúc chương trình vĩnh viễn sau {{days}} ngày báo trước, là thời hạn báo trước dài nhất mà chương trình của bạn đã hứa với khách. Khi OctaP duyệt, các voucher đang chạy kết thúc và voucher khách đã mua bằng điểm mà chưa dùng được hoàn lại thành điểm. Trong thời gian báo trước không ai tích thêm điểm và không chiến dịch nào bắt đầu, nhưng bạn vẫn cho voucher chạy được để khách dùng điểm. Điểm còn lại vào ngày đóng sẽ mất. Sau đó tổ chức được lưu trữ: thu hồi API key, tắt webhook, thu hồi lời mời đang chờ.",
     "whatItEnds": "Những gì sẽ kết thúc nếu đóng hôm nay",
     "customers": "Khách hàng",
     "activeCustomers": "{{count}} hoạt động trong 30 ngày qua",
@@ -399,7 +399,7 @@
     "withdraw": "Rút yêu cầu",
     "cancel": "Huỷ việc đóng",
     "dialogTitle": "Đóng {{name}}?",
-    "dialogBody": "OctaP sẽ xét duyệt yêu cầu. Khi được duyệt, tổ chức đóng sau {{days}} ngày, và không hoàn tác được sau ngày đó. Trước tiên chúng tôi sẽ hỏi mã gửi tới email đăng nhập của bạn.",
+    "dialogBody": "OctaP sẽ xét duyệt yêu cầu. Khi được duyệt, các voucher đang chạy kết thúc, voucher đã mua bằng điểm mà chưa dùng được hoàn lại, và tổ chức đóng sau {{days}} ngày; sau ngày đó không hoàn tác được. Trước tiên chúng tôi sẽ hỏi mã gửi tới email đăng nhập của bạn.",
     "reason": "Lý do đóng?",
     "reasonPlaceholder": "Để OctaP xét duyệt, ví dụ: cửa hàng ngừng kinh doanh",
     "type": "Nhập",
@@ -410,6 +410,7 @@
     "cancelled": "Đã huỷ việc đóng",
     "couldNotSend": "Không gửi được yêu cầu",
     "couldNotCancel": "Không huỷ được",
-    "couldNotLoad": "Không tải được trạng thái đóng"
+    "couldNotLoad": "Không tải được trạng thái đóng",
+    "drive": "Trước ngày đóng, hãy kết nối bản sao Google Drive trong Audit › Sealed records: sau ngày đó console đóng lại, và bản sao này là cách bạn giữ các bản ghi đã niêm phong."
   }
 }

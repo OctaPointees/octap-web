@@ -18,7 +18,7 @@ export function useClosure({ enabled }: { enabled: boolean }) {
   const { organizationId } = useOrganization();
   return useQuery({
     queryKey: closureKeys.detail(organizationId),
-    queryFn: () => unwrap(api.console.view({ organizationId })),
+    queryFn: () => unwrap(api.console.closure({ organizationId })),
     enabled,
   });
 }
