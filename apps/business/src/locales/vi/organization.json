@@ -388,6 +388,6 @@
   "closureNotice": {
     "title": "Tổ chức này sẽ đóng vào {{date}}",
     "whatStops": "Đến lúc đó khách hàng vẫn dùng được điểm và voucher đang có, nhưng không ai tích thêm điểm, và không voucher hay chiến dịch nào được bắt đầu. Sau đó tổ chức bị lưu trữ vĩnh viễn và API key ngừng hoạt động.",
-    "founder": "Đổi ý? Huỷ trong phần Cài đặt."
+    "cancelHint": "Owner đã tạo tổ chức có thể huỷ trong phần Cài đặt."
   }
 }

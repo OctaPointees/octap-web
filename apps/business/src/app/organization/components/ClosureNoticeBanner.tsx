@@ -23,7 +23,7 @@ export function ClosureNoticeBanner() {
         <span className="opacity-80">{t('organization.closureNotice.whatStops')}</span>
         {owner && (
           <Link to={`${settingsPath(slug)}#close-organization`} className="link opacity-80">
-            {t('organization.closureNotice.founder')}
+            {t('organization.closureNotice.cancelHint')}
           </Link>
         )}
       </div>

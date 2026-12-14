@@ -388,6 +388,6 @@
   "closureNotice": {
     "title": "This organization closes on {{date}}",
     "whatStops": "Until then customers can use the points and vouchers they hold, but nobody earns, and no voucher or campaign starts. Then the organization is archived for good and its API keys stop working.",
-    "founder": "Changed your mind? Cancel it in Settings."
+    "cancelHint": "The Owner who created the organization can cancel it in Settings."
   }
 }
