@@ -3,7 +3,13 @@ import { Link, useParams } from 'react-router';
 import { CaretRight, CheckCircle, Copy, HourglassMedium, XCircle } from 'phosphor-react';
 import type { MemberPortalProgram, MemberPortalVoucher } from '@octap/internal-sdk';
 import { Card } from '@/app/layout/MemberShell';
-import { benefitOf, formatWhen, points, recordState } from '@/app/receipts/receipt-words';
+import {
+  benefitOf,
+  formatWhen,
+  points,
+  recordState,
+  shortSerial,
+} from '@/app/receipts/receipt-words';
 import { usePrograms, useVouchers } from '@/queries/portal';
 import { useVoucherReceipt } from '@/queries/receipts';
 import type { VoucherReceipt } from '@/services/receipts.service';
@@ -178,7 +184,7 @@ function HowYouGotIt({ receipt, shop }: { receipt?: VoucherReceipt; shop: string
   if (granted)
     return (
       <p className="text-sm">
-        {t('portal.voucherPage.shopGaveYouThisOnAt', {
+        {t('portal.voucherPage.shopGaveYouThisOn', {
           shop: shop,
           at: formatShortDay(granted.at),
         })}
@@ -190,11 +196,6 @@ function HowYouGotIt({ receipt, shop }: { receipt?: VoucherReceipt; shop: string
 /** "Voucher no. SANG20-…9F2A": short to read, the whole number copied. */
 function SerialNumber({ serial }: { serial: string }) {
   const [copied, setCopied] = useState(false);
-  const dash = serial.indexOf('-');
-  const short =
-    dash > 0 && serial.length - dash > 8
-      ? `${serial.slice(0, dash + 1)}…${serial.slice(-4)}`
-      : serial;
   async function copy() {
     try {
       await navigator.clipboard.writeText(serial);
@@ -209,7 +210,7 @@ function SerialNumber({ serial }: { serial: string }) {
       <span>
         {t('portal.voucherPage.voucherNo')}{' '}
         <span className="font-mono" title={serial}>
-          {short}
+          {shortSerial(serial)}
         </span>
       </span>
       <button

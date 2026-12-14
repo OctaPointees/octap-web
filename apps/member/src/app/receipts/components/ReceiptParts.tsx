@@ -351,10 +351,21 @@ export function TechnicalDetails({ receipt }: { receipt: Receipt }) {
   );
 }
 
+const STEP_LABEL: Record<ReceiptStep['kind'], () => string> = {
+  POINTS_ADJUSTED: () => t('receipts.words.stepPointsAdjusted'),
+  POINTS_EARNED: () => t('receipts.words.stepPointsEarned'),
+  POINTS_EXPIRED: () => t('receipts.words.stepPointsExpired'),
+  POINTS_RETURNED: () => t('receipts.words.stepPointsReturned'),
+  POINTS_RETURNED_BY_OCTAP: () => t('receipts.words.stepPointsReturnedByOctap'),
+  POINTS_SPENT: () => t('receipts.words.stepPointsSpent'),
+  POINTS_SPENT_UNPREPARED: () => t('receipts.words.stepPointsSpentOutside'),
+  POINTS_TAKEN_BACK: () => t('receipts.words.stepPointsTakenBack'),
+  VOUCHER_CANCELLED: () => t('receipts.words.stepVoucherCancelled'),
+  VOUCHER_CLAIMED: () => t('receipts.words.stepVoucherClaimed'),
+  VOUCHER_GRANTED: () => t('receipts.words.stepVoucherGiven'),
+  VOUCHER_USED: () => t('receipts.words.stepVoucherUsed'),
+};
+
 function stepLabel(step: ReceiptStep): string {
-  return step.kind
-    .toLowerCase()
-    .split('_')
-    .map((word, index) => (index === 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word))
-    .join(' ');
+  return STEP_LABEL[step.kind]();
 }

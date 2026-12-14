@@ -95,6 +95,18 @@
     "noteReturnedByOctap": "OctaP gave these points back automatically after a spend made outside OctaP.",
     "signedUnprepared": "Approved from the customer's own account, but not through OctaP.",
     "signedReturnedByOctap": "Given back by OctaP automatically.",
-    "headlineOutsideOctap": "{{amount}} outside OctaP"
+    "headlineOutsideOctap": "{{amount}} outside OctaP",
+    "stepPointsAdjusted": "Points adjusted",
+    "stepPointsEarned": "Points earned",
+    "stepPointsExpired": "Points expired",
+    "stepPointsReturned": "Points given back",
+    "stepPointsReturnedByOctap": "Points given back by OctaP",
+    "stepPointsSpent": "Points spent",
+    "stepPointsSpentOutside": "Points spent outside OctaP",
+    "stepPointsTakenBack": "Points taken back",
+    "stepVoucherCancelled": "Voucher cancelled",
+    "stepVoucherClaimed": "Voucher claimed",
+    "stepVoucherGiven": "Voucher given",
+    "stepVoucherUsed": "Voucher used"
   }
 }

@@ -129,7 +129,7 @@ function Shop({ program }: { program: MemberPortalProgram }) {
               </h2>
               <ul className="flex flex-col gap-1 text-sm">
                 {program.expiring.map((bucket, index) => (
-                  <li key={index} className="flex justify-between gap-4">
+                  <li key={`${bucket.expiresAt}-${index}`} className="flex justify-between gap-4">
                     <span>{points(bucket.points)}</span>
                     <span className="text-base-content/70">{formatShortDay(bucket.expiresAt)}</span>
                   </li>
