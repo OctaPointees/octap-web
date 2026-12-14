@@ -4,7 +4,7 @@ import { fmtDateTime } from '@/utils/format';
 import { useOrganization } from '../hooks/useOrganization';
 
 /**
- * OctaP scheduled a suspension of this organization (OCT-439): the date, OctaP's notice and whom to
+ * OctaP scheduled a suspension of this organization: the date, OctaP's notice and whom to
  * write if it is a mistake, above every page until it takes effect or is cancelled. Never why: Core
  * keeps the reason to itself. Not dismissible, as the date matters to the whole team.
  */

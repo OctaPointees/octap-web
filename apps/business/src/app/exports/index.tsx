@@ -23,7 +23,7 @@ import { useTranslation } from 'react-i18next';
 const column = createColumnHelper<ExportJob>();
 
 /**
- * Exports (OCT-403): files too large to download at once (over 100,000 rows), which Core writes in the
+ * Exports: files too large to download at once (over 100,000 rows), which Core writes in the
  * background and keeps for a day. The list reloads by itself while one is being prepared. A Business
  * Developer doesn't see members or audit-log files: Core leaves them out.
  */

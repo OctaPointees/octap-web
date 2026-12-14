@@ -33,7 +33,7 @@ const TAB_LABELS: Record<Tab, string> = {
 };
 
 /**
- * Connected MCP apps (OCT-401, OCT-438): the user's own AI app connections, how to set one up, and,
+ * Connected MCP apps: the user's own AI app connections, how to set one up, and,
  * for the Owner, everyone's connections, the tool-call activity and the organization's MCP settings.
  * The tab and the activity filters live in the URL.
  */

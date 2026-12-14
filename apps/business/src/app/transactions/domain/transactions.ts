@@ -92,10 +92,6 @@ export type TransactionRange =
 export const ALL_TIME: TransactionRange = { preset: 'all' };
 
 /**
- * Core's `from` (included) and `to` (excluded) for a range. A preset counts back from now when the
- * page is fetched; a day runs midnight to midnight UTC.
- */
-/**
  * The filters as Core's transaction lists take them, without paging. The sandbox keeps no
  * campaign and refuses the field, so it never gets one.
  */
@@ -110,6 +106,10 @@ export function transactionQuery(filters: TransactionFilters, now = Date.now()) 
   };
 }
 
+/**
+ * Core's `from` (included) and `to` (excluded) for a range. A preset counts back from now when the
+ * page is fetched; a day, or a span of days, runs from midnight UTC to the midnight after its last.
+ */
 export function rangeBounds(range: TransactionRange, now = Date.now()) {
   if ('day' in range)
     return {

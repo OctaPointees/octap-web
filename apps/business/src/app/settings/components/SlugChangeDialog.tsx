@@ -21,7 +21,7 @@ import { t } from '@octap/shared/i18n';
 import { Trans } from '@octap/shared/language';
 
 /**
- * An Owner changes the slug (OCT-404), applied at once with no review (OCT-367). The console's
+ * An Owner changes the slug, applied at once with no review. The console's
  * addresses carry the slug, so afterwards the page moves to the new one. The old slug keeps
  * redirecting for 90 days.
  */

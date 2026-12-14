@@ -13,7 +13,7 @@ import { Step, type StepState } from './SetupStep';
 import { t } from '@octap/shared/i18n';
 
 /**
- * Onboarding's last steps (OCT-348): once OctaP approves the organization, the Owner sets the
+ * Onboarding's last steps: once OctaP approves the organization, the Owner sets the
  * points rules and someone creates an API key. Shows until the program is live, with the
  * organization's state in one line. Points can't be issued until then.
  */

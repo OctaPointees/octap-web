@@ -26,7 +26,7 @@ import { useMcpPeople, useMcpSettings, useSetMcpPersonAccess } from '../hooks/us
 const column = createColumnHelper<McpPerson>();
 
 /**
- * People (OCT-438): everyone who could use MCP here, and each one's own access, which the Owner
+ * People: everyone who could use MCP here, and each one's own access, which the Owner
  * sets on top of the organization's settings. Blocking someone stops only their MCP, never their
  * dashboard. An Owner can't change their own.
  */
