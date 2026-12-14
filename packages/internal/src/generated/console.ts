@@ -216,6 +216,24 @@ export class ConsoleApi extends ApiGroup {
       },
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/closure. */
+  view(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleClosureViewResponse>> {
+    return this.request<OpenApi.ConsoleClosureViewResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/closure`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/closure/cancel. */
+  cancelClosure(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleClosureCancelResponse>> {
+    return this.request<OpenApi.ConsoleClosureCancelResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/closure/cancel`,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/verification-code. */
   sendEmailCode(input: {
     organizationId: string;

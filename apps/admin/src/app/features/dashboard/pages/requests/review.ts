@@ -695,7 +695,12 @@ export function reviewLayout(
           request,
           organization,
           'ARCHIVED',
-          translate('requests.review.archivesTheOrganizationAnArchivedOrganiz'),
+          // The founder's own request (#19) closes after notice; OctaP's own archives at once.
+          Number((request.payload as { noticeDays?: unknown } | null)?.noticeDays) > 0
+            ? translate('requests.review.closesAfterNotice', {
+                days: Number((request.payload as { noticeDays: unknown }).noticeDays),
+              })
+            : translate('requests.review.archivesTheOrganizationAnArchivedOrganiz'),
           'error',
         ),
         effectWarning: true,

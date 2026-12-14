@@ -203,6 +203,9 @@
     "suspended": "OctaP đã tạm ngưng tổ chức này",
     "suspensionCancelled": "Việc tạm ngưng đã lên lịch đã được huỷ",
     "reinstated": "Tổ chức này đã hoạt động lại",
-    "suspensionContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}."
+    "suspensionContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}.",
+    "closureScheduled": "Tổ chức này sẽ đóng vào {{date}}",
+    "closureCancelled": "Việc đóng tổ chức đã được huỷ",
+    "organizationClosed": "Tổ chức này đã đóng"
   }
 }

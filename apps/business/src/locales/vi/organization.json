@@ -384,5 +384,10 @@
     "contact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}.",
     "contactOctap": "Nếu bạn nghĩ đây là nhầm lẫn, hãy liên hệ OctaP.",
     "customers": "Khách hàng vẫn giữ điểm và thấy cửa hàng của bạn đang tạm dừng. OctaP không thông báo cho họ; thông báo thế nào là do bạn quyết định."
+  },
+  "closureNotice": {
+    "title": "Tổ chức này sẽ đóng vào {{date}}",
+    "whatStops": "Đến lúc đó khách hàng vẫn dùng được điểm và voucher đang có, nhưng không ai tích thêm điểm, và không voucher hay chiến dịch nào được bắt đầu. Sau đó tổ chức bị lưu trữ vĩnh viễn và API key ngừng hoạt động.",
+    "founder": "Đổi ý? Huỷ trong phần Cài đặt."
   }
 }

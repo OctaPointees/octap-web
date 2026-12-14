@@ -384,5 +384,10 @@
     "contact": "If you think this is a mistake, write to {{email}}.",
     "contactOctap": "If you think this is a mistake, contact OctaP.",
     "customers": "Your customers keep their points and see your shop as paused. OctaP doesn't tell them; what to tell them is up to you."
+  },
+  "closureNotice": {
+    "title": "This organization closes on {{date}}",
+    "whatStops": "Until then customers can use the points and vouchers they hold, but nobody earns, and no voucher or campaign starts. Then the organization is archived for good and its API keys stop working.",
+    "founder": "Changed your mind? Cancel it in Settings."
   }
 }

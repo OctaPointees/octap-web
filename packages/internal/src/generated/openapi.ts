@@ -472,6 +472,26 @@ export interface ConsoleChangeRequestsProposeResponse {
   reviewedAt: string | null;
 }
 
+export interface ConsoleClosureCancelResponse {
+  state: 'NONE' | 'PENDING' | 'SCHEDULED';
+  changeRequestId: null | string;
+  requestedAt: null | string;
+  closesAt: null | string;
+  canRequest: boolean;
+  noticeDays: number;
+  impact: OrganizationClosureImpact;
+}
+
+export interface ConsoleClosureViewResponse {
+  state: 'NONE' | 'PENDING' | 'SCHEDULED';
+  changeRequestId: null | string;
+  requestedAt: null | string;
+  closesAt: null | string;
+  canRequest: boolean;
+  noticeDays: number;
+  impact: OrganizationClosureImpact;
+}
+
 export interface ConsoleEmailCodeSendEmailCodeResponse {
   sentTo: string;
   expiresAt: string;
@@ -756,6 +776,9 @@ export interface ConsoleIdentityLoginResponse {
     representativeName: null | string;
     logoUrl: null | string;
     scheduledSuspension?: ScheduledSuspension;
+    scheduledClosure?: {
+      closesAt: string;
+    };
   }>;
   suspendedOrganizations: Array<SuspendedOrganization>;
   expiresAt: string;
@@ -778,6 +801,9 @@ export interface ConsoleIdentityMeResponse {
     representativeName: null | string;
     logoUrl: null | string;
     scheduledSuspension?: ScheduledSuspension;
+    scheduledClosure?: {
+      closesAt: string;
+    };
   }>;
   suspendedOrganizations: Array<SuspendedOrganization>;
   expiresAt: string;
@@ -2836,6 +2862,9 @@ export type OrganizationEventType =
   | 'membership.level.changed'
   | 'membership.settings.changed'
   | 'organization.change_request.decided'
+  | 'organization.closed'
+  | 'organization.closure_cancelled'
+  | 'organization.closure_scheduled'
   | 'organization.reinstated'
   | 'organization.suspended'
   | 'organization.suspension_cancelled'
@@ -4661,8 +4690,8 @@ export interface EvidenceManifestV2 {
 export interface EvidenceManifestV3 {
   format: string;
   archives: Array<EvidenceArchiveAnchor>;
-  vouchers: EvidenceSection;
   organizationId: string;
+  vouchers: EvidenceSection;
   periodStart: string;
   periodEnd: string;
   ledger: EvidenceSection;
@@ -4800,6 +4829,36 @@ export interface IdentityChangePayload {
   taxId?: string;
   representativeName?: string;
   nationalId?: string;
+}
+
+export interface OrganizationClosureImpact {
+  name: string;
+  status: string;
+  organizationId: string;
+  customers: {
+    total: number;
+    activeLast30Days: number;
+  };
+  points: {
+    held: number;
+    valueVnd: number;
+  };
+  vouchers: {
+    live: number;
+    heldUnused: number;
+  };
+  campaigns: {
+    active: number;
+  };
+  money: {
+    openLicenseOrders: number;
+    openLicenseOrdersVnd: number;
+    licenseEndsAt: null | string;
+  };
+  integrations: {
+    activeApiKeys: number;
+    activeWebhookEndpoints: number;
+  };
 }
 
 export interface CustomerSignInPhoneRequired {
@@ -5217,6 +5276,7 @@ export interface MemberPortalShop {
   verifiedBusiness: boolean;
   websiteUrl: null | string;
   status: 'ACTIVE' | 'CLOSED' | 'PAUSED';
+  closesAt: null | string;
 }
 
 export interface MemberPortalVoucher {

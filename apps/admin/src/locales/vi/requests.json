@@ -232,7 +232,8 @@
     "why": "Lý do",
     "founderObjects": "Người tạo phản đối",
     "founderChangeEffect": "Đặt Chủ sở hữu này làm người tạo, Chủ sở hữu duy nhất được thay đổi quyền của các Chủ sở hữu khác. Người tạo hiện tại vẫn là Chủ sở hữu. Không gửi email cho ai.",
-    "founderChangeApproveNote": "Áp dụng ngay nếu người tạo mới đã qua eKYC, nếu chưa thì áp dụng khi họ qua."
+    "founderChangeApproveNote": "Áp dụng ngay nếu người tạo mới đã qua eKYC, nếu chưa thì áp dụng khi họ qua.",
+    "closesAfterNotice": "Người sáng lập xin đóng tổ chức. Duyệt sẽ hẹn đóng sau {{days}} ngày: trong thời gian đó khách hàng vẫn dùng được điểm và voucher đang có nhưng không tích thêm, và người sáng lập vẫn huỷ được. Sau đó tổ chức bị lưu trữ vĩnh viễn: thu hồi API key, tắt webhook."
   },
   "features": {
     "request": "Yêu cầu",
