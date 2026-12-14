@@ -9,9 +9,9 @@ import { t } from '@octap/shared/i18n';
 
 /** `/#…` rather than `#…`, so the same header works on the privacy and terms pages. */
 const links = () => [
-  [t('sections.siteHeader.product'), '/#product'],
+  [t('sections.siteHeader.platform'), '/#platform'],
   [t('sections.siteHeader.developers'), '/#developers'],
-  [t('sections.siteHeader.howItWorks'), '/#how'],
+  [t('sections.siteHeader.console'), '/#console'],
   [t('sections.siteHeader.proof'), '/#proof'],
   [t('sections.siteHeader.faq'), '/#faq'],
   [t('sections.siteHeader.docs'), DOCS_URL],
@@ -20,41 +20,43 @@ const links = () => [
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-xl">
-      <div className="mx-auto flex min-h-18 max-w-320 items-center justify-between gap-4 px-4 sm:px-8">
+    <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-white/80 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-[76rem] items-center justify-between gap-4 px-6 lg:px-8">
         <a
           href="/"
           aria-label={t('sections.siteHeader.octapHome')}
           className="flex items-center gap-2.5"
         >
-          <span className="flex size-9 items-center justify-center rounded-field bg-brand p-1.75">
+          <span className="flex size-8 items-center justify-center rounded-lg bg-brand p-1.5">
             <img
               src="/icons/logo_light.png"
               alt=""
               className="size-full object-contain brightness-0 invert"
             />
           </span>
-          <span className="font-head text-xl font-bold tracking-tight">OctaP</span>
+          <span className="font-head text-lg font-semibold tracking-tight">OctaP</span>
         </a>
         <nav
           aria-label={t('sections.siteHeader.mainNavigation')}
-          className="hidden items-center gap-6 text-sm font-medium text-muted lg:flex"
+          className="hidden items-center gap-7 text-sm text-[var(--muted)] lg:flex"
         >
           {links().map(([label, href]) => (
-            <a key={href} href={href} className="transition-colors hover:text-brand">
+            <a key={href} href={href} className="transition-colors hover:text-[var(--ink)]">
               {label}
             </a>
           ))}
         </nav>
         <div className="flex items-center gap-4">
-          <LanguageSwitch />
+          <span className="hidden sm:block">
+            <LanguageSwitch />
+          </span>
           <a
             href={BUSINESS_URL}
-            className="hidden text-sm font-semibold text-muted hover:text-brand sm:block"
+            className="hidden text-sm text-[var(--muted)] hover:text-[var(--ink)] sm:block"
           >
             {t('sections.siteHeader.signIn')}
           </a>
-          <a href={BUSINESS_URL} className="btn-pill btn-primary px-4 py-2.5 text-sm">
+          <a href={BUSINESS_URL} className="btn btn-primary h-9 whitespace-nowrap px-4 text-sm">
             {t('sections.siteHeader.getStarted')}
           </a>
           <button

@@ -5,181 +5,249 @@
     "mobileNavigation": "Mobile navigation",
     "openNavigation": "Open navigation",
     "closeNavigation": "Close navigation",
-    "product": "Product",
-    "howItWorks": "How it works",
-    "proof": "Proof",
+    "platform": "Platform",
     "developers": "Developers",
+    "console": "Console",
+    "proof": "Proof",
     "faq": "FAQ",
     "docs": "Docs",
     "signIn": "Sign in",
     "getStarted": "Get started"
   },
   "hero": {
-    "eyebrow": "Loyalty infrastructure for businesses",
-    "titleStart": "Loyalty infrastructure you can",
-    "titleAccent": "verify",
-    "lead": "An API, TypeScript SDKs and a console for points, vouchers, campaigns and membership levels. Every change is recorded, and each day is sealed so anyone can verify it.",
+    "titleStart": "Loyalty infrastructure",
+    "titleEnd": "you can verify",
+    "lead": "Points, vouchers, campaigns and membership levels behind one API and one console. Every change gets a receipt, and every day is sealed so anyone can check it.",
     "getStarted": "Get started",
     "readTheDocs": "Read the docs",
-    "visualLabel": "Example: an earn request, its webhook, and the transaction in the console",
-    "visual": {
-      "transactions": "Transactions",
+    "copy": "Copy",
+    "copied": "Copied",
+    "demoLabel": "How one earn moves through OctaP",
+    "pause": "Pause",
+    "play": "Play",
+    "steps": {
       "earn": "Earn",
-      "order": "Order #4821",
-      "points": "+1,000 points",
-      "verified": "Verified",
-      "sealedDay": "Sealed day 13 Dec",
+      "webhook": "Webhook",
+      "console": "Console",
+      "seal": "Seal",
+      "verify": "Verify"
+    },
+    "captions": {
+      "earn": "Your server sends the purchase. OctaP works out the points.",
+      "webhook": "OctaP tells your server when the points are confirmed.",
+      "console": "The earn shows in Transactions, with its own receipt.",
+      "seal": "At the end of the day, the day's records are sealed.",
+      "verify": "Anyone with the file checks it against the seal."
+    },
+    "ui": {
+      "transactions": "Transactions",
+      "search": "Search transactions",
+      "earn": "Earn",
       "redeem": "Redeem",
-      "redeemOrder": "Order #4822",
-      "redeemPoints": "−500 points",
+      "claim": "Voucher claim",
+      "points": "points",
+      "verified": "Verified",
       "verifying": "Verifying…",
       "today": "Today",
-      "request": "Request",
-      "response": "Response",
-      "webhook": "Webhook"
+      "yesterday": "Yesterday",
+      "sealedDay": "Sealed day",
+      "sealedDate": "13 Dec 2026",
+      "records": "1.520 records",
+      "sealedAt": "Sealed at 00:05 UTC",
+      "driveCopy": "Copy in Google Drive",
+      "dailyCheck": "Daily check passed",
+      "download": "Download for auditor"
     }
   },
-  "product": {
-    "title": "What's in the platform",
-    "lead": "The building blocks of a loyalty program. Each one has its API, its webhooks and its console screen.",
+  "platform": {
+    "kicker": "Platform",
+    "title": "Everything a loyalty program runs on",
+    "lead": "Each part has its own API, webhooks and console screen. Use what you need.",
     "points": {
       "title": "Points",
-      "body": "Members get a share of each purchase back as points and spend them at checkout. You set the point value, the % back and a budget cap."
+      "body": "Members get a share of each purchase back and spend it at checkout. You set the value, the rate and a budget cap.",
+      "pointValue": "Point value",
+      "pointValueValue": "1 point = 1 ₫",
+      "earnRate": "Earn rate",
+      "earnRateValue": "1% back",
+      "budget": "Budget",
+      "budgetValue": "18.420.500 of 50.000.000 points issued"
     },
     "vouchers": {
       "title": "Vouchers",
-      "body": "Give vouchers away or sell them for points. Import your own codes, set stock and limits, and choose what can be refunded."
+      "body": "Sell vouchers for points or give them away. Import your own codes and choose what can be refunded.",
+      "denim": "15% off denim",
+      "denimMeta": "15.000 points · 124 left",
+      "tote": "Free tote bag",
+      "toteMeta": "Gift from the store"
     },
     "campaigns": {
       "title": "Campaigns",
-      "body": "Time-boxed promotions: boost points up to 10x, group vouchers, or both. A campaign ends on its own at its end date."
+      "body": "Time-boxed promotions that boost points up to 10x. They end on their own.",
+      "name": "Weekend 2x points",
+      "days": "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
+      "boost": "2x"
     },
     "levels": {
       "title": "Membership levels",
-      "body": "Move members up by points earned, money spent or number of purchases, or send levels from your own system."
+      "body": "Levels by points earned, money spent or purchases, or sent from your own system.",
+      "member": "Member",
+      "silver": "Silver",
+      "gold": "Gold",
+      "from": "from {{points}} points earned",
+      "start": "everyone starts here"
     },
-    "alsoIncluded": "Also included",
-    "extras": {
-      "portal": "Member portal",
-      "team": "Team roles",
-      "webhooks": "Webhooks",
-      "sandbox": "Sandbox",
-      "exports": "Exports",
-      "assistant": "Assistant"
+    "more": {
+      "portal": {
+        "title": "Member portal",
+        "body": "Members see their points and vouchers at every business in one place."
+      },
+      "sandbox": {
+        "title": "Sandbox",
+        "body": "Test keys with their own data, apart from your live members."
+      },
+      "team": {
+        "title": "Team roles",
+        "body": "An Owner and Business Developers, with an email code before sensitive changes."
+      },
+      "ai": {
+        "title": "AI that asks first",
+        "body": "Claude through MCP and the console Assistant. A person confirms every change."
+      }
     }
-  },
-  "howItWorks": {
-    "title": "From sign-up to production",
-    "lead": "Set up the business in the console, build against the sandbox, then go live.",
-    "signUp": {
-      "title": "Create your business",
-      "body": "Sign in with Google, confirm your phone and fill in your business details."
-    },
-    "verify": {
-      "title": "Get verified",
-      "body": "Verify your business. OctaP reviews it and lets you know."
-    },
-    "program": {
-      "title": "Set up your program",
-      "body": "Choose the point value, the % back and the budget. Add vouchers, campaigns and levels when you want them."
-    },
-    "connect": {
-      "title": "Build on the sandbox",
-      "body": "Create a sandbox key and build against its own data, apart from your live members."
-    },
-    "members": {
-      "title": "Go live",
-      "body": "Switch to a live key and add webhooks. Customers sign in with Google through @octap/browser-sdk."
-    }
-  },
-  "proof": {
-    "title": "Proof you can check yourself",
-    "lead": "Don't take OctaP's word for the numbers. Check them.",
-    "recorded": {
-      "title": "Every change has a receipt",
-      "body": "Each earn, redemption, refund and voucher copy appears in Transactions. Open one to see its Trace, from start to finish."
-    },
-    "sealed": {
-      "title": "Each day is sealed",
-      "body": "At the end of each day, OctaP seals that day's records. The Owner can keep a copy in their own Google Drive, and OctaP checks every sealed day daily."
-    },
-    "check": {
-      "title": "Anyone can check",
-      "body": "Run the open-source @octap/verify package against a sealed day. If any record changed, the check fails."
-    },
-    "detailsSummary": "Where the seal is kept",
-    "detailsBody": "Each sealed day's fingerprint is written to the Sui blockchain, and an encrypted backup copy of the records is kept apart from OctaP's database. A sealed day can't be changed afterwards without the check failing.",
-    "readHow": "How to check a sealed day"
   },
   "developers": {
-    "title": "Built for developers",
-    "lead": "TypeScript SDKs for your server and your website, and a sandbox that keeps test data apart.",
-    "codeCaption": "Earn points for an order",
-    "sdk": {
-      "title": "Two SDKs",
-      "body": "@octap/sdk on your server, @octap/browser-sdk for customer sign-in on your site."
+    "kicker": "Developers",
+    "title": "A few calls, from checkout to confirmed",
+    "lead": "TypeScript SDKs for your server and your website. Send an idempotency key with each change, so a retry never gives points twice.",
+    "tabs": {
+      "server": "Server",
+      "website": "Website",
+      "webhook": "Webhook"
     },
-    "safe": {
-      "title": "Safe retries",
-      "body": "Send an idempotency key with each change, so a retry never gives points twice."
+    "files": {
+      "server": "earn.ts",
+      "website": "sign-in.ts",
+      "webhook": "webhook.ts"
     },
-    "webhooks": {
-      "title": "Webhooks",
-      "body": "Signed events when points are confirmed, vouchers are claimed and more, and sent again if your server doesn't answer."
-    },
-    "logs": {
-      "title": "Request log",
-      "body": "Every call your servers make is kept for 30 days, and each one opens its Trace."
-    },
+    "api": "REST API",
+    "apiNote": "Every SDK call maps to one of these. Each call is kept in the Request log for 30 days.",
     "quickstart": "Backend quickstart",
-    "ai": {
-      "title": "AI that asks first",
-      "body": "Connect Claude through MCP, or use the Assistant in the console. Your team asks in plain words, and every change waits for a person to confirm it. AI never moves real points.",
-      "link": "Use OctaP with Claude"
+    "reference": "API reference"
+  },
+  "console": {
+    "kicker": "Console",
+    "title": "Run the program without writing code",
+    "lead": "Owners and their team manage members, vouchers and campaigns, and open any transaction to see its receipt.",
+    "tabs": {
+      "dashboard": "Dashboard",
+      "transactions": "Transactions",
+      "trace": "Trace",
+      "vouchers": "Vouchers",
+      "audit": "Audit"
+    },
+    "alt": {
+      "dashboard": "The console dashboard for a sample store",
+      "transactions": "The Transactions screen with verified rows",
+      "trace": "A Trace receipt for one earn",
+      "vouchers": "The Vouchers screen",
+      "audit": "Audit with sealed days"
+    },
+    "sample": "Sample store and data",
+    "guide": "Console guide"
+  },
+  "proof": {
+    "kicker": "Proof",
+    "title": "Don't take our word for the numbers",
+    "lead": "OctaP seals each day's records. Anyone with the file can check them with an open-source tool, without an OctaP account.",
+    "steps": {
+      "record": {
+        "title": "Recorded",
+        "body": "Every earn, redemption, refund and voucher copy has a Trace, from start to finish."
+      },
+      "seal": {
+        "title": "Sealed",
+        "body": "At the end of each day, its records are sealed. The Owner can keep a copy in Google Drive, and OctaP re-checks every sealed day daily."
+      },
+      "check": {
+        "title": "Checked",
+        "body": "Run @octap/verify on a sealed day. If any record changed, the check fails."
+      }
+    },
+    "detailsSummary": "Where the seal is kept",
+    "detailsBody": "Each sealed day's fingerprint is written to the Sui blockchain, chained to the day before. @octap/verify reads it from a Sui node directly, so the check doesn't depend on OctaP.",
+    "readHow": "How to check a sealed day"
+  },
+  "goLive": {
+    "kicker": "Get started",
+    "title": "From sign-up to production",
+    "steps": {
+      "signUp": {
+        "title": "Create your business",
+        "body": "Sign in with Google and confirm your phone."
+      },
+      "verify": {
+        "title": "Get verified",
+        "body": "Verify the business. OctaP reviews it."
+      },
+      "program": {
+        "title": "Set up the program",
+        "body": "Point value, earn rate and budget."
+      },
+      "build": {
+        "title": "Build on the sandbox",
+        "body": "Make your first calls with a sandbox key."
+      },
+      "live": {
+        "title": "Go live",
+        "body": "Switch to a live key and add webhooks."
+      }
     }
   },
   "faq": {
-    "title": "Frequently asked questions",
+    "title": "Questions",
+    "lead": "More in the docs.",
     "what": {
       "q": "What is OctaP?",
       "a": "A hosted loyalty platform. A business runs its points, vouchers, campaigns and membership levels on OctaP, from the console or through the API, and every change can be checked."
-    },
-    "wallet": {
-      "q": "Do customers need a crypto wallet?",
-      "a": "No. Customers sign in with Google on OctaP's sign-in page and confirm their phone number the first time. There's nothing to install."
-    },
-    "cash": {
-      "q": "Are points money?",
-      "a": "No. Points are rewards from one business, spent on that business's offers. OctaP doesn't exchange them for money."
-    },
-    "shared": {
-      "q": "Can another business see my members?",
-      "a": "No. Each business sees only its own members and the details they agreed to give it. Members see all their programs together in the member portal."
-    },
-    "verified": {
-      "q": "What does \"Verified\" mean?",
-      "a": "That the record is in a sealed day and matches the seal. A record from today shows Verifying… until its day is sealed."
     },
     "integrate": {
       "q": "How do developers connect?",
       "a": "With an API key and the TypeScript SDK. Start with a sandbox key, then switch to a live key and add webhooks. The docs have quickstarts for the server and the website."
     },
+    "verified": {
+      "q": "What does \"Verified\" mean?",
+      "a": "That the record is in a sealed day and matches the seal. A record from today shows Verifying… until its day is sealed."
+    },
     "ai": {
       "q": "Can AI change my points?",
       "a": "AI apps and the Assistant can read your program and prepare changes, but a person confirms each change, and AI never moves real points."
+    },
+    "wallet": {
+      "q": "Do customers need a crypto wallet?",
+      "a": "No. Customers sign in with Google on OctaP's sign-in page and confirm their phone number the first time."
+    },
+    "shared": {
+      "q": "Can another business see my members?",
+      "a": "No. Each business sees only its own members and the details they agreed to give it."
+    },
+    "cash": {
+      "q": "Are points money?",
+      "a": "No. Points are rewards from one business, spent on that business's offers. OctaP doesn't exchange them for money."
     }
   },
   "finalCta": {
-    "title": "Start building",
+    "title": "Start building on OctaP",
     "body": "Create your business, get verified and make your first call on the sandbox.",
-    "getStarted": "Get started"
+    "getStarted": "Get started",
+    "readTheDocs": "Read the docs"
   },
   "siteFooter": {
     "octapLogo": "OctaP logo",
     "tagline": "Loyalty infrastructure you can verify.",
     "product": "Product",
-    "features": "Features",
-    "howItWorks": "How it works",
+    "platform": "Platform",
+    "console": "Console",
     "proof": "Proof",
     "faq": "FAQ",
     "developers": "Developers",

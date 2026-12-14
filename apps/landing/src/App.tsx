@@ -4,10 +4,11 @@
 
 import SiteHeader from './sections/SiteHeader';
 import Hero from './sections/Hero';
-import Product from './sections/Product';
-import HowItWorks from './sections/HowItWorks';
-import Proof from './sections/Proof';
+import Platform from './sections/Platform';
 import Developers from './sections/Developers';
+import ConsoleShowcase from './sections/ConsoleShowcase';
+import Proof from './sections/Proof';
+import GoLive from './sections/GoLive';
 import Faq from './sections/Faq';
 import FinalCta from './sections/FinalCta';
 import SiteFooter from './sections/SiteFooter';
@@ -15,20 +16,18 @@ import { t } from '@octap/shared/i18n';
 
 export default function App() {
   return (
-    <div
-      className="font-body antialiased relative bg-ground text-ink"
-      style={{ overflowX: 'clip' }}
-    >
+    <div className="font-body antialiased relative bg-white text-ink" style={{ overflowX: 'clip' }}>
       <a href="#main-content" className="skip-link">
         {t('common.app.skipToContent')}
       </a>
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
         <Hero />
-        <Product />
+        <Platform />
         <Developers />
-        <HowItWorks />
+        <ConsoleShowcase />
         <Proof />
+        <GoLive />
         <Faq />
         <FinalCta />
       </main>

@@ -2,22 +2,27 @@
 // after a switch, so this file opts out (the page is static, nothing to gain from memoizing).
 'use no memo';
 
-import { BUSINESS_URL } from '../config';
+import { BUSINESS_URL, DOCS_URL } from '../config';
 import { t } from '@octap/shared/i18n';
 
 export default function FinalCta() {
   return (
-    <section className="pb-24">
-      <div className="max-w-320 mx-auto px-8">
-        <div className="flex flex-col items-start gap-6 rounded-box border border-line bg-surface px-10 py-12 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="font-head text-3xl font-extrabold tracking-tight">
-              {t('sections.finalCta.title')}
-            </h2>
-            <p className="mt-2 text-muted">{t('sections.finalCta.body')}</p>
-          </div>
-          <a href={BUSINESS_URL} className="btn-pill btn-primary shrink-0 px-7 py-3.5 text-sm">
+    <section className="relative isolate overflow-hidden border-t border-[var(--line)]">
+      <div className="aurora aurora-soft -z-10" aria-hidden="true" />
+      <div className="mx-auto max-w-[76rem] px-6 py-32 text-center lg:px-8">
+        <h2 className="display mx-auto max-w-3xl text-5xl sm:text-6xl">
+          {t('sections.finalCta.title')}
+        </h2>
+        <p className="mx-auto mt-5 max-w-xl text-lg text-[var(--muted)]">
+          {t('sections.finalCta.body')}
+        </p>
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <a href={BUSINESS_URL} className="btn btn-primary">
             {t('sections.finalCta.getStarted')}
+            <i className="ri-arrow-right-line" aria-hidden="true" />
+          </a>
+          <a href={DOCS_URL} className="btn btn-quiet">
+            {t('sections.finalCta.readTheDocs')}
           </a>
         </div>
       </div>

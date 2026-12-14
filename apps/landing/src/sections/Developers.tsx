@@ -2,92 +2,151 @@
 // after a switch, so this file opts out (the page is static, nothing to gain from memoizing).
 'use no memo';
 
+import { useState } from 'react';
 import { DOCS_URL } from '../config';
 import { t } from '@octap/shared/i18n';
+import Code from './Code';
 
-const FACTS = [
-  ['sdk', 'ri-code-s-slash-line'],
-  ['safe', 'ri-repeat-line'],
-  ['webhooks', 'ri-send-plane-line'],
-  ['logs', 'ri-list-check-3'],
+/** The same calls as the docs' quickstarts, so a developer can paste them. */
+const SAMPLES = {
+  server: [
+    "import { createOctaPointClient } from '@octap/sdk';",
+    '',
+    'const client = createOctaPointClient({',
+    '  baseUrl: process.env.OCTAP_API_URL,',
+    '  credentials: { apiKey: process.env.OCTAP_API_KEY },',
+    '});',
+    '',
+    'const earn = await client.earnPoints({',
+    '  organizationEndUserId: memberId,',
+    '  purchaseAmount: 100000,',
+    '  idempotencyKey: `order-${order.id}`,',
+    '  receiptReference: order.id,',
+    '});',
+  ],
+  website: [
+    "import { createOctapAuth } from '@octap/browser-sdk';",
+    '',
+    "const auth = createOctapAuth({ organizationId: 'your-organization-id' });",
+    '',
+    "auth.renderSignInButton(document.getElementById('sign-in'));",
+    '',
+    'auth.onAuthStateChanged((user) => {',
+    '  if (user) showAccount(user.memberId);',
+    '});',
+    '',
+    '// Send the token to your server, and verify it there.',
+    'const token = await auth.getIdToken();',
+  ],
+  webhook: [
+    "import { constructWebhookEvent } from '@octap/sdk';",
+    '',
+    "app.post('/webhooks/octap', async (req, res) => {",
+    '  const event = constructWebhookEvent(',
+    '    req.rawBody,',
+    "    req.headers['x-octap-webhook-signature'],",
+    '    secret,',
+    '  );',
+    '',
+    "  if (event.type === 'credits.earn.confirmed') {",
+    '    await creditCustomer(event.data.organizationEndUserId, event.data.pointsAmount);',
+    '  }',
+    '  res.status(200).end();',
+    '});',
+  ],
+} as const;
+type Tab = keyof typeof SAMPLES;
+const TABS = Object.keys(SAMPLES) as Tab[];
+
+/** Real public routes from Core's OpenAPI. */
+const ROUTES = [
+  ['POST', '/v1/credits/earn'],
+  ['POST', '/v1/credits/redeem/reserve'],
+  ['POST', '/v1/credits/redeem/finalize'],
+  ['POST', '/v1/credits/transactions/{id}/reverse'],
+  ['GET', '/v1/credits/members/{memberId}/balance'],
+  ['POST', '/v1/rewards/vouchers/{id}/claim'],
+  ['POST', '/v1/rewards/vouchers/use'],
+  ['GET', '/v1/campaigns'],
+  ['GET', '/v1/events'],
 ] as const;
 
-/** The same calls as the backend quickstart in the docs, so the sample runs as written. */
-const SAMPLE = [
-  "import { createOctaPointClient } from '@octap/sdk';",
-  '',
-  'const client = createOctaPointClient({',
-  '  baseUrl: process.env.OCTAP_API_URL,',
-  '  credentials: { apiKey: process.env.OCTAP_API_KEY },',
-  '});',
-  '',
-  'const earn = await client.earnPoints({',
-  '  organizationEndUserId: memberId,',
-  '  purchaseAmount: 100000,',
-  '  idempotencyKey: `order-${order.id}`,',
-  '  receiptReference: order.id,',
-  '});',
-].join('\n');
-
 export default function Developers() {
+  const [tab, setTab] = useState<Tab>('server');
   return (
-    <section id="developers" className="bg-surface py-24">
-      <div className="max-w-320 mx-auto px-8">
+    <section id="developers" className="py-28">
+      <div className="mx-auto max-w-[76rem] px-6 lg:px-8">
         <div className="max-w-2xl">
-          <h2 className="font-head text-4xl font-extrabold tracking-tight">
-            {t('sections.developers.title')}
-          </h2>
-          <p className="mt-4 text-lg text-muted">{t('sections.developers.lead')}</p>
+          <p className="kicker">{t('sections.developers.kicker')}</p>
+          <h2 className="heading mt-3 text-4xl sm:text-5xl">{t('sections.developers.title')}</h2>
+          <p className="mt-5 text-lg text-[var(--muted)]">{t('sections.developers.lead')}</p>
         </div>
-        <div className="mt-12 grid items-start gap-8 lg:grid-cols-5">
-          <div className="overflow-hidden rounded-box bg-[#1d1330] shadow-float-sm lg:col-span-3">
-            <div className="border-b border-white/10 px-6 py-3 font-mono text-xs text-bloom">
-              {t('sections.developers.codeCaption')}
-            </div>
-            <pre className="code-sample overflow-x-auto p-6 text-sm leading-relaxed text-[#e7defb]">
-              <code>{SAMPLE}</code>
-            </pre>
-          </div>
-          <div className="grid gap-5 sm:grid-cols-2 lg:col-span-2 lg:grid-cols-1">
-            {FACTS.map(([id, icon]) => (
-              <div key={id} className="flex gap-4">
-                <i className={`${icon} mt-0.5 text-xl text-purple`} aria-hidden="true" />
-                <div>
-                  <h3 className="font-head text-base font-bold">
-                    {t(`sections.developers.${id}.title`)}
-                  </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted">
-                    {t(`sections.developers.${id}.body`)}
-                  </p>
-                </div>
-              </div>
-            ))}
-            <a
-              href={`${DOCS_URL}/get-started/backend-quickstart/`}
-              className="btn-pill btn-outline inline-flex w-fit items-center gap-1.5 border px-5 py-2.5 text-sm"
+
+        <div className="mt-14 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          <div className="code-panel overflow-hidden">
+            <div
+              className="flex items-center gap-1 border-b border-white/10 px-2 pt-2"
+              role="tablist"
             >
-              {t('sections.developers.quickstart')}
-              <i className="ri-arrow-right-line" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-        <div className="mt-10 flex flex-col gap-5 rounded-box card-tint border border-line p-7 md:flex-row md:items-center md:justify-between">
-          <div className="flex max-w-3xl gap-4">
-            <i className="ri-robot-2-line mt-0.5 text-2xl text-purple" aria-hidden="true" />
-            <div>
-              <h3 className="font-head text-lg font-bold">{t('sections.developers.ai.title')}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                {t('sections.developers.ai.body')}
-              </p>
+              {TABS.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === id}
+                  onClick={() => setTab(id)}
+                  className={`relative rounded-t-lg px-3.5 py-2.5 font-mono text-xs transition-colors ${
+                    tab === id ? 'bg-white/[0.07] text-white' : 'text-white/50 hover:text-white/80'
+                  }`}
+                >
+                  {t(`sections.developers.files.${id}`)}
+                  <span className="ml-2 font-sans text-[11px] text-white/40">
+                    {t(`sections.developers.tabs.${id}`)}
+                  </span>
+                  {tab === id && (
+                    <span
+                      className="absolute inset-x-3 -bottom-px h-px bg-[var(--bloom)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+            <div key={tab} className="stage-enter min-h-[25rem]">
+              <Code source={SAMPLES[tab].join('\n')} />
             </div>
           </div>
-          <a
-            href={`${DOCS_URL}/business/use-octap-with-claude/`}
-            className="inline-flex shrink-0 items-center gap-1.5 text-sm font-bold text-purple hover:underline"
-          >
-            {t('sections.developers.ai.link')}
-            <i className="ri-arrow-right-line" aria-hidden="true" />
-          </a>
+
+          <div className="panel-flat p-6">
+            <h3 className="text-sm font-medium">{t('sections.developers.api')}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+              {t('sections.developers.apiNote')}
+            </p>
+            <ul className="mt-5 divide-y divide-[var(--line)] border-y border-[var(--line)] font-mono text-[12.5px]">
+              {ROUTES.map(([method, path]) => (
+                <li key={path} className="flex items-center gap-3 py-2">
+                  <span
+                    className={`w-11 shrink-0 text-[11px] font-medium ${method === 'GET' ? 'text-[var(--ok)]' : 'text-[var(--purple)]'}`}
+                  >
+                    {method}
+                  </span>
+                  <span className="truncate">{path}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <a
+                href={`${DOCS_URL}/get-started/backend-quickstart/`}
+                className="btn btn-primary h-10 text-sm"
+              >
+                {t('sections.developers.quickstart')}
+                <i className="ri-arrow-right-line" aria-hidden="true" />
+              </a>
+              <a href={`${DOCS_URL}/reference/node/client/`} className="btn btn-quiet h-10 text-sm">
+                {t('sections.developers.reference')}
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>

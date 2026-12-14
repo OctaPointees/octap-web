@@ -14,8 +14,8 @@ export default function SiteFooter() {
     [
       f('product'),
       [
-        [f('features'), '/#product'],
-        [f('howItWorks'), '/#how'],
+        [f('platform'), '/#platform'],
+        [f('console'), '/#console'],
         [f('proof'), '/#proof'],
         [f('faq'), '/#faq'],
       ],
@@ -32,12 +32,12 @@ export default function SiteFooter() {
     [f('members'), [[f('memberPortal'), MEMBER_URL]]],
   ];
   return (
-    <footer className="border-t border-line bg-surface pt-16 pb-10">
-      <div className="max-w-320 mx-auto px-8">
-        <div className="grid gap-10 border-b border-line pb-10 md:grid-cols-5">
+    <footer className="border-t border-[var(--line)] bg-[#fafafb] pt-16 pb-10">
+      <div className="mx-auto max-w-[76rem] px-6 lg:px-8">
+        <div className="grid gap-10 border-b border-[var(--line)] pb-10 md:grid-cols-5">
           <div className="md:col-span-2">
-            <div className="mb-3 flex items-center gap-2 font-head text-lg font-extrabold">
-              <div className="flex size-8 items-center justify-center rounded-field grad-brand p-1.5">
+            <div className="mb-3 flex items-center gap-2 font-head text-lg font-semibold">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-brand p-1.5">
                 <img
                   src="/icons/logo_light.png"
                   alt={f('octapLogo')}
@@ -59,7 +59,7 @@ export default function SiteFooter() {
           </div>
           {columns.map(([title, items]) => (
             <div key={title}>
-              <h2 className="mb-3 font-head text-sm font-bold">{title}</h2>
+              <h2 className="mb-3 text-sm font-medium">{title}</h2>
               <ul className="space-y-2 text-sm text-muted">
                 {items.map(([label, href]) => (
                   <li key={href}>

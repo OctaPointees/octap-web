@@ -1,218 +1,237 @@
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 @import url('https://cdn.jsdelivr.net/npm/remixicon@4.9.1/fonts/remixicon.css');
 @import 'tailwindcss';
 @import './styles/theme.css';
 
+/* Code, data and API text only. The brand's mono token is Space Grotesk, which isn't fixed-width. */
+@theme {
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
 :root {
-  --ground: #fafafa;
-  --muted: #62626d;
-  --line: #eaeaea;
-  --ink: #17171b;
+  --ground: #ffffff;
+  --muted: #5c5c66;
+  --line: #e8e8ec;
+  --ink: #141418;
   --purple: #9f0261;
   --magenta: #c200ab;
   --pink: #b4106a;
-  --bloom: #ff6fa5;
+  --bloom: #ff8ab5;
   --amber: #ecaa0b;
-  --tint: #faf0f6;
+  --tint: #fbf1f7;
   --tint-deep: #f3dfeb;
-  --shock: #ed33b9;
-  --blush: #ffa69e;
+  --code: #160d22;
+  --ok: #1a7f45;
+  --ok-tint: #e6f5ec;
+  --wait: #8a5a00;
+  --wait-tint: #fff3d6;
 }
 
 html {
   scroll-behavior: smooth;
 }
-
-body {
-  background: #fafafa;
-  color: var(--ink);
-}
-
-.grad-brand {
-  background: var(--purple);
-}
-.grad-brand-soft {
-  background: linear-gradient(135deg, var(--tint), var(--tint-deep));
-}
-.grad-text {
-  color: var(--pink);
-}
-.glass-nav {
-  background: var(--purple);
-}
-
-.logo-mark {
-  -webkit-mask-image: url('/icons/logo_light.png');
-  mask-image: url('/icons/logo_light.png');
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-}
-
-.shadow-float {
-  box-shadow: 0 12px 28px -10px rgba(33, 11, 44, 0.14);
-}
-.shadow-float-sm {
-  box-shadow: 0 8px 18px -8px rgba(33, 11, 44, 0.12);
-}
-.card-tint {
-  background: linear-gradient(160deg, var(--tint), #ffffff 70%);
-}
-
-.btn-pill {
-  border-radius: 6px;
-  font-weight: 700;
-  transition: opacity 0.2s ease;
-}
-.btn-pill:hover {
-  opacity: 0.92;
-}
-.btn-primary {
-  background: var(--purple);
-  color: #fff;
-}
-.btn-outline {
-  border: 1.5px solid rgba(214, 23, 126, 0.25);
-  color: var(--purple);
-}
-.btn-outline:hover {
-  border-color: var(--purple);
-  background: rgba(214, 23, 126, 0.05);
-}
-
-.pill-chip {
-  border-radius: 4px;
-  background: var(--tint);
-  color: var(--purple);
-  font-weight: 700;
-  border: 1px solid rgba(214, 23, 126, 0.14);
-}
-
-.step-card {
-  background: #fff;
-  border: 1px solid rgba(214, 23, 126, 0.1);
-  border-radius: 8px;
-}
-.ledger-row td {
-  border-top: 1px solid rgba(214, 23, 126, 0.08);
-}
-.ledger-row td:nth-child(2) {
-  box-shadow: inset 3px 0 0 var(--pink);
-  background: rgba(214, 23, 126, 0.035);
-}
-
-details[open] summary .chev {
-  transform: rotate(180deg);
-}
-
-.hero-bleed-layer {
-  width: 70%;
-}
-.hero-bleed-img {
-  object-fit: contain;
-  object-position: right center;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 36%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 36%);
-}
-
-@keyframes partner-marquee-left {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes partner-marquee-right {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-.partner-row {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-}
-.partner-track {
-  display: flex;
-  width: max-content;
-}
-.partner-track.dir-left {
-  animation: partner-marquee-left 42s linear infinite;
-}
-.partner-track.dir-right {
-  animation: partner-marquee-right 48s linear infinite;
-}
-.partner-row:hover .partner-track {
-  animation-play-state: paused;
-}
-.partner-card {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid rgba(214, 23, 126, 0.16);
-  box-shadow: 0 8px 18px -8px rgba(33, 11, 44, 0.12);
-  padding: 0.6rem 1.5rem 0.6rem 0.6rem;
-  margin: 0 0.5rem;
-  min-width: 230px;
-}
-
-/* Consistent surfaces and controls, following the admin portal's compact template. */
 body {
   margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font-feature-settings: 'ss01', 'cv11';
 }
 section[id] {
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 5rem;
 }
-:where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 0.125rem solid var(--color-brand);
-  outline-offset: 0.25rem;
+:where(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 button,
 summary {
   cursor: pointer;
 }
-.btn-pill {
+
+/* Display type: medium weight, tight, the way the console's own headings sit. */
+.display {
+  font-family: var(--font-head);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.heading {
+  font-family: var(--font-head);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.kicker {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--purple);
+}
+
+/* Buttons */
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 2.75rem;
-  border-radius: var(--radius-field);
+  gap: 0.4rem;
+  height: 2.75rem;
+  padding: 0 1.15rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
   transition:
-    background 150ms ease,
-    box-shadow 150ms ease;
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
 }
 .btn-primary {
-  background: var(--color-brand);
+  background: var(--ink);
+  color: #fff;
 }
 .btn-primary:hover {
-  background: color-mix(in srgb, var(--color-brand), black 12%);
+  background: var(--purple);
 }
-.btn-outline {
-  border-color: var(--color-line);
-  color: var(--color-brand);
+.btn-quiet {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+  background: #fff;
 }
-.shadow-float,
-.shadow-float-sm {
-  box-shadow: var(--shadow-panel);
+.btn-quiet:hover {
+  box-shadow: inset 0 0 0 1px #c9c9d1;
 }
-.step-card {
-  border-color: var(--color-line);
-  border-radius: var(--radius-box);
+.btn .ri-arrow-right-line {
+  transition: transform 160ms ease;
 }
-.partner-card {
-  border-color: var(--color-line);
-  box-shadow: none;
+.btn:hover .ri-arrow-right-line {
+  transform: translateX(2px);
 }
+
+/* The hero's light: a slow magenta, rose and amber field above the fold, fading into white. */
+.aurora {
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 46rem;
+  pointer-events: none;
+  background:
+    radial-gradient(40rem 22rem at 78% 30%, rgb(255 111 165 / 0.32), transparent 70%),
+    radial-gradient(34rem 20rem at 58% 8%, rgb(194 0 171 / 0.2), transparent 70%),
+    radial-gradient(30rem 18rem at 95% 55%, rgb(236 170 11 / 0.16), transparent 70%),
+    radial-gradient(44rem 26rem at 20% 0%, rgb(159 2 97 / 0.1), transparent 70%);
+  filter: saturate(1.05);
+  mask-image: linear-gradient(180deg, #000 55%, transparent);
+  animation: aurora-drift 22s ease-in-out infinite alternate;
+}
+@keyframes aurora-drift {
+  to {
+    transform: translate3d(-3%, 2%, 0) scale(1.04);
+  }
+}
+
+.aurora-soft {
+  inset: 0;
+  height: auto;
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 50%, #000 20%, transparent 75%);
+}
+
+/* Panels that look like the product: white, one hairline, a soft offset shadow. */
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgb(20 20 24 / 0.04),
+    0 12px 32px -12px rgb(20 20 24 / 0.14);
+}
+.panel-flat {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.code-panel {
+  background: var(--code);
+  color: #ece4f7;
+  border-radius: 14px;
+  box-shadow:
+    0 1px 2px rgb(20 20 24 / 0.1),
+    0 24px 48px -20px rgb(60 10 50 / 0.45);
+}
+.code-panel pre,
+.code-panel code {
+  font-family: var(--font-mono);
+}
+.tok-k {
+  color: #ff8ab5;
+}
+.tok-s {
+  color: #a8e6c3;
+}
+.tok-f {
+  color: #9fc3ff;
+}
+.tok-c {
+  color: #8d7fa3;
+}
+.tok-n {
+  color: #ffd27a;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.badge-ok {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+.badge-wait {
+  background: var(--wait-tint);
+  color: var(--wait);
+}
+
+/* Hero demo: each stage fades and lifts in; the active step's bar fills over its time. */
+.stage-enter {
+  animation: stage-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.step-bar {
+  transform-origin: left;
+  animation: step-fill var(--step-ms, 4200ms) linear both;
+}
+.step-bar.paused {
+  animation-play-state: paused;
+}
+@keyframes step-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+details[open] summary .chev {
+  transform: rotate(45deg);
+}
+
 .skip-link {
   position: fixed;
   top: -5rem;
@@ -226,33 +245,13 @@ summary {
 .skip-link:focus {
   top: 1rem;
 }
-@media (max-width: 40rem) {
-  section > .max-w-320,
-  footer > .max-w-320 {
-    padding-inline: 1.25rem;
-  }
-  section.max-w-320 {
-    padding-inline: 1.25rem;
-  }
-  section .p-12 {
-    padding: 1.5rem;
-  }
-  section .px-10 {
-    padding-inline: 1.5rem;
-  }
-  section .text-5xl {
-    font-size: 2.25rem;
-  }
-  section .text-6xl {
-    font-size: 2.5rem;
-  }
-  .hero-bleed-img {
-    mask-image: none;
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .aurora {
+    animation: none;
   }
   *,
   *::before,
@@ -261,13 +260,4 @@ summary {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* Code needs a real fixed-width face; the brand's mono token is Space Grotesk, which is proportional. */
-.code-sample {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-}
-.code-sample pre,
-.code-sample code {
-  font-family: inherit;
 }
