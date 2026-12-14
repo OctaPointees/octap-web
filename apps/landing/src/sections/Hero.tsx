@@ -7,6 +7,18 @@ import { t } from '@octap/shared/i18n';
 
 const v = (key: string) => t(`sections.hero.visual.${key}`);
 
+/** API text, the same in every language. */
+const API = {
+  method: 'POST',
+  path: ' /v1/credits/earn',
+  body: '{ "purchaseAmount": 100000, "idempotencyKey": "order-4821" }',
+  status: '201',
+  response: '  { "status": "PENDING", "estimatedPoints": 1000 }',
+  event: 'credits.earn.confirmed',
+  eventBody: '  { "pointsEarned": 1000 }',
+  sdk: '@octap/sdk',
+};
+
 /** One earn as a developer sees it: the call, its answer, the webhook, then the row in the console. */
 function PlatformPreview() {
   return (
@@ -17,12 +29,14 @@ function PlatformPreview() {
       <div className="code-sample overflow-hidden rounded-box bg-[#1d1330] text-[13px] leading-relaxed text-[#e7defb] shadow-float">
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-2.5 text-xs">
           <span className="text-bloom">{v('request')}</span>
-          <span className="text-white/50">@octap/sdk</span>
+          <span className="text-white/50">{API.sdk}</span>
         </div>
         <pre className="overflow-x-auto px-5 py-3">
           <code>
-            <span className="text-[#7ee0b5]">POST</span> /v1/credits/earn{'\n'}
-            {'{ "purchaseAmount": 100000, "idempotencyKey": "order-4821" }'}
+            <span className="text-[#7ee0b5]">{API.method}</span>
+            {API.path}
+            {'\n'}
+            {API.body}
           </code>
         </pre>
         <div className="border-t border-white/10 px-5 py-2.5 text-xs text-bloom">
@@ -30,8 +44,8 @@ function PlatformPreview() {
         </div>
         <pre className="overflow-x-auto px-5 pb-3">
           <code>
-            <span className="text-[#7ee0b5]">201</span>
-            {'  { "status": "PENDING", "estimatedPoints": 1000 }'}
+            <span className="text-[#7ee0b5]">{API.status}</span>
+            {API.response}
           </code>
         </pre>
         <div className="border-t border-white/10 px-5 py-2.5 text-xs text-bloom">
@@ -39,8 +53,8 @@ function PlatformPreview() {
         </div>
         <pre className="overflow-x-auto px-5 pb-10">
           <code>
-            <span className="text-[#ffd479]">credits.earn.confirmed</span>
-            {'  { "pointsEarned": 1000 }'}
+            <span className="text-[#ffd479]">{API.event}</span>
+            {API.eventBody}
           </code>
         </pre>
       </div>
