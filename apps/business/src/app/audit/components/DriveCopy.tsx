@@ -188,7 +188,7 @@ export function DriveCopy({
                 <Menu.Positioner sideOffset={4} align="end" className="z-50">
                   <Menu.Popup className={cn(popup, 'min-w-52')}>
                     {state === 'CONNECTED' && status.folderPicker && (
-                      <Menu.Item className={item} onClick={pickFolder}>
+                      <Menu.Item className={item} disabled={choose.isPending} onClick={pickFolder}>
                         <FolderSimple size={16} aria-hidden />
                         {t('audit.driveCopy.changeFolder')}
                       </Menu.Item>
