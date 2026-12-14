@@ -1,12 +1,4 @@
-/**
- * Core's member search matches a substring of the name, email or phone, in member
- * order. The top bar shows only a few, so it ranks them first:
- * 0. a word of the name starts with the query,
- * 1. the name contains it,
- * 2. the email starts with it,
- * 3. anything else Core matched (the rest of the email, the phone).
- * Case and Vietnamese accents are ignored. Ties keep Core's order.
- */
+/** What the ranking reads of a member. */
 export interface SearchableMember {
   displayName: string | null;
   email: string | null;
@@ -24,6 +16,15 @@ function rank(member: SearchableMember, query: string): number {
   return 3;
 }
 
+/**
+ * Core's member search matches a substring of the name, email or phone, in member
+ * order. The top bar shows only a few, so it ranks them first:
+ * 0. a word of the name starts with the query,
+ * 1. the name contains it,
+ * 2. the email starts with it,
+ * 3. anything else Core matched (the rest of the email, the phone).
+ * Case and Vietnamese accents are ignored. Ties keep Core's order.
+ */
 export function rankMemberHits<T extends SearchableMember>(members: T[], q: string): T[] {
   const query = fold(q.trim());
   return members

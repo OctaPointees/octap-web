@@ -156,6 +156,7 @@
     "typeMembers": "Thành viên"
   },
   "balanceHistory": {
-    "beforeAt": "Trước {{at}}"
+    "beforeAt": "Trước {{at}}",
+    "changeAt": "{{type}} {{n}} lúc {{at}}"
   }
 }

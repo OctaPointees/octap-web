@@ -6,6 +6,7 @@ import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display
 import { ExportButton } from '@/app/exports/ExportControls';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
+import { cn } from '@/utils/cn';
 import { fmtDate } from '@/utils/format';
 import { MemberPanel } from './components/MemberPanel';
 import { NoMembers } from './components/NoMembers';
@@ -24,6 +25,14 @@ const noFilters: MemberFilters = { q: '', levelId: '' };
 
 /** The `?` parameters the search keeps its filters in, so a level or a search can be linked. */
 const MEMBER_PARAMS = ['q', 'level'] as const;
+
+/** As the member's panel names them: the name, else the email, with the other contact below. */
+const nameOf = (member: MemberRow) =>
+  member.displayName ?? member.email ?? t('members.members.unnamedMember');
+const contactOf = (member: MemberRow) =>
+  member.displayName
+    ? (member.email ?? maskPhone(member.phoneNumber))
+    : maskPhone(member.phoneNumber);
 
 /** Remembered per browser; storage can be unavailable, so then it only stays closed this visit. */
 const teamNoteKey = 'octap.business.membersTeamNoteDismissed';
@@ -74,7 +83,7 @@ function TeamPageNote() {
 
 /**
  * The organization's loyalty members. Search and level go to Core, which pages the
- * list; they live in the URL (`?q=`, `?external=`, `?level=`). The table sorts and filters the page
+ * list; they live in the URL (`?q=`, `?level=`). The table sorts and filters the page
  * on screen. Opening a member shows their balance and activity in a side panel.
  */
 export default function MembersPage() {
@@ -147,7 +156,10 @@ export default function MembersPage() {
           size: 320,
           cell: ({ row }) => {
             const member = row.original;
-            const name = member.displayName ?? member.email ?? t('members.members.unnamedMember');
+            const name = nameOf(member);
+            // The email already shows as the name: no "no contact details" under it.
+            const contact =
+              contactOf(member) ?? (member.email ? null : t('members.members.noContactDetails'));
             return (
               <span className="flex items-center gap-3">
                 <span
@@ -158,11 +170,7 @@ export default function MembersPage() {
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{name}</span>
-                  <span className="block truncate text-xs opacity-60">
-                    {member.email ??
-                      maskPhone(member.phoneNumber) ??
-                      t('members.members.noContactDetails')}
-                  </span>
+                  {contact && <span className="block truncate text-xs opacity-60">{contact}</span>}
                 </span>
               </span>
             );
@@ -204,7 +212,7 @@ export default function MembersPage() {
             <CaretRight
               size={16}
               aria-label={t('members.members.openValue', {
-                value: row.original.displayName ?? 'member',
+                value: nameOf(row.original),
               })}
             />
           </span>
@@ -280,7 +288,7 @@ export default function MembersPage() {
 
       {list.error ? (
         <ErrorState error={list.error} onRetry={() => void list.refetch()} />
-      ) : !rows || list.isPlaceholderData ? (
+      ) : !rows ? (
         <Loader
           variant="loading2"
           size="lg"
@@ -292,7 +300,8 @@ export default function MembersPage() {
       ) : !rows.length && !filtered && cursors.length === 1 ? (
         <NoMembers />
       ) : (
-        <div className="animate-reveal">
+        // The last page stays, dimmed, while the next page or search loads.
+        <div className={cn('animate-reveal', list.isPlaceholderData && 'opacity-60')}>
           <Table
             data={rows}
             columns={columns}

@@ -156,6 +156,7 @@
     "typeMembers": "Members"
   },
   "balanceHistory": {
-    "beforeAt": "Before {{at}}"
+    "beforeAt": "Before {{at}}",
+    "changeAt": "{{type}} {{n}} on {{at}}"
   }
 }

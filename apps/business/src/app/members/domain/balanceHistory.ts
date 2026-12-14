@@ -38,11 +38,14 @@ export function balanceHistory(newestFirst: Transaction[], currentBalance: numbe
     const change = balanceChange(tx);
     if (!change) continue;
     const at = tx.confirmedAt ?? tx.createdAt;
-    const verb = TX_LABEL[tx.transactionType] ?? tx.transactionType;
     points.push({
       label: fmtDate(at),
       value: after,
-      detail: `${fmtDateTime(at)}, ${verb.toLowerCase()} ${fmtNumber(Math.abs(change))}`,
+      detail: t('members.balanceHistory.changeAt', {
+        type: TX_LABEL[tx.transactionType] ?? tx.transactionType,
+        n: fmtNumber(Math.abs(change)),
+        at: fmtDateTime(at),
+      }),
     });
     after -= change;
   }

@@ -114,7 +114,7 @@ export type CampaignVoucherAction = 'activate' | 'pause' | 'resume' | 'archive';
 /**
  * Acts on every voucher of the campaign at once, with the batch rules: an Owner's activation sends
  * `seen`, the vouchers as they were when the confirm opened, so one changed meanwhile is left out
- * (OCT-324). Each voucher's result comes back, as for a batch.
+ * Each voucher's result comes back, as for a batch.
  */
 export function useCampaignVoucherAction(campaignId: string) {
   const { api } = useAuth();
