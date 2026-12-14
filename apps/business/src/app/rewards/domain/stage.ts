@@ -197,6 +197,18 @@ export function rewardPermissions(
     pause: owner && ['scheduled', 'live'].includes(stage),
     resume: owner && stage === 'paused',
     availability: owner && published,
+    // Ends it for good (Expired); one whose claims already closed is ending by itself.
+    end:
+      owner &&
+      published &&
+      ['scheduled', 'live', 'paused', 'sold_out'].includes(stage) &&
+      !(reward.expiresAt && Date.parse(reward.expiresAt) <= Date.now()),
+    // Ended early with copies bought with points maybe left unrefunded: ending again refunds them.
+    refundRest:
+      owner &&
+      !!reward.endedEarly &&
+      reward.pointsCost > 0 &&
+      (!reward.copyCounts || reward.copyCounts.available + reward.copyCounts.reserved > 0),
     duplicate: true,
   };
 }

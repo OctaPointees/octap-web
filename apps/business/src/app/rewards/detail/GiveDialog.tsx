@@ -2,10 +2,11 @@ import { useId, useRef, useState } from 'react';
 import { CheckCircle, Gift, MagnifyingGlass, WarningCircle, X } from 'phosphor-react';
 import { Button, Modal } from '@octap/shared/components';
 import { cn } from '@/utils/cn';
-import { fmtNumber } from '@/utils/format';
+import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
   GIVE_REASON_MAX,
   giveErrorMessage,
+  giveFinalLine,
   giveProgress,
   giveReasonError,
   giveStockLine,
@@ -157,6 +158,10 @@ export function GiveDialog({
                 {fmtNumber(reason.trim().length)}/{fmtNumber(GIVE_REASON_MAX)}
               </span>
             </div>
+          </div>
+          <div className="alert alert-warning alert-soft text-sm">
+            <WarningCircle size={18} aria-hidden />
+            <span>{giveFinalLine(reward, member?.name ?? null, fmtDateTime)}</span>
           </div>
           {failure && (
             <div role="alert" className="alert alert-error alert-soft text-sm">

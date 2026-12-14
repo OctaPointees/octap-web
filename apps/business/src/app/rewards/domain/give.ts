@@ -15,6 +15,7 @@ const MIN_OPEN_MS = 24 * 60 * 60 * 1000;
 
 interface GivenVoucher {
   status: string;
+  validForDays?: number | null;
   publishStatus?: string | null;
   totalSupply?: number | null;
   claimedCount: number;
@@ -61,6 +62,41 @@ export function giveReasonError(reason: string): string | undefined {
       GIVE_REASON_MAX: GIVE_REASON_MAX,
     });
   return undefined;
+}
+
+/**
+ * When a copy given now stops working, as Core sets it (`voucherUseDeadline`): `validForDays` from
+ * now, but never past the voucher's own `expiresAt`. `null` when it never expires.
+ */
+export function givenCopyDeadline(
+  voucher: Pick<GivenVoucher, 'expiresAt' | 'validForDays'>,
+  now = Date.now(),
+): Date | null {
+  const closes = voucher.expiresAt ? Date.parse(voucher.expiresAt) : null;
+  if (!voucher.validForDays) return closes === null ? null : new Date(closes);
+  const own = now + voucher.validForDays * 24 * 60 * 60 * 1000;
+  return new Date(closes === null ? own : Math.min(own, closes));
+}
+
+/**
+ * The warning before giving: a given copy can't be taken back, not even by ending the voucher early,
+ * so say until when the member keeps it.
+ */
+export function giveFinalLine(
+  voucher: Pick<GivenVoucher, 'expiresAt' | 'validForDays'>,
+  memberName: string | null,
+  fmtDate: (iso: string) => string = (iso) => iso,
+  now = Date.now(),
+): string {
+  const deadline = givenCopyDeadline(voucher, now);
+  if (!deadline)
+    return memberName
+      ? t('rewards.give.finalNoExpiryNamed', { memberName })
+      : t('rewards.give.finalNoExpiry');
+  const until = fmtDate(deadline.toISOString());
+  return memberName
+    ? t('rewards.give.finalUntilNamed', { memberName, until })
+    : t('rewards.give.finalUntil', { until });
 }
 
 /** "88 of 100 left · Up to 1 per member": what the Owner should know before giving. */

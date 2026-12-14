@@ -6,6 +6,7 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core #254: `console.end` (`POST /v1/console/organizations/:id/vouchers/:id/end`, the Owner ends a published voucher now, with `refundUnused` and `dryRun`) and `endedEarly` on a voucher. **Renamed:** the campaign route's method is now `console.endCampaigns`, because the voucher route took `end`.
 - From Core #249 (evidence), merged into the current spec without regenerating the rest: `console.fullHistory` (`GET /v1/console/organizations/:id/evidence/history`, every sealed day with its seal and backup copy id), `archive.anchoredIn` on a sealed day, the `MISMATCH` archive status, and evidence format v3 (`EvidenceManifestV3`, `EvidenceBundleV3`, `EvidenceArchiveAnchor`).
 - Regenerated from Core `dev` after #207 and #208: `console.give` (`POST /v1/console/organizations/:id/vouchers/:id/give`, the Owner gives one member a copy with a reason), `reason` on voucher copies and on a member voucher's ledger evidence, and the audit actor type `MEMBER` (a customer acting through the member portal).
 - Regenerated from Core `dev` after #203 and #204: the console's `listDeliveries` takes `endpointId`, `eventType`, `status` and `limit` (1–200). It also brings `GET /v1/identity/signer` and the other routes Core added since the last regeneration.

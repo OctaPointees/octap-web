@@ -1,5 +1,6 @@
 import {
   ArrowCounterClockwise,
+  ArrowUUpLeft,
   CheckCircle,
   Copy,
   Eye,
@@ -9,6 +10,7 @@ import {
   PencilSimple,
   Play,
   SlidersHorizontal,
+  StopCircle,
   XCircle,
   type Icon,
 } from 'phosphor-react';
@@ -17,7 +19,8 @@ import type { RewardAction } from '../hooks/useRewards';
 import { t } from '@octap/shared/i18n';
 
 /** Anything a user can ask for on a reward: open it, change its availability, or move it along. */
-export type RewardIntent = 'view' | 'edit' | 'duplicate' | 'availability' | RewardAction;
+export type RewardIntent =
+  'view' | 'edit' | 'duplicate' | 'availability' | 'end' | 'refundRest' | RewardAction;
 
 export const INTENTS: { intent: RewardIntent; label: string; icon: Icon; tone?: string }[] = [
   {
@@ -100,6 +103,23 @@ export const INTENTS: { intent: RewardIntent; label: string; icon: Icon; tone?: 
     },
 
     icon: SlidersHorizontal,
+  },
+  {
+    intent: 'end',
+    get label() {
+      return t('rewards.intents.endNow');
+    },
+
+    icon: StopCircle,
+    tone: 'text-error',
+  },
+  {
+    intent: 'refundRest',
+    get label() {
+      return t('rewards.intents.refundTheRest');
+    },
+
+    icon: ArrowUUpLeft,
   },
   {
     intent: 'duplicate',

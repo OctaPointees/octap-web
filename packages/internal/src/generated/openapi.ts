@@ -1693,6 +1693,19 @@ export type ConsoleRewardsCreateResponse = VoucherDto;
 
 export type ConsoleRewardsDetailResponse = VoucherDto;
 
+export interface ConsoleRewardsEndInput {
+  refundUnused?: boolean;
+  dryRun?: boolean;
+}
+
+export interface ConsoleRewardsEndResponse {
+  dryRun: boolean;
+  voucher: VoucherDto;
+  copies: VoucherEndCopies;
+  refunded: number;
+  notRefunded: Array<VoucherEndNotRefunded>;
+}
+
 export interface ConsoleRewardsGiveInput {
   organizationEndUserId: string;
   reason: string;
@@ -4444,6 +4457,19 @@ export interface ConsoleInvitation {
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
 }
 
+export interface VoucherEndCopies {
+  paidUnused: number;
+  freeUnused: number;
+  used: number;
+  pending: number;
+}
+
+export interface VoucherEndNotRefunded {
+  voucherOwnershipId: string;
+  serialCode: string;
+  reason: string;
+}
+
 export interface EvidenceArchiveAnchor {
   periodStart: string;
   walrusBlobId: string;
@@ -5770,9 +5796,15 @@ export interface VoucherDto {
   createdBy: VoucherActorRef;
   activatedBy: VoucherActorRef;
   activatedAt: null | string;
+  endedEarly: VoucherEndedEarly | null;
   createdAt: string;
   updatedAt: string;
   copyCounts?: VoucherCopyCounts;
+}
+
+export interface VoucherEndedEarly {
+  endedAt: string;
+  endedBy: VoucherActorRef;
 }
 
 export interface VoucherFieldDifference {

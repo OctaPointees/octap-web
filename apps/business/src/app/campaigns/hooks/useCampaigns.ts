@@ -95,7 +95,7 @@ export function useCampaignTransition(campaignId: string) {
         case 'resume':
           return unwrap(api.console.resumeCampaigns(input));
         case 'end':
-          return unwrap(api.console.end(input));
+          return unwrap(api.console.endCampaigns(input));
         case 'archive':
           return unwrap(api.console.archiveCampaigns(input));
       }
