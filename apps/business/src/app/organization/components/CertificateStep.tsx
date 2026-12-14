@@ -9,6 +9,7 @@ import { PhotoInput } from './PhotoInput';
 import {
   AUTHORIZATION_LETTER_MAX_AGE_DAYS,
   CERTIFICATE_TYPES,
+  latestExpiry,
   MAX_CERTIFICATE_BYTES,
   uploadCertificate,
   type OrganizationVerification,
@@ -70,6 +71,8 @@ export function CertificateStep({
   const letterTooLarge = !!letter && letter.size > MAX_CERTIFICATE_BYTES;
   const today = day();
   const oldestSigning = day(-AUTHORIZATION_LETTER_MAX_AGE_DAYS);
+  // A letter counts at most 12 months from signing, one with no end date too.
+  const lastExpiry = latestExpiry(signedOn);
   const authorizationReady =
     !notRepresentative ||
     (!!letter &&
@@ -78,7 +81,8 @@ export function CertificateStep({
       !!representativeBack &&
       signedOn >= oldestSigning &&
       signedOn <= today &&
-      expiresOn > today);
+      expiresOn > today &&
+      expiresOn <= lastExpiry);
   const ready =
     !!file &&
     !tooLarge &&
@@ -238,6 +242,7 @@ export function CertificateStep({
                   type="date"
                   required
                   min={day(1)}
+                  max={lastExpiry || undefined}
                   value={expiresOn}
                   onChange={(event) => setExpiresOn(event.target.value)}
                 />

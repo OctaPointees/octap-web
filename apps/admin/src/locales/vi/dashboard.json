@@ -92,7 +92,13 @@
         "back": "CCCD người đại diện, mặt sau"
       },
       "filesDeleted": "Giấy uỷ quyền và ảnh CCCD người đại diện đã bị xoá."
-    }
+    },
+    "nextLetter": "Giấy uỷ quyền mới",
+    "nextLetterExplained": "Giấy uỷ quyền mới của công ty. Công ty vẫn được xác minh trong lúc chờ: duyệt thì hạn được dời theo giấy này, từ chối thì giấy hiện tại vẫn có hiệu lực đến khi hết hạn.",
+    "taxIdTaken": "Trùng mã số thuế",
+    "cccdTaken": "Trùng CCCD",
+    "taxIdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác đang giữ mã số thuế này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào.",
+    "cccdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác, hoặc một người khác đã xác minh, đang giữ CCCD này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào."
   },
   "onboarding": {
     "period": "Khoảng thời gian",
@@ -256,6 +262,10 @@
     "not_legal_representative": {
       "label": "Không phải người đại diện pháp luật",
       "check": "Thẻ không khớp người đại diện ghi trên giấy chứng nhận."
+    },
+    "claim_conflict": {
+      "label": "Đã thuộc tài khoản khác",
+      "check": "Lượt kiểm tra đã qua, nhưng trong lúc đó một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác đã giữ mã số thuế hoặc CCCD này."
     }
   },
   "accountLimits": {

@@ -289,7 +289,12 @@
     "thatDidNotWork": "That did not work",
     "organizationNotFound": "Organization not found",
     "organizationNotFoundHint": "It isn't one of your organization requests. Check the link, or open it from your organizations.",
-    "authorizedUntil": "Authorized by the legal representative until {{date}}. Send a new letter before then."
+    "authorizedUntil": "Authorized by the legal representative until {{date}}. Send the next letter in the last 30 days before then: you stay verified while OctaP checks it.",
+    "sendTheNextLetter": "Send the next letter",
+    "renewalStaysVerified": "Your organization stays verified until {{date}} while OctaP checks the next letter.",
+    "renewalSent": "Sent to OctaP. You stay verified while it checks the letter.",
+    "renewalWaiting": "OctaP is checking your next authorization letter, valid until {{date}}.",
+    "renewalRejected": "OctaP did not accept your next authorization letter: {{reason}}. Send another before this one ends."
   },
   "verificationReasons": {
     "challenge_invalid": "The camera check expired or was already used. Start it again.",
@@ -310,7 +315,8 @@
     "id_expired": "The CCCD has expired.",
     "name_mismatch": "The name on the CCCD does not match the owner or representative given.",
     "name_unreadable": "The name on the CCCD could not be read.",
-    "not_legal_representative": "The CCCD is not the company legal representative’s."
+    "not_legal_representative": "The CCCD is not the company legal representative’s.",
+    "claim_conflict": "Another account has this tax ID or CCCD."
   },
   "verificationActions": {
     "neutral": "Look straight at the camera",
@@ -359,7 +365,8 @@
     "id_expired": "Use a CCCD that hasn't expired.",
     "name_mismatch": "The CCCD must be the household owner's, or the company's legal representative's.",
     "name_unreadable": "Retake the front so the name is sharp, with no glare.",
-    "not_legal_representative": "If you are not the legal representative, send an authorization letter they signed."
+    "not_legal_representative": "If you are not the legal representative, send an authorization letter they signed.",
+    "claim_conflict": "OctaP checks which account it belongs to. Nothing to do now."
   },
   "consents": {
     "title": "Your identity data",
@@ -402,7 +409,7 @@
     "letterHint": "A PDF or a photo (JPEG, PNG or WebP), up to 10 MB. It names you and your CCCD, and carries the company seal if the company uses one.",
     "signedOn": "Signed on",
     "expiresOn": "Valid until",
-    "datesHint": "Signed within the last 12 months, and still valid.",
+    "datesHint": "Signed within the last 12 months and still valid. A letter counts for at most 12 months from signing: for one with no end date, type 12 months after signing.",
     "representativeCccd": "Legal representative's CCCD, both sides",
     "sendALetter": "Send an authorization letter",
     "sent": "Certificate and authorization letter sent: legal representative {{name}}, CCCD ••••••••{{last4}}. Your own card is checked next.",

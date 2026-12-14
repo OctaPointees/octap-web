@@ -218,6 +218,9 @@
     "noEarnsForHoursDetail": "If your store is open, check that it still sends earns: its API key and its server.",
     "pointsIssuedTodayAboveLimit": "{{value}} points issued today, above your limit",
     "pointsIssuedTodayAboveLimitDetail": "More than the {{value}} a day you set. If you didn't expect it, check recent transactions and API keys.",
-    "valueOfValue2PointsLeftWaiting": "{{value}} of {{value2}} points left. {{waiting}} points wait for a top-up."
+    "valueOfValue2PointsLeftWaiting": "{{value}} of {{value2}} points left. {{waiting}} points wait for a top-up.",
+    "authorizationEndsOn": "The authorization letter ends on {{date}}: send the next one",
+    "authorizationEndsVerySoon": "The authorization letter ends on {{date}}: send the next one now, or the console needs verification again",
+    "sendTheNextLetter": "Send the next letter"
   }
 }

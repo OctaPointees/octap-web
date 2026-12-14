@@ -44,6 +44,7 @@ const REASONS = [
   'name_mismatch',
   'name_unreadable',
   'not_legal_representative',
+  'claim_conflict',
 ];
 
 /** What to do about a reason, or null for one Core added since. */
@@ -84,6 +85,23 @@ export interface CertificateUpload {
 
 /** Core's limit on an authorization letter's age: signed within this many days. */
 export const AUTHORIZATION_LETTER_MAX_AGE_DAYS = 365;
+/** Core's limit on how long a letter counts: at most this many months from signing. */
+export const AUTHORIZATION_LETTER_MAX_VALIDITY_MONTHS = 12;
+
+/**
+ * The last expiry Core takes for a letter signed on `signedOn` (`YYYY-MM-DD`): 12 months later, the
+ * same day of the month, or that month's last day. Empty for an empty date.
+ */
+export function latestExpiry(signedOn: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(signedOn)) return '';
+  const [year, month, dayOfMonth] = signedOn.split('-').map(Number);
+  const target = new Date(Date.UTC(year, month - 1 + AUTHORIZATION_LETTER_MAX_VALIDITY_MONTHS, 1));
+  const lastDay = new Date(
+    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  target.setUTCDate(Math.min(dayOfMonth, lastDay));
+  return target.toISOString().slice(0, 10);
+}
 
 /** The file types Core takes for a certificate. */
 export const CERTIFICATE_TYPES = 'application/pdf,image/jpeg,image/png,image/webp';

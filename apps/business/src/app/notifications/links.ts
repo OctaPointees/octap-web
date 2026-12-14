@@ -82,6 +82,9 @@ export function openItemHref(slug: string, item: OpenItem): string | null {
     case 'paymentUnderpaid':
       return organizationPath(slug, 'billing');
     default:
-      return null;
+      // Newer than the contracts this app is built with: the next authorization letter, on the verify page.
+      return (item as { kind: string }).kind === 'authorizationRenewal'
+        ? `/verify/${encodeURIComponent(item.organizationId ?? '')}`
+        : null;
   }
 }

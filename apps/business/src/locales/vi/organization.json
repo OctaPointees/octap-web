@@ -289,7 +289,12 @@
     "thatDidNotWork": "Không thực hiện được",
     "organizationNotFound": "Không tìm thấy tổ chức",
     "organizationNotFoundHint": "Đây không phải yêu cầu tạo tổ chức của bạn. Hãy kiểm tra lại liên kết, hoặc mở từ danh sách tổ chức.",
-    "authorizedUntil": "Được người đại diện theo pháp luật uỷ quyền đến {{date}}. Hãy gửi giấy mới trước ngày đó."
+    "authorizedUntil": "Được người đại diện theo pháp luật uỷ quyền đến {{date}}. Hãy gửi giấy mới trong 30 ngày cuối trước ngày đó: tổ chức vẫn được xác minh trong lúc OctaP kiểm tra.",
+    "sendTheNextLetter": "Gửi giấy uỷ quyền mới",
+    "renewalStaysVerified": "Tổ chức vẫn được xác minh đến {{date}} trong lúc OctaP kiểm tra giấy mới.",
+    "renewalSent": "Đã gửi OctaP. Tổ chức vẫn được xác minh trong lúc OctaP kiểm tra giấy.",
+    "renewalWaiting": "OctaP đang kiểm tra giấy uỷ quyền mới, có hiệu lực đến {{date}}.",
+    "renewalRejected": "OctaP không chấp nhận giấy uỷ quyền mới: {{reason}}. Hãy gửi giấy khác trước khi giấy hiện tại hết hạn."
   },
   "verificationReasons": {
     "challenge_invalid": "Phiên kiểm tra camera đã hết hạn hoặc đã dùng. Hãy bắt đầu lại.",
@@ -310,7 +315,8 @@
     "id_expired": "CCCD đã hết hạn.",
     "name_mismatch": "Tên trên CCCD không khớp với chủ hộ hoặc người đại diện đã nhập.",
     "name_unreadable": "Không đọc được tên trên CCCD.",
-    "not_legal_representative": "CCCD không phải của người đại diện pháp luật của công ty."
+    "not_legal_representative": "CCCD không phải của người đại diện pháp luật của công ty.",
+    "claim_conflict": "Mã số thuế hoặc CCCD này đã thuộc một tài khoản khác."
   },
   "verificationActions": {
     "neutral": "Nhìn thẳng vào camera",
@@ -359,7 +365,8 @@
     "id_expired": "Dùng CCCD còn hạn.",
     "name_mismatch": "CCCD phải là của chủ hộ, hoặc của người đại diện pháp luật của công ty.",
     "name_unreadable": "Chụp lại mặt trước để họ tên rõ nét, không lóa.",
-    "not_legal_representative": "Nếu bạn không phải người đại diện theo pháp luật, hãy gửi giấy uỷ quyền có chữ ký của họ."
+    "not_legal_representative": "Nếu bạn không phải người đại diện theo pháp luật, hãy gửi giấy uỷ quyền có chữ ký của họ.",
+    "claim_conflict": "OctaP sẽ kiểm tra xem nó thuộc tài khoản nào. Bạn chưa cần làm gì."
   },
   "consents": {
     "title": "Dữ liệu định danh của bạn",
@@ -402,7 +409,7 @@
     "letterHint": "Tệp PDF hoặc ảnh (JPEG, PNG, WebP), tối đa 10 MB. Giấy ghi tên và số CCCD của bạn, có dấu công ty nếu công ty dùng con dấu.",
     "signedOn": "Ngày ký",
     "expiresOn": "Hiệu lực đến",
-    "datesHint": "Ký trong vòng 12 tháng gần đây và vẫn còn hiệu lực.",
+    "datesHint": "Ký trong vòng 12 tháng gần đây và vẫn còn hiệu lực. Giấy chỉ được tính tối đa 12 tháng kể từ ngày ký: giấy không ghi ngày hết hạn thì nhập ngày sau ngày ký 12 tháng.",
     "representativeCccd": "CCCD của người đại diện theo pháp luật, hai mặt",
     "sendALetter": "Gửi giấy uỷ quyền",
     "sent": "Đã gửi giấy chứng nhận và giấy uỷ quyền: người đại diện {{name}}, CCCD ••••••••{{last4}}. Tiếp theo là kiểm tra CCCD của chính bạn.",

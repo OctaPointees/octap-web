@@ -92,7 +92,13 @@
         "back": "Legal representative's CCCD, back"
       },
       "filesDeleted": "The letter and the representative's CCCD photos were deleted."
-    }
+    },
+    "nextLetter": "Next authorization letter",
+    "nextLetterExplained": "The company's next authorization letter. It stays verified meanwhile: approving moves its expiry to this letter's, rejecting leaves the current letter in force until it ends.",
+    "taxIdTaken": "Tax ID taken",
+    "cccdTaken": "CCCD taken",
+    "taxIdTakenExplained": "Another account's approved or verified organization holds this tax ID, so approving is refused. Reject it, or find out which account it really belongs to.",
+    "cccdTakenExplained": "Another account's approved or verified organization, or another verified person, holds this CCCD, so approving is refused. Reject it, or find out which account it really belongs to."
   },
   "onboarding": {
     "period": "Period",
@@ -256,6 +262,10 @@
     "not_legal_representative": {
       "label": "Not the legal representative",
       "check": "The card doesn't match the representative named on the certificate."
+    },
+    "claim_conflict": {
+      "label": "Taken by another account",
+      "check": "The check passed, but another account's approved or verified organization took this tax ID or CCCD meanwhile."
     }
   },
   "accountLimits": {

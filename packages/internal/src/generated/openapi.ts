@@ -1388,6 +1388,8 @@ export interface ConsoleOnboardingSetConsentsResponse {
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
   authorizedUntil: null | string;
+  canRenew: boolean;
+  renewal: RegistrationCertificate | null;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1429,6 +1431,8 @@ export interface ConsoleOnboardingSubmitVerificationResponse {
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
   authorizedUntil: null | string;
+  canRenew: boolean;
+  renewal: RegistrationCertificate | null;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1462,6 +1466,8 @@ export interface ConsoleOnboardingUploadCertificateResponse {
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
   authorizedUntil: null | string;
+  canRenew: boolean;
+  renewal: RegistrationCertificate | null;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1493,6 +1499,8 @@ export interface ConsoleOnboardingVerificationStateResponse {
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
   authorizedUntil: null | string;
+  canRenew: boolean;
+  renewal: RegistrationCertificate | null;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1527,6 +1535,8 @@ export interface ConsoleOnboardingVerifyWithIdentityResponse {
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
   authorizedUntil: null | string;
+  canRenew: boolean;
+  renewal: RegistrationCertificate | null;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -5605,6 +5615,14 @@ export type OpenItem =
       id: string;
       organizationId: string;
       createdAt: string;
+      authorizedUntil: string;
+      urgent: boolean;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: string;
+      createdAt: string;
       paymentCode: string;
       expectedVnd: number;
       receivedVnd: number;
@@ -5661,6 +5679,7 @@ export interface OpenItemCountsByKind {
   campaignApproval?: number;
   voucherPublishFailed?: number;
   licenseRenewal?: number;
+  authorizationRenewal?: number;
   paymentUnderpaid?: number;
   organizationApplication?: number;
   changeRequest?: number;
@@ -5714,6 +5733,8 @@ export interface PlatformVerification {
   representativeName: null | string;
   nationalIdLast4: null | string;
   verificationStatus: OrganizationVerificationStatus;
+  renewal: boolean;
+  claimConflict: 'NATIONAL_ID' | 'TAX_ID' | null;
   applicantName: string;
   applicantEmail: string;
   attempt: VerificationAttempt | null;

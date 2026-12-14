@@ -1,6 +1,6 @@
 import { t } from '@octap/shared/i18n';
 
-/** The eKYC service's reason codes (ekyc/README.md), as a System Admin reads them. */
+/** The eKYC service's reason codes (ekyc/README.md), and Core's own, as a System Admin reads them. */
 const KNOWN = new Set([
   'challenge_invalid',
   'challenge_expired',
@@ -21,6 +21,7 @@ const KNOWN = new Set([
   'name_mismatch',
   'name_unreadable',
   'not_legal_representative',
+  'claim_conflict',
 ]);
 
 export const isEkycReason = (code: string) => KNOWN.has(code);

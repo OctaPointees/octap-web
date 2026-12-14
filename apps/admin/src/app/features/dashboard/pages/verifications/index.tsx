@@ -67,16 +67,25 @@ export function VerificationsPage() {
                   ` · ${formatDistanceToNow(new Date(sentAt(item)!), { addSuffix: true, locale: dateFnsLocale() })}`}
               </span>
               <span
-                className={`badge badge-soft badge-xs mt-1 ${item.attempt ? OUTCOME[item.attempt.outcome] : 'badge-info'}`}
+                className={`badge badge-soft badge-xs mt-1 ${item.renewal || !item.attempt ? 'badge-info' : OUTCOME[item.attempt.outcome]}`}
               >
-                {!item.attempt || item.attempt.outcome === 'PASSED'
-                  ? t('dashboard.verifications.certificateToConfirm')
-                  : item.attempt.outcome === 'FAILED'
-                    ? t('dashboard.verifications.outOfTries')
-                    : item.attempt.reasons.includes('not_legal_representative')
-                      ? t('dashboard.verifications.notTheRepresentative')
-                      : t('dashboard.verifications.unclear')}
+                {item.renewal
+                  ? t('dashboard.verifications.nextLetter')
+                  : !item.attempt || item.attempt.outcome === 'PASSED'
+                    ? t('dashboard.verifications.certificateToConfirm')
+                    : item.attempt.outcome === 'FAILED'
+                      ? t('dashboard.verifications.outOfTries')
+                      : item.attempt.reasons.includes('not_legal_representative')
+                        ? t('dashboard.verifications.notTheRepresentative')
+                        : t('dashboard.verifications.unclear')}
               </span>
+              {item.claimConflict && (
+                <span className="badge badge-soft badge-error badge-xs mt-1 ml-1">
+                  {item.claimConflict === 'TAX_ID'
+                    ? t('dashboard.verifications.taxIdTaken')
+                    : t('dashboard.verifications.cccdTaken')}
+                </span>
+              )}
             </button>
           </li>
         ))}
@@ -103,9 +112,10 @@ function Review({ item }: { item: PlatformVerification }) {
               body: { reason },
             }),
       ),
-    onSuccess: (result) => {
+    // A rejected next letter leaves the company verified: say what was decided, not its status.
+    onSuccess: (_result, approved) => {
       notify.success(
-        result.verificationStatus === 'VERIFIED'
+        approved
           ? t('dashboard.verifications.identityApproved')
           : t('dashboard.verifications.identityRejected'),
       );
@@ -134,6 +144,19 @@ function Review({ item }: { item: PlatformVerification }) {
         </p>
       </header>
 
+      {item.renewal && (
+        <div role="status" className="alert alert-info text-sm">
+          {t('dashboard.verifications.nextLetterExplained')}
+        </div>
+      )}
+      {item.claimConflict && (
+        <div role="alert" className="alert alert-warning text-sm">
+          {item.claimConflict === 'TAX_ID'
+            ? t('dashboard.verifications.taxIdTakenExplained')
+            : t('dashboard.verifications.cccdTakenExplained')}
+        </div>
+      )}
+
       <CheckDetails item={item} />
 
       <section className="grid gap-3 rounded-box border border-base-300 p-4">
@@ -159,7 +182,7 @@ function Review({ item }: { item: PlatformVerification }) {
           <Button
             className="btn-primary"
             loading={decide.isPending && decide.variables === true}
-            disabled={!reason.trim() || decide.isPending}
+            disabled={!reason.trim() || decide.isPending || !!item.claimConflict}
             onClick={() => decide.mutate(true)}
           >
             {t('dashboard.verifications.approve')}

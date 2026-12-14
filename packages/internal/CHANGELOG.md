@@ -6,6 +6,7 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core #256 after Khánh's review: `canRenew` and `renewal` on an organization's verification (the next authorization letter, sent while the current one is in force), and `renewal` and `claimConflict` on a verification waiting for review.
 - Regenerated from Core #254: `console.end` (`POST /v1/console/organizations/:id/vouchers/:id/end`, the Owner ends a published voucher now, with `refundUnused` and `dryRun`) and `endedEarly` on a voucher. **Renamed:** the campaign route's method is now `console.endCampaigns`, because the voucher route took `end`.
 - `onVerificationRequired` in `ClientProps` and `VERIFICATION_REQUIRED`: Core refuses a console request to an active organization that isn't verified yet (made before eKYC, or its identity changed) with 403 `VERIFICATION_REQUIRED`; the client tells the app which organization, and the 403 still reaches the caller. Regenerated from the Core fixes branch: an identity's organization gains `verificationStatus`, and `OneTimeCodePurpose` gains `CONSOLE_PHONE_VERIFY`.
 - From Core #249 (evidence), merged into the current spec without regenerating the rest: `console.fullHistory` (`GET /v1/console/organizations/:id/evidence/history`, every sealed day with its seal and backup copy id), `archive.anchoredIn` on a sealed day, the `MISMATCH` archive status, and evidence format v3 (`EvidenceManifestV3`, `EvidenceBundleV3`, `EvidenceArchiveAnchor`).

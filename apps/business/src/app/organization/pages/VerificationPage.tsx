@@ -121,6 +121,8 @@ function Verification({
   // is typed when none is on file.
   const askNationalId = authorized || (!company && !state.nationalIdOnFile);
   const [replacingCertificate, setReplacingCertificate] = useState(false);
+  // Sending the next authorization letter while this one is still in force.
+  const [renewing, setRenewing] = useState(false);
   // The last try's card was not the representative's: the certificate step starts at the letter.
   const [authorizing, setAuthorizing] = useState(false);
   const [front, setFront] = useState<File | null>(null);
@@ -234,6 +236,42 @@ function Verification({
   };
 
   const reasons = state.latest?.reasons ?? [];
+  // The letter's last day, as Vietnam counts it.
+  const letterDay = (value: string) =>
+    dateFormat({
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'Asia/Ho_Chi_Minh',
+    }).format(new Date(`${value}T12:00:00+07:00`));
+  const untilDay = state.authorizedUntil
+    ? dateFormat({
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'Asia/Ho_Chi_Minh',
+      }).format(new Date(state.authorizedUntil))
+    : '';
+  if (state.verificationStatus === 'VERIFIED' && renewing)
+    return (
+      <div className="grid gap-5">
+        <div role="status" className="alert alert-info items-start">
+          <Clock size={20} />
+          <p>{t('organization.verificationPage.renewalStaysVerified', { date: untilDay })}</p>
+        </div>
+        <CertificateStep
+          organizationId={organizationId}
+          representative={certificate?.representativeName ?? null}
+          authorizedFirst
+          onDone={() => {
+            setRenewing(false);
+            void queryClient.invalidateQueries({ queryKey: onboardingKey });
+            notify.success(t('organization.verificationPage.renewalSent'));
+          }}
+          onCancel={() => setRenewing(false)}
+        />
+      </div>
+    );
   if (state.verificationStatus === 'VERIFIED')
     return (
       <Outcome
@@ -243,16 +281,31 @@ function Verification({
         <p>{t('organization.verificationPage.yourOrganizationIsReady')}</p>
         {state.authorizedUntil && (
           <p className="mt-1 opacity-70">
-            {t('organization.verificationPage.authorizedUntil', {
-              // The letter's last day, as Vietnam counts it.
-              date: dateFormat({
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-                timeZone: 'Asia/Ho_Chi_Minh',
-              }).format(new Date(state.authorizedUntil)),
+            {t('organization.verificationPage.authorizedUntil', { date: untilDay })}
+          </p>
+        )}
+        {state.renewal?.authorization && (
+          <p role="status" className="mt-2">
+            {t('organization.verificationPage.renewalWaiting', {
+              date: letterDay(state.renewal.authorization.expiresOn),
             })}
           </p>
+        )}
+        {!state.renewal && certificate?.status === 'REJECTED' && (
+          <p role="alert" className="mt-2 text-error">
+            {t('organization.verificationPage.renewalRejected', {
+              reason: certificate.reason ?? '',
+            })}
+          </p>
+        )}
+        {state.canRenew && (
+          <Button
+            type="button"
+            className="btn-outline btn-sm mt-3 w-fit"
+            onClick={() => setRenewing(true)}
+          >
+            {t('organization.verificationPage.sendTheNextLetter')}
+          </Button>
         )}
         <Link to="/organizations" className="btn btn-primary btn-sm mt-3 w-fit">
           {t('organization.verificationPage.goToYourOrganizations')}
