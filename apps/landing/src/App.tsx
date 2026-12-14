@@ -15,14 +15,19 @@ import FinalCta from './sections/FinalCta';
 import SiteFooter from './sections/SiteFooter';
 import { t } from '@octap/shared/i18n';
 import { useReveal } from './sections/motion-hooks';
+import { AmbientGrid } from './sections/motion';
 
 export default function App() {
   useReveal();
   return (
-    <div className="font-body antialiased relative bg-white text-ink" style={{ overflowX: 'clip' }}>
+    <div
+      className="font-body antialiased relative isolate bg-white text-ink"
+      style={{ overflowX: 'clip' }}
+    >
       <a href="#main-content" className="skip-link">
         {t('common.app.skipToContent')}
       </a>
+      <AmbientGrid />
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>
         <Hero />

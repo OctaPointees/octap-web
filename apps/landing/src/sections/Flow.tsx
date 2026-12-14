@@ -204,7 +204,7 @@ export default function Flow() {
 
   const step = STEPS[active];
   return (
-    <section id="how" className="border-t border-[var(--line)] py-28">
+    <section id="how" className="py-28">
       <div className="mx-auto max-w-[76rem] px-6 lg:px-8">
         <div className="max-w-2xl" data-reveal>
           <p className="kicker">{f('kicker')}</p>

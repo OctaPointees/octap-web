@@ -157,7 +157,7 @@ const MORE = [
 
 export default function Platform() {
   return (
-    <section id="platform" className="border-t border-[var(--line)] bg-[#fafafb] py-28">
+    <section id="platform" className="py-28">
       <div className="mx-auto max-w-[76rem] px-6 lg:px-8">
         <div className="max-w-2xl" data-reveal>
           <p className="kicker">{p('kicker')}</p>

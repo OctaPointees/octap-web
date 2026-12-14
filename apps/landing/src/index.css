@@ -130,6 +130,23 @@ summary {
 .console-tint {
   background: linear-gradient(180deg, #fbf1f7, #fff 70%);
 }
+/* The hero's ground fades out at the bottom, onto the page's grid. */
+.hero-melt {
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent 96%);
+}
+/* Warm the ground before it fades, so it melts through rose, not grey. */
+.hero-melt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 50%,
+    rgb(194 24 122 / 0.55) 72%,
+    rgb(255 160 200 / 0.9) 90%
+  );
+}
 .liquid {
   opacity: 0;
   transition: opacity 900ms ease;
@@ -190,11 +207,11 @@ summary {
   height: 0;
   transform-style: preserve-3d;
   transform: rotateX(58deg) rotateZ(-42deg);
-  animation: rig-sway 12s ease-in-out infinite alternate;
+  animation: rig-sway 6s ease-in-out infinite alternate;
 }
 @keyframes rig-sway {
   to {
-    transform: rotateX(52deg) rotateZ(-32deg);
+    transform: rotateX(50deg) rotateZ(-26deg);
   }
 }
 .slab {
@@ -237,7 +254,7 @@ summary {
     transparent 65%
   );
   transform: translateX(-120%);
-  animation: sheen 5s ease-in-out infinite;
+  animation: sheen 3s ease-in-out infinite;
 }
 /* One thread of light through every layer: the API. */
 .chain-core {
@@ -259,7 +276,7 @@ summary {
   background: #ffd1e3;
   box-shadow: 0 0 12px 3px rgb(255 138 181 / 0.9);
   opacity: 0;
-  animation: drop 3.3s cubic-bezier(0.45, 0, 0.6, 1) infinite;
+  animation: drop 1.8s cubic-bezier(0.5, 0, 0.75, 0.6) infinite;
 }
 @keyframes drop {
   0% {

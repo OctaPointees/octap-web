@@ -9,7 +9,7 @@ const QUESTIONS = ['what', 'integrate', 'verified', 'ai', 'wallet', 'shared', 'c
 
 export default function Faq() {
   return (
-    <section id="faq" className="border-t border-[var(--line)] py-28">
+    <section id="faq" className="py-28">
       <div className="mx-auto grid max-w-[76rem] grid-cols-1 gap-12 px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:px-8">
         <div>
           <h2 className="heading text-4xl">{t('sections.faq.title')}</h2>
