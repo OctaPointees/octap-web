@@ -133,12 +133,12 @@ function Input({
   );
 }
 
-/** Creates, edits or shows a reward in a panel from the right. */
 /** The form a panel session starts from: the reward, the copy, or an empty draft. */
 const initialDraft = (mode: RewardPanelMode) =>
   mode.type !== 'create' ? fromReward(mode.reward) : (mode.from ?? emptyDraft());
 
 /**
+ * Creates, edits or shows a reward in a panel from the right.
  * Stays mounted, so the panel slides in and out: `open` shows it, and `mode` keeps the last
  * reward on screen while it slides away. Each new `mode` starts the form afresh.
  */
@@ -171,7 +171,7 @@ export function RewardPanel({
     !!reward || (mode.type === 'create' && !!mode.from),
   );
   const [localErrors, setLocalErrors] = useState<DraftErrors>({});
-  // The campaign a new voucher joins (OCT-350). It can only join when created.
+  // The campaign a new voucher joins. It can only join when created.
   const [campaignId, setCampaignId] = useState(
     mode.type === 'create' ? (mode.campaignId ?? '') : '',
   );

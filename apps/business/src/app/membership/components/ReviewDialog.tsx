@@ -27,7 +27,7 @@ const CONFIRM: Record<MembershipDraft['mode'], { title: string; description: str
       return t('membership.reviewDialog.reviewYourLevels');
     },
     get description() {
-      return t('membership.reviewDialog.checkHowManyMembersEachLevel');
+      return t('membership.reviewDialog.howManyMembersEachLevelWouldHave');
     },
   },
   OWN_CODE: {

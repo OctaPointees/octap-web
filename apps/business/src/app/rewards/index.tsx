@@ -50,6 +50,7 @@ import { Loader } from '@/components/shared/Loader';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { fmtNumber } from '@/utils/format';
+import { useListState } from '@/utils/listReturn';
 import { useTranslation } from 'react-i18next';
 
 type View = 'cards' | 'table';
@@ -112,11 +113,12 @@ export default function RewardsPage() {
   // `?open=<id>` (older links: dashboards, notifications) opens that reward once the list is in:
   // a draft in the panel, anything else on its own page. Closing the panel drops the parameter.
   const [params, setParams] = useSearchParams();
+  const listState = useListState();
   const openId = params.get('open');
   const { onIntent, openPanel, busyWith, dialogs } = useRewardIntents({
     report,
     // A voucher that can no longer be edited has its own page: its copies, figures and history.
-    onView: (reward) => navigate(reward.id),
+    onView: (reward) => navigate(reward.id, { state: listState }),
     onPanelClose: () => {
       if (openId)
         setParams(
@@ -289,7 +291,7 @@ export default function RewardsPage() {
                 <ArrowUUpLeft size={16} className="mr-1.5" /> {t('rewards.rewards.refundPolicy')}
               </Link>
             )}
-            <Link to="imports" className="btn btn-ghost btn-sm">
+            <Link to="imports" state={listState} className="btn btn-ghost btn-sm">
               <ClockCounterClockwise size={16} className="mr-1.5" />{' '}
               {t('rewards.rewards.importHistory')}
             </Link>
@@ -381,8 +383,9 @@ export default function RewardsPage() {
           <EmptyState
             icon={Funnel}
             title={t('rewards.rewards.noVouchersMatchTheseFilters')}
-            description={t('rewards.rewards.noneOfYourValueVouchersMatch', {
-              value: list.data?.length ?? 0,
+            description={t('rewards.rewards.noneOfYourVouchersMatch', {
+              count: list.data?.length ?? 0,
+              n: fmtNumber(list.data?.length ?? 0),
             })}
             action={
               <Button className="btn-sm" onClick={clearFilters}>

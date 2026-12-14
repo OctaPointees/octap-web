@@ -243,6 +243,17 @@ function MemberPicker({
           <p className="py-1 text-xs opacity-60">
             {t('rewards.giveDialog.typeAtLeastTwoCharacters')}
           </p>
+        ) : search.isError ? (
+          <p role="alert" className="flex items-center gap-2 py-1 text-xs text-error">
+            {t('rewards.giveDialog.couldntSearchMembers')}
+            <Button
+              className="btn-ghost btn-xs"
+              loading={search.isFetching}
+              onClick={() => void search.refetch()}
+            >
+              {t('components.display.retry')}
+            </Button>
+          </p>
         ) : search.data?.length === 0 ? (
           <p className="py-1 text-xs opacity-60">
             {t('rewards.giveDialog.noMemberMatchesQuery', {

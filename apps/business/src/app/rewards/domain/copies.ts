@@ -63,6 +63,15 @@ export function copyStatusLabel(status: CopyStatus, issuedVia: IssuedVia | null)
   }
 }
 
+/** The badge colour of each status. */
+export const STATUS_TONE: Record<CopyStatus, string> = {
+  RESERVED: 'badge-warning',
+  AVAILABLE: 'badge-success',
+  REDEEMED: 'badge-info',
+  EXPIRED: 'badge-ghost',
+  CANCELLED: 'badge-error',
+};
+
 /** The filter chip's label for a status: RESERVED covers both kinds of waiting. */
 export const COPY_FILTER_LABELS: Record<CopyStatus, string> = {
   get AVAILABLE() {

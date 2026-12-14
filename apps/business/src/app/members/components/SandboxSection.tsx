@@ -8,7 +8,7 @@ import { fmtNumber } from '@/utils/format';
 import { t } from '@octap/shared/i18n';
 
 /**
- * The member in the sandbox (OCT-433): their sandbox balance, kept apart from the real one, and a
+ * The member in the sandbox: their sandbox balance, kept apart from the real one, and a
  * test earn on a purchase, with the same rules as a live earn. It is recorded under the newest
  * sandbox write key, so the call also shows in the Request log.
  */

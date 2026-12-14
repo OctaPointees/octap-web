@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -24,25 +24,28 @@ function useDebounced<T>(value: T, ms: number) {
 export function useVoucherPlan(input: RewardInput | undefined, campaignId?: string) {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
-  const body = useDebounced(
-    input && {
-      voucher: {
-        code: input.code,
-        title: input.title,
-        pointsCost: input.pointsCost,
-        // Core plans costs only for fixed amounts. The kinds it doesn't store as a discount type
-        // (free delivery, buy X get Y, special price, custom) have no fixed cost either.
-        discountType: input.discountType ?? 'FREE_ITEM',
-        ...(input.discountValue && { discountValue: input.discountValue }),
-        totalSupply: input.totalSupply,
-        perMemberLimit: input.perMemberLimit,
-        startsAt: input.startsAt,
-        expiresAt: input.expiresAt,
-        validForDays: input.validForDays,
-        ...(campaignId && { campaignId }),
-      },
+  const plan = input && {
+    voucher: {
+      code: input.code,
+      title: input.title,
+      pointsCost: input.pointsCost,
+      // Core plans costs only for fixed amounts. The kinds it doesn't store as a discount type
+      // (free delivery, buy X get Y, special price, custom) have no fixed cost either.
+      discountType: input.discountType ?? 'FREE_ITEM',
+      ...(input.discountValue && { discountValue: input.discountValue }),
+      totalSupply: input.totalSupply,
+      perMemberLimit: input.perMemberLimit,
+      startsAt: input.startsAt,
+      expiresAt: input.expiresAt,
+      validForDays: input.validForDays,
+      ...(campaignId && { campaignId }),
     },
-    PLAN_DEBOUNCE_MS,
+  };
+  // Debounced as text: the object is new on every render, the text only when the draft changes.
+  const settled = useDebounced(plan ? JSON.stringify(plan) : '', PLAN_DEBOUNCE_MS);
+  const body = useMemo(
+    () => (settled ? (JSON.parse(settled) as NonNullable<typeof plan>) : undefined),
+    [settled],
   );
   return useQuery({
     queryKey: ['console', 'organization', organizationId, 'voucher-plan', body],

@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display'
 import { Loader } from '@/components/shared/Loader';
 import { cn } from '@/utils/cn';
 import { fmtDate, fmtDateTime, fmtNumber } from '@/utils/format';
+import { useBackToList } from '@/utils/listReturn';
 import { RewardActions, RewardPrimaryAction } from '../components/RewardActions';
 import { totalCopies, voucherTabOf, VOUCHER_TABS, type VoucherTab } from '../domain/copies';
 import { STAGES, stageOf } from '../domain/stage';
@@ -48,6 +49,7 @@ export default function VoucherDetailPage() {
   const { voucherId = '' } = useParams();
   const { slug } = useOrganization();
   const [params, setParams] = useSearchParams();
+  const backTo = useBackToList();
   const tab = voucherTabOf(params.get('tab'));
   const list = useRewards();
   const permissionsOf = useRewardPermissions();
@@ -86,7 +88,7 @@ export default function VoucherDetailPage() {
   });
 
   const back = (
-    <Link to=".." relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
+    <Link to={backTo} relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
       <ArrowLeft /> {t('rewards.voucherDetailPage.vouchers')}
     </Link>
   );
@@ -117,7 +119,7 @@ export default function VoucherDetailPage() {
         <EmptyState
           icon={Ticket}
           title={t('rewards.voucherDetailPage.voucherNotFound')}
-          description={t('rewards.voucherDetailPage.itMayHaveBeenRemovedOr')}
+          description={t('rewards.voucherDetailPage.theLinkMayBeWrong')}
         />
       </>
     );
