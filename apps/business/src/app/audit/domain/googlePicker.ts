@@ -13,7 +13,6 @@ interface PickerView {
   setSelectFolderEnabled(on: boolean): PickerView;
   setMimeTypes(types: string): PickerView;
   setEnableDrives(on: boolean): PickerView;
-  setOwnedByMe(on: boolean): PickerView;
 }
 interface PickerBuilder {
   setOAuthToken(token: string): PickerBuilder;
@@ -76,7 +75,8 @@ export interface PickerSession {
 }
 
 /**
- * Opens the picker on the account's folders and its shared drives. Resolves the picked folder's id,
+ * Opens the picker on the folders the account can reach (its own and those shared with it) and its
+ * shared drives: Core checks the account may add files to the one picked. Resolves the picked folder's id,
  * or null when the Owner closes it.
  */
 export async function pickDriveFolder(
@@ -87,8 +87,7 @@ export async function pickDriveFolder(
   const myDrive = new picker.DocsView(picker.ViewId.FOLDERS)
     .setIncludeFolders(true)
     .setSelectFolderEnabled(true)
-    .setMimeTypes(FOLDER)
-    .setOwnedByMe(true);
+    .setMimeTypes(FOLDER);
   const sharedDrives = new picker.DocsView(picker.ViewId.FOLDERS)
     .setIncludeFolders(true)
     .setSelectFolderEnabled(true)
