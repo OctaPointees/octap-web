@@ -95,7 +95,7 @@ function ImpactSummary({ impact }: { impact: PlatformChangeRequestsSuspensionImp
 }
 
 /**
- * OctaP suspends an organization (core#235): first what it would stop, then why (internal), what the
+ * OctaP suspends an organization: first what it would stop, then why (internal), what the
  * team reads, and how many days of notice (7 by default; 0 suspends at once, only for fraud, a
  * security incident or a legal request). A suspension already scheduled can be cancelled here.
  */

@@ -8,8 +8,9 @@ import {
   CheckCircle,
   DotsThree,
   DotsThreeCircle,
+  PauseCircle,
   Warning,
-  XCircle,
+  type Icon,
 } from 'phosphor-react';
 import type { PlatformOrganizationsDetailResponse } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
@@ -30,20 +31,12 @@ import { PartnerOverview } from './PartnerOverview';
 import { PartnerRequestsTab } from './PartnerRequestsTab';
 import { dateFormat, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
+import { ORGANIZATION_STATUS_BADGES, ORGANIZATION_TYPE_LABELS, type Tone } from '../types';
 
 const HOUR = 60 * 60 * 1000;
 
 /** The last 30 days up to the next whole hour, so a return visit reads the same figures again. */
 const activityPeriod = () => lastPeriod(30 * 24 * HOUR, Math.ceil(Date.now() / HOUR) * HOUR);
-
-const TYPE_LABELS: Record<string, string> = {
-  get COMPANY() {
-    return t('partners.partnerDetailsPanel.company');
-  },
-  get INDIVIDUAL_HOUSEHOLD() {
-    return t('partners.partnerDetailsPanel.individualHousehold');
-  },
-};
 
 /**
  * One partner: its tabs and actions in the left column, the banner and the chosen tab on the
@@ -174,7 +167,7 @@ function OrganizationBanner({ org }: PropsWithOrg) {
   const type = org.organizationType;
   const meta = [
     org.slug,
-    type && (TYPE_LABELS[type] ?? type),
+    type && (ORGANIZATION_TYPE_LABELS[type] ?? type),
     t('partners.partnerDetailsPanel.joinedValue', {
       value: dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(
         new Date(org.createdAt),
@@ -203,39 +196,35 @@ function OrganizationBanner({ org }: PropsWithOrg) {
   );
 }
 
-const StatusBadge = (props: { status: string }) => {
-  const status = props.status.toLowerCase();
-  const text = status.split('_').join(' ');
+/** The banner's badge colour for each tone of the list's status badges. */
+const BANNER_TONES: Record<Tone, string> = {
+  success: 'badge-success',
+  info: 'badge-info',
+  warning: 'badge-warning',
+  error: 'badge-error',
+  neutral: '',
+};
 
-  let color = 'badge-primary',
-    Icon = DotsThree;
+const STATUS_ICONS: Record<string, Icon> = {
+  ACTIVE: CheckCircle,
+  PENDING_APPROVAL: DotsThreeCircle,
+  SUSPENDED: PauseCircle,
+  ARCHIVED: ArchiveBox,
+};
 
-  switch (status) {
-    case 'active': {
-      color = 'badge-success';
-      Icon = CheckCircle;
-      break;
-    }
-    case 'rejected': {
-      color = 'badge-error';
-      Icon = XCircle;
-      break;
-    }
-    case 'pending_approval': {
-      color = 'badge-warning';
-      Icon = DotsThreeCircle;
-      break;
-    }
-    case 'archived': {
-      color = '';
-      Icon = ArchiveBox;
-    }
-  }
+const StatusBadge = ({ status }: { status: string }) => {
+  const badge = ORGANIZATION_STATUS_BADGES[status] ?? { label: status, tone: 'neutral' as const };
+  const StatusIcon = STATUS_ICONS[status] ?? DotsThree;
 
   return (
-    <div className={cn('badge badge-soft py-4 rounded-field uppercase font-bold', color)}>
-      <div className="flex-1 min-w-36">{text}</div>
-      <Icon size="1.5em" weight="fill" />
+    <div
+      className={cn(
+        'badge badge-soft py-4 rounded-field uppercase font-bold',
+        BANNER_TONES[badge.tone],
+      )}
+    >
+      <div className="flex-1 min-w-36">{badge.label}</div>
+      <StatusIcon size="1.5em" weight="fill" />
     </div>
   );
 };

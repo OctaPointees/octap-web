@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Buildings, ClockCounterClockwise, Cpu, Key, User, UserCircle, X } from 'phosphor-react';
 import type { AuditActorType, AuditLogEntry } from '@octap/internal-sdk';
 import { Button, createColumnHelper } from '@octap/shared/components';
 import { apiCallSearch } from '@octap/shared/request-log';
 import { cn } from '@octap/shared/utils';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Select } from '@/components/shared/Select';
 import {
   ACTION_FILTERS,
@@ -18,6 +18,7 @@ import {
   isPlatformAction,
   targetLabel,
   initialPeriod,
+  type PeriodChoice,
 } from '../domain';
 import { useAuditLog, useOrganizations, useOrganizationScope } from '../hooks';
 import {
@@ -53,25 +54,68 @@ function Changes({ changes }: { changes: AuditLogEntry['changes'] }) {
   );
 }
 
+/** The period a link asks for (`?period=`, or `?from=&to=` for custom dates), else the default. */
+function periodFromSearch(params: URLSearchParams): PeriodChoice {
+  const from = params.get('from');
+  const to = params.get('to');
+  if (params.get('period') === 'custom' && from && to && !Number.isNaN(Date.parse(from)))
+    return { preset: 'custom', period: { from, to } };
+  return initialPeriod(AUDIT_PERIODS.presets, params.get('period') ?? AUDIT_PERIODS.initial);
+}
+
 /**
- * An organization's audit log (OCT-345 part 2): who did what to what, and when, newest first,
- * with the platform's own decisions on it. Core keeps the log per organization, so one must be
- * chosen; every page read is recorded in that log.
+ * An organization's audit log: who did what to what, and when, newest first, with the platform's
+ * own decisions on it. Core keeps the log per organization, so one must be chosen; every page read
+ * is recorded in that log. The filters live in the URL, so Back from an API call finds them.
  */
 export function AuditLogPage() {
   // Rebuilds the memoized text below when the language changes.
   const { t } = useTranslation();
-  const [organizationId, setOrganizationId] = useOrganizationScope();
+  const [organizationId] = useOrganizationScope();
   const organizations = useOrganizations();
-  const [choice, setChoice] = useState(() =>
-    initialPeriod(AUDIT_PERIODS.presets, AUDIT_PERIODS.initial),
+  const [params, setParams] = useSearchParams();
+  /** Changes part of the URL, keeping the rest (the organization among it). */
+  const update = useCallback(
+    (patch: Record<string, string | null>) =>
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          for (const [key, value] of Object.entries(patch)) {
+            if (value) next.set(key, value);
+            else next.delete(key);
+          }
+          return next;
+        },
+        { replace: true },
+      ),
+    [setParams],
   );
-  const [actorType, setActorType] = useState<AuditActorType | ''>('');
+  // Read from the URL once: a preset runs up to now when the page opens, not on every render.
+  const [choice, keepChoice] = useState(() => periodFromSearch(params));
+  const setChoice = (next: PeriodChoice) => {
+    keepChoice(next);
+    const custom = next.preset === 'custom';
+    update({
+      period: next.preset,
+      from: custom ? next.period.from : null,
+      to: custom ? next.period.to : null,
+    });
+  };
+  const actorTypeParam = params.get('actorType') ?? '';
+  const actorType = (actorTypeParam in ACTOR_TYPE_LABELS ? actorTypeParam : '') as
+    AuditActorType | '';
+  const setActorType = (next: AuditActorType | '') => update({ actorType: next || null });
   /** One actor, picked from a row. */
-  const [actor, setActor] = useState<{ id: string; label: string } | null>(null);
-  const [actionChoice, setActionChoice] = useState('');
-  const [actionText, setActionText] = useState('');
-  const [appliedText, setAppliedText] = useState('');
+  const actorId = params.get('actor');
+  const actor = actorId ? { id: actorId, label: params.get('actorLabel') ?? actorId } : null;
+  const setActor = useCallback(
+    (next: { id: string; label: string } | null) =>
+      update({ actor: next?.id ?? null, actorLabel: next?.label ?? null }),
+    [update],
+  );
+  const actionChoice = params.get('action') ?? '';
+  const appliedText = params.get('actionText') ?? '';
+  const [actionText, setActionText] = useState(appliedText);
   const action = actionParam(appliedText || actionChoice);
   const log = useAuditLog(organizationId, choice.period, {
     ...(actor ? { actorId: actor.id } : actorType ? { actorType } : {}),
@@ -175,7 +219,7 @@ export function AuditLogPage() {
         },
       }),
     ],
-    [organizationId, t],
+    [organizationId, setActor, t],
   );
 
   return (
@@ -186,8 +230,7 @@ export function AuditLogPage() {
             value={organizationId}
             onChange={(id) => {
               // An actor belongs to one organization.
-              setActor(null);
-              setOrganizationId(id);
+              update({ actor: null, actorLabel: null, organization: id });
             }}
             allowPlatform={false}
           />
@@ -233,16 +276,15 @@ export function AuditLogPage() {
             value={actionChoice}
             options={ACTION_FILTERS}
             onChange={(next) => {
-              setActionChoice(next);
               setActionText('');
-              setAppliedText('');
+              update({ action: next || null, actionText: null });
             }}
           />
           <form
             className="flex items-end gap-2"
             onSubmit={(event) => {
               event.preventDefault();
-              setAppliedText(actionText);
+              update({ actionText: actionText.trim() || null });
             }}
           >
             <label className="flex min-w-0 flex-1 flex-col gap-1">

@@ -10,7 +10,7 @@ const DAYS = [7, 30, 90] as const;
 const when = (iso: string) => format(new Date(iso), 'PPp', { locale: dateFnsLocale() });
 
 /**
- * Who looked at identity files (eKYC photos, registration certificates), and the alerts Core raised:
+ * Who looked at identity files (eKYC photos, registration certificates), and the alerts OctaP raised:
  * many looks by one System Admin in an hour, or looks at an organization not in review. Another
  * System Admin resolves each with what they found. Files past their retention show here too.
  */
@@ -63,8 +63,18 @@ export function IdentityAccess() {
           ))}
         </div>
       </div>
+      {report.isPending && (
+        <p className="text-sm opacity-70" role="status">
+          {t('dashboard.identityAccess.loading')}
+        </p>
+      )}
       {report.isError && (
-        <p className="text-sm text-error">{t('dashboard.identityAccess.couldNotLoad')}</p>
+        <div role="alert" className="flex items-center gap-2 text-sm text-error">
+          {t('dashboard.identityAccess.couldNotLoad')}
+          <Button className="btn-sm" onClick={() => void report.refetch()}>
+            {t('dashboard.identityAccess.retry')}
+          </Button>
+        </div>
       )}
       {data && (
         <div className="grid gap-4">

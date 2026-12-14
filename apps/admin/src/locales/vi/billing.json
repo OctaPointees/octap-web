@@ -22,7 +22,6 @@
     "peakUsage": "Mức dùng cao nhất",
     "daysleftDaysLeft": "Còn {{daysLeft}} ngày",
     "valueDaysAgo": "{{value}} ngày trước",
-    "noOrganizationIsValueWithThese": "Không có tổ chức nào {{value}} với bộ lọc này.",
     "organization": "Tổ chức",
     "plan": "Gói",
     "state": "Trạng thái",
@@ -31,7 +30,12 @@
     "soonestEndFirst": "Sắp hết hạn trước",
     "highestUsageFirst": "Dùng nhiều nhất trước",
     "nTransactions": "{{n}} giao dịch",
-    "nAdds": "{{n}} lượt thêm"
+    "nAdds": "{{n}} lượt thêm",
+    "emptyEnding": "Không có license nào hết hạn trong 30 ngày tới.",
+    "emptyGrace": "Không có license nào đang ân hạn.",
+    "emptyExpired": "Không có license nào đã hết hạn.",
+    "emptyOver80": "Không có tổ chức nào dùng quá 80% hạn mức.",
+    "emptyNoLicense": "Tổ chức nào cũng đã có license."
   },
   "licenseDetailPage": {
     "transactionsTxResourcesAdds": "{{transactions}} giao dịch · {{resources}} lượt thêm",
@@ -112,7 +116,8 @@
     "members": "Thành viên",
     "team": "Nhóm",
     "plan": "Gói",
-    "terms": "Kỳ hạn"
+    "terms": "Kỳ hạn",
+    "termMonths": "{{months}} tháng"
   },
   "transferDetailPage": {
     "transfers": "Chuyển khoản",

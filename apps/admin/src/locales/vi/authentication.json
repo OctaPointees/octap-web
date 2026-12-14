@@ -7,8 +7,6 @@
     "useYourGoogleAccountYourPermissions": "Dùng tài khoản Google có quyền Quản trị hệ thống.",
     "signInTo": "Đăng nhập vào",
     "octapBackOffice": "OctaP back-office",
-    "systemDashboardLoginAreYouA": "Chỉ dành cho Quản trị hệ thống. Bạn là Chủ sở hữu hoặc Business Developer?",
-    "logInHere": "Đăng nhập tại đây",
-    "lookingForTheCustomerPortal": ". Bạn tìm cổng thành viên?"
+    "forSystemAdminsOnly": "Chỉ dành cho Quản trị hệ thống."
   }
 }

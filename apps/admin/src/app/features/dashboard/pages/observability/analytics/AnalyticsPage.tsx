@@ -177,19 +177,32 @@ const Amount = ({ value, strong = false }: { value: number; strong?: boolean }) 
   <Right className={cn(strong && value > 0 && 'font-semibold')}>{fmtNumber(value)}</Right>
 );
 
-/** Every organization's figures, dormant ones too; a row opens that organization's view. */
+/** How the organizations table is sorted, paged and searched. */
+interface TableView {
+  sort: FigureSort;
+  page: number;
+  search: string;
+}
+
+/**
+ * Every organization's figures, dormant ones too; a row opens that organization's view. The page
+ * keeps the sort, page and search, so clearing the organization finds the table as it was.
+ */
 function OrganizationTable({
   choice,
   onOpen,
+  view,
+  onView,
 }: {
   choice: PeriodChoice;
   onOpen: (organizationId: string) => void;
+  view: TableView;
+  onView: (view: TableView) => void;
 }) {
   // Rebuilds the memoized text below when the language changes.
   const { t } = useTranslation();
-  const [sort, setSort] = useState<FigureSort>('earned');
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
+  const { sort, page, search } = view;
+  const setPage = (next: number) => onView({ ...view, page: next });
   const figures = useOrganizationFigures(choice.period, sort, page, true);
   // Core's figures have no search: this narrows the page already loaded.
   const term = search.trim().toLowerCase();
@@ -286,7 +299,7 @@ function OrganizationTable({
               aria-label={t('observability.analyticsPage.searchOrganization')}
               placeholder={t('observability.analyticsPage.searchOrganization2')}
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => onView({ ...view, search: event.target.value })}
             />
           </label>
           <Select
@@ -295,10 +308,7 @@ function OrganizationTable({
             className="w-52"
             value={sort}
             options={FIGURE_SORTS}
-            onChange={(next) => {
-              setSort(next);
-              setPage(1);
-            }}
+            onChange={(next) => onView({ ...view, sort: next, page: 1 })}
           />
         </>
       }
@@ -346,14 +356,15 @@ function OrganizationTable({
 }
 
 /**
- * Business analytics (OCT-345 part 1): across every organization, or for one, the same summary
- * its Owner sees on Insights. Every figure is Core's, for the chosen period.
+ * Business analytics: across every organization, or for one, the same summary its Owner sees on
+ * Insights. Every figure is Core's, for the chosen period.
  */
 export function AnalyticsPage() {
   const [organizationId, setOrganizationId] = useOrganizationScope();
   const [choice, setChoice] = useState(() =>
     initialPeriod(ANALYTICS_PERIODS.presets, ANALYTICS_PERIODS.initial),
   );
+  const [tableView, setTableView] = useState<TableView>({ sort: 'earned', page: 1, search: '' });
   const platform = usePlatformSummary(choice.period, !organizationId);
   const organization = useOrganizationSummary(organizationId, choice.period);
   const organizations = useOrganizations();
@@ -438,7 +449,14 @@ export function AnalyticsPage() {
         </EmptyState>
       )}
 
-      {!organizationId && <OrganizationTable choice={choice} onOpen={setOrganizationId} />}
+      {!organizationId && (
+        <OrganizationTable
+          choice={choice}
+          onOpen={setOrganizationId}
+          view={tableView}
+          onView={setTableView}
+        />
+      )}
     </ObservabilityLayout>
   );
 }

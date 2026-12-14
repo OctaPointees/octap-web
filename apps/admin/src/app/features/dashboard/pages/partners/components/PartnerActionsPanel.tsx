@@ -48,6 +48,19 @@ const ACTION_LABELS: Record<PartnerAction, string> = {
   },
 };
 
+/** The dialog's confirm button: rename and archive send a request, reinstating applies now. */
+const CONFIRM_LABELS: Record<PartnerAction, string> = {
+  get EDIT() {
+    return t('partners.partnerActionsPanel.confirmEdit');
+  },
+  get REINSTATE() {
+    return t('partners.partnerActionsPanel.confirmReinstate');
+  },
+  get ARCHIVE() {
+    return t('partners.partnerActionsPanel.confirmArchive');
+  },
+};
+
 /**
  * A page of the organization in Observability, scoped to it. Reading it is recorded in the
  * organization's audit log, so it opens only when asked for.
@@ -85,7 +98,7 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
   const license = useOrganizationLicense(id);
   const actionMutation = useMutation({
     mutationFn: async (form: ActionForm) => {
-      // OctaP lifts its own suspension at once (core#235), not through a reviewed request.
+      // OctaP lifts its own suspension at once, not through a reviewed request.
       if (form.action === 'REINSTATE') {
         const response = await client.platform.reinstate({
           organizationId: id,
@@ -254,15 +267,21 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
         size="xl"
         title={action && `${ACTION_LABELS[action]}?`}
         description={
-          action && (
-            <>
-              <Trans
-                i18nKey="partners.partnerActionsPanel.confirmForOrg"
-                values={{ name: org.name }}
-                components={{ strong: <strong /> }}
-              />
-            </>
-          )
+          action &&
+          // Reinstating applies at once; the others go to Requests for review.
+          (action === 'REINSTATE' ? (
+            <Trans
+              i18nKey="partners.partnerActionsPanel.reinstateForOrg"
+              values={{ name: org.name }}
+              components={{ strong: <strong /> }}
+            />
+          ) : (
+            <Trans
+              i18nKey="partners.partnerActionsPanel.confirmForOrg"
+              values={{ name: org.name }}
+              components={{ strong: <strong /> }}
+            />
+          ))
         }
         footer={
           action && (
@@ -289,9 +308,7 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
                 }
                 loading={isPending}
               >
-                {t('partners.partnerActionsPanel.confirmValue', {
-                  value: ACTION_LABELS[action].replace(' Organization', '').toLowerCase(),
-                })}
+                {CONFIRM_LABELS[action]}
               </Button>
             </>
           )

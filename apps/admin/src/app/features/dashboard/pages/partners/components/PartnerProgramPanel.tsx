@@ -42,8 +42,40 @@ function Term({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
+/** A program status, worded as the partner list words it. */
+const PROGRAM_STATUS_LABELS: Record<string, string> = {
+  get ACTIVE() {
+    return t('partners.partnerDataTable.programActive');
+  },
+  get PAUSED() {
+    return t('partners.partnerDataTable.programPaused');
+  },
+  get PROVISIONING() {
+    return t('partners.partnerDataTable.provisioning');
+  },
+};
+
+/** Where the program's set-up stands, read after "Set-up". */
+const SETUP_STATUS_LABELS: Record<string, string> = {
+  get PENDING() {
+    return t('partners.partnerProgramPanel.setupPending');
+  },
+  get PROCESSING() {
+    return t('partners.partnerProgramPanel.setupProcessing');
+  },
+  get FAILED() {
+    return t('partners.partnerProgramPanel.setupFailed');
+  },
+  get UNKNOWN() {
+    return t('partners.partnerProgramPanel.setupUnknown');
+  },
+};
+
+/** An enum value as words, for a status the maps above don't name. */
+const words = (value: string) => value.toLowerCase().replaceAll('_', ' ');
+
 /**
- * The organization's loyalty program and its budget (OCT-348): its terms, how much it can still
+ * The organization's loyalty program and its budget: its terms, how much it can still
  * issue, room for top-ups and the latest ones. The Owner proposes every change; they are reviewed
  * in Change Requests.
  */
@@ -77,11 +109,11 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
           {program && (
             <span
               className={cn(
-                'badge badge-soft badge-sm capitalize',
+                'badge badge-soft badge-sm',
                 active ? 'badge-success' : 'badge-warning',
               )}
             >
-              {program.status.toLowerCase().replaceAll('_', ' ')}
+              {PROGRAM_STATUS_LABELS[program.status] ?? words(program.status)}
             </span>
           )}
           {data?.warningThreshold && (
@@ -234,7 +266,7 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
       {setup && setup.status !== 'SUBMITTED' && (
         <p className="border-t border-base-300 pt-3 text-xs text-base-content/60">
           {t('partners.partnerProgramPanel.setUpValueUpdatedat', {
-            value: setup.status.toLowerCase(),
+            value: SETUP_STATUS_LABELS[setup.status] ?? words(setup.status),
             updatedAt: when(setup.updatedAt),
           })}
           <span className="font-mono">{setup.operationId}</span>

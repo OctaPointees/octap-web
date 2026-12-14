@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { requestTypeLabel } from '../labels';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
 import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
 import { RegisterFill } from './RegisterFill';
@@ -25,10 +24,10 @@ import { dateFormat, t } from '@octap/shared/i18n';
 
 type Decision = 'APPROVE' | 'REJECT';
 
-/** How a settled request ended, for the dialog that only shows it. */
+/** How a settled request ended, for the page of a request that is no longer pending. */
 function Outcome({ request }: { request: ChangeRequest }) {
   const when = request.reviewedAt ?? request.updatedAt;
-  const on = format(when, "d MMM yyyy 'at' HH:mm");
+  const on = dateTime().format(new Date(when));
   const outcome =
     request.status === 'APPROVED'
       ? {
@@ -57,7 +56,7 @@ function Outcome({ request }: { request: ChangeRequest }) {
         : {
             icon: Prohibit,
             tone: 'border-base-300 bg-base-200/50 text-base-content/70',
-            title: t('requests.changeRequestActions.cancelled'),
+            title: t('requests.changeRequestActions.withdrawn'),
             detail: t('requests.changeRequestActions.withdrawnByTheRequesterOnOn', {
               on: on,
             }),
@@ -572,7 +571,7 @@ export function ChangeRequestReview({
                     ) : decision === 'REJECT' ? (
                       <>
                         <XCircle size={16} aria-hidden />
-                        {t('requests.changeRequestActions.requesterWillBeNotified')}
+                        {t('requests.changeRequestActions.rejectedCannotBeReopened')}
                       </>
                     ) : (
                       <>

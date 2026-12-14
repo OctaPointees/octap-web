@@ -4,12 +4,7 @@ import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 import { numberFormat, t } from '@octap/shared/i18n';
 
-/**
- * The filter bar from the business console's voucher list, for any admin page. Collapsed it is a
- * bar of the active filters as chips, "+N" for those that don't fit, and Clear beside it. Opened,
- * the bar becomes the tab of a panel holding every filter, laid out in `FilterColumns`.
- */
-
+/** An active filter, shown as a chip on the bar. */
 export interface FilterChip {
   id: string;
   label: string;
@@ -141,6 +136,11 @@ const MORE_WIDTH = 40;
 /** From this width the open panel pushes the page down instead of floating over it (`lg`). */
 const INLINE_FROM = '(min-width: 64rem)';
 
+/**
+ * The filter bar from the business console's voucher list, for any admin page. Collapsed it is a
+ * bar of the active filters as chips, "+N" for those that don't fit, and Clear beside it. Opened,
+ * the bar becomes the tab of a panel holding every filter, laid out in `FilterColumns`.
+ */
 export function FilterDrawer({
   chips,
   onClear,

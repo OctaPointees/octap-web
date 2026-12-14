@@ -109,7 +109,7 @@ const keptPeriod = ({ choice } = kept) =>
       : choice;
 
 /**
- * The request log (OCT-345 part 3): API calls across organizations, or one, with grouped errors
+ * The request log: API calls across organizations, or one, with grouped errors
  * and a summary to spot an integration in trouble. Keys show by name and prefix only. Calls are
  * kept 30 days.
  */

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useForm } from '@tanstack/react-form';
 import { Field } from '@base-ui/react';
 import {
@@ -23,17 +22,10 @@ import { usePartnersData } from '../PartnersDataContext';
 import { partnerColumns } from '../types';
 import { dateFnsLocale, fmt, t } from '@octap/shared/i18n';
 
-const DefaultFilterValue = { query: '' };
-type FilterTypes = typeof DefaultFilterValue;
-
-interface ISearchAndFilterProps {
-  onSubmit?: (props: FilterTypes) => Promise<void>;
-}
-
-export function PartnerFiltersPanel({ onSubmit: handleSubmit }: ISearchAndFilterProps) {
-  const [formLoading, setFormLoading] = useState(false);
+export function PartnerFiltersPanel() {
   const {
     orgs,
+    searchQuery,
     setSearchQuery,
     statusFilter,
     setStatusFilter,
@@ -56,20 +48,10 @@ export function PartnerFiltersPanel({ onSubmit: handleSubmit }: ISearchAndFilter
   const pendingCount = items.filter((org) => org.status === 'PENDING_APPROVAL').length;
 
   const form = useForm({
-    defaultValues: DefaultFilterValue,
-
-    async onSubmit(state) {
-      try {
-        setFormLoading(true);
-        setSearchQuery(state.value.query.trim());
-        const pr = await handleSubmit?.(state.value);
-
-        return pr;
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setFormLoading(false);
-      }
+    // The search kept while a partner was open, so Back shows what the list is filtered by.
+    defaultValues: { query: searchQuery },
+    onSubmit(state) {
+      setSearchQuery(state.value.query.trim());
     },
   });
 
@@ -106,12 +88,7 @@ export function PartnerFiltersPanel({ onSubmit: handleSubmit }: ISearchAndFilter
             }}
           </form.Field>
 
-          <Button
-            className="btn-sm btn-primary"
-            loading={formLoading}
-            icon={PaperPlaneRight}
-            type="submit"
-          >
+          <Button className="btn-sm btn-primary" icon={PaperPlaneRight} type="submit">
             {t('partners.partnerFiltersPanel.apply')}
           </Button>
         </form>

@@ -21,7 +21,7 @@ function CheckingSession() {
         <span className="loading loading-spinner loading-lg" />
         {t('common.app.fetchingTheLatestDataForYou')}
         <Button className="btn-ghost btn-sm" onClick={cancelResume}>
-          {t('common.app.signInWithGoogleInstead')}
+          {t('common.app.signInAgain')}
         </Button>
       </div>
 

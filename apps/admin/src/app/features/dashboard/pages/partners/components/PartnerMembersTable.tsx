@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns';
 import { ArrowClockwise, UsersThree, Warning } from 'phosphor-react';
 
 import { Button } from '@octap/shared/components';
@@ -9,11 +8,21 @@ import { TableCard } from '@/components/shared/TableCard';
 import { useAuth } from '@octap/shared/authentication';
 import type { OctapClient } from '@octap/internal-sdk';
 import { maskPhone } from '@octap/shared/utils';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 
 type MembersListResponse = Awaited<ReturnType<OctapClient['console']['listMembers']>>;
 type MembersListSuccess = Extract<MembersListResponse, { error: null }>;
 type OrganizationMember = MembersListSuccess['data']['items'][number];
+
+/** What each member status reads as. */
+const MEMBER_STATUS_LABELS: Record<string, string> = {
+  get ACTIVE() {
+    return t('partners.partnerMembersTable.active');
+  },
+  get BLOCKED() {
+    return t('partners.partnerMembersTable.blocked');
+  },
+};
 
 export function PartnerMembersTable() {
   const { id: organizationId } = useParams<{ id: string }>();
@@ -155,7 +164,7 @@ export function PartnerMembersTable() {
                 const badgeClass = status === 'ACTIVE' ? 'badge-success' : 'badge-warning';
                 return (
                   <span className={`badge ${badgeClass}`}>
-                    {status.toLowerCase().replaceAll('_', ' ')}
+                    {MEMBER_STATUS_LABELS[status] ?? status.toLowerCase().replaceAll('_', ' ')}
                   </span>
                 );
               },
@@ -164,7 +173,13 @@ export function PartnerMembersTable() {
               accessorKey: 'joinedAt',
               header: () => t('partners.partnerMembersTable.joined'),
               cell: ({ getValue }) =>
-                format(new Date(getValue<string>()), 'dd/MM/yyyy - hh:mm:ss aa'),
+                dateFormat({
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                }).format(new Date(getValue<string>())),
             },
           ]}
         />

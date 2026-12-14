@@ -12,7 +12,7 @@ import {
 import { t } from '@octap/shared/i18n';
 
 /**
- * A partner's ledger evidence, as a platform admin reads it (OCT-328): its program rules, its
+ * A partner's ledger evidence, as a platform admin reads it: its program rules, its
  * budget and its top-ups. The admin console has no live updates, so a view that waits for the
  * ledger reads it again until it settles.
  */

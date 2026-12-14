@@ -25,6 +25,9 @@ interface PartnersData {
   setSearchQuery: (query: string) => void;
   statusFilter: OrganizationStatusFilter | null;
   setStatusFilter: (status: OrganizationStatusFilter | null) => void;
+  /** The list's page, from 0, kept while a partner is open so Back finds it. */
+  page: number;
+  setPage: (page: number) => void;
 }
 
 export const PartnersDataContext = createContext<PartnersData | null>(null);
@@ -36,6 +39,7 @@ export function PartnersDataProvider({ children }: { children: ReactNode }) {
   const [statusFilter, setStatusFilter] = useState<OrganizationStatusFilter | null>(null);
   const [isCompact, setIsCompact] = useState(false);
   const [hiddenColumns, setHiddenColumns] = useState<ReadonlySet<string>>(new Set());
+  const [page, setPage] = useState(0);
 
   const organizationsQuery = useQuery({
     queryKey: ['partners', 'organizations'],
@@ -44,21 +48,25 @@ export function PartnersDataProvider({ children }: { children: ReactNode }) {
   });
   const reloadOrganizations = organizationsQuery.refetch;
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const orgs: OrganizationList | 0 = organizationsQuery.isPending
-    ? 0
-    : organizationsQuery.isError
-      ? ({ data: null, error: organizationsQuery.error } as OrganizationList)
-      : (organizationsQuery.data ?? 0);
+  const { isPending, error, data } = organizationsQuery;
 
   const value = useMemo<PartnersData>(
     () => ({
-      orgs,
+      orgs: isPending ? 0 : error ? ({ data: null, error } as OrganizationList) : (data ?? 0),
       timestamp,
       searchQuery,
-      setSearchQuery,
+      // A new search or filter starts from the first page.
+      setSearchQuery: (query) => {
+        setSearchQuery(query);
+        setPage(0);
+      },
       statusFilter,
-      setStatusFilter,
+      setStatusFilter: (status) => {
+        setStatusFilter(status);
+        setPage(0);
+      },
+      page,
+      setPage,
       reloading: organizationsQuery.isFetching,
       updatedAt: organizationsQuery.dataUpdatedAt,
       isCompact,
@@ -76,7 +84,9 @@ export function PartnersDataProvider({ children }: { children: ReactNode }) {
       },
     }),
     [
-      orgs,
+      isPending,
+      error,
+      data,
       timestamp,
       searchQuery,
       statusFilter,
@@ -85,6 +95,7 @@ export function PartnersDataProvider({ children }: { children: ReactNode }) {
       organizationsQuery.dataUpdatedAt,
       isCompact,
       hiddenColumns,
+      page,
     ],
   );
 
