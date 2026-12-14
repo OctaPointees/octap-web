@@ -216,7 +216,9 @@ function DeliveryDetails({
           <dl>
             {row(
               t('webhooks.deliveryList.status'),
-              <span className={cn('badge badge-soft badge-sm', state.tone)}>{state.label}</span>,
+              <span className={cn('badge badge-soft badge-sm whitespace-nowrap', state.tone)}>
+                {state.label}
+              </span>,
             )}
             {row(
               t('webhooks.deliveryList.endpoint'),
@@ -446,7 +448,12 @@ export function DeliveryList({
                   className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left outline-none focus-visible:underline"
                   onClick={() => setOpenId(delivery.id)}
                 >
-                  <span className={cn('badge badge-soft badge-sm w-20 shrink-0', state.tone)}>
+                  <span
+                    className={cn(
+                      'badge badge-soft badge-sm min-w-20 shrink-0 whitespace-nowrap',
+                      state.tone,
+                    )}
+                  >
                     {state.label}
                   </span>
                   <span className="min-w-0 flex-1">
