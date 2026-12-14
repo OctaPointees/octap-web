@@ -1,9 +1,8 @@
-import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useMemo } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 import type {
   LicenseTier,
   PlatformLicenseListItem,
-  PlatformLicenseState,
   PlatformLicensesListParams,
 } from '@octap/internal-sdk';
 import { Button, createColumnHelper } from '@octap/shared/components';
@@ -14,7 +13,6 @@ import {
   fmtNumber,
   LIMIT_KEYS,
   LIMIT_SHORT,
-  STATE_LABELS,
   TIER_LABELS,
   TIERS,
   usageTone,
@@ -36,51 +34,79 @@ const PAGE_SIZE = 50;
 /** An active license this close to its end is worth a look. */
 const ENDING_SOON_DAYS = 30;
 
-/** The questions a System Admin asks of the list, as one click each. */
-const PRESETS: Array<{ label: string; params: PlatformLicensesListParams }> = [
+/**
+ * The questions a System Admin asks of the list, as one click each, with what an empty answer
+ * says. `value` names the preset in the URL (`?show=`).
+ */
+const PRESETS: Array<{
+  value: string;
+  label: string;
+  empty: string;
+  params: PlatformLicensesListParams;
+}> = [
   {
+    value: 'all',
     get label() {
       return t('billing.licensesPage.all');
     },
-
+    get empty() {
+      return t('billing.licensesPage.noOrganizationMatchesTheseFilters');
+    },
     params: {},
   },
   {
+    value: 'ending',
     get label() {
       return t('billing.licensesPage.endingIn30Days');
     },
-
+    get empty() {
+      return t('billing.licensesPage.emptyEnding');
+    },
     params: { state: 'ACTIVE', expiresWithinDays: 30 },
   },
   {
+    value: 'grace',
     get label() {
       return t('billing.licensesPage.inGrace');
     },
-
+    get empty() {
+      return t('billing.licensesPage.emptyGrace');
+    },
     params: { state: 'GRACE' },
   },
   {
+    value: 'expired',
     get label() {
       return t('billing.licensesPage.expired');
     },
-
+    get empty() {
+      return t('billing.licensesPage.emptyExpired');
+    },
     params: { state: 'EXPIRED' },
   },
   {
+    value: 'over80',
     get label() {
       return t('billing.licensesPage.over80');
     },
-
+    get empty() {
+      return t('billing.licensesPage.emptyOver80');
+    },
     params: { minUsagePercent: 80, sort: 'usage' },
   },
   {
+    value: 'none',
     get label() {
       return t('billing.licensesPage.noLicense');
     },
-
+    get empty() {
+      return t('billing.licensesPage.emptyNoLicense');
+    },
     params: { state: 'NONE' },
   },
 ];
+
+const SORTS = ['daysLeft', 'usage'] as const;
 
 const column = createColumnHelper<PlatformLicenseListItem>();
 
@@ -93,21 +119,44 @@ function peakOf(item: PlatformLicenseListItem) {
 }
 
 /**
- * Every organization's license and usage (OCT-346): who is ending, in grace, expired, or close to
- * a limit. Filters and sorting are Core's, so they cover every page, not only the one shown.
+ * Every organization's license and usage: who is ending, in grace, expired, or close to a limit.
+ * Filters and sorting are Core's, so they cover every page, not only the one shown. The preset,
+ * tier, sort and page live in the URL (`?show=&tier=&sort=&page=`), so Back from a license finds
+ * them as they were.
  */
 export function LicensesPage() {
   // Rebuilds the memoized text below when the language changes.
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const [params, setParams] = useState<PlatformLicensesListParams>({});
-  const [offset, setOffset] = useState(0);
-  const query = { ...params, limit: PAGE_SIZE, offset };
-  const licenses = useLicenses(query);
-  const set = (patch: PlatformLicensesListParams) => {
-    setParams((current) => ({ ...current, ...patch }));
-    setOffset(0);
+  const [search, setSearch] = useSearchParams();
+  const preset = PRESETS.find((option) => option.value === search.get('show')) ?? PRESETS[0];
+  const tier = (TIERS as readonly string[]).includes(search.get('tier') ?? '')
+    ? (search.get('tier') as LicenseTier)
+    : undefined;
+  const sort = SORTS.find((option) => option === search.get('sort'));
+  const page = Math.max(1, Number.parseInt(search.get('page') ?? '', 10) || 1);
+  const offset = (page - 1) * PAGE_SIZE;
+  const params: PlatformLicensesListParams = {
+    ...preset.params,
+    ...(tier && { tier }),
+    ...(sort && { sort }),
   };
+  const licenses = useLicenses({ ...params, limit: PAGE_SIZE, offset });
+  /** Changes part of the URL; a filter change goes back to the first page. */
+  const update = (patch: Record<string, string | undefined>) =>
+    setSearch(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (!('page' in patch)) next.delete('page');
+        for (const [key, value] of Object.entries(patch)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  const setPage = (next: number) => update({ page: next > 1 ? String(next) : undefined });
 
   const columns = useMemo(
     () => [
@@ -222,37 +271,36 @@ export function LicensesPage() {
   );
 
   const data = licenses.data;
-  const presetActive = (preset: PlatformLicensesListParams) =>
-    JSON.stringify({ ...preset, tier: params.tier }) === JSON.stringify(params) ||
-    (Object.keys(preset).length === 0 && Object.keys(params).every((k) => k === 'tier'));
 
   return (
     <BillingLayout
       controls={
         <>
           <ControlGroup label={t('billing.licensesPage.show')}>
-            {PRESETS.map((preset) => (
+            {PRESETS.map((option) => (
               <FilterButton
-                key={preset.label}
-                active={presetActive(preset.params)}
-                onClick={() => {
-                  setParams({ ...preset.params, tier: params.tier });
-                  setOffset(0);
-                }}
+                key={option.value}
+                active={option === preset}
+                onClick={() =>
+                  update({
+                    show: option.value === 'all' ? undefined : option.value,
+                    sort: undefined,
+                  })
+                }
               >
-                {preset.label}
+                {option.label}
               </FilterButton>
             ))}
           </ControlGroup>
           <Select<LicenseTier | ''>
             className="w-48"
             label={t('billing.licensesPage.tier')}
-            value={params.tier ?? ''}
+            value={tier ?? ''}
             options={[
               { value: '', label: t('billing.licensesPage.everyTier') },
               ...TIERS.map((tier) => ({ value: tier, label: TIER_LABELS[tier] })),
             ]}
-            onChange={(tier) => set({ tier: tier || undefined })}
+            onChange={(next) => update({ tier: next || undefined })}
           />
           <Select<'daysLeft' | 'usage'>
             className="w-48"
@@ -262,7 +310,7 @@ export function LicensesPage() {
               { value: 'daysLeft', label: t('billing.licensesPage.soonestEndFirst') },
               { value: 'usage', label: t('billing.licensesPage.highestUsageFirst') },
             ]}
-            onChange={(sort) => set({ sort })}
+            onChange={(next) => update({ sort: next })}
           />
         </>
       }
@@ -291,13 +339,11 @@ export function LicensesPage() {
           data={data.items}
           columns={columns}
           emptyMessage={
-            params.state
-              ? t('billing.licensesPage.noOrganizationIsValueWithThese', {
-                  value: STATE_LABELS[params.state as PlatformLicenseState].toLowerCase(),
-                })
-              : t('billing.licensesPage.noOrganizationMatchesTheseFilters')
+            tier ? t('billing.licensesPage.noOrganizationMatchesTheseFilters') : preset.empty
           }
-          rowProps={(row) => openRow(() => navigate(row.organizationId))}
+          rowProps={(row) =>
+            openRow(() => navigate({ pathname: row.organizationId, search: search.toString() }))
+          }
           footer={
             <div className="flex items-center justify-between text-sm">
               <span className="opacity-60">
@@ -313,14 +359,14 @@ export function LicensesPage() {
                 <Button
                   className="btn-sm"
                   disabled={offset === 0}
-                  onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+                  onClick={() => setPage(page - 1)}
                 >
                   {t('billing.licensesPage.previous')}
                 </Button>
                 <Button
                   className="btn-sm"
                   disabled={offset + PAGE_SIZE >= data.total}
-                  onClick={() => setOffset(offset + PAGE_SIZE)}
+                  onClick={() => setPage(page + 1)}
                 >
                   {t('billing.licensesPage.next')}
                 </Button>

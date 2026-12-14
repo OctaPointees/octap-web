@@ -15,7 +15,7 @@ import { t } from '@octap/shared/i18n';
 const EMPTY: AnnouncementDraft = { title: '', body: '', link: '', severity: 'INFO', target: [] };
 
 /**
- * A new announcement (OCT-397): what it says, how urgent it is, and who gets it, with a preview of
+ * A new announcement: what it says, how urgent it is, and who gets it, with a preview of
  * the row members will see. Sending to every organization asks once more, since there is no undo.
  */
 export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: () => void }) {

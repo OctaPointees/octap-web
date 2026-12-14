@@ -95,6 +95,18 @@
     "noteReturnedByOctap": "OctaP đã tự động trả lại số điểm này sau một lần dùng điểm bên ngoài OctaP.",
     "signedUnprepared": "Được xác nhận từ chính tài khoản của khách hàng, nhưng không qua OctaP.",
     "signedReturnedByOctap": "OctaP tự động trả lại.",
-    "headlineOutsideOctap": "{{amount}} bên ngoài OctaP"
+    "headlineOutsideOctap": "{{amount}} bên ngoài OctaP",
+    "stepPointsAdjusted": "Điều chỉnh điểm",
+    "stepPointsEarned": "Tích điểm",
+    "stepPointsExpired": "Điểm hết hạn",
+    "stepPointsReturned": "Hoàn điểm",
+    "stepPointsReturnedByOctap": "OctaP trả lại điểm",
+    "stepPointsSpent": "Dùng điểm",
+    "stepPointsSpentOutside": "Dùng điểm bên ngoài OctaP",
+    "stepPointsTakenBack": "Thu hồi điểm",
+    "stepVoucherCancelled": "Hủy voucher",
+    "stepVoucherClaimed": "Nhận voucher",
+    "stepVoucherGiven": "Tặng voucher",
+    "stepVoucherUsed": "Dùng voucher"
   }
 }

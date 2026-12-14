@@ -42,13 +42,10 @@ import {
 } from './hooks/useCampaigns';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
+import { useBackToList } from '@/utils/listReturn';
 
 /**
- * One campaign (OCT-350): its window and boost, the Owner's transitions, its vouchers with the
- * batch actions for all of them at once, and its ID for the merchant's developers.
- */
-/**
- * What the campaign did (W-7), as the Campaigns list counts it: the earns it boosted and their
+ * What the campaign did, as the Campaigns list counts it: the earns it boosted and their
  * points, which open those earns on Transactions, and its vouchers claimed and used, listed below.
  */
 function CampaignResults({
@@ -59,7 +56,23 @@ function CampaignResults({
   const { slug } = useOrganization();
   const figures = useCampaignFigures();
   const row = figures.data?.items.find((item) => item.campaignId === campaign.id);
-  if (!figures.data || !row) return null;
+  if (figures.error)
+    return (
+      <div className="mb-4">
+        <ErrorState error={figures.error} onRetry={() => void figures.refetch()} />
+      </div>
+    );
+  if (!figures.data)
+    return (
+      <Loader
+        variant="loading2"
+        label={t('campaigns.campaignDetailPage.loadingResults')}
+        block
+        className="mb-4 min-h-24 rounded-box border border-base-300 bg-base-100"
+      />
+    );
+  // Not counted yet: nothing it did has been confirmed.
+  if (!row) return null;
   const partial = Date.parse(campaign.startsAt) < Date.parse(figures.data.from);
   const earns = transactionsPath(
     slug,
@@ -106,9 +119,14 @@ function CampaignResults({
   );
 }
 
+/**
+ * One campaign: its window and boost, the Owner's transitions, its vouchers with the batch actions
+ * for all of them at once, and its ID for the merchant's developers.
+ */
 export default function CampaignDetailPage() {
   const { campaignId = '' } = useParams();
   const navigate = useNavigate();
+  const backTo = useBackToList();
   const { owner, organization, slug } = useOrganization();
   const now = useNow(30_000);
   const permissionsOf = useRewardPermissions();
@@ -167,7 +185,7 @@ export default function CampaignDetailPage() {
     });
 
   const back = (
-    <Link to=".." relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
+    <Link to={backTo} relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
       <ArrowLeft /> {t('campaigns.campaignDetailPage.campaigns')}
     </Link>
   );
@@ -277,7 +295,7 @@ export default function CampaignDetailPage() {
       {view === 'EXPIRED' && (
         <p role="note" className="alert alert-soft mb-4 text-sm">
           {t('campaigns.campaignDetailPage.itsWindowPassedWhileItWas')}
-          {owner ? '' : t('campaigns.campaignDetailPage.askYourOwnerToArchiveIt')}
+          {owner ? '' : ` ${t('campaigns.campaignDetailPage.askYourOwnerToArchiveIt')}`}
         </p>
       )}
       {!open && view !== 'EXPIRED' && (

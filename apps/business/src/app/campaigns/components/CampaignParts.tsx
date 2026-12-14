@@ -146,7 +146,7 @@ export function CreateCampaignDialog({
         </FormField>
         <DateRangeField
           label={t('campaigns.campaignParts.whenItRuns')}
-          hint={t('campaigns.campaignParts.itEndsByItselfAtThis')}
+          hint={t('campaigns.campaignParts.onceActivatedItRunsBetween')}
           withTime
           min={localDay()}
           value={{ from: startsAt, to: endsAt }}

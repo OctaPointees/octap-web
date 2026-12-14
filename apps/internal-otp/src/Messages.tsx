@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Copy, EnvelopeSimple, ChatText, Tray } from 'phosphor-react';
 import type { TestMessage } from '@octap/internal-sdk';
 import { Button, createColumnHelper, notify, Table } from '@octap/shared/components';
-import { fmtLeft, fmtSent, STATUS } from './format';
+import { fmtLeft, fmtSent, purposeLabel, STATUS } from './format';
 import { useTestMessages, type MessageFilter } from './hooks';
 import { t } from '@octap/shared/i18n';
 
@@ -108,7 +108,7 @@ const columns = [
   column.accessor('purpose', {
     header: () => t('common.messages.forHeader'),
     size: 120,
-    cell: ({ getValue }) => <span className="font-mono text-xs opacity-70">{getValue()}</span>,
+    cell: ({ getValue }) => <span className="text-xs opacity-70">{purposeLabel(getValue())}</span>,
   }),
 ];
 
@@ -204,8 +204,9 @@ export function Messages() {
           <div className="flex flex-col items-center gap-2 py-16 text-center">
             <Tray size={40} className="opacity-40" aria-hidden />
             <p className="font-semibold">
-              {t('common.messages.noMessages')}
-              {filter.channel ? t('common.messages.forThisFilter') : t('common.messages.yet')}
+              {filter.channel
+                ? t('common.messages.noMessagesForFilter')
+                : t('common.messages.noMessagesYet')}
             </p>
             <p className="max-w-sm text-sm opacity-70">
               {t('common.messages.sendATestCodeOrSign')}

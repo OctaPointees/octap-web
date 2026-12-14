@@ -8,7 +8,7 @@ import { dateFormat, fmt, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 
 /**
- * Campaigns (OCT-350): a named promotion with a start and an end that can boost earned points,
+ * Campaigns: a named promotion with a start and an end that can boost earned points,
  * group vouchers, or both. Plain functions with no React, so `node --test` can check them.
  */
 

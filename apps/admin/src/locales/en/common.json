@@ -1,12 +1,12 @@
 {
   "app": {
     "fetchingTheLatestDataForYou": "Loading…",
-    "signInWithGoogleInstead": "Sign in again",
     "version100": "Version 1.0.0 |",
     "accessDenied": "Access denied",
     "thisAccountDoesNotHaveSystem": "This account doesn't have System admin access.",
     "signOut": "Sign out",
-    "checkingSession": "Checking session"
+    "checkingSession": "Checking session",
+    "signInAgain": "Sign in again"
   },
   "count": {
     "month_one": "{{n}} month",

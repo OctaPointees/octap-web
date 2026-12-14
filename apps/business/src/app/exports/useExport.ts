@@ -15,7 +15,7 @@ type Exported = { kind: 'link'; url: string; rows: number } | { kind: 'job'; job
  * the file streams straight to disk (`Content-Disposition: attachment`), and the Google token never
  * leaves the API client. Dates cover the last 30 days, except members (everyone).
  *
- * A file over Core's streaming limit (100,000 rows) is made in the background instead (OCT-403): it
+ * A file over Core's streaming limit (100,000 rows) is made in the background instead: it
  * shows under Exports, and is kept for a day once ready.
  */
 export function useExport() {

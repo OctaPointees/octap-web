@@ -143,7 +143,7 @@ export const programSettingsPath = (slug: string) => settingsPath(slug, 'program
 /** The settings section where the Owner sets which vouchers can be refunded. */
 export const refundPolicyPath = (slug: string) => `${settingsPath(slug, 'vouchers')}#refund-policy`;
 
-/** Plan & Billing (OCT-331). */
+/** Plan & Billing. */
 export const billingPath = (slug: string) => organizationPath(slug, 'billing');
 
 /**

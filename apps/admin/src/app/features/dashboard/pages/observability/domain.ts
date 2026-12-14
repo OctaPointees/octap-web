@@ -1,5 +1,5 @@
 /**
- * Platform observability for the System Admin (OCT-345, on Core's OCT-352): business analytics,
+ * Platform observability for the System Admin: business analytics,
  * an organization's audit log and the request log. Periods, labels and pure rules; Core counts,
  * these explain. No React here.
  */

@@ -10,7 +10,7 @@ import { useMcpSettings, useUpdateMcpSettings } from '../hooks/useMcpControls';
 type Change = { enabled?: boolean; writesEnabled?: boolean };
 
 /**
- * Settings (OCT-438): whether AI apps may use the organization, and make changes in it. Turning
+ * Settings: whether AI apps may use the organization, and make changes in it. Turning
  * either off asks first, because it acts at once on everyone's connections.
  */
 export function McpSettingsPanel() {

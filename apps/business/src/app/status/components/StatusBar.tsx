@@ -91,14 +91,7 @@ function SystemIndicator() {
               <div className="min-w-10 flex place-center">
                 <StateIcon state={state} size={24} />
               </div>
-              <div>
-                {title}
-                <div className="text-xs opacity-67">
-                  {t('status.statusBar.connectingToValue', {
-                    value: import.meta.env['VITE_CORE_API_URL'],
-                  })}
-                </div>
-              </div>
+              <div>{title}</div>
             </Popover.Title>
             <Popover.Description className="mt-1 text-xs opacity-70">{detail}</Popover.Description>
             {checks && (

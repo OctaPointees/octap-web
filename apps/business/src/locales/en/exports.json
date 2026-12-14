@@ -31,7 +31,6 @@
     "ready": "Ready",
     "failed": "Failed",
     "expired": "Expired",
-    "actionAction": "Action {{action}}",
     "transactions": "Transactions",
     "members": "Members"
   },

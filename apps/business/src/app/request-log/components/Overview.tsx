@@ -24,6 +24,22 @@ import { LogError } from './LogError';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
 
+/** The chart's bar width in words: Core's interval code, such as `1h`, is not for people. */
+function barEvery(interval: string): string {
+  switch (interval) {
+    case '1m':
+      return t('request-log.overview.barEveryMinute');
+    case '5m':
+      return t('request-log.overview.barEvery5Minutes');
+    case '15m':
+      return t('request-log.overview.barEvery15Minutes');
+    case '1h':
+      return t('request-log.overview.barEveryHour');
+    default:
+      return t('request-log.overview.barEveryDay');
+  }
+}
+
 type Totals = RequestLogSummaryBase['totals'];
 type RouteStats = RequestLogSummaryBase['byRoute'][number];
 type KeyStats = RequestLogSummaryBase['byCredential'][number];
@@ -94,13 +110,7 @@ function TrafficChart({ source, scope }: { source: RequestLogSource; scope: Requ
         onRetry={() => void series.refetch()}
         emptyMessage={t('request-log.overview.noCallsInThisPeriod')}
       />
-      {series.data && (
-        <p className="mt-2 text-xs opacity-60">
-          {t('request-log.overview.oneBarEveryIntervalInYour', {
-            interval: series.data.interval,
-          })}
-        </p>
-      )}
+      {series.data && <p className="mt-2 text-xs opacity-60">{barEvery(series.data.interval)}</p>}
     </Card>
   );
 }
@@ -182,7 +192,7 @@ export function Busiest({ summary }: { summary: RequestLogSummaryBase }) {
   const shared = useMemo(
     () => ({
       requests: { header: () => right(t('request-log.overview.calls')), size: 80 },
-      errorRate: { header: () => right(t('request-log.overview.errors')), size: 80 },
+      errorRate: { header: () => right(t('request-log.overview.errorRate')), size: 80 },
       latency: { header: () => right(t('request-log.overview.latency')), size: 170 },
     }),
     [t],

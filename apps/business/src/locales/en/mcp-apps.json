@@ -55,10 +55,10 @@
   "useMcpConnections": {
     "theApp": "The app",
     "couldNotSignTheAppOut": "Could not sign the app out",
-    "signedOut1App": "Signed out 1 app",
     "couldNotSignTheAppsOut": "Could not sign the apps out",
     "valueIsSignedOut": "{{value}} is signed out",
-    "signedOutSignedoutApps": "Signed out {{signedOut}} apps"
+    "signedOutApps_one": "Signed out {{count}} app",
+    "signedOutApps_other": "Signed out {{count}} apps"
   },
   "activity": {
     "succeeded": "Succeeded",
@@ -94,7 +94,8 @@
     "everyRequestAiAppsMade": "Every request AI apps made for your team, reads and refused ones too. Kept 1 year.",
     "changesTheyMadeAreAlsoIn": "Changes they made are also in Audit.",
     "dates": "Dates",
-    "showCallsOfTool": "Show the calls of {{tool}}"
+    "showCallsOfTool": "Show the calls of {{tool}}",
+    "who": "Who"
   },
   "people": {
     "you": "(you)",
@@ -186,5 +187,19 @@
     "nobodyConnected2": "Nobody is connected.",
     "signOutPersonsAppTitle": "Sign out {{person}}'s {{app}}?",
     "signOutHint": "Its next request fails. They can sign in again unless you block them or turn MCP off in Settings."
+  },
+  "useMcpControls": {
+    "mcpOff": "MCP is off",
+    "mcpOffSignedOut_one": "MCP is off: {{count}} app signed out",
+    "mcpOffSignedOut_other": "MCP is off: {{count}} apps signed out",
+    "mcpOnWrites": "MCP is on, and apps can make changes",
+    "mcpOnReadOnly": "MCP is on, read only",
+    "couldNotChangeSettings": "Could not change the MCP settings",
+    "blocked": "{{name}} is blocked from MCP",
+    "blockedSignedOut_one": "{{name}} is blocked from MCP: {{count}} app signed out",
+    "blockedSignedOut_other": "{{name}} is blocked from MCP: {{count}} apps signed out",
+    "readOnly": "{{name}} can use MCP read only",
+    "allowed": "{{name}} can use MCP again",
+    "couldNotChangeAccess": "Could not change their MCP access"
   }
 }

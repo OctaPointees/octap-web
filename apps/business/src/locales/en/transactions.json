@@ -65,9 +65,9 @@
     "tryAgain": "Try again",
     "loadingRecentActivity": "Loading recent activity",
     "earned": "Earned",
-    "spent": "Spent",
+    "redeemed": "Redeemed",
     "totalMoved": "Total moved",
-    "earnedAndSpent": "Earned and spent",
+    "earnedAndRedeemed": "Earned and redeemed",
     "pointsMoved": "Points moved",
     "timeEarnedValueRedeemedValue2": "{{time}}: earned {{value}}, redeemed {{value2}}",
     "summaryShowThisDaysTransactions": "{{summary}}. Show this day's transactions"

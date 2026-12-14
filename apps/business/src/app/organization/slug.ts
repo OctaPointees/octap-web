@@ -1,13 +1,13 @@
 import { t } from '@octap/shared/i18n';
 /**
- * Organization slugs on the setup form (OCT-404). Core owns the rules and checks a slug again when
- * the application is sent (OCT-367); these helpers only shape what the person types and what the
+ * Organization slugs on the setup form. Core owns the rules and checks a slug again when
+ * the application is sent; these helpers only shape what the person types and what the
  * check answered. The format rule mirrors Core's so an obviously bad slug isn't sent to be checked.
  */
 
 export const SLUG_MIN_LENGTH = 3;
 export const SLUG_MAX_LENGTH = 48;
-/** How often an Owner may change the slug, as Core allows (OCT-367). */
+/** How often an Owner may change the slug, as Core allows. */
 export const SLUG_CHANGES_PER_WINDOW = 3;
 export const SLUG_CHANGE_WINDOW_DAYS = 30;
 /** How long an old slug keeps redirecting to the new one. */

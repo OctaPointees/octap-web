@@ -8,9 +8,9 @@ import { numberFormat, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 
 /**
- * Program requests (OCT-348): the terms an Owner proposes for their loyalty program, in plain words
+ * Program requests: the terms an Owner proposes for their loyalty program, in plain words
  * for the System Admin reviewing them. Only a set-up and a higher budget cap wait for review now: a
- * top-up within the cap (OCT-406) and an earn-rate change or lower cap the Owner confirmed (OCT-407)
+ * top-up within the cap and an earn-rate change or lower cap the Owner confirmed
  * arrive already approved, and show here as history.
  */
 
@@ -198,7 +198,7 @@ export function capUsage(
 }
 
 /**
- * A program request that applied with no System Admin (OCT-406, OCT-407): a top-up within the cap,
+ * A program request that applied with no System Admin: a top-up within the cap,
  * or an earn-rate change or lower cap the Owner confirmed. Core records no reviewer for those.
  */
 export const appliedWithoutReview = (request: {

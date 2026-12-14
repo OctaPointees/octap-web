@@ -194,7 +194,7 @@ export function useRewardAction(report: RewardReport) {
       reason?: string;
     }) => {
       const id = reward.id;
-      // Core decides only on what the user saw (OCT-324): the voucher as shown, and the submission
+      // Core decides only on what the user saw: the voucher as shown, and the submission
       // the Owner reviewed. One changed since is a 409, and the list is read again.
       const approvalRequestId = reward.approval?.id ?? '';
       // The dialog blocks this too; never send Core an empty id.

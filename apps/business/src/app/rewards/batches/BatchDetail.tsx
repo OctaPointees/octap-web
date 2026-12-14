@@ -25,13 +25,14 @@ import { useRewardPermissions } from '../hooks/useRewards';
 import { Loader } from '@/components/shared/Loader';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
+import { useBackToList } from '@/utils/listReturn';
 
 /**
- * One import batch (OCT-304): its vouchers, and what can be done to all of them at once. Buttons
- * follow OCT-59: an Owner's Activate all also approves what a Developer sent for approval; a
+ * One import batch: its vouchers, and what can be done to all of them at once. Buttons follow the
+ * approval rules: an Owner's Activate all also approves what a Developer sent for approval; a
  * Developer whose organization requires approval submits the batch instead; only an Owner pauses.
  * An Owner's Activate all sends the vouchers as shown here, so one a Developer changed meanwhile
- * comes back "changed since you reviewed it" instead of going live unseen (OCT-324).
+ * comes back "changed since you reviewed it" instead of going live unseen.
  */
 export default function BatchDetailPage() {
   const { batchId = '' } = useParams();
@@ -369,8 +370,9 @@ export default function BatchDetailPage() {
 }
 
 function BackLink() {
+  const backTo = useBackToList();
   return (
-    <Link to=".." relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
+    <Link to={backTo} relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
       <ArrowLeft /> {t('rewards.batchDetail.importHistory')}
     </Link>
   );

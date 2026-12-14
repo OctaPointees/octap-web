@@ -107,7 +107,7 @@ function downloadXlsxTemplate() {
 }
 
 /**
- * Imports vouchers from a CSV as one draft batch (OCT-304). Upload checks the file in the browser,
+ * Imports vouchers from a CSV as one draft batch. Upload checks the file in the browser,
  * Review shows what Core would do with each row (a dry run: nothing is written), and Create writes
  * the rows that can be written as one batch. Closing before Create leaves nothing behind. Stays
  * mounted so it animates in and out; closing it starts over.
@@ -119,7 +119,7 @@ export function ImportDialog({
   onOpenBatch,
 }: {
   open: boolean;
-  /** A campaign to put the vouchers in, already picked (OCT-350), when opened from one. */
+  /** A campaign to put the vouchers in, already picked, when opened from one. */
   campaignId?: string;
   onClose: () => void;
   onOpenBatch: (batchId: string) => void;

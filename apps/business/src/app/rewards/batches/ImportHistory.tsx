@@ -13,19 +13,30 @@ import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
+import { useBackToList, useListState } from '@/utils/listReturn';
+import { useUrlFilters } from '@/utils/useUrlFilters';
 
-/** Every import batch of the organization (OCT-304), newest first, with how far each one is live. */
+/** Every import batch of the organization, newest first, with how far each one is live. */
 export default function ImportHistoryPage() {
   const navigate = useNavigate();
   const people = usePeople();
-  const [showArchived, setShowArchived] = useState(false);
+  const backTo = useBackToList();
+  const listState = useListState();
+  // In the URL, so it is still set after opening a batch and coming back.
+  const filters = useUrlFilters(['archived'] as const);
+  const showArchived = filters.values.archived === 'shown';
+  const setShowArchived = (shown: boolean) => filters.set({ archived: shown ? 'shown' : '' });
   const [importing, setImporting] = useState(false);
   const batchesIncluded = useLicenseFeature('voucher.batches');
   const list = useBatches(showArchived);
 
   return (
     <>
-      <Link to=".." relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
+      <Link
+        to={backTo}
+        relative="path"
+        className="link mt-6 inline-flex items-center gap-1 text-sm"
+      >
         <ArrowLeft /> {t('rewards.importHistory.vouchers')}
       </Link>
       <PageHeader
@@ -78,6 +89,7 @@ export default function ImportHistoryPage() {
               <li key={batch.id}>
                 <Link
                   to={batch.id}
+                  state={listState}
                   className="flex flex-col gap-2 rounded-box border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -115,7 +127,7 @@ export default function ImportHistoryPage() {
       <ImportDialog
         open={importing}
         onClose={() => setImporting(false)}
-        onOpenBatch={(id) => navigate(id)}
+        onOpenBatch={(id) => navigate(id, { state: listState })}
       />
     </>
   );

@@ -13,10 +13,11 @@
     "sandbox": "Sandbox",
     "everyArea": "Every area",
     "everyKey": "Every key",
-    "any": "Any"
+    "any": "Any",
+    "sandboxKey": "sandbox",
+    "revokedKey": "revoked"
   },
   "overview": {
-    "oneBarEveryIntervalInYour": "One bar every {{interval}}, in your time zone.",
     "lastLastseenat": "Last {{lastSeenAt}}",
     "failedCallsByEndpointAndError": "Failed calls by endpoint and error, most frequent first. Open one for its latest call.",
     "noFailedCallsInThisPeriod": "No failed calls in this period.",
@@ -35,7 +36,12 @@
     "valueOfCalls": "{{value}} of calls",
     "calls": "Calls",
     "latency": "Latency",
-    "endpoint": "Endpoint"
+    "endpoint": "Endpoint",
+    "barEveryMinute": "One bar a minute, in your time zone.",
+    "barEvery5Minutes": "One bar every 5 minutes, in your time zone.",
+    "barEvery15Minutes": "One bar every 15 minutes, in your time zone.",
+    "barEveryHour": "One bar an hour, in your time zone.",
+    "barEveryDay": "One bar a day, in your time zone."
   },
   "logError": {
     "youCantReadWhat": "You can't read {{what}}",
@@ -90,6 +96,7 @@
     "newestFirstOpenACallFor": "Newest first. Open a call for its error.",
     "noCalls": "No calls",
     "noApiCallMatchesTheseFilters": "No API call matches these filters in this period. Calls are kept 30 days.",
+    "noApiCallInThisPeriod": "No API call in this period. Calls are kept 30 days.",
     "noCalls2": "No calls.",
     "callPages": "Call pages",
     "waitingForCalls": "Waiting for calls…",

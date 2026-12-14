@@ -34,7 +34,7 @@ const decidedRequestPath = (slug: string, requestType: unknown) =>
         ? settingsPath(slug, 'identity')
         : settingsPath(slug);
 
-/** The program settings with a ledger record open over them (OCT-328). */
+/** The program settings with a ledger record open over them. */
 const programEvidencePath = (slug: string, ref: EvidenceRef) =>
   `${programSettingsPath(slug)}${evidenceSearch(ref)}`;
 

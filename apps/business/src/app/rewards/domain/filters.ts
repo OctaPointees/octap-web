@@ -62,7 +62,7 @@ export const STATUS_OPTIONS = [
 
     stages: ['sold_out'],
   },
-  // Drafts of an archived import (OCT-303): they never went live and can't any more.
+  // Drafts of an archived import: they never went live and can't any more.
   {
     value: 'archived',
     get label() {

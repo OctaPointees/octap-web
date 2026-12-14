@@ -1,5 +1,5 @@
 /**
- * Licenses and their payment (OCT-331, on Core's OCT-329/330): pure rules for the Plan & Billing
+ * Licenses and their payment: pure rules for the Plan & Billing
  * page, the workspace banner and license refusals. Core decides every price, date and limit; these
  * only explain them before the user runs into them.
  */
@@ -214,8 +214,12 @@ export function purchaseTiming(
 /** How a waiting order reads beside its plan: "renewal", "upgrade", or nothing for a first license. */
 export const PURCHASE_KIND_WORDS: Record<PurchaseKind, string | null> = {
   NEW: null,
-  RENEWAL: 'renewal',
-  UPGRADE: 'upgrade',
+  get RENEWAL() {
+    return t('billing.license.renewal');
+  },
+  get UPGRADE() {
+    return t('billing.license.upgrade');
+  },
 };
 
 const dayMonth = () => dateFormat({ day: '2-digit', month: 'short' });

@@ -60,6 +60,10 @@
     "nRedeemed": "{{n}} redeemed",
     "nSeconds": "{{n}} s",
     "nMinutes": "{{n}} min",
-    "nHours": "{{n}} h"
+    "nHours": "{{n}} h",
+    "whatNeedsYou": "what needs you",
+    "theSystemHealth": "the system health",
+    "theRequests": "the requests",
+    "slow": "Slow"
   }
 }

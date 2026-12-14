@@ -1922,6 +1922,7 @@ export interface ConsoleSandboxTransactionsParams {
   type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
   status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
+  credentialId?: string;
   from?: string;
   to?: string;
 }

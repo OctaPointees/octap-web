@@ -2,7 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { isActive, type ExportDataset, type ExportJob } from '../domain/jobs';
+import { isActive, type ExportJob } from '../domain/jobs';
 import { t } from '@octap/shared/i18n';
 
 /** How often the list reloads while a file is still being written. */
@@ -26,19 +26,6 @@ export function useExportJobs() {
       (await unwrap(api.console.listExportJobs({ organizationId }))).items as ExportJob[],
     refetchInterval: (query) => (query.state.data?.some(isActive) ? POLL_MS : false),
     refetchOnWindowFocus: true,
-  });
-}
-
-/** Starts a background export: Core counts and checks it, and a worker writes the file. */
-export function useStartExportJob() {
-  const { api } = useAuth();
-  const { organizationId } = useOrganization();
-  return useMutation({
-    meta: { invalidates: [exportJobKeys.list(organizationId)] },
-    mutationFn: async (dataset: ExportDataset) =>
-      (await unwrap(
-        api.console.startExportJob({ organizationId, body: { dataset } }),
-      )) as ExportJob,
   });
 }
 

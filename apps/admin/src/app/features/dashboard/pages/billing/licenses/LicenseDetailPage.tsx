@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { ArrowLeft, Gift } from 'phosphor-react';
 import type { LicenseDto, LicenseHistoryEntry, LicenseUsage } from '@octap/internal-sdk';
 import { Button, Modal } from '@octap/shared/components';
@@ -40,10 +40,12 @@ export function LicenseDetailPage() {
   const [showHistory, setShowHistory] = useState(false);
   const current = license.data?.license ?? null;
   const usage = license.data?.usage ?? null;
+  // The list's filters came along in the link, for Back.
+  const { search } = useLocation();
 
   return (
     <BillingLayout>
-      <Link to=".." relative="path" className="btn btn-ghost btn-sm w-fit">
+      <Link to={{ pathname: '..', search }} relative="path" className="btn btn-ghost btn-sm w-fit">
         <ArrowLeft size={16} aria-hidden /> {t('billing.licenseDetailPage.licenses')}
       </Link>
       <PageTitle
@@ -183,9 +185,12 @@ export function History({ organizationId }: { organizationId: string }) {
   const history = useLicenseHistory(organizationId, true);
   if (history.error)
     return (
-      <p className="px-4 pb-4 text-sm text-error">
+      <div role="alert" className="flex items-center gap-2 px-4 pb-4 text-sm text-error">
         {t('billing.licenseDetailPage.couldntLoadTheHistory')}
-      </p>
+        <Button className="btn-sm" onClick={() => void history.refetch()}>
+          {t('billing.licenseDetailPage.retry')}
+        </Button>
+      </div>
     );
   if (!history.data)
     return (

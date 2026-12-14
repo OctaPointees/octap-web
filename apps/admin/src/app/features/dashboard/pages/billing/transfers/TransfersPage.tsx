@@ -69,7 +69,7 @@ function OrganizationName({ id }: { id: string }) {
 }
 
 /**
- * Bank transfers SePay reported (OCT-330). Unmatched ones wait here for a System Admin: a wrong
+ * Bank transfers SePay reported. Unmatched ones wait here for a System Admin: a wrong
  * code, too little, paid late, or not OctaP's at all.
  */
 export function TransfersPage() {
@@ -262,7 +262,9 @@ export function TransfersPage() {
               ? translate('billing.transfersPage.nothingWaitingEveryTransferWasMatched')
               : translate('billing.transfersPage.noTransfersHere')
           }
-          rowProps={(row) => openRow(() => navigate(row.id))}
+          rowProps={(row) =>
+            openRow(() => navigate({ pathname: row.id, search: params.toString() }))
+          }
           footer={
             transfers.hasNextPage && (
               <div className="flex justify-center">

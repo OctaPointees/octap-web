@@ -13,7 +13,7 @@ export function VoucherPerformance({ reward }: { reward: Reward }) {
       <EmptyState
         icon={ChartLineUp}
         title={t('rewards.voucherPerformance.noFiguresYet')}
-        description={t('rewards.voucherPerformance.figuresAppearOnceOctapCountsThis')}
+        description={t('rewards.voucherPerformance.figuresForThisVoucherShowHere')}
       />
     );
   const figures = performanceOf(counts, reward.pointsCost);
@@ -33,7 +33,7 @@ export function VoucherPerformance({ reward }: { reward: Reward }) {
         </div>
         {stock != null && <UsageBar value={reward.claimedCount} max={stock} className="w-full" />}
         <p className="mt-2 text-xs opacity-60">
-          {t('rewards.voucherPerformance.stockCountsWhatWasTakenFrom')}
+          {t('rewards.voucherPerformance.reissuedCopiesDontTakeStock')}
         </p>
       </section>
 

@@ -1,7 +1,8 @@
+import { ACTION_FILTERS, actionLabel } from '@octap/shared/audit-log';
 import { dateFormat, fmt, t } from '@octap/shared/i18n';
 /**
- * Background exports (OCT-403): a file over Core's streaming limit, written in the background and kept
- * for a day (Core's OCT-402). Pure helpers for the Exports page and the export buttons.
+ * Background exports: a file over Core's streaming limit, written in the background and kept
+ * for a day. Pure helpers for the Exports page and the export buttons.
  */
 
 export type ExportDataset =
@@ -117,11 +118,10 @@ export function filtersSummary(job: Pick<ExportJob, 'dataset' | 'filters'>): str
       t(`components.status.${status.toLowerCase()}`, { defaultValue: capitalize(status) }),
     );
   if (memberId) parts.push(t('exports.jobs.oneMember'));
+  // A family filter (`voucher.`) by the name the audit log's filter gives it, else the action.
   if (action)
     parts.push(
-      t('exports.jobs.actionAction', {
-        action: action,
-      }),
+      ACTION_FILTERS.find((family) => family.value === action)?.label ?? actionLabel(action),
     );
   return parts.join(' · ') || t('exports.jobs.noFilters');
 }

@@ -3,7 +3,10 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 
 export const verificationKeys = { all: ['platform', 'verifications'] as const };
 
-/** eKYC attempts waiting for a System Admin: unclear results and the last failed try. */
+/**
+ * Organizations waiting for a System Admin: eKYC attempts with an unclear result or the last failed
+ * try, and business registration certificates to confirm.
+ */
 export function useVerificationQueue() {
   const { api } = useAuth();
   return useQuery({

@@ -51,7 +51,7 @@ const LIMIT_COLUMNS = {
 } as const;
 
 /**
- * The plans organizations can buy (OCT-332). A plan is never deleted, only turned off; editing one
+ * The plans organizations can buy. A plan is never deleted, only turned off; editing one
  * changes nothing for licenses already granted or orders already placed.
  */
 export function PlansPage() {
@@ -87,10 +87,12 @@ export function PlansPage() {
           <span className="pl-4 opacity-70">
             {row.original.tier === 'TRIAL'
               ? row.original.durationDays == null
-                ? '?'
+                ? '—'
                 : countOf(row.original.durationDays, 'day')
               : row.original.termMonthsAllowed.length
-                ? `${row.original.termMonthsAllowed.join(', ')} mo`
+                ? t('billing.plansPage.termMonths', {
+                    months: row.original.termMonthsAllowed.join(', '),
+                  })
                 : '—'}
           </span>
         ),

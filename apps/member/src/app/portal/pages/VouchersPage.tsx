@@ -25,7 +25,7 @@ const GROUPS: { title: string; holds: MemberPortalVoucher['status'][] }[] = [
   },
   {
     get title() {
-      return t('portal.vouchersPage.expired');
+      return t('portal.vouchersPage.ended');
     },
 
     holds: ['EXPIRED', 'CANCELLED'],

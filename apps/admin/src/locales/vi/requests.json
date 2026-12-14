@@ -36,7 +36,8 @@
     "autoApplied": "Nạp thêm trong mức trần; đổi tỷ lệ và hạ mức trần do Chủ sở hữu xác nhận",
     "openRequestFrom": "Mở yêu cầu {{type}} của {{org}}",
     "anOrganization": "một tổ chức",
-    "organizationShortId": "Tổ chức {{id}}"
+    "organizationShortId": "Tổ chức {{id}}",
+    "idValue": "ID: {{id}}"
   },
   "changeRequestActions": {
     "requestDetails": "Chi tiết yêu cầu",
@@ -44,7 +45,6 @@
     "noReasonGiven": "Không nêu lý do.",
     "proposedBy": "Đề xuất bởi",
     "earlierValuesAreAsTheyWere": "Giá trị trước là giá trị lúc gửi yêu cầu.",
-    "requesterWillBeNotified": "Yêu cầu đã từ chối không mở lại được.",
     "selectAnOptionToContinue": "Chọn quyết định",
     "messageReason": "Lý do",
     "changesTo": "đổi thành",
@@ -61,7 +61,6 @@
     "couldNotReviewThisRequestPlease": "Không lưu được quyết định. Vui lòng thử lại.",
     "approved": "Đã duyệt",
     "rejected": "Bị từ chối",
-    "cancelled": "Đã hủy",
     "pleaseEnterAReasonForThis": "Vui lòng nhập lý do.",
     "byRevieweremailOnOn": "Bởi {{reviewerEmail}} lúc {{on}}",
     "appliedOnOnWithNoReview": "Áp dụng lúc {{on}}, không cần duyệt",
@@ -80,7 +79,8 @@
     "withdrawn": "Đã rút",
     "reviewedBy": "Người duyệt",
     "requestId": "ID yêu cầu",
-    "yourDecision": "Quyết định của bạn"
+    "yourDecision": "Quyết định của bạn",
+    "rejectedCannotBeReopened": "Yêu cầu đã từ chối không mở lại được."
   },
   "labels": {
     "newOrganization": "Tổ chức mới",
@@ -96,7 +96,11 @@
     "profileChange": "Đổi hồ sơ",
     "suspendOrganization": "Tạm ngưng tổ chức",
     "reinstateOrganization": "Khôi phục tổ chức",
-    "deactivateOrganization": "Lưu trữ tổ chức"
+    "deactivateOrganization": "Lưu trữ tổ chức",
+    "pending": "Đang chờ",
+    "approved": "Đã duyệt",
+    "rejected": "Bị từ chối",
+    "withdrawn": "Đã rút"
   },
   "program": {
     "newEarnRate": "Tỷ lệ tích điểm mới",
@@ -247,7 +251,7 @@
     "loading": "Đang tải kết quả xác minh…",
     "couldNotLoad": "Không tải được kết quả xác minh.",
     "verifiedOn": "Đã xác minh lúc {{when}}.",
-    "waitingInReview": "Đang chờ System Admin ở Kiểm tra danh tính.",
+    "waitingInReview": "Đang chờ Quản trị hệ thống ở mục Kiểm tra danh tính.",
     "notPassedYet": "Chưa đạt: người đăng ký có thể thử lại.",
     "notStarted": "Chưa bắt đầu: người đăng ký chưa gửi giấy chứng nhận hoặc chưa làm eKYC.",
     "openIdentityChecks": "Mở Kiểm tra danh tính",
@@ -271,7 +275,8 @@
   "requestPage": {
     "backToRequests": "Quay lại danh sách yêu cầu",
     "couldNotLoad": "Không tải được yêu cầu.",
-    "notFound": "Không có yêu cầu này. Có thể nó đã bị rút lại."
+    "notFound": "Không tìm thấy yêu cầu này. Hãy kiểm tra lại đường dẫn.",
+    "backToOrganization": "Quay lại tổ chức"
   },
   "registerFill": {
     "notFilledYet": "Công ty này nộp hồ sơ khi không kết nối được cơ sở dữ liệu đăng ký doanh nghiệp quốc gia, nên chưa có tên pháp lý và địa chỉ. Hãy tra cứu trước khi duyệt.",

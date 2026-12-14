@@ -208,7 +208,6 @@ function ClaimPercent({ claimed, total }: { claimed: number; total: number }) {
   );
 }
 
-/** What needs attention in the loyalty program, and how its rewards are doing. */
 /** Campaigns running now, each linking to its page: what is boosting points today. */
 function ActiveCampaigns() {
   const { slug } = useOrganization();
@@ -264,6 +263,7 @@ function ActiveCampaigns() {
   );
 }
 
+/** What needs attention in the loyalty program, and how its rewards are doing. */
 export function BusinessDashboard() {
   const { owner, slug } = useOrganization();
   const rewards = useRewards();
@@ -443,7 +443,7 @@ export function BusinessDashboard() {
                     (stage) =>
                       stage.count > 0 && (
                         <span
-                          key={stage.label}
+                          key={stage.id}
                           className={stage.tone}
                           style={{ width: `${(stage.count / pipelineTotal) * 100}%` }}
                         />
@@ -452,9 +452,9 @@ export function BusinessDashboard() {
                 </div>
                 <dl className="flex flex-col gap-2 text-sm">
                   {summary!.pipeline
-                    .filter((stage) => stage.label !== 'Publishing' || stage.count > 0)
+                    .filter((stage) => stage.id !== 'publishing' || stage.count > 0)
                     .map((stage) => (
-                      <div key={stage.label} className="flex items-center gap-2">
+                      <div key={stage.id} className="flex items-center gap-2">
                         <span className={cn('size-2 rounded-full', stage.tone)} aria-hidden />
                         <dt className="flex-1">
                           {stage.status ? (

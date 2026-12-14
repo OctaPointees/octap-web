@@ -794,28 +794,6 @@ export function traceSpans(trace: Trace, now = Date.now()): TraceSpan[] {
   return spans;
 }
 
-export interface TraceSummary {
-  start: number;
-  end: number;
-  durationMs: number;
-  /** Something is still running, so the duration is "so far". */
-  open: boolean;
-  problems: number;
-}
-
-export function traceSummary(spans: TraceSpan[]): TraceSummary | null {
-  if (spans.length === 0) return null;
-  const start = Math.min(...spans.map((span) => span.start));
-  const end = Math.max(...spans.map((span) => span.end));
-  return {
-    start,
-    end,
-    durationMs: end - start,
-    open: spans.some((span) => span.open),
-    problems: spans.filter((span) => span.state === 'failed').length,
-  };
-}
-
 /** A wait longer than this is drawn as a break, so a 100 ms call stays visible beside a 4 min wait. */
 export const BREAK_MS = 2_000;
 /** How wide a break draws, as a share of the waits that are drawn to scale. */

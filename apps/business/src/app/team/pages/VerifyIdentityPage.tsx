@@ -50,7 +50,7 @@ export default function VerifyIdentityPage() {
           <div role="alert" className="alert alert-error">
             {state.error instanceof Error
               ? state.error.message
-              : t('organization.verificationPage.thisCouldNotBeLoaded')}
+              : t('team.verifyIdentity.couldNotLoad')}
           </div>
         ) : (
           <Verify state={state.data} />

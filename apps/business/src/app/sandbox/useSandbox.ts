@@ -1,3 +1,7 @@
+/**
+ * The organization's sandbox, driven from the console: test earns and redemptions for a member, and
+ * a reset. Nothing here reaches a real balance, the public ledger or a webhook.
+ */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notify } from '@octap/shared/components';
 import { unwrap, useAuth } from '@octap/shared/authentication';
@@ -6,10 +10,6 @@ import { transactionKeys } from '@/app/transactions/hooks/useTransactions';
 import { fmtNumber } from '@/utils/format';
 import { t } from '@octap/shared/i18n';
 
-/**
- * The organization's sandbox, driven from the console (OCT-433): test earns for a member and a
- * reset. Nothing here reaches a real balance, the public ledger or a webhook.
- */
 export const sandboxKeys = {
   all: (organizationId: string) => ['console', 'organization', organizationId, 'sandbox'] as const,
   balance: (organizationId: string, memberId: string) =>
@@ -59,6 +59,42 @@ export function useSandboxEarn(memberId: string) {
       );
     },
     onError: (cause) => notify.error(cause, t('sandbox.useSandbox.couldNotEarnInTheSandbox')),
+  });
+}
+
+/**
+ * Redeems a member's sandbox points for a discount, reserved and settled at once (there is no
+ * customer device to sign in the sandbox), under the organization's newest sandbox write key.
+ */
+export function useSandboxRedeem(memberId: string) {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const refresh = useRefreshSandbox();
+  return useMutation({
+    mutationFn: ({
+      pointsAmount,
+      discountAmount,
+    }: {
+      pointsAmount: number;
+      discountAmount: number;
+    }) =>
+      unwrap(
+        api.console.redeem({
+          organizationId,
+          memberId,
+          // The console works in VND, as the rest of it does.
+          body: { pointsAmount, discountAmount, currency: 'VND' },
+        }),
+      ),
+    onSuccess: (result) => {
+      refresh();
+      notify.success(
+        t('sandbox.useSandbox.pointsRedeemedSandboxPointsRedeemed', {
+          pointsRedeemed: fmtNumber(result.pointsRedeemed),
+        }),
+      );
+    },
+    onError: (cause) => notify.error(cause, t('sandbox.useSandbox.couldNotRedeemInTheSandbox')),
   });
 }
 

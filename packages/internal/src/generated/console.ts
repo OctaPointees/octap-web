@@ -1356,6 +1356,7 @@ export class ConsoleApi extends ApiGroup {
     type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
     status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
+    credentialId?: string;
     from?: string;
     to?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleSandboxTransactionsResponse>> {
@@ -1368,6 +1369,7 @@ export class ConsoleApi extends ApiGroup {
         type: input.type,
         status: input.status,
         memberId: input.memberId,
+        credentialId: input.credentialId,
         from: input.from,
         to: input.to,
       },

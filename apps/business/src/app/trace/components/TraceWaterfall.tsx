@@ -21,6 +21,7 @@ import { StepLink, VerifyDetails, WordBadge } from './TraceParts';
 import { t } from '@octap/shared/i18n';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { countOf } from '@/utils/count';
+import { DELIVERY_STATE, MAX_ATTEMPTS } from '@/app/webhooks/domain/webhooks';
 
 /** Each stage on one time axis; a row opens its details below. */
 export function TraceWaterfall({ trace, spans }: { trace: Trace; spans: TraceSpan[] }) {
@@ -215,21 +216,20 @@ function SpanDetails({ trace, span }: { trace: Trace; span: TraceSpan }) {
         {delivery && (
           <>
             <dt className="opacity-60">{t('trace.traceWaterfall.status')}</dt>
-            <dd>
-              {delivery.status === 'DELIVERED'
-                ? t('trace.traceWaterfall.delivered')
-                : delivery.status === 'DEAD_LETTER'
-                  ? t('trace.traceWaterfall.failed')
-                  : t('trace.traceWaterfall.retrying')}
-            </dd>
+            <dd>{DELIVERY_STATE[delivery.status].label}</dd>
             {delivery.lastResponseStatus !== null && (
               <>
                 <dt className="opacity-60">{t('trace.traceWaterfall.lastAnswer')}</dt>
                 <dd>HTTP {delivery.lastResponseStatus}</dd>
               </>
             )}
-            <dt className="opacity-60">{t('trace.traceWaterfall.tries')}</dt>
-            <dd>{fmtNumber(delivery.attemptCount)}</dd>
+            <dt className="opacity-60">{t('webhooks.deliveryList.attempts')}</dt>
+            <dd>
+              {t('webhooks.deliveryList.attemptsOf', {
+                n: fmtNumber(delivery.attemptCount),
+                max: MAX_ATTEMPTS,
+              })}
+            </dd>
           </>
         )}
         <dt className="opacity-60">

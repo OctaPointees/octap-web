@@ -137,7 +137,7 @@ export const STAGES: Record<Stage, { label: string; tone: string; text: string; 
 };
 
 export function stageOf(reward: Reward, now = Date.now()): Stage {
-  // A draft of an import that was archived (OCT-303): it never went live and can't any more.
+  // A draft of an import that was archived: it never went live and can't any more.
   if (reward.status === 'ARCHIVED') return 'archived';
   if (reward.status === 'DEPLETED') return 'sold_out';
   if (reward.status === 'EXPIRED') return 'expired';
@@ -176,7 +176,7 @@ export const isLocked = (reward: Pick<Reward, 'publishStatus'>) =>
   reward.publishStatus === 'PUBLISHING' || reward.publishStatus === 'PUBLISHED';
 
 /**
- * What the signed-in user may do with a reward, as Core decides it (OCT-236, OCT-59): Owners and
+ * What the signed-in user may do with a reward, as Core decides it: Owners and
  * Developers write drafts; only the Owner pauses, resumes or changes a published reward. When the
  * organization requires approval, a Developer submits a draft instead of activating it, and the
  * Owner approves or rejects it.

@@ -201,7 +201,11 @@ function IdentityCard({ org }: { org: Organization }) {
   return (
     <OverviewCard
       title={t('partners.partnerOverview.legalIdentity')}
-      subtitle={t('partners.partnerOverview.asVerifiedWhenTheOrganizationWas')}
+      subtitle={
+        org.verificationStatus === 'VERIFIED'
+          ? t('partners.partnerOverview.asVerifiedWhenTheOrganizationWas')
+          : undefined
+      }
     >
       <dl className="flex flex-col divide-y divide-base-300">
         <IdentityRow

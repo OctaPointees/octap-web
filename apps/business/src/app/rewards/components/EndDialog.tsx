@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { WarningCircle } from 'phosphor-react';
-import { ConfirmDialog, useExitValue } from '@octap/shared/components';
+import { Button, ConfirmDialog, useExitValue } from '@octap/shared/components';
 import { fmtNumber } from '@/utils/format';
 import type { Reward } from '../domain/draft';
 import { endCopyLines } from '../domain/end';
@@ -65,6 +65,9 @@ export function EndDialog({
         <p role="alert" className="alert alert-error alert-soft text-sm">
           <WarningCircle size={18} aria-hidden />
           <span>{coreMessage(preview.error)}</span>
+          <Button className="btn-sm" onClick={() => void preview.refetch()}>
+            {t('components.display.retry')}
+          </Button>
         </p>
       )}
       {copies && (

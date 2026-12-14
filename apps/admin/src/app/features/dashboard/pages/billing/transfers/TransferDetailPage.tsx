@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { ArrowLeft } from 'phosphor-react';
 import type { PlatformPaymentTransfersGetResponse } from '@octap/internal-sdk';
 import { Button } from '@octap/shared/components';
@@ -37,10 +37,12 @@ export function TransferDetailPage() {
   const { transferId = '' } = useParams();
   const transfer = useTransfer(transferId);
   const [action, setAction] = useState<Action>(null);
+  // The list's status filter came along in the link, for Back.
+  const { search } = useLocation();
 
   return (
     <BillingLayout>
-      <Link to=".." relative="path" className="btn btn-ghost btn-sm w-fit">
+      <Link to={{ pathname: '..', search }} relative="path" className="btn btn-ghost btn-sm w-fit">
         <ArrowLeft size={16} aria-hidden /> {t('billing.transferDetailPage.transfers')}
       </Link>
       {transfer.error ? (

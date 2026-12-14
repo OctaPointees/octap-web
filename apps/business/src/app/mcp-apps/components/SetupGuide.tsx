@@ -9,7 +9,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { promptAudience, promptsFor, SETUP_APPS, type SetupApp } from '../domain/setup';
 
 /**
- * Set up (OCT-438): how to connect each AI app, with what to copy, and the slash commands OctaP
+ * Set up: how to connect each AI app, with what to copy, and the slash commands OctaP
  * gives them. The same steps as docs.octap.biz, "Use OctaP with Claude".
  */
 export function SetupGuide() {

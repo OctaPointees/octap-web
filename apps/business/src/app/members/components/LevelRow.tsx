@@ -282,7 +282,9 @@ function HistoryDialog({
                 </p>
                 <p>{describeChange(change)}</p>
                 <p className="text-xs opacity-60">
-                  {who(change.actorType, change.actorId)}, {fmtDateTime(change.createdAt)}
+                  {[who(change.actorType, change.actorId), fmtDateTime(change.createdAt)]
+                    .filter(Boolean)
+                    .join(', ')}
                 </p>
               </li>
             ))}

@@ -28,6 +28,7 @@ import {
   copyStatusLabel,
   countOf,
   issuedViaLabel,
+  STATUS_TONE,
   totalCopies,
   type CopyStatus,
 } from '../domain/copies';
@@ -36,16 +37,9 @@ import { giveBlockedReason } from '../domain/give';
 import { useVoucherCopies } from '../hooks/useVoucherCopies';
 import { GiveDialog } from './GiveDialog';
 import { useTranslation } from 'react-i18next';
+import { useUrlFilters } from '@/utils/useUrlFilters';
 
 const column = createColumnHelper<VoucherCopyDto>();
-
-const STATUS_TONE: Record<CopyStatus, string> = {
-  RESERVED: 'badge-warning',
-  AVAILABLE: 'badge-success',
-  REDEEMED: 'badge-info',
-  EXPIRED: 'badge-ghost',
-  CANCELLED: 'badge-error',
-};
 
 /**
  * Every copy members hold of this voucher: who has it, how they got it, whether they used it and on
@@ -60,8 +54,14 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
   const blocked = giveBlockedReason(reward);
   const network = useLedgerNetwork();
   const evidence = useEvidenceLink();
-  const [status, setStatus] = useState<CopyStatus | null>(null);
-  const [search, setSearch] = useState('');
+  // In the URL next to the tab, so a reload or Back keeps them.
+  const filters = useUrlFilters(['status', 'serial'] as const);
+  const status = (COPY_STATUSES as string[]).includes(filters.values.status)
+    ? (filters.values.status as CopyStatus)
+    : null;
+  const setStatus = (next: CopyStatus | null) => filters.set({ status: next ?? '' });
+  const search = filters.values.serial;
+  const setSearch = (next: string) => filters.set({ serial: next });
   const serial = useDeferredValue(search);
   const copies = useVoucherCopies(reward.id, { statuses: status ? [status] : [], serial });
   const rows = useMemo(() => copies.data?.pages.flatMap((page) => page.items) ?? [], [copies.data]);

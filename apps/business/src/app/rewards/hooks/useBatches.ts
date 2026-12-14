@@ -85,7 +85,7 @@ export type BatchAction = 'activate' | 'pause' | 'resume' | 'archive';
  * Activates, pauses, resumes or archives every voucher of a batch at once. An Owner's activation
  * sends `seen`: the vouchers as they were when the Owner opened the confirm, taken with `seenOf`.
  * The page refreshes behind the dialog, so the cache at click time may hold an edit the Owner never
- * saw. Core leaves out any voucher that changed since (OCT-324). Afterwards the catalog, the batch
+ * saw. Core leaves out any voucher that changed since. Afterwards the catalog, the batch
  * and the list are read again.
  */
 export function useBatchAction(batchId: string) {

@@ -32,7 +32,8 @@ import type { LoyaltyTransactionDto, VoucherOwnershipDto } from '@octap/internal
 import { CopyButton } from '@/components/shared/Controls';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { TraceButton } from '@/app/trace/components/TraceButton';
-import { StatusBadge } from '@/components/shared/Display';
+import { ErrorState, StatusBadge } from '@/components/shared/Display';
+import { COPY_FILTER_LABELS, STATUS_TONE } from '@/app/rewards/domain/copies';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { cn } from '@/utils/cn';
 import { fmtDate, fmtNumber } from '@/utils/format';
@@ -84,7 +85,7 @@ export function MemberPanel({
     <SidePanel
       open={open}
       onOpenChange={(open) => !open && onClose()}
-      // Half the screen on desktop; the full width on small screens.
+      // Six tenths of the screen on desktop; the full width on small screens.
       className="max-w-none md:w-6/10"
       title={
         <span className="flex items-center gap-3">
@@ -95,9 +96,9 @@ export function MemberPanel({
       headerActions={memberId && <HistoryLink targetType="member" targetId={memberId} />}
     >
       {member.error ? (
-        <p role="alert" className="py-5 text-sm text-error">
-          {member.error.message}
-        </p>
+        <div className="py-5">
+          <ErrorState error={member.error} onRetry={() => void member.refetch()} />
+        </div>
       ) : !member.data ? (
         <Loader
           variant="loading2"
@@ -376,7 +377,7 @@ function MemberDetails({ member }: { member: Member }) {
               lifetimeEarned: fmtNumber(balance.lifetimeEarned),
               lifetimeRedeemed: fmtNumber(balance.lifetimeRedeemed),
             })}
-            {balance.stale && t('members.memberPanel.pendingTransactionsMayStillChangeThe')}
+            {balance.stale && ` ${t('members.memberPanel.pendingTransactionsMayStillChangeThe')}`}
           </p>
         </div>
       </section>
@@ -413,7 +414,7 @@ function MemberDetails({ member }: { member: Member }) {
 }
 
 /**
- * The member's phone number, last 4 digits only (OCT-280), and whether they verified it with a code.
+ * The member's phone number, last 4 digits only, and whether they verified it with a code.
  * The full number is in the API and the members export, never on screen.
  */
 function PhoneRow({ member }: { member: Member }) {
@@ -438,7 +439,7 @@ function PhoneRow({ member }: { member: Member }) {
           )}
         </>
       ) : (
-        // Core sends a number only with the member's consent (OCT-280), and doesn't say whether one
+        // Core sends a number only with the member's consent, and doesn't say whether one
         // was withheld: "not shared" is true either way, without telling a business more.
         <span className="opacity-50" title={t('members.memberPanel.theMemberHasntSharedAPhone')}>
           {t('members.memberPanel.notSharedWithYou')}
@@ -667,11 +668,7 @@ function Vouchers({ memberId }: { memberId: string }) {
       />
     );
   if (vouchers.error)
-    return (
-      <p role="alert" className="text-sm text-error">
-        {vouchers.error.message}
-      </p>
-    );
+    return <ErrorState error={vouchers.error} onRetry={() => void vouchers.refetch()} />;
   if (!vouchers.data.length)
     return <p className="text-sm opacity-60">{t('members.memberPanel.noVouchersClaimed')}</p>;
 
@@ -690,7 +687,11 @@ function Vouchers({ memberId }: { memberId: string }) {
               })}
             </p>
           </div>
-          <StatusBadge status={owned.status.toLowerCase()} />
+          {/* The voucher's Copies tab words and colours. Without how it was issued, a waiting copy
+              is just Pending, as on that tab's filter. */}
+          <span className={cn('badge badge-soft badge-sm', STATUS_TONE[owned.status])}>
+            {COPY_FILTER_LABELS[owned.status]}
+          </span>
           <OwnedVoucherMarker owned={owned} memberId={memberId} />
         </li>
       ))}

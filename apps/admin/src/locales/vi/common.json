@@ -1,12 +1,12 @@
 {
   "app": {
     "fetchingTheLatestDataForYou": "Đang tải…",
-    "signInWithGoogleInstead": "Đăng nhập lại",
     "version100": "Phiên bản 1.0.0 |",
     "accessDenied": "Không có quyền truy cập",
     "thisAccountDoesNotHaveSystem": "Tài khoản này không có quyền Quản trị hệ thống.",
     "signOut": "Đăng xuất",
-    "checkingSession": "Đang kiểm tra phiên đăng nhập"
+    "checkingSession": "Đang kiểm tra phiên đăng nhập",
+    "signInAgain": "Đăng nhập lại"
   },
   "count": {
     "month_one": "{{n}} tháng",

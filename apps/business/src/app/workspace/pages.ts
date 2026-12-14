@@ -163,7 +163,7 @@ export const PAGES: Record<
 
     icon: PlugsConnected,
   },
-  // Reached from the export menus: large files prepared in the background (OCT-403).
+  // Reached from the export menus: large files prepared in the background.
   exports: {
     get label() {
       return t('workspace.pages.exports');

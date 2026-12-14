@@ -46,12 +46,24 @@ export const oldestFirst = (view: RequestView) => view === 'pending';
 /**
  * The review queue in a view, or one request's page (`/requests/:id`, keeping the view to go back
  * to): what the dashboard, notifications and a partner's page link to. Pending requests need no
- * `status`, as it is the default.
+ * `status`, as it is the default. `from` is a page inside the app that Back returns to instead,
+ * such as a partner's Requests tab.
  */
-export function requestsPath(link: { id?: string; status?: RequestView } = {}): string {
+export function requestsPath(
+  link: { id?: string; status?: RequestView; from?: string } = {},
+): string {
   const params = new URLSearchParams();
   if (link.status && link.status !== DEFAULT_REQUEST_VIEW) params.set('status', link.status);
+  if (link.from) params.set('from', link.from);
   const search = params.toString();
   const path = link.id ? `/requests/${encodeURIComponent(link.id)}` : '/requests';
   return search ? `${path}?${search}` : path;
+}
+
+/** Where Back from a request's page goes: the page it came from, if inside the app, or the queue. */
+export function requestBackPath(params: URLSearchParams): string {
+  const from = params.get('from');
+  // Only a path in this app: a link can't send Back off-site.
+  if (from?.startsWith('/') && !from.startsWith('//')) return from;
+  return requestsPath({ status: readRequestView(params.get('status')) });
 }

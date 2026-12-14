@@ -17,11 +17,11 @@ import {
 import { numberFormat, t } from '@octap/shared/i18n';
 
 /**
- * The loyalty program's terms and the requests that change them (OCT-348). The Owner proposes
- * them. A set-up waits for a System Admin; a top-up within the cap applies without review
- * (OCT-406), an earn-rate change once the Owner types the organization's slug (OCT-407), and a cap
- * change, up or down, once the Owner entered a code from their sign-in email (core#229). Core's worker then applies what needs the chain on Sui. Plain
- * functions with no React, so `node --test` can check them.
+ * The loyalty program's terms and the requests that change them. The Owner proposes them. A set-up
+ * waits for a System Admin; a top-up within the cap applies without review, an earn-rate change
+ * once the Owner types the organization's slug, and a cap change, up or down, once the Owner
+ * entered a code from their sign-in email. Core's worker then applies what needs the chain on Sui.
+ * Plain functions with no React, so `node --test` can check them.
  */
 
 export type ChangeRequest = ConsoleChangeRequest;
@@ -280,7 +280,7 @@ export function proposalPayload(type: ProgramRequestType, payload: unknown): Pro
  * Whether the Owner can send a request again as it was: it never reached the blockchain, it is the
  * latest of its type, and the program is in a state that takes it (no program for a set-up, an
  * active one for the rest). An earn-rate change is left out: it needs the organization's slug typed
- * again (OCT-407), so the Owner sends it from "Change earn rate". `requests` is newest first, as
+ * again, so the Owner sends it from "Change earn rate". `requests` is newest first, as
  * Core lists them.
  */
 export function canResend(
@@ -368,7 +368,7 @@ export const SETUP_LINES: Record<SetupStage, string> = {
 export const REVIEW_REASON = () => t('settings.program.octapReviewsYourPointsRulesBefore');
 
 /**
- * Whether a request applied without a System Admin (OCT-406, OCT-407): a top-up within the cap, or a
+ * Whether a request applied without a System Admin: a top-up within the cap, or a
  * change the Owner confirmed with the organization's slug. Core says so; `reviewReason` then says
  * which kind it was.
  */
@@ -401,7 +401,7 @@ export function capDirection(
 }
 
 /*
- * Points and sales (core #153, "help the Owner choose the cap"). Owners think in sales, the budget
+ * Points and sales. Owners think in sales, the budget
  * is in points: a member's purchase of `vnd` earns `floor(vnd / pointValueVnd) × earnBps / 10000`
  * points. Only members'
  * purchases earn, so the figures below are about member sales, not the shop's whole turnover.

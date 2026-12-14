@@ -51,13 +51,7 @@ export function useSignOutAllMcpConnections() {
     mutationFn: () => unwrap(api.console.signOutAll()),
     onSuccess: ({ signedOut }) => {
       cache.setQueryData<McpConnection[]>(mcpConnectionKeys.list, []);
-      notify.success(
-        signedOut === 1
-          ? t('mcp-apps.useMcpConnections.signedOut1App')
-          : t('mcp-apps.useMcpConnections.signedOutSignedoutApps', {
-              signedOut: signedOut,
-            }),
-      );
+      notify.success(t('mcp-apps.useMcpConnections.signedOutApps', { count: signedOut }));
     },
     onError: (cause) => notify.error(cause, t('mcp-apps.useMcpConnections.couldNotSignTheAppsOut')),
   });

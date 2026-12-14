@@ -233,7 +233,7 @@ export function KeyTable({
       emptyMessage={emptyMessage}
       highlightRow={(key) => isHighlighted(key.id)}
       initialState={{ sorting: [{ id: 'lastUsed', desc: true }] }}
-      // Right-click a key for the same menu as its ⋯.
+      // Right-click a key for a menu of the same actions as its row buttons.
       rowMenu={actionsFor}
     />
   );
