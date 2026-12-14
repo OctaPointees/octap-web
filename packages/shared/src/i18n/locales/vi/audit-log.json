@@ -73,6 +73,7 @@
     "evidenceDrive": "Bản sao Google Drive",
     "verbConnected": "đã kết nối",
     "verbDisconnected": "đã ngắt kết nối",
-    "verbStopped": "đã dừng"
+    "verbStopped": "đã dừng",
+    "verbFolderChanged": "đã đổi thư mục"
   }
 }

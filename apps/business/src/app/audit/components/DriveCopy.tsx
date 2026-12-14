@@ -1,28 +1,52 @@
-import { useState } from 'react';
-import { ArrowSquareOut, WarningCircle } from 'phosphor-react';
-import { Button, ConfirmDialog } from '@octap/shared/components';
+import { useEffect, useRef, useState } from 'react';
+import { Menu } from '@base-ui/react/menu';
+import {
+  ArrowSquareOut,
+  DotsThree,
+  FolderSimple,
+  HardDrive,
+  ShieldCheck,
+  SignOut,
+} from 'phosphor-react';
+import { Button, ConfirmDialog, notify } from '@octap/shared/components';
+import { item, popup, separator } from '@octap/shared/frame';
 import { DOCS } from '@/components/layout/docs';
 import { Card } from '@/components/shared/Display';
+import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtRelative } from '@/utils/format';
 import type { DriveOutcome } from '../domain/audit';
-import { useConnectDrive, useDisconnectDrive, useDriveCopy } from '../hooks/useAudit';
+import {
+  useChooseDriveFolder,
+  useConnectDrive,
+  useDisconnectDrive,
+  useDriveCopy,
+} from '../hooks/useAudit';
 import { t } from '@octap/shared/i18n';
 
-const OUTCOME_TEXT: Record<DriveOutcome, () => string> = {
-  connected: () => t('audit.driveCopy.outcomeConnected'),
-  cancelled: () => t('audit.driveCopy.outcomeCancelled'),
-  'no-permission': () => t('audit.driveCopy.outcomeNoPermission'),
-  'not-owner': () => t('audit.driveCopy.outcomeNotOwner'),
-  failed: () => t('audit.driveCopy.outcomeFailed'),
-};
-
-const refusal = (error: unknown) =>
-  error instanceof Error ? error.message : t('audit.driveCopy.somethingWentWrong');
+/** Coming back from Google: a short result, as a toast like every other action's. */
+function announce(outcome: DriveOutcome) {
+  switch (outcome) {
+    case 'connected':
+      return notify.success(
+        t('audit.driveCopy.outcomeConnected'),
+        t('audit.driveCopy.outcomeConnectedNext'),
+      );
+    case 'cancelled':
+      return notify.info(t('audit.driveCopy.outcomeCancelled'));
+    case 'no-permission':
+      return notify.warning(t('audit.driveCopy.outcomeNoPermission'));
+    case 'not-owner':
+      return notify.warning(t('audit.driveCopy.outcomeNotOwner'));
+    case 'failed':
+      return notify.warning(t('audit.driveCopy.outcomeFailed'));
+  }
+}
 
 /**
- * The Owner's own copy of each sealed day, in their Google Drive. OctaP can only add files there,
- * never change the Owner's copy, so anyone can check it against the seal without OctaP. Hidden
- * where the deployment has no Google Drive set up.
+ * The Owner's own copy of each sealed day, in their Google Drive: a folder they choose, or their
+ * company's shared drive. OctaP can only add files there, never change the Owner's copy, so anyone
+ * can check it against the seal without OctaP. Hidden where the deployment has no Google Drive set
+ * up.
  */
 export function DriveCopy({
   outcome,
@@ -33,17 +57,57 @@ export function DriveCopy({
 }) {
   const drive = useDriveCopy();
   const connect = useConnectDrive();
+  const choose = useChooseDriveFolder();
   const disconnect = useDisconnectDrive();
   const [confirming, setConfirming] = useState(false);
+
+  const announced = useRef(false);
+  useEffect(() => {
+    if (!outcome || announced.current) return;
+    announced.current = true;
+    announce(outcome);
+    onOutcomeSeen();
+  }, [outcome, onOutcomeSeen]);
+
   const status = drive.data;
   if (!status?.available) return null;
 
-  const broken = status.state === 'BROKEN';
-  const connected = status.state === 'CONNECTED';
-  const error = connect.error ?? disconnect.error;
+  const { state } = status;
+  const pickFolder = () => choose.mutate(status.folderPicker ? 'picker' : 'myDrive');
 
-  const actions =
-    status.state === 'NOT_CONNECTED' ? (
+  const title =
+    state === 'NOT_CONNECTED'
+      ? t('audit.driveCopy.keepYourOwnCopy')
+      : state === 'CHOOSING_FOLDER'
+        ? t('audit.driveCopy.chooseWhere')
+        : state === 'BROKEN'
+          ? t('audit.driveCopy.stopped')
+          : t('audit.driveCopy.savingTo', { place: status.locationName ?? '—' });
+
+  const detail =
+    state === 'NOT_CONNECTED' ? (
+      t('audit.driveCopy.whyConnect')
+    ) : state === 'CHOOSING_FOLDER' ? (
+      status.folderPicker ? (
+        t('audit.driveCopy.chooseWhereDetail', { account: status.accountEmail ?? '—' })
+      ) : (
+        t('audit.driveCopy.myDriveOnlyDetail', { account: status.accountEmail ?? '—' })
+      )
+    ) : state === 'BROKEN' ? (
+      <span className="text-error">{status.problem}</span>
+    ) : (
+      <>
+        {status.accountEmail}
+        {status.lastSavedAt &&
+          ` · ${t('audit.driveCopy.lastSaved', { at: fmtRelative(status.lastSavedAt) })}`}
+        {status.pendingCount > 0 &&
+          ` · ${t('audit.driveCopy.daysWaiting', { count: status.pendingCount })}`}
+        {status.problem && <span className="block text-warning">{status.problem}</span>}
+      </>
+    );
+
+  const primary =
+    state === 'NOT_CONNECTED' ? (
       <Button
         className="btn-primary btn-sm"
         loading={connect.isPending}
@@ -51,101 +115,109 @@ export function DriveCopy({
       >
         {t('audit.driveCopy.connectGoogleDrive')}
       </Button>
-    ) : (
-      <div className="flex flex-wrap items-center gap-2">
-        {broken && (
+    ) : state === 'CHOOSING_FOLDER' ? (
+      <>
+        {status.folderPicker && (
           <Button
-            className="btn-primary btn-sm"
-            loading={connect.isPending}
-            onClick={() => connect.mutate()}
+            className="btn-outline btn-sm border-base-300"
+            disabled={choose.isPending}
+            onClick={() => choose.mutate('myDrive')}
           >
-            {t('audit.driveCopy.reconnect')}
+            {t('audit.driveCopy.saveToMyDrive')}
           </Button>
         )}
-        {status.folderUrl && !broken && (
-          <a
-            href={status.folderUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="btn btn-outline btn-sm border-base-300"
-          >
-            {t('audit.driveCopy.openFolder')} <ArrowSquareOut size={14} aria-hidden />
-          </a>
-        )}
-        <Button className="btn-ghost btn-sm" onClick={() => setConfirming(true)}>
-          {t('audit.driveCopy.disconnect')}
+        <Button className="btn-primary btn-sm" loading={choose.isPending} onClick={pickFolder}>
+          {status.folderPicker
+            ? t('audit.driveCopy.chooseFolder')
+            : t('audit.driveCopy.saveToMyDrive')}
         </Button>
-      </div>
+      </>
+    ) : state === 'BROKEN' ? (
+      <Button
+        className="btn-primary btn-sm"
+        loading={connect.isPending}
+        onClick={() => connect.mutate()}
+      >
+        {t('audit.driveCopy.reconnect')}
+      </Button>
+    ) : (
+      status.folderUrl && (
+        <a
+          href={status.folderUrl}
+          target="_blank"
+          rel="noreferrer noopener"
+          className="btn btn-outline btn-sm border-base-300"
+        >
+          {t('audit.driveCopy.openFolder')} <ArrowSquareOut size={14} aria-hidden />
+        </a>
+      )
     );
 
   return (
     <>
-      {outcome && (
-        <div
-          role="status"
-          className={`alert alert-soft text-sm ${outcome === 'connected' ? 'alert-success' : 'alert-warning'}`}
+      <Card bodyClassName="flex flex-wrap items-center gap-4 py-4">
+        <span
+          aria-hidden
+          className={cn(
+            'flex size-10 shrink-0 items-center justify-center rounded-field',
+            state === 'BROKEN' ? 'bg-error/10 text-error' : 'bg-base-200',
+          )}
         >
-          <span className="flex-1">{OUTCOME_TEXT[outcome]()}</span>
-          <button type="button" className="btn btn-ghost btn-xs" onClick={onOutcomeSeen}>
-            {t('audit.driveCopy.dismiss')}
-          </button>
-        </div>
-      )}
-
-      <Card
-        title={
-          <span className="flex flex-wrap items-center gap-2">
-            {t('audit.driveCopy.keepYourOwnCopy')}
-            {connected && (
-              <span className="badge badge-soft badge-success badge-sm">
-                {t('audit.driveCopy.savingToDrive')}
-              </span>
+          <HardDrive size={20} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-2 font-semibold">
+            {title}
+            {state === 'CONNECTED' && status.inSharedDrive && (
+              <span className="badge badge-soft badge-sm">{t('audit.driveCopy.sharedDrive')}</span>
             )}
-            {broken && (
-              <span className="badge badge-soft badge-error badge-sm">
-                {t('audit.driveCopy.stopped')}
-              </span>
-            )}
-          </span>
-        }
-        actions={actions}
-        bodyClassName="flex flex-col gap-3 pt-2"
-      >
-        {status.state === 'NOT_CONNECTED' ? (
-          <p className="text-sm opacity-70">{t('audit.driveCopy.whyConnect')}</p>
-        ) : (
-          <p className="text-sm opacity-70">
-            {t('audit.driveCopy.savedTo', { account: status.accountEmail ?? '—' })}
-            {status.lastSavedAt &&
-              ` · ${t('audit.driveCopy.lastSaved', { at: fmtRelative(status.lastSavedAt) })}`}
-            {status.pendingCount > 0 &&
-              ` · ${t('audit.driveCopy.daysWaiting', { count: status.pendingCount })}`}
           </p>
-        )}
-        {status.problem && (
-          <div
-            role={broken ? 'alert' : 'status'}
-            className={`alert alert-soft text-sm ${broken ? 'alert-error' : 'alert-warning'}`}
-          >
-            <WarningCircle size={18} aria-hidden />
-            <span>{status.problem}</span>
-          </div>
-        )}
-        {connected && (
-          <a
-            href={DOCS.verifyWithoutOctap}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="link link-primary w-fit text-sm"
-          >
-            {t('audit.driveCopy.checkWithoutOctap')}
-          </a>
-        )}
-        {error && (
-          <div role="alert" className="alert alert-error alert-soft text-sm">
-            {refusal(error)}
-          </div>
-        )}
+          <p className="text-sm opacity-70">{detail}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {primary}
+          {state !== 'NOT_CONNECTED' && (
+            <Menu.Root>
+              <Menu.Trigger
+                aria-label={t('audit.driveCopy.moreOptions')}
+                className="btn btn-ghost btn-sm btn-square"
+              >
+                <DotsThree size={18} weight="bold" aria-hidden />
+              </Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Positioner sideOffset={4} align="end" className="z-50">
+                  <Menu.Popup className={cn(popup, 'min-w-52')}>
+                    {state === 'CONNECTED' && status.folderPicker && (
+                      <Menu.Item className={item} onClick={pickFolder}>
+                        <FolderSimple size={16} aria-hidden />
+                        {t('audit.driveCopy.changeFolder')}
+                      </Menu.Item>
+                    )}
+                    {state === 'CONNECTED' && (
+                      <Menu.Item
+                        className={item}
+                        onClick={() =>
+                          window.open(DOCS.verifyWithoutOctap, '_blank', 'noopener,noreferrer')
+                        }
+                      >
+                        <ShieldCheck size={16} aria-hidden />
+                        {t('audit.driveCopy.checkWithoutOctap')}
+                      </Menu.Item>
+                    )}
+                    {state === 'CONNECTED' && <div className={separator} />}
+                    <Menu.Item
+                      className={cn(item, 'text-error')}
+                      onClick={() => setConfirming(true)}
+                    >
+                      <SignOut size={16} aria-hidden />
+                      {t('audit.driveCopy.disconnect')}
+                    </Menu.Item>
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
+          )}
+        </div>
       </Card>
 
       <ConfirmDialog

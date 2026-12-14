@@ -2135,4 +2135,24 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/attempts`,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/evidence/drive/picker. */
+  drivePicker(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDrivePickerResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceDrivePickerResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/picker`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/evidence/drive/folder. */
+  chooseDriveFolder(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleEvidenceChooseDriveFolderInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/folder`,
+      data: input.body,
+    });
+  }
 }
