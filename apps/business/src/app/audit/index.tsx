@@ -6,7 +6,6 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { fmtDateTime } from '@/utils/format';
 import { ExportButton } from '@/app/exports/ExportControls';
 import { ActionHistory } from './components/ActionHistory';
-import { AuditExplainer } from './components/AuditExplainer';
 import { DayPanel } from './components/DayPanel';
 import { HowToCheck } from './components/HowToCheck';
 import { SealedRecords } from './components/SealedRecords';
@@ -127,7 +126,6 @@ export default function AuditPage() {
         }
       />
       <div className="animate-reveal flex flex-col gap-4">
-        <AuditExplainer />
         {at && !dayAt.found && !dayAt.searching && !dayAt.error && (
           <div role="status" className="alert alert-soft text-sm">
             {t('audit.audit.theDayHoldingAtHasntBeen', {

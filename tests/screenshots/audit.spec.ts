@@ -246,7 +246,6 @@ test('owner: action history, sealed records, a day and its check', async ({ page
   await page.waitForTimeout(400);
   await shot(page, '02-history-of-a-member');
 
-  await page.getByRole('button', { name: 'Got it' }).click();
   await page.getByRole('tab', { name: 'Sealed records' }).click();
   await expect(page.getByText('Waiting to be sealed')).toBeVisible();
   await page.waitForTimeout(400);

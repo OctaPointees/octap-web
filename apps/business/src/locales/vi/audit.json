@@ -26,10 +26,6 @@
     "openItsSealedDay": "Mở ngày niêm phong",
     "integrationChangesShowHere": "Các thay đổi về API key, webhook và sandbox sẽ hiện ở đây."
   },
-  "auditExplainer": {
-    "everyDayOctapSealsYourRecords": "Mỗi ngày OctaP niêm phong các bản ghi của bạn. Nếu có gì thay đổi sau đó, việc kiểm tra sẽ phát hiện. Hãy gửi tệp cho kiểm toán viên: họ có thể kiểm tra mà không cần tin OctaP.",
-    "gotIt": "Đã hiểu"
-  },
   "dayPanel": {
     "checkedInYourBrowserAtCheckedat": "Đã kiểm tra trong trình duyệt của bạn lúc {{checkedAt}}.",
     "recordsMatchTheSeal": "Bản ghi khớp với niêm phong",
@@ -142,10 +138,11 @@
     "noChangesFound": "Không có thay đổi nào",
     "daysChanged_other": "{{count}} ngày đã bị sửa sau khi niêm phong",
     "openTheRedDays": "Lần kiểm tra hằng ngày của OctaP thấy có sổ không còn khớp với niêm phong. Mở các ngày màu đỏ để xem phần bị sửa.",
-    "sealedUpTo": "Mọi ngày đã được niêm phong, tới {{at}}. Mỗi ngày OctaP kiểm lại toàn bộ các ngày đã niêm phong.",
+    "sealedUpTo": "Đã niêm phong tới {{at}}",
     "nothingSealedYet": "Ngày đầu tiên được niêm phong ngay sau nửa đêm UTC.",
-    "lastChecked": "Kiểm tra lần cuối {{at}}.",
-    "daysChanged_one": "{{count}} ngày đã bị sửa sau khi niêm phong"
+    "lastChecked": "kiểm tra {{at}}",
+    "daysChanged_one": "{{count}} ngày đã bị sửa sau khi niêm phong",
+    "howItChecks": "Mỗi ngày OctaP đối chiếu lại từng ngày đã niêm phong với dấu niêm phong của nó."
   },
   "driveCopy": {
     "keepYourOwnCopy": "Giữ bản sao riêng trên Google Drive",

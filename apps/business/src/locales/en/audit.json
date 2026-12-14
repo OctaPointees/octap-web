@@ -26,10 +26,6 @@
     "openItsSealedDay": "Open its sealed day",
     "integrationChangesShowHere": "Changes to API keys, webhooks and the sandbox show here."
   },
-  "auditExplainer": {
-    "everyDayOctapSealsYourRecords": "Every day OctaP seals your records. If anything changes afterwards, a check shows it. Give the file to your auditor: they can check it without trusting OctaP.",
-    "gotIt": "Got it"
-  },
   "dayPanel": {
     "checkedInYourBrowserAtCheckedat": "Checked in your browser at {{checkedAt}}.",
     "recordsMatchTheSeal": "Records match the seal",
@@ -143,9 +139,10 @@
     "daysChanged_one": "{{count}} day changed after it was sealed",
     "daysChanged_other": "{{count}} days changed after they were sealed",
     "openTheRedDays": "OctaP's daily check found records that no longer match their seal. Open the red days to see what changed.",
-    "sealedUpTo": "Every day is sealed, up to {{at}}. OctaP checks each sealed day again once a day.",
+    "sealedUpTo": "Sealed up to {{at}}",
     "nothingSealedYet": "Your first day is sealed shortly after midnight UTC.",
-    "lastChecked": "Last checked {{at}}."
+    "lastChecked": "checked {{at}}",
+    "howItChecks": "OctaP checks each sealed day against its seal again once a day."
   },
   "driveCopy": {
     "keepYourOwnCopy": "Keep your own copy in Google Drive",
