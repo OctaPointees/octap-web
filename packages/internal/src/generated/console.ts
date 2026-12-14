@@ -754,6 +754,26 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/evidence/drive/picker. */
+  drivePicker(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDrivePickerResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceDrivePickerResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/picker`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/evidence/drive/folder. */
+  chooseDriveFolder(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleEvidenceChooseDriveFolderInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/folder`,
+      data: input.body,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/{periodId}. */
   detailEvidence(input: {
     organizationId: string;
@@ -1022,6 +1042,42 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleCampaignsDetailResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}`,
+    });
+  }
+  /** Sends a PATCH request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}. */
+  updateCampaigns(input: {
+    organizationId: string;
+    campaignId: string;
+    body: OpenApi.ConsoleCampaignsUpdateInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleCampaignsUpdateResponse>> {
+    return this.request<OpenApi.ConsoleCampaignsUpdateResponse>({
+      method: 'patch',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}/vouchers/add. */
+  addVouchers(input: {
+    organizationId: string;
+    campaignId: string;
+    body: OpenApi.ConsoleCampaignsAddVouchersInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleCampaignsAddVouchersResponse>> {
+    return this.request<OpenApi.ConsoleCampaignsAddVouchersResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}/vouchers/add`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}/vouchers/remove. */
+  removeVouchers(input: {
+    organizationId: string;
+    campaignId: string;
+    body: OpenApi.ConsoleCampaignsRemoveVouchersInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleCampaignsRemoveVouchersResponse>> {
+    return this.request<OpenApi.ConsoleCampaignsRemoveVouchersResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}/vouchers/remove`,
+      data: input.body,
     });
   }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}/activate. */
@@ -1336,6 +1392,7 @@ export class ConsoleApi extends ApiGroup {
     type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
     status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
+    credentialId?: string;
     from?: string;
     to?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleSandboxTransactionsResponse>> {
@@ -1348,6 +1405,7 @@ export class ConsoleApi extends ApiGroup {
         type: input.type,
         status: input.status,
         memberId: input.memberId,
+        credentialId: input.credentialId,
         from: input.from,
         to: input.to,
       },
@@ -2133,26 +2191,6 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleOnboardingSubmitVerificationResponse>({
       method: 'post',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/attempts`,
-    });
-  }
-  /** Sends a POST request to /v1/console/organizations/{organizationId}/evidence/drive/picker. */
-  drivePicker(input: {
-    organizationId: string;
-  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDrivePickerResponse>> {
-    return this.request<OpenApi.ConsoleEvidenceDrivePickerResponse>({
-      method: 'post',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/picker`,
-    });
-  }
-  /** Sends a PUT request to /v1/console/organizations/{organizationId}/evidence/drive/folder. */
-  chooseDriveFolder(input: {
-    organizationId: string;
-    body: OpenApi.ConsoleEvidenceChooseDriveFolderInput;
-  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>> {
-    return this.request<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>({
-      method: 'put',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/folder`,
-      data: input.body,
     });
   }
 }

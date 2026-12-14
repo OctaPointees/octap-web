@@ -28,7 +28,7 @@ import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display'
 import { Loader } from '@/components/shared/Loader';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
 import { Segmented } from '@/components/shared/Controls';
-import { CampaignBadge, CreateCampaignDialog, TransitionConfirm } from './components/CampaignParts';
+import { CampaignBadge, CampaignDialog, TransitionConfirm } from './components/CampaignParts';
 import {
   CAMPAIGN_VIEWS,
   campaignView,
@@ -244,7 +244,7 @@ export default function CampaignsPage() {
           onDone={() => setConfirming(null)}
         />
       )}
-      <CreateCampaignDialog
+      <CampaignDialog
         open={creating}
         onClose={() => setCreating(false)}
         onCreated={(campaign) => {

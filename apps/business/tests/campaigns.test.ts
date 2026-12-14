@@ -1,7 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
+  addableVouchers,
   boostFromText,
+  campaignChanges,
+  editableFields,
   boostLabel,
   campaignView,
   describeBoost,
@@ -143,5 +146,59 @@ describe('windowProblem', () => {
     assert.equal(windowProblem(at(-2 * HOUR), at(-HOUR), now), 'It must end in the future.');
     assert.equal(windowProblem(at(2 * HOUR), at(HOUR), now), 'It must end after it starts.');
     assert.equal(windowProblem(new Date('x'), at(HOUR), now), 'Pick when it starts and ends.');
+  });
+});
+
+describe('campaign edits and vouchers', () => {
+  const now = Date.parse('2026-12-03T12:00:00.000Z');
+  const window = { startsAt: '2026-12-01T12:00:00.000Z', endsAt: '2026-12-07T12:00:00.000Z' };
+  const past = { startsAt: '2026-11-01T00:00:00.000Z', endsAt: '2026-11-07T00:00:00.000Z' };
+
+  it('lets anyone edit a draft, only the Owner an approved one, and never its start or boost', () => {
+    assert.equal(editableFields({ status: 'DRAFT', ...window }, false, now).length, 6);
+    assert.equal(editableFields({ status: 'DRAFT', ...past }, false, now).length, 6);
+    assert.deepEqual(editableFields({ status: 'ACTIVE', ...window }, true, now), [
+      'name',
+      'description',
+      'endsAt',
+      'autoApply',
+    ]);
+    assert.deepEqual(editableFields({ status: 'PAUSED', ...window }, false, now), []);
+    assert.deepEqual(editableFields({ status: 'ACTIVE', ...past }, true, now), []);
+    assert.deepEqual(editableFields({ status: 'ARCHIVED', ...window }, true, now), []);
+  });
+
+  it('sends only what changed, comparing times by the moment', () => {
+    const campaign = {
+      name: 'Tết',
+      description: null,
+      ...window,
+      multiplierBps: 20_000,
+      autoApply: false,
+    };
+    assert.deepEqual(
+      campaignChanges(campaign, {
+        ...campaign,
+        startsAt: '2026-12-01T19:00:00+07:00',
+        endsAt: '2026-12-09T12:00:00.000Z',
+        autoApply: true,
+      }),
+      { endsAt: '2026-12-09T12:00:00.000Z', autoApply: true },
+    );
+    assert.deepEqual(campaignChanges(campaign, campaign), {});
+  });
+
+  it('offers to add vouchers from no campaign or another, never expired or archived ones', () => {
+    const vouchers = [
+      { id: 'a', campaignId: null, status: 'DRAFT' },
+      { id: 'b', campaignId: 'other', status: 'ACTIVE' },
+      { id: 'c', campaignId: 'this', status: 'ACTIVE' },
+      { id: 'd', campaignId: null, status: 'EXPIRED' },
+      { id: 'e', campaignId: null, status: 'ARCHIVED' },
+    ] as const;
+    assert.deepEqual(
+      addableVouchers([...vouchers], 'this').map((voucher) => voucher.id),
+      ['a', 'b'],
+    );
   });
 });
