@@ -4,38 +4,47 @@ import { fmtDateTime, fmtRelative } from '@/utils/format';
 import { t } from '@octap/shared/i18n';
 
 /**
- * The page's answer first: OctaP checks every sealed day again once a day, and says here whether
- * any of them no longer matches its seal.
+ * The page's answer first: OctaP checks every sealed day again once a day. All clear is one quiet
+ * line; days changed after sealing are a red alert, since they need the Owner.
  */
 export function RecordsCheck({
   page,
 }: {
   page: Pick<ConsoleEvidenceListResponse, 'sealedThrough' | 'changedPeriodCount' | 'lastCheckedAt'>;
 }) {
-  const changed = page.changedPeriodCount > 0;
-  const Icon = changed ? WarningOctagon : ShieldCheck;
-  return (
-    <div
-      role={changed ? 'alert' : 'status'}
-      className={`alert alert-soft items-start text-sm ${changed ? 'alert-error' : 'alert-success'}`}
-    >
-      <Icon size={22} weight="duotone" aria-hidden />
-      <div>
-        <p className="font-semibold">
-          {changed
-            ? t('audit.recordsCheck.daysChanged', { count: page.changedPeriodCount })
-            : t('audit.recordsCheck.noChangesFound')}
-        </p>
-        <p className="opacity-80">
-          {changed
-            ? t('audit.recordsCheck.openTheRedDays')
-            : page.sealedThrough
-              ? t('audit.recordsCheck.sealedUpTo', { at: fmtDateTime(page.sealedThrough) })
-              : t('audit.recordsCheck.nothingSealedYet')}
-          {page.lastCheckedAt &&
-            ` ${t('audit.recordsCheck.lastChecked', { at: fmtRelative(page.lastCheckedAt) })}`}
-        </p>
+  if (page.changedPeriodCount > 0)
+    return (
+      <div role="alert" className="alert alert-error alert-soft items-start text-sm">
+        <WarningOctagon size={20} weight="duotone" aria-hidden />
+        <div>
+          <p className="font-semibold">
+            {t('audit.recordsCheck.daysChanged', { count: page.changedPeriodCount })}
+          </p>
+          <p className="opacity-80">{t('audit.recordsCheck.openTheRedDays')}</p>
+        </div>
       </div>
-    </div>
+    );
+
+  const details = [
+    page.sealedThrough
+      ? t('audit.recordsCheck.sealedUpTo', { at: fmtDateTime(page.sealedThrough) })
+      : t('audit.recordsCheck.nothingSealedYet'),
+    page.lastCheckedAt &&
+      t('audit.recordsCheck.lastChecked', { at: fmtRelative(page.lastCheckedAt) }),
+  ].filter(Boolean);
+  return (
+    <p
+      role="status"
+      title={t('audit.recordsCheck.howItChecks')}
+      className="flex flex-wrap items-center gap-x-2 text-sm"
+    >
+      <ShieldCheck size={16} weight="fill" className="text-success" aria-hidden />
+      <span className="font-medium">{t('audit.recordsCheck.noChangesFound')}</span>
+      {details.map((detail) => (
+        <span key={detail} className="opacity-60">
+          · {detail}
+        </span>
+      ))}
+    </p>
   );
 }

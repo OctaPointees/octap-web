@@ -526,7 +526,10 @@ export interface ConsoleEvidenceDisconnectDriveResponse {
   available: boolean;
   state: EvidenceDriveState;
   accountEmail: null | string;
+  folderPicker: boolean;
   folderUrl: null | string;
+  locationName: null | string;
+  inSharedDrive: boolean;
   connectedAt: null | string;
   lastSavedPeriodStart: null | string;
   lastSavedAt: null | string;
@@ -538,7 +541,10 @@ export interface ConsoleEvidenceDriveStatusResponse {
   available: boolean;
   state: EvidenceDriveState;
   accountEmail: null | string;
+  folderPicker: boolean;
   folderUrl: null | string;
+  locationName: null | string;
+  inSharedDrive: boolean;
   connectedAt: null | string;
   lastSavedPeriodStart: null | string;
   lastSavedAt: null | string;
@@ -2291,7 +2297,7 @@ export interface EvidenceDriveCallbackParams {
   error: string;
 }
 
-export type EvidenceDriveState = 'BROKEN' | 'CONNECTED' | 'NOT_CONNECTED';
+export type EvidenceDriveState = 'BROKEN' | 'CHOOSING_FOLDER' | 'CONNECTED' | 'NOT_CONNECTED';
 
 export type EvidencePeriodStatus = 'SEALED' | 'SEALING';
 
@@ -6016,4 +6022,29 @@ export interface ErrorResponse {
   statusCode: number;
   message: string | Array<string>;
   error?: string;
+}
+
+export interface ConsoleEvidenceChooseDriveFolderInput {
+  folderId: null | string;
+}
+
+export interface ConsoleEvidenceChooseDriveFolderResponse {
+  available: boolean;
+  state: EvidenceDriveState;
+  accountEmail: null | string;
+  folderPicker: boolean;
+  folderUrl: null | string;
+  locationName: null | string;
+  inSharedDrive: boolean;
+  connectedAt: null | string;
+  lastSavedPeriodStart: null | string;
+  lastSavedAt: null | string;
+  pendingCount: number;
+  problem: null | string;
+}
+
+export interface ConsoleEvidenceDrivePickerResponse {
+  accessToken: string;
+  apiKey: string;
+  appId: string;
 }

@@ -12,7 +12,9 @@ import {
   type HistoryFilters,
   sealedFacts,
 } from '../domain/audit';
-import { t } from '@octap/shared/i18n';
+import { notify } from '@octap/shared/components';
+import { currentLanguage, t } from '@octap/shared/i18n';
+import { pickDriveFolder } from '../domain/googlePicker';
 
 const PAGE_SIZE = 50;
 const DAYS_PAGE_SIZE = 30;
@@ -220,6 +222,41 @@ export function useConnectDrive() {
       );
       window.location.assign(url);
     },
+    onError: (error) => notify.error(error, t('audit.driveCopy.connectFailed')),
+  });
+}
+
+/**
+ * Where the copy is saved: Google's picker for a folder or a company's shared drive, or `myDrive`
+ * for the account's own My Drive. Resolves false when the Owner closes the picker. Core then saves
+ * every sealed day into an "OctaP records" folder there.
+ */
+export function useChooseDriveFolder() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const queryClient = useQueryClient();
+  return useMutation({
+    meta: { invalidates: [] },
+    mutationFn: async (where: 'picker' | 'myDrive') => {
+      let folderId: string | null = null;
+      if (where === 'picker') {
+        const session = await unwrap(api.console.drivePicker({ organizationId }));
+        folderId = await pickDriveFolder(session, {
+          title: t('audit.driveCopy.pickerTitle'),
+          locale: currentLanguage() === 'vi' ? 'vi' : 'en',
+        });
+        if (!folderId) return false;
+      }
+      const status = await unwrap(
+        api.console.chooseDriveFolder({ organizationId, body: { folderId } }),
+      );
+      queryClient.setQueryData(auditKeys.drive(organizationId), status);
+      return true;
+    },
+    onSuccess: (chosen) => {
+      if (chosen) notify.success(t('audit.driveCopy.folderChosen'));
+    },
+    onError: (error) => notify.error(error, t('audit.driveCopy.folderNotChosen')),
   });
 }
 
@@ -231,6 +268,10 @@ export function useDisconnectDrive() {
   return useMutation({
     meta: { invalidates: [] },
     mutationFn: () => unwrap(api.console.disconnectDrive({ organizationId })),
-    onSuccess: (status) => queryClient.setQueryData(auditKeys.drive(organizationId), status),
+    onSuccess: (status) => {
+      queryClient.setQueryData(auditKeys.drive(organizationId), status);
+      notify.success(t('audit.driveCopy.disconnected'));
+    },
+    onError: (error) => notify.error(error, t('audit.driveCopy.disconnectFailed')),
   });
 }

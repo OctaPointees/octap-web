@@ -263,6 +263,7 @@ const ACTION_VERBS: Record<string, () => string> = {
   connected: () => t('audit-log.model.verbConnected'),
   disconnected: () => t('audit-log.model.verbDisconnected'),
   stopped: () => t('audit-log.model.verbStopped'),
+  folder_changed: () => t('audit-log.model.verbFolderChanged'),
 };
 
 /**
