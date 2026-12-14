@@ -12,18 +12,22 @@
     "useTheGoogleAccountTheySign": "Tài khoản Google họ dùng để đăng nhập.",
     "nameCompanyCom": "ten@congty.com",
     "invitationCreated": "Đã tạo lời mời",
-    "inviteADeveloper": "Mời Business Developer",
-    "theyJoinAsADeveloperApi": "Họ quản lý API key, thử webhook, soạn voucher và xem thành viên.",
     "emailedLink": "Chúng tôi đã gửi liên kết này qua email đến {{email}}. Bạn cũng có thể tự gửi.",
     "emailingLink": "Chúng tôi đang gửi liên kết này qua email đến {{email}}; danh sách sẽ báo khi gửi xong. Bạn cũng có thể tự gửi.",
     "emailFailed": "Email đến {{email}} không gửi được. Hãy tự gửi liên kết này cho họ.",
     "sendThisLink": "Gửi liên kết này cho {{email}}.",
     "invitationSent": "Đã gửi lời mời",
-    "linkLineWorksOnce": "{{line}} Link dùng được một lần, cho đúng tài khoản Google đó, đến {{value}}."
+    "linkLineWorksOnce": "{{line}} Link dùng được một lần, cho đúng tài khoản Google đó, đến {{value}}.",
+    "inviteToTeam": "Mời vào nhóm",
+    "role": "Vai trò",
+    "roleDeveloper": "Business Developer",
+    "roleOwner": "Chủ sở hữu",
+    "developerCanDo": "Business Developer quản lý API key, thử webhook, soạn voucher và xem thành viên.",
+    "ownerCanDo": "Chủ sở hữu làm được mọi việc, kể cả nhóm, thanh toán, hạn mức ngân sách và quy tắc chương trình.",
+    "theyVerifyAPhone": "Họ đăng nhập bằng Google và xác minh số điện thoại để chấp nhận. Không cần eKYC."
   },
   "membersCard": {
     "you": "Bạn",
-    "ownerOnceApproved": "Chủ sở hữu khi được duyệt",
     "makeOwner": "Đặt làm Chủ sở hữu",
     "peopleWithAccess": "Người có quyền truy cập",
     "loadingTeam": "Đang tải nhóm",
@@ -31,31 +35,24 @@
     "suspend": "Tạm khóa",
     "owner": "Chủ sở hữu",
     "developer": "Business Developer",
-    "aTransferIsAlreadyWaitingFor": "Đã có một yêu cầu chuyển quyền đang chờ Quản trị hệ thống.",
     "restore": "Khôi phục",
-    "thisDeveloper": "Business Developer này",
-    "valueCantOpenThisOrganizationUntil": "{{value}} không mở được tổ chức này cho đến khi bạn khôi phục quyền truy cập."
-  },
-  "transferOwnerDialog": {
-    "reasonForTheSystemAdmin": "Lý do gửi Quản trị hệ thống",
-    "sendForReview": "Gửi xét duyệt",
-    "forExampleImLeavingTheCompany": "Ví dụ: Tôi nghỉ việc và giờ Minh phụ trách chương trình",
-    "thisDeveloper": "Business Developer này",
-    "makeNameTheOwner": "Đặt {{name}} làm Chủ sở hữu?",
-    "aSystemAdminReviewsThisFirst": "Quản trị hệ thống xét duyệt trước. Khi được duyệt, {{name}} trở thành Chủ sở hữu và bạn trở thành Business Developer."
+    "valueCantOpenThisOrganizationUntil": "{{value}} không mở được tổ chức này cho đến khi bạn khôi phục quyền truy cập.",
+    "makeDeveloper": "Đặt làm Business Developer",
+    "thisMember": "Thành viên này",
+    "makeOwnerTitle": "Đặt {{name}} làm Chủ sở hữu?",
+    "makeOwnerBody": "Chủ sở hữu quản lý nhóm, thanh toán, hạn mức ngân sách và quy tắc chương trình, và có thể thay đổi các Chủ sở hữu khác. Chỉ Chủ sở hữu đầu tiên cần eKYC.",
+    "makeDeveloperTitle": "Đặt {{name}} làm Business Developer?",
+    "makeDeveloperBody": "Họ vẫn có quyền truy cập, nhưng không còn làm được những việc chỉ Chủ sở hữu làm được.",
+    "cantChangeYourself": "Một Chủ sở hữu khác có thể thay đổi quyền của bạn; bạn không tự thay đổi được."
   },
   "team": {
-    "theOwnerIsWaitingForA": "làm Chủ sở hữu đang chờ Quản trị hệ thống duyệt, gửi lúc {{createdAt}}. Bạn vẫn là Chủ sở hữu đến khi được duyệt.",
-    "inviteDeveloper": "Mời Business Developer",
-    "making": "Yêu cầu đặt",
     "team": "Nhóm",
     "whoCanOpenThisOrganizationIn": "Những người mở được tổ chức này, và lời mời đang chờ.",
     "youCantViewThisSection": "Bạn không xem được mục này",
     "onlyTheOrganizationsOwnerCanSee": "Chỉ Chủ sở hữu xem và quản lý được nhóm.",
-    "aDeveloper": "một Business Developer"
+    "invite": "Mời vào nhóm"
   },
   "invitationsCard": {
-    "developerExpiresValue": "Business Developer, hết hạn {{value}}",
     "pastInvitationsLength": "lời mời trước đây ({{length}})",
     "noPendingInvitationsInviteADeveloper": "Không có lời mời đang chờ.",
     "revoke": "Thu hồi",
@@ -70,7 +67,8 @@
     "sendingEmail": "Đang gửi email…",
     "emailFailed": "Gửi email thất bại: gửi lại hoặc chia sẻ liên kết mới",
     "resendTitle": "Gửi một liên kết mới qua email; liên kết đã gửi trước đó sẽ hết hiệu lực",
-    "resend": "Gửi lại"
+    "resend": "Gửi lại",
+    "roleExpiresValue": "{{role}}, hết hạn {{value}}"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Không tạo được lời mời",
@@ -81,11 +79,5 @@
     "sendingTheInvitationAgain": "Đang gửi lại lời mời",
     "newLinkWentTo": "Một liên kết mới đã gửi đến {{email}}; liên kết trước đó không còn dùng được.",
     "couldNotResendTheInvitation": "Không gửi lại được lời mời"
-  },
-  "useOwnershipTransfer": {
-    "sentToASystemAdminFor": "Đã gửi Quản trị hệ thống xét duyệt",
-    "octapCouldntBeReachedSoNothing": "Không kết nối được OctaP. Chưa gửi gì.",
-    "onlyTheOrganizationsOwnerCanHand": "Chỉ Chủ sở hữu chuyển giao được quyền sở hữu.",
-    "octapCouldntBeReachedSoNothing2": "Không kết nối được OctaP. Chưa gửi gì. Hãy thử lại sau ít phút."
   }
 }

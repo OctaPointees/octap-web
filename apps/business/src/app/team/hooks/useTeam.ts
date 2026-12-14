@@ -13,6 +13,8 @@ import { t } from '@octap/shared/i18n';
 
 export type TeamMember = ConsoleOrganizationsStaffResponse[number];
 export type Invitation = ConsoleOrganizationsInvitationsResponse[number];
+/** An organization may have several Owners and several Business Developers. */
+export type TeamPersona = Invitation['persona'];
 
 /** Query keys for an organization's team. Signing out clears them. */
 export const teamKeys = {
@@ -27,7 +29,7 @@ export const teamKeys = {
  */
 const cacheOnly = { invalidates: [] };
 
-/** The staff and invitations, loaded side by side. Core lets only the Owner read them. */
+/** The staff and invitations, loaded side by side. Core lets only Owners read them. */
 export function useTeam() {
   const { api } = useAuth();
   const { organizationId, owner } = useOrganization();
@@ -77,19 +79,17 @@ const listed = (created: ConsoleOrganizationsInviteResponse): Invitation => ({
 });
 
 /**
- * Invites a Developer by email. Core answers with the invitation, its one-time token, and how far
- * the invitation email got (`emailDelivery`, null when Core sends no email).
+ * Invites an Owner or a Business Developer by email. Core answers with the invitation, its one-time
+ * token, and how far the invitation email got (`emailDelivery`, null when Core sends no email).
  */
-export function useInviteDeveloper() {
+export function useInvite() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   const cache = useQueryClient();
   return useMutation({
     meta: cacheOnly,
-    mutationFn: (email: string) =>
-      unwrap(
-        api.console.invite({ organizationId, body: { email, persona: 'BUSINESS_DEVELOPER' } }),
-      ),
+    mutationFn: ({ email, persona }: { email: string; persona: TeamPersona }) =>
+      unwrap(api.console.invite({ organizationId, body: { email, persona } })),
     onSuccess: (created) => {
       cache.setQueryData<Invitation[]>(teamKeys.invitations(organizationId), (list = []) => [
         listed(created),
@@ -145,28 +145,25 @@ export function useRevokeInvitation() {
   });
 }
 
-/** Suspends or restores a Developer's access to the organization. */
-export function useDeveloperAccess() {
+/**
+ * One change to another member: suspend or restore them (`status`), or make them an Owner or a
+ * Business Developer (`persona`). Core never lets an Owner change their own access.
+ */
+export type MemberChange = { status: 'ACTIVE' | 'SUSPENDED' } | { persona: TeamPersona };
+
+export function useMemberAccess() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   const cache = useQueryClient();
   return useMutation({
     meta: cacheOnly,
-    mutationFn: async ({
-      member,
-      status,
-    }: {
-      member: TeamMember;
-      status: 'ACTIVE' | 'SUSPENDED';
-    }) => {
-      await unwrap(
-        api.console.staffAccess({ organizationId, userId: member.id, body: { status } }),
-      );
-      return { member, status };
+    mutationFn: async ({ member, change }: { member: TeamMember; change: MemberChange }) => {
+      await unwrap(api.console.staffAccess({ organizationId, userId: member.id, body: change }));
+      return { member, change };
     },
-    onSuccess: ({ member, status }) => {
+    onSuccess: ({ member, change }) => {
       cache.setQueryData<TeamMember[]>(teamKeys.staff(organizationId), (list) =>
-        list?.map((row) => (row.id === member.id ? { ...row, status } : row)),
+        list?.map((row) => (row.id === member.id ? { ...row, ...change } : row)),
       );
     },
     onError: (cause) => notify.error(cause, t('team.useTeam.couldNotChangeAccess')),

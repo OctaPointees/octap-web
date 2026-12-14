@@ -1364,14 +1364,14 @@ export type ConsoleOrganizationsInvitationsResponse = Array<ConsoleInvitation>;
 
 export interface ConsoleOrganizationsInviteInput {
   email: string;
-  persona?: string;
+  persona?: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
 }
 
 export interface ConsoleOrganizationsInviteResponse {
   token: string;
   id: string;
   email: string;
-  persona: string;
+  persona: ConsoleTeamPersona;
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
@@ -1416,7 +1416,7 @@ export interface ConsoleOrganizationsResendInvitationResponse {
   token: string;
   id: string;
   email: string;
-  persona: string;
+  persona: ConsoleTeamPersona;
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
@@ -1491,7 +1491,8 @@ export interface ConsoleOrganizationsSignInProfileFieldsResponse {
 }
 
 export interface ConsoleOrganizationsStaffAccessInput {
-  status: 'ACTIVE' | 'SUSPENDED';
+  status?: 'ACTIVE' | 'SUSPENDED';
+  persona?: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
 }
 
 export interface ConsoleOrganizationsStaffAccessResponse {
@@ -1836,6 +1837,8 @@ export interface ConsoleSandboxTransactionsResponse {
   items: Array<LoyaltyTransactionDto>;
   nextCursor: null | string;
 }
+
+export type ConsoleTeamPersona = 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
 
 export interface ConsoleTraceTraceParams {
   key: string;
@@ -4451,7 +4454,7 @@ export interface ConsoleCredential {
 export interface ConsoleInvitation {
   id: string;
   email: string;
-  persona: string;
+  persona: ConsoleTeamPersona;
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
