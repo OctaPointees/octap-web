@@ -19,7 +19,7 @@ const MODES: { value: Mode; label: string }[] = [
   {
     value: 'net',
     get label() {
-      return t('transactions.activityHeatmap.earnedAndSpent');
+      return t('transactions.activityHeatmap.earnedAndRedeemed');
     },
   },
   {
@@ -122,7 +122,7 @@ const shade = (value: number, max: number) =>
   value && max ? Math.ceil((Math.abs(value) / max) * 4) / 4 : 0;
 
 /**
- * The organization's points activity over the last 64 days, a square per day. "Earned and spent"
+ * The organization's points activity over the last 64 days, a square per day. "Earned and redeemed"
  * colors a day magenta when more was earned than redeemed and indigo when the reverse; "Points moved"
  * colors it by everything earned and redeemed together. The mode is the underlined link below.
  */
@@ -209,7 +209,7 @@ export function ActivityHeatmap({
                   value={signed('+', hoveredDay?.earned ?? 0)}
                 />
                 <TooltipRow
-                  label={t('transactions.activityHeatmap.spent')}
+                  label={t('transactions.activityHeatmap.redeemed')}
                   value={signed('-', hoveredDay?.redeemed ?? 0)}
                 />
                 <TooltipRow
@@ -234,6 +234,27 @@ export function ActivityHeatmap({
               value: fmtNumber(day?.earned ?? 0),
               value2: fmtNumber(day?.redeemed ?? 0),
             });
+            const style = {
+              // Mixed with transparent, so the page background shows through in both themes.
+              backgroundColor: strength
+                ? `color-mix(in oklab, ${color} ${Math.round(strength * 70) + 20}%, transparent)`
+                : EMPTY_SQUARE,
+            };
+            // Without `onSelectDay` (the dashboard) a square only shows its day: not a button.
+            if (!onSelectDay)
+              return (
+                <span
+                  key={time}
+                  role="listitem"
+                  aria-label={summary}
+                  onMouseEnter={(event) => show(event, time, index)}
+                  className={cn(
+                    'size-6 rounded-[5px]',
+                    time === today && 'ring-1 ring-base-content/50',
+                  )}
+                  style={style}
+                />
+              );
             return (
               <button
                 key={time}
@@ -243,7 +264,7 @@ export function ActivityHeatmap({
                   summary: summary,
                 })}
                 aria-pressed={time === selectedDay}
-                onClick={() => onSelectDay?.(time)}
+                onClick={() => onSelectDay(time)}
                 onMouseEnter={(event) => show(event, time, index)}
                 onFocus={(event) => show(event, time, index)}
                 onBlur={() => setHovered(null)}
@@ -252,12 +273,7 @@ export function ActivityHeatmap({
                   time === today && 'ring-1 ring-base-content/50',
                   time === selectedDay && 'ring-2 ring-base-content',
                 )}
-                style={{
-                  // Mixed with transparent, so the page background shows through in both themes.
-                  backgroundColor: strength
-                    ? `color-mix(in oklab, ${color} ${Math.round(strength * 70) + 20}%, transparent)`
-                    : EMPTY_SQUARE,
-                }}
+                style={style}
               />
             );
           })}

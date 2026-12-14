@@ -3,7 +3,6 @@ import { describe, it } from 'node:test';
 import {
   accessLabel,
   liveConnections,
-  nextExpiry,
   roleLabel,
   signOutAllSummary,
   signOutTitle,
@@ -33,19 +32,6 @@ describe('liveConnections', () => {
       liveConnections(list, now).map((c) => c.id),
       ['new', 'old'],
     );
-  });
-});
-
-describe('nextExpiry', () => {
-  it('is the soonest expiry still ahead, or null with none', () => {
-    const list = [
-      connection('a', '2026-12-02T09:50:00Z', '2026-12-02T10:50:00Z'),
-      connection('b', '2026-12-02T09:10:00Z', '2026-12-02T10:10:00Z'),
-      connection('gone', '2026-12-02T08:00:00Z', '2026-12-02T09:00:00Z'),
-    ];
-    assert.equal(nextExpiry(list, now), Date.parse('2026-12-02T10:10:00Z'));
-    assert.equal(nextExpiry([list[2]], now), null);
-    assert.equal(nextExpiry([], now), null);
   });
 });
 

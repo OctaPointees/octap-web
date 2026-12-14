@@ -191,7 +191,9 @@
     "sacombank": "Sacombank",
     "agribank": "Agribank",
     "hdbank": "HDBank",
-    "bought": "Đã mua"
+    "bought": "Đã mua",
+    "renewal": "gia hạn",
+    "upgrade": "nâng cấp"
   },
   "useLicense": {
     "couldNotCreateThePayment": "Không tạo được thanh toán",

@@ -70,7 +70,8 @@
     "sendingEmail": "Sending email…",
     "emailFailed": "Email failed: resend it or share a new link",
     "resendTitle": "Email a new link; the link sent before stops working",
-    "resend": "Resend"
+    "resend": "Resend",
+    "expiredOn": "Expired {{date}}"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Could not create the invitation",

@@ -18,7 +18,7 @@ import { useSignInOrigins } from '@/app/settings/hooks/useSignInOrigins';
 import { DocsLink } from '@/components/shared/DocsLink';
 import { DOCS } from '@/components/layout/docs';
 import { cn } from '@/utils/cn';
-import { fmtNumber, fmtRelative } from '@/utils/format';
+import { fmtNumber, fmtPercent, fmtRelative } from '@/utils/format';
 import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
 import { useAuth } from '@octap/shared/authentication';
 import { rejectedFor } from '@/app/rewards/domain/stage';
@@ -84,6 +84,8 @@ export function DeveloperDashboard() {
   const webhooksPath = organizationPath(slug, 'webhooks');
   const originsPath = `${organizationPath(slug, 'settings')}#sign-in-origins`;
   const loadingValue = <Loader size="sm" />;
+  // The key figures when the keys could not be read: the API keys card says why, with a retry.
+  const keysFailed = t('dashboard.developerDashboard.noData');
   // Hold the checklist until its answers are in, so no step briefly reads as not done.
   const checking =
     keys.isPending || budget.isPending || endpoints.isPending || monthOfCalls.isPending;
@@ -162,7 +164,15 @@ export function DeveloperDashboard() {
             label={t('dashboard.developerDashboard.activeApiKeys')}
             tone="green"
             icon={Key}
-            value={keySummary ? <AnimatedNumber value={keySummary.active.length} /> : loadingValue}
+            value={
+              keySummary ? (
+                <AnimatedNumber value={keySummary.active.length} />
+              ) : keys.error ? (
+                keysFailed
+              ) : (
+                loadingValue
+              )
+            }
             hint={
               keys.data &&
               t('dashboard.developerDashboard.lengthInTotal', {
@@ -179,7 +189,9 @@ export function DeveloperDashboard() {
                 ? keySummary.latest
                   ? fmtRelative(keySummary.latest.lastUsedAt!)
                   : t('dashboard.developerDashboard.never')
-                : loadingValue
+                : keys.error
+                  ? keysFailed
+                  : loadingValue
             }
             hint={
               keySummary?.latest?.name ??
@@ -190,7 +202,15 @@ export function DeveloperDashboard() {
             label={t('dashboard.developerDashboard.liveWriteKeys')}
             tone="violet"
             icon={PencilSimpleLine}
-            value={keySummary ? <AnimatedNumber value={keySummary.write} /> : loadingValue}
+            value={
+              keySummary ? (
+                <AnimatedNumber value={keySummary.write} />
+              ) : keys.error ? (
+                keysFailed
+              ) : (
+                loadingValue
+              )
+            }
             hint={t('dashboard.developerDashboard.keepTheseOnYourServer')}
           />
           <StatCard
@@ -224,7 +244,7 @@ export function DeveloperDashboard() {
               deliveries.isPending
                 ? loadingValue
                 : delivery?.rate != null
-                  ? `${delivery.rate}%`
+                  ? fmtPercent(delivery.rate)
                   : t('dashboard.developerDashboard.noData')
             }
             hint={
@@ -297,7 +317,9 @@ export function DeveloperDashboard() {
             </Link>
           }
         >
-          {keys.isPending ? (
+          {keys.error ? (
+            <ErrorState error={keys.error} onRetry={() => void keys.refetch()} />
+          ) : keys.isPending ? (
             <Loader block className="min-h-24" />
           ) : keySummary?.active.length ? (
             <ul className="flex flex-col gap-3">

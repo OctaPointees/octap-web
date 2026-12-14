@@ -58,29 +58,49 @@ export function summarizeRewards(rewards: Reward[], now = Date.now()) {
 
   // `status` is the Vouchers page filter that lists exactly the row's vouchers. Publishing,
   // Scheduled and Live have none: the page's Live covers all three (see `live` below).
-  const pipeline: { label: string; count: number; tone: string; status?: string }[] = [
+  const pipeline: {
+    id: string;
+    label: string;
+    count: number;
+    tone: string;
+    status?: string;
+  }[] = [
     {
+      id: 'drafts',
       label: t('dashboard.insights.drafts'),
       count: stages.draft + stages.rejected + stages.failed,
       tone: 'bg-base-content/25',
       status: 'draft,rejected',
     },
     {
+      id: 'awaiting',
       label: t('dashboard.insights.awaitingApproval'),
       count: stages.pending_approval,
       tone: 'bg-warning',
       status: 'awaiting',
     },
-    { label: t('dashboard.insights.publishing'), count: stages.publishing, tone: 'bg-info/60' },
-    { label: t('dashboard.insights.scheduled'), count: stages.scheduled, tone: 'bg-info' },
-    { label: t('dashboard.insights.live'), count: stages.live, tone: 'bg-success' },
     {
+      id: 'publishing',
+      label: t('dashboard.insights.publishing'),
+      count: stages.publishing,
+      tone: 'bg-info/60',
+    },
+    {
+      id: 'scheduled',
+      label: t('dashboard.insights.scheduled'),
+      count: stages.scheduled,
+      tone: 'bg-info',
+    },
+    { id: 'live', label: t('dashboard.insights.live'), count: stages.live, tone: 'bg-success' },
+    {
+      id: 'paused',
       label: t('dashboard.insights.paused'),
       count: stages.paused,
       tone: 'bg-warning/50',
       status: 'paused',
     },
     {
+      id: 'ended',
       label: t('dashboard.insights.ended'),
       count: stages.claims_closed + stages.sold_out + stages.expired,
       tone: 'bg-neutral/50',
@@ -309,6 +329,7 @@ export function summarizeDeliveries(deliveries: WebhookDelivery[]) {
     failed,
     settled,
     retrying: deliveries.length - settled,
-    rate: settled ? Math.round((delivered / settled) * 100) : null,
+    /** Delivered share of the settled ones, 0 to 1. */
+    rate: settled ? delivered / settled : null,
   };
 }

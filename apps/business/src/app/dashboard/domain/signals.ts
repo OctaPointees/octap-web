@@ -1,8 +1,8 @@
-import { t } from '@octap/shared/i18n';
 /**
- * What the dashboards read from the request log and the budget, kept free of imports so
- * `node --test` can check it.
+ * What the dashboards read from the request log and the budget: plain functions, with only the
+ * translation imported, so `node --test` can check them.
  */
+import { t } from '@octap/shared/i18n';
 
 /** Core's route template for an earn, as the request log groups calls. */
 export const EARN_ROUTE = '/v1/credits/earn';

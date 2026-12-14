@@ -65,9 +65,9 @@
     "tryAgain": "Thử lại",
     "loadingRecentActivity": "Đang tải hoạt động gần đây",
     "earned": "Đã tích",
-    "spent": "Đã dùng",
+    "redeemed": "Đã đổi",
     "totalMoved": "Tổng biến động",
-    "earnedAndSpent": "Tích và dùng",
+    "earnedAndRedeemed": "Tích và đổi",
     "pointsMoved": "Biến động điểm",
     "timeEarnedValueRedeemedValue2": "{{time}}: tích {{value}}, đổi {{value2}}",
     "summaryShowThisDaysTransactions": "{{summary}}. Xem giao dịch của ngày này"

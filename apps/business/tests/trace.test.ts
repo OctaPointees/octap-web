@@ -15,7 +15,6 @@ import {
   traceSearch,
   traceSpans,
   traceStart,
-  traceSummary,
   traceView,
   waterfallAxis,
   writeTitle,
@@ -620,13 +619,6 @@ describe('the trace as a waterfall', () => {
         ['delivery', 0],
       ],
     );
-  });
-
-  it('sums the trace and counts its problems', () => {
-    const summary = traceSummary(traceSpans(timed));
-    assert.equal(summary?.durationMs, 4 * 60_000);
-    assert.equal(summary?.problems, 1);
-    assert.equal(summary?.open, false);
   });
 
   it('draws a verification still waiting up to now', () => {

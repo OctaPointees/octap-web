@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import { EnvelopeSimple } from 'phosphor-react';
 import { Button, ConfirmDialog, useExitValue } from '@octap/shared/components';
 import { StatusBadge } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
+import { fmtDate, fmtDateTime } from '@/utils/format';
 import { useResendInvitation, useRevokeInvitation, type Invitation } from '../hooks/useTeam';
 import { TeamCard, TeamCardMessage, TeamCardLoader } from './TeamCard';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
@@ -78,12 +79,7 @@ export function InvitationsCard({
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{invite.email}</p>
-                    <p
-                      className="text-sm opacity-65"
-                      title={format(new Date(invite.expiresAt), 'PPpp', {
-                        locale: dateFnsLocale(),
-                      })}
-                    >
+                    <p className="text-sm opacity-65" title={fmtDateTime(invite.expiresAt)}>
                       {t('team.invitationsCard.developerExpiresValue', {
                         value: formatDistanceToNow(new Date(invite.expiresAt), {
                           addSuffix: true,
@@ -140,9 +136,12 @@ export function InvitationsCard({
                     className="flex items-center gap-4 px-5 py-2.5 text-sm opacity-75"
                   >
                     <span className="min-w-0 flex-1 truncate">{invite.email}</span>
-                    <span className="opacity-70">
-                      {format(new Date(invite.expiresAt), 'PP', { locale: dateFnsLocale() })}
-                    </span>
+                    {/* Core keeps no time for an accept or a revoke: only an expiry has a date. */}
+                    {invite.status === 'EXPIRED' && (
+                      <span className="opacity-70">
+                        {t('team.invitationsCard.expiredOn', { date: fmtDate(invite.expiresAt) })}
+                      </span>
+                    )}
                     <StatusBadge status={invite.status.toLowerCase()} />
                   </li>
                 ))}

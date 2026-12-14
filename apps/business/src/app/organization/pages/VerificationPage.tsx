@@ -13,6 +13,8 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
 import { Loader } from '@/components/shared/Loader';
+import { EmptyState, ErrorState } from '@/components/shared/Display';
+import { OctapError } from '@octap/internal-sdk';
 import { CertificateStep } from '../components/CertificateStep';
 import { ConsentCheck, ConsentList } from '../components/IdentityConsents';
 import { useConsents } from '../hooks/useConsents';
@@ -27,6 +29,10 @@ import {
 } from '../data/verification';
 
 type Challenge = { token: string; actions: string[]; expiresAt: string };
+
+/** Core refuses an id it doesn't know, or one that isn't the person's request: nothing to verify. */
+const isUnknownOrganization = (error: unknown) =>
+  error instanceof OctapError && [400, 403, 404].includes(error.status ?? 0);
 
 /**
  * `/verify/:organizationId`: the eKYC check that makes an organization usable. The person confirms
@@ -63,12 +69,14 @@ export default function VerificationPage() {
 
         {state.isPending ? (
           <Loader label={t('organization.verificationPage.loadingVerification')} block />
+        ) : isUnknownOrganization(state.error) ? (
+          <EmptyState
+            icon={WarningCircle}
+            title={t('organization.verificationPage.organizationNotFound')}
+            description={t('organization.verificationPage.organizationNotFoundHint')}
+          />
         ) : state.isError ? (
-          <div role="alert" className="alert alert-error">
-            {state.error instanceof Error
-              ? state.error.message
-              : t('organization.verificationPage.thisCouldNotBeLoaded')}
-          </div>
+          <ErrorState error={state.error} onRetry={() => void state.refetch()} />
         ) : (
           <Verification
             organizationId={organizationId!}

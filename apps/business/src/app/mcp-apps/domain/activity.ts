@@ -1,8 +1,8 @@
-import { t } from '@octap/shared/i18n';
 /**
- * The MCP activity of an organization (OCT-438): Core's tool-call trail (OCT-296) and its summary
- * (OCT-437), for the Owner. Plain functions, so `node --test` can check them.
+ * The MCP activity of an organization: Core's tool-call trail and its summary, for the Owner.
+ * Plain functions, so `node --test` can check them.
  */
+import { t } from '@octap/shared/i18n';
 
 export type McpOutcome = 'SUCCESS' | 'DENIED' | 'ERROR';
 

@@ -1,7 +1,7 @@
 import { t as translate } from '@octap/shared/i18n';
 /**
- * Connected MCP apps (OCT-401): the MCP hosts signed in as the user, from Core's
- * `GET /v1/console/mcp/connections` (OCT-305). Plain functions, so `node --test` can check them.
+ * Connected MCP apps: the MCP hosts signed in as the user, from Core's
+ * `GET /v1/console/mcp/connections`. Plain functions, so `node --test` can check them.
  */
 
 /** One host signed in as the user, for one organization (Core's `McpConnection`). */
@@ -16,7 +16,7 @@ export interface McpConnection {
   expiresAt: string;
 }
 
-/** One live connection in the organization, whoever signed in (Core's `McpTeamConnection`, OCT-437). */
+/** One live connection in the organization, whoever signed in (Core's `McpTeamConnection`). */
 export interface McpTeamConnection extends Omit<McpConnection, 'organization'> {
   user: { id: string; label: string | null };
 }
@@ -24,7 +24,7 @@ export interface McpTeamConnection extends Omit<McpConnection, 'organization'> {
 /** One person's own MCP access in the organization, on top of its settings (Core's `McpPersonAccess`). */
 export type McpPersonAccess = 'ALLOWED' | 'READ_ONLY' | 'BLOCKED';
 
-/** Someone who could use MCP here, with their own access (Core's `McpPerson`, OCT-437). */
+/** Someone who could use MCP here, with their own access (Core's `McpPerson`). */
 export interface McpPerson {
   user: { id: string; label: string };
   persona: McpConnection['persona'];
@@ -109,15 +109,6 @@ export function liveConnections<T extends Pick<McpConnection, 'signedInAt' | 'ex
   return connections
     .filter((connection) => Date.parse(connection.expiresAt) > now)
     .sort((a, b) => Date.parse(b.signedInAt) - Date.parse(a.signedInAt));
-}
-
-/**
- * When the list should be read again: as the first live connection expires, so it leaves the page
- * on time. `null` when nothing is live.
- */
-export function nextExpiry(connections: Pick<McpConnection, 'expiresAt'>[], now: number) {
-  const times = connections.map((c) => Date.parse(c.expiresAt)).filter((t) => t > now);
-  return times.length ? Math.min(...times) : null;
 }
 
 /** The role a connection acts with in its organization. */

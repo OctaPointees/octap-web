@@ -70,7 +70,8 @@
     "sendingEmail": "Đang gửi email…",
     "emailFailed": "Gửi email thất bại: gửi lại hoặc chia sẻ liên kết mới",
     "resendTitle": "Gửi một liên kết mới qua email; liên kết đã gửi trước đó sẽ hết hiệu lực",
-    "resend": "Gửi lại"
+    "resend": "Gửi lại",
+    "expiredOn": "Hết hạn {{date}}"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Không tạo được lời mời",

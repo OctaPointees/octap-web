@@ -21,30 +21,23 @@
     "developerAccess": "Business Developer access",
     "requestRejectedReason": "Request rejected: {{reason}}",
     "moreActionsForName": "More actions for {{name}}",
-    "pendingReview_one": "{{count}} pending review.",
-    "pendingReview_other": "{{count}} pending review.",
     "openName": "Open {{name}}",
     "representativeRepresentative": "Representative: {{representative}}",
     "company": "Company",
-    "yourAccount": "Your account",
-    "systemAdmin": "System admin",
-    "businessAccount": "Business account",
     "goodMorning": "Good morning",
     "goodAfternoon": "Good afternoon",
     "goodEvening": "Good evening",
-    "goodNight": "Good night",
-    "activeOrganization": "Active organization",
-    "activeOrganizations": "Active organizations",
     "youHaveAccessTo_one": "You have access to {{count}} organization. Pick one to open it.",
     "youHaveAccessTo_other": "You have access to {{count}} organizations. Pick one to open it.",
-    "nPendingReview_one": "{{count}} pending review.",
-    "nPendingReview_other": "{{count}} pending review.",
+    "nNotVerified_one": "{{count}} not verified yet.",
+    "nNotVerified_other": "{{count}} not verified yet.",
     "notVerified": "Not verified",
     "verifyItToStartUsingIt": "Created, not verified yet. Open it to verify it and start using it.",
     "octapIsReviewingItsVerification": "OctaP is reviewing its verification.",
     "organizationsUsed": "{{count}} of {{limit}} organizations",
     "suspendedByOctapOn": "Suspended by OctaP on {{date}}.",
-    "suspendedContact": "If you think this is a mistake, write to {{email}}."
+    "suspendedContact": "If you think this is a mistake, write to {{email}}.",
+    "loadingRequests": "Loading your organizations"
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",
@@ -108,7 +101,8 @@
   "organizationProvider": {
     "thisOrganizationCouldNotBeLoaded": "This organization could not be loaded.",
     "backToOrganizations": "Back to organizations",
-    "fetchingTheLatestDataForYou": "Loading the organization…"
+    "fetchingTheLatestDataForYou": "Loading the organization…",
+    "retry": "Retry"
   },
   "onboardingPage": {
     "createAnOrganization": "Create an organization",
@@ -238,7 +232,6 @@
     "verifyTheOrganization": "Verify the organization",
     "forName": "For {{name}}",
     "loadingVerification": "Loading the verification",
-    "thisCouldNotBeLoaded": "This could not be loaded.",
     "theCameraCheckCouldNotStart": "The camera check could not start",
     "organizationVerified": "Organization verified",
     "sentToOctapForReview": "Sent to OctaP for review",
@@ -284,7 +277,9 @@
     "noNewCheckNeeded": "This household business is yours: it needs no new check.",
     "youBecomeTheLegalRepresentative": "The certificate names you as the legal representative: it goes to OctaP to confirm, with no new camera check.",
     "verifyWithMyIdentity": "Verify with my identity",
-    "thatDidNotWork": "That did not work"
+    "thatDidNotWork": "That did not work",
+    "organizationNotFound": "Organization not found",
+    "organizationNotFoundHint": "It isn't one of your organization requests. Check the link, or open it from your organizations."
   },
   "verificationReasons": {
     "challenge_invalid": "The camera check expired or was already used. Start it again.",

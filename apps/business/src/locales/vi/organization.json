@@ -21,30 +21,23 @@
     "developerAccess": "Quyền Business Developer",
     "requestRejectedReason": "Yêu cầu bị từ chối: {{reason}}",
     "moreActionsForName": "Thao tác khác cho {{name}}",
-    "pendingReview_one": "{{count}} đang chờ duyệt.",
-    "pendingReview_other": "{{count}} đang chờ duyệt.",
     "openName": "Mở {{name}}",
     "representativeRepresentative": "Người đại diện: {{representative}}",
     "company": "Công ty",
-    "yourAccount": "Tài khoản của bạn",
-    "systemAdmin": "Quản trị hệ thống",
-    "businessAccount": "Tài khoản doanh nghiệp",
     "goodMorning": "Chào buổi sáng",
     "goodAfternoon": "Chào buổi chiều",
     "goodEvening": "Chào buổi tối",
-    "goodNight": "Chúc ngủ ngon",
-    "activeOrganization": "Tổ chức đang hoạt động",
-    "activeOrganizations": "Tổ chức đang hoạt động",
     "youHaveAccessTo_one": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở.",
     "youHaveAccessTo_other": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở.",
-    "nPendingReview_one": "{{count}} đang chờ duyệt.",
-    "nPendingReview_other": "{{count}} đang chờ duyệt.",
+    "nNotVerified_one": "{{count}} tổ chức chưa xác minh.",
+    "nNotVerified_other": "{{count}} tổ chức chưa xác minh.",
     "notVerified": "Chưa xác minh",
     "verifyItToStartUsingIt": "Đã tạo, chưa xác minh. Mở để xác minh và bắt đầu sử dụng.",
     "octapIsReviewingItsVerification": "OctaP đang xem xét việc xác minh.",
     "organizationsUsed": "{{count}}/{{limit}} tổ chức",
     "suspendedByOctapOn": "OctaP đã tạm ngưng vào {{date}}.",
-    "suspendedContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}."
+    "suspendedContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}.",
+    "loadingRequests": "Đang tải các tổ chức của bạn"
   },
   "organizationRequestList": {
     "requestedCreated": "Yêu cầu lúc {{created}}",
@@ -108,7 +101,8 @@
   "organizationProvider": {
     "thisOrganizationCouldNotBeLoaded": "Không tải được tổ chức này.",
     "backToOrganizations": "Về danh sách tổ chức",
-    "fetchingTheLatestDataForYou": "Đang tải tổ chức…"
+    "fetchingTheLatestDataForYou": "Đang tải tổ chức…",
+    "retry": "Thử lại"
   },
   "onboardingPage": {
     "createAnOrganization": "Tạo tổ chức",
@@ -238,7 +232,6 @@
     "verifyTheOrganization": "Xác minh tổ chức",
     "forName": "Cho {{name}}",
     "loadingVerification": "Đang tải thông tin xác minh",
-    "thisCouldNotBeLoaded": "Không tải được nội dung này.",
     "theCameraCheckCouldNotStart": "Không bắt đầu được bước kiểm tra camera",
     "organizationVerified": "Đã xác minh tổ chức",
     "sentToOctapForReview": "Đã gửi OctaP xem xét",
@@ -284,7 +277,9 @@
     "noNewCheckNeeded": "Hộ kinh doanh này là của bạn: không cần kiểm tra lại.",
     "youBecomeTheLegalRepresentative": "Giấy chứng nhận ghi bạn là người đại diện pháp luật: hồ sơ được gửi OctaP xác nhận, không cần kiểm tra camera lại.",
     "verifyWithMyIdentity": "Xác minh bằng danh tính của tôi",
-    "thatDidNotWork": "Không thực hiện được"
+    "thatDidNotWork": "Không thực hiện được",
+    "organizationNotFound": "Không tìm thấy tổ chức",
+    "organizationNotFoundHint": "Đây không phải yêu cầu tạo tổ chức của bạn. Hãy kiểm tra lại liên kết, hoặc mở từ danh sách tổ chức."
   },
   "verificationReasons": {
     "challenge_invalid": "Phiên kiểm tra camera đã hết hạn hoặc đã dùng. Hãy bắt đầu lại.",
