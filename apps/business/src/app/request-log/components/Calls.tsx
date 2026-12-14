@@ -4,6 +4,7 @@ import type { RequestLogEntry } from '@octap/internal-sdk';
 import { Button, createColumnHelper, Table } from '@octap/shared/components';
 import {
   fmtLatency,
+  hasRequestFilters,
   REQUEST_LOG_PAGE_SIZE,
   statusTone,
   useRequestLogs,
@@ -146,7 +147,11 @@ function CallList({
       <EmptyState
         icon={ListBullets}
         title={t('request-log.calls.noCalls')}
-        description={t('request-log.calls.noApiCallMatchesTheseFilters')}
+        description={
+          hasRequestFilters(scope.filters)
+            ? t('request-log.calls.noApiCallMatchesTheseFilters')
+            : t('request-log.calls.noApiCallInThisPeriod')
+        }
       />
     );
   const first = (page - 1) * REQUEST_LOG_PAGE_SIZE;

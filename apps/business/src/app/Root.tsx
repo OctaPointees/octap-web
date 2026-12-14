@@ -8,7 +8,7 @@ import { suiNetwork } from './status/domain/status';
 import { EmailCodeDialog } from '@/components/shared/EmailCodeDialog';
 
 /**
- * What the assistant keeps in this browser (OCT-309), its drafts and each page's chat, goes with the
+ * What the assistant keeps in this browser, its drafts and each page's chat, goes with the
  * signed-out user. Their chats stay in Core, for them alone.
  */
 function clearAssistant() {

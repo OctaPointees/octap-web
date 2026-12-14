@@ -43,13 +43,13 @@ function Choice({
 const keyLabel = (key: ConsoleCredential) =>
   [
     `${key.name} (${key.keyPrefix}…)`,
-    isSandboxKey(key) && 'sandbox',
-    !isActiveKey(key) && 'revoked',
+    isSandboxKey(key) && t('request-log.filters.sandboxKey'),
+    !isActiveKey(key) && t('request-log.filters.revokedKey'),
   ]
     .filter(Boolean)
     .join(', ');
 
-/** Live keys' calls, or sandbox keys' (OCT-433). */
+/** Live keys' calls, or sandbox keys'. */
 const ENVIRONMENTS = [
   {
     value: '',

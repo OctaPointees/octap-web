@@ -5,9 +5,10 @@ import {
   AnnouncementPanel,
   announcementOf,
   categoriesFor,
+  CATEGORIES,
   categoryCounts,
   severityCounts,
-  NO_FILTER,
+  SEVERITIES,
   NotificationFilters,
   NotificationList,
   NotificationsEmpty,
@@ -37,9 +38,14 @@ import { t } from '@octap/shared/i18n';
 import { fmtNumber } from '@/utils/format';
 import { countOf } from '@/utils/count';
 
+/** The values of a comma-separated search param that `known` lists. */
+const listParam = <T extends string>(value: string | null, known: { value: T }[]): T[] =>
+  (value ?? '').split(',').filter((part): part is T => known.some((k) => k.value === part));
+
 /**
- * The organization's notifications (OCT-395, on Core's OCT-30): the Inbox, what happened, and
- * Needs action, what is still waiting for someone. Opening the Inbox marks what it shows as read.
+ * The organization's notifications: the Inbox, what happened, and Needs action, what is still
+ * waiting for someone. Opening the Inbox marks what it shows as read. The tab and the filters sit
+ * in the address, so Back from a notification returns to them.
  */
 export default function NotificationsPage() {
   const { slug, owner } = useOrganization();
@@ -54,7 +60,21 @@ export default function NotificationsPage() {
       },
       { replace: true },
     );
-  const [filter, setFilter] = useState<NotificationFilter>(NO_FILTER);
+  const filter: NotificationFilter = {
+    severities: listParam(params.get('severity'), SEVERITIES),
+    categories: listParam(params.get('category'), CATEGORIES),
+  };
+  const setFilter = (next: NotificationFilter) =>
+    setParams(
+      (current) => {
+        const write = (key: string, values: string[]) =>
+          values.length ? current.set(key, values.join(',')) : current.delete(key);
+        write('severity', next.severities);
+        write('category', next.categories);
+        return current;
+      },
+      { replace: true },
+    );
 
   const summary = useNotificationSummary();
   const openItems = useOpenItems();
@@ -93,7 +113,7 @@ export default function NotificationsPage() {
         toolbar={
           <PanelHeader
             openCount={openCount}
-            shown={tab === 'inbox' ? loaded.length : openCount}
+            shown={tab === 'inbox' ? visibleNotifications(loaded, filter).length : openCount}
             tab={tab}
           />
         }

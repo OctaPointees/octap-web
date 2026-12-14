@@ -13,10 +13,11 @@
     "sandbox": "Sandbox",
     "everyArea": "Mọi nhóm",
     "everyKey": "Mọi key",
-    "any": "Bất kỳ"
+    "any": "Bất kỳ",
+    "sandboxKey": "sandbox",
+    "revokedKey": "đã thu hồi"
   },
   "overview": {
-    "oneBarEveryIntervalInYour": "Mỗi cột ứng với {{interval}}, theo múi giờ của bạn.",
     "lastLastseenat": "Gần nhất {{lastSeenAt}}",
     "failedCallsByEndpointAndError": "Lệnh gọi thất bại theo endpoint và lỗi, nhiều nhất trước. Mở một mục để xem lệnh gọi gần nhất.",
     "noFailedCallsInThisPeriod": "Không có lệnh gọi thất bại trong khoảng thời gian này.",
@@ -35,7 +36,12 @@
     "valueOfCalls": "{{value}} số lệnh gọi",
     "calls": "Lệnh gọi",
     "latency": "Độ trễ",
-    "endpoint": "Endpoint"
+    "endpoint": "Endpoint",
+    "barEveryMinute": "Mỗi cột là 1 phút, theo múi giờ của bạn.",
+    "barEvery5Minutes": "Mỗi cột là 5 phút, theo múi giờ của bạn.",
+    "barEvery15Minutes": "Mỗi cột là 15 phút, theo múi giờ của bạn.",
+    "barEveryHour": "Mỗi cột là 1 giờ, theo múi giờ của bạn.",
+    "barEveryDay": "Mỗi cột là 1 ngày, theo múi giờ của bạn."
   },
   "logError": {
     "youCantReadWhat": "Bạn không đọc được {{what}}",
@@ -62,7 +68,7 @@
     "periodDays7": "7 ngày",
     "periodDays30": "30 ngày",
     "callsFromAiAppsAreInMcp": "Lệnh gọi từ ứng dụng AI nằm ở MCP → Hoạt động.",
-    "everyCallYourServersMadeWith": "Mọi lời gọi máy chủ của bạn gửi bằng API key, kể cả lời gọi bị từ chối: OctaP trả lời ra sao và nhanh thế nào. Giữ 30 ngày."
+    "everyCallYourServersMadeWith": "Mọi lệnh gọi máy chủ của bạn gửi bằng API key, kể cả lệnh gọi bị từ chối: OctaP trả lời ra sao và nhanh thế nào. Giữ 30 ngày."
   },
   "callPanel": {
     "whatStatuscodeMeansAndHowTo": "Ý nghĩa của {{statusCode}} và cách xử lý",
@@ -90,6 +96,7 @@
     "newestFirstOpenACallFor": "Mới nhất trước. Mở một lệnh gọi để xem lỗi.",
     "noCalls": "Không có lệnh gọi",
     "noApiCallMatchesTheseFilters": "Không có lệnh gọi API nào khớp bộ lọc trong khoảng thời gian này. Lệnh gọi được lưu 30 ngày.",
+    "noApiCallInThisPeriod": "Không có lệnh gọi API nào trong khoảng thời gian này. Lệnh gọi được lưu 30 ngày.",
     "noCalls2": "Không có lệnh gọi.",
     "callPages": "Các trang lệnh gọi",
     "waitingForCalls": "Đang chờ lệnh gọi…",

@@ -16,7 +16,7 @@ function useSettled<T>(value: T, ms = PAUSE_MS) {
 }
 
 /**
- * Asks Core whether a slug is free, and for slugs from the business name (OCT-367), once typing
+ * Asks Core whether a slug is free, and for slugs from the business name, once typing
  * pauses. A slug of the wrong shape isn't sent; the name still is, for suggestions.
  */
 export function useSlugCheck(slug: string, name: string) {

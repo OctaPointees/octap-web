@@ -1,3 +1,7 @@
+/**
+ * The organization's sandbox, driven from the console: test earns for a member and a reset.
+ * Nothing here reaches a real balance, the public ledger or a webhook.
+ */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { notify } from '@octap/shared/components';
 import { unwrap, useAuth } from '@octap/shared/authentication';
@@ -6,10 +10,6 @@ import { transactionKeys } from '@/app/transactions/hooks/useTransactions';
 import { fmtNumber } from '@/utils/format';
 import { t } from '@octap/shared/i18n';
 
-/**
- * The organization's sandbox, driven from the console (OCT-433): test earns for a member and a
- * reset. Nothing here reaches a real balance, the public ledger or a webhook.
- */
 export const sandboxKeys = {
   all: (organizationId: string) => ['console', 'organization', organizationId, 'sandbox'] as const,
   balance: (organizationId: string, memberId: string) =>

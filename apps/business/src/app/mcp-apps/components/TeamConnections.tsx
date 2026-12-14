@@ -25,7 +25,7 @@ import { People } from './People';
 
 const column = createColumnHelper<McpTeamConnection>();
 
-/** Team (OCT-438): everyone's MCP connections in this organization, for the Owner to end any of them. */
+/** Team: everyone's MCP connections in this organization, for the Owner to end any of them. */
 export function TeamConnections() {
   // Rebuilds the memoized columns below when the language changes.
   const { t } = useTranslation();

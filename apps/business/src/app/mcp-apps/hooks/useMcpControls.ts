@@ -5,10 +5,11 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { activityParams, summaryParams, type ActivityFilters } from '../domain/activity';
 import type { McpPerson, McpPersonAccess, McpTeamConnection } from '../domain/connections';
 import { mcpConnectionKeys } from './useMcpConnections';
+import { t } from '@octap/shared/i18n';
 
 const PAGE_SIZE = 50;
 
-/** The organization's MCP controls (OCT-437): under the organization's keys, unlike the user's own list. */
+/** The organization's MCP controls: under the organization's keys, unlike the user's own list. */
 export const mcpControlKeys = {
   all: (organizationId: string) => ['console', 'organization', organizationId, 'mcp'] as const,
   settings: (organizationId: string) =>
@@ -48,13 +49,15 @@ export function useUpdateMcpSettings() {
       }));
       notify.success(
         !enabled
-          ? `MCP is off${signedOut ? `: ${signedOut === 1 ? '1 app' : `${signedOut} apps`} signed out` : ''}`
+          ? signedOut
+            ? t('mcp-apps.useMcpControls.mcpOffSignedOut', { count: signedOut })
+            : t('mcp-apps.useMcpControls.mcpOff')
           : writesEnabled
-            ? 'MCP is on, and apps can make changes'
-            : 'MCP is on, read only',
+            ? t('mcp-apps.useMcpControls.mcpOnWrites')
+            : t('mcp-apps.useMcpControls.mcpOnReadOnly'),
       );
     },
-    onError: (cause) => notify.error(cause, 'Could not change the MCP settings'),
+    onError: (cause) => notify.error(cause, t('mcp-apps.useMcpControls.couldNotChangeSettings')),
   });
 }
 
@@ -85,9 +88,13 @@ export function useSignOutTeamConnection() {
       cache.setQueryData<McpTeamConnection[]>(mcpControlKeys.team(organizationId), (list) =>
         list?.filter((c) => c.id !== connection.id),
       );
-      notify.success(`${connection.clientName.trim() || 'The app'} is signed out`);
+      notify.success(
+        t('mcp-apps.useMcpConnections.valueIsSignedOut', {
+          value: connection.clientName.trim() || t('mcp-apps.useMcpConnections.theApp'),
+        }),
+      );
     },
-    onError: (cause) => notify.error(cause, 'Could not sign the app out'),
+    onError: (cause) => notify.error(cause, t('mcp-apps.useMcpConnections.couldNotSignTheAppOut')),
   });
 }
 
@@ -135,13 +142,18 @@ export function useSetMcpPersonAccess() {
       );
       notify.success(
         access === 'BLOCKED'
-          ? `${person.user.label} is blocked from MCP${signedOut ? `: ${signedOut === 1 ? '1 app' : `${signedOut} apps`} signed out` : ''}`
+          ? signedOut
+            ? t('mcp-apps.useMcpControls.blockedSignedOut', {
+                name: person.user.label,
+                count: signedOut,
+              })
+            : t('mcp-apps.useMcpControls.blocked', { name: person.user.label })
           : access === 'READ_ONLY'
-            ? `${person.user.label} can use MCP read only`
-            : `${person.user.label} can use MCP again`,
+            ? t('mcp-apps.useMcpControls.readOnly', { name: person.user.label })
+            : t('mcp-apps.useMcpControls.allowed', { name: person.user.label }),
       );
     },
-    onError: (cause) => notify.error(cause, 'Could not change their MCP access'),
+    onError: (cause) => notify.error(cause, t('mcp-apps.useMcpControls.couldNotChangeAccess')),
   });
 }
 

@@ -19,7 +19,7 @@ import { t } from '@octap/shared/i18n';
 const statusOf = (error: unknown) => (error as { status?: unknown } | null)?.status;
 
 /**
- * Plan & Billing (OCT-331): the license in force, what is used of it, and, for the Owner, its
+ * Plan & Billing: the license in force, what is used of it, and, for the Owner, its
  * payments and what the dashboard assistant used. Buying or renewing happens on the checkout page. A
  * Business Developer sees the license and usage only. The page follows Core's event stream, so a
  * matched transfer shows here without a reload.

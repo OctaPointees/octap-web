@@ -45,7 +45,7 @@ const LOG_TABS = [
 type LogTab = (typeof LOG_TABS)[number]['value'];
 
 /**
- * The organization's API calls (OCT-344 part 2, on Core's OCT-298): what its servers asked OctaP,
+ * The organization's API calls: what its servers asked OctaP,
  * how it answered and how fast, to find an integration in trouble. For the Owner and Developers.
  * Keys show by name and prefix only. Calls are kept 30 days. The filters live in the URL
  * (`?credentialId=`, `?environment=live|sandbox`, `?status=`…), so an API key links to its calls.

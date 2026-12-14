@@ -156,7 +156,7 @@ export function OrganizationGeneralForm({
   );
 }
 
-/** The slug, read-only. An Owner can change it from here (OCT-404), applied at once. */
+/** The slug, read-only. An Owner can change it from here, applied at once. */
 function SlugField({
   organization,
   canChange,
@@ -402,7 +402,7 @@ export function OrganizationIdentityForm({
                   ? t('settings.settingsForms.savedNationalidlast4NotVerifiedLeaveBlan', {
                       nationalIdLast4: organization.nationalIdLast4,
                     })
-                  : t('settings.settingsForms.noneSavedSavingOneDoesNot')
+                  : t('settings.settingsForms.noCccdOnFileSendingOneDoesNotVerify')
               }
             >
               <TextInput

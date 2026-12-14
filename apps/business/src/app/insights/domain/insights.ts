@@ -2,7 +2,7 @@ import type { ConsoleAnalyticsSummaryResponse } from '@octap/internal-sdk';
 import { t } from '@octap/shared/i18n';
 
 /**
- * Program insights (OCT-351): the period the figures cover, the figures derived from Core's
+ * Program insights: the period the figures cover, the figures derived from Core's
  * analytics summary, and what is worth a second look. Plain functions with no React, so
  * `node --test` can check them.
  */

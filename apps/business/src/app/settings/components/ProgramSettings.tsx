@@ -114,7 +114,7 @@ function ReasonField({ value, onChange }: { value: string; onChange: (value: str
 
 /**
  * "≈ 120,000,000 ₫ of member purchases at a 1% earn rate": what a number of points means in sales, since Owners
- * think in sales and the budget is in points (core #153). Nothing at a 0% rate or without a figure.
+ * think in sales and the budget is in points. Nothing at a 0% rate or without a figure.
  */
 function SalesLine({
   points,
@@ -152,8 +152,8 @@ function Term({ label, value, hint }: { label: string; value: ReactNode; hint?: 
 type Dialog = 'EARN_RATE' | 'TOP_UP' | 'RAISE_CAP' | 'LOWER_CAP';
 
 /**
- * The organization's slug typed exactly, AWS-style, before a change that applies without review
- * (OCT-407). Core checks the same text, so this only spares a round trip.
+ * The organization's slug typed exactly, AWS-style, before a change that applies without review.
+ * Core checks the same text, so this only spares a round trip.
  */
 function ConfirmSlugField({
   slug,
@@ -216,13 +216,13 @@ function ChangeDialog({
 }) {
   const propose = useProposeProgramChange({ inlineErrors: true });
   const formId = useId();
-  // Null until the Owner types: a higher cap starts from the suggestion (core #153).
+  // Null until the Owner types: a higher cap starts from the suggestion.
   const [typed, setValue] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState('');
   const kind = dialog ?? 'EARN_RATE';
-  // A higher cap and a top-up start from a figure worked out from the real pace (core #153).
+  // A higher cap and a top-up start from a figure worked out from the real pace.
   const suggestion =
     kind === 'RAISE_CAP' && figures
       ? suggestedCap(figures, pace)
@@ -494,7 +494,7 @@ function Terms({
     : null;
   const rateOpen = open('UPDATE_EARN_RATE');
   const topUpOpen = open('BUDGET_TOP_UP');
-  // A cap change from before, still waiting for a System Admin, blocks another (409 on Core).
+  // A cap change still being applied blocks another (409 on Core).
   const capOpen = open('PROGRAM_CAP_CHANGE');
   const { open: openEvidence } = useEvidenceLink();
 
@@ -561,14 +561,20 @@ function Terms({
           }
         />
       </dl>
+      {/* Top-ups and cap changes need the budget's figures: say when they could not be read. */}
+      {!settingUp && budget.isError && (
+        <div className="mt-4">
+          <ErrorState error={budget.error} onRetry={() => void budget.refetch()} />
+        </div>
+      )}
       <p className="mt-4 text-xs opacity-60">
-        {t('settings.programSettings.theBudgetIsSplitIntoParts')}
+        {t('settings.programSettings.anEarnCanBeRefusedNearTheEnd')}
       </p>
       {!settingUp && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box bg-base-200 px-3 py-2 text-xs">
           <p className="flex items-center gap-2">
             <Scales size={16} className="shrink-0" aria-hidden />
-            {t('settings.programSettings.theEarnRateHowLongPoints')}
+            {t('settings.programSettings.rulesAndBudgetAreVerified')}
           </p>
           <div className="flex gap-1">
             <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'program' })}>
@@ -637,7 +643,8 @@ function Terms({
 
 /**
  * Every program request, newest first, with where it is and the reasons on both sides. The Owner
- * can send one that never reached the blockchain again, unchanged, for a fresh review.
+ * can send one that never reached the blockchain again, unchanged: a set-up goes back to a System
+ * Admin for review, a top-up or cap change applies at once.
  */
 function RequestHistory({
   requests,
@@ -719,11 +726,11 @@ function RequestHistory({
 }
 
 /**
- * The loyalty program's terms (OCT-348). Nobody edits them directly: the Owner requests a set-up,
- * which a System Admin reviews; a top-up within the cap applies at once (OCT-406), an earn-rate
- * change once the Owner types the organization's slug (OCT-407), and a cap change, up or down, at
- * once after a code from the Owner's sign-in email (core#229, the shared email code dialog). OctaP applies what needs the chain on the blockchain. Business Developers see the
- * same, read-only.
+ * The loyalty program's terms. Nobody edits them directly: the Owner requests a set-up, which a
+ * System Admin reviews; a top-up within the cap applies at once, an earn-rate change once the Owner
+ * types the organization's slug, and a cap change, up or down, at once after a code from the
+ * Owner's sign-in email (the shared email code dialog). OctaP applies what needs the chain on the
+ * blockchain. Business Developers see the same, read-only.
  */
 export function ProgramSettings({
   organization,

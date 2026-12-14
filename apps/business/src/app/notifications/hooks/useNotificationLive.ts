@@ -15,7 +15,7 @@ const MAX_KEYS = 200;
 const TOAST_WITHIN_MS = 2 * 60_000;
 
 /**
- * What a live event does to notifications (OCT-395), from `NOTIFICATION_RULES`:
+ * What a live event does to notifications, from `NOTIFICATION_RULES`:
  *
  * - One that may notify refreshes the bell and the Inbox, and shows a toast. The toast's words come
  *   from the feed itself, read again, so Core still decides who gets what: an event a Business

@@ -14,14 +14,15 @@ import {
 import { cn } from '@/utils/cn';
 import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
 import { CHART_DAYS, netLine } from '../domain/pointsActivity';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 
-const fullDay = new Intl.DateTimeFormat('en-GB', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
+const fullDay = () =>
+  dateFormat({
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 
 function ChartLoader() {
   return (
@@ -157,7 +158,8 @@ export function ActivityPart() {
         )}
       >
         <ActivityHeatmap />
-        {roomForShare && <OutcomeShare days={activity.error ? [] : activity.days(ACTIVITY_DAYS)} />}
+        {/* A failed read shows its error in the heatmap: no share of nothing beside it. */}
+        {roomForShare && !activity.error && <OutcomeShare days={activity.days(ACTIVITY_DAYS)} />}
       </div>
     </Card>
   );
@@ -229,7 +231,7 @@ export function FlowPart() {
           <div className="flex shrink-0 flex-col gap-3 @lg:w-36">
             <p className="text-xs font-medium opacity-60">
               {day
-                ? fullDay.format(day.time)
+                ? fullDay().format(day.time)
                 : t('dashboard.pointsActivity.lastChartDaysDays', {
                     CHART_DAYS: CHART_DAYS,
                   })}

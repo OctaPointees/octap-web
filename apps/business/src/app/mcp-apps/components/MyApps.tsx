@@ -34,7 +34,7 @@ import {
 const column = createColumnHelper<McpConnection>();
 
 /**
- * My apps (OCT-401): every MCP host signed in as the user, such as Claude Code, in any organization,
+ * My apps: every MCP host signed in as the user, such as Claude Code, in any organization,
  * and a way to sign one or all of them out at once. Like GitHub's "Authorized OAuth Apps": the
  * connections are the user's own, so the tab lists them across organizations.
  */
