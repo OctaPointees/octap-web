@@ -39,8 +39,11 @@ export default function SettingsLayout() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
   }, [hash, pathname]);
 
-  // The settings used to be one page with a hash per section.
-  const legacy = LEGACY_SECTION_HASHES[hash];
+  // The settings used to be one page with a hash per section. Only that page's links move: on a
+  // group's own page the same hash (`vouchers#refund-policy`) is where it should land, and moving
+  // it again would redirect to itself and draw nothing.
+  const onIndex = pathname.replace(/\/+$/, '') === settingsPath(slug);
+  const legacy = onIndex ? LEGACY_SECTION_HASHES[hash] : undefined;
   if (legacy) {
     const [group, section] = legacy.split('#');
     return (

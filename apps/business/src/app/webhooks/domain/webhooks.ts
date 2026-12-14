@@ -1,11 +1,13 @@
 import {
+  WEBHOOK_AUTO_DISABLE_AFTER_HOURS,
   WEBHOOK_EVENT_TYPES,
   WEBHOOK_LEGACY_SIGNATURE_HEADER,
   WEBHOOK_SECRET_GRACE_HOURS,
   WEBHOOK_SIGNATURE_HEADER,
   type WebhookEventType,
 } from '@octap/contracts';
-import type { WebhookDeliveryRecord } from '../hooks/useWebhooks';
+import type { WebhookDeliveryRecord, WebhookEndpoint } from '../hooks/useWebhooks';
+import { fmtDateTime } from '@/utils/format';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 
@@ -325,4 +327,21 @@ export function lastResult(delivery: WebhookDeliveryRecord) {
   if (delivery.lastResponseStatus) return `HTTP ${delivery.lastResponseStatus}`;
   if (delivery.lastError) return delivery.lastError;
   return delivery.status === 'DELIVERED' ? 'OK' : t('webhooks.webhooks.noResponseYet');
+}
+
+/**
+ * Why an endpoint needs a look: OctaP turned it off after its deliveries kept failing, or they are
+ * failing now and it will be turned off unless one gets through.
+ */
+export function failureNote(endpoint: WebhookEndpoint) {
+  if (endpoint.status === 'DISABLED' && endpoint.disabledReason === 'FAILING')
+    return t('webhooks.endpointList.turnedOffByOctapItsDeliveries', {
+      WEBHOOK_AUTO_DISABLE_AFTER_HOURS: WEBHOOK_AUTO_DISABLE_AFTER_HOURS,
+    });
+  if (endpoint.status === 'ACTIVE' && endpoint.failingSince)
+    return t('webhooks.endpointList.failingSinceFailingsinceOctapTurnsIt', {
+      failingSince: fmtDateTime(endpoint.failingSince),
+      WEBHOOK_AUTO_DISABLE_AFTER_HOURS: WEBHOOK_AUTO_DISABLE_AFTER_HOURS,
+    });
+  return null;
 }

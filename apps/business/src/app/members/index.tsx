@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { CaretRight, Info, MagnifyingGlass, X } from 'phosphor-react';
-import { Button, createColumnHelper, Table } from '@octap/shared/components';
+import { Button, createColumnHelper, Table, Select } from '@octap/shared/components';
 import { ErrorState, PageHeader, StatusBadge } from '@/components/shared/Display';
 import { ExportButton } from '@/app/exports/ExportControls';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -246,23 +246,20 @@ export default function MembersPage() {
           />
         </label>
         {levels && levels.length > 0 && (
-          <select
-            aria-label={t('members.members.level')}
-            className="select w-44"
+          <Select
+            label={t('members.members.level')}
+            className="w-44"
             value={draft.levelId}
-            onChange={(event) => {
-              const next = { ...draft, levelId: event.target.value };
+            onValueChange={(levelId) => {
+              const next = { ...draft, levelId };
               setDraft(next);
               search(next);
             }}
-          >
-            <option value="">{t('members.members.allLevels')}</option>
-            {levels.map((level) => (
-              <option key={level.id} value={level.id}>
-                {level.name}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: '', label: t('members.members.allLevels') },
+              ...levels.map((level) => ({ value: level.id, label: level.name })),
+            ]}
+          />
         )}
         <Button type="submit" className="btn-primary" loading={loadingBy('search')}>
           {t('members.members.search')}

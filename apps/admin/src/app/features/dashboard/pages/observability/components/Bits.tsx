@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { PageHeading } from '@octap/shared/frame';
 import { Eye, LockKey, WarningCircle, type Icon } from 'phosphor-react';
-import { Button, DateField } from '@octap/shared/components';
+import { Button, DateField, FigureCard, type StatTone } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
 import {
   customPeriod,
@@ -311,26 +311,32 @@ const toneClass = (tone?: Tone) => ({
   'text-error': tone === 'error',
 });
 
-/** One figure: its label, its value, and a short note under it. */
+/** One figure in its own card: its label, its value, and a short note under it. */
 export function Figure({
   label,
   value,
   note,
   tone,
+  hue,
+  icon,
 }: {
   label: string;
   value: string;
   note?: string;
   tone?: Tone;
+  /** The card's colour, by what the figure is about. */
+  hue: StatTone;
+  icon: Icon;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-sm text-base-content/70">{label}</dt>
-      <dd className={cn('text-lg leading-tight font-bold tabular-nums', toneClass(tone))}>
-        {value}
-      </dd>
-      {note && <dd className="text-sm text-base-content/60 tabular-nums">{note}</dd>}
-    </div>
+    <FigureCard
+      label={label}
+      value={value}
+      note={note}
+      tone={hue}
+      icon={icon}
+      valueClassName={cn(toneClass(tone))}
+    />
   );
 }
 

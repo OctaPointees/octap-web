@@ -124,5 +124,14 @@
     "reversal": "Đảo điểm",
     "transfer": "Chuyển điểm",
     "refund": "Hoàn điểm"
+  },
+  "filterBar": {
+    "filter": "Lọc",
+    "clear": "Xóa",
+    "hiddenMoreFilters": "{{hidden}} bộ lọc khác",
+    "hideFilters": "Ẩn bộ lọc",
+    "showFilters": "Hiện bộ lọc",
+    "none": "Không có",
+    "removeFilterLabel": "Bỏ lọc: {{label}}"
   }
 }

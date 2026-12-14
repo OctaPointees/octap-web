@@ -36,11 +36,13 @@ export function Totals({ totals }: { totals: Totals }) {
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <StatCard
         label={t('request-log.overview.requests')}
+        tone="blue"
         value={fmtNumber(totals.requests)}
         icon={Lightning}
       />
       <StatCard
         label={t('request-log.overview.succeeded')}
+        tone="green"
         value={fmtNumber(totals.succeeded)}
         icon={CheckCircle}
         hint={
@@ -53,12 +55,14 @@ export function Totals({ totals }: { totals: Totals }) {
       />
       <StatCard
         label={t('request-log.overview.errorRate')}
+        tone="red"
         value={<span className={rateClass(totals.errorRate)}>{fmtRate(totals.errorRate)}</span>}
         icon={WarningOctagon}
         hint={`${fmtNumber(totals.clientErrors)} 4xx · ${fmtNumber(totals.serverErrors)} 5xx`}
       />
       <StatCard
         label={t('request-log.overview.latencyP95')}
+        tone="amber"
         value={fmtLatency(totals.latencyMs.p95)}
         icon={Gauge}
         hint={`p50 ${fmtLatency(totals.latencyMs.p50)} · p99 ${fmtLatency(totals.latencyMs.p99)}`}

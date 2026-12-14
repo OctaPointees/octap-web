@@ -1,13 +1,9 @@
 {
   "insights": {
-    "to": "đến",
-    "apply": "Áp dụng",
     "earnedAboveTheLineRedeemedBelow": "Điểm tích ở trên trục, điểm đổi ở dưới, đường kẻ là mức ròng. Ngày tính theo giờ UTC.",
     "nothingStandsOutInThisPeriod": "Không có gì nổi bật trong khoảng này.",
     "rulesOfThumbNotTargetsEach": "Ngưỡng tham khảo, không phải chỉ tiêu. Mỗi ngưỡng chỉ đánh dấu điều nên xem.",
     "yourProgramIsntActiveRightNow": "Chương trình đang không hoạt động, nên thành viên không tích được điểm. Số liệu dưới đây là lịch sử.",
-    "from": "Từ",
-    "to2": "Đến",
     "points": "Điểm",
     "earned": "Đã tích",
     "redeemed": "Đã đổi",
@@ -54,11 +50,8 @@
     "presetDays90": "90 ngày",
     "presetYear1": "1 năm",
     "periodRange": "{{from}} đến {{to}}",
-    "worthALookBelowWatchbelowAt": "Nên xem lại nếu dưới {{watchBelow}}% (vạch mốc).",
-    "pointsEarnedThatWereRedeemed": "Điểm đã tích được đem đổi",
     "enrolledMembersWhoWereActive": "Thành viên đã tham gia có hoạt động",
     "whatHappenedToVouchersInThis": "Voucher trong khoảng này ra sao",
-    "labelValueWorthALookBelow": "{{label}}: {{value}}%. Nên xem lại nếu dưới {{watchBelow}}%.",
     "notUsedYet": "Chưa dùng",
     "activeExplanation": "Thành viên đã tích hoặc đổi điểm ít nhất một lần trong khoảng thời gian này.",
     "claimedExplanation": "Voucher thành viên đã nhận, bằng điểm hoặc miễn phí.",
@@ -66,6 +59,14 @@
     "ofClaimed": "{{share}} số đã nhận",
     "ofEveryoneEnrolled": "{{percent}}% số người đã tham gia",
     "pointsQuestion": "Điểm có được dùng, hay chỉ được phát ra?",
-    "vouchersQuestion": "Voucher có được dùng, hay nhận rồi bỏ quên?"
+    "vouchersQuestion": "Voucher có được dùng, hay nhận rồi bỏ quên?",
+    "pointsSoFarInThisPeriod": "Điểm đã tích và đã đổi tính đến nay trong kỳ này",
+    "theGapIsEarnedMinusRedeemed": "Khoảng cách giữa hai đường là số điểm đã tích trừ số điểm đã đổi trong kỳ này.",
+    "enrolledCaption": "đã đăng ký",
+    "notActive": "Không hoạt động",
+    "worthALookBelowActive": "Nên xem lại khi dưới {{watchBelow}}% thành viên hoạt động.",
+    "vouchersCaption": "voucher",
+    "worthALookAboveExpired": "Nên xem lại khi từ {{watchAbove}}% voucher trở lên hết hạn chưa dùng.",
+    "customPeriod": "Khoảng thời gian tùy chọn"
   }
 }

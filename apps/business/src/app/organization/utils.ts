@@ -103,6 +103,13 @@ export const webhooksPath = (
   filters: { endpoint?: string; event?: string; status?: 'failed'; delivery?: string } = {},
 ) => withQuery(organizationPath(slug, 'webhooks'), filters);
 
+/** One webhook endpoint's page, its deliveries narrowed by event or outcome, or one open. */
+export const webhookPath = (
+  slug: string,
+  endpointId: string,
+  filters: { event?: string; status?: 'failed' | string; delivery?: string } = {},
+) => withQuery(`${organizationPath(slug, 'webhooks')}/${encodeURIComponent(endpointId)}`, filters);
+
 /** A voucher's page: its terms, its copies, its figures and its history. */
 export const voucherPath = (
   slug: string,

@@ -48,13 +48,17 @@ export function useWebhookEndpoints() {
  * endpoint's or one event type's (D-14). Without filters it is the same request as the endpoints'
  * figures. Reloads by itself while any is still pending, so retries show up as they happen.
  */
-export function useWebhookDeliveries(filters: DeliveryFilters = NO_DELIVERY_FILTERS) {
+export function useWebhookDeliveries(
+  filters: DeliveryFilters = NO_DELIVERY_FILTERS,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   const query = deliveryQuery(filters);
   return useQuery({
     queryKey: [...webhookKeys.fullDeliveries(organizationId), query],
     queryFn: () => unwrap(api.console.listDeliveries({ organizationId, ...query })),
+    enabled,
     // Changing a filter keeps the last list on screen until the next one arrives.
     placeholderData: keepPreviousData,
     refetchInterval: (query) =>

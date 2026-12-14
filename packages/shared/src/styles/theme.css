@@ -8,9 +8,9 @@
   prefersdark: false;
 
   color-scheme: light;
-  --radius-selector: 0.4rem;
-  --radius-field: 0.2rem;
-  --radius-box: 0.4rem;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
 
   --size-field: 0.28rem;
   --size-selector: 0.28rem;
@@ -57,9 +57,9 @@
   prefersdark: false;
 
   color-scheme: dark;
-  --radius-selector: 0.4rem;
-  --radius-field: 0.2rem;
-  --radius-box: 0.4rem;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
 
   --size-field: 0.28rem;
   --size-selector: 0.28rem;

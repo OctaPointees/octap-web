@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Calculator,
   CalendarBlank,
   Check,
   ChartBar,
@@ -276,6 +277,11 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
     numbers.earnBps,
     numbers.pointValueVnd,
   );
+  // The budget fields already hold the suggestion, so there is nothing to apply.
+  const suggestionInUse =
+    !!suggestion &&
+    numbers.totalBudget === suggestion.totalBudget &&
+    numbers.budgetCap === suggestion.budgetCap;
   const set = (changes: Partial<SetupDraft>) => setDraft((now) => ({ ...now, ...changes }));
   const setReason = (code: string, reason: string) =>
     setDraft((now) => ({ ...now, reasons: { ...now.reasons, [code]: reason } }));
@@ -466,81 +472,143 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
           )}
 
           {step === 'scale' && (
-            <div className="flex flex-col gap-5">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <FormField
-                  label={t('settings.programSetupWizard.memberOrdersAMonth')}
-                  hint={t('settings.programSetupWizard.onlyMembersEarnPoints')}
-                >
-                  <UnitInput
+            <div className="flex flex-col gap-6">
+              <section
+                aria-labelledby="budget-estimate"
+                className="flex flex-col gap-4 rounded-box border border-dashed border-info/40 bg-info/5 p-4"
+              >
+                <div className="flex items-start gap-3">
+                  <Calculator size={20} className="mt-0.5 shrink-0 text-info" aria-hidden />
+                  <div>
+                    <h4 id="budget-estimate" className="font-semibold">
+                      {t('settings.programSetupWizard.estimateYourBudget')}
+                    </h4>
+                    <p className="text-sm opacity-70">
+                      {t('settings.programSetupWizard.estimateHelp')}
+                    </p>
+                  </div>
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <FormField
                     label={t('settings.programSetupWizard.memberOrdersAMonth')}
-                    unit={t('settings.programSetupWizard.unitOrders')}
-                    placeholder="2,000"
-                    value={draft.orders}
-                    onChange={(orders) => set({ orders })}
-                  />
-                </FormField>
-                <FormField label={t('settings.programSetupWizard.averageOrder')}>
-                  <UnitInput
-                    label={t('settings.programSetupWizard.averageOrder')}
-                    unit="₫"
-                    placeholder="100,000"
-                    value={draft.averageOrder}
-                    onChange={(averageOrder) => set({ averageOrder })}
-                  />
-                </FormField>
-              </div>
-              {numbers.expectedMonthlySales !== undefined && suggestion && (
-                <Example>
-                  <Trans
-                    i18nKey="settings.programSetupWizard.budgetExample"
-                    values={{
-                      sales: fmtVnd(numbers.expectedMonthlySales),
-                      points: fmtNumber(suggestion.totalBudget),
-                    }}
-                    components={{ b: <b /> }}
-                  />
-                </Example>
-              )}
-              <p className="text-sm opacity-70">
-                {t('settings.programSetupWizard.suggestedABudgetOfAboutOne')}
-              </p>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <FormField
-                  label={t('settings.programSetupWizard.budget')}
-                  hint={
-                    budgetDays !== null
-                      ? t('settings.programSetupWizard.budgetdaysDaysOfPoints', {
-                          budgetDays: fmtNumber(budgetDays),
-                        })
-                      : undefined
-                  }
-                >
-                  <UnitInput
+                    hint={t('settings.programSetupWizard.onlyMembersEarnPoints')}
+                  >
+                    <UnitInput
+                      label={t('settings.programSetupWizard.memberOrdersAMonth')}
+                      unit={t('settings.programSetupWizard.unitOrders')}
+                      placeholder="2,000"
+                      value={draft.orders}
+                      onChange={(orders) => set({ orders })}
+                    />
+                  </FormField>
+                  <FormField label={t('settings.programSetupWizard.averageOrder')}>
+                    <UnitInput
+                      label={t('settings.programSetupWizard.averageOrder')}
+                      unit="₫"
+                      placeholder="100,000"
+                      value={draft.averageOrder}
+                      onChange={(averageOrder) => set({ averageOrder })}
+                    />
+                  </FormField>
+                </div>
+                {numbers.expectedMonthlySales !== undefined && suggestion && (
+                  <div className="flex flex-col gap-3 rounded-box bg-base-100 p-3 text-sm @2xl:flex-row @2xl:items-center @2xl:justify-between">
+                    <div className="flex flex-col gap-1">
+                      <p>
+                        <Trans
+                          i18nKey="settings.programSetupWizard.budgetExample"
+                          values={{
+                            sales: fmtVnd(numbers.expectedMonthlySales),
+                            points: fmtNumber(suggestion.totalBudget),
+                          }}
+                          components={{ b: <b /> }}
+                        />
+                      </p>
+                      <p>
+                        <Trans
+                          i18nKey="settings.programSetupWizard.suggestedBudgetAndCap"
+                          values={{
+                            budget: fmtNumber(suggestion.totalBudget),
+                            cap: fmtNumber(suggestion.budgetCap),
+                          }}
+                          components={{ b: <b /> }}
+                        />
+                      </p>
+                    </div>
+                    {suggestionInUse ? (
+                      <span className="flex shrink-0 items-center gap-1.5 font-medium text-success">
+                        <Check size={16} weight="bold" aria-hidden />
+                        {t('settings.programSetupWizard.suggestionInUse')}
+                      </span>
+                    ) : (
+                      <Button
+                        type="button"
+                        className="btn-sm btn-info btn-soft shrink-0"
+                        onClick={() =>
+                          set({
+                            budget: fmtNumber(suggestion.totalBudget),
+                            cap: fmtNumber(suggestion.budgetCap),
+                          })
+                        }
+                      >
+                        {t('settings.programSetupWizard.useTheseNumbers')}
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </section>
+              <section
+                aria-labelledby="your-budget"
+                className="flex flex-col gap-4 rounded-box border border-primary/30 border-l-4 border-l-primary p-4"
+              >
+                <div className="flex items-start gap-3">
+                  <Wallet size={20} className="mt-0.5 shrink-0 text-primary" aria-hidden />
+                  <div>
+                    <h4 id="your-budget" className="font-semibold">
+                      {t('settings.programSetupWizard.yourBudget')}
+                    </h4>
+                    <p className="text-sm opacity-70">
+                      {t('settings.programSetupWizard.yourBudgetHelp')}
+                    </p>
+                  </div>
+                </div>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <FormField
                     label={t('settings.programSetupWizard.budget')}
-                    unit={t('settings.programSetupWizard.unitPoints')}
-                    value={draft.budget || (suggestion ? fmtNumber(suggestion.totalBudget) : '')}
-                    onChange={(budget) => set({ budget })}
-                  />
-                </FormField>
-                <FormField
-                  label={t('settings.programSetupWizard.budgetCap')}
-                  hint={
-                    capDays !== null
-                      ? t('settings.programSetupWizard.capdaysDaysOfPoints', {
-                          capDays: fmtNumber(capDays),
-                        })
-                      : undefined
-                  }
-                >
-                  <UnitInput
+                    hint={
+                      budgetDays !== null
+                        ? t('settings.programSetupWizard.budgetdaysDaysOfPoints', {
+                            budgetDays: fmtNumber(budgetDays),
+                          })
+                        : undefined
+                    }
+                  >
+                    <UnitInput
+                      label={t('settings.programSetupWizard.budget')}
+                      unit={t('settings.programSetupWizard.unitPoints')}
+                      value={draft.budget}
+                      onChange={(budget) => set({ budget })}
+                    />
+                  </FormField>
+                  <FormField
                     label={t('settings.programSetupWizard.budgetCap')}
-                    unit={t('settings.programSetupWizard.unitPoints')}
-                    value={draft.cap || (suggestion ? fmtNumber(suggestion.budgetCap) : '')}
-                    onChange={(cap) => set({ cap })}
-                  />
-                </FormField>
-              </div>
+                    hint={
+                      capDays !== null
+                        ? t('settings.programSetupWizard.capdaysDaysOfPoints', {
+                            capDays: fmtNumber(capDays),
+                          })
+                        : undefined
+                    }
+                  >
+                    <UnitInput
+                      label={t('settings.programSetupWizard.budgetCap')}
+                      unit={t('settings.programSetupWizard.unitPoints')}
+                      value={draft.cap}
+                      onChange={(cap) => set({ cap })}
+                    />
+                  </FormField>
+                </div>
+              </section>
             </div>
           )}
 

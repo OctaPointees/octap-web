@@ -28,6 +28,8 @@ export const DELIVERY_PAGE = 100;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OUTCOMES: readonly DeliveryFilter[] = ['failed', 'retrying', 'delivered'];
+/** Whether an id from a URL can be one Core gave: anything else is refused, so it isn't asked. */
+export const isId = (value: string) => UUID.test(value);
 const id = (value: string | undefined) => (value && UUID.test(value) ? value : '');
 
 /** A link's filters. Anything Core would refuse is dropped, not sent. */

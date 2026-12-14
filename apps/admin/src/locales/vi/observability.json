@@ -120,7 +120,8 @@
     "userAgent": "User agent",
     "errorCode": "Mã lỗi",
     "error": "Lỗi",
-    "request": "Lệnh gọi"
+    "request": "Lệnh gọi",
+    "requestLog": "Nhật ký request"
   },
   "auditLogPage": {
     "onlyLabel": "Chỉ {{label}}",

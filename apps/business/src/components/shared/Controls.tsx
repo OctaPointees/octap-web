@@ -14,6 +14,8 @@ type SegmentedProps<T extends string> = {
   onValueChange: (v: T) => void;
   options: { label: ReactNode; value: T }[];
   size?: 'sm' | 'md';
+  /** Stretches across its column, as tall as a text box, for use among form fields. */
+  fill?: boolean;
   className?: string;
 };
 
@@ -26,11 +28,18 @@ export function Segmented<T extends string>({
   onValueChange,
   options,
   size = 'sm',
+  fill,
   className,
 }: SegmentedProps<T>) {
   return (
     <Tabs.Root value={value} onValueChange={(v) => onValueChange(v as T)} className={className}>
-      <Tabs.List className="relative z-0 inline-flex gap-1 rounded-field border border-base-300 bg-base-100 p-1">
+      <Tabs.List
+        className={cn(
+          'relative z-0 inline-flex gap-1 rounded-field border border-base-300 bg-base-100 p-1',
+          // DaisyUI sizes a text box as ten times `--size-field`; the list takes the same height.
+          { 'flex h-[calc(var(--size-field)*10)] w-full': fill },
+        )}
+      >
         {options.map((o) => (
           <Tabs.Tab
             key={o.value}
@@ -38,6 +47,8 @@ export function Segmented<T extends string>({
             className={cn(
               'inline-flex min-w-20 cursor-pointer items-center justify-center gap-1.5 rounded-field px-3 font-medium whitespace-nowrap opacity-70 outline-none transition-[opacity,color] duration-(--motion-fast) select-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 data-active:font-bold data-active:text-primary-content data-active:opacity-100',
               size === 'sm' ? 'h-7 text-xs' : 'h-9 text-sm',
+              // Fills the list's height, so the whole bar is as tall as a text box.
+              { 'h-auto flex-1 self-stretch': fill },
             )}
           >
             {o.label}

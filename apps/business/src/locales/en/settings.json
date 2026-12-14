@@ -81,7 +81,6 @@
     "octapAskedForChanges": "OctaP asked for changes",
     "changeWhatWasAskedAndSend": "Change what was asked and send it again.",
     "pointsNeverExpire": "Points never expire.",
-    "suggestedABudgetOfAboutOne": "Suggested: a budget of about one month of points, so a mistake can't issue more, and a cap of about a year. Top-ups under the cap need no review.",
     "back": "Back",
     "next": "Next",
     "forExampleLaunchMonthOnlyBack": "For example: launch month only, back to 5% after",
@@ -117,7 +116,14 @@
     "unitMonths": "months",
     "unitDays": "days",
     "unitOrders": "orders",
-    "unitPoints": "points"
+    "unitPoints": "points",
+    "estimateYourBudget": "Estimate your budget",
+    "estimateHelp": "Enter your members' orders and order value: they are needed. OctaP's reviewer checks your budget against the monthly sales, and from them we suggest a budget you can use or change.",
+    "suggestedBudgetAndCap": "Suggested: a budget of <b>{{budget}} points</b> (about a month, so a mistake can't issue more) and a cap of <b>{{cap}} points</b> (about a year).",
+    "useTheseNumbers": "Use these",
+    "suggestionInUse": "In use",
+    "yourBudget": "Your budget",
+    "yourBudgetHelp": "What OctaP reviews and sets up. Top-ups under the cap need no review."
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Which vouchers can be refunded",
