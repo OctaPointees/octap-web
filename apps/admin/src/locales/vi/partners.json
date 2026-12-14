@@ -229,6 +229,8 @@
     "organizationsRange": "{{from}}–{{to}} trên {{total}} tổ chức",
     "percentEarn": "tích {{rate}}%",
     "nDays": "{{n}} ngày",
+    "nMonths": "{{n}} tháng",
+    "noExpiry": "Không hết hạn",
     "budgetInitialbudget": "Ngân sách {{initialBudget}}",
     "budgetInitialbudgetUpdated": "Ngân sách {{initialBudget}} · Cập nhật {{updatedAt}}"
   },
