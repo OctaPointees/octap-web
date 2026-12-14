@@ -16,9 +16,13 @@ export function useFounderChange() {
   const { organizationId, owner } = useOrganization();
   return useQuery({
     queryKey: founderChangeKey(organizationId),
-    queryFn: async () =>
-      ((await unwrap(api.console.founderChange({ organizationId }))) ??
-        null) as FounderChange | null,
+    // Core answers "none" with an empty body, which arrives as '' rather than null.
+    queryFn: async () => {
+      const change: unknown = await unwrap(api.console.founderChange({ organizationId }));
+      return change && typeof change === 'object' && 'id' in change
+        ? (change as FounderChange)
+        : null;
+    },
     enabled: owner,
   });
 }
