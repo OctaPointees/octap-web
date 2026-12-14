@@ -251,7 +251,7 @@ function Chip({ chip, onRemove }: { chip: FilterChip; onRemove?: () => void }) {
       <button
         type="button"
         tabIndex={onRemove ? undefined : -1}
-        aria-label={t('rewards.filterBar.removeFilterLabel', {
+        aria-label={t('components.filterBar.removeFilterLabel', {
           label: chip.label,
         })}
         className="flex size-5 cursor-pointer items-center justify-center rounded-full hover:bg-primary/15"
@@ -376,7 +376,7 @@ export function FilterBar({
   const label = (
     <span data-fixed className="flex shrink-0 items-center gap-1.5 text-sm font-medium">
       <Funnel size={16} aria-hidden />
-      {t('rewards.filterBar.filter')}
+      {t('components.filterBar.filter')}
     </span>
   );
 
@@ -418,7 +418,7 @@ export function FilterBar({
               <button
                 type="button"
                 className="badge badge-outline h-7 shrink-0 cursor-pointer tabular-nums"
-                aria-label={t('rewards.filterBar.hiddenMoreFilters', {
+                aria-label={t('components.filterBar.hiddenMoreFilters', {
                   hidden: hidden,
                 })}
                 onClick={() => setOpen(true)}
@@ -427,14 +427,14 @@ export function FilterBar({
               </button>
             )}
             {!chips.length && (
-              <span className="text-sm opacity-50">{t('rewards.filterBar.none')}</span>
+              <span className="text-sm opacity-50">{t('components.filterBar.none')}</span>
             )}
             <button
               type="button"
               aria-expanded={open}
               aria-controls={panelId}
               aria-label={
-                open ? t('rewards.filterBar.hideFilters') : t('rewards.filterBar.showFilters')
+                open ? t('components.filterBar.hideFilters') : t('components.filterBar.showFilters')
               }
               className="btn btn-ghost btn-sm btn-square"
               onClick={() => setOpen(!open)}
@@ -455,7 +455,7 @@ export function FilterBar({
           disabled={!chips.length}
           onClick={onClear}
         >
-          {t('rewards.filterBar.clear')}
+          {t('components.filterBar.clear')}
         </Button>
         {end && (
           <div ref={trailing} className="ml-auto shrink-0 self-center">
