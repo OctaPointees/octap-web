@@ -28,8 +28,13 @@ const OUTPUT = [
 /** Recorded, sealed, checked: the chain is named only inside the details, on purpose. */
 export default function Proof() {
   return (
-    <section id="proof" className="proof-dark relative isolate overflow-hidden py-28 text-white">
-      <div className="mx-auto max-w-[76rem] px-6 lg:px-8">
+    <section id="proof" className="px-3 py-12 text-white sm:px-6">
+      <div className="relative mx-auto max-w-[84rem] rounded-[2rem] px-6 py-24 lg:px-14">
+        <div
+          data-dark
+          className="proof-dark absolute inset-0 -z-[2] rounded-[2rem]"
+          aria-hidden="true"
+        />
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center">
           <div data-reveal>
             <p className="kicker !text-[var(--bloom)]">{t('sections.proof.kicker')}</p>

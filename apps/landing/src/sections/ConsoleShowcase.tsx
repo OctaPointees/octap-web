@@ -18,7 +18,7 @@ export default function ConsoleShowcase() {
   const [frameRef, progress] = useScrollProgress<HTMLDivElement>(0.3);
   const tilt = (1 - progress) * 16;
   return (
-    <section id="console" className="console-tint border-y border-[var(--line)] py-28">
+    <section id="console" className="py-28">
       <div className="mx-auto max-w-[76rem] px-6 lg:px-8">
         <div data-reveal className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">

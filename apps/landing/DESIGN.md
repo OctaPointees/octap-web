@@ -4,14 +4,18 @@ The landing page sells speed to launch: a loyalty program on ready infrastructur
 
 ## Visual rules
 
-- **Rhythm:** dark sections open and close the page, with light ones in between: liquid hero → light sections → a pink-tinted Console band → dark Proof → liquid final call to action.
+- **One ground:** the whole page sits on one background (`AmbientGrid`, a fixed canvas): a fine 48px grid that scrolls a little slower than the page. Sections have no bands or borders between them.
+  - Points (small magenta octagons) run along the grid lines, turn at the nodes and now and then ring, as if earned. Nodes near the pointer light up.
+  - Over dark blocks (`[data-dark]`) the grid and the points turn white and rose, so the same grid runs through them.
+  - With reduced motion it is a still grid.
+- **Rhythm:** the liquid hero melts through rose into the grid (`.hero-melt`). Proof and the final call to action are rounded dark cards floating on the grid, not full-width bands.
 - **Liquid:**
   - A WebGL shader (`LiquidField`) runs in the hero and the final call to action. It flows deep aubergine → magenta → rose under a fine grain (`.hero-grain`).
   - It runs at half resolution, pauses off screen, and draws a still frame with reduced motion. The CSS gradient on `.hero-dark` is the fallback.
 - **Glass:** only on the dark sections (`.glass`, `.btn-glass`): white at 8% with an inset hairline and a backdrop blur. It is never used on white, where glass doesn't show.
 - **The hero object:**
   - A CSS 3D stack of frosted slabs (`.chain-scene`): Sealed records, Points, Vouchers, Campaigns & levels, with Your app glowing on top.
-  - Lights run down from the app through every layer, and the stack sways slowly.
+  - Lights run down from the app through every layer (1.8s each), and the stack sways (6s).
 - **Light sections:** white, hairlines (`--line`), `#fafafb` bands.
 - **Ink and colour:**
   - Ink is `#141418` and muted text is `#5c5c66`.
@@ -43,6 +47,6 @@ The landing page sells speed to launch: a loyalty program on ready infrastructur
 - Grids of icon cards that are all the same size.
 - Gradient text.
 - Glass on white.
-- Decorative line grids.
+- Grids used as decoration alone: the page's one grid carries the points that run on it.
 - Stock or AI imagery.
 - Partner logos, testimonials, metrics or prices.

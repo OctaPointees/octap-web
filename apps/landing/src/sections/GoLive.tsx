@@ -9,7 +9,7 @@ const STEPS = ['signUp', 'verify', 'program', 'build', 'live'] as const;
 /** The order really matters here (verification comes before any key), so the steps keep their numbers. */
 export default function GoLive() {
   return (
-    <section className="border-t border-[var(--line)] py-24">
+    <section className="py-24">
       <div className="mx-auto max-w-[76rem] px-6 lg:px-8">
         <p className="kicker">{t('sections.goLive.kicker')}</p>
         <h2 className="heading mt-3 text-3xl sm:text-4xl">{t('sections.goLive.title')}</h2>

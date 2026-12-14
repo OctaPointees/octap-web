@@ -32,7 +32,7 @@ export default function SiteFooter() {
     [f('members'), [[f('memberPortal'), MEMBER_URL]]],
   ];
   return (
-    <footer className="border-t border-[var(--line)] bg-[#fafafb] pt-16 pb-10">
+    <footer className="pt-16 pb-10">
       <div className="mx-auto max-w-[76rem] px-6 lg:px-8">
         <div className="grid gap-10 border-b border-[var(--line)] pb-10 md:grid-cols-5">
           <div className="md:col-span-2">

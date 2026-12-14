@@ -55,7 +55,7 @@ function PlatformStack() {
             <span
               key={i}
               className="drop"
-              style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.55}s` }}
+              style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.3}s` }}
             />
           ))}
         </div>
@@ -98,10 +98,18 @@ function InstallLine() {
 
 export default function Hero() {
   return (
-    <section className="hero-dark relative isolate overflow-hidden text-white">
-      <LiquidField className="absolute inset-0 -z-10 size-full" />
-      <div className="hero-grain -z-10" aria-hidden="true" />
-      <div className="mx-auto grid max-w-[76rem] grid-cols-1 items-center gap-12 px-6 pt-16 pb-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:px-8 lg:pt-20 lg:pb-24">
+    <section className="relative text-white">
+      {/* The liquid ground melts into the page's grid instead of ending on a hard edge. */}
+      <div
+        data-dark
+        data-fade="0.3"
+        className="hero-dark hero-melt absolute inset-0 -z-[2]"
+        aria-hidden="true"
+      >
+        <LiquidField className="absolute inset-0 size-full" />
+        <div className="hero-grain" />
+      </div>
+      <div className="mx-auto grid max-w-[76rem] grid-cols-1 items-center gap-12 px-6 pt-16 pb-44 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:px-8 lg:pt-20 lg:pb-52">
         <div>
           <a
             href={`${DOCS_URL}/get-started/backend-quickstart/`}
