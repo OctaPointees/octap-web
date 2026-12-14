@@ -38,6 +38,7 @@ export function useEndPreview(voucherId: string | undefined, enabled: boolean) {
 
 /**
  * Ends the voucher now (Owner only), refunding the unused copies bought with points when asked.
+ * `retry` is one already ended, asked again to refund what is left: Core changes nothing else.
  * The answer replaces the voucher in the list; its copies and members' balances are read again.
  */
 export function useEndVoucher(report: RewardReport) {
@@ -47,7 +48,7 @@ export function useEndVoucher(report: RewardReport) {
   const cache = useQueryClient();
   return useMutation({
     meta: cacheOnly,
-    mutationFn: (input: { voucherId: string; refundUnused: boolean }) =>
+    mutationFn: (input: { voucherId: string; refundUnused: boolean; retry: boolean }) =>
       unwrap(
         api.console.end({
           organizationId,
@@ -55,11 +56,11 @@ export function useEndVoucher(report: RewardReport) {
           body: { refundUnused: input.refundUnused },
         }),
       ),
-    onSuccess: (result) => {
+    onSuccess: (result, { retry }) => {
       store(result.voucher);
       void cache.invalidateQueries({ queryKey: rewardKeys.copies(organizationId) });
       void cache.invalidateQueries({ queryKey: memberKeys.all(organizationId) });
-      report(result.voucher, endDoneMessage(result, fmtNumber));
+      report(result.voucher, endDoneMessage(result, fmtNumber, retry));
     },
     onError: (error) => {
       // The voucher may have changed or gone since it was shown: show it as it is now.

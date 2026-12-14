@@ -12,7 +12,8 @@ import { t } from '@octap/shared/i18n';
 /**
  * "End now": asks before the Owner ends a published voucher for good. It counts the copies members
  * hold first, so the Owner sees what stays usable, and offers to refund the unused ones bought with
- * points. Stays mounted, so it animates in and out; `reward` opens it.
+ * points. A voucher already ended early opens it to refund the rest: the copies a first try left,
+ * or claims that settled after it ended. Stays mounted, so it animates in and out; `reward` opens it.
  */
 export function EndDialog({
   reward,
@@ -34,21 +35,27 @@ export function EndDialog({
   const end = useEndVoucher(onDone);
   // Only a fresh count: a re-opened dialog waits for its own.
   const copies = preview.isFetching ? undefined : preview.data;
+  const retry = !!shown?.endedEarly;
+  const refunds = retry || refund;
 
   return (
     <ConfirmDialog
       open={!!reward}
       onOpenChange={(open) => !open && onClose()}
-      title={t('rewards.end.title')}
-      description={t('rewards.end.description', { value: shown?.title ?? '' })}
-      confirmLabel={t('rewards.end.confirm')}
-      tone="error"
+      title={retry ? t('rewards.end.refundTitle') : t('rewards.end.title')}
+      description={
+        retry
+          ? t('rewards.end.refundDescription')
+          : t('rewards.end.description', { value: shown?.title ?? '' })
+      }
+      confirmLabel={retry ? t('rewards.end.refund') : t('rewards.end.confirm')}
+      tone={retry ? 'primary' : 'error'}
       loading={end.isPending}
-      confirmDisabled={!copies}
+      confirmDisabled={!copies || (retry && copies.paidUnused === 0)}
       onConfirm={() => {
         if (!reward || !copies) return;
         end.mutate(
-          { voucherId: reward.id, refundUnused: refund && copies.paidUnused > 0 },
+          { voucherId: reward.id, refundUnused: refunds && copies.paidUnused > 0, retry },
           { onSuccess: onClose },
         );
       }}
@@ -62,7 +69,7 @@ export function EndDialog({
       )}
       {copies && (
         <div className="flex flex-col gap-3 text-sm">
-          {copies.paidUnused > 0 && (
+          {!retry && copies.paidUnused > 0 && (
             <label className="flex cursor-pointer items-start gap-2">
               <input
                 type="checkbox"
@@ -74,8 +81,11 @@ export function EndDialog({
               <span>{t('rewards.end.refundOption')}</span>
             </label>
           )}
+          {retry && copies.paidUnused === 0 && (
+            <p className="opacity-70">{t('rewards.end.nothingLeftToRefund')}</p>
+          )}
           <ul className="list-disc space-y-1 pl-5">
-            {endCopyLines(copies, refund, fmtNumber).map((line) => (
+            {endCopyLines(copies, refunds, fmtNumber).map((line) => (
               <li key={line}>{line}</li>
             ))}
           </ul>

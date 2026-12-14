@@ -43,7 +43,7 @@ export function useRewardIntents({
     else if (intent === 'edit') openPanel({ type: 'edit', reward });
     else if (intent === 'duplicate') openPanel({ type: 'create', from: duplicateOf(reward) });
     else if (intent === 'availability') setEditingAvailability(reward);
-    else if (intent === 'end') setEnding(reward);
+    else if (intent === 'end' || intent === 'refundRest') setEnding(reward);
     else if (
       intent === 'activate' ||
       intent === 'submit' ||

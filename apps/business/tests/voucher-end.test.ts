@@ -54,6 +54,43 @@ describe('End now: who sees it', () => {
       assert.equal(rewardPermissions(reward(patch), owner).end, false, JSON.stringify(patch));
   });
 
+  it('a voucher the Owner ended early, bought with points, offers to refund the rest', () => {
+    const ended = {
+      status: 'EXPIRED',
+      endedEarly: { endedAt: '2026-12-14T00:00:00Z', endedBy: null },
+    };
+    const counts = {
+      reserved: 0,
+      available: 2,
+      redeemed: 0,
+      expired: 0,
+      cancelled: 3,
+      paid: 5,
+      expiringSoon: 0,
+    };
+    assert.equal(
+      rewardPermissions(reward({ ...ended, copyCounts: counts } as Partial<Reward>), owner)
+        .refundRest,
+      true,
+    );
+    assert.equal(rewardPermissions(reward(ended as Partial<Reward>), owner).end, false);
+    for (const patch of [
+      { status: 'EXPIRED' },
+      { ...ended, pointsCost: 0 },
+      { ...ended, copyCounts: { ...counts, available: 0 } },
+    ] as Partial<Reward>[])
+      assert.equal(
+        rewardPermissions(reward(patch), owner).refundRest,
+        false,
+        JSON.stringify(patch),
+      );
+    assert.equal(
+      rewardPermissions(reward(ended as Partial<Reward>), { owner: false, approvalRequired: false })
+        .refundRest,
+      false,
+    );
+  });
+
   it('an expired voucher can still be duplicated', () => {
     assert.equal(rewardPermissions(reward({ status: 'EXPIRED' }), owner).duplicate, true);
   });
@@ -86,6 +123,17 @@ describe('End now: what the dialog says', () => {
     assert.equal(
       endDoneMessage({ refunded: 1, notRefunded: [{ serialCode: 'S', reason: 'x' }] }),
       'Voucher ended. 1 refunded, 1 could not be refunded.',
+    );
+  });
+
+  it('a retry only talks about the refund', () => {
+    assert.equal(
+      endDoneMessage({ refunded: 0, notRefunded: [] }, String, true),
+      'Nothing left to refund.',
+    );
+    assert.equal(
+      endDoneMessage({ refunded: 2, notRefunded: [] }, String, true),
+      '2 copies refunded.',
     );
   });
 

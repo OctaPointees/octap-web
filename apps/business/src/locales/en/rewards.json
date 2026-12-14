@@ -684,7 +684,8 @@
     "pause": "Pause",
     "editStockAndLimits": "Edit stock and limits",
     "duplicate": "Duplicate",
-    "endNow": "End now"
+    "endNow": "End now",
+    "refundTheRest": "Refund the rest"
   },
   "usePeople": {
     "you": "You",
@@ -736,6 +737,10 @@
     "activateFree": "Claimed or given copies can't be taken back, even if it's ended early.",
     "refundedSome_one": "{{value}} refunded, {{failed}} could not be refunded.",
     "refundedSome_other": "{{value}} refunded, {{failed}} could not be refunded.",
-    "couldNotEnd": "Could not end the voucher"
+    "couldNotEnd": "Could not end the voucher",
+    "refundTitle": "Refund the rest?",
+    "refundDescription": "Refunds the unused copies bought with points that weren't refunded yet. Given and used copies stay as they are.",
+    "refund": "Refund",
+    "nothingLeftToRefund": "Nothing left to refund."
   }
 }

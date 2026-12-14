@@ -53,19 +53,29 @@ export function endCopyLines(
   return lines;
 }
 
-/** The toast after ending: how many copies were refunded, and how many weren't. */
-export function endDoneMessage(outcome: EndOutcome, fmt: (n: number) => string = String): string {
-  const ended = t('rewards.end.ended');
+/**
+ * The toast after ending: how many copies were refunded, and how many weren't. `retry` is a voucher
+ * already ended, asked only to refund the rest.
+ */
+export function endDoneMessage(
+  outcome: EndOutcome,
+  fmt: (n: number) => string = String,
+  retry = false,
+): string {
+  if (retry && outcome.refunded === 0 && outcome.notRefunded.length === 0)
+    return t('rewards.end.nothingLeftToRefund');
+  const lines = retry ? [] : [t('rewards.end.ended')];
   if (outcome.notRefunded.length > 0)
-    return `${ended} ${t('rewards.end.refundedSome', {
-      count: outcome.notRefunded.length,
-      value: fmt(outcome.refunded),
-      failed: fmt(outcome.notRefunded.length),
-    })}`;
-  if (outcome.refunded > 0)
-    return `${ended} ${t('rewards.end.refundedAll', {
-      count: outcome.refunded,
-      value: fmt(outcome.refunded),
-    })}`;
-  return ended;
+    lines.push(
+      t('rewards.end.refundedSome', {
+        count: outcome.notRefunded.length,
+        value: fmt(outcome.refunded),
+        failed: fmt(outcome.notRefunded.length),
+      }),
+    );
+  else if (outcome.refunded > 0)
+    lines.push(
+      t('rewards.end.refundedAll', { count: outcome.refunded, value: fmt(outcome.refunded) }),
+    );
+  return lines.join(' ');
 }
