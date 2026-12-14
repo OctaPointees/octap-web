@@ -869,6 +869,7 @@ export interface ConsoleIdentityLoginResponse {
     representativeName: null | string;
     logoUrl: null | string;
     verificationStatus: OrganizationVerificationStatus;
+    verificationRequired: boolean;
     scheduledSuspension?: ScheduledSuspension;
     scheduledClosure?: ScheduledClosure;
   }>;
@@ -894,6 +895,7 @@ export interface ConsoleIdentityMeResponse {
     representativeName: null | string;
     logoUrl: null | string;
     verificationStatus: OrganizationVerificationStatus;
+    verificationRequired: boolean;
     scheduledSuspension?: ScheduledSuspension;
     scheduledClosure?: ScheduledClosure;
   }>;
@@ -3147,6 +3149,7 @@ export interface PlatformAnnouncementsSendAnnouncementResponse {
 
 export interface PlatformChangeRequestsApproveInput {
   reason: string;
+  authorization?: FounderAuthorization | null;
 }
 
 export interface PlatformChangeRequestsApproveResponse {
@@ -3278,6 +3281,7 @@ export interface PlatformChangeRequestsReinstateResponse {
 
 export interface PlatformChangeRequestsRejectInput {
   reason: string;
+  authorization?: FounderAuthorization | null;
 }
 
 export interface PlatformChangeRequestsRejectResponse {
@@ -3768,6 +3772,7 @@ export interface PlatformOrganizationOwnersFillFromRegisterResponse {
 
 export interface PlatformOrganizationRequestsApproveInput {
   reason: string;
+  authorization?: FounderAuthorization | null;
 }
 
 export interface PlatformOrganizationRequestsApproveResponse {
@@ -3800,6 +3805,7 @@ export type PlatformOrganizationRequestsListResponse = Array<{
 
 export interface PlatformOrganizationRequestsRejectInput {
   reason: string;
+  authorization?: FounderAuthorization | null;
 }
 
 export interface PlatformOrganizationRequestsRejectResponse {
@@ -4071,7 +4077,7 @@ export interface PlatformVerificationsApproveInput {
 
 export interface PlatformVerificationsApproveResponse {
   organizationId: string;
-  verificationStatus: 'REJECTED' | 'VERIFIED';
+  verificationStatus: 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 }
 
 export interface PlatformVerificationsDetailResponse {
@@ -4096,7 +4102,7 @@ export interface PlatformVerificationsRejectInput {
 
 export interface PlatformVerificationsRejectResponse {
   organizationId: string;
-  verificationStatus: 'REJECTED' | 'VERIFIED';
+  verificationStatus: 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 }
 
 export type PointsExpiryBucket = 'DAY' | 'MONTH' | 'WEEK';
@@ -4356,6 +4362,7 @@ export interface SignerApproveInput {
 
 export interface SignerApproveResponse {
   signingDigest: string;
+  summary: SignerSummary;
 }
 
 export interface SignerPageParams {
@@ -5000,6 +5007,11 @@ export interface ConsoleChangeRequest {
   command: ChangeRequestCommand | null;
 }
 
+export interface FounderAuthorization {
+  signedOn: string;
+  expiresOn: string;
+}
+
 export interface IdentityChangePayload {
   organizationType?: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
   legalName?: string;
@@ -5058,6 +5070,18 @@ export interface CustomerSignInResult {
 }
 
 export type MarketingChannel = 'EMAIL' | 'SMS' | 'ZALO';
+
+export interface SignerSummary {
+  kind: 'POINTS_REDEMPTION' | 'VOUCHER_CLAIM' | 'VOUCHER_USE';
+  organizationName: string;
+  pointsAmount: number;
+  vouchers: Array<SignerSummaryVoucher>;
+}
+
+export interface SignerSummaryVoucher {
+  title: string;
+  code: null | string;
+}
 
 export interface ZkLoginProofInputs {
   proofPoints: {

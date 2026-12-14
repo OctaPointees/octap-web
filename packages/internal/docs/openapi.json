@@ -24811,6 +24811,10 @@
                   "$ref": "#/components/schemas/OrganizationVerificationStatus",
                   "description": "Whether OctaP checked who is behind it. Anything but `VERIFIED` means the console can only\nopen its verification (`VERIFICATION_REQUIRED`) until its Owner verifies it."
                 },
+                "verificationRequired": {
+                  "description": "Whether the console can open only its verification, closing and founder change now\n(`VERIFICATION_REQUIRED`): not `VERIFIED`, where eKYC is set up. Read this, not\n`verificationStatus`, to decide what to open: without eKYC nothing is blocked.",
+                  "type": "boolean"
+                },
                 "scheduledSuspension": {
                   "description": "Set while OctaP has scheduled a suspension of this organization; absent otherwise.",
                   "$ref": "#/components/schemas/ScheduledSuspension"
@@ -24828,6 +24832,7 @@
                 "persona",
                 "representativeName",
                 "slug",
+                "verificationRequired",
                 "verificationStatus"
               ]
             }
@@ -24942,6 +24947,10 @@
                   "$ref": "#/components/schemas/OrganizationVerificationStatus",
                   "description": "Whether OctaP checked who is behind it. Anything but `VERIFIED` means the console can only\nopen its verification (`VERIFICATION_REQUIRED`) until its Owner verifies it."
                 },
+                "verificationRequired": {
+                  "description": "Whether the console can open only its verification, closing and founder change now\n(`VERIFICATION_REQUIRED`): not `VERIFIED`, where eKYC is set up. Read this, not\n`verificationStatus`, to decide what to open: without eKYC nothing is blocked.",
+                  "type": "boolean"
+                },
                 "scheduledSuspension": {
                   "description": "Set while OctaP has scheduled a suspension of this organization; absent otherwise.",
                   "$ref": "#/components/schemas/ScheduledSuspension"
@@ -24959,6 +24968,7 @@
                 "persona",
                 "representativeName",
                 "slug",
+                "verificationRequired",
                 "verificationStatus"
               ]
             }
@@ -34688,6 +34698,17 @@
           "reason": {
             "description": "1–1000 characters.",
             "type": "string"
+          },
+          "authorization": {
+            "description": "Approving a founder change of a company only, and required there: what the documents show about the\nnew founder. The dates of the legal representative's authorization letter, or null when the new\nfounder is the legal representative.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FounderAuthorization"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -35139,6 +35160,17 @@
           "reason": {
             "description": "1–1000 characters.",
             "type": "string"
+          },
+          "authorization": {
+            "description": "Approving a founder change of a company only, and required there: what the documents show about the\nnew founder. The dates of the legal representative's authorization letter, or null when the new\nfounder is the legal representative.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FounderAuthorization"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -37248,6 +37280,17 @@
           "reason": {
             "description": "1–1000 characters.",
             "type": "string"
+          },
+          "authorization": {
+            "description": "Approving a founder change of a company only, and required there: what the documents show about the\nnew founder. The dates of the legal representative's authorization letter, or null when the new\nfounder is the legal representative.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FounderAuthorization"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -37422,6 +37465,17 @@
           "reason": {
             "description": "1–1000 characters.",
             "type": "string"
+          },
+          "authorization": {
+            "description": "Approving a founder change of a company only, and required there: what the documents show about the\nnew founder. The dates of the legal representative's authorization letter, or null when the new\nfounder is the legal representative.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FounderAuthorization"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -38715,6 +38769,7 @@
           },
           "verificationStatus": {
             "enum": [
+              "NOT_VERIFIED",
               "REJECTED",
               "VERIFIED"
             ],
@@ -38826,6 +38881,7 @@
           },
           "verificationStatus": {
             "enum": [
+              "NOT_VERIFIED",
               "REJECTED",
               "VERIFIED"
             ],
@@ -39823,10 +39879,15 @@
           "signingDigest": {
             "description": "Base64 BLAKE2b-256 of the transaction's intent message: exactly what the session key signs.",
             "type": "string"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/SignerSummary",
+            "description": "What the transaction does, in Core's words: the frame shows it to the customer, who confirms\nbefore anything is signed. Built from what Core holds for these bytes, never from the store."
           }
         },
         "required": [
-          "signingDigest"
+          "signingDigest",
+          "summary"
         ]
       },
       "SignerController_page_Query": {
@@ -42573,6 +42634,22 @@
           "status"
         ]
       },
+      "FounderAuthorization": {
+        "description": "The authorization letter a new founder acts under, as a System Admin reads it (`YYYY-MM-DD`).",
+        "type": "object",
+        "properties": {
+          "signedOn": {
+            "type": "string"
+          },
+          "expiresOn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expiresOn",
+          "signedOn"
+        ]
+      },
       "IdentityChangePayload": {
         "description": "`UPDATE_IDENTITY` replaces an organization's legal details once a System Admin approves it. Send\nat least one field; `organizationType` only classifies an organization that has none yet. The\nstored request keeps only the CCCD's last four digits, never the number.",
         "type": "object",
@@ -42811,6 +42888,60 @@
           "ZALO"
         ],
         "type": "string"
+      },
+      "SignerSummary": {
+        "description": "What a transaction waiting for the customer's signature does, as the signing frame shows it.",
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Points spent at the till, a voucher bought with points, or vouchers used on an order.",
+            "enum": [
+              "POINTS_REDEMPTION",
+              "VOUCHER_CLAIM",
+              "VOUCHER_USE"
+            ],
+            "type": "string"
+          },
+          "organizationName": {
+            "description": "The organization's name, as its members see it.",
+            "type": "string"
+          },
+          "pointsAmount": {
+            "description": "Points leaving the customer's balance. 0 for a voucher use.",
+            "type": "number"
+          },
+          "vouchers": {
+            "description": "The voucher claimed, or each voucher used. Empty for a points redemption.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SignerSummaryVoucher"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "organizationName",
+          "pointsAmount",
+          "vouchers"
+        ]
+      },
+      "SignerSummaryVoucher": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ]
       },
       "ZkLoginProofInputs": {
         "description": "The zkLogin proof for the merchant page's own ephemeral key, as `@mysten/sui/zklogin` reads it.",
