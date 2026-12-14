@@ -754,6 +754,26 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/evidence/drive/picker. */
+  drivePicker(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDrivePickerResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceDrivePickerResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/picker`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/evidence/drive/folder. */
+  chooseDriveFolder(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleEvidenceChooseDriveFolderInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/folder`,
+      data: input.body,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/{periodId}. */
   detailEvidence(input: {
     organizationId: string;
@@ -2135,24 +2155,70 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/attempts`,
     });
   }
-  /** Sends a POST request to /v1/console/organizations/{organizationId}/evidence/drive/picker. */
-  drivePicker(input: {
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/founder-change. */
+  founderChange(input: {
     organizationId: string;
-  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDrivePickerResponse>> {
-    return this.request<OpenApi.ConsoleEvidenceDrivePickerResponse>({
-      method: 'post',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/picker`,
+  }): Promise<OctapResponse<OpenApi.ConsoleFounderChangeFounderChangeResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangeFounderChangeResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/founder-change`,
     });
   }
-  /** Sends a PUT request to /v1/console/organizations/{organizationId}/evidence/drive/folder. */
-  chooseDriveFolder(input: {
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/founder-change. */
+  requestFounderChange(input: {
     organizationId: string;
-    body: OpenApi.ConsoleEvidenceChooseDriveFolderInput;
-  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>> {
-    return this.request<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>({
-      method: 'put',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/folder`,
+  }): Promise<OctapResponse<OpenApi.ConsoleFounderChangeRequestFounderChangeResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangeRequestFounderChangeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/founder-change`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/founder-change/objection. */
+  objectToFounderChange(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleFounderChangeObjectToFounderChangeInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleFounderChangeObjectToFounderChangeResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangeObjectToFounderChangeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/founder-change/objection`,
       data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/founder-change/cancel. */
+  cancelFounderChange(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleFounderChangeCancelFounderChangeResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangeCancelFounderChangeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/founder-change/cancel`,
+    });
+  }
+  /** Sends a GET request to /v1/console/me/verification. */
+  personVerification(): Promise<
+    OctapResponse<OpenApi.ConsoleFounderChangePersonVerificationResponse>
+  > {
+    return this.request<OpenApi.ConsoleFounderChangePersonVerificationResponse>({
+      method: 'get',
+      url: `/v1/console/me/verification`,
+    });
+  }
+  /** Sends a POST request to /v1/console/me/verification/challenge. */
+  personVerificationChallenge(
+    input: OpenApi.ConsoleFounderChangePersonVerificationChallengeInput,
+  ): Promise<OctapResponse<OpenApi.ConsoleFounderChangePersonVerificationChallengeResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangePersonVerificationChallengeResponse>({
+      method: 'post',
+      url: `/v1/console/me/verification/challenge`,
+      data: input,
+    });
+  }
+  /** Sends a POST request to /v1/console/me/verification/attempts. */
+  submitPersonVerification(): Promise<
+    OctapResponse<OpenApi.ConsoleFounderChangeSubmitPersonVerificationResponse>
+  > {
+    return this.request<OpenApi.ConsoleFounderChangeSubmitPersonVerificationResponse>({
+      method: 'post',
+      url: `/v1/console/me/verification/attempts`,
     });
   }
 }

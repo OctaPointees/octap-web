@@ -7,6 +7,7 @@ import { useTeam } from './hooks/useTeam';
 import { InvitationsCard } from './components/InvitationsCard';
 import { InviteDialog } from './components/InviteDialog';
 import { MembersCard } from './components/MembersCard';
+import { FounderChangeCard } from './components/FounderChangeCard';
 import { t } from '@octap/shared/i18n';
 
 /**
@@ -42,6 +43,7 @@ export default function TeamPage() {
             error={staff.error}
             onRetry={() => void staff.refetch()}
           />
+          <FounderChangeCard members={staff.data} />
           <InvitationsCard
             invitations={invitations.data}
             loading={invitations.isPending}

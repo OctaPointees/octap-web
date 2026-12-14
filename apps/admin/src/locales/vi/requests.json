@@ -85,7 +85,7 @@
     "pointExpiryChange": "Đổi thời hạn điểm",
     "noticePeriodChange": "Đổi thời gian báo trước",
     "budgetCapChange": "Đổi mức trần ngân sách",
-    "ownershipTransfer": "Chuyển quyền sở hữu",
+    "ownershipTransfer": "Đổi người tạo",
     "legalIdentityChange": "Đổi thông tin pháp lý",
     "profileChange": "Đổi hồ sơ",
     "suspendOrganization": "Tạm ngưng tổ chức",
@@ -215,7 +215,18 @@
       "NOT_VERIFIED": "Chưa xác minh",
       "IN_REVIEW": "Đang chờ ở Kiểm tra danh tính",
       "VERIFIED": "Đã xác minh"
-    }
+    },
+    "founderChangeHintCompany": "Đối chiếu giấy tờ với cơ sở dữ liệu đăng ký: giấy đăng ký kinh doanh ghi tên người đại diện theo pháp luật mới, hoặc giấy uỷ quyền do người đại diện ký kèm CCCD của họ. Chỉ khi cùng mã số thuế.",
+    "founderChangeHintHousehold": "Kiểm tra giấy tờ: giấy đăng ký kinh doanh ghi tên chủ hộ mới.",
+    "newFounder": "Người tạo mới",
+    "newFounderEmail": "Email người tạo mới",
+    "askedBy": "Người yêu cầu",
+    "theFounder": "Người tạo ({{email}})",
+    "anotherOwner": "Một Chủ sở hữu khác ({{email}}), không phải người tạo",
+    "why": "Lý do",
+    "founderObjects": "Người tạo phản đối",
+    "founderChangeEffect": "Đặt Chủ sở hữu này làm người tạo, Chủ sở hữu duy nhất được thay đổi quyền của các Chủ sở hữu khác. Người tạo hiện tại vẫn là Chủ sở hữu. Không gửi email cho ai.",
+    "founderChangeApproveNote": "Áp dụng ngay nếu người tạo mới đã qua eKYC, nếu chưa thì áp dụng khi họ qua."
   },
   "features": {
     "request": "Yêu cầu",
@@ -261,5 +272,12 @@
     "lookUp": "Tra cứu trong cơ sở dữ liệu đăng ký",
     "filled": "Đã điền tên pháp lý và địa chỉ từ cơ sở dữ liệu đăng ký",
     "couldNotFill": "Không điền được từ cơ sở dữ liệu đăng ký"
+  },
+  "founderChangeDocuments": {
+    "title": "Giấy tờ",
+    "hint": "Mỗi lần mở đều được ghi vào nhật ký kiểm tra của tổ chức. File bị xoá khi yêu cầu kết thúc.",
+    "document": "Giấy tờ {{number}}",
+    "show": "Xem",
+    "deleted": "Đã xoá"
   }
 }

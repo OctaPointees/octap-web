@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
+import { FounderChangeDocuments } from './FounderChangeDocuments';
 import { RegisterFill } from './RegisterFill';
 
 import { useAuth } from '@octap/shared/authentication';
@@ -424,6 +425,10 @@ export function ChangeRequestReview({
             request.requestType === 'UPDATE_IDENTITY') && (
             <IdentityCheck organizationId={request.organizationId} />
           )}
+        {/* A founder change: the documents that show it, each opened on request (audited). */}
+        {request.requestType === 'TRANSFER_OWNERSHIP' && (
+          <FounderChangeDocuments request={request} />
+        )}
 
         {pending && (
           <>

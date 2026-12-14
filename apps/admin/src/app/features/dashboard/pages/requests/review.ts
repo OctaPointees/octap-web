@@ -213,6 +213,59 @@ const lifecycle = (
   }),
 });
 
+/**
+ * A founder change: who becomes the founder, who asked, the founder's objection, and what approving
+ * does. The documents are shown apart (`FounderChangeDocuments`), each opened on request.
+ */
+function founderChangeLayout(request: ChangeRequest, target: string) {
+  const targetName = str(request, 'targetName');
+  const targetEmail = str(request, 'targetEmail');
+  const objection = field(request, 'objection') as { reason?: unknown } | undefined;
+  const objected = typeof objection?.reason === 'string' ? objection.reason : null;
+  const byFounder = field(request, 'requestedByFounder') === true;
+  const type = str(request, 'organizationType');
+  return {
+    tag: {
+      label: translate('requests.review.sensitive'),
+      tone: objected ? ('error' as const) : ('warning' as const),
+    },
+    hint:
+      type === 'COMPANY'
+        ? translate('requests.review.founderChangeHintCompany')
+        : translate('requests.review.founderChangeHintHousehold'),
+    rows: rows(
+      {
+        label: translate('requests.review.newFounder'),
+        value: text(targetName ?? targetEmail ?? shortId(target), { requested: true }),
+      },
+      !!targetName &&
+        !!targetEmail && {
+          label: translate('requests.review.newFounderEmail'),
+          value: mono(targetEmail),
+        },
+      {
+        label: translate('requests.review.askedBy'),
+        value: text(
+          byFounder
+            ? translate('requests.review.theFounder', { email: request.requesterEmail ?? '' })
+            : translate('requests.review.anotherOwner', { email: request.requesterEmail ?? '' }),
+        ),
+      },
+      !!str(request, 'requestedReason') && {
+        label: translate('requests.review.why'),
+        value: paragraph(str(request, 'requestedReason')!),
+      },
+      !!objected && {
+        label: translate('requests.review.founderObjects'),
+        value: paragraph(objected),
+      },
+    ),
+    effect: translate('requests.review.founderChangeEffect'),
+    effectWarning: !!objected,
+    approveNote: translate('requests.review.founderChangeApproveNote'),
+  };
+}
+
 /** The dialog's layout for this request, or null to show its payload as JSON. */
 export function reviewLayout(
   request: ChangeRequest,
@@ -571,6 +624,8 @@ export function reviewLayout(
     case 'TRANSFER_OWNERSHIP': {
       const target = str(request, 'targetUserId');
       if (!target) return null;
+      // A founder change (`version: 2`): another Owner becomes the founder, from documents.
+      if (num(request, 'version') === 2) return founderChangeLayout(request, target);
       const targetName = str(request, 'targetName');
       const targetEmail = str(request, 'targetEmail');
       // The Owner when proposed, by Core's `previousOwnerId`. A System Admin can propose a

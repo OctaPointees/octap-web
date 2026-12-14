@@ -29,6 +29,7 @@ import ApiKeysPage from './api-keys';
 import WebhooksPage from './webhooks';
 import RequestLogPage from './request-log';
 import TeamPage from './team';
+import VerifyIdentityPage from './team/pages/VerifyIdentityPage';
 import AuditPage from './audit';
 import SettingsLayout from './settings';
 import {
@@ -73,6 +74,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'webhooks', element: <WebhooksPage /> },
       { path: 'request-log', element: <RequestLogPage /> },
       { path: 'team', element: <TeamPage /> },
+      { path: 'team/verify-identity', element: <VerifyIdentityPage /> },
       { path: 'audit', element: <AuditPage /> },
       {
         path: 'settings',

@@ -35,6 +35,16 @@ demotes, suspends or restores another Owner; nobody changes the founder or thems
 is never transferred. Whoever accepts an invitation verifies a phone number first; only the founder
 passes eKYC. Suspension blocks protected requests and removes the tenant from that person's
 refreshed organization list.
+
+**Changing the founder** (Team, the Founder card). When the business is sold or the founder leaves,
+an Owner asks OctaP to make another active Owner the founder, with documents (1–5 PDFs or photos,
+10 MB each): the founder for anyone, another Owner when the founder can't. It needs the email code;
+the upload goes through `fetch` (`multipart/form-data`), which asks for the code with the shared
+dialog (`askForEmailCode`) and sends it once more. While OctaP decides, the founder may object and the
+Owner who asked or the founder may cancel; nobody is emailed, the card is where the founder sees it.
+A System Admin opens each document on the request page and approves or rejects. The change applies
+once approved and the new founder has passed eKYC: one who never did verifies on
+`team/verify-identity` (their CCCD and name, the CCCD photos and the camera check; no photos kept).
 First-Owner bootstrap for active ownerless organizations is a System Admin API operation in Core;
 there is no bootstrap form in this Web delivery.
 

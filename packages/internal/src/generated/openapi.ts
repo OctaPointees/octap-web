@@ -488,6 +488,25 @@ export interface ConsoleEmailCodeVerifyEmailCodeResponse {
 
 export type ConsoleEvidenceBundleResponse = EvidenceBundleV1 | EvidenceBundleV2 | EvidenceBundleV3;
 
+export interface ConsoleEvidenceChooseDriveFolderInput {
+  folderId: null | string;
+}
+
+export interface ConsoleEvidenceChooseDriveFolderResponse {
+  available: boolean;
+  state: EvidenceDriveState;
+  accountEmail: null | string;
+  folderPicker: boolean;
+  folderUrl: null | string;
+  locationName: null | string;
+  inSharedDrive: boolean;
+  connectedAt: null | string;
+  lastSavedPeriodStart: null | string;
+  lastSavedAt: null | string;
+  pendingCount: number;
+  problem: null | string;
+}
+
 export interface ConsoleEvidenceConnectDriveInput {
   returnUrl: string;
 }
@@ -535,6 +554,12 @@ export interface ConsoleEvidenceDisconnectDriveResponse {
   lastSavedAt: null | string;
   pendingCount: number;
   problem: null | string;
+}
+
+export interface ConsoleEvidenceDrivePickerResponse {
+  accessToken: string;
+  apiKey: string;
+  appId: string;
 }
 
 export interface ConsoleEvidenceDriveStatusResponse {
@@ -647,6 +672,67 @@ export interface ConsoleExportsDownloadExportParams {
   status?: string;
   memberId?: string;
   action?: string;
+}
+
+export type ConsoleFounderChangeCancelFounderChangeResponse = FounderChange;
+
+export type ConsoleFounderChangeFounderChangeResponse = FounderChange | null;
+
+export interface ConsoleFounderChangeObjectToFounderChangeInput {
+  reason: string;
+}
+
+export type ConsoleFounderChangeObjectToFounderChangeResponse = FounderChange;
+
+export interface ConsoleFounderChangePersonVerificationChallengeInput {
+  consentVersion: string;
+}
+
+export interface ConsoleFounderChangePersonVerificationChallengeResponse {
+  challengeId: string;
+  actions: Array<string>;
+  expiresAt: string;
+  token: string;
+}
+
+export interface ConsoleFounderChangePersonVerificationResponse {
+  verified: boolean;
+  fullName: null | string;
+  nationalIdLast4: null | string;
+  attemptsLeft: number;
+  lastAttempt: {
+    outcome: VerificationOutcome;
+    reasons: Array<string>;
+    createdAt: string;
+  } | null;
+  reviewEmail: null | string;
+}
+
+export interface ConsoleFounderChangeRequestFounderChangeInput {
+  targetUserId: string;
+  reason: string;
+}
+
+export type ConsoleFounderChangeRequestFounderChangeResponse = FounderChange;
+
+export interface ConsoleFounderChangeSubmitPersonVerificationInput {
+  token: string;
+  nationalId: string;
+  fullName: string;
+  mirrored?: string;
+}
+
+export interface ConsoleFounderChangeSubmitPersonVerificationResponse {
+  verified: boolean;
+  fullName: null | string;
+  nationalIdLast4: null | string;
+  attemptsLeft: number;
+  lastAttempt: {
+    outcome: VerificationOutcome;
+    reasons: Array<string>;
+    createdAt: string;
+  } | null;
+  reviewEmail: null | string;
 }
 
 export interface ConsoleIdentityLoginInput {
@@ -2311,6 +2397,9 @@ export type ExportDataset =
 export type ExportJobStatus = 'EXPIRED' | 'FAILED' | 'QUEUED' | 'READY' | 'RUNNING';
 
 export type Extract = 'MATCHED' | 'UNMATCHED';
+
+export type FounderChangeState =
+  'APPLIED' | 'AWAITING_VERIFICATION' | 'CANCELLED' | 'PENDING' | 'REJECTED';
 
 export type GovernanceRequestStatus = 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
 
@@ -4637,6 +4726,39 @@ export interface ExportJob {
   expiresAt: null | string;
 }
 
+export interface FounderChange {
+  id: string;
+  state: FounderChangeState;
+  requestedBy: FounderChangePerson;
+  previousFounder: FounderChangePerson | null;
+  newFounder: FounderChangePerson;
+  requestedByFounder: boolean;
+  reason: string;
+  objection: {
+    reason: string;
+    at: string;
+  } | null;
+  newFounderVerified: boolean;
+  documents: Array<FounderChangeDocument>;
+  reviewReason: null | string;
+  createdAt: string;
+  decidedAt: null | string;
+  appliedAt: null | string;
+}
+
+export interface FounderChangeDocument {
+  id: string;
+  mimetype: string;
+  size: number;
+  available: boolean;
+}
+
+export interface FounderChangePerson {
+  id: string;
+  email: string;
+  fullName: null | string;
+}
+
 export interface ChangeRequestCommand {
   operationId: string;
   status: 'FAILED' | 'PENDING' | 'PROCESSING' | 'SUBMITTED' | 'UNKNOWN';
@@ -6022,29 +6144,4 @@ export interface ErrorResponse {
   statusCode: number;
   message: string | Array<string>;
   error?: string;
-}
-
-export interface ConsoleEvidenceChooseDriveFolderInput {
-  folderId: null | string;
-}
-
-export interface ConsoleEvidenceChooseDriveFolderResponse {
-  available: boolean;
-  state: EvidenceDriveState;
-  accountEmail: null | string;
-  folderPicker: boolean;
-  folderUrl: null | string;
-  locationName: null | string;
-  inSharedDrive: boolean;
-  connectedAt: null | string;
-  lastSavedPeriodStart: null | string;
-  lastSavedAt: null | string;
-  pendingCount: number;
-  problem: null | string;
-}
-
-export interface ConsoleEvidenceDrivePickerResponse {
-  accessToken: string;
-  apiKey: string;
-  appId: string;
 }
