@@ -1,6 +1,5 @@
 /**
- * Licenses, plans and bank transfers for the System Admin (OCT-332, on Core's OCT-329/330/346):
- * labels and pure rules. Core decides; these explain.
+ * Licenses, plans and bank transfers for the System Admin: labels and pure rules. Core decides; these explain.
  */
 import type {
   LicenseEntitlements,

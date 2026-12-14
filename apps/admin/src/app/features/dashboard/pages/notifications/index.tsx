@@ -53,7 +53,7 @@ function openItemHref(item: OpenItem): string | null {
 const notificationHref = (n: Notification) => `/partners/${n.organizationId}`;
 
 /**
- * The platform's notifications (OCT-395, on Core's OCT-30): what happened across organizations
+ * The platform's notifications: what happened across organizations
  * that OctaP should know about, and what is waiting for a System Admin (applications, change
  * requests, transfers to settle). No event stream here: it polls while the tab is visible.
  */
