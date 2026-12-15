@@ -221,6 +221,8 @@
     "octapIsReviewingYourPointsRules": "OctaP is reviewing your points rules",
     "octapIsSettingUpYourPoints": "OctaP is setting up your points rules",
     "octapIsCheckingHowSettingUp": "OctaP is checking the set-up of your points rules",
+    "opensOnceLive": "Opens once your program is live. {{why}}.",
+    "pageLocked": "{{page}} opens once your program is live",
     "yourProgramIsntLiveYet": "Your program isn't live yet",
     "freeTrialDaysLeft": "Free trial: {{days}} left",
     "ownerMembersCantEarnPointsUntil": "{{owner}}: members can't earn points until they're live."

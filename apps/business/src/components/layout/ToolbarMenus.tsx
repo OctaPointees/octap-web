@@ -5,6 +5,7 @@ import {
   CaretDown,
   Check,
   ListBullets,
+  LockSimple,
   PlugsConnected,
   PlusCircle,
 } from 'phosphor-react';
@@ -171,12 +172,15 @@ export function PageMenu({ pages }: { pages: NavOption[] }) {
             {local.map((page) => (
               <Menu.Item
                 key={page.path}
-                className={item}
+                className={cn(item, page.locked && 'cursor-not-allowed opacity-50')}
+                disabled={!!page.locked}
+                title={page.locked}
                 onClick={() => page !== current && navigate(page.path)}
               >
                 <Check size={16} className={cn(page !== current && 'invisible')} />
                 <page.icon size={18} className="shrink-0 opacity-70" />
                 <span className="min-w-0 flex-1 truncate">{page.label}</span>
+                {page.locked && <LockSimple size={14} weight="fill" aria-hidden />}
                 {!!page.badge && <span className="badge badge-primary badge-xs">{page.badge}</span>}
               </Menu.Item>
             ))}

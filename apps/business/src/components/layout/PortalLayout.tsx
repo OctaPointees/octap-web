@@ -17,8 +17,11 @@ type Props = {
   nav: NavOption[];
   useSearch: (q: string) => { data?: SearchResult[]; isFetching: boolean };
   searchPlaceholder?: string;
-  /** Hook-like: gives the search a way to ask the assistant what was typed, in a new chat. */
-  useAsk?: () => (question: string) => void;
+  /**
+   * Hook-like: gives the search a way to ask the assistant what was typed, in a new chat, or
+   * undefined while asking isn't open (before the program is live).
+   */
+  useAsk?: () => ((question: string) => void) | undefined;
   /** Above the sidebar's pages; told whether the sidebar is a rail. */
   sideHeader?: (retracted: boolean) => ReactNode;
   sideFooter?: ReactNode;

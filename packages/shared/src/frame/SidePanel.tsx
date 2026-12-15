@@ -1,5 +1,5 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
-import { SidebarSimple, type Icon } from 'phosphor-react';
+import { LockSimple, SidebarSimple, type Icon } from 'phosphor-react';
 import { NavLink, useLocation } from 'react-router';
 import UseAnimations, { type Animation } from 'react-useanimations';
 import chevronsLeft from 'react-useanimations/lib/chevronsLeft';
@@ -24,6 +24,8 @@ export type NavOption = {
   external?: boolean;
   /** Shown at the icon's corner, such as a dot while the Assistant is writing an answer. */
   adornment?: React.ReactNode;
+  /** Not open yet: why, shown on hover and read out. The row shows a lock and isn't a link. */
+  locked?: string;
 };
 
 type Props = {
@@ -143,6 +145,41 @@ function useActiveLine(pathname: string, pages: string) {
   }, [pathname, pages]);
 
   return { nav, line };
+}
+
+/**
+ * A page that isn't open yet: dimmed, with a lock at its icon's corner, and not a link. Says why
+ * on hover, and to a screen reader.
+ */
+function LockedRow({ option, retracted }: { option: NavOption; retracted: boolean }) {
+  const why = `${option.label}: ${option.locked}`;
+  return (
+    <span
+      role="link"
+      aria-disabled="true"
+      title={why}
+      className={cn(
+        row(retracted),
+        'btn-ghost relative cursor-not-allowed border-none text-base-content/40 hover:bg-transparent',
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-2">
+        <span className={label(retracted)}>{option.label}</span>
+        <span className="sr-only">
+          {t('frame.sidePanel.locked')}. {option.locked}
+        </span>
+      </span>
+      <span className="relative flex shrink-0">
+        <option.icon size="1.6em" aria-hidden />
+        <LockSimple
+          size="0.9em"
+          weight="fill"
+          aria-hidden
+          className="absolute -right-1 -bottom-1 text-base-content/60"
+        />
+      </span>
+    </span>
+  );
 }
 
 export default function SidePanel({
@@ -280,58 +317,62 @@ export default function SidePanel({
                 </span>
               </div>
             )}
-            <NavLink to={opt.path} end={opt.end} title={opt.label}>
-              {({ isActive }) => {
-                const iconClass = cn(
-                  'shrink-0 transition-transform duration-(--motion-base) ease-enter',
-                  { '-translate-x-1': isActive },
-                );
+            {opt.locked ? (
+              <LockedRow option={opt} retracted={retracted} />
+            ) : (
+              <NavLink to={opt.path} end={opt.end} title={opt.label}>
+                {({ isActive }) => {
+                  const iconClass = cn(
+                    'shrink-0 transition-transform duration-(--motion-base) ease-enter',
+                    { '-translate-x-1': isActive },
+                  );
 
-                return (
-                  <span
-                    data-active={isActive || undefined}
-                    className={cn(
-                      row(retracted),
-                      opt.adornment && 'relative',
-                      isActive
-                        ? 'border-none bg-primary/10 text-primary'
-                        : 'btn-ghost border-none text-base-content/80 hover:bg-base-300/60 hover:text-base-content',
-                    )}
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className={label(retracted)}>{opt.label}</span>
-                      {!!opt.badge && (
-                        <span
-                          className={cn(
-                            'badge badge-sm',
-                            railHidden(retracted),
-                            isActive ? 'badge-primary' : 'badge-neutral',
-                          )}
-                        >
-                          {opt.badge}
-                        </span>
+                  return (
+                    <span
+                      data-active={isActive || undefined}
+                      className={cn(
+                        row(retracted),
+                        opt.adornment && 'relative',
+                        isActive
+                          ? 'border-none bg-primary/10 text-primary'
+                          : 'btn-ghost border-none text-base-content/80 hover:bg-base-300/60 hover:text-base-content',
+                      )}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className={label(retracted)}>{opt.label}</span>
+                        {!!opt.badge && (
+                          <span
+                            className={cn(
+                              'badge badge-sm',
+                              railHidden(retracted),
+                              isActive ? 'badge-primary' : 'badge-neutral',
+                            )}
+                          >
+                            {opt.badge}
+                          </span>
+                        )}
+                      </span>
+                      {opt.adornment && (
+                        <span className="absolute top-2 right-3.5 z-1 flex">{opt.adornment}</span>
+                      )}
+                      {opt.animation ? (
+                        <ActiveIcon
+                          animation={opt.animation}
+                          active={isActive}
+                          className={iconClass}
+                        />
+                      ) : (
+                        <opt.icon
+                          size="1.6em"
+                          weight={isActive ? 'fill' : 'regular'}
+                          className={iconClass}
+                        />
                       )}
                     </span>
-                    {opt.adornment && (
-                      <span className="absolute top-2 right-3.5 z-1 flex">{opt.adornment}</span>
-                    )}
-                    {opt.animation ? (
-                      <ActiveIcon
-                        animation={opt.animation}
-                        active={isActive}
-                        className={iconClass}
-                      />
-                    ) : (
-                      <opt.icon
-                        size="1.6em"
-                        weight={isActive ? 'fill' : 'regular'}
-                        className={iconClass}
-                      />
-                    )}
-                  </span>
-                );
-              }}
-            </NavLink>
+                  );
+                }}
+              </NavLink>
+            )}
           </Fragment>
         ))}
       </nav>

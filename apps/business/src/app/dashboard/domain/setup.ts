@@ -41,6 +41,28 @@ const WHY: Record<Exclude<SetupStage, 'live'>, (owner: boolean) => string> = {
 };
 
 /**
+ * The pages open before the points rules are live, by the name `pageOf` gives them: the dashboard's
+ * checklist, Settings where the rules are set, the plan and the inbox. `membership` is the old
+ * address of a settings page.
+ */
+const OPEN_BEFORE_LIVE = new Set([
+  'dashboard',
+  'settings',
+  'billing',
+  'notifications',
+  'membership',
+]);
+
+/**
+ * Why a page is closed: every other page stays closed, for Owners and Developers alike, until the
+ * points rules are live. Null when it is open.
+ */
+export function lockedReason(stage: SetupStage, page: string, owner: boolean): string | null {
+  if (stage === 'live' || OPEN_BEFORE_LIVE.has(page)) return null;
+  return t('dashboard.setup.opensOnceLive', { why: WHY[stage](owner) });
+}
+
+/**
  * The banner every other page shows until the points rules are live (O-8). `rules` sends an Owner
  * to set them; `setup` to the dashboard's checklist.
  */

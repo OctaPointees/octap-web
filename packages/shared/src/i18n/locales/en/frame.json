@@ -28,6 +28,7 @@
     "typePage": "page"
   },
   "sidePanel": {
+    "locked": "Not open yet",
     "collapseSidebar": "Collapse sidebar",
     "pages": "Pages",
     "otherApps": "Other apps",
