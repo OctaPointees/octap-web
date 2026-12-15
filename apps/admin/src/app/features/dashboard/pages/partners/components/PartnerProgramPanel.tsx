@@ -11,11 +11,10 @@ import {
 } from '@octap/shared/evidence';
 import { cn } from '@octap/shared/utils';
 import { usePartnerEvidence } from '../usePartnerEvidence';
-import { percentFromBps } from '../../requests/program';
+import { expiryCount, percentFromBps } from '../../requests/program';
 import { usePartnerBudget } from '../usePartnerBudget';
 import { OverviewCard } from './OverviewCard';
 import { dateFormat, numberFormat, t } from '@octap/shared/i18n';
-import { countOf } from '@/utils/count';
 
 const fmt = () => numberFormat();
 const pts = (value: number | null | undefined) =>
@@ -161,12 +160,8 @@ export function PartnerProgramPanel({ org }: { org: PlatformOrganizationsDetailR
           />
           <Term
             label={t('partners.partnerProgramPanel.pointsExpire')}
-            // `null`: Core keeps the points with no expiry.
-            value={
-              program.expiryDays === null
-                ? t('partners.partnerProgramPanel.never')
-                : countOf(program.expiryDays, 'day')
-            }
+            // Months, or days for an older program; neither: Core keeps the points with no expiry.
+            value={expiryCount(program) ?? t('partners.partnerProgramPanel.never')}
             hint={t('partners.partnerProgramPanel.fixedOnceSetUp')}
           />
           <Term

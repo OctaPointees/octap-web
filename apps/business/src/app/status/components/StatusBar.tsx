@@ -170,14 +170,6 @@ export function StatusBar({
             })}
           </span>
         )}
-        {network === 'testnet' && (
-          <span
-            className="badge badge-soft badge-warning badge-xs"
-            title={t('status.statusBar.testNetworkPointsAndVouchersHere')}
-          >
-            {t('status.statusBar.testnet')}
-          </span>
-        )}
         {developer && network === 'mainnet' && (
           <span className="badge badge-soft badge-success badge-xs">
             {t('status.statusBar.mainnet')}
