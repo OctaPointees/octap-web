@@ -86,7 +86,9 @@
     "notNow": "Not now",
     "goToOrganizations": "Go to organizations",
     "invitationAccepted": "Invitation accepted",
-    "youveJoinedName": "You've joined {{name}}."
+    "youveJoinedName": "You've joined {{name}}.",
+    "verifyYourPhoneToJoin": "Verify your phone number to join",
+    "everyTeamMemberHasAPhone": "Everyone on an OctaP team has a verified phone number. Verify yours, then accept the invitation."
   },
   "slugHintLine": {
     "checking": "Checking…",

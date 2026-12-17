@@ -30,6 +30,7 @@ import WebhooksPage from './webhooks';
 import WebhookDetailPage from './webhooks/WebhookDetailPage';
 import RequestLogPage from './request-log';
 import TeamPage from './team';
+import VerifyIdentityPage from './team/pages/VerifyIdentityPage';
 import AuditPage from './audit';
 import SettingsLayout from './settings';
 import {
@@ -75,6 +76,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'webhooks/:endpointId', element: <WebhookDetailPage /> },
       { path: 'request-log', element: <RequestLogPage /> },
       { path: 'team', element: <TeamPage /> },
+      { path: 'team/verify-identity', element: <VerifyIdentityPage /> },
       { path: 'audit', element: <AuditPage /> },
       {
         path: 'settings',

@@ -86,7 +86,9 @@
     "notNow": "Để sau",
     "goToOrganizations": "Tới danh sách tổ chức",
     "invitationAccepted": "Đã chấp nhận lời mời",
-    "youveJoinedName": "Bạn đã tham gia {{name}}."
+    "youveJoinedName": "Bạn đã tham gia {{name}}.",
+    "verifyYourPhoneToJoin": "Xác minh số điện thoại để tham gia",
+    "everyTeamMemberHasAPhone": "Mọi thành viên trong nhóm OctaP đều có số điện thoại đã xác minh. Hãy xác minh số của bạn, rồi chấp nhận lời mời."
   },
   "slugHintLine": {
     "checking": "Đang kiểm tra…",

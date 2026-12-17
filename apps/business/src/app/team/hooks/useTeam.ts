@@ -27,7 +27,7 @@ export const teamKeys = {
  */
 const cacheOnly = { invalidates: [] };
 
-/** The staff and invitations, loaded side by side. Core lets only the Owner read them. */
+/** The staff and invitations, loaded side by side. Core lets only Owners read them. */
 export function useTeam() {
   const { api } = useAuth();
   const { organizationId, owner } = useOrganization();
@@ -78,7 +78,8 @@ const listed = (created: ConsoleOrganizationsInviteResponse): Invitation => ({
 
 /**
  * Invites a Developer by email. Core answers with the invitation, its one-time token, and how far
- * the invitation email got (`emailDelivery`, null when Core sends no email).
+ * the invitation email got (`emailDelivery`, null when Core sends no email). Invitations are always
+ * for Business Developers; an Owner makes one an Owner afterwards.
  */
 export function useInviteDeveloper() {
   const { api } = useAuth();
@@ -145,28 +146,26 @@ export function useRevokeInvitation() {
   });
 }
 
-/** Suspends or restores a Developer's access to the organization. */
-export function useDeveloperAccess() {
+/**
+ * One change to another member: suspend or restore them (`status`), or make them an Owner or a
+ * Business Developer (`persona`). Only the founder changes another Owner; Core enforces it.
+ */
+export type MemberChange =
+  { status: 'ACTIVE' | 'SUSPENDED' } | { persona: 'BUSINESS_OWNER' | 'BUSINESS_DEVELOPER' };
+
+export function useMemberAccess() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   const cache = useQueryClient();
   return useMutation({
     meta: cacheOnly,
-    mutationFn: async ({
-      member,
-      status,
-    }: {
-      member: TeamMember;
-      status: 'ACTIVE' | 'SUSPENDED';
-    }) => {
-      await unwrap(
-        api.console.staffAccess({ organizationId, userId: member.id, body: { status } }),
-      );
-      return { member, status };
+    mutationFn: async ({ member, change }: { member: TeamMember; change: MemberChange }) => {
+      await unwrap(api.console.staffAccess({ organizationId, userId: member.id, body: change }));
+      return { member, change };
     },
-    onSuccess: ({ member, status }) => {
+    onSuccess: ({ member, change }) => {
       cache.setQueryData<TeamMember[]>(teamKeys.staff(organizationId), (list) =>
-        list?.map((row) => (row.id === member.id ? { ...row, status } : row)),
+        list?.map((row) => (row.id === member.id ? { ...row, ...change } : row)),
       );
     },
     onError: (cause) => notify.error(cause, t('team.useTeam.couldNotChangeAccess')),

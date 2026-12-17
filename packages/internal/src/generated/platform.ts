@@ -760,6 +760,16 @@ export class PlatformApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/platform/change-requests/{requestId}/documents/{documentId}. */
+  founderChangeDocument(input: {
+    requestId: string;
+    documentId: string;
+  }): Promise<OctapResponse<unknown>> {
+    return this.request<unknown>({
+      method: 'get',
+      url: `/v1/platform/change-requests/${encodeURIComponent(input.requestId)}/documents/${encodeURIComponent(input.documentId)}`,
+    });
+  }
   /** Sends a GET request to /v1/platform/onboarding/metrics. */
   metrics(input: {
     days?: number;

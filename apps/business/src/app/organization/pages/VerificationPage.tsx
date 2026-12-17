@@ -481,7 +481,7 @@ function EmailDocuments({
   );
 }
 
-function PhotoInput({
+export function PhotoInput({
   label,
   file,
   onChange,
@@ -532,7 +532,7 @@ function PhotoInput({
   );
 }
 
-function Reasons({ reasons }: { reasons: string[] }) {
+export function Reasons({ reasons }: { reasons: string[] }) {
   if (reasons.length === 0) return null;
   return (
     <ul className="mt-1 list-disc pl-5 text-sm">
