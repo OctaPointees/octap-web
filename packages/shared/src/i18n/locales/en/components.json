@@ -25,7 +25,7 @@
     "to": "To",
     "dayWithCount": "{{day}} ({{days}})",
     "pickTheLastDay": "Pick the last day",
-    "typeARange": "Type a range, such as 1 Jan 2026 - 31 Jan 2026, last 30 days or Q1 2026.",
+    "typeARange": "Type a range, such as 1 Jan 2026 - 31 Jan 2026, last 30 days, March or Q1 2026.",
     "allAfter": "Those days are all after {{max}}, the last day you can pick.",
     "allBefore": "Those days are all before {{min}}, the first day you can pick.",
     "fromTime": "Start time",
@@ -39,7 +39,8 @@
   },
   "modal": {
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "confirm": "Confirm"
   },
   "table": {
     "filterValues": "Filter values",
@@ -51,9 +52,6 @@
     "noResults": "No results.",
     "filterColumn": "Filter {{column}}",
     "empty": "(empty)"
-  },
-  "candleChart": {
-    "openedOpenClosedCloseHighHigh": "opened {{open}}, closed {{close}}, high {{high}}, low {{low}}"
   },
   "chartFrame": {
     "couldntLoadThisChart": "Couldn't load this chart.",
@@ -72,12 +70,6 @@
   "donutPlot": {
     "percentOfTotal": "{{percent}} of {{total}}"
   },
-  "candlePlot": {
-    "open": "Open",
-    "close": "Close",
-    "high": "High",
-    "low": "Low"
-  },
   "clockDial": {
     "hour": "Hour",
     "minute": "Minute"
@@ -86,5 +78,8 @@
     "search": "Search",
     "noMatches": "No matches",
     "showChoices": "Show the choices for {{label}}"
+  },
+  "button": {
+    "saved": "Saved"
   }
 }

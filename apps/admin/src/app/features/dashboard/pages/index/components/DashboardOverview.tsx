@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { PageHeading } from '@octap/shared/frame';
 import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import {
   ArrowClockwise,
   ArrowRight,
@@ -38,7 +38,7 @@ import { useChangeRequests } from '../../requests/hooks';
 import { requestTypeLabel } from '../../requests/labels';
 import { requestsPath } from '../../requests/queue';
 import { usePlatformNotificationSummary } from '../../notifications/hooks';
-import { Panel } from '../../observability/components/Bits';
+import { ErrorState, Panel } from '../../observability/components/Bits';
 import {
   ANALYTICS_PERIODS,
   ERROR_RATE_WATCH,
@@ -58,7 +58,7 @@ import {
   type RequestLogScope,
 } from '../../observability/hooks';
 import { useLicenseCount, usePlatformHealth } from '../hooks';
-import { dateFnsLocale, t } from '@octap/shared/i18n';
+import { dateFnsLocale, dateFormat, t } from '@octap/shared/i18n';
 
 type Tone = 'error' | 'warning' | 'info';
 
@@ -67,7 +67,8 @@ interface Attention {
   icon: Icon;
   label: string;
   count: number;
-  to: string;
+  /** Where it is dealt with; without one, the item shows but opens nothing. */
+  to?: string;
   tone: Tone;
 }
 
@@ -270,7 +271,7 @@ function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
       icon: WarningOctagon,
       label: t('overview.dashboardOverview.serverErrorsInTheLast24'),
       count: totals?.serverErrors ?? 0,
-      to: '/observability/request-log',
+      to: '/observability/requests',
       tone: 'error',
     },
     {
@@ -278,7 +279,7 @@ function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
       icon: PaperPlaneTilt,
       label: t('overview.dashboardOverview.webhookDeliveriesGivenUpOn'),
       count: lag?.webhookDeliveries.deadLettered ?? 0,
-      to: '/observability/request-log',
+      // The back-office has no page for webhook deliveries yet.
       tone: 'error',
     },
     ...OPEN_ITEMS.map(({ kind, ...item }) => ({ ...item, key: kind, count: byKind[kind] ?? 0 })),
@@ -300,12 +301,19 @@ function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
     },
   ];
   const shown = items.filter((item) => item.count > 0);
+  const failed = [summary, grace, ending].filter((query) => query.isError);
   const loading = summary.isPending || grace.isPending || ending.isPending;
 
   return (
     <section aria-labelledby="needs-you" className="flex flex-col gap-3">
       <SectionTitle id="needs-you" title={t('overview.dashboardOverview.needsYouNow')} />
-      {loading ? (
+      {failed.length > 0 ? (
+        <ErrorState
+          error={failed[0].error}
+          what={t('overview.dashboardOverview.whatNeedsYou')}
+          onRetry={() => failed.forEach((query) => void query.refetch())}
+        />
+      ) : loading ? (
         <div className="h-24 animate-pulse rounded-box bg-base-200" />
       ) : shown.length === 0 ? (
         <p className="flex items-center gap-2 rounded-box border border-base-300 px-4 py-5 text-sm">
@@ -316,33 +324,44 @@ function NeedsYou({ trafficScope }: { trafficScope: RequestLogScope }) {
         <ul className="grid gap-2 sm:grid-cols-2 2xl:grid-cols-3">
           {shown.map((item) => (
             <li key={item.key}>
-              <Link
-                to={item.to}
-                className="group flex items-center gap-3 rounded-box border border-base-300 px-3 py-2 transition-colors hover:border-primary/40 hover:bg-primary/5"
-              >
-                <span
-                  className={cn(
-                    'grid size-9 place-items-center rounded-field',
-                    TONE_TILE[item.tone],
-                  )}
-                >
-                  <item.icon size={20} weight="bold" aria-hidden />
-                </span>
-                <span className="min-w-0 flex-1 text-sm">{item.label}</span>
-                <span className={cn('text-2xl font-bold tabular-nums', TONE_TEXT[item.tone])}>
-                  {item.key === 'health' ? '' : fmtNumber(item.count)}
-                </span>
-                <ArrowRight
-                  size={16}
-                  className="text-base-content/40 transition-transform group-hover:translate-x-0.5"
-                  aria-hidden
-                />
-              </Link>
+              {item.to ? (
+                <Link to={item.to} className={cn(ITEM_CLASS, ITEM_LINK_CLASS)}>
+                  <AttentionBody item={item} />
+                </Link>
+              ) : (
+                <div className={ITEM_CLASS}>
+                  <AttentionBody item={item} />
+                </div>
+              )}
             </li>
           ))}
         </ul>
       )}
     </section>
+  );
+}
+
+const ITEM_CLASS = 'group flex items-center gap-3 rounded-box border border-base-300 px-3 py-2';
+const ITEM_LINK_CLASS = 'transition-colors hover:border-primary/40 hover:bg-primary/5';
+
+function AttentionBody({ item }: { item: Attention }) {
+  return (
+    <>
+      <span className={cn('grid size-9 place-items-center rounded-field', TONE_TILE[item.tone])}>
+        <item.icon size={20} weight="bold" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 text-sm">{item.label}</span>
+      <span className={cn('text-2xl font-bold tabular-nums', TONE_TEXT[item.tone])}>
+        {item.key === 'health' ? '' : fmtNumber(item.count)}
+      </span>
+      {item.to && (
+        <ArrowRight
+          size={16}
+          className="text-base-content/40 transition-transform group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      )}
+    </>
   );
 }
 
@@ -443,6 +462,13 @@ const fmtAge = (seconds: number | null | undefined) => {
   return t('overview.dashboardOverview.nHours', { n: Math.round(seconds / 3600) });
 };
 
+/** Core's dependency checks, named as the status bar names them. */
+const CHECKS = [
+  { name: 'database', label: () => t('components.statusBar.database') },
+  { name: 'redis', label: () => t('components.statusBar.redis') },
+  { name: 'sui', label: () => t('components.statusBar.verification') },
+] as const;
+
 function Health() {
   const health = usePlatformHealth();
   const data = health.data;
@@ -458,7 +484,7 @@ function Health() {
           {status && (
             <span
               className={cn(
-                'badge badge-sm gap-1 capitalize',
+                'badge badge-sm gap-1',
                 status === 'ok'
                   ? 'badge-success'
                   : status === 'down'
@@ -467,7 +493,11 @@ function Health() {
               )}
             >
               <Heartbeat size={12} weight="bold" aria-hidden />
-              {status === 'ok' ? t('overview.dashboardOverview.allSystemsNormal') : status}
+              {status === 'ok'
+                ? t('overview.dashboardOverview.allSystemsNormal')
+                : status === 'down'
+                  ? t('overview.dashboardOverview.down')
+                  : t('overview.dashboardOverview.slow')}
             </span>
           )}
         </span>
@@ -475,21 +505,31 @@ function Health() {
       description={
         data
           ? t('overview.dashboardOverview.checkedValue', {
-              value: format(new Date(data.checkedAt), 'HH:mm:ss'),
+              value: dateFormat({
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+              }).format(new Date(data.checkedAt)),
             })
           : undefined
       }
     >
-      {!data ? (
+      {!data && health.isError ? (
+        <ErrorState
+          error={health.error}
+          what={t('overview.dashboardOverview.theSystemHealth')}
+          onRetry={() => void health.refetch()}
+        />
+      ) : !data ? (
         <div className="h-48 animate-pulse rounded-field bg-base-200" />
       ) : (
         <div className="flex flex-col gap-4">
           <dl className="grid grid-cols-3 gap-3">
-            {(['database', 'redis', 'sui'] as const).map((name) => {
+            {CHECKS.map(({ name, label }) => {
               const check = data.checks[name];
               return (
                 <div key={name} className="flex flex-col gap-0.5">
-                  <dt className="text-xs text-base-content/70 capitalize">{name}</dt>
+                  <dt className="text-xs text-base-content/70">{label()}</dt>
                   <dd
                     className={cn(
                       'font-semibold tabular-nums',
@@ -624,51 +664,68 @@ function PendingRequests() {
           ? t('overview.dashboardOverview.lengthWaitingForReview', {
               length: fmtNumber(pending.length),
             })
-          : t('overview.dashboardOverview.loadingRequests')
+          : requests.isError
+            ? undefined
+            : t('overview.dashboardOverview.loadingRequests')
       }
     >
-      <TableCard<ChangeRequest>
-        data={pending.slice(0, 5)}
-        rowProps={(request) => ({
-          tabIndex: 0,
-          className: 'cursor-pointer hover:bg-primary/5',
-          onClick: () => open(request.id),
-          onKeyDown: (event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              open(request.id);
-            }
-          },
-        })}
-        emptyMessage={t('overview.dashboardOverview.noRequestsAreWaitingForReview')}
-        columns={[
-          {
-            accessorKey: 'requestType',
-            header: () => t('overview.dashboardOverview.request'),
-            cell: ({ row }) => (
-              <div className="flex flex-col">
-                <span className="font-semibold">{requestTypeLabel(row.original.requestType)}</span>
-                <span className="text-xs text-base-content/70">
-                  {row.original.organizationName || t('overview.dashboardOverview.newOrganization')}
-                </span>
-              </div>
-            ),
-          },
-          {
-            accessorKey: 'requesterEmail',
-            header: () => t('overview.dashboardOverview.requestedBy'),
-            cell: ({ row }) => row.original.initialOwnerName || row.original.requesterEmail,
-          },
-          {
-            accessorKey: 'createdAt',
-            header: () => t('overview.dashboardOverview.waiting'),
-            cell: ({ getValue }) =>
-              formatDistanceToNow(new Date(getValue<string>()), {
-                locale: dateFnsLocale(),
-              }),
-          },
-        ]}
-      />
+      {requests.isError ? (
+        <ErrorState
+          error={requests.error}
+          what={t('overview.dashboardOverview.theRequests')}
+          onRetry={() => void requests.refetch()}
+        />
+      ) : (
+        <TableCard<ChangeRequest>
+          data={pending.slice(0, 5)}
+          rowProps={(request) => ({
+            tabIndex: 0,
+            className: 'cursor-pointer hover:bg-primary/5',
+            onClick: () => open(request.id),
+            onKeyDown: (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                open(request.id);
+              }
+            },
+          })}
+          emptyMessage={
+            requests.isPending
+              ? t('overview.dashboardOverview.loadingRequests')
+              : t('overview.dashboardOverview.noRequestsAreWaitingForReview')
+          }
+          columns={[
+            {
+              accessorKey: 'requestType',
+              header: () => t('overview.dashboardOverview.request'),
+              cell: ({ row }) => (
+                <div className="flex flex-col">
+                  <span className="font-semibold">
+                    {requestTypeLabel(row.original.requestType)}
+                  </span>
+                  <span className="text-xs text-base-content/70">
+                    {row.original.organizationName ||
+                      t('overview.dashboardOverview.newOrganization')}
+                  </span>
+                </div>
+              ),
+            },
+            {
+              accessorKey: 'requesterEmail',
+              header: () => t('overview.dashboardOverview.requestedBy'),
+              cell: ({ row }) => row.original.initialOwnerName || row.original.requesterEmail,
+            },
+            {
+              accessorKey: 'createdAt',
+              header: () => t('overview.dashboardOverview.waiting'),
+              cell: ({ getValue }) =>
+                formatDistanceToNow(new Date(getValue<string>()), {
+                  locale: dateFnsLocale(),
+                }),
+            },
+          ]}
+        />
+      )}
     </Panel>
   );
 }

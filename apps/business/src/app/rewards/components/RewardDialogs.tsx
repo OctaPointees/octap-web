@@ -68,7 +68,7 @@ export function RewardConfirm({
   const { data: rewards } = useRewards();
   const latest = reward && rewards?.find((item) => item.id === reward.id);
   // For a review, the submission the Owner is looking at must still be the one waiting. Core
-  // refuses otherwise (OCT-324), but this says why before they press the button.
+  // refuses otherwise, but this says why before they press the button.
   // Only while open: after a successful approve the voucher has moved on, and the closing dialog
   // shouldn't flash a warning.
   const reviewGone =

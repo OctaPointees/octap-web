@@ -93,7 +93,7 @@
     "averageTime": "Thời gian trung bình",
     "p95Time": "95% trong vòng",
     "review": "Duyệt và eKYB",
-    "waiting": "Chờ System Admin",
+    "waiting": "Chờ Quản trị hệ thống",
     "oldest": "cũ nhất gửi {{when}}",
     "timeToDecide": "Thời gian quyết định",
     "hours": "{{n}} giờ",
@@ -158,7 +158,8 @@
       "conflict": "Xung đột khác",
       "invalid_input": "Dữ liệu không hợp lệ",
       "error": "Lỗi máy chủ"
-    }
+    },
+    "retry": "Thử lại"
   },
   "ekycReasons": {
     "challenge_invalid": {
@@ -262,7 +263,7 @@
   },
   "identityAccess": {
     "title": "Truy cập dữ liệu định danh",
-    "description": "Ai đã xem ảnh eKYC và giấy chứng nhận đăng ký. Core cảnh báo khi một người xem nhiều lần trong một giờ, hoặc xem hồ sơ của tổ chức không trong diện xét duyệt; một System Admin khác xử lý cảnh báo.",
+    "description": "Ai đã xem ảnh eKYC và giấy chứng nhận đăng ký. Hệ thống cảnh báo khi một người xem nhiều lần trong một giờ, hoặc xem hồ sơ của tổ chức không trong diện xét duyệt; một Quản trị hệ thống khác xử lý cảnh báo.",
     "days": "{{n}} ngày",
     "couldNotLoad": "Không tải được dữ liệu truy cập định danh",
     "overdue": "Tệp định danh quá hạn lưu vẫn còn ({{photos}} bộ ảnh, {{certificates}} giấy chứng nhận): tác vụ xóa theo hạn đã dừng hoặc bị lỗi. Kiểm tra log của worker.",
@@ -273,15 +274,17 @@
       "READ_OUTSIDE_REVIEW": "Ngoài xét duyệt"
     },
     "whatYouFound": "Kết quả kiểm tra",
-    "resolve": "Đã xử lý",
+    "resolve": "Xử lý",
     "resolved": "Đã xử lý cảnh báo",
     "notResolved": "Không xử lý được cảnh báo",
-    "byAdmin": "Lượt xem theo System Admin",
+    "byAdmin": "Lượt xem theo Quản trị hệ thống",
     "noLooks": "Không có lượt xem nào trong khoảng này.",
-    "admin": "System Admin",
+    "admin": "Quản trị hệ thống",
     "photos": "Ảnh",
     "certificates": "Giấy chứng nhận",
     "organizations": "Tổ chức",
-    "resolvedAlerts": "Cảnh báo đã xử lý ({{n}})"
+    "resolvedAlerts": "Cảnh báo đã xử lý ({{n}})",
+    "retry": "Thử lại",
+    "loading": "Đang tải dữ liệu truy cập định danh…"
   }
 }

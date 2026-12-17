@@ -9,24 +9,20 @@ import { TableCard } from '@/components/shared/TableCard';
 import { cn } from '@octap/shared/utils';
 
 import { requestsPath } from '../../requests/queue';
+import { REQUEST_STATUS_TONES, requestStatusLabel, requestTypeLabel } from '../../requests/labels';
 import type { ChangeRequest } from '../../requests/types';
 import {
   usePartnerApplications,
   usePartnerChangeRequests,
   type OrganizationRequest,
 } from '../usePartnerDetails';
+import { ORGANIZATION_TYPE_LABELS } from '../types';
 import { dateFormat, t } from '@octap/shared/i18n';
-
-const STATUS_TONES: Record<string, string> = {
-  APPROVED: 'badge-success',
-  PENDING: 'badge-warning',
-  REJECTED: 'badge-error',
-};
 
 function RequestStatus({ status }: { status: string }) {
   return (
-    <span className={cn('badge badge-soft capitalize', STATUS_TONES[status] ?? 'badge-ghost')}>
-      {status.toLowerCase().replaceAll('_', ' ')}
+    <span className={cn('badge badge-soft', REQUEST_STATUS_TONES[status] ?? 'badge-ghost')}>
+      {requestStatusLabel(status)}
     </span>
   );
 }
@@ -87,7 +83,9 @@ export function PartnerRequestsTab({ organizationId }: { organizationId: string 
                 header: () => t('partners.partnerRequestsTab.request'),
                 cell: ({ row }) => (
                   <div className="py-1">
-                    <div className="font-semibold">{row.original.requestType}</div>
+                    <div className="font-semibold">
+                      {requestTypeLabel(row.original.requestType)}
+                    </div>
                     <div className="font-mono text-xs text-base-content/60">
                       {row.original.id.slice(0, 8)}
                     </div>
@@ -126,7 +124,10 @@ export function PartnerRequestsTab({ organizationId }: { organizationId: string 
                   <div className="flex items-center justify-between gap-3">
                     <RequestStatus status={row.original.status} />
                     <Link
-                      to={requestsPath({ id: row.original.id, status: 'all' })}
+                      to={requestsPath({
+                        id: row.original.id,
+                        from: `/partners/${organizationId}/requests`,
+                      })}
                       className={cn(
                         'btn btn-sm',
                         row.original.status === 'PENDING' ? 'btn-outline' : 'btn-ghost',
@@ -180,8 +181,12 @@ function ApplicationsSection({
           {
             accessorKey: 'organizationType',
             header: () => t('partners.partnerRequestsTab.organizationType'),
-            cell: ({ getValue }) =>
-              getValue<string | null>() ?? t('partners.partnerRequestsTab.unknown'),
+            cell: ({ getValue }) => {
+              const type = getValue<string | null>();
+              return type
+                ? (ORGANIZATION_TYPE_LABELS[type] ?? type)
+                : t('partners.partnerRequestsTab.unknown');
+            },
           },
           {
             accessorKey: 'createdAt',
@@ -257,7 +262,7 @@ function OrganizationRequestActions({
         queryClient.invalidateQueries({
           queryKey: ['partners', 'organization-requests', organizationId],
         }),
-        queryClient.invalidateQueries({ queryKey: ['requests', 'organization-requests'] }),
+        queryClient.invalidateQueries({ queryKey: ['requests', 'change-requests'] }),
         queryClient.invalidateQueries({ queryKey: ['partners', 'organization', organizationId] }),
         queryClient.invalidateQueries({ queryKey: ['partners', 'organizations'] }),
       ]);

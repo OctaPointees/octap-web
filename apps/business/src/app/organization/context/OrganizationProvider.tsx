@@ -54,7 +54,8 @@ export function OrganizationProvider() {
     return <Navigate to={to} replace />;
   }
   if (!membership) return <Navigate to="/organizations" replace />;
-  if (!value) return <OrganizationLoading error={query.error} />;
+  if (!value)
+    return <OrganizationLoading error={query.error} onRetry={() => void query.refetch()} />;
   return (
     <OrganizationContext.Provider value={value}>
       {/* A different organization starts its pages fresh. */}
@@ -65,7 +66,7 @@ export function OrganizationProvider() {
   );
 }
 
-function OrganizationLoading({ error }: { error: Error | null }) {
+function OrganizationLoading({ error, onRetry }: { error: Error | null; onRetry: () => void }) {
   return (
     <div className="flex min-h-dvh flex-col place-center gap-6 p-4">
       <div className="flex w-full max-w-md flex-col place-center gap-8 rounded-box p-8 text-center backdrop-blur-2xl">
@@ -76,9 +77,14 @@ function OrganizationLoading({ error }: { error: Error | null }) {
               {t('organization.organizationProvider.thisOrganizationCouldNotBeLoaded')}
             </p>
             <p className="text-sm opacity-75">{error.message}</p>
-            <Link className="link" to="/organizations">
-              {t('organization.organizationProvider.backToOrganizations')}
-            </Link>
+            <div className="flex items-center justify-center gap-4">
+              <button type="button" className="btn btn-primary btn-sm" onClick={onRetry}>
+                {t('organization.organizationProvider.retry')}
+              </button>
+              <Link className="link" to="/organizations">
+                {t('organization.organizationProvider.backToOrganizations')}
+              </Link>
+            </div>
           </div>
         ) : (
           <div role="status" className="flex flex-col place-center gap-4">

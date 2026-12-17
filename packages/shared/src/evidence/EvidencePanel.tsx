@@ -365,7 +365,6 @@ export function EvidencePanel({
           {evidence?.subject ?? t('evidence.evidencePanel.proof')}
         </span>
       }
-      description={t('evidence.evidencePanel.proof')}
     >
       {error ? (
         <div role="alert" className="flex flex-col items-start gap-3 py-5 text-sm">

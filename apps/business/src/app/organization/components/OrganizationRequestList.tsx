@@ -1,5 +1,5 @@
 import { Menu } from '@base-ui/react/menu';
-import { format, formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import {
   ArrowSquareOut,
   Buildings,
@@ -15,6 +15,7 @@ import { dashboardPath } from '../utils';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import type { ConsoleOrganizationsApplicationsResponse } from '@octap/internal-sdk';
 import { Loader } from '@/components/shared/Loader';
+import { fmtDateTime } from '@/utils/format';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
@@ -160,10 +161,7 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
               {t('organization.organizationRequestList.idCopied')}
             </span>
           ) : created ? (
-            <time
-              dateTime={request.createdAt}
-              title={format(created, 'PPpp', { locale: dateFnsLocale() })}
-            >
+            <time dateTime={request.createdAt} title={fmtDateTime(request.createdAt)}>
               {t('organization.organizationRequestList.requestedCreated', {
                 created: formatDistanceToNow(created, { addSuffix: true, locale: dateFnsLocale() }),
               })}

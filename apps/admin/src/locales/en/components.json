@@ -30,7 +30,10 @@
     "verification": "Verification",
     "dueOfPending": "{{due}} of {{pending}} pending",
     "updatedAgo": "updated {{age}} ago",
-    "checkpointsBehind": "{{n}} behind"
+    "checkpointsBehind": "{{n}} behind",
+    "nSeconds": "{{n}} s",
+    "nMinutes": "{{n}} min",
+    "nHours": "{{n}} h"
   },
   "notFoundTemplate": {
     "sorryButWeCouldntFindWhat": "Page not found.",
@@ -42,9 +45,6 @@
   },
   "select": {
     "choose": "Choose…"
-  },
-  "pageLogo": {
-    "backOffice": "Back-office"
   },
   "statFilter": {
     "showing": "Showing"

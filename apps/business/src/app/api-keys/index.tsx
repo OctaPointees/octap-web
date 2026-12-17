@@ -15,15 +15,20 @@ import { Loader } from '@/components/shared/Loader';
 import { DocsLink } from '@/components/shared/DocsLink';
 import { DOCS } from '@/components/layout/docs';
 import { t } from '@octap/shared/i18n';
+import { useUrlFilters } from '@/utils/useUrlFilters';
 
 type View = 'active' | 'revoked';
+const VIEW_PARAMS = ['view'] as const;
 
 /** The organization's API keys. Both Owners and Developers work here, within Core's key rules. */
 export default function ApiKeysPage() {
   const { owner } = useOrganization();
   const keys = useApiKeys();
   const { flashRow, isFlashing } = useRowFlash();
-  const [view, setView] = useState<View>('active');
+  // In the address, so Back from a key's page returns to the revoked list.
+  const url = useUrlFilters(VIEW_PARAMS);
+  const view: View = url.values.view === 'revoked' ? 'revoked' : 'active';
+  const setView = (next: View) => url.set({ view: next === 'revoked' ? next : '' });
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState<ConsoleCredential | null>(null);
   const [revoking, setRevoking] = useState<ConsoleCredential | null>(null);

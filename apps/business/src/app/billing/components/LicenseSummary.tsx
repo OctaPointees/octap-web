@@ -255,7 +255,8 @@ export function UsageCard({ license, usage }: { license: LicenseDto; usage: Lice
         <span className="text-xs opacity-60">
           {t('billing.licenseSummary.licenseMonthPeriodstartPeriodend', {
             periodStart: fmtDate(usage.periodStart),
-            periodEnd: fmtDate(usage.periodEnd),
+            // Core's end is exclusive: the month's last day is the one before.
+            periodEnd: fmtDate(new Date(Date.parse(usage.periodEnd) - 1).toISOString()),
           })}
         </span>
       }

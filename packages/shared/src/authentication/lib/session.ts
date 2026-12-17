@@ -2,7 +2,7 @@ import { readIdentity } from './identity';
 import type { ConsoleIdentity } from './core';
 
 /**
- * Sent with every request the console session cookie authenticates (OCT-432). Core refuses a cookie
+ * Sent with every request the console session cookie authenticates. Core refuses a cookie
  * request without it, so a page on another site can't act with the session.
  */
 export const CONSOLE_REQUEST_HEADER = 'X-OctaP-Console';

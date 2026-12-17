@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { t as translate } from '@octap/shared/i18n';
+import { dateFormat, t as translate } from '@octap/shared/i18n';
 import { Activity as ActivityIcon, CaretRight } from 'phosphor-react';
 import type {
   ConsoleMcpToolCallsMcpToolCallSummaryResponse as McpToolCallSummary,
@@ -85,7 +85,7 @@ const columnsOf = (t: (key: string) => string) => [
   }),
   column.accessor((row) => row.user.label ?? t('mcp-apps.connections.removedUser'), {
     id: 'who',
-    header: t('mcp-apps.setupGuide.who'),
+    header: t('mcp-apps.activity.who'),
     size: 180,
     cell: ({ getValue }) => <span className="truncate">{getValue()}</span>,
   }),
@@ -100,7 +100,9 @@ const columnsOf = (t: (key: string) => string) => [
     size: 200,
     cell: ({ row, getValue }) => (
       <span className="flex min-w-0 items-center gap-1.5">
-        <span className="truncate font-mono text-xs">{getValue()}</span>
+        <span className="truncate text-xs" title={getValue()}>
+          {toolLabel(getValue())}
+        </span>
         {row.original.write && (
           <span className="badge badge-soft badge-primary badge-xs">
             {t('mcp-apps.activity.change')}
@@ -136,6 +138,10 @@ const columnsOf = (t: (key: string) => string) => [
   }),
 ];
 
+/** A day of Core's (`2026-12-01`, UTC) as "1 Dec". */
+const chartDay = (day: string) =>
+  dateFormat({ day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.parse(day));
+
 /** Calls per day as stacked bars: succeeded, refused, failed. */
 function DayBars({ summary }: { summary: McpToolCallSummary }) {
   const days = fillDays(summary.days, summary.from, summary.to);
@@ -153,7 +159,7 @@ function DayBars({ summary }: { summary: McpToolCallSummary }) {
             className="flex min-w-0 flex-1 flex-col-reverse overflow-hidden rounded-t-sm"
             style={{ height: `${(day.total / top) * 100}%` }}
             title={translate('mcp-apps.activity.dayTitle', {
-              day: day.day,
+              day: chartDay(day.day),
               total: day.total,
               denied: day.denied,
               error: day.error,
@@ -166,7 +172,7 @@ function DayBars({ summary }: { summary: McpToolCallSummary }) {
         ))}
       </div>
       <div className="flex justify-between text-xs opacity-60">
-        <span>{days[0]?.day}</span>
+        <span>{days[0] && chartDay(days[0].day)}</span>
         <span className="flex gap-3">
           <span className="flex items-center gap-1">
             <span className="size-2 rounded-full bg-primary/70" /> {OUTCOME_LABELS.SUCCESS}
@@ -178,7 +184,7 @@ function DayBars({ summary }: { summary: McpToolCallSummary }) {
             <span className="size-2 rounded-full bg-error" /> {OUTCOME_LABELS.ERROR}
           </span>
         </span>
-        <span>{days.at(-1)?.day}</span>
+        <span>{days.length > 0 && chartDay(days.at(-1)!.day)}</span>
       </div>
     </div>
   );
@@ -263,11 +269,13 @@ function Summary({
                   <button
                     type="button"
                     className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-field px-2 py-1.5 text-left transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:outline-none"
-                    title={translate('mcp-apps.activity.showCallsOfTool', { tool: row.tool })}
+                    title={translate('mcp-apps.activity.showCallsOfTool', {
+                      tool: toolLabel(row.tool),
+                    })}
                     onClick={() => onTool(row.tool)}
                   >
-                    <span className="truncate font-mono text-xs group-hover:text-primary">
-                      {row.tool}
+                    <span className="truncate text-xs group-hover:text-primary">
+                      {toolLabel(row.tool)}
                     </span>
                     <span className="flex shrink-0 items-center gap-1 tabular-nums">
                       {fmtNumber(row.total)}
@@ -338,11 +346,11 @@ function Filters({
         onValueChange={(range) => onChange({ ...value, ...range })}
       />
       <label className="flex min-w-0 flex-col gap-1 text-xs font-medium opacity-80">
-        {t('mcp-apps.setupGuide.who')}
+        {t('mcp-apps.activity.who')}
         <Select
           size="sm"
           className="w-full font-normal"
-          label={t('mcp-apps.setupGuide.who')}
+          label={t('mcp-apps.activity.who')}
           value={value.userId}
           options={people}
           onValueChange={(userId) => onChange({ ...value, userId })}
@@ -358,7 +366,7 @@ function Filters({
           onValueChange={(tool) => onChange({ ...value, tool })}
           options={[
             { value: '', label: t('mcp-apps.activity.anyTool') },
-            ...tools.map((tool) => ({ value: tool, label: tool })),
+            ...tools.map((tool) => ({ value: tool, label: toolLabel(tool) })),
           ]}
         />
       </label>
@@ -386,7 +394,7 @@ function Filters({
 const TOOL_NAME = /^[a-z][a-z0-9_]{0,63}$/;
 
 /**
- * Activity (OCT-438): every MCP tool call in the organization, who made it, from which app, and how
+ * Activity: every MCP tool call in the organization, who made it, from which app, and how
  * it ended, with a summary above. Core keeps no arguments or results; a change is in the audit log.
  */
 export function Activity({

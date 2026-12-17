@@ -32,6 +32,7 @@ export function GoogleSignInForm({
               the same scheme keeps the frame transparent around the button. */}
           <div
             ref={ref}
+            role="group"
             aria-label={t('authentication.googleSignInForm.signInWithGoogle')}
             className={cn('w-full scheme-light', busy && 'pointer-events-none opacity-50')}
           />

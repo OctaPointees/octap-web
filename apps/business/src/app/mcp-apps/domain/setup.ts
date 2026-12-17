@@ -1,6 +1,6 @@
 import { t } from '@octap/shared/i18n';
 /**
- * Setting up an AI app with OctaP's MCP server (OCT-438): the steps for each app, with what to copy.
+ * Setting up an AI app with OctaP's MCP server: the steps for each app, with what to copy.
  * Kept in step with docs.octap.biz, "Use OctaP with Claude". Plain data, for `node --test`.
  */
 

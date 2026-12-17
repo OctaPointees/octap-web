@@ -21,7 +21,6 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath } from '@/app/organization/utils';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
-  backupCopyLabel,
   dayHistoryFilters,
   periodLabel,
   SEALED_FACTS_SHOWN,
@@ -338,26 +337,6 @@ export function DayPanel({
                     )}
                   </Row>
                 </>
-              )}
-              <Row label={t('audit.dayPanel.backupCopy')}>
-                {backupCopyLabel(
-                  data.archive,
-                  data.archive.anchoredIn
-                    ? periodLabel({
-                        periodStart: data.archive.anchoredIn.periodStart,
-                        // A later period is as long as this one.
-                        periodEnd: new Date(
-                          Date.parse(data.archive.anchoredIn.periodStart) +
-                            (Date.parse(data.periodEnd) - Date.parse(data.periodStart)),
-                        ).toISOString(),
-                      })
-                    : null,
-                )}
-              </Row>
-              {data.archive.walrusBlobId && (
-                <Row label={t('audit.dayPanel.walrusCopyId')}>
-                  <code className="font-mono text-xs break-all">{data.archive.walrusBlobId}</code>
-                </Row>
               )}
             </dl>
           </details>

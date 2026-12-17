@@ -60,6 +60,10 @@
     "nRedeemed": "{{n}} đã dùng",
     "nSeconds": "{{n}} giây",
     "nMinutes": "{{n}} phút",
-    "nHours": "{{n}} giờ"
+    "nHours": "{{n}} giờ",
+    "whatNeedsYou": "việc cần xử lý",
+    "theSystemHealth": "tình trạng hệ thống",
+    "theRequests": "danh sách yêu cầu",
+    "slow": "Chậm"
   }
 }

@@ -30,7 +30,10 @@
     "verification": "Xác minh",
     "dueOfPending": "{{due}}/{{pending}} đang chờ",
     "updatedAgo": "cập nhật {{age}} trước",
-    "checkpointsBehind": "chậm {{n}}"
+    "checkpointsBehind": "chậm {{n}}",
+    "nSeconds": "{{n}} giây",
+    "nMinutes": "{{n}} phút",
+    "nHours": "{{n}} giờ"
   },
   "notFoundTemplate": {
     "sorryButWeCouldntFindWhat": "Không tìm thấy trang.",
@@ -42,9 +45,6 @@
   },
   "select": {
     "choose": "Chọn…"
-  },
-  "pageLogo": {
-    "backOffice": "Back-office"
   },
   "statFilter": {
     "showing": "Đang hiển thị"

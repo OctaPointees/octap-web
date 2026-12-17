@@ -90,7 +90,7 @@ export default function HomePage() {
 /** One shop's card: its own points, its own point value, and what is arriving or ending. */
 export function ShopCard({ program }: { program: MemberPortalProgram }) {
   const { shop } = program;
-  // PAUSED: OctaP suspended the shop for now; the points are kept and shown (OCT-439).
+  // PAUSED: OctaP suspended the shop for now; the points are kept and shown.
   const paused = shop.status === 'PAUSED';
   const closed = shop.status !== 'ACTIVE';
   const firstExpiring = program.expiring[0];

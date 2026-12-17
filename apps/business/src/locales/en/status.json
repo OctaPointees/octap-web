@@ -6,16 +6,13 @@
     "verificationBlockchainmsMs": "Verification {{blockchainMs}} ms",
     "updatedUpdatedat": "Updated {{updatedAt}}",
     "viewDetails": "View details",
-    "testnet": "Testnet",
     "mainnet": "Mainnet",
     "octapServices": "OctaP services",
     "verification": "Verification",
     "systemStatus": "System status",
-    "testNetworkPointsAndVouchersHere": "Test network: points and vouchers here aren't real.",
     "portalBuild": "Portal build",
     "working": "Working",
-    "notResponding": "Not responding",
-    "connectingToValue": "Connecting to {{value}}"
+    "notResponding": "Not responding"
   },
   "status": {
     "checkingStatus": "Checking status",

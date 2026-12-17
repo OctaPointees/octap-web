@@ -1,7 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { Menu } from '@base-ui/react/menu';
 import { ArrowElbowDownLeft, List, MagnifyingGlass, Sparkle } from 'phosphor-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { cn } from '../utils';
 import type { NavOption } from './SidePanel';
@@ -73,9 +73,7 @@ function currentOption(nav: NavOption[], pathname: string) {
   let best: NavOption | undefined;
   for (const opt of nav) {
     if (opt.external) continue;
-    const matches = opt.active
-      ? opt.active(opt.path)
-      : pathname === opt.path || (!opt.end && pathname.startsWith(`${opt.path}/`));
+    const matches = pathname === opt.path || (!opt.end && pathname.startsWith(`${opt.path}/`));
     if (matches && (!best || opt.path.length > best.path.length)) best = opt;
   }
   return best;
@@ -212,6 +210,7 @@ function SearchPalette({
   useResults: Props['useResults'];
   useAsk: () => ((question: string) => void) | undefined;
 }) {
+  const listId = useId();
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState('');
@@ -289,8 +288,8 @@ function SearchPalette({
               role="combobox"
               aria-label={translate('frame.mainToolbar.search')}
               aria-expanded
-              aria-controls="global-search-results"
-              aria-activedescendant={active < count ? `search-result-${active}` : undefined}
+              aria-controls={listId}
+              aria-activedescendant={active < count ? `${listId}-${active}` : undefined}
               className="h-14 min-w-0 flex-1 bg-transparent text-base outline-none"
             />
             {isFetching && <span className="loading loading-spinner loading-xs opacity-50" />}
@@ -299,7 +298,7 @@ function SearchPalette({
             </kbd>
           </label>
           <ul
-            id="global-search-results"
+            id={listId}
             role="listbox"
             aria-label={
               query ? translate('frame.mainToolbar.results') : translate('frame.mainToolbar.pages')
@@ -316,7 +315,7 @@ function SearchPalette({
             {results.map((r, i) => (
               <li
                 key={r.type + r.id}
-                id={`search-result-${i}`}
+                id={`${listId}-${i}`}
                 role="option"
                 aria-selected={i === active}
               >
@@ -344,7 +343,7 @@ function SearchPalette({
             ))}
             {asking >= 0 && (
               <li
-                id={`search-result-${asking}`}
+                id={`${listId}-${asking}`}
                 role="option"
                 aria-selected={active === asking}
                 className={cn(results.length > 0 && 'mt-1 border-t border-base-300 pt-1')}

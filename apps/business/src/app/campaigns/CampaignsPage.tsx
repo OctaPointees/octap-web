@@ -28,7 +28,7 @@ import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display'
 import { Loader } from '@/components/shared/Loader';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
 import { Segmented } from '@/components/shared/Controls';
-import { CampaignBadge, CreateCampaignDialog, TransitionConfirm } from './components/CampaignParts';
+import { CampaignBadge, CampaignDialog, TransitionConfirm } from './components/CampaignParts';
 import {
   CAMPAIGN_VIEWS,
   campaignView,
@@ -42,6 +42,8 @@ import {
   type CampaignView,
 } from './domain/campaigns';
 import { useCampaignFigures, useCampaigns } from './hooks/useCampaigns';
+import { useUrlFilters } from '@/utils/useUrlFilters';
+import { useListState } from '@/utils/listReturn';
 import { t } from '@octap/shared/i18n';
 
 type Filter = 'all' | CampaignView;
@@ -57,13 +59,19 @@ const TRANSITION_ITEM: Record<CampaignTransition, { icon: Icon; group: string; t
 const FILTERS: Filter[] = ['all', 'DRAFT', 'ACTIVE', 'PAUSED', 'ENDED', 'ARCHIVED'];
 
 /**
- * The organization's campaigns (OCT-350): time-boxed promotions that boost earned points, group
+ * The organization's campaigns: time-boxed promotions that boost earned points, group
  * vouchers, or both. Anyone in the team creates a draft; the Owner runs it from its page.
  */
 export default function CampaignsPage() {
   const navigate = useNavigate();
   const now = useNow(30_000);
-  const [filter, setFilter] = useState<Filter>('all');
+  // In the URL, so it is still set after opening a campaign and coming back.
+  const filters = useUrlFilters(['status'] as const);
+  const filter: Filter = (FILTERS as string[]).includes(filters.values.status)
+    ? (filters.values.status as Filter)
+    : 'all';
+  const setFilter = (next: Filter) => filters.set({ status: next === 'all' ? '' : next });
+  const listState = useListState();
   const [creating, setCreating] = useState(false);
   const { slug, owner } = useOrganization();
   const [confirming, setConfirming] = useState<{
@@ -78,7 +86,7 @@ export default function CampaignsPage() {
       label: t('campaigns.campaignsPage.open'),
       icon: ArrowSquareOut,
       group: 'open',
-      onSelect: () => navigate(campaign.id),
+      onSelect: () => navigate(campaign.id, { state: listState }),
     },
     ...(owner ? transitionsFor(campaign, now) : [])
       .map((transition) => ({
@@ -100,7 +108,7 @@ export default function CampaignsPage() {
     },
   ];
   const { send } = useAssistant();
-  // A new chat on the assistant's page, where there is room for the suggestion and its draft (W-9).
+  // A new chat on the assistant's page, where there is room for the suggestion and its draft.
   const suggest = () => {
     const chatId = send(null, CAMPAIGN_SUGGESTION(), { page: openPage('campaigns', null) });
     if (chatId) navigate(chatPath(slug, chatId));
@@ -175,7 +183,7 @@ export default function CampaignsPage() {
                   value: CAMPAIGN_VIEWS[filter].label.toLowerCase(),
                 })
           }
-          description={t('campaigns.campaignsPage.createACampaignToRunA')}
+          description={t('campaigns.campaignsPage.runAPromotionForASetTime')}
           action={
             filter === 'all' && (
               <Button className="btn-sm" onClick={() => setCreating(true)}>
@@ -199,12 +207,16 @@ export default function CampaignsPage() {
                   const target = event.target as Element;
                   // Not for clicks in its menu, which React passes up from the portal, or its links.
                   if (!event.currentTarget.contains(target) || target.closest('a, button')) return;
-                  navigate(campaign.id);
+                  navigate(campaign.id, { state: listState });
                 }}
                 className="group flex cursor-pointer flex-col gap-1.5 rounded-box border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary data-popup-open:border-primary has-data-popup-open:border-primary"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Link to={campaign.id} className="font-semibold hover:underline">
+                  <Link
+                    to={campaign.id}
+                    state={listState}
+                    className="font-semibold hover:underline"
+                  >
                     {campaign.name}
                   </Link>
                   <span className="flex items-center gap-1">
@@ -232,7 +244,7 @@ export default function CampaignsPage() {
           onDone={() => setConfirming(null)}
         />
       )}
-      <CreateCampaignDialog
+      <CampaignDialog
         open={creating}
         onClose={() => setCreating(false)}
         onCreated={(campaign) => {

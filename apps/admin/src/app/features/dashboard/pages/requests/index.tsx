@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { requestTypeLabel } from './labels';
+import { REQUEST_STATUS_TONES, requestStatusLabel, requestTypeLabel } from './labels';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { formatDistanceToNow } from 'date-fns';
 import {
@@ -87,6 +87,7 @@ export function RequestsPage() {
       request.initialOwnerName,
       request.initialOwnerEmail,
       request.status,
+      requestStatusLabel(request.status),
       request.reason,
       JSON.stringify(request.payload),
     ]
@@ -167,7 +168,7 @@ export function RequestsPage() {
               </ul>
             )}
             <div className="text-xs text-base-content/60" title={row.original.id}>
-              ID: {shortId(row.original.id)}
+              {t('requests.requests.idValue', { id: shortId(row.original.id) })}
             </div>
             {row.original.organizationId ? (
               <Link
@@ -260,27 +261,14 @@ export function RequestsPage() {
       enableColumnFilter: true,
       cell: ({ row }) => {
         const status = row.original.status;
-        const badgeClass =
-          status === 'APPROVED'
-            ? 'badge-success'
-            : status === 'PENDING'
-              ? 'badge-warning'
-              : status === 'REJECTED'
-                ? 'badge-error'
-                : 'badge-ghost';
+        const badgeClass = REQUEST_STATUS_TONES[status] ?? 'badge-ghost';
         if (isCompact) {
-          return (
-            <span className={`badge capitalize ${badgeClass}`}>
-              {status.toLowerCase().replaceAll('_', ' ')}
-            </span>
-          );
+          return <span className={`badge ${badgeClass}`}>{requestStatusLabel(status)}</span>;
         }
 
         return (
           <div className="py-1 space-y-1">
-            <span className={`badge capitalize ${badgeClass} mb-4`}>
-              {status.toLowerCase().replaceAll('_', ' ')}
-            </span>
+            <span className={`badge ${badgeClass} mb-4`}>{requestStatusLabel(status)}</span>
             {/* A pending request has no decision yet, so no reason to miss. */}
             {(row.original.reason || status !== 'PENDING') && (
               <div className="text-xs whitespace-normal text-base-content/70">
@@ -441,7 +429,7 @@ export function RequestsPage() {
             className: 'cursor-pointer hover:bg-primary/5',
             tabIndex: 0,
             'aria-label': t('requests.requests.openRequestFrom', {
-              type: request.requestType,
+              type: requestTypeLabel(request.requestType),
               org: request.organizationName ?? t('requests.requests.anOrganization'),
             }),
             onClick: (event) => {

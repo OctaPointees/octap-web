@@ -2,6 +2,7 @@ import buildWithClaude from './developers/build-with-claude-and-mcp.md?raw';
 import connectToStagingDatabase from './team/connect-to-the-staging-database.md?raw';
 import runConsoleAppLocally from './team/run-a-console-app-locally.md?raw';
 import organizationOnboardingAndEkyc from './team/organization-onboarding-and-ekyc.md?raw';
+import { t } from '@octap/shared/i18n';
 
 export interface GuidePage {
   /** The page's address: `#/<category>/<slug>`. */
@@ -21,14 +22,19 @@ export interface GuideCategory {
 }
 
 /**
- * Every page of the guide, by category. Add a page by adding a Markdown file under
+ * Every page of the guide, by category. Category names follow the page language; the pages
+ * themselves are written in English only. Add a page by adding a Markdown file under
  * `content/<category>/` and listing it here. The first page of the first category is the home page.
  */
 export const CATEGORIES: GuideCategory[] = [
   {
     id: 'developers',
-    title: 'Developers',
-    audience: 'For developers building on OctaP',
+    get title() {
+      return t('common.content.developersTitle');
+    },
+    get audience() {
+      return t('common.content.developersAudience');
+    },
     pages: [
       {
         slug: 'build-with-claude-and-mcp',
@@ -41,8 +47,12 @@ export const CATEGORIES: GuideCategory[] = [
   },
   {
     id: 'team',
-    title: 'Team',
-    audience: 'For the OctaP team',
+    get title() {
+      return t('common.content.teamTitle');
+    },
+    get audience() {
+      return t('common.content.teamAudience');
+    },
     pages: [
       {
         slug: 'connect-to-the-staging-database',

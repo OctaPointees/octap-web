@@ -81,7 +81,7 @@ export default function WorkspaceLayout() {
           </>
         }
       />
-      {/* Ledger evidence opened from any page of the organization (OCT-328). */}
+      {/* Ledger evidence opened from any page of the organization. */}
       <EvidenceHost />
       <TraceHost />
       {/* The chat page is the assistant, so the bubble stays away there. */}

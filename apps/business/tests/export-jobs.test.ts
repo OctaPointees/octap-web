@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
+import { actionLabel } from '@octap/shared/audit-log';
 import {
   filtersSummary,
   formatBytes,
@@ -61,7 +62,11 @@ describe('filtersSummary', () => {
     assert.equal(filtersSummary(job({ dataset: 'members', filters: {} })), 'Every member');
     assert.equal(
       filtersSummary(job({ dataset: 'audit-log', filters: { action: 'voucher.' } })),
-      'Action voucher.',
+      'Vouchers',
+    );
+    assert.equal(
+      filtersSummary(job({ dataset: 'audit-log', filters: { action: 'voucher.activated' } })),
+      actionLabel('voucher.activated'),
     );
   });
 });

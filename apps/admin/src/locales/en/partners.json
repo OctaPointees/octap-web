@@ -1,6 +1,5 @@
 {
   "partnerActionsPanel": {
-    "confirmValue": "Confirm {{value}}",
     "logged": "Logged",
     "grantRenewLicense": "Grant / renew license",
     "archivedNoFurtherChangesCanBe": "Archived. No more changes.",
@@ -9,9 +8,9 @@
     "suspendOrganization": "Suspend organization",
     "reinstateOrganization": "Reinstate organization",
     "archiveOrganization": "Archive organization",
-    "eachChangeIsARequestA": "Each change goes to",
+    "eachChangeIsARequestA": "Rename and archive go to",
     "requests": "Requests",
-    "theOwnerProposesTheLoyaltyPrograms": " for review. Program terms come from the Owner.",
+    "theOwnerProposesTheLoyaltyPrograms": " for review. Suspend and reinstate need no review. Program terms come from the Owner.",
     "loggedViews": "Logged views",
     "apiTraffic": "API traffic",
     "auditLog": "Audit log",
@@ -25,7 +24,11 @@
     "renameOrganization2": "Rename organization",
     "reinstateOrganization2": "Reinstate organization",
     "archiveOrganization2": "Archive organization",
-    "confirmForOrg": "Request this for <strong>{{name}}</strong>. A reason is required."
+    "confirmForOrg": "Request this for <strong>{{name}}</strong>. A reason is required.",
+    "confirmEdit": "Request rename",
+    "confirmArchive": "Request archive",
+    "confirmReinstate": "Reinstate now",
+    "reinstateForOrg": "Reinstate <strong>{{name}}</strong> now. A reason is required."
   },
   "partnerDetailsPanel": {
     "loadingPartnerDetails": "Loading partner details",
@@ -63,7 +66,9 @@
     "member": "Member",
     "contact": "Contact",
     "status": "Status",
-    "joined": "Joined"
+    "joined": "Joined",
+    "active": "Active",
+    "blocked": "Blocked"
   },
   "partnerFiltersPanel": {
     "updatedUpdatedat": "Updated {{updatedAt}}",
@@ -145,7 +150,11 @@
     "noProgramYetTheOwnerProposes": "No program yet. The Owner proposes its terms in Requests.",
     "loadingTheBudget": "Loading the budget…",
     "theBudgetIsUnavailableRightNow": "The budget is unavailable right now.",
-    "never": "Never"
+    "never": "Never",
+    "setupPending": "pending",
+    "setupProcessing": "processing",
+    "setupFailed": "failed",
+    "setupUnknown": "unclear"
   },
   "partnerRequestsTab": {
     "changeRequests": "Change requests",
@@ -214,13 +223,16 @@
     "taxTaxid": "Tax {{taxId}}",
     "capBudgetcap": "Cap {{budgetCap}}",
     "capBudgetcapQueuedUpdatedat": "Cap {{budgetCap}} · Queued {{updatedAt}}",
-    "budgetInitialbudgetValue": "Budget {{initialBudget}}{{value}}",
     "company": "Company",
     "household": "Household business",
     "unknown": "Unknown",
     "organizationsRange": "{{from}}–{{to}} of {{total}} organizations",
     "percentEarn": "{{rate}}% earn",
-    "nDays": "{{n}}d"
+    "nDays": "{{n}}d",
+    "nMonths": "{{n}}mo",
+    "noExpiry": "No expiry",
+    "budgetInitialbudget": "Budget {{initialBudget}}",
+    "budgetInitialbudgetUpdated": "Budget {{initialBudget}} · Updated {{updatedAt}}"
   },
   "usePartnerEvidence": {
     "thisTopUpIsNotAmong": "This top-up is not among the recent ones."

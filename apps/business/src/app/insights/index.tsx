@@ -25,6 +25,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { membersPath, transactionsPath, type TransactionsLink } from '@/app/organization/utils';
 import { isNoProgram, useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import { cn } from '@/utils/cn';
+import { useUrlFilters } from '@/utils/useUrlFilters';
 import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
 import {
   customPeriod,
@@ -232,20 +233,26 @@ function RunningTotals({ days }: { days: ProgramSummary['dailyTrend'] }) {
 /** The period: quick choices, or a range of days, applied once its last day is picked. */
 function PeriodPicker({
   preset,
+  customRange,
   onPreset,
   onCustom,
 }: {
   preset: PeriodPreset | 'custom';
+  /** The custom days from the address, when the page opens on one. */
+  customRange: DayRange | null;
   onPreset: (preset: PeriodPreset) => void;
-  onCustom: (period: Period) => void;
+  onCustom: (range: DayRange) => void;
 }) {
   // Read once when the picker mounts, not on every render.
   const [today] = useState(() => isoDay(Date.now()));
   const [custom, setCustom] = useState(preset === 'custom');
-  const [range, setRange] = useState<DayRange>(() => ({
-    from: isoDay(Date.now() - 29 * 86_400_000),
-    to: today,
-  }));
+  const [range, setRange] = useState<DayRange>(
+    () =>
+      customRange ?? {
+        from: isoDay(Date.now() - 29 * 86_400_000),
+        to: today,
+      },
+  );
   const checked = customPeriod(range.from, range.to);
 
   return (
@@ -277,8 +284,7 @@ function PeriodPicker({
             maxDays={MAX_DAYS}
             onValueChange={(next) => {
               setRange(next);
-              const picked = customPeriod(next.from, next.to);
-              if (picked.period) onCustom(picked.period);
+              if (customPeriod(next.from, next.to).period) onCustom(next);
             }}
           />
           {checked.error && (
@@ -529,14 +535,28 @@ function Insights({
   );
 }
 
+const PERIOD_PARAMS = ['range', 'from', 'to'] as const;
+
 /**
- * Program insights (OCT-351): whether the loyalty program is working, for the Owner and Business
- * Developers alike. Every figure comes from one Core summary for the chosen period and counts
- * confirmed activity only.
+ * Program insights: whether the loyalty program is working, for the Owner and Business Developers
+ * alike. Every figure comes from one Core summary for the chosen period and counts confirmed
+ * activity only. The period sits in the address (`range`, or custom `from`/`to` days), so Back
+ * from a Transactions link returns to it.
  */
 export default function InsightsPage() {
-  const [preset, setPreset] = useState<PeriodPreset | 'custom'>(DEFAULT_PRESET);
-  const [period, setPeriod] = useState<Period>(() => presetPeriod(DEFAULT_PRESET));
+  const url = useUrlFilters(PERIOD_PARAMS);
+  // A preset counts back from when it was picked: fixed between renders, so the read keeps one key.
+  const [now, setNow] = useState(() => Date.now());
+  const customRange =
+    url.values.from && url.values.to && customPeriod(url.values.from, url.values.to).period
+      ? { from: url.values.from, to: url.values.to }
+      : null;
+  const preset: PeriodPreset | 'custom' = customRange
+    ? 'custom'
+    : (PERIOD_PRESETS.find((option) => option.value === url.values.range)?.value ?? DEFAULT_PRESET);
+  const period: Period = customRange
+    ? customPeriod(customRange.from, customRange.to).period!
+    : presetPeriod(preset as PeriodPreset, now);
   const insights = useProgramInsights(period);
   useTellAssistant(
     t('insights.insights.periodFromFromToTo', {
@@ -572,14 +592,12 @@ export default function InsightsPage() {
 
       <PeriodPicker
         preset={preset}
+        customRange={customRange}
         onPreset={(next) => {
-          setPreset(next);
-          setPeriod(presetPeriod(next));
+          setNow(Date.now());
+          url.set({ range: next === DEFAULT_PRESET ? '' : next, from: '', to: '' });
         }}
-        onCustom={(next) => {
-          setPreset('custom');
-          setPeriod(next);
-        }}
+        onCustom={(next) => url.set({ range: '', from: next.from, to: next.to })}
       />
 
       {insights.error ? (

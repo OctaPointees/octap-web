@@ -129,8 +129,8 @@
   "voucherPage": {
     "issuedByName": "Phát hành bởi {{name}}",
     "openNameSAppOrWebsite": "Mở ứng dụng hoặc website của {{name}} và chọn voucher này khi thanh toán.",
-    "youGotThisForPointsOn": "Bạn nhận voucher này với {{points}} lúc {{at}}",
-    "shopGaveYouThisOnAt": "{{shop}} tặng bạn voucher này lúc {{at}}",
+    "youGotThisForPointsOn": "Bạn nhận voucher này với {{points}} ngày {{at}}",
+    "shopGaveYouThisOn": "{{shop}} tặng bạn voucher này ngày {{at}}",
     "noCashValue": "Không đổi được thành tiền mặt",
     "howToUse": "Cách sử dụng",
     "somethingWrong": "Có vấn đề?",
@@ -158,7 +158,7 @@
     "shop": "Cửa hàng",
     "readyToUse": "Sẵn sàng sử dụng",
     "used": "Đã dùng",
-    "expired": "Đã hết hạn",
+    "ended": "Đã kết thúc",
     "allShops": "Tất cả cửa hàng"
   },
   "words": {

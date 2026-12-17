@@ -12,7 +12,7 @@ export const announcementKeys = {
   organizations: () => [...announcementKeys.all, 'active-organizations'] as const,
 };
 
-/** What was sent, newest first, a page at a time (OCT-396). */
+/** What was sent, newest first, a page at a time. */
 export function useSentAnnouncements() {
   const { api } = useAuth();
   return useInfiniteQuery({

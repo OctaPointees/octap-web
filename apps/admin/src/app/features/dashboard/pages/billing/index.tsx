@@ -7,7 +7,7 @@ import { TransferDetailPage } from './transfers/TransferDetailPage';
 import { PlansPage } from './plans/PlansPage';
 
 /**
- * Billing for the System Admin (OCT-332): organizations' licenses, the bank transfers that need a
+ * Billing for the System Admin: organizations' licenses, the bank transfers that need a
  * hand, and the plans on sale. Each page lays itself out in `BillingLayout`, with its filters.
  */
 export function BillingPages() {

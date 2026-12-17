@@ -1,5 +1,5 @@
 import { vi } from 'date-fns/locale';
-import { currentLanguage } from './language';
+import { currentLanguage, t } from './language';
 
 /**
  * Numbers, money and dates written the way the page's language reads them. The values never change:
@@ -21,8 +21,8 @@ const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
 /**
  * A number format for the page's language, made once per language and options. Its thousands
- * separator is always a dot: English keeps its decimal point, so 1234.5 reads `1.234.5` only in the
- * rare amount that has both.
+ * separator is a dot, except in a number with a decimal point (English): that one keeps the
+ * language's own groups, so 1234.5 reads `1,234.5`, not `1.234.5`.
  */
 export function numberFormat(options: Intl.NumberFormatOptions = {}, locale = numberLocale()) {
   const key = `${locale}|${JSON.stringify(options)}`;
@@ -80,7 +80,7 @@ export const fmt = {
 };
 
 /**
- * How long ago (or how soon) a moment is: `5m ago`, `in 2h` in English as before, `5 phút trước`,
+ * How long ago (or how soon) a moment is: `5m ago`, `2h from now` in English, `5 phút trước`,
  * `2 giờ nữa` in Vietnamese. After a month, the date.
  */
 export function fmtRelative(iso: string | number | Date, now = Date.now()) {
@@ -90,20 +90,10 @@ export function fmtRelative(iso: string | number | Date, now = Date.now()) {
   const hour = 60 * min;
   const day = 24 * hour;
   if (abs >= 30 * day) return fmt.date(iso);
-  if (vietnamese()) {
-    if (abs < min) return 'vừa xong';
-    const [value, unit] =
-      abs < hour ? [abs / min, 'minute'] : abs < day ? [abs / hour, 'hour'] : [abs / day, 'day'];
-    return new Intl.RelativeTimeFormat('vi', { numeric: 'always' }).format(
-      (diff >= 0 ? -1 : 1) * Math.round(value),
-      unit as Intl.RelativeTimeFormatUnit,
-    );
-  }
-  const suffix = diff >= 0 ? 'ago' : 'from now';
-  if (abs < min) return 'just now';
-  if (abs < hour) return `${Math.round(abs / min)}m ${suffix}`;
-  if (abs < day) return `${Math.round(abs / hour)}h ${suffix}`;
-  return `${Math.round(abs / day)}d ${suffix}`;
+  if (abs < min) return t('format.relative.justNow');
+  const [n, unit] =
+    abs < hour ? [abs / min, 'minutes'] : abs < day ? [abs / hour, 'hours'] : [abs / day, 'days'];
+  return t(`format.relative.${unit}${diff >= 0 ? 'Ago' : 'FromNow'}`, { n: Math.round(n) });
 }
 
 /**

@@ -36,7 +36,8 @@
     "autoApplied": "Top-ups within the cap; rate changes and cap cuts the Owner confirmed",
     "openRequestFrom": "Open request {{type}} from {{org}}",
     "anOrganization": "an organization",
-    "organizationShortId": "Organization {{id}}"
+    "organizationShortId": "Organization {{id}}",
+    "idValue": "ID: {{id}}"
   },
   "changeRequestActions": {
     "requestDetails": "Request details",
@@ -44,7 +45,6 @@
     "noReasonGiven": "No reason given.",
     "proposedBy": "Proposed by",
     "earlierValuesAreAsTheyWere": "Earlier values are as of when the request was sent.",
-    "requesterWillBeNotified": "A rejected request can't be reopened.",
     "selectAnOptionToContinue": "Choose a decision",
     "messageReason": "Reason",
     "changesTo": "changes to",
@@ -61,7 +61,6 @@
     "couldNotReviewThisRequestPlease": "Couldn't save the decision. Try again.",
     "approved": "Approved",
     "rejected": "Rejected",
-    "cancelled": "Cancelled",
     "pleaseEnterAReasonForThis": "Enter a reason.",
     "byRevieweremailOnOn": "By {{reviewerEmail}} on {{on}}",
     "appliedOnOnWithNoReview": "Applied on {{on}}, with no review needed",
@@ -80,7 +79,8 @@
     "withdrawn": "Withdrawn",
     "reviewedBy": "Reviewed by",
     "requestId": "Request ID",
-    "yourDecision": "Your decision"
+    "yourDecision": "Your decision",
+    "rejectedCannotBeReopened": "A rejected request can't be reopened."
   },
   "labels": {
     "newOrganization": "New organization",
@@ -96,7 +96,11 @@
     "profileChange": "Profile change",
     "suspendOrganization": "Suspend organization",
     "reinstateOrganization": "Reinstate organization",
-    "deactivateOrganization": "Archive organization"
+    "deactivateOrganization": "Archive organization",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "withdrawn": "Withdrawn"
   },
   "program": {
     "newEarnRate": "New earn rate",
@@ -272,7 +276,8 @@
   "requestPage": {
     "backToRequests": "Back to requests",
     "couldNotLoad": "The request could not be loaded.",
-    "notFound": "No such request. It may have been withdrawn."
+    "notFound": "Couldn't find this request. Check the link.",
+    "backToOrganization": "Back to organization"
   },
   "registerFill": {
     "notFilledYet": "This company applied while the national business register couldn't be reached, so its legal name and address aren't filled in yet. Look it up before approving.",

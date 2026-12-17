@@ -3,6 +3,7 @@ import { Check, type Icon } from 'phosphor-react';
 
 import { Button as BaseButton, type ButtonProps } from '@base-ui/react';
 import { cn } from '../utils';
+import { t } from '../i18n';
 import { useFlash } from './useFlash';
 
 interface IProps {
@@ -42,7 +43,7 @@ export function Button({
   className,
   loadingPlaceholder,
   successKey,
-  successLabel = 'Saved',
+  successLabel = t('components.button.saved'),
   onClick,
   children,
   ...props

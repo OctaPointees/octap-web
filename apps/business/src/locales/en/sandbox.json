@@ -4,6 +4,8 @@
     "couldNotEarnInTheSandbox": "Could not earn in the sandbox",
     "couldNotResetTheSandbox": "Could not reset the sandbox",
     "pointsearnedSandboxPointsEarned": "{{pointsEarned}} sandbox points earned",
-    "sandboxClearedTransactionsclearedTransac": "Sandbox cleared: {{transactionsCleared}} transactions, {{balancesCleared}} balances"
+    "sandboxClearedTransactionsclearedTransac": "Sandbox cleared: {{transactionsCleared}} transactions, {{balancesCleared}} balances",
+    "pointsRedeemedSandboxPointsRedeemed": "{{pointsRedeemed}} sandbox points redeemed",
+    "couldNotRedeemInTheSandbox": "Could not redeem in the sandbox"
   }
 }

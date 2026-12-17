@@ -16,7 +16,7 @@ import { t } from '@octap/shared/i18n';
 const statusOf = (error: unknown) => (error as { status?: unknown } | null)?.status;
 
 /**
- * Buying or renewing a plan (OCT-331), on its own page: its bar replaces the sidebar and top bar, so
+ * Buying or renewing a plan, on its own page: its bar replaces the sidebar and top bar, so
  * the Owner stays on the one task. Where it starts comes from the link (`checkoutPath`), and the QR
  * code's order goes into the URL, so a reload shows the same payment.
  */

@@ -6,7 +6,7 @@ import { RequestLogPage } from './request-log/RequestLogPage';
 import { RequestDetailPage } from './request-log/RequestDetailPage';
 
 /**
- * Platform observability for the System Admin (OCT-345): how businesses are doing, what changed in
+ * Platform observability for the System Admin: how businesses are doing, what changed in
  * an organization, and what the integrations are calling. Each page lays itself out like Partners,
  * its tabs in the left column. The chosen organization stays in the address (`?organization=`).
  */

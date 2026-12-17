@@ -13,5 +13,11 @@
   "markdown": {
     "copied": "Đã sao chép",
     "copyCode": "Sao chép code"
+  },
+  "content": {
+    "developersTitle": "Nhà phát triển",
+    "developersAudience": "Dành cho nhà phát triển xây dựng trên OctaP",
+    "teamTitle": "Nhóm",
+    "teamAudience": "Dành cho nhóm OctaP"
   }
 }

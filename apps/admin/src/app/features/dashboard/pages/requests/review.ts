@@ -60,7 +60,7 @@ const vnd = { format: formatVnd };
 
 /**
  * What a budget or cap means in member purchases at the earn rate, the line the Owner saw when
- * choosing it (core #153).
+ * choosing it.
  */
 const sales = (label: string, value: number | null, bps: number | null | undefined) =>
   value !== null &&

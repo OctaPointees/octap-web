@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { ArrowClockwise, Copy, Warning } from 'phosphor-react';
@@ -10,8 +9,14 @@ import type { ColumnDef } from '@tanstack/react-table';
 
 import { Right, TableCard } from '@/components/shared/TableCard';
 
+import { openRow } from '../../billing/components/rows';
 import { usePartnersData } from '../PartnersDataContext';
-import type { OrganizationList } from '../types';
+import {
+  ORGANIZATION_STATUS_BADGES,
+  TONE_BADGES,
+  type OrganizationList,
+  type Tone,
+} from '../types';
 import { dateFormat, fmt, numberFormat, t } from '@octap/shared/i18n';
 
 type Organization = NonNullable<
@@ -32,9 +37,17 @@ const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 6)}…${id.slic
 
 export function PartnerDataTable() {
   const navigate = useNavigate();
-  const { orgs, timestamp, reload, searchQuery, statusFilter, isCompact, hiddenColumns } =
-    usePartnersData();
-  const [page, setPage] = useState(0);
+  const {
+    orgs,
+    timestamp,
+    reload,
+    searchQuery,
+    statusFilter,
+    isCompact,
+    hiddenColumns,
+    page,
+    setPage,
+  } = usePartnersData();
 
   if (orgs === 0) {
     return (
@@ -56,7 +69,7 @@ export function PartnerDataTable() {
           </div>
           <div>
             {t('partners.partnerDataTable.timestampTimestamp', {
-              timestamp: timestamp,
+              timestamp: fmt.dateTime(timestamp),
             })}
           </div>
         </div>
@@ -73,9 +86,11 @@ export function PartnerDataTable() {
           </Button>
         </div>
 
-        <textarea className="w-1/2 h-1/2 min-h-32 textarea textarea-error font-mono">
-          {JSON.stringify(orgs.error, null, 4)}
-        </textarea>
+        <textarea
+          readOnly
+          className="w-1/2 h-1/2 min-h-32 textarea textarea-error font-mono"
+          value={JSON.stringify(orgs.error, null, 4)}
+        />
       </div>
     );
   }
@@ -159,8 +174,8 @@ export function PartnerDataTable() {
         columns={columns.filter((column) => !hiddenColumns.has(column.name))}
         emptyMessage={t('partners.partnerDataTable.noOrganizationsFound')}
         rowProps={(item) => ({
+          ...openRow(() => navigate('/partners/' + item.id)),
           className: 'hover:bg-base-200 active:bg-base-300 cursor-pointer',
-          onClick: () => navigate('/partners/' + item.id),
         })}
         footer={
           <div className="flex items-center justify-between text-sm">
@@ -302,16 +317,6 @@ function CompanyCell({ organization, compact }: { organization: Organization; co
   );
 }
 
-type Tone = 'success' | 'info' | 'warning' | 'error' | 'neutral';
-
-const TONE_BADGES: Record<Tone, string> = {
-  success: 'badge-success badge-soft',
-  info: 'badge-info badge-soft',
-  warning: 'badge-warning badge-outline bg-warning/5',
-  error: 'badge-error badge-soft',
-  neutral: 'badge-ghost',
-};
-
 const SETUP_LABELS: Record<string, { label: string; tone: Tone }> = {
   PENDING: {
     get label() {
@@ -380,7 +385,11 @@ function ProgramCell({ organization, compact }: { organization: Organization; co
     t('partners.partnerDataTable.percentEarn', {
       rate: numberFormat({ maximumFractionDigits: 2 }).format(program.earnBps / 100),
     }),
-    t('partners.partnerDataTable.nDays', { n: program.expiryDays }),
+    program.expiryMonths != null
+      ? t('partners.partnerDataTable.nMonths', { n: program.expiryMonths })
+      : program.expiryDays != null
+        ? t('partners.partnerDataTable.nDays', { n: program.expiryDays })
+        : t('partners.partnerDataTable.noExpiry'),
     program.policyVersion > 1 && `v${program.policyVersion}`,
   ];
   const setup = provisioning?.status;
@@ -417,10 +426,14 @@ function ProgramCell({ organization, compact }: { organization: Organization; co
       updatedAt: shortDay(provisioning!.updatedAt),
     });
   else if (program)
-    detail = t('partners.partnerDataTable.budgetInitialbudgetValue', {
-      initialBudget: points(program.initialBudget),
-      value: provisioning ? ` · Updated ${shortDay(provisioning.updatedAt)}` : '',
-    });
+    detail = provisioning
+      ? t('partners.partnerDataTable.budgetInitialbudgetUpdated', {
+          initialBudget: points(program.initialBudget),
+          updatedAt: shortDay(provisioning.updatedAt),
+        })
+      : t('partners.partnerDataTable.budgetInitialbudget', {
+          initialBudget: points(program.initialBudget),
+        });
 
   return (
     <div className="flex min-w-0 flex-col gap-1 whitespace-normal">
@@ -437,39 +450,8 @@ function ProgramCell({ organization, compact }: { organization: Organization; co
   );
 }
 
-const STATUS_BADGES: Record<Organization['status'], { label: string; tone: Tone }> = {
-  ACTIVE: {
-    get label() {
-      return t('partners.partnerDataTable.active');
-    },
-
-    tone: 'success',
-  },
-  PENDING_APPROVAL: {
-    get label() {
-      return t('partners.partnerDataTable.pendingApproval');
-    },
-
-    tone: 'warning',
-  },
-  SUSPENDED: {
-    get label() {
-      return t('partners.partnerDataTable.suspended');
-    },
-
-    tone: 'error',
-  },
-  ARCHIVED: {
-    get label() {
-      return t('partners.partnerDataTable.archived');
-    },
-
-    tone: 'neutral',
-  },
-};
-
 function StatusBadge({ status }: { status: Organization['status'] }) {
-  const badge = STATUS_BADGES[status] ?? { label: status, tone: 'neutral' as const };
+  const badge = ORGANIZATION_STATUS_BADGES[status] ?? { label: status, tone: 'neutral' as const };
   return (
     <span className={cn('badge badge-sm font-semibold', TONE_BADGES[badge.tone])}>
       {badge.label}

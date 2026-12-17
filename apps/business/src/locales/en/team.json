@@ -64,7 +64,8 @@
     "sendingEmail": "Sending email…",
     "emailFailed": "Email failed: resend it or share a new link",
     "resendTitle": "Email a new link; the link sent before stops working",
-    "resend": "Resend"
+    "resend": "Resend",
+    "expiredOn": "Expired {{date}}"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Could not create the invitation",
@@ -128,6 +129,7 @@
     "verifyYourIdentity": "Verify your identity",
     "why": "You are becoming this organization's founder. OctaP checks your CCCD and your face once; it then applies the change.",
     "loading": "Loading",
+    "couldNotLoad": "Your identity check could not be loaded.",
     "verified": "Your identity is verified",
     "founderChangeApplies": "A founder change OctaP approved for you applies now.",
     "noTriesLeft": "No tries are left",

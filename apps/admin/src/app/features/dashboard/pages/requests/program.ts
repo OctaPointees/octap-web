@@ -8,9 +8,9 @@ import { numberFormat, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 
 /**
- * Program requests (OCT-348): the terms an Owner proposes for their loyalty program, in plain words
+ * Program requests: the terms an Owner proposes for their loyalty program, in plain words
  * for the System Admin reviewing them. Only a set-up and a higher budget cap wait for review now: a
- * top-up within the cap (OCT-406) and an earn-rate change or lower cap the Owner confirmed (OCT-407)
+ * top-up within the cap and an earn-rate change or lower cap the Owner confirmed
  * arrive already approved, and show here as history.
  */
 
@@ -105,11 +105,31 @@ export const programSummaryTerms = (type: string, payload: unknown) =>
   );
 
 /**
+ * How long points last, from the two fields Core describes the expiry with (`describeExpiryMs`):
+ * months for a program set up in months, days only for an older day-based one, and both null when
+ * points never expire. Null then, so each screen says "never" in its own words.
+ */
+export function expiryCount(expiry: {
+  expiryMonths?: number | null;
+  expiryDays?: number | null;
+}): string | null {
+  if (expiry.expiryMonths != null) return countOf(expiry.expiryMonths, 'month');
+  if (expiry.expiryDays != null) return countOf(expiry.expiryDays, 'day');
+  return null;
+}
+
+/**
  * What each proposed term is today, by the label `programTerms` gives it, so a reviewer sees now
  * against requested. Terms with nothing to compare (a first set-up) are left out.
  */
 export function currentTerms(
-  program: { earnBps: number; expiryDays: number; initialBudget: number; budgetCap: number } | null,
+  program: {
+    earnBps: number;
+    expiryMonths: number | null;
+    expiryDays: number | null;
+    initialBudget: number;
+    budgetCap: number;
+  } | null,
   budget: { remaining: number; capacity: number } | null,
 ): Record<string, string> {
   const now: Record<string, string> = {};
@@ -117,7 +137,8 @@ export function currentTerms(
     now[t('requests.program.earnRate')] = now[t('requests.program.newEarnRate')] = percentFromBps(
       program.earnBps,
     );
-    now[t('requests.program.pointsLast')] = countOf(program.expiryDays, 'day');
+    now[t('requests.program.pointsLast')] =
+      expiryCount(program) ?? t('requests.program.neverExpire');
     now[t('requests.program.budget')] = countOf(program.initialBudget, 'point');
     now[t('requests.program.newBudgetCap')] = countOf(program.budgetCap, 'point');
   }
@@ -198,7 +219,7 @@ export function capUsage(
 }
 
 /**
- * A program request that applied with no System Admin (OCT-406, OCT-407): a top-up within the cap,
+ * A program request that applied with no System Admin: a top-up within the cap,
  * or an earn-rate change or lower cap the Owner confirmed. Core records no reviewer for those.
  */
 export const appliedWithoutReview = (request: {

@@ -1,0 +1,11 @@
+{
+  "relative": {
+    "justNow": "just now",
+    "minutesAgo": "{{n}}m ago",
+    "minutesFromNow": "{{n}}m from now",
+    "hoursAgo": "{{n}}h ago",
+    "hoursFromNow": "{{n}}h from now",
+    "daysAgo": "{{n}}d ago",
+    "daysFromNow": "{{n}}d from now"
+  }
+}

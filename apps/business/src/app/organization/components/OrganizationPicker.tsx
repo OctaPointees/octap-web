@@ -31,6 +31,8 @@ import type {
 } from '@octap/internal-sdk';
 import { t } from '@octap/shared/i18n';
 import { fmtDate } from '@/utils/format';
+import { ErrorState } from '@/components/shared/Display';
+import { Loader } from '@/components/shared/Loader';
 
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
 
@@ -67,7 +69,7 @@ const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW', 'SUSPENDED', 'ARCHIVED'];
  * Active organizations come from the sign-in identity (Core lists only active memberships of
  * active organizations). Pending review and archived ones come from your own organization
  * requests: Core archives an organization when its request is rejected. Suspended ones come from
- * the identity too (`suspendedOrganizations`, OCT-439): OctaP's notice, the date and whom to write,
+ * the identity too (`suspendedOrganizations`): OctaP's notice, the date and whom to write,
  * never why.
  */
 function entries(identity: ConsoleIdentity, applications: OrganizationApplication[] = []): Entry[] {
@@ -136,8 +138,8 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
 function greeting(hour = new Date().getHours()) {
   if (hour >= 5 && hour < 12) return t('organization.organizationPicker.goodMorning');
   if (hour >= 12 && hour < 17) return t('organization.organizationPicker.goodAfternoon');
-  if (hour >= 17 && hour < 22) return t('organization.organizationPicker.goodEvening');
-  return t('organization.organizationPicker.goodNight');
+  // Late at night too: "Good night" says goodbye, not hello.
+  return t('organization.organizationPicker.goodEvening');
 }
 
 /** The organization list: every organization you belong to or asked to create. */
@@ -166,7 +168,7 @@ export function OrganizationPicker() {
                 ? t('organization.organizationPicker.youHaveAccessTo', { count: active })
                 : t('organization.organizationPicker.yourAccountHasNoActiveOrganization')}
               {pending > 0 &&
-                ` ${t('organization.organizationPicker.nPendingReview', { count: pending })}`}
+                ` ${t('organization.organizationPicker.nNotVerified', { count: pending })}`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -184,11 +186,15 @@ export function OrganizationPicker() {
           </div>
         </header>
 
-        <div className="">
-          {/* <AccountPanel identity={identity} active={active} pending={pending} /> */}
-        </div>
+        {/* Requests not yet verified come from their own read: say when it failed, and don't
+            call the list empty while it is still loading. */}
+        {requests.error && (
+          <ErrorState error={requests.error} onRetry={() => void requests.refetch()} />
+        )}
 
-        {list.length === 0 ? (
+        {list.length === 0 && requests.isPending ? (
+          <Loader label={t('organization.organizationPicker.loadingRequests')} block />
+        ) : list.length === 0 && requests.error ? null : list.length === 0 ? (
           <section className="flex flex-col items-center gap-3 rounded-box border border-dashed border-base-300 bg-base-100 px-6 py-16 text-center">
             <h2 className="text-lg font-semibold">
               {t('organization.organizationPicker.noOrganizationsYet')}
@@ -230,87 +236,6 @@ export function OrganizationPicker() {
         )}
       </div>
     </>
-  );
-}
-
-/**
- * Who is signed in: their Google profile, how many organizations they can open and have waiting
- * for review, and the way to request a new one. Not shown for now; kept for when it returns.
- */
-export function AccountPanel({
-  identity,
-  active,
-  pending,
-}: {
-  identity: ConsoleIdentity;
-  active: number;
-  pending: number;
-}) {
-  const { user } = identity;
-  const [broken, setBroken] = useState(false);
-  const stats = [
-    {
-      label:
-        active === 1
-          ? t('organization.organizationPicker.activeOrganization')
-          : t('organization.organizationPicker.activeOrganizations'),
-      value: active,
-    },
-    { label: t('organization.organizationPicker.pendingReview'), value: pending },
-  ];
-
-  return (
-    <aside
-      aria-label={t('organization.organizationPicker.yourAccount')}
-      className="flex flex-col rounded-box border border-base-300 bg-base-100 lg:self-start"
-    >
-      <div className="flex min-w-0 items-center gap-4 p-5">
-        {user.avatarUrl && !broken ? (
-          <img
-            src={user.avatarUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            onError={() => setBroken(true)}
-            className="size-16 shrink-0 rounded-full border border-base-300 object-cover"
-          />
-        ) : (
-          <span
-            aria-hidden
-            className="flex size-16 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary"
-          >
-            {initials(user.fullName)}
-          </span>
-        )}
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="truncate font-semibold" title={user.fullName}>
-            {user.fullName}
-          </p>
-          <p className="truncate text-sm opacity-65" title={user.email}>
-            {user.email}
-          </p>
-          <span className="badge badge-soft badge-sm">
-            {user.systemRole === 'SYSTEM_ADMIN'
-              ? t('organization.organizationPicker.systemAdmin')
-              : t('organization.organizationPicker.businessAccount')}
-          </span>
-        </div>
-      </div>
-
-      <dl className="flex flex-col gap-3 border-y border-base-300 px-5 py-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex items-baseline justify-between gap-4">
-            <dt className="text-sm opacity-70">{stat.label}</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{stat.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div className="p-5">
-        <Link className="btn btn-primary w-full" to="/onboarding">
-          {t('organization.organizationPicker.newOrganization')}
-        </Link>
-      </div>
-    </aside>
   );
 }
 
@@ -386,7 +311,8 @@ const developerTip = () => t('organization.organizationPicker.developersManageAp
  * One organization, laid out like a Supabase project card: logo, name and slug, chips for its
  * profile, its state at the bottom, and a menu in the corner. An organization you can open
  * opens through a full-size button behind the content; the menu and the info tip sit above
- * that button so they stay clickable. Others (pending review, suspended, archived) do not open.
+ * that button so they stay clickable. One not verified yet opens on its verification; suspended
+ * and archived ones do not open.
  */
 function OrganizationCard({
   entry,

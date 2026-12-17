@@ -22,7 +22,6 @@
     "peakUsage": "Peak usage",
     "daysleftDaysLeft": "{{daysLeft}} days left",
     "valueDaysAgo": "{{value}} days ago",
-    "noOrganizationIsValueWithThese": "No organization is {{value}} with these filters.",
     "organization": "Organization",
     "plan": "Plan",
     "state": "State",
@@ -31,7 +30,12 @@
     "soonestEndFirst": "Soonest end first",
     "highestUsageFirst": "Highest usage first",
     "nTransactions": "{{n}} transactions",
-    "nAdds": "{{n}} adds"
+    "nAdds": "{{n}} adds",
+    "emptyEnding": "No license ends within 30 days.",
+    "emptyGrace": "No license is in grace.",
+    "emptyExpired": "No license has expired.",
+    "emptyOver80": "No organization is over 80% of a limit.",
+    "emptyNoLicense": "Every organization has a license."
   },
   "licenseDetailPage": {
     "transactionsTxResourcesAdds": "{{transactions}} tx · {{resources}} adds",
@@ -112,7 +116,8 @@
     "members": "Members",
     "team": "Team",
     "plan": "Plan",
-    "terms": "Terms"
+    "terms": "Terms",
+    "termMonths": "{{months}} mo"
   },
   "transferDetailPage": {
     "transfers": "Transfers",

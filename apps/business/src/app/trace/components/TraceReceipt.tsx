@@ -26,6 +26,7 @@ import { pageLinks, VERIFY_BADGE, verifyText } from '../domain/steps';
 import { StepLink, VerifyDetails, WordBadge } from './TraceParts';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
+import { DELIVERY_STATE, MAX_ATTEMPTS } from '@/app/webhooks/domain/webhooks';
 
 type NodeIcon = ComponentType<{ size?: number; weight?: 'bold' | 'fill'; 'aria-hidden'?: boolean }>;
 
@@ -306,14 +307,13 @@ export function TraceReceipt({ trace }: { trace: Trace }) {
         {trace.deliveries.map((delivery) => (
           <li key={delivery.id}>
             <span className="font-mono">{delivery.eventType}</span> ·{' '}
-            {delivery.status === 'DELIVERED'
-              ? t('trace.tracePanel.delivered')
-              : delivery.status === 'DEAD_LETTER'
-                ? t('trace.tracePanel.failed')
-                : t('trace.tracePanel.retrying')}
-            {delivery.lastResponseStatus !== null && ` · HTTP ${delivery.lastResponseStatus}`} ·{' '}
-            {delivery.attemptCount}{' '}
-            {delivery.attemptCount === 1 ? t('trace.tracePanel.try') : t('trace.tracePanel.tries')}
+            {DELIVERY_STATE[delivery.status].label}
+            {delivery.lastResponseStatus !== null &&
+              ` · HTTP ${delivery.lastResponseStatus}`} ·{' '}
+            {t('trace.tracePanel.attemptsOf', {
+              n: fmtNumber(delivery.attemptCount),
+              max: MAX_ATTEMPTS,
+            })}
           </li>
         ))}
       </ul>

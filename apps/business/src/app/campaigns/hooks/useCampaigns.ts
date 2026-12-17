@@ -1,5 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import type { ConsoleCampaignsCreateInput, VoucherSeen } from '@octap/internal-sdk';
+import type {
+  ConsoleCampaignsCreateInput,
+  ConsoleCampaignsUpdateInput,
+  VoucherSeen,
+} from '@octap/internal-sdk';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -79,6 +83,51 @@ export function useCreateCampaign() {
   });
 }
 
+/**
+ * Saves an edit: a draft by anyone on the team; an approved campaign's name, description, end and
+ * auto-apply by the Owner. Core checks the same and says why it refuses.
+ */
+export function useUpdateCampaign(campaignId: string) {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  return useMutation({
+    meta: { invalidates: [campaignKeys.all(organizationId)] },
+    mutationFn: (body: ConsoleCampaignsUpdateInput) =>
+      unwrap(api.console.updateCampaigns({ organizationId, campaignId, body })),
+    onSuccess: () => notify.success(t('campaigns.useCampaigns.campaignSaved')),
+  });
+}
+
+/**
+ * Adds existing vouchers to the campaign (one in another campaign moves here) or takes them out.
+ * All or nothing; the vouchers themselves don't change otherwise.
+ */
+export function useCampaignVoucherLinks(campaignId: string) {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  return useMutation({
+    meta: { invalidates: [campaignKeys.all(organizationId), rewardKeys.list(organizationId)] },
+    mutationFn: ({ action, voucherIds }: { action: 'add' | 'remove'; voucherIds: string[] }) => {
+      const input = { organizationId, campaignId, body: { voucherIds } };
+      return unwrap(
+        action === 'add' ? api.console.addVouchers(input) : api.console.removeVouchers(input),
+      );
+    },
+    onSuccess: (_campaign, { action, voucherIds }) =>
+      notify.success(
+        t(`campaigns.useCampaigns.vouchers.${action}`, {
+          count: voucherIds.length,
+          n: voucherIds.length,
+        }),
+      ),
+    onError: (error) =>
+      notify.error(
+        new Error(campaignMessage(error)),
+        t('campaigns.useCampaigns.couldNotUpdateTheVouchers'),
+      ),
+  });
+}
+
 /** An Owner's transition: activate (which approves it), pause, resume, end or archive. */
 export function useCampaignTransition(campaignId: string) {
   const { api } = useAuth();
@@ -114,7 +163,7 @@ export type CampaignVoucherAction = 'activate' | 'pause' | 'resume' | 'archive';
 /**
  * Acts on every voucher of the campaign at once, with the batch rules: an Owner's activation sends
  * `seen`, the vouchers as they were when the confirm opened, so one changed meanwhile is left out
- * (OCT-324). Each voucher's result comes back, as for a batch.
+ * Each voucher's result comes back, as for a batch.
  */
 export function useCampaignVoucherAction(campaignId: string) {
   const { api } = useAuth();

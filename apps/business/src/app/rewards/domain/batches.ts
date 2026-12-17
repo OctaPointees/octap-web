@@ -4,14 +4,14 @@ import type {
   VoucherFieldDifference,
   VoucherSeen,
 } from '@octap/internal-sdk';
-import { fmtDateTime, fmtNumber } from '@/utils/format';
+import { fmtDate, fmtDateTime, fmtNumber } from '@/utils/format';
 import { columnOf } from './csv';
 import type { Reward } from './draft';
 import { stageOf } from './stage';
 import { t } from '@octap/shared/i18n';
 
 /**
- * What Core says about one row of an import (OCT-303), keyed by the row's place in the request.
+ * What Core says about one row of an import, keyed by the row's place in the request.
  * The generated type loses `status`'s values, so this spells them out.
  */
 export type BatchItemResult =
@@ -113,11 +113,7 @@ const FIELD_LABELS: Record<string, string> = {
 function shown(field: string, value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
   if ((field === 'startsAt' || field === 'expiresAt') && typeof value === 'string')
-    return new Date(value).toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
+    return fmtDate(value);
   if (typeof value === 'number') return fmtNumber(value);
   if (typeof value === 'object') return JSON.stringify(value);
   return String(value);
@@ -207,7 +203,7 @@ export function batchActions(vouchers: Reward[]) {
 }
 
 /**
- * The batch's vouchers as the Owner sees them now, sent with their Activate all (OCT-324). Core
+ * The batch's vouchers as the Owner sees them now, sent with their Activate all. Core
  * approves or publishes only these, unchanged since: a voucher a Developer edited or submitted
  * again after the page loaded comes back `failed` instead of going live unseen.
  */

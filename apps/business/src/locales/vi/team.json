@@ -64,7 +64,8 @@
     "sendingEmail": "Đang gửi email…",
     "emailFailed": "Gửi email thất bại: gửi lại hoặc chia sẻ liên kết mới",
     "resendTitle": "Gửi một liên kết mới qua email; liên kết đã gửi trước đó sẽ hết hiệu lực",
-    "resend": "Gửi lại"
+    "resend": "Gửi lại",
+    "expiredOn": "Hết hạn {{date}}"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Không tạo được lời mời",
@@ -128,6 +129,7 @@
     "verifyYourIdentity": "Xác minh danh tính",
     "why": "Bạn sắp trở thành người tạo của tổ chức này. OctaP kiểm tra CCCD và khuôn mặt của bạn một lần, rồi áp dụng thay đổi.",
     "loading": "Đang tải",
+    "couldNotLoad": "Không tải được thông tin xác minh danh tính.",
     "verified": "Danh tính của bạn đã được xác minh",
     "founderChangeApplies": "Yêu cầu đổi người tạo mà OctaP đã duyệt cho bạn được áp dụng ngay.",
     "noTriesLeft": "Đã hết lượt thử",
