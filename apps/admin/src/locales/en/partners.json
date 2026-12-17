@@ -229,6 +229,8 @@
     "organizationsRange": "{{from}}–{{to}} of {{total}} organizations",
     "percentEarn": "{{rate}}% earn",
     "nDays": "{{n}}d",
+    "nMonths": "{{n}}mo",
+    "noExpiry": "No expiry",
     "budgetInitialbudget": "Budget {{initialBudget}}",
     "budgetInitialbudgetUpdated": "Budget {{initialBudget}} · Updated {{updatedAt}}"
   },

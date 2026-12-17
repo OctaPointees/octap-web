@@ -67,7 +67,7 @@
       "title": "Dữ liệu công khai",
       "p1": "Điểm và voucher được ghi trên blockchain công khai Sui để ai cũng có thể kiểm tra.",
       "li1": "Các bản ghi này chỉ dùng mã định danh ngẫu nhiên, không bao giờ có tên, email hay số điện thoại.",
-      "li2": "Mỗi ngày, một dấu vân tay (hash) của dữ liệu từng doanh nghiệp được ghi lên Sui, và một bản sao đã mã hóa được lưu trên Walrus.",
+      "li2": "Mỗi ngày, một dấu vân tay (hash) của dữ liệu từng doanh nghiệp được ghi lên Sui. Chủ sở hữu doanh nghiệp có thể tự lưu bản sao của từng ngày đã niêm phong trong Google Drive của mình.",
       "li3": "Bản ghi trên blockchain không thể xóa. Nếu bạn xóa hồ sơ, các mã định danh không còn gắn với bạn."
     },
     "providers": {
@@ -77,7 +77,7 @@
       "li2": "Cloudflare: lưu trữ các trang web.",
       "li3": "Google: đăng nhập, và Drive khi Chủ sở hữu kết nối.",
       "li4": "Mysten Labs (Enoki): đăng nhập cho thành viên, và trả phí blockchain thay thành viên.",
-      "li5": "Mạng Sui và Walrus: dữ liệu công khai và bản sao hằng ngày đã mã hóa.",
+      "li5": "Mạng Sui: dữ liệu công khai và dấu vân tay hằng ngày.",
       "li6": "SePay: thanh toán giấy phép OctaP.",
       "li7": "OpenAI: trợ lý trong trang quản trị. OpenAI nhận câu hỏi bạn nhập và các số liệu cần để trả lời.",
       "a1": "Mỗi doanh nghiệp thấy dữ liệu của thành viên và nhóm của mình. Chúng tôi không bán dữ liệu cá nhân cho bất kỳ ai."

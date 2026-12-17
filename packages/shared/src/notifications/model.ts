@@ -445,11 +445,21 @@ export function detailOf(
         termMonths: number(data.termMonths),
         endsAt: day(data.endsAt),
       });
-    case 'program.provisioned':
-      return t('notifications.model.membersEarnValueBackAndPoints', {
-        value: number(data.earnBps) / 100,
-        expiryDays: number(data.expiryDays),
-      });
+    case 'program.provisioned': {
+      // Core sends months, or days for an older program; neither means points never expire.
+      const value = number(data.earnBps) / 100;
+      if (typeof data.expiryMonths === 'number')
+        return t('notifications.model.membersEarnValueBackPointsLastMonths', {
+          value,
+          count: data.expiryMonths,
+        });
+      if (typeof data.expiryDays === 'number')
+        return t('notifications.model.membersEarnValueBackAndPoints', {
+          value,
+          expiryDays: data.expiryDays,
+        });
+      return t('notifications.model.membersEarnValueBackPointsNeverExpire', { value });
+    }
     case 'program.provision.failed':
     case 'budget.top_up.failed':
     case 'program.earn_rate.failed':

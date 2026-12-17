@@ -6,12 +6,10 @@
     "verificationBlockchainmsMs": "Xác minh {{blockchainMs}} ms",
     "updatedUpdatedat": "Cập nhật {{updatedAt}}",
     "viewDetails": "Xem chi tiết",
-    "testnet": "Testnet",
     "mainnet": "Mainnet",
     "octapServices": "Dịch vụ OctaP",
     "verification": "Xác minh",
     "systemStatus": "Trạng thái hệ thống",
-    "testNetworkPointsAndVouchersHere": "Mạng thử nghiệm: điểm và voucher ở đây không có thật.",
     "portalBuild": "Phiên bản cổng",
     "working": "Hoạt động",
     "notResponding": "Không phản hồi"
