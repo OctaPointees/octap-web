@@ -484,16 +484,19 @@ export default function CampaignDetailPage() {
                       ? t('campaigns.campaignDetailPage.edit')
                       : t('campaigns.campaignDetailPage.view')}
                   </Button>
-                  <Button
-                    className="btn-ghost btn-xs"
-                    disabled={busy}
-                    aria-label={t('campaigns.campaignDetailPage.removeCode', {
-                      code: voucher.code,
-                    })}
-                    onClick={() => setRemoving({ id: voucher.id, code: voucher.code })}
-                  >
-                    {t('campaigns.campaignDetailPage.remove')}
-                  </Button>
+                  {/* A closed campaign keeps its vouchers, so none can go live again (Core refuses too). */}
+                  {open && (
+                    <Button
+                      className="btn-ghost btn-xs"
+                      disabled={busy}
+                      aria-label={t('campaigns.campaignDetailPage.removeCode', {
+                        code: voucher.code,
+                      })}
+                      onClick={() => setRemoving({ id: voucher.id, code: voucher.code })}
+                    >
+                      {t('campaigns.campaignDetailPage.remove')}
+                    </Button>
+                  )}
                 </div>
                 {last && last.outcome !== 'skipped' && (
                   <p

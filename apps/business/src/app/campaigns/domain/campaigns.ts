@@ -348,15 +348,19 @@ export function campaignChanges(
 
 /**
  * The vouchers that can be added to the campaign: those not in it already, and not expired or
- * archived. One in another campaign moves here. In the order of the voucher list.
+ * archived. One in another campaign moves here, unless that campaign is closed (`closed`, the ids
+ * of campaigns that no longer take vouchers): a closed campaign keeps its vouchers, as Core does.
+ * In the order of the voucher list.
  */
 export const addableVouchers = <T extends Pick<VoucherDto, 'campaignId' | 'status'>>(
   vouchers: T[],
   campaignId: string,
+  closed: ReadonlySet<string> = new Set(),
 ) =>
   vouchers.filter(
     (voucher) =>
       voucher.campaignId !== campaignId &&
+      !(voucher.campaignId && closed.has(voucher.campaignId)) &&
       voucher.status !== 'EXPIRED' &&
       voucher.status !== 'ARCHIVED',
   );

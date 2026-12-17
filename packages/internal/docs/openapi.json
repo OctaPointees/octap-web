@@ -5075,7 +5075,7 @@
             "name": "campaignId",
             "in": "query",
             "required": false,
-            "description": "One campaign's transactions: the earns it boosted (OCT-340). A 400 with a sandbox key: a sandbox row keeps no campaign.",
+            "description": "One campaign's transactions: the earns it boosted (OCT-340), named or applied on its own; sandbox ones with a sandbox key.",
             "schema": {
               "type": "string"
             }
@@ -15124,7 +15124,7 @@
             "name": "campaignId",
             "in": "query",
             "required": false,
-            "description": "One campaign's transactions: the earns it boosted (OCT-340). A 400 with a sandbox key: a sandbox row keeps no campaign.",
+            "description": "One campaign's transactions: the earns it boosted (OCT-340), named or applied on its own; sandbox ones with a sandbox key.",
             "schema": {
               "type": "string"
             }
@@ -23770,7 +23770,7 @@
             "type": "string"
           },
           "campaignId": {
-            "description": "One campaign's transactions: the earns it boosted (OCT-340). A 400 with a sandbox key: a sandbox row keeps no campaign.",
+            "description": "One campaign's transactions: the earns it boosted (OCT-340), named or applied on its own; sandbox ones with a sandbox key.",
             "type": "string"
           },
           "credentialId": {
@@ -27984,7 +27984,7 @@
             "type": "string"
           },
           "campaignId": {
-            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet only on create; it never changes afterwards.",
+            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet on create; later the console moves it (`CampaignVouchersRequest`), not a voucher update.",
             "type": "string"
           },
           "description": {
@@ -30062,7 +30062,7 @@
             "type": "string"
           },
           "campaignId": {
-            "description": "One campaign's transactions: the earns it boosted (OCT-340). A 400 with a sandbox key: a sandbox row keeps no campaign.",
+            "description": "One campaign's transactions: the earns it boosted (OCT-340), named or applied on its own; sandbox ones with a sandbox key.",
             "type": "string"
           },
           "credentialId": {
@@ -37341,7 +37341,7 @@
             "type": "string"
           },
           "campaignId": {
-            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet only on create; it never changes afterwards.",
+            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet on create; later the console moves it (`CampaignVouchersRequest`), not a voucher update.",
             "type": "string"
           }
         },
@@ -45117,7 +45117,7 @@
             "type": "string"
           },
           "campaignId": {
-            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet only on create; it never changes afterwards.",
+            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet on create; later the console moves it (`CampaignVouchersRequest`), not a voucher update.",
             "type": "string"
           },
           "description": {

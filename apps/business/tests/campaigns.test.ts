@@ -201,4 +201,16 @@ describe('campaign edits and vouchers', () => {
       ['a', 'b'],
     );
   });
+
+  it('leaves out a voucher whose campaign is closed: a closed campaign keeps its vouchers', () => {
+    const vouchers = [
+      { id: 'a', campaignId: null, status: 'DRAFT' },
+      { id: 'b', campaignId: 'open', status: 'ACTIVE' },
+      { id: 'c', campaignId: 'ended', status: 'ACTIVE' },
+    ] as const;
+    assert.deepEqual(
+      addableVouchers([...vouchers], 'this', new Set(['ended'])).map((voucher) => voucher.id),
+      ['a', 'b'],
+    );
+  });
 });

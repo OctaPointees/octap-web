@@ -3,13 +3,15 @@ import { mockMe, SESSION_COOKIE } from './core';
 
 /**
  * A campaign's page against a stand-in for Core: the Owner edits an approved campaign (its start
- * and boost stay; its end and auto-apply change), adds existing vouchers, one moving from another
- * campaign, and takes one out. Each sends Core only what changed.
+ * and boost stay; its end and auto-apply change) after the code from their email, adds existing
+ * vouchers, one moving from another campaign, and takes one out. Each sends Core only what changed.
+ * A closed campaign keeps its vouchers: none is offered from one, and its own can't be taken out.
  */
 
 const ORG = 'org-1';
 const CAMPAIGN = 'campaign-1';
 const OTHER = 'campaign-2';
+const CLOSED = 'campaign-3';
 
 const voucher = (id: string, code: string, campaignId: string | null, status = 'DRAFT') => ({
   id,
@@ -140,18 +142,41 @@ test('the Owner edits an approved campaign, adds existing vouchers and takes one
   const loose = voucher('v-a', 'LOOSE', null);
   const elsewhere = voucher('v-b', 'SUMMER-1', OTHER);
   const archived = voucher('v-d', 'OLD', null, 'ARCHIVED');
+  const keptByClosed = voucher('v-e', 'WINTER-1', CLOSED, 'ACTIVE');
   let current = campaign();
   let vouchers = [inCampaign];
+  let codeChecked = false;
   const sent: { method: string; path: string; body: unknown }[] = [];
 
   await page.route(`**/v1/console/organizations/${ORG}/vouchers`, (route) =>
-    route.fulfill({ json: [inCampaign, loose, elsewhere, archived] }),
+    route.fulfill({ json: [inCampaign, loose, elsewhere, archived, keptByClosed] }),
   );
+  await page.route(`**/v1/console/organizations/${ORG}/verification-code`, (route) =>
+    route.fulfill({
+      json: {
+        sentTo: 'o***@example.com',
+        expiresAt: new Date(Date.now() + 600_000).toISOString(),
+        resendAfter: new Date(Date.now() + 60_000).toISOString(),
+      },
+    }),
+  );
+  await page.route(`**/v1/console/organizations/${ORG}/verification`, (route) => {
+    codeChecked = true;
+    return route.fulfill({
+      json: { verifiedUntil: new Date(Date.now() + 600_000).toISOString() },
+    });
+  });
   await page.route(`**/v1/console/organizations/${ORG}/analytics/campaigns**`, (route) =>
     route.fulfill({ json: { items: [] } }),
   );
   await page.route(/\/campaigns\?includeArchived=/, (route) =>
-    route.fulfill({ json: [current, campaign({ id: OTHER, name: 'Summer', autoApply: false })] }),
+    route.fulfill({
+      json: [
+        current,
+        campaign({ id: OTHER, name: 'Summer', autoApply: false }),
+        campaign({ id: CLOSED, name: 'Winter', status: 'ENDED', earnBoostLive: false }),
+      ],
+    }),
   );
   await page.route(`**/v1/console/organizations/${ORG}/campaigns/${CAMPAIGN}**`, async (route) => {
     const request = route.request();
@@ -159,6 +184,18 @@ test('the Owner edits an approved campaign, adds existing vouchers and takes one
     if (request.method() !== 'GET')
       sent.push({ method: request.method(), path, body: request.postDataJSON() });
     if (request.method() === 'PATCH') {
+      // As Core: an approved campaign's edit waits for the code from the Owner's email.
+      if (!codeChecked)
+        return route.fulfill({
+          status: 403,
+          json: {
+            statusCode: 403,
+            error: 'Forbidden',
+            code: 'EMAIL_CODE_REQUIRED',
+            message:
+              'Editing an approved campaign needs a code from your sign-in email first. Nothing was changed.',
+          },
+        });
       current = { ...current, ...request.postDataJSON(), updatedAt: new Date().toISOString() };
       return route.fulfill({ json: current });
     }
@@ -182,30 +219,35 @@ test('the Owner edits an approved campaign, adds existing vouchers and takes one
   await expect(dialog.getByRole('textbox', { name: 'Points multiplier' })).toBeDisabled();
   await dialog.getByRole('checkbox', { name: /Apply to every earn/ }).check();
   await dialog.getByRole('button', { name: 'Save' }).click();
+  // Core asks for the code first; once it checks out, the same edit is sent again.
+  const codeDialog = page.getByRole('dialog', { name: 'Enter the code from your email' });
+  await expect(codeDialog).toBeVisible();
+  await codeDialog.getByRole('textbox').fill('123456');
+  await codeDialog.getByRole('button', { name: 'Confirm' }).click();
+  await expect(codeDialog).toBeHidden();
   await expect(dialog).toBeHidden();
-  expect(sent).toEqual([
-    {
-      method: 'PATCH',
-      path: `/v1/console/organizations/${ORG}/campaigns/${CAMPAIGN}`,
-      body: { autoApply: true },
-    },
-  ]);
-  await expect(
-    page.getByText('Applies to every earn, also those that name no campaign.'),
-  ).toBeVisible();
+  const edited = {
+    method: 'PATCH',
+    path: `/v1/console/organizations/${ORG}/campaigns/${CAMPAIGN}`,
+    body: { autoApply: true },
+  };
+  expect(sent.splice(0)).toEqual([edited, edited]);
+  await expect(page.getByText('Applies to every earn that names no other campaign.')).toBeVisible();
 
   // Adding: a voucher in no campaign, and one that moves from Summer; never the archived one.
   await page.getByRole('button', { name: 'Add existing' }).click();
   const picker = page.getByRole('dialog', { name: /Add vouchers to/ });
   await expect(picker.getByText('OLD')).toHaveCount(0);
   await expect(picker.getByText('IN-HERE')).toHaveCount(0);
+  // Winter has ended and keeps its vouchers.
+  await expect(picker.getByText('WINTER-1')).toHaveCount(0);
   await expect(picker.getByText('In Summer')).toBeVisible();
   await picker.getByRole('checkbox').nth(0).check();
   await picker.getByRole('checkbox').nth(1).check();
   await expect(picker.getByText('1 of them leaves its campaign for this one.')).toBeVisible();
   await picker.getByRole('button', { name: 'Add 2 vouchers' }).click();
   await expect(picker).toBeHidden();
-  expect(sent[1]).toEqual({
+  expect(sent[0]).toEqual({
     method: 'POST',
     path: `/v1/console/organizations/${ORG}/campaigns/${CAMPAIGN}/vouchers/add`,
     body: { voucherIds: ['v-a', 'v-b'] },
@@ -215,11 +257,37 @@ test('the Owner edits an approved campaign, adds existing vouchers and takes one
   // Taking one out.
   await page.getByRole('button', { name: 'Take IN-HERE out of the campaign' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Take out' }).click();
-  await expect.poll(() => sent.length).toBe(3);
+  await expect.poll(() => sent.length).toBe(2);
   await expect(page.getByRole('listitem', { name: 'Reward IN-HERE' })).toHaveCount(0);
-  expect(sent[2]).toEqual({
+  expect(sent[1]).toEqual({
     method: 'POST',
     path: `/v1/console/organizations/${ORG}/campaigns/${CAMPAIGN}/vouchers/remove`,
     body: { voucherIds: ['v-c'] },
   });
+});
+
+test('a closed campaign keeps its vouchers: no Take out, no Add existing', async ({ page }) => {
+  await signIn(page);
+  const ended = campaign({ status: 'ENDED', earnBoostLive: false });
+  const kept = voucher('v-c', 'IN-HERE', CAMPAIGN, 'ACTIVE');
+  await page.route(`**/v1/console/organizations/${ORG}/vouchers`, (route) =>
+    route.fulfill({ json: [kept] }),
+  );
+  await page.route(`**/v1/console/organizations/${ORG}/analytics/campaigns**`, (route) =>
+    route.fulfill({ json: { items: [] } }),
+  );
+  await page.route(/\/campaigns\?includeArchived=/, (route) => route.fulfill({ json: [ended] }));
+  await page.route(`**/v1/console/organizations/${ORG}/campaigns/${CAMPAIGN}**`, (route) =>
+    route.fulfill({ json: { ...ended, vouchers: [kept] } }),
+  );
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Continue with Google' }).click();
+  await expect(page.getByRole('link', { name: /^Vouchers/ })).toBeVisible();
+  await page.goto(`/organizations/coffee/campaigns/${CAMPAIGN}`);
+  await expect(page.getByRole('listitem', { name: 'Reward IN-HERE' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Take IN-HERE out of the campaign' })).toHaveCount(
+    0,
+  );
+  await expect(page.getByRole('button', { name: 'Add existing' })).toHaveCount(0);
 });

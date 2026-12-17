@@ -376,8 +376,9 @@ export function CampaignSelect({
 const ADD_AT_MOST = 100;
 
 /**
- * Picks existing vouchers to add to the campaign: those in no campaign or in another one (which
- * move here), never expired or archived ones. Core adds them all or none.
+ * Picks existing vouchers to add to the campaign: those in no campaign or in another open one
+ * (which move here), never expired or archived ones, nor one a closed campaign keeps. Core adds them
+ * all or none.
  */
 export function AddVouchersDialog({
   campaign,
@@ -394,9 +395,13 @@ export function AddVouchersDialog({
   const links = useCampaignVoucherLinks(campaign.id);
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
+  const now = useNow(30_000);
   const nameOf = (id: string) => campaigns.data?.find((c) => c.id === id)?.name ?? '';
+  const closed = new Set(
+    (campaigns.data ?? []).filter((other) => !takesVouchers(other, now)).map((other) => other.id),
+  );
   const needle = query.trim().toLowerCase();
-  const candidates = addableVouchers(rewards.data ?? [], campaign.id).filter(
+  const candidates = addableVouchers(rewards.data ?? [], campaign.id, closed).filter(
     (voucher) =>
       !needle ||
       voucher.code.toLowerCase().includes(needle) ||
