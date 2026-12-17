@@ -342,6 +342,29 @@ export interface ConsoleCampaignsActivateVouchersResponse {
 
 export type ConsoleCampaignsActivateResponse = CampaignDto;
 
+export interface ConsoleCampaignsAddVouchersInput {
+  voucherIds: Array<string>;
+}
+
+export interface ConsoleCampaignsAddVouchersResponse {
+  vouchers: Array<VoucherDto>;
+  id: string;
+  organizationId: string;
+  name: string;
+  description: null | string;
+  status: CampaignStatus;
+  startsAt: string;
+  endsAt: string;
+  multiplierBps: null | number;
+  autoApply: boolean;
+  earnBoostLive: boolean;
+  createdByUserId: null | string;
+  approvedByUserId: null | string;
+  approvedAt: null | string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ConsoleCampaignsArchiveVouchersResponse {
   campaign: CampaignDto;
   vouchers: Array<VoucherBatchActionResult>;
@@ -355,6 +378,7 @@ export interface ConsoleCampaignsCreateInput {
   startsAt: string;
   endsAt: string;
   multiplierBps?: number | null;
+  autoApply?: boolean;
 }
 
 export type ConsoleCampaignsCreateResponse = CampaignDto;
@@ -369,6 +393,7 @@ export interface ConsoleCampaignsDetailResponse {
   startsAt: string;
   endsAt: string;
   multiplierBps: null | number;
+  autoApply: boolean;
   earnBoostLive: boolean;
   createdByUserId: null | string;
   approvedByUserId: null | string;
@@ -392,12 +417,46 @@ export interface ConsoleCampaignsPauseVouchersResponse {
 
 export type ConsoleCampaignsPauseResponse = CampaignDto;
 
+export interface ConsoleCampaignsRemoveVouchersInput {
+  voucherIds: Array<string>;
+}
+
+export interface ConsoleCampaignsRemoveVouchersResponse {
+  vouchers: Array<VoucherDto>;
+  id: string;
+  organizationId: string;
+  name: string;
+  description: null | string;
+  status: CampaignStatus;
+  startsAt: string;
+  endsAt: string;
+  multiplierBps: null | number;
+  autoApply: boolean;
+  earnBoostLive: boolean;
+  createdByUserId: null | string;
+  approvedByUserId: null | string;
+  approvedAt: null | string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ConsoleCampaignsResumeVouchersResponse {
   campaign: CampaignDto;
   vouchers: Array<VoucherBatchActionResult>;
 }
 
 export type ConsoleCampaignsResumeResponse = CampaignDto;
+
+export interface ConsoleCampaignsUpdateInput {
+  name?: string;
+  description?: null | string;
+  startsAt?: string;
+  endsAt?: string;
+  multiplierBps?: number | null;
+  autoApply?: boolean;
+}
+
+export type ConsoleCampaignsUpdateResponse = CampaignDto;
 
 export interface ConsoleChangeRequestsListParams {
   limit?: number;
@@ -488,6 +547,25 @@ export interface ConsoleEmailCodeVerifyEmailCodeResponse {
 
 export type ConsoleEvidenceBundleResponse = EvidenceBundleV1 | EvidenceBundleV2 | EvidenceBundleV3;
 
+export interface ConsoleEvidenceChooseDriveFolderInput {
+  folderId: null | string;
+}
+
+export interface ConsoleEvidenceChooseDriveFolderResponse {
+  available: boolean;
+  state: EvidenceDriveState;
+  accountEmail: null | string;
+  folderPicker: boolean;
+  folderUrl: null | string;
+  locationName: null | string;
+  inSharedDrive: boolean;
+  connectedAt: null | string;
+  lastSavedPeriodStart: null | string;
+  lastSavedAt: null | string;
+  pendingCount: number;
+  problem: null | string;
+}
+
 export interface ConsoleEvidenceConnectDriveInput {
   returnUrl: string;
 }
@@ -535,6 +613,12 @@ export interface ConsoleEvidenceDisconnectDriveResponse {
   lastSavedAt: null | string;
   pendingCount: number;
   problem: null | string;
+}
+
+export interface ConsoleEvidenceDrivePickerResponse {
+  accessToken: string;
+  apiKey: string;
+  appId: string;
 }
 
 export interface ConsoleEvidenceDriveStatusResponse {
@@ -1834,6 +1918,7 @@ export interface ConsoleSandboxTransactionsParams {
   type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
   status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
+  credentialId?: string;
   from?: string;
   to?: string;
 }
@@ -4435,6 +4520,7 @@ export interface CampaignDto {
   startsAt: string;
   endsAt: string;
   multiplierBps: null | number;
+  autoApply: boolean;
   earnBoostLive: boolean;
   createdByUserId: null | string;
   approvedByUserId: null | string;
@@ -4943,6 +5029,7 @@ export interface LoyaltyTransactionDto {
   ledger: LedgerRecord | null;
   metadata?: Record_string_unknown | null;
   campaignId?: null | string;
+  campaignAutoApplied?: boolean;
   multiplierBps?: number;
   level?: LoyaltyTransactionLevel | null;
   createdAt: string;
@@ -6020,29 +6107,4 @@ export interface ErrorResponse {
   statusCode: number;
   message: string | Array<string>;
   error?: string;
-}
-
-export interface ConsoleEvidenceChooseDriveFolderInput {
-  folderId: null | string;
-}
-
-export interface ConsoleEvidenceChooseDriveFolderResponse {
-  available: boolean;
-  state: EvidenceDriveState;
-  accountEmail: null | string;
-  folderPicker: boolean;
-  folderUrl: null | string;
-  locationName: null | string;
-  inSharedDrive: boolean;
-  connectedAt: null | string;
-  lastSavedPeriodStart: null | string;
-  lastSavedAt: null | string;
-  pendingCount: number;
-  problem: null | string;
-}
-
-export interface ConsoleEvidenceDrivePickerResponse {
-  accessToken: string;
-  apiKey: string;
-  appId: string;
 }

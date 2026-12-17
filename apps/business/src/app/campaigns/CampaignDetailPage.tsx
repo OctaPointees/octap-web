@@ -1,5 +1,14 @@
 import { useState } from 'react';
-import { ArrowLeft, Code, FileArrowUp, Pause, Play, Plus } from 'phosphor-react';
+import {
+  ArrowLeft,
+  Code,
+  FileArrowUp,
+  ListPlus,
+  Pause,
+  PencilSimple,
+  Play,
+  Plus,
+} from 'phosphor-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import type { VoucherBatchActionResult, VoucherSeen } from '@octap/internal-sdk';
 import { Button, ConfirmDialog, notify } from '@octap/shared/components';
@@ -19,12 +28,13 @@ import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display'
 import { Loader } from '@/components/shared/Loader';
 import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
-import { CampaignBadge } from './components/CampaignParts';
+import { AddVouchersDialog, CampaignBadge, CampaignDialog } from './components/CampaignParts';
 import {
   boostedEarnsLink,
   campaignMessage,
   campaignView,
   describeBoost,
+  editableFields,
   describeWindow,
   takesVouchers,
   TRANSITIONS,
@@ -38,6 +48,7 @@ import {
   useCampaignFigures,
   useCampaignTransition,
   useCampaignVoucherAction,
+  useCampaignVoucherLinks,
   type CampaignVoucherAction,
 } from './hooks/useCampaigns';
 import { t } from '@octap/shared/i18n';
@@ -150,6 +161,10 @@ export default function CampaignDetailPage() {
   const [panel, setPanel] = useState<RewardPanelMode | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<{ id: string; code: string } | null>(null);
+  const links = useCampaignVoucherLinks(campaignId);
 
   const submits = !owner && organization.voucherApprovalRequired;
 
@@ -216,7 +231,8 @@ export default function CampaignDetailPage() {
   const transitions = owner ? transitionsFor(campaign, now) : [];
   const counts = batchActions(campaign.vouchers);
   const toActivate = counts.drafts + (owner ? counts.waiting : 0);
-  const busy = run.isPending || transition.isPending;
+  const busy = run.isPending || transition.isPending || links.isPending;
+  const canEdit = editableFields(campaign, owner, now).length > 0;
 
   return (
     <>
@@ -227,6 +243,16 @@ export default function CampaignDetailPage() {
         actions={
           <>
             <HistoryLink targetType="campaign" targetId={campaign.id} />
+            {canEdit && (
+              <Button
+                className="btn-outline btn-sm"
+                disabled={busy}
+                onClick={() => setEditing(true)}
+              >
+                <PencilSimple size={16} className="mr-1.5" />{' '}
+                {t('campaigns.campaignDetailPage.edit')}
+              </Button>
+            )}
             {transitions.map((name) => (
               <Button
                 key={name}
@@ -279,6 +305,13 @@ export default function CampaignDetailPage() {
                 ? t('campaigns.campaignDetailPage.applyingNow')
                 : t('campaigns.campaignDetailPage.notApplyingRightNow')}{' '}
               {t('campaigns.campaignDetailPage.limitedByYourPointsBudget')}
+            </p>
+          )}
+          {campaign.multiplierBps !== null && (
+            <p className="mt-1 text-xs opacity-80">
+              {campaign.autoApply
+                ? t('campaigns.campaignDetailPage.appliesToEveryEarn')
+                : t('campaigns.campaignDetailPage.appliesWhenNamed')}
             </p>
           )}
         </div>
@@ -337,6 +370,10 @@ export default function CampaignDetailPage() {
         <div className="flex flex-wrap gap-2">
           {open && (
             <>
+              <Button className="btn-ghost btn-sm" disabled={busy} onClick={() => setAdding(true)}>
+                <ListPlus size={16} className="mr-1.5" />{' '}
+                {t('campaigns.campaignDetailPage.addExisting')}
+              </Button>
               <Button
                 className="btn-ghost btn-sm"
                 disabled={busy}
@@ -447,6 +484,19 @@ export default function CampaignDetailPage() {
                       ? t('campaigns.campaignDetailPage.edit')
                       : t('campaigns.campaignDetailPage.view')}
                   </Button>
+                  {/* A closed campaign keeps its vouchers, so none can go live again (Core refuses too). */}
+                  {open && (
+                    <Button
+                      className="btn-ghost btn-xs"
+                      disabled={busy}
+                      aria-label={t('campaigns.campaignDetailPage.removeCode', {
+                        code: voucher.code,
+                      })}
+                      onClick={() => setRemoving({ id: voucher.id, code: voucher.code })}
+                    >
+                      {t('campaigns.campaignDetailPage.remove')}
+                    </Button>
+                  )}
                 </div>
                 {last && last.outcome !== 'skipped' && (
                   <p
@@ -464,6 +514,28 @@ export default function CampaignDetailPage() {
         </ul>
       )}
 
+      <CampaignDialog
+        key={campaign.updatedAt}
+        campaign={campaign}
+        open={editing}
+        onClose={() => setEditing(false)}
+      />
+      <AddVouchersDialog campaign={campaign} open={adding} onClose={() => setAdding(false)} />
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(next) => !next && setRemoving(null)}
+        title={t('campaigns.campaignDetailPage.removeTitle', { code: removing?.code ?? '' })}
+        description={t('campaigns.campaignDetailPage.removeNote')}
+        confirmLabel={t('campaigns.campaignDetailPage.remove')}
+        loading={links.isPending}
+        onConfirm={() =>
+          removing &&
+          links.mutate(
+            { action: 'remove', voucherIds: [removing.id] },
+            { onSettled: () => setRemoving(null) },
+          )
+        }
+      />
       <RewardPanel
         open={panelOpen}
         mode={panel}

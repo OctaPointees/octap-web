@@ -16,6 +16,8 @@ type SegmentedProps<T extends string> = {
   size?: 'sm' | 'md';
   /** Stretches across its column, as tall as a text box, for use among form fields. */
   fill?: boolean;
+  /** Shows the choice but won't change it, such as a setting that is fixed now. */
+  disabled?: boolean;
   className?: string;
 };
 
@@ -29,6 +31,7 @@ export function Segmented<T extends string>({
   options,
   size = 'sm',
   fill,
+  disabled,
   className,
 }: SegmentedProps<T>) {
   return (
@@ -44,11 +47,13 @@ export function Segmented<T extends string>({
           <Tabs.Tab
             key={o.value}
             value={o.value}
+            disabled={disabled}
             className={cn(
               'inline-flex min-w-20 cursor-pointer items-center justify-center gap-1.5 rounded-field px-3 font-medium whitespace-nowrap opacity-70 outline-none transition-[opacity,color] duration-(--motion-fast) select-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 data-active:font-bold data-active:text-primary-content data-active:opacity-100',
               size === 'sm' ? 'h-7 text-xs' : 'h-9 text-sm',
               // Fills the list's height, so the whole bar is as tall as a text box.
               { 'h-auto flex-1 self-stretch': fill },
+              disabled && 'cursor-not-allowed hover:opacity-70 data-disabled:opacity-50',
             )}
           >
             {o.label}
