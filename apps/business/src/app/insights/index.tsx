@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
 import {
   ChartLineUp,
   CheckCircle,
@@ -26,7 +25,6 @@ import { membersPath, transactionsPath, type TransactionsLink } from '@/app/orga
 import { isNoProgram, useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import { cn } from '@/utils/cn';
 import { useUrlFilters } from '@/utils/useUrlFilters';
-import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
 import {
   customPeriod,
   DEFAULT_PRESET,
@@ -44,6 +42,7 @@ import {
 } from './domain/insights';
 import { useProgramInsights } from './hooks/useProgramInsights';
 import { PointsExpirySection } from './components/PointsExpiry';
+import { Figure } from './components/Figure';
 import { dateFormat, t } from '@octap/shared/i18n';
 
 const dayLabel = () =>
@@ -68,53 +67,6 @@ const percent = (value: number | null) => (value === null ? '-' : `${value}%`);
  * One figure: its value, a short note under it, and a one-line explanation of what it means. With
  * `to`, the value links to the list it counts.
  */
-function Figure({
-  label,
-  value,
-  signed,
-  note,
-  explanation,
-  tone,
-  to,
-}: {
-  label: string;
-  value: number;
-  /** Show "+" on a gain as well as "-" on a loss. */
-  signed?: boolean;
-  note?: string;
-  explanation: string;
-  tone?: 'good' | 'warning';
-  to?: string;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <dt className="text-xs opacity-70">{label}</dt>
-      <dd
-        className={cn('text-lg font-semibold tracking-tight tabular-nums', {
-          'text-success': tone === 'good',
-          'text-warning': tone === 'warning',
-        })}
-      >
-        {to ? (
-          <Link
-            to={to}
-            className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
-            title={t('insights.insights.showTheValueList', {
-              value: label.toLowerCase(),
-            })}
-          >
-            <AnimatedNumber value={value} signed={signed} />
-          </Link>
-        ) : (
-          <AnimatedNumber value={value} signed={signed} />
-        )}
-      </dd>
-      {note && <dd className="text-xs tabular-nums opacity-70">{note}</dd>}
-      <dd className="mt-1 text-xs leading-relaxed opacity-55">{explanation}</dd>
-    </div>
-  );
-}
-
 /** A card of figures under one question, such as "Are points being used?". */
 function Group({
   icon: GroupIcon,

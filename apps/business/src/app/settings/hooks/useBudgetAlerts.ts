@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
+import { dashboardKeys } from '@/app/dashboard/hooks/useDashboardData';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import type { BudgetAlertSettings } from '../domain/budgetAlerts';
 
@@ -31,6 +32,9 @@ export function useSaveBudgetAlerts() {
       unwrap(api.console.updateAlerts({ organizationId, body })),
     onSuccess: (saved) => {
       cache.setQueryData(budgetAlertKeys.detail(organizationId), saved);
+      // New percentages re-arm the alerts, which the budget read shows (warningThreshold). Exact: the
+      // alerts' own key starts with the budget's, and they were just set.
+      void cache.invalidateQueries({ queryKey: dashboardKeys.budget(organizationId), exact: true });
       notify.success(t('settings.budgetAlerts.saved'));
     },
     onError: (cause) => notify.error(cause, t('settings.budgetAlerts.couldNotSave')),

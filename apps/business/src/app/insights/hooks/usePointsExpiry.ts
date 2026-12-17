@@ -20,7 +20,7 @@ export function usePointsExpiry(bucket: ExpiryBucket, now: number) {
       'points-expiry',
       bucket,
       from,
-    ],
+    ] as const,
     queryFn: () => unwrap(api.console.pointsExpiryReport({ organizationId, bucket, from, to })),
     placeholderData: keepPreviousData,
   });
