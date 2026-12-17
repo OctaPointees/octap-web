@@ -29,7 +29,7 @@ export function McpSettingsPanel() {
   const { enabled, writesEnabled } = settings.data;
 
   return (
-    <Card className="animate-reveal flex max-w-2xl flex-col gap-5">
+    <Card className="animate-reveal max-w-2xl" bodyClassName="flex flex-col gap-5">
       <Switch
         label={t('mcp-apps.settings.allowAiApps')}
         description={t('mcp-apps.settings.allowAiAppsHint')}

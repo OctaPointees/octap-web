@@ -257,7 +257,7 @@ function Summary({
           <Card className="lg:col-span-2">
             <DayBars summary={summary.data} />
           </Card>
-          <Card className="flex flex-col gap-2">
+          <Card bodyClassName="flex flex-col gap-2">
             <h3 className="text-sm font-semibold">
               {translate('mcp-apps.activity.mostUsedTools')}
             </h3>
