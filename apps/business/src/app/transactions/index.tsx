@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { CaretRight, Flask, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
@@ -19,6 +19,7 @@ import { Segmented } from '@/components/shared/Controls';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
 import { campaignPath, memberPath } from '@/app/organization/utils';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { useUrlFilters } from '@/utils/useUrlFilters';
 import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
@@ -159,11 +160,12 @@ function Points({ tx }: { tx: Transaction }) {
 /** The member the list is narrowed to, by name once known, with a way back to everyone. */
 function MemberFilter({ memberId, onClear }: { memberId: string; onClear: () => void }) {
   const { slug } = useOrganization();
+  const cameFrom = useCameFrom();
   const name = useMemberNames([memberId]).get(memberId);
   return (
     <span className="badge badge-soft badge-primary h-auto gap-1 py-1">
       {t('transactions.transactions.member')}{' '}
-      <Link className="link font-medium" to={memberPath(slug, memberId)}>
+      <Link className="link font-medium" to={memberPath(slug, memberId)} state={cameFrom}>
         {name ?? `${memberId.slice(0, 8)}…`}
       </Link>
       <button
@@ -214,8 +216,13 @@ export default function TransactionsPage() {
 
   const { open: openEvidence } = useEvidenceLink();
   const navigate = useNavigate();
-  // A member opens on their own page for now (the side panel is kept for later).
-  const openMember = (id: string) => void navigate(memberPath(slug, id));
+  // A member opens on their own page for now (the side panel is kept for later); its Back returns
+  // to this view, filters and page included.
+  const cameFrom = useCameFrom();
+  const openMember = useCallback(
+    (id: string) => void navigate(memberPath(slug, id), { state: cameFrom }),
+    [navigate, slug, cameFrom],
+  );
   const traceTo = useTraceLink();
   const trail = useTrailState();
   // A row opens its trace; the Verified badge opens its proof.
@@ -262,7 +269,7 @@ export default function TransactionsPage() {
               )}
               onClick={(event) => {
                 event.stopPropagation();
-                void navigate(memberPath(slug, row.original.organizationEndUserId));
+                openMember(row.original.organizationEndUserId);
               }}
             >
               {name ?? row.original.organizationEndUserId}
@@ -355,7 +362,7 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names, openEvidence, navigate, slug, campaignNames, filters.sandbox, t],
+    [names, openEvidence, openMember, slug, campaignNames, filters.sandbox, t],
   );
   const columns = allColumns;
 

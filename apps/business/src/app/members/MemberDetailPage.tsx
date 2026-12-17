@@ -20,7 +20,7 @@ import { CopyButton } from '@/components/shared/Controls';
 import { Card, ErrorState, PageHeader, StatCard } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { fmtDate, fmtNumber } from '@/utils/format';
-import { useBackToList } from '@/utils/listReturn';
+import { useBackToCameFrom } from '@/app/workspace/cameFrom';
 import {
   BalanceHistory,
   MetadataRow,
@@ -43,12 +43,18 @@ import { useMember, useMemberVouchers, type Member } from './hooks/useMembers';
  */
 export default function MemberDetailPage() {
   const { memberId = '' } = useParams();
-  const backTo = useBackToList();
+  // Back to the page the member was opened from; with no way to tell, to the Members list.
+  const backTo = useBackToCameFrom({ to: '..', label: t('members.members.members') });
   const member = useMember(memberId || null);
 
   const back = (
-    <Link to={backTo} relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
-      <ArrowLeft /> {t('members.members.members')}
+    <Link
+      to={backTo.to}
+      state={backTo.state}
+      relative="path"
+      className="link mt-6 inline-flex items-center gap-1 text-sm"
+    >
+      <ArrowLeft /> {backTo.label}
     </Link>
   );
   if (member.error)

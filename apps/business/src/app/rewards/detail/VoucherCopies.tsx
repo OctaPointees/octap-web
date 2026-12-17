@@ -16,6 +16,7 @@ import {
 } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { memberPath } from '@/app/organization/utils';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { cn } from '@/utils/cn';
@@ -67,6 +68,8 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
   const rows = useMemo(() => copies.data?.pages.flatMap((page) => page.items) ?? [], [copies.data]);
   const { flashRow, isFlashing } = useRowFlash();
   const navigate = useNavigate();
+  // A member opened from a copy comes back to this list.
+  const cameFrom = useCameFrom(reward.title);
   const traceTo = useTraceLink();
   const trail = useTrailState();
 
@@ -101,7 +104,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         group: 'member',
         label: t('rewards.voucherCopies.openTheMember'),
         icon: User,
-        onSelect: () => void navigate(memberPath(slug, copy.member.id)),
+        onSelect: () => void navigate(memberPath(slug, copy.member.id), { state: cameFrom }),
       },
       {
         id: 'serial',
@@ -153,6 +156,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
           return (
             <Link
               to={memberPath(slug, member.id)}
+              state={cameFrom}
               className="flex min-w-0 flex-col hover:underline"
             >
               <span className="truncate font-medium">
@@ -280,7 +284,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [slug, network, t, evidence, navigate, traceTo, trail],
+    [slug, network, t, evidence, navigate, traceTo, trail, cameFrom],
   );
 
   return (

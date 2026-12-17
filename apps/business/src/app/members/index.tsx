@@ -15,7 +15,7 @@ import { Loader } from '@/components/shared/Loader';
 import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { maskPhone } from '@octap/shared/utils';
 import { useUrlFilters } from '@/utils/useUrlFilters';
-import { useListState } from '@/utils/listReturn';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
 
@@ -108,9 +108,9 @@ export default function MembersPage() {
   const { slug } = useOrganization();
   const navigate = useNavigate();
   // The page's Back link returns to this search.
-  const listState = useListState();
+  const cameFrom = useCameFrom();
   const setOpen = (memberId: string) =>
-    void navigate(memberPath(slug, memberId), { state: listState });
+    void navigate(memberPath(slug, memberId), { state: cameFrom });
   // `?open=<id>` is how members were linked before they had a page: older links go there.
   const [params] = useSearchParams();
   const openId = params.get('open');

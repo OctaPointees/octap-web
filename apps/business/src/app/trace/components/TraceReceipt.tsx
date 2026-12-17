@@ -8,6 +8,7 @@ import { useMember } from '@/app/members/hooks/useMembers';
 import { useEvidence } from '@/app/evidence/useEvidence';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { memberPath } from '@/app/organization/utils';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
@@ -102,6 +103,8 @@ function ReceiptStep({
 /** The receipt's head: what happened and how much, the seal, the member, the purchase and when. */
 function Head({ trace }: { trace: Trace }) {
   const { slug } = useOrganization();
+  // The member's page comes back to this trace.
+  const cameFrom = useCameFrom();
   const head = receiptHead(trace);
   const seal = receiptSeal(trace);
   const member = useMember(head?.memberId ?? null).data;
@@ -148,7 +151,7 @@ function Head({ trace }: { trace: Trace }) {
       <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-0.5 text-sm">
         <dt className="opacity-60">{t('trace.tracePanel.member')}</dt>
         <dd>
-          <Link className="link-hover" to={memberPath(slug, head.memberId)}>
+          <Link className="link-hover" to={memberPath(slug, head.memberId)} state={cameFrom}>
             {memberName ?? <span className="font-mono text-xs">{head.memberId}</span>}
           </Link>
         </dd>

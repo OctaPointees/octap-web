@@ -15,6 +15,8 @@ export type SearchResult = {
   subtitle?: string;
   type: string;
   to: string;
+  /** History state for the page it opens, such as where to come back to. */
+  state?: unknown;
 };
 
 type Props = {
@@ -236,7 +238,7 @@ function SearchPalette({
   const count = results.length + (asking >= 0 ? 1 : 0);
 
   const go = (r: SearchResult) => {
-    navigate(r.to);
+    navigate(r.to, { state: r.state });
     onOpenChange(false);
   };
   const choose = (index: number) => {

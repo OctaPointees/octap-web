@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { memberPath } from '@/app/organization/utils';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { OpenMemberContext } from '@/components/assistant/contexts';
 import { ChatStore } from '../data/chatStore';
 import { coreChats } from '../data/coreChats';
@@ -84,10 +85,12 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
       ),
   );
   // A member opened from an answer goes to their page for now (the side panel is kept for later).
+  // Its Back returns to the page the answer was read over.
   const navigate = useNavigate();
+  const cameFrom = useCameFrom();
   const openMember = useCallback(
-    (id: string) => void navigate(memberPath(slug, id)),
-    [navigate, slug],
+    (id: string) => void navigate(memberPath(slug, id), { state: cameFrom }),
+    [navigate, slug, cameFrom],
   );
 
   const send = useCallback(
