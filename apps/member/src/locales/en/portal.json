@@ -197,5 +197,9 @@
     "cancelledByShopname": "Cancelled by {{shopName}}",
     "expired": "Expired",
     "used": "Used"
+  },
+  "shopClosing": {
+    "closesOn": "{{name}} closes its rewards on {{date}}",
+    "useFirst": "From today you don't earn points here. Spend the points you have before then: points left on that date are lost."
   }
 }

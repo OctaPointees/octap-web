@@ -332,6 +332,12 @@ export function titleOf(
       return t('notifications.model.suspensionCancelled');
     case 'organization.reinstated':
       return t('notifications.model.reinstated');
+    case 'organization.closure_scheduled':
+      return t('notifications.model.closureScheduled', { date: day(data.closesAt) });
+    case 'organization.closure_cancelled':
+      return t('notifications.model.closureCancelled');
+    case 'organization.closed':
+      return t('notifications.model.organizationClosed');
     case 'platform.announcement':
       return text(data.title) || t('notifications.model.announcementFromOctap');
     case 'organization.change_request.decided':

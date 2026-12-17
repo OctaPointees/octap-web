@@ -197,5 +197,9 @@
     "cancelledByShopname": "{{shopName}} đã hủy",
     "expired": "Đã hết hạn",
     "used": "Đã dùng"
+  },
+  "shopClosing": {
+    "closesOn": "{{name}} ngừng chương trình ưu đãi vào {{date}}",
+    "useFirst": "Từ hôm nay bạn không tích thêm điểm ở đây. Hãy dùng điểm trước ngày đó: điểm còn lại vào ngày đó sẽ mất."
   }
 }

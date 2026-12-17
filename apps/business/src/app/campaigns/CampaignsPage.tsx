@@ -23,10 +23,12 @@ import { CAMPAIGN_SUGGESTION } from '@/app/assistant/domain/starters';
 import { openPage } from '@/app/assistant/domain/openPage';
 import { useAssistant } from '@/app/assistant/hooks/useAssistant';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { useClosingDate } from '@/app/organization/hooks/useClosingDate';
 import { chatPath } from '@/app/organization/utils';
 import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
+import { fmtDateTime } from '@/utils/format';
 import { Segmented } from '@/components/shared/Controls';
 import { CampaignBadge, CampaignDialog, TransitionConfirm } from './components/CampaignParts';
 import {
@@ -35,6 +37,7 @@ import {
   describeBoost,
   describeFigures,
   describeWindow,
+  STARTS_CAMPAIGN,
   TRANSITIONS,
   transitionsFor,
   type Campaign,
@@ -74,6 +77,10 @@ export default function CampaignsPage() {
   const listState = useListState();
   const [creating, setCreating] = useState(false);
   const { slug, owner } = useOrganization();
+  const closesAt = useClosingDate();
+  const closingHint = closesAt
+    ? t('campaigns.campaignsPage.closingNoCampaigns', { date: fmtDateTime(closesAt) })
+    : undefined;
   const [confirming, setConfirming] = useState<{
     campaign: Campaign;
     transition: CampaignTransition;
@@ -89,6 +96,8 @@ export default function CampaignsPage() {
       onSelect: () => navigate(campaign.id, { state: listState }),
     },
     ...(owner ? transitionsFor(campaign, now) : [])
+      // Nothing starts while the organization is closing (#19).
+      .filter((transition) => !closesAt || !STARTS_CAMPAIGN.includes(transition))
       .map((transition) => ({
         id: transition,
         label: TRANSITIONS[transition].label,
@@ -144,12 +153,22 @@ export default function CampaignsPage() {
               <Sparkle size={16} className="mr-1.5" aria-hidden />{' '}
               {t('campaigns.campaignsPage.suggestWithAssistant')}
             </Button>
-            <Button className="btn-primary btn-sm" onClick={() => setCreating(true)}>
+            <Button
+              className="btn-primary btn-sm"
+              disabled={!!closesAt}
+              title={closingHint}
+              onClick={() => setCreating(true)}
+            >
               <Plus size={16} className="mr-1.5" /> {t('campaigns.campaignsPage.newCampaign')}
             </Button>
           </>
         }
       />
+      {closingHint && (
+        <p role="status" className="alert alert-soft alert-warning mb-4 text-sm">
+          {closingHint}
+        </p>
+      )}
       {/* Scrolls sideways on a phone rather than wrapping, so the indicator stays on one row. */}
       <div className="mb-4 max-w-full overflow-x-auto">
         <Segmented
@@ -186,7 +205,7 @@ export default function CampaignsPage() {
           description={t('campaigns.campaignsPage.runAPromotionForASetTime')}
           action={
             filter === 'all' && (
-              <Button className="btn-sm" onClick={() => setCreating(true)}>
+              <Button className="btn-sm" disabled={!!closesAt} onClick={() => setCreating(true)}>
                 {t('campaigns.campaignsPage.newCampaign')}
               </Button>
             )

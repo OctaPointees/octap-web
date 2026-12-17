@@ -17,7 +17,7 @@ import { explorerUrl, ledgerNetworkOf } from '@octap/shared/evidence';
 import { DOCS } from '@/components/layout/docs';
 import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
-import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { useAuditScope } from '../context/AuditScope';
 import { organizationPath } from '@/app/organization/utils';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
@@ -135,7 +135,7 @@ export function DayPanel({
   onClose: () => void;
   onHowTo: () => void;
 }) {
-  const { slug } = useOrganization();
+  const { slug, archived } = useAuditScope();
   const day = useSealedDay(periodId);
   const check = useCheckDay();
   const download = useDownloadDay();
@@ -195,7 +195,8 @@ export function DayPanel({
               {data.seal ? fmtDateTime(data.seal.sealedAt) : t('audit.dayPanel.notYet')}
             </Tile>
           </dl>
-          {data.auditCount > 0 && (
+          {/* The action history isn't served once the organization is archived. */}
+          {data.auditCount > 0 && !archived && (
             <Link
               to={`${organizationPath(slug, 'audit')}?${new URLSearchParams({
                 tab: 'history',

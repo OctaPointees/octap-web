@@ -206,6 +206,9 @@
     "suspended": "OctaP suspended this organization",
     "suspensionCancelled": "The scheduled suspension is cancelled",
     "reinstated": "This organization is active again",
-    "suspensionContact": "If you think this is a mistake, write to {{email}}."
+    "suspensionContact": "If you think this is a mistake, write to {{email}}.",
+    "closureScheduled": "This organization closes on {{date}}",
+    "closureCancelled": "Closing this organization is cancelled",
+    "organizationClosed": "This organization is closed"
   }
 }

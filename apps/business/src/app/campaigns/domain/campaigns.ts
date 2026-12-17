@@ -157,6 +157,9 @@ export const TRANSITION_NOTES: Record<CampaignTransition, string> = {
   },
 };
 
+/** Transitions that start a campaign: Core refuses them while the organization is closing. */
+export const STARTS_CAMPAIGN: readonly CampaignTransition[] = ['activate', 'resume'];
+
 /** What the Owner can do to the campaign now. An expired draft can only be archived. */
 export const transitionsFor = (campaign: Pick<Campaign, 'status' | 'endsAt'>, now: number) =>
   (Object.keys(TRANSITIONS) as CampaignTransition[]).filter((transition) =>

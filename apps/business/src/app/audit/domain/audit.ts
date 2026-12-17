@@ -343,3 +343,6 @@ export function sealedFacts(bundle: {
     })),
   ].sort((a, b) => a.confirmedAt.localeCompare(b.confirmedAt));
 }
+
+/** Where an archived organization's sealed records open, read-only (#19). */
+export const archivedAuditPath = (slug: string) => `/archived/${slug}/audit`;
