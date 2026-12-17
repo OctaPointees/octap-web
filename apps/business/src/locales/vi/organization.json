@@ -385,7 +385,7 @@
     "title": "Tổ chức này sẽ đóng vào {{date}}",
     "whatStops": "Từ giờ đến lúc đó không ai tích thêm điểm và không chiến dịch nào bắt đầu. Voucher bạn cho chạy vẫn giúp khách dùng điểm.",
     "cancelHint": "Owner nào cũng huỷ được trong phần Cài đặt.",
-    "lost": "Điểm còn lại vào ngày đó sẽ mất. Sau đó tổ chức được lưu trữ.",
+    "lost": "Điểm và voucher còn lại vào ngày đó sẽ mất. Sau đó tổ chức được lưu trữ.",
     "paused": "Việc đóng đang tạm dừng trong khi OctaP đình chỉ tổ chức này."
   }
 }

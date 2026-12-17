@@ -237,7 +237,7 @@
     "founderObjects": "The founder objects",
     "founderChangeEffect": "Makes this Owner the founder, the only Owner who changes other Owners' access. The founder today stays an Owner. Nobody is emailed.",
     "founderChangeApproveNote": "Applies at once if the new founder has passed eKYC, otherwise once they do.",
-    "closesAfterNotice": "An Owner asks to close the organization. Approving ends its live vouchers and refunds every unused voucher bought with points, then closes it after the notice: {{days}} days as of asking, set again at approval. Until then nobody earns and no campaign starts; given and free vouchers stay usable, and any Owner can cancel. Then it is archived: API keys revoked, webhooks off.",
+    "closesAfterNotice": "An Owner asks to close the organization. Approving ends its live vouchers and refunds every unused voucher bought with points, whatever its refund policy, then closes it after the notice: {{days}} days as of asking, set again at approval. Until then nobody earns and no campaign starts; given and free vouchers stay usable until the closing date. Any Owner can cancel, but vouchers already ended stay ended. Then it is archived: API keys revoked, webhooks off.",
     "octapClosesAfterNotice": "OctaP closes the organization after notice. Approving ends its live vouchers and refunds every unused voucher bought with points; it closes after the program's notice, set at approval. A suspended organization's notice waits until it is reinstated.",
     "closesAtOnce": "OctaP closes the organization at once ({{reason}}). Approving refunds every unused voucher bought with points, then archives it: API keys revoked, webhooks off. It can't be reinstated."
   },

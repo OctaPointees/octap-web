@@ -385,7 +385,7 @@
     "title": "This organization closes on {{date}}",
     "whatStops": "Nobody earns and no campaign starts until then. Vouchers you run still let customers spend their points.",
     "cancelHint": "Any Owner can cancel it in Settings.",
-    "lost": "Points left on that date are lost. Then the organization is archived.",
+    "lost": "Points and vouchers left on that date are lost. Then the organization is archived.",
     "paused": "Closing is paused while OctaP has suspended this organization."
   }
 }
