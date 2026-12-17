@@ -168,7 +168,7 @@ test('an Owner asks with the slug typed, then cancels once OctaP set a date', as
   await expect(
     page.getByRole('alert').filter({ hasText: 'This organization closes on' }),
   ).toBeVisible();
-  await expect(page.getByText('2 refunds are still being retried.')).toBeVisible();
+  await expect(page.getByText('2 refunds are still in progress.')).toBeVisible();
   await page.getByRole('button', { name: 'Cancel closing' }).click();
   const cancelling = page.getByRole('alertdialog', { name: 'Cancel the closing?' });
   expect(core.cancels).toBe(0);
