@@ -65,7 +65,8 @@
   "notify": {
     "somethingWentWrong": "Something went wrong",
     "titleNotInYourPlan": "{{title}}: not in your plan",
-    "seePlanAndBilling": "{{message}} See Plan & Billing."
+    "seePlanAndBilling": "{{message}} See Plan & Billing.",
+    "organizationClosing": "This organization closes on {{date}}: nothing new is earned, started or bought until then."
   },
   "donutPlot": {
     "percentOfTotal": "{{percent}} of {{total}}"

@@ -499,6 +499,14 @@ export interface ConsoleChangeRequestsProposeInput {
     budgetCap?: number;
     expectedMonthlySales?: number;
     flagReasons?: ProgramFlagReasons;
+    reasonCode?:
+      | 'LEGAL_REQUEST'
+      | 'OTHER'
+      | 'SECURITY_INCIDENT'
+      | 'SUSPECTED_FRAUD'
+      | 'TERMS_VIOLATION'
+      | 'UNPAID_LICENSE';
+    immediate?: boolean;
   } & IdentityChangePayload;
   confirmation?: string;
 }
@@ -536,8 +544,10 @@ export interface ConsoleClosureCancelClosureResponse {
   changeRequestId: null | string;
   requestedAt: null | string;
   closesAt: null | string;
+  paused: boolean;
   canRequest: boolean;
   noticeDays: number;
+  refundsPending: number;
   impact: OrganizationClosureImpact;
 }
 
@@ -546,8 +556,10 @@ export interface ConsoleClosureClosureResponse {
   changeRequestId: null | string;
   requestedAt: null | string;
   closesAt: null | string;
+  paused: boolean;
   canRequest: boolean;
   noticeDays: number;
+  refundsPending: number;
   impact: OrganizationClosureImpact;
 }
 
@@ -835,11 +847,10 @@ export interface ConsoleIdentityLoginResponse {
     representativeName: null | string;
     logoUrl: null | string;
     scheduledSuspension?: ScheduledSuspension;
-    scheduledClosure?: {
-      closesAt: string;
-    };
+    scheduledClosure?: ScheduledClosure;
   }>;
   suspendedOrganizations: Array<SuspendedOrganization>;
+  archivedOrganizations: Array<ArchivedOrganization>;
   expiresAt: string;
 }
 
@@ -860,11 +871,10 @@ export interface ConsoleIdentityMeResponse {
     representativeName: null | string;
     logoUrl: null | string;
     scheduledSuspension?: ScheduledSuspension;
-    scheduledClosure?: {
-      closesAt: string;
-    };
+    scheduledClosure?: ScheduledClosure;
   }>;
   suspendedOrganizations: Array<SuspendedOrganization>;
+  archivedOrganizations: Array<ArchivedOrganization>;
   expiresAt: string;
 }
 
@@ -3137,6 +3147,14 @@ export interface PlatformChangeRequestsProposeInput {
     budgetCap?: number;
     expectedMonthlySales?: number;
     flagReasons?: ProgramFlagReasons;
+    reasonCode?:
+      | 'LEGAL_REQUEST'
+      | 'OTHER'
+      | 'SECURITY_INCIDENT'
+      | 'SUSPECTED_FRAUD'
+      | 'TERMS_VIOLATION'
+      | 'UNPAID_LICENSE';
+    immediate?: boolean;
   } & IdentityChangePayload;
   confirmation?: string;
 }
@@ -6094,6 +6112,18 @@ export interface VoucherUseItem {
   discountValue?: null | string;
 }
 
+export interface ArchivedOrganization {
+  organizationId: string;
+  name: string;
+  slug: string;
+  closedAt: string;
+}
+
+export interface ScheduledClosure {
+  closesAt: null | string;
+  paused: boolean;
+}
+
 export interface ScheduledSuspension {
   effectiveAt: string;
   notice: null | string;
@@ -6108,6 +6138,7 @@ export interface SuspendedOrganization {
   suspendedAt: string;
   notice: null | string;
   contactEmail: null | string;
+  scheduledClosure?: ScheduledClosure;
 }
 
 export interface Trace {

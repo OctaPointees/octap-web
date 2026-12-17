@@ -79,7 +79,8 @@
     "open": "Mở",
     "copyTheCampaignId": "Sao chép ID chiến dịch",
     "campaignIdCopied": "Đã sao chép ID chiến dịch",
-    "actionsForName": "Thao tác cho {{name}}"
+    "actionsForName": "Thao tác cho {{name}}",
+    "closingNoCampaigns": "Tổ chức này sẽ đóng vào {{date}}: từ giờ đến lúc đó không tạo hay bắt đầu chiến dịch được."
   },
   "campaignParts": {
     "cancel": "Hủy",

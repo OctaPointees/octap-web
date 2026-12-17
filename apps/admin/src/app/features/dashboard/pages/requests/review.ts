@@ -691,24 +691,35 @@ export function reviewLayout(
       };
     case 'DEACTIVATE':
       return {
-        ...lifecycle(
-          request,
-          organization,
-          'ARCHIVED',
-          // The founder's own request (#19) closes after notice; OctaP's own archives at once.
-          Number((request.payload as { noticeDays?: unknown } | null)?.noticeDays) > 0
-            ? translate('requests.review.closesAfterNotice', {
-                days: Number((request.payload as { noticeDays: unknown }).noticeDays),
-              })
-            : translate('requests.review.archivesTheOrganizationAnArchivedOrganiz'),
-          'error',
-        ),
+        ...lifecycle(request, organization, 'ARCHIVED', closingEffect(request.payload), 'error'),
         effectWarning: true,
       };
 
     default:
       return null;
   }
+}
+
+/**
+ * What approving a closing does (#19). An Owner's request carries the notice as of asking; OctaP's
+ * own carries a reason code, and closes at once only when `immediate` (fraud, a security incident
+ * or a legal request). One asked before closings gave notice has neither and archives at once.
+ * Core sets the notice again at approval.
+ */
+function closingEffect(payload: unknown) {
+  const closing = (payload ?? {}) as {
+    noticeDays?: unknown;
+    reasonCode?: unknown;
+    immediate?: unknown;
+  };
+  if (closing.immediate === true)
+    return translate('requests.review.closesAtOnce', {
+      reason: translate(`partners.suspendDialog.reasons.${String(closing.reasonCode)}`),
+    });
+  if (Number(closing.noticeDays) > 0)
+    return translate('requests.review.closesAfterNotice', { days: Number(closing.noticeDays) });
+  if (closing.reasonCode !== undefined) return translate('requests.review.octapClosesAfterNotice');
+  return translate('requests.review.archivesTheOrganizationAnArchivedOrganiz');
 }
 
 /** The payload as indented JSON, for a request with no layout. */

@@ -170,5 +170,10 @@
     "outcomeNoPermission": "Google Drive was not connected: allow OctaP to save files to your Drive, then try again.",
     "outcomeNotOwner": "Only the Owner can connect Google Drive.",
     "outcomeFailed": "Google Drive could not be connected. Try again."
+  },
+  "archived": {
+    "back": "← Organizations",
+    "title": "{{name}}: sealed records",
+    "description": "Closed on {{date}}. Read-only: list, check and export the sealed days."
   }
 }

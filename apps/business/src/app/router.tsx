@@ -32,6 +32,7 @@ import RequestLogPage from './request-log';
 import TeamPage from './team';
 import VerifyIdentityPage from './team/pages/VerifyIdentityPage';
 import AuditPage from './audit';
+import ArchivedAuditPage from './audit/pages/ArchivedAuditPage';
 import SettingsLayout from './settings';
 import {
   GeneralSettings,
@@ -120,6 +121,8 @@ const routes: RouteObject[] = [
           { path: '/organizations', element: <OrganizationsPage /> },
           { path: '/onboarding', element: <OnboardingPage /> },
           { path: '/verify/:organizationId', element: <VerificationPage /> },
+          // An archived organization's sealed records, read-only (#19).
+          { path: '/archived/:slug/audit', element: <ArchivedAuditPage /> },
         ],
       },
       {

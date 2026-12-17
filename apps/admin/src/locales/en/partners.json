@@ -28,7 +28,10 @@
     "confirmEdit": "Request rename",
     "confirmArchive": "Request archive",
     "confirmReinstate": "Reinstate now",
-    "reinstateForOrg": "Reinstate <strong>{{name}}</strong> now. A reason is required."
+    "reinstateForOrg": "Reinstate <strong>{{name}}</strong> now. A reason is required.",
+    "closeAtOnce": "Close at once, without notice",
+    "closesAtOnceNote": "Approving refunds unused vouchers bought with points, then archives the organization at once.",
+    "closesAfterNoticeNote": "Approving gives the members the program's notice: live vouchers end, unused vouchers bought with points are refunded, and it closes on the date. Only fraud, a security incident or a legal request closes at once."
   },
   "partnerDetailsPanel": {
     "loadingPartnerDetails": "Loading partner details",

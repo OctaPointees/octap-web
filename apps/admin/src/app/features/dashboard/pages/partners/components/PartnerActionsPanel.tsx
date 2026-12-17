@@ -13,7 +13,10 @@ import {
   Activity,
   type Icon,
 } from 'phosphor-react';
-import type { PlatformOrganizationsDetailResponse } from '@octap/internal-sdk';
+import type {
+  OrganizationSuspensionReason,
+  PlatformOrganizationsDetailResponse,
+} from '@octap/internal-sdk';
 
 import { Field } from '@/components/shared/Field';
 import { useAuth } from '@octap/shared/authentication';
@@ -22,6 +25,7 @@ import { Button, Modal, useExitValue } from '@octap/shared/components';
 import { useOrganizationLicense } from '../../billing/hooks';
 import { GrantDialog } from '../../billing/licenses/LicenseDetailPage';
 import { SuspendDialog } from './SuspendDialog';
+import { IMMEDIATE, REASONS } from './suspensionReasons';
 import { t } from '@octap/shared/i18n';
 import { Trans } from '@octap/shared/language';
 
@@ -34,6 +38,9 @@ interface ActionForm {
   action: PartnerAction;
   reason: string;
   name: string;
+  /** Closing only (#19): why OctaP closes it, and whether at once, for the reasons that allow it. */
+  reasonCode?: OrganizationSuspensionReason;
+  immediate?: boolean;
 }
 
 const ACTION_LABELS: Record<PartnerAction, string> = {
@@ -93,6 +100,8 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
   const action = useExitValue(activeAction);
   const [reason, setReason] = useState('');
   const [name, setName] = useState('');
+  const [reasonCode, setReasonCode] = useState<OrganizationSuspensionReason>('OTHER');
+  const [immediate, setImmediate] = useState(false);
   const [granting, setGranting] = useState(false);
   const [suspending, setSuspending] = useState(false);
   const license = useOrganizationLicense(id);
@@ -118,7 +127,15 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
         body: {
           requestType,
           reason: form.reason.trim(),
-          payload: form.action === 'EDIT' ? { name: form.name.trim() } : {},
+          payload:
+            form.action === 'EDIT'
+              ? { name: form.name.trim() }
+              : form.action === 'ARCHIVE'
+                ? {
+                    reasonCode: form.reasonCode,
+                    immediate: !!form.immediate && IMMEDIATE.includes(form.reasonCode!),
+                  }
+                : {},
         },
       });
       if (response.error) throw response.error;
@@ -140,6 +157,8 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
     setActiveAction(null);
     setReason('');
     setName('');
+    setReasonCode('OTHER');
+    setImmediate(false);
     actionMutation.reset();
   };
 
@@ -147,6 +166,8 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
     actionMutation.reset();
     setReason('');
     setName(org.name);
+    setReasonCode('OTHER');
+    setImmediate(false);
     setActiveAction(action);
   };
 
@@ -304,6 +325,8 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
                     action: action,
                     reason,
                     name,
+                    reasonCode,
+                    immediate,
                   })
                 }
                 loading={isPending}
@@ -316,6 +339,46 @@ export function PartnerActionsPanel({ org }: { org: Organization }) {
       >
         {action && (
           <div aria-busy={isPending}>
+            {action === 'ARCHIVE' && (
+              <div className="mt-4 flex flex-col gap-3">
+                <label className="flex flex-col gap-2">
+                  <span className="font-medium">{t('partners.suspendDialog.reasonCode')}</span>
+                  <select
+                    className="select select-bordered w-full"
+                    value={reasonCode}
+                    disabled={isPending}
+                    onChange={(event) => {
+                      const code = event.target.value as OrganizationSuspensionReason;
+                      setReasonCode(code);
+                      if (!IMMEDIATE.includes(code)) setImmediate(false);
+                    }}
+                  >
+                    {REASONS.map((code) => (
+                      <option key={code} value={code}>
+                        {t(`partners.suspendDialog.reasons.${code}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {IMMEDIATE.includes(reasonCode) && (
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      className="checkbox checkbox-error checkbox-sm"
+                      checked={immediate}
+                      disabled={isPending}
+                      onChange={(event) => setImmediate(event.target.checked)}
+                    />
+                    <span>{t('partners.partnerActionsPanel.closeAtOnce')}</span>
+                  </label>
+                )}
+                <p className="text-sm opacity-75">
+                  {immediate
+                    ? t('partners.partnerActionsPanel.closesAtOnceNote')
+                    : t('partners.partnerActionsPanel.closesAfterNoticeNote')}
+                </p>
+              </div>
+            )}
             {action === 'EDIT' && (
               <div className="mt-4 w-full">
                 <Field

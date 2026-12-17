@@ -79,7 +79,8 @@
     "open": "Open",
     "copyTheCampaignId": "Copy the campaign ID",
     "campaignIdCopied": "Campaign ID copied",
-    "actionsForName": "Actions for {{name}}"
+    "actionsForName": "Actions for {{name}}",
+    "closingNoCampaigns": "This organization closes on {{date}}: no campaign can be created or started until then."
   },
   "campaignParts": {
     "cancel": "Cancel",

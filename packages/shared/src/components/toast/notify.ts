@@ -1,5 +1,5 @@
 import { Toast } from '@base-ui/react/toast';
-import { t } from '../../i18n';
+import { fmt, t } from '../../i18n';
 
 /** The one toast queue for an app: `ToasterProvider` renders it, `notify` adds to it. */
 export const toastManager = Toast.createToastManager();
@@ -8,6 +8,18 @@ export const toastManager = Toast.createToastManager();
 const statusOf = (error: unknown) => {
   const status = (error as { status?: unknown } | null)?.status;
   return typeof status === 'number' ? status : undefined;
+};
+
+/**
+ * Core's 409 `ORGANIZATION_CLOSING` (#19): the organization is closing, so nothing new is earned,
+ * started or bought. Its date comes as `closesAt`, shown in the reader's language.
+ */
+const closingDate = (error: unknown) => {
+  const body = (error as { body?: unknown } | null)?.body as
+    { code?: unknown; closesAt?: unknown } | null | undefined;
+  return body?.code === 'ORGANIZATION_CLOSING' && typeof body.closesAt === 'string'
+    ? body.closesAt
+    : undefined;
 };
 
 /** Short-lived results of an action. Page-blocking problems belong inline, not here. */
@@ -20,6 +32,14 @@ export const notify = {
     toastManager.add({ title, description, type: 'warning' }),
   error: (error: unknown, title = t('components.notify.somethingWentWrong')) => {
     const status = statusOf(error);
+    const closesAt = closingDate(error);
+    if (closesAt)
+      return toastManager.add({
+        title,
+        description: t('components.notify.organizationClosing', { date: fmt.dateTime(closesAt) }),
+        type: 'warning',
+        priority: 'high',
+      });
     // 402: the organization's license refuses it. Core's message says which limit or
     // feature; it's a plan to change, not a fault.
     if (status === 402)

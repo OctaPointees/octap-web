@@ -6,6 +6,7 @@ import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { periodLabel, type DriveOutcome } from '../domain/audit';
+import { useAuditScope } from '../context/AuditScope';
 import { useDriveCopy, useSealedDays } from '../hooks/useAudit';
 import { DayStatus } from './DayStatus';
 import { DriveCopy } from './DriveCopy';
@@ -26,9 +27,10 @@ export function SealedRecords({
 }: {
   onOpen: (periodId: string) => void;
   onHowTo: () => void;
-  driveOutcome: DriveOutcome | null;
-  onDriveOutcomeSeen: () => void;
+  driveOutcome?: DriveOutcome | null;
+  onDriveOutcomeSeen?: () => void;
 }) {
+  const { archived } = useAuditScope();
   // Rebuilds the memoized text below when the language changes.
   const { t } = useTranslation();
   const days = useSealedDays();
@@ -112,7 +114,12 @@ export function SealedRecords({
   return (
     <div className="flex flex-col gap-4">
       {first && <RecordsCheck page={first} />}
-      <DriveCopy outcome={driveOutcome} onOutcomeSeen={onDriveOutcomeSeen} />
+      {!archived && (
+        <DriveCopy
+          outcome={driveOutcome ?? null}
+          onOutcomeSeen={onDriveOutcomeSeen ?? (() => {})}
+        />
+      )}
       {days.error ? (
         <ErrorState error={days.error} onRetry={() => void days.refetch()} />
       ) : !rows ? (

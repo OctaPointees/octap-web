@@ -14,6 +14,7 @@ import type { VoucherBatchActionResult, VoucherSeen } from '@octap/internal-sdk'
 import { Button, ConfirmDialog, notify } from '@octap/shared/components';
 import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { useClosingDate } from '@/app/organization/hooks/useClosingDate';
 import { campaignVouchersPath, organizationPath, transactionsPath } from '@/app/organization/utils';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { RewardPanel, type RewardPanelMode } from '@/app/rewards/components/RewardPanel';
@@ -37,6 +38,7 @@ import {
   editableFields,
   describeWindow,
   takesVouchers,
+  STARTS_CAMPAIGN,
   TRANSITIONS,
   transitionsFor,
   TRANSITION_NOTES,
@@ -139,6 +141,7 @@ export default function CampaignDetailPage() {
   const navigate = useNavigate();
   const backTo = useBackToList();
   const { owner, organization, slug } = useOrganization();
+  const closesAt = useClosingDate();
   const now = useNow(30_000);
   const permissionsOf = useRewardPermissions();
   const detail = useCampaign(campaignId);
@@ -229,6 +232,10 @@ export default function CampaignDetailPage() {
   const view = campaignView(campaign, now);
   const open = takesVouchers(campaign, now);
   const transitions = owner ? transitionsFor(campaign, now) : [];
+  // Nothing starts while the organization is closing (#19): the button stays, turned off, with why.
+  const closingHint = closesAt
+    ? t('campaigns.campaignsPage.closingNoCampaigns', { date: fmtDateTime(closesAt) })
+    : undefined;
   const counts = batchActions(campaign.vouchers);
   const toActivate = counts.drafts + (owner ? counts.waiting : 0);
   const busy = run.isPending || transition.isPending || links.isPending;
@@ -264,7 +271,8 @@ export default function CampaignDetailPage() {
                       ? 'btn-ghost'
                       : 'btn-outline',
                 )}
-                disabled={busy}
+                disabled={busy || (!!closesAt && STARTS_CAMPAIGN.includes(name))}
+                title={STARTS_CAMPAIGN.includes(name) ? closingHint : undefined}
                 onClick={() => setConfirming(name)}
               >
                 {TRANSITIONS[name].label}

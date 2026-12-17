@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap, useAuth } from '@octap/shared/authentication';
-import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { useAuditScope } from '../context/AuditScope';
 import {
   CHANGED_PART,
   DRIVE_OUTCOME_PARAM,
@@ -35,7 +35,7 @@ export const auditKeys = {
 /** Who did what, newest first, a page at a time. Core lets only the Owner read it. */
 export function useActionHistory(filters: HistoryFilters) {
   const { api } = useAuth();
-  const { organizationId, owner } = useOrganization();
+  const { organizationId, owner } = useAuditScope();
   return useInfiniteQuery({
     queryKey: [...auditKeys.history(organizationId, filters), owner],
     initialPageParam: undefined as string | undefined,
@@ -56,7 +56,7 @@ export function useActionHistory(filters: HistoryFilters) {
 /** The sealed days, newest first. */
 export function useSealedDays() {
   const { api } = useAuth();
-  const { organizationId, owner } = useOrganization();
+  const { organizationId, owner } = useAuditScope();
   return useInfiniteQuery({
     queryKey: auditKeys.days(organizationId),
     initialPageParam: undefined as string | undefined,
@@ -95,7 +95,7 @@ export function useSealedDayAt(at: string | null) {
 /** One day: when and where it was sealed. */
 export function useSealedDay(periodId: string | null) {
   const { api } = useAuth();
-  const { organizationId, owner } = useOrganization();
+  const { organizationId, owner } = useAuditScope();
   return useQuery({
     queryKey: auditKeys.day(organizationId, periodId ?? ''),
     queryFn: () => unwrap(api.console.detailEvidence({ organizationId, periodId: periodId ?? '' })),
@@ -110,7 +110,7 @@ export function useSealedDay(periodId: string | null) {
  */
 export function useCheckDay() {
   const { api } = useAuth();
-  const { organizationId } = useOrganization();
+  const { organizationId } = useAuditScope();
   return useMutation({
     // A check changes nothing in OctaP.
     meta: { invalidates: [] },
@@ -143,7 +143,7 @@ export function useCheckDay() {
 /** The facts a sealed day holds, read from its file once the Owner opens the list. */
 export function useSealedFacts(periodId: string, enabled: boolean) {
   const { api } = useAuth();
-  const { organizationId, owner } = useOrganization();
+  const { organizationId, owner } = useAuditScope();
   return useQuery({
     queryKey: [...auditKeys.day(organizationId, periodId), 'facts'] as const,
     queryFn: async () =>
@@ -157,7 +157,7 @@ export function useSealedFacts(periodId: string, enabled: boolean) {
 /** Every sealed day in one file, for `npx @octap/verify history`. */
 export function useDownloadHistory() {
   const { api } = useAuth();
-  const { organizationId, slug } = useOrganization();
+  const { organizationId, slug } = useAuditScope();
   return useMutation({
     meta: { invalidates: [] },
     mutationFn: async () => {
@@ -176,7 +176,7 @@ export function useDownloadHistory() {
 /** Saves the day's file for an auditor, with the facts exactly as Core sends them. */
 export function useDownloadDay() {
   const { api } = useAuth();
-  const { organizationId, slug } = useOrganization();
+  const { organizationId, slug } = useAuditScope();
   return useMutation({
     meta: { invalidates: [] },
     mutationFn: async (periodId: string) => {
@@ -195,11 +195,12 @@ export function useDownloadDay() {
 /** The Owner's own copy in Google Drive: connected or not, and how far saving has got. */
 export function useDriveCopy() {
   const { api } = useAuth();
-  const { organizationId, owner } = useOrganization();
+  const { organizationId, owner, archived } = useAuditScope();
   return useQuery({
     queryKey: auditKeys.drive(organizationId),
     queryFn: () => unwrap(api.console.driveStatus({ organizationId })),
-    enabled: owner,
+    // An archived organization's copy is no longer read or saved (#19).
+    enabled: owner && !archived,
     // Saving follows each seal; a minute is soon enough to see it move.
     refetchInterval: 60_000,
   });
@@ -211,7 +212,7 @@ export function useDriveCopy() {
  */
 export function useConnectDrive() {
   const { api } = useAuth();
-  const { organizationId } = useOrganization();
+  const { organizationId } = useAuditScope();
   return useMutation({
     meta: { invalidates: [] },
     mutationFn: async () => {
@@ -233,7 +234,7 @@ export function useConnectDrive() {
  */
 export function useChooseDriveFolder() {
   const { api } = useAuth();
-  const { organizationId } = useOrganization();
+  const { organizationId } = useAuditScope();
   const queryClient = useQueryClient();
   return useMutation({
     meta: { invalidates: [] },
@@ -263,7 +264,7 @@ export function useChooseDriveFolder() {
 /** Stops new copies. The files already saved stay in the Owner's Drive. */
 export function useDisconnectDrive() {
   const { api } = useAuth();
-  const { organizationId } = useOrganization();
+  const { organizationId } = useAuditScope();
   const queryClient = useQueryClient();
   return useMutation({
     meta: { invalidates: [] },

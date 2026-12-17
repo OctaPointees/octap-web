@@ -8,20 +8,7 @@ import { useAuth } from '@octap/shared/authentication';
 import { Button, Modal } from '@octap/shared/components';
 import { fmt, t } from '@octap/shared/i18n';
 
-/** Suspend at once only for these (Core refuses 0 days for the others). */
-const IMMEDIATE: readonly OrganizationSuspensionReason[] = [
-  'SUSPECTED_FRAUD',
-  'SECURITY_INCIDENT',
-  'LEGAL_REQUEST',
-];
-const REASONS: readonly OrganizationSuspensionReason[] = [
-  'UNPAID_LICENSE',
-  'TERMS_VIOLATION',
-  'SUSPECTED_FRAUD',
-  'SECURITY_INCIDENT',
-  'LEGAL_REQUEST',
-  'OTHER',
-];
+import { IMMEDIATE, REASONS } from './suspensionReasons';
 const DEFAULT_NOTICE_DAYS = 7;
 const MAX_NOTICE_DAYS = 30;
 

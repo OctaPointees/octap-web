@@ -170,5 +170,10 @@
     "outcomeNoPermission": "Chưa kết nối Google Drive: hãy cho phép OctaP lưu file vào Drive của bạn, rồi thử lại.",
     "outcomeNotOwner": "Chỉ Owner mới kết nối được Google Drive.",
     "outcomeFailed": "Không kết nối được Google Drive. Hãy thử lại."
+  },
+  "archived": {
+    "back": "← Tổ chức",
+    "title": "{{name}}: bản ghi đã niêm phong",
+    "description": "Đã đóng vào {{date}}. Chỉ đọc: xem, kiểm tra và xuất các ngày đã niêm phong."
   }
 }

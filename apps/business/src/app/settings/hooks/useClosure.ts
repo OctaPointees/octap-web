@@ -37,8 +37,8 @@ function useAfterClosureChange() {
 }
 
 /**
- * The founder asks OctaP to close the organization: a DEACTIVATE change request carrying the slug
- * typed as `confirmation`. Core asks for a code from the founder's sign-in email first; the shared
+ * An Owner asks OctaP to close the organization: a DEACTIVATE change request carrying the slug
+ * typed as `confirmation`. Core asks for a code from that Owner's sign-in email first; the shared
  * email code dialog answers that and sends the request again.
  */
 export function useRequestClosure() {
@@ -61,13 +61,13 @@ export function useRequestClosure() {
   });
 }
 
-/** The founder withdraws a request still waiting, or cancels a scheduled closing before its date. */
+/** An Owner withdraws a request still waiting, or cancels a scheduled closing before its date. */
 export function useCancelClosure() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   const after = useAfterClosureChange();
   return useMutation({
-    /** `scheduled`: what the founder sees now, so the message says what happened. */
+    /** `scheduled`: what the Owner sees now, so the message says what happened. */
     mutationFn: (input: { scheduled: boolean }) =>
       unwrap(api.console.cancelClosure({ organizationId })).then((view) => ({ view, ...input })),
     onSuccess: ({ scheduled }) => {
