@@ -63,24 +63,26 @@ function ApiCallLink({ entry }: { entry: AuditLogEntry }) {
 }
 
 /**
- * "Through Claude Code": opens the person's tool calls of that day in MCP → Activity, where the call
- * that made this change is. Only the Owner reads both, and only the Owner sees such rows.
+ * "via Claude Code", under the person who made the change: opens their tool calls of that day in
+ * MCP → Activity, where the call that made it is. Only the Owner reads both, and only the Owner sees
+ * such rows.
  */
-function ViaBadge({ row, via }: { row: HistoryRow; via: McpVia }) {
+function ViaLine({ row, via }: { row: HistoryRow; via: McpVia }) {
   const { slug } = useOrganization();
   const search = mcpCallsSearch({ ...row, via });
   const title = t('audit.actionHistory.viaAppTool', { app: via.client, tool: via.tool });
   const label = t('audit.actionHistory.viaApp', { app: via.client });
+  const className = 'block truncate text-xs opacity-60';
   return search ? (
     <Link
       to={`${organizationPath(slug, 'mcp-apps')}${search}`}
-      className="badge badge-ghost badge-sm hover:underline"
+      className={cn(className, 'link-hover hover:opacity-100')}
       title={title}
     >
       {label}
     </Link>
   ) : (
-    <span className="badge badge-ghost badge-sm" title={title}>
+    <span className={className} title={title}>
       {label}
     </span>
   );
@@ -170,22 +172,21 @@ const buildColumns = () => [
       return t('audit.actionHistory.who');
     },
     size: 170,
-    cell: ({ getValue }) => <span className="truncate">{getValue()}</span>,
+    cell: ({ row, getValue }) => (
+      <span className="block min-w-0">
+        <span className="block truncate">{getValue()}</span>
+        {row.original.via && <ViaLine row={row.original} via={row.original.via} />}
+      </span>
+    ),
   }),
   column.accessor('action', {
     get header() {
       return t('audit.actionHistory.action');
     },
     size: 200,
-    cell: ({ row, getValue }) => (
-      <span className="flex flex-wrap items-center gap-1">
-        <span
-          className={cn('badge badge-soft badge-sm', actionTone(getValue()))}
-          title={getValue()}
-        >
-          {actionLabel(getValue())}
-        </span>
-        {row.original.via && <ViaBadge row={row.original} via={row.original.via} />}
+    cell: ({ getValue }) => (
+      <span className={cn('badge badge-soft badge-sm', actionTone(getValue()))} title={getValue()}>
+        {actionLabel(getValue())}
       </span>
     ),
   }),
@@ -331,7 +332,7 @@ export function ActionHistory({
   const { owner } = useOrganization();
   const columns = useColumns();
   const history = useActionHistory(filters);
-  // An MCP tool call's own row reads as a "via …" badge on the changes it made.
+  // An MCP tool call's own row reads as a "via …" line under who made the changes.
   const rows = useMemo(
     () =>
       history.data ? foldMcpCalls(history.data.pages.flatMap((page) => page.items)) : undefined,

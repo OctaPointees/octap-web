@@ -277,7 +277,7 @@ export function mcpCallsSearch(row: {
 }
 
 /**
- * The history without its `mcp.tool_call_made` rows: each one becomes a "via Claude Code" badge on
+ * The history without its `mcp.tool_call_made` rows: each one becomes a "via Claude Code" line on
  * the changes of its request, instead of a cryptic row of its own. A marker whose changes are not
  * on this page stays a row, so nothing is hidden.
  */
