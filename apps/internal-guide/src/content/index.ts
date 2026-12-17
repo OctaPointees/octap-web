@@ -1,6 +1,7 @@
 import buildWithClaude from './developers/build-with-claude-and-mcp.md?raw';
 import connectToStagingDatabase from './team/connect-to-the-staging-database.md?raw';
 import runConsoleAppLocally from './team/run-a-console-app-locally.md?raw';
+import setAStagingSecret from './team/set-a-staging-secret.md?raw';
 import organizationOnboardingAndEkyc from './team/organization-onboarding-and-ekyc.md?raw';
 import { t } from '@octap/shared/i18n';
 
@@ -60,6 +61,13 @@ export const CATEGORIES: GuideCategory[] = [
         summary:
           'Open the staging Postgres in DBeaver or pgAdmin from your laptop through an SSM tunnel: no public address, no open port, no SSH key.',
         body: connectToStagingDatabase,
+      },
+      {
+        slug: 'set-a-staging-secret',
+        title: 'Set a staging secret and make it live in one command',
+        summary:
+          'Save an API key or signing key in AWS Secrets Manager and restart only the services that read it, with infra/secret.sh: hidden input, no restart by hand.',
+        body: setAStagingSecret,
       },
       {
         slug: 'run-a-console-app-locally',
