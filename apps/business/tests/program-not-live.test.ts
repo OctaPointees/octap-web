@@ -55,19 +55,25 @@ describe('the shared "Your program isn\'t live yet" banner (O-8)', () => {
 });
 
 describe('pages stay closed until the points rules are live', () => {
-  const OPEN = ['dashboard', 'settings', 'billing', 'notifications', 'membership'];
-  const CLOSED = [
-    'chat',
-    'insights',
-    'members',
-    'transactions',
-    'vouchers',
-    'campaigns',
+  const OPEN = [
+    'dashboard',
+    'settings',
+    'billing',
+    'notifications',
+    'membership',
     'api-keys',
     'webhooks',
     'request-log',
-    'mcp-apps',
+    'members',
     'team',
+  ];
+  const CLOSED = [
+    'chat',
+    'insights',
+    'transactions',
+    'vouchers',
+    'campaigns',
+    'mcp-apps',
     'audit',
     'exports',
   ];
@@ -79,7 +85,7 @@ describe('pages stay closed until the points rules are live', () => {
     }
   });
 
-  it('keeps the checklist, Settings, the plan and the inbox open before then', () => {
+  it('keeps the checklist, Settings, the plan, the inbox, Team and the sandbox pages open before then', () => {
     for (const stage of ['none', 'review', 'applying', 'checking'] as const)
       for (const page of OPEN) {
         assert.equal(lockedReason(stage, page, true), null);
@@ -97,11 +103,11 @@ describe('pages stay closed until the points rules are live', () => {
       'Opens once your program is live. Set your points rules.',
     );
     assert.equal(
-      lockedReason('none', 'api-keys', false),
+      lockedReason('none', 'transactions', false),
       'Opens once your program is live. Your Owner needs to set the points rules.',
     );
     assert.equal(
-      lockedReason('review', 'members', true),
+      lockedReason('review', 'insights', true),
       'Opens once your program is live. OctaP is reviewing your points rules.',
     );
   });

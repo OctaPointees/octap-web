@@ -41,9 +41,13 @@ const WHY: Record<Exclude<SetupStage, 'live'>, (owner: boolean) => string> = {
 };
 
 /**
- * The pages open before the points rules are live, by the name `pageOf` gives them: the dashboard's
- * checklist, Settings where the rules are set, the plan and the inbox. `membership` is the old
- * address of a settings page.
+ * The pages open before the points rules are live, by the name `pageOf` gives them:
+ * - the dashboard's checklist, Settings where the rules are set, the plan and the inbox;
+ * - what a developer integrates with in the sandbox while OctaP reviews the rules: API keys,
+ *   Webhooks, the Request log, and Members, whose panel holds the sandbox earn and redeem. Core
+ *   refuses live earns and redemptions until the rules are live, so these hold nothing live yet;
+ * - Team, so an Owner can invite the Developer who integrates, or a second Owner.
+ * `membership` is the old address of a settings page.
  */
 const OPEN_BEFORE_LIVE = new Set([
   'dashboard',
@@ -51,6 +55,11 @@ const OPEN_BEFORE_LIVE = new Set([
   'billing',
   'notifications',
   'membership',
+  'api-keys',
+  'webhooks',
+  'request-log',
+  'members',
+  'team',
 ]);
 
 /**
