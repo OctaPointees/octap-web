@@ -46,6 +46,11 @@ export function ActivityRow({ line, shop }: { line: MemberPortalActivity; shop: 
             {lineStateLabel(state)}
           </p>
         )}
+        {state === 'pending' && (
+          <p className="text-xs text-base-content/70">
+            {t('portal.activityRow.pointsPendingDetail', { shop })}
+          </p>
+        )}
         {state === 'failed' && (
           <p className="text-xs text-base-content/70">
             {t('portal.activityRow.ifYouExpectedPointsHereContact', {

@@ -167,6 +167,7 @@ const STATUS_TONE: Record<string, string> = {
   provisioning: 'badge-info',
   pending: 'badge-warning',
   pending_review: 'badge-warning',
+  awaiting_budget: 'badge-warning',
   invited: 'badge-warning',
   paused: 'badge-warning',
   degraded: 'badge-warning',

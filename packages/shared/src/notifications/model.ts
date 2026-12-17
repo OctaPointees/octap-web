@@ -255,11 +255,23 @@ export function titleOf(
     case 'credits.earn.failed':
       return data.failureCode === 'BUDGET_EXHAUSTED'
         ? t('notifications.model.earnFailedBudgetExhausted')
-        : t('notifications.model.earnFailedRejected');
+        : data.failureCode === 'CANCELLED'
+          ? t('notifications.model.earnCancelledWhileWaiting')
+          : t('notifications.model.earnFailedRejected');
+    case 'credits.earn.awaiting_budget':
+      return t('notifications.model.earnAwaitingBudget');
     case 'budget.low':
-      return t('notifications.model.issuanceBudgetThresholdUsed', {
-        threshold: number(data.threshold),
-      });
+      return data.trigger === 'DAYS_LEFT'
+        ? t('notifications.model.budgetLastsAboutDays', { days: number(data.daysLeft) })
+        : t('notifications.model.issuanceBudgetThresholdUsed', {
+            threshold: number(data.threshold),
+          });
+    case 'budget.issuance_unusual':
+      return data.trigger === 'NO_EARNS'
+        ? t('notifications.model.noEarnsForHours', { hours: number(data.threshold) })
+        : t('notifications.model.pointsIssuedTodayAboveLimit', {
+            value: points(number(data.points)),
+          });
     case 'license.usage_threshold':
       return t('notifications.model.thresholdOfThisMonthsTransactionsUsed', {
         threshold: number(data.threshold),
@@ -405,11 +417,27 @@ export function detailOf(
         : t('notifications.model.valuePointsWerentIssuedToThe', {
             value: points(number(data.estimatedPoints)),
           });
-    case 'budget.low':
-      return t('notifications.model.valueOfValue2PointsLeft', {
-        value: points(number(data.remaining)),
-        value2: points(number(data.capacity)),
+    case 'credits.earn.awaiting_budget':
+      return t('notifications.model.earnAwaitingBudgetDetail', {
+        value: points(number(data.estimatedPoints)),
       });
+    case 'budget.low':
+      return number(data.awaitingEarns) > 0
+        ? t('notifications.model.valueOfValue2PointsLeftWaiting', {
+            value: points(number(data.remaining)),
+            value2: points(number(data.capacity)),
+            waiting: points(number(data.awaitingPoints)),
+          })
+        : t('notifications.model.valueOfValue2PointsLeft', {
+            value: points(number(data.remaining)),
+            value2: points(number(data.capacity)),
+          });
+    case 'budget.issuance_unusual':
+      return data.trigger === 'NO_EARNS'
+        ? t('notifications.model.noEarnsForHoursDetail')
+        : t('notifications.model.pointsIssuedTodayAboveLimitDetail', {
+            value: points(number(data.threshold)),
+          });
     case 'license.usage_threshold':
       return t('notifications.model.valueOfValue2TransactionsThisLicense', {
         value: points(number(data.used)),
@@ -740,6 +768,9 @@ const LOCAL_RULES: Record<string, { console: true; groupBy?: string; resolves?: 
   {
     // A System Admin's announcement, for every member.
     'platform.announcement': { console: true },
+    // Budget alerts and earns waiting for budget (Core: next @octap/contracts release).
+    'credits.earn.awaiting_budget': { console: true, groupBy: 'organizationEndUserId' },
+    'budget.issuance_unusual': { console: true },
   };
 
 const ruleOf = (type: string) => notificationRuleOf(type) ?? LOCAL_RULES[type] ?? null;

@@ -68,5 +68,29 @@
     "vouchersCaption": "voucher",
     "worthALookAboveExpired": "Nên xem lại khi từ {{watchAbove}}% voucher trở lên hết hạn chưa dùng.",
     "customPeriod": "Khoảng thời gian tùy chọn"
+  },
+  "pointsExpiry": {
+    "title": "Điểm hết hạn",
+    "question": "Khách có dùng điểm trước khi hết hạn không?",
+    "loading": "Đang tải điểm hết hạn",
+    "held": "Điểm đang giữ",
+    "heldExplanation": "Số điểm khách đang có và còn tiêu được: tổng số dư của họ.",
+    "expiredUnused": "Hết hạn chưa dùng",
+    "expiredUnusedExplanation": "Số điểm tới hạn trong 30 ngày qua mà chưa được tiêu. Lượt tích điểm đã hoàn tác không tính.",
+    "expiringIn30Days": "Hết hạn trong 30 ngày",
+    "ofThemIn7Days": "{{value}} điểm trong 7 ngày",
+    "expiringExplanation": "Khách được nhắc qua webhook ở mốc 30 và 7 ngày. Một campaign hoặc voucher lúc này cho họ lý do quay lại.",
+    "unusedAtExpiry": "Chưa dùng khi hết hạn",
+    "unusedAtExpiryExplanation": "Trong số điểm tới hạn 30 ngày qua, phần không ai tiêu.",
+    "neverExpires": "Điểm trong chương trình này không bao giờ hết hạn, nên không mất điểm nào vì hết hạn.",
+    "chartNote": "Trước hôm nay: điểm đã hết hạn. Sau hôm nay: điểm sắp hết hạn. Theo múi giờ {{timeZone}}.",
+    "byDay": "Ngày",
+    "byWeek": "Tuần",
+    "byMonth": "Tháng",
+    "chartLabel": "Điểm đã và sắp hết hạn",
+    "expired": "Đã hết hạn",
+    "expiring": "Sắp hết hạn",
+    "today": "Hôm nay",
+    "nothingExpires": "Không có điểm nào hết hạn trong khoảng này."
   }
 }

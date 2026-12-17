@@ -43,6 +43,7 @@ import {
   type ProgramSummary,
 } from './domain/insights';
 import { useProgramInsights } from './hooks/useProgramInsights';
+import { PointsExpirySection } from './components/PointsExpiry';
 import { dateFormat, t } from '@octap/shared/i18n';
 
 const dayLabel = () =>
@@ -644,6 +645,13 @@ export default function InsightsPage() {
               )}
             </Card>
           )}
+        </div>
+      )}
+
+      {/* Its own window around today, whatever the period: shown while the program is active. */}
+      {!inactive && !budget.isPending && (
+        <div className="mt-6">
+          <PointsExpirySection />
         </div>
       )}
     </>

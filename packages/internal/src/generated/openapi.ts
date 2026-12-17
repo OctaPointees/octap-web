@@ -86,6 +86,27 @@ export type ConsoleAnalyticsMembersParams = Record<string, unknown>;
 
 export type ConsoleAnalyticsMembersResponse = MemberSegments;
 
+export interface ConsoleAnalyticsPointsExpiryReportParams {
+  from?: string;
+  to?: string;
+  bucket?: 'DAY' | 'MONTH' | 'WEEK';
+}
+
+export interface ConsoleAnalyticsPointsExpiryReportResponse {
+  from: string;
+  to: string;
+  now: string;
+  bucket: PointsExpiryBucket;
+  timeZone: string;
+  series: Array<PointsExpiryPeriod>;
+  expires: boolean;
+  held: number;
+  expiredUnused: number;
+  expiringIn30Days: number;
+  expiringIn7Days: number;
+  unusedAtExpiryPercent: null | number;
+}
+
 export interface ConsoleAnalyticsProgramInsightsParams {
   from?: string;
   to?: string;
@@ -122,6 +143,7 @@ export interface ConsoleAnalyticsProgramInsightsResponse {
   };
   segments: MemberSegments;
   topVouchers: Array<VoucherPerformanceRow>;
+  pointsExpiry: PointsExpirySummary;
   signals: Array<ProgramSignal>;
 }
 
@@ -882,6 +904,16 @@ export interface ConsoleIdentitySignOutResponse {
   signedOut: boolean;
 }
 
+export interface ConsoleIssuanceBudgetReadAlertsResponse {
+  organizationId: string;
+  updatedAt: null | string;
+  usedPercents: Array<number>;
+  daysLeft: null | number;
+  dailyPoints: null | number;
+  quietHours: null | number;
+  email: boolean;
+}
+
 export interface ConsoleIssuanceBudgetReadResponse {
   organizationId: string;
   remaining: number;
@@ -889,10 +921,30 @@ export interface ConsoleIssuanceBudgetReadResponse {
   capacity: number;
   budgetCap: number;
   topUpHeadroom: number;
-  warningThreshold: 80 | 95 | null;
+  warningThreshold: null | number;
+  usedPercent: number;
+  awaiting: IssuanceBudgetAwaiting;
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
   observedAt: string;
+}
+
+export interface ConsoleIssuanceBudgetUpdateAlertsInput {
+  usedPercents: Array<number>;
+  daysLeft: null | number;
+  dailyPoints: null | number;
+  quietHours: null | number;
+  email: boolean;
+}
+
+export interface ConsoleIssuanceBudgetUpdateAlertsResponse {
+  organizationId: string;
+  updatedAt: null | string;
+  usedPercents: Array<number>;
+  daysLeft: null | number;
+  dailyPoints: null | number;
+  quietHours: null | number;
+  email: boolean;
 }
 
 export interface ConsoleLedgerProgramRulesReadResponse {
@@ -933,7 +985,7 @@ export interface ConsoleLedgerTransactionsParams {
   limit?: string;
   cursor?: string;
   type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
-  status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+  status?: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
   campaignId?: string;
   credentialId?: string;
@@ -2015,7 +2067,7 @@ export interface ConsoleSandboxTransactionsParams {
   limit?: string;
   cursor?: string;
   type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
-  status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+  status?: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
   credentialId?: string;
   from?: string;
@@ -2310,7 +2362,9 @@ export interface CreditsGetBudgetResponse {
   capacity: number;
   budgetCap: number;
   topUpHeadroom: number;
-  warningThreshold: 80 | 95 | null;
+  warningThreshold: null | number;
+  usedPercent: number;
+  awaiting: IssuanceBudgetAwaiting;
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
   observedAt: string;
@@ -2320,7 +2374,7 @@ export interface CreditsGetOrganizationTransactionsParams {
   limit?: string;
   cursor?: string;
   type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
-  status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+  status?: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
   campaignId?: string;
   credentialId?: string;
@@ -2583,7 +2637,7 @@ export type LicenseState = 'ACTIVE' | 'EXPIRED' | 'GRACE';
 
 export type LicenseTier = 'ENTERPRISE' | 'GROWTH' | 'STARTER' | 'TRIAL';
 
-export type LoyaltyTxStatus = 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+export type LoyaltyTxStatus = 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
 
 export type LoyaltyTxType = 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
 
@@ -2912,9 +2966,11 @@ export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'SENSITIVE_CHANGE' | 'TEST';
 
 export type OrganizationEventType =
   | 'activity.unrecognised'
+  | 'budget.issuance_unusual'
   | 'budget.low'
   | 'budget.top_up.failed'
   | 'budget.topped_up'
+  | 'credits.earn.awaiting_budget'
   | 'credits.earn.confirmed'
   | 'credits.earn.failed'
   | 'credits.earned'
@@ -2940,6 +2996,7 @@ export type OrganizationEventType =
   | 'organization.suspension_cancelled'
   | 'organization.suspension_scheduled'
   | 'platform.announcement'
+  | 'points.expiring'
   | 'program.earn_rate.changed'
   | 'program.earn_rate.failed'
   | 'program.provision.failed'
@@ -3303,7 +3360,9 @@ export interface PlatformIssuanceBudgetReadResponse {
   capacity: number;
   budgetCap: number;
   topUpHeadroom: number;
-  warningThreshold: 80 | 95 | null;
+  warningThreshold: null | number;
+  usedPercent: number;
+  awaiting: IssuanceBudgetAwaiting;
   shards: Array<IssuanceBudgetShard>;
   recentTopUps: Array<IssuanceBudgetTopUp>;
   observedAt: string;
@@ -4019,6 +4078,8 @@ export interface PlatformVerificationsRejectResponse {
   verificationStatus: 'REJECTED' | 'VERIFIED';
 }
 
+export type PointsExpiryBucket = 'DAY' | 'MONTH' | 'WEEK';
+
 export type ProgramRuleChange =
   'EARN_RATE' | 'NOTICE_PERIOD' | 'POINT_EXPIRY' | 'POINT_VALUE' | 'SET_UP';
 
@@ -4027,6 +4088,7 @@ export type ProgramSignalCode =
   | 'EARN_DOWN'
   | 'EARN_UP'
   | 'MEMBERS_LAPSING'
+  | 'POINTS_EXPIRING'
   | 'REVERSALS_HIGH'
   | 'VOUCHERS_EXPIRING';
 
@@ -4477,6 +4539,21 @@ export interface MemberSegments {
   enrolled: number;
   activeDays: number;
   dormantDays: number;
+}
+
+export interface PointsExpiryPeriod {
+  start: string;
+  expired: number;
+  expiring: number;
+}
+
+export interface PointsExpirySummary {
+  expires: boolean;
+  held: number;
+  expiredUnused: number;
+  expiringIn30Days: number;
+  expiringIn7Days: number;
+  unusedAtExpiryPercent: null | number;
 }
 
 export interface ProgramAnalyticsDay {
@@ -5172,6 +5249,14 @@ export interface CreditBalanceSnapshot {
   creditAccountId: null | string;
 }
 
+export interface IssuanceBudgetAwaiting {
+  earns: number;
+  points: number;
+  topUpNeeded: number;
+  capRaiseNeeded: number;
+  oldestExpiresAt: null | string;
+}
+
 export interface IssuanceBudgetShard {
   shardId: string;
   remaining: number;
@@ -5201,7 +5286,7 @@ export interface LoyaltyTransactionDto {
   idempotencyKey: string;
   receiptReference?: null | string;
   status: LoyaltyTxStatus;
-  failureCode: 'BUDGET_EXHAUSTED' | 'NOT_SIGNED' | 'REJECTED' | null;
+  failureCode: 'BUDGET_EXHAUSTED' | 'CANCELLED' | 'NOT_SIGNED' | 'REJECTED' | null;
   ledger: LedgerRecord | null;
   metadata?: Record_string_unknown | null;
   campaignId?: null | string;
@@ -5323,6 +5408,7 @@ export interface MemberPortalActivity {
     points: number;
   } | null;
   ledger: LedgerRecord | null;
+  awaitingBudget?: boolean;
   receiptPath: null | string;
 }
 

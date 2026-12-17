@@ -208,7 +208,11 @@
     "lengthClosingWithinClosingSoonDays": "{{length}} đóng trong {{CLOSING_SOON_DAYS}} ngày",
     "pointsBudgetIsOverWarningthresholdUsed": "Ngân sách điểm đã dùng hơn {{warningThreshold}}%",
     "awaitingYourApproval": "{{vouchers}} đang chờ bạn duyệt",
-    "awaitingOwnerApproval": "{{vouchers}} đang chờ Chủ sở hữu duyệt"
+    "awaitingOwnerApproval": "{{vouchers}} đang chờ Chủ sở hữu duyệt",
+    "earnsAwaitingBudget_other": "{{count}} lượt tích điểm ({{points}} điểm) đang chờ nạp thêm ngân sách",
+    "topUpAtLeast": "Nạp thêm ít nhất {{topUp}} điểm để khách nhận được điểm. Nếu không nạp, các lượt này thất bại sau 72 giờ.",
+    "raiseTheCapThenTopUp": "Nâng trần ngân sách thêm {{cap}} điểm trước, rồi nạp {{topUp}} điểm. Nếu không nạp, các lượt này thất bại sau 72 giờ.",
+    "earnsAwaitingBudget_one": "{{count}} lượt tích điểm ({{points}} điểm) đang chờ nạp thêm ngân sách"
   },
   "setup": {
     "freeTrialEnded": "Đã hết thời gian dùng thử",
