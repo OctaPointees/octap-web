@@ -124,7 +124,7 @@ export function StatCard({
       <div className="text-sm opacity-70">{label}</div>
       {IconCmp && (
         <IconCmp
-          size={44}
+          size="4rem"
           className={cn('pointer-events-none absolute right-4 bottom-4', {
             'opacity-25': !tone,
             'text-(--card-tone) opacity-45': tone,
