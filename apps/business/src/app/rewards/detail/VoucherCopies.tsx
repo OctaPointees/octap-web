@@ -167,7 +167,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         },
       }),
       column.accessor('claimedAt', {
-        header: t('rewards.voucherCopies.gotIt'),
+        header: t('rewards.voucherCopies.acquired'),
         size: 130,
         cell: ({ row }) => (
           <span className="flex min-w-0 flex-col">
