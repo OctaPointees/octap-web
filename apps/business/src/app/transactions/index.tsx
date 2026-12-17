@@ -16,7 +16,6 @@ import { useTellAssistant } from '@/app/assistant/hooks/usePageShowing';
 import { useResetSandbox } from '@/app/sandbox/useSandbox';
 import { ExportButton } from '@/app/exports/ExportControls';
 import { Segmented } from '@/components/shared/Controls';
-import { MemberPanel } from '@/app/members/components/MemberPanel';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
 import { campaignPath, memberPath } from '@/app/organization/utils';
@@ -196,9 +195,6 @@ export default function TransactionsPage() {
   const setCursors = (change: (stack: string[]) => string[]) =>
     setPaging({ key: filterKey, cursors: change(cursors) });
   const [trigger, setTrigger] = useState<'previous' | 'next' | null>(null);
-  // The panel keeps the last member while it slides away; `panelOpen` alone closes it.
-  const [memberId, setMemberId] = useState<string | null>(null);
-  const [panelOpen, setPanelOpen] = useState(false);
   const list = useTransactions(filters, cursors.at(-1)!);
   useTellAssistant(describeFilters(filters));
   const rows = list.data?.items;
@@ -217,11 +213,9 @@ export default function TransactionsPage() {
   );
 
   const { open: openEvidence } = useEvidenceLink();
-  const openMember = (id: string) => {
-    setMemberId(id);
-    setPanelOpen(true);
-  };
   const navigate = useNavigate();
+  // A member opens on their own page for now (the side panel is kept for later).
+  const openMember = (id: string) => void navigate(memberPath(slug, id));
   const traceTo = useTraceLink();
   const trail = useTrailState();
   // A row opens its trace; the Verified badge opens its proof.
@@ -268,7 +262,7 @@ export default function TransactionsPage() {
               )}
               onClick={(event) => {
                 event.stopPropagation();
-                openMember(row.original.organizationEndUserId);
+                void navigate(memberPath(slug, row.original.organizationEndUserId));
               }}
             >
               {name ?? row.original.organizationEndUserId}
@@ -361,7 +355,7 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names, openEvidence, slug, campaignNames, filters.sandbox, t],
+    [names, openEvidence, navigate, slug, campaignNames, filters.sandbox, t],
   );
   const columns = allColumns;
 
@@ -604,8 +598,6 @@ export default function TransactionsPage() {
           </div>
         </nav>
       )}
-
-      <MemberPanel open={panelOpen} memberId={memberId} onClose={() => setPanelOpen(false)} />
     </>
   );
 }

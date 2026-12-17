@@ -163,5 +163,9 @@
   "balanceHistory": {
     "beforeAt": "Before {{at}}",
     "changeAt": "{{type}} {{n}} on {{at}}"
+  },
+  "memberPage": {
+    "profile": "Profile",
+    "vouchersHeld": "Vouchers claimed"
   }
 }

@@ -116,7 +116,7 @@ export function MemberPanel({
 }
 
 /** One row of the member's details: an icon, its name, then the value and its actions. */
-function Row({
+export function Row({
   icon: RowIcon,
   label,
   children,
@@ -135,7 +135,7 @@ function Row({
 }
 
 /** A value in a row, or muted text when there is none. */
-function RowValue({ value, emptyText }: { value: string | null; emptyText: string }) {
+export function RowValue({ value, emptyText }: { value: string | null; emptyText: string }) {
   return value ? (
     <span className="truncate font-mono text-xs opacity-80" title={value}>
       {value}
@@ -173,7 +173,7 @@ type MemberStatus = 'ACTIVE' | 'BLOCKED';
  * The member's status. The Owner changes it here: activating saves at once, blocking asks first,
  * since a blocked member can't earn or redeem. Anyone else sees the badge.
  */
-function StatusControl({ member, owner }: { member: Member; owner: boolean }) {
+export function StatusControl({ member, owner }: { member: Member; owner: boolean }) {
   const update = useUpdateMember(member);
   const [confirmBlock, setConfirmBlock] = useState(false);
   if (!owner) return <StatusBadge status={member.status.toLowerCase()} />;
@@ -220,7 +220,7 @@ function StatusControl({ member, owner }: { member: Member; owner: boolean }) {
 const formatMetadata = (metadata: unknown) => JSON.stringify(metadata ?? {}, null, 2);
 
 /** The member's metadata, a JSON object. Opens in a dialog: editable by the Owner, read-only otherwise. */
-function MetadataRow({ member, owner }: { member: Member; owner: boolean }) {
+export function MetadataRow({ member, owner }: { member: Member; owner: boolean }) {
   const update = useUpdateMember(member);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
@@ -417,7 +417,7 @@ function MemberDetails({ member }: { member: Member }) {
  * The member's phone number, last 4 digits only, and whether they verified it with a code.
  * The full number is in the API and the members export, never on screen.
  */
-function PhoneRow({ member }: { member: Member }) {
+export function PhoneRow({ member }: { member: Member }) {
   return (
     <Row icon={Phone} label={t('members.memberPanel.phone')}>
       {member.phoneNumber ? (
@@ -455,7 +455,7 @@ function PhoneRow({ member }: { member: Member }) {
  * agreed to get offers on. Only what Core sent shows: a business that asks for nothing sees no extra
  * rows.
  */
-function ProfileRows({ member }: { member: Member }) {
+export function ProfileRows({ member }: { member: Member }) {
   return (
     <>
       {member.dateOfBirth && (
@@ -560,7 +560,7 @@ const RECENT_COUNT = 5;
  * The member's balance over time, from their latest transactions. The full list is on the
  * Transactions page, behind "Show more".
  */
-function BalanceHistory({ member }: { member: Member }) {
+export function BalanceHistory({ member }: { member: Member }) {
   const history = useMemberHistory(member.id);
   const { slug } = useOrganization();
   const balance = member.balance.confirmedBalance;
@@ -655,7 +655,7 @@ function RecentTransactions({ items }: { items: LoyaltyTransactionDto[] }) {
 }
 
 /** The vouchers the member has claimed, with their serial codes. */
-function Vouchers({ memberId }: { memberId: string }) {
+export function Vouchers({ memberId }: { memberId: string }) {
   const vouchers = useMemberVouchers(memberId);
 
   if (vouchers.isPending)
