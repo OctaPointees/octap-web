@@ -221,7 +221,7 @@ function SearchPalette({
 
   const query = q.trim().toLowerCase();
   const pageHits: SearchResult[] = nav
-    .filter((n) => !n.external && n.label.toLowerCase().includes(query))
+    .filter((n) => !n.external && !n.locked && n.label.toLowerCase().includes(query))
     .map((n) => ({
       id: n.path,
       title: n.label,
