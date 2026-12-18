@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { CaretRight, Flask, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
@@ -20,6 +20,7 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useCampaigns } from '@/app/campaigns/hooks/useCampaigns';
 import { campaignPath, memberPath } from '@/app/organization/utils';
 import { useCameFrom } from '@/app/workspace/cameFrom';
+import { useListPaging } from '@/utils/useListPaging';
 import { useUrlFilters } from '@/utils/useUrlFilters';
 import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
@@ -183,7 +184,8 @@ function MemberFilter({ memberId, onClear }: { memberId: string; onClear: () => 
 /**
  * Every points transaction in the organization, newest first. The filters live in the URL
  * (`?member=`, `?type=`, `?status=`, `?range=`, `?day=`, `?from=`/`?to=`), so other pages link to a narrowed list;
- * Core filters and pages it. Opening a row shows that member in a side panel.
+ * Core filters and pages it. A row opens its trace; its member opens
+ * on their own page.
  */
 export default function TransactionsPage() {
   // Rebuilds the memoized text below when the language changes.
@@ -192,10 +194,7 @@ export default function TransactionsPage() {
   const filters = readTransactionFilters(url.values);
   // Pages belong to one set of filters: new filters start again at the first page.
   const filterKey = JSON.stringify(transactionParams(filters));
-  const [paging, setPaging] = useState({ key: filterKey, cursors: [''] });
-  const cursors = paging.key === filterKey ? paging.cursors : [''];
-  const setCursors = (change: (stack: string[]) => string[]) =>
-    setPaging({ key: filterKey, cursors: change(cursors) });
+  const { cursors, setCursors } = useListPaging(filterKey);
   const [trigger, setTrigger] = useState<'previous' | 'next' | null>(null);
   const list = useTransactions(filters, cursors.at(-1)!);
   useTellAssistant(describeFilters(filters));
@@ -219,17 +218,13 @@ export default function TransactionsPage() {
   // A member opens on their own page for now (the side panel is kept for later); its Back returns
   // to this view, filters and page included.
   const cameFrom = useCameFrom();
-  const openMember = useCallback(
-    (id: string) => void navigate(memberPath(slug, id), { state: cameFrom }),
-    [navigate, slug, cameFrom],
-  );
   const traceTo = useTraceLink();
   const trail = useTrailState();
   // A row opens its trace; the Verified badge opens its proof.
   const openRow = (tx: Transaction) =>
     rowOpens({ isSandbox: filters.sandbox || tx.isSandbox }) === 'trace'
       ? navigate(traceTo(tx.id), { state: trail })
-      : openMember(tx.organizationEndUserId);
+      : navigate(memberPath(slug, tx.organizationEndUserId), { state: cameFrom });
   const filter = (next: TransactionFilters) => {
     setTrigger(null);
     url.set(transactionParams(next));
@@ -261,19 +256,18 @@ export default function TransactionsPage() {
           const name = names.get(row.original.organizationEndUserId);
           // The row opens the trace, so the member is its own target.
           return (
-            <button
-              type="button"
+            <Link
+              to={memberPath(slug, row.original.organizationEndUserId)}
+              state={cameFrom}
               className={cn(
                 'link block max-w-full truncate text-left link-hover',
                 !name && 'font-mono text-xs opacity-60',
               )}
-              onClick={(event) => {
-                event.stopPropagation();
-                openMember(row.original.organizationEndUserId);
-              }}
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => event.stopPropagation()}
             >
               {name ?? row.original.organizationEndUserId}
-            </button>
+            </Link>
           );
         },
       }),
@@ -362,7 +356,7 @@ export default function TransactionsPage() {
         ),
       }),
     ],
-    [names, openEvidence, openMember, slug, campaignNames, filters.sandbox, t],
+    [names, openEvidence, cameFrom, slug, campaignNames, filters.sandbox, t],
   );
   const columns = allColumns;
 

@@ -42,6 +42,7 @@ import {
 } from './hooks/useCampaigns';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
+import { useBackToCameFrom } from '@/app/workspace/cameFrom';
 import { useBackToList } from '@/utils/listReturn';
 
 /**
@@ -126,7 +127,11 @@ function CampaignResults({
 export default function CampaignDetailPage() {
   const { campaignId = '' } = useParams();
   const navigate = useNavigate();
-  const backTo = useBackToList();
+  // Back to the page a link was followed from (the audit history, evidence), else to the list.
+  const backTo = useBackToCameFrom({
+    to: useBackToList(),
+    label: t('campaigns.campaignDetailPage.campaigns'),
+  });
   const { owner, organization, slug } = useOrganization();
   const now = useNow(30_000);
   const permissionsOf = useRewardPermissions();
@@ -185,8 +190,13 @@ export default function CampaignDetailPage() {
     });
 
   const back = (
-    <Link to={backTo} relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
-      <ArrowLeft /> {t('campaigns.campaignDetailPage.campaigns')}
+    <Link
+      to={backTo.to}
+      state={backTo.state}
+      relative="path"
+      className="link mt-6 inline-flex items-center gap-1 text-sm"
+    >
+      <ArrowLeft /> {backTo.label}
     </Link>
   );
   if (detail.error)

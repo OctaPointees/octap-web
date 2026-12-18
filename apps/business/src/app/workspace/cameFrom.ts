@@ -61,9 +61,13 @@ function readCameFrom(state: unknown): CameFrom | null {
  * pasted link, a reload), to `fallback`.
  */
 export function useBackToCameFrom(fallback: BackLink): BackLink {
-  const { state } = useLocation();
-  // Read once: the page's own params change later without this state.
-  const [from] = useState(() => readCameFrom(state));
+  const { pathname, state } = useLocation();
+  // Read once per page: its own params change later without this state. The same route can go from
+  // one record to another (a member found by search on a member's page), which reads it again.
+  const [read, setRead] = useState(() => ({ pathname, from: readCameFrom(state) }));
+  const current = read.pathname === pathname ? read : { pathname, from: readCameFrom(state) };
+  if (current !== read) setRead(current);
+  const { from } = current;
   if (!from) return fallback;
   return {
     to: { pathname: from.pathname, search: from.search },

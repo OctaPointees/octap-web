@@ -14,6 +14,7 @@ import { PAGE_SIZE, useMemberList, type MemberFilters, type MemberRow } from './
 import { Loader } from '@/components/shared/Loader';
 import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { maskPhone } from '@octap/shared/utils';
+import { useListPaging } from '@/utils/useListPaging';
 import { useUrlFilters } from '@/utils/useUrlFilters';
 import { useCameFrom } from '@/app/workspace/cameFrom';
 import { t } from '@octap/shared/i18n';
@@ -87,6 +88,16 @@ function TeamPageNote() {
  * on screen. Opening a member goes to their page: balance, profile and activity.
  */
 export default function MembersPage() {
+  const { slug } = useOrganization();
+  // `?open=<id>` is how members were linked before they had a page: older links go there, before
+  // the list is asked for.
+  const [params] = useSearchParams();
+  const openId = params.get('open');
+  if (openId) return <Navigate to={memberPath(slug, openId)} replace />;
+  return <MemberList />;
+}
+
+function MemberList() {
   // Rebuilds the memoized text below when the language changes.
   const { t } = useTranslation();
   const url = useUrlFilters(MEMBER_PARAMS);
@@ -100,20 +111,14 @@ export default function MembersPage() {
   const draft = draftState.key === filterKey ? draftState.draft : filters;
   const setDraft = (next: MemberFilters) => setDraftState({ key: filterKey, draft: next });
   // Pages belong to one search: a new one starts again at the first page.
-  const [paging, setPaging] = useState({ key: filterKey, cursors: [''] });
-  const cursors = paging.key === filterKey ? paging.cursors : [''];
-  const setCursors = (change: (stack: string[]) => string[]) =>
-    setPaging({ key: filterKey, cursors: change(cursors) });
+  const { cursors, setCursors } = useListPaging(filterKey);
   // A member opens on their own page for now (the side panel is kept for later).
   const { slug } = useOrganization();
   const navigate = useNavigate();
-  // The page's Back link returns to this search.
+  // The page's Back link returns to this search and page of the list.
   const cameFrom = useCameFrom();
   const setOpen = (memberId: string) =>
     void navigate(memberPath(slug, memberId), { state: cameFrom });
-  // `?open=<id>` is how members were linked before they had a page: older links go there.
-  const [params] = useSearchParams();
-  const openId = params.get('open');
   // Which control asked for the page now loading, so only that button shows it.
   const [trigger, setTrigger] = useState<'search' | 'previous' | 'next'>('search');
   const list = useMemberList(filters, cursors.at(-1)!);
@@ -142,7 +147,14 @@ export default function MembersPage() {
             const contact =
               contactOf(member) ?? (member.email ? null : t('members.members.noContactDetails'));
             return (
-              <span className="flex items-center gap-3">
+              // A link, so it opens in a new tab too. The row is the keyboard's way in.
+              <Link
+                to={memberPath(slug, member.id)}
+                state={cameFrom}
+                tabIndex={-1}
+                className="flex items-center gap-3"
+                onClick={(event) => event.stopPropagation()}
+              >
                 <span
                   aria-hidden
                   className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
@@ -153,7 +165,7 @@ export default function MembersPage() {
                   <span className="block truncate font-medium">{name}</span>
                   {contact && <span className="block truncate text-xs opacity-60">{contact}</span>}
                 </span>
-              </span>
+              </Link>
             );
           },
         },
@@ -200,10 +212,8 @@ export default function MembersPage() {
         ),
       }),
     ],
-    [levelsOn, t],
+    [levelsOn, slug, cameFrom, t],
   );
-
-  if (openId) return <Navigate to={memberPath(slug, openId)} replace />;
 
   const search = (next: MemberFilters) => {
     setTrigger('search');

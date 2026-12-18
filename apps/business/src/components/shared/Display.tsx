@@ -117,7 +117,8 @@ export function StatCard({
     <div
       className={cn(
         'relative flex flex-col gap-2 overflow-hidden rounded-box border border-base-300 bg-base-100 part-wash p-4 [--wash-strength:8%] [--wash-tone:var(--color-primary)]',
-        { 'pr-16': IconCmp },
+        // Clear of the icon: its 4rem and the 1rem beside it.
+        { 'pr-24': IconCmp },
       )}
       style={tone ? ({ '--card-tone': STAT_TONES[tone] } as CSSProperties) : undefined}
     >
