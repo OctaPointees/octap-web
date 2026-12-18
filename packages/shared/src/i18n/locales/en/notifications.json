@@ -209,6 +209,15 @@
     "suspensionContact": "If you think this is a mistake, write to {{email}}.",
     "closureScheduled": "This organization closes on {{date}}",
     "closureCancelled": "Closing this organization is cancelled",
-    "organizationClosed": "This organization is closed"
+    "organizationClosed": "This organization is closed",
+    "earnCancelledWhileWaiting": "Earn cancelled while waiting for budget",
+    "earnAwaitingBudget": "Earn waiting for a budget top-up",
+    "earnAwaitingBudgetDetail": "{{value}} points wait for a top-up. They go through as soon as one covers them, or fail after 72 hours.",
+    "budgetLastsAboutDays": "Points budget lasts about {{days}} more days",
+    "noEarnsForHours": "No points issued in {{hours}} hours",
+    "noEarnsForHoursDetail": "If your store is open, check that it still sends earns: its API key and its server.",
+    "pointsIssuedTodayAboveLimit": "{{value}} points issued today, above your limit",
+    "pointsIssuedTodayAboveLimitDetail": "More than the {{value}} a day you set. If you didn't expect it, check recent transactions and API keys.",
+    "valueOfValue2PointsLeftWaiting": "{{value}} of {{value2}} points left. {{waiting}} points wait for a top-up."
   }
 }

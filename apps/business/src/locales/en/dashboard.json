@@ -208,7 +208,11 @@
     "lengthClosingWithinClosingSoonDays": "{{length}} closing within {{CLOSING_SOON_DAYS}} days",
     "pointsBudgetIsOverWarningthresholdUsed": "Points budget is over {{warningThreshold}}% used",
     "awaitingYourApproval": "{{vouchers}} awaiting your approval",
-    "awaitingOwnerApproval": "{{vouchers}} awaiting the Owner's approval"
+    "awaitingOwnerApproval": "{{vouchers}} awaiting the Owner's approval",
+    "earnsAwaitingBudget_one": "{{count}} earn ({{points}} points) waits for a budget top-up",
+    "earnsAwaitingBudget_other": "{{count}} earns ({{points}} points) wait for a budget top-up",
+    "topUpAtLeast": "Top up at least {{topUp}} points so customers get them. Without a top-up they fail after 72 hours.",
+    "raiseTheCapThenTopUp": "Raise the budget cap by {{cap}} points first, then top up {{topUp}} points. Without a top-up they fail after 72 hours."
   },
   "setup": {
     "freeTrialEnded": "Free trial ended",

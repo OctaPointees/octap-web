@@ -15,7 +15,9 @@
     "octapDidntAllowLiveUpdatesFor": "Cập nhật trực tiếp bị từ chối cho tổ chức này. Có thể vai trò của bạn đã thay đổi.",
     "tryingAgainInSecondsS": "Thử lại sau {{seconds}} giây.",
     "publishing_one": "Đang phát hành {{n}} voucher",
-    "publishing_other": "Đang phát hành {{n}} voucher"
+    "publishing_other": "Đang phát hành {{n}} voucher",
+    "earnsAwaitingBudget_other": "{{n}} lượt tích điểm đang chờ nạp thêm ngân sách",
+    "earnsAwaitingBudget_one": "{{n}} lượt tích điểm đang chờ nạp thêm ngân sách"
   },
   "focus": {
     "runProgram": "Vận hành chương trình",

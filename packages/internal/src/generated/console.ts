@@ -173,6 +173,26 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/budget`,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/budget/alerts. */
+  readAlerts(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleIssuanceBudgetReadAlertsResponse>> {
+    return this.request<OpenApi.ConsoleIssuanceBudgetReadAlertsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/budget/alerts`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/budget/alerts. */
+  updateAlerts(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleIssuanceBudgetUpdateAlertsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleIssuanceBudgetUpdateAlertsResponse>> {
+    return this.request<OpenApi.ConsoleIssuanceBudgetUpdateAlertsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/budget/alerts`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/change-requests. */
   propose(input: {
     organizationId: string;
@@ -430,7 +450,7 @@ export class ConsoleApi extends ApiGroup {
     limit?: string;
     cursor?: string;
     type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
-    status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+    status?: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
     campaignId?: string;
     credentialId?: string;
@@ -1408,7 +1428,7 @@ export class ConsoleApi extends ApiGroup {
     limit?: string;
     cursor?: string;
     type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
-    status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+    status?: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
     credentialId?: string;
     from?: string;
@@ -1752,6 +1772,23 @@ export class ConsoleApi extends ApiGroup {
       params: {
         from: input.from,
         to: input.to,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/analytics/points-expiry. */
+  pointsExpiryReport(input: {
+    organizationId: string;
+    from?: string;
+    to?: string;
+    bucket?: 'DAY' | 'MONTH' | 'WEEK';
+  }): Promise<OctapResponse<OpenApi.ConsoleAnalyticsPointsExpiryReportResponse>> {
+    return this.request<OpenApi.ConsoleAnalyticsPointsExpiryReportResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/analytics/points-expiry`,
+      params: {
+        from: input.from,
+        to: input.to,
+        bucket: input.bucket,
       },
     });
   }
