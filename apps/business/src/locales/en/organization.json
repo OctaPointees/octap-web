@@ -397,15 +397,8 @@
   },
   "authorizedPerson": {
     "title": "Authorized by the legal representative",
-    "why": "OctaP verifies a company automatically only for a legal representative its certificate lists. If one of them authorized you, email the papers below: an OctaP admin checks them by hand and verifies the company. Your own identity is verified already, so the letter must name you and your CCCD.",
-    "emailThese": "Email these, each as a PDF or a clear photo:",
-    "papers": {
-      "certificate": "The business registration certificate.",
-      "letter": "The authorization letter, signed by a legal representative (with the company seal if it uses one), saying they authorize you to register and manage the company’s OctaP account and agree that OctaP processes their CCCD.",
-      "representativeCccd": "Both sides of that legal representative’s CCCD."
-    },
-    "downloadTemplate": "Download the letter template",
-    "templateHint": "(Word, Vietnamese and English). Your own letter works too if it says the same.",
+    "why": "OctaP verifies a company automatically only for a legal representative its certificate lists. If one of them authorized you, an OctaP admin verifies the company by hand from papers you email: the certificate, the signed authorization letter and that representative’s CCCD. Your own identity is verified already, so the letter must name you and your CCCD.",
+    "readTheGuide": "What to send, and the letter template",
     "organizationId": "Put this organization ID in the email:",
     "copy": "Copy",
     "copied": "Copied",
