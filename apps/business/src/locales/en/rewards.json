@@ -442,7 +442,6 @@
   "rewards": {
     "byName": "by {{name}}",
     "noDate": "No date",
-    "refundPolicy": "Refund policy",
     "importHistory": "Import history",
     "importCsv": "Import CSV",
     "newVoucher": "New voucher",
