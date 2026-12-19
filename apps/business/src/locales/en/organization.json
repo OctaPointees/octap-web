@@ -34,6 +34,8 @@
     "notVerified": "Not verified",
     "verifyItToStartUsingIt": "Created, not verified yet. Open it to verify it and start using it.",
     "octapIsReviewingItsVerification": "OctaP is reviewing its verification.",
+    "verifyBeforeUsingIt": "Verify it to keep using it. OctaP now checks who is behind every organization.",
+    "theOwnerMustVerifyIt": "Its Owner must verify it before the team can use it again.",
     "organizationsUsed": "{{count}} of {{limit}} organizations",
     "suspendedByOctapOn": "Suspended by OctaP on {{date}}.",
     "suspendedContact": "If you think this is a mistake, write to {{email}}.",
@@ -228,10 +230,13 @@
     "beAloneInGoodLight": "Be alone, in good light, with your whole face in the oval.",
     "takeOffGlasses": "Take off glasses, hats and masks. Do not use a photo or a screen.",
     "cancel": "Cancel",
-    "start": "Start"
+    "start": "Start",
+    "startAgain": "Start again"
   },
   "verificationPage": {
     "backToOrganizations": "Back to organizations",
+    "ownerVerifiesTitle": "Waiting for the Owner",
+    "ownerVerifiesBody": "Only the Owner can verify this organization. The team can use it again once it is verified. Your API keys and customers keep working meanwhile.",
     "verifyTheOrganization": "Verify the organization",
     "forName": "For {{name}}",
     "loadingVerification": "Loading the verification",
@@ -245,7 +250,6 @@
     "yourOrganizationIsReady": "Your organization is ready, and you are its Owner.",
     "goToYourOrganizations": "Go to your organizations",
     "octapIsReviewingIt": "OctaP is reviewing it",
-    "notTheLegalRepresentative": "The CCCD does not belong to the company’s legal representative, so the company can’t be verified automatically. OctaP reviews it by hand.",
     "theAutomaticCheckCouldNotDecide": "The automatic check could not decide. OctaP reviews it by hand and lets you know.",
     "notVerified": "Not verified",
     "octapCouldNotVerifyThis": "OctaP could not verify this organization.",
@@ -255,11 +259,8 @@
     "triesLeft_one": "{{count}} try left.",
     "triesLeft_other": "{{count}} tries left.",
     "step1PersonalInformation": "Step 1: Whose identity",
-    "companyIsVerifiedByItsRepresentative": "A company is verified only by its legal representative, {{name}}. Their CCCD and face are checked.",
-    "theLegalRepresentative": "the legal representative",
     "householdIsVerifiedByItsOwner": "A household business is verified by its owner: your CCCD and your face are checked.",
     "yourCccdNumber": "Your CCCD number",
-    "iAmTheLegalRepresentative": "I am the company’s legal representative, and the CCCD is mine.",
     "iAmTheOwner": "I am the owner of this business, and the CCCD is mine.",
     "step2YourCccd": "Step 2: Both sides of the CCCD",
     "photosOfBothSides": "Clear photos of the front and the back, with all four corners in the photo and no glare.",
@@ -269,20 +270,27 @@
     "theCameraAsksYou": "The camera asks you to do a few simple actions, to show it is really you.",
     "startCameraCheck": "Start camera check",
     "emailSubject": "OctaP organization verification: {{id}}",
-    "emailYourDocuments": "If the automatic check can’t verify you, email your documents (the CCCD, the business registration, and for a company an authorization letter if needed) for OctaP to review:",
+    "emailYourDocuments": "To have OctaP decide by hand, email your documents (the CCCD, and for a company the business registration certificate):",
     "includeTheOrganizationId": "Include the organization ID: {{id}}",
     "cccdSide": "CCCD {{side}}",
     "chooseOrTakeAPhoto": "Choose or take a photo",
     "useAPhotoOf8MbOrLess": "Use a photo of 8 MB or less.",
+    "thePhotoCouldNotBeRead": "The photo could not be read. Try another one.",
     "thatPhotoIsTooLarge": "That photo is too large",
     "yourIdentityIsVerified": "Your identity is verified",
     "verifiedAs": "{{name}}, CCCD ••••••••{{last4}}, verified by eKYC.",
     "noNewCheckNeeded": "This household business is yours: it needs no new check.",
-    "youBecomeTheLegalRepresentative": "The certificate names you as the legal representative: it goes to OctaP to confirm, with no new camera check.",
     "verifyWithMyIdentity": "Verify with my identity",
     "thatDidNotWork": "That did not work",
     "organizationNotFound": "Organization not found",
-    "organizationNotFoundHint": "It isn't one of your organization requests. Check the link, or open it from your organizations."
+    "organizationNotFoundHint": "It isn't one of your organization requests. Check the link, or open it from your organizations.",
+    "identityVerifiedNowCertificate": "Your identity is verified. Now the business registration certificate.",
+    "noTriesLeft": "No tries left",
+    "noTriesLeftBody": "The automatic checks didn’t verify this organization. Email your documents (your CCCD, and for a company the business registration certificate) with the organization ID: an OctaP admin checks them by hand.",
+    "step1Done": "Step 1 done: {{name}}, CCCD ••••••••{{last4}}, verified by eKYC.",
+    "companyTwoSteps": "A company is verified in two steps: first your own identity (your CCCD and a camera check), then its business registration certificate, which must list you as a legal representative.",
+    "companyStartsWithYou": "Your own CCCD and face are checked first.",
+    "theCccdIsMine": "The CCCD is mine."
   },
   "verificationReasons": {
     "challenge_invalid": "The camera check expired or was already used. Start it again.",
@@ -298,12 +306,15 @@
     "face_match_uncertain": "Your face could not be matched with certainty.",
     "portrait_not_found": "The portrait on the CCCD could not be found.",
     "id_unreadable": "The CCCD could not be read. Take clearer photos.",
-    "id_read_by_ocr_only": "The CCCD chip could not be read; only the printed text was.",
+    "id_read_by_ocr_only": "The QR code and the code lines could not be read; only the printed text was.",
     "id_sources_disagree": "The CCCD’s printed text and QR code disagree.",
     "id_expired": "The CCCD has expired.",
     "name_mismatch": "The name on the CCCD does not match the owner or representative given.",
     "name_unreadable": "The name on the CCCD could not be read.",
-    "not_legal_representative": "The CCCD is not the company legal representative’s."
+    "not_legal_representative": "The certificate does not list you as a legal representative.",
+    "claim_conflict": "Another account has this tax ID or CCCD.",
+    "certificate_unreadable": "The certificate could not be read.",
+    "tax_id_mismatch": "The certificate’s tax ID is not this company’s."
   },
   "verificationActions": {
     "neutral": "Look straight at the camera",
@@ -314,23 +325,16 @@
   },
   "certificateStep": {
     "title": "Business registration certificate",
-    "why": "A company is verified by its legal representative. Upload its business registration certificate (Giấy chứng nhận đăng ký doanh nghiệp): it names the representative, whose CCCD and face are checked next, and OctaP confirms it.",
+    "why": "Upload the company’s business registration certificate (Giấy chứng nhận đăng ký doanh nghiệp). OctaP reads it and checks that it is this company’s (its tax ID) and that it lists {{name}} as a legal representative. If it does, the company is verified at once.",
     "file": "The certificate",
     "fileHint": "A PDF or a photo (JPEG, PNG or WebP), up to 10 MB. Every page must be readable.",
     "theFileIsTooLarge": "The file is larger than 10 MB.",
-    "typeAsPrinted": "Type these exactly as the certificate prints them:",
-    "taxId": "Tax ID (MST)",
-    "representativeName": "Legal representative’s full name",
-    "representativeCccd": "Legal representative’s CCCD number",
-    "onlyTheRepresentative": "Only the legal representative can verify the company, with their own account: if your identity is verified already, the certificate must name you.",
     "send": "Send the certificate",
-    "keepTheOneSent": "Keep the one sent",
     "theCertificateCouldNotBeSent": "The certificate could not be sent",
-    "sentToOctap": "Sent to OctaP: they confirm the certificate, then the company is verified.",
-    "nowTheCameraCheck": "Certificate received. Now the legal representative’s CCCD and camera check.",
-    "sent": "Certificate sent: legal representative {{name}}, CCCD ••••••••{{last4}}. Their card is checked next.",
-    "sendAnother": "Send another",
-    "octapIsCheckingTheCertificate": "OctaP is checking the business registration certificate. The company is verified once they confirm it."
+    "octapIsCheckingTheCertificate": "OctaP is checking the business registration certificate. The company is verified once they confirm it.",
+    "notTheRepresentative": "I’m not a legal representative: one authorized me",
+    "you": "you",
+    "didNotVerify": "The certificate did not verify the company"
   },
   "verificationReasonFixes": {
     "challenge_invalid": "Start the camera check again from the beginning.",
@@ -351,7 +355,10 @@
     "id_expired": "Use a CCCD that hasn't expired.",
     "name_mismatch": "The CCCD must be the household owner's, or the company's legal representative's.",
     "name_unreadable": "Retake the front so the name is sharp, with no glare.",
-    "not_legal_representative": "Only the legal representative named on the certificate can verify the company."
+    "not_legal_representative": "If a legal representative authorized you, choose “I’m not a legal representative” and email the papers.",
+    "claim_conflict": "OctaP checks which account it belongs to. Nothing to do now.",
+    "certificate_unreadable": "Upload a sharp, complete copy: the PDF from the national business register, or a straight photo of every page in good light.",
+    "tax_id_mismatch": "Upload the certificate of the company you registered, or correct the tax ID in the organization’s details."
   },
   "consents": {
     "title": "Your identity data",
@@ -387,5 +394,24 @@
     "cancelHint": "Any Owner can cancel it in Settings.",
     "lost": "Points and vouchers left on that date are lost. Then the organization is archived.",
     "paused": "Closing is paused while OctaP has suspended this organization."
+  },
+  "authorizedPerson": {
+    "title": "Authorized by the legal representative",
+    "why": "OctaP verifies a company automatically only for a legal representative its certificate lists. If one of them authorized you, email the papers below: an OctaP admin checks them by hand and verifies the company. Your own identity is verified already, so the letter must name you and your CCCD.",
+    "emailThese": "Email these, each as a PDF or a clear photo:",
+    "papers": {
+      "certificate": "The business registration certificate.",
+      "letter": "The authorization letter, signed by a legal representative (with the company seal if it uses one), saying they authorize you to register and manage the company’s OctaP account and agree that OctaP processes their CCCD.",
+      "representativeCccd": "Both sides of that legal representative’s CCCD."
+    },
+    "downloadTemplate": "Download the letter template",
+    "templateHint": "(Word, Vietnamese and English). Your own letter works too if it says the same.",
+    "organizationId": "Put this organization ID in the email:",
+    "copy": "Copy",
+    "copied": "Copied",
+    "emailTo": "Email {{email}}",
+    "noAddress": "OctaP’s review address isn’t set up here yet. Ask OctaP support where to send them.",
+    "whatHappensNext": "You’ll be notified when OctaP decides. Until then, the organization stays unverified.",
+    "back": "Back to the certificate"
   }
 }

@@ -9,6 +9,9 @@ import { Button, Modal } from '@octap/shared/components';
 import { fmt, t } from '@octap/shared/i18n';
 
 import { IMMEDIATE, REASONS } from './suspensionReasons';
+
+/** As Core (`MIN_`, `DEFAULT_`, `MAX_SUSPENSION_NOTICE_DAYS`): 0 at once, otherwise 5–30 days. */
+const MIN_NOTICE_DAYS = 5;
 const DEFAULT_NOTICE_DAYS = 7;
 const MAX_NOTICE_DAYS = 30;
 
@@ -100,7 +103,8 @@ export function SuspendDialog({
   const { api } = useAuth();
   const queryClient = useQueryClient();
   const impact = useSuspensionImpact(organizationId, open);
-  const [reasonCode, setReasonCode] = useState<OrganizationSuspensionReason>('UNPAID_LICENSE');
+  // No reason is picked for the System Admin: a default would be sent by mistake.
+  const [reasonCode, setReasonCode] = useState<OrganizationSuspensionReason | ''>('');
   const [noticeDays, setNoticeDays] = useState(String(DEFAULT_NOTICE_DAYS));
   const [reason, setReason] = useState('');
   const [notice, setNotice] = useState('');
@@ -117,6 +121,7 @@ export function SuspendDialog({
     );
   const suspend = useMutation({
     mutationFn: async () => {
+      if (!reasonCode) throw new Error(t('partners.suspendDialog.chooseAReason'));
       const response = await api.platform.suspend({
         organizationId,
         body: {
@@ -148,9 +153,12 @@ export function SuspendDialog({
 
   const days = Number(noticeDays);
   const daysProblem =
-    !Number.isInteger(days) || days < 0 || days > MAX_NOTICE_DAYS
-      ? t('partners.suspendDialog.daysRange', { max: MAX_NOTICE_DAYS })
-      : days === 0 && !IMMEDIATE.includes(reasonCode)
+    !Number.isInteger(days) ||
+    days < 0 ||
+    days > MAX_NOTICE_DAYS ||
+    (days > 0 && days < MIN_NOTICE_DAYS)
+      ? t('partners.suspendDialog.daysRange', { min: MIN_NOTICE_DAYS, max: MAX_NOTICE_DAYS })
+      : days === 0 && reasonCode && !IMMEDIATE.includes(reasonCode)
         ? t('partners.suspendDialog.atOnceOnlyFor')
         : '';
   const pending = suspend.isPending || cancel.isPending;
@@ -162,7 +170,7 @@ export function SuspendDialog({
       open={open}
       onOpenChange={(next) => !next && !pending && onOpenChange(false)}
       onExited={() => {
-        setReasonCode('UNPAID_LICENSE');
+        setReasonCode('');
         setNoticeDays(String(DEFAULT_NOTICE_DAYS));
         setReason('');
         setNotice('');
@@ -186,7 +194,7 @@ export function SuspendDialog({
             type="button"
             className="btn-warning"
             loading={suspend.isPending}
-            disabled={pending || !reason.trim() || !!daysProblem}
+            disabled={pending || !reasonCode || !reason.trim() || !!daysProblem}
             onClick={() => suspend.mutate()}
           >
             {days === 0
@@ -238,6 +246,9 @@ export function SuspendDialog({
                 setReasonCode(event.target.value as OrganizationSuspensionReason)
               }
             >
+              <option value="" disabled>
+                {t('partners.suspendDialog.chooseAReason')}
+              </option>
               {REASONS.map((code) => (
                 <option key={code} value={code}>
                   {t(`partners.suspendDialog.reasons.${code}`)}

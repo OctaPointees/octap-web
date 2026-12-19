@@ -9,16 +9,19 @@ const COUNTDOWN = 3;
 /**
  * The camera part of eKYC: opens the front camera, then for each action of the challenge shows the
  * instruction, counts down and takes one photo. The preview is mirrored like a mirror; the photos
- * are not. Calls `onDone` with one photo per action, in order.
+ * are not. Calls `onDone` with one photo per action, in order. When a photo can't be taken,
+ * `onRetry` starts again with a fresh challenge.
  */
 export function LivenessCapture({
   actions,
   onDone,
   onCancel,
+  onRetry,
 }: {
   actions: string[];
   onDone: (frames: Blob[]) => void;
   onCancel: () => void;
+  onRetry: () => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [ready, setReady] = useState(false);
@@ -28,6 +31,7 @@ export function LivenessCapture({
   );
   const [index, setIndex] = useState(-1);
   const [count, setCount] = useState(COUNTDOWN);
+  const [captureFailed, setCaptureFailed] = useState(false);
 
   useEffect(() => {
     let stream: MediaStream | undefined;
@@ -70,7 +74,11 @@ export function LivenessCapture({
           setCount(COUNTDOWN);
         }
       })
-      .catch(() => setError(t('organization.livenessCapture.thePhotoCouldNotBeTakenTryAgain')));
+      .catch(() => {
+        if (cancelled) return;
+        setError(t('organization.livenessCapture.thePhotoCouldNotBeTakenTryAgain'));
+        setCaptureFailed(true);
+      });
     return () => {
       cancelled = true;
     };
@@ -120,6 +128,11 @@ export function LivenessCapture({
         <button type="button" className="btn btn-ghost" onClick={onCancel}>
           {t('organization.livenessCapture.cancel')}
         </button>
+        {captureFailed && (
+          <button type="button" className="btn btn-primary" onClick={onRetry}>
+            <Camera size={16} /> {t('organization.livenessCapture.startAgain')}
+          </button>
+        )}
         {index < 0 && (
           <button
             type="button"

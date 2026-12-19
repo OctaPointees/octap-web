@@ -125,7 +125,7 @@
     "cancelBody": "Yêu cầu kết thúc và giấy tờ bị xoá. Bạn có thể gửi lại sau."
   },
   "verifyIdentity": {
-    "backToTeam": "Quay lại Nhóm",
+    "backToTeam": "Quay lại",
     "verifyYourIdentity": "Xác minh danh tính",
     "why": "Bạn sắp trở thành người tạo của tổ chức này. OctaP kiểm tra CCCD và khuôn mặt của bạn một lần, rồi áp dụng thay đổi.",
     "loading": "Đang tải",

@@ -10,7 +10,7 @@ import { t } from '@octap/shared/i18n';
  * Route element for `/organizations/:slug`: loads that organization and provides it to the pages
  * below. Core is still called by ID, taken from the user's membership. A link that uses the
  * organization's ID instead of its slug is redirected to the slug; an organization the user does
- * not belong to sends them to the list.
+ * not belong to sends them to the list, and one that isn't verified to its verification.
  */
 export function OrganizationProvider() {
   const { slug = '' } = useParams();
@@ -20,10 +20,14 @@ export function OrganizationProvider() {
   const membership = organizations.find((org) => org.slug === slug);
   const byId = membership ? undefined : organizations.find((org) => org.organizationId === slug);
   const organizationId = membership?.organizationId ?? '';
+  // Active but not verified (made before eKYC, or its identity changed): Core opens little more than
+  // its verification, so its pages send you there instead (`VERIFICATION_REQUIRED`). Core says when
+  // that applies: where eKYC isn't set up, nothing is blocked.
+  const unverified = !!membership?.verificationRequired;
   const query = useQuery({
     queryKey: organizationKeys.detail(organizationId),
     queryFn: () => unwrap(api.console.organization({ organizationId })),
-    enabled: !!membership,
+    enabled: !!membership && !unverified,
   });
 
   const organization = query.data;
@@ -54,6 +58,7 @@ export function OrganizationProvider() {
     return <Navigate to={to} replace />;
   }
   if (!membership) return <Navigate to="/organizations" replace />;
+  if (unverified) return <Navigate to={`/verify/${organizationId}`} replace />;
   if (!value)
     return <OrganizationLoading error={query.error} onRetry={() => void query.refetch()} />;
   return (

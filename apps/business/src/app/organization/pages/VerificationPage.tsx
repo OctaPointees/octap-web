@@ -15,14 +15,19 @@ import { t } from '@octap/shared/i18n';
 import { Loader } from '@/components/shared/Loader';
 import { EmptyState, ErrorState } from '@/components/shared/Display';
 import { OctapError } from '@octap/internal-sdk';
+import { BeforeVerification } from '../components/BeforeVerification';
+import { AuthorizedPerson } from '../components/AuthorizedPerson';
 import { CertificateStep } from '../components/CertificateStep';
+import { UnverifiedOrganization } from '../context/UnverifiedOrganization';
 import { ConsentCheck, ConsentList } from '../components/IdentityConsents';
 import { useConsents } from '../hooks/useConsents';
 import { LivenessCapture } from '../components/LivenessCapture';
-import { onboardingKey, useOnboarding, useVerification } from '../hooks/useOnboarding';
+import { PhotoInput } from '../components/PhotoInput';
+import { onboardingKey, useVerification } from '../hooks/useOnboarding';
 import { useOnboardingStep } from '../hooks/useOnboardingStep';
 import { organizationRequestsKey, useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import {
+  reasonFix,
   reasonText,
   submitVerification,
   type OrganizationVerification,
@@ -35,19 +40,27 @@ const isUnknownOrganization = (error: unknown) =>
   error instanceof OctapError && [400, 403, 404].includes(error.status ?? 0);
 
 /**
- * `/verify/:organizationId`: the eKYC check that makes an organization usable. The person confirms
- * whose CCCD it is, photographs both sides of it, then does the camera check. A household is
- * verified by its owner, and passing approves it at once. A company uploads its business
- * registration certificate first; eKYC checks the card against the legal representative it names,
- * and OctaP confirms the certificate. An unclear result, a card that isn't the representative's, or
- * the last failed try goes to OctaP, and the person can email documents for that review.
+ * `/verify/:organizationId`: the check that makes an organization usable. The person confirms whose
+ * CCCD it is, photographs both sides of it, then does the camera check (eKYC). A household is
+ * verified by its owner, and passing approves it at once. A company is verified in two steps: eKYC
+ * proves the person with their own CCCD, then its business registration certificate, read
+ * automatically, must name them as a legal representative; a match verifies it at once. Every failed
+ * try counts; with none left, or for someone a legal representative authorized, the person emails
+ * their papers with the organization's ID and a System Admin decides by hand.
  */
 export default function VerificationPage() {
   const { organizationId } = useParams();
-  const state = useVerification(organizationId);
+  const { identity } = useAuth();
+  // A Business Developer of an active organization made before eKYC: only its Owner can verify it.
+  const membership = identity?.organizations.find((org) => org.organizationId === organizationId);
+  const developer = membership?.persona === 'BUSINESS_DEVELOPER';
+  // An Owner of an organization Core blocks can still change its founder and close it.
+  const blocked = !!membership?.verificationRequired && !developer;
+  const state = useVerification(developer ? undefined : organizationId);
   const requests = useOrganizationRequests();
-  useOnboardingStep(organizationId ? 'VERIFY' : undefined, organizationId);
+  useOnboardingStep(organizationId && !developer ? 'VERIFY' : undefined, organizationId);
   const request = requests.data?.find((item) => item.organizationId === organizationId);
+  const name = request?.name ?? membership?.name;
 
   return (
     <section className="mx-auto w-full max-w-(--size-article) pt-4 pb-8">
@@ -61,13 +74,18 @@ export default function VerificationPage() {
         <h1 className="text-2xl font-bold">
           {t('organization.verificationPage.verifyTheOrganization')}
         </h1>
-        {request && (
-          <p className="-mt-3 opacity-70">
-            {t('organization.verificationPage.forName', { name: request.name })}
-          </p>
+        {name && (
+          <p className="-mt-3 opacity-70">{t('organization.verificationPage.forName', { name })}</p>
         )}
 
-        {state.isPending ? (
+        {developer ? (
+          <Outcome
+            icon={<Clock size={28} className="text-warning" />}
+            title={t('organization.verificationPage.ownerVerifiesTitle')}
+          >
+            <p>{t('organization.verificationPage.ownerVerifiesBody')}</p>
+          </Outcome>
+        ) : state.isPending ? (
           <Loader label={t('organization.verificationPage.loadingVerification')} block />
         ) : isUnknownOrganization(state.error) ? (
           <EmptyState
@@ -78,11 +96,12 @@ export default function VerificationPage() {
         ) : state.isError ? (
           <ErrorState error={state.error} onRetry={() => void state.refetch()} />
         ) : (
-          <Verification
-            organizationId={organizationId!}
-            state={state.data}
-            representative={request?.representativeName ?? null}
-          />
+          <Verification organizationId={organizationId!} state={state.data} />
+        )}
+        {blocked && (
+          <UnverifiedOrganization organizationId={organizationId!}>
+            <BeforeVerification organizationId={organizationId!} />
+          </UnverifiedOrganization>
         )}
       </div>
     </section>
@@ -92,20 +111,18 @@ export default function VerificationPage() {
 function Verification({
   organizationId,
   state,
-  representative,
 }: {
   organizationId: string;
   state: OrganizationVerification;
-  representative: string | null;
 }) {
   const { api, apiBaseUrl, getAccessToken, refresh } = useAuth();
   const queryClient = useQueryClient();
-  const onboarding = useOnboarding();
   const company = state.organizationType === 'COMPANY';
-  // A company's CCCD comes from its certificate; a household's is typed when none is on file.
-  const askNationalId = !company && !state.nationalIdOnFile;
   const certificate = state.certificate;
-  const [replacingCertificate, setReplacingCertificate] = useState(false);
+  // A company's eKYC proves the person with their own CCCD; a household's is typed when none is on file.
+  const askNationalId = company || !state.nationalIdOnFile;
+  // Someone the legal representative authorized: the papers go by email instead.
+  const [authorizedView, setAuthorizedView] = useState(false);
   const [front, setFront] = useState<File | null>(null);
   const [back, setBack] = useState<File | null>(null);
   const [nationalId, setNationalId] = useState('');
@@ -114,14 +131,20 @@ function Verification({
   const [busy, setBusy] = useState(false);
   const saveConsents = useConsents(organizationId);
   const [biometric, setBiometric] = useState(!!state.consents.BIOMETRIC_CHECK);
-  // Off unless given before: keeping photos is a choice, never a default.
-  const [keepPhotos, setKeepPhotos] = useState(!!state.consents.REVIEW_PHOTOS);
+
+  const reload = useCallback(
+    () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: onboardingKey }),
+        queryClient.invalidateQueries({ queryKey: organizationRequestsKey }),
+      ]),
+    [queryClient],
+  );
 
   const start = async () => {
     setBusy(true);
     try {
-      if (!state.consents.BIOMETRIC_CHECK || !!state.consents.REVIEW_PHOTOS !== keepPhotos)
-        await saveConsents({ BIOMETRIC_CHECK: true, REVIEW_PHOTOS: keepPhotos });
+      if (!state.consents.BIOMETRIC_CHECK) await saveConsents({ BIOMETRIC_CHECK: true });
       setChallenge(await unwrap(api.console.verificationChallenge({ organizationId })));
     } catch (cause) {
       notify.error(cause, t('organization.verificationPage.theCameraCheckCouldNotStart'));
@@ -148,15 +171,15 @@ function Verification({
             ...(askNationalId ? { nationalId } : {}),
           },
         });
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: onboardingKey }),
-          queryClient.invalidateQueries({ queryKey: organizationRequestsKey }),
-        ]);
+        await reload();
         if (result.verificationStatus === 'VERIFIED') {
           // A pass made the organization usable, and you its Owner.
           await refresh();
           notify.success(t('organization.verificationPage.organizationVerified'));
-        } else if (result.verificationStatus === 'IN_REVIEW')
+        } else if (result.latest?.outcome === 'PASSED')
+          // A company: the person is proven, and the certificate is next.
+          notify.success(t('organization.verificationPage.identityVerifiedNowCertificate'));
+        else if (result.verificationStatus === 'IN_REVIEW')
           notify.success(t('organization.verificationPage.sentToOctapForReview'));
         else
           notify.error(
@@ -178,36 +201,31 @@ function Verification({
       getAccessToken,
       nationalId,
       organizationId,
-      queryClient,
       refresh,
+      reload,
     ],
   );
 
-  const certificateSent = async (result: OrganizationVerification) => {
-    setReplacingCertificate(false);
-    await queryClient.invalidateQueries({ queryKey: onboardingKey });
-    notify.success(
-      result.verificationStatus === 'IN_REVIEW'
-        ? t('organization.certificateStep.sentToOctap')
-        : t('organization.certificateStep.nowTheCameraCheck'),
-    );
+  const certificateChecked = async (result: OrganizationVerification) => {
+    await reload();
+    if (result.verificationStatus === 'VERIFIED') {
+      await refresh();
+      notify.success(t('organization.verificationPage.organizationVerified'));
+    } else
+      notify.error(
+        new Error(t('organization.verificationPage.seeWhyBelow')),
+        t('organization.certificateStep.didNotVerify'),
+      );
   };
 
-  // Verified for another organization already: this one needs no new check.
+  // A household of a person verified already: it needs no new check.
   const verifyWithIdentity = async () => {
     setBusy(true);
     try {
-      const result = await unwrap(api.console.verifyWithIdentity({ organizationId }));
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: onboardingKey }),
-        queryClient.invalidateQueries({ queryKey: organizationRequestsKey }),
-      ]);
+      await unwrap(api.console.verifyWithIdentity({ organizationId }));
+      await reload();
       await refresh();
-      notify.success(
-        result.verificationStatus === 'IN_REVIEW'
-          ? t('organization.certificateStep.sentToOctap')
-          : t('organization.verificationPage.organizationVerified'),
-      );
+      notify.success(t('organization.verificationPage.organizationVerified'));
     } catch (cause) {
       notify.error(cause, t('organization.verificationPage.thatDidNotWork'));
     } finally {
@@ -228,6 +246,7 @@ function Verification({
         </Link>
       </Outcome>
     );
+  // Only a check sent before reviews ended can still be waiting.
   if (state.verificationStatus === 'IN_REVIEW')
     return (
       <Outcome
@@ -235,11 +254,9 @@ function Verification({
         title={t('organization.verificationPage.octapIsReviewingIt')}
       >
         <p>
-          {reasons.includes('not_legal_representative')
-            ? t('organization.verificationPage.notTheLegalRepresentative')
-            : company && certificate
-              ? t('organization.certificateStep.octapIsCheckingTheCertificate')
-              : t('organization.verificationPage.theAutomaticCheckCouldNotDecide')}
+          {company && certificate
+            ? t('organization.certificateStep.octapIsCheckingTheCertificate')
+            : t('organization.verificationPage.theAutomaticCheckCouldNotDecide')}
         </p>
         <Reasons reasons={reasons} />
         <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
@@ -264,32 +281,89 @@ function Verification({
       </Outcome>
     );
 
-  // A company starts with its certificate: it names the legal representative eKYC checks.
-  if (company && (!certificate || replacingCertificate))
+  if (company && authorizedView)
+    return (
+      <AuthorizedPerson
+        organizationId={organizationId}
+        email={state.reviewEmail}
+        onBack={() => setAuthorizedView(false)}
+      />
+    );
+
+  const failed = state.latest?.outcome === 'FAILED';
+  const lastTry = failed && (
+    <div role="alert" className="alert alert-error items-start">
+      <WarningCircle size={20} />
+      <div>
+        <p className="font-medium">{t('organization.verificationPage.theLastTryDidNotPass')}</p>
+        <Reasons reasons={reasons} />
+        {company && reasons.includes('not_legal_representative') && (
+          <Button className="btn-sm mt-2" onClick={() => setAuthorizedView(true)}>
+            {t('organization.certificateStep.notTheRepresentative')}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+
+  // No tries left: OctaP decides by hand, from the documents the person emails.
+  if (state.attemptsLeft === 0)
     return (
       <div className="grid gap-5">
-        <div role="status" className="alert alert-warning items-start">
-          <WarningCircle size={20} />
-          <p>{t('organization.verificationPage.notVerifiedYetVerifyToUse')}</p>
+        {lastTry}
+        <Outcome
+          icon={<EnvelopeSimple size={28} className="text-warning" />}
+          title={t('organization.verificationPage.noTriesLeft')}
+        >
+          <p>{t('organization.verificationPage.noTriesLeftBody')}</p>
+          <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
+        </Outcome>
+        <ConsentList organizationId={organizationId} state={state} />
+      </div>
+    );
+
+  const triesLeft = (
+    <p className="text-sm opacity-70">
+      {t('organization.verificationPage.triesLeft', { count: state.attemptsLeft })}
+    </p>
+  );
+  const notVerifiedYet = (
+    <div role="status" className="alert alert-warning items-start">
+      <WarningCircle size={20} />
+      <p>{t('organization.verificationPage.notVerifiedYetVerifyToUse')}</p>
+    </div>
+  );
+
+  // A company, once the person is proven: its certificate must name them.
+  if (company && state.verifiedIdentity)
+    return (
+      <div className="grid gap-5">
+        {notVerifiedYet}
+        {lastTry}
+        {triesLeft}
+        <div className="flex items-start gap-3 rounded-box bg-base-200 p-4 text-sm">
+          <IdentificationCard size={20} className="shrink-0 text-success" />
+          <p>
+            {t('organization.verificationPage.step1Done', {
+              name: state.verifiedIdentity.fullName ?? '',
+              last4: state.verifiedIdentity.nationalIdLast4,
+            })}
+          </p>
         </div>
         <CertificateStep
           organizationId={organizationId}
-          representative={
-            onboarding.data?.verifiedIdentity?.fullName ?? certificate?.representativeName ?? null
-          }
-          onDone={(result) => void certificateSent(result)}
-          onCancel={certificate ? () => setReplacingCertificate(false) : undefined}
+          name={state.verifiedIdentity.fullName}
+          onDone={(result) => void certificateChecked(result)}
+          onAuthorized={() => setAuthorizedView(true)}
         />
+        <ConsentList organizationId={organizationId} state={state} />
       </div>
     );
 
   if (state.verifiedIdentity)
     return (
       <div className="grid gap-5">
-        <div role="status" className="alert alert-warning items-start">
-          <WarningCircle size={20} />
-          <p>{t('organization.verificationPage.notVerifiedYetVerifyToUse')}</p>
-        </div>
+        {notVerifiedYet}
         <Outcome
           icon={<IdentificationCard size={28} className="text-success" />}
           title={t('organization.verificationPage.yourIdentityIsVerified')}
@@ -300,11 +374,7 @@ function Verification({
               last4: state.verifiedIdentity.nationalIdLast4,
             })}
           </p>
-          <p className="mt-1 opacity-70">
-            {company
-              ? t('organization.verificationPage.youBecomeTheLegalRepresentative')
-              : t('organization.verificationPage.noNewCheckNeeded')}
-          </p>
+          <p className="mt-1 opacity-70">{t('organization.verificationPage.noNewCheckNeeded')}</p>
           <Button
             className="btn-primary btn-sm mt-3 w-fit"
             loading={busy}
@@ -319,50 +389,23 @@ function Verification({
   if (challenge)
     return (
       <LivenessCapture
+        // A fresh challenge starts the camera step over.
+        key={challenge.token}
         actions={challenge.actions}
         onDone={(frames) => void send(frames)}
         onCancel={() => setChallenge(null)}
+        onRetry={() => void start()}
       />
     );
 
-  const failed = state.latest?.outcome === 'FAILED';
   const detailsReady = (!askNationalId || nationalId.length === 12) && confirmed;
   return (
     <div className="grid gap-5">
-      <div role="status" className="alert alert-warning items-start">
-        <WarningCircle size={20} />
-        <p>{t('organization.verificationPage.notVerifiedYetVerifyToUse')}</p>
-      </div>
-      {failed && (
-        <div role="alert" className="alert alert-error items-start">
-          <WarningCircle size={20} />
-          <div>
-            <p className="font-medium">{t('organization.verificationPage.theLastTryDidNotPass')}</p>
-            <Reasons reasons={reasons} />
-            <EmailDocuments email={state.reviewEmail} organizationId={organizationId} compact />
-          </div>
-        </div>
-      )}
-      <p className="text-sm opacity-70">
-        {t('organization.verificationPage.triesLeft', { count: state.attemptsLeft })}
-      </p>
-
-      {certificate && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-box bg-base-200 p-4 text-sm">
-          <p>
-            {t('organization.certificateStep.sent', {
-              name: certificate.representativeName,
-              last4: certificate.nationalIdLast4,
-            })}
-          </p>
-          <Button
-            className="btn-ghost btn-sm"
-            disabled={busy}
-            onClick={() => setReplacingCertificate(true)}
-          >
-            {t('organization.certificateStep.sendAnother')}
-          </Button>
-        </div>
+      {notVerifiedYet}
+      {lastTry}
+      {triesLeft}
+      {company && (
+        <p className="text-sm opacity-80">{t('organization.verificationPage.companyTwoSteps')}</p>
       )}
       <fieldset disabled={busy} className="grid gap-4 rounded-box border border-base-300 p-5">
         <legend className="px-1 font-semibold">
@@ -370,12 +413,7 @@ function Verification({
         </legend>
         <p className="text-sm opacity-80">
           {company
-            ? t('organization.verificationPage.companyIsVerifiedByItsRepresentative', {
-                name:
-                  certificate?.representativeName ??
-                  representative ??
-                  t('organization.verificationPage.theLegalRepresentative'),
-              })
+            ? t('organization.verificationPage.companyStartsWithYou')
             : t('organization.verificationPage.householdIsVerifiedByItsOwner')}
         </p>
         {askNationalId && (
@@ -402,7 +440,7 @@ function Verification({
           />
           <span>
             {company
-              ? t('organization.verificationPage.iAmTheLegalRepresentative')
+              ? t('organization.verificationPage.theCccdIsMine')
               : t('organization.verificationPage.iAmTheOwner')}
           </span>
         </label>
@@ -431,7 +469,6 @@ function Verification({
         <h2 className="font-semibold">{t('organization.verificationPage.step3CameraCheck')}</h2>
         <p className="text-sm opacity-70">{t('organization.verificationPage.theCameraAsksYou')}</p>
         <ConsentCheck purpose="BIOMETRIC_CHECK" checked={biometric} onChange={setBiometric} />
-        <ConsentCheck purpose="REVIEW_PHOTOS" checked={keepPhotos} onChange={setKeepPhotos} />
         <div>
           <Button
             className="btn-primary"
@@ -449,8 +486,9 @@ function Verification({
 }
 
 /**
- * When the automatic check can't verify the organization: email documents (business registration,
- * the CCCD, an authorization letter) for OctaP to review by hand. Shown only when Core has the address.
+ * When the automatic check can't verify the organization (no tries left, or a decision to contest):
+ * email documents (the CCCD, the business registration) with the organization's ID, for OctaP to
+ * review by hand. Shown only when Core has the address.
  */
 function EmailDocuments({
   email,
@@ -481,64 +519,19 @@ function EmailDocuments({
   );
 }
 
-export function PhotoInput({
-  label,
-  file,
-  onChange,
-}: {
-  label: string;
-  file: File | null;
-  onChange: (file: File | null) => void;
-}) {
-  const [preview, setPreview] = useState<string | null>(null);
-  return (
-    <label className="flex flex-col gap-2 text-sm font-medium">
-      {label}
-      <span className="flex aspect-8/5 items-center justify-center overflow-hidden rounded-field border border-dashed border-base-300 bg-base-200/60">
-        {preview ? (
-          <img
-            src={preview}
-            alt={t('organization.verificationPage.cccdSide', { side: label })}
-            className="size-full object-cover"
-          />
-        ) : (
-          <span className="font-normal opacity-60">
-            {t('organization.verificationPage.chooseOrTakeAPhoto')}
-          </span>
-        )}
-      </span>
-      <input
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        capture="environment"
-        className="file-input file-input-sm w-full font-normal"
-        onChange={(event) => {
-          const next = event.target.files?.[0] ?? null;
-          if (next && next.size > 8 * 1024 * 1024) {
-            notify.error(
-              new Error(t('organization.verificationPage.useAPhotoOf8MbOrLess')),
-              t('organization.verificationPage.thatPhotoIsTooLarge'),
-            );
-            event.target.value = '';
-            return;
-          }
-          if (preview) URL.revokeObjectURL(preview);
-          setPreview(next ? URL.createObjectURL(next) : null);
-          onChange(next);
-        }}
-      />
-      {file && <span className="truncate text-xs font-normal opacity-60">{file.name}</span>}
-    </label>
-  );
-}
-
 export function Reasons({ reasons }: { reasons: string[] }) {
   if (reasons.length === 0) return null;
   return (
     <ul className="mt-1 list-disc pl-5 text-sm">
-      {reasons.map((reason) => (
-        <li key={reason}>{reasonText(reason)}</li>
-      ))}
+      {reasons.map((reason) => {
+        const fix = reasonFix(reason);
+        return (
+          <li key={reason}>
+            {reasonText(reason)}
+            {fix && <span className="block text-xs opacity-70">{fix}</span>}
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -21,6 +21,23 @@ export function setEmailCodeHandler(
   };
 }
 
+/** What sends the user to an organization's verification, when the app has set one. */
+let verificationHandler: ((organizationId: string) => void) | null = null;
+
+/**
+ * Lets an app answer Core's `VERIFICATION_REQUIRED` (an active organization that must be verified
+ * before the console uses it), e.g. by opening its verification page. The 403 still reaches the
+ * caller. Returns a function that removes it.
+ */
+export function setVerificationRequiredHandler(
+  handler: (organizationId: string) => void,
+): () => void {
+  verificationHandler = handler;
+  return () => {
+    if (verificationHandler === handler) verificationHandler = null;
+  };
+}
+
 /**
  * Asks the user for a code from their sign-in email for `organizationId`, through the app's handler,
  * for a request the SDK client doesn't send (a `multipart/form-data` upload) that Core refused with
@@ -50,6 +67,7 @@ export function createCoreClient({
     ...(onUnauthorized ? { onUnauthorized } : {}),
     onEmailCodeRequired: (organizationId) =>
       emailCodeHandler ? emailCodeHandler(organizationId) : Promise.resolve(false),
+    onVerificationRequired: (organizationId) => verificationHandler?.(organizationId),
   });
 }
 

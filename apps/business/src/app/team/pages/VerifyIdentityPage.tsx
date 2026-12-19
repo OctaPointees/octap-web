@@ -10,7 +10,8 @@ import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { ConsentCheck } from '@/app/organization/components/IdentityConsents';
 import { LivenessCapture } from '@/app/organization/components/LivenessCapture';
 import { CONSENT_VERSION } from '@/app/organization/data/verification';
-import { PhotoInput, Reasons } from '@/app/organization/pages/VerificationPage';
+import { PhotoInput } from '@/app/organization/components/PhotoInput';
+import { Reasons } from '@/app/organization/pages/VerificationPage';
 import { submitPersonVerification } from '../data/founderChange';
 import type { PersonVerification } from '../domain/founderChange';
 import { founderChangeKey } from '../hooks/useFounderChange';
@@ -175,9 +176,12 @@ function Verify({ state }: { state: PersonVerification }) {
   if (challenge)
     return (
       <LivenessCapture
+        // A fresh challenge starts the camera step over.
+        key={challenge.token}
         actions={challenge.actions}
         onDone={(frames) => void send(frames)}
         onCancel={() => setChallenge(null)}
+        onRetry={() => void start()}
       />
     );
 

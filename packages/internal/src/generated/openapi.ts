@@ -868,6 +868,8 @@ export interface ConsoleIdentityLoginResponse {
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
     logoUrl: null | string;
+    verificationStatus: OrganizationVerificationStatus;
+    verificationRequired: boolean;
     scheduledSuspension?: ScheduledSuspension;
     scheduledClosure?: ScheduledClosure;
   }>;
@@ -892,6 +894,8 @@ export interface ConsoleIdentityMeResponse {
     organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
     representativeName: null | string;
     logoUrl: null | string;
+    verificationStatus: OrganizationVerificationStatus;
+    verificationRequired: boolean;
     scheduledSuspension?: ScheduledSuspension;
     scheduledClosure?: ScheduledClosure;
   }>;
@@ -1435,12 +1439,6 @@ export interface ConsoleOnboardingSubmitVerificationResponse {
     REVIEW_PHOTOS: IdentityConsent | null;
     CERTIFICATE: IdentityConsent | null;
   };
-}
-
-export interface ConsoleOnboardingUploadCertificateInput {
-  taxId: string;
-  representativeName: string;
-  nationalId: string;
 }
 
 export interface ConsoleOnboardingUploadCertificateResponse {
@@ -2962,7 +2960,8 @@ export type OnboardingWizardStep = 'DETAILS' | 'REVIEW' | 'TYPE' | 'VERIFY';
 
 export type OneTimeCodeChannel = 'EMAIL' | 'SMS';
 
-export type OneTimeCodePurpose = 'PHONE_VERIFY' | 'SENSITIVE_CHANGE' | 'TEST';
+export type OneTimeCodePurpose =
+  'CONSOLE_PHONE_VERIFY' | 'PHONE_VERIFY' | 'SENSITIVE_CHANGE' | 'TEST';
 
 export type OrganizationEventType =
   | 'activity.unrecognised'
@@ -4057,6 +4056,7 @@ export interface PlatformVerificationsDetailResponse {
   organizationId: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
+  attemptsUsedUp: boolean;
   check: PlatformVerification | null;
   history: Array<VerificationAttempt>;
   reviews: Array<{
@@ -4335,6 +4335,7 @@ export interface SignerApproveInput {
 
 export interface SignerApproveResponse {
   signingDigest: string;
+  summary: SignerSummary;
 }
 
 export interface SignerPageParams {
@@ -5038,6 +5039,18 @@ export interface CustomerSignInResult {
 
 export type MarketingChannel = 'EMAIL' | 'SMS' | 'ZALO';
 
+export interface SignerSummary {
+  kind: 'POINTS_REDEMPTION' | 'VOUCHER_CLAIM' | 'VOUCHER_USE';
+  organizationName: string;
+  pointsAmount: number;
+  vouchers: Array<SignerSummaryVoucher>;
+}
+
+export interface SignerSummaryVoucher {
+  title: string;
+  code: null | string;
+}
+
 export interface ZkLoginProofInputs {
   proofPoints: {
     a: Array<string>;
@@ -5698,6 +5711,7 @@ export interface PlatformVerification {
   representativeName: null | string;
   nationalIdLast4: null | string;
   verificationStatus: OrganizationVerificationStatus;
+  claimConflict: 'NATIONAL_ID' | 'TAX_ID' | null;
   applicantName: string;
   applicantEmail: string;
   attempt: VerificationAttempt | null;

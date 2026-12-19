@@ -5,6 +5,9 @@ import type { PlatformVerification } from '@octap/internal-sdk';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { ReasonList } from './ReasonList';
 
+/** Publishes each company's legal representative, free. */
+const BUSINESS_REGISTER = 'dangkykinhdoanh.gov.vn';
+
 const PHOTO_LABEL = (name: string) =>
   name === 'front'
     ? t('dashboard.verifications.cccdFront')
@@ -59,9 +62,21 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
             </p>
           ) : (
             <>
-              <CertificateFile
-                organizationId={item.organizationId}
-                mimetype={item.certificate.mimetype}
+              <p>
+                {t('dashboard.verifications.checkTheRegister')}{' '}
+                <a
+                  className="link"
+                  href={`https://${BUSINESS_REGISTER}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {BUSINESS_REGISTER}
+                </a>
+              </p>
+              <DocumentFile
+                path={`/v1/platform/verifications/${encodeURIComponent(item.organizationId)}/certificate`}
+                label={t('dashboard.verifications.certificate')}
+                show={t('dashboard.verifications.showCertificate')}
               />
               {item.certificate.fileExpiresAt && (
                 <p className="text-xs opacity-60">
@@ -128,7 +143,11 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
           className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
         >
           {item.photos.map((name) => (
-            <Photo key={name} organizationId={item.organizationId} name={name} />
+            <Photo
+              key={name}
+              path={`/v1/platform/verifications/${encodeURIComponent(item.organizationId)}/photos/${encodeURIComponent(name)}`}
+              label={PHOTO_LABEL(name)}
+            />
           ))}
         </section>
       ) : (
@@ -152,6 +171,7 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
 function useReviewFile(path: string) {
   const { apiBaseUrl, getAccessToken } = useAuth();
   const [url, setUrl] = useState<string | null>(null);
+  const [mimetype, setMimetype] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
   async function load() {
@@ -165,39 +185,33 @@ function useReviewFile(path: string) {
         headers: credentials.headers,
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      setUrl(URL.createObjectURL(await response.blob()));
+      const blob = await response.blob();
+      setMimetype(blob.type);
+      setUrl(URL.createObjectURL(blob));
       setState('idle');
     } catch {
       setState('error');
     }
   }
-  return { url, state, load };
+  return { url, mimetype, state, load };
 }
 
-/** A company's certificate: a PDF in a frame, or a photo. */
-function CertificateFile({
-  organizationId,
-  mimetype,
-}: {
-  organizationId: string;
-  mimetype: string;
-}) {
-  const { url, state, load } = useReviewFile(
-    `/v1/platform/verifications/${encodeURIComponent(organizationId)}/certificate`,
-  );
+/** A review document (the certificate): a PDF in a frame, or a photo. */
+function DocumentFile({ path, label, show }: { path: string; label: string; show: string }) {
+  const { url, mimetype, state, load } = useReviewFile(path);
   if (url)
     return (
       <div className="grid gap-2">
         {mimetype === 'application/pdf' ? (
           <iframe
             src={url}
-            title={t('dashboard.verifications.certificate')}
+            title={label}
             className="h-[70vh] w-full rounded-field border border-base-300 bg-base-100"
           />
         ) : (
           <img
             src={url}
-            alt={t('dashboard.verifications.certificate')}
+            alt={label}
             className="max-h-[70vh] w-full rounded-field border border-base-300 object-contain"
           />
         )}
@@ -218,23 +232,21 @@ function CertificateFile({
           ? t('dashboard.verifications.couldNotLoadRetry')
           : state === 'loading'
             ? t('dashboard.verifications.loadingPhoto')
-            : t('dashboard.verifications.showCertificate')}
+            : show}
       </button>
     </div>
   );
 }
 
 /** One photo, fetched only when the System Admin asks for it: each read is audited. */
-function Photo({ organizationId, name }: { organizationId: string; name: string }) {
-  const { url, state, load } = useReviewFile(
-    `/v1/platform/verifications/${encodeURIComponent(organizationId)}/photos/${encodeURIComponent(name)}`,
-  );
+function Photo({ path, label }: { path: string; label: string }) {
+  const { url, state, load } = useReviewFile(path);
 
   return (
     <figure className="grid gap-1">
       <div className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-field border border-base-300 bg-base-200/60">
         {url ? (
-          <img src={url} alt={PHOTO_LABEL(name)} className="size-full object-contain" />
+          <img src={url} alt={label} className="size-full object-contain" />
         ) : (
           <button
             type="button"
@@ -250,7 +262,7 @@ function Photo({ organizationId, name }: { organizationId: string; name: string 
           </button>
         )}
       </div>
-      <figcaption className="text-xs opacity-65">{PHOTO_LABEL(name)}</figcaption>
+      <figcaption className="text-xs opacity-65">{label}</figcaption>
     </figure>
   );
 }

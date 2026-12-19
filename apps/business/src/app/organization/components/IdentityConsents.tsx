@@ -43,10 +43,12 @@ export function ConsentList({
 }) {
   const save = useConsents(organizationId);
   const [busy, setBusy] = useState<ConsentPurpose | null>(null);
-  const purposes: ConsentPurpose[] =
-    state.organizationType === 'COMPANY'
+  // No photos are kept for a review any more: an old consent to it is listed only to withdraw it.
+  const purposes = (
+    (state.organizationType === 'COMPANY'
       ? ['CERTIFICATE', 'BIOMETRIC_CHECK', 'REVIEW_PHOTOS']
-      : ['BIOMETRIC_CHECK', 'REVIEW_PHOTOS'];
+      : ['BIOMETRIC_CHECK', 'REVIEW_PHOTOS']) as ConsentPurpose[]
+  ).filter((purpose) => purpose !== 'REVIEW_PHOTOS' || !!state.consents.REVIEW_PHOTOS);
   if (!purposes.some((purpose) => state.consents[purpose])) return null;
 
   const withdraw = async (purpose: ConsentPurpose) => {

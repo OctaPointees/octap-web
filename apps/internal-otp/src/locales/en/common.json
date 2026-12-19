@@ -77,6 +77,7 @@
     "left": "{{time}} left",
     "purposePhoneVerify": "Phone check",
     "purposeSensitiveChange": "Account change",
-    "purposeTest": "Test"
+    "purposeTest": "Test",
+    "purposeConsolePhoneVerify": "Console phone check"
   }
 }
