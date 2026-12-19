@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { Check, Copy, EnvelopeSimple, UserSwitch } from 'phosphor-react';
 import { Button } from '@octap/shared/components';
-import { t } from '@octap/shared/i18n';
-
-/** Each paper OctaP needs from someone a legal representative authorized, in order. */
-const PAPERS = ['certificate', 'letter', 'representativeCccd'] as const;
+import { currentLanguage, t } from '@octap/shared/i18n';
+import { authorizedPersonGuide } from '@/components/layout/docs';
+import { DocsLink } from '@/components/shared/DocsLink';
 
 /**
  * For someone a company's legal representative authorized: OctaP verifies a company automatically
  * only for a legal representative its certificate names, so they email the papers instead (the
  * certificate, the signed letter, the representative's CCCD) with the organization's ID, and a
  * System Admin checks the signature and the seal by hand. The person's own identity is verified
- * already (eKYC comes before the certificate), and the letter must name them.
+ * already (eKYC comes before the certificate), and the letter must name them. Which papers, and the
+ * letter template, are in the docs; this page holds only what is this organization's: its ID and
+ * where to send them.
  */
 export function AuthorizedPerson({
   organizationId,
@@ -43,23 +44,10 @@ export function AuthorizedPerson({
       </h2>
       <p className="opacity-80">{t('organization.authorizedPerson.why')}</p>
       <div>
-        <p className="font-medium">{t('organization.authorizedPerson.emailThese')}</p>
-        <ol className="mt-1 ml-5 list-decimal">
-          {PAPERS.map((paper) => (
-            <li key={paper}>{t(`organization.authorizedPerson.papers.${paper}`)}</li>
-          ))}
-        </ol>
+        <DocsLink href={authorizedPersonGuide(currentLanguage())}>
+          {t('organization.authorizedPerson.readTheGuide')}
+        </DocsLink>
       </div>
-      <p>
-        <a
-          className="link"
-          href="/templates/octap-giay-uy-quyen-letter-of-authorization.docx"
-          download
-        >
-          {t('organization.authorizedPerson.downloadTemplate')}
-        </a>{' '}
-        <span className="opacity-70">{t('organization.authorizedPerson.templateHint')}</span>
-      </p>
       <div className="grid gap-2 rounded-box bg-base-200 p-4">
         <p className="font-medium">{t('organization.authorizedPerson.organizationId')}</p>
         <div className="flex flex-wrap items-center gap-2">

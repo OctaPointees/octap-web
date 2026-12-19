@@ -397,15 +397,8 @@
   },
   "authorizedPerson": {
     "title": "Được người đại diện theo pháp luật uỷ quyền",
-    "why": "OctaP chỉ tự động xác minh công ty cho người đại diện theo pháp luật có tên trên giấy chứng nhận. Nếu một người trong số họ đã uỷ quyền cho bạn, hãy gửi email các giấy tờ dưới đây: quản trị viên OctaP sẽ kiểm tra thủ công và xác minh công ty. Danh tính của bạn đã được xác minh, nên giấy uỷ quyền phải ghi tên và số CCCD của bạn.",
-    "emailThese": "Gửi email các giấy tờ sau, mỗi giấy là một file PDF hoặc ảnh rõ nét:",
-    "papers": {
-      "certificate": "Giấy chứng nhận đăng ký doanh nghiệp.",
-      "letter": "Giấy uỷ quyền có chữ ký của người đại diện theo pháp luật (và dấu công ty nếu công ty dùng con dấu), uỷ quyền cho bạn đăng ký và quản trị tài khoản OctaP của công ty, và đồng ý để OctaP xử lý CCCD của họ.",
-      "representativeCccd": "Hai mặt CCCD của người đại diện theo pháp luật đó."
-    },
-    "downloadTemplate": "Tải mẫu giấy uỷ quyền",
-    "templateHint": "(Word, tiếng Việt và tiếng Anh). Giấy của bạn cũng được nếu có cùng nội dung.",
+    "why": "OctaP chỉ tự động xác minh công ty cho người đại diện theo pháp luật có tên trên giấy chứng nhận. Nếu một người trong số họ đã uỷ quyền cho bạn, quản trị viên OctaP sẽ xác minh công ty thủ công dựa trên giấy tờ bạn gửi qua email: giấy chứng nhận, giấy uỷ quyền có chữ ký và CCCD của người đại diện đó. Danh tính của bạn đã được xác minh, nên giấy uỷ quyền phải ghi tên và số CCCD của bạn.",
+    "readTheGuide": "Cần gửi gì, và mẫu giấy uỷ quyền",
     "organizationId": "Ghi mã tổ chức này trong email:",
     "copy": "Sao chép",
     "copied": "Đã sao chép",
