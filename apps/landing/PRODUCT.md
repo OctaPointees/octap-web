@@ -39,7 +39,7 @@ Day-to-day use:
 
 ## Constraints
 
-- **Claims must match Core today.** Never claim: plans or prices on the landing page, multi-shop, card or Stripe payment, mainnet or testnet, "OctaP can never see your data", fixed review times, instant approval, or named laws.
+- **Claims must match Core today.** Plans and prices appear only on `/plans`, read live from Core's catalogue (`GET /v1/license-plans`), never written into the page. Never claim: multi-shop, card or Stripe payment, mainnet or testnet, "OctaP can never see your data", fixed review times, instant approval, or named laws.
 - **Proof wording:**
   - UI says "Verified / Verifying… / Not verified".
   - Sui is named only in the "check it yourself" details.
