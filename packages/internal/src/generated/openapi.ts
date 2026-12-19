@@ -1637,14 +1637,14 @@ export type ConsoleOrganizationsInvitationsResponse = Array<ConsoleInvitation>;
 
 export interface ConsoleOrganizationsInviteInput {
   email: string;
-  persona?: string;
+  persona?: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
 }
 
 export interface ConsoleOrganizationsInviteResponse {
   token: string;
   id: string;
   email: string;
-  persona: string;
+  persona: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
@@ -1689,7 +1689,7 @@ export interface ConsoleOrganizationsResendInvitationResponse {
   token: string;
   id: string;
   email: string;
-  persona: string;
+  persona: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
@@ -3429,6 +3429,7 @@ export interface PlatformLicensePlansCreateInput {
   tier: LicenseTier;
   name: string;
   monthlyPriceVnd: number;
+  listPriceVnd?: null | number;
   termMonthsAllowed?: Array<number>;
   durationDays?: null | number;
   entitlements: LicenseEntitlements;
@@ -3443,6 +3444,7 @@ export type PlatformLicensePlansListResponse = Array<LicensePlanDto>;
 export interface PlatformLicensePlansUpdateInput {
   name?: string;
   monthlyPriceVnd?: number;
+  listPriceVnd?: null | number;
   termMonthsAllowed?: Array<number>;
   durationDays?: null | number;
   entitlements?: LicenseEntitlements;
@@ -4770,7 +4772,7 @@ export interface ConsoleCredential {
 export interface ConsoleInvitation {
   id: string;
   email: string;
-  persona: string;
+  persona: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
@@ -5196,6 +5198,7 @@ export interface LicensePlanDto {
   tier: LicenseTier;
   name: string;
   monthlyPriceVnd: number;
+  listPriceVnd: null | number;
   termMonthsAllowed: Array<number>;
   durationDays: null | number;
   entitlements: LicenseEntitlements;

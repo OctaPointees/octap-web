@@ -176,12 +176,20 @@ export function hasFeature(license: LicenseDto | null | undefined, feature: Lice
 export function buyablePlans(plans: LicensePlanDto[]): LicensePlanDto[] {
   return plans
     .filter((plan) => plan.active && plan.purchasable && plan.termMonthsAllowed.length > 0)
-    .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || a.monthlyPriceVnd - b.monthlyPriceVnd);
+    .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || shownPrice(a) - shownPrice(b));
 }
 
-/** Core works the amount out the same way; shown before the order exists. */
-export const orderTotal = (plan: Pick<LicensePlanDto, 'monthlyPriceVnd'>, months: number) =>
-  plan.monthlyPriceVnd * months;
+type Priced = Pick<LicensePlanDto, 'monthlyPriceVnd' | 'listPriceVnd'>;
+
+/**
+ * The monthly price the console shows: the plan's list price when it has one, else the price
+ * charged. Since 2026-12-20 Starter and Growth charge a token amount (9,000 and 19,000 VND) and
+ * show their list prices; the payment step shows the order's real amount, the one to transfer.
+ */
+export const shownPrice = (plan: Priced) => plan.listPriceVnd ?? plan.monthlyPriceVnd;
+
+/** The total shown before the order exists, at the shown price. */
+export const shownTotal = (plan: Priced, months: number) => shownPrice(plan) * months;
 
 export type PurchaseKind = 'NEW' | 'RENEWAL' | 'UPGRADE';
 

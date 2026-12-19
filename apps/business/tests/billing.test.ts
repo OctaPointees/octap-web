@@ -10,6 +10,8 @@ import {
   limitShortfalls,
   metersOf,
   meterTone,
+  shownPrice,
+  shownTotal,
   orderStateAt,
   pendingOrder,
   purchaseTiming,
@@ -54,6 +56,7 @@ const plan = (extra: Partial<LicensePlanDto>): LicensePlanDto => ({
   tier: 'STARTER',
   name: 'Starter',
   monthlyPriceVnd: 990_000,
+  listPriceVnd: null,
   termMonthsAllowed: [3, 6, 12],
   durationDays: null,
   entitlements: { features: [], limits },
@@ -110,6 +113,13 @@ describe('buying', () => {
       plans.map((p) => p.id),
       ['s', 'g'],
     );
+  });
+
+  it('shows the list price when a plan has one, and the real price otherwise', () => {
+    const tokenPriced = plan({ monthlyPriceVnd: 9000, listPriceVnd: 990_000 });
+    assert.equal(shownPrice(tokenPriced), 990_000);
+    assert.equal(shownTotal(tokenPriced, 3), 2_970_000);
+    assert.equal(shownPrice(plan({})), 990_000);
   });
 
   it('renews the same or a lower tier from the end of the license in force', () => {

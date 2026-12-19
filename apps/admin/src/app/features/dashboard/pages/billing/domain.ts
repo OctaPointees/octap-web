@@ -203,6 +203,8 @@ export interface PlanDraft {
   tier: LicenseTier;
   name: string;
   monthlyPriceVnd: string;
+  /** The price Owners see; empty: they see the real one. */
+  listPriceVnd: string;
   termMonthsAllowed: number[];
   durationDays: string;
   limits: Record<LimitKey, string>;
@@ -218,6 +220,7 @@ export const emptyPlanDraft = (): PlanDraft => ({
   tier: 'STARTER',
   name: '',
   monthlyPriceVnd: '',
+  listPriceVnd: '',
   termMonthsAllowed: [3, 6, 12],
   durationDays: '',
   limits: { transactionsMonthly: '', members: '', apiKeys: '', teamMembers: '' },
@@ -232,6 +235,7 @@ export function planDraftOf(plan: LicensePlanDto): PlanDraft {
     tier: plan.tier,
     name: plan.name,
     monthlyPriceVnd: String(plan.monthlyPriceVnd),
+    listPriceVnd: plan.listPriceVnd === null ? '' : String(plan.listPriceVnd),
     termMonthsAllowed: [...plan.termMonthsAllowed].sort((a, b) => a - b),
     durationDays: plan.durationDays === null ? '' : String(plan.durationDays),
     limits: {
@@ -254,6 +258,8 @@ export function planProblems(draft: PlanDraft): Partial<Record<string, string>> 
   if (!draft.name.trim()) problems.name = t('billing.domain.giveThePlanAName');
   if (!isWhole(draft.monthlyPriceVnd))
     problems.monthlyPriceVnd = t('billing.domain.aWholeNumberOfNg');
+  if (draft.listPriceVnd.trim() && !isWhole(draft.listPriceVnd))
+    problems.listPriceVnd = t('billing.domain.aWholeNumberOfNg');
   if (draft.tier === 'TRIAL' && !isWhole(draft.durationDays))
     problems.durationDays = t('billing.domain.howManyDaysTheTrialLasts');
   if (draft.purchasable && draft.tier !== 'TRIAL' && !draft.termMonthsAllowed.length)
@@ -281,6 +287,7 @@ export function planInput(draft: PlanDraft) {
   return {
     name: draft.name.trim(),
     monthlyPriceVnd: Number(draft.monthlyPriceVnd.trim()),
+    listPriceVnd: draft.listPriceVnd.trim() ? Number(draft.listPriceVnd.trim()) : null,
     termMonthsAllowed: trial ? [] : [...draft.termMonthsAllowed].sort((a, b) => a - b),
     durationDays: trial ? Number(draft.durationDays.trim()) : null,
     entitlements,

@@ -75,8 +75,15 @@ export function PlansPage() {
       column.accessor('monthlyPriceVnd', {
         header: () => <Right>{t('billing.plansPage.priceMonth')}</Right>,
         size: 140,
-        cell: ({ getValue }) => (
-          <Right className={cn(getValue() > 0 && 'font-semibold')}>{fmtVnd(getValue())}</Right>
+        cell: ({ getValue, row }) => (
+          <Right className={cn(getValue() > 0 && 'font-semibold')}>
+            {fmtVnd(getValue())}
+            {row.original.listPriceVnd !== null && (
+              <span className="block text-xs font-normal opacity-60">
+                {t('billing.plansPage.shownAs', { price: fmtVnd(row.original.listPriceVnd) })}
+              </span>
+            )}
+          </Right>
         ),
       }),
       column.accessor((plan) => plan.termMonthsAllowed.join(', '), {
@@ -288,6 +295,17 @@ function PlanForm({
             /^\d+$/.test(draft.monthlyPriceVnd.trim())
               ? fmtVnd(Number(draft.monthlyPriceVnd))
               : t('billing.plansPage.aWholeNumberSuchAs990000'),
+          )}
+        />
+        <Field
+          label={t('billing.plansPage.priceShownToOwners')}
+          control={[draft.listPriceVnd, (listPriceVnd) => set({ listPriceVnd })]}
+          inputMode="numeric"
+          supportText={support(
+            shown.listPriceVnd,
+            /^\d+$/.test(draft.listPriceVnd.trim())
+              ? fmtVnd(Number(draft.listPriceVnd))
+              : t('billing.plansPage.emptyOwnersSeeTheRealPrice'),
           )}
         />
         {trial ? (

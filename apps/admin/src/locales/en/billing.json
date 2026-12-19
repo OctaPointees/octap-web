@@ -117,7 +117,10 @@
     "team": "Team",
     "plan": "Plan",
     "terms": "Terms",
-    "termMonths": "{{months}} mo"
+    "termMonths": "{{months}} mo",
+    "shownAs": "Shown as {{price}}",
+    "priceShownToOwners": "Price shown to Owners (VND, optional)",
+    "emptyOwnersSeeTheRealPrice": "Empty: Owners see the price charged. Orders always charge the price above."
   },
   "transferDetailPage": {
     "transfers": "Transfers",

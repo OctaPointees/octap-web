@@ -6,6 +6,7 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core #279 (2026-12-20): `listPriceVnd` on a license plan (the monthly price to show when it isn't the one charged; null shows `monthlyPriceVnd`), and on `platform` plan create and update. Orders and payments still use `monthlyPriceVnd`.
 - Regenerated from Core #279 (2026-12-20): `persona` on an invitation may be `BUSINESS_OWNER` as well as `BUSINESS_DEVELOPER`, sent with `console.invite` and returned on invitations. Inviting an Owner asks for the inviting Owner's email code.
 - Regenerated from Core #279 (2026-12-19): `console.sendAuthorization` (`POST /v1/console/organizations/:id/verification/authorization`, multipart: someone a legal representative authorized uploads the certificate, the signed letter and both sides of the representative’s CCCD for a System Admin), `platform.paper` (`GET /v1/platform/verifications/:id/papers/:name`), and `authorization` on an organization’s verification and on a verification waiting for review. Replaces the email of these papers.
 - Regenerated from Core #256 after the eKYB change (2026-12-19): a company's certificate is read by OCR, so `POST …/verification/certificate` takes the file alone; new reasons `certificate_unreadable` and `tax_id_mismatch`. **Removed:** the authorization letter (`authorization` on a certificate and on `platform.approve`), `canRenew`, `renewal` and `authorizedUntil`. An authorized person emails the papers, and a System Admin decides by hand.

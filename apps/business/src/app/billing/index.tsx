@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display'
 import { Loader } from '@/components/shared/Loader';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { checkoutPath } from '@/app/organization/utils';
-import { pendingOrder, PURCHASE_KIND_WORDS, purchaseTiming } from './domain/license';
+import { pendingOrder, PURCHASE_KIND_WORDS, purchaseTiming, shownPrice } from './domain/license';
 import { useCancelOrder, useLicense, useLicenseOrders, useLicensePlans } from './hooks/useLicense';
 import { LicenseCard, UsageCard } from './components/LicenseSummary';
 import { OrdersCard, PendingOrderCard } from './components/OrdersCard';
@@ -86,7 +86,8 @@ export default function BillingPage() {
       )}
     </>
   );
-  const monthlyPriceVnd = plans.data?.find((plan) => plan.id === current?.planId)?.monthlyPriceVnd;
+  const plan = plans.data?.find((plan) => plan.id === current?.planId);
+  const monthlyPriceVnd = plan && shownPrice(plan);
 
   return (
     <>

@@ -137,7 +137,9 @@
     "itMayHaveBeenDeleted": "It may have been deleted, or it belongs to another account.",
     "newChat": "New chat",
     "chatHistory": "Chat history",
-    "chat": "Chat"
+    "chat": "Chat",
+    "theAssistantIsntInYourPlan": "The Assistant isn't in your plan",
+    "choosePlanThatIncludesIt": "Choose a plan that includes it on Plan & Billing. Your saved chats stay here."
   },
   "chatMessages": {
     "thinking": "Thinking",
