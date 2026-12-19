@@ -147,6 +147,14 @@ export function OrganizationGeneralForm({
           <StatusBadge status={organization.status.toLowerCase()} />
         </ReadOnlyField>
       </div>
+      {/* Support and the System Admin ask for it, and it goes in the papers emailed after a failed eKYC. */}
+      <ReadOnlyField label={t('settings.settingsForms.organizationId')}>
+        <code className="truncate font-mono">{organization.id}</code>
+        <CopyButton
+          value={organization.id}
+          label={t('settings.settingsForms.copyOrganizationId')}
+        />
+      </ReadOnlyField>
     </SettingsForm>
   );
 }

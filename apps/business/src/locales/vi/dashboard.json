@@ -147,18 +147,15 @@
     "closesIn": "Đóng {{when}}"
   },
   "setupChecklist": {
-    "pointsCantBeIssuedUntilYour": "Chưa phát được điểm cho đến khi quy định điểm có hiệu lực. {{REVIEW_REASON}}",
     "setPointsRules": "Đặt quy định điểm",
     "finishSettingUpYourLoyaltyProgram": "Hoàn tất thiết lập chương trình khách hàng thân thiết",
     "setUpYourLoyaltyProgram": "Thiết lập chương trình khách hàng thân thiết",
     "checkingYourSetup": "Đang kiểm tra thiết lập",
-    "howMembersEarnPointsHowLong": "Cách thành viên tích điểm, điểm có hạn bao lâu, và được phát bao nhiêu điểm.",
     "askYourOwnerToSetThe": "Nhờ Chủ sở hữu đặt quy định điểm.",
     "sentOctapIsReviewingThem": "Đã gửi. OctaP đang xét duyệt.",
     "approvedSettingThemUp": "Đã duyệt. Đang thiết lập…",
     "octapIsCheckingHowSettingThem": "OctaP đang kiểm tra kết quả thiết lập. Chưa gửi lại lúc này.",
     "organizationApproved": "Tổ chức đã được duyệt",
-    "octapApprovedYourOrganization": "OctaP đã duyệt tổ chức của bạn.",
     "setYourPointsRules": "Đặt quy định điểm"
   },
   "setupStep": {

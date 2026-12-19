@@ -345,28 +345,6 @@ export function setupStage(
   return setup.command?.status === 'UNKNOWN' ? 'checking' : 'applying';
 }
 
-/** The organization's state in one line, as the dashboard shows it. */
-export const SETUP_LINES: Record<SetupStage, string> = {
-  get none() {
-    return t('settings.program.approvedPointsRulesNotSetYet');
-  },
-  get review() {
-    return t('settings.program.approvedPointsRulesWaitingForOctap');
-  },
-  get applying() {
-    return t('settings.program.approvedPointsRulesBeingSetUp');
-  },
-  get checking() {
-    return t('settings.program.approvedPointsRulesBeingCheckedBy');
-  },
-  get live() {
-    return t('settings.program.live');
-  },
-};
-
-/** Why OctaP reviews points rules, said once. */
-export const REVIEW_REASON = () => t('settings.program.octapReviewsYourPointsRulesBefore');
-
 /**
  * Whether a request applied without a System Admin: a top-up within the cap, or a
  * change the Owner confirmed with the organization's slug. Core says so; `reviewReason` then says

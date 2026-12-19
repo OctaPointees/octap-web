@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { programSettingsPath } from '@/app/organization/utils';
-import { REVIEW_REASON, SETUP_LINES, setupStage } from '@/app/settings/domain/program';
+import { setupStage } from '@/app/settings/domain/program';
 import { useProgramRequests } from '@/app/settings/hooks/useProgramRequests';
 import { Loader } from '@/components/shared/Loader';
 import { Step, type StepState } from './SetupStep';
@@ -20,19 +20,17 @@ export function SetupChecklist() {
   const stage = setupStage(organization.program, requests.data);
   if (stage === 'live') return null;
 
-  const rulesDetail: Record<typeof stage, string> = {
-    none: owner
-      ? t('dashboard.setupChecklist.howMembersEarnPointsHowLong')
-      : t('dashboard.setupChecklist.askYourOwnerToSetThe'),
+  // No subtitle under a step whose title says enough (Khánh, 2026-12-20); the rest tell where it stands.
+  const rulesDetail: Record<typeof stage, string | undefined> = {
+    none: owner ? undefined : t('dashboard.setupChecklist.askYourOwnerToSetThe'),
     review: t('dashboard.setupChecklist.sentOctapIsReviewingThem'),
     applying: t('dashboard.setupChecklist.approvedSettingThemUp'),
     checking: t('dashboard.setupChecklist.octapIsCheckingHowSettingThem'),
   };
-  const steps: { state: StepState; title: string; detail: string; action?: ReactNode }[] = [
+  const steps: { state: StepState; title: string; detail?: string; action?: ReactNode }[] = [
     {
       state: 'done',
       title: t('dashboard.setupChecklist.organizationApproved'),
-      detail: t('dashboard.setupChecklist.octapApprovedYourOrganization'),
     },
     {
       state: stage === 'none' ? 'todo' : 'done',
@@ -50,15 +48,9 @@ export function SetupChecklist() {
       aria-label={t('dashboard.setupChecklist.setUpYourLoyaltyProgram')}
       className="rounded-box border border-primary/30 bg-primary/5 p-5"
     >
-      <p className="text-sm font-medium text-primary">{SETUP_LINES[stage]}</p>
-      <h2 className="mt-1 text-lg font-semibold">
+      <h2 className="text-lg font-semibold">
         {t('dashboard.setupChecklist.finishSettingUpYourLoyaltyProgram')}
       </h2>
-      <p className="mt-1 text-sm opacity-70">
-        {t('dashboard.setupChecklist.pointsCantBeIssuedUntilYour', {
-          REVIEW_REASON: REVIEW_REASON(),
-        })}
-      </p>
       {requests.isPending ? (
         <Loader label={t('dashboard.setupChecklist.checkingYourSetup')} className="mt-4" />
       ) : (

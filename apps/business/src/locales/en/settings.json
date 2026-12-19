@@ -215,7 +215,9 @@
     "aDeveloperActivatesADraftStraight": "Business Developers and API keys activate vouchers without the Owner's approval.",
     "notOnFile": "Not on file",
     "legalRepresentative": "Legal representative",
-    "legalDetailsComeFromVerification": "These come from the identity verification and can’t be edited here. If the representative changes, verify again or ask for a founder change."
+    "legalDetailsComeFromVerification": "These come from the identity verification and can’t be edited here. If the representative changes, verify again or ask for a founder change.",
+    "organizationId": "Organization ID",
+    "copyOrganizationId": "Copy the organization ID"
   },
   "program": {
     "setUpTheProgram": "Set up the program",
@@ -241,7 +243,6 @@
     "notAppliedNothingChangedYouCan": "Not applied. Nothing changed; request it again.",
     "beingChecked": "Being checked",
     "itMayHavePartlyAppliedOctap": "It may have partly applied. OctaP is checking it; don't request it again yet.",
-    "octapReviewsYourPointsRulesBefore": "OctaP reviews your points rules before they go live.",
     "octapCouldNotAcceptTheseFigures": "OctaP didn't accept these figures. Check them and try again.",
     "onlyTheOrganizationsOwnerCanChange": "Only the Owner can change the program.",
     "theProgramWasNotFoundReload": "The program was not found. Reload the page and try again.",
@@ -261,11 +262,6 @@
     "valuePointBudget": "{{value}} point budget",
     "cappedAtValuePoints": "capped at {{value}} points",
     "flagMessageOwnersReasonValue": "Flag: {{message}}. Owner's reason: {{value}}",
-    "approvedPointsRulesNotSetYet": "Approved. Points rules not set yet",
-    "approvedPointsRulesWaitingForOctap": "Approved. Points rules waiting for OctaP review",
-    "approvedPointsRulesBeingSetUp": "Approved. Points rules being set up",
-    "approvedPointsRulesBeingCheckedBy": "Approved. Points rules being checked by OctaP",
-    "live": "Live",
     "points": "Points",
     "expiry": "Expiry",
     "scale": "Scale",

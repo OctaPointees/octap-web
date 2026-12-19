@@ -147,18 +147,15 @@
     "closesIn": "Closes {{when}}"
   },
   "setupChecklist": {
-    "pointsCantBeIssuedUntilYour": "Points can't be issued until your points rules are live. {{REVIEW_REASON}}",
     "setPointsRules": "Set points rules",
     "finishSettingUpYourLoyaltyProgram": "Finish setting up your loyalty program",
     "setUpYourLoyaltyProgram": "Set up your loyalty program",
     "checkingYourSetup": "Checking your setup",
-    "howMembersEarnPointsHowLong": "How members earn points, how long points last, and how many you can issue.",
     "askYourOwnerToSetThe": "Ask your Owner to set the points rules.",
     "sentOctapIsReviewingThem": "Sent. OctaP is reviewing them.",
     "approvedSettingThemUp": "Approved. Setting them up…",
     "octapIsCheckingHowSettingThem": "OctaP is checking the set-up. Don't send them again yet.",
     "organizationApproved": "Organization approved",
-    "octapApprovedYourOrganization": "OctaP approved your organization.",
     "setYourPointsRules": "Set your points rules"
   },
   "setupStep": {

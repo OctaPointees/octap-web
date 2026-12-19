@@ -215,7 +215,9 @@
     "aDeveloperActivatesADraftStraight": "Business Developer và API key kích hoạt voucher mà không cần Chủ sở hữu duyệt.",
     "notOnFile": "Chưa có",
     "legalRepresentative": "Người đại diện theo pháp luật",
-    "legalDetailsComeFromVerification": "Thông tin này lấy từ bước xác minh danh tính và không sửa được ở đây. Nếu người đại diện thay đổi, hãy xác minh lại hoặc yêu cầu đổi người sáng lập."
+    "legalDetailsComeFromVerification": "Thông tin này lấy từ bước xác minh danh tính và không sửa được ở đây. Nếu người đại diện thay đổi, hãy xác minh lại hoặc yêu cầu đổi người sáng lập.",
+    "organizationId": "Mã tổ chức",
+    "copyOrganizationId": "Sao chép mã tổ chức"
   },
   "program": {
     "setUpTheProgram": "Thiết lập chương trình",
@@ -241,7 +243,6 @@
     "notAppliedNothingChangedYouCan": "Không áp dụng được. Chưa có gì thay đổi; hãy gửi lại yêu cầu.",
     "beingChecked": "Đang kiểm tra",
     "itMayHavePartlyAppliedOctap": "Có thể đã áp dụng một phần. OctaP đang kiểm tra; chưa gửi lại vội.",
-    "octapReviewsYourPointsRulesBefore": "OctaP xét duyệt quy định điểm trước khi có hiệu lực.",
     "octapCouldNotAcceptTheseFigures": "OctaP không chấp nhận các số liệu này. Hãy kiểm tra và thử lại.",
     "onlyTheOrganizationsOwnerCanChange": "Chỉ Chủ sở hữu thay đổi được chương trình.",
     "theProgramWasNotFoundReload": "Không tìm thấy chương trình. Hãy tải lại trang và thử lại.",
@@ -261,11 +262,6 @@
     "valuePointBudget": "ngân sách {{value}} điểm",
     "cappedAtValuePoints": "mức trần {{value}} điểm",
     "flagMessageOwnersReasonValue": "Cảnh báo: {{message}}. Lý do của Chủ sở hữu: {{value}}",
-    "approvedPointsRulesNotSetYet": "Đã duyệt. Chưa đặt quy định điểm",
-    "approvedPointsRulesWaitingForOctap": "Đã duyệt. Quy định điểm đang chờ OctaP xét duyệt",
-    "approvedPointsRulesBeingSetUp": "Đã duyệt. Đang thiết lập quy định điểm",
-    "approvedPointsRulesBeingCheckedBy": "Đã duyệt. OctaP đang kiểm tra quy định điểm",
-    "live": "Đang hoạt động",
     "points": "Điểm",
     "expiry": "Thời hạn",
     "scale": "Quy mô",
