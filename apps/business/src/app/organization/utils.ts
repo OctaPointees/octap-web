@@ -29,9 +29,9 @@ export const organizationPath = (slug: string, page?: OrganizationPage) =>
 export const chatPath = (slug: string, chatId?: string | null) =>
   [organizationPath(slug, 'chat'), chatId].filter(Boolean).join('/');
 
-/** A member's panel, opened over the Members page. */
+/** A member's page. (Their side panel over the Members page is kept for later, unlinked.) */
 export const memberPath = (slug: string, memberId: string) =>
-  `${organizationPath(slug, 'members')}?open=${encodeURIComponent(memberId)}`;
+  `${organizationPath(slug, 'members')}/${encodeURIComponent(memberId)}`;
 
 /** A page with its filters in the query string; empty values are left out. */
 const withQuery = (path: string, query: Record<string, string | null | undefined>) => {

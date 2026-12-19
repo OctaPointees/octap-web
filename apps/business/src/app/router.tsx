@@ -22,6 +22,7 @@ import CampaignsPage from './campaigns/CampaignsPage';
 import CampaignDetailPage from './campaigns/CampaignDetailPage';
 import NotificationsPage from './notifications/NotificationsPage';
 import MembersPage from './members';
+import MemberDetailPage from './members/MemberDetailPage';
 import TransactionsPage from './transactions';
 import ChatPage from './assistant';
 import InsightsPage from './insights';
@@ -65,6 +66,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'campaigns', element: <CampaignsPage /> },
       { path: 'campaigns/:campaignId', element: <CampaignDetailPage /> },
       { path: 'members', element: <MembersPage /> },
+      { path: 'members/:memberId', element: <MemberDetailPage /> },
       // Membership used to be a page of its own; it is a settings page now.
       {
         path: 'membership',

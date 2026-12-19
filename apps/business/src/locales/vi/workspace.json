@@ -41,5 +41,8 @@
     "planBilling": "Gói & Thanh toán",
     "mcpApps": "Ứng dụng MCP",
     "exports": "Bản xuất dữ liệu"
+  },
+  "cameFrom": {
+    "back": "Quay lại"
   }
 }

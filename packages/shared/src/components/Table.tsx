@@ -52,6 +52,8 @@ const CLSS = {
     'absolute right-0 top-0 h-full w-3 cursor-col-resize touch-none select-none bg-transparent hover:bg-primary/50',
   resizerActive: 'bg-primary',
   cell: 'truncate p-1 pl-2',
+  // A line between columns, the same width and colour as DaisyUI's line between rows.
+  columnDivider: 'not-first:border-l-(length:--border) not-first:border-l-base-content/5',
   emptyCell: 'py-8 text-center text-sm opacity-60',
 } as const;
 
@@ -222,7 +224,7 @@ export function Table<TData extends RowData>({
                     key={header.id}
                     colSpan={header.colSpan}
                     style={{ width: header.getSize() }}
-                    className={CLSS.header}
+                    className={cn(CLSS.header, CLSS.columnDivider)}
                   >
                     {header.isPlaceholder ? null : (
                       <div className={CLSS.headerContent}>
@@ -325,7 +327,7 @@ export function Table<TData extends RowData>({
                     <td
                       key={cell.id}
                       style={{ width: cell.column.getSize() }}
-                      className={CLSS.cell}
+                      className={cn(CLSS.cell, CLSS.columnDivider)}
                     >
                       <div
                         className={CLSS.cell}

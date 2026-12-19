@@ -12,6 +12,7 @@ import { EmptyState, ErrorState, PageHeader } from '@/components/shared/Display'
 import { Loader } from '@/components/shared/Loader';
 import { cn } from '@/utils/cn';
 import { fmtDate, fmtDateTime, fmtNumber } from '@/utils/format';
+import { useBackToCameFrom } from '@/app/workspace/cameFrom';
 import { useBackToList } from '@/utils/listReturn';
 import { RewardActions, RewardPrimaryAction } from '../components/RewardActions';
 import { totalCopies, voucherTabOf, VOUCHER_TABS, type VoucherTab } from '../domain/copies';
@@ -49,7 +50,11 @@ export default function VoucherDetailPage() {
   const { voucherId = '' } = useParams();
   const { slug } = useOrganization();
   const [params, setParams] = useSearchParams();
-  const backTo = useBackToList();
+  // Back to the page a link was followed from (the audit history, evidence), else to the list.
+  const backTo = useBackToCameFrom({
+    to: useBackToList(),
+    label: t('rewards.voucherDetailPage.vouchers'),
+  });
   const tab = voucherTabOf(params.get('tab'));
   const list = useRewards();
   const permissionsOf = useRewardPermissions();
@@ -88,8 +93,13 @@ export default function VoucherDetailPage() {
   });
 
   const back = (
-    <Link to={backTo} relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
-      <ArrowLeft /> {t('rewards.voucherDetailPage.vouchers')}
+    <Link
+      to={backTo.to}
+      state={backTo.state}
+      relative="path"
+      className="link mt-6 inline-flex items-center gap-1 text-sm"
+    >
+      <ArrowLeft /> {backTo.label}
     </Link>
   );
   if (list.error)

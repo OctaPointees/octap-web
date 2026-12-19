@@ -41,5 +41,8 @@
     "planBilling": "Plan & Billing",
     "mcpApps": "MCP apps",
     "exports": "Exports"
+  },
+  "cameFrom": {
+    "back": "Back"
   }
 }

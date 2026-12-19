@@ -6,6 +6,7 @@ import { Card, EmptyState } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { campaignPath, memberPath, transactionsPath, voucherPath } from '@/app/organization/utils';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { traceKeyOfEvent } from '@/app/trace/domain/trace';
 import { useTraceLink, useTrailState } from '@/app/trace/hooks/useTraceLink';
 import { relatedTo, type DeliveryFilters } from '../domain/deliveries';
@@ -126,6 +127,8 @@ function RelatedRow({
   const { slug } = useOrganization();
   const traceTo = useTraceLink();
   const trailState = useTrailState();
+  // The member's page comes back to this delivery.
+  const cameFrom = useCameFrom();
   const about = relatedTo(payload);
   // Over this dialog: closing the trace comes back to it.
   const traceKey = traceKeyOfEvent(payload);
@@ -133,6 +136,7 @@ function RelatedRow({
     about.memberId && {
       to: memberPath(slug, about.memberId),
       label: t('webhooks.deliveryList.member'),
+      state: cameFrom,
     },
     about.memberId &&
       about.transactionId && {

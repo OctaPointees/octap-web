@@ -13,6 +13,7 @@ import {
   voucherPath,
   webhooksPath,
 } from '@/app/organization/utils';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { cn } from '@/utils/cn';
 import type { TraceLink } from '../domain/trace';
 import { useTrailOnward } from '../hooks/useTraceLink';
@@ -77,6 +78,8 @@ export function StepLink({
   const { slug } = useOrganization();
   // Leaving the trace for a page keeps the way back to it.
   const onward = useTrailOnward();
+  // And the member's page has its Back come back here.
+  const cameFrom = useCameFrom();
   const [to, text] = (
     {
       request: [
@@ -127,7 +130,7 @@ export function StepLink({
     <Link
       className="btn btn-ghost btn-xs border border-base-300 font-medium"
       to={to}
-      state={onward}
+      state={link.type === 'member' ? { ...onward, ...cameFrom } : onward}
     >
       {label ?? text}
     </Link>

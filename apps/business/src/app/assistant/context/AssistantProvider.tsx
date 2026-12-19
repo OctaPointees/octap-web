@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { useQueryClient } from '@tanstack/react-query';
-import { MemberPanel } from '@/app/members/components/MemberPanel';
+import { useNavigate } from 'react-router';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { memberPath } from '@/app/organization/utils';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { OpenMemberContext } from '@/components/assistant/contexts';
 import { ChatStore } from '../data/chatStore';
 import { coreChats } from '../data/coreChats';
@@ -71,7 +73,7 @@ async function holdingChat(name: string, work: () => Promise<void>): Promise<boo
 export function AssistantProvider({ children }: { children: ReactNode }) {
   const { api, apiBaseUrl, getAccessToken, identity, refresh } = useAuth();
   const queries = useQueryClient();
-  const { organizationId } = useOrganization();
+  const { organizationId, slug } = useOrganization();
   // The layout remounts for another organization, and signing in as someone else goes through the
   // sign-in page, so one store serves the whole mount.
   const [store] = useState(
@@ -82,14 +84,14 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
         coreChats(api, organizationId),
       ),
   );
-  // A member opened from an answer. The id stays while the panel slides away, like on Members.
-  const [memberId, setMemberId] = useState<string | null>(null);
-  const [memberOpen, setMemberOpen] = useState(false);
-
-  const openMember = useCallback((id: string) => {
-    setMemberId(id);
-    setMemberOpen(true);
-  }, []);
+  // A member opened from an answer goes to their page for now (the side panel is kept for later).
+  // Its Back returns to the page the answer was read over.
+  const navigate = useNavigate();
+  const cameFrom = useCameFrom();
+  const openMember = useCallback(
+    (id: string) => void navigate(memberPath(slug, id), { state: cameFrom }),
+    [navigate, slug, cameFrom],
+  );
 
   const send = useCallback(
     (chatId: string | null, text: string, { from, fromDraft, page }: SendOptions = {}) => {
@@ -289,8 +291,6 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   return (
     <AssistantContext.Provider value={value}>
       <OpenMemberContext.Provider value={openMember}>{children}</OpenMemberContext.Provider>
-      {/* Opens over the bubble's box or the chat page, which stay as they are underneath. */}
-      <MemberPanel open={memberOpen} memberId={memberId} onClose={() => setMemberOpen(false)} />
     </AssistantContext.Provider>
   );
 }
