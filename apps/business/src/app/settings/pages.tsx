@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { MembershipLevels } from '@/app/membership';
 import { CloseOrganizationCard } from './components/CloseOrganizationCard';
 import { ProgramSettings } from './components/ProgramSettings';
 import { RefundPolicySection } from './components/RefundPolicyForm';
@@ -124,15 +123,6 @@ export function ProgramSettingsPage() {
   return (
     <SingleSection group="program">
       <ProgramSettings organization={organization} owner={owner} />
-    </SingleSection>
-  );
-}
-
-/** `settings/membership`: the levels customers reach, and how they move between them. */
-export function MembershipSettings() {
-  return (
-    <SingleSection group="membership">
-      <MembershipLevels />
     </SingleSection>
   );
 }

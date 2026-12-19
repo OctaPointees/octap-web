@@ -32,15 +32,6 @@ export const SETTINGS_GROUPS = [
     },
   },
   {
-    path: 'membership',
-    get label() {
-      return t('settings.groups.membership');
-    },
-    get description() {
-      return t('settings.groups.levelsForYourMembersSuchAs');
-    },
-  },
-  {
     path: 'vouchers',
     get label() {
       return t('settings.groups.vouchers');

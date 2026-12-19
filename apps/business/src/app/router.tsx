@@ -27,6 +27,7 @@ import MemberDetailPage from './members/MemberDetailPage';
 import TransactionsPage from './transactions';
 import ChatPage from './assistant';
 import InsightsPage from './insights';
+import MembershipPage from './membership';
 import ApiKeysPage from './api-keys';
 import WebhooksPage from './webhooks';
 import WebhookDetailPage from './webhooks/WebhookDetailPage';
@@ -39,7 +40,6 @@ import SettingsLayout from './settings';
 import {
   GeneralSettings,
   IdentitySettings,
-  MembershipSettings,
   ProgramSettingsPage,
   SignInSettings,
   VoucherSettings,
@@ -68,11 +68,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'campaigns/:campaignId', element: <CampaignDetailPage /> },
       { path: 'members', element: <MembersPage /> },
       { path: 'members/:memberId', element: <MemberDetailPage /> },
-      // Membership used to be a page of its own; it is a settings page now.
-      {
-        path: 'membership',
-        element: <Navigate to="../settings/membership" relative="path" replace />,
-      },
+      { path: 'membership', element: <MembershipPage /> },
       { path: 'transactions', element: <TransactionsPage /> },
       { path: 'insights', element: <InsightsPage /> },
       { path: 'api-keys', element: <ApiKeysPage /> },
@@ -89,7 +85,11 @@ const organizationRoutes: RouteObject[] = [
           { index: true, element: <GeneralSettings /> },
           { path: 'identity', element: <IdentitySettings /> },
           { path: 'program', element: <ProgramSettingsPage /> },
-          { path: 'membership', element: <MembershipSettings /> },
+          // Membership levels moved to a page of their own, in the program group.
+          {
+            path: 'membership',
+            element: <Navigate to="../../membership" relative="path" replace />,
+          },
           { path: 'vouchers', element: <VoucherSettings /> },
           { path: 'sign-in', element: <SignInSettings /> },
           { path: '*', element: <Navigate to=".." relative="path" replace /> },

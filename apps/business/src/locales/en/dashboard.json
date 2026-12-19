@@ -149,7 +149,6 @@
   "setupChecklist": {
     "pointsCantBeIssuedUntilYour": "Points can't be issued until your points rules are live. {{REVIEW_REASON}}",
     "setPointsRules": "Set points rules",
-    "createKey": "Create key",
     "chooseAPlan": "Choose a plan",
     "finishSettingUpYourLoyaltyProgram": "Finish setting up your loyalty program",
     "setUpYourLoyaltyProgram": "Set up your loyalty program",
@@ -161,9 +160,7 @@
     "octapIsCheckingHowSettingThem": "OctaP is checking the set-up. Don't send them again yet.",
     "organizationApproved": "Organization approved",
     "octapApprovedYourOrganization": "OctaP approved your organization.",
-    "setYourPointsRules": "Set your points rules",
-    "createAnApiKey": "Create an API key (optional now)",
-    "yourServerUsesItToCall": "Your server uses it to call OctaP and award points. Pages open once your points rules are live, with or without a key."
+    "setYourPointsRules": "Set your points rules"
   },
   "setupStep": {
     "done": "Done",

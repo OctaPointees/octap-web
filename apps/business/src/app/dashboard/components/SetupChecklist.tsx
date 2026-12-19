@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useApiKeys } from '@/app/api-keys/hooks/useApiKeys';
 import { useLicense } from '@/app/billing/hooks/useLicense';
 import { trialStep } from '../domain/setup';
-import { summarizeKeys } from '../domain/insights';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { checkoutPath, organizationPath, programSettingsPath } from '@/app/organization/utils';
+import { checkoutPath, programSettingsPath } from '@/app/organization/utils';
 import { REVIEW_REASON, SETUP_LINES, setupStage } from '@/app/settings/domain/program';
 import { useProgramRequests } from '@/app/settings/hooks/useProgramRequests';
 import { Loader } from '@/components/shared/Loader';
@@ -13,20 +11,18 @@ import { Step, type StepState } from './SetupStep';
 import { t } from '@octap/shared/i18n';
 
 /**
- * Onboarding's last steps: once OctaP approves the organization, an Owner sets the points rules,
- * and someone creates an API key, which is optional: the locked pages open once the rules are live,
- * key or not. Shows until the program is live, with the organization's state in one line. Points
- * can't be issued until then.
+ * Onboarding's last steps: once OctaP approves the organization, an Owner sets the points rules.
+ * Shows until the program is live, with the organization's state in one line. Points can't be issued
+ * until then, and Members, API keys, Webhooks and the Request log open then too (Khánh,
+ * 2026-12-20), so creating a key isn't a step here.
  */
 export function SetupChecklist() {
   const { organization, owner, slug } = useOrganization();
   const requests = useProgramRequests();
-  const keys = useApiKeys();
   const license = useLicense();
   const stage = setupStage(organization.program, requests.data);
   if (stage === 'live') return null;
 
-  const keySummary = keys.data ? summarizeKeys(keys.data) : undefined;
   const rulesDetail: Record<typeof stage, string> = {
     none: owner
       ? t('dashboard.setupChecklist.howMembersEarnPointsHowLong')
@@ -48,16 +44,6 @@ export function SetupChecklist() {
       action: owner && (
         <Link className="btn btn-primary btn-sm" to={programSettingsPath(slug)}>
           {t('dashboard.setupChecklist.setPointsRules')}
-        </Link>
-      ),
-    },
-    {
-      state: !keySummary ? 'unknown' : keySummary.active.length ? 'done' : 'todo',
-      title: t('dashboard.setupChecklist.createAnApiKey'),
-      detail: t('dashboard.setupChecklist.yourServerUsesItToCall'),
-      action: (
-        <Link className="btn btn-sm" to={organizationPath(slug, 'api-keys')}>
-          {t('dashboard.setupChecklist.createKey')}
         </Link>
       ),
     },

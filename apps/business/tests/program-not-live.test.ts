@@ -55,19 +55,13 @@ describe('the shared "Your program isn\'t live yet" banner (O-8)', () => {
 });
 
 describe('pages stay closed until the points rules are live', () => {
-  const OPEN = [
-    'dashboard',
-    'settings',
-    'billing',
-    'notifications',
+  const OPEN = ['dashboard', 'settings', 'billing', 'notifications', 'team'];
+  const CLOSED = [
+    'members',
     'membership',
     'api-keys',
     'webhooks',
     'request-log',
-    'members',
-    'team',
-  ];
-  const CLOSED = [
     'chat',
     'insights',
     'transactions',

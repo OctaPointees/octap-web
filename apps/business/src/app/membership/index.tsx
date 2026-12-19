@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Warning } from 'phosphor-react';
 import type { MembershipRule } from '@octap/internal-sdk';
 import { notify } from '@octap/shared/components';
-import { ErrorState } from '@/components/shared/Display';
+import { ErrorState, PageHeader } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { SettingsForm } from '@/app/settings/components/SettingsForms';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -88,6 +88,19 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
  * The organization's membership levels, as a settings page's card. The Owner changes them; a
  * Developer sees them.
  */
+/** `/membership`: member levels, in the sidebar's program group (Khánh, 2026-12-20). */
+export default function MembershipPage() {
+  return (
+    <>
+      <PageHeader
+        title={t('workspace.pages.membership')}
+        description={t('membership.membership.pageDescription')}
+      />
+      <MembershipLevels />
+    </>
+  );
+}
+
 export function MembershipLevels() {
   const { organizationId, owner } = useOrganization();
   const settings = useMembershipSettings();

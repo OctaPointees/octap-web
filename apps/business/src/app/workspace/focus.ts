@@ -32,7 +32,7 @@ export const NAV_GROUPS: Array<{
       return t('workspace.focus.runProgram');
     },
 
-    pages: ['insights', 'members', 'transactions', 'vouchers', 'campaigns'],
+    pages: ['insights', 'members', 'membership', 'transactions', 'vouchers', 'campaigns'],
   },
   {
     id: 'build',

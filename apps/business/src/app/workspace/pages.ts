@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   Gear,
   Key,
+  Medal,
   Layout,
   Megaphone,
   PlugsConnected,
@@ -89,6 +90,14 @@ export const PAGES: Record<
 
     icon: UsersThree,
     animation: usersAnimation,
+  },
+  membership: {
+    get label() {
+      return t('workspace.pages.membership');
+    },
+
+    icon: Medal,
+    animation: flagAnimation,
   },
   transactions: {
     get label() {
