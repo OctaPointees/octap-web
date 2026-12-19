@@ -59,6 +59,8 @@ export function purposeLabel(purpose: TestMessage['purpose']): string {
   switch (purpose) {
     case 'PHONE_VERIFY':
       return t('common.format.purposePhoneVerify');
+    case 'CONSOLE_PHONE_VERIFY':
+      return t('common.format.purposeConsolePhoneVerify');
     case 'SENSITIVE_CHANGE':
       return t('common.format.purposeSensitiveChange');
     case 'TEST':

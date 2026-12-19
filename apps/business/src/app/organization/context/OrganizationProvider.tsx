@@ -20,9 +20,10 @@ export function OrganizationProvider() {
   const membership = organizations.find((org) => org.slug === slug);
   const byId = membership ? undefined : organizations.find((org) => org.organizationId === slug);
   const organizationId = membership?.organizationId ?? '';
-  // Active but not verified (made before eKYC, or its identity changed): Core opens only its
-  // verification, so its pages send you there instead (`VERIFICATION_REQUIRED`).
-  const unverified = !!membership && membership.verificationStatus !== 'VERIFIED';
+  // Active but not verified (made before eKYC, or its identity changed): Core opens little more than
+  // its verification, so its pages send you there instead (`VERIFICATION_REQUIRED`). Core says when
+  // that applies: where eKYC isn't set up, nothing is blocked.
+  const unverified = !!membership?.verificationRequired;
   const query = useQuery({
     queryKey: organizationKeys.detail(organizationId),
     queryFn: () => unwrap(api.console.organization({ organizationId })),

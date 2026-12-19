@@ -294,7 +294,9 @@
     "renewalStaysVerified": "Tổ chức vẫn được xác minh đến {{date}} trong lúc OctaP kiểm tra giấy mới.",
     "renewalSent": "Đã gửi OctaP. Tổ chức vẫn được xác minh trong lúc OctaP kiểm tra giấy.",
     "renewalWaiting": "OctaP đang kiểm tra giấy uỷ quyền mới, có hiệu lực đến {{date}}.",
-    "renewalRejected": "OctaP không chấp nhận giấy uỷ quyền mới: {{reason}}. Hãy gửi giấy khác trước khi giấy hiện tại hết hạn."
+    "renewalRejected": "OctaP không chấp nhận giấy uỷ quyền mới: {{reason}}. Hãy gửi giấy khác trước khi giấy hiện tại hết hạn.",
+    "founderVerifiesTitle": "Người tạo xác minh công ty này",
+    "founderVerifiesBody": "Chỉ {{name}} gửi được giấy chứng nhận và giấy uỷ quyền. Nếu nay người khác đại diện công ty, hãy đổi người tạo ở bên dưới."
   },
   "verificationReasons": {
     "challenge_invalid": "Phiên kiểm tra camera đã hết hạn hoặc đã dùng. Hãy bắt đầu lại.",
@@ -406,7 +408,7 @@
   "authorizationStep": {
     "why": "Gửi giấy uỷ quyền có chữ ký của người đại diện theo pháp luật, cho phép bạn đăng ký và quản trị tài khoản OctaP, cùng ảnh CCCD của họ. OctaP sẽ kiểm tra. Sau đó, CCCD và khuôn mặt của chính bạn được kiểm tra.",
     "letter": "Giấy uỷ quyền",
-    "letterHint": "Tệp PDF hoặc ảnh (JPEG, PNG, WebP), tối đa 10 MB. Giấy ghi tên và số CCCD của bạn, có dấu công ty nếu công ty dùng con dấu.",
+    "letterHint": "Tệp PDF hoặc ảnh (JPEG, PNG, WebP), tối đa 10 MB. Giấy ghi tên và số CCCD của bạn, có ý người đại diện đồng ý để OctaP kiểm tra CCCD của họ, và có dấu công ty nếu công ty dùng con dấu.",
     "signedOn": "Ngày ký",
     "expiresOn": "Hiệu lực đến",
     "datesHint": "Ký trong vòng 12 tháng gần đây và vẫn còn hiệu lực. Giấy chỉ được tính tối đa 12 tháng kể từ ngày ký: giấy không ghi ngày hết hạn thì nhập ngày sau ngày ký 12 tháng.",
@@ -415,6 +417,8 @@
     "sent": "Đã gửi giấy chứng nhận và giấy uỷ quyền: người đại diện {{name}}, CCCD ••••••••{{last4}}. Tiếp theo là kiểm tra CCCD của chính bạn.",
     "yourOwnCccd": "Người đại diện theo pháp luật đã uỷ quyền cho bạn, nên CCCD và khuôn mặt của chính bạn được kiểm tra.",
     "iAmAuthorized": "Tôi là người có tên trong giấy uỷ quyền, và CCCD này là của tôi.",
-    "octapIsCheckingTheLetter": "OctaP đang kiểm tra giấy chứng nhận và giấy uỷ quyền. Công ty được xác minh khi OctaP xác nhận."
+    "octapIsCheckingTheLetter": "OctaP đang kiểm tra giấy chứng nhận và giấy uỷ quyền. Công ty được xác minh khi OctaP xác nhận.",
+    "downloadTemplate": "Tải mẫu giấy uỷ quyền",
+    "templateHint": "(Word, tiếng Việt và tiếng Anh). Giấy công ty tự soạn cũng được nếu đủ các ý này."
   }
 }

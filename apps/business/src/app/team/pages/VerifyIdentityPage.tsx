@@ -176,9 +176,12 @@ function Verify({ state }: { state: PersonVerification }) {
   if (challenge)
     return (
       <LivenessCapture
+        // A fresh challenge starts the camera step over.
+        key={challenge.token}
         actions={challenge.actions}
         onDone={(frames) => void send(frames)}
         onCancel={() => setChallenge(null)}
+        onRetry={() => void start()}
       />
     );
 

@@ -7,6 +7,7 @@ import TermsPage from './terms';
 
 import OrganizationLayout from './organization';
 import { OrganizationProvider } from './organization/context/OrganizationProvider';
+import { UnverifiedOrganizationRoute } from './organization/context/UnverifiedOrganization';
 import OrganizationsPage from './organization/pages/OrganizationsPage';
 import OnboardingPage from './organization/pages/OnboardingPage';
 import VerificationPage from './organization/pages/VerificationPage';
@@ -123,6 +124,12 @@ const routes: RouteObject[] = [
           { path: '/organizations', element: <OrganizationsPage /> },
           { path: '/onboarding', element: <OnboardingPage /> },
           { path: '/verify/:organizationId', element: <VerificationPage /> },
+          // The new founder's own eKYC, reached from the founder card on that page.
+          {
+            path: '/verify/:organizationId/verify-identity',
+            element: <UnverifiedOrganizationRoute />,
+            children: [{ index: true, element: <VerifyIdentityPage /> }],
+          },
           // An archived organization's sealed records, read-only (#19).
           { path: '/archived/:slug/audit', element: <ArchivedAuditPage /> },
         ],

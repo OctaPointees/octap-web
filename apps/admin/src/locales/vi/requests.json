@@ -293,5 +293,13 @@
     "document": "Giấy tờ {{number}}",
     "show": "Xem",
     "deleted": "Đã xoá"
+  },
+  "founderAuthorization": {
+    "title": "Hồ sơ cho thấy",
+    "representative": "Người tạo mới là người đại diện theo pháp luật",
+    "letter": "Người tạo mới có giấy uỷ quyền",
+    "signedOn": "Ngày ký",
+    "expiresOn": "Hiệu lực đến",
+    "hint": "Tối đa 12 tháng từ ngày ký. Giấy này thay giấy của người tạo cũ."
   }
 }

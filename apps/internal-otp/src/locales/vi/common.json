@@ -77,6 +77,7 @@
     "left": "còn {{time}}",
     "purposePhoneVerify": "Xác minh số điện thoại",
     "purposeSensitiveChange": "Thay đổi tài khoản",
-    "purposeTest": "Thử"
+    "purposeTest": "Thử",
+    "purposeConsolePhoneVerify": "Xác minh số điện thoại (console)"
   }
 }

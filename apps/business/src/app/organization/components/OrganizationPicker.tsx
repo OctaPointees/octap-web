@@ -77,8 +77,8 @@ const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW', 'SUSPENDED', 'ARCHIVED'];
  * sealed records.
  */
 function entries(identity: ConsoleIdentity, applications: OrganizationApplication[] = []): Entry[] {
-  // An active organization that isn't verified (made before eKYC, or its identity changed) opens
-  // only on its verification, like a new one: Core refuses the rest (`VERIFICATION_REQUIRED`).
+  // An active organization Core says must be verified (made before eKYC, or its identity changed)
+  // opens only on its verification, like a new one: Core refuses the rest (`VERIFICATION_REQUIRED`).
   const active: Entry[] = identity.organizations.map((org) => ({
     key: `org-${org.organizationId}`,
     organizationId: org.organizationId,
@@ -88,7 +88,7 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
     representativeName: org.representativeName,
     logoUrl: org.logoUrl,
     persona: org.persona,
-    ...(org.verificationStatus === 'VERIFIED'
+    ...(!org.verificationRequired
       ? { status: 'ACTIVE' as const }
       : {
           status: 'PENDING_REVIEW' as const,

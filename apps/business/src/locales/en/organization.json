@@ -294,7 +294,9 @@
     "renewalStaysVerified": "Your organization stays verified until {{date}} while OctaP checks the next letter.",
     "renewalSent": "Sent to OctaP. You stay verified while it checks the letter.",
     "renewalWaiting": "OctaP is checking your next authorization letter, valid until {{date}}.",
-    "renewalRejected": "OctaP did not accept your next authorization letter: {{reason}}. Send another before this one ends."
+    "renewalRejected": "OctaP did not accept your next authorization letter: {{reason}}. Send another before this one ends.",
+    "founderVerifiesTitle": "The founder verifies this company",
+    "founderVerifiesBody": "Only {{name}} can send its certificate and authorization letter. If someone else acts for the company now, change the founder below."
   },
   "verificationReasons": {
     "challenge_invalid": "The camera check expired or was already used. Start it again.",
@@ -406,7 +408,7 @@
   "authorizationStep": {
     "why": "Add the letter the legal representative signed, giving you the right to register and manage the OctaP account, and photos of their CCCD. OctaP checks it. Your own CCCD and face are checked next.",
     "letter": "Authorization letter",
-    "letterHint": "A PDF or a photo (JPEG, PNG or WebP), up to 10 MB. It names you and your CCCD, and carries the company seal if the company uses one.",
+    "letterHint": "A PDF or a photo (JPEG, PNG or WebP), up to 10 MB. It names you and your CCCD, says the representative agrees that OctaP checks their CCCD, and carries the company seal if the company uses one.",
     "signedOn": "Signed on",
     "expiresOn": "Valid until",
     "datesHint": "Signed within the last 12 months and still valid. A letter counts for at most 12 months from signing: for one with no end date, type 12 months after signing.",
@@ -415,6 +417,8 @@
     "sent": "Certificate and authorization letter sent: legal representative {{name}}, CCCD ••••••••{{last4}}. Your own card is checked next.",
     "yourOwnCccd": "The legal representative authorized you, so your own CCCD and face are checked.",
     "iAmAuthorized": "I am the person the authorization letter names, and the CCCD is mine.",
-    "octapIsCheckingTheLetter": "OctaP is checking the certificate and the authorization letter. The company is verified once they confirm them."
+    "octapIsCheckingTheLetter": "OctaP is checking the certificate and the authorization letter. The company is verified once they confirm them.",
+    "downloadTemplate": "Download the letter template",
+    "templateHint": "(Word, Vietnamese and English). Your own letter works too if it says the same."
   }
 }

@@ -125,7 +125,7 @@
     "cancelBody": "The request ends and its documents are deleted. You can ask again later."
   },
   "verifyIdentity": {
-    "backToTeam": "Back to Team",
+    "backToTeam": "Back",
     "verifyYourIdentity": "Verify your identity",
     "why": "You are becoming this organization's founder. OctaP checks your CCCD and your face once; it then applies the change.",
     "loading": "Loading",

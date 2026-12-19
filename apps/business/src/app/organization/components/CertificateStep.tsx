@@ -205,6 +205,16 @@ export function CertificateStep({
         {notRepresentative ? (
           <div className="grid gap-4 rounded-box bg-base-200 p-4">
             <p className="text-sm opacity-80">{t('organization.authorizationStep.why')}</p>
+            <p className="text-sm">
+              <a
+                className="link"
+                href="/templates/octap-giay-uy-quyen-letter-of-authorization.docx"
+                download
+              >
+                {t('organization.authorizationStep.downloadTemplate')}
+              </a>{' '}
+              <span className="opacity-70">{t('organization.authorizationStep.templateHint')}</span>
+            </p>
             <label className={field}>
               {t('organization.authorizationStep.letter')}
               <input

@@ -293,5 +293,13 @@
     "document": "Document {{number}}",
     "show": "Show",
     "deleted": "Deleted"
+  },
+  "founderAuthorization": {
+    "title": "What the documents show",
+    "representative": "The new founder is the legal representative",
+    "letter": "The new founder has an authorization letter",
+    "signedOn": "Signed on",
+    "expiresOn": "Valid until",
+    "hint": "At most 12 months from signing. It replaces the old founder's letter."
   }
 }

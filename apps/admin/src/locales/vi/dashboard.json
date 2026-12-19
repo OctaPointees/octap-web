@@ -83,7 +83,8 @@
         "names": "Giấy ghi tên Owner và số CCCD của họ, khớp với eKYC của Owner.",
         "scope": "Phạm vi uỷ quyền là \"đăng ký và quản trị tài khoản OctaP\".",
         "dated": "Giấy ký trong vòng 12 tháng và có ngày hết hạn.",
-        "seal": "Có dấu công ty, nếu công ty dùng con dấu."
+        "seal": "Có dấu công ty, nếu công ty dùng con dấu.",
+        "consent": "Người đại diện đồng ý để OctaP xử lý thông tin và ảnh CCCD của họ."
       },
       "letter": "Giấy uỷ quyền",
       "showLetter": "Xem giấy uỷ quyền",
@@ -98,7 +99,8 @@
     "taxIdTaken": "Trùng mã số thuế",
     "cccdTaken": "Trùng CCCD",
     "taxIdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác đang giữ mã số thuế này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào.",
-    "cccdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác, hoặc một người khác đã xác minh, đang giữ CCCD này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào."
+    "cccdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác, hoặc một người khác đã xác minh, đang giữ CCCD này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào.",
+    "checkTheRegister": "Tra mã số thuế và kiểm tra người đại diện theo pháp luật đúng như trên"
   },
   "onboarding": {
     "period": "Khoảng thời gian",

@@ -83,7 +83,8 @@
         "names": "It names the Owner and their CCCD, matching the Owner's eKYC.",
         "scope": "It authorizes registering and managing the OctaP account (\"đăng ký và quản trị tài khoản OctaP\").",
         "dated": "It is dated within the last 12 months and has an expiry date.",
-        "seal": "It carries the company seal, if the company uses one."
+        "seal": "It carries the company seal, if the company uses one.",
+        "consent": "The representative agrees that OctaP processes their details and CCCD photos."
       },
       "letter": "Authorization letter",
       "showLetter": "Show letter",
@@ -98,7 +99,8 @@
     "taxIdTaken": "Tax ID taken",
     "cccdTaken": "CCCD taken",
     "taxIdTakenExplained": "Another account's approved or verified organization holds this tax ID, so approving is refused. Reject it, or find out which account it really belongs to.",
-    "cccdTakenExplained": "Another account's approved or verified organization, or another verified person, holds this CCCD, so approving is refused. Reject it, or find out which account it really belongs to."
+    "cccdTakenExplained": "Another account's approved or verified organization, or another verified person, holds this CCCD, so approving is refused. Reject it, or find out which account it really belongs to.",
+    "checkTheRegister": "Look the tax ID up and check that the legal representative is the one listed on"
   },
   "onboarding": {
     "period": "Period",

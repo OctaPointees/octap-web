@@ -15,7 +15,10 @@ import { dateFormat, t } from '@octap/shared/i18n';
 import { Loader } from '@/components/shared/Loader';
 import { EmptyState, ErrorState } from '@/components/shared/Display';
 import { OctapError } from '@octap/internal-sdk';
+import { useStaff } from '@/app/team/hooks/useStaff';
+import { BeforeVerification } from '../components/BeforeVerification';
 import { CertificateStep } from '../components/CertificateStep';
+import { UnverifiedOrganization } from '../context/UnverifiedOrganization';
 import { ConsentCheck, ConsentList } from '../components/IdentityConsents';
 import { useConsents } from '../hooks/useConsents';
 import { LivenessCapture } from '../components/LivenessCapture';
@@ -50,6 +53,10 @@ export default function VerificationPage() {
   // A Business Developer of an active organization made before eKYC: only its Owner can verify it.
   const membership = identity?.organizations.find((org) => org.organizationId === organizationId);
   const developer = membership?.persona === 'BUSINESS_DEVELOPER';
+  // An Owner of an organization Core blocks can still change its founder and close it.
+  const blocked = !!membership?.verificationRequired && !developer;
+  const staff = useStaff(organizationId, blocked);
+  const founder = staff.data?.find((member) => member.founder);
   const state = useVerification(developer ? undefined : organizationId);
   const requests = useOrganizationRequests();
   useOnboardingStep(organizationId && !developer ? 'VERIFY' : undefined, organizationId);
@@ -94,7 +101,13 @@ export default function VerificationPage() {
             organizationId={organizationId!}
             state={state.data}
             representative={request?.representativeName ?? null}
+            founder={founder && founder.id !== identity?.user.id ? founder.fullName : null}
           />
+        )}
+        {blocked && (
+          <UnverifiedOrganization organizationId={organizationId!}>
+            <BeforeVerification organizationId={organizationId!} />
+          </UnverifiedOrganization>
         )}
       </div>
     </section>
@@ -105,10 +118,13 @@ function Verification({
   organizationId,
   state,
   representative,
+  founder,
 }: {
   organizationId: string;
   state: OrganizationVerification;
   representative: string | null;
+  /** The founder's name when it is someone else: only they send a company's papers. */
+  founder: string | null;
 }) {
   const { api, apiBaseUrl, getAccessToken, refresh } = useAuth();
   const queryClient = useQueryClient();
@@ -347,6 +363,16 @@ function Verification({
           </p>
         )}
         <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
+      </Outcome>
+    );
+
+  if (company && founder)
+    return (
+      <Outcome
+        icon={<Clock size={28} className="text-warning" />}
+        title={t('organization.verificationPage.founderVerifiesTitle')}
+      >
+        <p>{t('organization.verificationPage.founderVerifiesBody', { name: founder })}</p>
       </Outcome>
     );
 

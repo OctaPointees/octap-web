@@ -5,6 +5,9 @@ import type { PlatformVerification } from '@octap/internal-sdk';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { ReasonList } from './ReasonList';
 
+/** Publishes each company's legal representative, free. */
+const BUSINESS_REGISTER = 'dangkykinhdoanh.gov.vn';
+
 const PHOTO_LABEL = (name: string) =>
   name === 'front'
     ? t('dashboard.verifications.cccdFront')
@@ -59,6 +62,17 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
             </p>
           ) : (
             <>
+              <p>
+                {t('dashboard.verifications.checkTheRegister')}{' '}
+                <a
+                  className="link"
+                  href={`https://${BUSINESS_REGISTER}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {BUSINESS_REGISTER}
+                </a>
+              </p>
               <DocumentFile
                 path={`/v1/platform/verifications/${encodeURIComponent(item.organizationId)}/certificate`}
                 label={t('dashboard.verifications.certificate')}
@@ -182,7 +196,7 @@ function Authorization({
       <div>
         <p className="font-medium">{t('dashboard.verifications.authorization.check')}</p>
         <ol className="ml-5 list-decimal opacity-80">
-          {(['signer', 'names', 'scope', 'dated', 'seal'] as const).map((key) => (
+          {(['signer', 'names', 'scope', 'dated', 'seal', 'consent'] as const).map((key) => (
             <li key={key}>{t(`dashboard.verifications.authorization.checklist.${key}`)}</li>
           ))}
         </ol>
