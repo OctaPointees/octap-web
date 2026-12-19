@@ -17,6 +17,7 @@ export default function SiteFooter() {
         [f('platform'), '/#platform'],
         [f('console'), '/#console'],
         [f('proof'), '/#proof'],
+        [f('plans'), '/plans'],
         [f('faq'), '/#faq'],
       ],
     ],

@@ -19,7 +19,7 @@ export default function ChatPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const navigate = useNavigate();
   const chat = useChat(chatId);
-  // Not in the free trial since 2026-12-20, nor in Starter: Core refuses each message with 402.
+  // Not in the free trial (Starter, Growth and Enterprise have it): Core refuses each message with 402.
   // Saved chats can still be read.
   const included = useLicenseFeature('assistant');
   const allowance = useAssistantAllowance();

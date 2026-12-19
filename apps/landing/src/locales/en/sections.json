@@ -10,6 +10,7 @@
     "developers": "Developers",
     "console": "Console",
     "proof": "Proof",
+    "plans": "Plans",
     "docs": "Docs",
     "signIn": "Sign in",
     "getStarted": "Get started"
@@ -303,6 +304,7 @@
     "platform": "Platform",
     "console": "Console",
     "proof": "Proof",
+    "plans": "Plans",
     "faq": "FAQ",
     "developers": "Developers",
     "docs": "Docs",

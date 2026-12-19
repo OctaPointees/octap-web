@@ -7,3 +7,6 @@ export const BUSINESS_URL = url(import.meta.env.VITE_BUSINESS_URL, 'https://dash
 
 /** The member portal, where customers see their points and vouchers at every business. */
 export const MEMBER_URL = url(import.meta.env.VITE_MEMBER_URL, 'https://me.octap.biz');
+
+/** Core's API, for the plans page's public catalogue (`GET /v1/license-plans`; Core allows any origin). */
+export const CORE_API_URL = url(import.meta.env.VITE_CORE_API_URL, 'https://api.octap.biz');
