@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { MembershipLevels } from '@/app/membership';
+import { CloseOrganizationCard } from './components/CloseOrganizationCard';
 import { ProgramSettings } from './components/ProgramSettings';
 import { RefundPolicySection } from './components/RefundPolicyForm';
 import {
@@ -11,7 +11,8 @@ import {
 } from './components/SettingsForms';
 import { SignInOriginsSection } from './components/SignInOriginsForm';
 import { SignInProfileFieldsSection } from './components/SignInProfileFieldsForm';
-import { SETTINGS_GROUPS, type SettingsGroup } from './domain/groups';
+import { PageHeader } from '@/components/shared/Display';
+import { SETTINGS_SECTIONS, type SettingsSectionName } from './domain/groups';
 import { t } from '@octap/shared/i18n';
 
 /**
@@ -46,10 +47,18 @@ function SettingsSection({
 }
 
 /** A settings page with one topic: the group's own label and description. */
-function SingleSection({ group, children }: { group: SettingsGroup | ''; children: ReactNode }) {
-  const { label, description } = SETTINGS_GROUPS.find((g) => g.path === group)!;
+function SingleSection({
+  group,
+  id,
+  children,
+}: {
+  group: SettingsSectionName | '';
+  id?: string;
+  children: ReactNode;
+}) {
+  const { label, description } = SETTINGS_SECTIONS.find((g) => g.path === group)!;
   return (
-    <SettingsSection title={label} description={description}>
+    <SettingsSection id={id} title={label} description={description}>
       {children}
     </SettingsSection>
   );
@@ -58,22 +67,37 @@ function SingleSection({ group, children }: { group: SettingsGroup | ''; childre
 // Each form starts again only when what it shows changes in Core, so saving one form (which
 // reloads the organization) never drops what someone is typing in another.
 
-/** `settings`: the name, slug and status. */
+/**
+ * `settings`, one page since 2026-12-20 (Khánh): the name, slug and status, the legal information,
+ * and (Owners) closing the organization (#19).
+ */
 export function GeneralSettings() {
   const { organization, owner } = useOrganization();
   return (
-    <SingleSection group="">
-      <OrganizationGeneralForm
-        key={`${organization.id}-${organization.name}`}
-        organization={organization}
-        readOnly={!owner}
-      />
-    </SingleSection>
+    <div className="flex flex-col gap-10">
+      <SingleSection group="">
+        <OrganizationGeneralForm
+          key={`${organization.id}-${organization.name}`}
+          organization={organization}
+          readOnly={!owner}
+        />
+      </SingleSection>
+      <IdentitySettings />
+      {owner && (
+        <SettingsSection
+          id="close-organization"
+          title={t('settings.closeOrganization.title')}
+          description={t('settings.closeOrganization.description')}
+        >
+          <CloseOrganizationCard />
+        </SettingsSection>
+      )}
+    </div>
   );
 }
 
-/** `settings/identity`: the legal identity OctaP holds, changed by request. */
-export function IdentitySettings() {
+/** The legal identity OctaP holds, from the identity verification; read-only (`#legal-identity`). */
+function IdentitySettings() {
   const { organization, owner } = useOrganization();
   const key = [
     organization.id,
@@ -84,7 +108,7 @@ export function IdentitySettings() {
     organization.nationalIdLast4,
   ].join('-');
   return (
-    <SingleSection group="identity">
+    <SingleSection group="identity" id="legal-identity">
       {/* An organization from before eKYC, or one whose representative changed, verifies here. */}
       {owner && organization.verificationStatus !== 'VERIFIED' && (
         <div
@@ -101,31 +125,31 @@ export function IdentitySettings() {
           </Link>
         </div>
       )}
-      <OrganizationIdentityForm key={key} organization={organization} readOnly={!owner} />
+      <OrganizationIdentityForm key={key} organization={organization} owner={owner} />
     </SingleSection>
   );
 }
 
-/** `settings/program`: the loyalty program's points rules, budget and requests. */
-export function ProgramSettingsPage() {
+/**
+ * `/program`: the loyalty program's points rules, budget and requests, in the sidebar's program
+ * group (Khánh, 2026-12-20). Open before the program is live: it is where an Owner sets it up.
+ */
+export function ProgramPage() {
   const { organization, owner } = useOrganization();
   return (
-    <SingleSection group="program">
-      <ProgramSettings organization={organization} owner={owner} />
-    </SingleSection>
+    <>
+      <PageHeader
+        title={t('settings.groups.loyaltyProgram')}
+        description={t('settings.groups.howMembersEarnPointsHowLong')}
+      />
+      <div className="max-w-5xl">
+        <ProgramSettings organization={organization} owner={owner} />
+      </div>
+    </>
   );
 }
 
-/** `settings/membership`: the levels customers reach, and how they move between them. */
-export function MembershipSettings() {
-  return (
-    <SingleSection group="membership">
-      <MembershipLevels />
-    </SingleSection>
-  );
-}
-
-/** `settings/vouchers`: voucher approval, and (Owner only) the refund policy. */
+/** Voucher approval, and (Owner only) the refund policy: on the Vouchers page's settings since 2026-12-20. */
 export function VoucherSettings() {
   const { organization, owner } = useOrganization();
   return (
@@ -156,15 +180,24 @@ export function VoucherSettings() {
 }
 
 /**
- * `settings/sign-in`: the sites customers sign in from, and what a new customer is asked for besides
- * name and phone. Owners and Developers both change them.
+ * `/sign-in`: the sites customers sign in from, and what a new customer is asked for besides name and
+ * phone, in the sidebar's integration group (Khánh, 2026-12-20). Owners and Developers both change
+ * them.
  */
-export function SignInSettings() {
+export function SignInPage() {
   return (
     <div className="flex flex-col gap-10">
-      <SingleSection group="sign-in">
+      <PageHeader
+        title={t('settings.groups.customerSignIn')}
+        description={t('settings.groups.theSitesWhereYourCustomersCan')}
+      />
+      <SettingsSection
+        id="sign-in-origins"
+        title={t('settings.pages.signInSites')}
+        description={t('settings.pages.signInSitesHint')}
+      >
         <SignInOriginsSection />
-      </SingleSection>
+      </SettingsSection>
       <SettingsSection
         id="sign-up-details"
         title={t('settings.pages.signUpDetails')}

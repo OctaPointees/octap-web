@@ -1,4 +1,3 @@
-import type { SettingsGroup } from '@/app/settings/domain/groups';
 import type { FormEvent } from 'react';
 import type { OrganizationType } from '@octap/internal-sdk';
 import { t } from '@octap/shared/i18n';
@@ -9,15 +8,19 @@ export type OrganizationPage =
   | 'insights'
   | 'vouchers'
   | 'campaigns'
+  | 'program'
   | 'members'
+  | 'membership'
   | 'transactions'
   | 'api-keys'
   | 'webhooks'
   | 'request-log'
+  | 'sign-in'
   | 'team'
   | 'audit'
   | 'settings'
   | 'billing'
+  | 'notifications'
   | 'mcp-apps'
   | 'exports';
 
@@ -29,9 +32,9 @@ export const organizationPath = (slug: string, page?: OrganizationPage) =>
 export const chatPath = (slug: string, chatId?: string | null) =>
   [organizationPath(slug, 'chat'), chatId].filter(Boolean).join('/');
 
-/** A member's panel, opened over the Members page. */
+/** A member's page. (Their side panel over the Members page is kept for later, unlinked.) */
 export const memberPath = (slug: string, memberId: string) =>
-  `${organizationPath(slug, 'members')}?open=${encodeURIComponent(memberId)}`;
+  `${organizationPath(slug, 'members')}/${encodeURIComponent(memberId)}`;
 
 /** A page with its filters in the query string; empty values are left out. */
 const withQuery = (path: string, query: Record<string, string | null | undefined>) => {
@@ -133,15 +136,16 @@ export const sealedDayPath = (slug: string, at: string) =>
 export const sealedPeriodPath = (slug: string, periodId: string) =>
   `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', day: periodId })}`;
 
-/** A settings page: General by default, or one group's. */
-export const settingsPath = (slug: string, group?: SettingsGroup) =>
-  [organizationPath(slug, 'settings'), group].filter(Boolean).join('/');
+/** The Settings page. */
+export const settingsPath = (slug: string) => organizationPath(slug, 'settings');
 
-/** The settings page where the Owner sets and changes the loyalty program's points rules. */
-export const programSettingsPath = (slug: string) => settingsPath(slug, 'program');
+/** The page where the Owner sets and changes the loyalty program's points rules. */
+export const programSettingsPath = (slug: string) => organizationPath(slug, 'program');
 
-/** The settings section where the Owner sets which vouchers can be refunded. */
-export const refundPolicyPath = (slug: string) => `${settingsPath(slug, 'vouchers')}#refund-policy`;
+/** The Vouchers settings section where the Owner sets which vouchers can be refunded. */
+export const voucherSettingsPath = (slug: string) =>
+  `${organizationPath(slug, 'vouchers')}/settings`;
+export const refundPolicyPath = (slug: string) => `${voucherSettingsPath(slug)}#refund-policy`;
 
 /** Plan & Billing. */
 export const billingPath = (slug: string) => organizationPath(slug, 'billing');

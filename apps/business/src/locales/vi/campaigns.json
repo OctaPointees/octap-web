@@ -13,7 +13,7 @@
     "itsWindowPassedWhileItWas": "Chiến dịch đã hết thời gian khi còn là bản nháp, nên chỉ có thể lưu trữ.",
     "thisCampaignHasClosedItTakes": "Chiến dịch đã đóng: không nhận voucher mới và không voucher nào của chiến dịch được phát hành. Voucher đang phát hành giữ nguyên thời hạn riêng.",
     "developers": "Nhà phát triển",
-    "theEarnBoostOnlyAppliesWhen": "Tăng thưởng chỉ áp dụng cho lượt tích mà hệ thống của bạn gửi kèm ID chiến dịch này. Lượt tích khác nhận điểm như thường.",
+    "theEarnBoostOnlyAppliesWhen": "Tăng thưởng áp dụng cho lượt tích mà hệ thống của bạn gửi kèm ID chiến dịch này, và nếu chiến dịch áp dụng cho mọi lượt tích, cho cả lượt tích không ghi chiến dịch nào. Lượt tích khác nhận điểm như thường.",
     "vouchers": "Voucher",
     "openInVouchers": "Mở trong Voucher",
     "importCsv": "Nhập CSV",
@@ -34,7 +34,7 @@
     "applyingNow": "Đang áp dụng.",
     "notApplyingRightNow": "Hiện không áp dụng.",
     "askYourOwnerToArchiveIt": "Hãy nhờ Chủ sở hữu lưu trữ.",
-    "addVouchersHereAVoucherJoins": "Thêm voucher tại đây: voucher chỉ thuộc chiến dịch khi được tạo trong chiến dịch.",
+    "addVouchersHereAVoucherJoins": "Tạo voucher tại đây, hoặc thêm voucher bạn đã có.",
     "itHasClosedSoItTakes": "Chiến dịch đã đóng nên không nhận voucher mới.",
     "edit": "Sửa",
     "view": "Xem",
@@ -57,7 +57,14 @@
     "activateAllToactivate": "Kích hoạt tất cả ({{toActivate}})",
     "activateToactivate": "Kích hoạt {{toActivate}}",
     "confirmedActivityLast12Months": "Hoạt động đã xác nhận trong 12 tháng gần nhất.",
-    "confirmedActivitySinceStart": "Hoạt động đã xác nhận kể từ khi chiến dịch bắt đầu."
+    "confirmedActivitySinceStart": "Hoạt động đã xác nhận kể từ khi chiến dịch bắt đầu.",
+    "appliesToEveryEarn": "Áp dụng cho mọi lượt tích không ghi chiến dịch khác.",
+    "appliesWhenNamed": "Chỉ áp dụng cho lượt tích ghi chiến dịch này.",
+    "addExisting": "Thêm voucher có sẵn",
+    "remove": "Gỡ ra",
+    "removeCode": "Gỡ {{code}} khỏi chiến dịch",
+    "removeTitle": "Gỡ {{code}} khỏi chiến dịch?",
+    "removeNote": "Voucher giữ nguyên, không thuộc chiến dịch nào. Các thao tác hàng loạt của chiến dịch không còn áp dụng cho nó."
   },
   "campaignsPage": {
     "suggestWithAssistant": "Gợi ý bằng Assistant",
@@ -72,7 +79,8 @@
     "open": "Mở",
     "copyTheCampaignId": "Sao chép ID chiến dịch",
     "campaignIdCopied": "Đã sao chép ID chiến dịch",
-    "actionsForName": "Thao tác cho {{name}}"
+    "actionsForName": "Thao tác cho {{name}}",
+    "closingNoCampaigns": "Tổ chức này sẽ đóng vào {{date}}: từ giờ đến lúc đó không tạo hay bắt đầu chiến dịch được."
   },
   "campaignParts": {
     "cancel": "Hủy",
@@ -83,7 +91,7 @@
     "campaign": "Chiến dịch",
     "noCampaign": "Không thuộc chiến dịch",
     "newCampaign": "Chiến dịch mới",
-    "savedAsADraftTheOwner": "Lưu dạng bản nháp để Chủ sở hữu kích hoạt. Bản nháp không sửa được: hãy lưu trữ rồi tạo bản khác.",
+    "savedAsADraftTheOwner": "Lưu dạng bản nháp để Chủ sở hữu kích hoạt. Trước đó bạn vẫn sửa được bản nháp.",
     "name": "Tên",
     "forExampleYearEndDoublePoints": "Ví dụ: Nhân đôi điểm cuối năm",
     "onceActivatedItRunsBetween": "Khi được kích hoạt, chiến dịch chạy trong khoảng thời gian này.",
@@ -91,7 +99,7 @@
     "putsVouchersTogetherForTheCampaign": "Gom voucher cho chiến dịch. Thành viên tích điểm như thường.",
     "membersEarnMorePointsDuringThe": "Thành viên tích thêm điểm trong thời gian chiến dịch, trong giới hạn ngân sách. Có thể gom cả voucher.",
     "thisCampaignHasClosedSoIt": "Chiến dịch này đã đóng nên không nhận voucher mới. Hãy chọn chiến dịch khác hoặc không chọn.",
-    "aVoucherJoinsACampaignOnly": "Voucher chỉ thuộc chiến dịch khi được tạo, không thể thêm sau.",
+    "aVoucherJoinsACampaignOnly": "Bạn cũng có thể chuyển voucher vào chiến dịch, hoặc gỡ ra, ở trang của chiến dịch.",
     "giveTheCampaignAName": "Đặt tên cho chiến dịch.",
     "pickWhenItStartsAndEnds": "Chọn thời điểm bắt đầu và kết thúc.",
     "itMustEndAfterItStarts": "Thời điểm kết thúc phải sau thời điểm bắt đầu.",
@@ -103,7 +111,24 @@
     "groupVouchers": "Gom voucher",
     "boostPoints": "Tăng điểm",
     "boostSuffix": " ({{boost}} điểm)",
-    "whenItRuns": "Thời gian diễn ra"
+    "whenItRuns": "Thời gian diễn ra",
+    "editCampaign": "Sửa chiến dịch",
+    "approvedKeepsItsStartAndBoost": "Chiến dịch đã được duyệt: các lượt tích đã được tăng theo ngày bắt đầu và mức tăng này, nên hai thứ đó giữ nguyên. Bạn sửa được tên, mô tả, ngày kết thúc và việc tự áp dụng.",
+    "aDraftCanChangeAnything": "Bản nháp: sửa được mọi thứ trước khi Chủ sở hữu kích hoạt.",
+    "save": "Lưu",
+    "endsAt": "Kết thúc",
+    "startedAt": "Bắt đầu lúc {{startsAt}}; giữ nguyên.",
+    "applyOnItsOwn": "Áp dụng cho mọi lượt tích",
+    "applyOnItsOwnHint": "Lượt tích không ghi chiến dịch nào cũng được tăng thưởng này khi chiến dịch đang chạy. Nếu nhiều chiến dịch cùng áp dụng, mức tăng cao nhất được dùng. Lượt tích ghi chiến dịch khác thì dùng chiến dịch đó.",
+    "addVouchersTo": "Thêm voucher vào “{{name}}”",
+    "addVouchersHint": "Chọn voucher chưa thuộc chiến dịch nào hoặc đang ở chiến dịch khác: chúng sẽ chuyển sang đây. Ngày, điểm và trạng thái của voucher giữ nguyên.",
+    "addPicked_other": "Thêm {{n}} voucher",
+    "searchVouchers": "Tìm theo mã hoặc tiêu đề",
+    "noVouchersToAdd": "Không có voucher nào để thêm: mọi voucher đã ở chiến dịch này, đã hết hạn hoặc đã lưu trữ.",
+    "movesFrom": "Đang ở {{name}}",
+    "someMove_other": "{{n}} voucher sẽ rời chiến dịch cũ để sang đây.",
+    "addPicked_one": "Thêm {{n}} voucher",
+    "someMove_one": "{{n}} voucher sẽ rời chiến dịch cũ để sang đây."
   },
   "campaigns": {
     "draft": "Bản nháp",
@@ -137,6 +162,14 @@
   },
   "useCampaigns": {
     "campaignCreatedAsADraft": "Đã tạo chiến dịch dưới dạng bản nháp",
-    "couldNotUpdateTheCampaign": "Không cập nhật được chiến dịch"
+    "couldNotUpdateTheCampaign": "Không cập nhật được chiến dịch",
+    "campaignSaved": "Đã lưu chiến dịch",
+    "couldNotUpdateTheVouchers": "Không thể thay đổi voucher của chiến dịch",
+    "vouchers": {
+      "add_other": "Đã thêm {{n}} voucher",
+      "remove_other": "Đã gỡ {{n}} voucher",
+      "add_one": "Đã thêm {{n}} voucher",
+      "remove_one": "Đã gỡ {{n}} voucher"
+    }
   }
 }

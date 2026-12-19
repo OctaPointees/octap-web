@@ -1,8 +1,19 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useTraceLink, useTrailState } from '@/app/trace/hooks/useTraceLink';
-import { Copy, Gift, MagnifyingGlass, Path, Receipt, Ticket, User } from 'phosphor-react';
-import { SealCheck } from '@octap/shared/evidence';
+import { Tooltip } from '@base-ui/react/tooltip';
+import {
+  ArrowUpRight,
+  CheckCircle,
+  Copy,
+  Gift,
+  MagnifyingGlass,
+  Path,
+  Receipt,
+  Ticket,
+  User,
+  type Icon,
+} from 'phosphor-react';
 import type { VoucherCopyDto } from '@octap/internal-sdk';
 import { explorerUrl, useEvidenceLink, useLedgerNetwork } from '@octap/shared/evidence';
 import {
@@ -16,6 +27,7 @@ import {
 } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { memberPath } from '@/app/organization/utils';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { cn } from '@/utils/cn';
@@ -67,6 +79,8 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
   const rows = useMemo(() => copies.data?.pages.flatMap((page) => page.items) ?? [], [copies.data]);
   const { flashRow, isFlashing } = useRowFlash();
   const navigate = useNavigate();
+  // A member opened from a copy comes back to this list.
+  const cameFrom = useCameFrom(reward.title);
   const traceTo = useTraceLink();
   const trail = useTrailState();
 
@@ -101,7 +115,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         group: 'member',
         label: t('rewards.voucherCopies.openTheMember'),
         icon: User,
-        onSelect: () => void navigate(memberPath(slug, copy.member.id)),
+        onSelect: () => void navigate(memberPath(slug, copy.member.id), { state: cameFrom }),
       },
       {
         id: 'serial',
@@ -153,6 +167,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
           return (
             <Link
               to={memberPath(slug, member.id)}
+              state={cameFrom}
               className="flex min-w-0 flex-col hover:underline"
             >
               <span className="truncate font-medium">
@@ -163,7 +178,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
         },
       }),
       column.accessor('claimedAt', {
-        header: t('rewards.voucherCopies.gotIt'),
+        header: t('rewards.voucherCopies.acquired'),
         size: 130,
         cell: ({ row }) => (
           <span className="flex min-w-0 flex-col">
@@ -222,13 +237,14 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       }),
       column.display({
         id: 'chain',
-        header: t('rewards.voucherCopies.verified'),
-        size: 150,
+        header: t('rewards.voucherCopies.onChain'),
+        size: 185,
         enableSorting: false,
         cell: ({ row }) => {
           const marks = chainMarks(row.original);
           return (
-            <span className="flex flex-wrap gap-1">
+            // One line, so a used copy keeps the row as short as the others.
+            <span className="flex gap-1">
               {marks.claimed === 'pending' ? (
                 <span className="badge badge-ghost badge-sm gap-1 opacity-70">
                   <span className="loading loading-spinner size-2.5" aria-hidden />{' '}
@@ -242,7 +258,8 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
                       kind: 'transaction',
                       id: marks.claimed,
                     })}
-                    label={t('rewards.voucherCopies.claimed')}
+                    icon={Ticket}
+                    label={t('rewards.voucherCopies.claimProof')}
                     title={t('rewards.voucherCopies.verifiedTheMemberReceivedThisVoucher')}
                   />
                 )
@@ -254,7 +271,8 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
                     kind: 'transaction',
                     id: marks.used,
                   })}
-                  label={t('rewards.voucherCopies.used')}
+                  icon={CheckCircle}
+                  label={t('rewards.voucherCopies.useProof')}
                   title={t('rewards.voucherCopies.verifiedTheMemberUsedThisVoucher')}
                 />
               )}
@@ -280,7 +298,7 @@ export function VoucherCopies({ reward }: { reward: Reward }) {
       }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [slug, network, t, evidence, navigate, traceTo, trail],
+    [slug, network, t, evidence, navigate, traceTo, trail, cameFrom],
   );
 
   return (
@@ -409,27 +427,53 @@ function FilterChip({
   );
 }
 
-/** A verified mark that opens the transaction on the Sui explorer, or plain text without one. */
-function ChainLink({ href, label, title }: { href: string | null; label: string; title: string }) {
-  const content = (
-    <>
-      <SealCheck size={12} weight="bold" aria-hidden /> {label}
-    </>
-  );
+/**
+ * A step of the copy proven on-chain, as a short badge that opens its transaction on the Sui
+ * explorer (with an arrow to say so), or plain when there's no link. What it proves shows on hover.
+ */
+function ChainLink({
+  href,
+  icon: StepIcon,
+  label,
+  title,
+}: {
+  href: string | null;
+  icon: Icon;
+  label: string;
+  title: string;
+}) {
+  const { t } = useTranslation();
   const className = 'badge badge-soft badge-secondary badge-sm gap-1 whitespace-nowrap';
-  return href ? (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      title={title}
-      className={cn(className, 'hover:brightness-95')}
-    >
-      {content}
-    </a>
-  ) : (
-    <span title={title} className={className}>
-      {content}
-    </span>
+  return (
+    <Tooltip.Root>
+      <Tooltip.Trigger
+        render={
+          href ? (
+            <a
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              className={cn(className, 'hover:brightness-95')}
+            />
+          ) : (
+            <span tabIndex={0} className={className} />
+          )
+        }
+      >
+        <StepIcon size={12} weight="bold" aria-hidden /> {label}
+        {href && <ArrowUpRight size={10} weight="bold" aria-hidden />}
+        <span className="sr-only">: {title}</span>
+      </Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Positioner sideOffset={6} className="z-50">
+          <Tooltip.Popup className="max-w-64 rounded-field bg-neutral px-3 py-2 text-xs text-neutral-content shadow-lg">
+            {title}
+            {href && (
+              <span className="block opacity-70">{t('rewards.voucherCopies.opensInExplorer')}</span>
+            )}
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
   );
 }

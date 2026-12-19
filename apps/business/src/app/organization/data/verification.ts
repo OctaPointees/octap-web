@@ -1,6 +1,7 @@
 import { consoleCredentials } from '@octap/shared/authentication';
 import { t } from '@octap/shared/i18n';
 import type { ConsoleOnboardingVerificationStateResponse } from '@octap/internal-sdk';
+import { scaledSize } from './photoSize';
 
 export type OrganizationVerification = ConsoleOnboardingVerificationStateResponse;
 
@@ -8,7 +9,7 @@ export type OrganizationVerification = ConsoleOnboardingVerificationStateRespons
  * The consent wording's version shown here: Core's `IDENTITY_CONSENT_VERSION`. Change both together
  * when the wording in `organization.consents` changes, so people are asked again.
  */
-export const CONSENT_VERSION = '2026-12-13';
+export const CONSENT_VERSION = '2026-12-19';
 export type ConsentPurpose = 'BIOMETRIC_CHECK' | 'REVIEW_PHOTOS' | 'CERTIFICATE';
 
 /** What the person sends for one eKYC attempt. */
@@ -18,7 +19,7 @@ export interface VerificationPhotos {
   back: Blob;
   /** One photo per action of the challenge, in its order. */
   frames: Blob[];
-  /** The owner's CCCD, for a household with none on file. */
+  /** The person's own CCCD: a household's with none on file, and always for a company (before its certificate). */
   nationalId?: string;
 }
 
@@ -43,6 +44,10 @@ const REASONS = [
   'name_mismatch',
   'name_unreadable',
   'not_legal_representative',
+  'claim_conflict',
+  // A company's certificate, read by OctaP's own OCR and compared with the person's eKYC.
+  'certificate_unreadable',
+  'tax_id_mismatch',
 ];
 
 /** What to do about a reason, or null for one Core added since. */
@@ -61,14 +66,6 @@ export const actionText = (action: string) =>
   ACTIONS.includes(action)
     ? t(`organization.verificationActions.${action}`)
     : action.replaceAll('_', ' ');
-
-/** What the person types from a company's business registration certificate, and the file. */
-export interface CertificateUpload {
-  file: File;
-  taxId: string;
-  representativeName: string;
-  nationalId: string;
-}
 
 /** The file types Core takes for a certificate. */
 export const CERTIFICATE_TYPES = 'application/pdf,image/jpeg,image/png,image/webp';
@@ -101,23 +98,24 @@ export async function submitVerification({
   return postForm({ apiBaseUrl, token, organizationId, path: 'verification/attempts', form });
 }
 
-/** Sends a company's certificate and what it says, as `multipart/form-data`. */
+/**
+ * Sends a company's business registration certificate, the file alone, as `multipart/form-data`.
+ * Core has it read (OCR) and compares the tax ID and the legal representatives with the company and
+ * the person's eKYC: the answer says whether it verified the company or counted a failed try.
+ */
 export async function uploadCertificate({
   apiBaseUrl,
   token,
   organizationId,
-  certificate,
+  file,
 }: {
   apiBaseUrl: string;
   token: string | null;
   organizationId: string;
-  certificate: CertificateUpload;
+  file: File;
 }): Promise<OrganizationVerification> {
   const form = new FormData();
-  form.append('file', certificate.file, certificate.file.name);
-  form.append('taxId', certificate.taxId);
-  form.append('representativeName', certificate.representativeName);
-  form.append('nationalId', certificate.nationalId);
+  form.append('file', file, file.name);
   return postForm({
     apiBaseUrl,
     token,
@@ -125,6 +123,55 @@ export async function uploadCertificate({
     path: 'verification/certificate',
     form,
     tooLarge: t('organization.certificateStep.theFileIsTooLarge'),
+  });
+}
+
+/** The papers of someone a company's legal representative authorized, as the form collects them. */
+export interface AuthorizationPapersForm {
+  certificate: File;
+  /** The authorization letter (giấy uỷ quyền) the representative signed. */
+  letter: File;
+  /** Both sides of that representative's CCCD. */
+  representativeFront: File;
+  representativeBack: File;
+  /** The representative as on their CCCD, typed by the person. */
+  representativeName: string;
+  representativeNationalId: string;
+}
+
+/**
+ * Sends an authorized person's papers as `multipart/form-data`: the certificate, the signed letter
+ * and both sides of the representative's CCCD. Core keeps them, sealed, for a System Admin, and
+ * the organization waits `IN_REVIEW`. It uses no try.
+ */
+export async function sendAuthorizationPapers({
+  apiBaseUrl,
+  token,
+  organizationId,
+  papers,
+}: {
+  apiBaseUrl: string;
+  token: string | null;
+  organizationId: string;
+  papers: AuthorizationPapersForm;
+}): Promise<OrganizationVerification> {
+  const form = new FormData();
+  form.append('representativeName', papers.representativeName.trim());
+  form.append('representativeNationalId', papers.representativeNationalId);
+  for (const field of [
+    'certificate',
+    'letter',
+    'representativeFront',
+    'representativeBack',
+  ] as const)
+    form.append(field, papers[field], papers[field].name);
+  return postForm({
+    apiBaseUrl,
+    token,
+    organizationId,
+    path: 'verification/authorization',
+    form,
+    tooLarge: t('organization.authorizedPerson.aFileIsTooLarge'),
   });
 }
 
@@ -167,6 +214,37 @@ async function postForm({
     );
   }
   return body;
+}
+
+/**
+ * A CCCD photo made small enough to send: a phone's 48-50 MP photo is over the 8 MB and 40 MP limits.
+ * Redrawn as a JPEG with its longest side at most `PHOTO_MAX_SIDE`, upright as the photo's own
+ * orientation says. One already that small is sent as it is.
+ */
+export async function downscalePhoto(file: File, quality = 0.9): Promise<File> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  try {
+    const { width, height } = scaledSize(bitmap.width, bitmap.height);
+    if (width === bitmap.width && height === bitmap.height && file.size <= 8 * 1024 * 1024)
+      return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, width, height);
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob(
+        (result) =>
+          result
+            ? resolve(result)
+            : reject(new Error(t('organization.verificationPage.thePhotoCouldNotBeRead'))),
+        'image/jpeg',
+        quality,
+      ),
+    );
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  } finally {
+    bitmap.close();
+  }
 }
 
 /** A JPEG of the video's current frame, as the camera sees it (not mirrored). */

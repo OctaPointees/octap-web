@@ -15,6 +15,8 @@ export type SearchResult = {
   subtitle?: string;
   type: string;
   to: string;
+  /** History state for the page it opens, such as where to come back to. */
+  state?: unknown;
 };
 
 type Props = {
@@ -221,7 +223,7 @@ function SearchPalette({
 
   const query = q.trim().toLowerCase();
   const pageHits: SearchResult[] = nav
-    .filter((n) => !n.external && n.label.toLowerCase().includes(query))
+    .filter((n) => !n.external && !n.locked && n.label.toLowerCase().includes(query))
     .map((n) => ({
       id: n.path,
       title: n.label,
@@ -236,7 +238,7 @@ function SearchPalette({
   const count = results.length + (asking >= 0 ? 1 : 0);
 
   const go = (r: SearchResult) => {
-    navigate(r.to);
+    navigate(r.to, { state: r.state });
     onOpenChange(false);
   };
   const choose = (index: number) => {

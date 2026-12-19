@@ -42,6 +42,13 @@ The landing page sells speed to launch: a loyalty program on ready infrastructur
   - **Demo:** the member card's balance counts up when the earn is confirmed.
   - **Reduced motion:** nothing animates.
 
+## Plans page (`/plans`)
+
+- Like the legal pages: the site's header and footer, a rose-to-white band with the title, then the content on white. No ambient grid.
+- One card per plan Core returns, in tier order. Each card says what it adds over the one before ("Everything in Trial, plus"). The recommended plan is the one dark card (the `--code` aubergine), so the four are not a row of identical cards.
+- Then a comparison table: features as ticks, limits in JetBrains Mono. It scrolls sideways on its own on a phone; the page never does.
+- Loading shows four tinted blocks; a failed load says so, with Try again and Open the console. Nothing on the page is a price written into it.
+
 ## Refused
 
 - Grids of icon cards that are all the same size.
@@ -49,4 +56,5 @@ The landing page sells speed to launch: a loyalty program on ready infrastructur
 - Glass on white.
 - Grids used as decoration alone: the page's one grid carries the points that run on it.
 - Stock or AI imagery.
-- Partner logos, testimonials, metrics or prices.
+- Partner logos, testimonials or metrics, and prices anywhere but `/plans`.
+- On `/plans`, badges that claim popularity ("Most popular"): the one mark, "Recommended", goes to the cheapest plan sold by the month with every feature, worked out from the catalogue.

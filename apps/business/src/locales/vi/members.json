@@ -163,5 +163,9 @@
   "balanceHistory": {
     "beforeAt": "Trước {{at}}",
     "changeAt": "{{type}} {{n}} lúc {{at}}"
+  },
+  "memberPage": {
+    "profile": "Hồ sơ",
+    "vouchersHeld": "Voucher đã nhận"
   }
 }

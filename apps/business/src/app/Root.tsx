@@ -6,6 +6,7 @@ import { queryClient } from '../queries/client';
 import { clearAllChats } from './assistant/data/conversation';
 import { suiNetwork } from './status/domain/status';
 import { EmailCodeDialog } from '@/components/shared/EmailCodeDialog';
+import { VerificationRedirect } from '@/components/shared/VerificationRedirect';
 
 /**
  * What the assistant keeps in this browser, its drafts and each page's chat, goes with the
@@ -41,6 +42,7 @@ export default function BusinessRoot() {
           <LanguageBoundary>
             <Outlet />
             <EmailCodeDialog />
+            <VerificationRedirect />
           </LanguageBoundary>
         </ResumeGate>
       </EvidenceProvider>

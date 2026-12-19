@@ -2,15 +2,10 @@ import { useState, type ReactNode } from 'react';
 import type { LicenseFeature } from '@octap/internal-sdk';
 import { PlanLockedButton } from '@/app/billing/components/PlanLock';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
-import { Field } from '@base-ui/react/field';
 import { Info } from 'phosphor-react';
 import { unwrap } from '@octap/shared/authentication';
-import type {
-  ConsoleOrganizationsOrganizationResponse as ConsoleOrganization,
-  IdentityChangePayload,
-  OrganizationType,
-} from '@octap/internal-sdk';
-import { Button, Select } from '@octap/shared/components';
+import type { ConsoleOrganizationsOrganizationResponse as ConsoleOrganization } from '@octap/internal-sdk';
+import { Button } from '@octap/shared/components';
 import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
 import { StatusBadge } from '@/components/shared/Display';
 import { useOrganizationAction } from '@/app/organization/hooks/useOrganizationAction';
@@ -152,6 +147,14 @@ export function OrganizationGeneralForm({
           <StatusBadge status={organization.status.toLowerCase()} />
         </ReadOnlyField>
       </div>
+      {/* Support and the System Admin ask for it, and it goes in the papers emailed after a failed eKYC. */}
+      <ReadOnlyField label={t('settings.settingsForms.organizationId')}>
+        <code className="truncate font-mono">{organization.id}</code>
+        <CopyButton
+          value={organization.id}
+          label={t('settings.settingsForms.copyOrganizationId')}
+        />
+      </ReadOnlyField>
     </SettingsForm>
   );
 }
@@ -249,193 +252,67 @@ export function VoucherApprovalForm({
 }
 
 /**
- * The organization's legal identity. Core only changes it through an UPDATE_IDENTITY change
- * request, which needs a reason and a System Admin's approval, so the form sends only the fields
- * that differ from what Core has, and asks for the reason once something has changed.
+ * The organization's legal identity, read-only: it comes from the identity verification (eKYC, and
+ * the business registration certificate for a company), so it isn't edited here (Khánh,
+ * 2026-12-19). A changed representative goes through verification again, or a founder change. Only
+ * an Owner sees the CCCD's last 4 digits.
  */
 export function OrganizationIdentityForm({
   organization,
-  readOnly = false,
+  owner = false,
 }: {
   organization: ConsoleOrganization;
-  readOnly?: boolean;
+  owner?: boolean;
 }) {
-  const { run, busy } = useOrganizationAction();
-  // Empty when nothing is saved: a prefilled name would count as a change nobody made.
-  const initial = {
-    type: organization.organizationType ?? '',
-    legalName: organization.legalName ?? '',
-    taxId: organization.taxId ?? '',
-    representativeName: organization.representativeName ?? '',
-    nationalId: '',
-    reason: '',
-  };
-  const [values, setValues] = useState(initial);
-  const [error, setError] = useState('');
-  const set = (key: keyof typeof initial) => (value: string) =>
-    setValues((current) => ({ ...current, [key]: value }));
-
-  // Only what differs from what Core has, so the request shows the real change.
-  const changes: IdentityChangePayload = {};
-  const type = values.type as OrganizationType | '';
-  if (type && type !== organization.organizationType) changes.organizationType = type;
-  if (type === 'COMPANY') {
-    if (values.legalName.trim() !== (organization.legalName ?? ''))
-      changes.legalName = values.legalName.trim();
-    if (values.taxId.trim() !== (organization.taxId ?? '')) changes.taxId = values.taxId.trim();
-  } else if (type === 'INDIVIDUAL_HOUSEHOLD') {
-    if (values.representativeName.trim() !== (organization.representativeName ?? ''))
-      changes.representativeName = values.representativeName.trim();
-    if (values.nationalId.trim()) changes.nationalId = values.nationalId.trim();
-  }
-  const dirty = Object.keys(changes).length > 0;
-
+  const company = organization.organizationType === 'COMPANY';
+  const none = <span className="opacity-65">{t('settings.settingsForms.notOnFile')}</span>;
   return (
     <SettingsForm
-      dirty={dirty}
-      busy={busy}
-      readOnly={readOnly}
-      submitLabel={t('settings.settingsForms.requestChange')}
-      error={error}
-      onCancel={() => {
-        setValues(initial);
-        setError('');
-      }}
-      onSubmit={(event) => {
-        formFields(event);
-        const reason = values.reason.trim();
-        if (reason.length < 3) return setError(t('settings.settingsForms.addAReasonSoOctapCan'));
-        setError('');
-        run(
-          async (api) => {
-            await unwrap(
-              api.console.propose({
-                organizationId: organization.id,
-                body: { requestType: 'UPDATE_IDENTITY', reason, payload: changes },
-              }),
-            );
-          },
-          t('settings.settingsForms.changeSentForApproval'),
-          () => setValues(initial),
-        );
-      }}
+      dirty={false}
+      busy={false}
+      readOnly
+      submitLabel=""
+      error=""
+      onCancel={() => undefined}
+      onSubmit={(event) => event.preventDefault()}
     >
-      {!readOnly && (
-        <p className="flex items-start gap-2 text-sm opacity-70">
-          <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
-          {t('settings.settingsForms.changesHereGoToOctapFor')}
-        </p>
+      <p className="flex items-start gap-2 text-sm opacity-70">
+        <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
+        {t('settings.settingsForms.legalDetailsComeFromVerification')}
+      </p>
+      <ReadOnlyField label={t('settings.settingsForms.type')}>
+        {organizationTypeLabel(organization.organizationType)}
+      </ReadOnlyField>
+      {company && (
+        <div className="grid gap-5 sm:grid-cols-2">
+          <ReadOnlyField label={t('settings.settingsForms.companyLegalName')}>
+            {organization.legalName || none}
+          </ReadOnlyField>
+          <ReadOnlyField label={t('settings.settingsForms.registrationTaxNumber')}>
+            {organization.taxId || none}
+          </ReadOnlyField>
+        </div>
       )}
-
-      {organization.organizationType || readOnly ? (
-        <ReadOnlyField label={t('settings.settingsForms.type')}>
-          {organizationTypeLabel(organization.organizationType)}
+      <div className="grid gap-5 sm:grid-cols-2">
+        <ReadOnlyField
+          label={
+            company
+              ? t('settings.settingsForms.legalRepresentative')
+              : t('settings.settingsForms.ownerOrRepresentative')
+          }
+        >
+          {organization.representativeName || none}
         </ReadOnlyField>
-      ) : (
-        <FormField label={t('settings.settingsForms.type')}>
-          <Select
-            className="w-full"
-            label={t('settings.settingsForms.type')}
-            placeholder={t('settings.settingsForms.selectAnOrganizationType')}
-            value={values.type}
-            required
-            onValueChange={set('type')}
-            options={[
-              {
-                value: 'INDIVIDUAL_HOUSEHOLD',
-                label: t('settings.settingsForms.individualHouseholdBusiness'),
-              },
-              { value: 'COMPANY', label: t('settings.settingsForms.companyRegisteredLegalEntity') },
-            ]}
-          />
-        </FormField>
-      )}
-
-      {type === 'COMPANY' && (
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FormField label={t('settings.settingsForms.companyLegalName')}>
-            <TextInput
-              value={values.legalName}
-              readOnly={readOnly}
-              onChange={(event) => set('legalName')(event.target.value)}
-              required
-              minLength={2}
-              maxLength={160}
-            />
-          </FormField>
-          <FormField label={t('settings.settingsForms.registrationTaxNumber')}>
-            <TextInput
-              value={values.taxId}
-              readOnly={readOnly}
-              onChange={(event) => set('taxId')(event.target.value)}
-              required
-              pattern="[A-Za-z0-9][A-Za-z0-9-]{1,30}[A-Za-z0-9]"
-              maxLength={32}
-            />
-          </FormField>
-        </div>
-      )}
-
-      {type === 'INDIVIDUAL_HOUSEHOLD' && (
-        <div className="grid gap-5 sm:grid-cols-2">
-          <FormField label={t('settings.settingsForms.ownerOrRepresentative')}>
-            <TextInput
-              value={values.representativeName}
-              readOnly={readOnly}
-              onChange={(event) => set('representativeName')(event.target.value)}
-              required
-              minLength={2}
-              maxLength={160}
-            />
-          </FormField>
-          {readOnly ? (
-            <ReadOnlyField label={t('settings.settingsForms.cccdNumber')}>
-              <span className="opacity-65">
-                {t('settings.settingsForms.onlyTheOwnerCanSeeThis')}
-              </span>
-            </ReadOnlyField>
+        <ReadOnlyField label={t('settings.settingsForms.cccdNumber')}>
+          {!owner ? (
+            <span className="opacity-65">{t('settings.settingsForms.onlyTheOwnerCanSeeThis')}</span>
+          ) : organization.nationalIdLast4 ? (
+            `••••••••${organization.nationalIdLast4}`
           ) : (
-            <FormField
-              label={t('settings.settingsForms.cccdNumber')}
-              hint={
-                organization.nationalIdLast4
-                  ? t('settings.settingsForms.savedNationalidlast4NotVerifiedLeaveBlan', {
-                      nationalIdLast4: organization.nationalIdLast4,
-                    })
-                  : t('settings.settingsForms.noCccdOnFileSendingOneDoesNotVerify')
-              }
-            >
-              <TextInput
-                value={values.nationalId}
-                onChange={(event) => set('nationalId')(event.target.value)}
-                inputMode="numeric"
-                pattern="[0-9]{12}"
-                maxLength={12}
-                autoComplete="off"
-              />
-            </FormField>
+            none
           )}
-        </div>
-      )}
-
-      {dirty && !readOnly && (
-        <Field.Root className="flex flex-col gap-1">
-          <Field.Label className="text-sm font-medium">
-            {t('settings.settingsForms.reasonForTheChange')}
-          </Field.Label>
-          <Field.Control
-            render={<textarea />}
-            className="textarea w-full"
-            value={values.reason}
-            onChange={(event) => set('reason')(event.target.value)}
-            maxLength={1000}
-            required
-          />
-          <Field.Description className="text-xs opacity-60">
-            {t('settings.settingsForms.octapReadsThisWhenReviewingThe')}
-          </Field.Description>
-        </Field.Root>
-      )}
+        </ReadOnlyField>
+      </div>
     </SettingsForm>
   );
 }

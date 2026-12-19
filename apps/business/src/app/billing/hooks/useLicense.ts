@@ -43,6 +43,23 @@ export function useLicenseFeature(feature: LicenseFeature) {
   return hasFeature(license.data?.license, feature);
 }
 
+/**
+ * The AI assistant's tokens this license month against the plan's allowance (2026-12-20). `allowed`
+ * null: no limit. `usedUp`: Core refuses new questions until `periodEnd`.
+ */
+export function useAssistantAllowance() {
+  const license = useLicense();
+  const allowed = license.data?.license?.entitlements.limits.assistantTokensMonthly ?? null;
+  const usage = license.data?.usage;
+  const used = usage?.assistantTokensMonthly ?? 0;
+  return {
+    used,
+    allowed,
+    periodEnd: usage?.periodEnd ?? null,
+    usedUp: allowed !== null && used >= allowed,
+  };
+}
+
 /** The plans on sale (active and purchasable), for the Owner's checkout. */
 export function useLicensePlans(enabled = true) {
   const { api } = useAuth();

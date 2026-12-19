@@ -28,6 +28,7 @@
     "typePage": "trang"
   },
   "sidePanel": {
+    "locked": "Chưa mở",
     "collapseSidebar": "Thu gọn thanh bên",
     "pages": "Trang",
     "otherApps": "Ứng dụng khác",

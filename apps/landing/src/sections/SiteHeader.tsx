@@ -14,6 +14,7 @@ const links = () => [
   [t('sections.siteHeader.developers'), '/#developers'],
   [t('sections.siteHeader.console'), '/#console'],
   [t('sections.siteHeader.proof'), '/#proof'],
+  [t('sections.siteHeader.plans'), '/plans'],
   [t('sections.siteHeader.docs'), DOCS_URL],
 ];
 

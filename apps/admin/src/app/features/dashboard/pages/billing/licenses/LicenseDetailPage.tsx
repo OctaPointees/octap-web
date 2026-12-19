@@ -162,7 +162,7 @@ function LicenseOverview({ license, usage }: { license: LicenseDto; usage: Licen
         {usage ? (
           <div className="grid grid-cols-2 gap-3">
             {LIMIT_KEYS.map((key) => {
-              const allowed = license.entitlements.limits[key];
+              const allowed = license.entitlements.limits[key] ?? null;
               return (
                 <UsageGauge
                   key={key}

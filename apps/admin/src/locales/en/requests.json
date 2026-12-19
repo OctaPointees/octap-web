@@ -91,7 +91,7 @@
     "pointExpiryChange": "Point expiry change",
     "noticePeriodChange": "Notice period change",
     "budgetCapChange": "Budget cap change",
-    "ownershipTransfer": "Ownership transfer",
+    "ownershipTransfer": "Founder change",
     "legalIdentityChange": "Legal identity change",
     "profileChange": "Profile change",
     "suspendOrganization": "Suspend organization",
@@ -225,7 +225,21 @@
       "NOT_VERIFIED": "Not verified yet",
       "IN_REVIEW": "Waiting in Identity checks",
       "VERIFIED": "Verified"
-    }
+    },
+    "founderChangeHintCompany": "Check the documents against the register: the business registration naming the new legal representative, or an authorization letter signed by the representative with their CCCD. Same tax ID only.",
+    "founderChangeHintHousehold": "Check the documents: the business registration naming the new head of household.",
+    "newFounder": "New founder",
+    "newFounderEmail": "New founder's email",
+    "askedBy": "Asked by",
+    "theFounder": "The founder ({{email}})",
+    "anotherOwner": "Another Owner ({{email}}), not the founder",
+    "why": "Why",
+    "founderObjects": "The founder objects",
+    "founderChangeEffect": "Makes this Owner the founder, the only Owner who changes other Owners' access. The founder today stays an Owner. Nobody is emailed.",
+    "founderChangeApproveNote": "Applies at once if the new founder has passed eKYC, otherwise once they do.",
+    "closesAfterNotice": "An Owner asks to close the organization. Approving ends its live vouchers and refunds every unused voucher bought with points, whatever its refund policy, then closes it after the notice: {{days}} days as of asking, set again at approval. Until then nobody earns and no campaign starts; given and free vouchers stay usable until the closing date. Any Owner can cancel, but vouchers already ended stay ended. Then it is archived: API keys revoked, webhooks off.",
+    "octapClosesAfterNotice": "OctaP closes the organization after notice. Approving ends its live vouchers and refunds every unused voucher bought with points; it closes after the program's notice, set at approval. A suspended organization's notice waits until it is reinstated.",
+    "closesAtOnce": "OctaP closes the organization at once ({{reason}}). Approving refunds every unused voucher bought with points, then archives it: API keys revoked, webhooks off. It can't be reinstated."
   },
   "features": {
     "request": "Request",
@@ -259,7 +273,8 @@
     "decisions": "Decisions",
     "approved": "Approved",
     "rejected": "Rejected",
-    "byOn": "by {{who}}, {{when}}"
+    "byOn": "by {{who}}, {{when}}",
+    "decidedWithTheApplication": "Decided with this application: approving it also verifies the organization; rejecting it rejects both."
   },
   "requestPage": {
     "backToRequests": "Back to requests",
@@ -272,5 +287,12 @@
     "lookUp": "Look up in the register",
     "filled": "Legal name and address filled in from the register",
     "couldNotFill": "Could not fill in from the register"
+  },
+  "founderChangeDocuments": {
+    "title": "Documents",
+    "hint": "Each look is recorded in the organization's audit log. The files are deleted once the change ends.",
+    "document": "Document {{number}}",
+    "show": "Show",
+    "deleted": "Deleted"
   }
 }

@@ -32,6 +32,7 @@ import type {
 import { t } from '@octap/shared/i18n';
 import { fmtDate } from '@/utils/format';
 import { ErrorState } from '@/components/shared/Display';
+import { archivedAuditPath } from '@/app/audit/domain/audit';
 import { Loader } from '@/components/shared/Loader';
 
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
@@ -53,6 +54,8 @@ interface Entry {
   persona?: OrganizationPersona;
   /** Why it is not active, shown in the info tip. */
   note?: string;
+  /** Archived by closing (#19): its Owners still open its sealed records, read-only. */
+  sealedRecords?: boolean;
 }
 
 const typeLabel: Record<OrganizationType, string> = {
@@ -70,9 +73,12 @@ const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW', 'SUSPENDED', 'ARCHIVED'];
  * active organizations). Pending review and archived ones come from your own organization
  * requests: Core archives an organization when its request is rejected. Suspended ones come from
  * the identity too (`suspendedOrganizations`): OctaP's notice, the date and whom to write,
- * never why.
+ * never why. Closed ones you were an Owner of come from `archivedOrganizations` and open on their
+ * sealed records.
  */
 function entries(identity: ConsoleIdentity, applications: OrganizationApplication[] = []): Entry[] {
+  // An active organization Core says must be verified (made before eKYC, or its identity changed)
+  // opens only on its verification, like a new one: Core refuses the rest (`VERIFICATION_REQUIRED`).
   const active: Entry[] = identity.organizations.map((org) => ({
     key: `org-${org.organizationId}`,
     organizationId: org.organizationId,
@@ -81,8 +87,18 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
     organizationType: org.organizationType,
     representativeName: org.representativeName,
     logoUrl: org.logoUrl,
-    status: 'ACTIVE',
     persona: org.persona,
+    ...(!org.verificationRequired
+      ? { status: 'ACTIVE' as const }
+      : {
+          status: 'PENDING_REVIEW' as const,
+          note:
+            org.verificationStatus === 'IN_REVIEW'
+              ? t('organization.organizationPicker.octapIsReviewingItsVerification')
+              : org.persona === 'BUSINESS_OWNER'
+                ? t('organization.organizationPicker.verifyBeforeUsingIt')
+                : t('organization.organizationPicker.theOwnerMustVerifyIt'),
+        }),
   }));
   const suspended: Entry[] = (identity.suspendedOrganizations ?? []).map((org) => ({
     key: `suspended-${org.organizationId}`,
@@ -94,6 +110,7 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
     note: [
       t('organization.organizationPicker.suspendedByOctapOn', { date: fmtDate(org.suspendedAt) }),
       org.notice,
+      org.scheduledClosure ? t('organization.closureNotice.paused') : null,
       org.contactEmail
         ? t('organization.organizationPicker.suspendedContact', { email: org.contactEmail })
         : null,
@@ -101,10 +118,21 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
       .filter(Boolean)
       .join(' '),
   }));
+  const archived: Entry[] = (identity.archivedOrganizations ?? []).map((org) => ({
+    key: `archived-${org.organizationId}`,
+    organizationId: org.organizationId,
+    name: org.name,
+    slug: org.slug,
+    status: 'ARCHIVED',
+    sealedRecords: true,
+    note: t('organization.organizationPicker.closedOn', { date: fmtDate(org.closedAt) }),
+  }));
   const known = new Set(
-    [...identity.organizations, ...(identity.suspendedOrganizations ?? [])].map(
-      (org) => org.organizationId,
-    ),
+    [
+      ...identity.organizations,
+      ...(identity.suspendedOrganizations ?? []),
+      ...(identity.archivedOrganizations ?? []),
+    ].map((org) => org.organizationId),
   );
   const requested: Entry[] = applications
     .filter((request) => request.status !== 'APPROVED' && !known.has(request.organizationId))
@@ -129,7 +157,7 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
                 })
               : t('organization.organizationPicker.thisRequestWasRejected'),
     }));
-  return [...active, ...suspended, ...requested].sort(
+  return [...active, ...suspended, ...archived, ...requested].sort(
     (a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status),
   );
 }
@@ -216,16 +244,18 @@ export function OrganizationPicker() {
                 <OrganizationCard
                   entry={entry}
                   onOpen={
-                    entry.persona && entry.slug
-                      ? () => navigate(organizationPath(entry.slug!))
-                      : // Created but not verified: it opens on its verification, the only page it has.
-                        entry.status === 'PENDING_REVIEW' && entry.organizationId
-                        ? () => navigate(`/verify/${entry.organizationId}`)
-                        : undefined
+                    // Not verified: it opens on its verification, the only page it has.
+                    entry.status === 'PENDING_REVIEW' && entry.organizationId
+                      ? () => navigate(`/verify/${entry.organizationId}`)
+                      : entry.persona && entry.slug
+                        ? () => navigate(organizationPath(entry.slug!))
+                        : entry.sealedRecords && entry.slug
+                          ? () => navigate(archivedAuditPath(entry.slug!))
+                          : undefined
                   }
                   onSettings={
                     // Every member can read the settings; only the Owner can change them.
-                    entry.persona && entry.slug
+                    entry.status !== 'PENDING_REVIEW' && entry.persona && entry.slug
                       ? () => navigate(organizationPath(entry.slug!, 'settings'))
                       : undefined
                   }

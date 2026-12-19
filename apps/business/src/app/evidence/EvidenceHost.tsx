@@ -15,6 +15,7 @@ import {
 } from '@/app/organization/utils';
 import { TransactionProof } from './TransactionProof';
 import { useEvidence, type EvidenceRelated } from './useEvidence';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { t } from '@octap/shared/i18n';
 
 /**
@@ -53,6 +54,8 @@ export function EvidenceHost() {
   const { ref, close } = useEvidenceLink();
   const { slug, owner } = useOrganization();
   const { pathname } = useLocation();
+  // A page opened from here comes back to it, the evidence still open.
+  const cameFrom = useCameFrom();
   // Kept as text, which compares by value: the ref is a new object on every render.
   const shown = parseEvidenceRef(useExitValue(ref && formatEvidenceRef(ref)));
   const query = useEvidence(shown);
@@ -85,7 +88,7 @@ export function EvidenceHost() {
       actions={
         links.length > 0 &&
         links.map((link) => (
-          <Link key={link.to} to={link.to} className="btn btn-sm">
+          <Link key={link.to} to={link.to} state={cameFrom} className="btn btn-sm">
             {link.label}
           </Link>
         ))

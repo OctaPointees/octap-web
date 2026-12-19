@@ -14,7 +14,8 @@ export function Step({
 }: {
   state: StepState;
   title: string;
-  detail: string;
+  /** Left out where the title says enough. */
+  detail?: string;
   action?: ReactNode;
 }) {
   const StepIcon = state === 'done' ? CheckCircle : state === 'unknown' ? LockSimple : Circle;
@@ -34,7 +35,7 @@ export function Step({
       />
       <div className="min-w-0 flex-1">
         <p className={cn('font-medium', state === 'done' && 'opacity-60')}>{title}</p>
-        <p className="text-sm opacity-60">{detail}</p>
+        {detail && <p className="text-sm opacity-60">{detail}</p>}
       </div>
       {state === 'todo' && action}
     </li>

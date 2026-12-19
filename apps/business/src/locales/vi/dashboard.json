@@ -147,23 +147,16 @@
     "closesIn": "Đóng {{when}}"
   },
   "setupChecklist": {
-    "pointsCantBeIssuedUntilYour": "Chưa phát được điểm cho đến khi quy định điểm có hiệu lực. {{REVIEW_REASON}}",
     "setPointsRules": "Đặt quy định điểm",
-    "createKey": "Tạo key",
-    "chooseAPlan": "Chọn gói",
     "finishSettingUpYourLoyaltyProgram": "Hoàn tất thiết lập chương trình khách hàng thân thiết",
     "setUpYourLoyaltyProgram": "Thiết lập chương trình khách hàng thân thiết",
     "checkingYourSetup": "Đang kiểm tra thiết lập",
-    "howMembersEarnPointsHowLong": "Cách thành viên tích điểm, điểm có hạn bao lâu, và được phát bao nhiêu điểm.",
     "askYourOwnerToSetThe": "Nhờ Chủ sở hữu đặt quy định điểm.",
     "sentOctapIsReviewingThem": "Đã gửi. OctaP đang xét duyệt.",
     "approvedSettingThemUp": "Đã duyệt. Đang thiết lập…",
     "octapIsCheckingHowSettingThem": "OctaP đang kiểm tra kết quả thiết lập. Chưa gửi lại lúc này.",
     "organizationApproved": "Tổ chức đã được duyệt",
-    "octapApprovedYourOrganization": "OctaP đã duyệt tổ chức của bạn.",
-    "setYourPointsRules": "Đặt quy định điểm",
-    "createAnApiKey": "Tạo API key",
-    "yourServerUsesItToCall": "Máy chủ của bạn dùng key để gọi OctaP và cộng điểm."
+    "setYourPointsRules": "Đặt quy định điểm"
   },
   "setupStep": {
     "done": "Xong",
@@ -208,21 +201,21 @@
     "lengthClosingWithinClosingSoonDays": "{{length}} đóng trong {{CLOSING_SOON_DAYS}} ngày",
     "pointsBudgetIsOverWarningthresholdUsed": "Ngân sách điểm đã dùng hơn {{warningThreshold}}%",
     "awaitingYourApproval": "{{vouchers}} đang chờ bạn duyệt",
-    "awaitingOwnerApproval": "{{vouchers}} đang chờ Chủ sở hữu duyệt"
+    "awaitingOwnerApproval": "{{vouchers}} đang chờ Chủ sở hữu duyệt",
+    "earnsAwaitingBudget_other": "{{count}} lượt tích điểm ({{points}} điểm) đang chờ nạp thêm ngân sách",
+    "topUpAtLeast": "Nạp thêm ít nhất {{topUp}} điểm để khách nhận được điểm. Nếu không nạp, các lượt này thất bại sau 72 giờ.",
+    "raiseTheCapThenTopUp": "Nâng trần ngân sách thêm {{cap}} điểm trước, rồi nạp {{topUp}} điểm. Nếu không nạp, các lượt này thất bại sau 72 giờ.",
+    "earnsAwaitingBudget_one": "{{count}} lượt tích điểm ({{points}} điểm) đang chờ nạp thêm ngân sách"
   },
   "setup": {
-    "freeTrialEnded": "Đã hết thời gian dùng thử",
-    "chooseAPlanToKeepIssuing": "Chọn gói để tiếp tục phát điểm.",
-    "askYourOwnerToChooseA": "Nhờ Chủ sở hữu chọn gói để tiếp tục phát điểm.",
-    "chooseAPlanToKeepYour": "Chọn gói để chương trình tiếp tục chạy sau khi hết dùng thử.",
-    "askYourOwnerToChooseA2": "Nhờ Chủ sở hữu chọn gói trước khi hết dùng thử.",
     "setYourPointsRules": "Đặt quy định điểm",
     "yourOwnerNeedsToSetThe": "Chủ sở hữu cần đặt quy định điểm",
     "octapIsReviewingYourPointsRules": "OctaP đang xét duyệt quy định điểm của bạn",
     "octapIsSettingUpYourPoints": "OctaP đang thiết lập quy định điểm của bạn",
     "octapIsCheckingHowSettingUp": "OctaP đang kiểm tra kết quả thiết lập quy định điểm",
+    "opensOnceLive": "Mở khi chương trình hoạt động. {{why}}.",
+    "pageLocked": "{{page}} sẽ mở khi chương trình hoạt động",
     "yourProgramIsntLiveYet": "Chương trình của bạn chưa hoạt động",
-    "freeTrialDaysLeft": "Dùng thử miễn phí: còn {{days}}",
     "ownerMembersCantEarnPointsUntil": "{{owner}}: thành viên chưa tích được điểm cho đến khi quy định có hiệu lực."
   },
   "signals": {

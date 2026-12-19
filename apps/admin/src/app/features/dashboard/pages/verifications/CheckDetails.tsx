@@ -5,6 +5,9 @@ import type { PlatformVerification } from '@octap/internal-sdk';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { ReasonList } from './ReasonList';
 
+/** Publishes each company's legal representative, free. */
+const BUSINESS_REGISTER = 'dangkykinhdoanh.gov.vn';
+
 const PHOTO_LABEL = (name: string) =>
   name === 'front'
     ? t('dashboard.verifications.cccdFront')
@@ -15,7 +18,8 @@ const PHOTO_LABEL = (name: string) =>
 const score = (value: number | null) => (value === null ? '–' : value.toFixed(2));
 
 /**
- * What an identity check found, as Identity checks and a request's review show it: a company's
+ * What an identity check found, as Identity checks and a request's review show it: an authorized
+ * person's papers (the letter, the representative's CCCD, who sent them), a company's
  * certificate (eKYB) and its file, what the eKYC service read from the CCCD against what is on file,
  * the scores and reasons, and the photos while they are kept. Files load only when asked, each read
  * audited.
@@ -33,6 +37,7 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
       : (item.representativeName ?? '–');
   return (
     <>
+      {item.authorization && <AuthorizationPapers item={item} />}
       {item.certificate && (
         <section className="grid gap-2 rounded-box border border-primary/30 bg-primary/5 p-4 text-sm">
           <h3 className="font-semibold">{t('dashboard.verifications.certificate')}</h3>
@@ -44,9 +49,11 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
             })}
           </p>
           <p className="opacity-70">
-            {attempt
-              ? t('dashboard.verifications.certificateCheckWithCard')
-              : t('dashboard.verifications.certificateNamesVerifiedPerson')}
+            {item.authorization
+              ? t('dashboard.verifications.papers.certificateCheck')
+              : attempt
+                ? t('dashboard.verifications.certificateCheckWithCard')
+                : t('dashboard.verifications.certificateNamesVerifiedPerson')}
           </p>
           {item.certificate.fileDeletedAt ? (
             <p className="opacity-70">
@@ -59,9 +66,21 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
             </p>
           ) : (
             <>
-              <CertificateFile
-                organizationId={item.organizationId}
-                mimetype={item.certificate.mimetype}
+              <p>
+                {t('dashboard.verifications.checkTheRegister')}{' '}
+                <a
+                  className="link"
+                  href={`https://${BUSINESS_REGISTER}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {BUSINESS_REGISTER}
+                </a>
+              </p>
+              <DocumentFile
+                path={`/v1/platform/verifications/${encodeURIComponent(item.organizationId)}/certificate`}
+                label={t('dashboard.verifications.certificate')}
+                show={t('dashboard.verifications.showCertificate')}
               />
               {item.certificate.fileExpiresAt && (
                 <p className="text-xs opacity-60">
@@ -128,7 +147,11 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
           className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
         >
           {item.photos.map((name) => (
-            <Photo key={name} organizationId={item.organizationId} name={name} />
+            <Photo
+              key={name}
+              path={`/v1/platform/verifications/${encodeURIComponent(item.organizationId)}/photos/${encodeURIComponent(name)}`}
+              label={PHOTO_LABEL(name)}
+            />
           ))}
         </section>
       ) : (
@@ -148,10 +171,101 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
   );
 }
 
+const PAPER_LABEL: Record<string, string> = {
+  letter: 'dashboard.verifications.papers.letter',
+  'representative-front': 'dashboard.verifications.papers.representativeFront',
+  'representative-back': 'dashboard.verifications.papers.representativeBack',
+};
+
+/**
+ * Papers from someone a legal representative authorized: who sent them (their identity proven by
+ * eKYC), the representative they typed, what OCR read from the certificate to compare, and each
+ * paper, loaded only when asked (each read audited).
+ */
+function AuthorizationPapers({ item }: { item: PlatformVerification }) {
+  const papers = item.authorization!;
+  const read = papers.certificateRead;
+  const sender = papers.authorizedPerson;
+  return (
+    <section className="grid gap-3 rounded-box border border-warning/40 bg-warning/5 p-4 text-sm">
+      <h3 className="font-semibold">{t('dashboard.verifications.papers.title')}</h3>
+      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]">
+        <dt className="opacity-65">{t('dashboard.verifications.papers.sentBy')}</dt>
+        <dd>
+          {[sender.fullName ?? '–', sender.nationalIdLast4 && `••••••••${sender.nationalIdLast4}`]
+            .filter(Boolean)
+            .join(' · ')}
+          <span className="block text-xs opacity-65">
+            {t('dashboard.verifications.papers.sentByHint')}
+          </span>
+        </dd>
+        <dt className="opacity-65">{t('dashboard.verifications.papers.representative')}</dt>
+        <dd>
+          {papers.representativeName} · ••••••••{papers.representativeNationalIdLast4}
+        </dd>
+        <dt className="opacity-65">{t('dashboard.verifications.papers.ocr')}</dt>
+        <dd>
+          {read ? (
+            <>
+              {[read.companyName, read.taxId].filter(Boolean).join(' · ') || '–'}
+              <ul className="ml-5 list-disc">
+                {read.representatives.map((person, index) => (
+                  <li key={index}>
+                    {person.fullName}
+                    {person.nationalIdLast4 && ` · ••••••••${person.nationalIdLast4}`}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <span className="opacity-70">{t('dashboard.verifications.papers.ocrNothing')}</span>
+          )}
+        </dd>
+        <dt className="opacity-65">{t('dashboard.verifications.papers.sent')}</dt>
+        <dd>
+          {formatDistanceToNow(new Date(papers.sentAt), {
+            addSuffix: true,
+            locale: dateFnsLocale(),
+          })}
+          {papers.status === 'REJECTED' && papers.reason && (
+            <span className="block text-error">
+              {t('dashboard.verifications.papers.sentBack', { reason: papers.reason })}
+            </span>
+          )}
+        </dd>
+      </dl>
+      {papers.filesDeletedAt ? (
+        <p className="opacity-70">
+          {t('dashboard.verifications.papers.filesDeleted', {
+            when: formatDistanceToNow(new Date(papers.filesDeletedAt), {
+              addSuffix: true,
+              locale: dateFnsLocale(),
+            }),
+          })}
+        </p>
+      ) : (
+        <div className="grid gap-3">
+          {papers.files.map((file) => (
+            <div key={file.name} className="grid gap-1">
+              <p className="font-medium">{t(PAPER_LABEL[file.name] ?? file.name)}</p>
+              <DocumentFile
+                path={`/v1/platform/verifications/${encodeURIComponent(item.organizationId)}/papers/${encodeURIComponent(file.name)}`}
+                label={t(PAPER_LABEL[file.name] ?? file.name)}
+                show={t('dashboard.verifications.papers.show')}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** Fetches a review file as a Blob URL, only when asked: each read is audited. */
 function useReviewFile(path: string) {
   const { apiBaseUrl, getAccessToken } = useAuth();
   const [url, setUrl] = useState<string | null>(null);
+  const [mimetype, setMimetype] = useState<string | null>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
   async function load() {
@@ -165,39 +279,33 @@ function useReviewFile(path: string) {
         headers: credentials.headers,
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      setUrl(URL.createObjectURL(await response.blob()));
+      const blob = await response.blob();
+      setMimetype(blob.type);
+      setUrl(URL.createObjectURL(blob));
       setState('idle');
     } catch {
       setState('error');
     }
   }
-  return { url, state, load };
+  return { url, mimetype, state, load };
 }
 
-/** A company's certificate: a PDF in a frame, or a photo. */
-function CertificateFile({
-  organizationId,
-  mimetype,
-}: {
-  organizationId: string;
-  mimetype: string;
-}) {
-  const { url, state, load } = useReviewFile(
-    `/v1/platform/verifications/${encodeURIComponent(organizationId)}/certificate`,
-  );
+/** A review document (the certificate, an authorization paper): a PDF in a frame, or a photo. */
+function DocumentFile({ path, label, show }: { path: string; label: string; show: string }) {
+  const { url, mimetype, state, load } = useReviewFile(path);
   if (url)
     return (
       <div className="grid gap-2">
         {mimetype === 'application/pdf' ? (
           <iframe
             src={url}
-            title={t('dashboard.verifications.certificate')}
+            title={label}
             className="h-[70vh] w-full rounded-field border border-base-300 bg-base-100"
           />
         ) : (
           <img
             src={url}
-            alt={t('dashboard.verifications.certificate')}
+            alt={label}
             className="max-h-[70vh] w-full rounded-field border border-base-300 object-contain"
           />
         )}
@@ -218,23 +326,21 @@ function CertificateFile({
           ? t('dashboard.verifications.couldNotLoadRetry')
           : state === 'loading'
             ? t('dashboard.verifications.loadingPhoto')
-            : t('dashboard.verifications.showCertificate')}
+            : show}
       </button>
     </div>
   );
 }
 
 /** One photo, fetched only when the System Admin asks for it: each read is audited. */
-function Photo({ organizationId, name }: { organizationId: string; name: string }) {
-  const { url, state, load } = useReviewFile(
-    `/v1/platform/verifications/${encodeURIComponent(organizationId)}/photos/${encodeURIComponent(name)}`,
-  );
+function Photo({ path, label }: { path: string; label: string }) {
+  const { url, state, load } = useReviewFile(path);
 
   return (
     <figure className="grid gap-1">
       <div className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-field border border-base-300 bg-base-200/60">
         {url ? (
-          <img src={url} alt={PHOTO_LABEL(name)} className="size-full object-contain" />
+          <img src={url} alt={label} className="size-full object-contain" />
         ) : (
           <button
             type="button"
@@ -250,7 +356,7 @@ function Photo({ organizationId, name }: { organizationId: string; name: string 
           </button>
         )}
       </div>
-      <figcaption className="text-xs opacity-65">{PHOTO_LABEL(name)}</figcaption>
+      <figcaption className="text-xs opacity-65">{label}</figcaption>
     </figure>
   );
 }

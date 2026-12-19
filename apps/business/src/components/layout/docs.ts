@@ -20,3 +20,12 @@ export const DOCS = {
   verifySealedDay: `${DOCS_URL}/guides/verify-a-sealed-day/`,
   verifyWithoutOctap: `${DOCS_URL}/guides/verify-a-sealed-day/#without-any-octap-tool-from-the-owners-google-drive`,
 } as const;
+
+/**
+ * How someone a company's legal representative authorized gets it verified: the papers to email and
+ * the letter template, in the docs (Console guide, "Set up your business"), in the console's language.
+ */
+export const authorizedPersonGuide = (language: string) =>
+  language === 'vi'
+    ? `${DOCS_URL}/vi/console/set-up-your-business/#${encodeURIComponent('nếu-bạn-được-người-đại-diện-theo-pháp-luật-uỷ-quyền')}`
+    : `${DOCS_URL}/console/set-up-your-business/#if-a-legal-representative-authorized-you`;

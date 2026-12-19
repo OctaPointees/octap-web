@@ -106,6 +106,8 @@ export interface SeriesChartProps extends ChartStateProps {
   /** What the chart shows, such as "Points earned and redeemed". */
   label: string;
   formatValue?: (value: number) => string;
+  /** A vertical line at one point's `label`, named, such as "Today" between past and future bars. */
+  marker?: { at: string; name: string };
 }
 
 /** One slice of a donut chart. */

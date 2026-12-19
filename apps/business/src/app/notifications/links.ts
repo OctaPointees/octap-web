@@ -31,7 +31,7 @@ const decidedRequestPath = (slug: string, requestType: unknown) =>
     : (PROGRAM_REQUEST_TYPES as readonly unknown[]).includes(requestType)
       ? programSettingsPath(slug)
       : requestType === 'UPDATE_IDENTITY'
-        ? settingsPath(slug, 'identity')
+        ? `${settingsPath(slug)}#legal-identity`
         : settingsPath(slug);
 
 /** The program settings with a ledger record open over them. */
@@ -51,6 +51,9 @@ export function notificationHref(slug: string, notification: Notification): stri
   // Several failed earns: the list of failed earns.
   if (type === 'credits.earn.failed')
     return transactionsPath(slug, { type: 'earn', status: 'failed' });
+  // Earns waiting for budget: where the Owner tops up and sees what it takes.
+  // Not in the published contracts yet (0.7.0 adds it): compared as a string until then.
+  if ((type as string) === 'credits.earn.awaiting_budget') return programSettingsPath(slug);
   if (type.startsWith('credits.')) return transactionsPath(slug);
   if (type === 'budget.topped_up') return programEvidencePath(slug, { kind: 'budget' });
   if (type === 'program.earn_rate.changed') return programEvidencePath(slug, { kind: 'program' });

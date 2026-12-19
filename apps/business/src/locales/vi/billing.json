@@ -193,7 +193,8 @@
     "hdbank": "HDBank",
     "bought": "Đã mua",
     "renewal": "gia hạn",
-    "upgrade": "nâng cấp"
+    "upgrade": "nâng cấp",
+    "aiTokens": "Token AI"
   },
   "useLicense": {
     "couldNotCreateThePayment": "Không tạo được thanh toán",
@@ -215,6 +216,7 @@
     "modelCalls_other": "{{calls}} lần gọi mô hình",
     "someRepliesWereCutOff_one": "{{partial}} câu trả lời bị ngắt trước khi OpenAI báo đủ số token, nên tổng có thể thấp hơn một chút.",
     "someRepliesWereCutOff_other": "{{partial}} câu trả lời bị ngắt trước khi OpenAI báo đủ số token, nên tổng có thể thấp hơn một chút.",
-    "lastThirtyDays": "30 ngày qua"
+    "lastThirtyDays": "30 ngày qua",
+    "thisLicenseMonthUsedOfAllowed": "Tháng license này: {{used}} / {{allowed}} token"
   }
 }

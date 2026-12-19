@@ -1,7 +1,7 @@
 export { OctapClient } from './client.js';
 export { OctapError } from './lib/errors.js';
 export type { OctapErrorCode } from './lib/errors.js';
-export { EMAIL_CODE_REQUIRED } from './lib/http.js';
+export { EMAIL_CODE_REQUIRED, VERIFICATION_REQUIRED } from './lib/http.js';
 export type { RequestConfig } from './lib/http.js';
 export type { ClientProps, JsonObject, OctapResponse } from './types.js';
 export * from './generated/openapi.js';

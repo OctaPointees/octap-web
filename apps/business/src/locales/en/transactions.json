@@ -57,7 +57,8 @@
     "writtenByOneKey": "written by one API key ({{credentialId}})",
     "apiKey": "API key",
     "showEveryKeysTransactions": "Show every key's transactions",
-    "everyPointsChangeForYourMembers": "Every points change for your members, from any source. Kept for good and sealed daily."
+    "everyPointsChangeForYourMembers": "Every points change for your members, from any source. Kept for good and sealed daily.",
+    "awaitingBudget": "Awaiting budget"
   },
   "activityHeatmap": {
     "lastDaysDays": ", last {{DAYS}} days",

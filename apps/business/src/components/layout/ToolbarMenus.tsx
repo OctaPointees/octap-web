@@ -3,8 +3,10 @@ import { useAuth } from '@octap/shared/authentication';
 import {
   Buildings,
   CaretDown,
+  CaretRight,
   Check,
   ListBullets,
+  LockSimple,
   PlugsConnected,
   PlusCircle,
 } from 'phosphor-react';
@@ -139,9 +141,21 @@ function currentPage(pages: NavOption[], pathname: string) {
     .sort((a, b) => b.path.length - a.path.length)[0];
 }
 
+/** The pages under their sidebar group: the first, unnamed group is "Pages". */
+function groupsOf(pages: NavOption[]) {
+  const groups: { label: string; pages: NavOption[] }[] = [];
+  for (const page of pages) {
+    if (page.group || groups.length === 0)
+      groups.push({ label: page.group ?? t('components.toolbarMenus.pages'), pages: [] });
+    groups[groups.length - 1].pages.push(page);
+  }
+  return groups;
+}
+
 /**
- * The page segment: the panel page you are on (Rewards, Members, ...), with a menu of the
- * panel's other pages. Other apps (`external` links) stay in the side panel.
+ * The page segment: the panel page you are on (Rewards, Members, ...), with a menu of the sidebar's
+ * groups; hovering one opens its pages (Khánh, 2026-12-20). Other apps (`external` links) stay in
+ * the side panel.
  */
 export function PageMenu({ pages }: { pages: NavOption[] }) {
   const navigate = useNavigate();
@@ -164,22 +178,42 @@ export function PageMenu({ pages }: { pages: NavOption[] }) {
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner sideOffset={6} align="start" className="z-50">
-          <Menu.Popup className={cn(popup, 'max-h-[70dvh] overflow-y-auto')}>
-            <div className="px-3 pt-1 pb-1 text-xs font-medium opacity-60">
-              {t('components.toolbarMenus.pages')}
-            </div>
-            {local.map((page) => (
-              <Menu.Item
-                key={page.path}
-                className={item}
-                onClick={() => page !== current && navigate(page.path)}
-              >
-                <Check size={16} className={cn(page !== current && 'invisible')} />
-                <page.icon size={18} className="shrink-0 opacity-70" />
-                <span className="min-w-0 flex-1 truncate">{page.label}</span>
-                {!!page.badge && <span className="badge badge-primary badge-xs">{page.badge}</span>}
-              </Menu.Item>
-            ))}
+          <Menu.Popup className={popup}>
+            {groupsOf(local).map((group) => {
+              const here = group.pages.includes(current);
+              return (
+                <Menu.SubmenuRoot key={group.label}>
+                  <Menu.SubmenuTrigger className={item}>
+                    <Check size={16} className={cn(!here && 'invisible')} />
+                    <span className="min-w-0 flex-1 truncate">{group.label}</span>
+                    <CaretRight size={14} className="shrink-0 opacity-50" aria-hidden />
+                  </Menu.SubmenuTrigger>
+                  <Menu.Portal>
+                    <Menu.Positioner sideOffset={4} className="z-50">
+                      <Menu.Popup className={cn(popup, 'max-h-[70dvh] overflow-y-auto')}>
+                        {group.pages.map((page) => (
+                          <Menu.Item
+                            key={page.path}
+                            className={cn(item, page.locked && 'cursor-not-allowed opacity-50')}
+                            disabled={!!page.locked}
+                            title={page.locked}
+                            onClick={() => page !== current && navigate(page.path)}
+                          >
+                            <Check size={16} className={cn(page !== current && 'invisible')} />
+                            <page.icon size={18} className="shrink-0 opacity-70" />
+                            <span className="min-w-0 flex-1 truncate">{page.label}</span>
+                            {page.locked && <LockSimple size={14} weight="fill" aria-hidden />}
+                            {!!page.badge && (
+                              <span className="badge badge-primary badge-xs">{page.badge}</span>
+                            )}
+                          </Menu.Item>
+                        ))}
+                      </Menu.Popup>
+                    </Menu.Positioner>
+                  </Menu.Portal>
+                </Menu.SubmenuRoot>
+              );
+            })}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>

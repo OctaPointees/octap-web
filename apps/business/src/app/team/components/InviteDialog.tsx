@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { format } from 'date-fns';
 import { Button, Modal } from '@octap/shared/components';
 import { CopyButton, FormField, TextInput } from '@/components/shared/Controls';
-import { useInviteDeveloper } from '../hooks/useTeam';
+import { cn } from '@/utils/cn';
+import { useInvite, type InvitePersona } from '../hooks/useTeam';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 
 /**
- * Invites a Developer by email, then shows the one-time invitation link. Where email is set up,
+ * Invites a Business Developer or an Owner by email, then shows the one-time invitation link. An
+ * Owner's invitation asks for a code from the inviting Owner's email first, as Make Owner does. Where email is set up,
  * Core also emails it, and says whether it went out yet; the link is still shown, only here, until
  * the dialog closes, so the Owner can send it another way.
  */
@@ -28,8 +30,9 @@ export function InviteDialog({
   /** Once the link has been shown and the dialog is closing. */
   onInvited: (id: string) => void;
 }) {
-  const invite = useInviteDeveloper();
+  const invite = useInvite();
   const [email, setEmail] = useState('');
+  const [persona, setPersona] = useState<InvitePersona>('BUSINESS_DEVELOPER');
   const created = invite.data;
   const link = created ? `${window.location.origin}/?invitation=${created.token}` : '';
 
@@ -40,6 +43,7 @@ export function InviteDialog({
   // After the close animation, so the link doesn't flip back to the form as it slides away.
   const reset = () => {
     setEmail('');
+    setPersona('BUSINESS_DEVELOPER');
     invite.reset();
   };
 
@@ -53,7 +57,7 @@ export function InviteDialog({
           ? created.emailDelivery
             ? t('team.inviteDialog.invitationSent')
             : t('team.inviteDialog.invitationCreated')
-          : t('team.inviteDialog.inviteADeveloper')
+          : t('team.inviteDialog.inviteSomeone')
       }
       description={
         created
@@ -61,7 +65,7 @@ export function InviteDialog({
               line: sentLine(created.email, created.emailDelivery),
               value: format(new Date(created.expiresAt), 'PP', { locale: dateFnsLocale() }),
             })
-          : t('team.inviteDialog.theyJoinAsADeveloperApi')
+          : t('team.inviteDialog.chooseTheirRole')
       }
       footer={
         created ? (
@@ -101,8 +105,9 @@ export function InviteDialog({
           id="invite-developer"
           onSubmit={(event) => {
             event.preventDefault();
-            invite.mutate(email.trim());
+            invite.mutate({ email: email.trim(), persona });
           }}
+          className="flex flex-col gap-4"
         >
           <FormField
             label={t('team.inviteDialog.developerEmail')}
@@ -117,6 +122,39 @@ export function InviteDialog({
               placeholder={t('team.inviteDialog.nameCompanyCom')}
             />
           </FormField>
+          <fieldset className="grid gap-2 sm:grid-cols-2">
+            <legend className="mb-1.5 text-sm font-medium">{t('team.inviteDialog.role')}</legend>
+            {(
+              [
+                ['BUSINESS_DEVELOPER', 'developer', 'theyJoinAsADeveloperApi'],
+                ['BUSINESS_OWNER', 'owner', 'ownerHint'],
+              ] as const
+            ).map(([value, label, hint]) => (
+              <label
+                key={value}
+                className={cn('flex gap-3 rounded-field border p-3 transition-colors', {
+                  'border-primary bg-primary/10': persona === value,
+                  'cursor-pointer border-base-300 hover:border-base-content/30': persona !== value,
+                })}
+              >
+                <input
+                  type="radio"
+                  name="invite-persona"
+                  className="radio radio-primary radio-sm mt-0.5"
+                  checked={persona === value}
+                  onChange={() => setPersona(value)}
+                />
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium">
+                    {t(`team.inviteDialog.${label}`)}
+                  </span>
+                  <span className="mt-0.5 block text-xs opacity-65">
+                    {t(`team.inviteDialog.${hint}`)}
+                  </span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
         </form>
       )}
     </Modal>

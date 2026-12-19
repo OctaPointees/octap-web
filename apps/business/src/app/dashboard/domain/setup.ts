@@ -1,36 +1,8 @@
 import type { SetupStage } from '../../settings/domain/program';
 import { t } from '@octap/shared/i18n';
-import { countOf } from '@/utils/count';
-
-/**
- * The trial step of the set-up checklist (O-6): how long the free trial has left, or null when the
- * organization isn't on one. Only an Owner can choose a plan.
- */
-export function trialStep(
-  license: { tier: string; daysLeft: number } | null | undefined,
-  owner: boolean,
-): { title: string; detail: string } | null {
-  if (license?.tier !== 'TRIAL') return null;
-  if (license.daysLeft <= 0)
-    return {
-      title: t('dashboard.setup.freeTrialEnded'),
-      detail: owner
-        ? t('dashboard.setup.chooseAPlanToKeepIssuing')
-        : t('dashboard.setup.askYourOwnerToChooseA'),
-    };
-  const days = countOf(license.daysLeft, 'day');
-  return {
-    title: t('dashboard.setup.freeTrialDaysLeft', {
-      days: days,
-    }),
-    detail: owner
-      ? t('dashboard.setup.chooseAPlanToKeepYour')
-      : t('dashboard.setup.askYourOwnerToChooseA2'),
-  };
-}
 
 /** Pages that already say the program isn't live: the dashboard's checklist, and where rules are set. */
-const SAYS_IT_ALREADY = new Set(['dashboard', 'settings']);
+const SAYS_IT_ALREADY = new Set(['dashboard', 'settings', 'program']);
 
 const WHY: Record<Exclude<SetupStage, 'live'>, (owner: boolean) => string> = {
   none: (owner) =>
@@ -39,6 +11,32 @@ const WHY: Record<Exclude<SetupStage, 'live'>, (owner: boolean) => string> = {
   applying: () => t('dashboard.setup.octapIsSettingUpYourPoints'),
   checking: () => t('dashboard.setup.octapIsCheckingHowSettingUp'),
 };
+
+/**
+ * The pages open before the points rules are live, by the name `pageOf` gives them:
+ * - the dashboard's checklist, Settings, the Loyalty program page where the rules are set, the plan
+ *   and the inbox;
+ * Members, API keys, Webhooks and the Request log open with the rest once the program is live
+ *   (Khánh, 2026-12-20): integrating starts after the loyalty program is set up;
+ * - Team, so an Owner can invite the Developer who integrates, or a second Owner.
+ */
+const OPEN_BEFORE_LIVE = new Set([
+  'dashboard',
+  'settings',
+  'program',
+  'billing',
+  'notifications',
+  'team',
+]);
+
+/**
+ * Why a page is closed: every other page stays closed, for Owners and Developers alike, until the
+ * points rules are live. Null when it is open.
+ */
+export function lockedReason(stage: SetupStage, page: string, owner: boolean): string | null {
+  if (stage === 'live' || OPEN_BEFORE_LIVE.has(page)) return null;
+  return t('dashboard.setup.opensOnceLive', { why: WHY[stage](owner) });
+}
 
 /**
  * The banner every other page shows until the points rules are live (O-8). `rules` sends an Owner

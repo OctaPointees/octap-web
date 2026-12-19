@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
-import { ChatCircleDots, ClockCounterClockwise, NotePencil } from 'phosphor-react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { ChatCircleDots, ClockCounterClockwise, LockSimple, NotePencil } from 'phosphor-react';
 import { Button, Modal } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { chatPath } from '@/app/organization/utils';
+import { chatPath, organizationPath } from '@/app/organization/utils';
+import { useAssistantAllowance, useLicenseFeature } from '@/app/billing/hooks/useLicense';
+import { fmtDate } from '@/utils/format';
 import { AssistantChat } from './components/AssistantChat';
 import { HistoryList } from './components/HistoryList';
 import { OctopusParade } from './components/OctopusParade';
@@ -17,6 +19,10 @@ export default function ChatPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const navigate = useNavigate();
   const chat = useChat(chatId);
+  // Not in the free trial (Starter, Growth and Enterprise have it): Core refuses each message with 402.
+  // Saved chats can still be read.
+  const included = useLicenseFeature('assistant');
+  const allowance = useAssistantAllowance();
 
   const listState = useChatsState();
   // Until the list comes from Core, a chat that isn't in it yet may still be.
@@ -76,7 +82,35 @@ export default function ChatPage() {
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col">
-          {isWaiting ? (
+          {!included ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+              <LockSimple size={40} className="opacity-40" aria-hidden />
+              <h1 className="text-lg font-semibold">
+                {t('assistant.assistant.theAssistantIsntInYourPlan')}
+              </h1>
+              <p className="max-w-sm text-sm opacity-60">
+                {t('assistant.assistant.choosePlanThatIncludesIt')}
+              </p>
+              <Link to={organizationPath(slug, 'billing')} className="btn btn-primary">
+                {t('billing.planLock.seePlans')}
+              </Link>
+            </div>
+          ) : allowance.usedUp ? (
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+              <LockSimple size={40} className="opacity-40" aria-hidden />
+              <h1 className="text-lg font-semibold">
+                {t('assistant.assistant.thisMonthsAiTokensAreUsedUp')}
+              </h1>
+              <p className="max-w-sm text-sm opacity-60">
+                {t('assistant.assistant.theAssistantWorksAgainOn', {
+                  date: allowance.periodEnd ? fmtDate(allowance.periodEnd) : '',
+                })}
+              </p>
+              <Link to={organizationPath(slug, 'billing')} className="btn btn-primary">
+                {t('billing.planLock.seePlans')}
+              </Link>
+            </div>
+          ) : isWaiting ? (
             <div className="flex flex-1 items-center justify-center py-6">
               <OctopusParade label={t('assistant.assistantChat.loadingThisChat')} />
             </div>

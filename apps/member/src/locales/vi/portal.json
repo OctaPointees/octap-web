@@ -1,7 +1,8 @@
 {
   "activityRow": {
     "includesPointsLevelnameMemberBonus": "Đã gồm {{points}} thưởng hạng {{levelName}}",
-    "ifYouExpectedPointsHereContact": "Thiếu điểm ở đây? Liên hệ {{shop}}."
+    "ifYouExpectedPointsHereContact": "Thiếu điểm ở đây? Liên hệ {{shop}}.",
+    "pointsPendingDetail": "{{shop}} sẽ sớm cộng số điểm này. Nếu sau 3 ngày vẫn chưa nhận được, hãy liên hệ {{shop}}."
   },
   "portalStates": {
     "weCantLoadYourRewardsRight": "Chưa tải được điểm thưởng của bạn.",
@@ -184,7 +185,8 @@
     "lineState": {
       "verifying": "Đang xác minh…",
       "slow": "Lâu hơn bình thường",
-      "failed": "Không thành công"
+      "failed": "Không thành công",
+      "pending": "Điểm đang chờ"
     },
     "spentOutsideOctap": "Đã dùng bên ngoài OctaP",
     "octapIsGivingTheseBack": "OctaP đang trả lại số điểm này",
@@ -197,5 +199,9 @@
     "cancelledByShopname": "{{shopName}} đã hủy",
     "expired": "Đã hết hạn",
     "used": "Đã dùng"
+  },
+  "shopClosing": {
+    "closesOn": "{{name}} ngừng chương trình ưu đãi vào {{date}}",
+    "useFirst": "Từ hôm nay bạn không tích thêm điểm ở đây. Hãy dùng điểm và voucher trước ngày đó: những gì còn lại vào ngày đó sẽ mất."
   }
 }

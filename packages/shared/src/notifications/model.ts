@@ -255,15 +255,32 @@ export function titleOf(
     case 'credits.earn.failed':
       return data.failureCode === 'BUDGET_EXHAUSTED'
         ? t('notifications.model.earnFailedBudgetExhausted')
-        : t('notifications.model.earnFailedRejected');
+        : data.failureCode === 'CANCELLED'
+          ? t('notifications.model.earnCancelledWhileWaiting')
+          : t('notifications.model.earnFailedRejected');
+    case 'credits.earn.awaiting_budget':
+      return t('notifications.model.earnAwaitingBudget');
     case 'budget.low':
-      return t('notifications.model.issuanceBudgetThresholdUsed', {
-        threshold: number(data.threshold),
-      });
+      return data.trigger === 'DAYS_LEFT'
+        ? t('notifications.model.budgetLastsAboutDays', { days: number(data.daysLeft) })
+        : t('notifications.model.issuanceBudgetThresholdUsed', {
+            threshold: number(data.threshold),
+          });
+    case 'budget.issuance_unusual':
+      return data.trigger === 'NO_EARNS'
+        ? t('notifications.model.noEarnsForHours', { hours: number(data.threshold) })
+        : t('notifications.model.pointsIssuedTodayAboveLimit', {
+            value: points(number(data.points)),
+          });
     case 'license.usage_threshold':
-      return t('notifications.model.thresholdOfThisMonthsTransactionsUsed', {
-        threshold: number(data.threshold),
-      });
+      // The AI assistant's monthly tokens have their own limit since 2026-12-20.
+      return data.limit === 'assistantTokensMonthly'
+        ? t('notifications.model.thresholdOfThisMonthsAiTokensUsed', {
+            threshold: number(data.threshold),
+          })
+        : t('notifications.model.thresholdOfThisMonthsTransactionsUsed', {
+            threshold: number(data.threshold),
+          });
     case 'license.expiry_notice': {
       // Each sentence whole, with or without the plan's name, so a translation reads naturally.
       const plan = text(data.planName);
@@ -332,6 +349,12 @@ export function titleOf(
       return t('notifications.model.suspensionCancelled');
     case 'organization.reinstated':
       return t('notifications.model.reinstated');
+    case 'organization.closure_scheduled':
+      return t('notifications.model.closureScheduled', { date: day(data.closesAt) });
+    case 'organization.closure_cancelled':
+      return t('notifications.model.closureCancelled');
+    case 'organization.closed':
+      return t('notifications.model.organizationClosed');
     case 'platform.announcement':
       return text(data.title) || t('notifications.model.announcementFromOctap');
     case 'organization.change_request.decided':
@@ -399,16 +422,34 @@ export function detailOf(
         : t('notifications.model.valuePointsWerentIssuedToThe', {
             value: points(number(data.estimatedPoints)),
           });
+    case 'credits.earn.awaiting_budget':
+      return t('notifications.model.earnAwaitingBudgetDetail', {
+        value: points(number(data.estimatedPoints)),
+      });
     case 'budget.low':
-      return t('notifications.model.valueOfValue2PointsLeft', {
-        value: points(number(data.remaining)),
-        value2: points(number(data.capacity)),
-      });
+      return number(data.awaitingEarns) > 0
+        ? t('notifications.model.valueOfValue2PointsLeftWaiting', {
+            value: points(number(data.remaining)),
+            value2: points(number(data.capacity)),
+            waiting: points(number(data.awaitingPoints)),
+          })
+        : t('notifications.model.valueOfValue2PointsLeft', {
+            value: points(number(data.remaining)),
+            value2: points(number(data.capacity)),
+          });
+    case 'budget.issuance_unusual':
+      return data.trigger === 'NO_EARNS'
+        ? t('notifications.model.noEarnsForHoursDetail')
+        : t('notifications.model.pointsIssuedTodayAboveLimitDetail', {
+            value: points(number(data.threshold)),
+          });
     case 'license.usage_threshold':
-      return t('notifications.model.valueOfValue2TransactionsThisLicense', {
-        value: points(number(data.used)),
-        value2: points(number(data.allowed)),
-      });
+      return t(
+        data.limit === 'assistantTokensMonthly'
+          ? 'notifications.model.valueOfValue2AiTokensThisLicense'
+          : 'notifications.model.valueOfValue2TransactionsThisLicense',
+        { value: points(number(data.used)), value2: points(number(data.allowed)) },
+      );
     case 'license.expiry_notice':
       if (data.stage === 'GRACE')
         return t(
@@ -445,11 +486,21 @@ export function detailOf(
         termMonths: number(data.termMonths),
         endsAt: day(data.endsAt),
       });
-    case 'program.provisioned':
-      return t('notifications.model.membersEarnValueBackAndPoints', {
-        value: number(data.earnBps) / 100,
-        expiryDays: number(data.expiryDays),
-      });
+    case 'program.provisioned': {
+      // Core sends months, or days for an older program; neither means points never expire.
+      const value = number(data.earnBps) / 100;
+      if (typeof data.expiryMonths === 'number')
+        return t('notifications.model.membersEarnValueBackPointsLastMonths', {
+          value,
+          count: data.expiryMonths,
+        });
+      if (typeof data.expiryDays === 'number')
+        return t('notifications.model.membersEarnValueBackAndPoints', {
+          value,
+          expiryDays: data.expiryDays,
+        });
+      return t('notifications.model.membersEarnValueBackPointsNeverExpire', { value });
+    }
     case 'program.provision.failed':
     case 'budget.top_up.failed':
     case 'program.earn_rate.failed':
@@ -724,6 +775,9 @@ const LOCAL_RULES: Record<string, { console: true; groupBy?: string; resolves?: 
   {
     // A System Admin's announcement, for every member.
     'platform.announcement': { console: true },
+    // Budget alerts and earns waiting for budget (Core: next @octap/contracts release).
+    'credits.earn.awaiting_budget': { console: true, groupBy: 'organizationEndUserId' },
+    'budget.issuance_unusual': { console: true },
   };
 
 const ruleOf = (type: string) => notificationRuleOf(type) ?? LOCAL_RULES[type] ?? null;

@@ -9,7 +9,7 @@ import { ActivityRow } from '../components/ActivityRow';
 import { PortalShell } from '../components/PortalShell';
 import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { ShopLogo, VerifiedBusiness } from '../components/ShopParts';
-import { arrivingLine, pointValueLine, whenItEnds } from '../portal-words';
+import { arrivingLine, formatShortDay, pointValueLine, whenItEnds } from '../portal-words';
 import { t } from '@octap/shared/i18n';
 
 /**
@@ -109,6 +109,7 @@ export function ShopCard({ program }: { program: MemberPortalProgram }) {
           <VerifiedBusiness shop={shop} />
         </div>
       </div>
+      {shop.closesAt && <ShopClosingNote name={shop.name} closesAt={shop.closesAt} />}
       {paused ? (
         <div className="flex flex-col gap-1 text-sm">
           <p className="text-3xl font-semibold tracking-tight">{points(program.points)}</p>
@@ -188,5 +189,17 @@ function RecentLines({ program }: { program: MemberPortalProgram }) {
         {t('portal.homePage.seeAll')}
       </Link>
     </Card>
+  );
+}
+
+/** The shop closes its rewards on a date (#19): use what you hold before then. */
+export function ShopClosingNote({ name, closesAt }: { name: string; closesAt: string }) {
+  return (
+    <div role="note" className="rounded-box bg-warning/15 p-3 text-sm">
+      <p className="font-medium">
+        {t('portal.shopClosing.closesOn', { name, date: formatShortDay(closesAt) })}
+      </p>
+      <p className="text-base-content/70">{t('portal.shopClosing.useFirst')}</p>
+    </div>
   );
 }

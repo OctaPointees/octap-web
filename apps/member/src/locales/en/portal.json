@@ -1,7 +1,8 @@
 {
   "activityRow": {
     "includesPointsLevelnameMemberBonus": "Includes {{points}} {{levelName}} member bonus",
-    "ifYouExpectedPointsHereContact": "Expected points here? Contact {{shop}}."
+    "ifYouExpectedPointsHereContact": "Expected points here? Contact {{shop}}.",
+    "pointsPendingDetail": "{{shop}} will add these points soon. If they don't arrive within 3 days, contact {{shop}}."
   },
   "portalStates": {
     "weCantLoadYourRewardsRight": "Can't load your rewards.",
@@ -184,7 +185,8 @@
     "lineState": {
       "verifying": "Verifying…",
       "slow": "Taking longer than usual",
-      "failed": "Didn't go through"
+      "failed": "Didn't go through",
+      "pending": "Points pending"
     },
     "spentOutsideOctap": "Spent outside OctaP",
     "octapIsGivingTheseBack": "OctaP is giving these back",
@@ -197,5 +199,9 @@
     "cancelledByShopname": "Cancelled by {{shopName}}",
     "expired": "Expired",
     "used": "Used"
+  },
+  "shopClosing": {
+    "closesOn": "{{name}} closes its rewards on {{date}}",
+    "useFirst": "From today you don't earn points here. Use your points and vouchers before then: what's left on that date is lost."
   }
 }

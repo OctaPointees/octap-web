@@ -19,7 +19,8 @@ import {
   LIMIT_KEYS,
   LIMIT_LABELS,
   limitShortfalls,
-  orderTotal,
+  shownPrice,
+  shownTotal,
   purchaseTiming,
   type PurchaseTiming,
 } from '../domain/license';
@@ -388,9 +389,7 @@ function PlanStep({
                 ) : null}
               </div>
               <div className="mt-4">
-                <span className="text-2xl font-bold tabular-nums">
-                  {fmtVnd(plan.monthlyPriceVnd)}
-                </span>
+                <span className="text-2xl font-bold tabular-nums">{fmtVnd(shownPrice(plan))}</span>
                 <span className="text-sm opacity-70"> {t('billing.checkout.perMonth')}</span>
               </div>
               <ul className="mt-4 space-y-2 border-t border-base-300 pt-4 text-sm">
@@ -478,11 +477,11 @@ function TermStep({
                   })}
                 </span>
                 <span className="block text-xs opacity-70">
-                  {fmtVnd(plan.monthlyPriceVnd)} {t('billing.checkout.perMonth')}
+                  {fmtVnd(shownPrice(plan))} {t('billing.checkout.perMonth')}
                 </span>
               </span>
               <span className="text-xl font-bold tabular-nums">
-                {fmtVnd(orderTotal(plan, months))}
+                {fmtVnd(shownTotal(plan, months))}
               </span>
             </button>
           );
@@ -569,12 +568,12 @@ function ReviewStep({
           />
           <Row
             label={t('billing.checkout.price')}
-            value={`${fmtVnd(plan.monthlyPriceVnd)} × ${term}`}
+            value={`${fmtVnd(shownPrice(plan))} × ${term}`}
           />
           <Row
             strong
             label={t('billing.checkout.total')}
-            value={<span className="text-2xl font-bold">{fmtVnd(orderTotal(plan, term))}</span>}
+            value={<span className="text-2xl font-bold">{fmtVnd(shownTotal(plan, term))}</span>}
           />
         </dl>
       </section>

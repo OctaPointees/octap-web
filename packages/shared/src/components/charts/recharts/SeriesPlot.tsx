@@ -4,6 +4,7 @@ import {
   CartesianGrid,
   ComposedChart,
   Line,
+  ReferenceLine,
   Tooltip,
   XAxis,
   YAxis,
@@ -22,7 +23,7 @@ const COLORS = ['var(--color-primary)', 'var(--color-info)', 'var(--color-warnin
 /** Solid, dashed, dotted, so lines differ without their colors. */
 const DASHES = [undefined, '6 3', '2 3'];
 
-type SeriesPlotProps = Pick<SeriesChartProps, 'data' | 'series' | 'label'> & {
+type SeriesPlotProps = Pick<SeriesChartProps, 'data' | 'series' | 'label' | 'marker'> & {
   formatValue: (value: number) => string;
 };
 
@@ -48,7 +49,7 @@ function Swatch({ index, line, pattern }: { index: number; line: boolean; patter
 }
 
 /** The Recharts drawing behind SeriesChart. Loaded on demand, so only pages with charts pay for it. */
-export default function SeriesPlot({ data, series, label, formatValue }: SeriesPlotProps) {
+export default function SeriesPlot({ data, series, label, formatValue, marker }: SeriesPlotProps) {
   const id = useId();
   const drawn = series.map((one, index) => ({ ...one, slot: one.slot ?? index }));
   // The first is filled; the others are striped, each way.
@@ -120,6 +121,15 @@ export default function SeriesPlot({ data, series, label, formatValue }: SeriesP
               );
             }}
           />
+          {marker && (
+            <ReferenceLine
+              x={marker.at}
+              stroke={chartTheme.ink}
+              strokeOpacity={0.5}
+              strokeDasharray="4 3"
+              label={{ value: marker.name, position: 'insideTopRight', ...AXIS_TEXT }}
+            />
+          )}
           {drawn.map(({ name, type, slot }, index) =>
             type === 'bar' ? (
               <Bar

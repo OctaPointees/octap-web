@@ -29,6 +29,9 @@ export const TX_STATUS_LABEL: Record<LoyaltyTxStatus, string> = {
   get PENDING() {
     return t('transactions.transactions.pending');
   },
+  get AWAITING_BUDGET() {
+    return t('transactions.transactions.awaitingBudget');
+  },
   get CONFIRMED() {
     return t('transactions.transactions.confirmed');
   },

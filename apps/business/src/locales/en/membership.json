@@ -52,7 +52,8 @@
     "howMembersMoveDown": "How members move down",
     "theseLevelsChangedSinceYouOpened": "These levels changed after you opened the page. Make your changes again.",
     "levelsAreOff": "Levels are off",
-    "levelsSaved": "Levels saved"
+    "levelsSaved": "Levels saved",
+    "pageDescription": "Member levels such as Silver and Gold: who runs them and how members move up and down."
   },
   "levels": {
     "off": "Off",

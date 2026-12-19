@@ -3,6 +3,7 @@ import { cn } from '@octap/shared/utils';
 import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useAssistantUsage } from '@/app/billing/hooks/useAssistantUsage';
+import { useAssistantAllowance } from '@/app/billing/hooks/useLicense';
 import { fmtCompact, fmtNumber } from '@/utils/format';
 
 /**
@@ -12,6 +13,7 @@ import { fmtCompact, fmtNumber } from '@/utils/format';
  */
 export function AssistantUsagePart() {
   const usage = useAssistantUsage();
+  const allowance = useAssistantAllowance();
 
   if (usage.error)
     return (
@@ -45,6 +47,14 @@ export function AssistantUsagePart() {
         <div className="text-4xl font-bold tabular-nums" title={fmtNumber(total)}>
           {fmtCompact(total)}
         </div>
+        {allowance.allowed !== null && (
+          <p className={cn('mt-1 text-xs', allowance.usedUp ? 'text-error' : 'opacity-70')}>
+            {t('billing.assistantUsage.thisLicenseMonthUsedOfAllowed', {
+              used: fmtCompact(allowance.used),
+              allowed: fmtCompact(allowance.allowed),
+            })}
+          </p>
+        )}
       </div>
 
       {/*

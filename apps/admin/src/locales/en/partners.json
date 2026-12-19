@@ -28,7 +28,10 @@
     "confirmEdit": "Request rename",
     "confirmArchive": "Request archive",
     "confirmReinstate": "Reinstate now",
-    "reinstateForOrg": "Reinstate <strong>{{name}}</strong> now. A reason is required."
+    "reinstateForOrg": "Reinstate <strong>{{name}}</strong> now. A reason is required.",
+    "closeAtOnce": "Close at once, without notice",
+    "closesAtOnceNote": "Approving refunds unused vouchers bought with points, then archives the organization at once.",
+    "closesAfterNoticeNote": "Approving gives the members the program's notice: live vouchers end, unused vouchers bought with points are refunded, and it closes on the date. Only fraud, a security incident or a legal request closes at once."
   },
   "partnerDetailsPanel": {
     "loadingPartnerDetails": "Loading partner details",
@@ -123,7 +126,8 @@
     "company": "Company",
     "ofEnrolled": "of {{n}} enrolled{{share}}",
     "planLicense": "{{plan}} license",
-    "nRedeemed": "{{n}} redeemed"
+    "nRedeemed": "{{n}} redeemed",
+    "aiTokens": "AI tokens"
   },
   "partnerProgramPanel": {
     "warningthresholdUsed": "≥{{warningThreshold}}% used",
@@ -229,6 +233,8 @@
     "organizationsRange": "{{from}}–{{to}} of {{total}} organizations",
     "percentEarn": "{{rate}}% earn",
     "nDays": "{{n}}d",
+    "nMonths": "{{n}}mo",
+    "noExpiry": "No expiry",
     "budgetInitialbudget": "Budget {{initialBudget}}",
     "budgetInitialbudgetUpdated": "Budget {{initialBudget}} · Updated {{updatedAt}}"
   },
@@ -251,9 +257,10 @@
     "alreadyScheduled": "A suspension is already scheduled for {{date}}. A new one replaces it.",
     "cancelScheduled": "Cancel it",
     "reasonCode": "Why (internal)",
+    "chooseAReason": "Choose a reason",
     "noticeDays": "Days of notice",
-    "noticeDaysHint": "7 by default. 0 suspends at once: only for fraud, a security incident or a legal request.",
-    "daysRange": "A whole number of days, 0–{{max}}.",
+    "noticeDaysHint": "0 for at once (fraud, security incident, legal request only), or 5–30 days. Default 7.",
+    "daysRange": "0 for at once, or {{min}}–{{max}} days.",
     "atOnceOnlyFor": "Only fraud, a security incident or a legal request suspend at once.",
     "reason": "Reason, for OctaP only",
     "reasonPlaceholder": "What happened, and what you checked",

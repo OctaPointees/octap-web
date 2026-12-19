@@ -38,6 +38,9 @@ const GAUGE_LABELS: Record<LimitKey, string> = {
   get teamMembers() {
     return t('partners.partnerOverview.teamSeats');
   },
+  get assistantTokensMonthly() {
+    return t('partners.partnerOverview.aiTokens');
+  },
 };
 
 const TYPE_LABELS: Record<string, string> = {

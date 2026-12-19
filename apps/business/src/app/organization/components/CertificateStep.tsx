@@ -12,44 +12,35 @@ import {
   type OrganizationVerification,
 } from '../data/verification';
 
-const field = 'flex flex-col gap-1.5 text-sm font-medium';
-const input = 'input w-full font-normal';
-
 /**
- * A company's first verification step: its business registration certificate (Giấy chứng nhận đăng ký
- * doanh nghiệp), and what it says, typed. eKYC then checks the card against the legal representative
- * it names, and OctaP confirms the certificate. A person verified already goes straight to OctaP.
+ * A company's second verification step, once eKYC proved who the person is: its business
+ * registration certificate (Giấy chứng nhận đăng ký doanh nghiệp), the file alone. OctaP reads it and
+ * checks that it is this company's (its tax ID) and that it names the person as a legal
+ * representative (their CCCD and name): a match verifies the company at once, anything else is a
+ * failed try. Someone the legal representative authorized can't be verified this way: they upload
+ * the authorization papers for a System Admin instead (`onAuthorized`).
  */
 export function CertificateStep({
   organizationId,
-  representative,
+  name,
   onDone,
-  onCancel,
+  onAuthorized,
 }: {
   organizationId: string;
-  /** The name to start from: the person's verified name, or the one on file. */
-  representative: string | null;
+  /** The person's verified name, which the certificate must list. */
+  name: string | null;
   onDone: (state: OrganizationVerification) => void;
-  /** Shown when there is a certificate already: keep it instead. */
-  onCancel?: () => void;
+  /** The person is not a legal representative, but one authorized them. */
+  onAuthorized: () => void;
 }) {
   const { apiBaseUrl, getAccessToken } = useAuth();
   const [file, setFile] = useState<File | null>(null);
-  const [taxId, setTaxId] = useState('');
-  const [representativeName, setRepresentativeName] = useState(representative ?? '');
-  const [nationalId, setNationalId] = useState('');
   const [busy, setBusy] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const saveConsents = useConsents(organizationId);
 
   const tooLarge = !!file && file.size > MAX_CERTIFICATE_BYTES;
-  const ready =
-    !!file &&
-    !tooLarge &&
-    taxId.trim().length >= 3 &&
-    representativeName.trim().length >= 2 &&
-    nationalId.length === 12 &&
-    agreed;
+  const ready = !!file && !tooLarge && agreed;
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,18 +48,9 @@ export function CertificateStep({
     setBusy(true);
     try {
       await saveConsents({ CERTIFICATE: true });
-      const state = await uploadCertificate({
-        apiBaseUrl,
-        token: getAccessToken(),
-        organizationId,
-        certificate: {
-          file,
-          taxId: taxId.trim(),
-          representativeName: representativeName.trim(),
-          nationalId,
-        },
-      });
-      onDone(state);
+      onDone(
+        await uploadCertificate({ apiBaseUrl, token: getAccessToken(), organizationId, file }),
+      );
     } catch (cause) {
       notify.error(cause, t('organization.certificateStep.theCertificateCouldNotBeSent'));
     } finally {
@@ -84,9 +66,13 @@ export function CertificateStep({
       <h2 className="flex items-center gap-2 font-semibold">
         <FileText size={18} /> {t('organization.certificateStep.title')}
       </h2>
-      <p className="text-sm opacity-80">{t('organization.certificateStep.why')}</p>
+      <p className="text-sm opacity-80">
+        {t('organization.certificateStep.why', {
+          name: name ?? t('organization.certificateStep.you'),
+        })}
+      </p>
       <fieldset disabled={busy} className="grid gap-4">
-        <label className={field}>
+        <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t('organization.certificateStep.file')}
           <input
             className="file-input w-full font-normal"
@@ -101,60 +87,15 @@ export function CertificateStep({
               : t('organization.certificateStep.fileHint')}
           </span>
         </label>
-        <p className="text-sm opacity-70">{t('organization.certificateStep.typeAsPrinted')}</p>
-        <label className={field}>
-          {t('organization.certificateStep.taxId')}
-          <input
-            className={input}
-            name="taxId"
-            required
-            maxLength={32}
-            autoComplete="off"
-            value={taxId}
-            onChange={(event) => setTaxId(event.target.value)}
-          />
-        </label>
-        <label className={field}>
-          {t('organization.certificateStep.representativeName')}
-          <input
-            className={input}
-            name="representativeName"
-            required
-            minLength={2}
-            maxLength={160}
-            autoComplete="off"
-            value={representativeName}
-            onChange={(event) => setRepresentativeName(event.target.value)}
-          />
-        </label>
-        <label className={field}>
-          {t('organization.certificateStep.representativeCccd')}
-          <input
-            className={`${input} max-w-xs`}
-            name="nationalId"
-            inputMode="numeric"
-            pattern="[0-9]{12}"
-            maxLength={12}
-            required
-            autoComplete="off"
-            value={nationalId}
-            onChange={(event) => setNationalId(event.target.value.replace(/\D/g, ''))}
-          />
-        </label>
-        <p className="text-sm opacity-70">
-          {t('organization.certificateStep.onlyTheRepresentative')}
-        </p>
         <ConsentCheck purpose="CERTIFICATE" checked={agreed} onChange={setAgreed} />
       </fieldset>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" className="btn-primary" loading={busy} disabled={!ready}>
           {t('organization.certificateStep.send')}
         </Button>
-        {onCancel && (
-          <Button type="button" className="btn-ghost" disabled={busy} onClick={onCancel}>
-            {t('organization.certificateStep.keepTheOneSent')}
-          </Button>
-        )}
+        <Button type="button" className="btn-ghost" disabled={busy} onClick={onAuthorized}>
+          {t('organization.certificateStep.notTheRepresentative')}
+        </Button>
       </div>
     </form>
   );

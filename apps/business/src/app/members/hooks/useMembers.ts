@@ -65,7 +65,7 @@ const SEARCH_SHOWN = 5;
 
 /**
  * Members whose name, email or phone matches, for the top bar's search: the 5 best, name matches
- * first, from two characters on. Each opens the member's panel; when more matched, a last result
+ * first, from two characters on. Each opens the member's page; when more matched, a last result
  * opens them all on Members.
  */
 export function useMemberSearch(q: string) {

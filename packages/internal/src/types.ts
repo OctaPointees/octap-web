@@ -21,6 +21,12 @@ export interface ClientProps {
    * `false` (cancelled) returns the 403 as it came.
    */
   onEmailCodeRequired?: (organizationId: string) => Promise<boolean>;
+  /**
+   * Called when Core refuses a console request with 403 `VERIFICATION_REQUIRED`: the organization is
+   * active but not verified (made before eKYC, or its identity changed), so the console only opens
+   * its verification. The 403 still reaches the caller.
+   */
+  onVerificationRequired?: (organizationId: string) => void;
 }
 
 /** Standard result returned by all asynchronous API methods. */

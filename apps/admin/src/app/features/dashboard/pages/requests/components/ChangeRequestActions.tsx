@@ -3,6 +3,7 @@ import { requestTypeLabel } from '../labels';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
+import { FounderChangeDocuments } from './FounderChangeDocuments';
 import { RegisterFill } from './RegisterFill';
 
 import { useAuth } from '@octap/shared/authentication';
@@ -20,6 +21,7 @@ import {
 } from '../review';
 import { BURN_WINDOW_DAYS } from '../program';
 import { usePartnerBudget } from '../../partners/usePartnerBudget';
+import { verificationKeys } from '../../verifications/hooks';
 import { dateFormat, t } from '@octap/shared/i18n';
 
 type Decision = 'APPROVE' | 'REJECT';
@@ -380,6 +382,8 @@ export function ChangeRequestReview({
         queryClient.invalidateQueries({ queryKey: ['requests', 'change-requests'] }),
         queryClient.invalidateQueries({ queryKey: ['partners', 'change-requests'] }),
         queryClient.invalidateQueries({ queryKey: ['partners', 'organizations'] }),
+        // An application's decision settles its identity check too: the queue and its badge.
+        queryClient.invalidateQueries({ queryKey: verificationKeys.all }),
         ...(request.organizationId
           ? [
               queryClient.invalidateQueries({
@@ -454,8 +458,15 @@ export function ChangeRequestReview({
           {request.organizationId &&
             (request.requestType === 'CREATE_ORGANIZATION' ||
               request.requestType === 'UPDATE_IDENTITY') && (
-              <IdentityCheck organizationId={request.organizationId} />
+              <IdentityCheck
+                organizationId={request.organizationId}
+                application={pending && request.requestType === 'CREATE_ORGANIZATION'}
+              />
             )}
+          {/* A founder change: the documents that show it, each opened on request (audited). */}
+          {request.requestType === 'TRANSFER_OWNERSHIP' && (
+            <FounderChangeDocuments request={request} />
+          )}
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-(--size-main-toolbar)">

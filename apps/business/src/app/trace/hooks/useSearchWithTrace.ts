@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router';
 import { useMemberSearch } from '@/app/members/hooks/useMembers';
+import { useCameFrom } from '@/app/workspace/cameFrom';
 import { traceHit } from '../domain/trace';
 
 /**
@@ -9,8 +10,11 @@ import { traceHit } from '../domain/trace';
 export function useSearchWithTrace(q: string) {
   const members = useMemberSearch(q);
   const hit = traceHit(q, useLocation());
+  // A member opened from here comes back to the page the search was made over.
+  const cameFrom = useCameFrom();
+  const found = members.data?.map((result) => ({ ...result, state: cameFrom }));
   return {
-    data: hit ? [...(members.data ?? []), hit] : members.data,
+    data: hit ? [...(found ?? []), hit] : found,
     isFetching: members.isFetching,
   };
 }

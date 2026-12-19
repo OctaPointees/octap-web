@@ -16,7 +16,7 @@ const PLACEHOLDER: Record<OneTimeCodeChannel, string> = {
  * Sends a `TEST` code to a phone number or an email address, then checks one, as a sign-up form
  * would. The code itself shows up in the list, as it would arrive by SMS or email.
  */
-export function SendCode() {
+export function SendCode({ emailed }: { emailed: boolean }) {
   const [channel, setChannel] = useState<OneTimeCodeChannel>('SMS');
   const [destination, setDestination] = useState('');
   const [code, setCode] = useState('');
@@ -37,9 +37,12 @@ export function SendCode() {
           setCode('');
           notify.success(
             t('common.sendCode.codeSent'),
-            t('common.sendCode.toDestinationItShowsInThe', {
-              destination: result.destination,
-            }),
+            t(
+              emailed && result.channel === 'EMAIL'
+                ? 'common.sendCode.emailedToDestination'
+                : 'common.sendCode.toDestinationItShowsInThe',
+              { destination: result.destination },
+            ),
           );
         },
         onError: (error) => notify.error(error, t('common.sendCode.couldntSendACode')),
@@ -63,7 +66,10 @@ export function SendCode() {
           <h2 id="send-title" className="card-title text-base">
             {t('common.sendCode.sendATestCode')}
           </h2>
-          <p className="text-sm opacity-70">{t('common.sendCode.aTestCodeUnderTheSame')}</p>
+          <p className="text-sm opacity-70">
+            {t('common.sendCode.aTestCodeUnderTheSame')}
+            {emailed && ` ${t('common.sendCode.anEmailCodeIsReallyEmailed')}`}
+          </p>
         </div>
 
         <form className="flex flex-col gap-3" onSubmit={onSend}>
