@@ -738,6 +738,13 @@ export class PlatformApi extends ApiGroup {
       url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}/certificate`,
     });
   }
+  /** Sends a GET request to /v1/platform/verifications/{organizationId}/papers/{name}. */
+  paper(input: { organizationId: string; name: string }): Promise<OctapResponse<unknown>> {
+    return this.request<unknown>({
+      method: 'get',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}/papers/${encodeURIComponent(input.name)}`,
+    });
+  }
   /** Sends a POST request to /v1/platform/verifications/{organizationId}/approve. */
   approveVerifications(input: {
     organizationId: string;

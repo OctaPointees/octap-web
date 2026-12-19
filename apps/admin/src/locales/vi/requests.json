@@ -273,7 +273,8 @@
     "decisions": "Quyết định",
     "approved": "Đã duyệt",
     "rejected": "Đã từ chối",
-    "byOn": "bởi {{who}}, {{when}}"
+    "byOn": "bởi {{who}}, {{when}}",
+    "decidedWithTheApplication": "Được quyết định cùng đơn đăng ký này: duyệt đơn cũng xác minh tổ chức; từ chối đơn là từ chối cả hai."
   },
   "requestPage": {
     "backToRequests": "Quay lại danh sách yêu cầu",

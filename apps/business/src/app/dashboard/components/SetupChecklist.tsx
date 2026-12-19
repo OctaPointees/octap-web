@@ -13,9 +13,10 @@ import { Step, type StepState } from './SetupStep';
 import { t } from '@octap/shared/i18n';
 
 /**
- * Onboarding's last steps: once OctaP approves the organization, the Owner sets the
- * points rules and someone creates an API key. Shows until the program is live, with the
- * organization's state in one line. Points can't be issued until then.
+ * Onboarding's last steps: once OctaP approves the organization, an Owner sets the points rules,
+ * and someone creates an API key, which is optional: the locked pages open once the rules are live,
+ * key or not. Shows until the program is live, with the organization's state in one line. Points
+ * can't be issued until then.
  */
 export function SetupChecklist() {
   const { organization, owner, slug } = useOrganization();

@@ -84,7 +84,7 @@ export function GeneralSettings() {
   );
 }
 
-/** `settings/identity`: the legal identity OctaP holds, changed by request. */
+/** `settings/identity`: the legal identity OctaP holds, from the identity verification; read-only. */
 export function IdentitySettings() {
   const { organization, owner } = useOrganization();
   const key = [
@@ -113,7 +113,7 @@ export function IdentitySettings() {
           </Link>
         </div>
       )}
-      <OrganizationIdentityForm key={key} organization={organization} readOnly={!owner} />
+      <OrganizationIdentityForm key={key} organization={organization} owner={owner} />
     </SingleSection>
   );
 }

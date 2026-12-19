@@ -18,6 +18,8 @@ export type AssistantPageName =
 
 export type AuditActorType = 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
 
+export type AuthorizationPaperName = 'letter' | 'representative-back' | 'representative-front';
+
 export type BalanceReconciliationStatus = 'MATCH' | 'MISMATCH' | 'PENDING' | 'UNAVAILABLE';
 
 export type CampaignStatus = 'ACTIVE' | 'ARCHIVED' | 'DRAFT' | 'ENDED' | 'PAUSED';
@@ -1361,6 +1363,35 @@ export interface ConsoleOnboardingRegisteredBusinessResponse {
   status: null | string;
 }
 
+export interface ConsoleOnboardingSendAuthorizationInput {
+  representativeName: string;
+  representativeNationalId: string;
+}
+
+export interface ConsoleOnboardingSendAuthorizationResponse {
+  organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
+  reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
+  reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
+}
+
 export interface ConsoleOnboardingSendPhoneCodeInput {
   phoneNumber: string;
 }
@@ -1393,6 +1424,7 @@ export interface ConsoleOnboardingSetConsentsResponse {
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
   reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
@@ -1433,6 +1465,7 @@ export interface ConsoleOnboardingSubmitVerificationResponse {
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
   reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
@@ -1456,6 +1489,7 @@ export interface ConsoleOnboardingUploadCertificateResponse {
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
   reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
@@ -1486,6 +1520,7 @@ export interface ConsoleOnboardingVerificationStateResponse {
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
   reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
@@ -1519,6 +1554,7 @@ export interface ConsoleOnboardingVerifyWithIdentityResponse {
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
   reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
@@ -5677,6 +5713,14 @@ export interface PlatformOpenItemGroup {
   items: Array<OpenItem>;
 }
 
+export interface AuthorizationPapers {
+  status: 'ACCEPTED' | 'PENDING' | 'REJECTED';
+  representativeName: string;
+  representativeNationalIdLast4: string;
+  sentAt: string;
+  reason: null | string;
+}
+
 export interface IdentityConsent {
   version: string;
   givenAt: string;
@@ -5720,6 +5764,27 @@ export interface PlatformVerification {
         mimetype: string;
         fileExpiresAt: null | string;
         fileDeletedAt: null | string;
+      })
+    | null;
+  authorization:
+    | (AuthorizationPapers & {
+        files: Array<{
+          name: AuthorizationPaperName;
+          mimetype: string;
+        }>;
+        filesDeletedAt: null | string;
+        authorizedPerson: {
+          fullName: null | string;
+          nationalIdLast4: null | string;
+        };
+        certificateRead: {
+          taxId: null | string;
+          companyName: null | string;
+          representatives: Array<{
+            fullName: string;
+            nationalIdLast4: null | string;
+          }>;
+        } | null;
       })
     | null;
   photos: Array<string>;

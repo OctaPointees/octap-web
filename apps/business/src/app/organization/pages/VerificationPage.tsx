@@ -45,8 +45,9 @@ const isUnknownOrganization = (error: unknown) =>
  * verified by its owner, and passing approves it at once. A company is verified in two steps: eKYC
  * proves the person with their own CCCD, then its business registration certificate, read
  * automatically, must name them as a legal representative; a match verifies it at once. Every failed
- * try counts; with none left, or for someone a legal representative authorized, the person emails
- * their papers with the organization's ID and a System Admin decides by hand.
+ * try counts; with none left, the person emails their papers with the organization's ID and a System
+ * Admin decides by hand. Someone a legal representative authorized uploads the papers here instead
+ * (the letter, the representative's CCCD), for a System Admin to check by hand; it uses no try.
  */
 export default function VerificationPage() {
   const { organizationId } = useParams();
@@ -121,8 +122,9 @@ function Verification({
   const certificate = state.certificate;
   // A company's eKYC proves the person with their own CCCD; a household's is typed when none is on file.
   const askNationalId = company || !state.nationalIdOnFile;
-  // Someone the legal representative authorized: the papers go by email instead.
-  const [authorizedView, setAuthorizedView] = useState(false);
+  // Someone the legal representative authorized: they upload the papers for a System Admin. Papers
+  // sent back open on the form again, with the reason.
+  const [authorizedView, setAuthorizedView] = useState(state.authorization?.status === 'REJECTED');
   const [front, setFront] = useState<File | null>(null);
   const [back, setBack] = useState<File | null>(null);
   const [nationalId, setNationalId] = useState('');
@@ -218,6 +220,13 @@ function Verification({
       );
   };
 
+  const papersSent = async (result: OrganizationVerification) => {
+    await reload();
+    setAuthorizedView(false);
+    if (result.verificationStatus === 'IN_REVIEW')
+      notify.success(t('organization.authorizedPerson.sentForReview'));
+  };
+
   // A household of a person verified already: it needs no new check.
   const verifyWithIdentity = async () => {
     setBusy(true);
@@ -246,7 +255,26 @@ function Verification({
         </Link>
       </Outcome>
     );
-  // Only a check sent before reviews ended can still be waiting.
+  // An authorized person's papers, waiting for a System Admin.
+  if (state.verificationStatus === 'IN_REVIEW' && state.authorization?.status === 'PENDING')
+    return (
+      <Outcome
+        icon={<Clock size={28} className="text-warning" />}
+        title={t('organization.verificationPage.octapIsReviewingIt')}
+      >
+        <p>{t('organization.authorizedPerson.octapIsCheckingThePapers')}</p>
+        <p className="mt-2 opacity-70">
+          {t('organization.authorizedPerson.sentFor', {
+            name: state.authorization.representativeName,
+            last4: state.authorization.representativeNationalIdLast4,
+          })}
+        </p>
+        <div className="mt-4">
+          <ConsentList organizationId={organizationId} state={state} />
+        </div>
+      </Outcome>
+    );
+  // Otherwise, only a check sent before reviews ended, or one whose tax ID or CCCD clashes.
   if (state.verificationStatus === 'IN_REVIEW')
     return (
       <Outcome
@@ -285,7 +313,8 @@ function Verification({
     return (
       <AuthorizedPerson
         organizationId={organizationId}
-        email={state.reviewEmail}
+        state={state}
+        onSent={(result) => void papersSent(result)}
         onBack={() => setAuthorizedView(false)}
       />
     );
@@ -317,6 +346,12 @@ function Verification({
         >
           <p>{t('organization.verificationPage.noTriesLeftBody')}</p>
           <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
+          {/* Papers from an authorized person use no try. */}
+          {company && state.verifiedIdentity && (
+            <Button className="btn-sm mt-3" onClick={() => setAuthorizedView(true)}>
+              {t('organization.certificateStep.notTheRepresentative')}
+            </Button>
+          )}
         </Outcome>
         <ConsentList organizationId={organizationId} state={state} />
       </div>

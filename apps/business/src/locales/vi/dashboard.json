@@ -162,8 +162,8 @@
     "organizationApproved": "Tổ chức đã được duyệt",
     "octapApprovedYourOrganization": "OctaP đã duyệt tổ chức của bạn.",
     "setYourPointsRules": "Đặt quy định điểm",
-    "createAnApiKey": "Tạo API key",
-    "yourServerUsesItToCall": "Máy chủ của bạn dùng key để gọi OctaP và cộng điểm."
+    "createAnApiKey": "Tạo API key (chưa bắt buộc)",
+    "yourServerUsesItToCall": "Máy chủ của bạn dùng key để gọi OctaP và cộng điểm. Các trang mở khi quy định điểm có hiệu lực, dù đã có key hay chưa."
   },
   "setupStep": {
     "done": "Xong",

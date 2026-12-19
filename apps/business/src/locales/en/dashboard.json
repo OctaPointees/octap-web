@@ -162,8 +162,8 @@
     "organizationApproved": "Organization approved",
     "octapApprovedYourOrganization": "OctaP approved your organization.",
     "setYourPointsRules": "Set your points rules",
-    "createAnApiKey": "Create an API key",
-    "yourServerUsesItToCall": "Your server uses it to call OctaP and award points."
+    "createAnApiKey": "Create an API key (optional now)",
+    "yourServerUsesItToCall": "Your server uses it to call OctaP and award points. Pages open once your points rules are live, with or without a key."
   },
   "setupStep": {
     "done": "Done",

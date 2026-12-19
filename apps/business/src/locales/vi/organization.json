@@ -372,8 +372,8 @@
       "detail": "Được mã hóa, chỉ System Admin của OctaP xem được, xóa khi có quyết định hoặc tối đa sau 30 ngày. Nếu không đồng ý, hồ sơ chưa chắc chắn sẽ được quyết định mà không có ảnh."
     },
     "CERTIFICATE": {
-      "label": "Lưu giấy chứng nhận và số CCCD ghi trên đó để chuyên viên OctaP xem xét (bắt buộc)",
-      "detail": "Được mã hóa, chỉ System Admin của OctaP xem được. Tệp bị xóa 30 ngày sau quyết định, hoặc ngay khi bạn gửi tệp khác; thông tin bạn đã nhập vẫn được giữ."
+      "label": "Lưu giấy tờ và số CCCD ghi trên đó để chuyên viên OctaP xem xét (bắt buộc)",
+      "detail": "Giấy chứng nhận, và với người được uỷ quyền là giấy uỷ quyền và CCCD của người đại diện. Được mã hóa, chỉ System Admin của OctaP xem được. Tệp bị xóa 30 ngày sau quyết định, hoặc ngay khi bạn gửi tệp khác; thông tin đọc được từ đó vẫn được giữ."
     },
     "given": "Đã đồng ý {{date}}",
     "notGiven": "Chưa đồng ý",
@@ -397,14 +397,27 @@
   },
   "authorizedPerson": {
     "title": "Được người đại diện theo pháp luật uỷ quyền",
-    "why": "OctaP chỉ tự động xác minh công ty cho người đại diện theo pháp luật có tên trên giấy chứng nhận. Nếu một người trong số họ đã uỷ quyền cho bạn, quản trị viên OctaP sẽ xác minh công ty thủ công dựa trên giấy tờ bạn gửi qua email: giấy chứng nhận, giấy uỷ quyền có chữ ký và CCCD của người đại diện đó. Danh tính của bạn đã được xác minh, nên giấy uỷ quyền phải ghi tên và số CCCD của bạn.",
-    "readTheGuide": "Cần gửi gì, và mẫu giấy uỷ quyền",
-    "organizationId": "Ghi mã tổ chức này trong email:",
-    "copy": "Sao chép",
-    "copied": "Đã sao chép",
-    "emailTo": "Gửi email tới {{email}}",
-    "noAddress": "Địa chỉ xem xét của OctaP chưa được thiết lập ở đây. Hãy hỏi bộ phận hỗ trợ OctaP nơi gửi giấy tờ.",
-    "whatHappensNext": "Bạn sẽ được thông báo khi OctaP quyết định. Cho đến lúc đó, tổ chức vẫn chưa được xác minh.",
+    "why": "OctaP chỉ tự động xác minh công ty cho người đại diện theo pháp luật có tên trên giấy chứng nhận. Nếu một người trong số họ đã uỷ quyền cho bạn, hãy tải giấy tờ lên đây để quản trị viên OctaP kiểm tra thủ công: giấy chứng nhận, giấy uỷ quyền có chữ ký của người đại diện đó, và hai mặt CCCD của họ. Giấy uỷ quyền phải ghi tên và số CCCD của bạn.",
+    "readTheGuide": "Giấy uỷ quyền cần ghi gì, và mẫu giấy",
+    "verifyYourselfFirst": "Hãy xác minh danh tính của chính bạn trước (bước 1): giấy uỷ quyền phải ghi tên bạn, nên OctaP kiểm tra bạn là ai trước khi nhận giấy tờ.",
+    "files": {
+      "certificate": "Giấy chứng nhận đăng ký doanh nghiệp",
+      "letter": "Giấy uỷ quyền (có chữ ký)",
+      "representativeFront": "CCCD người đại diện: mặt trước",
+      "representativeBack": "CCCD người đại diện: mặt sau"
+    },
+    "fileHint": "Mỗi giấy là một file PDF hoặc ảnh (JPEG, PNG hoặc WebP), tối đa 10 MB, đọc được mọi trang.",
+    "aFileIsTooLarge": "Tệp lớn hơn 10 MB.",
+    "representativeName": "Họ tên người đại diện, đúng như trên CCCD",
+    "representativeCccd": "Số CCCD của người đại diện",
+    "whatHappensNext": "Tổ chức ở trạng thái đang xét duyệt cho đến khi OctaP quyết định, và bạn sẽ được thông báo. Gửi giấy tờ không tính vào lượt thử của bạn.",
+    "send": "Gửi để xét duyệt",
+    "thePapersCouldNotBeSent": "Không gửi được giấy tờ",
+    "sentForReview": "Đã gửi cho OctaP xét duyệt",
+    "octapIsCheckingThePapers": "Quản trị viên OctaP đang đối chiếu giấy uỷ quyền của bạn với giấy chứng nhận. Công ty được xác minh khi họ chấp nhận.",
+    "sentFor": "Đã gửi cho {{name}} (CCCD kết thúc bằng {{last4}}).",
+    "sentBack": "OctaP đã trả lại giấy tờ của bạn",
+    "sendAgain": "Hãy sửa và gửi lại bên dưới.",
     "back": "Quay lại giấy chứng nhận"
   }
 }

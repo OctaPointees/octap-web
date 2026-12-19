@@ -458,7 +458,10 @@ export function ChangeRequestReview({
           {request.organizationId &&
             (request.requestType === 'CREATE_ORGANIZATION' ||
               request.requestType === 'UPDATE_IDENTITY') && (
-              <IdentityCheck organizationId={request.organizationId} />
+              <IdentityCheck
+                organizationId={request.organizationId}
+                application={pending && request.requestType === 'CREATE_ORGANIZATION'}
+              />
             )}
           {/* A founder change: the documents that show it, each opened on request (audited). */}
           {request.requestType === 'TRANSFER_OWNERSHIP' && (
