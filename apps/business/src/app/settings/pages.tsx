@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { MembershipLevels } from '@/app/membership';
+import { CloseOrganizationCard } from './components/CloseOrganizationCard';
 import { ProgramSettings } from './components/ProgramSettings';
 import { RefundPolicySection } from './components/RefundPolicyForm';
 import {
@@ -58,17 +59,28 @@ function SingleSection({ group, children }: { group: SettingsGroup | ''; childre
 // Each form starts again only when what it shows changes in Core, so saving one form (which
 // reloads the organization) never drops what someone is typing in another.
 
-/** `settings`: the name, slug and status. */
+/** `settings`: the name, slug and status, and (Owners) closing the organization (#19). */
 export function GeneralSettings() {
   const { organization, owner } = useOrganization();
   return (
-    <SingleSection group="">
-      <OrganizationGeneralForm
-        key={`${organization.id}-${organization.name}`}
-        organization={organization}
-        readOnly={!owner}
-      />
-    </SingleSection>
+    <div className="flex flex-col gap-10">
+      <SingleSection group="">
+        <OrganizationGeneralForm
+          key={`${organization.id}-${organization.name}`}
+          organization={organization}
+          readOnly={!owner}
+        />
+      </SingleSection>
+      {owner && (
+        <SettingsSection
+          id="close-organization"
+          title={t('settings.closeOrganization.title')}
+          description={t('settings.closeOrganization.description')}
+        >
+          <CloseOrganizationCard />
+        </SettingsSection>
+      )}
+    </div>
   );
 }
 

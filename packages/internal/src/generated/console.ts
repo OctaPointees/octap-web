@@ -173,6 +173,26 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/budget`,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/budget/alerts. */
+  readAlerts(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleIssuanceBudgetReadAlertsResponse>> {
+    return this.request<OpenApi.ConsoleIssuanceBudgetReadAlertsResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/budget/alerts`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/budget/alerts. */
+  updateAlerts(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleIssuanceBudgetUpdateAlertsInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleIssuanceBudgetUpdateAlertsResponse>> {
+    return this.request<OpenApi.ConsoleIssuanceBudgetUpdateAlertsResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/budget/alerts`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/change-requests. */
   propose(input: {
     organizationId: string;
@@ -214,6 +234,24 @@ export class ConsoleApi extends ApiGroup {
         status: input.status,
         requestType: input.requestType,
       },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/closure. */
+  closure(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleClosureClosureResponse>> {
+    return this.request<OpenApi.ConsoleClosureClosureResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/closure`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/closure/cancel. */
+  cancelClosure(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleClosureCancelClosureResponse>> {
+    return this.request<OpenApi.ConsoleClosureCancelClosureResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/closure/cancel`,
     });
   }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/verification-code. */
@@ -412,7 +450,7 @@ export class ConsoleApi extends ApiGroup {
     limit?: string;
     cursor?: string;
     type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
-    status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+    status?: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
     campaignId?: string;
     credentialId?: string;
@@ -754,6 +792,26 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/evidence/drive/picker. */
+  drivePicker(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDrivePickerResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceDrivePickerResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/picker`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/evidence/drive/folder. */
+  chooseDriveFolder(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleEvidenceChooseDriveFolderInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>> {
+    return this.request<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/folder`,
+      data: input.body,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/evidence/{periodId}. */
   detailEvidence(input: {
     organizationId: string;
@@ -1022,6 +1080,42 @@ export class ConsoleApi extends ApiGroup {
     return this.request<OpenApi.ConsoleCampaignsDetailResponse>({
       method: 'get',
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}`,
+    });
+  }
+  /** Sends a PATCH request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}. */
+  updateCampaigns(input: {
+    organizationId: string;
+    campaignId: string;
+    body: OpenApi.ConsoleCampaignsUpdateInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleCampaignsUpdateResponse>> {
+    return this.request<OpenApi.ConsoleCampaignsUpdateResponse>({
+      method: 'patch',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}/vouchers/add. */
+  addVouchers(input: {
+    organizationId: string;
+    campaignId: string;
+    body: OpenApi.ConsoleCampaignsAddVouchersInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleCampaignsAddVouchersResponse>> {
+    return this.request<OpenApi.ConsoleCampaignsAddVouchersResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}/vouchers/add`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}/vouchers/remove. */
+  removeVouchers(input: {
+    organizationId: string;
+    campaignId: string;
+    body: OpenApi.ConsoleCampaignsRemoveVouchersInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleCampaignsRemoveVouchersResponse>> {
+    return this.request<OpenApi.ConsoleCampaignsRemoveVouchersResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}/vouchers/remove`,
+      data: input.body,
     });
   }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}/activate. */
@@ -1334,8 +1428,9 @@ export class ConsoleApi extends ApiGroup {
     limit?: string;
     cursor?: string;
     type?: 'ADJUSTMENT' | 'EARN' | 'EXPIRY' | 'REDEEM' | 'REVERSAL' | 'TRANSFER';
-    status?: 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+    status?: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
+    credentialId?: string;
     from?: string;
     to?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleSandboxTransactionsResponse>> {
@@ -1348,6 +1443,7 @@ export class ConsoleApi extends ApiGroup {
         type: input.type,
         status: input.status,
         memberId: input.memberId,
+        credentialId: input.credentialId,
         from: input.from,
         to: input.to,
       },
@@ -1676,6 +1772,23 @@ export class ConsoleApi extends ApiGroup {
       params: {
         from: input.from,
         to: input.to,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/analytics/points-expiry. */
+  pointsExpiryReport(input: {
+    organizationId: string;
+    from?: string;
+    to?: string;
+    bucket?: 'DAY' | 'MONTH' | 'WEEK';
+  }): Promise<OctapResponse<OpenApi.ConsoleAnalyticsPointsExpiryReportResponse>> {
+    return this.request<OpenApi.ConsoleAnalyticsPointsExpiryReportResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/analytics/points-expiry`,
+      params: {
+        from: input.from,
+        to: input.to,
+        bucket: input.bucket,
       },
     });
   }
@@ -2135,24 +2248,70 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/attempts`,
     });
   }
-  /** Sends a POST request to /v1/console/organizations/{organizationId}/evidence/drive/picker. */
-  drivePicker(input: {
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/founder-change. */
+  founderChange(input: {
     organizationId: string;
-  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceDrivePickerResponse>> {
-    return this.request<OpenApi.ConsoleEvidenceDrivePickerResponse>({
-      method: 'post',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/picker`,
+  }): Promise<OctapResponse<OpenApi.ConsoleFounderChangeFounderChangeResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangeFounderChangeResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/founder-change`,
     });
   }
-  /** Sends a PUT request to /v1/console/organizations/{organizationId}/evidence/drive/folder. */
-  chooseDriveFolder(input: {
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/founder-change. */
+  requestFounderChange(input: {
     organizationId: string;
-    body: OpenApi.ConsoleEvidenceChooseDriveFolderInput;
-  }): Promise<OctapResponse<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>> {
-    return this.request<OpenApi.ConsoleEvidenceChooseDriveFolderResponse>({
-      method: 'put',
-      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/evidence/drive/folder`,
+  }): Promise<OctapResponse<OpenApi.ConsoleFounderChangeRequestFounderChangeResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangeRequestFounderChangeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/founder-change`,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/founder-change/objection. */
+  objectToFounderChange(input: {
+    organizationId: string;
+    body: OpenApi.ConsoleFounderChangeObjectToFounderChangeInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleFounderChangeObjectToFounderChangeResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangeObjectToFounderChangeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/founder-change/objection`,
       data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/founder-change/cancel. */
+  cancelFounderChange(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleFounderChangeCancelFounderChangeResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangeCancelFounderChangeResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/founder-change/cancel`,
+    });
+  }
+  /** Sends a GET request to /v1/console/me/verification. */
+  personVerification(): Promise<
+    OctapResponse<OpenApi.ConsoleFounderChangePersonVerificationResponse>
+  > {
+    return this.request<OpenApi.ConsoleFounderChangePersonVerificationResponse>({
+      method: 'get',
+      url: `/v1/console/me/verification`,
+    });
+  }
+  /** Sends a POST request to /v1/console/me/verification/challenge. */
+  personVerificationChallenge(
+    input: OpenApi.ConsoleFounderChangePersonVerificationChallengeInput,
+  ): Promise<OctapResponse<OpenApi.ConsoleFounderChangePersonVerificationChallengeResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangePersonVerificationChallengeResponse>({
+      method: 'post',
+      url: `/v1/console/me/verification/challenge`,
+      data: input,
+    });
+  }
+  /** Sends a POST request to /v1/console/me/verification/attempts. */
+  submitPersonVerification(): Promise<
+    OctapResponse<OpenApi.ConsoleFounderChangeSubmitPersonVerificationResponse>
+  > {
+    return this.request<OpenApi.ConsoleFounderChangeSubmitPersonVerificationResponse>({
+      method: 'post',
+      url: `/v1/console/me/verification/attempts`,
     });
   }
 }

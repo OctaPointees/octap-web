@@ -114,10 +114,12 @@ export function activityLine(line: MemberPortalActivity, shop: string): Activity
 }
 
 /** The state a line shows only when it isn't the normal, recorded one. */
-export type LineState = 'verifying' | 'slow' | 'failed' | null;
+export type LineState = 'verifying' | 'slow' | 'pending' | 'failed' | null;
 
 export function lineState(line: MemberPortalActivity, now = Date.now()): LineState {
   if (line.ledger?.status === 'FAILED') return 'failed';
+  // The shop's points budget can't cover it yet: the points arrive once the shop tops up.
+  if (line.awaitingBudget) return 'pending';
   if (line.ledger?.status === 'PENDING')
     return now - new Date(line.at).getTime() > SLOW_RECORDING_MS ? 'slow' : 'verifying';
   return null;

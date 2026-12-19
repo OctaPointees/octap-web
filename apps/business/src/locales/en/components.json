@@ -123,7 +123,8 @@
     "live": "Live",
     "reversal": "Reversal",
     "transfer": "Transfer",
-    "refund": "Refund"
+    "refund": "Refund",
+    "awaiting_budget": "Awaiting budget"
   },
   "filterBar": {
     "filter": "Filter",

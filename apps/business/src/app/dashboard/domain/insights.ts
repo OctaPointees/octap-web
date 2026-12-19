@@ -9,6 +9,7 @@ import { NO_FILTERS, writeFilters, type RewardFilters } from '@/app/rewards/doma
 import { STAGES, stageOf, type Stage } from '@/app/rewards/domain/stage';
 import { currentLanguage, dateFormat, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
+import { fmtNumber } from '@/utils/format';
 
 const DAY_MS = 86_400_000;
 /** How close a reward's closing date is before the dashboard mentions it. */
@@ -215,14 +216,32 @@ export function rewardAttention(
 }
 
 /**
- * Core raises this at 80% and 95%, judged on the fullest budget shard: one dry shard refuses earns
- * even while the others have points left, so the warning can come before the total looks low.
+ * Earns waiting for a top-up come first: customers are owed those points. Otherwise the highest of
+ * the Owner's alert percentages reached (80 and 95 by default), judged on the fullest budget shard:
+ * one dry shard holds earns back even while the others have points left.
  */
 export function budgetAttention(
   budget: ConsoleIssuanceBudgetReadResponse | undefined,
 ): AttentionItem | null {
+  const waiting = budget?.awaiting;
+  if (waiting && waiting.earns > 0)
+    return {
+      id: 'budget',
+      tone: 'error',
+      title: t('dashboard.insights.earnsAwaitingBudget', {
+        count: waiting.earns,
+        points: fmtNumber(waiting.points),
+      }),
+      detail:
+        waiting.capRaiseNeeded > 0
+          ? t('dashboard.insights.raiseTheCapThenTopUp', {
+              cap: fmtNumber(waiting.capRaiseNeeded),
+              topUp: fmtNumber(waiting.topUpNeeded),
+            })
+          : t('dashboard.insights.topUpAtLeast', { topUp: fmtNumber(waiting.topUpNeeded) }),
+    };
   if (!budget?.warningThreshold) return null;
-  const critical = budget.warningThreshold === 95;
+  const critical = budget.warningThreshold >= 95;
   return {
     id: 'budget',
     tone: critical ? 'error' : 'warning',

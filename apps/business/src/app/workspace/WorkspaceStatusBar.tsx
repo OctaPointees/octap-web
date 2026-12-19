@@ -6,7 +6,7 @@ import { useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import { retryLiveNow, useLiveState, type PauseReason } from '@/app/live/liveStatus';
 import { useNow } from '@/app/status/hooks/useSystemStatus';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { organizationPath } from '@/app/organization/utils';
+import { organizationPath, programSettingsPath } from '@/app/organization/utils';
 import { useRewards } from '@/app/rewards/hooks/useRewards';
 import { StatusBar } from '@/app/status/components/StatusBar';
 import { cn } from '@/utils/cn';
@@ -32,13 +32,30 @@ function PublishingNote() {
   );
 }
 
-/** Appears only once Core raises its 80% or 95% budget warning. */
+/**
+ * Appears once earns wait for a top-up, or the budget reaches one of the Owner's alert percentages
+ * (80% and 95% by default).
+ */
 function BudgetNote() {
   const { slug } = useOrganization();
   const { data } = useIssuanceBudget();
   const threshold = data?.warningThreshold;
+  const waiting = data?.awaiting?.earns ?? 0;
+  if (waiting > 0)
+    return (
+      <Link
+        to={programSettingsPath(slug)}
+        className="flex shrink-0 items-center gap-1.5 hover:underline"
+      >
+        <WarningCircle size={14} weight="fill" className="text-error" aria-hidden />
+        {t('workspace.workspaceStatusBar.earnsAwaitingBudget', {
+          count: waiting,
+          n: fmtNumber(waiting),
+        })}
+      </Link>
+    );
   if (!threshold) return null;
-  const critical = threshold === 95;
+  const critical = threshold >= 95;
   const NoteIcon = critical ? WarningCircle : Warning;
 
   return (

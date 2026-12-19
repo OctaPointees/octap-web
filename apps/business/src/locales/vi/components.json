@@ -123,7 +123,8 @@
     "live": "Đang phát hành",
     "reversal": "Đảo điểm",
     "transfer": "Chuyển điểm",
-    "refund": "Hoàn điểm"
+    "refund": "Hoàn điểm",
+    "awaiting_budget": "Chờ ngân sách"
   },
   "filterBar": {
     "filter": "Lọc",

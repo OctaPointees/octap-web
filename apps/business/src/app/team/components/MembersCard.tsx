@@ -3,10 +3,8 @@ import { useAuth } from '@octap/shared/authentication';
 import { Button, ConfirmDialog, useExitValue, useRowFlash } from '@octap/shared/components';
 import { StatusBadge } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
-import { usePendingTransfer } from '../hooks/useOwnershipTransfer';
-import { useDeveloperAccess, type TeamMember } from '../hooks/useTeam';
+import { useMemberAccess, type TeamMember } from '../hooks/useTeam';
 import { TeamCard, TeamCardMessage, TeamCardLoader } from './TeamCard';
-import { TransferOwnerDialog } from './TransferOwnerDialog';
 import { t } from '@octap/shared/i18n';
 
 const initials = (name: string) =>
@@ -17,9 +15,17 @@ const initials = (name: string) =>
     .map((word) => word[0]!.toUpperCase())
     .join('');
 
+/** A role change waiting for the Owner to confirm it. */
+interface RoleChange {
+  member: TeamMember;
+  persona: 'BUSINESS_OWNER' | 'BUSINESS_DEVELOPER';
+}
+
 /**
- * Everyone with access: the Owner first, then Developers, with suspend and restore, and a way to
- * hand the organization to an active Developer (a System Admin approves it).
+ * Everyone with access: Owners first, then Business Developers. An organization may have several of
+ * each. Any Owner suspends or restores a Developer, or makes one another Owner. Only the founder,
+ * the Owner who created the organization, demotes, suspends or restores another Owner, and nobody
+ * changes the founder or themselves. Ownership is never handed over.
  */
 export function MembersCard({
   members,
@@ -33,15 +39,13 @@ export function MembersCard({
   onRetry: () => void;
 }) {
   const { identity } = useAuth();
-  const access = useDeveloperAccess();
+  const access = useMemberAccess();
   const { flashRow, isFlashing } = useRowFlash();
   const [suspending, setSuspending] = useState<TeamMember | null>(null);
   const suspendingShown = useExitValue(suspending);
-  const [transferring, setTransferring] = useState<TeamMember | null>(null);
-  // One transfer waits at a time: while it does (or before we know), nobody else is offered it.
-  const transfers = usePendingTransfer();
-  const pendingTransfer = transfers.data ?? null;
-  const transferBlocked = transfers.isPending || pendingTransfer !== null;
+  const [changingRole, setChangingRole] = useState<RoleChange | null>(null);
+  const changingRoleShown = useExitValue(changingRole);
+  const iAmFounder = !!members?.some((member) => member.founder && member.id === identity?.user.id);
   const sorted = [...(members ?? [])].sort(
     (a, b) =>
       Number(b.persona === 'BUSINESS_OWNER') - Number(a.persona === 'BUSINESS_OWNER') ||
@@ -61,6 +65,7 @@ export function MembersCard({
             const owner = member.persona === 'BUSINESS_OWNER';
             const you = member.id === identity?.user.id;
             const suspended = member.status === 'SUSPENDED';
+            const changeable = !you && !member.founder && (!owner || iAmFounder);
             return (
               <li
                 key={member.id}
@@ -85,6 +90,14 @@ export function MembersCard({
                         {t('team.membersCard.you')}
                       </span>
                     )}
+                    {member.founder && (
+                      <span
+                        className="badge badge-ghost badge-xs"
+                        title={t('team.membersCard.founderHint')}
+                      >
+                        {t('team.membersCard.founder')}
+                      </span>
+                    )}
                   </p>
                   <p className="truncate text-sm opacity-65">{member.email}</p>
                 </div>
@@ -96,26 +109,23 @@ export function MembersCard({
                 >
                   {owner ? t('team.membersCard.owner') : t('team.membersCard.developer')}
                 </span>
-                {pendingTransfer?.targetUserId === member.id && (
-                  <span className="badge badge-warning badge-soft badge-sm">
-                    {t('team.membersCard.ownerOnceApproved')}
-                  </span>
-                )}
                 <StatusBadge status={member.status.toLowerCase()} />
-                {!owner && !you && (
-                  <div className="flex w-56 justify-end gap-1">
+                {changeable && (
+                  <div className="flex w-60 justify-end gap-1">
                     {!suspended && (
                       <Button
                         className="btn-ghost btn-sm"
-                        disabled={!!busyWith || transferBlocked}
-                        title={
-                          pendingTransfer
-                            ? t('team.membersCard.aTransferIsAlreadyWaitingFor')
-                            : undefined
+                        disabled={!!busyWith}
+                        onClick={() =>
+                          setChangingRole({
+                            member,
+                            persona: owner ? 'BUSINESS_DEVELOPER' : 'BUSINESS_OWNER',
+                          })
                         }
-                        onClick={() => setTransferring(member)}
                       >
-                        {t('team.membersCard.makeOwner')}
+                        {owner
+                          ? t('team.membersCard.makeDeveloper')
+                          : t('team.membersCard.makeOwner')}
                       </Button>
                     )}
                     <Button
@@ -125,7 +135,7 @@ export function MembersCard({
                       onClick={() =>
                         suspended
                           ? access.mutate(
-                              { member, status: 'ACTIVE' },
+                              { member, change: { status: 'ACTIVE' } },
                               { onSuccess: () => flashRow(member.id) },
                             )
                           : setSuspending(member)
@@ -146,7 +156,7 @@ export function MembersCard({
         onOpenChange={(open) => !open && setSuspending(null)}
         title={t('team.membersCard.suspendAccess')}
         description={t('team.membersCard.valueCantOpenThisOrganizationUntil', {
-          value: suspendingShown?.fullName ?? t('team.membersCard.thisDeveloper'),
+          value: suspendingShown?.fullName ?? t('team.membersCard.thisMember'),
         })}
         confirmLabel={t('team.membersCard.suspend')}
         tone="warning"
@@ -154,7 +164,7 @@ export function MembersCard({
         onConfirm={() =>
           suspending &&
           access.mutate(
-            { member: suspending, status: 'SUSPENDED' },
+            { member: suspending, change: { status: 'SUSPENDED' } },
             {
               onSuccess: ({ member }) => {
                 flashRow(member.id);
@@ -165,7 +175,43 @@ export function MembersCard({
         }
       />
 
-      <TransferOwnerDialog member={transferring} onClose={() => setTransferring(null)} />
+      <ConfirmDialog
+        open={!!changingRole}
+        onOpenChange={(open) => !open && setChangingRole(null)}
+        title={
+          changingRoleShown?.persona === 'BUSINESS_DEVELOPER'
+            ? t('team.membersCard.makeDeveloperTitle', {
+                name: changingRoleShown.member.fullName,
+              })
+            : t('team.membersCard.makeOwnerTitle', {
+                name: changingRoleShown?.member.fullName ?? t('team.membersCard.thisMember'),
+              })
+        }
+        description={
+          changingRoleShown?.persona === 'BUSINESS_DEVELOPER'
+            ? t('team.membersCard.makeDeveloperBody')
+            : t('team.membersCard.makeOwnerBody')
+        }
+        confirmLabel={
+          changingRoleShown?.persona === 'BUSINESS_DEVELOPER'
+            ? t('team.membersCard.makeDeveloper')
+            : t('team.membersCard.makeOwner')
+        }
+        tone="warning"
+        loading={access.isPending}
+        onConfirm={() =>
+          changingRole &&
+          access.mutate(
+            { member: changingRole.member, change: { persona: changingRole.persona } },
+            {
+              onSuccess: ({ member }) => {
+                flashRow(member.id);
+                setChangingRole(null);
+              },
+            },
+          )
+        }
+      />
     </TeamCard>
   );
 }

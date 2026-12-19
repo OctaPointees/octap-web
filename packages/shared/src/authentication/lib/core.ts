@@ -22,6 +22,15 @@ export function setEmailCodeHandler(
 }
 
 /**
+ * Asks the user for a code from their sign-in email for `organizationId`, through the app's handler,
+ * for a request the SDK client doesn't send (a `multipart/form-data` upload) that Core refused with
+ * `EMAIL_CODE_REQUIRED`. Resolves `true` once the code checked out, `false` without a handler.
+ */
+export function askForEmailCode(organizationId: string): Promise<boolean> {
+  return emailCodeHandler ? emailCodeHandler(organizationId) : Promise.resolve(false);
+}
+
+/**
  * The `@octap/internal-sdk` client `AuthProvider` hands out as `useAuth().api`. It reads the
  * Google ID token through `getAccessToken` for every request and never stores it. An empty
  * `apiBaseUrl` means the page's own origin (the Vite proxy in development).

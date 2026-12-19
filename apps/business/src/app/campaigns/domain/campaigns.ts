@@ -1,6 +1,8 @@
 import {
   OctapError,
   type CampaignDto,
+  type ConsoleCampaignsUpdateInput,
+  type VoucherDto,
   type CampaignPerformanceRow,
   type CampaignStatus,
 } from '@octap/internal-sdk';
@@ -155,6 +157,9 @@ export const TRANSITION_NOTES: Record<CampaignTransition, string> = {
   },
 };
 
+/** Transitions that start a campaign: Core refuses them while the organization is closing. */
+export const STARTS_CAMPAIGN: readonly CampaignTransition[] = ['activate', 'resume'];
+
 /** What the Owner can do to the campaign now. An expired draft can only be archived. */
 export const transitionsFor = (campaign: Pick<Campaign, 'status' | 'endsAt'>, now: number) =>
   (Object.keys(TRANSITIONS) as CampaignTransition[]).filter((transition) =>
@@ -299,3 +304,66 @@ export function campaignMessage(error: unknown): string {
     return t('campaigns.campaigns.coreCouldNotCompleteTheRequest');
   return error.message;
 }
+
+/** What an edit can change, field by field. */
+export type CampaignField = keyof ConsoleCampaignsUpdateInput;
+
+const ALL_FIELDS: CampaignField[] = [
+  'name',
+  'description',
+  'startsAt',
+  'endsAt',
+  'multiplierBps',
+  'autoApply',
+];
+
+/**
+ * What the signed-in user can change on the campaign now, as Core allows it: a draft (an expired one
+ * too, to give it new dates) entirely, by anyone on the team; an approved one only by the Owner, and
+ * never its start or boost, which earns were already boosted with. Nothing once ended or archived.
+ */
+export function editableFields(
+  campaign: Pick<Campaign, 'status' | 'endsAt'>,
+  owner: boolean,
+  now: number,
+): CampaignField[] {
+  const view = campaignView(campaign, now);
+  if (view === 'DRAFT' || view === 'EXPIRED') return ALL_FIELDS;
+  if ((view === 'ACTIVE' || view === 'PAUSED') && owner)
+    return ['name', 'description', 'endsAt', 'autoApply'];
+  return [];
+}
+
+/** Only what differs from the campaign, so Core is sent just the edit (and audits just that). */
+export function campaignChanges(
+  campaign: Pick<Campaign, CampaignField>,
+  next: Required<ConsoleCampaignsUpdateInput>,
+): ConsoleCampaignsUpdateInput {
+  const changes: ConsoleCampaignsUpdateInput = {};
+  const same = (a: unknown, b: unknown) =>
+    typeof a === 'string' && typeof b === 'string' && !Number.isNaN(Date.parse(a))
+      ? Date.parse(a) === Date.parse(b)
+      : a === b;
+  for (const field of ALL_FIELDS)
+    if (!same(campaign[field], next[field])) Object.assign(changes, { [field]: next[field] });
+  return changes;
+}
+
+/**
+ * The vouchers that can be added to the campaign: those not in it already, and not expired or
+ * archived. One in another campaign moves here, unless that campaign is closed (`closed`, the ids
+ * of campaigns that no longer take vouchers): a closed campaign keeps its vouchers, as Core does.
+ * In the order of the voucher list.
+ */
+export const addableVouchers = <T extends Pick<VoucherDto, 'campaignId' | 'status'>>(
+  vouchers: T[],
+  campaignId: string,
+  closed: ReadonlySet<string> = new Set(),
+) =>
+  vouchers.filter(
+    (voucher) =>
+      voucher.campaignId !== campaignId &&
+      !(voucher.campaignId && closed.has(voucher.campaignId)) &&
+      voucher.status !== 'EXPIRED' &&
+      voucher.status !== 'ARCHIVED',
+  );

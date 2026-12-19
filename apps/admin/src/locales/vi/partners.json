@@ -28,7 +28,10 @@
     "confirmEdit": "Gửi yêu cầu đổi tên",
     "confirmArchive": "Gửi yêu cầu lưu trữ",
     "confirmReinstate": "Khôi phục ngay",
-    "reinstateForOrg": "Khôi phục <strong>{{name}}</strong> ngay. Cần nêu lý do."
+    "reinstateForOrg": "Khôi phục <strong>{{name}}</strong> ngay. Cần nêu lý do.",
+    "closeAtOnce": "Đóng ngay, không báo trước",
+    "closesAtOnceNote": "Duyệt sẽ hoàn lại voucher đã mua bằng điểm mà chưa dùng, rồi lưu trữ tổ chức ngay.",
+    "closesAfterNoticeNote": "Duyệt sẽ báo trước cho thành viên theo thời hạn của chương trình: voucher đang chạy kết thúc, voucher đã mua bằng điểm mà chưa dùng được hoàn lại, và tổ chức đóng vào ngày đó. Chỉ gian lận, sự cố bảo mật hoặc yêu cầu pháp lý mới đóng ngay."
   },
   "partnerDetailsPanel": {
     "loadingPartnerDetails": "Đang tải chi tiết đối tác",
@@ -229,6 +232,8 @@
     "organizationsRange": "{{from}}–{{to}} trên {{total}} tổ chức",
     "percentEarn": "tích {{rate}}%",
     "nDays": "{{n}} ngày",
+    "nMonths": "{{n}} tháng",
+    "noExpiry": "Không hết hạn",
     "budgetInitialbudget": "Ngân sách {{initialBudget}}",
     "budgetInitialbudgetUpdated": "Ngân sách {{initialBudget}} · Cập nhật {{updatedAt}}"
   },

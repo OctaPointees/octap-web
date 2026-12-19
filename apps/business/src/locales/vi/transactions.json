@@ -57,7 +57,8 @@
     "writtenByOneKey": "do một API key ghi ({{credentialId}})",
     "apiKey": "API key",
     "showEveryKeysTransactions": "Hiện giao dịch của mọi key",
-    "everyPointsChangeForYourMembers": "Mọi thay đổi điểm của thành viên, từ mọi nguồn. Giữ vĩnh viễn, niêm phong mỗi ngày."
+    "everyPointsChangeForYourMembers": "Mọi thay đổi điểm của thành viên, từ mọi nguồn. Giữ vĩnh viễn, niêm phong mỗi ngày.",
+    "awaitingBudget": "Chờ ngân sách"
   },
   "activityHeatmap": {
     "lastDaysDays": ", {{DAYS}} ngày qua",

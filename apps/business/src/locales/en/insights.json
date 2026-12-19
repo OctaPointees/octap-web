@@ -68,5 +68,29 @@
     "vouchersCaption": "vouchers",
     "worthALookAboveExpired": "Worth a look when {{watchAbove}}% or more expire unused.",
     "customPeriod": "Custom period"
+  },
+  "pointsExpiry": {
+    "title": "Points expiry",
+    "question": "Are customers using their points before they expire?",
+    "loading": "Loading points expiry",
+    "held": "Points held",
+    "heldExplanation": "What customers hold now and can still spend: the sum of their balances.",
+    "expiredUnused": "Expired unused",
+    "expiredUnusedExplanation": "Points that reached their expiry in the last 30 days without being spent. Reversed earns don't count.",
+    "expiringIn30Days": "Expiring in 30 days",
+    "ofThemIn7Days": "{{value}} of them in 7 days",
+    "expiringExplanation": "Customers get a reminder webhook at 30 and 7 days. A campaign or a voucher now gives them a reason to come back.",
+    "unusedAtExpiry": "Unused at expiry",
+    "unusedAtExpiryExplanation": "Of the points that reached their expiry in the last 30 days, the share nobody spent.",
+    "neverExpires": "Points never expire in this program, so nothing is lost to expiry.",
+    "chartNote": "Before today: points that expired. After today: points that will expire. In {{timeZone}}.",
+    "byDay": "Day",
+    "byWeek": "Week",
+    "byMonth": "Month",
+    "chartLabel": "Points expired and expiring",
+    "expired": "Expired",
+    "expiring": "Expiring",
+    "today": "Today",
+    "nothingExpires": "No points expired or expire in this window."
   }
 }

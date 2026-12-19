@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { notLiveBanner, trialStep } from '../src/app/dashboard/domain/setup.ts';
+import { lockedReason, notLiveBanner, trialStep } from '../src/app/dashboard/domain/setup.ts';
 
 describe('trial in the setup checklist (O-6)', () => {
   it('shows only for a trial license', () => {
@@ -51,5 +51,64 @@ describe('the shared "Your program isn\'t live yet" banner (O-8)', () => {
     );
     for (const stage of ['applying', 'checking'] as const)
       assert.equal(notLiveBanner(stage, 'members', true)?.action, 'setup');
+  });
+});
+
+describe('pages stay closed until the points rules are live', () => {
+  const OPEN = [
+    'dashboard',
+    'settings',
+    'billing',
+    'notifications',
+    'membership',
+    'api-keys',
+    'webhooks',
+    'request-log',
+    'members',
+    'team',
+  ];
+  const CLOSED = [
+    'chat',
+    'insights',
+    'transactions',
+    'vouchers',
+    'campaigns',
+    'mcp-apps',
+    'audit',
+    'exports',
+  ];
+
+  it('opens every page once live, for an Owner and a Developer', () => {
+    for (const page of [...OPEN, ...CLOSED]) {
+      assert.equal(lockedReason('live', page, true), null);
+      assert.equal(lockedReason('live', page, false), null);
+    }
+  });
+
+  it('keeps the checklist, Settings, the plan, the inbox, Team and the sandbox pages open before then', () => {
+    for (const stage of ['none', 'review', 'applying', 'checking'] as const)
+      for (const page of OPEN) {
+        assert.equal(lockedReason(stage, page, true), null);
+        assert.equal(lockedReason(stage, page, false), null);
+      }
+  });
+
+  it('closes every other page, for a Developer too, and says what is left', () => {
+    for (const page of CLOSED) {
+      assert.ok(lockedReason('none', page, true));
+      assert.ok(lockedReason('none', page, false));
+    }
+    assert.equal(
+      lockedReason('none', 'vouchers', true),
+      'Opens once your program is live. Set your points rules.',
+    );
+    assert.equal(
+      lockedReason('none', 'transactions', false),
+      'Opens once your program is live. Your Owner needs to set the points rules.',
+    );
+    assert.equal(
+      lockedReason('review', 'insights', true),
+      'Opens once your program is live. OctaP is reviewing your points rules.',
+    );
   });
 });

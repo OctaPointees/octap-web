@@ -65,7 +65,8 @@
   "notify": {
     "somethingWentWrong": "Đã có lỗi xảy ra",
     "titleNotInYourPlan": "{{title}}: không có trong gói của bạn",
-    "seePlanAndBilling": "{{message}} Xem Gói & Thanh toán."
+    "seePlanAndBilling": "{{message}} Xem Gói & Thanh toán.",
+    "organizationClosing": "Tổ chức này sẽ đóng vào {{date}}: từ giờ đến lúc đó không tích điểm, không bắt đầu hay mua thêm gì."
   },
   "donutPlot": {
     "percentOfTotal": "{{percent}} trên {{total}}"

@@ -31,7 +31,7 @@
     "info": "Thông tin",
     "aVoucher": "Một voucher",
     "profileUpdate": "Cập nhật hồ sơ",
-    "ownershipTransfer": "Chuyển quyền sở hữu",
+    "ownershipTransfer": "Đổi người tạo",
     "budgetTopUp": "Nạp thêm ngân sách",
     "identityUpdate": "Cập nhật thông tin pháp lý",
     "earnRateChange": "Đổi tỷ lệ tích điểm",
@@ -90,6 +90,9 @@
     "receivedValueOfValue2": "Đã nhận {{value}} trên {{value2}}.",
     "termmonthsMonthsUntilEndsat": "{{termMonths}} tháng, đến {{endsAt}}.",
     "membersEarnValueBackAndPoints": "Thành viên được hoàn {{value}}% bằng điểm, và điểm có hạn {{expiryDays}} ngày.",
+    "membersEarnValueBackPointsLastMonths_one": "Thành viên được hoàn {{value}}% bằng điểm, và điểm có hạn {{count}} tháng.",
+    "membersEarnValueBackPointsLastMonths_other": "Thành viên được hoàn {{value}}% bằng điểm, và điểm có hạn {{count}} tháng.",
+    "membersEarnValueBackPointsNeverExpire": "Thành viên được hoàn {{value}}% bằng điểm, và điểm không hết hạn.",
     "leadLastErrorLasterror": "{{lead}} Lỗi gần nhất: {{lastError}}",
     "vouchertitleIsWaitingForApproval": "{{voucherTitle}} đang chờ duyệt",
     "vouchertitleCouldntBePublished": "Không phát hành được {{voucherTitle}}",
@@ -203,6 +206,18 @@
     "suspended": "OctaP đã tạm ngưng tổ chức này",
     "suspensionCancelled": "Việc tạm ngưng đã lên lịch đã được huỷ",
     "reinstated": "Tổ chức này đã hoạt động lại",
-    "suspensionContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}."
+    "suspensionContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}.",
+    "closureScheduled": "Tổ chức này sẽ đóng vào {{date}}",
+    "closureCancelled": "Việc đóng tổ chức đã được huỷ",
+    "organizationClosed": "Tổ chức này đã đóng",
+    "earnCancelledWhileWaiting": "Lượt tích điểm bị hủy khi đang chờ ngân sách",
+    "earnAwaitingBudget": "Lượt tích điểm đang chờ nạp thêm ngân sách",
+    "earnAwaitingBudgetDetail": "{{value}} điểm đang chờ nạp thêm. Điểm sẽ được cộng ngay khi một lần nạp đủ, hoặc thất bại sau 72 giờ.",
+    "budgetLastsAboutDays": "Ngân sách điểm còn đủ khoảng {{days}} ngày",
+    "noEarnsForHours": "Không phát điểm nào trong {{hours}} giờ",
+    "noEarnsForHoursDetail": "Nếu cửa hàng đang mở, hãy kiểm tra xem hệ thống còn gửi lượt tích điểm không: API key và máy chủ.",
+    "pointsIssuedTodayAboveLimit": "Hôm nay đã phát {{value}} điểm, vượt mức bạn đặt",
+    "pointsIssuedTodayAboveLimitDetail": "Nhiều hơn mức {{value}} điểm một ngày bạn đặt. Nếu không như dự kiến, hãy xem các giao dịch gần đây và API key.",
+    "valueOfValue2PointsLeftWaiting": "Còn {{value}} trên {{value2}} điểm. {{waiting}} điểm đang chờ nạp thêm."
   }
 }

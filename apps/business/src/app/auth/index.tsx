@@ -97,7 +97,8 @@ export default function AuthenticationEntryPoint() {
     const to =
       organizations.length === 1
         ? dashboardPath(organizations[0])
-        : organizations.length
+        : // An Owner of a closed organization still finds it in the list, for its sealed records.
+          organizations.length || identity.archivedOrganizations?.length
           ? '/organizations'
           : '/onboarding';
     return <Navigate to={to} replace />;

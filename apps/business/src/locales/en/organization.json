@@ -37,7 +37,8 @@
     "organizationsUsed": "{{count}} of {{limit}} organizations",
     "suspendedByOctapOn": "Suspended by OctaP on {{date}}.",
     "suspendedContact": "If you think this is a mistake, write to {{email}}.",
-    "loadingRequests": "Loading your organizations"
+    "loadingRequests": "Loading your organizations",
+    "closedOn": "Closed on {{date}}. Its Owners can still read its sealed records."
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",
@@ -86,7 +87,9 @@
     "notNow": "Not now",
     "goToOrganizations": "Go to organizations",
     "invitationAccepted": "Invitation accepted",
-    "youveJoinedName": "You've joined {{name}}."
+    "youveJoinedName": "You've joined {{name}}.",
+    "verifyYourPhoneToJoin": "Verify your phone number to join",
+    "everyTeamMemberHasAPhone": "Everyone on an OctaP team has a verified phone number. Verify yours, then accept the invitation."
   },
   "slugHintLine": {
     "checking": "Checking…",
@@ -377,5 +380,12 @@
     "contact": "If you think this is a mistake, write to {{email}}.",
     "contactOctap": "If you think this is a mistake, contact OctaP.",
     "customers": "Your customers keep their points and see your shop as paused. OctaP doesn't tell them; what to tell them is up to you."
+  },
+  "closureNotice": {
+    "title": "This organization closes on {{date}}",
+    "whatStops": "Nobody earns and no campaign starts until then. Vouchers you run still let customers spend their points.",
+    "cancelHint": "Any Owner can cancel it in Settings.",
+    "lost": "Points and vouchers left on that date are lost. Then the organization is archived.",
+    "paused": "Closing is paused while OctaP has suspended this organization."
   }
 }

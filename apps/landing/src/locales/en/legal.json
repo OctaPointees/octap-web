@@ -67,7 +67,7 @@
       "title": "Public records",
       "p1": "Points and vouchers are recorded on the Sui public blockchain so anyone can check them.",
       "li1": "These records use random IDs only, never a name, email or phone number.",
-      "li2": "Each day, a fingerprint (hash) of each business's records is written to Sui, and an encrypted copy of the records is stored on Walrus.",
+      "li2": "Each day, a fingerprint (hash) of each business's records is written to Sui. The business's Owner can keep their own copy of each sealed day in their Google Drive.",
       "li3": "Records on the blockchain can't be erased. If you delete your profile, the IDs are no longer linked to you."
     },
     "providers": {
@@ -77,7 +77,7 @@
       "li2": "Cloudflare: hosting the websites.",
       "li3": "Google: sign-in, and Drive when an Owner connects it.",
       "li4": "Mysten Labs (Enoki): member sign-in, and paying blockchain fees for members.",
-      "li5": "The Sui and Walrus networks: public records and the encrypted daily copy.",
+      "li5": "The Sui network: public records and the daily fingerprints.",
       "li6": "SePay: payments for OctaP licenses.",
       "li7": "OpenAI: the console assistant. It receives the questions you type and the figures needed to answer them.",
       "a1": "Each business sees the data of its own members and team. We don't sell personal data to anyone."

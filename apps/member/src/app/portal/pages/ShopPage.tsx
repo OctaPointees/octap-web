@@ -12,6 +12,7 @@ import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { GoToShop, ShopLogo, VerifiedBusiness } from '../components/ShopParts';
 import { VoucherCard } from '../components/VoucherCard';
 import { arrivingLine, formatShortDay, pointValueLine } from '../portal-words';
+import { ShopClosingNote } from './HomePage';
 import { NotFound } from './NotFound';
 import { t } from '@octap/shared/i18n';
 
@@ -66,6 +67,7 @@ function Shop({ program }: { program: MemberPortalProgram }) {
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6">
+          {shop.closesAt && <ShopClosingNote name={shop.name} closesAt={shop.closesAt} />}
           <Card>
             {open ? (
               <div className="flex flex-col gap-1">

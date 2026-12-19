@@ -61,15 +61,7 @@
     "voucherUsed": "Voucher used",
     "voucherReturned": "Voucher returned",
     "seeThisDaysActions": "See this day's actions",
-    "backupCopy": "Backup copy",
-    "walrusCopyId": "Walrus copy ID",
-    "backupKeptLockedBy": "Kept · locked in by the seal of {{day}}",
-    "backupKeptLockedNext": "Kept · locked in by the next seal",
-    "backupBeingKept": "Being kept",
-    "backupNone": "None: nothing to keep this day",
-    "backupOff": "Not kept by this deployment",
-    "backupRefused": "Not kept: the day's records changed after sealing",
-    "recordsChangedNoBackup": "This day's records no longer match their seal, so no backup copy was kept of them. Press Verify to see what changed.",
+    "recordsChangedNoBackup": "This day's records no longer match their seal. Press Verify to see what changed.",
     "octapsCheck": "OctaP's check",
     "octapsCheckText": "OctaP rebuilds the day from its records and compares it with the seal on Sui. For a check that doesn't rely on OctaP, use your Drive copy.",
     "runOctapsCheck": "Run OctaP's check",
@@ -92,7 +84,7 @@
     "sealed": "Sealed",
     "whoChangedYourApiKeysWebhooks": "Who changed your API keys, webhooks and sandbox, and when.",
     "whoDidWhatYourTeamApiKeys": "Who did what: your team, your API keys and AI apps. Each day is sealed for your auditor.",
-    "theDaysBackupCopiesChangedAfter": "The list of backup copies this day locks in changed after sealing.",
+    "theDaysBackupCopiesChangedAfter": "Part of this day's sealed record changed after sealing.",
     "changedAfterSealing": "Changed after sealing"
   },
   "howToCheck": {
@@ -178,5 +170,10 @@
     "outcomeNoPermission": "Google Drive was not connected: allow OctaP to save files to your Drive, then try again.",
     "outcomeNotOwner": "Only the Owner can connect Google Drive.",
     "outcomeFailed": "Google Drive could not be connected. Try again."
+  },
+  "archived": {
+    "back": "← Organizations",
+    "title": "{{name}}: sealed records",
+    "description": "Closed on {{date}}. Read-only: list, check and export the sealed days."
   }
 }

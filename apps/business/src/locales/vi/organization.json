@@ -37,7 +37,8 @@
     "organizationsUsed": "{{count}}/{{limit}} tổ chức",
     "suspendedByOctapOn": "OctaP đã tạm ngưng vào {{date}}.",
     "suspendedContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}.",
-    "loadingRequests": "Đang tải các tổ chức của bạn"
+    "loadingRequests": "Đang tải các tổ chức của bạn",
+    "closedOn": "Đã đóng vào {{date}}. Owner vẫn xem được các bản ghi đã niêm phong."
   },
   "organizationRequestList": {
     "requestedCreated": "Yêu cầu lúc {{created}}",
@@ -86,7 +87,9 @@
     "notNow": "Để sau",
     "goToOrganizations": "Tới danh sách tổ chức",
     "invitationAccepted": "Đã chấp nhận lời mời",
-    "youveJoinedName": "Bạn đã tham gia {{name}}."
+    "youveJoinedName": "Bạn đã tham gia {{name}}.",
+    "verifyYourPhoneToJoin": "Xác minh số điện thoại để tham gia",
+    "everyTeamMemberHasAPhone": "Mọi thành viên trong nhóm OctaP đều có số điện thoại đã xác minh. Hãy xác minh số của bạn, rồi chấp nhận lời mời."
   },
   "slugHintLine": {
     "checking": "Đang kiểm tra…",
@@ -377,5 +380,12 @@
     "contact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}.",
     "contactOctap": "Nếu bạn nghĩ đây là nhầm lẫn, hãy liên hệ OctaP.",
     "customers": "Khách hàng vẫn giữ điểm và thấy cửa hàng của bạn đang tạm dừng. OctaP không thông báo cho họ; thông báo thế nào là do bạn quyết định."
+  },
+  "closureNotice": {
+    "title": "Tổ chức này sẽ đóng vào {{date}}",
+    "whatStops": "Từ giờ đến lúc đó không ai tích thêm điểm và không chiến dịch nào bắt đầu. Voucher bạn cho chạy vẫn giúp khách dùng điểm.",
+    "cancelHint": "Owner nào cũng huỷ được trong phần Cài đặt.",
+    "lost": "Điểm và voucher còn lại vào ngày đó sẽ mất. Sau đó tổ chức được lưu trữ.",
+    "paused": "Việc đóng đang tạm dừng trong khi OctaP đình chỉ tổ chức này."
   }
 }

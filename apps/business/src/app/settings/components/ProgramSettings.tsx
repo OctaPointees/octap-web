@@ -17,6 +17,7 @@ import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { cn } from '@/utils/cn';
 import { fmtDate, fmtNumber, fmtVnd } from '@/utils/format';
+import { BudgetAlertsCard } from './BudgetAlertsCard';
 import { useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import {
   appliedWithoutReview,
@@ -568,7 +569,7 @@ function Terms({
         </div>
       )}
       <p className="mt-4 text-xs opacity-60">
-        {t('settings.programSettings.anEarnCanBeRefusedNearTheEnd')}
+        {t('settings.programSettings.earnsWaitWhenTheBudgetRunsOut')}
       </p>
       {!settingUp && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box bg-base-200 px-3 py-2 text-xs">
@@ -756,7 +757,10 @@ export function ProgramSettings({
   return (
     <div className="flex flex-col gap-4">
       {program ? (
-        <Terms program={program} slug={organization.slug} owner={owner} open={open} />
+        <>
+          <Terms program={program} slug={organization.slug} owner={owner} open={open} />
+          {program.status === 'ACTIVE' && <BudgetAlertsCard owner={owner} />}
+        </>
       ) : setupOpen ? (
         <Card>
           <EmptyState

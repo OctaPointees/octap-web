@@ -3026,6 +3026,114 @@
         "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
       }
     },
+    "/v1/console/organizations/{organizationId}/budget/alerts": {
+      "get": {
+        "operationId": "ConsoleIssuanceBudgetController_readAlerts",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleIssuanceBudgetController_readAlerts_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Issuance Budget"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      },
+      "put": {
+        "operationId": "ConsoleIssuanceBudgetController_updateAlerts",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleIssuanceBudgetController_updateAlerts_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Issuance Budget"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleIssuanceBudgetController_updateAlerts_Body"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/platform/organizations/{organizationId}/budget": {
       "get": {
         "operationId": "PlatformIssuanceBudgetController_read",
@@ -3227,6 +3335,106 @@
         },
         "tags": [
           "Console Change Requests"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/closure": {
+      "get": {
+        "operationId": "ConsoleClosureController_closure",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleClosureController_closure_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Closure"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/closure/cancel": {
+      "post": {
+        "operationId": "ConsoleClosureController_cancelClosure",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleClosureController_cancelClosure_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Closure"
         ],
         "security": [
           {
@@ -5055,6 +5263,7 @@
             "required": false,
             "schema": {
               "enum": [
+                "AWAITING_BUDGET",
                 "CONFIRMED",
                 "FAILED",
                 "PENDING",
@@ -5075,7 +5284,7 @@
             "name": "campaignId",
             "in": "query",
             "required": false,
-            "description": "One campaign's transactions: the earns it boosted (OCT-340).",
+            "description": "One campaign's transactions: the earns it boosted (OCT-340), named or applied on its own; sandbox ones with a sandbox key.",
             "schema": {
               "type": "string"
             }
@@ -5084,7 +5293,7 @@
             "name": "credentialId",
             "in": "query",
             "required": false,
-            "description": "One API key's writes: its earns, redemptions, paid voucher claims and reversals, from the audit log.",
+            "description": "One API key's writes: its earns, redemptions, paid voucher claims and reversals, from the audit log.\nWith a sandbox key, the sandbox rows made under that key.",
             "schema": {
               "type": "string"
             }
@@ -6846,6 +7055,116 @@
         }
       }
     },
+    "/v1/console/organizations/{organizationId}/evidence/drive/picker": {
+      "post": {
+        "operationId": "ConsoleEvidenceController_drivePicker",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleEvidenceController_drivePicker_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Evidence"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/organizations/{organizationId}/evidence/drive/folder": {
+      "put": {
+        "operationId": "ConsoleEvidenceController_chooseDriveFolder",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleEvidenceController_chooseDriveFolder_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Evidence"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleEvidenceController_chooseDriveFolder_Body"
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/console/organizations/{organizationId}/evidence/{periodId}": {
       "get": {
         "operationId": "ConsoleEvidenceController_detail",
@@ -8326,6 +8645,208 @@
           "platformAdminOnly": false
         },
         "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      },
+      "patch": {
+        "operationId": "ConsoleCampaignsController_update",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaignId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleCampaignsController_update_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Campaigns"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleCampaignsController_update_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/organizations/{organizationId}/campaigns/{campaignId}/vouchers/add": {
+      "post": {
+        "operationId": "ConsoleCampaignsController_addVouchers",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaignId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleCampaignsController_addVouchers_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Campaigns"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleCampaignsController_addVouchers_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/organizations/{organizationId}/campaigns/{campaignId}/vouchers/remove": {
+      "post": {
+        "operationId": "ConsoleCampaignsController_removeVouchers",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "campaignId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleCampaignsController_removeVouchers_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Campaigns"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleCampaignsController_removeVouchers_Body"
+              }
+            }
+          }
+        }
       }
     },
     "/v1/console/organizations/{organizationId}/campaigns/{campaignId}/activate": {
@@ -10063,6 +10584,7 @@
             "required": false,
             "schema": {
               "enum": [
+                "AWAITING_BUDGET",
                 "CONFIRMED",
                 "FAILED",
                 "PENDING",
@@ -10075,6 +10597,15 @@
             "name": "memberId",
             "in": "query",
             "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "credentialId",
+            "in": "query",
+            "required": false,
+            "description": "One sandbox key's earns and redemptions.",
             "schema": {
               "type": "string"
             }
@@ -13552,6 +14083,88 @@
         "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
       }
     },
+    "/v1/console/organizations/{organizationId}/analytics/points-expiry": {
+      "get": {
+        "operationId": "ConsoleAnalyticsController_pointsExpiryReport",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "ISO 8601 date-time with an offset or Z. Defaults to 30 days before now.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "ISO 8601 date-time with an offset or Z. Defaults to 30 days after now.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "required": false,
+            "description": "Defaults to `DAY`.",
+            "schema": {
+              "enum": [
+                "DAY",
+                "MONTH",
+                "WEEK"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleAnalyticsController_pointsExpiryReport_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Analytics"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
     "/v1/console/organizations/{organizationId}/analytics/top-members": {
       "get": {
         "operationId": "ConsoleAnalyticsController_topMembers",
@@ -14783,6 +15396,7 @@
             "required": false,
             "schema": {
               "enum": [
+                "AWAITING_BUDGET",
                 "CONFIRMED",
                 "FAILED",
                 "PENDING",
@@ -14803,7 +15417,7 @@
             "name": "campaignId",
             "in": "query",
             "required": false,
-            "description": "One campaign's transactions: the earns it boosted (OCT-340).",
+            "description": "One campaign's transactions: the earns it boosted (OCT-340), named or applied on its own; sandbox ones with a sandbox key.",
             "schema": {
               "type": "string"
             }
@@ -14812,7 +15426,7 @@
             "name": "credentialId",
             "in": "query",
             "required": false,
-            "description": "One API key's writes: its earns, redemptions, paid voucher claims and reversals, from the audit log.",
+            "description": "One API key's writes: its earns, redemptions, paid voucher claims and reversals, from the audit log.\nWith a sandbox key, the sandbox rows made under that key.",
             "schema": {
               "type": "string"
             }
@@ -19386,6 +20000,511 @@
         }
       }
     },
+    "/v1/console/organizations/{organizationId}/founder-change": {
+      "get": {
+        "operationId": "ConsoleFounderChangeController_founderChange",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleFounderChangeController_founderChange_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Founder Change"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      },
+      "post": {
+        "operationId": "ConsoleFounderChangeController_requestFounderChange",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleFounderChangeController_requestFounderChange_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Founder Change"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "targetUserId",
+                  "reason",
+                  "documents"
+                ],
+                "properties": {
+                  "targetUserId": {
+                    "description": "The new founder: an active Owner",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "description": "Why the founder changes, 1–1000 characters",
+                    "type": "string"
+                  },
+                  "documents": {
+                    "description": "The documents, 1–5 files: PDF, JPEG, PNG or WebP, 10 MB each",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/organizations/{organizationId}/founder-change/objection": {
+      "post": {
+        "operationId": "ConsoleFounderChangeController_objectToFounderChange",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleFounderChangeController_objectToFounderChange_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Founder Change"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleFounderChangeController_objectToFounderChange_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/organizations/{organizationId}/founder-change/cancel": {
+      "post": {
+        "operationId": "ConsoleFounderChangeController_cancelFounderChange",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleFounderChangeController_cancelFounderChange_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Founder Change"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/me/verification": {
+      "get": {
+        "operationId": "ConsoleFounderChangeController_personVerification",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleFounderChangeController_personVerification_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Founder Change"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
+      }
+    },
+    "/v1/console/me/verification/challenge": {
+      "post": {
+        "operationId": "ConsoleFounderChangeController_personVerificationChallenge",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleFounderChangeController_personVerificationChallenge_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Founder Change"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsoleFounderChangeController_personVerificationChallenge_Body"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/console/me/verification/attempts": {
+      "post": {
+        "operationId": "ConsoleFounderChangeController_submitPersonVerification",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleFounderChangeController_submitPersonVerification_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Founder Change"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "token",
+                  "nationalId",
+                  "fullName",
+                  "front",
+                  "back",
+                  "frames"
+                ],
+                "properties": {
+                  "token": {
+                    "description": "The challenge token",
+                    "type": "string"
+                  },
+                  "nationalId": {
+                    "description": "Your CCCD, 12 digits",
+                    "type": "string"
+                  },
+                  "fullName": {
+                    "description": "Your full name, as on your CCCD",
+                    "type": "string"
+                  },
+                  "front": {
+                    "description": "The front of the CCCD",
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "back": {
+                    "description": "The back of the CCCD",
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "frames": {
+                    "description": "One photo per action, in order",
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "mirrored": {
+                    "description": "`true` if the photos were flipped like a mirror",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/platform/change-requests/{requestId}/documents/{documentId}": {
+      "get": {
+        "operationId": "PlatformFounderChangeDocumentsController_founderChangeDocument",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The document, as it was uploaded: PDF or a photo.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Platform Founder Change Documents"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": true
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console), System Admin only."
+      }
+    },
     "/v1/platform/onboarding/metrics": {
       "get": {
         "operationId": "PlatformOnboardingController_metrics",
@@ -19768,116 +20887,6 @@
         },
         "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console), System Admin only."
       }
-    },
-    "/v1/console/organizations/{organizationId}/evidence/drive/picker": {
-      "post": {
-        "operationId": "ConsoleEvidenceController_drivePicker",
-        "parameters": [
-          {
-            "name": "organizationId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConsoleEvidenceController_drivePicker_Response"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Request rejected. `message` says why.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Console Evidence"
-        ],
-        "security": [
-          {
-            "consoleSession": []
-          }
-        ],
-        "x-octap-auth": {
-          "kind": "console",
-          "platformAdminOnly": false
-        },
-        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
-      }
-    },
-    "/v1/console/organizations/{organizationId}/evidence/drive/folder": {
-      "put": {
-        "operationId": "ConsoleEvidenceController_chooseDriveFolder",
-        "parameters": [
-          {
-            "name": "organizationId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConsoleEvidenceController_chooseDriveFolder_Response"
-                }
-              }
-            }
-          },
-          "4XX": {
-            "description": "Request rejected. `message` says why.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Console Evidence"
-        ],
-        "security": [
-          {
-            "consoleSession": []
-          }
-        ],
-        "x-octap-auth": {
-          "kind": "console",
-          "platformAdminOnly": false
-        },
-        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConsoleEvidenceController_chooseDriveFolder_Body"
-              }
-            }
-          }
-        }
-      }
     }
   },
   "info": {
@@ -19915,6 +20924,9 @@
       "name": "Console Change Requests"
     },
     {
+      "name": "Console Closure"
+    },
+    {
       "name": "Console Email Code"
     },
     {
@@ -19928,6 +20940,9 @@
     },
     {
       "name": "Console Exports"
+    },
+    {
+      "name": "Console Founder Change"
     },
     {
       "name": "Console Identity"
@@ -20054,6 +21069,9 @@
     },
     {
       "name": "Platform Change Requests"
+    },
+    {
+      "name": "Platform Founder Change Documents"
     },
     {
       "name": "Platform Health"
@@ -20214,7 +21232,7 @@
       },
       "CampaignsController_get_Response": {
         "$ref": "#/components/schemas/CampaignDto",
-        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it."
+        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead. With `autoApply`, an earn that names no\n  campaign gets it too, while it is live.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it. An existing\n  voucher can be added, moved from another campaign, or taken out (`CampaignVouchersRequest`)."
       },
       "CampaignsController_list_Query": {
         "type": "object",
@@ -20434,6 +21452,95 @@
         "$ref": "#/components/schemas/MemberSegments",
         "description": "`GET /v1/console/organizations/{organizationId}/analytics/members`: where the organization's members\nare now, by their last CONFIRMED earn or redemption. Every enrolled member is in exactly one segment."
       },
+      "ConsoleAnalyticsController_pointsExpiryReport_Query": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "description": "ISO 8601 date-time with an offset or Z. Defaults to 30 days before now.",
+            "type": "string"
+          },
+          "to": {
+            "description": "ISO 8601 date-time with an offset or Z. Defaults to 30 days after now.",
+            "type": "string"
+          },
+          "bucket": {
+            "description": "Defaults to `DAY`.",
+            "enum": [
+              "DAY",
+              "MONTH",
+              "WEEK"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      "ConsoleAnalyticsController_pointsExpiryReport_Response": {
+        "description": "`GET /v1/console/organizations/{organizationId}/analytics/points-expiry?from&to&bucket`: the summary\nfor the window, and the chart: one row per `bucket` from `from` to `to` (default: 30 days before\nnow to 30 days after). `to` may be in the future: periods after now show what will expire.",
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "now": {
+            "type": "string"
+          },
+          "bucket": {
+            "$ref": "#/components/schemas/PointsExpiryBucket"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PointsExpiryPeriod"
+            }
+          },
+          "expires": {
+            "description": "False when the program's points never expire: then only `held` counts.",
+            "type": "boolean"
+          },
+          "held": {
+            "description": "Points customers hold now and can still spend: the sum of the balances they see.",
+            "type": "number"
+          },
+          "expiredUnused": {
+            "description": "Points that reached their expiry unspent in the window, those OctaP has not swept yet included.",
+            "type": "number"
+          },
+          "expiringIn30Days": {
+            "description": "Points held that expire in the next 30 and 7 days unless spent.",
+            "type": "number"
+          },
+          "expiringIn7Days": {
+            "type": "number"
+          },
+          "unusedAtExpiryPercent": {
+            "description": "`expiredUnused` as a percentage of every point whose expiry fell in the window (reversed earns\nleft out), one decimal; null when no point's expiry fell in it.",
+            "type": [
+              "null",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "bucket",
+          "expiredUnused",
+          "expires",
+          "expiringIn30Days",
+          "expiringIn7Days",
+          "from",
+          "held",
+          "now",
+          "series",
+          "timeZone",
+          "to",
+          "unusedAtExpiryPercent"
+        ]
+      },
       "ConsoleAnalyticsController_programInsights_Query": {
         "type": "object",
         "properties": {
@@ -20579,6 +21686,10 @@
               "$ref": "#/components/schemas/VoucherPerformanceRow"
             }
           },
+          "pointsExpiry": {
+            "$ref": "#/components/schemas/PointsExpirySummary",
+            "description": "Points held, expired and about to expire; `expiredUnused` and `unusedAtExpiryPercent` count the window."
+          },
           "signals": {
             "type": "array",
             "items": {
@@ -20592,6 +21703,7 @@
           "circulation",
           "expiringSoon",
           "from",
+          "pointsExpiry",
           "previous",
           "segments",
           "signals",
@@ -21427,7 +22539,116 @@
       },
       "ConsoleCampaignsController_activate_Response": {
         "$ref": "#/components/schemas/CampaignDto",
-        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it."
+        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead. With `autoApply`, an earn that names no\n  campaign gets it too, while it is live.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it. An existing\n  voucher can be added, moved from another campaign, or taken out (`CampaignVouchersRequest`)."
+      },
+      "ConsoleCampaignsController_addVouchers_Body": {
+        "type": "object",
+        "properties": {
+          "voucherIds": {
+            "description": "1 to `CAMPAIGN_VOUCHERS_MAX` voucher ids.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "voucherIds"
+        ]
+      },
+      "ConsoleCampaignsController_addVouchers_Response": {
+        "description": "A campaign with its vouchers, in `code` order.",
+        "type": "object",
+        "properties": {
+          "vouchers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoucherDto"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CampaignStatus"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "multiplierBps": {
+            "description": "20000 is 2x. `null`: the campaign boosts no earn, it only groups vouchers.",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "autoApply": {
+            "description": "Its boost also applies to an earn that names no campaign. When several auto-applied campaigns are\nlive, the earn gets the highest multiplier (then the one ending first). Never without a multiplier.",
+            "type": "boolean"
+          },
+          "earnBoostLive": {
+            "description": "Whether an earn naming it is boosted right now: ACTIVE, within its window, with a multiplier.",
+            "type": "boolean"
+          },
+          "createdByUserId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approvedByUserId": {
+            "description": "The Owner whose first activation approved it.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approvedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "approvedAt",
+          "approvedByUserId",
+          "autoApply",
+          "createdAt",
+          "createdByUserId",
+          "description",
+          "earnBoostLive",
+          "endsAt",
+          "id",
+          "multiplierBps",
+          "name",
+          "organizationId",
+          "startsAt",
+          "status",
+          "updatedAt",
+          "vouchers"
+        ]
       },
       "ConsoleCampaignsController_archiveVouchers_Response": {
         "description": "`activate`, `pause`, `resume` or `archive` on every voucher of a campaign, with each voucher's outcome.",
@@ -21450,7 +22671,7 @@
       },
       "ConsoleCampaignsController_archive_Response": {
         "$ref": "#/components/schemas/CampaignDto",
-        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it."
+        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead. With `autoApply`, an earn that names no\n  campaign gets it too, while it is live.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it. An existing\n  voucher can be added, moved from another campaign, or taken out (`CampaignVouchersRequest`)."
       },
       "ConsoleCampaignsController_create_Body": {
         "type": "object",
@@ -21478,6 +22699,10 @@
               "integer",
               "null"
             ]
+          },
+          "autoApply": {
+            "description": "Also boost earns that name no campaign, while it is live. Needs `multiplierBps`. Defaults to `false`.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -21488,7 +22713,7 @@
       },
       "ConsoleCampaignsController_create_Response": {
         "$ref": "#/components/schemas/CampaignDto",
-        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it."
+        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead. With `autoApply`, an earn that names no\n  campaign gets it too, while it is live.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it. An existing\n  voucher can be added, moved from another campaign, or taken out (`CampaignVouchersRequest`)."
       },
       "ConsoleCampaignsController_detail_Response": {
         "description": "A campaign with its vouchers, in `code` order.",
@@ -21531,6 +22756,10 @@
               "number"
             ]
           },
+          "autoApply": {
+            "description": "Its boost also applies to an earn that names no campaign. When several auto-applied campaigns are\nlive, the earn gets the highest multiplier (then the one ending first). Never without a multiplier.",
+            "type": "boolean"
+          },
           "earnBoostLive": {
             "description": "Whether an earn naming it is boosted right now: ACTIVE, within its window, with a multiplier.",
             "type": "boolean"
@@ -21564,6 +22793,7 @@
         "required": [
           "approvedAt",
           "approvedByUserId",
+          "autoApply",
           "createdAt",
           "createdByUserId",
           "description",
@@ -21581,7 +22811,7 @@
       },
       "ConsoleCampaignsController_end_Response": {
         "$ref": "#/components/schemas/CampaignDto",
-        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it."
+        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead. With `autoApply`, an earn that names no\n  campaign gets it too, while it is live.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it. An existing\n  voucher can be added, moved from another campaign, or taken out (`CampaignVouchersRequest`)."
       },
       "ConsoleCampaignsController_list_Query": {
         "type": "object",
@@ -21622,7 +22852,116 @@
       },
       "ConsoleCampaignsController_pause_Response": {
         "$ref": "#/components/schemas/CampaignDto",
-        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it."
+        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead. With `autoApply`, an earn that names no\n  campaign gets it too, while it is live.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it. An existing\n  voucher can be added, moved from another campaign, or taken out (`CampaignVouchersRequest`)."
+      },
+      "ConsoleCampaignsController_removeVouchers_Body": {
+        "type": "object",
+        "properties": {
+          "voucherIds": {
+            "description": "1 to `CAMPAIGN_VOUCHERS_MAX` voucher ids.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "voucherIds"
+        ]
+      },
+      "ConsoleCampaignsController_removeVouchers_Response": {
+        "description": "A campaign with its vouchers, in `code` order.",
+        "type": "object",
+        "properties": {
+          "vouchers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoucherDto"
+            }
+          },
+          "id": {
+            "type": "string"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CampaignStatus"
+          },
+          "startsAt": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string"
+          },
+          "multiplierBps": {
+            "description": "20000 is 2x. `null`: the campaign boosts no earn, it only groups vouchers.",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "autoApply": {
+            "description": "Its boost also applies to an earn that names no campaign. When several auto-applied campaigns are\nlive, the earn gets the highest multiplier (then the one ending first). Never without a multiplier.",
+            "type": "boolean"
+          },
+          "earnBoostLive": {
+            "description": "Whether an earn naming it is boosted right now: ACTIVE, within its window, with a multiplier.",
+            "type": "boolean"
+          },
+          "createdByUserId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approvedByUserId": {
+            "description": "The Owner whose first activation approved it.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "approvedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "approvedAt",
+          "approvedByUserId",
+          "autoApply",
+          "createdAt",
+          "createdByUserId",
+          "description",
+          "earnBoostLive",
+          "endsAt",
+          "id",
+          "multiplierBps",
+          "name",
+          "organizationId",
+          "startsAt",
+          "status",
+          "updatedAt",
+          "vouchers"
+        ]
       },
       "ConsoleCampaignsController_resumeVouchers_Response": {
         "description": "`activate`, `pause`, `resume` or `archive` on every voucher of a campaign, with each voucher's outcome.",
@@ -21645,7 +22984,43 @@
       },
       "ConsoleCampaignsController_resume_Response": {
         "$ref": "#/components/schemas/CampaignDto",
-        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it."
+        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead. With `autoApply`, an earn that names no\n  campaign gets it too, while it is live.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it. An existing\n  voucher can be added, moved from another campaign, or taken out (`CampaignVouchersRequest`)."
+      },
+      "ConsoleCampaignsController_update_Body": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "startsAt": {
+            "description": "ISO 8601. DRAFT only.",
+            "type": "string"
+          },
+          "endsAt": {
+            "description": "ISO 8601, after `startsAt` and in the future.",
+            "type": "string"
+          },
+          "multiplierBps": {
+            "description": "DRAFT only.",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "autoApply": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ConsoleCampaignsController_update_Response": {
+        "$ref": "#/components/schemas/CampaignDto",
+        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead. With `autoApply`, an earn that names no\n  campaign gets it too, while it is live.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it. An existing\n  voucher can be added, moved from another campaign, or taken out (`CampaignVouchersRequest`)."
       },
       "ConsoleChangeRequestsController_list_Query": {
         "type": "object",
@@ -21719,7 +23094,7 @@
             "type": "string"
           },
           "payload": {
-            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs a code from the Owner's own sign-in email first (`EMAIL_CODE_REQUIRED`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.",
+            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs a code from the Owner's own sign-in email first (`EMAIL_CODE_REQUIRED`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.\n\nClosing the organization (`DEACTIVATE`, #19):\n- Any active Owner of an active organization asks, with `confirmation` set to its slug and the code\n  from their sign-in email (`EMAIL_CODE_REQUIRED`); the payload stays empty. A System Admin approves\n  it, and it closes after `OrganizationClosure.noticeDays`, counted from the approval.\n- A System Admin asks with `{ reasonCode, immediate? }` (`ORGANIZATION_SUSPENSION_REASONS`), for an\n  active or suspended organization. `immediate: true` archives it at approval, after refunding its\n  members' unused vouchers bought with points; only `IMMEDIATE_SUSPENSION_REASONS` may (400\n  otherwise). Without it the organization gets the same notice as an Owner's closing, paused while\n  it is suspended.",
             "allOf": [
               {
                 "type": "object",
@@ -21728,6 +23103,7 @@
                     "type": "string"
                   },
                   "targetUserId": {
+                    "description": "Past `TRANSFER_OWNERSHIP` requests only.",
                     "type": "string"
                   },
                   "amount": {
@@ -21766,6 +23142,22 @@
                   "flagReasons": {
                     "description": "The Owner's reason for each warning `checkProgramTerms` raises, keyed by its code.",
                     "$ref": "#/components/schemas/ProgramFlagReasons"
+                  },
+                  "reasonCode": {
+                    "description": "A System Admin's `DEACTIVATE` only: why OctaP closes the organization.",
+                    "enum": [
+                      "LEGAL_REQUEST",
+                      "OTHER",
+                      "SECURITY_INCIDENT",
+                      "SUSPECTED_FRAUD",
+                      "TERMS_VIOLATION",
+                      "UNPAID_LICENSE"
+                    ],
+                    "type": "string"
+                  },
+                  "immediate": {
+                    "description": "A System Admin's `DEACTIVATE` only: archive at approval, for `IMMEDIATE_SUSPENSION_REASONS` only.",
+                    "type": "boolean"
                   }
                 }
               },
@@ -21775,7 +23167,7 @@
             ]
           },
           "confirmation": {
-            "description": "The organization's slug, typed exactly by the Owner, for a change that applies without review: an\n`UPDATE_EARN_RATE`, `UPDATE_POINT_VALUE`, `UPDATE_POINT_EXPIRY` or `UPDATE_NOTICE_PERIOD`. Without\nit such a change is a 400. It guards against a slip, not a taken-over session, so a cap change\nneeds a code from the Owner's email instead, and an ownership transfer still waits for a System\nAdmin. Only those request types accept it.",
+            "description": "The organization's slug, typed exactly by the Owner, for a change that applies without review: an\n`UPDATE_EARN_RATE`, `UPDATE_POINT_VALUE`, `UPDATE_POINT_EXPIRY` or `UPDATE_NOTICE_PERIOD`. Without\nit such a change is a 400. It guards against a slip, not a taken-over session, so a cap change\nneeds a code from the Owner's email instead, and a founder change still waits for a System\nAdmin. Only those request types accept it, and an Owner's `DEACTIVATE`, which needs both.",
             "type": "string"
           }
         },
@@ -21875,6 +23267,134 @@
           "updatedAt"
         ]
       },
+      "ConsoleClosureController_cancelClosure_Response": {
+        "description": "`GET /v1/console/organizations/:organizationId/closure`, for its active Owners: where closing the\norganization stands, and what it would end.\n\n- `NONE`: nobody asked. Any Owner asks, with a `DEACTIVATE` change request (`confirmation` is the\n  organization's slug, and the email code).\n- `PENDING`: an Owner asked and a System Admin hasn't decided. Any Owner may withdraw it.\n- `SCHEDULED`: approved; the organization closes at `closesAt`. Any Owner may still cancel it, but\n  the vouchers ended and refunded at approval stay ended (an Owner can duplicate one).\n\nAt approval every voucher then live ends, and every unused copy members hold that they bought with\npoints is refunded, whatever its refund policy. Other copies, and copies claimed during the notice,\nare usable until the closing date at the latest. Points and copies still unused then are lost. No\nlicense order or renewal is taken during the notice; license time already paid isn't refunded.",
+        "type": "object",
+        "properties": {
+          "state": {
+            "enum": [
+              "NONE",
+              "PENDING",
+              "SCHEDULED"
+            ],
+            "type": "string"
+          },
+          "changeRequestId": {
+            "description": "The `DEACTIVATE` request, or null with none.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requestedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closesAt": {
+            "description": "When the organization closes: `SCHEDULED` only, and null while `paused`.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paused": {
+            "description": "`SCHEDULED` only: a suspension pauses the countdown, and the date moves later at reinstatement.",
+            "type": "boolean"
+          },
+          "canRequest": {
+            "description": "Whether the caller may ask now: any Owner while the organization is active and nothing is asked.",
+            "type": "boolean"
+          },
+          "noticeDays": {
+            "description": "Days of notice after approval: the longest notice period among the organization's programs, never\nbelow `ORGANIZATION_CLOSURE_NOTICE_DAYS`. The request's own once asked; what asking now would give\notherwise.",
+            "type": "number"
+          },
+          "refundsPending": {
+            "description": "`SCHEDULED` only: unused copies bought with points that weren't refunded yet. OctaP keeps trying\nuntil the closing date, and tells the Owners and OctaP's support when one fails.",
+            "type": "number"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/OrganizationClosureImpact"
+          }
+        },
+        "required": [
+          "canRequest",
+          "changeRequestId",
+          "closesAt",
+          "impact",
+          "noticeDays",
+          "paused",
+          "refundsPending",
+          "requestedAt",
+          "state"
+        ]
+      },
+      "ConsoleClosureController_closure_Response": {
+        "description": "`GET /v1/console/organizations/:organizationId/closure`, for its active Owners: where closing the\norganization stands, and what it would end.\n\n- `NONE`: nobody asked. Any Owner asks, with a `DEACTIVATE` change request (`confirmation` is the\n  organization's slug, and the email code).\n- `PENDING`: an Owner asked and a System Admin hasn't decided. Any Owner may withdraw it.\n- `SCHEDULED`: approved; the organization closes at `closesAt`. Any Owner may still cancel it, but\n  the vouchers ended and refunded at approval stay ended (an Owner can duplicate one).\n\nAt approval every voucher then live ends, and every unused copy members hold that they bought with\npoints is refunded, whatever its refund policy. Other copies, and copies claimed during the notice,\nare usable until the closing date at the latest. Points and copies still unused then are lost. No\nlicense order or renewal is taken during the notice; license time already paid isn't refunded.",
+        "type": "object",
+        "properties": {
+          "state": {
+            "enum": [
+              "NONE",
+              "PENDING",
+              "SCHEDULED"
+            ],
+            "type": "string"
+          },
+          "changeRequestId": {
+            "description": "The `DEACTIVATE` request, or null with none.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "requestedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "closesAt": {
+            "description": "When the organization closes: `SCHEDULED` only, and null while `paused`.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paused": {
+            "description": "`SCHEDULED` only: a suspension pauses the countdown, and the date moves later at reinstatement.",
+            "type": "boolean"
+          },
+          "canRequest": {
+            "description": "Whether the caller may ask now: any Owner while the organization is active and nothing is asked.",
+            "type": "boolean"
+          },
+          "noticeDays": {
+            "description": "Days of notice after approval: the longest notice period among the organization's programs, never\nbelow `ORGANIZATION_CLOSURE_NOTICE_DAYS`. The request's own once asked; what asking now would give\notherwise.",
+            "type": "number"
+          },
+          "refundsPending": {
+            "description": "`SCHEDULED` only: unused copies bought with points that weren't refunded yet. OctaP keeps trying\nuntil the closing date, and tells the Owners and OctaP's support when one fails.",
+            "type": "number"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/OrganizationClosureImpact"
+          }
+        },
+        "required": [
+          "canRequest",
+          "changeRequestId",
+          "closesAt",
+          "impact",
+          "noticeDays",
+          "paused",
+          "refundsPending",
+          "requestedAt",
+          "state"
+        ]
+      },
       "ConsoleEmailCodeController_sendEmailCode_Response": {
         "description": "`POST /v1/console/organizations/:id/verification-code`: where the code went, masked.",
         "type": "object",
@@ -21932,6 +23452,105 @@
           {
             "$ref": "#/components/schemas/EvidenceBundleV3"
           }
+        ]
+      },
+      "ConsoleEvidenceController_chooseDriveFolder_Body": {
+        "type": "object",
+        "properties": {
+          "folderId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "folderId"
+        ]
+      },
+      "ConsoleEvidenceController_chooseDriveFolder_Response": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "description": "False when this deployment cannot save to Google Drive at all.",
+            "type": "boolean"
+          },
+          "state": {
+            "$ref": "#/components/schemas/EvidenceDriveState"
+          },
+          "accountEmail": {
+            "description": "The Google account the folder is in.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "folderPicker": {
+            "description": "Whether the Owner can pick a folder or shared drive in Google's picker\n(`POST …/evidence/drive/picker`). False: they can only save to their My Drive.",
+            "type": "boolean"
+          },
+          "folderUrl": {
+            "description": "Opens the \"OctaP records\" folder in Google Drive.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "locationName": {
+            "description": "Where the folder is, in words: the chosen folder's or shared drive's name, or \"My Drive\".",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "inSharedDrive": {
+            "description": "Whether it is in a shared drive (the company's), not the account's own My Drive.",
+            "type": "boolean"
+          },
+          "connectedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastSavedPeriodStart": {
+            "description": "The latest period saved, and when.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastSavedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "pendingCount": {
+            "description": "Sealed periods not saved yet.",
+            "type": "number"
+          },
+          "problem": {
+            "description": "Why saving stopped, in words for the Owner; null unless `BROKEN`.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "accountEmail",
+          "available",
+          "connectedAt",
+          "folderPicker",
+          "folderUrl",
+          "inSharedDrive",
+          "lastSavedAt",
+          "lastSavedPeriodStart",
+          "locationName",
+          "pendingCount",
+          "problem",
+          "state"
         ]
       },
       "ConsoleEvidenceController_connectDrive_Body": {
@@ -22187,6 +23806,28 @@
           "pendingCount",
           "problem",
           "state"
+        ]
+      },
+      "ConsoleEvidenceController_drivePicker_Response": {
+        "description": "`POST …/evidence/drive/picker`: what the console's Google picker needs to let the Owner choose a\nfolder or shared drive. `accessToken` is short-lived and reaches only what OctaP made or the\nOwner picks (Drive's `drive.file`). Owner only, and only their own grant.",
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "apiKey": {
+            "description": "The picker's browser key: restricted to the console's sites, not a secret.",
+            "type": "string"
+          },
+          "appId": {
+            "description": "The Google Cloud project number.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessToken",
+          "apiKey",
+          "appId"
         ]
       },
       "ConsoleEvidenceController_driveStatus_Response": {
@@ -22653,6 +24294,261 @@
           }
         }
       },
+      "ConsoleFounderChangeController_cancelFounderChange_Response": {
+        "$ref": "#/components/schemas/FounderChange",
+        "description": "A request to change the organization's founder (`GET /v1/console/organizations/:id/founder-change`):\nthe newest one, or none. Ownership isn't handed over: the new founder is already an Owner, and the\nold one stays an Owner."
+      },
+      "ConsoleFounderChangeController_founderChange_Response": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/FounderChange"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "ConsoleFounderChangeController_objectToFounderChange_Body": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ConsoleFounderChangeController_objectToFounderChange_Response": {
+        "$ref": "#/components/schemas/FounderChange",
+        "description": "A request to change the organization's founder (`GET /v1/console/organizations/:id/founder-change`):\nthe newest one, or none. Ownership isn't handed over: the new founder is already an Owner, and the\nold one stays an Owner."
+      },
+      "ConsoleFounderChangeController_personVerificationChallenge_Body": {
+        "type": "object",
+        "properties": {
+          "consentVersion": {
+            "description": "The consent wording version the person agreed to (`IDENTITY_CONSENT_VERSION`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consentVersion"
+        ]
+      },
+      "ConsoleFounderChangeController_personVerificationChallenge_Response": {
+        "description": "`POST /v1/console/organizations/:id/verification/challenge`: the actions to photograph, in order,\none photo each. Always `neutral` (look at the camera) first, then 3 of `turn_left`, `turn_right`,\n`eyes_closed`, `smile`. Turns are the person's own left and right. Send `token` back with the\nphotos before `expiresAt`; it works once.",
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "actions",
+          "challengeId",
+          "expiresAt",
+          "token"
+        ]
+      },
+      "ConsoleFounderChangeController_personVerification_Response": {
+        "description": "The person's own identity check (`GET /v1/console/me/verification`): whether eKYC verified them,\nand their attempts. Used by the new founder of a founder change.",
+        "type": "object",
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "fullName": {
+            "description": "The name read from the card, once verified.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nationalIdLast4": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attemptsLeft": {
+            "type": "number"
+          },
+          "lastAttempt": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "$ref": "#/components/schemas/VerificationOutcome"
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "createdAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "createdAt",
+                  "outcome",
+                  "reasons"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewEmail": {
+            "description": "Where to email documents for a review by hand when the check can't verify them; null when unset.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "attemptsLeft",
+          "fullName",
+          "lastAttempt",
+          "nationalIdLast4",
+          "reviewEmail",
+          "verified"
+        ]
+      },
+      "ConsoleFounderChangeController_requestFounderChange_Body": {
+        "description": "The text fields of a founder change request's multipart body; the files come as `documents`.",
+        "type": "object",
+        "properties": {
+          "targetUserId": {
+            "description": "The new founder: an active Owner of the organization.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why the founder changes, for the System Admin: 1–1000 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason",
+          "targetUserId"
+        ]
+      },
+      "ConsoleFounderChangeController_requestFounderChange_Response": {
+        "$ref": "#/components/schemas/FounderChange",
+        "description": "A request to change the organization's founder (`GET /v1/console/organizations/:id/founder-change`):\nthe newest one, or none. Ownership isn't handed over: the new founder is already an Owner, and the\nold one stays an Owner."
+      },
+      "ConsoleFounderChangeController_submitPersonVerification_Body": {
+        "description": "The text fields of the person's own eKYC attempt; the photos come as files.",
+        "type": "object",
+        "properties": {
+          "token": {
+            "description": "The challenge token.",
+            "type": "string"
+          },
+          "nationalId": {
+            "description": "Your CCCD, 12 digits.",
+            "type": "string"
+          },
+          "fullName": {
+            "description": "Your full name, as on your CCCD.",
+            "type": "string"
+          },
+          "mirrored": {
+            "description": "`true` if the photos were flipped like a mirror.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fullName",
+          "nationalId",
+          "token"
+        ]
+      },
+      "ConsoleFounderChangeController_submitPersonVerification_Response": {
+        "description": "The person's own identity check (`GET /v1/console/me/verification`): whether eKYC verified them,\nand their attempts. Used by the new founder of a founder change.",
+        "type": "object",
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "fullName": {
+            "description": "The name read from the card, once verified.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "nationalIdLast4": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "attemptsLeft": {
+            "type": "number"
+          },
+          "lastAttempt": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "$ref": "#/components/schemas/VerificationOutcome"
+                  },
+                  "reasons": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "createdAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "createdAt",
+                  "outcome",
+                  "reasons"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewEmail": {
+            "description": "Where to email documents for a review by hand when the check can't verify them; null when unset.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "attemptsLeft",
+          "fullName",
+          "lastAttempt",
+          "nationalIdLast4",
+          "reviewEmail",
+          "verified"
+        ]
+      },
       "ConsoleIdentityController_login_Body": {
         "type": "object",
         "properties": {
@@ -22747,6 +24643,10 @@
                 "scheduledSuspension": {
                   "description": "Set while OctaP has scheduled a suspension of this organization; absent otherwise.",
                   "$ref": "#/components/schemas/ScheduledSuspension"
+                },
+                "scheduledClosure": {
+                  "description": "Set while the organization is closing (its closing was approved; never paused here); absent otherwise.",
+                  "$ref": "#/components/schemas/ScheduledClosure"
                 }
               },
               "required": [
@@ -22767,12 +24667,20 @@
               "$ref": "#/components/schemas/SuspendedOrganization"
             }
           },
+          "archivedOrganizations": {
+            "description": "Organizations that closed where the user is an Owner: only their sealed records can be read.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchivedOrganization"
+            }
+          },
           "expiresAt": {
             "description": "Expiration of the Google credential; Core does not issue a separate console token.",
             "type": "string"
           }
         },
         "required": [
+          "archivedOrganizations",
           "expiresAt",
           "organizations",
           "suspendedOrganizations",
@@ -22861,6 +24769,10 @@
                 "scheduledSuspension": {
                   "description": "Set while OctaP has scheduled a suspension of this organization; absent otherwise.",
                   "$ref": "#/components/schemas/ScheduledSuspension"
+                },
+                "scheduledClosure": {
+                  "description": "Set while the organization is closing (its closing was approved; never paused here); absent otherwise.",
+                  "$ref": "#/components/schemas/ScheduledClosure"
                 }
               },
               "required": [
@@ -22881,12 +24793,20 @@
               "$ref": "#/components/schemas/SuspendedOrganization"
             }
           },
+          "archivedOrganizations": {
+            "description": "Organizations that closed where the user is an Owner: only their sealed records can be read.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArchivedOrganization"
+            }
+          },
           "expiresAt": {
             "description": "Expiration of the Google credential; Core does not issue a separate console token.",
             "type": "string"
           }
         },
         "required": [
+          "archivedOrganizations",
           "expiresAt",
           "organizations",
           "suspendedOrganizations",
@@ -22903,6 +24823,63 @@
         },
         "required": [
           "signedOut"
+        ]
+      },
+      "ConsoleIssuanceBudgetController_readAlerts_Response": {
+        "description": "`GET /v1/console/organizations/{organizationId}/budget/alerts`: Owners and Business Developers read it.",
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "When an Owner last changed them; null while they are the defaults set at provisioning.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "usedPercents": {
+            "description": "Percentages of the budget used, lowest first, judged on the fullest shard (a dry shard refuses\nearns while others still have budget). One alert each time usage rises past a higher one; a\ntop-up that brings usage back under one lets it alert again.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "daysLeft": {
+            "description": "Alert when the budget would last this many days or fewer at the last 30 days' pace, at most once a\nday; null is off. Insights' `BUDGET_LOW` signal uses the same number (14 when off).",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "dailyPoints": {
+            "description": "Alert when the points issued since midnight pass this, once a day; null is off.",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "quietHours": {
+            "description": "Alert when no earn has come in for this many hours, once per quiet spell; null is off.",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "email": {
+            "description": "Email the Owners each alert, with a link to top up.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dailyPoints",
+          "daysLeft",
+          "email",
+          "organizationId",
+          "quietHours",
+          "updatedAt",
+          "usedPercents"
         ]
       },
       "ConsoleIssuanceBudgetController_read_Response": {
@@ -22933,19 +24910,19 @@
             "type": "number"
           },
           "warningThreshold": {
-            "description": "80 or 95 once the fullest shard has used that percentage of its share, otherwise null.",
-            "anyOf": [
-              {
-                "enum": [
-                  80,
-                  95
-                ],
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
+            "description": "The highest of the Owner's `usedPercents` the fullest shard has reached, otherwise null. With\nthe default settings, 80 or 95.",
+            "type": [
+              "null",
+              "number"
             ]
+          },
+          "usedPercent": {
+            "description": "How much of its share the fullest shard has used, 0–100, rounded down: what `usedPercents` are judged on.",
+            "type": "number"
+          },
+          "awaiting": {
+            "$ref": "#/components/schemas/IssuanceBudgetAwaiting",
+            "description": "Earns waiting for a top-up (`AWAITING_BUDGET`)."
           },
           "shards": {
             "description": "A shard never borrows from another, so an earn can fail while the total is above zero.",
@@ -22966,6 +24943,7 @@
           }
         },
         "required": [
+          "awaiting",
           "budgetCap",
           "capacity",
           "initialBudget",
@@ -22975,7 +24953,110 @@
           "remaining",
           "shards",
           "topUpHeadroom",
+          "usedPercent",
           "warningThreshold"
+        ]
+      },
+      "ConsoleIssuanceBudgetController_updateAlerts_Body": {
+        "description": "When OctaP warns an Owner about the issuance budget. Every alert is a `budget.low` or\n`budget.issuance_unusual` event: in the console's notifications, by email to every Owner while\n`email` is on, and to webhooks subscribed to it. Checked every 5 minutes; \"today\" is the\norganization's own day (`timeZone`).",
+        "type": "object",
+        "properties": {
+          "usedPercents": {
+            "description": "Percentages of the budget used, lowest first, judged on the fullest shard (a dry shard refuses\nearns while others still have budget). One alert each time usage rises past a higher one; a\ntop-up that brings usage back under one lets it alert again.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "daysLeft": {
+            "description": "Alert when the budget would last this many days or fewer at the last 30 days' pace, at most once a\nday; null is off. Insights' `BUDGET_LOW` signal uses the same number (14 when off).",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "dailyPoints": {
+            "description": "Alert when the points issued since midnight pass this, once a day; null is off.",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "quietHours": {
+            "description": "Alert when no earn has come in for this many hours, once per quiet spell; null is off.",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "email": {
+            "description": "Email the Owners each alert, with a link to top up.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dailyPoints",
+          "daysLeft",
+          "email",
+          "quietHours",
+          "usedPercents"
+        ]
+      },
+      "ConsoleIssuanceBudgetController_updateAlerts_Response": {
+        "description": "`GET /v1/console/organizations/{organizationId}/budget/alerts`: Owners and Business Developers read it.",
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "description": "When an Owner last changed them; null while they are the defaults set at provisioning.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "usedPercents": {
+            "description": "Percentages of the budget used, lowest first, judged on the fullest shard (a dry shard refuses\nearns while others still have budget). One alert each time usage rises past a higher one; a\ntop-up that brings usage back under one lets it alert again.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "daysLeft": {
+            "description": "Alert when the budget would last this many days or fewer at the last 30 days' pace, at most once a\nday; null is off. Insights' `BUDGET_LOW` signal uses the same number (14 when off).",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "dailyPoints": {
+            "description": "Alert when the points issued since midnight pass this, once a day; null is off.",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "quietHours": {
+            "description": "Alert when no earn has come in for this many hours, once per quiet spell; null is off.",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "email": {
+            "description": "Email the Owners each alert, with a link to top up.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "dailyPoints",
+          "daysLeft",
+          "email",
+          "organizationId",
+          "quietHours",
+          "updatedAt",
+          "usedPercents"
         ]
       },
       "ConsoleLedgerController_programRulesRead_Response": {
@@ -23164,6 +25245,7 @@
           },
           "status": {
             "enum": [
+              "AWAITING_BUDGET",
               "CONFIRMED",
               "FAILED",
               "PENDING",
@@ -23175,11 +25257,11 @@
             "type": "string"
           },
           "campaignId": {
-            "description": "One campaign's transactions: the earns it boosted (OCT-340).",
+            "description": "One campaign's transactions: the earns it boosted (OCT-340), named or applied on its own; sandbox ones with a sandbox key.",
             "type": "string"
           },
           "credentialId": {
-            "description": "One API key's writes: its earns, redemptions, paid voucher claims and reversals, from the audit log.",
+            "description": "One API key's writes: its earns, redemptions, paid voucher claims and reversals, from the audit log.\nWith a sandbox key, the sandbox rows made under that key.",
             "type": "string"
           },
           "from": {
@@ -26111,6 +28193,7 @@
             "type": "string"
           },
           "persona": {
+            "description": "Invitations are always for Business Developers. Every invitee verifies a phone number; only the first Owner passes eKYC.",
             "const": "BUSINESS_DEVELOPER",
             "type": "string"
           }
@@ -26586,11 +28669,15 @@
               "SUSPENDED"
             ],
             "type": "string"
+          },
+          "persona": {
+            "enum": [
+              "BUSINESS_DEVELOPER",
+              "BUSINESS_OWNER"
+            ],
+            "type": "string"
           }
-        },
-        "required": [
-          "status"
-        ]
+        }
       },
       "ConsoleOrganizationsController_staffAccess_Response": {
         "type": "object",
@@ -26609,7 +28696,14 @@
           "type": "object",
           "properties": {
             "persona": {
+              "enum": [
+                "BUSINESS_DEVELOPER",
+                "BUSINESS_OWNER"
+              ],
               "type": "string"
+            },
+            "founder": {
+              "type": "boolean"
             },
             "id": {
               "type": "string"
@@ -26626,6 +28720,7 @@
           },
           "required": [
             "email",
+            "founder",
             "fullName",
             "id",
             "persona",
@@ -27389,7 +29484,7 @@
             "type": "string"
           },
           "campaignId": {
-            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet only on create; it never changes afterwards.",
+            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet on create; later the console moves it (`CampaignVouchersRequest`), not a voucher update.",
             "type": "string"
           },
           "description": {
@@ -27768,7 +29863,7 @@
             "type": "boolean"
           },
           "creditAccountId": {
-            "description": "The member's `CreditAccount` object on Sui; null until their first earn opens it.",
+            "description": "The member's `CreditAccount` object on Sui; null until their first earn opens it. A sandbox\nbalance has `sandbox_…` after the first sandbox earn: no object on-chain, only \"open\" for your checks.",
             "type": [
               "null",
               "string"
@@ -27975,7 +30070,7 @@
         ]
       },
       "ConsoleSandboxController_transactions_Query": {
-        "description": "The console's sandbox history. As `OrganizationTransactionQueryDto`, less `campaignId`: a sandbox row keeps none.",
+        "description": "The console's sandbox history. As `OrganizationTransactionQueryDto`, less `campaignId`: a sandbox row keeps none (400).",
         "type": "object",
         "properties": {
           "limit": {
@@ -27997,6 +30092,7 @@
           },
           "status": {
             "enum": [
+              "AWAITING_BUDGET",
               "CONFIRMED",
               "FAILED",
               "PENDING",
@@ -28005,6 +30101,10 @@
             "type": "string"
           },
           "memberId": {
+            "type": "string"
+          },
+          "credentialId": {
+            "description": "One sandbox key's earns and redemptions.",
             "type": "string"
           },
           "from": {
@@ -29336,7 +31436,7 @@
             "type": "boolean"
           },
           "creditAccountId": {
-            "description": "The member's `CreditAccount` object on Sui; null until their first earn opens it.",
+            "description": "The member's `CreditAccount` object on Sui; null until their first earn opens it. A sandbox\nbalance has `sandbox_…` after the first sandbox earn: no object on-chain, only \"open\" for your checks.",
             "type": [
               "null",
               "string"
@@ -29384,19 +31484,19 @@
             "type": "number"
           },
           "warningThreshold": {
-            "description": "80 or 95 once the fullest shard has used that percentage of its share, otherwise null.",
-            "anyOf": [
-              {
-                "enum": [
-                  80,
-                  95
-                ],
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
+            "description": "The highest of the Owner's `usedPercents` the fullest shard has reached, otherwise null. With\nthe default settings, 80 or 95.",
+            "type": [
+              "null",
+              "number"
             ]
+          },
+          "usedPercent": {
+            "description": "How much of its share the fullest shard has used, 0–100, rounded down: what `usedPercents` are judged on.",
+            "type": "number"
+          },
+          "awaiting": {
+            "$ref": "#/components/schemas/IssuanceBudgetAwaiting",
+            "description": "Earns waiting for a top-up (`AWAITING_BUDGET`)."
           },
           "shards": {
             "description": "A shard never borrows from another, so an earn can fail while the total is above zero.",
@@ -29417,6 +31517,7 @@
           }
         },
         "required": [
+          "awaiting",
           "budgetCap",
           "capacity",
           "initialBudget",
@@ -29426,6 +31527,7 @@
           "remaining",
           "shards",
           "topUpHeadroom",
+          "usedPercent",
           "warningThreshold"
         ]
       },
@@ -29452,6 +31554,7 @@
           },
           "status": {
             "enum": [
+              "AWAITING_BUDGET",
               "CONFIRMED",
               "FAILED",
               "PENDING",
@@ -29463,11 +31566,11 @@
             "type": "string"
           },
           "campaignId": {
-            "description": "One campaign's transactions: the earns it boosted (OCT-340).",
+            "description": "One campaign's transactions: the earns it boosted (OCT-340), named or applied on its own; sandbox ones with a sandbox key.",
             "type": "string"
           },
           "credentialId": {
-            "description": "One API key's writes: its earns, redemptions, paid voucher claims and reversals, from the audit log.",
+            "description": "One API key's writes: its earns, redemptions, paid voucher claims and reversals, from the audit log.\nWith a sandbox key, the sandbox rows made under that key.",
             "type": "string"
           },
           "from": {
@@ -30136,6 +32239,17 @@
         ],
         "type": "string"
       },
+      "FounderChangeState": {
+        "description": "Where a founder change stands:\n- `PENDING`: waiting for a System Admin to check the documents;\n- `AWAITING_VERIFICATION`: approved, waiting for the new founder to pass eKYC\n  (`POST /v1/console/me/verification/attempts`);\n- `APPLIED`: the new founder is the founder;\n- `REJECTED` or `CANCELLED`: it ended without a change.",
+        "enum": [
+          "APPLIED",
+          "AWAITING_VERIFICATION",
+          "CANCELLED",
+          "PENDING",
+          "REJECTED"
+        ],
+        "type": "string"
+      },
       "GovernanceRequestStatus": {
         "enum": [
           "APPROVED",
@@ -30437,7 +32551,9 @@
         "type": "string"
       },
       "LoyaltyTxStatus": {
+        "description": "- `AWAITING_BUDGET`: an earn the program's budget could not cover. It holds no budget and credits\n  nothing; OctaP sends it once a top-up covers it, in the order earns arrived, or fails it\n  (`BUDGET_EXHAUSTED`) `EARN_AWAITING_BUDGET_HOURS` after it was accepted.",
         "enum": [
+          "AWAITING_BUDGET",
           "CONFIRMED",
           "FAILED",
           "PENDING",
@@ -31760,9 +33876,11 @@
         "description": "Every type recorded in an organization's event log: webhook events and internal ones.",
         "enum": [
           "activity.unrecognised",
+          "budget.issuance_unusual",
           "budget.low",
           "budget.top_up.failed",
           "budget.topped_up",
+          "credits.earn.awaiting_budget",
           "credits.earn.confirmed",
           "credits.earn.failed",
           "credits.earned",
@@ -31780,11 +33898,15 @@
           "membership.level.changed",
           "membership.settings.changed",
           "organization.change_request.decided",
+          "organization.closed",
+          "organization.closure_cancelled",
+          "organization.closure_scheduled",
           "organization.reinstated",
           "organization.suspended",
           "organization.suspension_cancelled",
           "organization.suspension_scheduled",
           "platform.announcement",
+          "points.expiring",
           "program.earn_rate.changed",
           "program.earn_rate.failed",
           "program.provision.failed",
@@ -32487,7 +34609,7 @@
             "type": "string"
           },
           "payload": {
-            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs a code from the Owner's own sign-in email first (`EMAIL_CODE_REQUIRED`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.",
+            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs a code from the Owner's own sign-in email first (`EMAIL_CODE_REQUIRED`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.\n\nClosing the organization (`DEACTIVATE`, #19):\n- Any active Owner of an active organization asks, with `confirmation` set to its slug and the code\n  from their sign-in email (`EMAIL_CODE_REQUIRED`); the payload stays empty. A System Admin approves\n  it, and it closes after `OrganizationClosure.noticeDays`, counted from the approval.\n- A System Admin asks with `{ reasonCode, immediate? }` (`ORGANIZATION_SUSPENSION_REASONS`), for an\n  active or suspended organization. `immediate: true` archives it at approval, after refunding its\n  members' unused vouchers bought with points; only `IMMEDIATE_SUSPENSION_REASONS` may (400\n  otherwise). Without it the organization gets the same notice as an Owner's closing, paused while\n  it is suspended.",
             "allOf": [
               {
                 "type": "object",
@@ -32496,6 +34618,7 @@
                     "type": "string"
                   },
                   "targetUserId": {
+                    "description": "Past `TRANSFER_OWNERSHIP` requests only.",
                     "type": "string"
                   },
                   "amount": {
@@ -32534,6 +34657,22 @@
                   "flagReasons": {
                     "description": "The Owner's reason for each warning `checkProgramTerms` raises, keyed by its code.",
                     "$ref": "#/components/schemas/ProgramFlagReasons"
+                  },
+                  "reasonCode": {
+                    "description": "A System Admin's `DEACTIVATE` only: why OctaP closes the organization.",
+                    "enum": [
+                      "LEGAL_REQUEST",
+                      "OTHER",
+                      "SECURITY_INCIDENT",
+                      "SUSPECTED_FRAUD",
+                      "TERMS_VIOLATION",
+                      "UNPAID_LICENSE"
+                    ],
+                    "type": "string"
+                  },
+                  "immediate": {
+                    "description": "A System Admin's `DEACTIVATE` only: archive at approval, for `IMMEDIATE_SUSPENSION_REASONS` only.",
+                    "type": "boolean"
                   }
                 }
               },
@@ -32543,7 +34682,7 @@
             ]
           },
           "confirmation": {
-            "description": "The organization's slug, typed exactly by the Owner, for a change that applies without review: an\n`UPDATE_EARN_RATE`, `UPDATE_POINT_VALUE`, `UPDATE_POINT_EXPIRY` or `UPDATE_NOTICE_PERIOD`. Without\nit such a change is a 400. It guards against a slip, not a taken-over session, so a cap change\nneeds a code from the Owner's email instead, and an ownership transfer still waits for a System\nAdmin. Only those request types accept it.",
+            "description": "The organization's slug, typed exactly by the Owner, for a change that applies without review: an\n`UPDATE_EARN_RATE`, `UPDATE_POINT_VALUE`, `UPDATE_POINT_EXPIRY` or `UPDATE_NOTICE_PERIOD`. Without\nit such a change is a 400. It guards against a slip, not a taken-over session, so a cap change\nneeds a code from the Owner's email instead, and a founder change still waits for a System\nAdmin. Only those request types accept it, and an Owner's `DEACTIVATE`, which needs both.",
             "type": "string"
           }
         },
@@ -33120,19 +35259,19 @@
             "type": "number"
           },
           "warningThreshold": {
-            "description": "80 or 95 once the fullest shard has used that percentage of its share, otherwise null.",
-            "anyOf": [
-              {
-                "enum": [
-                  80,
-                  95
-                ],
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
+            "description": "The highest of the Owner's `usedPercents` the fullest shard has reached, otherwise null. With\nthe default settings, 80 or 95.",
+            "type": [
+              "null",
+              "number"
             ]
+          },
+          "usedPercent": {
+            "description": "How much of its share the fullest shard has used, 0–100, rounded down: what `usedPercents` are judged on.",
+            "type": "number"
+          },
+          "awaiting": {
+            "$ref": "#/components/schemas/IssuanceBudgetAwaiting",
+            "description": "Earns waiting for a top-up (`AWAITING_BUDGET`)."
           },
           "shards": {
             "description": "A shard never borrows from another, so an earn can fail while the total is above zero.",
@@ -33153,6 +35292,7 @@
           }
         },
         "required": [
+          "awaiting",
           "budgetCap",
           "capacity",
           "initialBudget",
@@ -33162,6 +35302,7 @@
           "remaining",
           "shards",
           "topUpHeadroom",
+          "usedPercent",
           "warningThreshold"
         ]
       },
@@ -36381,6 +38522,15 @@
           "verificationStatus"
         ]
       },
+      "PointsExpiryBucket": {
+        "description": "How `GET …/analytics/points-expiry` groups its series, in the organization's time zone.",
+        "enum": [
+          "DAY",
+          "MONTH",
+          "WEEK"
+        ],
+        "type": "string"
+      },
       "ProgramRuleChange": {
         "description": "What a version of a program's rules changed. `SET_UP` is version 1.",
         "enum": [
@@ -36399,6 +38549,7 @@
           "EARN_DOWN",
           "EARN_UP",
           "MEMBERS_LAPSING",
+          "POINTS_EXPIRING",
           "REVERSALS_HIGH",
           "VOUCHERS_EXPIRING"
         ],
@@ -36742,7 +38893,7 @@
             "type": "string"
           },
           "campaignId": {
-            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet only on create; it never changes afterwards.",
+            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet on create; later the console moves it (`CampaignVouchersRequest`), not a voucher update.",
             "type": "string"
           }
         },
@@ -38221,6 +40372,69 @@
           "neverTransacted"
         ]
       },
+      "PointsExpiryPeriod": {
+        "description": "One period of the points-expiry chart.",
+        "type": "object",
+        "properties": {
+          "start": {
+            "description": "The period's first instant, in the organization's time zone.",
+            "type": "string"
+          },
+          "expired": {
+            "description": "Points whose expiry fell in it, before now, unspent.",
+            "type": "number"
+          },
+          "expiring": {
+            "description": "Points held whose expiry falls in it, after now: they expire unless spent.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "expired",
+          "expiring",
+          "start"
+        ]
+      },
+      "PointsExpirySummary": {
+        "description": "Points expiry, counted from the points each earn created (its bucket), not from EXPIRY transactions:\na customer who never came back still counts.",
+        "type": "object",
+        "properties": {
+          "expires": {
+            "description": "False when the program's points never expire: then only `held` counts.",
+            "type": "boolean"
+          },
+          "held": {
+            "description": "Points customers hold now and can still spend: the sum of the balances they see.",
+            "type": "number"
+          },
+          "expiredUnused": {
+            "description": "Points that reached their expiry unspent in the window, those OctaP has not swept yet included.",
+            "type": "number"
+          },
+          "expiringIn30Days": {
+            "description": "Points held that expire in the next 30 and 7 days unless spent.",
+            "type": "number"
+          },
+          "expiringIn7Days": {
+            "type": "number"
+          },
+          "unusedAtExpiryPercent": {
+            "description": "`expiredUnused` as a percentage of every point whose expiry fell in the window (reversed earns\nleft out), one decimal; null when no point's expiry fell in it.",
+            "type": [
+              "null",
+              "number"
+            ]
+          }
+        },
+        "required": [
+          "expiredUnused",
+          "expires",
+          "expiringIn30Days",
+          "expiringIn7Days",
+          "held",
+          "unusedAtExpiryPercent"
+        ]
+      },
       "ProgramAnalyticsDay": {
         "description": "One day's earn/redeem totals — the trend behind `circulation`, for a chart.",
         "type": "object",
@@ -38811,7 +41025,7 @@
         ]
       },
       "CampaignDto": {
-        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it.",
+        "description": "A named, time-boxed promotion (OCT-340). It may boost earn, group vouchers, or both:\n- Earn: an earn that sends this campaign's id as `campaignId` gets `multiplierBps` on top of the\n  program's rate, while the campaign is ACTIVE and `startsAt <= now <= endsAt`. Otherwise the earn is\n  refused (422), never earned at the base rate instead. With `autoApply`, an earn that names no\n  campaign gets it too, while it is live.\n- Vouchers: a voucher created with `campaignId`, alone or in a batch, belongs to it. An existing\n  voucher can be added, moved from another campaign, or taken out (`CampaignVouchersRequest`).",
         "type": "object",
         "properties": {
           "id": {
@@ -38844,6 +41058,10 @@
               "null",
               "number"
             ]
+          },
+          "autoApply": {
+            "description": "Its boost also applies to an earn that names no campaign. When several auto-applied campaigns are\nlive, the earn gets the highest multiplier (then the one ending first). Never without a multiplier.",
+            "type": "boolean"
           },
           "earnBoostLive": {
             "description": "Whether an earn naming it is boosted right now: ACTIVE, within its window, with a multiplier.",
@@ -38878,6 +41096,7 @@
         "required": [
           "approvedAt",
           "approvedByUserId",
+          "autoApply",
           "createdAt",
           "createdByUserId",
           "description",
@@ -38941,6 +41160,7 @@
         ]
       },
       "ConsoleInvitation": {
+        "description": "An invitation is always to join as a Business Developer; an Owner then promotes them if needed.",
         "type": "object",
         "properties": {
           "id": {
@@ -39458,11 +41678,11 @@
               "$ref": "#/components/schemas/EvidenceArchiveAnchor"
             }
           },
-          "vouchers": {
-            "$ref": "#/components/schemas/EvidenceSection"
-          },
           "organizationId": {
             "type": "string"
+          },
+          "vouchers": {
+            "$ref": "#/components/schemas/EvidenceSection"
           },
           "periodStart": {
             "type": "string"
@@ -39760,6 +41980,162 @@
           "status"
         ]
       },
+      "FounderChange": {
+        "description": "A request to change the organization's founder (`GET /v1/console/organizations/:id/founder-change`):\nthe newest one, or none. Ownership isn't handed over: the new founder is already an Owner, and the\nold one stays an Owner.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "description": "The change request's id (`TRANSFER_OWNERSHIP`).",
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FounderChangeState"
+          },
+          "requestedBy": {
+            "$ref": "#/components/schemas/FounderChangePerson"
+          },
+          "previousFounder": {
+            "description": "The founder when it was asked for.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FounderChangePerson"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "newFounder": {
+            "$ref": "#/components/schemas/FounderChangePerson"
+          },
+          "requestedByFounder": {
+            "description": "Whether the founder asked for it themself. When another Owner did, the founder may object.",
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "objection": {
+            "description": "The founder's objection, for the System Admin to weigh; null when none.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "at",
+                  "reason"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "newFounderVerified": {
+            "description": "Whether the new founder is a verified person (eKYC passed).",
+            "type": "boolean"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FounderChangeDocument"
+            }
+          },
+          "reviewReason": {
+            "description": "The System Admin's reason once decided.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "decidedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "appliedAt": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "appliedAt",
+          "createdAt",
+          "decidedAt",
+          "documents",
+          "id",
+          "newFounder",
+          "newFounderVerified",
+          "objection",
+          "previousFounder",
+          "reason",
+          "requestedBy",
+          "requestedByFounder",
+          "reviewReason",
+          "state"
+        ]
+      },
+      "FounderChangeDocument": {
+        "description": "One file sent with a founder change request; the file itself only a System Admin opens.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mimetype": {
+            "type": "string"
+          },
+          "size": {
+            "type": "number"
+          },
+          "available": {
+            "description": "False once the request ended and the file was deleted.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "id",
+          "mimetype",
+          "size"
+        ]
+      },
+      "FounderChangePerson": {
+        "description": "A person of a founder change, as the team sees them.",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "fullName",
+          "id"
+        ]
+      },
       "ChangeRequestCommand": {
         "description": "The worker command an approved program request queued (`PROVISION_PROGRAM`, `BUDGET_TOP_UP`,\n`UPDATE_EARN_RATE`). `PENDING`/`PROCESSING`: being applied. `SUBMITTED`: applied. `FAILED`: not\napplied, nothing reached the chain. `UNKNOWN`: may have reached the chain; OctaP is checking it.",
         "type": "object",
@@ -39907,6 +42283,134 @@
             "type": "string"
           }
         }
+      },
+      "OrganizationClosureImpact": {
+        "description": "What closing the organization would end: the same figures a System Admin weighs for a suspension.",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "organizationId": {
+            "type": "string"
+          },
+          "customers": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "description": "Active members.",
+                "type": "number"
+              },
+              "activeLast30Days": {
+                "description": "Members with a points transaction in the last 30 days.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "activeLast30Days",
+              "total"
+            ]
+          },
+          "points": {
+            "type": "object",
+            "properties": {
+              "held": {
+                "description": "Confirmed points members hold, which they can't use while it is suspended.",
+                "type": "number"
+              },
+              "valueVnd": {
+                "description": "What they are worth in ₫ at the program's point value; 0 without a program.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "held",
+              "valueVnd"
+            ]
+          },
+          "vouchers": {
+            "type": "object",
+            "properties": {
+              "live": {
+                "description": "Vouchers customers can claim now.",
+                "type": "number"
+              },
+              "heldUnused": {
+                "description": "Vouchers customers hold and haven't used.",
+                "type": "number"
+              }
+            },
+            "required": [
+              "heldUnused",
+              "live"
+            ]
+          },
+          "campaigns": {
+            "type": "object",
+            "properties": {
+              "active": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "active"
+            ]
+          },
+          "money": {
+            "type": "object",
+            "properties": {
+              "openLicenseOrders": {
+                "description": "License orders waiting for payment, and their total in ₫.",
+                "type": "number"
+              },
+              "openLicenseOrdersVnd": {
+                "type": "number"
+              },
+              "licenseEndsAt": {
+                "description": "When the license in force ends, or null with none.",
+                "type": [
+                  "null",
+                  "string"
+                ]
+              }
+            },
+            "required": [
+              "licenseEndsAt",
+              "openLicenseOrders",
+              "openLicenseOrdersVnd"
+            ]
+          },
+          "integrations": {
+            "type": "object",
+            "properties": {
+              "activeApiKeys": {
+                "description": "Live API keys that will be refused (`ORGANIZATION_SUSPENDED`).",
+                "type": "number"
+              },
+              "activeWebhookEndpoints": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "activeApiKeys",
+              "activeWebhookEndpoints"
+            ]
+          }
+        },
+        "required": [
+          "campaigns",
+          "customers",
+          "integrations",
+          "money",
+          "name",
+          "organizationId",
+          "points",
+          "status",
+          "vouchers"
+        ]
       },
       "CustomerSignInPhoneRequired": {
         "description": "`POST /v1/identity/sign-in/complete` for a customer new to this business: Google is done, but sign-in\nfinishes only once they give this business a name and verify a phone number on the same page. A\ncustomer of other businesses is asked too: each business keeps its own name and number for them.\nNothing is enrolled or returned until then.",
@@ -40892,7 +43396,7 @@
             "type": "boolean"
           },
           "creditAccountId": {
-            "description": "The member's `CreditAccount` object on Sui; null until their first earn opens it.",
+            "description": "The member's `CreditAccount` object on Sui; null until their first earn opens it. A sandbox\nbalance has `sandbox_…` after the first sandbox earn: no object on-chain, only \"open\" for your checks.",
             "type": [
               "null",
               "string"
@@ -40910,6 +43414,40 @@
           "pendingEarn",
           "pendingRedemption",
           "stale"
+        ]
+      },
+      "IssuanceBudgetAwaiting": {
+        "description": "The earns waiting for budget, and what it takes to send them all.",
+        "type": "object",
+        "properties": {
+          "earns": {
+            "type": "number"
+          },
+          "points": {
+            "type": "number"
+          },
+          "topUpNeeded": {
+            "description": "The smallest top-up that covers every waiting earn now: `points` less what the shards still hold, at least 0.",
+            "type": "number"
+          },
+          "capRaiseNeeded": {
+            "description": "How far `budgetCap` must rise first for that top-up to fit (`topUpNeeded` less `topUpHeadroom`), at least 0.",
+            "type": "number"
+          },
+          "oldestExpiresAt": {
+            "description": "When the oldest waiting earn fails if no top-up covers it; null when none waits.",
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "capRaiseNeeded",
+          "earns",
+          "oldestExpiresAt",
+          "points",
+          "topUpNeeded"
         ]
       },
       "IssuanceBudgetShard": {
@@ -41039,6 +43577,7 @@
               {
                 "enum": [
                   "BUDGET_EXHAUSTED",
+                  "CANCELLED",
                   "NOT_SIGNED",
                   "REJECTED"
                 ],
@@ -41076,6 +43615,10 @@
               "null",
               "string"
             ]
+          },
+          "campaignAutoApplied": {
+            "description": "On an EARN: the campaign applied on its own (`autoApply`), the earn having named none.",
+            "type": "boolean"
           },
           "multiplierBps": {
             "description": "On an EARN: the whole boost, in basis points; `10000` (1x) for none and for other types.",
@@ -41603,6 +44146,11 @@
               }
             ]
           },
+          "awaitingBudget": {
+            "description": "Present, and true, on points earned that wait for the shop to top up its points budget: they\ncount in `pointsOnTheWay`, and arrive once it does, or the earn fails after 72 hours.",
+            "const": true,
+            "type": "boolean"
+          },
           "receiptPath": {
             "description": "This line's public receipt page (`/r/t/<token>`). Null while receipts are off.",
             "type": [
@@ -41759,9 +44307,17 @@
               "PAUSED"
             ],
             "type": "string"
+          },
+          "closesAt": {
+            "description": "When an ACTIVE shop stops running rewards, because it is closing; null otherwise. Until then the\nmember uses the points and vouchers they hold, but earns no new ones.",
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
         "required": [
+          "closesAt",
           "logoUrl",
           "name",
           "status",
@@ -44509,7 +47065,7 @@
             "type": "string"
           },
           "campaignId": {
-            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet only on create; it never changes afterwards.",
+            "description": "The campaign it belongs to (OCT-340): one of this organization's that is not ENDED or ARCHIVED.\nSet on create; later the console moves it (`CampaignVouchersRequest`), not a voucher update.",
             "type": "string"
           },
           "description": {
@@ -45286,6 +47842,51 @@
           "voucherTitle"
         ]
       },
+      "ArchivedOrganization": {
+        "description": "An organization that closed (#19, archived) where the user is still an Owner. Its console is closed,\nexcept Audit › Sealed records, read-only: the sealed periods, checking them and exporting them.",
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "closedAt": {
+            "description": "When it closed.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "closedAt",
+          "name",
+          "organizationId",
+          "slug"
+        ]
+      },
+      "ScheduledClosure": {
+        "description": "A closing approved for the organization (#19). While OctaP suspends the organization the countdown\nis paused: `paused` is true and `closesAt` null, as the date moves later by however long the\nsuspension lasts and is set again at reinstatement.",
+        "type": "object",
+        "properties": {
+          "closesAt": {
+            "description": "When the organization closes; null while paused.",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "paused": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "closesAt",
+          "paused"
+        ]
+      },
       "ScheduledSuspension": {
         "description": "A suspension OctaP scheduled for an organization that is still active: its team keeps working\nuntil `effectiveAt`, and sees this in the console meanwhile. Why OctaP decided it stays internal.",
         "type": "object",
@@ -45346,6 +47947,10 @@
               "null",
               "string"
             ]
+          },
+          "scheduledClosure": {
+            "description": "Set while a closing was approved before or during the suspension: paused until reinstatement.",
+            "$ref": "#/components/schemas/ScheduledClosure"
           }
         },
         "required": [
@@ -46092,127 +48697,6 @@
             "example": "Bad Request"
           }
         }
-      },
-      "ConsoleEvidenceController_chooseDriveFolder_Body": {
-        "type": "object",
-        "properties": {
-          "folderId": {
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        },
-        "required": [
-          "folderId"
-        ]
-      },
-      "ConsoleEvidenceController_chooseDriveFolder_Response": {
-        "type": "object",
-        "properties": {
-          "available": {
-            "description": "False when this deployment cannot save to Google Drive at all.",
-            "type": "boolean"
-          },
-          "state": {
-            "$ref": "#/components/schemas/EvidenceDriveState"
-          },
-          "accountEmail": {
-            "description": "The Google account the folder is in.",
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "folderPicker": {
-            "description": "Whether the Owner can pick a folder or shared drive in Google's picker\n(`POST …/evidence/drive/picker`). False: they can only save to their My Drive.",
-            "type": "boolean"
-          },
-          "folderUrl": {
-            "description": "Opens the \"OctaP records\" folder in Google Drive.",
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "locationName": {
-            "description": "Where the folder is, in words: the chosen folder's or shared drive's name, or \"My Drive\".",
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "inSharedDrive": {
-            "description": "Whether it is in a shared drive (the company's), not the account's own My Drive.",
-            "type": "boolean"
-          },
-          "connectedAt": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "lastSavedPeriodStart": {
-            "description": "The latest period saved, and when.",
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "lastSavedAt": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "pendingCount": {
-            "description": "Sealed periods not saved yet.",
-            "type": "number"
-          },
-          "problem": {
-            "description": "Why saving stopped, in words for the Owner; null unless `BROKEN`.",
-            "type": [
-              "null",
-              "string"
-            ]
-          }
-        },
-        "required": [
-          "accountEmail",
-          "available",
-          "connectedAt",
-          "folderPicker",
-          "folderUrl",
-          "inSharedDrive",
-          "lastSavedAt",
-          "lastSavedPeriodStart",
-          "locationName",
-          "pendingCount",
-          "problem",
-          "state"
-        ]
-      },
-      "ConsoleEvidenceController_drivePicker_Response": {
-        "description": "`POST …/evidence/drive/picker`: what the console's Google picker needs to let the Owner choose a\nfolder or shared drive. `accessToken` is short-lived and reaches only what OctaP made or the\nOwner picks (Drive's `drive.file`). Owner only, and only their own grant.",
-        "type": "object",
-        "properties": {
-          "accessToken": {
-            "type": "string"
-          },
-          "apiKey": {
-            "description": "The picker's browser key: restricted to the console's sites, not a secret.",
-            "type": "string"
-          },
-          "appId": {
-            "description": "The Google Cloud project number.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "accessToken",
-          "apiKey",
-          "appId"
-        ]
       }
     },
     "parameters": {

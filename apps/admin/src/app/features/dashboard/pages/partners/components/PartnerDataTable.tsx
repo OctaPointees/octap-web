@@ -385,7 +385,11 @@ function ProgramCell({ organization, compact }: { organization: Organization; co
     t('partners.partnerDataTable.percentEarn', {
       rate: numberFormat({ maximumFractionDigits: 2 }).format(program.earnBps / 100),
     }),
-    t('partners.partnerDataTable.nDays', { n: program.expiryDays }),
+    program.expiryMonths != null
+      ? t('partners.partnerDataTable.nMonths', { n: program.expiryMonths })
+      : program.expiryDays != null
+        ? t('partners.partnerDataTable.nDays', { n: program.expiryDays })
+        : t('partners.partnerDataTable.noExpiry'),
     program.policyVersion > 1 && `v${program.policyVersion}`,
   ];
   const setup = provisioning?.status;

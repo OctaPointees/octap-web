@@ -31,7 +31,9 @@ import WebhooksPage from './webhooks';
 import WebhookDetailPage from './webhooks/WebhookDetailPage';
 import RequestLogPage from './request-log';
 import TeamPage from './team';
+import VerifyIdentityPage from './team/pages/VerifyIdentityPage';
 import AuditPage from './audit';
+import ArchivedAuditPage from './audit/pages/ArchivedAuditPage';
 import SettingsLayout from './settings';
 import {
   GeneralSettings,
@@ -77,6 +79,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'webhooks/:endpointId', element: <WebhookDetailPage /> },
       { path: 'request-log', element: <RequestLogPage /> },
       { path: 'team', element: <TeamPage /> },
+      { path: 'team/verify-identity', element: <VerifyIdentityPage /> },
       { path: 'audit', element: <AuditPage /> },
       {
         path: 'settings',
@@ -120,6 +123,8 @@ const routes: RouteObject[] = [
           { path: '/organizations', element: <OrganizationsPage /> },
           { path: '/onboarding', element: <OnboardingPage /> },
           { path: '/verify/:organizationId', element: <VerificationPage /> },
+          // An archived organization's sealed records, read-only (#19).
+          { path: '/archived/:slug/audit', element: <ArchivedAuditPage /> },
         ],
       },
       {
