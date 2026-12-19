@@ -442,7 +442,6 @@
   "rewards": {
     "byName": "bởi {{name}}",
     "noDate": "Không có ngày",
-    "refundPolicy": "Chính sách hoàn điểm",
     "importHistory": "Lịch sử nhập",
     "importCsv": "Nhập CSV",
     "newVoucher": "Voucher mới",
