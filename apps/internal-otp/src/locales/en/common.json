@@ -3,7 +3,7 @@
     "octapInternalEnvironment": "OctaP internal · {{ENVIRONMENT}}",
     "testMessages": "Test messages",
     "tryAgain": "Try again",
-    "codesArentMockDeliveredOnThis": "Codes aren't mock-delivered on this Core",
+    "codesArentMockDeliveredOnThis": "One-time codes are off on this Core",
     "signIn": "Sign in",
     "withTheGoogleAccountOfA": "With the Google account of a System Admin.",
     "systemAdminsOnly": "System Admins only",
@@ -12,7 +12,7 @@
     "checkingCore": "Checking Core",
     "signingYouInAgain": "Signing you in again",
     "couldntReachCore": "Couldn't reach Core.",
-    "setMockDelivery": "Set <code>OTP_DELIVERY=mock</code> and <code>OTP_CODE_KEY</code> on Core to keep codes as test messages. Core refuses mock delivery on mainnet."
+    "setMockDelivery": "Set <code>OTP_CODE_KEY</code> and <code>OTP_DELIVERY=mock</code> on Core to keep codes as test messages, or <code>OTP_DELIVERY=smtp</code> with email set up to email email codes and keep SMS ones here. Core refuses mock delivery on mainnet."
   },
   "messages": {
     "messages": "Messages",
@@ -43,7 +43,8 @@
     "wrongTries_one": "{{count}} wrong try",
     "wrongTries_other": "{{count}} wrong tries",
     "noMessagesYet": "No messages yet",
-    "noMessagesForFilter": "No messages for this filter"
+    "noMessagesForFilter": "No messages for this filter",
+    "everySmsCodeEmailsAreSent": "Every SMS code Core would have sent, newest first. Email codes are emailed for real on this Core, so they don't show here. Refreshes every 3 seconds; kept a day."
   },
   "sendCode": {
     "sendATestCode": "Send a test code",
@@ -61,7 +62,9 @@
     "couldntSendACode": "Couldn't send a code",
     "couldntCheckTheCode": "Couldn't check the code",
     "toDestinationItShowsInThe": "To {{destination}}. It shows in the list.",
-    "someoneExampleCom": "someone@example.com"
+    "someoneExampleCom": "someone@example.com",
+    "emailedToDestination": "Emailed to {{destination}}: email codes are sent for real here, so it won't show in the list.",
+    "anEmailCodeIsReallyEmailed": "An email code is really emailed here, not listed."
   },
   "format": {
     "waiting": "Waiting",
@@ -76,7 +79,7 @@
     "fiveWrongTries": "5 wrong tries",
     "left": "{{time}} left",
     "purposePhoneVerify": "Phone check",
-    "purposeSensitiveChange": "Account change",
+    "purposeSensitiveChange": "Console email code",
     "purposeTest": "Test",
     "purposeConsolePhoneVerify": "Console phone check"
   }

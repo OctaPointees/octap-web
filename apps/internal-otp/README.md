@@ -1,8 +1,11 @@
 # internal-otp
 
-An internal site for the team, on dev and staging: the one-time codes Core would have sent by SMS or
-email (OCT-423). Core doesn't send them yet. With `OTP_DELIVERY=mock` it keeps each message as a
-test message, and this site shows them, so a tester can sign up in one tab and read the code here.
+An internal site for the team, on dev and staging: the one-time codes Core keeps instead of sending
+them (OCT-423), so a tester can sign up in one tab and read the code here.
+
+- `OTP_DELIVERY=mock`: every code, SMS and email, is kept and shows here.
+- `OTP_DELIVERY=smtp` (staging, once email is on): email codes are really emailed, so they don't show
+  here; SMS codes still do, as there is no SMS provider yet. A test code sent by email is emailed too.
 
 - **Messages:** every kept message, newest first, with its code, a copy button, and where the code
   stands (waiting, used, expired, replaced, locked). Refreshes every 3 seconds while the tab is
@@ -11,7 +14,7 @@ test message, and this site shows them, so a tester can sign up in one tab and r
   the flow end to end. Same rules as any code: 5 minutes, once, 60 seconds between codes.
 
 System Admins only, with the same Google sign-in as the admin portal. Core refuses everything else.
-On a Core without mock delivery (mainnet), the site says so and shows nothing.
+On a Core with codes off, or on mainnet, the site says so and shows nothing.
 
 ## Run it
 

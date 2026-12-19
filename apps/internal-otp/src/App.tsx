@@ -34,7 +34,10 @@ function Shell({ children, signedIn }: { children: React.ReactNode; signedIn: bo
   );
 }
 
-/** Signed in as a System Admin, on a Core that mock-delivers codes: the page itself. */
+/**
+ * Signed in as a System Admin, on a Core that keeps codes as test messages: all of them with mock
+ * delivery, only SMS ones with `smtp` (email codes are really emailed there, as on staging).
+ */
 function Workspace() {
   const status = useDeliveryStatus();
   if (status.isPending)
@@ -70,8 +73,8 @@ function Workspace() {
     );
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <SendCode />
-      <Messages />
+      <SendCode emailed={status.data.delivery === 'smtp'} />
+      <Messages emailed={status.data.delivery === 'smtp'} />
     </div>
   );
 }
