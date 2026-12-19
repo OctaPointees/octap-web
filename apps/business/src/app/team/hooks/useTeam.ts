@@ -81,16 +81,20 @@ const listed = (created: ConsoleOrganizationsInviteResponse): Invitation => ({
  * the invitation email got (`emailDelivery`, null when Core sends no email). Invitations are always
  * for Business Developers; an Owner makes one an Owner afterwards.
  */
-export function useInviteDeveloper() {
+/** The role an invitation gives. */
+export type InvitePersona = 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
+
+/** Invites a Business Developer, or an Owner (Khánh, 2026-12-20). */
+export function useInvite() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   const cache = useQueryClient();
   return useMutation({
     meta: cacheOnly,
-    mutationFn: (email: string) =>
-      unwrap(
-        api.console.invite({ organizationId, body: { email, persona: 'BUSINESS_DEVELOPER' } }),
-      ),
+    // An Owner's invitation asks for a code from the inviting Owner's email; the shared dialog
+    // asks for it and sends the invitation again.
+    mutationFn: ({ email, persona }: { email: string; persona: InvitePersona }) =>
+      unwrap(api.console.invite({ organizationId, body: { email, persona } })),
     onSuccess: (created) => {
       cache.setQueryData<Invitation[]>(teamKeys.invitations(organizationId), (list = []) => [
         listed(created),

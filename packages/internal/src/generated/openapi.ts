@@ -18,6 +18,8 @@ export type AssistantPageName =
 
 export type AuditActorType = 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
 
+export type AuthorizationPaperName = 'letter' | 'representative-back' | 'representative-front';
+
 export type BalanceReconciliationStatus = 'MATCH' | 'MISMATCH' | 'PENDING' | 'UNAVAILABLE';
 
 export type CampaignStatus = 'ACTIVE' | 'ARCHIVED' | 'DRAFT' | 'ENDED' | 'PAUSED';
@@ -1361,6 +1363,35 @@ export interface ConsoleOnboardingRegisteredBusinessResponse {
   status: null | string;
 }
 
+export interface ConsoleOnboardingSendAuthorizationInput {
+  representativeName: string;
+  representativeNationalId: string;
+}
+
+export interface ConsoleOnboardingSendAuthorizationResponse {
+  organizationId: string;
+  organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
+  nationalIdOnFile: boolean;
+  verifiedIdentity: {
+    fullName: null | string;
+    nationalIdLast4: string;
+  } | null;
+  organizationStatus: string;
+  verificationStatus: OrganizationVerificationStatus;
+  verifiedAt: null | string;
+  attemptsLeft: number;
+  latest: VerificationAttempt | null;
+  certificate: RegistrationCertificate | null;
+  reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
+  reviewEmail: null | string;
+  consents: {
+    BIOMETRIC_CHECK: IdentityConsent | null;
+    REVIEW_PHOTOS: IdentityConsent | null;
+    CERTIFICATE: IdentityConsent | null;
+  };
+}
+
 export interface ConsoleOnboardingSendPhoneCodeInput {
   phoneNumber: string;
 }
@@ -1393,6 +1424,7 @@ export interface ConsoleOnboardingSetConsentsResponse {
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
   reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
@@ -1433,6 +1465,7 @@ export interface ConsoleOnboardingSubmitVerificationResponse {
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
   reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
@@ -1456,6 +1489,7 @@ export interface ConsoleOnboardingUploadCertificateResponse {
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
   reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
@@ -1486,6 +1520,7 @@ export interface ConsoleOnboardingVerificationStateResponse {
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
   reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
@@ -1519,6 +1554,7 @@ export interface ConsoleOnboardingVerifyWithIdentityResponse {
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
+  authorization: AuthorizationPapers | null;
   reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
@@ -1601,14 +1637,14 @@ export type ConsoleOrganizationsInvitationsResponse = Array<ConsoleInvitation>;
 
 export interface ConsoleOrganizationsInviteInput {
   email: string;
-  persona?: string;
+  persona?: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
 }
 
 export interface ConsoleOrganizationsInviteResponse {
   token: string;
   id: string;
   email: string;
-  persona: string;
+  persona: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
@@ -1653,7 +1689,7 @@ export interface ConsoleOrganizationsResendInvitationResponse {
   token: string;
   id: string;
   email: string;
-  persona: string;
+  persona: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
@@ -3393,6 +3429,7 @@ export interface PlatformLicensePlansCreateInput {
   tier: LicenseTier;
   name: string;
   monthlyPriceVnd: number;
+  listPriceVnd?: null | number;
   termMonthsAllowed?: Array<number>;
   durationDays?: null | number;
   entitlements: LicenseEntitlements;
@@ -3407,6 +3444,7 @@ export type PlatformLicensePlansListResponse = Array<LicensePlanDto>;
 export interface PlatformLicensePlansUpdateInput {
   name?: string;
   monthlyPriceVnd?: number;
+  listPriceVnd?: null | number;
   termMonthsAllowed?: Array<number>;
   durationDays?: null | number;
   entitlements?: LicenseEntitlements;
@@ -3748,9 +3786,9 @@ export interface PlatformOrganizationRequestsApproveInput {
   reason: string;
 }
 
-export interface PlatformOrganizationRequestsApproveResponse {
+export type PlatformOrganizationRequestsApproveResponse = {
   organizationId: string;
-}
+};
 
 export type PlatformOrganizationRequestsListResponse = Array<{
   slug: string;
@@ -3780,9 +3818,9 @@ export interface PlatformOrganizationRequestsRejectInput {
   reason: string;
 }
 
-export interface PlatformOrganizationRequestsRejectResponse {
+export type PlatformOrganizationRequestsRejectResponse = {
   organizationId: string;
-}
+};
 
 export interface PlatformOrganizationsCreateInput {
   ownerUserId: string;
@@ -4049,7 +4087,7 @@ export interface PlatformVerificationsApproveInput {
 
 export interface PlatformVerificationsApproveResponse {
   organizationId: string;
-  verificationStatus: 'REJECTED' | 'VERIFIED';
+  verificationStatus: 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 }
 
 export interface PlatformVerificationsDetailResponse {
@@ -4075,7 +4113,7 @@ export interface PlatformVerificationsRejectInput {
 
 export interface PlatformVerificationsRejectResponse {
   organizationId: string;
-  verificationStatus: 'REJECTED' | 'VERIFIED';
+  verificationStatus: 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 }
 
 export type PointsExpiryBucket = 'DAY' | 'MONTH' | 'WEEK';
@@ -4734,7 +4772,7 @@ export interface ConsoleCredential {
 export interface ConsoleInvitation {
   id: string;
   email: string;
-  persona: string;
+  persona: 'BUSINESS_DEVELOPER' | 'BUSINESS_OWNER';
   status: 'ACCEPTED' | 'EXPIRED' | 'PENDING' | 'REVOKED';
   expiresAt: string;
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
@@ -5135,6 +5173,7 @@ export interface LicenseLimits {
   members: null | number;
   apiKeys: null | number;
   teamMembers: null | number;
+  assistantTokensMonthly: null | number;
 }
 
 export interface LicenseOrderDto {
@@ -5160,6 +5199,7 @@ export interface LicensePlanDto {
   tier: LicenseTier;
   name: string;
   monthlyPriceVnd: number;
+  listPriceVnd: null | number;
   termMonthsAllowed: Array<number>;
   durationDays: null | number;
   entitlements: LicenseEntitlements;
@@ -5181,6 +5221,7 @@ export interface LicenseUsage {
   members: number;
   apiKeys: number;
   teamMembers: number;
+  assistantTokensMonthly: number;
 }
 
 export interface PaymentTransferActionDto {
@@ -5246,6 +5287,7 @@ export interface PlatformLicenseUsage {
   members: LicenseLimitUsage;
   apiKeys: LicenseLimitUsage;
   teamMembers: LicenseLimitUsage;
+  assistantTokensMonthly: LicenseLimitUsage;
 }
 
 export interface CreditBalanceSnapshot {
@@ -5677,6 +5719,14 @@ export interface PlatformOpenItemGroup {
   items: Array<OpenItem>;
 }
 
+export interface AuthorizationPapers {
+  status: 'ACCEPTED' | 'PENDING' | 'REJECTED';
+  representativeName: string;
+  representativeNationalIdLast4: string;
+  sentAt: string;
+  reason: null | string;
+}
+
 export interface IdentityConsent {
   version: string;
   givenAt: string;
@@ -5722,6 +5772,27 @@ export interface PlatformVerification {
         fileDeletedAt: null | string;
       })
     | null;
+  authorization:
+    | (AuthorizationPapers & {
+        files: Array<{
+          name: AuthorizationPaperName;
+          mimetype: string;
+        }>;
+        filesDeletedAt: null | string;
+        authorizedPerson: {
+          fullName: null | string;
+          nationalIdLast4: null | string;
+        };
+        certificateRead: {
+          taxId: null | string;
+          companyName: null | string;
+          representatives: Array<{
+            fullName: string;
+            nationalIdLast4: null | string;
+          }>;
+        } | null;
+      })
+    | null;
   photos: Array<string>;
   actions: Array<string>;
   photosExpireAt: null | string;
@@ -5763,6 +5834,7 @@ export interface TestMessage {
   purpose: OneTimeCodePurpose;
   body: string;
   code: string;
+  emailed: boolean;
   status: TestMessageStatus;
   attempts: number;
   createdAt: string;

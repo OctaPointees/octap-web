@@ -6,6 +6,7 @@ import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { cn } from '@octap/shared/utils';
 import { CheckDetails } from '../../verifications/CheckDetails';
 import { reasonCheck, reasonLabel } from '../../verifications/reasons';
+import { LetterChecklist, SendPapersBack } from '../../verifications/Papers';
 
 const STATUS_TONE: Record<string, string> = {
   NOT_VERIFIED: 'badge-neutral',
@@ -23,9 +24,19 @@ const score = (value: number | null) => (value === null ? '–' : value.toFixed(
 /**
  * A request's identity check, for the System Admin deciding it: eKYC of the person (and eKYB, the
  * business registration certificate, for a company), whatever its state. The latest check in full,
- * every attempt, and every decision on it. Deciding the check itself stays in Identity checks.
+ * every attempt, and every decision on it. On a waiting application (`application`) the check is
+ * decided with it: approving the application approves a check waiting for review, rejecting it
+ * rejects both, and an authorized person's papers can be sent back here. Otherwise deciding the check
+ * stays in Identity checks.
  */
-export function IdentityCheck({ organizationId }: { organizationId: string }) {
+export function IdentityCheck({
+  organizationId,
+  application = false,
+}: {
+  organizationId: string;
+  /** Shown on an application still waiting for its decision. */
+  application?: boolean;
+}) {
   const { api } = useAuth();
   const detail = useQuery({
     queryKey: ['platform', 'verifications', organizationId, 'detail'],
@@ -67,11 +78,13 @@ export function IdentityCheck({ organizationId }: { organizationId: string }) {
                   when: detail.data.verifiedAt ? when(detail.data.verifiedAt) : '–',
                 })
               : detail.data.verificationStatus === 'IN_REVIEW'
-                ? t('requests.identityCheck.waitingInReview')
+                ? application
+                  ? t('requests.identityCheck.decidedWithTheApplication')
+                  : t('requests.identityCheck.waitingInReview')
                 : detail.data.check
                   ? t('requests.identityCheck.notPassedYet')
                   : t('requests.identityCheck.notStarted')}
-            {detail.data.verificationStatus === 'IN_REVIEW' && (
+            {detail.data.verificationStatus === 'IN_REVIEW' && !application && (
               <>
                 {' '}
                 <Link to="/verifications" className="link link-primary">
@@ -84,6 +97,12 @@ export function IdentityCheck({ organizationId }: { organizationId: string }) {
           {detail.data.check && (
             <div className="grid gap-4">
               <CheckDetails item={detail.data.check} />
+              {application && detail.data.check.authorization?.status === 'PENDING' && (
+                <>
+                  <LetterChecklist />
+                  <SendPapersBack organizationId={organizationId} />
+                </>
+              )}
             </div>
           )}
 

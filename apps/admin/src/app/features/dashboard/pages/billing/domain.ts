@@ -69,7 +69,13 @@ export const SOURCE_LABELS = {
 } as const;
 
 export type LimitKey = keyof LicenseLimits;
-export const LIMIT_KEYS: LimitKey[] = ['transactionsMonthly', 'members', 'apiKeys', 'teamMembers'];
+export const LIMIT_KEYS: LimitKey[] = [
+  'transactionsMonthly',
+  'members',
+  'apiKeys',
+  'teamMembers',
+  'assistantTokensMonthly',
+];
 export const LIMIT_LABELS: Record<LimitKey, string> = {
   get transactionsMonthly() {
     return t('billing.domain.transactionsMonth');
@@ -84,6 +90,9 @@ export const LIMIT_LABELS: Record<LimitKey, string> = {
   get teamMembers() {
     return t('billing.domain.teamMembers');
   },
+  get assistantTokensMonthly() {
+    return t('billing.domain.aiTokensMonth');
+  },
 };
 export const LIMIT_SHORT: Record<LimitKey, string> = {
   transactionsMonthly: 'Tx',
@@ -96,6 +105,9 @@ export const LIMIT_SHORT: Record<LimitKey, string> = {
 
   get teamMembers() {
     return t('billing.domain.team');
+  },
+  get assistantTokensMonthly() {
+    return t('billing.domain.aiTokens');
   },
 };
 
@@ -203,6 +215,8 @@ export interface PlanDraft {
   tier: LicenseTier;
   name: string;
   monthlyPriceVnd: string;
+  /** The price Owners see; empty: they see the real one. */
+  listPriceVnd: string;
   termMonthsAllowed: number[];
   durationDays: string;
   limits: Record<LimitKey, string>;
@@ -218,9 +232,16 @@ export const emptyPlanDraft = (): PlanDraft => ({
   tier: 'STARTER',
   name: '',
   monthlyPriceVnd: '',
+  listPriceVnd: '',
   termMonthsAllowed: [3, 6, 12],
   durationDays: '',
-  limits: { transactionsMonthly: '', members: '', apiKeys: '', teamMembers: '' },
+  limits: {
+    transactionsMonthly: '',
+    members: '',
+    apiKeys: '',
+    teamMembers: '',
+    assistantTokensMonthly: '',
+  },
   features: [],
   purchasable: true,
   active: true,
@@ -232,6 +253,7 @@ export function planDraftOf(plan: LicensePlanDto): PlanDraft {
     tier: plan.tier,
     name: plan.name,
     monthlyPriceVnd: String(plan.monthlyPriceVnd),
+    listPriceVnd: plan.listPriceVnd === null ? '' : String(plan.listPriceVnd),
     termMonthsAllowed: [...plan.termMonthsAllowed].sort((a, b) => a - b),
     durationDays: plan.durationDays === null ? '' : String(plan.durationDays),
     limits: {
@@ -239,6 +261,7 @@ export function planDraftOf(plan: LicensePlanDto): PlanDraft {
       members: limit(plan.entitlements.limits.members),
       apiKeys: limit(plan.entitlements.limits.apiKeys),
       teamMembers: limit(plan.entitlements.limits.teamMembers),
+      assistantTokensMonthly: limit(plan.entitlements.limits.assistantTokensMonthly ?? null),
     },
     features: [...plan.entitlements.features],
     purchasable: plan.purchasable,
@@ -254,6 +277,8 @@ export function planProblems(draft: PlanDraft): Partial<Record<string, string>> 
   if (!draft.name.trim()) problems.name = t('billing.domain.giveThePlanAName');
   if (!isWhole(draft.monthlyPriceVnd))
     problems.monthlyPriceVnd = t('billing.domain.aWholeNumberOfNg');
+  if (draft.listPriceVnd.trim() && !isWhole(draft.listPriceVnd))
+    problems.listPriceVnd = t('billing.domain.aWholeNumberOfNg');
   if (draft.tier === 'TRIAL' && !isWhole(draft.durationDays))
     problems.durationDays = t('billing.domain.howManyDaysTheTrialLasts');
   if (draft.purchasable && draft.tier !== 'TRIAL' && !draft.termMonthsAllowed.length)
@@ -275,12 +300,14 @@ export function planInput(draft: PlanDraft) {
       members: limit(draft.limits.members),
       apiKeys: limit(draft.limits.apiKeys),
       teamMembers: limit(draft.limits.teamMembers),
+      assistantTokensMonthly: limit(draft.limits.assistantTokensMonthly),
     },
   };
   const trial = draft.tier === 'TRIAL';
   return {
     name: draft.name.trim(),
     monthlyPriceVnd: Number(draft.monthlyPriceVnd.trim()),
+    listPriceVnd: draft.listPriceVnd.trim() ? Number(draft.listPriceVnd.trim()) : null,
     termMonthsAllowed: trial ? [] : [...draft.termMonthsAllowed].sort((a, b) => a - b),
     durationDays: trial ? Number(draft.durationDays.trim()) : null,
     entitlements,

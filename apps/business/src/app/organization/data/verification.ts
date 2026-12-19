@@ -9,7 +9,7 @@ export type OrganizationVerification = ConsoleOnboardingVerificationStateRespons
  * The consent wording's version shown here: Core's `IDENTITY_CONSENT_VERSION`. Change both together
  * when the wording in `organization.consents` changes, so people are asked again.
  */
-export const CONSENT_VERSION = '2026-12-13';
+export const CONSENT_VERSION = '2026-12-19';
 export type ConsentPurpose = 'BIOMETRIC_CHECK' | 'REVIEW_PHOTOS' | 'CERTIFICATE';
 
 /** What the person sends for one eKYC attempt. */
@@ -123,6 +123,55 @@ export async function uploadCertificate({
     path: 'verification/certificate',
     form,
     tooLarge: t('organization.certificateStep.theFileIsTooLarge'),
+  });
+}
+
+/** The papers of someone a company's legal representative authorized, as the form collects them. */
+export interface AuthorizationPapersForm {
+  certificate: File;
+  /** The authorization letter (giấy uỷ quyền) the representative signed. */
+  letter: File;
+  /** Both sides of that representative's CCCD. */
+  representativeFront: File;
+  representativeBack: File;
+  /** The representative as on their CCCD, typed by the person. */
+  representativeName: string;
+  representativeNationalId: string;
+}
+
+/**
+ * Sends an authorized person's papers as `multipart/form-data`: the certificate, the signed letter
+ * and both sides of the representative's CCCD. Core keeps them, sealed, for a System Admin, and
+ * the organization waits `IN_REVIEW`. It uses no try.
+ */
+export async function sendAuthorizationPapers({
+  apiBaseUrl,
+  token,
+  organizationId,
+  papers,
+}: {
+  apiBaseUrl: string;
+  token: string | null;
+  organizationId: string;
+  papers: AuthorizationPapersForm;
+}): Promise<OrganizationVerification> {
+  const form = new FormData();
+  form.append('representativeName', papers.representativeName.trim());
+  form.append('representativeNationalId', papers.representativeNationalId);
+  for (const field of [
+    'certificate',
+    'letter',
+    'representativeFront',
+    'representativeBack',
+  ] as const)
+    form.append(field, papers[field], papers[field].name);
+  return postForm({
+    apiBaseUrl,
+    token,
+    organizationId,
+    path: 'verification/authorization',
+    form,
+    tooLarge: t('organization.authorizedPerson.aFileIsTooLarge'),
   });
 }
 

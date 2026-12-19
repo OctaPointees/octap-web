@@ -75,7 +75,7 @@
     "certificateFileDeleted": "The certificate's file was deleted {{when}} (retention, a newer upload, or consent withdrawn). What was typed from it is above.",
     "certificateFileExpires": "The file is deleted {{when}}.",
     "authorization": {
-      "title": "If the papers include an authorization letter",
+      "title": "Check the authorization letter",
       "check": "Check before approving:",
       "checklist": {
         "signer": "It is signed by a legal representative the certificate lists, and the signature matches their CCCD.",
@@ -93,7 +93,7 @@
     "checkTheRegister": "Look the tax ID up and check that the legal representative is the one listed on",
     "byId": {
       "label": "Open an organization by its ID",
-      "hint": "From an email with documents: an applicant out of tries, or someone a company’s legal representative authorized.",
+      "hint": "From an email with documents: an applicant out of tries.",
       "notAnId": "That is not an organization ID.",
       "open": "Open",
       "title": "Organization",
@@ -102,6 +102,26 @@
       "triesUsedUp": "Its tries are used up. Decide from the documents emailed with this ID.",
       "fromEmail": "Decide from the documents emailed with this ID, after checking them against what the checks found above.",
       "decidedAlready": "Its verification is decided already."
+    },
+    "papers": {
+      "title": "Authorization papers",
+      "badge": "Authorization papers",
+      "sentBy": "Sent by",
+      "sentByHint": "Their identity was verified by eKYC: the letter must name this person and CCCD.",
+      "representative": "Representative (as typed)",
+      "ocr": "Read from the certificate (OCR)",
+      "ocrNothing": "Nothing could be read: compare the certificate by eye.",
+      "sent": "Sent",
+      "sentBack": "Sent back: {{reason}}",
+      "filesDeleted": "The files were deleted {{when}}.",
+      "show": "Show",
+      "letter": "Authorization letter",
+      "representativeFront": "Representative’s CCCD: front",
+      "representativeBack": "Representative’s CCCD: back",
+      "certificateCheck": "Check that it is genuine, that it lists the representative who signed the letter, and that their CCCD below matches.",
+      "sendBack": "Send back",
+      "sentBackDone": "Papers sent back to be corrected",
+      "sendBackHint": "Or send the papers back to be corrected, with a reason the applicant sees. The application stays open."
     }
   },
   "onboarding": {

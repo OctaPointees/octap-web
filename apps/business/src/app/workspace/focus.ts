@@ -32,7 +32,15 @@ export const NAV_GROUPS: Array<{
       return t('workspace.focus.runProgram');
     },
 
-    pages: ['insights', 'members', 'transactions', 'vouchers', 'campaigns'],
+    pages: [
+      'program',
+      'insights',
+      'members',
+      'membership',
+      'transactions',
+      'vouchers',
+      'campaigns',
+    ],
   },
   {
     id: 'build',
@@ -40,7 +48,7 @@ export const NAV_GROUPS: Array<{
       return t('workspace.focus.build');
     },
 
-    pages: ['api-keys', 'webhooks', 'request-log', 'mcp-apps'],
+    pages: ['api-keys', 'webhooks', 'sign-in', 'request-log', 'mcp-apps'],
   },
   {
     id: 'organization',
@@ -48,7 +56,7 @@ export const NAV_GROUPS: Array<{
       return t('workspace.focus.organization');
     },
 
-    pages: ['team', 'audit', 'settings', 'billing'],
+    pages: ['team', 'notifications', 'audit', 'billing', 'settings'],
   },
 ];
 

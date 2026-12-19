@@ -2230,6 +2230,15 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/certificate`,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification/authorization. */
+  sendAuthorization(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingSendAuthorizationResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingSendAuthorizationResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/authorization`,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/verification/challenge. */
   verificationChallenge(input: {
     organizationId: string;

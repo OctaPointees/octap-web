@@ -117,7 +117,11 @@
     "team": "Team",
     "plan": "Plan",
     "terms": "Terms",
-    "termMonths": "{{months}} mo"
+    "termMonths": "{{months}} mo",
+    "shownAs": "Shown as {{price}}",
+    "priceShownToOwners": "Price shown to Owners (VND, optional)",
+    "emptyOwnersSeeTheRealPrice": "Empty: Owners see the price charged. Orders always charge the price above.",
+    "aiTokens": "AI tokens"
   },
   "transferDetailPage": {
     "transfers": "Transfers",
@@ -262,6 +266,8 @@
     "members": "Members",
     "team": "Team",
     "webhooks": "Webhooks",
-    "assistant": "Assistant"
+    "assistant": "Assistant",
+    "aiTokensMonth": "AI tokens / month",
+    "aiTokens": "AI tokens"
   }
 }

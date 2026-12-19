@@ -190,29 +190,22 @@
     "slugChangeNotice": "Applies at once. Links with <code>{{slug}}</code> keep working for {{redirectDays}} days. The slug can change {{changes}} times in {{windowDays}} days."
   },
   "settings": {
-    "youCanChangeTheSignIn": "You can change customer sign-in. Only the Owner changes the other settings.",
     "controlsHowYourOrganizationOperates": "How your organization runs",
     "settings": "Settings",
     "leaveWithoutSaving": "Leave without saving?",
     "youHaveChangesOnThisPage": "Your changes on this page aren't saved and will be lost.",
-    "leave": "Leave"
+    "leave": "Leave",
+    "onlyTheOwnerChangesSettings": "Only the Owner changes these settings."
   },
   "settingsForms": {
     "cancel": "Cancel",
     "changeSlug": "Change slug",
     "developersNeedApprovalToActivateVouchers": "Vouchers need the Owner's approval to go live",
-    "changesHereGoToOctapFor": "Changes go to OctaP for review and apply once approved.",
-    "selectAnOrganizationType": "Select an organization type",
-    "individualHouseholdBusiness": "Individual / Household business",
-    "companyRegisteredLegalEntity": "Company (registered legal entity)",
     "onlyTheOwnerCanSeeThis": "Only the Owner can see this.",
-    "reasonForTheChange": "Reason for the change",
-    "octapReadsThisWhenReviewingThe": "OctaP reads this when reviewing.",
     "save": "Save",
     "organizationName": "Organization name",
     "status": "Status",
     "slug": "Slug",
-    "requestChange": "Request change",
     "type": "Type",
     "companyLegalName": "Company legal name",
     "registrationTaxNumber": "Registration / tax number",
@@ -220,10 +213,11 @@
     "cccdNumber": "CCCD number",
     "aDeveloperSubmitsADraftAnd": "A voucher from a Business Developer or an API key goes live once the Owner approves it.",
     "aDeveloperActivatesADraftStraight": "Business Developers and API keys activate vouchers without the Owner's approval.",
-    "noCccdOnFileSendingOneDoesNotVerify": "No CCCD on file. Sending one doesn't verify your identity.",
-    "addAReasonSoOctapCan": "Add a reason for OctaP's review.",
-    "changeSentForApproval": "Change sent for approval",
-    "savedNationalidlast4NotVerifiedLeaveBlan": "Saved: ••••{{nationalIdLast4}}, not verified. Leave blank to keep it."
+    "notOnFile": "Not on file",
+    "legalRepresentative": "Legal representative",
+    "legalDetailsComeFromVerification": "These come from the identity verification and can’t be edited here. If the representative changes, verify again or ask for a founder change.",
+    "organizationId": "Organization ID",
+    "copyOrganizationId": "Copy the organization ID"
   },
   "program": {
     "setUpTheProgram": "Set up the program",
@@ -249,7 +243,6 @@
     "notAppliedNothingChangedYouCan": "Not applied. Nothing changed; request it again.",
     "beingChecked": "Being checked",
     "itMayHavePartlyAppliedOctap": "It may have partly applied. OctaP is checking it; don't request it again yet.",
-    "octapReviewsYourPointsRulesBefore": "OctaP reviews your points rules before they go live.",
     "octapCouldNotAcceptTheseFigures": "OctaP didn't accept these figures. Check them and try again.",
     "onlyTheOrganizationsOwnerCanChange": "Only the Owner can change the program.",
     "theProgramWasNotFoundReload": "The program was not found. Reload the page and try again.",
@@ -269,11 +262,6 @@
     "valuePointBudget": "{{value}} point budget",
     "cappedAtValuePoints": "capped at {{value}} points",
     "flagMessageOwnersReasonValue": "Flag: {{message}}. Owner's reason: {{value}}",
-    "approvedPointsRulesNotSetYet": "Approved. Points rules not set yet",
-    "approvedPointsRulesWaitingForOctap": "Approved. Points rules waiting for OctaP review",
-    "approvedPointsRulesBeingSetUp": "Approved. Points rules being set up",
-    "approvedPointsRulesBeingCheckedBy": "Approved. Points rules being checked by OctaP",
-    "live": "Live",
     "points": "Points",
     "expiry": "Expiry",
     "scale": "Scale",
@@ -331,7 +319,9 @@
     "identityInReview": "OctaP is reviewing this organization’s verification.",
     "identityVerification": "Verify organization",
     "signUpDetails": "Details to ask new customers",
-    "whatTheSignInPageAsksANewCustomer": "Besides name and phone number, what the sign-in page asks a customer the first time they sign in at your store. Customers may leave each one empty."
+    "whatTheSignInPageAsksANewCustomer": "Besides name and phone number, what the sign-in page asks a customer the first time they sign in at your store. Customers may leave each one empty.",
+    "signInSites": "Sign-in sites",
+    "signInSitesHint": "Your sites that may open the OctaP sign-in popup."
   },
   "groups": {
     "general": "General",
@@ -340,8 +330,6 @@
     "whoTheOrganizationIsLegallyOctap": "Your legal details. OctaP approves every change.",
     "loyaltyProgram": "Loyalty program",
     "howMembersEarnPointsHowLong": "Earn rate, point expiry and budget. OctaP reviews the set-up; other changes apply without review.",
-    "membership": "Membership",
-    "levelsForYourMembersSuchAs": "Member levels such as Silver and Gold: who runs them and how members move up and down.",
     "vouchers": "Vouchers",
     "whoApprovesVouchersBeforeMembersCan": "Voucher approval and refunds.",
     "customerSignIn": "Customer sign-in",

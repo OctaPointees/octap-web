@@ -218,6 +218,8 @@
     "noEarnsForHoursDetail": "Nếu cửa hàng đang mở, hãy kiểm tra xem hệ thống còn gửi lượt tích điểm không: API key và máy chủ.",
     "pointsIssuedTodayAboveLimit": "Hôm nay đã phát {{value}} điểm, vượt mức bạn đặt",
     "pointsIssuedTodayAboveLimitDetail": "Nhiều hơn mức {{value}} điểm một ngày bạn đặt. Nếu không như dự kiến, hãy xem các giao dịch gần đây và API key.",
-    "valueOfValue2PointsLeftWaiting": "Còn {{value}} trên {{value2}} điểm. {{waiting}} điểm đang chờ nạp thêm."
+    "valueOfValue2PointsLeftWaiting": "Còn {{value}} trên {{value2}} điểm. {{waiting}} điểm đang chờ nạp thêm.",
+    "thresholdOfThisMonthsAiTokensUsed": "Đã dùng {{threshold}}% token AI tháng này",
+    "valueOfValue2AiTokensThisLicense": "{{value}} / {{value2}} token AI trong tháng license này. Tới 100%, Trợ lý AI tạm dừng tới tháng license sau."
   }
 }

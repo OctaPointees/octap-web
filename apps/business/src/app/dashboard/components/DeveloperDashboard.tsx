@@ -82,7 +82,7 @@ export function DeveloperDashboard() {
   const delivery = deliveries.data ? summarizeDeliveries(deliveries.data) : undefined;
   const activeEndpoints = endpoints.data?.filter((endpoint) => endpoint.status === 'ACTIVE').length;
   const webhooksPath = organizationPath(slug, 'webhooks');
-  const originsPath = `${organizationPath(slug, 'settings')}#sign-in-origins`;
+  const originsPath = organizationPath(slug, 'sign-in');
   const loadingValue = <Loader size="sm" />;
   // The key figures when the keys could not be read: the API keys card says why, with a retry.
   const keysFailed = t('dashboard.developerDashboard.noData');

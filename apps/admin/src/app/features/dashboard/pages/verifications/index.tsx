@@ -7,6 +7,7 @@ import { OctapError, type PlatformVerification } from '@octap/internal-sdk';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { useVerificationQueue, verificationKeys } from './hooks';
 import { CheckDetails } from './CheckDetails';
+import { LetterChecklist } from './Papers';
 import { IdentityCheck } from '../requests/components/IdentityCheck';
 
 const OUTCOME: Record<string, string> = {
@@ -15,19 +16,21 @@ const OUTCOME: Record<string, string> = {
   FAILED: 'badge-error',
 };
 
-/** When the item came to review: its newest eKYC attempt, or its certificate. */
+/** When the item came to review: an authorized person's papers, its newest eKYC attempt, or its certificate. */
 const sentAt = (item: PlatformVerification) =>
-  item.attempt?.createdAt ?? item.certificate?.uploadedAt;
+  item.authorization?.sentAt ?? item.attempt?.createdAt ?? item.certificate?.uploadedAt;
 
 const ORGANIZATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * `/verifications`: identity checks OctaP decides by hand. The queue holds the checks sent to review
- * before 2026-12-19, when the automatic checks stopped sending anything there. Any organization not
- * verified yet can be opened by its ID instead: someone emails their documents with it when their
- * tries are used up, or when a company's legal representative authorized them. Approving verifies
- * the organization and approves its pending request; rejecting rejects both. Kept photos are deleted
- * with the decision.
+ * `/verifications`: identity checks OctaP decides by hand. The queue holds active organizations'
+ * checks: papers uploaded by someone a company's legal representative authorized, and checks sent to
+ * review before 2026-12-19, when the automatic checks stopped sending anything there. A new
+ * organization's check isn't queued here: it is decided with its application, in Requests. Any organization not verified yet can be
+ * opened by its ID instead: someone emails their documents with it when their tries are used up.
+ * Approving verifies the organization and approves its pending request; rejecting rejects both,
+ * except authorization papers, which go back to the person with the reason to correct. Kept photos
+ * are deleted with the decision.
  */
 export function VerificationsPage() {
   const [byId, setById] = useState<string | null>(null);
@@ -114,12 +117,11 @@ function ByHand({ organizationId, onClose }: { organizationId: string; onClose: 
                   ? t('dashboard.verifications.byId.triesUsedUp')
                   : t('dashboard.verifications.byId.fromEmail')}
               </div>
-              {detail.data?.check?.organizationType !== 'INDIVIDUAL_HOUSEHOLD' && (
-                <LetterChecklist />
-              )}
+              {detail.data?.check?.authorization?.status === 'PENDING' && <LetterChecklist />}
               <Decision
                 organizationId={organizationId}
                 approveBlocked={!!detail.data?.check?.claimConflict}
+                papers={detail.data?.check?.authorization?.status === 'PENDING'}
               />
             </>
           ) : status ? (
@@ -128,21 +130,6 @@ function ByHand({ organizationId, onClose }: { organizationId: string; onClose: 
         </>
       )}
     </article>
-  );
-}
-
-/** What to check in an authorization letter that came by email, before approving. */
-function LetterChecklist() {
-  return (
-    <section className="grid gap-2 rounded-box border border-warning/40 bg-warning/5 p-4 text-sm">
-      <h3 className="font-semibold">{t('dashboard.verifications.authorization.title')}</h3>
-      <p className="opacity-80">{t('dashboard.verifications.authorization.check')}</p>
-      <ol className="ml-5 list-decimal opacity-80">
-        {(['signer', 'names', 'scope', 'dated', 'seal', 'consent'] as const).map((key) => (
-          <li key={key}>{t(`dashboard.verifications.authorization.checklist.${key}`)}</li>
-        ))}
-      </ol>
-    </section>
   );
 }
 
@@ -188,15 +175,17 @@ function Queue() {
                   ` · ${formatDistanceToNow(new Date(sentAt(item)!), { addSuffix: true, locale: dateFnsLocale() })}`}
               </span>
               <span
-                className={`badge badge-soft badge-xs mt-1 ${!item.attempt ? 'badge-info' : OUTCOME[item.attempt.outcome]}`}
+                className={`badge badge-soft badge-xs mt-1 ${item.authorization ? 'badge-warning' : !item.attempt ? 'badge-info' : OUTCOME[item.attempt.outcome]}`}
               >
-                {!item.attempt || item.attempt.outcome === 'PASSED'
-                  ? t('dashboard.verifications.certificateToConfirm')
-                  : item.attempt.outcome === 'FAILED'
-                    ? t('dashboard.verifications.outOfTries')
-                    : item.attempt.reasons.includes('not_legal_representative')
-                      ? t('dashboard.verifications.notTheRepresentative')
-                      : t('dashboard.verifications.unclear')}
+                {item.authorization
+                  ? t('dashboard.verifications.papers.badge')
+                  : !item.attempt || item.attempt.outcome === 'PASSED'
+                    ? t('dashboard.verifications.certificateToConfirm')
+                    : item.attempt.outcome === 'FAILED'
+                      ? t('dashboard.verifications.outOfTries')
+                      : item.attempt.reasons.includes('not_legal_representative')
+                        ? t('dashboard.verifications.notTheRepresentative')
+                        : t('dashboard.verifications.unclear')}
               </span>
               {item.claimConflict && (
                 <span className="badge badge-soft badge-error badge-xs mt-1 ml-1">
@@ -242,21 +231,30 @@ function Review({ item }: { item: PlatformVerification }) {
       )}
 
       <CheckDetails item={item} />
-      <Decision organizationId={item.organizationId} approveBlocked={!!item.claimConflict} />
+      {item.authorization?.status === 'PENDING' && <LetterChecklist />}
+      <Decision
+        organizationId={item.organizationId}
+        approveBlocked={!!item.claimConflict}
+        papers={item.authorization?.status === 'PENDING'}
+      />
     </article>
   );
 }
 
 /**
  * Approve or reject, with a reason the applicant sees. Approval is refused while another account's
- * verified organization holds the same tax ID or CCCD.
+ * verified organization holds the same tax ID or CCCD. Rejecting an authorized person's papers sends
+ * them back to be corrected rather than ending the verification.
  */
 function Decision({
   organizationId,
   approveBlocked,
+  papers = false,
 }: {
   organizationId: string;
   approveBlocked: boolean;
+  /** Deciding an authorized person's papers. */
+  papers?: boolean;
 }) {
   const { api } = useAuth();
   const queryClient = useQueryClient();
@@ -272,7 +270,9 @@ function Decision({
       notify.success(
         approved
           ? t('dashboard.verifications.identityApproved')
-          : t('dashboard.verifications.identityRejected'),
+          : papers
+            ? t('dashboard.verifications.papers.sentBackDone')
+            : t('dashboard.verifications.identityRejected'),
       );
       setReason('');
       void queryClient.invalidateQueries({ queryKey: verificationKeys.all });
@@ -300,7 +300,9 @@ function Decision({
           disabled={!reason.trim() || decide.isPending}
           onClick={() => decide.mutate(false)}
         >
-          {t('dashboard.verifications.reject')}
+          {papers
+            ? t('dashboard.verifications.papers.sendBack')
+            : t('dashboard.verifications.reject')}
         </Button>
         <Button
           className="btn-primary"

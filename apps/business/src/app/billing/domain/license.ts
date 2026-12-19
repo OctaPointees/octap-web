@@ -81,7 +81,17 @@ export const SOURCE_LABELS: Record<LicenseDto['source'], string> = {
 export type LimitKey = keyof LicenseLimits;
 
 /** In the order the page lists them. */
-export const LIMIT_KEYS: LimitKey[] = ['transactionsMonthly', 'members', 'apiKeys', 'teamMembers'];
+export const LIMIT_KEYS: LimitKey[] = [
+  'transactionsMonthly',
+  'members',
+  'apiKeys',
+  'teamMembers',
+  'assistantTokensMonthly',
+];
+
+/** Counted per license month, so they start again each month. */
+export const isMonthly = (key: LimitKey) =>
+  key === 'transactionsMonthly' || key === 'assistantTokensMonthly';
 
 export const LIMIT_LABELS: Record<LimitKey, string> = {
   get transactionsMonthly() {
@@ -96,9 +106,12 @@ export const LIMIT_LABELS: Record<LimitKey, string> = {
   get teamMembers() {
     return t('billing.license.teamMembers');
   },
+  get assistantTokensMonthly() {
+    return t('billing.license.aiTokens');
+  },
 };
 
-/** Transactions stop at 110% of the limit; members, API keys and the team at exactly 100%. */
+/** Transactions stop at 110% of the limit; everything else, AI tokens included, at 100%. */
 export const hardCapPercent = (key: LimitKey) => (key === 'transactionsMonthly' ? 110 : 100);
 
 /** Core's rule: rounded down, so 80 is reached exactly when its warning goes out. `null`: no limit. */
@@ -127,11 +140,14 @@ export interface Meter {
   tone: MeterTone;
 }
 
-/** The four limits with what is used of each, as the license and its usage report them. */
+/**
+ * The limits with what is used of each, as the license and its usage report them. A license granted
+ * before the AI token limit existed has none (no limit).
+ */
 export function metersOf(limits: LicenseLimits, usage: LicenseUsage): Meter[] {
   return LIMIT_KEYS.map((key) => {
-    const used = usage[key];
-    const allowed = limits[key];
+    const used = usage[key] ?? 0;
+    const allowed = limits[key] ?? null;
     const percent = usagePercent(used, allowed);
     return {
       key,
@@ -176,12 +192,20 @@ export function hasFeature(license: LicenseDto | null | undefined, feature: Lice
 export function buyablePlans(plans: LicensePlanDto[]): LicensePlanDto[] {
   return plans
     .filter((plan) => plan.active && plan.purchasable && plan.termMonthsAllowed.length > 0)
-    .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || a.monthlyPriceVnd - b.monthlyPriceVnd);
+    .sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || shownPrice(a) - shownPrice(b));
 }
 
-/** Core works the amount out the same way; shown before the order exists. */
-export const orderTotal = (plan: Pick<LicensePlanDto, 'monthlyPriceVnd'>, months: number) =>
-  plan.monthlyPriceVnd * months;
+type Priced = Pick<LicensePlanDto, 'monthlyPriceVnd' | 'listPriceVnd'>;
+
+/**
+ * The monthly price the console shows: the plan's list price when it has one, else the price
+ * charged. Since 2026-12-20 Starter and Growth charge a token amount (9,000 and 19,000 VND) and
+ * show their list prices; the payment step shows the order's real amount, the one to transfer.
+ */
+export const shownPrice = (plan: Priced) => plan.listPriceVnd ?? plan.monthlyPriceVnd;
+
+/** The total shown before the order exists, at the shown price. */
+export const shownTotal = (plan: Priced, months: number) => shownPrice(plan) * months;
 
 export type PurchaseKind = 'NEW' | 'RENEWAL' | 'UPGRADE';
 
@@ -248,9 +272,9 @@ export function limitShortfalls(
 ): Array<{ key: LimitKey; label: string; used: number; allowed: number }> {
   if (!usage) return [];
   return LIMIT_KEYS.flatMap((key) => {
-    const allowed = limits[key];
-    // Transactions reset each license month, so last month's count says nothing about the next.
-    if (key === 'transactionsMonthly' || allowed === null || usage[key] <= allowed) return [];
+    const allowed = limits[key] ?? null;
+    // Monthly counts start again, so last month's says nothing about the next.
+    if (isMonthly(key) || allowed === null || usage[key] <= allowed) return [];
     return [{ key, label: LIMIT_LABELS[key], used: usage[key], allowed }];
   });
 }
@@ -488,7 +512,7 @@ export function bannerFor(
           label: high.label,
         })
       : t(
-          high.key === 'transactionsMonthly'
+          isMonthly(high.key)
             ? 'billing.license.usedPercentThisMonth'
             : 'billing.license.usedPercent',
           { percent: high.percent, label: high.label.toLowerCase() },

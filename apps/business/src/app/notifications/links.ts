@@ -31,7 +31,7 @@ const decidedRequestPath = (slug: string, requestType: unknown) =>
     : (PROGRAM_REQUEST_TYPES as readonly unknown[]).includes(requestType)
       ? programSettingsPath(slug)
       : requestType === 'UPDATE_IDENTITY'
-        ? settingsPath(slug, 'identity')
+        ? `${settingsPath(slug)}#legal-identity`
         : settingsPath(slug);
 
 /** The program settings with a ledger record open over them. */

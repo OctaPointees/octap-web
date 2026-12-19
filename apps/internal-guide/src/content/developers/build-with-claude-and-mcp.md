@@ -107,3 +107,4 @@ The Thread & Co. demo store (the `octap-demo` repository) is a complete example 
 - **Sign-in fails with 403.** Add `http://localhost:3002` to the organization's sign-in origins.
 - **401 on every call.** The key in `.env.local` is wrong, revoked or not a LIVE key. Create a new one in the console.
 - **No phone code arrives.** Staging doesn't send SMS. A System Admin reads the code on `otp.internal.octap.biz`.
+- **No email code arrives.** Staging emails these for real (a console change that needs one, such as setting up the loyalty program): look in the inbox of the account you signed in with, spam included. A copy shows on the OTP site too, marked **Emailed**.

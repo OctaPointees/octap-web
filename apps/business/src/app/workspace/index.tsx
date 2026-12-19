@@ -24,6 +24,7 @@ import { useProgramRequests } from '@/app/settings/hooks/useProgramRequests';
 import { notify } from '@octap/shared/components';
 import { HelpMenu } from '@/components/layout/HelpMenu';
 import { NAV_GROUPS, OWNER_PAGES } from './focus';
+import { useNotificationSummary } from '@/app/notifications/hooks/useNotifications';
 import { WorkspaceStatusBar } from './WorkspaceStatusBar';
 import { useSearchWithTrace } from '@/app/trace/hooks/useSearchWithTrace';
 import { EvidenceHost } from '@/app/evidence/EvidenceHost';
@@ -69,7 +70,11 @@ export default function WorkspaceLayout() {
   useLiveUpdates();
   const vouchersWaiting = useRewardsNeedingMe();
   const glow = useCurrentPageGlow();
-  const badges: Partial<Record<OrganizationPage, number>> = { vouchers: vouchersWaiting };
+  const unread = useNotificationSummary().data?.unread;
+  const badges: Partial<Record<OrganizationPage, number>> = {
+    vouchers: vouchersWaiting,
+    notifications: unread || undefined,
+  };
 
   const nav: NavOption[] = NAV_GROUPS.flatMap(({ label, pages }) =>
     pages

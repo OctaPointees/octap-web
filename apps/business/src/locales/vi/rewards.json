@@ -470,7 +470,8 @@
     "claimed": "Đã nhận",
     "cards": "Thẻ",
     "table": "Bảng",
-    "ofTotal": " / {{total}}"
+    "ofTotal": " / {{total}}",
+    "voucherSettings": "Cài đặt voucher"
   },
   "copies": {
     "pendingSignature": "Chờ ký",

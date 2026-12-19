@@ -470,7 +470,8 @@
     "claimed": "Claimed",
     "cards": "Cards",
     "table": "Table",
-    "ofTotal": " of {{total}}"
+    "ofTotal": " of {{total}}",
+    "voucherSettings": "Voucher settings"
   },
   "copies": {
     "pendingSignature": "Pending signature",

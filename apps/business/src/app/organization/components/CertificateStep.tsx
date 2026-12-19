@@ -17,8 +17,8 @@ import {
  * registration certificate (Giấy chứng nhận đăng ký doanh nghiệp), the file alone. OctaP reads it and
  * checks that it is this company's (its tax ID) and that it names the person as a legal
  * representative (their CCCD and name): a match verifies the company at once, anything else is a
- * failed try. Someone the legal representative authorized can't be verified this way: they email
- * the papers instead (`onAuthorized`).
+ * failed try. Someone the legal representative authorized can't be verified this way: they upload
+ * the authorization papers for a System Admin instead (`onAuthorized`).
  */
 export function CertificateStep({
   organizationId,

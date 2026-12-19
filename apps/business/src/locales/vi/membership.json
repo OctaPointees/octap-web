@@ -52,7 +52,8 @@
     "howMembersMoveDown": "Cách thành viên xuống hạng",
     "theseLevelsChangedSinceYouOpened": "Các hạng đã thay đổi sau khi bạn mở trang. Hãy làm lại thay đổi của bạn.",
     "levelsAreOff": "Đã tắt hạng thành viên",
-    "levelsSaved": "Đã lưu các hạng"
+    "levelsSaved": "Đã lưu các hạng",
+    "pageDescription": "Các hạng thành viên như Bạc, Vàng: ai quản lý và thành viên lên, xuống hạng thế nào."
   },
   "levels": {
     "off": "Tắt",

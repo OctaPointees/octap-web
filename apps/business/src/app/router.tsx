@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { Moved } from './settings/Moved';
 import { RequireSignIn } from '@octap/shared/authentication';
 import BusinessRoot from './Root';
 import NotFoundPage from './NotFoundPage';
@@ -17,6 +18,7 @@ import { LegacyPanelRedirect } from './workspace/LegacyPanelRedirect';
 import DashboardPage from './dashboard';
 import RewardsPage from './rewards';
 import ImportHistoryPage from './rewards/batches/ImportHistory';
+import VoucherSettingsPage from './rewards/VoucherSettingsPage';
 import BatchDetailPage from './rewards/batches/BatchDetail';
 import VoucherDetailPage from './rewards/detail/VoucherDetailPage';
 import CampaignsPage from './campaigns/CampaignsPage';
@@ -27,6 +29,7 @@ import MemberDetailPage from './members/MemberDetailPage';
 import TransactionsPage from './transactions';
 import ChatPage from './assistant';
 import InsightsPage from './insights';
+import MembershipPage from './membership';
 import ApiKeysPage from './api-keys';
 import WebhooksPage from './webhooks';
 import WebhookDetailPage from './webhooks/WebhookDetailPage';
@@ -36,14 +39,7 @@ import VerifyIdentityPage from './team/pages/VerifyIdentityPage';
 import AuditPage from './audit';
 import ArchivedAuditPage from './audit/pages/ArchivedAuditPage';
 import SettingsLayout from './settings';
-import {
-  GeneralSettings,
-  IdentitySettings,
-  MembershipSettings,
-  ProgramSettingsPage,
-  SignInSettings,
-  VoucherSettings,
-} from './settings/pages';
+import { GeneralSettings, ProgramPage, SignInPage } from './settings/pages';
 import McpAppsPage from './mcp-apps';
 import ExportsPage from './exports';
 import BillingPage from './billing';
@@ -54,6 +50,7 @@ import { Redraw } from '@octap/shared/language';
  * Pages of one organization, under `/organizations/:slug`, one per feature. Who may do what on a
  * page is decided by the page from the user's role; the sidebar focus only filters the menu.
  */
+
 const organizationRoutes: RouteObject[] = [
   {
     element: <WorkspaceLayout />,
@@ -62,23 +59,22 @@ const organizationRoutes: RouteObject[] = [
       { path: 'chat/:chatId?', element: <ChatPage /> },
       { path: 'vouchers', element: <RewardsPage /> },
       { path: 'vouchers/imports', element: <ImportHistoryPage /> },
+      { path: 'vouchers/settings', element: <VoucherSettingsPage /> },
       { path: 'vouchers/imports/:batchId', element: <BatchDetailPage /> },
       { path: 'vouchers/:voucherId', element: <VoucherDetailPage /> },
       { path: 'campaigns', element: <CampaignsPage /> },
       { path: 'campaigns/:campaignId', element: <CampaignDetailPage /> },
       { path: 'members', element: <MembersPage /> },
       { path: 'members/:memberId', element: <MemberDetailPage /> },
-      // Membership used to be a page of its own; it is a settings page now.
-      {
-        path: 'membership',
-        element: <Navigate to="../settings/membership" relative="path" replace />,
-      },
+      { path: 'program', element: <ProgramPage /> },
+      { path: 'membership', element: <MembershipPage /> },
       { path: 'transactions', element: <TransactionsPage /> },
       { path: 'insights', element: <InsightsPage /> },
       { path: 'api-keys', element: <ApiKeysPage /> },
       { path: 'webhooks', element: <WebhooksPage /> },
       { path: 'webhooks/:endpointId', element: <WebhookDetailPage /> },
       { path: 'request-log', element: <RequestLogPage /> },
+      { path: 'sign-in', element: <SignInPage /> },
       { path: 'team', element: <TeamPage /> },
       { path: 'team/verify-identity', element: <VerifyIdentityPage /> },
       { path: 'audit', element: <AuditPage /> },
@@ -87,11 +83,22 @@ const organizationRoutes: RouteObject[] = [
         element: <SettingsLayout />,
         children: [
           { index: true, element: <GeneralSettings /> },
-          { path: 'identity', element: <IdentitySettings /> },
-          { path: 'program', element: <ProgramSettingsPage /> },
-          { path: 'membership', element: <MembershipSettings /> },
-          { path: 'vouchers', element: <VoucherSettings /> },
-          { path: 'sign-in', element: <SignInSettings /> },
+          // Legal information is a section of the one Settings page now.
+          {
+            path: 'identity',
+            element: (
+              <Navigate to={{ pathname: '..', hash: '#legal-identity' }} relative="path" replace />
+            ),
+          },
+          // The loyalty program and customer sign-in moved to pages of their own (2026-12-20).
+          { path: 'program', element: <Moved to="program" /> },
+          // Membership levels moved to a page of their own, in the program group.
+          {
+            path: 'membership',
+            element: <Navigate to="../../membership" relative="path" replace />,
+          },
+          { path: 'vouchers', element: <Moved to="vouchers/settings" /> },
+          { path: 'sign-in', element: <Moved to="sign-in" /> },
           { path: '*', element: <Navigate to=".." relative="path" replace /> },
         ],
       },

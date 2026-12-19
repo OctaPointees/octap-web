@@ -92,6 +92,14 @@ const columns = [
           <EnvelopeSimple size={16} aria-label={t('common.messages.email')} />
         )}
         <span className="truncate font-mono text-xs">{row.original.destination}</span>
+        {row.original.emailed && (
+          <span
+            className="badge badge-soft badge-info badge-xs shrink-0"
+            title={t('common.messages.emailedHint')}
+          >
+            {t('common.messages.emailed')}
+          </span>
+        )}
       </span>
     ),
   }),
@@ -112,7 +120,10 @@ const columns = [
   }),
 ];
 
-/** The messages mock delivery kept, newest first, with a filter by channel and destination. */
+/**
+ * Every code Core sent or kept instead of sending, newest first, with a filter by channel and
+ * destination. A code really emailed (`smtp`) is marked as such.
+ */
 export function Messages() {
   const [draft, setDraft] = useState<MessageFilter>({ channel: '', destination: '' });
   const [filter, setFilter] = useState<MessageFilter>(draft);

@@ -372,8 +372,8 @@
       "detail": "Encrypted, seen only by OctaP System Admins, deleted when they decide or after 30 days at most. Without it, an unsure check is decided without your photos."
     },
     "CERTIFICATE": {
-      "label": "Keep the certificate and the CCCD it names for an OctaP reviewer (required)",
-      "detail": "Encrypted, seen only by OctaP System Admins. The file is deleted 30 days after their decision, or at once when you send another; what you typed from it stays."
+      "label": "Keep the papers and the CCCDs they name for an OctaP reviewer (required)",
+      "detail": "The certificate, and for an authorized person the letter and the representative’s CCCD. Encrypted, seen only by OctaP System Admins. The files are deleted 30 days after their decision, or at once when you send others; what was read from them stays."
     },
     "given": "Given {{date}}",
     "notGiven": "Not given",
@@ -397,14 +397,27 @@
   },
   "authorizedPerson": {
     "title": "Authorized by the legal representative",
-    "why": "OctaP verifies a company automatically only for a legal representative its certificate lists. If one of them authorized you, an OctaP admin verifies the company by hand from papers you email: the certificate, the signed authorization letter and that representative’s CCCD. Your own identity is verified already, so the letter must name you and your CCCD.",
-    "readTheGuide": "What to send, and the letter template",
-    "organizationId": "Put this organization ID in the email:",
-    "copy": "Copy",
-    "copied": "Copied",
-    "emailTo": "Email {{email}}",
-    "noAddress": "OctaP’s review address isn’t set up here yet. Ask OctaP support where to send them.",
-    "whatHappensNext": "You’ll be notified when OctaP decides. Until then, the organization stays unverified.",
+    "why": "OctaP verifies a company automatically only for a legal representative its certificate lists. If one of them authorized you, upload the papers here and an OctaP admin checks them by hand: the certificate, the authorization letter that representative signed, and both sides of their CCCD. The letter must name you and your CCCD.",
+    "readTheGuide": "What the letter must say, and its template",
+    "verifyYourselfFirst": "Verify your own identity first (step 1): the letter must name you, so OctaP checks who you are before the papers.",
+    "files": {
+      "certificate": "Business registration certificate",
+      "letter": "Authorization letter (signed)",
+      "representativeFront": "Representative’s CCCD: front",
+      "representativeBack": "Representative’s CCCD: back"
+    },
+    "fileHint": "Each a PDF or a photo (JPEG, PNG or WebP), up to 10 MB, every page readable.",
+    "aFileIsTooLarge": "The file is larger than 10 MB.",
+    "representativeName": "Representative’s full name, as on their CCCD",
+    "representativeCccd": "Representative’s CCCD number",
+    "whatHappensNext": "The organization is in review until OctaP decides, and you are notified. Sending papers uses none of your tries.",
+    "send": "Send for review",
+    "thePapersCouldNotBeSent": "The papers could not be sent",
+    "sentForReview": "Sent to OctaP for review",
+    "octapIsCheckingThePapers": "An OctaP admin is checking your authorization papers against the certificate. The company is verified once they accept them.",
+    "sentFor": "Sent for {{name}} (CCCD ending {{last4}}).",
+    "sentBack": "OctaP sent your papers back",
+    "sendAgain": "Correct them and send them again below.",
     "back": "Back to the certificate"
   }
 }

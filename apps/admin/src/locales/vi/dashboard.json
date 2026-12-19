@@ -75,7 +75,7 @@
     "certificateFileDeleted": "Tệp giấy chứng nhận đã bị xóa {{when}} (hết hạn lưu, đã gửi tệp mới, hoặc người dùng rút lại sự đồng ý). Thông tin đã nhập vẫn hiển thị ở trên.",
     "certificateFileExpires": "Tệp sẽ bị xóa {{when}}.",
     "authorization": {
-      "title": "Nếu giấy tờ có giấy uỷ quyền",
+      "title": "Kiểm tra giấy uỷ quyền",
       "check": "Kiểm tra trước khi duyệt:",
       "checklist": {
         "signer": "Người ký là một người đại diện theo pháp luật có trên giấy chứng nhận, và chữ ký khớp với CCCD của họ.",
@@ -93,7 +93,7 @@
     "checkTheRegister": "Tra mã số thuế và kiểm tra người đại diện theo pháp luật đúng như trên",
     "byId": {
       "label": "Mở tổ chức theo mã",
-      "hint": "Từ email gửi kèm giấy tờ: người đã hết lượt thử, hoặc người được người đại diện theo pháp luật của công ty uỷ quyền.",
+      "hint": "Từ email gửi kèm giấy tờ: người đã hết lượt thử.",
       "notAnId": "Đây không phải mã tổ chức.",
       "open": "Mở",
       "title": "Tổ chức",
@@ -102,6 +102,26 @@
       "triesUsedUp": "Tổ chức đã hết lượt thử. Hãy quyết định dựa trên giấy tờ gửi qua email kèm mã này.",
       "fromEmail": "Hãy quyết định dựa trên giấy tờ gửi qua email kèm mã này, sau khi đối chiếu với kết quả kiểm tra bên trên.",
       "decidedAlready": "Việc xác minh của tổ chức này đã được quyết định."
+    },
+    "papers": {
+      "title": "Giấy tờ uỷ quyền",
+      "badge": "Giấy tờ uỷ quyền",
+      "sentBy": "Người gửi",
+      "sentByHint": "Danh tính đã được xác minh bằng eKYC: giấy uỷ quyền phải ghi đúng người và số CCCD này.",
+      "representative": "Người đại diện (như đã nhập)",
+      "ocr": "Đọc từ giấy chứng nhận (OCR)",
+      "ocrNothing": "Không đọc được: hãy đối chiếu giấy chứng nhận bằng mắt.",
+      "sent": "Đã gửi",
+      "sentBack": "Đã trả lại: {{reason}}",
+      "filesDeleted": "Các tệp đã bị xóa {{when}}.",
+      "show": "Xem",
+      "letter": "Giấy uỷ quyền",
+      "representativeFront": "CCCD người đại diện: mặt trước",
+      "representativeBack": "CCCD người đại diện: mặt sau",
+      "certificateCheck": "Kiểm tra giấy là thật, có tên người đại diện đã ký giấy uỷ quyền, và CCCD của họ bên dưới khớp.",
+      "sendBack": "Trả lại",
+      "sentBackDone": "Đã trả lại giấy tờ để sửa",
+      "sendBackHint": "Hoặc trả lại giấy tờ để sửa, kèm lý do người nộp sẽ thấy. Đơn đăng ký vẫn mở."
     }
   },
   "onboarding": {

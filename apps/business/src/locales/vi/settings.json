@@ -190,29 +190,22 @@
     "slugChangeNotice": "Áp dụng ngay. Liên kết có <code>{{slug}}</code> vẫn hoạt động trong {{redirectDays}} ngày. Slug đổi được tối đa {{changes}} lần trong {{windowDays}} ngày."
   },
   "settings": {
-    "youCanChangeTheSignIn": "Bạn đổi được phần đăng nhập của khách hàng. Các cài đặt khác chỉ Chủ sở hữu đổi được.",
     "controlsHowYourOrganizationOperates": "Cách tổ chức của bạn vận hành",
     "settings": "Cài đặt",
     "leaveWithoutSaving": "Rời đi mà không lưu?",
     "youHaveChangesOnThisPage": "Thay đổi trên trang này chưa được lưu và sẽ mất.",
-    "leave": "Rời đi"
+    "leave": "Rời đi",
+    "onlyTheOwnerChangesSettings": "Chỉ Chủ sở hữu đổi được các cài đặt này."
   },
   "settingsForms": {
     "cancel": "Hủy",
     "changeSlug": "Đổi slug",
     "developersNeedApprovalToActivateVouchers": "Voucher cần Chủ sở hữu duyệt trước khi phát hành",
-    "changesHereGoToOctapFor": "Thay đổi được gửi OctaP duyệt và áp dụng khi được duyệt.",
-    "selectAnOrganizationType": "Chọn loại tổ chức",
-    "individualHouseholdBusiness": "Cá nhân / Hộ kinh doanh",
-    "companyRegisteredLegalEntity": "Công ty (pháp nhân đã đăng ký)",
     "onlyTheOwnerCanSeeThis": "Chỉ Chủ sở hữu xem được mục này.",
-    "reasonForTheChange": "Lý do thay đổi",
-    "octapReadsThisWhenReviewingThe": "OctaP đọc lý do này khi xét duyệt.",
     "save": "Lưu",
     "organizationName": "Tên tổ chức",
     "status": "Trạng thái",
     "slug": "Slug",
-    "requestChange": "Yêu cầu thay đổi",
     "type": "Loại",
     "companyLegalName": "Tên pháp lý của công ty",
     "registrationTaxNumber": "Số đăng ký / mã số thuế",
@@ -220,10 +213,11 @@
     "cccdNumber": "Số CCCD",
     "aDeveloperSubmitsADraftAnd": "Voucher do Business Developer hoặc API key tạo chỉ phát hành khi Chủ sở hữu duyệt.",
     "aDeveloperActivatesADraftStraight": "Business Developer và API key kích hoạt voucher mà không cần Chủ sở hữu duyệt.",
-    "noCccdOnFileSendingOneDoesNotVerify": "Chưa có số CCCD. Gửi số CCCD không đồng nghĩa với việc xác minh danh tính.",
-    "addAReasonSoOctapCan": "Thêm lý do để OctaP xét duyệt.",
-    "changeSentForApproval": "Đã gửi thay đổi chờ duyệt",
-    "savedNationalidlast4NotVerifiedLeaveBlan": "Đã lưu: ••••{{nationalIdLast4}}, chưa xác minh. Để trống để giữ nguyên."
+    "notOnFile": "Chưa có",
+    "legalRepresentative": "Người đại diện theo pháp luật",
+    "legalDetailsComeFromVerification": "Thông tin này lấy từ bước xác minh danh tính và không sửa được ở đây. Nếu người đại diện thay đổi, hãy xác minh lại hoặc yêu cầu đổi người sáng lập.",
+    "organizationId": "Mã tổ chức",
+    "copyOrganizationId": "Sao chép mã tổ chức"
   },
   "program": {
     "setUpTheProgram": "Thiết lập chương trình",
@@ -249,7 +243,6 @@
     "notAppliedNothingChangedYouCan": "Không áp dụng được. Chưa có gì thay đổi; hãy gửi lại yêu cầu.",
     "beingChecked": "Đang kiểm tra",
     "itMayHavePartlyAppliedOctap": "Có thể đã áp dụng một phần. OctaP đang kiểm tra; chưa gửi lại vội.",
-    "octapReviewsYourPointsRulesBefore": "OctaP xét duyệt quy định điểm trước khi có hiệu lực.",
     "octapCouldNotAcceptTheseFigures": "OctaP không chấp nhận các số liệu này. Hãy kiểm tra và thử lại.",
     "onlyTheOrganizationsOwnerCanChange": "Chỉ Chủ sở hữu thay đổi được chương trình.",
     "theProgramWasNotFoundReload": "Không tìm thấy chương trình. Hãy tải lại trang và thử lại.",
@@ -269,11 +262,6 @@
     "valuePointBudget": "ngân sách {{value}} điểm",
     "cappedAtValuePoints": "mức trần {{value}} điểm",
     "flagMessageOwnersReasonValue": "Cảnh báo: {{message}}. Lý do của Chủ sở hữu: {{value}}",
-    "approvedPointsRulesNotSetYet": "Đã duyệt. Chưa đặt quy định điểm",
-    "approvedPointsRulesWaitingForOctap": "Đã duyệt. Quy định điểm đang chờ OctaP xét duyệt",
-    "approvedPointsRulesBeingSetUp": "Đã duyệt. Đang thiết lập quy định điểm",
-    "approvedPointsRulesBeingCheckedBy": "Đã duyệt. OctaP đang kiểm tra quy định điểm",
-    "live": "Đang hoạt động",
     "points": "Điểm",
     "expiry": "Thời hạn",
     "scale": "Quy mô",
@@ -331,7 +319,9 @@
     "identityInReview": "OctaP đang xem xét việc xác minh tổ chức này.",
     "identityVerification": "Xác minh tổ chức",
     "signUpDetails": "Thông tin hỏi khách mới",
-    "whatTheSignInPageAsksANewCustomer": "Ngoài tên và số điện thoại, trang đăng nhập hỏi thêm gì khi khách đăng nhập lần đầu ở cửa hàng của bạn. Khách có thể bỏ trống từng mục."
+    "whatTheSignInPageAsksANewCustomer": "Ngoài tên và số điện thoại, trang đăng nhập hỏi thêm gì khi khách đăng nhập lần đầu ở cửa hàng của bạn. Khách có thể bỏ trống từng mục.",
+    "signInSites": "Website đăng nhập",
+    "signInSitesHint": "Các website của bạn được mở cửa sổ đăng nhập OctaP."
   },
   "groups": {
     "general": "Chung",
@@ -340,8 +330,6 @@
     "whoTheOrganizationIsLegallyOctap": "Thông tin pháp lý. OctaP duyệt mọi thay đổi.",
     "loyaltyProgram": "Chương trình khách hàng thân thiết",
     "howMembersEarnPointsHowLong": "Tỷ lệ tích điểm, thời hạn điểm và ngân sách. OctaP duyệt việc thiết lập; các thay đổi khác không cần duyệt.",
-    "membership": "Hạng thành viên",
-    "levelsForYourMembersSuchAs": "Hạng thành viên như Bạc và Vàng: ai quản lý và thành viên lên xuống hạng thế nào.",
     "vouchers": "Voucher",
     "whoApprovesVouchersBeforeMembersCan": "Duyệt voucher và hoàn điểm.",
     "customerSignIn": "Đăng nhập của khách hàng",

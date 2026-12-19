@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { DownloadSimple, FileCsv } from 'phosphor-react';
 import { Link } from 'react-router';
 import { Button } from '@octap/shared/components';
@@ -24,15 +25,31 @@ export function ExportButton({ dataset, label }: { dataset: ExportDataset; label
   );
 }
 
-/** Every dataset the signed-in persona may export, in one menu (the dashboard). */
+/**
+ * Every dataset the signed-in persona may export, in one menu (the dashboard). A click outside it or
+ * Escape closes it, as a `<details>` doesn't do by itself.
+ */
 export function ExportMenu() {
   const { owner, slug } = useOrganization();
   const exporting = useExport();
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = () => menu.current?.removeAttribute('open');
+    const onPress = (event: PointerEvent) =>
+      menu.current?.open && !menu.current.contains(event.target as Node) && close();
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && menu.current?.open && close();
+    document.addEventListener('pointerdown', onPress);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPress);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
   const datasets = (Object.keys(DATASET_LABELS) as ExportDataset[]).filter(
     (dataset) => owner || !OWNER_ONLY.has(dataset),
   );
   return (
-    <details className="dropdown dropdown-end">
+    <details ref={menu} className="dropdown sm:dropdown-end">
       <summary className="btn btn-ghost btn-sm" aria-busy={exporting.isPending}>
         <DownloadSimple size={16} className="mr-1.5" aria-hidden />{' '}
         {t('exports.exportControls.export')}
@@ -53,7 +70,10 @@ export function ExportMenu() {
           </li>
         ))}
         <li className="mt-1 border-t border-base-300 pt-1">
-          <Link to={organizationPath(slug, 'exports')}>
+          <Link
+            to={organizationPath(slug, 'exports')}
+            onClick={() => menu.current?.removeAttribute('open')}
+          >
             <FileCsv size={16} aria-hidden /> {t('exports.exportControls.largeExports')}
           </Link>
         </li>

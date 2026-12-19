@@ -18,7 +18,8 @@ const PHOTO_LABEL = (name: string) =>
 const score = (value: number | null) => (value === null ? '–' : value.toFixed(2));
 
 /**
- * What an identity check found, as Identity checks and a request's review show it: a company's
+ * What an identity check found, as Identity checks and a request's review show it: an authorized
+ * person's papers (the letter, the representative's CCCD, who sent them), a company's
  * certificate (eKYB) and its file, what the eKYC service read from the CCCD against what is on file,
  * the scores and reasons, and the photos while they are kept. Files load only when asked, each read
  * audited.
@@ -36,6 +37,7 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
       : (item.representativeName ?? '–');
   return (
     <>
+      {item.authorization && <AuthorizationPapers item={item} />}
       {item.certificate && (
         <section className="grid gap-2 rounded-box border border-primary/30 bg-primary/5 p-4 text-sm">
           <h3 className="font-semibold">{t('dashboard.verifications.certificate')}</h3>
@@ -47,9 +49,11 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
             })}
           </p>
           <p className="opacity-70">
-            {attempt
-              ? t('dashboard.verifications.certificateCheckWithCard')
-              : t('dashboard.verifications.certificateNamesVerifiedPerson')}
+            {item.authorization
+              ? t('dashboard.verifications.papers.certificateCheck')
+              : attempt
+                ? t('dashboard.verifications.certificateCheckWithCard')
+                : t('dashboard.verifications.certificateNamesVerifiedPerson')}
           </p>
           {item.certificate.fileDeletedAt ? (
             <p className="opacity-70">
@@ -167,6 +171,96 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
   );
 }
 
+const PAPER_LABEL: Record<string, string> = {
+  letter: 'dashboard.verifications.papers.letter',
+  'representative-front': 'dashboard.verifications.papers.representativeFront',
+  'representative-back': 'dashboard.verifications.papers.representativeBack',
+};
+
+/**
+ * Papers from someone a legal representative authorized: who sent them (their identity proven by
+ * eKYC), the representative they typed, what OCR read from the certificate to compare, and each
+ * paper, loaded only when asked (each read audited).
+ */
+function AuthorizationPapers({ item }: { item: PlatformVerification }) {
+  const papers = item.authorization!;
+  const read = papers.certificateRead;
+  const sender = papers.authorizedPerson;
+  return (
+    <section className="grid gap-3 rounded-box border border-warning/40 bg-warning/5 p-4 text-sm">
+      <h3 className="font-semibold">{t('dashboard.verifications.papers.title')}</h3>
+      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]">
+        <dt className="opacity-65">{t('dashboard.verifications.papers.sentBy')}</dt>
+        <dd>
+          {[sender.fullName ?? '–', sender.nationalIdLast4 && `••••••••${sender.nationalIdLast4}`]
+            .filter(Boolean)
+            .join(' · ')}
+          <span className="block text-xs opacity-65">
+            {t('dashboard.verifications.papers.sentByHint')}
+          </span>
+        </dd>
+        <dt className="opacity-65">{t('dashboard.verifications.papers.representative')}</dt>
+        <dd>
+          {papers.representativeName} · ••••••••{papers.representativeNationalIdLast4}
+        </dd>
+        <dt className="opacity-65">{t('dashboard.verifications.papers.ocr')}</dt>
+        <dd>
+          {read ? (
+            <>
+              {[read.companyName, read.taxId].filter(Boolean).join(' · ') || '–'}
+              <ul className="ml-5 list-disc">
+                {read.representatives.map((person, index) => (
+                  <li key={index}>
+                    {person.fullName}
+                    {person.nationalIdLast4 && ` · ••••••••${person.nationalIdLast4}`}
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <span className="opacity-70">{t('dashboard.verifications.papers.ocrNothing')}</span>
+          )}
+        </dd>
+        <dt className="opacity-65">{t('dashboard.verifications.papers.sent')}</dt>
+        <dd>
+          {formatDistanceToNow(new Date(papers.sentAt), {
+            addSuffix: true,
+            locale: dateFnsLocale(),
+          })}
+          {papers.status === 'REJECTED' && papers.reason && (
+            <span className="block text-error">
+              {t('dashboard.verifications.papers.sentBack', { reason: papers.reason })}
+            </span>
+          )}
+        </dd>
+      </dl>
+      {papers.filesDeletedAt ? (
+        <p className="opacity-70">
+          {t('dashboard.verifications.papers.filesDeleted', {
+            when: formatDistanceToNow(new Date(papers.filesDeletedAt), {
+              addSuffix: true,
+              locale: dateFnsLocale(),
+            }),
+          })}
+        </p>
+      ) : (
+        <div className="grid gap-3">
+          {papers.files.map((file) => (
+            <div key={file.name} className="grid gap-1">
+              <p className="font-medium">{t(PAPER_LABEL[file.name] ?? file.name)}</p>
+              <DocumentFile
+                path={`/v1/platform/verifications/${encodeURIComponent(item.organizationId)}/papers/${encodeURIComponent(file.name)}`}
+                label={t(PAPER_LABEL[file.name] ?? file.name)}
+                show={t('dashboard.verifications.papers.show')}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** Fetches a review file as a Blob URL, only when asked: each read is audited. */
 function useReviewFile(path: string) {
   const { apiBaseUrl, getAccessToken } = useAuth();
@@ -196,7 +290,7 @@ function useReviewFile(path: string) {
   return { url, mimetype, state, load };
 }
 
-/** A review document (the certificate): a PDF in a frame, or a photo. */
+/** A review document (the certificate, an authorization paper): a PDF in a frame, or a photo. */
 function DocumentFile({ path, label, show }: { path: string; label: string; show: string }) {
   const { url, mimetype, state, load } = useReviewFile(path);
   if (url)

@@ -273,9 +273,14 @@ export function titleOf(
             value: points(number(data.points)),
           });
     case 'license.usage_threshold':
-      return t('notifications.model.thresholdOfThisMonthsTransactionsUsed', {
-        threshold: number(data.threshold),
-      });
+      // The AI assistant's monthly tokens have their own limit since 2026-12-20.
+      return data.limit === 'assistantTokensMonthly'
+        ? t('notifications.model.thresholdOfThisMonthsAiTokensUsed', {
+            threshold: number(data.threshold),
+          })
+        : t('notifications.model.thresholdOfThisMonthsTransactionsUsed', {
+            threshold: number(data.threshold),
+          });
     case 'license.expiry_notice': {
       // Each sentence whole, with or without the plan's name, so a translation reads naturally.
       const plan = text(data.planName);
@@ -439,10 +444,12 @@ export function detailOf(
             value: points(number(data.threshold)),
           });
     case 'license.usage_threshold':
-      return t('notifications.model.valueOfValue2TransactionsThisLicense', {
-        value: points(number(data.used)),
-        value2: points(number(data.allowed)),
-      });
+      return t(
+        data.limit === 'assistantTokensMonthly'
+          ? 'notifications.model.valueOfValue2AiTokensThisLicense'
+          : 'notifications.model.valueOfValue2TransactionsThisLicense',
+        { value: points(number(data.used)), value2: points(number(data.allowed)) },
+      );
     case 'license.expiry_notice':
       if (data.stage === 'GRACE')
         return t(
