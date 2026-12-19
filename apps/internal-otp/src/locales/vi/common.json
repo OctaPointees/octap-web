@@ -12,11 +12,11 @@
     "checkingCore": "Đang kiểm tra Core",
     "signingYouInAgain": "Đang đăng nhập lại",
     "couldntReachCore": "Không kết nối được tới Core.",
-    "setMockDelivery": "Đặt <code>OTP_CODE_KEY</code> và <code>OTP_DELIVERY=mock</code> trên Core để lưu mã thành tin nhắn thử, hoặc <code>OTP_DELIVERY=smtp</code> khi đã cấu hình email để gửi mã email thật và lưu mã SMS ở đây. Core từ chối chế độ giả lập trên mainnet."
+    "setMockDelivery": "Đặt <code>OTP_CODE_KEY</code> và <code>OTP_DELIVERY=mock</code> trên Core để lưu mã thành tin nhắn thử, hoặc <code>OTP_DELIVERY=smtp</code> khi đã cấu hình email để gửi mã email thật. Cách nào thì mọi mã cũng hiện ở đây. Core từ chối chế độ giả lập trên mainnet."
   },
   "messages": {
     "messages": "Tin nhắn",
-    "everyCodeCoreWouldHaveSent": "Mọi mã Core lẽ ra đã gửi qua SMS hoặc email, mới nhất trước. Làm mới mỗi 3 giây; lưu trong một ngày.",
+    "everyCodeCoreWouldHaveSent": "Mọi mã Core đã gửi qua SMS hoặc email, hoặc lưu lại thay vì gửi, mới nhất trước. Mã đã gửi email thật có nhãn Đã gửi email. Làm mới mỗi 3 giây; lưu trong một ngày.",
     "channel": "Kênh",
     "both": "Cả hai",
     "email": "Email",
@@ -44,7 +44,8 @@
     "wrongTries_other": "Sai {{count}} lần",
     "noMessagesYet": "Chưa có tin nhắn nào",
     "noMessagesForFilter": "Không có tin nhắn nào khớp bộ lọc này",
-    "everySmsCodeEmailsAreSent": "Mọi mã SMS Core lẽ ra đã gửi, mới nhất trước. Trên Core này mã email được gửi thật nên không hiện ở đây. Làm mới mỗi 3 giây; lưu trong một ngày."
+    "emailed": "Đã gửi email",
+    "emailedHint": "Đã gửi thật tới địa chỉ này; đây là bản sao."
   },
   "sendCode": {
     "sendATestCode": "Gửi mã thử",
@@ -63,8 +64,8 @@
     "couldntCheckTheCode": "Không kiểm tra được mã",
     "toDestinationItShowsInThe": "Tới {{destination}}. Mã hiện trong danh sách.",
     "someoneExampleCom": "someone@example.com",
-    "emailedToDestination": "Đã gửi email tới {{destination}}: mã email được gửi thật ở đây nên không hiện trong danh sách.",
-    "anEmailCodeIsReallyEmailed": "Mã email được gửi thật ở đây, không hiện trong danh sách."
+    "emailedToDestination": "Đã gửi email tới {{destination}}. Mã cũng hiện trong danh sách.",
+    "anEmailCodeIsReallyEmailed": "Mã email được gửi thật ở đây, và cũng hiện trong danh sách."
   },
   "format": {
     "waiting": "Đang chờ",

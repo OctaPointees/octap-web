@@ -4,8 +4,10 @@ An internal site for the team, on dev and staging: the one-time codes Core keeps
 them (OCT-423), so a tester can sign up in one tab and read the code here.
 
 - `OTP_DELIVERY=mock`: every code, SMS and email, is kept and shows here.
-- `OTP_DELIVERY=smtp` (staging, once email is on): email codes are really emailed, so they don't show
-  here; SMS codes still do, as there is no SMS provider yet. A test code sent by email is emailed too.
+- `OTP_DELIVERY=smtp` (staging, once email is on): email codes are really emailed, and a copy still
+  shows here, marked **Emailed** (since 2026-12-20). SMS codes are only kept, as there is no SMS
+  provider yet. A test code sent by email is emailed too.
+- Mainnet: Core keeps no plain code, so nothing shows.
 
 - **Messages:** every kept message, newest first, with its code, a copy button, and where the code
   stands (waiting, used, expired, replaced, locked). Refreshes every 3 seconds while the tab is

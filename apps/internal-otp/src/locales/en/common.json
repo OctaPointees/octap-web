@@ -12,11 +12,11 @@
     "checkingCore": "Checking Core",
     "signingYouInAgain": "Signing you in again",
     "couldntReachCore": "Couldn't reach Core.",
-    "setMockDelivery": "Set <code>OTP_CODE_KEY</code> and <code>OTP_DELIVERY=mock</code> on Core to keep codes as test messages, or <code>OTP_DELIVERY=smtp</code> with email set up to email email codes and keep SMS ones here. Core refuses mock delivery on mainnet."
+    "setMockDelivery": "Set <code>OTP_CODE_KEY</code> and <code>OTP_DELIVERY=mock</code> on Core to keep codes as test messages, or <code>OTP_DELIVERY=smtp</code> with email set up to really email email codes. Either way every code is listed here. Core refuses mock delivery on mainnet."
   },
   "messages": {
     "messages": "Messages",
-    "everyCodeCoreWouldHaveSent": "Every code Core would have sent by SMS or email, newest first. Refreshes every 3 seconds; kept a day.",
+    "everyCodeCoreWouldHaveSent": "Every code Core sent by SMS or email, or kept instead of sending, newest first. Codes really emailed are marked Emailed. Refreshes every 3 seconds; kept a day.",
     "channel": "Channel",
     "both": "Both",
     "email": "Email",
@@ -44,7 +44,8 @@
     "wrongTries_other": "{{count}} wrong tries",
     "noMessagesYet": "No messages yet",
     "noMessagesForFilter": "No messages for this filter",
-    "everySmsCodeEmailsAreSent": "Every SMS code Core would have sent, newest first. Email codes are emailed for real on this Core, so they don't show here. Refreshes every 3 seconds; kept a day."
+    "emailed": "Emailed",
+    "emailedHint": "Really emailed to this address; this is a copy."
   },
   "sendCode": {
     "sendATestCode": "Send a test code",
@@ -63,8 +64,8 @@
     "couldntCheckTheCode": "Couldn't check the code",
     "toDestinationItShowsInThe": "To {{destination}}. It shows in the list.",
     "someoneExampleCom": "someone@example.com",
-    "emailedToDestination": "Emailed to {{destination}}: email codes are sent for real here, so it won't show in the list.",
-    "anEmailCodeIsReallyEmailed": "An email code is really emailed here, not listed."
+    "emailedToDestination": "Emailed to {{destination}}. It shows in the list too.",
+    "anEmailCodeIsReallyEmailed": "An email code is really emailed here, and listed too."
   },
   "format": {
     "waiting": "Waiting",

@@ -92,6 +92,14 @@ const columns = [
           <EnvelopeSimple size={16} aria-label={t('common.messages.email')} />
         )}
         <span className="truncate font-mono text-xs">{row.original.destination}</span>
+        {row.original.emailed && (
+          <span
+            className="badge badge-soft badge-info badge-xs shrink-0"
+            title={t('common.messages.emailedHint')}
+          >
+            {t('common.messages.emailed')}
+          </span>
+        )}
       </span>
     ),
   }),
@@ -113,10 +121,10 @@ const columns = [
 ];
 
 /**
- * The messages Core kept instead of sending, newest first, with a filter by channel and destination.
- * `emailed`: Core emails email codes for real (`smtp`), so only SMS codes show.
+ * Every code Core sent or kept instead of sending, newest first, with a filter by channel and
+ * destination. A code really emailed (`smtp`) is marked as such.
  */
-export function Messages({ emailed }: { emailed: boolean }) {
+export function Messages() {
   const [draft, setDraft] = useState<MessageFilter>({ channel: '', destination: '' });
   const [filter, setFilter] = useState<MessageFilter>(draft);
   const messages = useTestMessages(filter, true);
@@ -130,11 +138,7 @@ export function Messages({ emailed }: { emailed: boolean }) {
             <h2 id="messages-title" className="card-title text-base">
               {t('common.messages.messages')}
             </h2>
-            <p className="text-sm opacity-70">
-              {emailed
-                ? t('common.messages.everySmsCodeEmailsAreSent')
-                : t('common.messages.everyCodeCoreWouldHaveSent')}
-            </p>
+            <p className="text-sm opacity-70">{t('common.messages.everyCodeCoreWouldHaveSent')}</p>
           </div>
           <form
             className="flex flex-wrap items-end gap-2"
