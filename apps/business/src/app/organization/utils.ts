@@ -1,4 +1,3 @@
-import type { SettingsGroup } from '@/app/settings/domain/groups';
 import type { FormEvent } from 'react';
 import type { OrganizationType } from '@octap/internal-sdk';
 import { t } from '@octap/shared/i18n';
@@ -137,9 +136,8 @@ export const sealedDayPath = (slug: string, at: string) =>
 export const sealedPeriodPath = (slug: string, periodId: string) =>
   `${organizationPath(slug, 'audit')}?${new URLSearchParams({ tab: 'sealed', day: periodId })}`;
 
-/** A settings page: General by default, or one group's. */
-export const settingsPath = (slug: string, group?: SettingsGroup) =>
-  [organizationPath(slug, 'settings'), group].filter(Boolean).join('/');
+/** The Settings page. */
+export const settingsPath = (slug: string) => organizationPath(slug, 'settings');
 
 /** The page where the Owner sets and changes the loyalty program's points rules. */
 export const programSettingsPath = (slug: string) => organizationPath(slug, 'program');

@@ -12,7 +12,7 @@ import {
 import { SignInOriginsSection } from './components/SignInOriginsForm';
 import { SignInProfileFieldsSection } from './components/SignInProfileFieldsForm';
 import { PageHeader } from '@/components/shared/Display';
-import { SETTINGS_GROUPS, type SettingsGroup } from './domain/groups';
+import { SETTINGS_SECTIONS, type SettingsSectionName } from './domain/groups';
 import { t } from '@octap/shared/i18n';
 
 /**
@@ -47,10 +47,18 @@ function SettingsSection({
 }
 
 /** A settings page with one topic: the group's own label and description. */
-function SingleSection({ group, children }: { group: SettingsGroup | ''; children: ReactNode }) {
-  const { label, description } = SETTINGS_GROUPS.find((g) => g.path === group)!;
+function SingleSection({
+  group,
+  id,
+  children,
+}: {
+  group: SettingsSectionName | '';
+  id?: string;
+  children: ReactNode;
+}) {
+  const { label, description } = SETTINGS_SECTIONS.find((g) => g.path === group)!;
   return (
-    <SettingsSection title={label} description={description}>
+    <SettingsSection id={id} title={label} description={description}>
       {children}
     </SettingsSection>
   );
@@ -59,7 +67,10 @@ function SingleSection({ group, children }: { group: SettingsGroup | ''; childre
 // Each form starts again only when what it shows changes in Core, so saving one form (which
 // reloads the organization) never drops what someone is typing in another.
 
-/** `settings`: the name, slug and status, and (Owners) closing the organization (#19). */
+/**
+ * `settings`, one page since 2026-12-20 (Khánh): the name, slug and status, the legal information,
+ * and (Owners) closing the organization (#19).
+ */
 export function GeneralSettings() {
   const { organization, owner } = useOrganization();
   return (
@@ -71,6 +82,7 @@ export function GeneralSettings() {
           readOnly={!owner}
         />
       </SingleSection>
+      <IdentitySettings />
       {owner && (
         <SettingsSection
           id="close-organization"
@@ -84,8 +96,8 @@ export function GeneralSettings() {
   );
 }
 
-/** `settings/identity`: the legal identity OctaP holds, from the identity verification; read-only. */
-export function IdentitySettings() {
+/** The legal identity OctaP holds, from the identity verification; read-only (`#legal-identity`). */
+function IdentitySettings() {
   const { organization, owner } = useOrganization();
   const key = [
     organization.id,
@@ -96,7 +108,7 @@ export function IdentitySettings() {
     organization.nationalIdLast4,
   ].join('-');
   return (
-    <SingleSection group="identity">
+    <SingleSection group="identity" id="legal-identity">
       {/* An organization from before eKYC, or one whose representative changed, verifies here. */}
       {owner && organization.verificationStatus !== 'VERIFIED' && (
         <div

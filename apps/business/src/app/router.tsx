@@ -39,7 +39,7 @@ import VerifyIdentityPage from './team/pages/VerifyIdentityPage';
 import AuditPage from './audit';
 import ArchivedAuditPage from './audit/pages/ArchivedAuditPage';
 import SettingsLayout from './settings';
-import { GeneralSettings, IdentitySettings, ProgramPage, SignInPage } from './settings/pages';
+import { GeneralSettings, ProgramPage, SignInPage } from './settings/pages';
 import McpAppsPage from './mcp-apps';
 import ExportsPage from './exports';
 import BillingPage from './billing';
@@ -83,7 +83,13 @@ const organizationRoutes: RouteObject[] = [
         element: <SettingsLayout />,
         children: [
           { index: true, element: <GeneralSettings /> },
-          { path: 'identity', element: <IdentitySettings /> },
+          // Legal information is a section of the one Settings page now.
+          {
+            path: 'identity',
+            element: (
+              <Navigate to={{ pathname: '..', hash: '#legal-identity' }} relative="path" replace />
+            ),
+          },
           // The loyalty program and customer sign-in moved to pages of their own (2026-12-20).
           { path: 'program', element: <Moved to="program" /> },
           // Membership levels moved to a page of their own, in the program group.

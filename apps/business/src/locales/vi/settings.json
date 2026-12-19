@@ -190,12 +190,12 @@
     "slugChangeNotice": "Áp dụng ngay. Liên kết có <code>{{slug}}</code> vẫn hoạt động trong {{redirectDays}} ngày. Slug đổi được tối đa {{changes}} lần trong {{windowDays}} ngày."
   },
   "settings": {
-    "youCanChangeTheSignIn": "Bạn đổi được phần đăng nhập của khách hàng. Các cài đặt khác chỉ Chủ sở hữu đổi được.",
     "controlsHowYourOrganizationOperates": "Cách tổ chức của bạn vận hành",
     "settings": "Cài đặt",
     "leaveWithoutSaving": "Rời đi mà không lưu?",
     "youHaveChangesOnThisPage": "Thay đổi trên trang này chưa được lưu và sẽ mất.",
-    "leave": "Rời đi"
+    "leave": "Rời đi",
+    "onlyTheOwnerChangesSettings": "Chỉ Chủ sở hữu đổi được các cài đặt này."
   },
   "settingsForms": {
     "cancel": "Hủy",

@@ -190,12 +190,12 @@
     "slugChangeNotice": "Applies at once. Links with <code>{{slug}}</code> keep working for {{redirectDays}} days. The slug can change {{changes}} times in {{windowDays}} days."
   },
   "settings": {
-    "youCanChangeTheSignIn": "You can change customer sign-in. Only the Owner changes the other settings.",
     "controlsHowYourOrganizationOperates": "How your organization runs",
     "settings": "Settings",
     "leaveWithoutSaving": "Leave without saving?",
     "youHaveChangesOnThisPage": "Your changes on this page aren't saved and will be lost.",
-    "leave": "Leave"
+    "leave": "Leave",
+    "onlyTheOwnerChangesSettings": "Only the Owner changes these settings."
   },
   "settingsForms": {
     "cancel": "Cancel",

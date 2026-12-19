@@ -56,7 +56,7 @@ export const NAV_GROUPS: Array<{
       return t('workspace.focus.organization');
     },
 
-    pages: ['team', 'notifications', 'audit', 'settings', 'billing'],
+    pages: ['team', 'notifications', 'audit', 'billing', 'settings'],
   },
 ];
 

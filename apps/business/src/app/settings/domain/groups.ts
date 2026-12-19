@@ -1,9 +1,9 @@
 import { t } from '@octap/shared/i18n';
 /**
- * The settings pages, one per group, in the order the settings menu lists them. `path` is the
- * route under `settings` (empty: `settings` itself).
+ * The sections of the one Settings page, with their titles and descriptions (the page had a tab per
+ * group until 2026-12-20). `path` names the section.
  */
-export const SETTINGS_GROUPS = [
+export const SETTINGS_SECTIONS = [
   {
     path: '',
     get label() {
@@ -24,7 +24,7 @@ export const SETTINGS_GROUPS = [
   },
 ] as const;
 
-export type SettingsGroup = Exclude<(typeof SETTINGS_GROUPS)[number]['path'], ''>;
+export type SettingsSectionName = Exclude<(typeof SETTINGS_SECTIONS)[number]['path'], ''>;
 
 /**
  * Where the old one-page settings' section links (`settings#loyalty-program`) lead now: pages of
