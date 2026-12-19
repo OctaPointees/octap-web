@@ -49,7 +49,7 @@ export function ExportMenu() {
     (dataset) => owner || !OWNER_ONLY.has(dataset),
   );
   return (
-    <details ref={menu} className="dropdown dropdown-end">
+    <details ref={menu} className="dropdown sm:dropdown-end">
       <summary className="btn btn-ghost btn-sm" aria-busy={exporting.isPending}>
         <DownloadSimple size={16} className="mr-1.5" aria-hidden />{' '}
         {t('exports.exportControls.export')}

@@ -35,10 +35,16 @@ export function Segmented<T extends string>({
   className,
 }: SegmentedProps<T>) {
   return (
-    <Tabs.Root value={value} onValueChange={(v) => onValueChange(v as T)} className={className}>
+    <Tabs.Root
+      value={value}
+      onValueChange={(v) => onValueChange(v as T)}
+      className={cn('max-w-full', className)}
+    >
       <Tabs.List
         className={cn(
-          'relative z-0 inline-flex gap-1 rounded-field border border-base-300 bg-base-100 p-1',
+          // Never wider than its space: on a phone, more tabs than fit scroll sideways instead of
+          // pushing the page wider than the screen.
+          'relative z-0 inline-flex max-w-full gap-1 overflow-x-auto rounded-field border border-base-300 bg-base-100 p-1 scrollbar-thin',
           // DaisyUI sizes a text box as ten times `--size-field`; the list takes the same height.
           { 'flex h-[calc(var(--size-field)*10)] w-full': fill },
         )}
@@ -49,7 +55,7 @@ export function Segmented<T extends string>({
             value={o.value}
             disabled={disabled}
             className={cn(
-              'inline-flex min-w-20 cursor-pointer items-center justify-center gap-1.5 rounded-field px-3 font-medium whitespace-nowrap opacity-70 outline-none transition-[opacity,color] duration-(--motion-fast) select-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 data-active:font-bold data-active:text-primary-content data-active:opacity-100',
+              'inline-flex min-w-20 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-field px-3 font-medium whitespace-nowrap opacity-70 outline-none transition-[opacity,color] duration-(--motion-fast) select-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 data-active:font-bold data-active:text-primary-content data-active:opacity-100',
               size === 'sm' ? 'h-7 text-xs' : 'h-9 text-sm',
               // Fills the list's height, so the whole bar is as tall as a text box.
               { 'h-auto flex-1 self-stretch': fill },

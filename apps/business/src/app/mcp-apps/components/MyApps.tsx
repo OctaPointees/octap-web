@@ -155,7 +155,7 @@ export function MyApps({ onSetUp }: { onSetUp: () => void }) {
                   <code className="truncate font-mono text-xs">{MCP_URL}</code>
                   <CopyButton value={MCP_URL} />
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-center gap-3">
                   <Button className="btn-ghost btn-sm" onClick={onSetUp}>
                     {t('mcp-apps.mcpApps.otherApps')}
                   </Button>
