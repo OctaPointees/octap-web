@@ -3784,9 +3784,9 @@ export interface PlatformOrganizationRequestsApproveInput {
   reason: string;
 }
 
-export interface PlatformOrganizationRequestsApproveResponse {
+export type PlatformOrganizationRequestsApproveResponse = {
   organizationId: string;
-}
+};
 
 export type PlatformOrganizationRequestsListResponse = Array<{
   slug: string;
@@ -3816,9 +3816,9 @@ export interface PlatformOrganizationRequestsRejectInput {
   reason: string;
 }
 
-export interface PlatformOrganizationRequestsRejectResponse {
+export type PlatformOrganizationRequestsRejectResponse = {
   organizationId: string;
-}
+};
 
 export interface PlatformOrganizationsCreateInput {
   ownerUserId: string;
@@ -4085,7 +4085,7 @@ export interface PlatformVerificationsApproveInput {
 
 export interface PlatformVerificationsApproveResponse {
   organizationId: string;
-  verificationStatus: 'REJECTED' | 'VERIFIED';
+  verificationStatus: 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 }
 
 export interface PlatformVerificationsDetailResponse {
@@ -4111,7 +4111,7 @@ export interface PlatformVerificationsRejectInput {
 
 export interface PlatformVerificationsRejectResponse {
   organizationId: string;
-  verificationStatus: 'REJECTED' | 'VERIFIED';
+  verificationStatus: 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
 }
 
 export type PointsExpiryBucket = 'DAY' | 'MONTH' | 'WEEK';

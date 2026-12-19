@@ -9,6 +9,9 @@ import {
   ShieldCheck,
   Gear,
   Key,
+  Bell,
+  Coins,
+  SignIn,
   Medal,
   Layout,
   Megaphone,
@@ -27,6 +30,7 @@ import keyAnimation from 'react-useanimations/lib/key';
 import lockAnimation from 'react-useanimations/lib/lock';
 import layoutAnimation from 'react-useanimations/lib/layout';
 import messageAnimation from 'react-useanimations/lib/messageCircle';
+import notificationAnimation from 'react-useanimations/lib/notification';
 import repeatAnimation from 'react-useanimations/lib/repeat';
 import settingsAnimation from 'react-useanimations/lib/settings';
 import shareAnimation from 'react-useanimations/lib/share';
@@ -90,6 +94,30 @@ export const PAGES: Record<
 
     icon: UsersThree,
     animation: usersAnimation,
+  },
+  program: {
+    get label() {
+      return t('workspace.pages.program');
+    },
+
+    icon: Coins,
+    animation: trendingUpAnimation,
+  },
+  notifications: {
+    get label() {
+      return t('workspace.pages.notifications');
+    },
+
+    icon: Bell,
+    animation: notificationAnimation,
+  },
+  'sign-in': {
+    get label() {
+      return t('workspace.pages.signIn');
+    },
+
+    icon: SignIn,
+    animation: userCheckAnimation,
   },
   membership: {
     get label() {

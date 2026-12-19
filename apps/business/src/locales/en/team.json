@@ -12,14 +12,19 @@
     "useTheGoogleAccountTheySign": "The Google account they sign in with.",
     "nameCompanyCom": "name@company.com",
     "invitationCreated": "Invitation created",
-    "inviteADeveloper": "Invite a Business Developer",
     "theyJoinAsADeveloperApi": "They manage API keys, test webhooks, draft vouchers and view members.",
     "emailedLink": "We emailed this link to {{email}}. You can also send it yourself.",
     "emailingLink": "We're emailing this link to {{email}}; the list shows when it's sent. You can also send it yourself.",
     "emailFailed": "The email to {{email}} failed. Send them this link yourself.",
     "sendThisLink": "Send this link to {{email}}.",
     "invitationSent": "Invitation sent",
-    "linkLineWorksOnce": "{{line}} It works once, for that Google account, until {{value}}."
+    "linkLineWorksOnce": "{{line}} It works once, for that Google account, until {{value}}.",
+    "inviteSomeone": "Invite someone",
+    "chooseTheirRole": "Choose the role they join with.",
+    "role": "Role",
+    "developer": "Business Developer",
+    "owner": "Owner",
+    "ownerHint": "Every Owner right: the team, billing, the budget cap and program rules. Needs a code from your email."
   },
   "membersCard": {
     "you": "You",
@@ -42,7 +47,7 @@
     "makeDeveloperBody": "They keep access, but can no longer do what only Owners can."
   },
   "team": {
-    "inviteDeveloper": "Invite Business Developer",
+    "inviteDeveloper": "Invite",
     "team": "Team",
     "whoCanOpenThisOrganizationIn": "People who can open this organization, and pending invitations.",
     "youCantViewThisSection": "You can't view this section",
@@ -65,7 +70,8 @@
     "emailFailed": "Email failed: resend it or share a new link",
     "resendTitle": "Email a new link; the link sent before stops working",
     "resend": "Resend",
-    "expiredOn": "Expired {{date}}"
+    "expiredOn": "Expired {{date}}",
+    "ownerExpiresValue": "Owner, expires {{value}}"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Could not create the invitation",

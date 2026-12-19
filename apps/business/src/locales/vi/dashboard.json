@@ -149,7 +149,6 @@
   "setupChecklist": {
     "pointsCantBeIssuedUntilYour": "Chưa phát được điểm cho đến khi quy định điểm có hiệu lực. {{REVIEW_REASON}}",
     "setPointsRules": "Đặt quy định điểm",
-    "chooseAPlan": "Chọn gói",
     "finishSettingUpYourLoyaltyProgram": "Hoàn tất thiết lập chương trình khách hàng thân thiết",
     "setUpYourLoyaltyProgram": "Thiết lập chương trình khách hàng thân thiết",
     "checkingYourSetup": "Đang kiểm tra thiết lập",
@@ -212,11 +211,6 @@
     "earnsAwaitingBudget_one": "{{count}} lượt tích điểm ({{points}} điểm) đang chờ nạp thêm ngân sách"
   },
   "setup": {
-    "freeTrialEnded": "Đã hết thời gian dùng thử",
-    "chooseAPlanToKeepIssuing": "Chọn gói để tiếp tục phát điểm.",
-    "askYourOwnerToChooseA": "Nhờ Chủ sở hữu chọn gói để tiếp tục phát điểm.",
-    "chooseAPlanToKeepYour": "Chọn gói để chương trình tiếp tục chạy sau khi hết dùng thử.",
-    "askYourOwnerToChooseA2": "Nhờ Chủ sở hữu chọn gói trước khi hết dùng thử.",
     "setYourPointsRules": "Đặt quy định điểm",
     "yourOwnerNeedsToSetThe": "Chủ sở hữu cần đặt quy định điểm",
     "octapIsReviewingYourPointsRules": "OctaP đang xét duyệt quy định điểm của bạn",
@@ -225,7 +219,6 @@
     "opensOnceLive": "Mở khi chương trình hoạt động. {{why}}.",
     "pageLocked": "{{page}} sẽ mở khi chương trình hoạt động",
     "yourProgramIsntLiveYet": "Chương trình của bạn chưa hoạt động",
-    "freeTrialDaysLeft": "Dùng thử miễn phí: còn {{days}}",
     "ownerMembersCantEarnPointsUntil": "{{owner}}: thành viên chưa tích được điểm cho đến khi quy định có hiệu lực."
   },
   "signals": {

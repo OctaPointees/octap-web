@@ -11,6 +11,7 @@ import {
 } from './components/SettingsForms';
 import { SignInOriginsSection } from './components/SignInOriginsForm';
 import { SignInProfileFieldsSection } from './components/SignInProfileFieldsForm';
+import { PageHeader } from '@/components/shared/Display';
 import { SETTINGS_GROUPS, type SettingsGroup } from './domain/groups';
 import { t } from '@octap/shared/i18n';
 
@@ -117,17 +118,26 @@ export function IdentitySettings() {
   );
 }
 
-/** `settings/program`: the loyalty program's points rules, budget and requests. */
-export function ProgramSettingsPage() {
+/**
+ * `/program`: the loyalty program's points rules, budget and requests, in the sidebar's program
+ * group (Khánh, 2026-12-20). Open before the program is live: it is where an Owner sets it up.
+ */
+export function ProgramPage() {
   const { organization, owner } = useOrganization();
   return (
-    <SingleSection group="program">
-      <ProgramSettings organization={organization} owner={owner} />
-    </SingleSection>
+    <>
+      <PageHeader
+        title={t('settings.groups.loyaltyProgram')}
+        description={t('settings.groups.howMembersEarnPointsHowLong')}
+      />
+      <div className="max-w-5xl">
+        <ProgramSettings organization={organization} owner={owner} />
+      </div>
+    </>
   );
 }
 
-/** `settings/vouchers`: voucher approval, and (Owner only) the refund policy. */
+/** Voucher approval, and (Owner only) the refund policy: on the Vouchers page's settings since 2026-12-20. */
 export function VoucherSettings() {
   const { organization, owner } = useOrganization();
   return (
@@ -158,15 +168,24 @@ export function VoucherSettings() {
 }
 
 /**
- * `settings/sign-in`: the sites customers sign in from, and what a new customer is asked for besides
- * name and phone. Owners and Developers both change them.
+ * `/sign-in`: the sites customers sign in from, and what a new customer is asked for besides name and
+ * phone, in the sidebar's integration group (Khánh, 2026-12-20). Owners and Developers both change
+ * them.
  */
-export function SignInSettings() {
+export function SignInPage() {
   return (
     <div className="flex flex-col gap-10">
-      <SingleSection group="sign-in">
+      <PageHeader
+        title={t('settings.groups.customerSignIn')}
+        description={t('settings.groups.theSitesWhereYourCustomersCan')}
+      />
+      <SettingsSection
+        id="sign-in-origins"
+        title={t('settings.pages.signInSites')}
+        description={t('settings.pages.signInSitesHint')}
+      >
         <SignInOriginsSection />
-      </SingleSection>
+      </SettingsSection>
       <SettingsSection
         id="sign-up-details"
         title={t('settings.pages.signUpDetails')}

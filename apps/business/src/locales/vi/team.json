@@ -12,14 +12,19 @@
     "useTheGoogleAccountTheySign": "Tài khoản Google họ dùng để đăng nhập.",
     "nameCompanyCom": "ten@congty.com",
     "invitationCreated": "Đã tạo lời mời",
-    "inviteADeveloper": "Mời Business Developer",
     "theyJoinAsADeveloperApi": "Họ quản lý API key, thử webhook, soạn voucher và xem thành viên.",
     "emailedLink": "Chúng tôi đã gửi liên kết này qua email đến {{email}}. Bạn cũng có thể tự gửi.",
     "emailingLink": "Chúng tôi đang gửi liên kết này qua email đến {{email}}; danh sách sẽ báo khi gửi xong. Bạn cũng có thể tự gửi.",
     "emailFailed": "Email đến {{email}} không gửi được. Hãy tự gửi liên kết này cho họ.",
     "sendThisLink": "Gửi liên kết này cho {{email}}.",
     "invitationSent": "Đã gửi lời mời",
-    "linkLineWorksOnce": "{{line}} Link dùng được một lần, cho đúng tài khoản Google đó, đến {{value}}."
+    "linkLineWorksOnce": "{{line}} Link dùng được một lần, cho đúng tài khoản Google đó, đến {{value}}.",
+    "inviteSomeone": "Mời thành viên nhóm",
+    "chooseTheirRole": "Chọn vai trò khi họ tham gia.",
+    "role": "Vai trò",
+    "developer": "Business Developer",
+    "owner": "Owner",
+    "ownerHint": "Đủ quyền Owner: nhóm, thanh toán, mức trần ngân sách và luật chương trình. Cần mã từ email của bạn."
   },
   "membersCard": {
     "you": "Bạn",
@@ -42,7 +47,7 @@
     "makeDeveloperBody": "Họ vẫn có quyền truy cập, nhưng không còn làm được những việc chỉ Chủ sở hữu làm được."
   },
   "team": {
-    "inviteDeveloper": "Mời Business Developer",
+    "inviteDeveloper": "Mời",
     "team": "Nhóm",
     "whoCanOpenThisOrganizationIn": "Những người mở được tổ chức này, và lời mời đang chờ.",
     "youCantViewThisSection": "Bạn không xem được mục này",
@@ -65,7 +70,8 @@
     "emailFailed": "Gửi email thất bại: gửi lại hoặc chia sẻ liên kết mới",
     "resendTitle": "Gửi một liên kết mới qua email; liên kết đã gửi trước đó sẽ hết hiệu lực",
     "resend": "Gửi lại",
-    "expiredOn": "Hết hạn {{date}}"
+    "expiredOn": "Hết hạn {{date}}",
+    "ownerExpiresValue": "Owner, hết hạn {{value}}"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Không tạo được lời mời",

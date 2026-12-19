@@ -21,10 +21,7 @@ export function NoMembers() {
         description={t('members.noMembers.customersBecomeMembersWhenTheySign')}
         action={
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <Link
-              className="btn btn-primary btn-sm"
-              to={`${organizationPath(slug, 'settings')}#sign-in-origins`}
-            >
+            <Link className="btn btn-primary btn-sm" to={organizationPath(slug, 'sign-in')}>
               {t('members.noMembers.signInOrigins')}
             </Link>
             <DocsLink href={DOCS.frontendQuickstart}>

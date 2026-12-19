@@ -9,16 +9,19 @@ export type OrganizationPage =
   | 'insights'
   | 'vouchers'
   | 'campaigns'
+  | 'program'
   | 'members'
   | 'membership'
   | 'transactions'
   | 'api-keys'
   | 'webhooks'
   | 'request-log'
+  | 'sign-in'
   | 'team'
   | 'audit'
   | 'settings'
   | 'billing'
+  | 'notifications'
   | 'mcp-apps'
   | 'exports';
 
@@ -138,11 +141,13 @@ export const sealedPeriodPath = (slug: string, periodId: string) =>
 export const settingsPath = (slug: string, group?: SettingsGroup) =>
   [organizationPath(slug, 'settings'), group].filter(Boolean).join('/');
 
-/** The settings page where the Owner sets and changes the loyalty program's points rules. */
-export const programSettingsPath = (slug: string) => settingsPath(slug, 'program');
+/** The page where the Owner sets and changes the loyalty program's points rules. */
+export const programSettingsPath = (slug: string) => organizationPath(slug, 'program');
 
-/** The settings section where the Owner sets which vouchers can be refunded. */
-export const refundPolicyPath = (slug: string) => `${settingsPath(slug, 'vouchers')}#refund-policy`;
+/** The Vouchers settings section where the Owner sets which vouchers can be refunded. */
+export const voucherSettingsPath = (slug: string) =>
+  `${organizationPath(slug, 'vouchers')}/settings`;
+export const refundPolicyPath = (slug: string) => `${voucherSettingsPath(slug)}#refund-policy`;
 
 /** Plan & Billing. */
 export const billingPath = (slug: string) => organizationPath(slug, 'billing');

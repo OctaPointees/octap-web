@@ -8,7 +8,6 @@ import {
   type SearchResult,
 } from '@octap/shared/frame';
 import { useCurrentOrganization } from '@/app/organization/hooks/useOrganization';
-import { dashboardPath } from '@/app/organization/utils';
 import { AccountMenu, OrganizationMenu, PageMenu } from './ToolbarMenus';
 import { LanguageToggle } from '@octap/shared/language';
 
@@ -79,7 +78,6 @@ export default function PortalLayout({
   toolbarActions,
   ...frame
 }: Props) {
-  const organization = useCurrentOrganization();
   // `/organizations/:slug/<feature>`: a new feature fades in, its own sub-pages don't.
   const feature = useLocation().pathname.split('/').slice(0, 4).join('/');
   return (
@@ -94,7 +92,8 @@ export default function PortalLayout({
           useResults={useSearch}
           placeholder={searchPlaceholder}
           useAsk={useAsk}
-          home={organization ? dashboardPath(organization.membership) : '/organizations'}
+          // The logo leads to the organization list, from anywhere (Khánh, 2026-12-20).
+          home="/organizations"
           breadcrumb={
             <>
               <Slash />

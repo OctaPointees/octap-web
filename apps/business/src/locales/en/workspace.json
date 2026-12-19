@@ -41,7 +41,10 @@
     "planBilling": "Plan & Billing",
     "mcpApps": "MCP apps",
     "exports": "Exports",
-    "membership": "Membership levels"
+    "membership": "Membership levels",
+    "program": "Loyalty program",
+    "signIn": "Customer sign-in",
+    "notifications": "Notifications"
   },
   "cameFrom": {
     "back": "Back"

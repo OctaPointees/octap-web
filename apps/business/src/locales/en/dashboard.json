@@ -149,7 +149,6 @@
   "setupChecklist": {
     "pointsCantBeIssuedUntilYour": "Points can't be issued until your points rules are live. {{REVIEW_REASON}}",
     "setPointsRules": "Set points rules",
-    "chooseAPlan": "Choose a plan",
     "finishSettingUpYourLoyaltyProgram": "Finish setting up your loyalty program",
     "setUpYourLoyaltyProgram": "Set up your loyalty program",
     "checkingYourSetup": "Checking your setup",
@@ -212,11 +211,6 @@
     "raiseTheCapThenTopUp": "Raise the budget cap by {{cap}} points first, then top up {{topUp}} points. Without a top-up they fail after 72 hours."
   },
   "setup": {
-    "freeTrialEnded": "Free trial ended",
-    "chooseAPlanToKeepIssuing": "Choose a plan to keep issuing points.",
-    "askYourOwnerToChooseA": "Ask your Owner to choose a plan to keep issuing points.",
-    "chooseAPlanToKeepYour": "Choose a plan to keep your program running after the trial.",
-    "askYourOwnerToChooseA2": "Ask your Owner to choose a plan before the trial ends.",
     "setYourPointsRules": "Set your points rules",
     "yourOwnerNeedsToSetThe": "Your Owner needs to set the points rules",
     "octapIsReviewingYourPointsRules": "OctaP is reviewing your points rules",
@@ -225,7 +219,6 @@
     "opensOnceLive": "Opens once your program is live. {{why}}.",
     "pageLocked": "{{page}} opens once your program is live",
     "yourProgramIsntLiveYet": "Your program isn't live yet",
-    "freeTrialDaysLeft": "Free trial: {{days}} left",
     "ownerMembersCantEarnPointsUntil": "{{owner}}: members can't earn points until they're live."
   },
   "signals": {

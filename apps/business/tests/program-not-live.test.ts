@@ -1,30 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { lockedReason, notLiveBanner, trialStep } from '../src/app/dashboard/domain/setup.ts';
-
-describe('trial in the setup checklist (O-6)', () => {
-  it('shows only for a trial license', () => {
-    assert.equal(trialStep(null, true), null);
-    assert.equal(trialStep({ tier: 'STARTER', daysLeft: 20 }, true), null);
-  });
-
-  it('counts the days left, and asks an Owner to choose a plan', () => {
-    assert.deepEqual(trialStep({ tier: 'TRIAL', daysLeft: 12 }, true), {
-      title: 'Free trial: 12 days left',
-      detail: 'Choose a plan to keep your program running after the trial.',
-    });
-    assert.equal(trialStep({ tier: 'TRIAL', daysLeft: 1 }, true)?.title, 'Free trial: 1 day left');
-    assert.equal(
-      trialStep({ tier: 'TRIAL', daysLeft: 12 }, false)?.detail,
-      'Ask your Owner to choose a plan before the trial ends.',
-    );
-  });
-
-  it('says when the trial has ended', () => {
-    assert.equal(trialStep({ tier: 'TRIAL', daysLeft: 0 }, true)?.title, 'Free trial ended');
-    assert.equal(trialStep({ tier: 'TRIAL', daysLeft: -3 }, true)?.title, 'Free trial ended');
-  });
-});
+import { lockedReason, notLiveBanner } from '../src/app/dashboard/domain/setup.ts';
 
 describe('the shared "Your program isn\'t live yet" banner (O-8)', () => {
   it('stays away when live, and on the pages that already say it', () => {
@@ -55,13 +31,14 @@ describe('the shared "Your program isn\'t live yet" banner (O-8)', () => {
 });
 
 describe('pages stay closed until the points rules are live', () => {
-  const OPEN = ['dashboard', 'settings', 'billing', 'notifications', 'team'];
+  const OPEN = ['dashboard', 'settings', 'program', 'billing', 'notifications', 'team'];
   const CLOSED = [
     'members',
     'membership',
     'api-keys',
     'webhooks',
     'request-log',
+    'sign-in',
     'chat',
     'insights',
     'transactions',

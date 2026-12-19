@@ -80,12 +80,17 @@ export function InvitationsCard({
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{invite.email}</p>
                     <p className="text-sm opacity-65" title={fmtDateTime(invite.expiresAt)}>
-                      {t('team.invitationsCard.developerExpiresValue', {
-                        value: formatDistanceToNow(new Date(invite.expiresAt), {
-                          addSuffix: true,
-                          locale: dateFnsLocale(),
-                        }),
-                      })}
+                      {t(
+                        invite.persona === 'BUSINESS_OWNER'
+                          ? 'team.invitationsCard.ownerExpiresValue'
+                          : 'team.invitationsCard.developerExpiresValue',
+                        {
+                          value: formatDistanceToNow(new Date(invite.expiresAt), {
+                            addSuffix: true,
+                            locale: dateFnsLocale(),
+                          }),
+                        },
+                      )}
                       <EmailLine delivery={invite.emailDelivery} />
                     </p>
                   </div>

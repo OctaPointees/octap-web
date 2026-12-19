@@ -323,7 +323,9 @@
     "identityInReview": "OctaP is reviewing this organization’s verification.",
     "identityVerification": "Verify organization",
     "signUpDetails": "Details to ask new customers",
-    "whatTheSignInPageAsksANewCustomer": "Besides name and phone number, what the sign-in page asks a customer the first time they sign in at your store. Customers may leave each one empty."
+    "whatTheSignInPageAsksANewCustomer": "Besides name and phone number, what the sign-in page asks a customer the first time they sign in at your store. Customers may leave each one empty.",
+    "signInSites": "Sign-in sites",
+    "signInSitesHint": "Your sites that may open the OctaP sign-in popup."
   },
   "groups": {
     "general": "General",

@@ -4,9 +4,9 @@ import { Info } from 'phosphor-react';
 import { ConfirmDialog } from '@octap/shared/components';
 import { PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { settingsPath } from '@/app/organization/utils';
+import { organizationPath, settingsPath } from '@/app/organization/utils';
 import { cn } from '@/utils/cn';
-import { LEGACY_SECTION_HASHES, SETTINGS_GROUPS, type SettingsGroup } from './domain/groups';
+import { MOVED_SECTION_HASHES, SETTINGS_GROUPS } from './domain/groups';
 import { UnsavedChangesContext, useUnsavedChangesTracker } from './hooks/useUnsavedChanges';
 import { t } from '@octap/shared/i18n';
 
@@ -39,16 +39,14 @@ export default function SettingsLayout() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
   }, [hash, pathname]);
 
-  // The settings used to be one page with a hash per section. Only that page's links move: on a
-  // group's own page the same hash (`vouchers#refund-policy`) is where it should land, and moving
-  // it again would redirect to itself and draw nothing.
+  // The settings used to be one page with a hash per section. Only that page's links move.
   const onIndex = pathname.replace(/\/+$/, '') === settingsPath(slug);
-  const legacy = onIndex ? LEGACY_SECTION_HASHES[hash] : undefined;
-  if (legacy) {
-    const [group, section] = legacy.split('#');
+  const moved = onIndex ? MOVED_SECTION_HASHES[hash] : undefined;
+  if (moved) {
+    const [page, section] = moved.split('#');
     return (
       <Navigate
-        to={`${settingsPath(slug, group as SettingsGroup)}${search}${section ? `#${section}` : ''}`}
+        to={`${organizationPath(slug)}/${page}${search}${section ? `#${section}` : ''}`}
         replace
       />
     );

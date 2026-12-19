@@ -323,7 +323,9 @@
     "identityInReview": "OctaP đang xem xét việc xác minh tổ chức này.",
     "identityVerification": "Xác minh tổ chức",
     "signUpDetails": "Thông tin hỏi khách mới",
-    "whatTheSignInPageAsksANewCustomer": "Ngoài tên và số điện thoại, trang đăng nhập hỏi thêm gì khi khách đăng nhập lần đầu ở cửa hàng của bạn. Khách có thể bỏ trống từng mục."
+    "whatTheSignInPageAsksANewCustomer": "Ngoài tên và số điện thoại, trang đăng nhập hỏi thêm gì khi khách đăng nhập lần đầu ở cửa hàng của bạn. Khách có thể bỏ trống từng mục.",
+    "signInSites": "Website đăng nhập",
+    "signInSitesHint": "Các website của bạn được mở cửa sổ đăng nhập OctaP."
   },
   "groups": {
     "general": "Chung",

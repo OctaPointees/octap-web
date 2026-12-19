@@ -1,9 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useLicense } from '@/app/billing/hooks/useLicense';
-import { trialStep } from '../domain/setup';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { checkoutPath, programSettingsPath } from '@/app/organization/utils';
+import { programSettingsPath } from '@/app/organization/utils';
 import { REVIEW_REASON, SETUP_LINES, setupStage } from '@/app/settings/domain/program';
 import { useProgramRequests } from '@/app/settings/hooks/useProgramRequests';
 import { Loader } from '@/components/shared/Loader';
@@ -19,7 +17,6 @@ import { t } from '@octap/shared/i18n';
 export function SetupChecklist() {
   const { organization, owner, slug } = useOrganization();
   const requests = useProgramRequests();
-  const license = useLicense();
   const stage = setupStage(organization.program, requests.data);
   if (stage === 'live') return null;
 
@@ -48,18 +45,6 @@ export function SetupChecklist() {
       ),
     },
   ];
-  const trial = trialStep(license.data?.license, owner);
-  if (trial)
-    steps.push({
-      state: 'todo',
-      ...trial,
-      action: owner && (
-        <Link className="btn btn-sm" to={checkoutPath(slug)}>
-          {t('dashboard.setupChecklist.chooseAPlan')}
-        </Link>
-      ),
-    });
-
   return (
     <section
       aria-label={t('dashboard.setupChecklist.setUpYourLoyaltyProgram')}
