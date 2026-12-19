@@ -120,7 +120,8 @@
     "termMonths": "{{months}} tháng",
     "shownAs": "Hiển thị {{price}}",
     "priceShownToOwners": "Giá hiển thị cho Chủ sở hữu (VND, không bắt buộc)",
-    "emptyOwnersSeeTheRealPrice": "Để trống: Chủ sở hữu thấy giá thu thật. Đơn hàng luôn thu theo giá ở trên."
+    "emptyOwnersSeeTheRealPrice": "Để trống: Chủ sở hữu thấy giá thu thật. Đơn hàng luôn thu theo giá ở trên.",
+    "aiTokens": "Token AI"
   },
   "transferDetailPage": {
     "transfers": "Chuyển khoản",
@@ -265,6 +266,8 @@
     "members": "Thành viên",
     "team": "Nhóm",
     "webhooks": "Webhook",
-    "assistant": "Trợ lý"
+    "assistant": "Trợ lý",
+    "aiTokensMonth": "Token AI / tháng",
+    "aiTokens": "Token AI"
   }
 }

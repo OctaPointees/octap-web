@@ -48,6 +48,9 @@ const LIMIT_COLUMNS = {
   get teamMembers() {
     return t('billing.plansPage.team');
   },
+  get assistantTokensMonthly() {
+    return t('billing.plansPage.aiTokens');
+  },
 } as const;
 
 /**
@@ -110,7 +113,8 @@ export function PlansPage() {
           header: () => <Right>{LIMIT_COLUMNS[key]}</Right>,
           size: key === 'transactionsMonthly' ? 130 : 110,
           cell: ({ row }) => {
-            const value = row.original.entitlements.limits[key];
+            // A plan saved before the AI token limit existed has none.
+            const value = row.original.entitlements.limits[key] ?? null;
             return <Right className={cn(value === null && 'opacity-60')}>{limitText(value)}</Right>;
           },
         }),

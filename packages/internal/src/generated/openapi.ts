@@ -5173,6 +5173,7 @@ export interface LicenseLimits {
   members: null | number;
   apiKeys: null | number;
   teamMembers: null | number;
+  assistantTokensMonthly: null | number;
 }
 
 export interface LicenseOrderDto {
@@ -5220,6 +5221,7 @@ export interface LicenseUsage {
   members: number;
   apiKeys: number;
   teamMembers: number;
+  assistantTokensMonthly: number;
 }
 
 export interface PaymentTransferActionDto {
@@ -5285,6 +5287,7 @@ export interface PlatformLicenseUsage {
   members: LicenseLimitUsage;
   apiKeys: LicenseLimitUsage;
   teamMembers: LicenseLimitUsage;
+  assistantTokensMonthly: LicenseLimitUsage;
 }
 
 export interface CreditBalanceSnapshot {
@@ -5831,6 +5834,7 @@ export interface TestMessage {
   purpose: OneTimeCodePurpose;
   body: string;
   code: string;
+  emailed: boolean;
   status: TestMessageStatus;
   attempts: number;
   createdAt: string;

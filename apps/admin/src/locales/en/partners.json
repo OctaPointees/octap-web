@@ -126,7 +126,8 @@
     "company": "Company",
     "ofEnrolled": "of {{n}} enrolled{{share}}",
     "planLicense": "{{plan}} license",
-    "nRedeemed": "{{n}} redeemed"
+    "nRedeemed": "{{n}} redeemed",
+    "aiTokens": "AI tokens"
   },
   "partnerProgramPanel": {
     "warningthresholdUsed": "≥{{warningThreshold}}% used",

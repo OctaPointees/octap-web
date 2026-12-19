@@ -81,7 +81,17 @@ export const SOURCE_LABELS: Record<LicenseDto['source'], string> = {
 export type LimitKey = keyof LicenseLimits;
 
 /** In the order the page lists them. */
-export const LIMIT_KEYS: LimitKey[] = ['transactionsMonthly', 'members', 'apiKeys', 'teamMembers'];
+export const LIMIT_KEYS: LimitKey[] = [
+  'transactionsMonthly',
+  'members',
+  'apiKeys',
+  'teamMembers',
+  'assistantTokensMonthly',
+];
+
+/** Counted per license month, so they start again each month. */
+export const isMonthly = (key: LimitKey) =>
+  key === 'transactionsMonthly' || key === 'assistantTokensMonthly';
 
 export const LIMIT_LABELS: Record<LimitKey, string> = {
   get transactionsMonthly() {
@@ -96,9 +106,12 @@ export const LIMIT_LABELS: Record<LimitKey, string> = {
   get teamMembers() {
     return t('billing.license.teamMembers');
   },
+  get assistantTokensMonthly() {
+    return t('billing.license.aiTokens');
+  },
 };
 
-/** Transactions stop at 110% of the limit; members, API keys and the team at exactly 100%. */
+/** Transactions stop at 110% of the limit; everything else, AI tokens included, at 100%. */
 export const hardCapPercent = (key: LimitKey) => (key === 'transactionsMonthly' ? 110 : 100);
 
 /** Core's rule: rounded down, so 80 is reached exactly when its warning goes out. `null`: no limit. */
@@ -127,11 +140,14 @@ export interface Meter {
   tone: MeterTone;
 }
 
-/** The four limits with what is used of each, as the license and its usage report them. */
+/**
+ * The limits with what is used of each, as the license and its usage report them. A license granted
+ * before the AI token limit existed has none (no limit).
+ */
 export function metersOf(limits: LicenseLimits, usage: LicenseUsage): Meter[] {
   return LIMIT_KEYS.map((key) => {
-    const used = usage[key];
-    const allowed = limits[key];
+    const used = usage[key] ?? 0;
+    const allowed = limits[key] ?? null;
     const percent = usagePercent(used, allowed);
     return {
       key,
@@ -256,9 +272,9 @@ export function limitShortfalls(
 ): Array<{ key: LimitKey; label: string; used: number; allowed: number }> {
   if (!usage) return [];
   return LIMIT_KEYS.flatMap((key) => {
-    const allowed = limits[key];
-    // Transactions reset each license month, so last month's count says nothing about the next.
-    if (key === 'transactionsMonthly' || allowed === null || usage[key] <= allowed) return [];
+    const allowed = limits[key] ?? null;
+    // Monthly counts start again, so last month's says nothing about the next.
+    if (isMonthly(key) || allowed === null || usage[key] <= allowed) return [];
     return [{ key, label: LIMIT_LABELS[key], used: usage[key], allowed }];
   });
 }
@@ -496,7 +512,7 @@ export function bannerFor(
           label: high.label,
         })
       : t(
-          high.key === 'transactionsMonthly'
+          isMonthly(high.key)
             ? 'billing.license.usedPercentThisMonth'
             : 'billing.license.usedPercent',
           { percent: high.percent, label: high.label.toLowerCase() },

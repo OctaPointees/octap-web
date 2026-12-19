@@ -139,7 +139,9 @@
     "chatHistory": "Chat history",
     "chat": "Chat",
     "theAssistantIsntInYourPlan": "The Assistant isn't in your plan",
-    "choosePlanThatIncludesIt": "Choose a plan that includes it on Plan & Billing. Your saved chats stay here."
+    "choosePlanThatIncludesIt": "Choose a plan that includes it on Plan & Billing. Your saved chats stay here.",
+    "thisMonthsAiTokensAreUsedUp": "This month's AI tokens are used up",
+    "theAssistantWorksAgainOn": "The Assistant works again on {{date}}, when the next license month starts, or sooner with a bigger plan. Your saved chats stay here."
   },
   "chatMessages": {
     "thinking": "Thinking",

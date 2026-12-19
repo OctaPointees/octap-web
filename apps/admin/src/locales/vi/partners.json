@@ -126,7 +126,8 @@
     "company": "Công ty",
     "ofEnrolled": "trên {{n}} thành viên{{share}}",
     "planLicense": "License {{plan}}",
-    "nRedeemed": "{{n}} đã dùng"
+    "nRedeemed": "{{n}} đã dùng",
+    "aiTokens": "Token AI"
   },
   "partnerProgramPanel": {
     "warningthresholdUsed": "Đã dùng ≥{{warningThreshold}}%",

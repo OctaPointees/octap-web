@@ -139,7 +139,9 @@
     "chatHistory": "Lịch sử trò chuyện",
     "chat": "Trò chuyện",
     "theAssistantIsntInYourPlan": "Gói của bạn chưa có Trợ lý AI",
-    "choosePlanThatIncludesIt": "Chọn gói có Trợ lý AI ở Gói & Thanh toán. Các cuộc trò chuyện đã lưu vẫn còn."
+    "choosePlanThatIncludesIt": "Chọn gói có Trợ lý AI ở Gói & Thanh toán. Các cuộc trò chuyện đã lưu vẫn còn.",
+    "thisMonthsAiTokensAreUsedUp": "Đã dùng hết token AI của tháng này",
+    "theAssistantWorksAgainOn": "Trợ lý AI hoạt động lại vào {{date}}, khi tháng license mới bắt đầu, hoặc sớm hơn nếu nâng gói. Các cuộc trò chuyện đã lưu vẫn còn."
   },
   "chatMessages": {
     "thinking": "Đang suy nghĩ",
