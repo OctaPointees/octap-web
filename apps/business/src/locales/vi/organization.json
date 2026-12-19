@@ -250,7 +250,6 @@
     "yourOrganizationIsReady": "Tổ chức của bạn đã sẵn sàng, và bạn là Chủ sở hữu.",
     "goToYourOrganizations": "Tới danh sách tổ chức",
     "octapIsReviewingIt": "OctaP đang xem xét",
-    "notTheLegalRepresentative": "CCCD không phải của người đại diện pháp luật của công ty, nên không thể xác minh tự động. OctaP sẽ xem xét thủ công.",
     "theAutomaticCheckCouldNotDecide": "Bước kiểm tra tự động chưa kết luận được. OctaP sẽ xem xét thủ công và thông báo cho bạn.",
     "notVerified": "Chưa được xác minh",
     "octapCouldNotVerifyThis": "OctaP không thể xác minh tổ chức này.",
@@ -259,11 +258,8 @@
     "theLastTryDidNotPass": "Lần thử gần nhất chưa đạt",
     "triesLeft_other": "Còn {{count}} lần thử.",
     "step1PersonalInformation": "Bước 1: Danh tính của ai",
-    "companyIsVerifiedByItsRepresentative": "Công ty chỉ được xác minh bởi người đại diện pháp luật, {{name}}. CCCD và khuôn mặt của người này sẽ được kiểm tra.",
-    "theLegalRepresentative": "người đại diện pháp luật",
     "householdIsVerifiedByItsOwner": "Hộ kinh doanh được xác minh bởi chủ hộ: CCCD và khuôn mặt của bạn sẽ được kiểm tra.",
     "yourCccdNumber": "Số CCCD của bạn",
-    "iAmTheLegalRepresentative": "Tôi là người đại diện pháp luật của công ty, và CCCD này là của tôi.",
     "iAmTheOwner": "Tôi là chủ của doanh nghiệp này, và CCCD này là của tôi.",
     "step2YourCccd": "Bước 2: Hai mặt CCCD",
     "photosOfBothSides": "Ảnh rõ nét mặt trước và mặt sau, thấy đủ bốn góc thẻ và không bị lóa.",
@@ -273,7 +269,7 @@
     "theCameraAsksYou": "Camera sẽ yêu cầu bạn làm vài động tác đơn giản để chứng minh đó đúng là bạn.",
     "startCameraCheck": "Bắt đầu kiểm tra camera",
     "emailSubject": "Xác minh tổ chức OctaP: {{id}}",
-    "emailYourDocuments": "Nếu bước kiểm tra tự động không xác minh được, hãy gửi email giấy tờ liên quan (CCCD, giấy đăng ký kinh doanh, và với công ty là giấy ủy quyền nếu cần) để OctaP xem xét:",
+    "emailYourDocuments": "Để OctaP xem xét thủ công, hãy gửi email giấy tờ (CCCD, và với công ty là giấy chứng nhận đăng ký doanh nghiệp):",
     "includeTheOrganizationId": "Ghi kèm mã tổ chức: {{id}}",
     "cccdSide": "CCCD {{side}}",
     "chooseOrTakeAPhoto": "Chọn hoặc chụp ảnh",
@@ -284,19 +280,17 @@
     "yourIdentityIsVerified": "Danh tính của bạn đã được xác minh",
     "verifiedAs": "{{name}}, CCCD ••••••••{{last4}}, đã xác minh bằng eKYC.",
     "noNewCheckNeeded": "Hộ kinh doanh này là của bạn: không cần kiểm tra lại.",
-    "youBecomeTheLegalRepresentative": "Giấy chứng nhận ghi bạn là người đại diện pháp luật: hồ sơ được gửi OctaP xác nhận, không cần kiểm tra camera lại.",
     "verifyWithMyIdentity": "Xác minh bằng danh tính của tôi",
     "thatDidNotWork": "Không thực hiện được",
     "organizationNotFound": "Không tìm thấy tổ chức",
     "organizationNotFoundHint": "Đây không phải yêu cầu tạo tổ chức của bạn. Hãy kiểm tra lại liên kết, hoặc mở từ danh sách tổ chức.",
-    "authorizedUntil": "Được người đại diện theo pháp luật uỷ quyền đến {{date}}. Hãy gửi giấy mới trong 30 ngày cuối trước ngày đó: tổ chức vẫn được xác minh trong lúc OctaP kiểm tra.",
-    "sendTheNextLetter": "Gửi giấy uỷ quyền mới",
-    "renewalStaysVerified": "Tổ chức vẫn được xác minh đến {{date}} trong lúc OctaP kiểm tra giấy mới.",
-    "renewalSent": "Đã gửi OctaP. Tổ chức vẫn được xác minh trong lúc OctaP kiểm tra giấy.",
-    "renewalWaiting": "OctaP đang kiểm tra giấy uỷ quyền mới, có hiệu lực đến {{date}}.",
-    "renewalRejected": "OctaP không chấp nhận giấy uỷ quyền mới: {{reason}}. Hãy gửi giấy khác trước khi giấy hiện tại hết hạn.",
-    "founderVerifiesTitle": "Người tạo xác minh công ty này",
-    "founderVerifiesBody": "Chỉ {{name}} gửi được giấy chứng nhận và giấy uỷ quyền. Nếu nay người khác đại diện công ty, hãy đổi người tạo ở bên dưới."
+    "identityVerifiedNowCertificate": "Danh tính của bạn đã được xác minh. Tiếp theo là giấy chứng nhận đăng ký doanh nghiệp.",
+    "noTriesLeft": "Đã hết lượt thử",
+    "noTriesLeftBody": "Bước kiểm tra tự động chưa xác minh được tổ chức này. Hãy gửi email giấy tờ (CCCD của bạn, và với công ty là giấy chứng nhận đăng ký doanh nghiệp) kèm mã tổ chức: quản trị viên OctaP sẽ kiểm tra thủ công.",
+    "step1Done": "Xong bước 1: {{name}}, CCCD ••••••••{{last4}}, đã xác minh bằng eKYC.",
+    "companyTwoSteps": "Công ty được xác minh qua hai bước: trước hết là danh tính của bạn (CCCD và kiểm tra camera), sau đó là giấy chứng nhận đăng ký doanh nghiệp, trên đó phải có tên bạn là người đại diện theo pháp luật.",
+    "companyStartsWithYou": "CCCD và khuôn mặt của chính bạn được kiểm tra trước.",
+    "theCccdIsMine": "CCCD này là của tôi."
   },
   "verificationReasons": {
     "challenge_invalid": "Phiên kiểm tra camera đã hết hạn hoặc đã dùng. Hãy bắt đầu lại.",
@@ -317,8 +311,10 @@
     "id_expired": "CCCD đã hết hạn.",
     "name_mismatch": "Tên trên CCCD không khớp với chủ hộ hoặc người đại diện đã nhập.",
     "name_unreadable": "Không đọc được tên trên CCCD.",
-    "not_legal_representative": "CCCD không phải của người đại diện pháp luật của công ty.",
-    "claim_conflict": "Mã số thuế hoặc CCCD này đã thuộc một tài khoản khác."
+    "not_legal_representative": "Giấy chứng nhận không ghi bạn là người đại diện theo pháp luật.",
+    "claim_conflict": "Mã số thuế hoặc CCCD này đã thuộc một tài khoản khác.",
+    "certificate_unreadable": "Không đọc được giấy chứng nhận.",
+    "tax_id_mismatch": "Mã số thuế trên giấy chứng nhận không phải của công ty này."
   },
   "verificationActions": {
     "neutral": "Nhìn thẳng vào camera",
@@ -329,24 +325,16 @@
   },
   "certificateStep": {
     "title": "Giấy chứng nhận đăng ký doanh nghiệp",
-    "why": "Công ty được xác minh bởi người đại diện pháp luật. Hãy tải lên giấy chứng nhận đăng ký doanh nghiệp: giấy ghi tên người đại diện, người này sẽ được kiểm tra CCCD và khuôn mặt, và OctaP sẽ xác nhận giấy.",
+    "why": "Tải lên giấy chứng nhận đăng ký doanh nghiệp của công ty. OctaP đọc giấy và kiểm tra đây đúng là giấy của công ty này (mã số thuế) và có ghi {{name}} là người đại diện theo pháp luật. Nếu đúng, công ty được xác minh ngay.",
     "file": "Giấy chứng nhận",
     "fileHint": "File PDF hoặc ảnh (JPEG, PNG hoặc WebP), tối đa 10 MB. Mọi trang phải đọc được.",
     "theFileIsTooLarge": "File lớn hơn 10 MB.",
-    "typeAsPrinted": "Nhập đúng như trên giấy chứng nhận:",
-    "taxId": "Mã số thuế (MST)",
-    "representativeName": "Họ và tên người đại diện pháp luật",
-    "representativeCccd": "Số CCCD của người đại diện pháp luật",
-    "onlyTheRepresentative": "Người đại diện theo pháp luật xác minh bằng tài khoản của chính họ. Nếu không phải bạn, hãy tích ô bên trên và gửi giấy uỷ quyền của họ.",
     "send": "Gửi giấy chứng nhận",
-    "keepTheOneSent": "Giữ giấy đã gửi",
     "theCertificateCouldNotBeSent": "Không gửi được giấy chứng nhận",
-    "sentToOctap": "Đã gửi OctaP: sau khi xác nhận giấy chứng nhận, công ty sẽ được xác minh.",
-    "nowTheCameraCheck": "Đã nhận giấy chứng nhận. Tiếp theo là CCCD và kiểm tra camera của người đại diện pháp luật.",
-    "sent": "Đã gửi giấy chứng nhận: người đại diện pháp luật {{name}}, CCCD ••••••••{{last4}}. Tiếp theo sẽ kiểm tra CCCD của họ.",
-    "sendAnother": "Gửi giấy khác",
     "octapIsCheckingTheCertificate": "OctaP đang kiểm tra giấy chứng nhận đăng ký doanh nghiệp. Công ty được xác minh sau khi OctaP xác nhận.",
-    "notTheRepresentative": "Tôi không phải người đại diện theo pháp luật: người đại diện đã uỷ quyền cho tôi bằng giấy có chữ ký."
+    "notTheRepresentative": "Tôi không phải người đại diện theo pháp luật: tôi được uỷ quyền",
+    "you": "bạn",
+    "didNotVerify": "Giấy chứng nhận chưa xác minh được công ty"
   },
   "verificationReasonFixes": {
     "challenge_invalid": "Bắt đầu lại bước kiểm tra camera từ đầu.",
@@ -367,8 +355,10 @@
     "id_expired": "Dùng CCCD còn hạn.",
     "name_mismatch": "CCCD phải là của chủ hộ, hoặc của người đại diện pháp luật của công ty.",
     "name_unreadable": "Chụp lại mặt trước để họ tên rõ nét, không lóa.",
-    "not_legal_representative": "Nếu bạn không phải người đại diện theo pháp luật, hãy gửi giấy uỷ quyền có chữ ký của họ.",
-    "claim_conflict": "OctaP sẽ kiểm tra xem nó thuộc tài khoản nào. Bạn chưa cần làm gì."
+    "not_legal_representative": "Nếu bạn được người đại diện theo pháp luật uỷ quyền, hãy chọn “Tôi không phải người đại diện theo pháp luật” và gửi email giấy tờ.",
+    "claim_conflict": "OctaP sẽ kiểm tra xem nó thuộc tài khoản nào. Bạn chưa cần làm gì.",
+    "certificate_unreadable": "Hãy tải lên bản rõ nét và đầy đủ: file PDF từ cổng đăng ký doanh nghiệp quốc gia, hoặc ảnh chụp thẳng từng trang, đủ sáng.",
+    "tax_id_mismatch": "Hãy tải lên giấy chứng nhận của đúng công ty đã đăng ký, hoặc sửa mã số thuế trong thông tin tổ chức."
   },
   "consents": {
     "title": "Dữ liệu định danh của bạn",
@@ -405,20 +395,23 @@
     "lost": "Điểm và voucher còn lại vào ngày đó sẽ mất. Sau đó tổ chức được lưu trữ.",
     "paused": "Việc đóng đang tạm dừng trong khi OctaP đình chỉ tổ chức này."
   },
-  "authorizationStep": {
-    "why": "Gửi giấy uỷ quyền có chữ ký của người đại diện theo pháp luật, cho phép bạn đăng ký và quản trị tài khoản OctaP, cùng ảnh CCCD của họ. OctaP sẽ kiểm tra. Sau đó, CCCD và khuôn mặt của chính bạn được kiểm tra.",
-    "letter": "Giấy uỷ quyền",
-    "letterHint": "Tệp PDF hoặc ảnh (JPEG, PNG, WebP), tối đa 10 MB. Giấy ghi tên và số CCCD của bạn, có ý người đại diện đồng ý để OctaP kiểm tra CCCD của họ, và có dấu công ty nếu công ty dùng con dấu.",
-    "signedOn": "Ngày ký",
-    "expiresOn": "Hiệu lực đến",
-    "datesHint": "Ký trong vòng 12 tháng gần đây và vẫn còn hiệu lực. Giấy chỉ được tính tối đa 12 tháng kể từ ngày ký: giấy không ghi ngày hết hạn thì nhập ngày sau ngày ký 12 tháng.",
-    "representativeCccd": "CCCD của người đại diện theo pháp luật, hai mặt",
-    "sendALetter": "Gửi giấy uỷ quyền",
-    "sent": "Đã gửi giấy chứng nhận và giấy uỷ quyền: người đại diện {{name}}, CCCD ••••••••{{last4}}. Tiếp theo là kiểm tra CCCD của chính bạn.",
-    "yourOwnCccd": "Người đại diện theo pháp luật đã uỷ quyền cho bạn, nên CCCD và khuôn mặt của chính bạn được kiểm tra.",
-    "iAmAuthorized": "Tôi là người có tên trong giấy uỷ quyền, và CCCD này là của tôi.",
-    "octapIsCheckingTheLetter": "OctaP đang kiểm tra giấy chứng nhận và giấy uỷ quyền. Công ty được xác minh khi OctaP xác nhận.",
+  "authorizedPerson": {
+    "title": "Được người đại diện theo pháp luật uỷ quyền",
+    "why": "OctaP chỉ tự động xác minh công ty cho người đại diện theo pháp luật có tên trên giấy chứng nhận. Nếu một người trong số họ đã uỷ quyền cho bạn, hãy gửi email các giấy tờ dưới đây: quản trị viên OctaP sẽ kiểm tra thủ công và xác minh công ty. Danh tính của bạn đã được xác minh, nên giấy uỷ quyền phải ghi tên và số CCCD của bạn.",
+    "emailThese": "Gửi email các giấy tờ sau, mỗi giấy là một file PDF hoặc ảnh rõ nét:",
+    "papers": {
+      "certificate": "Giấy chứng nhận đăng ký doanh nghiệp.",
+      "letter": "Giấy uỷ quyền có chữ ký của người đại diện theo pháp luật (và dấu công ty nếu công ty dùng con dấu), uỷ quyền cho bạn đăng ký và quản trị tài khoản OctaP của công ty, và đồng ý để OctaP xử lý CCCD của họ.",
+      "representativeCccd": "Hai mặt CCCD của người đại diện theo pháp luật đó."
+    },
     "downloadTemplate": "Tải mẫu giấy uỷ quyền",
-    "templateHint": "(Word, tiếng Việt và tiếng Anh). Giấy công ty tự soạn cũng được nếu đủ các ý này."
+    "templateHint": "(Word, tiếng Việt và tiếng Anh). Giấy của bạn cũng được nếu có cùng nội dung.",
+    "organizationId": "Ghi mã tổ chức này trong email:",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "emailTo": "Gửi email tới {{email}}",
+    "noAddress": "Địa chỉ xem xét của OctaP chưa được thiết lập ở đây. Hãy hỏi bộ phận hỗ trợ OctaP nơi gửi giấy tờ.",
+    "whatHappensNext": "Bạn sẽ được thông báo khi OctaP quyết định. Cho đến lúc đó, tổ chức vẫn chưa được xác minh.",
+    "back": "Quay lại giấy chứng nhận"
   }
 }

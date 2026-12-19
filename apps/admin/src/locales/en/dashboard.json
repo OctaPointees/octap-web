@@ -20,7 +20,7 @@
     "systemAdmin": "System admin",
     "typeOrg": "org",
     "identityChecks": "Identity checks",
-    "identityChecksDescription": "eKYC checks the automatic check could not decide, company cards that are not the representative’s, and applicants who ran out of tries.",
+    "identityChecksDescription": "Organizations to decide by hand: open one by the ID in an emailed set of documents. Checks sent to review before 19 Dec 2026 wait below.",
     "onboarding": "Onboarding",
     "onboardingDescription": "Where people stop on the way to a verified organization, and how eKYC, the certificates and reviews are doing."
   },
@@ -30,7 +30,7 @@
     "cameraN": "Camera {{n}}",
     "loading": "Loading identity checks…",
     "couldNotBeLoaded": "Identity checks could not be loaded.",
-    "noneWaiting": "No identity checks are waiting.",
+    "noneWaiting": "No identity checks are waiting. Documents that come by email are opened by organization ID above.",
     "outOfTries": "Out of tries",
     "notTheRepresentative": "Not the representative",
     "unclear": "Unclear",
@@ -75,32 +75,34 @@
     "certificateFileDeleted": "The certificate's file was deleted {{when}} (retention, a newer upload, or consent withdrawn). What was typed from it is above.",
     "certificateFileExpires": "The file is deleted {{when}}.",
     "authorization": {
-      "title": "Authorization letter",
-      "dates": "The Owner is not the legal representative. Letter signed {{signedOn}}, valid until {{expiresOn}}.",
+      "title": "If the papers include an authorization letter",
       "check": "Check before approving:",
       "checklist": {
         "signer": "It is signed by a legal representative the certificate lists, and the signature matches their CCCD.",
-        "names": "It names the Owner and their CCCD, matching the Owner's eKYC.",
+        "names": "It names the person who verified with eKYC, and their CCCD.",
         "scope": "It authorizes registering and managing the OctaP account (\"đăng ký và quản trị tài khoản OctaP\").",
         "dated": "It is dated within the last 12 months and has an expiry date.",
         "seal": "It carries the company seal, if the company uses one.",
         "consent": "The representative agrees that OctaP processes their details and CCCD photos."
-      },
-      "letter": "Authorization letter",
-      "showLetter": "Show letter",
-      "representative": {
-        "front": "Legal representative's CCCD, front",
-        "back": "Legal representative's CCCD, back"
-      },
-      "filesDeleted": "The letter and the representative's CCCD photos were deleted."
+      }
     },
-    "nextLetter": "Next authorization letter",
-    "nextLetterExplained": "The company's next authorization letter. It stays verified meanwhile: approving moves its expiry to this letter's, rejecting leaves the current letter in force until it ends.",
     "taxIdTaken": "Tax ID taken",
     "cccdTaken": "CCCD taken",
     "taxIdTakenExplained": "Another account's approved or verified organization holds this tax ID, so approving is refused. Reject it, or find out which account it really belongs to.",
     "cccdTakenExplained": "Another account's approved or verified organization, or another verified person, holds this CCCD, so approving is refused. Reject it, or find out which account it really belongs to.",
-    "checkTheRegister": "Look the tax ID up and check that the legal representative is the one listed on"
+    "checkTheRegister": "Look the tax ID up and check that the legal representative is the one listed on",
+    "byId": {
+      "label": "Open an organization by its ID",
+      "hint": "From an email with documents: an applicant out of tries, or someone a company’s legal representative authorized.",
+      "notAnId": "That is not an organization ID.",
+      "open": "Open",
+      "title": "Organization",
+      "backToQueue": "Back to the queue",
+      "notFound": "No organization has that ID.",
+      "triesUsedUp": "Its tries are used up. Decide from the documents emailed with this ID.",
+      "fromEmail": "Decide from the documents emailed with this ID, after checking them against what the checks found above.",
+      "decidedAlready": "Its verification is decided already."
+    }
   },
   "onboarding": {
     "period": "Period",

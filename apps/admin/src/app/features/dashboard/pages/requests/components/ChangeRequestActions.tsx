@@ -3,8 +3,6 @@ import { requestTypeLabel } from '../labels';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
-import { FounderAuthorizationFields } from './FounderAuthorizationFields';
-import { authorizationOf, NO_PAPERS, papersReady } from '../founderPapers';
 import { FounderChangeDocuments } from './FounderChangeDocuments';
 import { RegisterFill } from './RegisterFill';
 
@@ -335,14 +333,9 @@ export function ChangeRequestReview({
   const queryClient = useQueryClient();
   const [message, setMessage] = useState('');
   const [decision, setDecision] = useState<Decision | null>(null);
-  const [papers, setPapers] = useState(NO_PAPERS);
   const pending = request.status === 'PENDING';
 
   const organization = useOrganization(request.organizationId, true);
-  // A company's founder acts as its legal representative or under a letter: approving says which.
-  const founderPapers =
-    request.requestType === 'TRANSFER_OWNERSHIP' &&
-    organization.data?.organizationType === 'COMPANY';
   const program = organization.data?.program ?? null;
   const budget = usePartnerBudget(request.organizationId ?? '', program?.status === 'ACTIVE');
   // A higher cap lets more top-ups skip review, so the reviewer sees how fast points are earned.
@@ -375,13 +368,7 @@ export function ChangeRequestReview({
 
       const response =
         input.decision === 'APPROVE'
-          ? await client.platform.approve({
-              id: request.id,
-              body: {
-                reason: input.reason,
-                ...(founderPapers ? { authorization: authorizationOf(papers) } : {}),
-              },
-            })
+          ? await client.platform.approve({ id: request.id, body: { reason: input.reason } })
           : await client.platform.reject({ id: request.id, body: { reason: input.reason } });
 
       if (response.error) throw response.error;
@@ -553,14 +540,6 @@ export function ChangeRequestReview({
                   />
                 </div>
 
-                {founderPapers && decision === 'APPROVE' && (
-                  <FounderAuthorizationFields
-                    value={papers}
-                    onChange={setPapers}
-                    disabled={reviewMutation.isPending}
-                  />
-                )}
-
                 <label className="flex w-full flex-col gap-2">
                   <span className="font-semibold">
                     {t('requests.changeRequestActions.messageReason')}
@@ -615,11 +594,7 @@ export function ChangeRequestReview({
                       'btn-primary': decision === 'APPROVE',
                       'btn-error': decision === 'REJECT',
                     })}
-                    disabled={
-                      !decision ||
-                      (decision === 'APPROVE' && founderPapers && !papersReady(papers)) ||
-                      (request.requestType === 'TRANSFER_OWNERSHIP' && organization.isPending)
-                    }
+                    disabled={!decision}
                     loading={reviewMutation.isPending}
                     onClick={() =>
                       decision && reviewMutation.mutate({ decision, reason: message.trim() })

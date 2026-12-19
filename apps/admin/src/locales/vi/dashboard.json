@@ -20,7 +20,7 @@
     "systemAdmin": "Quản trị hệ thống",
     "typeOrg": "tổ chức",
     "identityChecks": "Kiểm tra danh tính",
-    "identityChecksDescription": "Các lượt eKYC mà bước kiểm tra tự động chưa kết luận được, CCCD công ty không phải của người đại diện, và người nộp đã hết lượt thử.",
+    "identityChecksDescription": "Tổ chức cần quyết định thủ công: mở theo mã tổ chức trong email gửi kèm giấy tờ. Các lượt kiểm tra gửi xem xét trước ngày 19/12/2026 nằm bên dưới.",
     "onboarding": "Đăng ký",
     "onboardingDescription": "Người dùng dừng ở đâu trên đường tới tổ chức được xác minh, và tình hình eKYC, giấy chứng nhận và duyệt."
   },
@@ -30,7 +30,7 @@
     "cameraN": "Camera {{n}}",
     "loading": "Đang tải các lượt kiểm tra danh tính…",
     "couldNotBeLoaded": "Không tải được các lượt kiểm tra danh tính.",
-    "noneWaiting": "Không có lượt kiểm tra danh tính nào đang chờ.",
+    "noneWaiting": "Không có lượt kiểm tra danh tính nào đang chờ. Giấy tờ gửi qua email được mở theo mã tổ chức ở trên.",
     "outOfTries": "Hết lượt thử",
     "notTheRepresentative": "Không phải người đại diện",
     "unclear": "Chưa rõ",
@@ -75,32 +75,34 @@
     "certificateFileDeleted": "Tệp giấy chứng nhận đã bị xóa {{when}} (hết hạn lưu, đã gửi tệp mới, hoặc người dùng rút lại sự đồng ý). Thông tin đã nhập vẫn hiển thị ở trên.",
     "certificateFileExpires": "Tệp sẽ bị xóa {{when}}.",
     "authorization": {
-      "title": "Giấy uỷ quyền",
-      "dates": "Owner không phải người đại diện theo pháp luật. Giấy ký ngày {{signedOn}}, hiệu lực đến {{expiresOn}}.",
+      "title": "Nếu giấy tờ có giấy uỷ quyền",
       "check": "Kiểm tra trước khi duyệt:",
       "checklist": {
         "signer": "Người ký là một người đại diện theo pháp luật có trên giấy chứng nhận, và chữ ký khớp với CCCD của họ.",
-        "names": "Giấy ghi tên Owner và số CCCD của họ, khớp với eKYC của Owner.",
+        "names": "Giấy ghi tên người đã xác minh bằng eKYC và số CCCD của họ.",
         "scope": "Phạm vi uỷ quyền là \"đăng ký và quản trị tài khoản OctaP\".",
         "dated": "Giấy ký trong vòng 12 tháng và có ngày hết hạn.",
         "seal": "Có dấu công ty, nếu công ty dùng con dấu.",
         "consent": "Người đại diện đồng ý để OctaP xử lý thông tin và ảnh CCCD của họ."
-      },
-      "letter": "Giấy uỷ quyền",
-      "showLetter": "Xem giấy uỷ quyền",
-      "representative": {
-        "front": "CCCD người đại diện, mặt trước",
-        "back": "CCCD người đại diện, mặt sau"
-      },
-      "filesDeleted": "Giấy uỷ quyền và ảnh CCCD người đại diện đã bị xoá."
+      }
     },
-    "nextLetter": "Giấy uỷ quyền mới",
-    "nextLetterExplained": "Giấy uỷ quyền mới của công ty. Công ty vẫn được xác minh trong lúc chờ: duyệt thì hạn được dời theo giấy này, từ chối thì giấy hiện tại vẫn có hiệu lực đến khi hết hạn.",
     "taxIdTaken": "Trùng mã số thuế",
     "cccdTaken": "Trùng CCCD",
     "taxIdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác đang giữ mã số thuế này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào.",
     "cccdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác, hoặc một người khác đã xác minh, đang giữ CCCD này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào.",
-    "checkTheRegister": "Tra mã số thuế và kiểm tra người đại diện theo pháp luật đúng như trên"
+    "checkTheRegister": "Tra mã số thuế và kiểm tra người đại diện theo pháp luật đúng như trên",
+    "byId": {
+      "label": "Mở tổ chức theo mã",
+      "hint": "Từ email gửi kèm giấy tờ: người đã hết lượt thử, hoặc người được người đại diện theo pháp luật của công ty uỷ quyền.",
+      "notAnId": "Đây không phải mã tổ chức.",
+      "open": "Mở",
+      "title": "Tổ chức",
+      "backToQueue": "Quay lại hàng chờ",
+      "notFound": "Không có tổ chức nào có mã này.",
+      "triesUsedUp": "Tổ chức đã hết lượt thử. Hãy quyết định dựa trên giấy tờ gửi qua email kèm mã này.",
+      "fromEmail": "Hãy quyết định dựa trên giấy tờ gửi qua email kèm mã này, sau khi đối chiếu với kết quả kiểm tra bên trên.",
+      "decidedAlready": "Việc xác minh của tổ chức này đã được quyết định."
+    }
   },
   "onboarding": {
     "period": "Khoảng thời gian",

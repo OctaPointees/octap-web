@@ -19,7 +19,7 @@ export interface VerificationPhotos {
   back: Blob;
   /** One photo per action of the challenge, in its order. */
   frames: Blob[];
-  /** The owner's CCCD, for a household with none on file. */
+  /** The person's own CCCD: a household's with none on file, and always for a company (before its certificate). */
   nationalId?: string;
 }
 
@@ -45,6 +45,9 @@ const REASONS = [
   'name_unreadable',
   'not_legal_representative',
   'claim_conflict',
+  // A company's certificate, read by OctaP's own OCR and compared with the person's eKYC.
+  'certificate_unreadable',
+  'tax_id_mismatch',
 ];
 
 /** What to do about a reason, or null for one Core added since. */
@@ -63,45 +66,6 @@ export const actionText = (action: string) =>
   ACTIONS.includes(action)
     ? t(`organization.verificationActions.${action}`)
     : action.replaceAll('_', ' ');
-
-/** What the person types from a company's business registration certificate, and the file. */
-export interface CertificateUpload {
-  file: File;
-  taxId: string;
-  representativeName: string;
-  nationalId: string;
-  /**
-   * When the person is not the legal representative: the letter the representative signed, photos
-   * of the representative's CCCD, and the letter's dates (`YYYY-MM-DD`).
-   */
-  authorization?: {
-    letter: File;
-    representativeFront: File;
-    representativeBack: File;
-    signedOn: string;
-    expiresOn: string;
-  };
-}
-
-/** Core's limit on an authorization letter's age: signed within this many days. */
-export const AUTHORIZATION_LETTER_MAX_AGE_DAYS = 365;
-/** Core's limit on how long a letter counts: at most this many months from signing. */
-export const AUTHORIZATION_LETTER_MAX_VALIDITY_MONTHS = 12;
-
-/**
- * The last expiry Core takes for a letter signed on `signedOn` (`YYYY-MM-DD`): 12 months later, the
- * same day of the month, or that month's last day. Empty for an empty date.
- */
-export function latestExpiry(signedOn: string): string {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(signedOn)) return '';
-  const [year, month, dayOfMonth] = signedOn.split('-').map(Number);
-  const target = new Date(Date.UTC(year, month - 1 + AUTHORIZATION_LETTER_MAX_VALIDITY_MONTHS, 1));
-  const lastDay = new Date(
-    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
-  ).getUTCDate();
-  target.setUTCDate(Math.min(dayOfMonth, lastDay));
-  return target.toISOString().slice(0, 10);
-}
 
 /** The file types Core takes for a certificate. */
 export const CERTIFICATE_TYPES = 'application/pdf,image/jpeg,image/png,image/webp';
@@ -134,36 +98,24 @@ export async function submitVerification({
   return postForm({ apiBaseUrl, token, organizationId, path: 'verification/attempts', form });
 }
 
-/** Sends a company's certificate and what it says, as `multipart/form-data`. */
+/**
+ * Sends a company's business registration certificate, the file alone, as `multipart/form-data`.
+ * Core has it read (OCR) and compares the tax ID and the legal representatives with the company and
+ * the person's eKYC: the answer says whether it verified the company or counted a failed try.
+ */
 export async function uploadCertificate({
   apiBaseUrl,
   token,
   organizationId,
-  certificate,
+  file,
 }: {
   apiBaseUrl: string;
   token: string | null;
   organizationId: string;
-  certificate: CertificateUpload;
+  file: File;
 }): Promise<OrganizationVerification> {
   const form = new FormData();
-  form.append('file', certificate.file, certificate.file.name);
-  form.append('taxId', certificate.taxId);
-  form.append('representativeName', certificate.representativeName);
-  form.append('nationalId', certificate.nationalId);
-  const authorization = certificate.authorization;
-  if (authorization) {
-    form.append('authorized', 'true');
-    form.append('authorizationLetter', authorization.letter, authorization.letter.name);
-    form.append(
-      'representativeFront',
-      authorization.representativeFront,
-      'representative-front.jpg',
-    );
-    form.append('representativeBack', authorization.representativeBack, 'representative-back.jpg');
-    form.append('authorizationSignedOn', authorization.signedOn);
-    form.append('authorizationExpiresOn', authorization.expiresOn);
-  }
+  form.append('file', file, file.name);
   return postForm({
     apiBaseUrl,
     token,

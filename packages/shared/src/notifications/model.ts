@@ -634,24 +634,7 @@ export function openItemTitle(item: OpenItem, voice: NotificationVoice = 'organi
             item.reason,
           );
   }
-  const newer = item as unknown as IdentityOpenItem;
-  if (newer.kind === 'authorizationRenewal') return authorizationRenewalTitle(newer);
-  return identityItemTitle(newer);
-}
-
-/** A company's authorization letter ending soon (`authorizationRenewal`), read by name like the identity ones. */
-function authorizationRenewalTitle(item: IdentityOpenItem): string {
-  const date = item.authorizedUntil
-    ? dateFormat({
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        timeZone: 'Asia/Ho_Chi_Minh',
-      }).format(new Date(item.authorizedUntil))
-    : '?';
-  return item.urgent
-    ? t('notifications.model.authorizationEndsVerySoon', { date })
-    : t('notifications.model.authorizationEndsOn', { date });
+  return identityItemTitle(item as unknown as IdentityOpenItem);
 }
 
 /**
@@ -660,8 +643,6 @@ function authorizationRenewalTitle(item: IdentityOpenItem): string {
  */
 interface IdentityOpenItem {
   kind: string;
-  authorizedUntil?: string;
-  urgent?: boolean;
   alertKind?: 'MANY_READS' | 'READ_OUTSIDE_REVIEW';
   actorEmail?: string | null;
   photos?: number;
@@ -684,11 +665,7 @@ function identityItemTitle(item: IdentityOpenItem): string {
 /** The button an open item has; the identity ones lead to the identity access page. */
 export const openItemAction = (kind: string): string =>
   (OPEN_ITEM_ACTIONS as Record<string, string>)[kind] ??
-  (kind === 'authorizationRenewal'
-    ? t('notifications.model.sendTheNextLetter')
-    : kind.startsWith('identity')
-      ? t('notifications.model.reviewIdentityAccess')
-      : '');
+  (kind.startsWith('identity') ? t('notifications.model.reviewIdentityAccess') : '');
 
 /** The one button an open item has, which leads to the screen that resolves it. */
 export const OPEN_ITEM_ACTIONS: Record<OpenItemKind, string> = {

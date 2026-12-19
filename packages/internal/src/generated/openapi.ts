@@ -1389,9 +1389,6 @@ export interface ConsoleOnboardingSetConsentsResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  authorizedUntil: null | string;
-  canRenew: boolean;
-  renewal: RegistrationCertificate | null;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1432,9 +1429,6 @@ export interface ConsoleOnboardingSubmitVerificationResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  authorizedUntil: null | string;
-  canRenew: boolean;
-  renewal: RegistrationCertificate | null;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1445,15 +1439,6 @@ export interface ConsoleOnboardingSubmitVerificationResponse {
     REVIEW_PHOTOS: IdentityConsent | null;
     CERTIFICATE: IdentityConsent | null;
   };
-}
-
-export interface ConsoleOnboardingUploadCertificateInput {
-  taxId: string;
-  representativeName: string;
-  nationalId: string;
-  authorized?: boolean;
-  authorizationSignedOn?: string;
-  authorizationExpiresOn?: string;
 }
 
 export interface ConsoleOnboardingUploadCertificateResponse {
@@ -1467,9 +1452,6 @@ export interface ConsoleOnboardingUploadCertificateResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  authorizedUntil: null | string;
-  canRenew: boolean;
-  renewal: RegistrationCertificate | null;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1500,9 +1482,6 @@ export interface ConsoleOnboardingVerificationStateResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  authorizedUntil: null | string;
-  canRenew: boolean;
-  renewal: RegistrationCertificate | null;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -1536,9 +1515,6 @@ export interface ConsoleOnboardingVerifyWithIdentityResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  authorizedUntil: null | string;
-  canRenew: boolean;
-  renewal: RegistrationCertificate | null;
   attemptsLeft: number;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
@@ -3149,7 +3125,6 @@ export interface PlatformAnnouncementsSendAnnouncementResponse {
 
 export interface PlatformChangeRequestsApproveInput {
   reason: string;
-  authorization?: FounderAuthorization | null;
 }
 
 export interface PlatformChangeRequestsApproveResponse {
@@ -3281,7 +3256,6 @@ export interface PlatformChangeRequestsReinstateResponse {
 
 export interface PlatformChangeRequestsRejectInput {
   reason: string;
-  authorization?: FounderAuthorization | null;
 }
 
 export interface PlatformChangeRequestsRejectResponse {
@@ -3772,7 +3746,6 @@ export interface PlatformOrganizationOwnersFillFromRegisterResponse {
 
 export interface PlatformOrganizationRequestsApproveInput {
   reason: string;
-  authorization?: FounderAuthorization | null;
 }
 
 export interface PlatformOrganizationRequestsApproveResponse {
@@ -3805,7 +3778,6 @@ export type PlatformOrganizationRequestsListResponse = Array<{
 
 export interface PlatformOrganizationRequestsRejectInput {
   reason: string;
-  authorization?: FounderAuthorization | null;
 }
 
 export interface PlatformOrganizationRequestsRejectResponse {
@@ -4077,13 +4049,14 @@ export interface PlatformVerificationsApproveInput {
 
 export interface PlatformVerificationsApproveResponse {
   organizationId: string;
-  verificationStatus: 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+  verificationStatus: 'REJECTED' | 'VERIFIED';
 }
 
 export interface PlatformVerificationsDetailResponse {
   organizationId: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
+  attemptsUsedUp: boolean;
   check: PlatformVerification | null;
   history: Array<VerificationAttempt>;
   reviews: Array<{
@@ -4102,7 +4075,7 @@ export interface PlatformVerificationsRejectInput {
 
 export interface PlatformVerificationsRejectResponse {
   organizationId: string;
-  verificationStatus: 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED';
+  verificationStatus: 'REJECTED' | 'VERIFIED';
 }
 
 export type PointsExpiryBucket = 'DAY' | 'MONTH' | 'WEEK';
@@ -5007,11 +4980,6 @@ export interface ConsoleChangeRequest {
   command: ChangeRequestCommand | null;
 }
 
-export interface FounderAuthorization {
-  signedOn: string;
-  expiresOn: string;
-}
-
 export interface IdentityChangePayload {
   organizationType?: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD';
   legalName?: string;
@@ -5639,14 +5607,6 @@ export type OpenItem =
       id: string;
       organizationId: string;
       createdAt: string;
-      authorizedUntil: string;
-      urgent: boolean;
-    }
-  | {
-      kind: string;
-      id: string;
-      organizationId: string;
-      createdAt: string;
       paymentCode: string;
       expectedVnd: number;
       receivedVnd: number;
@@ -5703,7 +5663,6 @@ export interface OpenItemCountsByKind {
   campaignApproval?: number;
   voucherPublishFailed?: number;
   licenseRenewal?: number;
-  authorizationRenewal?: number;
   paymentUnderpaid?: number;
   organizationApplication?: number;
   changeRequest?: number;
@@ -5716,11 +5675,6 @@ export interface PlatformOpenItemGroup {
   organizationId: null | string;
   organizationName: null | string;
   items: Array<OpenItem>;
-}
-
-export interface CertificateAuthorization {
-  signedOn: string;
-  expiresOn: string;
 }
 
 export interface IdentityConsent {
@@ -5757,7 +5711,6 @@ export interface PlatformVerification {
   representativeName: null | string;
   nationalIdLast4: null | string;
   verificationStatus: OrganizationVerificationStatus;
-  renewal: boolean;
   claimConflict: 'NATIONAL_ID' | 'TAX_ID' | null;
   applicantName: string;
   applicantEmail: string;
@@ -5782,7 +5735,6 @@ export interface RegistrationCertificate {
   nationalIdLast4: string;
   uploadedAt: string;
   reason: null | string;
-  authorization: CertificateAuthorization | null;
 }
 
 export interface VerificationAttempt {

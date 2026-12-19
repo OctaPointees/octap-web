@@ -93,14 +93,6 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
         </section>
       )}
 
-      {item.certificate?.authorization && (
-        <Authorization
-          organizationId={item.organizationId}
-          authorization={item.certificate.authorization}
-          filesDeleted={!!item.certificate.fileDeletedAt}
-        />
-      )}
-
       {attempt && (
         <dl className="grid gap-x-6 gap-y-2 rounded-box border border-base-300 p-4 text-sm sm:grid-cols-[12rem_1fr]">
           <dt className="opacity-65">{t('dashboard.verifications.registeredAs')}</dt>
@@ -175,56 +167,6 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
   );
 }
 
-/**
- * The authorization letter an Owner who is not the legal representative sent, with the
- * representative's CCCD, and what to check before approving.
- */
-function Authorization({
-  organizationId,
-  authorization,
-  filesDeleted,
-}: {
-  organizationId: string;
-  authorization: { signedOn: string; expiresOn: string };
-  filesDeleted: boolean;
-}) {
-  const base = `/v1/platform/verifications/${encodeURIComponent(organizationId)}/authorization`;
-  return (
-    <section className="grid gap-3 rounded-box border border-warning/40 bg-warning/5 p-4 text-sm">
-      <h3 className="font-semibold">{t('dashboard.verifications.authorization.title')}</h3>
-      <p>{t('dashboard.verifications.authorization.dates', authorization)}</p>
-      <div>
-        <p className="font-medium">{t('dashboard.verifications.authorization.check')}</p>
-        <ol className="ml-5 list-decimal opacity-80">
-          {(['signer', 'names', 'scope', 'dated', 'seal', 'consent'] as const).map((key) => (
-            <li key={key}>{t(`dashboard.verifications.authorization.checklist.${key}`)}</li>
-          ))}
-        </ol>
-      </div>
-      {filesDeleted ? (
-        <p className="opacity-70">{t('dashboard.verifications.authorization.filesDeleted')}</p>
-      ) : (
-        <>
-          <DocumentFile
-            path={base}
-            label={t('dashboard.verifications.authorization.letter')}
-            show={t('dashboard.verifications.authorization.showLetter')}
-          />
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(['front', 'back'] as const).map((side) => (
-              <Photo
-                key={side}
-                path={`${base}/representative/${side}`}
-                label={t(`dashboard.verifications.authorization.representative.${side}`)}
-              />
-            ))}
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
-
 /** Fetches a review file as a Blob URL, only when asked: each read is audited. */
 function useReviewFile(path: string) {
   const { apiBaseUrl, getAccessToken } = useAuth();
@@ -254,7 +196,7 @@ function useReviewFile(path: string) {
   return { url, mimetype, state, load };
 }
 
-/** A review document (the certificate, an authorization letter): a PDF in a frame, or a photo. */
+/** A review document (the certificate): a PDF in a frame, or a photo. */
 function DocumentFile({ path, label, show }: { path: string; label: string; show: string }) {
   const { url, mimetype, state, load } = useReviewFile(path);
   if (url)
