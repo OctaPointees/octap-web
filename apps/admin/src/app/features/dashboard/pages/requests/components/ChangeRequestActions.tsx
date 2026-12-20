@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react';
 import { requestTypeLabel } from '../labels';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
+import { CheckCircle, Info, Prohibit, ShieldCheck, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
 import { FounderChangeDocuments } from './FounderChangeDocuments';
 import { RegisterFill } from './RegisterFill';
 
-import { useAuth } from '@octap/shared/authentication';
+import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Link } from 'react-router';
 import { Button } from '@octap/shared/components';
 import { cn } from '@octap/shared/utils';
@@ -22,9 +22,11 @@ import {
 import { BURN_WINDOW_DAYS } from '../program';
 import { usePartnerBudget } from '../../partners/usePartnerBudget';
 import { verificationKeys } from '../../verifications/hooks';
+import { canVerifyWithApplication } from '../verifyByHand';
 import { dateFormat, t } from '@octap/shared/i18n';
 
-type Decision = 'APPROVE' | 'REJECT';
+/** `VERIFY`: approve an application and verify its organization by hand, in one decision. */
+type Decision = 'APPROVE' | 'REJECT' | 'VERIFY';
 
 /** How a settled request ended, for the page of a request that is no longer pending. */
 function Outcome({ request }: { request: ChangeRequest }) {
@@ -292,8 +294,8 @@ function Choice({
   chosen: boolean;
   onChoose: () => void;
 }) {
-  const approve = decision === 'APPROVE';
-  const ChoiceIcon = approve ? CheckCircle : XCircle;
+  const approve = decision !== 'REJECT';
+  const ChoiceIcon = decision === 'VERIFY' ? ShieldCheck : approve ? CheckCircle : XCircle;
   return (
     <button
       type="button"
@@ -309,9 +311,11 @@ function Choice({
           : 'border-base-300 hover:bg-base-200/60',
       )}
     >
-      {approve
-        ? t('requests.changeRequestActions.approve')
-        : t('requests.changeRequestActions.reject')}
+      {decision === 'VERIFY'
+        ? t('requests.changeRequestActions.approveAndVerify')
+        : approve
+          ? t('requests.changeRequestActions.approve')
+          : t('requests.changeRequestActions.reject')}
       <ChoiceIcon size={20} aria-hidden />
     </button>
   );
@@ -354,6 +358,24 @@ export function ChangeRequestReview({
     enabled: capChange && Boolean(request.organizationId),
     staleTime: 5 * 60_000,
   });
+  // The identity check, shared with `IdentityCheck` below (same query key).
+  const application = request.requestType === 'CREATE_ORGANIZATION' && !!request.organizationId;
+  const identity = useQuery({
+    queryKey: ['platform', 'verifications', request.organizationId, 'detail'],
+    queryFn: () =>
+      unwrap(client.platform.detailVerifications({ organizationId: request.organizationId! })),
+    enabled: application,
+    staleTime: 30_000,
+  });
+  const notVerified = application && identity.data?.verificationStatus === 'NOT_VERIFIED';
+  const verifyOffered = canVerifyWithApplication({
+    requestType: request.requestType,
+    pending,
+    organizationType: organization.data?.organizationType,
+    legalName: organization.data?.legalName,
+    verificationStatus: identity.data?.verificationStatus,
+    claimConflict: identity.data?.check?.claimConflict,
+  });
   const layout = reviewLayout(
     request,
     organization.data,
@@ -366,10 +388,16 @@ export function ChangeRequestReview({
       if (!input.reason)
         throw new Error(t('requests.changeRequestActions.pleaseEnterAReasonForThis'));
 
+      // Verifying by hand approves the waiting application with it, in one transaction in Core.
       const response =
-        input.decision === 'APPROVE'
-          ? await client.platform.approve({ id: request.id, body: { reason: input.reason } })
-          : await client.platform.reject({ id: request.id, body: { reason: input.reason } });
+        input.decision === 'VERIFY'
+          ? await client.platform.approveVerifications({
+              organizationId: request.organizationId!,
+              body: { reason: input.reason },
+            })
+          : input.decision === 'APPROVE'
+            ? await client.platform.approve({ id: request.id, body: { reason: input.reason } })
+            : await client.platform.reject({ id: request.id, body: { reason: input.reason } });
 
       if (response.error) throw response.error;
       return response.data;
@@ -541,6 +569,13 @@ export function ChangeRequestReview({
                     chosen={decision === 'APPROVE'}
                     onChoose={() => choose('APPROVE')}
                   />
+                  {verifyOffered && (
+                    <Choice
+                      decision="VERIFY"
+                      chosen={decision === 'VERIFY'}
+                      onChoose={() => choose('VERIFY')}
+                    />
+                  )}
                 </div>
 
                 <label className="flex w-full flex-col gap-2">
@@ -568,12 +603,24 @@ export function ChangeRequestReview({
                 <div className="flex flex-col gap-2 border-t border-base-300 pt-3">
                   <span
                     className={cn('flex items-center gap-1.5 text-sm', {
-                      'text-warning': !decision,
-                      'text-success': decision === 'APPROVE',
+                      'text-warning': !decision || (decision === 'APPROVE' && notVerified),
+                      'text-success':
+                        decision === 'VERIFY' || (decision === 'APPROVE' && !notVerified),
                       'text-error': decision === 'REJECT',
                     })}
                   >
-                    {decision === 'APPROVE' ? (
+                    {decision === 'VERIFY' ? (
+                      <>
+                        <ShieldCheck size={16} aria-hidden className="shrink-0" />
+                        {t('requests.changeRequestActions.verifiesByHand')}
+                      </>
+                    ) : decision === 'APPROVE' && notVerified ? (
+                      // Approving alone leaves the organization unverified: its console stays closed.
+                      <>
+                        <Warning size={16} aria-hidden className="shrink-0" />
+                        {t('requests.changeRequestActions.approvedButNotVerified')}
+                      </>
+                    ) : decision === 'APPROVE' ? (
                       <>
                         <CheckCircle size={16} aria-hidden />
                         {layout?.approveNote ??
@@ -594,7 +641,7 @@ export function ChangeRequestReview({
                   <Button
                     type="button"
                     className={cn('w-full', {
-                      'btn-primary': decision === 'APPROVE',
+                      'btn-primary': decision === 'APPROVE' || decision === 'VERIFY',
                       'btn-error': decision === 'REJECT',
                     })}
                     disabled={!decision}
@@ -603,11 +650,13 @@ export function ChangeRequestReview({
                       decision && reviewMutation.mutate({ decision, reason: message.trim() })
                     }
                   >
-                    {decision === 'APPROVE'
-                      ? t('requests.changeRequestActions.approveRequest')
-                      : decision === 'REJECT'
-                        ? t('requests.changeRequestActions.rejectRequest')
-                        : t('requests.changeRequestActions.confirmDecision')}
+                    {decision === 'VERIFY'
+                      ? t('requests.changeRequestActions.approveAndVerify')
+                      : decision === 'APPROVE'
+                        ? t('requests.changeRequestActions.approveRequest')
+                        : decision === 'REJECT'
+                          ? t('requests.changeRequestActions.rejectRequest')
+                          : t('requests.changeRequestActions.confirmDecision')}
                   </Button>
                 </div>
               </div>
