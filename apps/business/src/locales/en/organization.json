@@ -263,7 +263,7 @@
     "yourCccdNumber": "Your CCCD number",
     "iAmTheOwner": "I am the owner of this business, and the CCCD is mine.",
     "step2YourCccd": "Step 2: Both sides of the CCCD",
-    "photosOfBothSides": "Clear photos of the front and the back, with all four corners in the photo and no glare.",
+    "photosOfBothSides": "Hold the phone sideways so the card fills most of the photo, all four corners in it. Lay the card flat, tap the screen to focus, hold still, turn the flash off and tilt the phone a little if the card shines. The QR code on the front and the lines of code on the back must be sharp.",
     "front": "Front",
     "back": "Back",
     "step3CameraCheck": "Step 3: Camera check",
@@ -307,7 +307,7 @@
     "portrait_not_found": "The portrait on the CCCD could not be found.",
     "id_unreadable": "The CCCD could not be read. Take clearer photos.",
     "id_read_by_ocr_only": "The QR code and the code lines could not be read; only the printed text was.",
-    "id_sources_disagree": "The CCCD’s printed text and QR code disagree.",
+    "id_sources_disagree": "The QR code on the front and the lines of code on the back of the CCCD disagree.",
     "id_expired": "The CCCD has expired.",
     "name_mismatch": "The name on the CCCD does not match the owner or representative given.",
     "name_unreadable": "The name on the CCCD could not be read.",
@@ -315,6 +315,16 @@
     "claim_conflict": "Another account has this tax ID or CCCD.",
     "certificate_unreadable": "The certificate could not be read.",
     "tax_id_mismatch": "The certificate’s tax ID is not this company’s."
+  },
+  "cardCheck": {
+    "title": "These CCCD photos may not be readable",
+    "retake": "Retake them before the camera check, so you don’t use up a try.",
+    "continueAnyway": "Go on with these photos",
+    "hints": {
+      "blurry": "The photo is blurred: tap the screen to focus and hold still.",
+      "glare": "The card shines: turn the flash off, avoid a light straight above and tilt the phone a little.",
+      "rotated": "The photo is upright: hold the phone sideways so the card lies flat and fills most of the photo."
+    }
   },
   "verificationActions": {
     "neutral": "Look straight at the camera",
@@ -343,7 +353,7 @@
     "frames_mismatch": "Take one photo for each action, in the order asked.",
     "no_face": "Keep your whole face inside the frame, in good light.",
     "multiple_faces": "Make sure only you are in front of the camera, with no photo or screen behind you.",
-    "action_not_performed": "Do each action clearly when asked: turn your head well to the side, close your eyes fully, or smile.",
+    "action_not_performed": "Do each action clearly when asked: turn your head well to the side, or smile. In the photo facing the camera, keep your eyes open and don’t blink.",
     "different_person_in_frames": "The same person must do every action.",
     "spoof_suspected": "Use the camera on yourself, live: not a photo, a screen or a video.",
     "face_mismatch": "Only the card holder can verify. Use your own CCCD, and face the camera without glasses, a hat or a mask.",
@@ -352,7 +362,7 @@
     "portrait_not_found": "Photograph the whole front of the card, flat and in focus, with no glare on the portrait.",
     "id_unreadable": "Lay the card flat on a dark surface and fill the frame with it, with no glare, so the QR code is sharp. Do both sides.",
     "id_read_by_ocr_only": "Make sure the QR code on the front and the code lines on the back are sharp and whole in the photos.",
-    "id_sources_disagree": "Retake both sides of the card. If it happens again, a System Admin checks the card.",
+    "id_sources_disagree": "Usually a slightly blurred or shiny photo of the back, so the lines of code were misread. Retake both sides, sharp and with no glare.",
     "id_expired": "Use a CCCD that hasn't expired.",
     "name_mismatch": "The CCCD must be the household owner's, or the company's legal representative's.",
     "name_unreadable": "Retake the front so the name is sharp, with no glare.",

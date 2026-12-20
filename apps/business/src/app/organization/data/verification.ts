@@ -1,7 +1,7 @@
 import { consoleCredentials } from '@octap/shared/authentication';
 import { t } from '@octap/shared/i18n';
 import type { ConsoleOnboardingVerificationStateResponse } from '@octap/internal-sdk';
-import { scaledSize } from './photoSize';
+import { photoNeedsRedraw, scaledSize } from './photoSize';
 
 export type OrganizationVerification = ConsoleOnboardingVerificationStateResponse;
 
@@ -217,20 +217,32 @@ async function postForm({
 }
 
 /**
- * A CCCD photo made small enough to send: a phone's 48-50 MP photo is over the 8 MB and 40 MP limits.
- * Redrawn as a JPEG with its longest side at most `PHOTO_MAX_SIDE`, upright as the photo's own
- * orientation says. One already that small is sent as it is.
+ * A CCCD photo ready to send. Sent as it is when eKYC takes it (`photoNeedsRedraw`): eKYC applies its
+ * orientation and scales it down itself. Otherwise (a 48-50 MP phone photo, over the 8 MB and 40 MP
+ * limits, or a HEIC) redrawn as a JPEG with its longest side at most `PHOTO_MAX_SIDE`, upright as its
+ * own orientation says, with the browser's best smoothing so the card's small print stays sharp.
  */
-export async function downscalePhoto(file: File, quality = 0.9): Promise<File> {
+export async function downscalePhoto(file: File, quality = 0.92): Promise<File> {
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   try {
+    const original = {
+      width: bitmap.width,
+      height: bitmap.height,
+      bytes: file.size,
+      type: file.type,
+    };
+    if (!photoNeedsRedraw(original)) return file;
     const { width, height } = scaledSize(bitmap.width, bitmap.height);
-    if (width === bitmap.width && height === bitmap.height && file.size <= 8 * 1024 * 1024)
-      return file;
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
-    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, width, height);
+    const context = canvas.getContext('2d');
+    if (context) {
+      // The default, 'low', aliases a large step down: the lines of code on the back break up.
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
+      context.drawImage(bitmap, 0, 0, width, height);
+    }
     const blob = await new Promise<Blob>((resolve, reject) =>
       canvas.toBlob(
         (result) =>
@@ -246,6 +258,67 @@ export async function downscalePhoto(file: File, quality = 0.9): Promise<File> {
     bitmap.close();
   }
 }
+
+/** What eKYC found in the CCCD photos checked alone, before the camera check. */
+export interface CardCheck {
+  /** Whether the photos will do: the card gives no reason of its own for a review. */
+  readable: boolean;
+  /** The card's reasons (as `REASONS`), then hints why: `blurry`, `glare`, `rotated`. */
+  issues: string[];
+}
+
+const CARD_HINTS = ['blurry', 'glare', 'rotated'];
+
+/** One issue of a card check, in words the person can act on. */
+export const cardIssueText = (issue: string) =>
+  CARD_HINTS.includes(issue) ? t(`organization.cardCheck.hints.${issue}`) : reasonText(issue);
+
+/**
+ * Has eKYC read the two sides of the CCCD alone, before the camera check, so photos that would send the
+ * attempt to review are taken again first. Uses no try and keeps nothing. `path` is the route: the
+ * organization's (`.../verification/card-check`) or the person's own (`/v1/console/me/...`, which
+ * needs `consentVersion`). Throws when Core refuses or can't be reached.
+ */
+export async function checkCardPhotos({
+  apiBaseUrl,
+  token,
+  path,
+  front,
+  back,
+  consentVersion,
+}: {
+  apiBaseUrl: string;
+  token: string | null;
+  path: string;
+  front: Blob;
+  back: Blob;
+  consentVersion?: string;
+}): Promise<CardCheck> {
+  const form = new FormData();
+  if (consentVersion) form.append('consentVersion', consentVersion);
+  form.append('front', front, 'front.jpg');
+  form.append('back', back, 'back.jpg');
+  const base = (apiBaseUrl.trim() || window.location.origin).replace(/\/+$/, '');
+  const response = await fetch(`${base}${path}`, {
+    method: 'POST',
+    cache: 'no-store',
+    credentials: consoleCredentials(token).credentials,
+    headers: { Accept: 'application/json', ...consoleCredentials(token).headers },
+    body: form,
+  });
+  const body = (await response.json().catch(() => null)) as Partial<CardCheck> | null;
+  if (!response.ok || !body) throw new Error(`The card check answered ${response.status}`);
+  return {
+    readable: body.readable === true,
+    issues: Array.isArray(body.issues) ? body.issues.filter((i) => typeof i === 'string') : [],
+  };
+}
+
+/** The organization's card-check route. */
+export const organizationCardCheckPath = (organizationId: string) =>
+  `/v1/console/organizations/${encodeURIComponent(organizationId)}/verification/card-check`;
+/** The person's own card-check route (founder change). */
+export const personCardCheckPath = '/v1/console/me/verification/card-check';
 
 /** A JPEG of the video's current frame, as the camera sees it (not mirrored). */
 export function captureFrame(video: HTMLVideoElement, quality = 0.9): Promise<Blob> {
