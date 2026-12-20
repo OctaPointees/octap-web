@@ -61,7 +61,7 @@
     "onlyTheOwnerCanCreateA": "Chỉ Chủ sở hữu mới tạo được key live có quyền ghi. Key sandbox thì có thể.",
     "onlyTheOwnerCanCreateA2": "Chỉ Chủ sở hữu mới tạo được key live có quyền ghi. Hãy nhờ Chủ sở hữu tạo hoặc thêm sandbox.",
     "live": "Live",
-    "earnsAndRedeemsRealPointsFor": "Tích và đổi điểm thật cho thành viên.",
+    "earnsAndRedeemsRealPointsFor": "Tích và đổi điểm thật cho thành viên. Cần mã từ email của bạn.",
     "sandbox": "Sandbox",
     "forTestingNeverTouchesRealPoints": "Dùng để thử. Không ảnh hưởng điểm thật.",
     "readOnly": "Chỉ đọc",
