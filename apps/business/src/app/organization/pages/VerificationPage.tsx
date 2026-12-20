@@ -22,8 +22,7 @@ import { UnverifiedOrganization } from '../context/UnverifiedOrganization';
 import { ConsentCheck, ConsentList } from '../components/IdentityConsents';
 import { useConsents } from '../hooks/useConsents';
 import { LivenessCapture } from '../components/LivenessCapture';
-import { PhotoInput } from '../components/PhotoInput';
-import { CardCheckAlert } from '../components/CardCheckAlert';
+import { CardPhotos } from '../components/CardPhotos';
 import { onboardingKey, useVerification } from '../hooks/useOnboarding';
 import { useOnboardingStep } from '../hooks/useOnboardingStep';
 import { organizationRequestsKey, useOrganizationRequests } from '../hooks/useOrganizationRequests';
@@ -512,28 +511,18 @@ function Verification({
         <legend className="flex items-center gap-2 px-1 font-semibold">
           <IdentificationCard size={18} /> {t('organization.verificationPage.step2YourCccd')}
         </legend>
-        <p className="text-sm opacity-70">{t('organization.verificationPage.photosOfBothSides')}</p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <PhotoInput
-            label={t('organization.verificationPage.front')}
-            file={front}
-            onChange={(file) => {
-              setFront(file);
-              setCardCheck(null);
-            }}
-          />
-          <PhotoInput
-            label={t('organization.verificationPage.back')}
-            file={back}
-            onChange={(file) => {
-              setBack(file);
-              setCardCheck(null);
-            }}
-          />
-        </div>
-        {cardCheck && !cardCheck.readable && (
-          <CardCheckAlert check={cardCheck} busy={busy} onContinue={() => void start(true)} />
-        )}
+        <CardPhotos
+          front={front}
+          back={back}
+          onChange={(photos) => {
+            if (photos.front !== undefined) setFront(photos.front);
+            if (photos.back !== undefined) setBack(photos.back);
+            setCardCheck(null);
+          }}
+          cardCheck={cardCheck}
+          busy={busy}
+          onContinue={() => void start(true)}
+        />
       </fieldset>
 
       <section className="grid gap-3 rounded-box border border-base-300 p-5">
