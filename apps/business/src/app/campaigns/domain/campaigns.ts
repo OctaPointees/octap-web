@@ -308,14 +308,7 @@ export function campaignMessage(error: unknown): string {
 /** What an edit can change, field by field. */
 export type CampaignField = keyof ConsoleCampaignsUpdateInput;
 
-const ALL_FIELDS: CampaignField[] = [
-  'name',
-  'description',
-  'startsAt',
-  'endsAt',
-  'multiplierBps',
-  'autoApply',
-];
+const ALL_FIELDS: CampaignField[] = ['name', 'description', 'startsAt', 'endsAt', 'multiplierBps'];
 
 /**
  * What the signed-in user can change on the campaign now, as Core allows it: a draft (an expired one
@@ -329,8 +322,7 @@ export function editableFields(
 ): CampaignField[] {
   const view = campaignView(campaign, now);
   if (view === 'DRAFT' || view === 'EXPIRED') return ALL_FIELDS;
-  if ((view === 'ACTIVE' || view === 'PAUSED') && owner)
-    return ['name', 'description', 'endsAt', 'autoApply'];
+  if ((view === 'ACTIVE' || view === 'PAUSED') && owner) return ['name', 'description', 'endsAt'];
   return [];
 }
 

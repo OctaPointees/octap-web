@@ -58,8 +58,7 @@
     "activateToactivate": "Kích hoạt {{toActivate}}",
     "confirmedActivityLast12Months": "Hoạt động đã xác nhận trong 12 tháng gần nhất.",
     "confirmedActivitySinceStart": "Hoạt động đã xác nhận kể từ khi chiến dịch bắt đầu.",
-    "appliesToEveryEarn": "Áp dụng cho mọi lượt tích không ghi chiến dịch khác.",
-    "appliesWhenNamed": "Chỉ áp dụng cho lượt tích ghi chiến dịch này.",
+    "appliesWhenNamed": "Chỉ áp dụng cho giao dịch mà cửa hàng gửi kèm mã chiến dịch này. Giao dịch không kèm mã sẽ không được tăng điểm theo chiến dịch.",
     "addExisting": "Thêm voucher có sẵn",
     "remove": "Gỡ ra",
     "removeCode": "Gỡ {{code}} khỏi chiến dịch",
@@ -118,8 +117,6 @@
     "save": "Lưu",
     "endsAt": "Kết thúc",
     "startedAt": "Bắt đầu lúc {{startsAt}}; giữ nguyên.",
-    "applyOnItsOwn": "Áp dụng cho mọi lượt tích",
-    "applyOnItsOwnHint": "Lượt tích không ghi chiến dịch nào cũng được tăng thưởng này khi chiến dịch đang chạy. Nếu nhiều chiến dịch cùng áp dụng, mức tăng cao nhất được dùng. Lượt tích ghi chiến dịch khác thì dùng chiến dịch đó.",
     "addVouchersTo": "Thêm voucher vào “{{name}}”",
     "addVouchersHint": "Chọn voucher chưa thuộc chiến dịch nào hoặc đang ở chiến dịch khác: chúng sẽ chuyển sang đây. Ngày, điểm và trạng thái của voucher giữ nguyên.",
     "addPicked_other": "Thêm {{n}} voucher",
@@ -128,7 +125,8 @@
     "movesFrom": "Đang ở {{name}}",
     "someMove_other": "{{n}} voucher sẽ rời chiến dịch cũ để sang đây.",
     "addPicked_one": "Thêm {{n}} voucher",
-    "someMove_one": "{{n}} voucher sẽ rời chiến dịch cũ để sang đây."
+    "someMove_one": "{{n}} voucher sẽ rời chiến dịch cũ để sang đây.",
+    "boostWhenNamedHint": "Cửa hàng gửi kèm mã chiến dịch này với mỗi giao dịch cần tăng điểm. Giao dịch không kèm mã không được tăng điểm theo chiến dịch; hạng thành viên vẫn cộng thêm phần của nó."
   },
   "campaigns": {
     "draft": "Bản nháp",

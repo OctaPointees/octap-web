@@ -84,8 +84,8 @@ export function useCreateCampaign() {
 }
 
 /**
- * Saves an edit: a draft by anyone on the team; an approved campaign's name, description, end and
- * auto-apply by the Owner. Core checks the same and says why it refuses.
+ * Saves an edit: a draft by anyone on the team; an approved campaign's name, description and end by
+ * the Owner. Core checks the same and says why it refuses.
  */
 export function useUpdateCampaign(campaignId: string) {
   const { api } = useAuth();

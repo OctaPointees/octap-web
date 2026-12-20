@@ -3,7 +3,7 @@ import { mockMe, SESSION_COOKIE } from './core';
 
 /**
  * A campaign's page against a stand-in for Core: the Owner edits an approved campaign (its start
- * and boost stay; its end and auto-apply change) after the code from their email, adds existing
+ * and boost stay; its name and end change) after the code from their email, adds existing
  * vouchers, one moving from another campaign, and takes one out. Each sends Core only what changed.
  * A closed campaign keeps its vouchers: none is offered from one, and its own can't be taken out.
  */
@@ -54,7 +54,6 @@ const campaign = (overrides: Record<string, unknown> = {}) => ({
   startsAt: new Date(Date.now() - 86_400_000).toISOString(),
   endsAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
   multiplierBps: 20_000,
-  autoApply: false,
   earnBoostLive: true,
   createdByUserId: 'u1',
   approvedByUserId: 'u1',
@@ -173,7 +172,7 @@ test('the Owner edits an approved campaign, adds existing vouchers and takes one
     route.fulfill({
       json: [
         current,
-        campaign({ id: OTHER, name: 'Summer', autoApply: false }),
+        campaign({ id: OTHER, name: 'Summer' }),
         campaign({ id: CLOSED, name: 'Winter', status: 'ENDED', earnBoostLive: false }),
       ],
     }),
@@ -210,14 +209,20 @@ test('the Owner edits an approved campaign, adds existing vouchers and takes one
   await page.getByRole('button', { name: 'Continue with Google' }).click();
   await expect(page.getByRole('link', { name: /^Vouchers/ })).toBeVisible();
   await page.goto(`/organizations/coffee/campaigns/${CAMPAIGN}`);
-  await expect(page.getByText('Applies only to earns that name this campaign.')).toBeVisible();
+  await expect(
+    page.getByText("Applies only to purchases your store sends with this campaign's ID.", {
+      exact: false,
+    }),
+  ).toBeVisible();
 
   // An approved campaign: only its end moves, and its boost is fixed.
   await page.getByRole('button', { name: 'Edit' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'Edit campaign' });
   await expect(dialog.getByText(/keeps|start and boost, so those stay/)).toBeVisible();
   await expect(dialog.getByRole('textbox', { name: 'Points multiplier' })).toBeDisabled();
-  await dialog.getByRole('checkbox', { name: /Apply to every earn/ }).check();
+  // A campaign never applies on its own: there is nothing to switch on.
+  await expect(dialog.getByRole('checkbox', { name: /Apply to every earn/ })).toHaveCount(0);
+  await dialog.getByRole('textbox', { name: 'Name' }).fill('Weekend 3x');
   await dialog.getByRole('button', { name: 'Save' }).click();
   // Core asks for the code first; once it checks out, the same edit is sent again.
   const codeDialog = page.getByRole('dialog', { name: 'Enter the code from your email' });
@@ -229,10 +234,15 @@ test('the Owner edits an approved campaign, adds existing vouchers and takes one
   const edited = {
     method: 'PATCH',
     path: `/v1/console/organizations/${ORG}/campaigns/${CAMPAIGN}`,
-    body: { autoApply: true },
+    body: { name: 'Weekend 3x' },
   };
   expect(sent.splice(0)).toEqual([edited, edited]);
-  await expect(page.getByText('Applies to every earn that names no other campaign.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Weekend 3x' })).toBeVisible();
+  await expect(
+    page.getByText("Applies only to purchases your store sends with this campaign's ID.", {
+      exact: false,
+    }),
+  ).toBeVisible();
 
   // Adding: a voucher in no campaign, and one that moves from Summer; never the archived one.
   await page.getByRole('button', { name: 'Add existing' }).click();

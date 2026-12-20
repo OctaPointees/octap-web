@@ -155,13 +155,12 @@ describe('campaign edits and vouchers', () => {
   const past = { startsAt: '2026-11-01T00:00:00.000Z', endsAt: '2026-11-07T00:00:00.000Z' };
 
   it('lets anyone edit a draft, only the Owner an approved one, and never its start or boost', () => {
-    assert.equal(editableFields({ status: 'DRAFT', ...window }, false, now).length, 6);
-    assert.equal(editableFields({ status: 'DRAFT', ...past }, false, now).length, 6);
+    assert.equal(editableFields({ status: 'DRAFT', ...window }, false, now).length, 5);
+    assert.equal(editableFields({ status: 'DRAFT', ...past }, false, now).length, 5);
     assert.deepEqual(editableFields({ status: 'ACTIVE', ...window }, true, now), [
       'name',
       'description',
       'endsAt',
-      'autoApply',
     ]);
     assert.deepEqual(editableFields({ status: 'PAUSED', ...window }, false, now), []);
     assert.deepEqual(editableFields({ status: 'ACTIVE', ...past }, true, now), []);
@@ -174,16 +173,15 @@ describe('campaign edits and vouchers', () => {
       description: null,
       ...window,
       multiplierBps: 20_000,
-      autoApply: false,
     };
     assert.deepEqual(
       campaignChanges(campaign, {
         ...campaign,
         startsAt: '2026-12-01T19:00:00+07:00',
         endsAt: '2026-12-09T12:00:00.000Z',
-        autoApply: true,
+        name: 'Tết 2027',
       }),
-      { endsAt: '2026-12-09T12:00:00.000Z', autoApply: true },
+      { endsAt: '2026-12-09T12:00:00.000Z', name: 'Tết 2027' },
     );
     assert.deepEqual(campaignChanges(campaign, campaign), {});
   });
