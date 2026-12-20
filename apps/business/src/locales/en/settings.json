@@ -461,5 +461,35 @@
     "auditedNote": "Applies at once and is recorded in the audit log.",
     "saved": "Budget alerts saved",
     "couldNotSave": "Couldn't save the budget alerts"
+  },
+  "verification": {
+    "title": "Identity verification (eKYC/eKYB)",
+    "status": "Status",
+    "verifiedAt": "Verified on",
+    "method": "How it was verified",
+    "byEkyc": "eKYC (CCCD and face check)",
+    "byCertificate": "eKYC and the business registration certificate, checked by OctaP",
+    "byAuthorization": "eKYC and authorization papers, checked by OctaP",
+    "latestEkyc": "Latest eKYC",
+    "ekycOn": "{{outcome}}, {{date}}",
+    "outcome": {
+      "PASSED": "Passed",
+      "FAILED": "Didn't pass",
+      "REVIEW": "Didn't pass"
+    },
+    "certificate": "Business registration certificate",
+    "authorization": "Authorization papers",
+    "documentOn": "{{status}}, sent {{date}}",
+    "document": {
+      "PENDING": "Waiting for OctaP",
+      "ACCEPTED": "Accepted by OctaP",
+      "REJECTED": "Sent back by OctaP"
+    },
+    "statusLabel": {
+      "VERIFIED": "Verified",
+      "IN_REVIEW": "OctaP is reviewing",
+      "NOT_VERIFIED": "Not verified",
+      "REJECTED": "Not verified"
+    }
   }
 }

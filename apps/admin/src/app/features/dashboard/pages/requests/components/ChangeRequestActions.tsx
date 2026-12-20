@@ -3,6 +3,8 @@ import { requestTypeLabel } from '../labels';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
+import { PriorRejectionMark } from './PriorRejectionMark';
+import { usePlatformApplications } from '../hooks';
 import { FounderChangeDocuments } from './FounderChangeDocuments';
 import { RegisterFill } from './RegisterFill';
 
@@ -334,6 +336,11 @@ export function ChangeRequestReview({
   const [message, setMessage] = useState('');
   const [decision, setDecision] = useState<Decision | null>(null);
   const pending = request.status === 'PENDING';
+  // Earlier rejected applications with the same CCCD or tax ID (nothing on a first application).
+  const applications = usePlatformApplications();
+  const priorRejections = new Map(
+    (applications.data ?? []).map((application) => [application.id, application.priorRejections]),
+  );
 
   const organization = useOrganization(request.organizationId, true);
   const program = organization.data?.program ?? null;
@@ -461,6 +468,7 @@ export function ChangeRequestReview({
               <IdentityCheck
                 organizationId={request.organizationId}
                 application={pending && request.requestType === 'CREATE_ORGANIZATION'}
+                onSentBack={onDone}
               />
             )}
           {/* A founder change: the documents that show it, each opened on request (audited). */}
@@ -480,6 +488,12 @@ export function ChangeRequestReview({
                   >
                     {request.organizationName ?? request.organizationId}
                   </Link>
+                  {request.requestType === 'CREATE_ORGANIZATION' && (
+                    <PriorRejectionMark
+                      className="ml-1.5"
+                      rejections={priorRejections.get(request.id)}
+                    />
+                  )}
                 </Fact>
               )}
               <Fact label={t('requests.changeRequestActions.proposedBy')}>

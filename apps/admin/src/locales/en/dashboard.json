@@ -20,7 +20,7 @@
     "systemAdmin": "System admin",
     "typeOrg": "org",
     "identityChecks": "Identity checks",
-    "identityChecksDescription": "Organizations to decide by hand: open one by the ID in an emailed set of documents. Checks sent to review before 19 Dec 2026 wait below.",
+    "identityChecksDescription": "Active organizations' certificates and authorization papers waiting to be checked. Open any organization by its ID to read its check.",
     "onboarding": "Onboarding",
     "onboardingDescription": "Where people stop on the way to a verified organization, and how eKYC, the certificates and reviews are doing."
   },
@@ -30,7 +30,7 @@
     "cameraN": "Camera {{n}}",
     "loading": "Loading identity checks…",
     "couldNotBeLoaded": "Identity checks could not be loaded.",
-    "noneWaiting": "No identity checks are waiting. Documents that come by email are opened by organization ID above.",
+    "noneWaiting": "No identity checks are waiting. An application is checked with its request, in Requests.",
     "outOfTries": "Out of tries",
     "notTheRepresentative": "Not the representative",
     "unclear": "Unclear",
@@ -69,7 +69,6 @@
     "certificate": "Business registration certificate",
     "certificateSays": "On file: tax ID {{taxId}}, legal representative {{name}}, CCCD ••••••••{{last4}}.",
     "certificateCheckWithCard": "Check that it is genuine, that it says what was typed, and that the CCCD below is its representative’s.",
-    "certificateWithoutCccd": "It names this person, whose identity eKYC verified, but gives no 12-digit CCCD for them (an old CMND, or a number that couldn’t be read). The CCCD above is from eKYC. Check that the certificate is genuine.",
     "certificateNamesVerifiedPerson": "It names an account holder whose identity eKYC verified before (same CCCD and name): check that it is genuine and says what was typed.",
     "showCertificate": "Show the certificate",
     "openInNewTab": "Open in a new tab",
@@ -94,15 +93,14 @@
     "checkTheRegister": "Look the tax ID up and check that the legal representative is the one listed on",
     "byId": {
       "label": "Open an organization by its ID",
-      "hint": "From an email with documents: an applicant out of tries.",
+      "hint": "Any organization: read its identity check, eKYC and eKYB.",
       "notAnId": "That is not an organization ID.",
       "open": "Open",
       "title": "Organization",
       "backToQueue": "Back to the queue",
       "notFound": "No organization has that ID.",
-      "triesUsedUp": "Its tries are used up. Decide from the documents emailed with this ID.",
-      "fromEmail": "Decide from the documents emailed with this ID, after checking them against what the checks found above.",
-      "decidedAlready": "Its verification is decided already."
+      "decidedAlready": "Its verification is decided already.",
+      "notPassed": "Its eKYC hasn't passed: there is nothing to decide. The person tries again from their console; a failed check never comes to a System Admin."
     },
     "papers": {
       "title": "Authorization papers",
@@ -111,7 +109,6 @@
       "sentByHint": "Their identity was verified by eKYC: the letter must name this person and CCCD.",
       "representative": "Representative (as typed)",
       "ocr": "Read from the certificate (OCR)",
-      "ocrNothing": "Nothing could be read: compare the certificate by eye.",
       "sent": "Sent",
       "sentBack": "Sent back: {{reason}}",
       "filesDeleted": "The files were deleted {{when}}.",
@@ -123,7 +120,11 @@
       "sendBack": "Send back",
       "sentBackDone": "Papers sent back to be corrected",
       "sendBackHint": "Or send the papers back to be corrected, with a reason the applicant sees. The application stays open."
-    }
+    },
+    "certificatePending": "Sent by its legal representative, whose identity eKYC verified (the photos below). Nothing read it automatically: check that it is genuine, carries this company's tax ID, and lists this person (CCCD and name) as its legal representative, against the national register.",
+    "showNationalId": "Show the full number",
+    "hideNationalId": "Hide",
+    "nationalIdAudited": "Each look is recorded in the audit log."
   },
   "onboarding": {
     "period": "Period",

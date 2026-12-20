@@ -13,12 +13,11 @@ import {
 } from '../data/verification';
 
 /**
- * A company's second verification step, once eKYC proved who the person is: its business
- * registration certificate (Giấy chứng nhận đăng ký doanh nghiệp), the file alone. OctaP reads it and
- * checks that it is this company's (its tax ID) and that it names the person as a legal
- * representative (their CCCD and name): a match verifies the company at once, anything else is a
- * failed try. Someone the legal representative authorized can't be verified this way: they upload
- * the authorization papers for a System Admin instead (`onAuthorized`).
+ * A company's second verification step, once eKYC proved who the person is. They say whether they
+ * are its legal representative or one authorized them. A legal representative attaches the business
+ * registration certificate (Giấy chứng nhận đăng ký doanh nghiệp): OctaP keeps it unread (no OCR) for
+ * a System Admin, who checks it with the person's eKYC; it uses no try. Someone authorized uploads
+ * the authorization papers instead (`onAuthorized`).
  */
 export function CertificateStep({
   organizationId,
@@ -80,11 +79,28 @@ export function CertificateStep({
           </div>
         </div>
       )}
-      <p className="text-sm opacity-80">
-        {t('organization.certificateStep.why', {
-          name: name ?? t('organization.certificateStep.you'),
-        })}
-      </p>
+      <fieldset disabled={busy} className="grid gap-2 text-sm">
+        <legend className="mb-1 font-medium">{t('organization.certificateStep.whoAreYou')}</legend>
+        <label className="flex cursor-pointer items-start gap-3">
+          <input type="radio" className="radio radio-sm mt-0.5" name="role" checked readOnly />
+          <span>
+            {t('organization.certificateStep.iAmTheRepresentative', {
+              name: name ?? t('organization.certificateStep.you'),
+            })}
+          </span>
+        </label>
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            type="radio"
+            className="radio radio-sm mt-0.5"
+            name="role"
+            checked={false}
+            onChange={onAuthorized}
+          />
+          <span>{t('organization.certificateStep.iAmAuthorized')}</span>
+        </label>
+      </fieldset>
+      <p className="text-sm opacity-80">{t('organization.certificateStep.why')}</p>
       <fieldset disabled={busy} className="grid gap-4">
         <label className="flex flex-col gap-1.5 text-sm font-medium">
           {t('organization.certificateStep.file')}
@@ -106,9 +122,6 @@ export function CertificateStep({
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" className="btn-primary" loading={busy} disabled={!ready}>
           {t('organization.certificateStep.send')}
-        </Button>
-        <Button type="button" className="btn-ghost" disabled={busy} onClick={onAuthorized}>
-          {t('organization.certificateStep.notTheRepresentative')}
         </Button>
       </div>
     </form>

@@ -24,7 +24,14 @@ export function LetterChecklist() {
  * On an application in Requests: sends a certificate or authorization papers back with a reason, to correct
  * and send again. The application stays open; approving it there approves the papers with it.
  */
-export function SendPapersBack({ organizationId }: { organizationId: string }) {
+export function SendPapersBack({
+  organizationId,
+  onDone,
+}: {
+  organizationId: string;
+  /** Runs once they are sent back: an application then leaves the list until corrected ones come. */
+  onDone?: () => void;
+}) {
   const { api } = useAuth();
   const queryClient = useQueryClient();
   const [reason, setReason] = useState('');
@@ -36,6 +43,7 @@ export function SendPapersBack({ organizationId }: { organizationId: string }) {
       setReason('');
       void queryClient.invalidateQueries({ queryKey: verificationKeys.all });
       void queryClient.invalidateQueries({ queryKey: ['requests'] });
+      onDone?.();
     },
     onError: (cause) => notify.error(cause, t('dashboard.verifications.decisionNotSaved')),
   });

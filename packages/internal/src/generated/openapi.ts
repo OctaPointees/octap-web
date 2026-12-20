@@ -1,4 +1,23 @@
 /** Types generated from the OctaP OpenAPI document. */
+export type AccountNotificationKind =
+  | 'APPLICATION_APPROVED'
+  | 'APPLICATION_CANCELLED'
+  | 'APPLICATION_REJECTED'
+  | 'APPLICATION_SENT'
+  | 'AUTHORIZATION_SENT'
+  | 'CERTIFICATE_SENT'
+  | 'DOCUMENTS_RETURNED'
+  | 'IDENTITY_FAILED'
+  | 'IDENTITY_PASSED'
+  | 'ORGANIZATION_CLOSED'
+  | 'ORGANIZATION_CLOSURE_CANCELLED'
+  | 'ORGANIZATION_CLOSURE_SCHEDULED'
+  | 'ORGANIZATION_REINSTATED'
+  | 'ORGANIZATION_SUSPENDED'
+  | 'ORGANIZATION_SUSPENSION_CANCELLED'
+  | 'ORGANIZATION_SUSPENSION_SCHEDULED'
+  | 'ORGANIZATION_VERIFIED';
+
 export type AnnouncementSeverity = 'INFO' | 'WARNING';
 
 export type ApiCredentialEnvironment = 'LIVE' | 'SANDBOX';
@@ -799,6 +818,15 @@ export interface ConsoleFounderChangeObjectToFounderChangeInput {
 
 export type ConsoleFounderChangeObjectToFounderChangeResponse = FounderChange;
 
+export interface ConsoleFounderChangePersonCardCheckInput {
+  consentVersion: string;
+}
+
+export interface ConsoleFounderChangePersonCardCheckResponse {
+  readable: boolean;
+  issues: Array<string>;
+}
+
 export interface ConsoleFounderChangePersonVerificationChallengeInput {
   consentVersion: string;
 }
@@ -814,13 +842,12 @@ export interface ConsoleFounderChangePersonVerificationResponse {
   verified: boolean;
   fullName: null | string;
   nationalIdLast4: null | string;
-  attemptsLeft: number;
+  retryAt: null | string;
   lastAttempt: {
     outcome: VerificationOutcome;
     reasons: Array<string>;
     createdAt: string;
   } | null;
-  reviewEmail: null | string;
 }
 
 export interface ConsoleFounderChangeRequestFounderChangeInput {
@@ -841,13 +868,12 @@ export interface ConsoleFounderChangeSubmitPersonVerificationResponse {
   verified: boolean;
   fullName: null | string;
   nationalIdLast4: null | string;
-  attemptsLeft: number;
+  retryAt: null | string;
   lastAttempt: {
     outcome: VerificationOutcome;
     reasons: Array<string>;
     createdAt: string;
   } | null;
-  reviewEmail: null | string;
 }
 
 export interface ConsoleIdentityLoginInput {
@@ -1332,6 +1358,21 @@ export interface ConsoleOnboardingApplicationCheckResponse {
   ok: boolean;
 }
 
+export interface ConsoleOnboardingCheckCardResponse {
+  readable: boolean;
+  issues: Array<string>;
+}
+
+export interface ConsoleOnboardingMarkNotificationsReadResponse {
+  readAt: string;
+}
+
+export interface ConsoleOnboardingNotificationsResponse {
+  items: Array<AccountNotification>;
+  unreadCount: number;
+  readAt: null | string;
+}
+
 export interface ConsoleOnboardingOnboardingStepInput {
   step: OnboardingWizardStep;
   organizationId?: string;
@@ -1379,12 +1420,11 @@ export interface ConsoleOnboardingSendAuthorizationResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  attemptsLeft: number;
+  retryAt: null | string;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   authorization: AuthorizationPapers | null;
-  reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
     REVIEW_PHOTOS: IdentityConsent | null;
@@ -1420,12 +1460,11 @@ export interface ConsoleOnboardingSetConsentsResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  attemptsLeft: number;
+  retryAt: null | string;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   authorization: AuthorizationPapers | null;
-  reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
     REVIEW_PHOTOS: IdentityConsent | null;
@@ -1461,12 +1500,11 @@ export interface ConsoleOnboardingSubmitVerificationResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  attemptsLeft: number;
+  retryAt: null | string;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   authorization: AuthorizationPapers | null;
-  reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
     REVIEW_PHOTOS: IdentityConsent | null;
@@ -1485,12 +1523,11 @@ export interface ConsoleOnboardingUploadCertificateResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  attemptsLeft: number;
+  retryAt: null | string;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   authorization: AuthorizationPapers | null;
-  reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
     REVIEW_PHOTOS: IdentityConsent | null;
@@ -1516,12 +1553,11 @@ export interface ConsoleOnboardingVerificationStateResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  attemptsLeft: number;
+  retryAt: null | string;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   authorization: AuthorizationPapers | null;
-  reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
     REVIEW_PHOTOS: IdentityConsent | null;
@@ -1550,12 +1586,11 @@ export interface ConsoleOnboardingVerifyWithIdentityResponse {
   organizationStatus: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  attemptsLeft: number;
+  retryAt: null | string;
   latest: VerificationAttempt | null;
   certificate: RegistrationCertificate | null;
   reviewReason: null | string;
   authorization: AuthorizationPapers | null;
-  reviewEmail: null | string;
   consents: {
     BIOMETRIC_CHECK: IdentityConsent | null;
     REVIEW_PHOTOS: IdentityConsent | null;
@@ -1580,13 +1615,14 @@ export interface ConsoleOrganizationsAcceptResponse {
 }
 
 export type ConsoleOrganizationsApplicationsResponse = Array<{
+  reason: null | string;
   slug: string;
+  priorRejections?: Array<PriorRejection>;
   requestedById: string;
   id: string;
   organizationId: string;
   name: string;
   status: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
-  reason: null | string;
   createdAt: string;
   applicantEmail: string;
   organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
@@ -3188,6 +3224,7 @@ export interface PlatformChangeRequestsListResponse {
   items: Array<
     {
       organizationName: null | string;
+      verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED' | null;
       requesterEmail: string;
       reviewerEmail: null | string;
       id: string;
@@ -3371,7 +3408,7 @@ export interface PlatformIdentityAccessIdentityAccessResponse {
     actorEmail: null | string;
     organizationId: string;
     organizationName: null | string;
-    file: 'certificate' | 'photo';
+    file: 'certificate' | 'national_id' | 'photo';
     name: null | string;
   }>;
   openAlerts: Array<IdentityDataAlert>;
@@ -3786,18 +3823,23 @@ export interface PlatformOrganizationRequestsApproveInput {
   reason: string;
 }
 
-export type PlatformOrganizationRequestsApproveResponse = {
+export interface PlatformOrganizationRequestsApproveResponse {
   organizationId: string;
-};
+}
+
+export interface PlatformOrganizationRequestsListParams {
+  applicant?: string;
+}
 
 export type PlatformOrganizationRequestsListResponse = Array<{
+  reason: null | string;
   slug: string;
+  priorRejections?: Array<PriorRejection>;
   requestedById: string;
   id: string;
   organizationId: string;
   name: string;
   status: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
-  reason: null | string;
   createdAt: string;
   applicantEmail: string;
   organizationType: 'COMPANY' | 'INDIVIDUAL_HOUSEHOLD' | null;
@@ -3818,9 +3860,9 @@ export interface PlatformOrganizationRequestsRejectInput {
   reason: string;
 }
 
-export type PlatformOrganizationRequestsRejectResponse = {
+export interface PlatformOrganizationRequestsRejectResponse {
   organizationId: string;
-};
+}
 
 export interface PlatformOrganizationsCreateInput {
   ownerUserId: string;
@@ -4094,7 +4136,6 @@ export interface PlatformVerificationsDetailResponse {
   organizationId: string;
   verificationStatus: OrganizationVerificationStatus;
   verifiedAt: null | string;
-  attemptsUsedUp: boolean;
   check: PlatformVerification | null;
   history: Array<VerificationAttempt>;
   reviews: Array<{
@@ -4106,6 +4147,10 @@ export interface PlatformVerificationsDetailResponse {
 }
 
 export type PlatformVerificationsListResponse = Array<PlatformVerification>;
+
+export interface PlatformVerificationsNationalIdResponse {
+  nationalId: string;
+}
 
 export interface PlatformVerificationsRejectInput {
   reason: string;
@@ -4129,6 +4174,8 @@ export type ProgramSignalCode =
   | 'POINTS_EXPIRING'
   | 'REVERSALS_HIGH'
   | 'VOUCHERS_EXPIRING';
+
+export type PublicLicensePlansListResponse = Array<PublicLicensePlanDto>;
 
 export interface PublicReceiptsTransactionResponse {
   kind: string;
@@ -4778,6 +4825,15 @@ export interface ConsoleInvitation {
   emailDelivery: 'FAILED' | 'SENDING' | 'SENT' | null;
 }
 
+export interface PriorRejection {
+  requestId: string;
+  organizationId: string;
+  organizationName: string;
+  rejectedAt: null | string;
+  reason: null | string;
+  matchedBy: Array<'NATIONAL_ID' | 'TAX_ID'>;
+}
+
 export interface VoucherEndCopies {
   paidUnused: number;
   freeUnused: number;
@@ -5290,6 +5346,16 @@ export interface PlatformLicenseUsage {
   assistantTokensMonthly: LicenseLimitUsage;
 }
 
+export interface PublicLicensePlanDto {
+  tier: LicenseTier;
+  name: string;
+  monthlyPriceVnd: number;
+  termMonthsAllowed: Array<number>;
+  durationDays: null | number;
+  entitlements: LicenseEntitlements;
+  purchasable: boolean;
+}
+
 export interface CreditBalanceSnapshot {
   isSandbox?: boolean;
   organizationEndUserId: string;
@@ -5717,6 +5783,16 @@ export interface PlatformOpenItemGroup {
   organizationId: null | string;
   organizationName: null | string;
   items: Array<OpenItem>;
+}
+
+export interface AccountNotification {
+  id: string;
+  kind: AccountNotificationKind;
+  organizationId: string;
+  organizationName: string;
+  organizationSlug: null | string;
+  occurredAt: string;
+  reason: null | string;
 }
 
 export interface AuthorizationPapers {

@@ -49,7 +49,8 @@
     "overview": "Tổng quan",
     "members": "Thành viên",
     "requests": "Yêu cầu",
-    "nWaiting": "{{n}} đang chờ"
+    "nWaiting": "{{n}} đang chờ",
+    "legal": "Pháp lý (eKYC/eKYB)"
   },
   "partnerMembersTable": {
     "memberIdId": "ID thành viên: {{id}}",
@@ -291,5 +292,17 @@
       "integrations": "API key đang hoạt động",
       "webhooks": "{{n}} webhook endpoint"
     }
+  },
+  "partnerLegalTab": {
+    "application": "Đơn đăng ký",
+    "status": {
+      "PENDING": "Đang chờ",
+      "APPROVED": "Đã duyệt",
+      "REJECTED": "Đã từ chối",
+      "CANCELLED": "Đã huỷ"
+    },
+    "sentBy": "Do {{who}} gửi, {{when}}",
+    "open": "Mở yêu cầu",
+    "reason": "Quyết định: {{reason}}"
   }
 }

@@ -294,5 +294,30 @@
     "document": "Document {{number}}",
     "show": "Show",
     "deleted": "Deleted"
+  },
+  "identityViews": {
+    "all": "All waiting",
+    "passed": "eKYC passed",
+    "documents": "Documents to check"
+  },
+  "priorRejection": {
+    "title": "Rejected before",
+    "byNationalId": "This CCCD",
+    "byTaxId": "This tax ID",
+    "byBoth": "This CCCD and tax ID",
+    "summary_one": "{{what}} was on {{count}} application OctaP rejected before. Check why before deciding.",
+    "summary_other": "{{what}} was on {{count}} applications OctaP rejected before. Check why before deciding.",
+    "label_one": "Rejected before: {{count}} application",
+    "label_other": "Rejected before: {{count}} applications",
+    "matched": {
+      "NATIONAL_ID": "same CCCD",
+      "TAX_ID": "same tax ID"
+    },
+    "rejectedOn": "rejected {{date}}",
+    "reason": "Reason: {{reason}}",
+    "noReason": "none given",
+    "open": "Open",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more"
   }
 }

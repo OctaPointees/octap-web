@@ -23,14 +23,13 @@ const sentAt = (item: PlatformVerification) =>
 const ORGANIZATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * `/verifications`: identity checks OctaP decides by hand. The queue holds active organizations'
- * checks: papers uploaded by someone a company's legal representative authorized, and checks sent to
- * review before 2026-12-19, when the automatic checks stopped sending anything there. A new
- * organization's check isn't queued here: it is decided with its application, in Requests. Any organization not verified yet can be
- * opened by its ID instead: someone emails their documents with it when their tries are used up.
- * Approving verifies the organization and approves its pending request; rejecting rejects both,
- * except authorization papers, which go back to the person with the reason to correct. Kept photos
- * are deleted with the decision.
+ * `/verifications`: identity checks a System Admin decides. The queue holds active organizations'
+ * checks waiting for review: a certificate or papers an authorized person uploaded. A new
+ * organization's check isn't queued here: it is decided with its application, in Requests. Any
+ * organization can be opened by its ID to read its check. One whose eKYC hasn't passed is never
+ * decided by hand: the person tries again (2026-12-21). Approving verifies the organization and
+ * approves its pending request; rejecting rejects both, except a certificate or papers, which go
+ * back to the person with the reason to correct. Kept photos stay their 30 days.
  */
 export function VerificationsPage() {
   const [byId, setById] = useState<string | null>(null);
@@ -110,13 +109,12 @@ function ByHand({ organizationId, onClose }: { organizationId: string; onClose: 
       ) : (
         <>
           <IdentityCheck organizationId={organizationId} />
-          {status === 'NOT_VERIFIED' || status === 'IN_REVIEW' ? (
+          {status === 'NOT_VERIFIED' ? (
+            <div role="status" className="alert alert-info text-sm">
+              {t('dashboard.verifications.byId.notPassed')}
+            </div>
+          ) : status === 'IN_REVIEW' ? (
             <>
-              <div role="status" className="alert alert-info text-sm">
-                {detail.data?.attemptsUsedUp
-                  ? t('dashboard.verifications.byId.triesUsedUp')
-                  : t('dashboard.verifications.byId.fromEmail')}
-              </div>
               {detail.data?.check?.authorization?.status === 'PENDING' && <LetterChecklist />}
               <Decision
                 organizationId={organizationId}

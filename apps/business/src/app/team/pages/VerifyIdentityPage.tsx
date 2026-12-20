@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle, IdentificationCard, WarningCircle } from 'phosp
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
+import { useNow } from '@octap/shared/notifications';
 import { Loader } from '@/components/shared/Loader';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { ConsentCheck } from '@/app/organization/components/IdentityConsents';
@@ -16,7 +17,7 @@ import {
   type CardCheck,
 } from '@/app/organization/data/verification';
 import { CardPhotos } from '@/app/organization/components/CardPhotos';
-import { Reasons } from '@/app/organization/pages/VerificationPage';
+import { Reasons, RetryWait } from '@/app/organization/pages/VerificationPage';
 import { submitPersonVerification } from '../data/founderChange';
 import type { PersonVerification } from '../domain/founderChange';
 import { founderChangeKey } from '../hooks/useFounderChange';
@@ -70,6 +71,7 @@ function Verify({ state }: { state: PersonVerification }) {
   const { api, apiBaseUrl, getAccessToken } = useAuth();
   const { organizationId } = useOrganization();
   const queryClient = useQueryClient();
+  const now = useNow(5_000);
   const [nationalId, setNationalId] = useState('');
   const [fullName, setFullName] = useState('');
   const [front, setFront] = useState<File | null>(null);
@@ -177,22 +179,25 @@ function Verify({ state }: { state: PersonVerification }) {
       </div>
     );
 
-  if (state.attemptsLeft === 0)
+  // Too many failed tries: wait until `retryAt`. The tries left are never shown.
+  if (state.retryAt && new Date(state.retryAt).getTime() > now)
     return (
-      <div role="alert" className="alert alert-error items-start">
-        <WarningCircle size={20} />
-        <div>
-          <p className="font-medium">{t('team.verifyIdentity.noTriesLeft')}</p>
-          <Reasons reasons={state.lastAttempt?.reasons ?? []} />
-          {state.reviewEmail && (
-            <p className="mt-2">
-              {t('team.verifyIdentity.emailDocuments')}{' '}
-              <a className="link" href={`mailto:${state.reviewEmail}`}>
-                {state.reviewEmail}
-              </a>
-            </p>
-          )}
-        </div>
+      <div className="grid gap-5">
+        {state.lastAttempt && state.lastAttempt.outcome !== 'PASSED' && (
+          <div role="alert" className="alert alert-error items-start">
+            <WarningCircle size={20} />
+            <div>
+              <p className="font-medium">
+                {t('organization.verificationPage.theLastTryDidNotPass')}
+              </p>
+              <Reasons reasons={state.lastAttempt.reasons} />
+            </div>
+          </div>
+        )}
+        <RetryWait
+          retryAt={state.retryAt}
+          onOver={() => void queryClient.invalidateQueries({ queryKey: personKey })}
+        />
       </div>
     );
 
@@ -220,9 +225,6 @@ function Verify({ state }: { state: PersonVerification }) {
           </div>
         </div>
       )}
-      <p className="text-sm opacity-70">
-        {t('organization.verificationPage.triesLeft', { count: state.attemptsLeft })}
-      </p>
 
       <fieldset disabled={busy} className="grid gap-4 rounded-box border border-base-300 p-5">
         <legend className="px-1 font-semibold">

@@ -11,15 +11,10 @@
     "organizations": "Organizations",
     "yourAccountHasNoActiveOrganization": "Your account has no active organization access yet.",
     "individualOrHousehold": "Individual or household",
-    "thisRequestWasCancelled": "This request was cancelled.",
-    "thisRequestWasRejected": "This request was rejected.",
-    "suspended": "Suspended",
-    "archived": "Archived",
     "ownersManageOrganizationSettingsTheTeam": "Owners manage settings, the team, vouchers and API keys.",
     "developersManageApiKeysWebhooksAnd": "Business Developers build the integration: API keys, webhook tests and voucher drafts.",
     "ownerAccess": "Owner access",
     "developerAccess": "Business Developer access",
-    "requestRejectedReason": "Request rejected: {{reason}}",
     "moreActionsForName": "More actions for {{name}}",
     "openName": "Open {{name}}",
     "representativeRepresentative": "Representative: {{representative}}",
@@ -37,10 +32,10 @@
     "verifyBeforeUsingIt": "Verify it to keep using it. OctaP now checks who is behind every organization.",
     "theOwnerMustVerifyIt": "Its Owner must verify it before the team can use it again.",
     "organizationsUsed": "{{count}} of {{limit}} organizations",
-    "suspendedByOctapOn": "Suspended by OctaP on {{date}}.",
-    "suspendedContact": "If you think this is a mistake, write to {{email}}.",
     "loadingRequests": "Loading your organizations",
-    "closedOn": "Closed on {{date}}. Its Owners can still read its sealed records."
+    "applicationRejected": "The application did not meet OctaP's verification requirements. You can send a new application.",
+    "applicationApprovedToast": "{{name}} is approved by OctaP",
+    "applicationRejectedToast": "{{name}} was not approved by OctaP"
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",
@@ -250,14 +245,10 @@
     "yourOrganizationIsReady": "Your organization is ready, and you are its Owner.",
     "goToYourOrganizations": "Go to your organizations",
     "octapIsReviewingIt": "OctaP is reviewing it",
-    "theAutomaticCheckCouldNotDecide": "The automatic check could not decide. OctaP reviews it by hand and lets you know.",
     "notVerified": "Not verified",
-    "octapCouldNotVerifyThis": "OctaP could not verify this organization.",
     "reason": "Reason: {{reason}}",
     "notVerifiedYetVerifyToUse": "This organization is created but not verified yet. Verify it to start using it.",
     "theLastTryDidNotPass": "The last try did not pass",
-    "triesLeft_one": "{{count}} try left.",
-    "triesLeft_other": "{{count}} tries left.",
     "step1PersonalInformation": "Step 1: Whose identity",
     "householdIsVerifiedByItsOwner": "A household business is verified by its owner: your CCCD and your face are checked.",
     "yourCccdNumber": "Your CCCD number",
@@ -269,9 +260,6 @@
     "step3CameraCheck": "Step 3: Camera check",
     "theCameraAsksYou": "The camera asks you to do a few simple actions, to show it is really you.",
     "startCameraCheck": "Start camera check",
-    "emailSubject": "OctaP organization verification: {{id}}",
-    "emailYourDocuments": "To have OctaP decide by hand, email your documents (the CCCD, and for a company the business registration certificate):",
-    "includeTheOrganizationId": "Include the organization ID: {{id}}",
     "cccdSide": "CCCD {{side}}",
     "chooseOrTakeAPhoto": "Choose or take a photo",
     "useAPhotoOf8MbOrLess": "Use a photo of 8 MB or less.",
@@ -285,12 +273,18 @@
     "organizationNotFound": "Organization not found",
     "organizationNotFoundHint": "It isn't one of your organization requests. Check the link, or open it from your organizations.",
     "identityVerifiedNowCertificate": "Your identity is verified. Now the business registration certificate.",
-    "noTriesLeft": "No tries left",
-    "noTriesLeftBody": "The automatic checks didn’t verify this organization. Email your documents (your CCCD, and for a company the business registration certificate) with the organization ID: an OctaP admin checks them by hand.",
     "step1Done": "Step 1 done: {{name}}, CCCD ••••••••{{last4}}, verified by eKYC.",
-    "companyTwoSteps": "A company is verified in two steps: first your own identity (your CCCD and a camera check), then its business registration certificate, which must list you as a legal representative.",
+    "companyTwoSteps": "A company is verified in two steps: first your identity (CCCD and camera check), then you attach its business registration certificate (or authorization papers) for OctaP to check.",
     "companyStartsWithYou": "Your own CCCD and face are checked first.",
-    "theCccdIsMine": "The CCCD is mine."
+    "theCccdIsMine": "The CCCD is mine.",
+    "identityPassedWaiting": "Your identity is verified. Your application is waiting for OctaP.",
+    "waitingForOctap": "Waiting for OctaP",
+    "waitingForOctapBody": "Your identity is verified. An OctaP administrator is reviewing the application.",
+    "weWillTellYou": "You'll get a notification here and an email once it is decided.",
+    "octapIsCheckingYourCheck": "An OctaP administrator is reviewing your verification.",
+    "tryAgainLater": "Try again in a while",
+    "tryAgainLaterBody": "Several tries in a row didn't pass. Read the tips above, then try again once the wait is over.",
+    "tryAgainAt": "You can try again at {{time}}."
   },
   "verificationReasons": {
     "challenge_invalid": "The camera check expired or was already used. Start it again.",
@@ -357,16 +351,18 @@
   "certificateStep": {
     "sentBack": "OctaP sent your certificate back",
     "title": "Business registration certificate",
-    "why": "Upload the company’s business registration certificate (Giấy chứng nhận đăng ký doanh nghiệp). OctaP reads it and checks that it is this company’s (its tax ID) and that it lists {{name}} as a legal representative. If it does, the company is verified at once.",
+    "why": "Attach the company's business registration certificate. OctaP doesn't read it automatically: an OctaP administrator checks it with your eKYC result, then decides the application. This step uses no try.",
     "file": "The certificate",
     "fileHint": "A PDF or a photo (JPEG, PNG or WebP), up to 10 MB. Every page must be readable.",
     "theFileIsTooLarge": "The file is larger than 10 MB.",
     "send": "Send the certificate",
     "theCertificateCouldNotBeSent": "The certificate could not be sent",
-    "octapIsCheckingTheCertificate": "OctaP is checking the business registration certificate. The company is verified once they confirm it.",
-    "notTheRepresentative": "I’m not a legal representative: one authorized me",
+    "octapIsCheckingTheCertificate": "OctaP is checking the business registration certificate with your eKYC result.",
     "you": "you",
-    "didNotVerify": "The certificate did not verify the company"
+    "whoAreYou": "Who are you for this company?",
+    "iAmTheRepresentative": "I ({{name}}) am its legal representative",
+    "iAmAuthorized": "A legal representative authorized me",
+    "sentForReview": "Certificate sent. OctaP will check it and let you know."
   },
   "verificationReasonFixes": {
     "challenge_invalid": "Start the camera check again from the beginning.",
@@ -387,7 +383,7 @@
     "id_expired": "Use a CCCD that hasn't expired.",
     "name_mismatch": "The CCCD must be the household owner's, or the company's legal representative's.",
     "name_unreadable": "Retake the front so the name is sharp, with no glare.",
-    "not_legal_representative": "If a legal representative authorized you, choose “I’m not a legal representative” and email the papers.",
+    "not_legal_representative": "If a legal representative authorized you, choose “A legal representative authorized me” at the certificate step.",
     "claim_conflict": "OctaP checks which account it belongs to. Nothing to do now.",
     "certificate_unreadable": "Upload a sharp, complete copy: the PDF from the national business register, or a straight photo of every page in good light.",
     "tax_id_mismatch": "Upload the certificate of the company you registered, or correct the tax ID in the organization’s details."
@@ -405,7 +401,7 @@
     },
     "CERTIFICATE": {
       "label": "Keep the papers and the CCCDs they name for an OctaP reviewer (required)",
-      "detail": "The certificate, and for an authorized person the letter and the representative’s CCCD. Encrypted, seen only by OctaP System Admins. The files are deleted 30 days after their decision, or at once when you send others; what was read from them stays."
+      "detail": "The certificate, and for an authorized person the letter and the representative’s CCCD. Encrypted, seen only by OctaP System Admins, never read automatically. The files are deleted 30 days after their decision, or at once when you send others."
     },
     "given": "Given {{date}}",
     "notGiven": "Not given",
@@ -429,7 +425,7 @@
   },
   "authorizedPerson": {
     "title": "Authorized by the legal representative",
-    "why": "OctaP verifies a company automatically only for a legal representative its certificate lists. If one of them authorized you, upload the papers here and an OctaP admin checks them by hand: the certificate, the authorization letter that representative signed, and both sides of their CCCD. The letter must name you and your CCCD.",
+    "why": "If a legal representative authorized you, upload the papers here for an OctaP administrator to check: the certificate, the authorization letter signed by that representative, and both sides of their CCCD. The letter must name you and your CCCD number.",
     "readTheGuide": "What the letter must say, and its template",
     "verifyYourselfFirst": "Verify your own identity first (step 1): the letter must name you, so OctaP checks who you are before the papers.",
     "files": {
@@ -451,5 +447,42 @@
     "sentBack": "OctaP sent your papers back",
     "sendAgain": "Correct them and send them again below.",
     "back": "Back to the certificate"
+  },
+  "accountNotifications": {
+    "title": "Notifications",
+    "bellLabel_one": "Notifications, {{count}} unread",
+    "bellLabel_other": "Notifications, {{count}} unread",
+    "unread": "{{count}} unread",
+    "markAllRead": "Mark all read",
+    "all": "All",
+    "applications": "Applications",
+    "empty": "No notifications yet.",
+    "noApplications": "You haven't sent an application yet.",
+    "sentAgo": "Sent {{ago}}",
+    "status": {
+      "PENDING": "In progress",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "kinds": {
+      "APPLICATION_SENT": "Application sent for {{name}}",
+      "APPLICATION_APPROVED": "{{name}} is approved by OctaP",
+      "APPLICATION_REJECTED": "{{name}} was not approved by OctaP",
+      "APPLICATION_CANCELLED": "Application for {{name}} cancelled",
+      "IDENTITY_PASSED": "Identity check for {{name}} passed",
+      "IDENTITY_FAILED": "Identity check for {{name}} didn't pass",
+      "CERTIFICATE_SENT": "Business registration certificate of {{name}} sent",
+      "AUTHORIZATION_SENT": "Authorization papers of {{name}} sent",
+      "DOCUMENTS_RETURNED": "OctaP sent back the documents of {{name}} to correct",
+      "ORGANIZATION_VERIFIED": "{{name}} is verified",
+      "ORGANIZATION_SUSPENSION_SCHEDULED": "OctaP will suspend {{name}}",
+      "ORGANIZATION_SUSPENDED": "OctaP suspended {{name}}",
+      "ORGANIZATION_SUSPENSION_CANCELLED": "Suspension of {{name}} cancelled",
+      "ORGANIZATION_REINSTATED": "{{name}} is active again",
+      "ORGANIZATION_CLOSURE_SCHEDULED": "{{name}} is scheduled to close",
+      "ORGANIZATION_CLOSURE_CANCELLED": "Closure of {{name}} cancelled",
+      "ORGANIZATION_CLOSED": "{{name}} is closed"
+    }
   }
 }

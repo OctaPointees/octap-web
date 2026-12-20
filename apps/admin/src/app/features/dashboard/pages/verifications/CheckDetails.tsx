@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { consoleCredentials, useAuth } from '@octap/shared/authentication';
+import { consoleCredentials, unwrap, useAuth } from '@octap/shared/authentication';
 import type { PlatformVerification } from '@octap/internal-sdk';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { ReasonList } from './ReasonList';
@@ -52,7 +52,7 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
             {item.authorization
               ? t('dashboard.verifications.papers.certificateCheck')
               : item.certificate.status === 'PENDING'
-                ? t('dashboard.verifications.certificateWithoutCccd')
+                ? t('dashboard.verifications.certificatePending')
                 : attempt
                   ? t('dashboard.verifications.certificateCheckWithCard')
                   : t('dashboard.verifications.certificateNamesVerifiedPerson')}
@@ -99,16 +99,20 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
         </section>
       )}
 
+      <dl className="grid gap-x-6 gap-y-2 rounded-box border border-base-300 p-4 text-sm sm:grid-cols-[12rem_1fr]">
+        <dt className="opacity-65">{t('dashboard.verifications.registeredAs')}</dt>
+        <dd>{expected}</dd>
+        <dt className="opacity-65">{t('dashboard.verifications.cccdOnFile')}</dt>
+        <dd>
+          {item.nationalIdLast4 ? (
+            <NationalId organizationId={item.organizationId} last4={item.nationalIdLast4} />
+          ) : (
+            t('dashboard.verifications.none')
+          )}
+        </dd>
+      </dl>
       {attempt && (
         <dl className="grid gap-x-6 gap-y-2 rounded-box border border-base-300 p-4 text-sm sm:grid-cols-[12rem_1fr]">
-          <dt className="opacity-65">{t('dashboard.verifications.registeredAs')}</dt>
-          <dd>{expected}</dd>
-          <dt className="opacity-65">{t('dashboard.verifications.cccdOnFile')}</dt>
-          <dd>
-            {item.nationalIdLast4
-              ? `••••••••${item.nationalIdLast4}`
-              : t('dashboard.verifications.none')}
-          </dd>
           <dt className="opacity-65">{t('dashboard.verifications.readFromTheCccd')}</dt>
           <dd>
             {card
@@ -143,7 +147,7 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
         </dl>
       )}
 
-      {!attempt ? null : item.photos.length > 0 ? (
+      {item.photos.length > 0 ? (
         <section
           aria-label={t('dashboard.verifications.photos')}
           className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
@@ -156,9 +160,9 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
             />
           ))}
         </section>
-      ) : (
+      ) : attempt ? (
         <p className="text-sm opacity-70">{t('dashboard.verifications.photosDeleted')}</p>
-      )}
+      ) : null}
       {item.photosExpireAt && (
         <p className="-mt-3 text-xs opacity-60">
           {t('dashboard.verifications.photosExpire', {
@@ -170,6 +174,52 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
         </p>
       )}
     </>
+  );
+}
+
+/**
+ * The CCCD on file: its last 4 digits, and the full number only when the System Admin asks for it
+ * (`GET /v1/platform/verifications/:id/national-id`). Each reveal is in the organization's audit log.
+ */
+function NationalId({ organizationId, last4 }: { organizationId: string; last4: string }) {
+  const { api } = useAuth();
+  const [full, setFull] = useState<string | null>(null);
+  const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
+  async function reveal() {
+    setState('loading');
+    try {
+      setFull((await unwrap(api.platform.nationalId({ organizationId }))).nationalId);
+      setState('idle');
+    } catch {
+      setState('error');
+    }
+  }
+  if (full)
+    return (
+      <span className="font-mono">
+        {full}{' '}
+        <button type="button" className="btn btn-ghost btn-xs" onClick={() => setFull(null)}>
+          {t('dashboard.verifications.hideNationalId')}
+        </button>
+      </span>
+    );
+  return (
+    <span>
+      <span className="font-mono">••••••••{last4}</span>{' '}
+      <button
+        type="button"
+        className="btn btn-ghost btn-xs"
+        disabled={state === 'loading'}
+        onClick={() => void reveal()}
+      >
+        {state === 'error'
+          ? t('dashboard.verifications.couldNotLoadRetry')
+          : t('dashboard.verifications.showNationalId')}
+      </button>
+      <span className="block text-xs opacity-60">
+        {t('dashboard.verifications.nationalIdAudited')}
+      </span>
+    </span>
   );
 }
 
@@ -205,10 +255,11 @@ function AuthorizationPapers({ item }: { item: PlatformVerification }) {
         <dd>
           {papers.representativeName} · ••••••••{papers.representativeNationalIdLast4}
         </dd>
-        <dt className="opacity-65">{t('dashboard.verifications.papers.ocr')}</dt>
-        <dd>
-          {read ? (
-            <>
+        {/* Papers sent before 2026-12-21 were read by OCR; newer ones are compared by eye. */}
+        {read && (
+          <>
+            <dt className="opacity-65">{t('dashboard.verifications.papers.ocr')}</dt>
+            <dd>
               {[read.companyName, read.taxId].filter(Boolean).join(' · ') || '–'}
               <ul className="ml-5 list-disc">
                 {read.representatives.map((person, index) => (
@@ -218,11 +269,9 @@ function AuthorizationPapers({ item }: { item: PlatformVerification }) {
                   </li>
                 ))}
               </ul>
-            </>
-          ) : (
-            <span className="opacity-70">{t('dashboard.verifications.papers.ocrNothing')}</span>
-          )}
-        </dd>
+            </dd>
+          </>
+        )}
         <dt className="opacity-65">{t('dashboard.verifications.papers.sent')}</dt>
         <dd>
           {formatDistanceToNow(new Date(papers.sentAt), {

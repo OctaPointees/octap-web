@@ -1,6 +1,5 @@
 import { Menu } from '@base-ui/react/menu';
 import {
-  Archive,
   ArrowRight,
   Buildings,
   Code,
@@ -9,12 +8,11 @@ import {
   Gear,
   Hourglass,
   Info,
-  Pause,
   ShieldCheck,
   User,
   type Icon,
 } from 'phosphor-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/utils/cn';
 import MagnetLines from '@/components/shared/MagnetLines';
 import { Link, useNavigate } from 'react-router';
@@ -30,14 +28,13 @@ import type {
   OrganizationType,
 } from '@octap/internal-sdk';
 import { t } from '@octap/shared/i18n';
-import { fmtDate } from '@/utils/format';
 import { ErrorState } from '@/components/shared/Display';
-import { archivedAuditPath } from '@/app/audit/domain/audit';
 import { Loader } from '@/components/shared/Loader';
+import { notify } from '@octap/shared/components';
 
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
 
-type Status = 'ACTIVE' | 'PENDING_REVIEW' | 'SUSPENDED' | 'ARCHIVED';
+type Status = 'ACTIVE' | 'PENDING_REVIEW';
 
 /** One card: an organization you can open, or one of your requests that you cannot yet. */
 interface Entry {
@@ -54,8 +51,6 @@ interface Entry {
   persona?: OrganizationPersona;
   /** Why it is not active, shown in the info tip. */
   note?: string;
-  /** Archived by closing (#19): its Owners still open its sealed records, read-only. */
-  sealedRecords?: boolean;
 }
 
 const typeLabel: Record<OrganizationType, string> = {
@@ -66,17 +61,15 @@ const typeLabel: Record<OrganizationType, string> = {
     return t('organization.organizationPicker.individualOrHousehold');
   },
 };
-const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW', 'SUSPENDED', 'ARCHIVED'];
+const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW'];
 
 /**
- * Active organizations come from the sign-in identity (Core lists only active memberships of
- * active organizations). Pending review and archived ones come from your own organization
- * requests: Core archives an organization when its request is rejected. Suspended ones come from
- * the identity too (`suspendedOrganizations`): OctaP's notice, the date and whom to write,
- * never why. Closed ones you were an Owner of come from `archivedOrganizations` and open on their
- * sealed records.
+ * Only active organizations, from the sign-in identity (Core lists only active memberships of
+ * active organizations), since 2026-12-21. Applications, and suspended or closed organizations, are
+ * followed in the account's notifications (`AccountNotificationBell`), whose Applications tab opens
+ * one still waiting on its verification; a closed one's notification opens its sealed records.
  */
-function entries(identity: ConsoleIdentity, applications: OrganizationApplication[] = []): Entry[] {
+function entries(identity: ConsoleIdentity): Entry[] {
   // An active organization Core says must be verified (made before eKYC, or its identity changed)
   // opens only on its verification, like a new one: Core refuses the rest (`VERIFICATION_REQUIRED`).
   const active: Entry[] = identity.organizations.map((org) => ({
@@ -100,66 +93,55 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
                 : t('organization.organizationPicker.theOwnerMustVerifyIt'),
         }),
   }));
-  const suspended: Entry[] = (identity.suspendedOrganizations ?? []).map((org) => ({
-    key: `suspended-${org.organizationId}`,
-    organizationId: org.organizationId,
-    name: org.name,
-    slug: org.slug,
-    status: 'SUSPENDED',
-    persona: org.persona,
-    note: [
-      t('organization.organizationPicker.suspendedByOctapOn', { date: fmtDate(org.suspendedAt) }),
-      org.notice,
-      org.scheduledClosure ? t('organization.closureNotice.paused') : null,
-      org.contactEmail
-        ? t('organization.organizationPicker.suspendedContact', { email: org.contactEmail })
-        : null,
-    ]
-      .filter(Boolean)
-      .join(' '),
-  }));
-  const archived: Entry[] = (identity.archivedOrganizations ?? []).map((org) => ({
-    key: `archived-${org.organizationId}`,
-    organizationId: org.organizationId,
-    name: org.name,
-    slug: org.slug,
-    status: 'ARCHIVED',
-    sealedRecords: true,
-    note: t('organization.organizationPicker.closedOn', { date: fmtDate(org.closedAt) }),
-  }));
-  const known = new Set(
-    [
-      ...identity.organizations,
-      ...(identity.suspendedOrganizations ?? []),
-      ...(identity.archivedOrganizations ?? []),
-    ].map((org) => org.organizationId),
-  );
-  const requested: Entry[] = applications
-    .filter((request) => request.status !== 'APPROVED' && !known.has(request.organizationId))
-    .map((request) => ({
-      key: `request-${request.id}`,
-      organizationId: request.organizationId,
-      name: request.name,
-      slug: request.slug,
-      organizationType: request.organizationType,
-      representativeName: request.representativeName,
-      status: request.status === 'PENDING' ? 'PENDING_REVIEW' : 'ARCHIVED',
-      note:
-        request.status === 'PENDING'
-          ? request.verificationStatus === 'IN_REVIEW'
-            ? t('organization.organizationPicker.octapIsReviewingItsVerification')
-            : t('organization.organizationPicker.verifyItToStartUsingIt')
-          : request.status === 'CANCELLED'
-            ? t('organization.organizationPicker.thisRequestWasCancelled')
-            : request.reason
-              ? t('organization.organizationPicker.requestRejectedReason', {
-                  reason: request.reason,
-                })
-              : t('organization.organizationPicker.thisRequestWasRejected'),
-    }));
-  return [...active, ...suspended, ...archived, ...requested].sort(
-    (a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status),
-  );
+  return active.sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
+}
+
+/**
+ * A request a System Admin decided while the list was open: a toast tells the applicant (approved, or
+ * rejected in general words), and an approved organization, not in the sign-in identity yet, makes
+ * the identity read again (once per organization), so it shows without a reload.
+ */
+function useDecidedApplications(
+  identity: ConsoleIdentity | null | undefined,
+  applications: OrganizationApplication[] | undefined,
+) {
+  const { refresh } = useAuth();
+  const asked = useRef(new Set<string>());
+  const waiting = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (!applications) return;
+    const pending = new Set(
+      applications.filter((request) => request.status === 'PENDING').map((request) => request.id),
+    );
+    // Only a change seen here is told: not what was decided before the list opened.
+    if (waiting.current)
+      for (const request of applications) {
+        if (!waiting.current.has(request.id)) continue;
+        if (request.status === 'APPROVED')
+          notify.success(
+            t('organization.organizationPicker.applicationApprovedToast', { name: request.name }),
+          );
+        else if (request.status === 'REJECTED')
+          notify.warning(
+            t('organization.organizationPicker.applicationRejectedToast', { name: request.name }),
+            t('organization.organizationPicker.applicationRejected'),
+          );
+      }
+    waiting.current = pending;
+  }, [applications]);
+  useEffect(() => {
+    if (!identity || !applications) return;
+    const known = new Set(identity.organizations.map((org) => org.organizationId));
+    const approved = applications.filter(
+      (request) =>
+        request.status === 'APPROVED' &&
+        !known.has(request.organizationId) &&
+        !asked.current.has(request.organizationId),
+    );
+    if (approved.length === 0) return;
+    for (const request of approved) asked.current.add(request.organizationId);
+    void refresh().catch(() => undefined);
+  }, [identity, applications, refresh]);
 }
 
 /** "Good morning" and so on, by the hour on the viewer's own clock. */
@@ -176,8 +158,9 @@ export function OrganizationPicker() {
   const navigate = useNavigate();
   const requests = useOrganizationRequests();
   const onboarding = useOnboarding();
+  useDecidedApplications(identity, requests.data);
   if (!identity) return null;
-  const list = entries(identity, requests.data);
+  const list = entries(identity);
   const usage = onboarding.data;
   const active = list.filter((entry) => entry.status === 'ACTIVE').length;
   const pending = list.filter((entry) => entry.status === 'PENDING_REVIEW').length;
@@ -249,9 +232,7 @@ export function OrganizationPicker() {
                       ? () => navigate(`/verify/${entry.organizationId}`)
                       : entry.persona && entry.slug
                         ? () => navigate(organizationPath(entry.slug!))
-                        : entry.sealedRecords && entry.slug
-                          ? () => navigate(archivedAuditPath(entry.slug!))
-                          : undefined
+                        : undefined
                   }
                   onSettings={
                     // Every member can read the settings; only the Owner can change them.
@@ -317,21 +298,6 @@ const STATUS: Record<Exclude<Status, 'ACTIVE'>, { label: string; icon: Icon; car
     },
 
     icon: Hourglass,
-  },
-  SUSPENDED: {
-    get label() {
-      return t('organization.organizationPicker.suspended');
-    },
-
-    icon: Pause,
-    card: 'border-warning/40 bg-warning/10',
-  },
-  ARCHIVED: {
-    get label() {
-      return t('organization.organizationPicker.archived');
-    },
-
-    icon: Archive,
   },
 };
 const ownerTip = () => t('organization.organizationPicker.ownersManageOrganizationSettingsTheTeam');

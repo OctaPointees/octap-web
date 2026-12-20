@@ -294,5 +294,30 @@
     "document": "Giấy tờ {{number}}",
     "show": "Xem",
     "deleted": "Đã xoá"
+  },
+  "identityViews": {
+    "all": "Tất cả đang chờ",
+    "passed": "eKYC đạt",
+    "documents": "Cần xem giấy tờ"
+  },
+  "priorRejection": {
+    "title": "Từng bị từ chối",
+    "byNationalId": "CCCD này",
+    "byTaxId": "MST này",
+    "byBoth": "CCCD và MST này",
+    "summary_one": "{{what}} đã có trong {{count}} đơn OctaP từng từ chối. Xem lý do trước khi quyết định.",
+    "summary_other": "{{what}} đã có trong {{count}} đơn OctaP từng từ chối. Xem lý do trước khi quyết định.",
+    "label_one": "Từng bị từ chối: {{count}} đơn",
+    "label_other": "Từng bị từ chối: {{count}} đơn",
+    "matched": {
+      "NATIONAL_ID": "cùng CCCD",
+      "TAX_ID": "cùng MST"
+    },
+    "rejectedOn": "từ chối ngày {{date}}",
+    "reason": "Lý do: {{reason}}",
+    "noReason": "không ghi",
+    "open": "Xem đơn",
+    "more_one": "và {{count}} đơn khác",
+    "more_other": "và {{count}} đơn khác"
   }
 }
