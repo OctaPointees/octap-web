@@ -61,7 +61,7 @@
     "allowYourSiteToSignMembers": "Cho phép website đăng nhập thành viên",
     "customersBecomeMembersWhenTheySign": "Khách hàng trở thành thành viên khi đăng nhập từ một website trong danh sách này.",
     "pointsBudgetFunded": "Đã cấp ngân sách điểm",
-    "theOwnerSetsThePointsRules": "Chủ sở hữu đặt quy định điểm trong Cài đặt. OctaP xét duyệt.",
+    "theOwnerSetsThePointsRules": "Chủ sở hữu đặt quy định điểm trong Cài đặt.",
     "theBudgetCouldNotBeRead": "Không tải được ngân sách.",
     "earningPointsDrawsFromThisBudget": "Điểm thành viên tích được trừ vào ngân sách này.",
     "addAWebhookEndpoint": "Thêm endpoint webhook",

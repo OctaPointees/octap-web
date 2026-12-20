@@ -61,9 +61,9 @@ export function useProgramRequests() {
 }
 
 /**
- * The Owner proposes a program change. A set-up waits for a System Admin; a top-up within the cap
- * applies at once, and so does an earn-rate change, which carries the organization's slug as
- * `confirmation`, and a cap change up or down, once the Owner entered a code from their
+ * The Owner proposes a program change. None waits for a System Admin: the set-up and an earn-rate
+ * change carry the organization's slug as `confirmation` and apply at once, a top-up within the cap
+ * applies at once, and so does a cap change up or down, once the Owner entered a code from their
  * sign-in email (the shared email code dialog answers Core's `EMAIL_CODE_REQUIRED` and sends it
  * again). Core answers which happened, so the message
  * follows its answer. The budget and the program terms are reloaded too, since a top-up or a cap

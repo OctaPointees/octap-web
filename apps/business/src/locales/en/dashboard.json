@@ -61,7 +61,7 @@
     "allowYourSiteToSignMembers": "Allow your site to sign members in",
     "customersBecomeMembersWhenTheySign": "Customers become members when they sign in from a site on this list.",
     "pointsBudgetFunded": "Points budget funded",
-    "theOwnerSetsThePointsRules": "The Owner sets the points rules in Settings. OctaP reviews them.",
+    "theOwnerSetsThePointsRules": "The Owner sets the points rules in Settings.",
     "theBudgetCouldNotBeRead": "Couldn't load the budget.",
     "earningPointsDrawsFromThisBudget": "Earned points come out of this budget.",
     "addAWebhookEndpoint": "Add a webhook endpoint",
