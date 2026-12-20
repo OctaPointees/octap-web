@@ -29,7 +29,7 @@
     "programRequests": "Yêu cầu thay đổi chương trình",
     "loadingTheProgram": "Đang tải chương trình",
     "noLoyaltyProgramYet": "Chưa có chương trình khách hàng thân thiết",
-    "theOrganizationsOwnerSetsItUp": "Chủ sở hữu thiết lập tại đây, Quản trị hệ thống duyệt.",
+    "theOrganizationsOwnerSetsItUp": "Chủ sở hữu thiết lập tại đây, xác nhận bằng slug của tổ chức và mã trong email.",
     "reasonKeptInTheAuditLog": "Lý do (lưu trong nhật ký kiểm toán)",
     "points": "điểm",
     "theMostTheBudgetCanGrow": "Mức tối đa ngân sách đạt được qua các lần nạp thêm.",
@@ -123,7 +123,7 @@
     "useTheseNumbers": "Dùng gợi ý",
     "suggestionInUse": "Đang dùng",
     "yourBudget": "Ngân sách của bạn",
-    "yourBudgetHelp": "Những gì OctaP duyệt và thiết lập. Nạp thêm trong mức trần không cần duyệt."
+    "yourBudgetHelp": "Những gì OctaP thiết lập. Nạp thêm trong mức trần không cần duyệt."
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Voucher nào được hoàn điểm",
@@ -241,6 +241,7 @@
     "applied": "Đã áp dụng",
     "notApplied": "Không áp dụng được",
     "notAppliedNothingChangedYouCan": "Không áp dụng được. Chưa có gì thay đổi; hãy gửi lại yêu cầu.",
+    "notAppliedSetItUpAgain": "Không áp dụng được. Chưa có gì thay đổi; hãy thiết lập lại chương trình.",
     "beingChecked": "Đang kiểm tra",
     "itMayHavePartlyAppliedOctap": "Có thể đã áp dụng một phần. OctaP đang kiểm tra; chưa gửi lại vội.",
     "octapCouldNotAcceptTheseFigures": "OctaP không chấp nhận các số liệu này. Hãy kiểm tra và thử lại.",

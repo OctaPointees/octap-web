@@ -29,7 +29,7 @@
     "programRequests": "Program requests",
     "loadingTheProgram": "Loading the program",
     "noLoyaltyProgramYet": "No loyalty program yet",
-    "theOrganizationsOwnerSetsItUp": "The Owner sets it up here, and a System admin approves it.",
+    "theOrganizationsOwnerSetsItUp": "The Owner sets it up here, confirmed with the organization's slug and a code from their email.",
     "reasonKeptInTheAuditLog": "Reason (kept in the audit log)",
     "points": "points",
     "theMostTheBudgetCanGrow": "The most the budget can reach with top-ups.",
@@ -123,7 +123,7 @@
     "useTheseNumbers": "Use these",
     "suggestionInUse": "In use",
     "yourBudget": "Your budget",
-    "yourBudgetHelp": "What OctaP reviews and sets up. Top-ups under the cap need no review."
+    "yourBudgetHelp": "What OctaP sets up. Top-ups under the cap need no review."
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Which vouchers can be refunded",
@@ -241,6 +241,7 @@
     "applied": "Applied",
     "notApplied": "Not applied",
     "notAppliedNothingChangedYouCan": "Not applied. Nothing changed; request it again.",
+    "notAppliedSetItUpAgain": "Not applied. Nothing changed; set the program up again.",
     "beingChecked": "Being checked",
     "itMayHavePartlyAppliedOctap": "It may have partly applied. OctaP is checking it; don't request it again yet.",
     "octapCouldNotAcceptTheseFigures": "OctaP didn't accept these figures. Check them and try again.",

@@ -609,8 +609,8 @@ function Terms({
 
 /**
  * Every program request, newest first, with where it is and the reasons on both sides. The Owner
- * can send one that never reached the blockchain again, unchanged: a set-up goes back to a System
- * Admin for review, a top-up or cap change applies at once.
+ * can send a top-up or cap change that never reached the blockchain again, unchanged, and it
+ * applies at once. A failed set-up is sent again from the set-up form, which asks for the slug.
  */
 function RequestHistory({
   requests,
