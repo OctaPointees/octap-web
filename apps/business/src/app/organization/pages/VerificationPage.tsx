@@ -213,7 +213,10 @@ function Verification({
     if (result.verificationStatus === 'VERIFIED') {
       await refresh();
       notify.success(t('organization.verificationPage.organizationVerified'));
-    } else
+    } else if (result.verificationStatus === 'IN_REVIEW')
+      // It names the person but gives no CCCD to compare (an old CMND): a System Admin checks it.
+      notify.success(t('organization.verificationPage.sentToOctapForReview'));
+    else
       notify.error(
         new Error(t('organization.verificationPage.seeWhyBelow')),
         t('organization.certificateStep.didNotVerify'),
@@ -274,7 +277,8 @@ function Verification({
         </div>
       </Outcome>
     );
-  // Otherwise, only a check sent before reviews ended, or one whose tax ID or CCCD clashes.
+  // Otherwise, a certificate that gives no CCCD to compare, a check sent before reviews ended, or one
+  // whose tax ID or CCCD clashes.
   if (state.verificationStatus === 'IN_REVIEW')
     return (
       <Outcome
@@ -388,6 +392,7 @@ function Verification({
         <CertificateStep
           organizationId={organizationId}
           name={state.verifiedIdentity.fullName}
+          sentBack={certificate?.status === 'REJECTED' ? certificate.reason : null}
           onDone={(result) => void certificateChecked(result)}
           onAuthorized={() => setAuthorizedView(true)}
         />

@@ -98,11 +98,13 @@ export function IdentityCheck({
             <div className="grid gap-4">
               <CheckDetails item={detail.data.check} />
               {application && detail.data.check.authorization?.status === 'PENDING' && (
-                <>
-                  <LetterChecklist />
-                  <SendPapersBack organizationId={organizationId} />
-                </>
+                <LetterChecklist />
               )}
+              {application &&
+                detail.data.verificationStatus === 'IN_REVIEW' &&
+                detail.data.check.certificate?.status === 'PENDING' && (
+                  <SendPapersBack organizationId={organizationId} />
+                )}
             </div>
           )}
 

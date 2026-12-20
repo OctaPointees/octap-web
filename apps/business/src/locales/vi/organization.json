@@ -324,6 +324,7 @@
     "smile": "Cười"
   },
   "certificateStep": {
+    "sentBack": "OctaP đã trả lại giấy chứng nhận của bạn",
     "title": "Giấy chứng nhận đăng ký doanh nghiệp",
     "why": "Tải lên giấy chứng nhận đăng ký doanh nghiệp của công ty. OctaP đọc giấy và kiểm tra đây đúng là giấy của công ty này (mã số thuế) và có ghi {{name}} là người đại diện theo pháp luật. Nếu đúng, công ty được xác minh ngay.",
     "file": "Giấy chứng nhận",
