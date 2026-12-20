@@ -218,7 +218,10 @@ export function requestState(request: ChangeRequest): RequestState {
       return {
         label: t('settings.program.notApplied'),
         tone: 'problem',
-        detail: t('settings.program.notAppliedNothingChangedYouCan'),
+        detail:
+          request.requestType === 'PROVISION_PROGRAM'
+            ? t('settings.program.notAppliedSetItUpAgain')
+            : t('settings.program.notAppliedNothingChangedYouCan'),
       };
     case 'UNKNOWN':
       return {
@@ -279,22 +282,21 @@ export function proposalPayload(type: ProgramRequestType, payload: unknown): Pro
 /**
  * Whether the Owner can send a request again as it was: it never reached the blockchain, it is the
  * latest of its type, and the program is in a state that takes it (no program for a set-up, an
- * active one for the rest). An earn-rate change is left out: it needs the organization's slug typed
- * again, so the Owner sends it from "Change earn rate". `requests` is newest first, as
- * Core lists them.
+ * active one for the rest). A set-up and an earn-rate change are left out: each needs the
+ * organization's slug typed again (core #286), so the Owner sends a set-up from the set-up form
+ * and an earn-rate change from "Change earn rate". `requests` is newest first, as Core lists them.
  */
 export function canResend(
   request: ChangeRequest,
   requests: ChangeRequest[],
   programStatus: string | null,
 ): boolean {
-  if (request.requestType === 'UPDATE_EARN_RATE') return false;
+  if (request.requestType === 'UPDATE_EARN_RATE' || request.requestType === 'PROVISION_PROGRAM')
+    return false;
   if (request.status !== 'APPROVED' || request.command?.status !== 'FAILED') return false;
   const latest = requests.find((other) => other.requestType === request.requestType);
   if (latest?.id !== request.id) return false;
-  return request.requestType === 'PROVISION_PROGRAM'
-    ? programStatus === null
-    : programStatus === 'ACTIVE';
+  return programStatus === 'ACTIVE';
 }
 
 /**

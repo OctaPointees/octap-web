@@ -61,7 +61,7 @@
     "allowYourSiteToSignMembers": "Allow your site to sign members in",
     "customersBecomeMembersWhenTheySign": "Customers become members when they sign in from a site on this list.",
     "pointsBudgetFunded": "Points budget funded",
-    "theOwnerSetsThePointsRules": "The Owner sets the points rules in Settings. OctaP reviews them.",
+    "theOwnerSetsThePointsRules": "The Owner sets the points rules in Settings.",
     "theBudgetCouldNotBeRead": "Couldn't load the budget.",
     "earningPointsDrawsFromThisBudget": "Earned points come out of this budget.",
     "addAWebhookEndpoint": "Add a webhook endpoint",
@@ -153,7 +153,7 @@
     "checkingYourSetup": "Checking your setup",
     "askYourOwnerToSetThe": "Ask your Owner to set the points rules.",
     "sentOctapIsReviewingThem": "Sent. OctaP is reviewing them.",
-    "approvedSettingThemUp": "Approved. Setting them up…",
+    "approvedSettingThemUp": "Setting them up…",
     "octapIsCheckingHowSettingThem": "OctaP is checking the set-up. Don't send them again yet.",
     "organizationApproved": "Organization approved",
     "setYourPointsRules": "Set your points rules"

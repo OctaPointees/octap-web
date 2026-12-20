@@ -182,8 +182,9 @@ export function KeyTable({
         id: 'actions',
         size: 168,
         enableSorting: false,
-        // Its actions as icon buttons, shown on hover, the same as its right-click menu. A live key only the Owner
-        // may manage keeps its lock, so it's clear why there's no Rename or Revoke.
+        // Its actions as icon buttons, always shown (a column of its own would read as empty until a hover), the
+        // same as its right-click menu. A live key only the Owner may manage keeps its lock, so it's clear why
+        // there's no Rename or Revoke.
         cell: ({ row }) => {
           const key = row.original;
           return (
@@ -202,11 +203,7 @@ export function KeyTable({
               {actionsFor(key).map(({ id, label, icon: ActionIcon, tone, onSelect }) => (
                 <Button
                   key={id}
-                  className={cn(
-                    // Shown on the row's hover, or while one has keyboard focus; always on touch.
-                    'btn-ghost btn-xs btn-square min-w-0 pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:group-focus-within:opacity-100',
-                    tone,
-                  )}
+                  className={cn('btn-ghost btn-xs btn-square min-w-0', tone)}
                   aria-label={t('api-keys.keyTable.actionForName', {
                     action: label,
                     name: key.name,

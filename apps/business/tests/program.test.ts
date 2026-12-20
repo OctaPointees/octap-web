@@ -102,6 +102,12 @@ describe('program request states (OCT-348)', () => {
   it("says a failed one can be asked again, and an unknown one can't yet", () => {
     assert.match(
       requestState(request({ status: 'APPROVED', command: command('FAILED') })).detail ?? '',
+      /set the program up again/,
+    );
+    assert.match(
+      requestState(
+        request({ requestType: 'BUDGET_TOP_UP', status: 'APPROVED', command: command('FAILED') }),
+      ).detail ?? '',
       /request it again/,
     );
     assert.match(
@@ -112,11 +118,12 @@ describe('program request states (OCT-348)', () => {
 
   it('lets only the latest failed request of its type be sent again', () => {
     const failed = request({ status: 'APPROVED', command: command('FAILED') });
-    assert.equal(canResend(failed, [failed], null), true);
-    assert.equal(canResend(failed, [failed], 'ACTIVE'), false); // a program exists now
-    assert.equal(canResend(failed, [request({ id: 'r2' }), failed], null), false); // a newer one
+    // A set-up needs the slug typed again (core #286): it is sent from the set-up form.
+    assert.equal(canResend(failed, [failed], null), false);
     const topUp = { ...failed, requestType: 'BUDGET_TOP_UP', payload: { amount: 1 } };
     assert.equal(canResend(topUp, [topUp], 'ACTIVE'), true);
+    assert.equal(canResend(topUp, [topUp], null), false); // no program to top up
+    assert.equal(canResend(topUp, [{ ...topUp, id: 'r2' }, topUp], 'ACTIVE'), false); // a newer one
     const unknown = request({ status: 'APPROVED', command: command('UNKNOWN') });
     assert.equal(canResend(unknown, [unknown], null), false);
   });

@@ -49,6 +49,7 @@ import {
   type SetupStep,
 } from '../domain/program';
 import { useProposeProgramChange } from '../hooks/useProgramRequests';
+import { ConfirmSlugField } from './ConfirmSlugField';
 import { t } from '@octap/shared/i18n';
 import { Trans } from '@octap/shared/language';
 
@@ -253,11 +254,12 @@ function Example({ children }: { children: ReactNode }) {
 /**
  * The Owner sets up the program in four steps (program-setup plan §4.2): what a point is worth and
  * the % back, how long points last and the notice for changes, the expected scale with the budget
- * and cap it suggests, then the summary the System Admin will read. A number outside the usual band
- * is allowed with a reason. After a rejection it starts from the rejected request, with the System
- * Admin's message on top.
+ * and cap it suggests, then the summary. A number outside the usual band is allowed with a reason.
+ * The set-up applies without review once the Owner types the organization's slug, as every rule
+ * change does. A set-up sent before that could still be rejected by a System Admin: the wizard then
+ * starts from the rejected request, with their message on top.
  */
-export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
+export function ProgramSetupWizard({ rejected, slug }: { rejected?: ChangeRequest; slug: string }) {
   const propose = useProposeProgramChange();
   const [draft, setDraft] = useState<SetupDraft>(() =>
     rejected ? draftFromRequest(rejected.payload) : EMPTY_DRAFT,
@@ -269,6 +271,8 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
   const [today] = useState(() => Date.now());
   // Problems show once the Owner tries to go on, not while they type.
   const [tried, setTried] = useState(false);
+  // The organization's slug, typed exactly on the last step: the set-up applies without review.
+  const [confirmation, setConfirmation] = useState('');
   const step: SetupStep = SETUP_STEPS[at];
   const numbers = setupNumbers(draft);
   const flags = setupFlags(numbers);
@@ -294,7 +298,8 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
     setTried(false);
     setBack(false);
     if (step !== 'review') return setAt(at + 1);
-    propose.mutate(setupRequest(draft));
+    if (confirmation !== slug) return setTried(true);
+    propose.mutate({ ...setupRequest(draft), confirmation });
   };
 
   const example = earnExample(numbers);
@@ -315,7 +320,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                 {t('settings.programSetupWizard.setYourPointsRules')}
               </h3>
               <p className="opacity-70">
-                {t('settings.programSetupWizard.fourStepsOctapReviewsThemThen')}
+                {t('settings.programSetupWizard.fourStepsThenItGoesLive')}
               </p>
             </div>
             <span className="badge shrink-0 rounded-full border-0 bg-base-200 px-3 py-3.5 text-sm font-semibold">
@@ -619,7 +624,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
                   {t('settings.programSetupWizard.whatMembersGetAsOctapWill2')}
                 </h4>
                 <p className="mt-1 text-sm opacity-65">
-                  {t('settings.programSetupWizard.checkEveryRuleBelowBeforeYou')}
+                  {t('settings.programSetupWizard.checkEveryRuleItAppliesAtOnce')}
                 </p>
               </div>
               <ul className="divide-y divide-base-300 rounded-box border border-base-300 bg-base-200/40 text-sm">
@@ -645,12 +650,18 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
             onChange={(reason) => setReason(flag.code, reason)}
           />
         ))}
+        {step === 'review' && (
+          <ConfirmSlugField slug={slug} value={confirmation} onChange={setConfirmation} />
+        )}
         {tried && (
           <Problems
             items={[
               ...problems,
               ...(flagsHere.some((flag) => !draft.reasons[flag.code]?.trim())
                 ? [t('settings.programSetupWizard.addAReasonForEachFlag')]
+                : []),
+              ...(step === 'review' && confirmation !== slug
+                ? [t('settings.programSettings.typeSlugExactlyToConfirm', { slug })]
                 : []),
             ]}
           />
@@ -677,7 +688,7 @@ export function ProgramSetupWizard({ rejected }: { rejected?: ChangeRequest }) {
           )}
           <Button type="submit" className="btn-primary" loading={propose.isPending}>
             {step === 'review' ? (
-              t('settings.programSetupWizard.sendForReview')
+              t('settings.programSetupWizard.setUpTheProgram')
             ) : (
               <>
                 <span className="flex items-center gap-2">

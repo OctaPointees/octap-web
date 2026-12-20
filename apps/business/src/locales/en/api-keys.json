@@ -61,7 +61,7 @@
     "onlyTheOwnerCanCreateA": "Only the Owner can create a live key with write access. Sandbox keys can have it.",
     "onlyTheOwnerCanCreateA2": "Only the Owner can create a live key with write access. Ask your Owner to create one or to add sandbox.",
     "live": "Live",
-    "earnsAndRedeemsRealPointsFor": "Earns and redeems real points for your members.",
+    "earnsAndRedeemsRealPointsFor": "Earns and redeems real points for your members. Needs a code from your email.",
     "sandbox": "Sandbox",
     "forTestingNeverTouchesRealPoints": "For testing. Doesn't touch real points.",
     "readOnly": "Read only",

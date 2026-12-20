@@ -46,6 +46,7 @@ import {
   type RequestTone,
 } from '../domain/program';
 import { ProgramSetupWizard } from './ProgramSetupWizard';
+import { ConfirmSlugField } from './ConfirmSlugField';
 import {
   useEarnPace,
   useProgramRequests,
@@ -151,42 +152,6 @@ function Term({ label, value, hint }: { label: string; value: ReactNode; hint?: 
 }
 
 type Dialog = 'EARN_RATE' | 'TOP_UP' | 'RAISE_CAP' | 'LOWER_CAP';
-
-/**
- * The organization's slug typed exactly, AWS-style, before a change that applies without review.
- * Core checks the same text, so this only spares a round trip.
- */
-function ConfirmSlugField({
-  slug,
-  value,
-  onChange,
-}: {
-  slug: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <FormField
-      label={
-        <>
-          {t('settings.programSettings.type')}{' '}
-          <code className="rounded bg-base-200 px-1 font-mono">{slug}</code>{' '}
-          {t('settings.programSettings.toConfirm')}
-        </>
-      }
-      hint={t('settings.programSettings.thisAppliesWithoutReview')}
-    >
-      <TextInput
-        className="w-full font-mono"
-        autoComplete="off"
-        spellCheck={false}
-        aria-invalid={value !== '' && value !== slug}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </FormField>
-  );
-}
 
 /**
  * One program change in a dialog: a new earn rate (applies once confirmed), a top-up (applies within
@@ -644,8 +609,8 @@ function Terms({
 
 /**
  * Every program request, newest first, with where it is and the reasons on both sides. The Owner
- * can send one that never reached the blockchain again, unchanged: a set-up goes back to a System
- * Admin for review, a top-up or cap change applies at once.
+ * can send a top-up or cap change that never reached the blockchain again, unchanged, and it
+ * applies at once. A failed set-up is sent again from the set-up form, which asks for the slug.
  */
 function RequestHistory({
   requests,
@@ -773,7 +738,11 @@ export function ProgramSettings({
           />
         </Card>
       ) : owner ? (
-        <ProgramSetupWizard key={rejected?.id ?? 'new'} rejected={rejected} />
+        <ProgramSetupWizard
+          key={rejected?.id ?? 'new'}
+          rejected={rejected}
+          slug={organization.slug}
+        />
       ) : (
         <Card>
           <EmptyState

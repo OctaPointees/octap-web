@@ -29,7 +29,7 @@
     "programRequests": "Program requests",
     "loadingTheProgram": "Loading the program",
     "noLoyaltyProgramYet": "No loyalty program yet",
-    "theOrganizationsOwnerSetsItUp": "The Owner sets it up here, and a System admin approves it.",
+    "theOrganizationsOwnerSetsItUp": "The Owner sets it up here, confirmed with the organization's slug and a code from their email.",
     "reasonKeptInTheAuditLog": "Reason (kept in the audit log)",
     "points": "points",
     "theMostTheBudgetCanGrow": "The most the budget can reach with top-ups.",
@@ -77,7 +77,7 @@
   "programSetupWizard": {
     "reasonRequiredOctapReadsIt": "Reason (required, OctaP reads it)",
     "setYourPointsRules": "Set your points rules",
-    "fourStepsOctapReviewsThemThen": "Four steps. OctaP reviews them, then sets up your program.",
+    "fourStepsThenItGoesLive": "Four steps. Your program goes live once you confirm, with no review.",
     "octapAskedForChanges": "OctaP asked for changes",
     "changeWhatWasAskedAndSend": "Change what was asked and send it again.",
     "pointsNeverExpire": "Points never expire.",
@@ -98,7 +98,7 @@
     "averageOrder": "Average order",
     "budget": "Budget",
     "budgetCap": "Budget cap",
-    "sendForReview": "Send for review",
+    "setUpTheProgram": "Set up the program",
     "minToMaxMonthsOrNever": "{{min}} to {{max}} months, or never. Points already earned keep their expiry.",
     "minToMaxDaysAChange": "{{min}} to {{max}} days. A change that gives members less (lower % back or point value, shorter expiry) starts this many days after you announce it. A change that gives more starts at once.",
     "budgetdaysDaysOfPoints": "≈ {{budgetDays}} days of points",
@@ -110,7 +110,7 @@
     "stepValueOfLength": "Step {{value}} of {{length}}",
     "done": "(done)",
     "whatMembersGetAsOctapWill2": "What members get",
-    "checkEveryRuleBelowBeforeYou": "Check every rule before you send it for review.",
+    "checkEveryRuleItAppliesAtOnce": "Check every rule: it applies as soon as you confirm.",
     "monthsN": "{{n}} months",
     "neverExpire": "Never expire",
     "unitMonths": "months",
@@ -123,7 +123,7 @@
     "useTheseNumbers": "Use these",
     "suggestionInUse": "In use",
     "yourBudget": "Your budget",
-    "yourBudgetHelp": "What OctaP reviews and sets up. Top-ups under the cap need no review."
+    "yourBudgetHelp": "What OctaP sets up. Top-ups under the cap need no review."
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Which vouchers can be refunded",
@@ -241,6 +241,7 @@
     "applied": "Applied",
     "notApplied": "Not applied",
     "notAppliedNothingChangedYouCan": "Not applied. Nothing changed; request it again.",
+    "notAppliedSetItUpAgain": "Not applied. Nothing changed; set the program up again.",
     "beingChecked": "Being checked",
     "itMayHavePartlyAppliedOctap": "It may have partly applied. OctaP is checking it; don't request it again yet.",
     "octapCouldNotAcceptTheseFigures": "OctaP didn't accept these figures. Check them and try again.",
@@ -329,7 +330,7 @@
     "legalIdentity": "Legal identity",
     "whoTheOrganizationIsLegallyOctap": "Your legal details. OctaP approves every change.",
     "loyaltyProgram": "Loyalty program",
-    "howMembersEarnPointsHowLong": "Earn rate, point expiry and budget. OctaP reviews the set-up; other changes apply without review.",
+    "howMembersEarnPointsHowLong": "Earn rate, point expiry and budget. Every change applies without review.",
     "whoApprovesVouchersBeforeMembersCan": "Voucher approval and refunds.",
     "customerSignIn": "Customer sign-in",
     "theSitesWhereYourCustomersCan": "Sites where customers sign in with OctaP, such as your online store."
