@@ -121,7 +121,9 @@ function ByHand({ organizationId, onClose }: { organizationId: string; onClose: 
               <Decision
                 organizationId={organizationId}
                 approveBlocked={!!detail.data?.check?.claimConflict}
-                papers={detail.data?.check?.authorization?.status === 'PENDING'}
+                sendsBack={
+                  status === 'IN_REVIEW' && detail.data?.check?.certificate?.status === 'PENDING'
+                }
               />
             </>
           ) : status ? (
@@ -235,7 +237,7 @@ function Review({ item }: { item: PlatformVerification }) {
       <Decision
         organizationId={item.organizationId}
         approveBlocked={!!item.claimConflict}
-        papers={item.authorization?.status === 'PENDING'}
+        sendsBack={item.certificate?.status === 'PENDING'}
       />
     </article>
   );
@@ -244,17 +246,17 @@ function Review({ item }: { item: PlatformVerification }) {
 /**
  * Approve or reject, with a reason the applicant sees. Approval is refused while another account's
  * verified organization holds the same tax ID or CCCD. Rejecting an authorized person's papers sends
- * them back to be corrected rather than ending the verification.
+ * them back to be corrected rather than ending the verification, as does a waiting certificate.
  */
 function Decision({
   organizationId,
   approveBlocked,
-  papers = false,
+  sendsBack = false,
 }: {
   organizationId: string;
   approveBlocked: boolean;
-  /** Deciding an authorized person's papers. */
-  papers?: boolean;
+  /** A certificate waits, alone or with an authorized person's papers: rejecting it isn't final. */
+  sendsBack?: boolean;
 }) {
   const { api } = useAuth();
   const queryClient = useQueryClient();
@@ -270,7 +272,7 @@ function Decision({
       notify.success(
         approved
           ? t('dashboard.verifications.identityApproved')
-          : papers
+          : sendsBack
             ? t('dashboard.verifications.papers.sentBackDone')
             : t('dashboard.verifications.identityRejected'),
       );
@@ -300,7 +302,7 @@ function Decision({
           disabled={!reason.trim() || decide.isPending}
           onClick={() => decide.mutate(false)}
         >
-          {papers
+          {sendsBack
             ? t('dashboard.verifications.papers.sendBack')
             : t('dashboard.verifications.reject')}
         </Button>

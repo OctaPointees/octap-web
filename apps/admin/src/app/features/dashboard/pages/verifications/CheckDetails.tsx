@@ -51,9 +51,11 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
           <p className="opacity-70">
             {item.authorization
               ? t('dashboard.verifications.papers.certificateCheck')
-              : attempt
-                ? t('dashboard.verifications.certificateCheckWithCard')
-                : t('dashboard.verifications.certificateNamesVerifiedPerson')}
+              : item.certificate.status === 'PENDING'
+                ? t('dashboard.verifications.certificateWithoutCccd')
+                : attempt
+                  ? t('dashboard.verifications.certificateCheckWithCard')
+                  : t('dashboard.verifications.certificateNamesVerifiedPerson')}
           </p>
           {item.certificate.fileDeletedAt ? (
             <p className="opacity-70">

@@ -21,7 +21,7 @@ export function LetterChecklist() {
 }
 
 /**
- * On an application in Requests: sends an authorized person's papers back with a reason, to correct
+ * On an application in Requests: sends a certificate or authorization papers back with a reason, to correct
  * and send again. The application stays open; approving it there approves the papers with it.
  */
 export function SendPapersBack({ organizationId }: { organizationId: string }) {

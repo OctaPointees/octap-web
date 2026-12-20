@@ -324,6 +324,7 @@
     "smile": "Smile"
   },
   "certificateStep": {
+    "sentBack": "OctaP sent your certificate back",
     "title": "Business registration certificate",
     "why": "Upload the company’s business registration certificate (Giấy chứng nhận đăng ký doanh nghiệp). OctaP reads it and checks that it is this company’s (its tax ID) and that it lists {{name}} as a legal representative. If it does, the company is verified at once.",
     "file": "The certificate",

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { FileText } from 'phosphor-react';
+import { FileText, WarningCircle } from 'phosphor-react';
 import { useAuth } from '@octap/shared/authentication';
 import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
@@ -23,12 +23,15 @@ import {
 export function CertificateStep({
   organizationId,
   name,
+  sentBack,
   onDone,
   onAuthorized,
 }: {
   organizationId: string;
   /** The person's verified name, which the certificate must list. */
   name: string | null;
+  /** Why a System Admin sent the last certificate back, or null. */
+  sentBack: string | null;
   onDone: (state: OrganizationVerification) => void;
   /** The person is not a legal representative, but one authorized them. */
   onAuthorized: () => void;
@@ -66,6 +69,17 @@ export function CertificateStep({
       <h2 className="flex items-center gap-2 font-semibold">
         <FileText size={18} /> {t('organization.certificateStep.title')}
       </h2>
+      {sentBack && (
+        <div role="alert" className="alert alert-error items-start text-sm">
+          <WarningCircle size={20} />
+          <div>
+            <p className="font-medium">{t('organization.certificateStep.sentBack')}</p>
+            <p className="mt-1">
+              {t('organization.verificationPage.reason', { reason: sentBack })}
+            </p>
+          </div>
+        </div>
+      )}
       <p className="text-sm opacity-80">
         {t('organization.certificateStep.why', {
           name: name ?? t('organization.certificateStep.you'),
