@@ -62,10 +62,36 @@ describe('frame measures', () => {
     assert.ok(laplacianVariance(sharp, 64, 40) > MIN_SCAN_SHARPNESS);
   });
 
-  it('counts only bright colourless pixels as glare, as eKYC does', () => {
-    const half = frame(10, 10, (x) => (x < 5 ? [250, 250, 250] : [250, 120, 120]));
-    assert.equal(glareShare(half), 0.5);
-    assert.equal(glareShare(frame(10, 10, () => gray(200))), 0);
+  it('measures glare as the largest clipped white patch, as eKYC does', () => {
+    const half = frame(10, 10, (x) => (x < 5 ? [255, 255, 255] : [250, 120, 120]));
+    assert.equal(glareShare(half, 10, 10), 0.5);
+    assert.equal(
+      glareShare(
+        frame(10, 10, () => gray(200)),
+        10,
+        10,
+      ),
+      0,
+    );
+  });
+
+  it('counts neither a light card in a bright frame nor scattered clipped pixels as glare', () => {
+    // A CCCD's pale background: near white and colourless, but not clipped.
+    assert.equal(
+      glareShare(
+        frame(20, 20, () => [246, 249, 244]),
+        20,
+        20,
+      ),
+      0,
+    );
+    const speckled = frame(20, 20, (x, y) => (x % 4 === 0 && y % 4 === 0 ? gray(255) : gray(240)));
+    assert.equal(glareShare(speckled, 20, 20), 1 / 400);
+    // Two patches: the larger counts, not their sum.
+    const two = frame(20, 20, (x, y) =>
+      (x < 4 && y < 4) || (x > 15 && y > 17) ? gray(255) : gray(120),
+    );
+    assert.equal(glareShare(two, 20, 20), 16 / 400);
   });
 
   it('sees no motion between two equal frames, and a lot after a move', () => {

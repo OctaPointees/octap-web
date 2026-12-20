@@ -16,8 +16,11 @@ export const SCAN_WIDTH = 800;
  */
 export const MIN_SCAN_SHARPNESS = 200;
 
-/** The most of the card a reflection may cover: eKYC's `MAX_CARD_GLARE`. */
-export const MAX_SCAN_GLARE = 0.004;
+/** A pixel blown out to white by a reflection: every channel at least this (eKYC's `GLARE_LEVEL`). */
+export const GLARE_LEVEL = 250;
+
+/** The largest patch blown out to white a frame may have, as a share of it: eKYC's `MAX_CARD_GLARE`. */
+export const MAX_SCAN_GLARE = 0.002;
 
 /** The least mean brightness (0-255): darker, the camera's noise hides the small print. */
 export const MIN_SCAN_BRIGHTNESS = 60;
@@ -107,18 +110,49 @@ export function laplacianVariance(gray: Float32Array, width: number, height: num
   return squares / count - mean * mean;
 }
 
-/** The share of pixels blown out to white by a reflection, as eKYC counts it (HSV V >= 245, S <= 40). */
-export function glareShare(rgba: Uint8ClampedArray): number {
-  const pixels = rgba.length / 4;
+/**
+ * The share of the frame its largest patch blown out to white takes, as eKYC measures glare: every
+ * channel clipped (`GLARE_LEVEL`), in one piece (8 neighbours), as a reflection on the laminate makes.
+ * A light card in a bright frame is neither clipped nor one patch, so it doesn't count.
+ */
+export function glareShare(rgba: Uint8ClampedArray, width: number, height: number): number {
+  const pixels = width * height;
   if (pixels === 0) return 0;
-  let blown = 0;
-  for (let i = 0; i < rgba.length; i += 4) {
-    const max = Math.max(rgba[i], rgba[i + 1], rgba[i + 2]);
-    if (max < 245) continue;
-    const min = Math.min(rgba[i], rgba[i + 1], rgba[i + 2]);
-    if (((max - min) * 255) / max <= 40) blown += 1;
+  // 1: clipped, not yet in a patch; 2: counted.
+  const clipped = new Uint8Array(pixels);
+  for (let i = 0, p = 0; p < pixels; i += 4, p += 1)
+    if (rgba[i] >= GLARE_LEVEL && rgba[i + 1] >= GLARE_LEVEL && rgba[i + 2] >= GLARE_LEVEL)
+      clipped[p] = 1;
+  const stack = new Int32Array(pixels);
+  let largest = 0;
+  for (let start = 0; start < pixels; start += 1) {
+    if (clipped[start] !== 1) continue;
+    let size = 0;
+    let top = 0;
+    stack[top++] = start;
+    clipped[start] = 2;
+    while (top > 0) {
+      const p = stack[--top];
+      size += 1;
+      const x = p % width;
+      const y = (p - x) / width;
+      for (let dy = -1; dy <= 1; dy += 1) {
+        const ny = y + dy;
+        if (ny < 0 || ny >= height) continue;
+        for (let dx = -1; dx <= 1; dx += 1) {
+          const nx = x + dx;
+          if (nx < 0 || nx >= width) continue;
+          const q = ny * width + nx;
+          if (clipped[q] === 1) {
+            clipped[q] = 2;
+            stack[top++] = q;
+          }
+        }
+      }
+    }
+    if (size > largest) largest = size;
   }
-  return blown / pixels;
+  return largest / pixels;
 }
 
 /** The mean of `values`. */
@@ -152,7 +186,7 @@ export function measureFrame(
     gray,
     quality: {
       sharpness: laplacianVariance(gray, width, height),
-      glare: glareShare(rgba),
+      glare: glareShare(rgba, width, height),
       brightness: mean(gray),
       motion: previous ? motionBetween(previous, gray) : null,
     },
