@@ -9,7 +9,13 @@ import { Loader } from '@/components/shared/Loader';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { ConsentCheck } from '@/app/organization/components/IdentityConsents';
 import { LivenessCapture } from '@/app/organization/components/LivenessCapture';
-import { CONSENT_VERSION } from '@/app/organization/data/verification';
+import {
+  CONSENT_VERSION,
+  checkCardPhotos,
+  personCardCheckPath,
+  type CardCheck,
+} from '@/app/organization/data/verification';
+import { CardCheckAlert } from '@/app/organization/components/CardCheckAlert';
 import { PhotoInput } from '@/app/organization/components/PhotoInput';
 import { Reasons } from '@/app/organization/pages/VerificationPage';
 import { submitPersonVerification } from '../data/founderChange';
@@ -72,10 +78,28 @@ function Verify({ state }: { state: PersonVerification }) {
   const [consent, setConsent] = useState(false);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
+  // The card check of the photos as they are now; a new photo clears it.
+  const [cardCheck, setCardCheck] = useState<CardCheck | null>(null);
 
-  const start = async () => {
+  /**
+   * Starts the camera check, once the CCCD photos were checked alone (see the organization's page);
+   * `anyway` goes on past what the check found.
+   */
+  const start = async (anyway = false) => {
     setBusy(true);
     try {
+      if (!anyway && front && back) {
+        const check = await checkCardPhotos({
+          apiBaseUrl,
+          token: getAccessToken(),
+          path: personCardCheckPath,
+          front,
+          back,
+          consentVersion: CONSENT_VERSION,
+        }).catch(() => null);
+        setCardCheck(check);
+        if (check && !check.readable) return;
+      }
       setChallenge(
         await unwrap(api.console.personVerificationChallenge({ consentVersion: CONSENT_VERSION })),
       );
@@ -181,7 +205,7 @@ function Verify({ state }: { state: PersonVerification }) {
         actions={challenge.actions}
         onDone={(frames) => void send(frames)}
         onCancel={() => setChallenge(null)}
-        onRetry={() => void start()}
+        onRetry={() => void start(true)}
       />
     );
 
@@ -240,14 +264,23 @@ function Verify({ state }: { state: PersonVerification }) {
           <PhotoInput
             label={t('organization.verificationPage.front')}
             file={front}
-            onChange={setFront}
+            onChange={(file) => {
+              setFront(file);
+              setCardCheck(null);
+            }}
           />
           <PhotoInput
             label={t('organization.verificationPage.back')}
             file={back}
-            onChange={setBack}
+            onChange={(file) => {
+              setBack(file);
+              setCardCheck(null);
+            }}
           />
         </div>
+        {cardCheck && !cardCheck.readable && (
+          <CardCheckAlert check={cardCheck} busy={busy} onContinue={() => void start(true)} />
+        )}
       </fieldset>
 
       <section className="grid gap-3 rounded-box border border-base-300 p-5">

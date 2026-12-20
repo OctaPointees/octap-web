@@ -262,7 +262,7 @@
     "yourCccdNumber": "Số CCCD của bạn",
     "iAmTheOwner": "Tôi là chủ của doanh nghiệp này, và CCCD này là của tôi.",
     "step2YourCccd": "Bước 2: Hai mặt CCCD",
-    "photosOfBothSides": "Ảnh rõ nét mặt trước và mặt sau, thấy đủ bốn góc thẻ và không bị lóa.",
+    "photosOfBothSides": "Chụp ngang, thẻ chiếm gần hết khung và thấy đủ bốn góc. Đặt thẻ trên nền phẳng, chạm màn hình để lấy nét, giữ yên tay, tắt đèn flash và nghiêng điện thoại một chút nếu thẻ bị lóa. Mã QR mặt trước và các dòng mã mặt sau phải rõ nét.",
     "front": "Mặt trước",
     "back": "Mặt sau",
     "step3CameraCheck": "Bước 3: Kiểm tra bằng camera",
@@ -307,7 +307,7 @@
     "portrait_not_found": "Không tìm thấy ảnh chân dung trên CCCD.",
     "id_unreadable": "Không đọc được CCCD. Hãy chụp ảnh rõ hơn.",
     "id_read_by_ocr_only": "Không đọc được mã QR và các dòng mã; chỉ đọc được chữ in.",
-    "id_sources_disagree": "Chữ in và mã QR trên CCCD không khớp nhau.",
+    "id_sources_disagree": "Mã QR mặt trước và các dòng mã mặt sau CCCD không khớp nhau.",
     "id_expired": "CCCD đã hết hạn.",
     "name_mismatch": "Tên trên CCCD không khớp với chủ hộ hoặc người đại diện đã nhập.",
     "name_unreadable": "Không đọc được tên trên CCCD.",
@@ -315,6 +315,16 @@
     "claim_conflict": "Mã số thuế hoặc CCCD này đã thuộc một tài khoản khác.",
     "certificate_unreadable": "Không đọc được giấy chứng nhận.",
     "tax_id_mismatch": "Mã số thuế trên giấy chứng nhận không phải của công ty này."
+  },
+  "cardCheck": {
+    "title": "Ảnh CCCD này có thể không đọc được",
+    "retake": "Chụp lại ảnh trước khi kiểm tra camera để không mất lượt thử.",
+    "continueAnyway": "Vẫn tiếp tục với ảnh này",
+    "hints": {
+      "blurry": "Ảnh bị mờ: chạm màn hình để lấy nét và giữ yên tay khi chụp.",
+      "glare": "Ảnh bị lóa: tắt đèn flash, tránh đèn chiếu thẳng và nghiêng điện thoại một chút.",
+      "rotated": "Ảnh chụp dọc: xoay điện thoại ngang để thẻ nằm ngang và chiếm gần hết khung."
+    }
   },
   "verificationActions": {
     "neutral": "Nhìn thẳng vào camera",
@@ -343,7 +353,7 @@
     "frames_mismatch": "Chụp một ảnh cho mỗi hành động, theo đúng thứ tự.",
     "no_face": "Giữ cả khuôn mặt trong khung hình, ở nơi đủ sáng.",
     "multiple_faces": "Chỉ có mình bạn trước camera, không có ảnh hay màn hình phía sau.",
-    "action_not_performed": "Làm rõ từng hành động khi được yêu cầu: quay hẳn đầu sang bên, nhắm hẳn mắt, hoặc cười.",
+    "action_not_performed": "Làm rõ từng hành động khi được yêu cầu: quay hẳn đầu sang bên hoặc cười. Ở ảnh nhìn thẳng, mở mắt và đừng chớp.",
     "different_person_in_frames": "Cùng một người phải thực hiện mọi hành động.",
     "spoof_suspected": "Dùng camera trực tiếp với chính bạn, không dùng ảnh, màn hình hay video.",
     "face_mismatch": "Chỉ chủ thẻ mới xác minh được. Dùng CCCD của chính bạn, nhìn thẳng camera, không đeo kính, mũ hay khẩu trang.",
@@ -352,7 +362,7 @@
     "portrait_not_found": "Chụp toàn bộ mặt trước thẻ, đặt phẳng, rõ nét, không lóa ở ảnh chân dung.",
     "id_unreadable": "Đặt thẻ phẳng trên nền tối, chụp kín khung, không lóa, để mã QR rõ nét. Chụp cả hai mặt.",
     "id_read_by_ocr_only": "Đảm bảo mã QR mặt trước và các dòng mã mặt sau rõ nét và nằm trọn trong ảnh.",
-    "id_sources_disagree": "Chụp lại cả hai mặt thẻ. Nếu vẫn lặp lại, System Admin sẽ kiểm tra thẻ.",
+    "id_sources_disagree": "Thường do ảnh mặt sau hơi mờ hoặc lóa nên các dòng mã bị đọc sai. Chụp lại cả hai mặt thẻ rõ nét, không lóa.",
     "id_expired": "Dùng CCCD còn hạn.",
     "name_mismatch": "CCCD phải là của chủ hộ, hoặc của người đại diện pháp luật của công ty.",
     "name_unreadable": "Chụp lại mặt trước để họ tên rõ nét, không lóa.",
