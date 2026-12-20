@@ -316,6 +316,27 @@
     "certificate_unreadable": "The certificate could not be read.",
     "tax_id_mismatch": "The certificate’s tax ID is not this company’s."
   },
+  "cardScanner": {
+    "scanWithCamera": "Scan with the camera",
+    "front": "Front · 1/2",
+    "back": "Back · 2/2",
+    "frontTaken": "Front photo taken",
+    "cameraPreview": "CCCD scanner camera preview",
+    "takenByItself": "The photo is taken by itself once the card is sharp and held still for about a second. If it takes long, press “Take now”.",
+    "lowResolution": "This camera has a low resolution, so the QR code and the lines of code may be hard to read. If scanning doesn't work, open this page on a phone or choose a photo instead.",
+    "takeNow": "Take now",
+    "status": {
+      "placeCard": "Hold the card flat and sideways, filling the frame.",
+      "dark": "Too dark: move somewhere brighter.",
+      "glare": "The card shines: tilt it a little or avoid a light straight above.",
+      "moving": "Hold still.",
+      "blurry": "Not sharp yet: fill the frame with the card and hold still so the camera focuses.",
+      "noQr": "No QR code seen yet: bring the card a little closer.",
+      "stillFront": "That's still the front: turn the card over.",
+      "flip": "Front taken. Turn the card over to the back.",
+      "holdStill": "Good, hold still…"
+    }
+  },
   "cardCheck": {
     "title": "These CCCD photos may not be readable",
     "retake": "Retake them before the camera check, so you don’t use up a try.",

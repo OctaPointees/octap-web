@@ -316,6 +316,27 @@
     "certificate_unreadable": "Không đọc được giấy chứng nhận.",
     "tax_id_mismatch": "Mã số thuế trên giấy chứng nhận không phải của công ty này."
   },
+  "cardScanner": {
+    "scanWithCamera": "Quét bằng camera",
+    "front": "Mặt trước · 1/2",
+    "back": "Mặt sau · 2/2",
+    "frontTaken": "Ảnh mặt trước đã chụp",
+    "cameraPreview": "Xem trước camera quét CCCD",
+    "takenByItself": "Ảnh được chụp tự động khi thẻ rõ nét và giữ yên khoảng một giây. Nếu chờ lâu, bấm “Chụp ngay”.",
+    "lowResolution": "Camera này có độ phân giải thấp nên có thể khó đọc mã QR và các dòng mã. Nếu không quét được, hãy mở trang này trên điện thoại hoặc chọn ảnh có sẵn.",
+    "takeNow": "Chụp ngay",
+    "status": {
+      "placeCard": "Đặt thẻ nằm ngang, vừa khung.",
+      "dark": "Hơi tối: ra chỗ sáng hơn.",
+      "glare": "Thẻ bị lóa: nghiêng thẻ một chút hoặc tránh đèn chiếu thẳng.",
+      "moving": "Giữ yên tay.",
+      "blurry": "Chưa nét: đặt thẻ vừa khung và giữ yên để camera lấy nét.",
+      "noQr": "Chưa thấy mã QR: đưa thẻ lại gần hơn một chút.",
+      "stillFront": "Đây vẫn là mặt trước: lật thẻ sang mặt sau.",
+      "flip": "Đã chụp mặt trước. Lật thẻ sang mặt sau.",
+      "holdStill": "Tốt lắm, giữ yên…"
+    }
+  },
   "cardCheck": {
     "title": "Ảnh CCCD này có thể không đọc được",
     "retake": "Chụp lại ảnh trước khi kiểm tra camera để không mất lượt thử.",
