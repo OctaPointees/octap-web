@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { pageLinks } from '../src/app/trace/domain/steps.ts';
+import { pageLinks, verifyText, waitingLabel } from '../src/app/trace/domain/steps.ts';
 import { describe, it } from 'node:test';
 import {
   fmtDuration,
@@ -760,5 +760,55 @@ describe('a voucher given from the console', () => {
       claimed.recorded.links.some((link) => link.type === 'voucherGives'),
       false,
     );
+  });
+});
+
+describe('verifyText', () => {
+  const pending = (waiting: unknown) => ({
+    step: 'redeem',
+    record: {
+      status: 'PENDING' as const,
+      digest: null,
+      confirmedAt: null,
+      waiting: waiting as never,
+    },
+  });
+
+  it('says why a write is pending, so the trace alone explains it', () => {
+    const at = Date.parse('2026-12-20T11:40:00Z');
+    const text = verifyText(
+      'pending',
+      pending({
+        reason: 'CUSTOMER',
+        since: '2026-12-20T11:36:57.000Z',
+        confirmBy: '2026-12-20T11:46:57.000Z',
+        releasableFrom: '2026-12-20T12:06:57.000Z',
+      }),
+      at,
+    );
+    assert.match(text!, /hasn't approved it in OctaP's box yet/);
+    // An older Core: the general words.
+    assert.equal(
+      verifyText('pending', pending(undefined)),
+      'Not verified yet. This updates by itself.',
+    );
+    // The step's badge names the wait instead of "Verifying…", and is left alone when Core doesn't say.
+    assert.equal(
+      waitingLabel(pending({ reason: 'QUEUED', since: '2026-12-20T11:36:57.000Z' })),
+      'Waiting to be sent',
+    );
+    assert.equal(waitingLabel(pending(undefined)), null);
+  });
+
+  it('says why a write failed when Core kept the reason', () => {
+    const failed = {
+      step: 'redeem',
+      record: { status: 'FAILED' as const, digest: null, confirmedAt: null },
+    };
+    assert.match(
+      verifyText('failed', { ...failed, failureCode: 'NOT_SIGNED' })!,
+      /didn't approve it in time/,
+    );
+    assert.match(verifyText('failed', { ...failed, failureCode: null })!, /not recorded/i);
   });
 });

@@ -23,7 +23,7 @@ import {
   type Trace,
   type TraceViewStep,
 } from '../domain/trace';
-import { pageLinks, VERIFY_BADGE, verifyText } from '../domain/steps';
+import { pageLinks, VERIFY_BADGE, verifyText, waitingLabel } from '../domain/steps';
 import { StepLink, VerifyDetails, WordBadge } from './TraceParts';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
@@ -265,14 +265,20 @@ export function TraceReceipt({ trace }: { trace: Trace }) {
         time={stepClock(source.record?.confirmedAt, start)}
         step={write.verify}
         badge={
-          VERIFY_BADGE[write.verify.state] && (
-            <EvidenceStateBadge state={VERIFY_BADGE[write.verify.state]!} className="badge-sm" />
+          // A pending write says what it waits for (the customer, its turn, budget…), not "Verifying…":
+          // nothing is being verified while the customer hasn't approved.
+          waitingLabel(source) ? (
+            <span className="badge badge-soft badge-warning badge-sm whitespace-nowrap">
+              {waitingLabel(source)}
+            </span>
+          ) : (
+            VERIFY_BADGE[write.verify.state] && (
+              <EvidenceStateBadge state={VERIFY_BADGE[write.verify.state]!} className="badge-sm" />
+            )
           )
         }
       >
-        {verifyText(write.verify.state, source.record) && (
-          <p>{verifyText(write.verify.state, source.record)}</p>
-        )}
+        {verifyText(write.verify.state, source) && <p>{verifyText(write.verify.state, source)}</p>}
         {write.signedBy && (
           <p>
             {write.signedBy === 'customer'

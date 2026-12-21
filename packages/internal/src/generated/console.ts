@@ -2248,6 +2248,15 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/challenge`,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/verification/card-check. */
+  checkCard(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOnboardingCheckCardResponse>> {
+    return this.request<OpenApi.ConsoleOnboardingCheckCardResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/verification/card-check`,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/verification/attempts. */
   submitVerification(input: {
     organizationId: string;
@@ -2312,6 +2321,13 @@ export class ConsoleApi extends ApiGroup {
       method: 'post',
       url: `/v1/console/me/verification/challenge`,
       data: input,
+    });
+  }
+  /** Sends a POST request to /v1/console/me/verification/card-check. */
+  personCardCheck(): Promise<OctapResponse<OpenApi.ConsoleFounderChangePersonCardCheckResponse>> {
+    return this.request<OpenApi.ConsoleFounderChangePersonCardCheckResponse>({
+      method: 'post',
+      url: `/v1/console/me/verification/card-check`,
     });
   }
   /** Sends a POST request to /v1/console/me/verification/attempts. */

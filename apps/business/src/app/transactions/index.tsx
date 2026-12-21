@@ -8,6 +8,7 @@ import {
   EvidenceMarker,
   extraPoints,
   failureReason,
+  pendingReason,
   transactionState,
   useEvidenceLink,
 } from '@octap/shared/evidence';
@@ -311,6 +312,7 @@ export default function TransactionsPage() {
         size: 240,
         cell: ({ row, getValue }) => {
           const failure = failureReason(row.original);
+          const waiting = pendingReason(row.original);
           // The sandbox never reaches the public ledger: no seal and no trace there.
           const state = filters.sandbox ? null : transactionState(row.original);
           // Confirmed and verified say one thing: the seal alone. Anything else shows both, so a
@@ -333,6 +335,11 @@ export default function TransactionsPage() {
               {failure && (
                 <span className="max-w-full truncate text-xs text-error" title={failure.detail}>
                   {failure.label}
+                </span>
+              )}
+              {waiting && (
+                <span className="max-w-full truncate text-xs opacity-70" title={waiting.detail}>
+                  {waiting.label}
                 </span>
               )}
             </span>

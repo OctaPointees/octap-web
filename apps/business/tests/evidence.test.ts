@@ -10,6 +10,9 @@ import {
   shortId,
   topUpEvidence,
   failureReason,
+  pendingReason,
+  transactionNowReason,
+  waitingReason,
   transactionEvidence,
   transactionState,
   voucherOwnershipEvidence,
@@ -131,6 +134,97 @@ describe('evidence words (OCT-328)', () => {
       transactionEvidence(failedTx('BUDGET_EXHAUSTED'))!.proves,
       /got no points\. The program's points budget ran out/,
     );
+  });
+
+  it('says what a pending transaction waits for, and what happens next', () => {
+    const reserved = '2026-12-20T11:36:57.000Z';
+    const customer = {
+      reason: 'CUSTOMER' as const,
+      since: reserved,
+      confirmBy: '2026-12-20T11:46:57.000Z',
+      releasableFrom: '2026-12-20T12:06:57.000Z',
+    };
+    const before = Date.parse('2026-12-20T11:40:00Z');
+    const after = Date.parse('2026-12-20T11:50:00Z');
+    assert.equal(waitingReason(customer, before)!.label, 'Waiting for the customer to approve');
+    assert.match(
+      waitingReason(customer, before)!.detail,
+      /They can approve until .*can go back to their balance from/,
+    );
+    // Past the time to approve: the store has to start again.
+    assert.match(
+      waitingReason(customer, after)!.detail,
+      /didn't approve it .* in time, so the store has to start again/,
+    );
+    assert.equal(waitingReason({ reason: 'QUEUED', since: reserved })!.label, 'Waiting to be sent');
+    assert.equal(
+      waitingReason({ reason: 'SENT', since: reserved })!.label,
+      'Sent, waiting for confirmation',
+    );
+    assert.match(
+      waitingReason({ reason: 'CHECKING', since: reserved })!.detail,
+      /never sent twice/,
+    );
+    assert.match(
+      waitingReason({ reason: 'BUDGET', since: reserved, until: '2026-12-23T11:36:57.000Z' })!
+        .detail,
+      /fails on/,
+    );
+    // An older Core says nothing, and so does an unknown reason.
+    assert.equal(waitingReason(null), null);
+    assert.equal(waitingReason({ reason: 'LATER', since: reserved } as never), null);
+
+    // In a list: only while pending, and not again for an earn whose badge says Awaiting budget.
+    const pending = {
+      status: 'PENDING' as const,
+      digest: null,
+      confirmedAt: null,
+      waiting: customer,
+    };
+    assert.equal(
+      pendingReason(tx({ status: 'PENDING', ledger: pending }), before)!.label,
+      'Waiting for the customer to approve',
+    );
+    assert.equal(
+      pendingReason(
+        tx({
+          status: 'AWAITING_BUDGET',
+          ledger: { ...pending, waiting: { reason: 'BUDGET', since: reserved, until: reserved } },
+        }),
+      ),
+      null,
+    );
+    assert.equal(pendingReason(tx({})), null);
+
+    // Next to a request or an audit row: why it failed first, else what it waits for.
+    const now = {
+      transactionId: ID,
+      transactionType: 'REDEEM' as const,
+      status: 'PENDING' as const,
+      failureCode: null,
+      waiting: customer,
+    };
+    assert.deepEqual(
+      {
+        label: transactionNowReason(now, before)!.label,
+        failed: transactionNowReason(now, before)!.failed,
+      },
+      { label: 'Waiting for the customer to approve', failed: false },
+    );
+    const released = {
+      ...now,
+      status: 'FAILED' as const,
+      failureCode: 'NOT_SIGNED' as const,
+      waiting: null,
+    };
+    assert.deepEqual(
+      {
+        label: transactionNowReason(released)!.label,
+        failed: transactionNowReason(released)!.failed,
+      },
+      { label: 'Not approved in time', failed: true },
+    );
+    assert.equal(transactionNowReason({ ...now, status: 'CONFIRMED', waiting: null }), null);
   });
 
   it('tells a sandbox transaction apart', () => {

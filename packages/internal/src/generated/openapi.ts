@@ -799,6 +799,15 @@ export interface ConsoleFounderChangeObjectToFounderChangeInput {
 
 export type ConsoleFounderChangeObjectToFounderChangeResponse = FounderChange;
 
+export interface ConsoleFounderChangePersonCardCheckInput {
+  consentVersion: string;
+}
+
+export interface ConsoleFounderChangePersonCardCheckResponse {
+  readable: boolean;
+  issues: Array<string>;
+}
+
 export interface ConsoleFounderChangePersonVerificationChallengeInput {
   consentVersion: string;
 }
@@ -1332,6 +1341,11 @@ export interface ConsoleOnboardingApplicationCheckResponse {
   ok: boolean;
 }
 
+export interface ConsoleOnboardingCheckCardResponse {
+  readable: boolean;
+  issues: Array<string>;
+}
+
 export interface ConsoleOnboardingOnboardingStepInput {
   step: OnboardingWizardStep;
   organizationId?: string;
@@ -1814,6 +1828,7 @@ export type ConsoleRefundPolicyPublishResponse = VoucherRefundPolicyDto;
 
 export interface ConsoleRequestLogsDetailResponse {
   errorBody: unknown;
+  transactions: Array<TransactionNow>;
   requestId: string;
   method: string;
   route: string;
@@ -4130,6 +4145,8 @@ export type ProgramSignalCode =
   | 'REVERSALS_HIGH'
   | 'VOUCHERS_EXPIRING';
 
+export type PublicLicensePlansListResponse = Array<PublicLicensePlanDto>;
+
 export interface PublicReceiptsTransactionResponse {
   kind: string;
   issuer: ReceiptIssuer;
@@ -4738,6 +4755,7 @@ export interface AuditLogEntry {
   };
   requestId: null | string;
   changes: Record_string_unknown | null;
+  transactionNow: TransactionNow | null;
 }
 
 export interface CampaignDto {
@@ -5107,6 +5125,23 @@ export interface LedgerRecord {
   status: LedgerRecordStatus;
   digest: null | string;
   confirmedAt: null | string;
+  waiting?:
+    | {
+        reason: string;
+        since: string;
+        confirmBy: null | string;
+        releasableFrom: string;
+      }
+    | {
+        reason: string;
+        since: string;
+      }
+    | {
+        reason: string;
+        since: string;
+        until: string;
+      }
+    | null;
 }
 
 export interface LicenseDto {
@@ -5290,6 +5325,16 @@ export interface PlatformLicenseUsage {
   assistantTokensMonthly: LicenseLimitUsage;
 }
 
+export interface PublicLicensePlanDto {
+  tier: LicenseTier;
+  name: string;
+  monthlyPriceVnd: number;
+  termMonthsAllowed: Array<number>;
+  durationDays: null | number;
+  entitlements: LicenseEntitlements;
+  purchasable: boolean;
+}
+
 export interface CreditBalanceSnapshot {
   isSandbox?: boolean;
   organizationEndUserId: string;
@@ -5365,6 +5410,30 @@ export interface ProgramPolicyEvidence {
   expiryMs: number;
   publishedDigest: null | string;
   publishedAt: null | string;
+}
+
+export interface TransactionNow {
+  transactionId: string;
+  transactionType: LoyaltyTxType;
+  status: LoyaltyTxStatus;
+  failureCode: 'BUDGET_EXHAUSTED' | 'CANCELLED' | 'NOT_SIGNED' | 'REJECTED' | null;
+  waiting:
+    | {
+        reason: string;
+        since: string;
+        confirmBy: null | string;
+        releasableFrom: string;
+      }
+    | {
+        reason: string;
+        since: string;
+      }
+    | {
+        reason: string;
+        since: string;
+        until: string;
+      }
+    | null;
 }
 
 export interface McpConnection {
@@ -5942,6 +6011,7 @@ export interface RequestLogCredentialRef {
 
 export interface RequestLogDetail {
   errorBody: unknown;
+  transactions: Array<TransactionNow>;
   requestId: string;
   method: string;
   route: string;
@@ -6414,6 +6484,7 @@ export interface TraceVoucherCopy {
 export interface TraceWrite {
   step: TraceStep;
   record: LedgerRecord | null;
+  failureCode: 'BUDGET_EXHAUSTED' | 'CANCELLED' | 'NOT_SIGNED' | 'REJECTED' | null;
   request: TraceRequest | null;
   requestAbsent: 'CONSOLE' | 'EXPIRED' | 'MCP' | 'NOT_LOGGED' | 'PORTAL' | 'WORKER' | null;
   expiredRequest: TraceExpiredRequest | null;

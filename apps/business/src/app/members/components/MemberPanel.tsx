@@ -24,6 +24,7 @@ import { maskPhone } from '@octap/shared/utils';
 import {
   EvidenceMarker,
   failureReason,
+  pendingReason,
   transactionState,
   useEvidenceLink,
   voucherOwnershipState,
@@ -618,6 +619,7 @@ function RecentTransactions({ items }: { items: LoyaltyTransactionDto[] }) {
         const state = transactionState(tx);
         const amount = tx.pointsAmount ?? tx.estimatedPoints;
         const failure = failureReason(tx);
+        const waiting = pendingReason(tx);
         return (
           <li key={tx.id} className="flex items-center gap-3 px-3 py-2 text-sm">
             <div className="min-w-0 flex-1">
@@ -637,6 +639,11 @@ function RecentTransactions({ items }: { items: LoyaltyTransactionDto[] }) {
                   {t('members.memberPanel.failedLabel', {
                     label: failure.label,
                   })}
+                </p>
+              )}
+              {waiting && (
+                <p className="truncate text-xs opacity-70" title={waiting.detail}>
+                  {waiting.label}
                 </p>
               )}
             </div>

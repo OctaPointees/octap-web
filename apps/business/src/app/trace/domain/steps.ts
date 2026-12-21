@@ -1,10 +1,11 @@
 import { fmtDateTime } from '@/utils/format';
+import { failureReason, waitingReason } from '@octap/shared/evidence/model';
 import {
   OWNER_ONLY_LINKS,
   type StepState,
-  type TraceLedgerRecord,
   type TraceLink,
   type TraceViewStep,
+  type TraceWrite,
 } from './trace';
 import { t } from '@octap/shared/i18n';
 
@@ -42,15 +43,43 @@ export const pageLinks = (step: TraceViewStep, owner: boolean) =>
       link.type !== 'suiTransaction' && (owner || !OWNER_ONLY_LINKS.has(link.type)),
   );
 
-/** What a write's verification says, in the vocabulary of the rest of the console. */
-export function verifyText(state: StepState, record: TraceLedgerRecord | null): string | null {
+/**
+ * What a write's verification says, in the vocabulary of the rest of the console. A pending one
+ * says what it waits for and what happens next, and a failed one why, when Core says (#295), so the
+ * trace alone explains it.
+ */
+export function verifyText(
+  state: StepState,
+  write: Pick<TraceWrite, 'step' | 'record' | 'failureCode'> | null,
+  now = Date.now(),
+): string | null {
+  const record = write?.record ?? null;
   if (state === 'done')
     return record?.confirmedAt
       ? t('trace.steps.verifiedOnConfirmedat', {
           confirmedAt: fmtDateTime(record.confirmedAt),
         })
       : t('trace.steps.verified');
-  if (state === 'pending') return t('trace.steps.notVerifiedYetThisUpdatesBy');
-  if (state === 'failed') return t('trace.steps.itWasNotRecordedNothingChanged');
+  if (state === 'pending')
+    return (
+      waitingReason(record?.waiting, now)?.detail ?? t('trace.steps.notVerifiedYetThisUpdatesBy')
+    );
+  if (state === 'failed') {
+    const failure = write?.failureCode
+      ? failureReason({
+          status: 'FAILED',
+          transactionType: write.step === 'earn' ? 'EARN' : 'REDEEM',
+          failureCode: write.failureCode,
+        })
+      : null;
+    return failure?.detail ?? t('trace.steps.itWasNotRecordedNothingChanged');
+  }
   return null;
+}
+
+/** The short label of what a pending write waits for, for the step's title line; null if Core doesn't say. */
+export function waitingLabel(write: Pick<TraceWrite, 'record'> | null): string | null {
+  return write?.record?.status === 'PENDING'
+    ? (waitingReason(write.record.waiting)?.label ?? null)
+    : null;
 }

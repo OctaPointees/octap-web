@@ -1809,6 +1809,43 @@
         "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
       }
     },
+    "/v1/license-plans": {
+      "get": {
+        "operationId": "PublicLicensePlansController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicLicensePlansController_list_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Public License Plans"
+        ],
+        "security": [],
+        "x-octap-auth": {
+          "kind": "public",
+          "rateLimited": false
+        },
+        "description": "**Auth:** none (public)."
+      }
+    },
     "/v1/license": {
       "get": {
         "operationId": "LicenseController_read",
@@ -19634,6 +19671,82 @@
         "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console)."
       }
     },
+    "/v1/console/organizations/{organizationId}/verification/card-check": {
+      "post": {
+        "operationId": "ConsoleOnboardingController_checkCard",
+        "parameters": [
+          {
+            "name": "organizationId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleOnboardingController_checkCard_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Onboarding"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "front",
+                  "back"
+                ],
+                "properties": {
+                  "front": {
+                    "description": "The front of the CCCD",
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "back": {
+                    "description": "The back of the CCCD",
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/console/organizations/{organizationId}/verification/attempts": {
       "post": {
         "operationId": "ConsoleOnboardingController_submitVerification",
@@ -20493,6 +20606,78 @@
         }
       }
     },
+    "/v1/console/me/verification/card-check": {
+      "post": {
+        "operationId": "ConsoleFounderChangeController_personCardCheck",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsoleFounderChangeController_personCardCheck_Response"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Request rejected. `message` says why.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Console Founder Change"
+        ],
+        "security": [
+          {
+            "consoleSession": []
+          }
+        ],
+        "x-octap-auth": {
+          "kind": "console",
+          "platformAdminOnly": false
+        },
+        "description": "**Auth:** console user (Google ID token, or the console session cookie with X-OctaP-Console).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "consentVersion",
+                  "front",
+                  "back"
+                ],
+                "properties": {
+                  "consentVersion": {
+                    "description": "The wording version of the biometric-check consent the person was shown",
+                    "type": "string"
+                  },
+                  "front": {
+                    "description": "The front of the CCCD",
+                    "type": "string",
+                    "format": "binary"
+                  },
+                  "back": {
+                    "description": "The back of the CCCD",
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/console/me/verification/attempts": {
       "post": {
         "operationId": "ConsoleFounderChangeController_submitPersonVerification",
@@ -21289,6 +21474,9 @@
     },
     {
       "name": "Public Exports"
+    },
+    {
+      "name": "Public License Plans"
     },
     {
       "name": "Public Receipts"
@@ -23263,7 +23451,7 @@
             "type": "string"
           },
           "payload": {
-            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs a code from the Owner's own sign-in email first (`EMAIL_CODE_REQUIRED`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.\n\nClosing the organization (`DEACTIVATE`, #19):\n- Any active Owner of an active organization asks, with `confirmation` set to its slug and the code\n  from their sign-in email (`EMAIL_CODE_REQUIRED`); the payload stays empty. A System Admin approves\n  it, and it closes after `OrganizationClosure.noticeDays`, counted from the approval.\n- A System Admin asks with `{ reasonCode, immediate? }` (`ORGANIZATION_SUSPENSION_REASONS`), for an\n  active or suspended organization. `immediate: true` archives it at approval, after refunding its\n  members' unused vouchers bought with points; only `IMMEDIATE_SUSPENSION_REASONS` may (400\n  otherwise). Without it the organization gets the same notice as an Owner's closing, paused while\n  it is suspended.",
+            "description": "The program terms are the merchant's to choose, so only the organization's Owner sends them; a\nSystem Admin never proposes them, and none waits for one:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program). Needs no review once `confirmation` holds the organization's slug:\n  it is created `APPROVED` and the worker sets the program up at once. One set-up at a time: while\n  one runs, or a program exists, another is a 409. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs a code from the Owner's own sign-in email first (`EMAIL_CODE_REQUIRED`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.\n\nClosing the organization (`DEACTIVATE`, #19):\n- Any active Owner of an active organization asks, with `confirmation` set to its slug and the code\n  from their sign-in email (`EMAIL_CODE_REQUIRED`); the payload stays empty. A System Admin approves\n  it, and it closes after `OrganizationClosure.noticeDays`, counted from the approval.\n- A System Admin asks with `{ reasonCode, immediate? }` (`ORGANIZATION_SUSPENSION_REASONS`), for an\n  active or suspended organization. `immediate: true` archives it at approval, after refunding its\n  members' unused vouchers bought with points; only `IMMEDIATE_SUSPENSION_REASONS` may (400\n  otherwise). Without it the organization gets the same notice as an Owner's closing, paused while\n  it is suspended.",
             "allOf": [
               {
                 "type": "object",
@@ -24492,6 +24680,37 @@
         "$ref": "#/components/schemas/FounderChange",
         "description": "A request to change the organization's founder (`GET /v1/console/organizations/:id/founder-change`):\nthe newest one, or none. Ownership isn't handed over: the new founder is already an Owner, and the\nold one stays an Owner."
       },
+      "ConsoleFounderChangeController_personCardCheck_Body": {
+        "type": "object",
+        "properties": {
+          "consentVersion": {
+            "description": "The consent wording version the person agreed to (`IDENTITY_CONSENT_VERSION`).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "consentVersion"
+        ]
+      },
+      "ConsoleFounderChangeController_personCardCheck_Response": {
+        "description": "The CCCD photos read alone, before the liveness check (`POST .../verification/card-check`), so photos\nthat would send the attempt to review are taken again first. Uses no try and keeps nothing.\n`readable` false: `issues` lists the card's own reasons (`id_unreadable`, `id_read_by_ocr_only`,\n`id_sources_disagree`, `id_expired`, `portrait_not_found`), then, unless it expired, hints why:\n`blurry`, `glare` (a reflection), `rotated` (taken sideways).",
+        "type": "object",
+        "properties": {
+          "readable": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "issues",
+          "readable"
+        ]
+      },
       "ConsoleFounderChangeController_personVerificationChallenge_Body": {
         "type": "object",
         "properties": {
@@ -24505,7 +24724,7 @@
         ]
       },
       "ConsoleFounderChangeController_personVerificationChallenge_Response": {
-        "description": "`POST /v1/console/organizations/:id/verification/challenge`: the actions to photograph, in order,\none photo each. Always `neutral` (look at the camera) first, then 3 of `turn_left`, `turn_right`,\n`eyes_closed`, `smile`. Turns are the person's own left and right. Send `token` back with the\nphotos before `expiresAt`; it works once.",
+        "description": "`POST /v1/console/organizations/:id/verification/challenge`: the actions to photograph, in order,\none photo each. Always `neutral` (look at the camera) first, then `turn_left`, `turn_right` and\n`smile` in a random order (`eyes_closed` is no longer asked). Turns are the person's own left and\nright. Send `token` back with the photos before `expiresAt`; it works once.",
         "type": "object",
         "properties": {
           "challengeId": {
@@ -26892,6 +27111,25 @@
           "ok"
         ]
       },
+      "ConsoleOnboardingController_checkCard_Response": {
+        "description": "The CCCD photos read alone, before the liveness check (`POST .../verification/card-check`), so photos\nthat would send the attempt to review are taken again first. Uses no try and keeps nothing.\n`readable` false: `issues` lists the card's own reasons (`id_unreadable`, `id_read_by_ocr_only`,\n`id_sources_disagree`, `id_expired`, `portrait_not_found`), then, unless it expired, hints why:\n`blurry`, `glare` (a reflection), `rotated` (taken sideways).",
+        "type": "object",
+        "properties": {
+          "readable": {
+            "type": "boolean"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "issues",
+          "readable"
+        ]
+      },
       "ConsoleOnboardingController_onboardingStep_Body": {
         "type": "object",
         "properties": {
@@ -27867,7 +28105,7 @@
         ]
       },
       "ConsoleOnboardingController_verificationChallenge_Response": {
-        "description": "`POST /v1/console/organizations/:id/verification/challenge`: the actions to photograph, in order,\none photo each. Always `neutral` (look at the camera) first, then 3 of `turn_left`, `turn_right`,\n`eyes_closed`, `smile`. Turns are the person's own left and right. Send `token` back with the\nphotos before `expiresAt`; it works once.",
+        "description": "`POST /v1/console/organizations/:id/verification/challenge`: the actions to photograph, in order,\none photo each. Always `neutral` (look at the camera) first, then `turn_left`, `turn_right` and\n`smile` in a random order (`eyes_closed` is no longer asked). Turns are the person's own left and\nright. Send `token` back with the photos before `expiresAt`; it works once.",
         "type": "object",
         "properties": {
           "challengeId": {
@@ -29286,6 +29524,13 @@
         "type": "object",
         "properties": {
           "errorBody": {},
+          "transactions": {
+            "description": "The points transactions this call made, as they stand now (a reserved redemption still waiting\nfor the customer says so). Empty when it made none. Open one in Trace by its id.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionNow"
+            }
+          },
           "requestId": {
             "description": "The correlation id (`X-Request-Id` on the response): quote it to OctaP support.",
             "type": "string"
@@ -29351,6 +29596,7 @@
           "requestId",
           "route",
           "statusCode",
+          "transactions",
           "userAgent"
         ]
       },
@@ -35040,7 +35286,7 @@
             "type": "string"
           },
           "payload": {
-            "description": "The program terms are the merchant's to choose and are proposed by the organization's Owner\nonly; a System Admin approves or rejects them with a reason, and never proposes them:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program) so the reviewer can judge the budget. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs a code from the Owner's own sign-in email first (`EMAIL_CODE_REQUIRED`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.\n\nClosing the organization (`DEACTIVATE`, #19):\n- Any active Owner of an active organization asks, with `confirmation` set to its slug and the code\n  from their sign-in email (`EMAIL_CODE_REQUIRED`); the payload stays empty. A System Admin approves\n  it, and it closes after `OrganizationClosure.noticeDays`, counted from the approval.\n- A System Admin asks with `{ reasonCode, immediate? }` (`ORGANIZATION_SUSPENSION_REASONS`), for an\n  active or suspended organization. `immediate: true` archives it at approval, after refunding its\n  members' unused vouchers bought with points; only `IMMEDIATE_SUSPENSION_REASONS` may (400\n  otherwise). Without it the organization gets the same notice as an Owner's closing, paused while\n  it is suspended.",
+            "description": "The program terms are the merchant's to choose, so only the organization's Owner sends them; a\nSystem Admin never proposes them, and none waits for one:\n- `PROVISION_PROGRAM`: `{ earnBps, pointValueVnd?, expiryMonths, noticeDays?, totalBudget, budgetCap?,\n  expectedMonthlySales?, flagReasons? }` sets up the organization's loyalty program. `earnBps` is the\n  % back in basis points (1–5000, i.e. above 0% and at most 50%), `pointValueVnd` the whole ₫ one\n  point is worth (1–1,000,000, default 1), `expiryMonths` 6–36 or `null` for points that never\n  expire, `noticeDays` the notice period for changes that give members less (30–90 days, default\n  30), `totalBudget` a positive whole number of points it may issue, `budgetCap` the most it may\n  ever be funded with, top-ups included: at least `totalBudget`, which it defaults to.\n  `expectedMonthlySales` is the Owner's estimate of members' sales a month in ₫, kept on the request\n  only (never on the program). Needs no review once `confirmation` holds the organization's slug:\n  it is created `APPROVED` and the worker sets the program up at once. One set-up at a time: while\n  one runs, or a program exists, another is a 409. Numbers outside the bands of\n  `checkProgramTerms` are refused; each warning it raises needs the Owner's reason in\n  `flagReasons`, keyed by its code. `expiryDays` is still accepted in place of `expiryMonths`\n  from older consoles: it counts as the nearest whole number of months, through the same bands.\n- `BUDGET_TOP_UP`: `{ amount }`, a positive whole number of points. The budget only grows. Needs\n  no review: it is created `APPROVED` and applied at once when it fits within `budgetCap`, and\n  refused with 409 otherwise (raise the cap first). One runs at a time: while the last is still\n  being applied, or ended UNKNOWN, another is a 409. A repeat sent after the first has finished\n  is a new top-up, still bounded by `budgetCap`.\n- `UPDATE_EARN_RATE`: `{ earnBps, flagReasons? }`, 1–5000, which replaces the base % back. The\n  same bands as at set-up apply: a warning needs the Owner's reason in `flagReasons`, kept in the\n  request. Needs no review once `confirmation` holds the organization's slug: it is created\n  `APPROVED` and queued at once. One runs at a time: while the last is still being applied, or\n  ended UNKNOWN, another is a 409.\n- `PROGRAM_CAP_CHANGE`: `{ budgetCap }`, a positive whole number of points, up or down, with no\n  bound but never below what the program is already funded with. No chain call and no review: it\n  needs a code from the Owner's own sign-in email first (`EMAIL_CODE_REQUIRED`), and applies at once.\n\nChanges after launch are versions of the program's rules (`ProgramRules`), each with an effective\ndate: a change good for members applies at once, one that gives them less is announced first and\napplies exactly the program's notice period (`noticeDays`, 30–90) later; a date once announced never\nmoves. None needs review once `confirmation`\nholds the organization's slug, and a new change of a kind replaces one of that kind still waiting\nfor its date.\n- `UPDATE_EARN_RATE` (above): a lower % back applies after the notice, and earns until then use the\n  old rate.\n- `UPDATE_POINT_VALUE`: `{ pointValueVnd }`, 1–1,000,000. Higher applies at once; lower after the\n  notice. The % back stays the same, so members earn fewer points of a higher value.\n- `UPDATE_POINT_EXPIRY`: `{ expiryMonths, flagReasons? }`, 6–36 or `null` for never. Longer applies\n  at once; shorter after the notice and only to points earned from then on.\n- `UPDATE_NOTICE_PERIOD`: `{ noticeDays }`, 30–90. Longer applies at once; shorter after the\n  current notice.\n\nClosing the organization (`DEACTIVATE`, #19):\n- Any active Owner of an active organization asks, with `confirmation` set to its slug and the code\n  from their sign-in email (`EMAIL_CODE_REQUIRED`); the payload stays empty. A System Admin approves\n  it, and it closes after `OrganizationClosure.noticeDays`, counted from the approval.\n- A System Admin asks with `{ reasonCode, immediate? }` (`ORGANIZATION_SUSPENSION_REASONS`), for an\n  active or suspended organization. `immediate: true` archives it at approval, after refunding its\n  members' unused vouchers bought with points; only `IMMEDIATE_SUSPENSION_REASONS` may (400\n  otherwise). Without it the organization gets the same notice as an Owner's closing, paused while\n  it is suspended.",
             "allOf": [
               {
                 "type": "object",
@@ -39035,6 +39281,12 @@
         ],
         "type": "string"
       },
+      "PublicLicensePlansController_list_Response": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/PublicLicensePlanDto"
+        }
+      },
       "PublicReceiptsController_transaction_Response": {
         "type": "object",
         "properties": {
@@ -41497,6 +41749,17 @@
                 "type": "null"
               }
             ]
+          },
+          "transactionNow": {
+            "description": "When the target is a points transaction (`loyalty_transaction`): how it stands now, read live\n(the row above is what was recorded then and never changes). Null for any other target, or\none no longer found.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TransactionNow"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -41506,7 +41769,8 @@
           "id",
           "occurredAt",
           "requestId",
-          "target"
+          "target",
+          "transactionNow"
         ]
       },
       "CampaignDto": {
@@ -43123,6 +43387,109 @@
               "null",
               "string"
             ]
+          },
+          "waiting": {
+            "description": "What a `PENDING` write waits for, so a reader can tell why without the logs. Null when it is not\n`PENDING`, or OctaP can't say (a write recorded before its command was kept). Left out by the\nviews that don't read it.",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "const": "CUSTOMER"
+                  },
+                  "since": {
+                    "type": "string"
+                  },
+                  "confirmBy": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "releasableFrom": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "confirmBy",
+                  "reason",
+                  "releasableFrom",
+                  "since"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "const": "QUEUED"
+                  },
+                  "since": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "since"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "const": "SENT"
+                  },
+                  "since": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "since"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "const": "CHECKING"
+                  },
+                  "since": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "since"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "const": "BUDGET"
+                  },
+                  "since": {
+                    "type": "string"
+                  },
+                  "until": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "since",
+                  "until"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -43921,6 +44288,52 @@
           "transactionsMonthly"
         ]
       },
+      "PublicLicensePlanDto": {
+        "description": "A plan as anyone may read it, with no sign-in (`GET /v1/license-plans`, the octap.biz/plans\npage): the active catalogue, the trial and plans granted by contract included.",
+        "type": "object",
+        "properties": {
+          "tier": {
+            "$ref": "#/components/schemas/LicenseTier"
+          },
+          "name": {
+            "type": "string"
+          },
+          "monthlyPriceVnd": {
+            "description": "The monthly price the console shows, an integer in VND: the list price when the plan has one,\nelse the price charged. 0 for the trial and for a plan that isn't bought by the month.",
+            "type": "number"
+          },
+          "termMonthsAllowed": {
+            "description": "The terms, in months, it can be bought for; empty when it isn't bought by the month.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "durationDays": {
+            "description": "A fixed length in days instead of months (the trial).",
+            "type": [
+              "null",
+              "number"
+            ]
+          },
+          "entitlements": {
+            "$ref": "#/components/schemas/LicenseEntitlements"
+          },
+          "purchasable": {
+            "description": "Bought from the console. The trial is granted on approval; a plan that isn't otherwise is by contract.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "durationDays",
+          "entitlements",
+          "monthlyPriceVnd",
+          "name",
+          "purchasable",
+          "termMonthsAllowed",
+          "tier"
+        ]
+      },
       "CreditBalanceSnapshot": {
         "type": "object",
         "properties": {
@@ -44281,6 +44694,148 @@
           "publishedAt",
           "publishedDigest",
           "version"
+        ]
+      },
+      "TransactionNow": {
+        "description": "A points transaction as it stands now, read live next to the request or the audit row that made\nit, so a still-pending redemption says it waits for the customer there too. The audit row itself\nnever changes; Trace (searched by `transactionId`) has the full story.",
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string"
+          },
+          "transactionType": {
+            "$ref": "#/components/schemas/LoyaltyTxType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LoyaltyTxStatus"
+          },
+          "failureCode": {
+            "description": "Set when `status` is `FAILED` and the reason was kept.",
+            "anyOf": [
+              {
+                "enum": [
+                  "BUDGET_EXHAUSTED",
+                  "CANCELLED",
+                  "NOT_SIGNED",
+                  "REJECTED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "waiting": {
+            "description": "What it waits for while its chain write is pending (`LedgerRecord.waiting`).",
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "const": "CUSTOMER"
+                  },
+                  "since": {
+                    "type": "string"
+                  },
+                  "confirmBy": {
+                    "type": [
+                      "null",
+                      "string"
+                    ]
+                  },
+                  "releasableFrom": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "confirmBy",
+                  "reason",
+                  "releasableFrom",
+                  "since"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "const": "QUEUED"
+                  },
+                  "since": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "since"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "const": "SENT"
+                  },
+                  "since": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "since"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "const": "CHECKING"
+                  },
+                  "since": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "since"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "const": "BUDGET"
+                  },
+                  "since": {
+                    "type": "string"
+                  },
+                  "until": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "since",
+                  "until"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "failureCode",
+          "status",
+          "transactionId",
+          "transactionType",
+          "waiting"
         ]
       },
       "McpConnection": {
@@ -46985,6 +47540,13 @@
         "type": "object",
         "properties": {
           "errorBody": {},
+          "transactions": {
+            "description": "The points transactions this call made, as they stand now (a reserved redemption still waiting\nfor the customer says so). Empty when it made none. Open one in Trace by its id.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransactionNow"
+            }
+          },
           "requestId": {
             "description": "The correlation id (`X-Request-Id` on the response): quote it to OctaP support.",
             "type": "string"
@@ -47050,6 +47612,7 @@
           "requestId",
           "route",
           "statusCode",
+          "transactions",
           "userAgent"
         ]
       },
@@ -49114,10 +49677,27 @@
             "$ref": "#/components/schemas/TraceStep"
           },
           "record": {
-            "description": "Where the chain write stands; null when there is no chain write for it (an expiry, a grant not yet queued).",
+            "description": "Where the chain write stands; null when there is no chain write for it (an expiry, a grant not yet\nqueued). A `PENDING` one says what it waits for (`record.waiting`): the customer, its turn, the\nchain, or budget.",
             "anyOf": [
               {
                 "$ref": "#/components/schemas/LedgerRecord"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failureCode": {
+            "description": "Why a failed points write failed (an earn, a redemption, a paid claim): `NOT_SIGNED` when the\ncustomer never confirmed and the hold ran out, `REJECTED`, `BUDGET_EXHAUSTED` or `CANCELLED`.\nNull otherwise, and on one that failed before reasons were kept.",
+            "anyOf": [
+              {
+                "enum": [
+                  "BUDGET_EXHAUSTED",
+                  "CANCELLED",
+                  "NOT_SIGNED",
+                  "REJECTED"
+                ],
+                "type": "string"
               },
               {
                 "type": "null"
@@ -49216,6 +49796,7 @@
         "required": [
           "actor",
           "expiredRequest",
+          "failureCode",
           "record",
           "request",
           "requestAbsent",

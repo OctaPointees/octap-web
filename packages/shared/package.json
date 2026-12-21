@@ -16,6 +16,7 @@
   "exports": {
     "./styles/index.css": "./src/styles/index.css",
     "./styles/*": "./src/styles/*",
+    "./evidence/model": "./src/evidence/model.ts",
     "./*": "./src/*/index.ts"
   },
   "dependencies": {

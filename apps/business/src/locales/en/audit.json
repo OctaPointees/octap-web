@@ -23,7 +23,8 @@
     "viaAppTool": "Made through {{app}} (MCP), tool {{tool}}",
     "openItsSealedDay": "Open its sealed day",
     "integrationChangesShowHere": "Changes to API keys, webhooks and the sandbox show here.",
-    "dates": "Dates"
+    "dates": "Dates",
+    "nowLabel": "Now: {{label}}"
   },
   "dayPanel": {
     "checkedInYourBrowserAtCheckedat": "Checked in your browser at {{checkedAt}}.",

@@ -199,6 +199,18 @@
     "nMinutes_one": "{{n}} minute",
     "nMinutes_other": "{{n}} minutes",
     "nHours_one": "{{n}} hour",
-    "nHours_other": "{{n}} hours"
+    "nHours_other": "{{n}} hours",
+    "waitingForTheCustomer": "Waiting for the customer to approve",
+    "theCustomerHasntApprovedYet": "The customer hasn't approved it in OctaP's box yet. They can approve until {{confirmBy}}. If they don't, the held points can go back to their balance from {{releasableFrom}}.",
+    "theCustomerCanNoLongerApprove": "The customer didn't approve it in OctaP's box in time, so the store has to start again. The held points can go back to their balance from {{releasableFrom}}.",
+    "theCustomerHasntApprovedNoTime": "The customer hasn't approved it in OctaP's box yet. If they don't, the held points can go back to their balance from {{releasableFrom}}.",
+    "waitingToBeSent": "Waiting to be sent",
+    "acceptedAndSentWithinSeconds": "Accepted at {{since}}. OctaP sends it within seconds.",
+    "sentWaitingForConfirmation": "Sent, waiting for confirmation",
+    "sentUsuallyConfirmedWithinSeconds": "Sent at {{since}}. It is usually confirmed within seconds.",
+    "checkingTheResult": "Checking the result",
+    "theAnswerWasLostOctapChecks": "The answer was lost after it was sent. OctaP checks every minute and settles it as verified or not. It is never sent twice.",
+    "waitingForBudget": "Waiting for budget",
+    "theBudgetCantCoverItYet": "The program's points budget can't cover it. It is sent once the budget is topped up, or it fails on {{until}}."
   }
 }
