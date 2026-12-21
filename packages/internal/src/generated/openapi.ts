@@ -3368,42 +3368,78 @@ export interface PlatformChangeRequestsListParams {
 
 export interface PlatformChangeRequestsListResponse {
   items: Array<
-    {
-      organizationName: null | string;
-      verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED' | null;
-      requesterEmail: string;
-      reviewerEmail: null | string;
-      id: string;
-      organizationId: null | string;
-      requestedById: string;
-      reviewedById: null | string;
-      requestType:
-        | 'BUDGET_TOP_UP'
-        | 'CREATE_ORGANIZATION'
-        | 'DEACTIVATE'
-        | 'PROGRAM_CAP_CHANGE'
-        | 'PROVISION_PROGRAM'
-        | 'REINSTATE'
-        | 'SUSPEND'
-        | 'TRANSFER_OWNERSHIP'
-        | 'UPDATE_EARN_RATE'
-        | 'UPDATE_IDENTITY'
-        | 'UPDATE_NOTICE_PERIOD'
-        | 'UPDATE_POINT_EXPIRY'
-        | 'UPDATE_POINT_VALUE'
-        | 'UPDATE_PROFILE';
-      status: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
-      payload: unknown;
-      reason: null | string;
-      reviewReasonCode: null | string;
-      reviewNote: null | string;
-      reviewedAt: string | null;
-      createdAt: string;
-      updatedAt: string;
-    } & {
-      initialOwnerName: null | string;
-      initialOwnerEmail: null | string;
-    }
+    | ({
+        organizationName: null | string;
+        verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED' | null;
+        requesterEmail: string;
+        reviewerEmail: null | string;
+        id: string;
+        organizationId: null | string;
+        requestedById: string;
+        reviewedById: null | string;
+        requestType:
+          | 'BUDGET_TOP_UP'
+          | 'CREATE_ORGANIZATION'
+          | 'DEACTIVATE'
+          | 'PROGRAM_CAP_CHANGE'
+          | 'PROVISION_PROGRAM'
+          | 'REINSTATE'
+          | 'SUSPEND'
+          | 'TRANSFER_OWNERSHIP'
+          | 'UPDATE_EARN_RATE'
+          | 'UPDATE_IDENTITY'
+          | 'UPDATE_NOTICE_PERIOD'
+          | 'UPDATE_POINT_EXPIRY'
+          | 'UPDATE_POINT_VALUE'
+          | 'UPDATE_PROFILE';
+        status: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
+        payload: unknown;
+        reason: null | string;
+        reviewReasonCode: null | string;
+        reviewNote: null | string;
+        reviewedAt: string | null;
+        createdAt: string;
+        updatedAt: string;
+      } & {
+        initialOwnerName: null | string;
+        initialOwnerEmail: null | string;
+      })
+    | {
+        priorRejections: Array<PriorRejection>;
+        organizationName: null | string;
+        verificationStatus: 'IN_REVIEW' | 'NOT_VERIFIED' | 'REJECTED' | 'VERIFIED' | null;
+        requesterEmail: string;
+        reviewerEmail: null | string;
+        id: string;
+        organizationId: null | string;
+        requestedById: string;
+        reviewedById: null | string;
+        requestType:
+          | 'BUDGET_TOP_UP'
+          | 'CREATE_ORGANIZATION'
+          | 'DEACTIVATE'
+          | 'PROGRAM_CAP_CHANGE'
+          | 'PROVISION_PROGRAM'
+          | 'REINSTATE'
+          | 'SUSPEND'
+          | 'TRANSFER_OWNERSHIP'
+          | 'UPDATE_EARN_RATE'
+          | 'UPDATE_IDENTITY'
+          | 'UPDATE_NOTICE_PERIOD'
+          | 'UPDATE_POINT_EXPIRY'
+          | 'UPDATE_POINT_VALUE'
+          | 'UPDATE_PROFILE';
+        status: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
+        payload: unknown;
+        reason: null | string;
+        reviewReasonCode: null | string;
+        reviewNote: null | string;
+        reviewedAt: string | null;
+        createdAt: string;
+        updatedAt: string;
+        initialOwnerName: null | string;
+        initialOwnerEmail: null | string;
+      }
   >;
   nextCursor: null | string;
 }

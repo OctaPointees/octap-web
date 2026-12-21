@@ -5,7 +5,6 @@ import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
 import { PriorRejectionMark } from './PriorRejectionMark';
 import { ReasonOptions } from './ReasonOptions';
-import { usePlatformApplications } from '../hooks';
 import { FounderChangeDocuments } from './FounderChangeDocuments';
 import { RegisterFill } from './RegisterFill';
 
@@ -350,11 +349,9 @@ export function ChangeRequestReview({
   const pending = request.status === 'PENDING';
   // Approving an application picks its reason from a short list (or writes it under "Khác").
   const application = request.requestType === 'CREATE_ORGANIZATION';
-  // Earlier rejected applications with the same CCCD or tax ID (nothing on a first application).
-  const applications = usePlatformApplications();
-  const priorRejections = new Map(
-    (applications.data ?? []).map((application) => [application.id, application.priorRejections]),
-  );
+  // Earlier rejected applications of the same person or tax ID, carried by the request itself
+  // (nothing on a first application).
+  const priorRejections = 'priorRejections' in request ? request.priorRejections : undefined;
 
   const organization = useOrganization(request.organizationId, true);
   const program = organization.data?.program ?? null;
@@ -520,10 +517,7 @@ export function ChangeRequestReview({
                     {request.organizationName ?? request.organizationId}
                   </Link>
                   {request.requestType === 'CREATE_ORGANIZATION' && (
-                    <PriorRejectionMark
-                      className="ml-1.5"
-                      rejections={priorRejections.get(request.id)}
-                    />
+                    <PriorRejectionMark className="ml-1.5" rejections={priorRejections} />
                   )}
                 </Fact>
               )}

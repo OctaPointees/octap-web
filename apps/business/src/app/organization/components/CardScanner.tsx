@@ -191,6 +191,8 @@ export function CardScanner({
         height,
         previous,
       );
+      // Movement means something only against an earlier frame: the first one has none to compare.
+      const compared = previous !== null;
       previous = gray;
       const issue = frameIssue(quality);
       const hasQr =
@@ -200,7 +202,7 @@ export function CardScanner({
       if (stopped) return;
 
       // Turning the card over moves it; a frame that only falls short of sharp says nothing.
-      if (issue === 'moving' && previous !== null) turned = true;
+      if (issue === 'moving' && compared) turned = true;
       if (Date.now() < startAt || !turned) {
         setStatus('flip');
       } else if (issue || (side === 'back' && hasQr)) {

@@ -31,7 +31,12 @@
     "applicationRejected": "Hồ sơ chưa đáp ứng yêu cầu xác minh của OctaP.",
     "applicationApprovedToast": "{{name}} đã được OctaP duyệt",
     "applicationRejectedToast": "{{name}} chưa được OctaP duyệt",
-    "chooseOneToOpen": "Chọn một tổ chức để mở."
+    "chooseOneToOpen": "Chọn một tổ chức để mở.",
+    "suspended": "Tạm ngưng",
+    "archived": "Đã lưu trữ",
+    "closedOn": "Đã đóng vào {{date}}. Owner vẫn xem được các bản ghi đã niêm phong.",
+    "suspendedByOctapOn": "OctaP đã tạm ngưng vào {{date}}.",
+    "suspendedContact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}."
   },
   "organizationRequestList": {
     "requestedCreated": "Yêu cầu lúc {{created}}",
@@ -288,7 +293,8 @@
     "tryAgainLaterBody": "Bạn đã thử chưa đạt nhiều lần liên tiếp. Hãy xem lại hướng dẫn bên trên, rồi thử lại khi hết thời gian chờ.",
     "tryAgainAt": "Có thể thử lại lúc {{time}}.",
     "noReasonGiven": "eKYC chưa xác minh được chắc chắn. Hãy thử lại ở nơi đủ sáng, chụp CCCD rõ nét, không lóa.",
-    "fixTheDetails": "Nếu thông tin đã nhập bị sai, bấm \"Sửa thông tin đơn\" ở trên để sửa rồi thử lại."
+    "fixTheDetails": "Nếu thông tin đã nhập bị sai, bấm \"Sửa thông tin đơn\" ở trên để sửa rồi thử lại.",
+    "organizationRejected": "OctaP không xác minh được tổ chức này, nên tổ chức chưa dùng được. Nếu bạn nghĩ đây là nhầm lẫn, hãy liên hệ OctaP."
   },
   "verificationReasons": {
     "challenge_invalid": "Phiên kiểm tra camera đã hết hạn hoặc đã dùng. Hãy bắt đầu lại.",

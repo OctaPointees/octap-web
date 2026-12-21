@@ -106,6 +106,7 @@ export default function VerificationPage() {
             organizationId={organizationId!}
             state={state.data}
             editable={!developer && !!request?.editable}
+            application={!!request}
           />
         )}
         {blocked && (
@@ -122,11 +123,14 @@ function Verification({
   organizationId,
   state,
   editable = false,
+  application = false,
 }: {
   organizationId: string;
   state: OrganizationVerification;
   /** The application still waits and its details can change ("Sửa thông tin đơn" above). */
   editable?: boolean;
+  /** Made for an application of the person's, not an organization that was active already. */
+  application?: boolean;
 }) {
   const { api, apiBaseUrl, getAccessToken, refresh } = useAuth();
   const queryClient = useQueryClient();
@@ -360,8 +364,13 @@ function Verification({
         icon={<WarningCircle size={28} className="text-error" />}
         title={t('organization.verificationPage.notVerified')}
       >
-        {/* In general words: the System Admin's reason stays with OctaP. */}
-        <p>{t('organization.organizationPicker.applicationRejected')}</p>
+        {/* In general words: the System Admin's reason stays with OctaP. An organization that was
+            active already (a tax ID or CCCD another account holds) has no application to send again. */}
+        <p>
+          {application
+            ? t('organization.organizationPicker.applicationRejected')
+            : t('organization.verificationPage.organizationRejected')}
+        </p>
       </Outcome>
     );
 

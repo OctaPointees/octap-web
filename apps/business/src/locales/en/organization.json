@@ -31,7 +31,12 @@
     "applicationRejected": "The application did not meet OctaP's verification requirements.",
     "applicationApprovedToast": "{{name}} is approved by OctaP",
     "applicationRejectedToast": "{{name}} was not approved by OctaP",
-    "chooseOneToOpen": "Choose an organization to open."
+    "chooseOneToOpen": "Choose an organization to open.",
+    "suspended": "Suspended",
+    "archived": "Archived",
+    "closedOn": "Closed on {{date}}. Its Owners can still read its sealed records.",
+    "suspendedByOctapOn": "Suspended by OctaP on {{date}}.",
+    "suspendedContact": "If you think this is a mistake, write to {{email}}."
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",
@@ -288,7 +293,8 @@
     "tryAgainLaterBody": "Several tries in a row didn't pass. Read the tips above, then try again once the wait is over.",
     "tryAgainAt": "You can try again at {{time}}.",
     "noReasonGiven": "eKYC couldn't verify this for sure. Try again in good light, with a sharp, glare-free photo of the CCCD.",
-    "fixTheDetails": "If what you typed is wrong, choose \"Change the application\" above, fix it, then try again."
+    "fixTheDetails": "If what you typed is wrong, choose \"Change the application\" above, fix it, then try again.",
+    "organizationRejected": "OctaP couldn't verify this organization, so it can't be used yet. If you think this is a mistake, contact OctaP."
   },
   "verificationReasons": {
     "challenge_invalid": "The camera check expired or was already used. Start it again.",

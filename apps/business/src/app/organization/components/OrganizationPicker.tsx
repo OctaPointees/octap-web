@@ -1,5 +1,6 @@
 import { Menu } from '@base-ui/react/menu';
 import {
+  Archive,
   ArrowRight,
   Buildings,
   Code,
@@ -8,6 +9,7 @@ import {
   Gear,
   Hourglass,
   Info,
+  Pause,
   ShieldCheck,
   User,
   type Icon,
@@ -31,10 +33,12 @@ import { t } from '@octap/shared/i18n';
 import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { notify } from '@octap/shared/components';
+import { fmtDate } from '@/utils/format';
+import { archivedAuditPath } from '@/app/audit/domain/audit';
 
 type OrganizationApplication = ConsoleOrganizationsApplicationsResponse[number];
 
-type Status = 'ACTIVE' | 'PENDING_REVIEW';
+type Status = 'ACTIVE' | 'PENDING_REVIEW' | 'SUSPENDED' | 'ARCHIVED';
 
 /** One card: an organization you can open, or one of your requests that you cannot yet. */
 interface Entry {
@@ -51,6 +55,8 @@ interface Entry {
   persona?: OrganizationPersona;
   /** Why it is not active, shown in the info tip. */
   note?: string;
+  /** Archived by closing (#19): its Owners still open its sealed records, read-only. */
+  sealedRecords?: boolean;
 }
 
 const typeLabel: Record<OrganizationType, string> = {
@@ -61,13 +67,15 @@ const typeLabel: Record<OrganizationType, string> = {
     return t('organization.organizationPicker.individualOrHousehold');
   },
 };
-const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW'];
+const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW', 'SUSPENDED', 'ARCHIVED'];
 
 /**
  * Active organizations, from the sign-in identity (Core lists only active memberships of active
  * organizations), then the organizations made for applications still waiting for a System Admin,
- * which open on their verification. Decided applications (rejected, withdrawn) and suspended or
- * closed organizations stay out: they are in the "Đơn đăng ký" list and the notifications.
+ * which open on their verification. Suspended ones come from the identity too
+ * (`suspendedOrganizations`): OctaP's notice, the date and whom to write, never why. Closed ones you
+ * were an Owner of come from `archivedOrganizations` and open on their sealed records. Decided
+ * applications (rejected, withdrawn) stay out: they are in the "Đơn đăng ký" list.
  */
 function entries(identity: ConsoleIdentity, applications: OrganizationApplication[] = []): Entry[] {
   // An active organization Core says must be verified (made before eKYC, or its identity changed)
@@ -93,7 +101,40 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
                 : t('organization.organizationPicker.theOwnerMustVerifyIt'),
         }),
   }));
-  const known = new Set(identity.organizations.map((org) => org.organizationId));
+  const suspended: Entry[] = (identity.suspendedOrganizations ?? []).map((org) => ({
+    key: `suspended-${org.organizationId}`,
+    organizationId: org.organizationId,
+    name: org.name,
+    slug: org.slug,
+    status: 'SUSPENDED',
+    persona: org.persona,
+    note: [
+      t('organization.organizationPicker.suspendedByOctapOn', { date: fmtDate(org.suspendedAt) }),
+      org.notice,
+      org.scheduledClosure ? t('organization.closureNotice.paused') : null,
+      org.contactEmail
+        ? t('organization.organizationPicker.suspendedContact', { email: org.contactEmail })
+        : null,
+    ]
+      .filter(Boolean)
+      .join(' '),
+  }));
+  const archived: Entry[] = (identity.archivedOrganizations ?? []).map((org) => ({
+    key: `archived-${org.organizationId}`,
+    organizationId: org.organizationId,
+    name: org.name,
+    slug: org.slug,
+    status: 'ARCHIVED',
+    sealedRecords: true,
+    note: t('organization.organizationPicker.closedOn', { date: fmtDate(org.closedAt) }),
+  }));
+  const known = new Set(
+    [
+      ...identity.organizations,
+      ...(identity.suspendedOrganizations ?? []),
+      ...(identity.archivedOrganizations ?? []),
+    ].map((org) => org.organizationId),
+  );
   const waiting: Entry[] = applications
     .filter((request) => request.status === 'PENDING' && !known.has(request.organizationId))
     .map((request) => ({
@@ -109,7 +150,9 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
           ? t('organization.organizationPicker.verifyItToStartUsingIt')
           : t('organization.verificationPage.waitingForOctap'),
     }));
-  return [...active, ...waiting].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
+  return [...active, ...waiting, ...suspended, ...archived].sort(
+    (a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status),
+  );
 }
 
 /**
@@ -237,7 +280,9 @@ export function OrganizationPicker() {
                       ? () => navigate(`/verify/${entry.organizationId}`)
                       : entry.persona && entry.slug
                         ? () => navigate(organizationPath(entry.slug!))
-                        : undefined
+                        : entry.sealedRecords && entry.slug
+                          ? () => navigate(archivedAuditPath(entry.slug!))
+                          : undefined
                   }
                   onSettings={
                     // Every member can read the settings; only the Owner can change them.
@@ -303,6 +348,19 @@ const STATUS: Record<Exclude<Status, 'ACTIVE'>, { label: string; icon: Icon; car
     },
 
     icon: Hourglass,
+  },
+  SUSPENDED: {
+    get label() {
+      return t('organization.organizationPicker.suspended');
+    },
+    icon: Pause,
+    card: 'border-warning/40 bg-warning/10',
+  },
+  ARCHIVED: {
+    get label() {
+      return t('organization.organizationPicker.archived');
+    },
+    icon: Archive,
   },
 };
 const ownerTip = () => t('organization.organizationPicker.ownersManageOrganizationSettingsTheTeam');
