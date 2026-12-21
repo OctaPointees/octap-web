@@ -57,6 +57,16 @@ export function useVouchers() {
   });
 }
 
+/** The shop's promotions running now. */
+export function useShopCampaigns(membershipId: string) {
+  const { token, enabled, call } = useCall();
+  return useQuery({
+    queryKey: ['portal', token, 'campaigns', membershipId],
+    queryFn: () => call((t) => portalService.campaigns(t, membershipId)),
+    enabled,
+  });
+}
+
 /** One shop's history, newest first, a page at a time. Recording lines ask again until settled. */
 export function useActivity(membershipId: string) {
   const { token, enabled, call } = useCall();

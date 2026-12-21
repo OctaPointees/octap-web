@@ -105,7 +105,12 @@
     "nothingHereYet": "Nothing here yet.",
     "showEarlier": "Show earlier",
     "loadingTheShop": "Loading the shop",
-    "loadingYourHistory": "Loading your history"
+    "loadingYourHistory": "Loading your history",
+    "runningNow": "Running now",
+    "untilDay": "Until {{day}}",
+    "timesPoints": "x{{times}} points on purchases",
+    "picturesOfName": "Pictures of {{name}}",
+    "pictureNOfName": "Picture {{n}} of {{name}}"
   },
   "notFound": {
     "backToMyShops": "Back to my shops",

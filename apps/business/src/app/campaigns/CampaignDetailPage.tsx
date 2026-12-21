@@ -30,6 +30,7 @@ import { Loader } from '@/components/shared/Loader';
 import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import { AddVouchersDialog, CampaignBadge, CampaignDialog } from './components/CampaignParts';
+import { CampaignPictures } from './components/CampaignPictures';
 import {
   boostedEarnsLink,
   campaignMessage,
@@ -334,6 +335,8 @@ export default function CampaignDetailPage() {
           )}
         </div>
       </section>
+
+      <CampaignPictures campaign={campaign} owner={owner} />
 
       {view !== 'DRAFT' && view !== 'EXPIRED' && <CampaignResults campaign={campaign} />}
 

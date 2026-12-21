@@ -8,6 +8,17 @@ export class AuthApi extends ApiGroup {
   constructor(http: HttpClient) {
     super(http);
   }
+  /** Sends a GET request to /v1/public/campaign-images/{organizationId}/{campaignId}/{imageId}. */
+  image(input: {
+    organizationId: string;
+    campaignId: string;
+    imageId: string;
+  }): Promise<OctapResponse<unknown>> {
+    return this.request<unknown>({
+      method: 'get',
+      url: `/v1/public/campaign-images/${encodeURIComponent(input.organizationId)}/${encodeURIComponent(input.campaignId)}/${encodeURIComponent(input.imageId)}`,
+    });
+  }
   /** Sends a POST request to /v1/billing/sepay/webhook. */
   receive(
     input: OpenApi.SepayWebhookReceiveInput,

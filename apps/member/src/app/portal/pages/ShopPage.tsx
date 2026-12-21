@@ -3,8 +3,9 @@ import { Clock } from 'phosphor-react';
 import { Card } from '@/app/layout/MemberShell';
 import { points } from '@/app/receipts/receipt-words';
 import { useBalanceCheck } from '@/queries/balance-check';
-import { useActivity, usePrograms, useVouchers } from '@/queries/portal';
-import type { MemberPortalProgram } from '@octap/internal-sdk';
+import { useActivity, usePrograms, useShopCampaigns, useVouchers } from '@/queries/portal';
+import { pictureSrc } from '@/services/portal.service';
+import type { MemberPortalCampaign, MemberPortalProgram } from '@octap/internal-sdk';
 import { ActivityRow } from '../components/ActivityRow';
 import { BalanceStatus } from '../components/BalanceCheck';
 import { PortalShell } from '../components/PortalShell';
@@ -140,6 +141,8 @@ function Shop({ program }: { program: MemberPortalProgram }) {
             </Card>
           )}
 
+          {open && <CampaignsHere membershipId={program.membershipId} />}
+
           {here.length > 0 && (
             <section className="flex flex-col gap-3" aria-labelledby="vouchers-here">
               <div className="flex items-center justify-between gap-3">
@@ -222,6 +225,67 @@ function History({ program }: { program: MemberPortalProgram }) {
           {t('portal.shopPage.showEarlier')}
         </button>
       )}
+    </Card>
+  );
+}
+
+/** The shop's promotions running now, each with its cover and its detail pictures. Nothing while none. */
+function CampaignsHere({ membershipId }: { membershipId: string }) {
+  const campaigns = useShopCampaigns(membershipId).data?.campaigns ?? [];
+  if (campaigns.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-3" aria-labelledby="campaigns-here">
+      <h2 id="campaigns-here" className="font-semibold">
+        {t('portal.shopPage.runningNow')}
+      </h2>
+      {campaigns.map((campaign) => (
+        <CampaignCard key={campaign.id} campaign={campaign} />
+      ))}
+    </section>
+  );
+}
+
+function CampaignCard({ campaign }: { campaign: MemberPortalCampaign }) {
+  return (
+    <Card className="gap-0 overflow-hidden p-0 sm:p-0">
+      {campaign.coverImage && (
+        <img
+          src={pictureSrc(campaign.coverImage.url)}
+          alt=""
+          loading="lazy"
+          className="aspect-video w-full object-cover"
+        />
+      )}
+      <div className="flex flex-col gap-1 p-4">
+        <h3 className="font-semibold">{campaign.name}</h3>
+        <p className="text-sm text-base-content/70">
+          {campaign.multiplierBps !== null &&
+            `${t('portal.shopPage.timesPoints', { times: campaign.multiplierBps / 10_000 })} · `}
+          {t('portal.shopPage.untilDay', { day: formatShortDay(campaign.endsAt) })}
+        </p>
+        {campaign.description && (
+          <p className="text-sm whitespace-pre-line">{campaign.description}</p>
+        )}
+        {campaign.images.length > 0 && (
+          <ul
+            className="mt-2 flex gap-2 overflow-x-auto"
+            aria-label={t('portal.shopPage.picturesOfName', { name: campaign.name })}
+          >
+            {campaign.images.map((image, index) => (
+              <li key={image.id} className="shrink-0">
+                <a href={pictureSrc(image.url)} target="_blank" rel="noreferrer">
+                  <img
+                    src={pictureSrc(image.url)}
+                    alt={t('portal.shopPage.pictureNOfName', { n: index + 1, name: campaign.name })}
+                    loading="lazy"
+                    className="size-20 rounded-box object-cover"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </Card>
   );
 }

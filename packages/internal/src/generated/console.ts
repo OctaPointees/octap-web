@@ -1210,6 +1210,27 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}/vouchers/archive`,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}/images. */
+  addImage(input: {
+    organizationId: string;
+    campaignId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleCampaignsAddImageResponse>> {
+    return this.request<OpenApi.ConsoleCampaignsAddImageResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}/images`,
+    });
+  }
+  /** Sends a DELETE request to /v1/console/organizations/{organizationId}/campaigns/{campaignId}/images/{imageId}. */
+  removeImage(input: {
+    organizationId: string;
+    campaignId: string;
+    imageId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleCampaignsRemoveImageResponse>> {
+    return this.request<OpenApi.ConsoleCampaignsRemoveImageResponse>({
+      method: 'delete',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/campaigns/${encodeURIComponent(input.campaignId)}/images/${encodeURIComponent(input.imageId)}`,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/refund-policy. */
   current(input: {
     organizationId: string;

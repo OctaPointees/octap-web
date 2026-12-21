@@ -1,10 +1,12 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
+  CampaignDto,
+  CampaignImageKind,
   ConsoleCampaignsCreateInput,
   ConsoleCampaignsUpdateInput,
   VoucherSeen,
 } from '@octap/internal-sdk';
-import { unwrap, useAuth } from '@octap/shared/authentication';
+import { consoleCredentials, unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { batchKeys } from '@/app/rewards/hooks/useBatches';
@@ -192,4 +194,74 @@ export function useCampaignVoucherAction(campaignId: string) {
       }
     },
   });
+}
+
+/**
+ * Adds a picture to the campaign: the cover (replacing the one before) or a detail. Sent as
+ * `multipart/form-data`, which the generated client can't send. Core checks the type, size, count
+ * and who may, and says why it refuses.
+ */
+export function useAddCampaignImage(campaignId: string) {
+  const { apiBaseUrl, getAccessToken } = useAuth();
+  const { organizationId } = useOrganization();
+  return useMutation({
+    meta: { invalidates: [campaignKeys.all(organizationId)] },
+    mutationFn: async ({ kind, file }: { kind: CampaignImageKind; file: File }) => {
+      const form = new FormData();
+      form.append('kind', kind);
+      form.append('file', file, file.name);
+      const token = getAccessToken();
+      const base = (apiBaseUrl.trim() || window.location.origin).replace(/\/+$/, '');
+      const response = await fetch(
+        `${base}/v1/console/organizations/${encodeURIComponent(organizationId)}/campaigns/${encodeURIComponent(campaignId)}/images`,
+        {
+          method: 'POST',
+          cache: 'no-store',
+          credentials: consoleCredentials(token).credentials,
+          headers: { Accept: 'application/json', ...consoleCredentials(token).headers },
+          body: form,
+        },
+      );
+      const body = (await response.json().catch(() => null)) as
+        (CampaignDto & { message?: unknown }) | null;
+      if (!response.ok || !body) {
+        const message = Array.isArray(body?.message) ? body.message.join(', ') : body?.message;
+        throw new Error(
+          typeof message === 'string' && message
+            ? message
+            : response.status === 413
+              ? t('campaigns.campaignPictures.tooLarge')
+              : t('campaigns.campaignPictures.couldNotUpload'),
+        );
+      }
+      return body;
+    },
+    onSuccess: (_campaign, { kind }) =>
+      notify.success(
+        t(
+          kind === 'COVER'
+            ? 'campaigns.campaignPictures.coverSaved'
+            : 'campaigns.campaignPictures.pictureAdded',
+        ),
+      ),
+  });
+}
+
+/** Takes a picture off the campaign. */
+export function useRemoveCampaignImage(campaignId: string) {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  return useMutation({
+    meta: { invalidates: [campaignKeys.all(organizationId)] },
+    mutationFn: (imageId: string) =>
+      unwrap(api.console.removeImage({ organizationId, campaignId, imageId })),
+    onSuccess: () => notify.success(t('campaigns.campaignPictures.pictureRemoved')),
+  });
+}
+
+/** A picture's address: Core gives an absolute one, or a path on itself without `PUBLIC_API_URL`. */
+export function usePictureSrc() {
+  const { apiBaseUrl } = useAuth();
+  const base = apiBaseUrl.trim().replace(/\/+$/, '');
+  return (url: string) => (url.startsWith('/') ? `${base}${url}` : url);
 }

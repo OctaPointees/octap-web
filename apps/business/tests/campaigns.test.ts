@@ -10,6 +10,8 @@ import {
   describeBoost,
   describeFigures,
   figuresWindow,
+  pictureProblem,
+  picturesEditable,
   boostedEarnsLink,
   takesVouchers,
   transitionsFor,
@@ -212,5 +214,23 @@ describe('campaign edits and vouchers', () => {
       addableVouchers([...vouchers], 'this', new Set(['ended'])).map((voucher) => voucher.id),
       ['a', 'b'],
     );
+  });
+});
+
+describe('campaign pictures', () => {
+  it('lets anyone change a draft, only the Owner an approved one, and nobody an ended one', () => {
+    assert.equal(picturesEditable({ status: 'DRAFT' }, false), true);
+    assert.equal(picturesEditable({ status: 'ACTIVE' }, false), false);
+    assert.equal(picturesEditable({ status: 'ACTIVE' }, true), true);
+    assert.equal(picturesEditable({ status: 'PAUSED' }, true), true);
+    assert.equal(picturesEditable({ status: 'ENDED' }, true), false);
+    assert.equal(picturesEditable({ status: 'ARCHIVED' }, true), false);
+  });
+
+  it('takes a JPEG, PNG or WebP of up to 5 MB, as Core does', () => {
+    assert.equal(pictureProblem({ type: 'image/webp', size: 5 * 1024 * 1024 }), null);
+    assert.match(pictureProblem({ type: 'image/png', size: 5 * 1024 * 1024 + 1 }) ?? '', /5 MB/);
+    assert.match(pictureProblem({ type: 'image/svg+xml', size: 10 }) ?? '', /JPEG, PNG or WebP/);
+    assert.notEqual(pictureProblem({ type: 'image/gif', size: 10 }), null);
   });
 });

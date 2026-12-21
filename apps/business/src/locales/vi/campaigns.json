@@ -171,5 +171,30 @@
       "add_one": "Đã thêm {{n}} voucher",
       "remove_one": "Đã gỡ {{n}} voucher"
     }
+  },
+  "campaignPictures": {
+    "title": "Hình ảnh",
+    "hint": "Website cửa hàng và ứng dụng thành viên hiển thị chúng cùng chiến dịch. JPEG, PNG hoặc WebP, mỗi ảnh tối đa 5 MB.",
+    "cover": "Ảnh bìa",
+    "coverOf": "Ảnh bìa của {{name}}",
+    "addCover": "Thêm ảnh bìa",
+    "replaceCover": "Đổi ảnh bìa",
+    "details": "Ảnh chi tiết ({{n}}/{{max}})",
+    "pictureNOf": "Ảnh {{n}} của {{name}}",
+    "addPictures": "Thêm ảnh",
+    "noDetails": "Chưa có ảnh chi tiết.",
+    "removeCoverTitle": "Gỡ ảnh bìa?",
+    "removePictureTitle": "Gỡ ảnh này?",
+    "removeDescription": "Ảnh sẽ không còn hiện trên website cửa hàng và ứng dụng thành viên.",
+    "remove": "Gỡ",
+    "wrongType": "Ảnh phải là JPEG, PNG hoặc WebP.",
+    "tooLarge": "Mỗi ảnh tối đa 5 MB.",
+    "atMostDetails": "Một chiến dịch có tối đa {{n}} ảnh chi tiết.",
+    "someNotAdded": "Một số ảnh chưa được thêm",
+    "couldNotUpload": "Không thêm được ảnh",
+    "couldNotRemove": "Không gỡ được ảnh",
+    "coverSaved": "Đã lưu ảnh bìa",
+    "pictureAdded": "Đã thêm ảnh",
+    "pictureRemoved": "Đã gỡ ảnh"
   }
 }

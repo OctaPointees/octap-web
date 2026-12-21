@@ -171,5 +171,30 @@
       "remove_one": "{{n}} voucher taken out",
       "remove_other": "{{n}} vouchers taken out"
     }
+  },
+  "campaignPictures": {
+    "title": "Pictures",
+    "hint": "Your store's website and the member app show them with the campaign. JPEG, PNG or WebP, up to 5 MB each.",
+    "cover": "Cover",
+    "coverOf": "Cover of {{name}}",
+    "addCover": "Add a cover",
+    "replaceCover": "Replace the cover",
+    "details": "Detail pictures ({{n}}/{{max}})",
+    "pictureNOf": "Picture {{n}} of {{name}}",
+    "addPictures": "Add pictures",
+    "noDetails": "No detail pictures.",
+    "removeCoverTitle": "Remove the cover?",
+    "removePictureTitle": "Remove this picture?",
+    "removeDescription": "It disappears from your store's website and the member app.",
+    "remove": "Remove",
+    "wrongType": "A picture must be a JPEG, PNG or WebP.",
+    "tooLarge": "A picture must be 5 MB or smaller.",
+    "atMostDetails": "A campaign has at most {{n}} detail pictures.",
+    "someNotAdded": "Some pictures were not added",
+    "couldNotUpload": "Could not add the picture",
+    "couldNotRemove": "Could not remove the picture",
+    "coverSaved": "Cover saved",
+    "pictureAdded": "Picture added",
+    "pictureRemoved": "Picture removed"
   }
 }

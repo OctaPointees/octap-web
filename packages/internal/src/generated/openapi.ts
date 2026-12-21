@@ -22,6 +22,10 @@ export type AuthorizationPaperName = 'letter' | 'representative-back' | 'represe
 
 export type BalanceReconciliationStatus = 'MATCH' | 'MISMATCH' | 'PENDING' | 'UNAVAILABLE';
 
+export type CampaignImageKind = 'COVER' | 'DETAIL';
+
+export type CampaignImageType = 'image/jpeg' | 'image/png' | 'image/webp';
+
 export type CampaignStatus = 'ACTIVE' | 'ARCHIVED' | 'DRAFT' | 'ENDED' | 'PAUSED';
 
 export type CampaignsGetResponse = CampaignDto;
@@ -366,6 +370,12 @@ export interface ConsoleCampaignsActivateVouchersResponse {
 
 export type ConsoleCampaignsActivateResponse = CampaignDto;
 
+export interface ConsoleCampaignsAddImageInput {
+  kind: string;
+}
+
+export type ConsoleCampaignsAddImageResponse = CampaignDto;
+
 export interface ConsoleCampaignsAddVouchersInput {
   voucherIds: Array<string>;
 }
@@ -382,6 +392,8 @@ export interface ConsoleCampaignsAddVouchersResponse {
   multiplierBps: null | number;
   autoApply: boolean;
   earnBoostLive: boolean;
+  coverImage: CampaignImageDto | null;
+  images: Array<CampaignImageDto>;
   createdByUserId: null | string;
   approvedByUserId: null | string;
   approvedAt: null | string;
@@ -419,6 +431,8 @@ export interface ConsoleCampaignsDetailResponse {
   multiplierBps: null | number;
   autoApply: boolean;
   earnBoostLive: boolean;
+  coverImage: CampaignImageDto | null;
+  images: Array<CampaignImageDto>;
   createdByUserId: null | string;
   approvedByUserId: null | string;
   approvedAt: null | string;
@@ -441,6 +455,8 @@ export interface ConsoleCampaignsPauseVouchersResponse {
 
 export type ConsoleCampaignsPauseResponse = CampaignDto;
 
+export type ConsoleCampaignsRemoveImageResponse = CampaignDto;
+
 export interface ConsoleCampaignsRemoveVouchersInput {
   voucherIds: Array<string>;
 }
@@ -457,6 +473,8 @@ export interface ConsoleCampaignsRemoveVouchersResponse {
   multiplierBps: null | number;
   autoApply: boolean;
   earnBoostLive: boolean;
+  coverImage: CampaignImageDto | null;
+  images: Array<CampaignImageDto>;
   createdByUserId: null | string;
   approvedByUserId: null | string;
   approvedAt: null | string;
@@ -2778,6 +2796,10 @@ export interface MemberPortalActivityResponse {
   nextCursor: null | string;
 }
 
+export interface MemberPortalCampaignsResponse {
+  campaigns: Array<MemberPortalCampaign>;
+}
+
 export interface MemberPortalProfileResponse {
   displayName: null | string;
   email: null | string;
@@ -4753,11 +4775,23 @@ export interface CampaignDto {
   multiplierBps: null | number;
   autoApply: boolean;
   earnBoostLive: boolean;
+  coverImage: CampaignImageDto | null;
+  images: Array<CampaignImageDto>;
   createdByUserId: null | string;
   approvedByUserId: null | string;
   approvedAt: null | string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface CampaignImageDto {
+  id: string;
+  kind: CampaignImageKind;
+  url: string;
+  contentType: CampaignImageType;
+  byteSize: number;
+  position: number;
+  createdAt: string;
 }
 
 export interface ConsoleCredential {
@@ -5467,6 +5501,17 @@ export interface MemberPortalActivity {
   ledger: LedgerRecord | null;
   awaitingBudget?: boolean;
   receiptPath: null | string;
+}
+
+export interface MemberPortalCampaign {
+  id: string;
+  name: string;
+  description: null | string;
+  startsAt: string;
+  endsAt: string;
+  multiplierBps: null | number;
+  coverImage: CampaignImageDto | null;
+  images: Array<CampaignImageDto>;
 }
 
 export interface MemberPortalExpiring {

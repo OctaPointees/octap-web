@@ -1,5 +1,6 @@
 import type {
   MemberPortalActivityResponse,
+  MemberPortalCampaignsResponse,
   MemberPortalProfileResponse,
   MemberPortalProgramsResponse,
   MemberPortalSignInCompleteResponse,
@@ -24,6 +25,9 @@ const base = import.meta.env.VITE_CORE_API_URL ?? '';
 
 /** Where Core's pages are served from: its own origin, or this app's when the dev server proxies it. */
 export const coreOrigin = () => (base ? new URL(base).origin : window.location.origin);
+
+/** A campaign picture's address: Core gives an absolute one, or a path on itself without `PUBLIC_API_URL`. */
+export const pictureSrc = (url: string) => (url.startsWith('/') ? `${base}${url}` : url);
 
 /**
  * The customer's own portal session, sent as a bearer token and never as a cookie: Core answers
@@ -55,6 +59,12 @@ export const portalService = {
       `/v1/me/programs/${encodeURIComponent(membershipId)}/activity${
         before ? `?before=${encodeURIComponent(before)}` : ''
       }`,
+    ),
+  /** The shop's promotions running now, with their pictures. */
+  campaigns: (token: string, membershipId: string) =>
+    request<MemberPortalCampaignsResponse>(
+      token,
+      `/v1/me/programs/${encodeURIComponent(membershipId)}/campaigns`,
     ),
   vouchers: (token: string) => request<MemberPortalVouchersResponse>(token, '/v1/me/vouchers'),
   stopSharingPhone: (token: string, membershipId: string) =>

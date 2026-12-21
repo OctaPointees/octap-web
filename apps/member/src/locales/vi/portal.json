@@ -105,7 +105,12 @@
     "nothingHereYet": "Chưa có gì ở đây.",
     "showEarlier": "Xem cũ hơn",
     "loadingTheShop": "Đang tải cửa hàng",
-    "loadingYourHistory": "Đang tải lịch sử"
+    "loadingYourHistory": "Đang tải lịch sử",
+    "runningNow": "Đang diễn ra",
+    "untilDay": "Đến {{day}}",
+    "timesPoints": "x{{times}} điểm khi mua hàng",
+    "picturesOfName": "Hình ảnh {{name}}",
+    "pictureNOfName": "Ảnh {{n}} của {{name}}"
   },
   "notFound": {
     "backToMyShops": "Về danh sách cửa hàng",

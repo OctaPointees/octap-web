@@ -367,3 +367,24 @@ export const addableVouchers = <T extends Pick<VoucherDto, 'campaignId' | 'statu
       voucher.status !== 'EXPIRED' &&
       voucher.status !== 'ARCHIVED',
   );
+
+/** As Core takes them: JPEG, PNG or WebP, up to 5 MB, and 8 detail pictures besides the cover. */
+export const PICTURE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+export const PICTURE_MAX_BYTES = 5 * 1024 * 1024;
+export const MAX_DETAIL_PICTURES = 8;
+
+/**
+ * Whether this person may change the campaign's pictures now, as Core decides: anyone on the team
+ * on a draft, only the Owner once it is approved (active or paused), nobody once it has ended.
+ */
+export function picturesEditable(campaign: Pick<Campaign, 'status'>, owner: boolean): boolean {
+  if (campaign.status === 'DRAFT') return true;
+  return owner && (campaign.status === 'ACTIVE' || campaign.status === 'PAUSED');
+}
+
+/** Why a file can't be sent, before sending it; null when it can. */
+export function pictureProblem(file: Pick<File, 'type' | 'size'>): string | null {
+  if (!PICTURE_TYPES.includes(file.type)) return t('campaigns.campaignPictures.wrongType');
+  if (file.size > PICTURE_MAX_BYTES) return t('campaigns.campaignPictures.tooLarge');
+  return null;
+}

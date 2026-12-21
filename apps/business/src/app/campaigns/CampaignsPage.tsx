@@ -44,7 +44,7 @@ import {
   type CampaignTransition,
   type CampaignView,
 } from './domain/campaigns';
-import { useCampaignFigures, useCampaigns } from './hooks/useCampaigns';
+import { useCampaignFigures, useCampaigns, usePictureSrc } from './hooks/useCampaigns';
 import { useUrlFilters } from '@/utils/useUrlFilters';
 import { useListState } from '@/utils/listReturn';
 import { t } from '@octap/shared/i18n';
@@ -67,6 +67,7 @@ const FILTERS: Filter[] = ['all', 'DRAFT', 'ACTIVE', 'PAUSED', 'ENDED', 'ARCHIVE
  */
 export default function CampaignsPage() {
   const navigate = useNavigate();
+  const pictureSrc = usePictureSrc();
   const now = useNow(30_000);
   // In the URL, so it is still set after opening a campaign and coming back.
   const filters = useUrlFilters(['status'] as const);
@@ -230,6 +231,14 @@ export default function CampaignsPage() {
                 }}
                 className="group flex cursor-pointer flex-col gap-1.5 rounded-box border border-base-300 bg-base-100 p-4 transition-colors hover:border-primary data-popup-open:border-primary has-data-popup-open:border-primary"
               >
+                {campaign.coverImage && (
+                  <img
+                    src={pictureSrc(campaign.coverImage.url)}
+                    alt=""
+                    loading="lazy"
+                    className="mb-1 aspect-video w-full rounded-field object-cover"
+                  />
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Link
                     to={campaign.id}
