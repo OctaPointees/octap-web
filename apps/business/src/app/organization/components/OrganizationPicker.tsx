@@ -18,7 +18,7 @@ import MagnetLines from '@/components/shared/MagnetLines';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '@octap/shared/authentication';
 import { initials } from '@/app/members/components/initials';
-import { useOnboarding } from '../hooks/useOnboarding';
+import { ApplicationsButton } from './ApplicationsButton';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import { organizationPath } from '../utils';
 import type { ConsoleIdentity } from '@octap/shared/authentication';
@@ -157,11 +157,9 @@ export function OrganizationPicker() {
   const { identity } = useAuth();
   const navigate = useNavigate();
   const requests = useOrganizationRequests();
-  const onboarding = useOnboarding();
   useDecidedApplications(identity, requests.data);
   if (!identity) return null;
   const list = entries(identity);
-  const usage = onboarding.data;
   const active = list.filter((entry) => entry.status === 'ACTIVE').length;
   const pending = list.filter((entry) => entry.status === 'PENDING_REVIEW').length;
 
@@ -183,14 +181,7 @@ export function OrganizationPicker() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            {usage && (
-              <span className="text-xs tabular-nums opacity-70">
-                {t('organization.organizationPicker.organizationsUsed', {
-                  count: usage.organizationCount,
-                  limit: usage.organizationLimit,
-                })}
-              </span>
-            )}
+            <ApplicationsButton />
             <Link className="btn btn-primary btn-sm" to="/onboarding">
               {t('organization.organizationPicker.newOrganization')}
             </Link>

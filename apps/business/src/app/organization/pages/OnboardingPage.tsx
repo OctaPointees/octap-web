@@ -71,15 +71,6 @@ export default function OnboardingPage() {
             </p>
           ) : (
             <>
-              {onboarding.data && (
-                <p className="-mt-2 text-sm opacity-70">
-                  {t('organization.onboardingPage.organizationsLeft', {
-                    count: onboarding.data.organizationLimit - onboarding.data.organizationCount,
-                    held: onboarding.data.organizationCount,
-                    limit: onboarding.data.organizationLimit,
-                  })}
-                </p>
-              )}
               {/* Without the onboarding answer the form still shows; Core says why it refuses. */}
               <OrganizationSetup />
             </>

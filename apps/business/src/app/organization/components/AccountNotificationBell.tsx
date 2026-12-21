@@ -1,12 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Popover } from '@base-ui/react/popover';
-import { Tabs } from '@base-ui/react/tabs';
 import { Buildings, Checks, FileText, IdentificationCard, type Icon } from 'phosphor-react';
-import type {
-  ConsoleOnboardingNotificationsResponse,
-  ConsoleOrganizationsApplicationsResponse,
-} from '@octap/internal-sdk';
+import type { ConsoleOnboardingNotificationsResponse } from '@octap/internal-sdk';
 import {
   agoLabel,
   badgeCount,
@@ -27,7 +23,6 @@ import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import { organizationPath } from '../utils';
 
 type AccountNotification = ConsoleOnboardingNotificationsResponse['items'][number];
-type Application = ConsoleOrganizationsApplicationsResponse[number];
 type Tone = 'success' | 'warning' | 'error' | 'neutral';
 
 /** What each kind is about (its icon) and how it went (its tint). */
@@ -58,13 +53,6 @@ const TONES: Record<Tone, string> = {
   neutral: 'bg-base-200 text-base-content/70',
 };
 
-const STATUS_BADGE: Record<Application['status'], string> = {
-  PENDING: 'badge-warning',
-  APPROVED: 'badge-success',
-  REJECTED: 'badge-error',
-  CANCELLED: 'badge-neutral',
-};
-
 /**
  * Where a notification leads: the organization while the account is its member (a closed one on
  * its sealed records), the verification while its application waits, nowhere once it was decided
@@ -80,8 +68,8 @@ function hrefOf(item: AccountNotification, pending: Set<string>): string | null 
 
 /**
  * The account's bell, on the pages above any organization (the organization list, onboarding): what
- * happened to its applications, identity checks and documents, and to its organizations. Its second
- * tab lists every application, so one still waiting opens on its verification.
+ * happened to its applications, identity checks and documents, and to its organizations. The
+ * applications themselves are listed from their own button on the organization list.
  */
 export function AccountNotificationBell() {
   const notifications = useAccountNotifications();
@@ -107,7 +95,6 @@ export function AccountNotificationBell() {
 }
 
 function Panel({ onClose }: { onClose: () => void }) {
-  const [tab, setTab] = useState<'inbox' | 'applications'>('inbox');
   const notifications = useAccountNotifications();
   const requests = useOrganizationRequests();
   const markRead = useMarkAccountNotificationsRead();
@@ -140,69 +127,28 @@ function Panel({ onClose }: { onClose: () => void }) {
           {t('organization.accountNotifications.markAllRead')}
         </button>
       </header>
-      <Tabs.Root
-        value={tab}
-        // The cast: the only tabs are these two.
-        onValueChange={(value) => setTab(value as 'inbox' | 'applications')}
-        className="flex min-h-0 flex-1 flex-col"
-      >
-        <Tabs.List className="relative flex gap-6 border-y border-base-300 bg-base-200 px-5">
-          <Tabs.Tab value="inbox" className={tabClass}>
-            {t('organization.accountNotifications.all')}
-          </Tabs.Tab>
-          <Tabs.Tab value="applications" className={tabClass}>
-            {t('organization.accountNotifications.applications')}
-            {pending.size > 0 && <span className="text-warning">{pending.size}</span>}
-          </Tabs.Tab>
-          <Tabs.Indicator className="absolute bottom-0 left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) rounded-full bg-primary transition-[translate,width] duration-(--motion-base) ease-move" />
-        </Tabs.List>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <Tabs.Panel value="inbox">
-            {notifications.isPending ? (
-              <Loader block />
-            ) : notifications.isError ? (
-              <ErrorState
-                error={notifications.error}
-                onRetry={() => void notifications.refetch()}
+      <div className="min-h-0 flex-1 overflow-y-auto border-t border-base-300">
+        {notifications.isPending ? (
+          <Loader block />
+        ) : notifications.isError ? (
+          <ErrorState error={notifications.error} onRetry={() => void notifications.refetch()} />
+        ) : notifications.data.items.length ? (
+          <ul className="divide-y divide-base-300">
+            {notifications.data.items.map((item) => (
+              <NotificationRow
+                key={item.id}
+                item={item}
+                unread={new Date(item.occurredAt).getTime() > readAt}
+                href={hrefOf(item, pending)}
+                now={now}
+                onOpen={onClose}
               />
-            ) : notifications.data.items.length ? (
-              <ul className="divide-y divide-base-300">
-                {notifications.data.items.map((item) => (
-                  <NotificationRow
-                    key={item.id}
-                    item={item}
-                    unread={new Date(item.occurredAt).getTime() > readAt}
-                    href={hrefOf(item, pending)}
-                    now={now}
-                    onOpen={onClose}
-                  />
-                ))}
-              </ul>
-            ) : (
-              <NotificationsEmpty>
-                {t('organization.accountNotifications.empty')}
-              </NotificationsEmpty>
-            )}
-          </Tabs.Panel>
-          <Tabs.Panel value="applications">
-            {requests.isPending ? (
-              <Loader block />
-            ) : requests.isError ? (
-              <ErrorState error={requests.error} onRetry={() => void requests.refetch()} />
-            ) : applications.length ? (
-              <ul className="divide-y divide-base-300">
-                {applications.map((item) => (
-                  <ApplicationRow key={item.id} item={item} now={now} onOpen={onClose} />
-                ))}
-              </ul>
-            ) : (
-              <NotificationsEmpty>
-                {t('organization.accountNotifications.noApplications')}
-              </NotificationsEmpty>
-            )}
-          </Tabs.Panel>
-        </div>
-      </Tabs.Root>
+            ))}
+          </ul>
+        ) : (
+          <NotificationsEmpty>{t('organization.accountNotifications.empty')}</NotificationsEmpty>
+        )}
+      </div>
     </>
   );
 }
@@ -262,52 +208,3 @@ function NotificationRow({
     </li>
   );
 }
-
-function ApplicationRow({
-  item,
-  now,
-  onOpen,
-}: {
-  item: Application;
-  now: number;
-  onOpen: () => void;
-}) {
-  const body = (
-    <>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-medium">{item.name}</span>
-        <span className="mt-0.5 block text-xs opacity-60">
-          {t('organization.accountNotifications.sentAgo', { ago: agoLabel(item.createdAt, now) })}
-        </span>
-        {item.status === 'PENDING' && (
-          <span className="mt-0.5 block text-xs opacity-70">
-            {item.verificationStatus === 'NOT_VERIFIED'
-              ? t('organization.organizationPicker.verifyItToStartUsingIt')
-              : t('organization.verificationPage.waitingForOctap')}
-          </span>
-        )}
-      </span>
-      <span className={cn('badge badge-sm badge-soft shrink-0', STATUS_BADGE[item.status])}>
-        {t(`organization.accountNotifications.status.${item.status}`)}
-      </span>
-    </>
-  );
-  return (
-    <li>
-      {item.status === 'PENDING' ? (
-        <Link
-          to={`/verify/${item.organizationId}`}
-          onClick={onOpen}
-          className="flex items-start gap-3 px-5 py-3 hover:bg-base-200"
-        >
-          {body}
-        </Link>
-      ) : (
-        <div className="flex items-start gap-3 px-5 py-3">{body}</div>
-      )}
-    </li>
-  );
-}
-
-const tabClass =
-  'flex cursor-pointer items-center gap-1.5 py-2.5 text-sm outline-none text-base-content/70 hover:text-base-content focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset data-active:font-semibold data-active:text-primary';
