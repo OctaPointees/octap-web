@@ -55,6 +55,8 @@ export interface TraceLedgerRecord {
 export interface TraceMoment {
   kind: string;
   at: string;
+  /** On `CANCELLED`: who cancelled it, `BUSINESS` or `CUSTOMER` (Core #299). */
+  by?: string;
 }
 
 /** One write to the chain (an earn, a claim, a use…) and the API call that asked for it. */

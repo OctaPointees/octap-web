@@ -308,6 +308,15 @@ export function failureReason(tx: FailedTransaction): { label: string; detail: s
         label: t('evidence.model.notApprovedInTime'),
         detail: t('evidence.model.theCustomerDidntApproveItIn'),
       };
+    case 'CANCELLED':
+      return {
+        label: t('evidence.model.cancelled'),
+        // An earn is cancelled while it waits for budget (a reversal); a spend, before the customer approved it.
+        detail:
+          tx.transactionType === 'EARN'
+            ? t('evidence.model.cancelledWhileWaitingForBudget')
+            : t('evidence.model.cancelledBeforeTheCustomerApproved'),
+      };
     default:
       return {
         label: t('evidence.model.reasonNotRecorded'),

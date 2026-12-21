@@ -97,9 +97,14 @@ const MOMENT_LABEL: Record<string, string> = {
 };
 
 /** A moment's words; a voucher use holds a voucher, every other hold holds points. Null for a kind this console doesn't know. */
-export function momentLabel(kind: string, step: string): string | null {
+export function momentLabel(kind: string, step: string, by?: string): string | null {
   if (kind === 'HELD')
     return t(step === 'use' ? 'trace.steps.momentHeldVoucher' : 'trace.steps.momentHeldPoints');
+  // A cancelled earn (reversed while it waited for budget) held nothing, so nothing went back.
+  if (kind === 'CANCELLED' && step === 'earn') return t('trace.steps.momentCancelledEarn');
+  // Who cancelled it, when Core says (#299); an older Core, or a new value, keeps the plain label.
+  if (kind === 'CANCELLED' && by === 'CUSTOMER') return t('trace.steps.momentCancelledCustomer');
+  if (kind === 'CANCELLED' && by === 'BUSINESS') return t('trace.steps.momentCancelledBusiness');
   return MOMENT_LABEL[kind] ? t(MOMENT_LABEL[kind]) : null;
 }
 
