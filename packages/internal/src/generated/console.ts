@@ -454,6 +454,7 @@ export class ConsoleApi extends ApiGroup {
     memberId?: string;
     campaignId?: string;
     credentialId?: string;
+    receiptReference?: string;
     from?: string;
     to?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleLedgerTransactionsResponse>> {
@@ -468,6 +469,7 @@ export class ConsoleApi extends ApiGroup {
         memberId: input.memberId,
         campaignId: input.campaignId,
         credentialId: input.credentialId,
+        receiptReference: input.receiptReference,
         from: input.from,
         to: input.to,
       },
@@ -1431,6 +1433,7 @@ export class ConsoleApi extends ApiGroup {
     status?: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
     memberId?: string;
     credentialId?: string;
+    receiptReference?: string;
     from?: string;
     to?: string;
   }): Promise<OctapResponse<OpenApi.ConsoleSandboxTransactionsResponse>> {
@@ -1444,6 +1447,7 @@ export class ConsoleApi extends ApiGroup {
         status: input.status,
         memberId: input.memberId,
         credentialId: input.credentialId,
+        receiptReference: input.receiptReference,
         from: input.from,
         to: input.to,
       },

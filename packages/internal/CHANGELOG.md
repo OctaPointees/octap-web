@@ -6,6 +6,7 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core role-gap fixes (2026-12-21): `receiptReference` on `console.transactionsLedger` and `console.transactionsSandbox` (one order number, exact).
 - Regenerated from Core #295 (open, 2026-12-21): `waiting` on a ledger record (what a pending write waits for: the customer, its turn, the chain, a lost answer being checked, or budget, with its times), `failureCode` on a trace write, `transactions` on a request log detail and `transactionNow` on an audit entry (a points transaction as it stands now, `TransactionNow`). The sync also brings Core's card-check routes (`console.checkCard`, `console.personCardCheck`) already on `dev`.
 - Regenerated from Core #279 (2026-12-20): `emailed` on a test message (the code was really emailed and this is a copy; off mainnet Core now lists every code, emailed ones too), and `assistantTokensMonthly` in a license's limits, its usage and the platform license list (the AI assistant's monthly token allowance; a limit may lack it on an older license, which means none), with `limit` on `license.usage_threshold` now `transactionsMonthly` or `assistantTokensMonthly`.
 - Regenerated from Core #279 (2026-12-20): `listPriceVnd` on a license plan (the monthly price to show when it isn't the one charged; null shows `monthlyPriceVnd`), and on `platform` plan create and update. Orders and payments still use `monthlyPriceVnd`.

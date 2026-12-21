@@ -1004,6 +1004,7 @@ export interface ConsoleLedgerTransactionsParams {
   memberId?: string;
   campaignId?: string;
   credentialId?: string;
+  receiptReference?: string;
   from?: string;
   to?: string;
 }
@@ -2119,6 +2120,7 @@ export interface ConsoleSandboxTransactionsParams {
   status?: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
   credentialId?: string;
+  receiptReference?: string;
   from?: string;
   to?: string;
 }
@@ -2427,6 +2429,7 @@ export interface CreditsGetOrganizationTransactionsParams {
   memberId?: string;
   campaignId?: string;
   credentialId?: string;
+  receiptReference?: string;
   from?: string;
   to?: string;
 }
