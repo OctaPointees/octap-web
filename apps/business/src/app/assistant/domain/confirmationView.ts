@@ -313,7 +313,6 @@ function offerOf(body: Record<string, unknown>): string | null {
         value: vnd('minOrderVnd'),
       }),
     );
-  if (text('appliesTo')) parts.push(text('appliesTo'));
   return parts.join(', ');
 }
 

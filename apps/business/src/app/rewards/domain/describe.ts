@@ -100,7 +100,6 @@ export function describeBenefit(draft: RewardDraft): string {
         minOrderVnd: vnd(draft.minOrderVnd),
       }),
     );
-  if (draft.appliesTo) parts.push(draft.appliesTo);
   return parts.join(', ');
 }
 

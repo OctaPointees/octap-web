@@ -40,7 +40,6 @@ export interface RewardDraft {
   priceVnd: string;
   /** CUSTOM: the benefit in the merchant's own words. */
   benefit: string;
-  appliesTo: string;
   /** Empty means unlimited. */
   totalSupply: string;
   /** Empty means no limit; used vouchers count, cancelled ones don't. One unless changed. */
@@ -73,7 +72,6 @@ export function emptyDraft(kind: BenefitKind = 'PERCENT_OFF'): RewardDraft {
     getQuantity: '1',
     priceVnd: '',
     benefit: '',
-    appliesTo: '',
     totalSupply: '',
     // One per member unless the merchant says otherwise: a free voucher with no limit lets the
     // merchant's system give the same member any number of them.
@@ -161,7 +159,6 @@ export const OFFER_FIELDS = [
   'getQuantity',
   'priceVnd',
   'benefit',
-  'appliesTo',
 ] as const satisfies readonly DraftField[];
 
 /** The draft with its offer replaced by a template's, keeping how members get it and when. */
@@ -285,7 +282,6 @@ export function toRewardInput(
   };
   optionalVnd('minOrderVnd');
   setNumber('minOrderVnd', draft.minOrderVnd);
-  if (text('appliesTo')) terms.appliesTo = text('appliesTo');
 
   let discountValue: string | undefined;
   switch (draft.kind) {
@@ -419,7 +415,6 @@ export function fromReward(reward: Reward): RewardDraft {
     getQuantity: text('getQuantity') || '1',
     priceVnd: text('priceVnd'),
     benefit: text('benefit'),
-    appliesTo: text('appliesTo'),
     totalSupply: reward.totalSupply == null ? '' : String(reward.totalSupply),
     perMemberLimit: reward.perMemberLimit == null ? '' : String(reward.perMemberLimit),
     startsOn: isoToDay(reward.startsAt),
