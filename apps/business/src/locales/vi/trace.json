@@ -135,6 +135,8 @@
     "momentConfirmed": "Đã xác minh",
     "momentReleased": "Khách không xác nhận kịp, đã trả lại",
     "momentCancelled": "Đã huỷ, đã trả lại",
+    "momentCancelledCustomer": "Khách đã huỷ, đã trả lại",
+    "momentCancelledBusiness": "Cửa hàng đã huỷ, đã trả lại",
     "momentFailed": "Thất bại",
     "timelineOlder": "Được ghi trước khi OctaP lưu đủ các bước, nên thiếu vài bước."
   },

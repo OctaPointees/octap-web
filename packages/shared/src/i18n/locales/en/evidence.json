@@ -60,6 +60,8 @@
     "theCustomersSignedSpendWasRefused": "The customer's signed spend was refused. The customer can try again.",
     "notApprovedInTime": "Not approved in time",
     "theCustomerDidntApproveItIn": "The customer didn't approve it in time, so the held points went back to their balance.",
+    "cancelled": "Cancelled",
+    "cancelledBeforeTheCustomerApproved": "It was cancelled before the customer approved it, so what was held went back to them.",
     "reasonNotRecorded": "Reason not recorded",
     "octapHasNoReasonRecordedFor": "OctaP has no reason recorded for this one.",
     "verified2": "Verified.",

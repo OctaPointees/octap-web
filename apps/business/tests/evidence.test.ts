@@ -126,6 +126,7 @@ describe('evidence words (OCT-328)', () => {
     assert.match(failureReason(failedTx('REJECTED'))!.detail, /These points were refused/);
     assert.match(failureReason(failedTx('REJECTED', 'REDEEM'))!.detail, /signed spend/);
     assert.equal(failureReason(failedTx('NOT_SIGNED', 'REDEEM'))!.label, 'Not approved in time');
+    assert.equal(failureReason(failedTx('CANCELLED', 'REDEEM'))!.label, 'Cancelled');
     // Failed before Core kept the reason.
     assert.equal(failureReason(failedTx(null))!.label, 'Reason not recorded');
     assert.equal(failureReason(tx({ failureCode: null })), null);

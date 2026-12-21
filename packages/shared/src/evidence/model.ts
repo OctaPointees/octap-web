@@ -308,6 +308,11 @@ export function failureReason(tx: FailedTransaction): { label: string; detail: s
         label: t('evidence.model.notApprovedInTime'),
         detail: t('evidence.model.theCustomerDidntApproveItIn'),
       };
+    case 'CANCELLED':
+      return {
+        label: t('evidence.model.cancelled'),
+        detail: t('evidence.model.cancelledBeforeTheCustomerApproved'),
+      };
     default:
       return {
         label: t('evidence.model.reasonNotRecorded'),

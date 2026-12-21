@@ -4601,6 +4601,15 @@ export interface SignerApproveResponse {
   summary: SignerSummary;
 }
 
+export interface SignerDeclineInput {
+  organizationId?: unknown;
+  transactionBytes?: unknown;
+}
+
+export interface SignerDeclineResponse {
+  status: string;
+}
+
 export interface SignerPageParams {
   organizationId: unknown;
 }
@@ -6734,6 +6743,7 @@ export interface TraceExpiredRequest {
 export interface TraceMoment {
   kind: TraceMomentKind;
   at: string;
+  by?: 'BUSINESS' | 'CUSTOMER';
 }
 
 export interface TraceRequest {

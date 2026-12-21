@@ -828,6 +828,15 @@ describe("a write's timeline (Core #298)", () => {
     assert.equal(momentLabel('SIGNED', 'redeem'), 'Customer approved');
     assert.equal(momentLabel('CONFIRMED', 'earn'), 'Verified');
     assert.equal(momentLabel('RELEASED', 'redeem'), 'Not approved in time, given back');
+    assert.equal(momentLabel('CANCELLED', 'redeem'), 'Cancelled, given back');
+    assert.equal(
+      momentLabel('CANCELLED', 'redeem', 'CUSTOMER'),
+      'Cancelled by the customer, given back',
+    );
+    assert.equal(
+      momentLabel('CANCELLED', 'use', 'BUSINESS'),
+      'Cancelled by the business, given back',
+    );
     // A kind a newer Core adds is left out, not shown raw.
     assert.equal(momentLabel('LATER', 'redeem'), null);
   });

@@ -154,7 +154,7 @@ export function WriteTimeline({
   start: number | null;
 }) {
   const known = (moments ?? [])
-    .map((moment) => ({ ...moment, label: momentLabel(moment.kind, step) }))
+    .map((moment) => ({ ...moment, label: momentLabel(moment.kind, step, moment.by) }))
     .filter((moment): moment is TraceMoment & { label: string } => moment.label !== null);
   if (!known.length) return null;
   return (

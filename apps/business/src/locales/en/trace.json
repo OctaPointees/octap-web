@@ -135,6 +135,8 @@
     "momentConfirmed": "Verified",
     "momentReleased": "Not approved in time, given back",
     "momentCancelled": "Cancelled, given back",
+    "momentCancelledCustomer": "Cancelled by the customer, given back",
+    "momentCancelledBusiness": "Cancelled by the business, given back",
     "momentFailed": "Failed",
     "timelineOlder": "Recorded before every step was kept, so some steps are missing."
   },
