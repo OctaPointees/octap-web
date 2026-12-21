@@ -22,10 +22,6 @@
     "goodMorning": "Good morning",
     "goodAfternoon": "Good afternoon",
     "goodEvening": "Good evening",
-    "youHaveAccessTo_one": "You have access to {{count}} organization. Pick one to open it.",
-    "youHaveAccessTo_other": "You have access to {{count}} organizations. Pick one to open it.",
-    "nNotVerified_one": "{{count}} not verified yet.",
-    "nNotVerified_other": "{{count}} not verified yet.",
     "notVerified": "Not verified",
     "verifyItToStartUsingIt": "Created, not verified yet. Open it to verify it and start using it.",
     "octapIsReviewingItsVerification": "OctaP is reviewing its verification.",
@@ -34,7 +30,8 @@
     "loadingRequests": "Loading your organizations",
     "applicationRejected": "The application did not meet OctaP's verification requirements. You can send a new application.",
     "applicationApprovedToast": "{{name}} is approved by OctaP",
-    "applicationRejectedToast": "{{name}} was not approved by OctaP"
+    "applicationRejectedToast": "{{name}} was not approved by OctaP",
+    "chooseOneToOpen": "Choose an organization to open."
   },
   "organizationRequestList": {
     "requestedCreated": "Requested {{created}}",

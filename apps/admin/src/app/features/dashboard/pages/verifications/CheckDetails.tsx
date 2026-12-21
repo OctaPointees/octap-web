@@ -383,30 +383,37 @@ function DocumentFile({ path, label, show }: { path: string; label: string; show
   );
 }
 
+const PHOTO_BOX =
+  'flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-field border border-base-300 bg-base-200/60';
+
 /** One photo, fetched only when the System Admin asks for it: each read is audited. */
 function Photo({ path, label }: { path: string; label: string }) {
   const { url, state, load } = useReviewFile(path);
 
   return (
     <figure className="grid gap-1">
-      <div className="flex aspect-4/3 items-center justify-center overflow-hidden rounded-field border border-base-300 bg-base-200/60">
-        {url ? (
+      {url ? (
+        <div className={PHOTO_BOX}>
           <img src={url} alt={label} className="size-full object-contain" />
-        ) : (
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            disabled={state === 'loading'}
-            onClick={() => void load()}
-          >
+        </div>
+      ) : (
+        // The whole box loads the photo, not only the words in its middle.
+        <button
+          type="button"
+          className={`${PHOTO_BOX} group cursor-pointer text-sm font-medium transition-colors hover:border-primary hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-wait`}
+          disabled={state === 'loading'}
+          onClick={() => void load()}
+          aria-label={`${t('dashboard.verifications.showPhoto')}: ${label}`}
+        >
+          <span className="opacity-70 group-hover:text-primary group-hover:opacity-100">
             {state === 'error'
               ? t('dashboard.verifications.couldNotLoadRetry')
               : state === 'loading'
                 ? t('dashboard.verifications.loadingPhoto')
                 : t('dashboard.verifications.showPhoto')}
-          </button>
-        )}
-      </div>
+          </span>
+        </button>
+      )}
       <figcaption className="text-xs opacity-65">{label}</figcaption>
     </figure>
   );

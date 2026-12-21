@@ -177,7 +177,6 @@ export function OrganizationPicker() {
   if (!identity) return null;
   const list = entries(identity, requests.data);
   const active = list.filter((entry) => entry.status === 'ACTIVE').length;
-  const pending = list.filter((entry) => entry.status === 'PENDING_REVIEW').length;
 
   return (
     <>
@@ -189,11 +188,10 @@ export function OrganizationPicker() {
               {greeting()}, {identity.user.fullName}
             </h1>
             <p className="mt-1 text-sm opacity-70">
+              {/* No counts (2026-12-21): the cards say which are active and which wait. */}
               {active
-                ? t('organization.organizationPicker.youHaveAccessTo', { count: active })
+                ? t('organization.organizationPicker.chooseOneToOpen')
                 : t('organization.organizationPicker.yourAccountHasNoActiveOrganization')}
-              {pending > 0 &&
-                ` ${t('organization.organizationPicker.nNotVerified', { count: pending })}`}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">

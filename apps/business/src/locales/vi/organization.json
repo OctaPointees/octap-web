@@ -22,10 +22,6 @@
     "goodMorning": "Chào buổi sáng",
     "goodAfternoon": "Chào buổi chiều",
     "goodEvening": "Chào buổi tối",
-    "youHaveAccessTo_one": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở.",
-    "youHaveAccessTo_other": "Bạn có quyền truy cập {{count}} tổ chức. Chọn một tổ chức để mở.",
-    "nNotVerified_one": "{{count}} tổ chức chưa xác minh.",
-    "nNotVerified_other": "{{count}} tổ chức chưa xác minh.",
     "notVerified": "Chưa xác minh",
     "verifyItToStartUsingIt": "Đã tạo, chưa xác minh. Mở để xác minh và bắt đầu sử dụng.",
     "octapIsReviewingItsVerification": "OctaP đang xem xét việc xác minh.",
@@ -34,7 +30,8 @@
     "loadingRequests": "Đang tải các tổ chức của bạn",
     "applicationRejected": "Hồ sơ chưa đáp ứng yêu cầu xác minh của OctaP. Bạn có thể gửi đơn mới.",
     "applicationApprovedToast": "{{name}} đã được OctaP duyệt",
-    "applicationRejectedToast": "{{name}} chưa được OctaP duyệt"
+    "applicationRejectedToast": "{{name}} chưa được OctaP duyệt",
+    "chooseOneToOpen": "Chọn một tổ chức để mở."
   },
   "organizationRequestList": {
     "requestedCreated": "Yêu cầu lúc {{created}}",
