@@ -2053,7 +2053,8 @@ export interface ConsoleSandboxBalanceResponse {
 
 export interface ConsoleSandboxEarnInput {
   purchaseAmount: number;
-  campaignId?: string;
+  campaignId?: null | string;
+  preferAutoApply?: boolean;
   idempotencyKey?: string;
   credentialId?: string;
 }
@@ -2339,7 +2340,8 @@ export interface CreditsEarnInput {
   idempotencyKey: string;
   receiptReference?: string;
   metadata?: Record_string_unknown;
-  campaignId?: string;
+  campaignId?: null | string;
+  preferAutoApply?: boolean;
 }
 
 export interface CreditsEarnResponse {
