@@ -51,9 +51,17 @@ export interface TraceLedgerRecord {
   waiting?: LedgerWaiting | null;
 }
 
+/** One moment in a write's life (Core #298); `kind` is one of `TraceMomentKind`. */
+export interface TraceMoment {
+  kind: string;
+  at: string;
+}
+
 /** One write to the chain (an earn, a claim, a use…) and the API call that asked for it. */
 export interface TraceWrite {
   step: string;
+  /** What happened to it and when, oldest first (Core #298). Absent from an older Core. */
+  timeline?: TraceMoment[];
   /** Null when there is nothing to verify for it (an expiry, a grant not queued yet). */
   record: TraceLedgerRecord | null;
   /** Why a failed points write failed (Core #295): `NOT_SIGNED` when the hold ran out. */

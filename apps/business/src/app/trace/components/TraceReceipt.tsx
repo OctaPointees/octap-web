@@ -24,7 +24,7 @@ import {
   type TraceViewStep,
 } from '../domain/trace';
 import { pageLinks, VERIFY_BADGE, verifyText, waitingLabel } from '../domain/steps';
-import { StepLink, VerifyDetails, WordBadge } from './TraceParts';
+import { StepLink, VerifyDetails, WordBadge, WriteTimeline } from './TraceParts';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 import { DELIVERY_STATE, MAX_ATTEMPTS } from '@/app/webhooks/domain/webhooks';
@@ -293,6 +293,7 @@ export function TraceReceipt({ trace }: { trace: Trace }) {
         }
       >
         {verifyText(write.verify.state, source) && <p>{verifyText(write.verify.state, source)}</p>}
+        <WriteTimeline moments={source.timeline} step={source.step} start={start} />
         {write.signedBy && (
           <p>
             {write.signedBy === 'customer'

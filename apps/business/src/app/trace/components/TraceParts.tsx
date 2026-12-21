@@ -15,7 +15,9 @@ import {
 } from '@/app/organization/utils';
 import { useCameFrom } from '@/app/workspace/cameFrom';
 import { cn } from '@/utils/cn';
-import type { TraceLink } from '../domain/trace';
+import { fmtDateTime } from '@/utils/format';
+import { stepClock, type TraceLink, type TraceMoment } from '../domain/trace';
+import { momentLabel, timelineIsPartial } from '../domain/steps';
 import { useTrailOnward } from '../hooks/useTraceLink';
 import { t } from '@octap/shared/i18n';
 
@@ -134,5 +136,52 @@ export function StepLink({
     >
       {label ?? text}
     </Link>
+  );
+}
+
+/**
+ * A write's timeline (Core #298): each moment with its time, oldest first, on the step that
+ * verifies it. Times read like the step clocks (the first as a time of day, the rest as "+3m").
+ * Nothing when Core keeps no moments for it.
+ */
+export function WriteTimeline({
+  moments,
+  step,
+  start,
+}: {
+  moments: TraceMoment[] | undefined;
+  step: string;
+  start: number | null;
+}) {
+  const known = (moments ?? [])
+    .map((moment) => ({ ...moment, label: momentLabel(moment.kind, step) }))
+    .filter((moment): moment is TraceMoment & { label: string } => moment.label !== null);
+  if (!known.length) return null;
+  return (
+    <div className="mt-1">
+      <p className="text-xs font-semibold opacity-70">{t('trace.steps.timeline')}</p>
+      <ol className="mt-1 space-y-0.5">
+        {known.map((moment) => (
+          <li key={`${moment.kind}-${moment.at}`} className="flex gap-3">
+            <span
+              className="w-20 shrink-0 font-mono text-xs tabular-nums opacity-70"
+              title={fmtDateTime(moment.at)}
+            >
+              {stepClock(moment.at, start)}
+            </span>
+            <span
+              className={cn(
+                ['RELEASED', 'CANCELLED', 'FAILED'].includes(moment.kind) && 'text-error',
+              )}
+            >
+              {moment.label}
+            </span>
+          </li>
+        ))}
+      </ol>
+      {timelineIsPartial(known) && (
+        <p className="mt-1 text-xs opacity-70">{t('trace.steps.timelineOlder')}</p>
+      )}
+    </div>
   );
 }

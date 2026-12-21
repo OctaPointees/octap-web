@@ -4,6 +4,7 @@ import {
   OWNER_ONLY_LINKS,
   type StepState,
   type TraceLink,
+  type TraceMoment,
   type TraceViewStep,
   type TraceWrite,
 } from './trace';
@@ -82,4 +83,31 @@ export function waitingLabel(write: Pick<TraceWrite, 'record'> | null): string |
   return write?.record?.status === 'PENDING'
     ? (waitingReason(write.record.waiting)?.label ?? null)
     : null;
+}
+
+const MOMENT_LABEL: Record<string, string> = {
+  ACCEPTED: 'trace.steps.momentAccepted',
+  ASKED: 'trace.steps.momentAsked',
+  SIGNED: 'trace.steps.momentSigned',
+  SENT: 'trace.steps.momentSent',
+  CONFIRMED: 'trace.steps.momentConfirmed',
+  RELEASED: 'trace.steps.momentReleased',
+  CANCELLED: 'trace.steps.momentCancelled',
+  FAILED: 'trace.steps.momentFailed',
+};
+
+/** A moment's words; a voucher use holds a voucher, every other hold holds points. Null for a kind this console doesn't know. */
+export function momentLabel(kind: string, step: string): string | null {
+  if (kind === 'HELD')
+    return t(step === 'use' ? 'trace.steps.momentHeldVoucher' : 'trace.steps.momentHeldPoints');
+  return MOMENT_LABEL[kind] ? t(MOMENT_LABEL[kind]) : null;
+}
+
+/**
+ * Whether a write was kept before Core recorded every step (Core #298): it was verified with no
+ * time for when it was approved or sent. Says so, rather than let a gap look like a skipped step.
+ */
+export function timelineIsPartial(timeline: TraceMoment[]): boolean {
+  const kinds = new Set(timeline.map((moment) => moment.kind));
+  return kinds.has('CONFIRMED') && !kinds.has('SIGNED') && !kinds.has('SENT');
 }
