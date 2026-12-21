@@ -527,7 +527,9 @@
     "noticeHint": "Changes that give members less wait this long.",
     "changePointValue": "Change point value",
     "changeExpiry": "Change expiry",
-    "changeNoticePeriod": "Change notice period"
+    "changeNoticePeriod": "Change notice period",
+    "cancelsTheAnnouncedChange": "This cancels the change announced for {{date}}. The rules stay as they are.",
+    "cancelTheChange": "Cancel the change"
   },
   "rulesVersions": {
     "title": "Rules over time",
@@ -539,6 +541,7 @@
     "from": "From {{date}}",
     "afterNotice": "after notice",
     "history_one": "Earlier version ({{count}})",
-    "history_other": "Earlier versions ({{count}})"
+    "history_other": "Earlier versions ({{count}})",
+    "cancelTheAnnouncedChange": "Cancel the announced change"
   }
 }

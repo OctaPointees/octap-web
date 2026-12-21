@@ -59,7 +59,9 @@ export function disputeFix(
 
 /**
  * An add-points dispute whose earn was sent and isn't confirmed yet: it stays open until the points
- * are confirmed, then closes as Points added. Sending another would be refused (one earn per order).
+ * are confirmed, then closes as Points added. If that earn fails, Core keeps it linked and the
+ * dispute stays open, so Reject and Mark handled stay offered; only another Add points is held back
+ * (Core takes one earn per dispute).
  */
 export const waitingForPoints = (dispute: Pick<Dispute, 'status' | 'resultTransactionId'>) =>
   dispute.status === 'OPEN' && !!dispute.resultTransactionId;
@@ -74,11 +76,7 @@ export interface DisputeActions {
 export function disputeActions(dispute: Dispute, owner: boolean): DisputeActions {
   if (dispute.status !== 'OPEN') return { reject: false, resolve: false, fix: null };
   const waiting = waitingForPoints(dispute);
-  return {
-    reject: !waiting,
-    resolve: !waiting,
-    fix: owner && !waiting ? disputeFix(dispute) : null,
-  };
+  return { reject: true, resolve: true, fix: owner && !waiting ? disputeFix(dispute) : null };
 }
 
 /** Where a dispute stands, in a word or two, with the badge tone. */

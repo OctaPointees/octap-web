@@ -1,10 +1,17 @@
+import { XCircle } from 'phosphor-react';
 import type { ProgramRulesVersion } from '@octap/internal-sdk';
+import { Button } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
 import { Card, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { countOf } from '@/utils/count';
 import { fmtDate, fmtVnd } from '@/utils/format';
-import { percentFromBps, ruleVersionSummary } from '../domain/program';
+import {
+  percentFromBps,
+  RULE_KIND_REQUEST,
+  ruleVersionSummary,
+  type RuleKindRequest,
+} from '../domain/program';
 import { useProgramRules } from '../hooks/useProgramRequests';
 
 /** How long points last in one version, in words. */
@@ -15,8 +22,16 @@ const expiryOf = (version: ProgramRulesVersion) =>
       ? countOf(version.expiryDays, 'day')
       : t('settings.programSetupWizard.neverExpire');
 
-/** One version in a row: what changed, and from when. */
-function VersionRow({ version, upcoming }: { version: ProgramRulesVersion; upcoming?: boolean }) {
+/** One version in a row: what changed, and from when; an announced one, with its cancel. */
+function VersionRow({
+  version,
+  upcoming,
+  onCancel,
+}: {
+  version: ProgramRulesVersion;
+  upcoming?: boolean;
+  onCancel?: () => void;
+}) {
   return (
     <li className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2 text-sm">
       <span>
@@ -25,10 +40,17 @@ function VersionRow({ version, upcoming }: { version: ProgramRulesVersion; upcom
           <span className="ml-2 text-xs opacity-60">{t('settings.rulesVersions.afterNotice')}</span>
         )}
       </span>
-      <span className="text-xs opacity-70">
-        {upcoming
-          ? t('settings.rulesVersions.from', { date: fmtDate(version.effectiveAt) })
-          : fmtDate(version.effectiveAt)}
+      <span className="flex items-center gap-3">
+        <span className="text-xs opacity-70">
+          {upcoming
+            ? t('settings.rulesVersions.from', { date: fmtDate(version.effectiveAt) })
+            : fmtDate(version.effectiveAt)}
+        </span>
+        {onCancel && (
+          <Button className="btn-ghost btn-xs" icon={XCircle} onClick={onCancel}>
+            {t('settings.rulesVersions.cancelTheAnnouncedChange')}
+          </Button>
+        )}
       </span>
     </li>
   );
@@ -36,9 +58,16 @@ function VersionRow({ version, upcoming }: { version: ProgramRulesVersion; upcom
 
 /**
  * The program's rules as versions: the rules in force now, changes announced with the date they
- * apply ("From 20 Jan 2027"), and every version before. Members see the same rules and dates.
+ * apply ("From 20 Jan 2027"), and every version before. Members see the same rules and dates. The
+ * Owner (`onCancel`) can cancel an announced change: the change dialog opens with the value in force.
  */
-export function RulesVersions() {
+export function RulesVersions({
+  onCancel,
+  canCancel,
+}: {
+  onCancel?: (type: RuleKindRequest) => void;
+  canCancel?: (type: RuleKindRequest) => boolean;
+} = {}) {
   const rules = useProgramRules({ enabled: true });
   if (rules.error) return <ErrorState error={rules.error} onRetry={() => void rules.refetch()} />;
   if (!rules.data) return <Loader label={t('settings.rulesVersions.loading')} block />;
@@ -73,9 +102,18 @@ export function RulesVersions() {
           <h3 className="text-sm font-semibold">{t('settings.rulesVersions.comingUp')}</h3>
           {upcoming.length ? (
             <ul className="divide-y divide-base-300">
-              {upcoming.map((version) => (
-                <VersionRow key={version.version} version={version} upcoming />
-              ))}
+              {upcoming.map((version) => {
+                const type = version.change === 'SET_UP' ? null : RULE_KIND_REQUEST[version.change];
+                const cancellable = !!onCancel && !!type && (canCancel?.(type) ?? true);
+                return (
+                  <VersionRow
+                    key={version.version}
+                    version={version}
+                    upcoming
+                    onCancel={cancellable ? () => onCancel(type) : undefined}
+                  />
+                );
+              })}
             </ul>
           ) : (
             <p className="mt-1 text-sm opacity-60">

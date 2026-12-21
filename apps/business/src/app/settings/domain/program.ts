@@ -870,10 +870,14 @@ export interface RuleDraft {
   flagReason?: string;
 }
 
-/** A rule change ready to send, and whether it is good for members (so applies at once). */
+/**
+ * A rule change ready to send, and whether it is good for members (so applies at once). `cancels`:
+ * it sends the value in force back, which only cancels the change of its kind announced earlier.
+ */
 export interface RuleChange {
   payload: ProgramPayload;
   favourable: boolean;
+  cancels?: true;
 }
 
 /** Days in an OctaP month (365.25 / 12), to weigh a program set up in days against months. */
@@ -895,27 +899,33 @@ export const expiryNeedsReason = (months: number | null) =>
 
 /**
  * A rule change as Core takes it, or what to fix first. Core's bands: a point worth 1 to
- * 1,000,000 ₫, points lasting 6 to 36 months or never, a notice period of 30 to 90 days. The value
- * in force is refused: there is nothing to change. More for members (a higher point value, a longer
- * expiry, a longer notice) applies at once; less waits the notice period.
+ * 1,000,000 ₫, points lasting 6 to 36 months or never, a notice period of 30 to 90 days. More for
+ * members (a higher point value, a longer expiry, a longer notice) applies at once; less waits the
+ * notice period. The value in force is refused, as there is nothing to change, unless a change of
+ * that kind is announced (`scheduled`): sending it back then cancels that change, and the rules stay.
  */
 export function ruleChange(
   type: RuleRequestType,
   draft: RuleDraft,
   rules: CurrentRules,
+  scheduled = false,
 ): RuleChange | { problem: string } {
   if (type === 'UPDATE_POINT_VALUE') {
     const vnd = wholeNumber(draft.value, POINT_VALUE_VND_RANGE.min, POINT_VALUE_VND_RANGE.max);
     if (vnd === null) return { problem: t('settings.ruleChange.enterAPointValue') };
     if (vnd === rules.pointValueVnd)
-      return { problem: t('settings.ruleChange.thatsTheCurrentPointValue') };
+      return scheduled
+        ? { payload: { pointValueVnd: vnd }, favourable: true, cancels: true }
+        : { problem: t('settings.ruleChange.thatsTheCurrentPointValue') };
     return { payload: { pointValueVnd: vnd }, favourable: vnd > rules.pointValueVnd };
   }
   if (type === 'UPDATE_NOTICE_PERIOD') {
     const days = wholeNumber(draft.value, NOTICE_DAYS.min, NOTICE_DAYS.max);
     if (days === null) return { problem: t('settings.ruleChange.enterANoticePeriod') };
     if (days === rules.noticeDays)
-      return { problem: t('settings.ruleChange.thatsTheCurrentNoticePeriod') };
+      return scheduled
+        ? { payload: { noticeDays: days }, favourable: true, cancels: true }
+        : { problem: t('settings.ruleChange.thatsTheCurrentNoticePeriod') };
     return { payload: { noticeDays: days }, favourable: days > rules.noticeDays };
   }
   const months = draft.never
@@ -924,8 +934,8 @@ export function ruleChange(
   if (months === null && !draft.never) return { problem: t('settings.ruleChange.enterAnExpiry') };
   const next = months === null ? Infinity : months * EXPIRY_MONTH_DAYS;
   const now = expiryInDays(rules);
-  if (months === null ? now === Infinity : rules.expiryMonths === months)
-    return { problem: t('settings.ruleChange.thatsTheCurrentExpiry') };
+  const inForce = months === null ? now === Infinity : rules.expiryMonths === months;
+  if (inForce && !scheduled) return { problem: t('settings.ruleChange.thatsTheCurrentExpiry') };
   const reason = draft.flagReason?.trim() ?? '';
   if (expiryNeedsReason(months)) {
     if (!reason) return { problem: t('settings.ruleChange.sayWhyPointsLastLess') };
@@ -938,7 +948,76 @@ export function ruleChange(
       ...(expiryNeedsReason(months) ? { flagReasons: { POINT_EXPIRY_SHORT: reason } } : {}),
     },
     favourable: next >= now,
+    ...(inForce ? { cancels: true as const } : {}),
   };
+}
+
+/** A rule a live program can change, as its versions name it. */
+export type RuleKind = Exclude<ProgramRulesVersion['change'], 'SET_UP'>;
+/** The request that changes each rule. */
+export type RuleKindRequest = RuleRequestType | 'UPDATE_EARN_RATE';
+
+export const RULE_KIND_REQUEST: Record<RuleKind, RuleKindRequest> = {
+  EARN_RATE: 'UPDATE_EARN_RATE',
+  POINT_VALUE: 'UPDATE_POINT_VALUE',
+  POINT_EXPIRY: 'UPDATE_POINT_EXPIRY',
+  NOTICE_PERIOD: 'UPDATE_NOTICE_PERIOD',
+};
+
+/**
+ * When the announced change of each rule applies, for the rules with one waiting. Core keeps at most
+ * one per rule: a new change of a rule cancels the one waiting.
+ */
+export function announcedChanges(
+  upcoming: readonly Pick<ProgramRulesVersion, 'change' | 'effectiveAt'>[],
+): Partial<Record<RuleKindRequest, string>> {
+  const found: Partial<Record<RuleKindRequest, string>> = {};
+  for (const version of upcoming)
+    if (version.change !== 'SET_UP')
+      found[RULE_KIND_REQUEST[version.change]] ??= version.effectiveAt;
+  return found;
+}
+
+/** The earn rate in force as the dialog's field takes it: 150 basis points as "1.5". */
+export const rateInForce = (bps: number) => percentFromBps(bps).replace('%', '');
+
+/**
+ * The value in force as the change dialog takes it, to send back and cancel the change announced
+ * for that rule. Null for points set to last in days (before months): no number of months is the
+ * same, so that change can't be cancelled this way, only replaced.
+ */
+export function valueInForce(
+  type: RuleKindRequest,
+  rules: CurrentRules & { earnBps: number },
+): RuleDraft | null {
+  switch (type) {
+    case 'UPDATE_EARN_RATE':
+      return { value: rateInForce(rules.earnBps) };
+    case 'UPDATE_POINT_VALUE':
+      return { value: String(rules.pointValueVnd) };
+    case 'UPDATE_NOTICE_PERIOD':
+      return { value: String(rules.noticeDays) };
+    case 'UPDATE_POINT_EXPIRY':
+      if (rules.expiryMonths !== null) return { value: String(rules.expiryMonths) };
+      return rules.expiryDays === null ? { value: '', never: true } : null;
+  }
+}
+
+/**
+ * What is wrong with a new earn rate, or null. Core takes more than 0% and at most 50% (1 to 5000
+ * basis points). The rate in force is refused unless an earn-rate change is announced: sending it
+ * back then cancels that change.
+ */
+export function earnRateProblem(
+  bps: number | null,
+  currentBps: number,
+  scheduled = false,
+): string | null {
+  if (bps === null || bps < 1 || bps > 5000)
+    return t('settings.programSettings.enterAnEarnRateFrom0');
+  if (bps === currentBps && !scheduled)
+    return t('settings.programSettings.thatsTheCurrentEarnRate');
+  return null;
 }
 
 /** When a change made `now` takes effect: at once when good for members, else after the notice. */

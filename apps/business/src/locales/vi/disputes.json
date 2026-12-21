@@ -33,7 +33,7 @@
     "voucher": "Voucher",
     "memberNote": "Ghi chú của thành viên",
     "openInTrace": "Mở trong Trace",
-    "pointsSent": "Đã gửi điểm, đang chờ xác nhận. Khiếu nại tự đóng khi điểm được xác nhận.",
+    "pointsSent": "Đã gửi điểm, đang chờ xác nhận. Khiếu nại tự đóng khi điểm được xác nhận. Nếu cộng điểm thất bại, hãy từ chối hoặc đánh dấu đã xử lý.",
     "rejectedBecause": "Từ chối: {{reason}}",
     "internalNote": "Ghi chú (chỉ nhóm bạn thấy): {{note}}",
     "openTheFix": "Mở cách xử lý trong Trace",

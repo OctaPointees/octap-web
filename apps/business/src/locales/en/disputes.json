@@ -33,7 +33,7 @@
     "voucher": "Voucher",
     "memberNote": "Member's note",
     "openInTrace": "Open in Trace",
-    "pointsSent": "Points sent, waiting for confirmation. It closes once they are confirmed.",
+    "pointsSent": "Points sent, waiting for confirmation. It closes once they are confirmed. If they fail, reject it or mark it handled.",
     "rejectedBecause": "Rejected: {{reason}}",
     "internalNote": "Note (only your team sees it): {{note}}",
     "openTheFix": "Open the fix in Trace",

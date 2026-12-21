@@ -527,7 +527,9 @@
     "noticeHint": "Thay đổi làm thành viên được ít hơn phải chờ chừng này.",
     "changePointValue": "Đổi giá trị điểm",
     "changeExpiry": "Đổi thời hạn điểm",
-    "changeNoticePeriod": "Đổi thời gian báo trước"
+    "changeNoticePeriod": "Đổi thời gian báo trước",
+    "cancelsTheAnnouncedChange": "Thao tác này huỷ thay đổi đã thông báo cho ngày {{date}}. Quy định giữ nguyên như hiện tại.",
+    "cancelTheChange": "Huỷ thay đổi"
   },
   "rulesVersions": {
     "title": "Các phiên bản quy định",
@@ -539,6 +541,7 @@
     "from": "Từ {{date}}",
     "afterNotice": "sau thời gian báo trước",
     "history_one": "Phiên bản trước ({{count}})",
-    "history_other": "Phiên bản trước ({{count}})"
+    "history_other": "Phiên bản trước ({{count}})",
+    "cancelTheAnnouncedChange": "Huỷ thay đổi đã thông báo"
   }
 }

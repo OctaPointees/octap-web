@@ -1,5 +1,5 @@
 import { useId, useState, type FormEvent } from 'react';
-import { Warning } from 'phosphor-react';
+import { Info, Warning } from 'phosphor-react';
 import { POINT_EXPIRY_MONTHS } from '@octap/contracts';
 import type { ProgramTerms } from '@octap/internal-sdk';
 import { Button, Modal } from '@octap/shared/components';
@@ -14,7 +14,9 @@ import {
   REQUEST_TITLES,
   ruleChange,
   ruleEffectiveAt,
+  valueInForce,
   wholeNumber,
+  type RuleKindRequest,
   type RuleRequestType,
 } from '../domain/program';
 import { useProposeProgramChange } from '../hooks/useProgramRequests';
@@ -29,34 +31,56 @@ const expiryNow = (program: ProgramTerms) =>
       ? countOf(program.expiryDays, 'day')
       : t('settings.programSetupWizard.neverExpire');
 
+/** Sending the value in force back: it cancels the change announced for `date`. */
+export function CancelsNotice({ date }: { date: string }) {
+  return (
+    <p role="status" className="alert alert-info alert-soft text-sm">
+      <Info size={16} className="shrink-0" aria-hidden />
+      {t('settings.ruleChange.cancelsTheAnnouncedChange', { date: fmtDate(date) })}
+    </p>
+  );
+}
+
 /**
  * A change to the point value, the point expiry or the notice period, sent like an earn-rate change:
  * confirmed with the organization's slug, with no review. One good for members applies at once; one
  * that gives them less is announced and applies after the notice period. The dialog says which,
- * with the date, before the Owner sends it.
+ * with the date, before the Owner sends it. While a change of the rule is announced, the value in
+ * force cancels it; `cancelling` opens the dialog with that value already in.
  */
 export function RuleChangeDialog({
   type,
   slug,
   program,
+  announced,
+  cancelling = false,
   onClose,
 }: {
   type: RuleRequestType | null;
   slug: string;
   program: ProgramTerms;
+  /** When the announced change of each rule applies, for the rules with one. */
+  announced: Partial<Record<RuleKindRequest, string>>;
+  cancelling?: boolean;
   onClose: () => void;
 }) {
   const propose = useProposeProgramChange({ inlineErrors: true });
   const formId = useId();
-  const [value, setValue] = useState('');
-  const [never, setNever] = useState(false);
+  // Null until the Owner types: a cancel starts from the value in force.
+  const [typed, setValue] = useState<string | null>(null);
+  const [neverTyped, setNever] = useState<boolean | null>(null);
   const [flagReason, setFlagReason] = useState('');
   const [reason, setReason] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState('');
   const kind = type ?? 'UPDATE_POINT_VALUE';
+  const inForce = cancelling ? valueInForce(kind, program) : null;
+  const value = typed ?? inForce?.value ?? '';
+  const never = neverTyped ?? inForce?.never ?? false;
+  const announcedAt = announced[kind];
   const draft = { value, never, flagReason };
-  const change = ruleChange(kind, draft, program);
+  const change = ruleChange(kind, draft, program, !!announcedAt);
+  const cancels = 'payload' in change && !!change.cancels;
   const ready = 'payload' in change;
   const months =
     kind === 'UPDATE_POINT_EXPIRY' && !never
@@ -101,8 +125,8 @@ export function RuleChangeDialog({
       open={!!type}
       onOpenChange={(next) => !next && !propose.isPending && onClose()}
       onExited={() => {
-        setValue('');
-        setNever(false);
+        setValue(null);
+        setNever(null);
         setFlagReason('');
         setReason('');
         setConfirmation('');
@@ -124,7 +148,9 @@ export function RuleChangeDialog({
             disabled={confirmation !== slug}
             loading={propose.isPending}
           >
-            {t('settings.ruleChange.confirmChange')}
+            {cancels
+              ? t('settings.ruleChange.cancelTheChange')
+              : t('settings.ruleChange.confirmChange')}
           </Button>
         </>
       }
@@ -133,7 +159,7 @@ export function RuleChangeDialog({
         <FormField
           label={text.label}
           hint={
-            ready
+            ready && !cancels
               ? change.favourable
                 ? t('settings.ruleChange.appliesAtOnce')
                 : t('settings.ruleChange.appliesFrom', {
@@ -179,9 +205,10 @@ export function RuleChangeDialog({
             />
           </label>
         )}
-        {kind === 'UPDATE_POINT_EXPIRY' && (
+        {kind === 'UPDATE_POINT_EXPIRY' && !cancels && (
           <p className="text-xs opacity-70">{t('settings.ruleChange.expiryOnlyNewPoints')}</p>
         )}
+        {cancels && announcedAt && <CancelsNotice date={announcedAt} />}
         <ReasonField value={reason} onChange={setReason} />
         <ConfirmSlugField slug={slug} value={confirmation} onChange={setConfirmation} />
         {error && (

@@ -73,11 +73,12 @@ describe('the disputes inbox', () => {
     });
   });
 
-  it('waits for the points once an earn was sent, and offers nothing meanwhile', () => {
+  it('waits for the points once an earn was sent, still offering reject and mark handled', () => {
     const sent = dispute({ resultTransactionId: 't-9' });
     assert.equal(waitingForPoints(sent), true);
     assert.equal(disputeState(sent).label, 'Points sent, waiting for confirmation');
-    assert.deepEqual(disputeActions(sent, true), { reject: false, resolve: false, fix: null });
+    assert.deepEqual(disputeActions(sent, true), { reject: true, resolve: true, fix: null });
+    assert.deepEqual(disputeActions(sent, false), { reject: true, resolve: true, fix: null });
     assert.equal(
       waitingForPoints(dispute({ status: 'RESOLVED', resultTransactionId: 't-9' })),
       false,
