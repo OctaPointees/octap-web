@@ -23,7 +23,7 @@ import {
 } from '../slug';
 import { SlugHintLine } from './SlugHintLine';
 import { PhoneVerification } from './PhoneVerification';
-import { Button, notify } from '@octap/shared/components';
+import { Button, FormField, notify, TextArea, TextInput } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
 
 const TAX_ID = /^[A-Za-z0-9][A-Za-z0-9-]{1,30}[A-Za-z0-9]$/;
@@ -68,9 +68,6 @@ const STEP_TITLES: Record<StepKey, () => string> = {
   profile: () => t('organization.organizationSetup.stepProfile'),
   review: () => t('organization.organizationSetup.stepReview'),
 };
-
-const field = 'flex flex-col gap-1.5 text-sm font-medium';
-const input = 'input w-full font-normal';
 
 /**
  * The first setup after Google sign-in, on a vertical step bar: the organization's type, its
@@ -419,11 +416,18 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                   <p className="text-sm opacity-70">{organizationTypeLabel(type)}</p>
                   {type === 'COMPANY' && (
                     <>
-                      <label className={field}>
-                        {t('organization.organizationSetup.mst')}
+                      <FormField
+                        label={t('organization.organizationSetup.mst')}
+                        hint={
+                          registered
+                            ? t('organization.organizationSetup.foundInTheRegister', {
+                                status: registered.status ?? '',
+                              })
+                            : t('organization.organizationSetup.mstFillsTheName')
+                        }
+                      >
                         <span className="flex gap-2">
-                          <input
-                            className={input}
+                          <TextInput
                             name="taxId"
                             required
                             pattern="[A-Za-z0-9][A-Za-z0-9-]{1,30}[A-Za-z0-9]"
@@ -445,14 +449,7 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                             {t('organization.organizationSetup.lookUp')}
                           </Button>
                         </span>
-                        <span className="text-xs font-normal opacity-60">
-                          {registered
-                            ? t('organization.organizationSetup.foundInTheRegister', {
-                                status: registered.status ?? '',
-                              })
-                            : t('organization.organizationSetup.mstFillsTheName')}
-                        </span>
-                      </label>
+                      </FormField>
                       {registerDown === details.taxId.trim() && !registered && (
                         <div role="status" className="alert alert-warning alert-soft text-sm">
                           {t('organization.organizationSetup.registerDown')}
@@ -511,12 +508,14 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                       </div>
                     </>
                   )}
-                  <label className={field}>
-                    {type === 'COMPANY'
-                      ? t('organization.organizationSetup.brandName')
-                      : t('organization.organizationSetup.organizationName')}
-                    <input
-                      className={input}
+                  <FormField
+                    label={
+                      type === 'COMPANY'
+                        ? t('organization.organizationSetup.brandName')
+                        : t('organization.organizationSetup.organizationName')
+                    }
+                  >
+                    <TextInput
                       name="name"
                       required
                       minLength={2}
@@ -524,15 +523,11 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                       value={details.name}
                       onChange={(event) => setName(event.target.value)}
                     />
-                  </label>
-                  <label className={field}>
-                    {t('organization.organizationSetup.organizationSlug')}
-                    <input
-                      className={cn(
-                        input,
-                        hint.tone === 'error' && 'input-error',
-                        hint.tone === 'ok' && 'input-success',
-                      )}
+                  </FormField>
+                  <FormField label={t('organization.organizationSetup.organizationSlug')}>
+                    <TextInput
+                      invalid={hint.tone === 'error'}
+                      className={cn(hint.tone === 'ok' && 'input-success')}
                       name="slug"
                       required
                       maxLength={SLUG_MAX_LENGTH + 10}
@@ -540,12 +535,11 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                       spellCheck={false}
                       placeholder="your-business"
                       aria-describedby="organization-slug-hint"
-                      aria-invalid={hint.tone === 'error' || undefined}
                       value={details.slug}
                       onChange={(event) => setSlug(event.target.value)}
                     />
                     <SlugHintLine id="organization-slug-hint" hint={hint} />
-                  </label>
+                  </FormField>
                   {suggestions.length > 0 && (
                     <div className="-mt-2 flex flex-wrap items-center gap-2 text-sm">
                       <span className="opacity-65">
@@ -578,10 +572,10 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                   )}
                   {type !== 'COMPANY' && !verified && (
                     <>
-                      <label className={field}>
-                        {t('organization.organizationSetup.ownerRepresentativeFullName')}
-                        <input
-                          className={input}
+                      <FormField
+                        label={t('organization.organizationSetup.ownerRepresentativeFullName')}
+                      >
+                        <TextInput
                           name="representativeName"
                           required
                           minLength={2}
@@ -589,11 +583,16 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                           value={details.representativeName}
                           onChange={(event) => set('representativeName', event.target.value)}
                         />
-                      </label>
-                      <label className={field}>
-                        {t('organization.organizationSetup.cccdNumber')}
-                        <input
-                          className={input}
+                      </FormField>
+                      <FormField
+                        label={t('organization.organizationSetup.cccdNumber')}
+                        hint={
+                          editing?.nationalIdLast4
+                            ? t('organization.organizationSetup.leaveEmptyToKeepCccd')
+                            : t('organization.organizationSetup.cccdIsCheckedByEkyc')
+                        }
+                      >
+                        <TextInput
                           name="nationalId"
                           inputMode="numeric"
                           pattern="[0-9]{12}"
@@ -612,18 +611,11 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                             set('nationalId', event.target.value.replace(/\D/g, ''))
                           }
                         />
-                        <span className="text-xs font-normal opacity-60">
-                          {editing?.nationalIdLast4
-                            ? t('organization.organizationSetup.leaveEmptyToKeepCccd')
-                            : t('organization.organizationSetup.cccdIsCheckedByEkyc')}
-                        </span>
-                      </label>
+                      </FormField>
                     </>
                   )}
-                  <label className={field}>
-                    {t('organization.organizationSetup.companyWebsite')}
-                    <input
-                      className={input}
+                  <FormField label={t('organization.organizationSetup.companyWebsite')}>
+                    <TextInput
                       name="website"
                       required
                       type="url"
@@ -633,11 +625,12 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                       value={details.website}
                       onChange={(event) => set('website', event.target.value)}
                     />
-                  </label>
-                  <label className={field}>
-                    {t('organization.organizationSetup.termsOfUseUrl')}
-                    <input
-                      className={input}
+                  </FormField>
+                  <FormField
+                    label={t('organization.organizationSetup.termsOfUseUrl')}
+                    hint={t('organization.organizationSetup.termsOnTheSameDomain')}
+                  >
+                    <TextInput
                       name="termsUrl"
                       type="url"
                       required
@@ -647,14 +640,14 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                       value={details.termsUrl}
                       onChange={(event) => set('termsUrl', event.target.value)}
                     />
-                    <span className="text-xs font-normal opacity-60">
-                      {t('organization.organizationSetup.termsOnTheSameDomain')}
-                    </span>
-                  </label>
-                  <label className={field}>
-                    {t('organization.organizationSetup.businessDescription')}
-                    <textarea
-                      className="textarea w-full font-normal"
+                  </FormField>
+                  <FormField
+                    label={t('organization.organizationSetup.businessDescription')}
+                    hint={t('organization.organizationSetup.charactersUsed', {
+                      count: details.description.length,
+                    })}
+                  >
+                    <TextArea
                       name="description"
                       required
                       rows={3}
@@ -662,12 +655,7 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                       value={details.description}
                       onChange={(event) => set('description', event.target.value)}
                     />
-                    <span className="text-xs font-normal opacity-60">
-                      {t('organization.organizationSetup.charactersUsed', {
-                        count: details.description.length,
-                      })}
-                    </span>
-                  </label>
+                  </FormField>
                 </fieldset>
                 <Actions>
                   {back('details')}
@@ -712,10 +700,8 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                   {t('organization.organizationSetup.yourNameAsOnYourCccd')}
                 </p>
                 <fieldset className="grid max-w-2xl gap-4 sm:grid-cols-2" disabled={busy}>
-                  <label className={field}>
-                    {t('organization.organizationSetup.lastName')}
-                    <input
-                      className={input}
+                  <FormField label={t('organization.organizationSetup.lastName')}>
+                    <TextInput
                       name="lastName"
                       required
                       maxLength={80}
@@ -725,11 +711,9 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                         setProfile((current) => ({ ...current, lastName: event.target.value }))
                       }
                     />
-                  </label>
-                  <label className={field}>
-                    {t('organization.organizationSetup.firstName')}
-                    <input
-                      className={input}
+                  </FormField>
+                  <FormField label={t('organization.organizationSetup.firstName')}>
+                    <TextInput
                       name="firstName"
                       required
                       maxLength={80}
@@ -739,7 +723,7 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                         setProfile((current) => ({ ...current, firstName: event.target.value }))
                       }
                     />
-                  </label>
+                  </FormField>
                 </fieldset>
                 <Actions>
                   {back('profile')}

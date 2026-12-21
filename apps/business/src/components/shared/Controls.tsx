@@ -1,4 +1,3 @@
-import { Field } from '@base-ui/react/field';
 import { Switch as BaseSwitch } from '@base-ui/react/switch';
 import { Tabs } from '@base-ui/react/tabs';
 import { Check, Copy } from 'phosphor-react';
@@ -109,51 +108,8 @@ export function Switch({ checked, onCheckedChange, disabled, label, description 
 
 /* ---------------------------------------------------------------- FormField */
 
-type FieldProps = {
-  label: ReactNode;
-  error?: string;
-  hint?: ReactNode;
-  children: ReactNode;
-  className?: string;
-  name?: string;
-};
-
-/**
- * Base UI Field wrapper; server-side errors are shown via `error`.
- * We deliberately don't set `invalid` on Field.Root: Base UI's Form blocks
- * submission while a field is invalid, which would prevent resubmitting
- * after the API rejects a value.
- */
-export function FormField({ label, error, hint, children, className, name }: FieldProps) {
-  return (
-    <Field.Root name={name} className={cn('flex flex-col gap-1', className)}>
-      <Field.Label className="text-sm font-medium">{label}</Field.Label>
-      {children}
-      {error ? (
-        <Field.Error match className="text-xs text-error">
-          {error}
-        </Field.Error>
-      ) : (
-        hint && <Field.Description className="text-xs opacity-60">{hint}</Field.Description>
-      )}
-    </Field.Root>
-  );
-}
-
-/** Input that participates in the surrounding Base UI Field (label/aria wiring). */
-export function TextInput({
-  className,
-  invalid,
-  ...props
-}: React.ComponentProps<typeof Field.Control> & { invalid?: boolean }) {
-  return (
-    <Field.Control
-      {...props}
-      aria-invalid={invalid || undefined}
-      className={cn('input w-full', invalid && 'input-error', className as string)}
-    />
-  );
-}
+// Shared with the admin console, so every form's label, hint and error read alike.
+export { FormField, TextArea, TextInput } from '@octap/shared/components';
 
 /* ------------------------------------------------------------------ Copying */
 

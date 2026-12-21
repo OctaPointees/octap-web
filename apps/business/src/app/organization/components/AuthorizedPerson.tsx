@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { UserSwitch, WarningCircle } from 'phosphor-react';
 import { useAuth } from '@octap/shared/authentication';
-import { Button, notify } from '@octap/shared/components';
+import { Button, FormField, notify, TextInput } from '@octap/shared/components';
 import { currentLanguage, t } from '@octap/shared/i18n';
 import { authorizedPersonGuide } from '@/components/layout/docs';
 import { DocsLink } from '@/components/shared/DocsLink';
@@ -145,21 +145,17 @@ export function AuthorizedPerson({
           </div>
           <p className="text-xs opacity-60">{t('organization.authorizedPerson.fileHint')}</p>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1.5 font-medium">
-              {t('organization.authorizedPerson.representativeName')}
-              <input
-                className="input w-full font-normal"
+            <FormField label={t('organization.authorizedPerson.representativeName')}>
+              <TextInput
                 autoComplete="off"
                 maxLength={120}
                 required
                 value={name}
                 onChange={(event) => setName(event.target.value)}
               />
-            </label>
-            <label className="flex flex-col gap-1.5 font-medium">
-              {t('organization.authorizedPerson.representativeCccd')}
-              <input
-                className="input w-full font-normal"
+            </FormField>
+            <FormField label={t('organization.authorizedPerson.representativeCccd')}>
+              <TextInput
                 inputMode="numeric"
                 pattern="[0-9]{12}"
                 maxLength={12}
@@ -168,7 +164,7 @@ export function AuthorizedPerson({
                 value={nationalId}
                 onChange={(event) => setNationalId(event.target.value.replace(/\D/g, ''))}
               />
-            </label>
+            </FormField>
           </div>
           <ConsentCheck purpose="CERTIFICATE" checked={agreed} onChange={setAgreed} />
           <p className="opacity-70">{t('organization.authorizedPerson.whatHappensNext')}</p>
