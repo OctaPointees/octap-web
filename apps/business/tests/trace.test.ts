@@ -1,5 +1,11 @@
 import { strict as assert } from 'node:assert';
-import { pageLinks, verifyText, waitingLabel } from '../src/app/trace/domain/steps.ts';
+import {
+  momentLabel,
+  pageLinks,
+  timelineIsPartial,
+  verifyText,
+  waitingLabel,
+} from '../src/app/trace/domain/steps.ts';
 import { describe, it } from 'node:test';
 import {
   fmtDuration,
@@ -811,5 +817,45 @@ describe('verifyText', () => {
       /didn't approve it in time/,
     );
     assert.match(verifyText('failed', { ...failed, failureCode: null })!, /not recorded/i);
+  });
+});
+
+describe("a write's timeline (Core #298)", () => {
+  it('names each moment, a voucher use holding a voucher and anything else points', () => {
+    assert.equal(momentLabel('HELD', 'redeem'), 'Points held for it');
+    assert.equal(momentLabel('HELD', 'use'), 'Voucher held for it');
+    assert.equal(momentLabel('ASKED', 'redeem'), 'Shown to the customer');
+    assert.equal(momentLabel('SIGNED', 'redeem'), 'Customer approved');
+    assert.equal(momentLabel('CONFIRMED', 'earn'), 'Verified');
+    assert.equal(momentLabel('RELEASED', 'redeem'), 'Not approved in time, given back');
+    // A kind a newer Core adds is left out, not shown raw.
+    assert.equal(momentLabel('LATER', 'redeem'), null);
+  });
+
+  it('says a verified write with no approve or send time was kept before every step was', () => {
+    const at = '2026-12-21T10:00:00.000Z';
+    assert.equal(
+      timelineIsPartial([
+        { kind: 'ACCEPTED', at },
+        { kind: 'CONFIRMED', at },
+      ]),
+      true,
+    );
+    assert.equal(
+      timelineIsPartial([
+        { kind: 'ACCEPTED', at },
+        { kind: 'SENT', at },
+        { kind: 'CONFIRMED', at },
+      ]),
+      false,
+    );
+    // Still waiting: nothing is missing yet.
+    assert.equal(
+      timelineIsPartial([
+        { kind: 'HELD', at },
+        { kind: 'ASKED', at },
+      ]),
+      false,
+    );
   });
 });

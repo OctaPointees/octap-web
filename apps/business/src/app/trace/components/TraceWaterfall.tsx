@@ -4,6 +4,7 @@ import { cn } from '@/utils/cn';
 import { fmtDateTime, fmtNumber } from '@/utils/format';
 import {
   fmtDuration,
+  traceStart,
   traceView,
   waterfallAxis,
   writeTitle,
@@ -17,7 +18,7 @@ import {
   VERIFY_STATE_CLASS,
   verifyText,
 } from '../domain/steps';
-import { StepLink, VerifyDetails, WordBadge } from './TraceParts';
+import { StepLink, VerifyDetails, WordBadge, WriteTimeline } from './TraceParts';
 import { t } from '@octap/shared/i18n';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { countOf } from '@/utils/count';
@@ -239,6 +240,9 @@ function SpanDetails({ trace, span }: { trace: Trace; span: TraceSpan }) {
         </dt>
         <dd>{fmtDateTime(new Date(span.start).toISOString())}</dd>
       </dl>
+      {span.kind === 'verify' && write && (
+        <WriteTimeline moments={write.timeline} step={write.step} start={traceStart(trace)} />
+      )}
       {span.kind === 'verify' && write?.record?.digest && (
         <VerifyDetails digest={write.record.digest} />
       )}

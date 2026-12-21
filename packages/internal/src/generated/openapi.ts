@@ -4616,6 +4616,17 @@ export type TopMembersMetric = 'balance' | 'earned' | 'redeemed' | 'transactions
 export type TraceKeyKind =
   'digest' | 'orderReference' | 'requestId' | 'serial' | 'transactionId' | 'voucherCopyId';
 
+export type TraceMomentKind =
+  | 'ACCEPTED'
+  | 'ASKED'
+  | 'CANCELLED'
+  | 'CONFIRMED'
+  | 'FAILED'
+  | 'HELD'
+  | 'RELEASED'
+  | 'SENT'
+  | 'SIGNED';
+
 export type TraceStep =
   | 'adjustment'
   | 'claim'
@@ -6720,6 +6731,11 @@ export interface TraceExpiredRequest {
   occurredAt: string;
 }
 
+export interface TraceMoment {
+  kind: TraceMomentKind;
+  at: string;
+}
+
 export interface TraceRequest {
   requestId: string;
   method: string;
@@ -6780,6 +6796,7 @@ export interface TraceVoucherCopy {
 
 export interface TraceWrite {
   step: TraceStep;
+  timeline: Array<TraceMoment>;
   record: LedgerRecord | null;
   failureCode: 'BUDGET_EXHAUSTED' | 'CANCELLED' | 'NOT_SIGNED' | 'REJECTED' | null;
   request: TraceRequest | null;
