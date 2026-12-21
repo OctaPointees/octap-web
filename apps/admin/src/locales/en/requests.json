@@ -319,5 +319,21 @@
     "open": "Open",
     "more_one": "and {{count}} more",
     "more_other": "and {{count}} more"
+  },
+  "reasons": {
+    "valid": "Valid: eKYC passed, the details match the documents",
+    "detailsMismatch": "The details don’t match the documents (name, tax ID or CCCD)",
+    "invalidCertificate": "The business registration certificate isn’t valid",
+    "notRepresentative": "The applicant isn’t the legal representative and has no valid authorization",
+    "unsuitableSite": "The website or terms of use don’t fit the business",
+    "unsupportedBusiness": "OctaP doesn’t support this line of business",
+    "suspectedFraud": "Suspected fraud or spam",
+    "unreadable": "The photo or scan is blurry, cut off or unreadable",
+    "taxIdMismatch": "The certificate doesn’t match the tax ID given",
+    "representativeMismatch": "The representative on the certificate isn’t the person verified by eKYC",
+    "letterIncomplete": "The authorization letter lacks a signature, seal or date",
+    "expired": "The documents have expired",
+    "other": "Other",
+    "otherPlaceholder": "Write the reason"
   }
 }

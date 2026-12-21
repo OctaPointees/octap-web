@@ -9,6 +9,7 @@ import { useVerificationQueue, verificationKeys } from './hooks';
 import { CheckDetails } from './CheckDetails';
 import { LetterChecklist } from './Papers';
 import { IdentityCheck } from '../requests/components/IdentityCheck';
+import { ReasonPicker } from '../requests/components/ReasonPicker';
 
 const OUTCOME: Record<string, string> = {
   PASSED: 'badge-success',
@@ -259,6 +260,8 @@ function Decision({
   const { api } = useAuth();
   const queryClient = useQueryClient();
   const [reason, setReason] = useState('');
+  // A new picker once decided, so nothing stays picked.
+  const [round, setRound] = useState(0);
   const decide = useMutation({
     mutationFn: (approve: boolean) =>
       unwrap(
@@ -275,6 +278,7 @@ function Decision({
             : t('dashboard.verifications.identityRejected'),
       );
       setReason('');
+      setRound((value) => value + 1);
       void queryClient.invalidateQueries({ queryKey: verificationKeys.all });
       void queryClient.invalidateQueries({ queryKey: ['requests'] });
     },
@@ -282,17 +286,15 @@ function Decision({
   });
 
   return (
-    <section className="grid gap-3 rounded-box border border-base-300 p-4">
-      <label className="flex flex-col gap-1.5 text-sm font-medium">
-        {t('dashboard.verifications.reasonShownToTheApplicant')}
-        <textarea
-          className="textarea w-full font-normal"
-          rows={2}
-          maxLength={1000}
-          value={reason}
-          onChange={(event) => setReason(event.target.value)}
-        />
-      </label>
+    <section className="grid gap-3 rounded-box border border-base-300 p-4 text-sm">
+      <ReasonPicker
+        key={round}
+        list={sendsBack ? 'sendBack' : 'rejectApplication'}
+        extra={['approveApplication']}
+        label={t('dashboard.verifications.reasonShownToTheApplicant')}
+        onChange={setReason}
+        disabled={decide.isPending}
+      />
       <div className="flex justify-end gap-3">
         <Button
           className="btn-error btn-outline"

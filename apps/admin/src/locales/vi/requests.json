@@ -319,5 +319,21 @@
     "open": "Xem đơn",
     "more_one": "và {{count}} đơn khác",
     "more_other": "và {{count}} đơn khác"
+  },
+  "reasons": {
+    "valid": "Hồ sơ hợp lệ: eKYC đạt, thông tin khớp với giấy tờ",
+    "detailsMismatch": "Thông tin đăng ký không khớp với giấy tờ (tên, MST hoặc CCCD)",
+    "invalidCertificate": "Giấy chứng nhận đăng ký doanh nghiệp không hợp lệ",
+    "notRepresentative": "Người nộp không phải người đại diện theo pháp luật và không có giấy uỷ quyền hợp lệ",
+    "unsuitableSite": "Website hoặc điều khoản sử dụng không phù hợp với hoạt động kinh doanh",
+    "unsupportedBusiness": "Ngành nghề kinh doanh không được hỗ trợ trên OctaP",
+    "suspectedFraud": "Nghi ngờ giả mạo hoặc gửi đơn rác",
+    "unreadable": "Ảnh hoặc bản scan bị mờ, bị cắt, không đọc được",
+    "taxIdMismatch": "Giấy chứng nhận không khớp với MST đã đăng ký",
+    "representativeMismatch": "Người đại diện trên giấy không khớp với người đã xác minh eKYC",
+    "letterIncomplete": "Giấy uỷ quyền thiếu chữ ký, con dấu hoặc ngày tháng",
+    "expired": "Giấy tờ đã hết hiệu lực",
+    "other": "Khác",
+    "otherPlaceholder": "Ghi lý do"
   }
 }

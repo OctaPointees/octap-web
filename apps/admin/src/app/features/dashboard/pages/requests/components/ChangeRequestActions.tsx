@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
 import { PriorRejectionMark } from './PriorRejectionMark';
+import { ReasonPicker } from './ReasonPicker';
 import { usePlatformApplications } from '../hooks';
 import { FounderChangeDocuments } from './FounderChangeDocuments';
 import { RegisterFill } from './RegisterFill';
@@ -336,6 +337,8 @@ export function ChangeRequestReview({
   const [message, setMessage] = useState('');
   const [decision, setDecision] = useState<Decision | null>(null);
   const pending = request.status === 'PENDING';
+  // An application's reason is picked from a list (or written under "Khác").
+  const application = request.requestType === 'CREATE_ORGANIZATION';
   // Earlier rejected applications with the same CCCD or tax ID (nothing on a first application).
   const applications = usePlatformApplications();
   const priorRejections = new Map(
@@ -408,6 +411,8 @@ export function ChangeRequestReview({
 
   const choose = (next: Decision) => {
     setDecision(next);
+    // An application's reason comes from the list for that decision: picked again.
+    if (application) setMessage('');
     reviewMutation.reset();
   };
 
@@ -557,19 +562,31 @@ export function ChangeRequestReview({
                   />
                 </div>
 
-                <label className="flex w-full flex-col gap-2">
-                  <span className="font-semibold">
-                    {t('requests.changeRequestActions.messageReason')}
-                  </span>
-                  <textarea
-                    className="textarea block min-h-24 w-full"
-                    value={message}
-                    onChange={(event) => setMessage(event.target.value)}
-                    disabled={reviewMutation.isPending}
-                    maxLength={1000}
-                    placeholder={t('requests.changeRequestActions.explainTheDecision')}
-                  />
-                </label>
+                {application ? (
+                  decision && (
+                    <ReasonPicker
+                      key={decision}
+                      list={decision === 'APPROVE' ? 'approveApplication' : 'rejectApplication'}
+                      label={t('requests.changeRequestActions.messageReason')}
+                      onChange={setMessage}
+                      disabled={reviewMutation.isPending}
+                    />
+                  )
+                ) : (
+                  <label className="flex w-full flex-col gap-2">
+                    <span className="font-semibold">
+                      {t('requests.changeRequestActions.messageReason')}
+                    </span>
+                    <textarea
+                      className="textarea block min-h-24 w-full"
+                      value={message}
+                      onChange={(event) => setMessage(event.target.value)}
+                      disabled={reviewMutation.isPending}
+                      maxLength={1000}
+                      placeholder={t('requests.changeRequestActions.explainTheDecision')}
+                    />
+                  </label>
+                )}
 
                 {reviewMutation.isError && (
                   <div className="alert alert-error alert-soft" role="alert">
