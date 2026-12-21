@@ -41,6 +41,7 @@ import VerifyIdentityPage from './team/pages/VerifyIdentityPage';
 import AuditPage from './audit';
 import ArchivedAuditPage from './audit/pages/ArchivedAuditPage';
 import SettingsLayout from './settings';
+import { UnsavedChangesGuard } from './settings/components/UnsavedChangesGuard';
 import { GeneralSettings, ProgramPage, SignInPage } from './settings/pages';
 import McpAppsPage from './mcp-apps';
 import ExportsPage from './exports';
@@ -61,15 +62,22 @@ const organizationRoutes: RouteObject[] = [
       { path: 'chat/:chatId?', element: <ChatPage /> },
       { path: 'vouchers', element: <RewardsPage /> },
       { path: 'vouchers/imports', element: <ImportHistoryPage /> },
-      { path: 'vouchers/settings', element: <VoucherSettingsPage /> },
       { path: 'vouchers/imports/:batchId', element: <BatchDetailPage /> },
       { path: 'vouchers/:voucherId', element: <VoucherDetailPage /> },
+      // Settings that left the settings page (2026-12-20) still ask before leaving unsaved.
+      {
+        element: <UnsavedChangesGuard />,
+        children: [
+          { path: 'vouchers/settings', element: <VoucherSettingsPage /> },
+          { path: 'program', element: <ProgramPage /> },
+          { path: 'membership', element: <MembershipPage /> },
+          { path: 'sign-in', element: <SignInPage /> },
+        ],
+      },
       { path: 'campaigns', element: <CampaignsPage /> },
       { path: 'campaigns/:campaignId', element: <CampaignDetailPage /> },
       { path: 'members', element: <MembersPage /> },
       { path: 'members/:memberId', element: <MemberDetailPage /> },
-      { path: 'program', element: <ProgramPage /> },
-      { path: 'membership', element: <MembershipPage /> },
       { path: 'transactions', element: <TransactionsPage /> },
       { path: 'disputes', element: <DisputesPage /> },
       { path: 'insights', element: <InsightsPage /> },
@@ -77,7 +85,6 @@ const organizationRoutes: RouteObject[] = [
       { path: 'webhooks', element: <WebhooksPage /> },
       { path: 'webhooks/:endpointId', element: <WebhookDetailPage /> },
       { path: 'request-log', element: <RequestLogPage /> },
-      { path: 'sign-in', element: <SignInPage /> },
       { path: 'team', element: <TeamPage /> },
       { path: 'team/verify-identity', element: <VerifyIdentityPage /> },
       { path: 'audit', element: <AuditPage /> },

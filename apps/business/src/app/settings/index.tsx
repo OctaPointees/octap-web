@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
-import { Navigate, Outlet, useBlocker, useLocation } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { Info } from 'phosphor-react';
-import { ConfirmDialog } from '@octap/shared/components';
 import { PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath, settingsPath } from '@/app/organization/utils';
 import { MOVED_SECTION_HASHES } from './domain/groups';
-import { UnsavedChangesContext, useUnsavedChangesTracker } from './hooks/useUnsavedChanges';
+import { UnsavedChangesGuard } from './components/UnsavedChangesGuard';
 import { t } from '@octap/shared/i18n';
 
 /**
@@ -17,20 +16,6 @@ import { t } from '@octap/shared/i18n';
 export default function SettingsLayout() {
   const { slug, owner } = useOrganization();
   const { pathname, search, hash } = useLocation();
-  const { report, hasUnsaved } = useUnsavedChangesTracker();
-
-  // Another settings page, or anywhere else in the app: a change of hash or query stays.
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      hasUnsaved && currentLocation.pathname !== nextLocation.pathname,
-  );
-  // Closing the tab or reloading: the browser asks in its own words.
-  useEffect(() => {
-    if (!hasUnsaved) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [hasUnsaved]);
 
   // A link to a section, such as #refund-policy, lands on it once the page is drawn.
   useEffect(() => {
@@ -63,20 +48,8 @@ export default function SettingsLayout() {
         </p>
       )}
       <div className="min-w-0">
-        <UnsavedChangesContext.Provider value={report}>
-          <Outlet />
-        </UnsavedChangesContext.Provider>
+        <UnsavedChangesGuard />
       </div>
-
-      <ConfirmDialog
-        open={blocker.state === 'blocked'}
-        onOpenChange={(open) => !open && blocker.state === 'blocked' && blocker.reset()}
-        title={t('settings.settings.leaveWithoutSaving')}
-        description={t('settings.settings.youHaveChangesOnThisPage')}
-        confirmLabel={t('settings.settings.leave')}
-        tone="warning"
-        onConfirm={() => blocker.state === 'blocked' && blocker.proceed()}
-      />
     </>
   );
 }

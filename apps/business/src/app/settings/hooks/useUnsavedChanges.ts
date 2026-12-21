@@ -2,11 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useId, useState } fr
 
 type Report = (formId: string, dirty: boolean) => void;
 
-/** How a settings form tells the settings layout it has changes nobody saved. */
+/** How a form tells the `UnsavedChangesGuard` around it that it has changes nobody saved. */
 export const UnsavedChangesContext = createContext<Report | null>(null);
 
 /**
- * The settings layout's side: which forms have unsaved changes, and the function they report to.
+ * The guard's side: which forms have unsaved changes, and the function they report to.
  * A form that unmounts stops counting.
  */
 export function useUnsavedChangesTracker() {
@@ -25,7 +25,7 @@ export function useUnsavedChangesTracker() {
   return { report, hasUnsaved: dirty.size > 0 };
 }
 
-/** A form's side: reports whether it has unsaved changes. Does nothing outside the settings. */
+/** A form's side: reports whether it has unsaved changes. Does nothing outside a guard. */
 export function useReportUnsaved(dirty: boolean) {
   const report = useContext(UnsavedChangesContext);
   const formId = useId();
