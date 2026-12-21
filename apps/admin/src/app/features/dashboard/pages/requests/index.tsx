@@ -20,7 +20,10 @@ import { Button } from '@octap/shared/components';
 import { TableCard } from '@/components/shared/TableCard';
 
 import type { ChangeRequest } from './types';
-import { useChangeRequests } from './hooks';
+import { useChangeRequests, usePlatformApplications } from './hooks';
+import { VerificationsPage } from '../verifications';
+import { useVerificationQueue } from '../verifications/hooks';
+import { PriorRejectionMark } from './components/PriorRejectionMark';
 import {
   inRequestView,
   oldestFirst,
@@ -36,15 +39,71 @@ import { StickyBar } from '@/components/shared/StickyBar';
 import { StatFilter } from '@/components/shared/StatFilter';
 import { dateFnsLocale, fmt, t } from '@octap/shared/i18n';
 
+/**
+ * Waiting applications by where their identity check stands (only passed ones reach the queue,
+ * 2026-12-21): `passed` verified by eKYC (and a company's certificate accepted), `documents` a
+ * certificate or authorization papers waiting to be checked, or a tax ID or CCCD clash.
+ */
+type IdentityView = 'all' | 'passed' | 'documents';
+const IDENTITY_STATUS: Record<Exclude<IdentityView, 'all'>, string> = {
+  passed: 'VERIFIED',
+  documents: 'IN_REVIEW',
+};
+
 /** A long id cut to its first 8 characters, the rest in the tooltip. */
 const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 8)}…` : id);
+
+/**
+ * `/requests`: two tabs. Requests (the default) is the queue of applications and change requests;
+ * `?tab=verifications` holds active organizations' identity checks waiting for a decision (the
+ * former Identity checks page, merged here 2026-12-21), always shown, with a count while one waits.
+ */
+export function RequestsPage() {
+  const [params, setParams] = useSearchParams();
+  const verifications = useVerificationQueue();
+  const tab = params.get('tab') === 'verifications' ? 'verifications' : 'requests';
+  const waiting = verifications.data?.length ?? 0;
+  const open = (next: 'requests' | 'verifications') =>
+    setParams(next === 'verifications' ? { tab: next } : {}, { replace: true });
+  return (
+    <div className="flex flex-col gap-4">
+      <div role="tablist" className="tabs tabs-border w-fit">
+        {(['requests', 'verifications'] as const).map((of) => (
+          <button
+            key={of}
+            type="button"
+            role="tab"
+            aria-selected={tab === of}
+            className={cn('tab gap-2', tab === of && 'tab-active')}
+            onClick={() => open(of)}
+          >
+            {t(`requests.tabs.${of}`)}
+            {of === 'verifications' && waiting > 0 && (
+              <span className="badge badge-warning badge-xs tabular-nums">
+                {fmt.number(waiting)}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      {tab === 'verifications' ? (
+        <>
+          <p className="text-sm opacity-70">{t('requests.tabs.verificationsDescription')}</p>
+          <VerificationsPage />
+        </>
+      ) : (
+        <ChangeRequestsList />
+      )}
+    </div>
+  );
+}
 
 /**
  * The review queue: every change request across organizations. It opens on Pending, oldest first.
  * The view (`?status=pending|approved|rejected|auto|all`) lives in the URL; a row opens the
  * request's own page (`/requests/:id`), which the dashboard and notifications link to as well.
  */
-export function RequestsPage() {
+function ChangeRequestsList() {
   const requestsQuery = useChangeRequests();
   const [params, setParams] = useSearchParams();
   const view = readRequestView(params.get('status'));
@@ -70,12 +129,24 @@ export function RequestsPage() {
     new Set<string>([t('requests.requests.requestDetails')]),
   );
 
+  const [identityView, setIdentityView] = useState<IdentityView>('all');
+  // Earlier rejected applications with the same CCCD or tax ID: a red mark, nothing on a first one.
+  const applications = usePlatformApplications();
+  const priorRejections = new Map(
+    (applications.data ?? []).map((application) => [application.id, application.priorRejections]),
+  );
+  const inIdentityView = (request: ChangeRequest, of: IdentityView) =>
+    of === 'all' ||
+    (request.requestType === 'CREATE_ORGANIZATION' &&
+      request.verificationStatus === IDENTITY_STATUS[of]);
+
   const requests = requestsQuery.data ?? [];
   const count = (of: RequestView) =>
     fmt.number(requests.filter((request) => inRequestView(request, of)).length);
   const normalizedSearch = appliedSearch.trim().toLocaleLowerCase();
   const filteredRequests = requests.filter((request) => {
-    const matchesStatus = inRequestView(request, view);
+    const matchesStatus =
+      inRequestView(request, view) && (view !== 'pending' || inIdentityView(request, identityView));
     const searchableText = [
       request.id,
       request.organizationId,
@@ -154,12 +225,16 @@ export function RequestsPage() {
       name: t('requests.requests.request'),
       cell: ({ row }) =>
         isCompact ? (
-          <div className="py-1 font-semibold truncate">
+          <div className="flex items-center gap-1.5 py-1 font-semibold truncate">
             {requestTypeLabel(row.original.requestType)}
+            <PriorRejectionMark rejections={priorRejections.get(row.original.id)} />
           </div>
         ) : (
           <div className="py-1 space-y-1">
-            <div className="font-semibold">{requestTypeLabel(row.original.requestType)}</div>
+            <div className="flex items-center gap-1.5 font-semibold">
+              {requestTypeLabel(row.original.requestType)}
+              <PriorRejectionMark rejections={priorRejections.get(row.original.id)} />
+            </div>
             {isProgramRequestType(row.original.requestType) && (
               <ul className="space-y-0.5 text-xs font-medium whitespace-normal">
                 {programSummaryTerms(row.original.requestType, row.original.payload).map((term) => (
@@ -202,6 +277,7 @@ export function RequestsPage() {
             <div className="font-medium">
               {row.original.initialOwnerName || row.original.requesterEmail || '—'}
             </div>
+
             {row.original.initialOwnerName && row.original.requesterEmail && (
               <div className="text-xs text-base-content/60">{row.original.requesterEmail}</div>
             )}
@@ -410,6 +486,30 @@ export function RequestsPage() {
           onClick={() => setView('all')}
         />
       </div>
+
+      {view === 'pending' && (
+        <div role="tablist" className="tabs tabs-box tabs-sm w-fit">
+          {(['all', 'passed', 'documents'] as const).map((of) => (
+            <button
+              key={of}
+              type="button"
+              role="tab"
+              aria-selected={identityView === of}
+              className={cn('tab gap-2', identityView === of && 'tab-active')}
+              onClick={() => setIdentityView(of)}
+            >
+              {t(`requests.identityViews.${of}`)}
+              <span className="badge badge-ghost badge-xs tabular-nums">
+                {fmt.number(
+                  requests.filter(
+                    (request) => inRequestView(request, 'pending') && inIdentityView(request, of),
+                  ).length,
+                )}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       <section className="min-w-0">
         <TableCard<ChangeRequest>

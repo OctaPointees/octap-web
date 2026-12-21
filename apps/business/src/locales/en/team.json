@@ -138,8 +138,6 @@
     "couldNotLoad": "Your identity check could not be loaded.",
     "verified": "Your identity is verified",
     "founderChangeApplies": "A founder change OctaP approved for you applies now.",
-    "noTriesLeft": "No tries are left",
-    "emailDocuments": "Email your documents for OctaP to check by hand:",
     "fullName": "Your full name, as on your CCCD",
     "noPhotosKept": "OctaP keeps no photos of this check: only whether it passed and your CCCD's last four digits."
   }

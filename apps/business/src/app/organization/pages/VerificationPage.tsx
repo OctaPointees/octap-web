@@ -1,17 +1,18 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import {
   ArrowLeft,
   CheckCircle,
   Clock,
-  EnvelopeSimple,
+  Hourglass,
   IdentificationCard,
   WarningCircle,
 } from 'phosphor-react';
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
+import { useNow } from '@octap/shared/notifications';
 import { Loader } from '@/components/shared/Loader';
 import { EmptyState, ErrorState } from '@/components/shared/Display';
 import { OctapError } from '@octap/internal-sdk';
@@ -23,6 +24,7 @@ import { ConsentCheck, ConsentList } from '../components/IdentityConsents';
 import { useConsents } from '../hooks/useConsents';
 import { LivenessCapture } from '../components/LivenessCapture';
 import { CardPhotos } from '../components/CardPhotos';
+import { ApplicationActions } from '../components/ApplicationActions';
 import { onboardingKey, useVerification } from '../hooks/useOnboarding';
 import { useOnboardingStep } from '../hooks/useOnboardingStep';
 import { organizationRequestsKey, useOrganizationRequests } from '../hooks/useOrganizationRequests';
@@ -43,14 +45,13 @@ const isUnknownOrganization = (error: unknown) =>
   error instanceof OctapError && [400, 403, 404].includes(error.status ?? 0);
 
 /**
- * `/verify/:organizationId`: the check that makes an organization usable. The person confirms whose
- * CCCD it is, photographs both sides of it, then does the camera check (eKYC). A household is
- * verified by its owner, and passing approves it at once. A company is verified in two steps: eKYC
- * proves the person with their own CCCD, then its business registration certificate, read
- * automatically, must name them as a legal representative; a match verifies it at once. Every failed
- * try counts; with none left, the person emails their papers with the organization's ID and a System
- * Admin decides by hand. Someone a legal representative authorized uploads the papers here instead
- * (the letter, the representative's CCCD), for a System Admin to check by hand; it uses no try.
+ * `/verify/:organizationId`: the check behind an application. The person confirms whose CCCD it is,
+ * photographs both sides of it, then does the camera check (eKYC). A household is verified by its
+ * owner. A company is verified in two steps: eKYC proves the person with their own CCCD, then they
+ * attach its business registration certificate (kept unread) as its legal representative, or the
+ * authorization papers if one authorized them, for a System Admin to check. Either way the
+ * application then waits for a System Admin. After 5 failed tries the person waits 30 minutes (at
+ * most 3 rounds a day): the page shows the wait, never the tries left (2026-12-21).
  */
 export default function VerificationPage() {
   const { organizationId } = useParams();
@@ -81,6 +82,7 @@ export default function VerificationPage() {
         {name && (
           <p className="-mt-3 opacity-70">{t('organization.verificationPage.forName', { name })}</p>
         )}
+        {request && !developer && <ApplicationActions application={request} />}
 
         {developer ? (
           <Outcome
@@ -100,7 +102,12 @@ export default function VerificationPage() {
         ) : state.isError ? (
           <ErrorState error={state.error} onRetry={() => void state.refetch()} />
         ) : (
-          <Verification organizationId={organizationId!} state={state.data} />
+          <Verification
+            organizationId={organizationId!}
+            state={state.data}
+            editable={!developer && !!request?.editable}
+            application={!!request}
+          />
         )}
         {blocked && (
           <UnverifiedOrganization organizationId={organizationId!}>
@@ -115,9 +122,15 @@ export default function VerificationPage() {
 function Verification({
   organizationId,
   state,
+  editable = false,
+  application = false,
 }: {
   organizationId: string;
   state: OrganizationVerification;
+  /** The application still waits and its details can change ("Sửa thông tin đơn" above). */
+  editable?: boolean;
+  /** Made for an application of the person's, not an organization that was active already. */
+  application?: boolean;
 }) {
   const { api, apiBaseUrl, getAccessToken, refresh } = useAuth();
   const queryClient = useQueryClient();
@@ -138,6 +151,7 @@ function Verification({
   const [cardCheck, setCardCheck] = useState<CardCheck | null>(null);
   const saveConsents = useConsents(organizationId);
   const [biometric, setBiometric] = useState(!!state.consents.BIOMETRIC_CHECK);
+  const now = useNow(5_000);
 
   const reload = useCallback(
     () =>
@@ -156,7 +170,8 @@ function Verification({
   const start = async (anyway = false) => {
     setBusy(true);
     try {
-      if (!state.consents.BIOMETRIC_CHECK) await saveConsents({ BIOMETRIC_CHECK: true });
+      if (!state.consents.BIOMETRIC_CHECK || !state.consents.REVIEW_PHOTOS)
+        await saveConsents({ BIOMETRIC_CHECK: true, REVIEW_PHOTOS: true });
       if (!anyway && front && back) {
         const check = await checkCardPhotos({
           apiBaseUrl,
@@ -195,8 +210,13 @@ function Verification({
           },
         });
         await reload();
-        if (result.verificationStatus === 'VERIFIED') {
-          // A pass made the organization usable, and you its Owner.
+        if (
+          result.verificationStatus === 'VERIFIED' &&
+          result.organizationStatus === 'PENDING_APPROVAL'
+        )
+          // Passed: the application now waits for a System Admin.
+          notify.success(t('organization.verificationPage.identityPassedWaiting'));
+        else if (result.verificationStatus === 'VERIFIED') {
           await refresh();
           notify.success(t('organization.verificationPage.organizationVerified'));
         } else if (result.latest?.outcome === 'PASSED')
@@ -235,12 +255,12 @@ function Verification({
       await refresh();
       notify.success(t('organization.verificationPage.organizationVerified'));
     } else if (result.verificationStatus === 'IN_REVIEW')
-      // It names the person but gives no CCCD to compare (an old CMND): a System Admin checks it.
-      notify.success(t('organization.verificationPage.sentToOctapForReview'));
+      // Kept unread: a System Admin checks it with the person's eKYC.
+      notify.success(t('organization.certificateStep.sentForReview'));
     else
       notify.error(
         new Error(t('organization.verificationPage.seeWhyBelow')),
-        t('organization.certificateStep.didNotVerify'),
+        t('organization.certificateStep.theCertificateCouldNotBeSent'),
       );
   };
 
@@ -255,10 +275,14 @@ function Verification({
   const verifyWithIdentity = async () => {
     setBusy(true);
     try {
-      await unwrap(api.console.verifyWithIdentity({ organizationId }));
+      const result = await unwrap(api.console.verifyWithIdentity({ organizationId }));
       await reload();
-      await refresh();
-      notify.success(t('organization.verificationPage.organizationVerified'));
+      if (result.organizationStatus === 'PENDING_APPROVAL')
+        notify.success(t('organization.verificationPage.identityPassedWaiting'));
+      else {
+        await refresh();
+        notify.success(t('organization.verificationPage.organizationVerified'));
+      }
     } catch (cause) {
       notify.error(cause, t('organization.verificationPage.thatDidNotWork'));
     } finally {
@@ -267,6 +291,23 @@ function Verification({
   };
 
   const reasons = state.latest?.reasons ?? [];
+  // Verified, and the application waits for a System Admin: nothing more to do here.
+  if (state.verificationStatus === 'VERIFIED' && state.organizationStatus === 'PENDING_APPROVAL')
+    return (
+      <Outcome
+        icon={<Clock size={28} className="text-warning" />}
+        title={t('organization.verificationPage.waitingForOctap')}
+      >
+        <p>{t('organization.verificationPage.waitingForOctapBody')}</p>
+        <p className="mt-2 opacity-70">{t('organization.verificationPage.weWillTellYou')}</p>
+        <Link to="/organizations" className="btn btn-sm mt-3 w-fit">
+          {t('organization.verificationPage.goToYourOrganizations')}
+        </Link>
+        <div className="mt-4">
+          <ConsentList organizationId={organizationId} state={state} />
+        </div>
+      </Outcome>
+    );
   if (state.verificationStatus === 'VERIFIED')
     return (
       <Outcome
@@ -309,10 +350,9 @@ function Verification({
         <p>
           {company && certificate
             ? t('organization.certificateStep.octapIsCheckingTheCertificate')
-            : t('organization.verificationPage.theAutomaticCheckCouldNotDecide')}
+            : t('organization.verificationPage.octapIsCheckingYourCheck')}
         </p>
-        <Reasons reasons={reasons} />
-        <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
+        <p className="mt-2 opacity-70">{t('organization.verificationPage.weWillTellYou')}</p>
         <div className="mt-4">
           <ConsentList organizationId={organizationId} state={state} />
         </div>
@@ -324,13 +364,13 @@ function Verification({
         icon={<WarningCircle size={28} className="text-error" />}
         title={t('organization.verificationPage.notVerified')}
       >
-        <p>{t('organization.verificationPage.octapCouldNotVerifyThis')}</p>
-        {state.reviewReason && (
-          <p className="mt-2">
-            {t('organization.verificationPage.reason', { reason: state.reviewReason })}
-          </p>
-        )}
-        <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
+        {/* In general words: the System Admin's reason stays with OctaP. An organization that was
+            active already (a tax ID or CCCD another account holds) has no application to send again. */}
+        <p>
+          {application
+            ? t('organization.organizationPicker.applicationRejected')
+            : t('organization.verificationPage.organizationRejected')}
+        </p>
       </Outcome>
     );
 
@@ -344,49 +384,37 @@ function Verification({
       />
     );
 
-  const failed = state.latest?.outcome === 'FAILED';
+  // eKYC's unsure outcome (`REVIEW`) is a failed try too (2026-12-19): the person sees why, as for
+  // `FAILED`, and nothing goes to a System Admin.
+  const failed = state.latest?.outcome === 'FAILED' || state.latest?.outcome === 'REVIEW';
+  // What was typed may be what's wrong: the details can be changed while the application waits.
+  const typedWrong = reasons.some((reason) => DETAIL_REASONS.has(reason));
   const lastTry = failed && (
     <div role="alert" className="alert alert-error items-start">
       <WarningCircle size={20} />
       <div>
         <p className="font-medium">{t('organization.verificationPage.theLastTryDidNotPass')}</p>
-        <Reasons reasons={reasons} />
-        {company && reasons.includes('not_legal_representative') && (
-          <Button className="btn-sm mt-2" onClick={() => setAuthorizedView(true)}>
-            {t('organization.certificateStep.notTheRepresentative')}
-          </Button>
+        {reasons.length ? (
+          <Reasons reasons={reasons} />
+        ) : (
+          <p className="mt-1 text-sm">{t('organization.verificationPage.noReasonGiven')}</p>
+        )}
+        {typedWrong && editable && (
+          <p className="mt-2 text-sm">{t('organization.verificationPage.fixTheDetails')}</p>
         )}
       </div>
     </div>
   );
 
-  // No tries left: OctaP decides by hand, from the documents the person emails.
-  if (state.attemptsLeft === 0)
+  // Too many failed tries: wait until `retryAt`. The tries left are never shown.
+  if (state.retryAt && new Date(state.retryAt).getTime() > now)
     return (
       <div className="grid gap-5">
         {lastTry}
-        <Outcome
-          icon={<EnvelopeSimple size={28} className="text-warning" />}
-          title={t('organization.verificationPage.noTriesLeft')}
-        >
-          <p>{t('organization.verificationPage.noTriesLeftBody')}</p>
-          <EmailDocuments email={state.reviewEmail} organizationId={organizationId} />
-          {/* Papers from an authorized person use no try. */}
-          {company && state.verifiedIdentity && (
-            <Button className="btn-sm mt-3" onClick={() => setAuthorizedView(true)}>
-              {t('organization.certificateStep.notTheRepresentative')}
-            </Button>
-          )}
-        </Outcome>
+        <RetryWait retryAt={state.retryAt} onOver={() => void reload()} />
         <ConsentList organizationId={organizationId} state={state} />
       </div>
     );
-
-  const triesLeft = (
-    <p className="text-sm opacity-70">
-      {t('organization.verificationPage.triesLeft', { count: state.attemptsLeft })}
-    </p>
-  );
   const notVerifiedYet = (
     <div role="status" className="alert alert-warning items-start">
       <WarningCircle size={20} />
@@ -400,7 +428,6 @@ function Verification({
       <div className="grid gap-5">
         {notVerifiedYet}
         {lastTry}
-        {triesLeft}
         <div className="flex items-start gap-3 rounded-box bg-base-200 p-4 text-sm">
           <IdentificationCard size={20} className="shrink-0 text-success" />
           <p>
@@ -464,7 +491,6 @@ function Verification({
     <div className="grid gap-5">
       {notVerifiedYet}
       {lastTry}
-      {triesLeft}
       {company && (
         <p className="text-sm opacity-80">{t('organization.verificationPage.companyTwoSteps')}</p>
       )}
@@ -546,38 +572,62 @@ function Verification({
 }
 
 /**
- * When the automatic check can't verify the organization (no tries left, or a decision to contest):
- * email documents (the CCCD, the business registration) with the organization's ID, for OctaP to
- * review by hand. Shown only when Core has the address.
+ * The wait after a round of failed tries, counting down to `retryAt`; `onOver` reads the state again
+ * when it ends.
  */
-function EmailDocuments({
-  email,
-  organizationId,
-  compact = false,
-}: {
-  email: string | null;
-  organizationId: string;
-  compact?: boolean;
-}) {
-  if (!email) return null;
-  const subject = encodeURIComponent(
-    t('organization.verificationPage.emailSubject', { id: organizationId }),
-  );
+export function RetryWait({ retryAt, onOver }: { retryAt: string; onOver: () => void }) {
+  const until = new Date(retryAt).getTime();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const left = Math.max(0, until - now);
+  const over = useRef(false);
+  useEffect(() => {
+    if (left > 0 || over.current) return;
+    over.current = true;
+    onOver();
+  }, [left, onOver]);
+  const hours = Math.floor(left / 3_600_000);
+  const minutes = Math.floor((left % 3_600_000) / 60_000);
+  const seconds = Math.floor((left % 60_000) / 1000);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const clock =
+    hours > 0 ? `${hours}:${pad(minutes)}:${pad(seconds)}` : `${pad(minutes)}:${pad(seconds)}`;
   return (
-    <div className={compact ? 'mt-2 text-sm' : 'mt-3 rounded-box bg-base-200 p-3 text-sm'}>
-      <p>{t('organization.verificationPage.emailYourDocuments')}</p>
-      <a
-        href={`mailto:${email}?subject=${subject}`}
-        className="link mt-1 inline-flex items-center gap-1.5"
+    <Outcome
+      icon={<Hourglass size={28} className="text-warning" />}
+      title={t('organization.verificationPage.tryAgainLater')}
+    >
+      <p>{t('organization.verificationPage.tryAgainLaterBody')}</p>
+      <p
+        className="mt-3 font-mono text-2xl font-semibold tabular-nums"
+        role="timer"
+        aria-live="off"
       >
-        <EnvelopeSimple size={16} /> {email}
-      </a>
-      <p className="mt-1 text-xs opacity-70">
-        {t('organization.verificationPage.includeTheOrganizationId', { id: organizationId })}
+        {clock}
       </p>
-    </div>
+      <p className="mt-1 opacity-70">
+        {t('organization.verificationPage.tryAgainAt', {
+          time: new Date(until).toLocaleString(undefined, {
+            hour: '2-digit',
+            minute: '2-digit',
+            day: '2-digit',
+            month: '2-digit',
+          }),
+        })}
+      </p>
+    </Outcome>
   );
 }
+
+/** Reasons that can come from what was typed in the application, not from the photos. */
+const DETAIL_REASONS = new Set([
+  'national_id_mismatch',
+  'name_mismatch',
+  'not_legal_representative',
+]);
 
 export function Reasons({ reasons }: { reasons: string[] }) {
   if (reasons.length === 0) return null;

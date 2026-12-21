@@ -50,6 +50,7 @@
     "members": "Members",
     "requests": "Requests",
     "nWaiting": "{{n}} waiting",
+    "legal": "Legal (eKYC/eKYB)",
     "apiKeys": "API keys"
   },
   "partnerFiltersPanel": {
@@ -270,6 +271,18 @@
       "integrations": "Live API keys",
       "webhooks": "{{n}} webhook endpoints"
     }
+  },
+  "partnerLegalTab": {
+    "application": "Application",
+    "status": {
+      "PENDING": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "CANCELLED": "Cancelled"
+    },
+    "sentBy": "Sent by {{who}}, {{when}}",
+    "open": "Open the request",
+    "reason": "Decision: {{reason}}"
   },
   "members": {
     "title": "Members",

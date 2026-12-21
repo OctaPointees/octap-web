@@ -790,12 +790,15 @@ export class PlatformApi extends ApiGroup {
     });
   }
   /** Sends a GET request to /v1/platform/organization-requests. */
-  listOrganizationRequests(): Promise<
-    OctapResponse<OpenApi.PlatformOrganizationRequestsListResponse>
-  > {
+  listOrganizationRequests(input: {
+    applicant?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformOrganizationRequestsListResponse>> {
     return this.request<OpenApi.PlatformOrganizationRequestsListResponse>({
       method: 'get',
       url: `/v1/platform/organization-requests`,
+      params: {
+        applicant: input.applicant,
+      },
     });
   }
   /** Sends a POST request to /v1/platform/organization-requests/{id}/approve. */
@@ -834,6 +837,15 @@ export class PlatformApi extends ApiGroup {
     return this.request<OpenApi.PlatformVerificationsDetailResponse>({
       method: 'get',
       url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/verifications/{organizationId}/national-id. */
+  nationalId(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformVerificationsNationalIdResponse>> {
+    return this.request<OpenApi.PlatformVerificationsNationalIdResponse>({
+      method: 'get',
+      url: `/v1/platform/verifications/${encodeURIComponent(input.organizationId)}/national-id`,
     });
   }
   /** Sends a GET request to /v1/platform/verifications/{organizationId}/photos/{name}. */

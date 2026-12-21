@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
 import { cn } from '@/utils/cn';
-import { organizationRequestsKey } from '../hooks/useOrganizationRequests';
+import { organizationRequestsKey, type OwnApplication } from '../hooks/useOrganizationRequests';
 import { useAuth } from '@octap/shared/authentication';
 import { useOrganizationAction } from '../hooks/useOrganizationAction';
 import { OctapError, type OrganizationType } from '@octap/internal-sdk';
@@ -19,6 +19,7 @@ import {
   slugHint,
   slugSuggestions,
   SLUG_MAX_LENGTH,
+  type SlugHint,
 } from '../slug';
 import { SlugHintLine } from './SlugHintLine';
 import { PhoneVerification } from './PhoneVerification';
@@ -44,6 +45,20 @@ const initialDetails = (fullName: string) => ({
   description: '',
 });
 
+/** A waiting application's details, to change them: its CCCD is never sent back, only kept. */
+const detailsOf = (application: OwnApplication) => ({
+  name: application.name,
+  slug: application.slug,
+  representativeName: application.representativeName ?? '',
+  legalName: application.legalName ?? '',
+  taxId: application.taxId ?? '',
+  address: application.address ?? '',
+  website: application.website ?? '',
+  nationalId: '',
+  termsUrl: application.termsUrl ?? '',
+  description: application.description ?? '',
+});
+
 type StepKey = 'type' | 'details' | 'phone' | 'profile' | 'review';
 
 const STEP_TITLES: Record<StepKey, () => string> = {
@@ -63,15 +78,21 @@ const input = 'input w-full font-normal';
  * phone number (a 6-digit code), their own name when it isn't set yet, then the review. Finishing
  * creates the organization, not yet verified, and opens its eKYC check. Only the current step is
  * open; finished steps collapse to a summary and reopen from their header.
+ *
+ * With `editing`, the same form changes that waiting application instead (2026-12-21): it opens on
+ * its details, filled in; the type stays; a CCCD left empty keeps the one sent; the phone and name
+ * steps are done already. Finishing saves it in place and goes back to its verification.
  */
-export function OrganizationSetup() {
+export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}) {
   const { identity, api } = useAuth();
   const { run, busy } = useOrganizationAction();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const onboarding = useOnboarding();
-  const [type, setType] = useState<OrganizationType>();
-  const [step, setStep] = useState<StepKey>('type');
+  const [type, setType] = useState<OrganizationType | undefined>(
+    editing?.organizationType ?? undefined,
+  );
+  const [step, setStep] = useState<StepKey>(editing ? 'details' : 'type');
   // The wizard's pages, for the System Admin's onboarding monitor (the phone and name steps are
   // known to Core already).
   const pages: Partial<Record<StepKey, OnboardingPage>> = {
@@ -79,17 +100,23 @@ export function OrganizationSetup() {
     details: 'DETAILS',
     review: 'REVIEW',
   };
-  useOnboardingStep(pages[step]);
-  const [details, setDetails] = useState(() => initialDetails(identity?.user.fullName ?? ''));
+  useOnboardingStep(editing ? undefined : pages[step]);
+  const [details, setDetails] = useState(() =>
+    editing ? detailsOf(editing) : initialDetails(identity?.user.fullName ?? ''),
+  );
   // The slug follows the name until the person types one of their own.
-  const [slugEdited, setSlugEdited] = useState(false);
-  const [agreed, setAgreed] = useState(false);
+  const [slugEdited, setSlugEdited] = useState(!!editing);
+  const [agreed, setAgreed] = useState(!!editing);
   // The tax register's entry for the MST typed: the company's name and address, never typed.
   const [registered, setRegistered] = useState<{
     taxId: string;
     status: string | null;
     address: string | null;
-  } | null>(null);
+  } | null>(() =>
+    editing?.organizationType === 'COMPANY' && editing.taxId && editing.legalName
+      ? { taxId: editing.taxId, status: null, address: editing.address }
+      : null,
+  );
   // The MST whose lookup found the register down: the person may go on, and a System Admin fills the
   // name and address in from the register before approving.
   const [registerDown, setRegisterDown] = useState<string | null>(null);
@@ -101,15 +128,19 @@ export function OrganizationSetup() {
   useEffect(() => () => void (lookupTimer.current && clearTimeout(lookupTimer.current)), []);
   const [checkingSites, setCheckingSites] = useState(false);
   // Steps already done on this account (the phone, the name) are not asked again.
-  const [askPhone] = useState(() => !onboarding.data?.phoneVerifiedAt);
+  const [askPhone] = useState(() => !editing && !onboarding.data?.phoneVerifiedAt);
   const [profile, setProfile] = useState({ firstName: '', lastName: '' });
-  const [askProfile] = useState(() => onboarding.data?.firstName == null);
+  const [askProfile] = useState(() => !editing && onboarding.data?.firstName == null);
   // Once eKYC proved who the person is, their organizations are verified with it at once.
   const verified = onboarding.data?.verifiedIdentity ?? null;
   const slug = normalizeSlug(details.slug);
   const { check, failed, rateLimited } = useSlugCheck(slug, details.name);
-  const hint = slugHint(slug, check, { failed, rateLimited });
-  const suggestions = slugSuggestions(slug, check);
+  // The application's own slug is its own, not taken.
+  const ownSlug = !!editing && slug === editing.slug;
+  const hint: SlugHint = ownSlug
+    ? { tone: 'ok', slug }
+    : slugHint(slug, check, { failed, rateLimited });
+  const suggestions = ownSlug ? [] : slugSuggestions(slug, check);
   if (!identity) return null;
   const phone = onboarding.data?.phoneVerifiedAt ? onboarding.data.phoneNumber : null;
   const steps: StepKey[] = [
@@ -204,6 +235,12 @@ export function OrganizationSetup() {
       void lookUp();
       return;
     }
+    // Changing an application, Core checks everything when it is saved.
+    if (editing) {
+      set('slug', slug);
+      next('details');
+      return;
+    }
     // Core checks the step now rather than at the end: the website and terms pages (real, one
     // domain), and a tax ID or CCCD no other account has.
     setCheckingSites(true);
@@ -252,9 +289,28 @@ export function OrganizationSetup() {
           ? { representativeName: verified.fullName ?? details.representativeName.trim() }
           : {
               representativeName: details.representativeName.trim(),
-              nationalId: details.nationalId,
+              // Changing one, an empty CCCD keeps the one sent.
+              ...(details.nationalId || !editing ? { nationalId: details.nationalId } : {}),
             }),
     };
+    if (editing) {
+      let savedOrganizationId = editing.organizationId;
+      run(
+        async (client) => {
+          const saved = await unwrap(
+            client.console.editApplication({ id: editing.id, body: application }),
+          );
+          savedOrganizationId = saved.organizationId;
+        },
+        '',
+        () => {
+          void queryClient.invalidateQueries({ queryKey: organizationRequestsKey });
+          notify.success(t('organization.organizationSetup.applicationSaved'));
+          navigate(`/verify/${savedOrganizationId}`);
+        },
+      );
+      return;
+    }
     let organizationId: string | undefined;
     let verifiedAtOnce = false;
     run(
@@ -287,7 +343,13 @@ export function OrganizationSetup() {
   }
 
   const summaries: Record<StepKey, ReactNode> = {
-    type: type ? organizationTypeLabel(type) : null,
+    type: type
+      ? editing
+        ? t('organization.organizationSetup.typeCannotChange', {
+            type: organizationTypeLabel(type),
+          })
+        : organizationTypeLabel(type)
+      : null,
     details: details.name ? `${details.name.trim()} (${slug})` : null,
     phone,
     profile: profile.firstName ? `${profile.lastName.trim()} ${profile.firstName.trim()}` : null,
@@ -313,7 +375,7 @@ export function OrganizationSetup() {
             state={index < steps.indexOf(step) ? 'done' : key === step ? 'current' : 'upcoming'}
             summary={summaries[key]}
             last={index === steps.length - 1}
-            onReopen={busy ? undefined : () => setStep(key)}
+            onReopen={busy || (editing && key === 'type') ? undefined : () => setStep(key)}
           >
             {key === 'type' && (
               <>
@@ -536,15 +598,24 @@ export function OrganizationSetup() {
                           inputMode="numeric"
                           pattern="[0-9]{12}"
                           maxLength={12}
-                          required
+                          required={!editing?.nationalIdLast4}
                           autoComplete="off"
+                          placeholder={
+                            editing?.nationalIdLast4
+                              ? t('organization.organizationSetup.maskedCccd', {
+                                  value: editing.nationalIdLast4,
+                                })
+                              : undefined
+                          }
                           value={details.nationalId}
                           onChange={(event) =>
                             set('nationalId', event.target.value.replace(/\D/g, ''))
                           }
                         />
                         <span className="text-xs font-normal opacity-60">
-                          {t('organization.organizationSetup.cccdIsCheckedByEkyc')}
+                          {editing?.nationalIdLast4
+                            ? t('organization.organizationSetup.leaveEmptyToKeepCccd')
+                            : t('organization.organizationSetup.cccdIsCheckedByEkyc')}
                         </span>
                       </label>
                     </>
@@ -717,7 +788,11 @@ export function OrganizationSetup() {
                       </Row>
                       <Row label="CCCD">
                         {t('organization.organizationSetup.maskedCccd', {
-                          value: verified?.nationalIdLast4 ?? details.nationalId.slice(-4),
+                          value:
+                            verified?.nationalIdLast4 ??
+                            (details.nationalId
+                              ? details.nationalId.slice(-4)
+                              : (editing?.nationalIdLast4 ?? '')),
                         })}
                       </Row>
                     </>
@@ -734,11 +809,13 @@ export function OrganizationSetup() {
                   {askPhone && <Row label={t('organization.organizationSetup.phone')}>{phone}</Row>}
                 </dl>
                 <p className="mt-4 text-sm opacity-80">
-                  {verified && type !== 'COMPANY'
-                    ? t('organization.organizationSetup.afterSubmitVerified')
-                    : type === 'COMPANY'
-                      ? t('organization.organizationSetup.afterSubmitCompany')
-                      : t('organization.organizationSetup.afterSubmitHousehold')}
+                  {editing
+                    ? t('organization.organizationSetup.afterSave')
+                    : verified && type !== 'COMPANY'
+                      ? t('organization.organizationSetup.afterSubmitVerified')
+                      : type === 'COMPANY'
+                        ? t('organization.organizationSetup.afterSubmitCompany')
+                        : t('organization.organizationSetup.afterSubmitHousehold')}
                 </p>
                 <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm">
                   <input
@@ -763,7 +840,9 @@ export function OrganizationSetup() {
                     disabled={!agreed || !phone}
                     onClick={submit}
                   >
-                    {t('organization.organizationSetup.finish')}
+                    {editing
+                      ? t('organization.organizationSetup.saveChanges')
+                      : t('organization.organizationSetup.finish')}
                   </Button>
                 </Actions>
               </>

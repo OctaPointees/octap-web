@@ -3,6 +3,8 @@ import { requestTypeLabel } from '../labels';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
+import { PriorRejectionMark } from './PriorRejectionMark';
+import { ReasonOptions } from './ReasonOptions';
 import { FounderChangeDocuments } from './FounderChangeDocuments';
 import { RegisterFill } from './RegisterFill';
 
@@ -345,6 +347,11 @@ export function ChangeRequestReview({
   const [rejectReason, setRejectReason] = useState<ChangeRequestRejectReason | null>(null);
   const [rejectNote, setRejectNote] = useState('');
   const pending = request.status === 'PENDING';
+  // Approving an application picks its reason from a short list (or writes it under "Khác").
+  const application = request.requestType === 'CREATE_ORGANIZATION';
+  // Earlier rejected applications of the same person or tax ID, carried by the request itself
+  // (nothing on a first application).
+  const priorRejections = 'priorRejections' in request ? request.priorRejections : undefined;
 
   const organization = useOrganization(request.organizationId, true);
   const program = organization.data?.program ?? null;
@@ -427,6 +434,8 @@ export function ChangeRequestReview({
 
   const choose = (next: Decision) => {
     setDecision(next);
+    // An application's reason comes from the list for that decision: picked again.
+    if (application) setMessage('');
     reviewMutation.reset();
   };
 
@@ -487,6 +496,7 @@ export function ChangeRequestReview({
               <IdentityCheck
                 organizationId={request.organizationId}
                 application={pending && request.requestType === 'CREATE_ORGANIZATION'}
+                onSentBack={onDone}
               />
             )}
           {/* A founder change: the documents that show it, each opened on request (audited). */}
@@ -506,6 +516,9 @@ export function ChangeRequestReview({
                   >
                     {request.organizationName ?? request.organizationId}
                   </Link>
+                  {request.requestType === 'CREATE_ORGANIZATION' && (
+                    <PriorRejectionMark className="ml-1.5" rejections={priorRejections} />
+                  )}
                 </Fact>
               )}
               <Fact label={t('requests.changeRequestActions.proposedBy')}>
@@ -569,6 +582,8 @@ export function ChangeRequestReview({
                   />
                 </div>
 
+                {/* A reject takes a reason from OctaP's list (role gaps); approving an application
+                    picks from its own short list; any other approval keeps the free text. */}
                 {decision === 'REJECT' ? (
                   <ReasonPicker
                     reasons={CHANGE_REQUEST_REJECT_REASONS}
@@ -580,6 +595,16 @@ export function ChangeRequestReview({
                     hint={t('requests.changeRequestActions.rejectReasonHint')}
                     disabled={reviewMutation.isPending}
                   />
+                ) : application ? (
+                  decision && (
+                    <ReasonOptions
+                      key={decision}
+                      list="approveApplication"
+                      label={t('requests.changeRequestActions.messageReason')}
+                      onChange={setMessage}
+                      disabled={reviewMutation.isPending}
+                    />
+                  )
                 ) : (
                   <label className="flex w-full flex-col gap-2">
                     <span className="font-semibold">

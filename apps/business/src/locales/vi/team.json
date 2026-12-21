@@ -138,8 +138,6 @@
     "couldNotLoad": "Không tải được thông tin xác minh danh tính.",
     "verified": "Danh tính của bạn đã được xác minh",
     "founderChangeApplies": "Yêu cầu đổi người tạo mà OctaP đã duyệt cho bạn được áp dụng ngay.",
-    "noTriesLeft": "Đã hết lượt thử",
-    "emailDocuments": "Gửi giấy tờ qua email để OctaP kiểm tra thủ công:",
     "fullName": "Họ và tên, như trên CCCD",
     "noPhotosKept": "OctaP không lưu ảnh của lần kiểm tra này: chỉ lưu kết quả và 4 số cuối CCCD."
   }

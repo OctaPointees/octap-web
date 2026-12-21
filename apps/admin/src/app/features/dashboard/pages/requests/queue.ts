@@ -11,6 +11,12 @@ export type RequestView = (typeof REQUEST_VIEWS)[number];
 
 export const DEFAULT_REQUEST_VIEW: RequestView = 'pending';
 
+/**
+ * The Requests page's second tab: active organizations' identity checks (the former
+ * `/verifications` page, merged into Requests 2026-12-21).
+ */
+export const VERIFICATIONS_PATH = '/requests?tab=verifications';
+
 /** The view a link asks for; anything else is the default. */
 export const readRequestView = (value: string | null): RequestView =>
   (REQUEST_VIEWS as readonly string[]).includes(value ?? '')

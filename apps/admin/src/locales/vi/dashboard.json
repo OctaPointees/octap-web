@@ -19,8 +19,6 @@
     "groupPlatform": "Nền tảng",
     "systemAdmin": "Quản trị hệ thống",
     "typeOrg": "tổ chức",
-    "identityChecks": "Kiểm tra danh tính",
-    "identityChecksDescription": "Tổ chức cần quyết định thủ công: mở theo mã tổ chức trong email gửi kèm giấy tờ. Các lượt kiểm tra gửi xem xét trước ngày 19/12/2026 nằm bên dưới.",
     "onboarding": "Đăng ký",
     "onboardingDescription": "Người dùng dừng ở đâu trên đường tới tổ chức được xác minh, và tình hình eKYC, giấy chứng nhận và duyệt.",
     "adminActions": "Thao tác quản trị"
@@ -31,7 +29,7 @@
     "cameraN": "Camera {{n}}",
     "loading": "Đang tải các lượt kiểm tra danh tính…",
     "couldNotBeLoaded": "Không tải được các lượt kiểm tra danh tính.",
-    "noneWaiting": "Không có lượt kiểm tra danh tính nào đang chờ. Giấy tờ gửi qua email được mở theo mã tổ chức ở trên.",
+    "noneWaiting": "Không có hồ sơ xác minh lại nào đang chờ. Đơn đăng ký tổ chức mới được duyệt ở tab Yêu cầu.",
     "outOfTries": "Hết lượt thử",
     "notTheRepresentative": "Không phải người đại diện",
     "unclear": "Chưa rõ",
@@ -70,7 +68,6 @@
     "certificate": "Giấy chứng nhận đăng ký doanh nghiệp",
     "certificateSays": "Thông tin lưu trong hồ sơ: MST {{taxId}}, người đại diện pháp luật {{name}}, CCCD ••••••••{{last4}}.",
     "certificateCheckWithCard": "Kiểm tra giấy là thật, đúng với thông tin đã nhập, và CCCD bên dưới là của người đại diện ghi trên giấy.",
-    "certificateWithoutCccd": "Giấy ghi tên người này, đã xác minh danh tính bằng eKYC, nhưng không có số CCCD 12 số của họ (giấy cũ ghi CMND, hoặc không đọc được số). Số CCCD ở trên lấy từ eKYC. Kiểm tra giấy là thật.",
     "certificateNamesVerifiedPerson": "Giấy ghi tên một chủ tài khoản đã được xác minh danh tính bằng eKYC trước đó (cùng CCCD và họ tên): kiểm tra giấy là thật và đúng với thông tin đã nhập.",
     "showCertificate": "Xem giấy chứng nhận",
     "openInNewTab": "Mở trong tab mới",
@@ -93,18 +90,6 @@
     "taxIdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác đang giữ mã số thuế này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào.",
     "cccdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác, hoặc một người khác đã xác minh, đang giữ CCCD này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào.",
     "checkTheRegister": "Tra mã số thuế và kiểm tra người đại diện theo pháp luật đúng như trên",
-    "byId": {
-      "label": "Mở tổ chức theo mã",
-      "hint": "Từ email gửi kèm giấy tờ: người đã hết lượt thử.",
-      "notAnId": "Đây không phải mã tổ chức.",
-      "open": "Mở",
-      "title": "Tổ chức",
-      "backToQueue": "Quay lại hàng chờ",
-      "notFound": "Không có tổ chức nào có mã này.",
-      "triesUsedUp": "Tổ chức đã hết lượt thử. Hãy quyết định dựa trên giấy tờ gửi qua email kèm mã này.",
-      "fromEmail": "Hãy quyết định dựa trên giấy tờ gửi qua email kèm mã này, sau khi đối chiếu với kết quả kiểm tra bên trên.",
-      "decidedAlready": "Việc xác minh của tổ chức này đã được quyết định."
-    },
     "papers": {
       "title": "Giấy tờ uỷ quyền",
       "badge": "Giấy tờ uỷ quyền",
@@ -112,7 +97,6 @@
       "sentByHint": "Danh tính đã được xác minh bằng eKYC: giấy uỷ quyền phải ghi đúng người và số CCCD này.",
       "representative": "Người đại diện (như đã nhập)",
       "ocr": "Đọc từ giấy chứng nhận (OCR)",
-      "ocrNothing": "Không đọc được: hãy đối chiếu giấy chứng nhận bằng mắt.",
       "sent": "Đã gửi",
       "sentBack": "Đã trả lại: {{reason}}",
       "filesDeleted": "Các tệp đã bị xóa {{when}}.",
@@ -124,7 +108,13 @@
       "sendBack": "Trả lại",
       "sentBackDone": "Đã trả lại giấy tờ để sửa",
       "sendBackHint": "Hoặc trả lại giấy tờ để sửa, kèm lý do người nộp sẽ thấy. Đơn đăng ký vẫn mở."
-    }
+    },
+    "certificatePending": "Do người đại diện theo pháp luật gửi, danh tính đã xác minh bằng eKYC (ảnh bên dưới). Giấy không được đọc tự động: hãy kiểm tra giấy là thật, đúng mã số thuế của công ty này, và ghi người này (CCCD và họ tên) là người đại diện theo pháp luật, đối chiếu với cổng đăng ký doanh nghiệp quốc gia.",
+    "showNationalId": "Xem số đầy đủ",
+    "hideNationalId": "Ẩn",
+    "nationalIdAudited": "Mỗi lần xem đều được ghi vào nhật ký kiểm toán.",
+    "waitingFor": "chờ {{time}}",
+    "openPartner": "Xem trang đối tác"
   },
   "onboarding": {
     "period": "Khoảng thời gian",
@@ -152,7 +142,7 @@
     "approvedRejected": "{{approved}} duyệt · {{rejected}} từ chối",
     "certificates": "Giấy chứng nhận công ty",
     "certificateStates": "{{pending}} chờ · {{accepted}} chấp nhận · {{rejected}} từ chối · {{replaced}} thay thế",
-    "openTheQueue": "Mở Kiểm tra danh tính",
+    "openTheQueue": "Mở tab Xác minh lại",
     "funnel": "Người dùng dừng ở đâu",
     "funnelDescription": "Tài khoản đăng nhập trong khoảng thời gian, và bao nhiêu người đã tới từng bước. Bước màu cam mất nhiều người nhất.",
     "noSignIns": "Không có ai đăng nhập trong khoảng thời gian này.",

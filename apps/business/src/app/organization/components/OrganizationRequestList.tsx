@@ -5,16 +5,19 @@ import {
   Buildings,
   Copy,
   DotsThreeCircle,
+  FileText,
   IdentificationCard,
+  PencilSimple,
+  Prohibit,
 } from 'phosphor-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/utils/cn';
 import { useAuth } from '@octap/shared/authentication';
 import { Link, useNavigate } from 'react-router';
-import { dashboardPath } from '../utils';
+import { applicationPath, dashboardPath, editApplicationPath } from '../utils';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
+import { WithdrawApplicationDialog } from './ApplicationActions';
 import type { ConsoleOrganizationsApplicationsResponse } from '@octap/internal-sdk';
-import { Loader } from '@/components/shared/Loader';
 import { fmtDateTime } from '@/utils/format';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 
@@ -60,10 +63,14 @@ const VERIFICATION: Record<OrganizationApplication['verificationStatus'], () => 
 const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-field px-3 py-2 text-sm outline-none data-highlighted:bg-base-200';
 
-/** Your organization requests as compact rows, newest first (Core already sorts them). */
+/**
+ * Your organization requests as compact rows, newest first (Core already sorts them). Nothing at all
+ * while they load or when there are none, so a first organization's form stands alone.
+ */
 export function OrganizationRequestList() {
   const requests = useOrganizationRequests();
   const items = requests.data ?? [];
+  if (requests.isPending || (requests.isSuccess && items.length === 0)) return null;
 
   return (
     <section
@@ -76,9 +83,7 @@ export function OrganizationRequestList() {
         {items.length > 0 && <span className="badge badge-ghost badge-sm">{items.length}</span>}
       </h2>
 
-      {requests.isPending ? (
-        <Loader label={t('organization.organizationRequestList.loadingYourRequests')} block />
-      ) : requests.isError ? (
+      {requests.isError ? (
         <div role="alert" className="flex flex-col items-start gap-2 text-sm">
           <p className="opacity-80">
             {t('organization.organizationRequestList.yourRequestsCouldNotBeLoaded')}
@@ -91,10 +96,6 @@ export function OrganizationRequestList() {
             {t('organization.organizationRequestList.tryAgain')}
           </button>
         </div>
-      ) : items.length === 0 ? (
-        <p className="rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm opacity-65">
-          {t('organization.organizationRequestList.noRequestsYetSubmittedRequestsShow')}
-        </p>
       ) : (
         <ul
           aria-label={t('organization.organizationRequestList.organizationRequests')}
@@ -116,6 +117,7 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
   const { identity } = useAuth();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
+  const [withdrawing, setWithdrawing] = useState<OrganizationApplication | null>(null);
   useEffect(() => {
     if (!copied) return;
     const timer = window.setTimeout(() => setCopied(false), 2000);
@@ -211,6 +213,15 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
                     {t('organization.organizationRequestList.openOrganization')}
                   </Menu.Item>
                 )}
+                {request.status !== 'PENDING' && (
+                  <Menu.Item
+                    className={menuItem}
+                    onClick={() => navigate(applicationPath(request.id))}
+                  >
+                    <FileText size={16} className="opacity-70" />{' '}
+                    {t('organization.applicationResult.viewResult')}
+                  </Menu.Item>
+                )}
                 {request.status === 'PENDING' && (
                   <Menu.Item
                     className={menuItem}
@@ -218,6 +229,24 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
                   >
                     <IdentificationCard size={16} className="opacity-70" />{' '}
                     {t('organization.organizationRequestList.identityVerification')}
+                  </Menu.Item>
+                )}
+                {request.editable && (
+                  <Menu.Item
+                    className={menuItem}
+                    onClick={() => navigate(editApplicationPath(request.id))}
+                  >
+                    <PencilSimple size={16} className="opacity-70" />{' '}
+                    {t('organization.applicationActions.edit')}
+                  </Menu.Item>
+                )}
+                {request.status === 'PENDING' && (
+                  <Menu.Item
+                    className={cn(menuItem, 'text-error')}
+                    onClick={() => setWithdrawing(request)}
+                  >
+                    <Prohibit size={16} className="opacity-70" />{' '}
+                    {t('organization.applicationActions.withdraw')}
                   </Menu.Item>
                 )}
                 <Menu.Item
@@ -237,6 +266,7 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
           </Menu.Portal>
         </Menu.Root>
       )}
+      <WithdrawApplicationDialog application={withdrawing} onClose={() => setWithdrawing(null)} />
     </article>
   );
 }

@@ -258,7 +258,7 @@
     "waitingInReview": "Waiting for a System Admin in Identity checks.",
     "notPassedYet": "Not passed yet: the applicant can try again.",
     "notStarted": "Not started: the applicant hasn't sent a certificate or done eKYC yet.",
-    "openIdentityChecks": "Open Identity checks",
+    "openIdentityChecks": "Open the Re-verification tab",
     "attempts_one": "{{count}} eKYC attempt",
     "attempts_other": "{{count}} eKYC attempts",
     "when": "When",
@@ -295,5 +295,51 @@
     "document": "Document {{number}}",
     "show": "Show",
     "deleted": "Deleted"
+  },
+  "identityViews": {
+    "all": "All waiting",
+    "passed": "eKYC passed",
+    "documents": "Documents to check"
+  },
+  "priorRejection": {
+    "title": "Rejected before",
+    "byNationalId": "This CCCD",
+    "byTaxId": "This tax ID",
+    "byBoth": "This CCCD and tax ID",
+    "summary_one": "{{what}} was on {{count}} application OctaP rejected before. Check why before deciding.",
+    "summary_other": "{{what}} was on {{count}} applications OctaP rejected before. Check why before deciding.",
+    "label_one": "Rejected before: {{count}} application",
+    "label_other": "Rejected before: {{count}} applications",
+    "matched": {
+      "NATIONAL_ID": "same CCCD",
+      "TAX_ID": "same tax ID"
+    },
+    "rejectedOn": "rejected {{date}}",
+    "reason": "Reason: {{reason}}",
+    "noReason": "none given",
+    "open": "Open",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more"
+  },
+  "reasons": {
+    "valid": "Valid: eKYC passed, the details match the documents",
+    "detailsMismatch": "The details don’t match the documents (name, tax ID or CCCD)",
+    "invalidCertificate": "The business registration certificate isn’t valid",
+    "notRepresentative": "The applicant isn’t the legal representative and has no valid authorization",
+    "unsuitableSite": "The website or terms of use don’t fit the business",
+    "unsupportedBusiness": "OctaP doesn’t support this line of business",
+    "suspectedFraud": "Suspected fraud or spam",
+    "unreadable": "The photo or scan is blurry, cut off or unreadable",
+    "taxIdMismatch": "The certificate doesn’t match the tax ID given",
+    "representativeMismatch": "The representative on the certificate isn’t the person verified by eKYC",
+    "letterIncomplete": "The authorization letter lacks a signature, seal or date",
+    "expired": "The documents have expired",
+    "other": "Other",
+    "otherPlaceholder": "Write the reason"
+  },
+  "tabs": {
+    "requests": "Requests",
+    "verifications": "Re-verification",
+    "verificationsDescription": "Active organizations' authorization papers or certificates to check by hand. Their console stays blocked until you decide."
   }
 }

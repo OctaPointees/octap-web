@@ -53,7 +53,7 @@ export function usePartnerApplications(organizationId: string) {
   return useQuery({
     queryKey: ['partners', 'organization-requests', organizationId],
     queryFn: async () => {
-      const response = await client.platform.listOrganizationRequests();
+      const response = await client.platform.listOrganizationRequests({});
       if (response.error) throw response.error;
       return response.data.filter((request) => request.organizationId === organizationId);
     },

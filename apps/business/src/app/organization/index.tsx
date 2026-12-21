@@ -2,6 +2,7 @@ import { Buildings, PlusCircle } from 'phosphor-react';
 import PortalLayout from '@/components/layout/PortalLayout';
 import { StatusBar } from '@/app/status/components/StatusBar';
 import { t } from '@octap/shared/i18n';
+import { AccountNotificationBell } from './components/AccountNotificationBell';
 
 const noSearch = () => ({ data: [], isFetching: false });
 
@@ -29,6 +30,8 @@ export default function OrganizationLayout() {
       nav={nav}
       useSearch={noSearch}
       statusBar={<StatusBar />}
+      // The account's own notifications: applications, identity checks, organizations' state.
+      toolbarActions={<AccountNotificationBell />}
     />
   );
 }

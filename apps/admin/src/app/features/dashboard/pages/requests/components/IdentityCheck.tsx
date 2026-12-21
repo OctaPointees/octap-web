@@ -7,6 +7,7 @@ import { cn } from '@octap/shared/utils';
 import { CheckDetails } from '../../verifications/CheckDetails';
 import { reasonCheck, reasonLabel } from '../../verifications/reasons';
 import { LetterChecklist, SendPapersBack } from '../../verifications/Papers';
+import { VERIFICATIONS_PATH } from '../queue';
 
 const STATUS_TONE: Record<string, string> = {
   NOT_VERIFIED: 'badge-neutral',
@@ -32,10 +33,13 @@ const score = (value: number | null) => (value === null ? '–' : value.toFixed(
 export function IdentityCheck({
   organizationId,
   application = false,
+  onSentBack,
 }: {
   organizationId: string;
   /** Shown on an application still waiting for its decision. */
   application?: boolean;
+  /** Runs once its papers are sent back. */
+  onSentBack?: () => void;
 }) {
   const { api } = useAuth();
   const detail = useQuery({
@@ -87,7 +91,7 @@ export function IdentityCheck({
             {detail.data.verificationStatus === 'IN_REVIEW' && !application && (
               <>
                 {' '}
-                <Link to="/verifications" className="link link-primary">
+                <Link to={VERIFICATIONS_PATH} className="link link-primary">
                   {t('requests.identityCheck.openIdentityChecks')}
                 </Link>
               </>
@@ -103,7 +107,7 @@ export function IdentityCheck({
               {application &&
                 detail.data.verificationStatus === 'IN_REVIEW' &&
                 detail.data.check.certificate?.status === 'PENDING' && (
-                  <SendPapersBack organizationId={organizationId} />
+                  <SendPapersBack organizationId={organizationId} onDone={onSentBack} />
                 )}
             </div>
           )}

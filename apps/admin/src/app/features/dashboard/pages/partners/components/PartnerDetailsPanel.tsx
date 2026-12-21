@@ -31,6 +31,7 @@ import { PartnerMemberDetail } from './PartnerMemberDetail';
 import { PartnerApiKeysTab } from './PartnerApiKeysTab';
 import { PartnerOverview } from './PartnerOverview';
 import { PartnerRequestsTab } from './PartnerRequestsTab';
+import { PartnerLegalTab } from './PartnerLegalTab';
 import { dateFormat, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 import { ORGANIZATION_STATUS_BADGES, ORGANIZATION_TYPE_LABELS, type Tone } from '../types';
@@ -114,6 +115,7 @@ export function PartnerDetailsPage() {
             path="requests"
             element={<PartnerRequestsTab organizationId={organization.id} />}
           />
+          <Route path="legal" element={<PartnerLegalTab organizationId={organization.id} />} />
           <Route path="*" element={<NotFoundTemplate />} />
         </Routes>
       </div>
@@ -154,6 +156,7 @@ function PartnerTabs({ organizationId, period }: { organizationId: string; perio
             <CountBadge count={members} label={countOf(members, 'member')} />
           ),
         },
+        { to: `${base}/legal`, label: t('partners.partnerDetailsPanel.legal') },
         { to: `${base}/api-keys`, label: t('partners.partnerDetailsPanel.apiKeys') },
         {
           to: `${base}/requests`,

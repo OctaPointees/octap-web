@@ -13,6 +13,8 @@ import { formFields, organizationTypeLabel } from '@/app/organization/utils';
 import { useReportUnsaved } from '../hooks/useUnsavedChanges';
 import { SlugChangeDialog } from './SlugChangeDialog';
 import { t } from '@octap/shared/i18n';
+import { useVerification } from '@/app/organization/hooks/useOnboarding';
+import { fmtDate } from '@/utils/format';
 
 /** A settings card: fields in the body, Cancel and Save in a footer (none when read-only). */
 export function SettingsForm({
@@ -313,6 +315,84 @@ export function OrganizationIdentityForm({
           )}
         </ReadOnlyField>
       </div>
+      {owner && <VerificationSummary organizationId={organization.id} company={company} />}
     </SettingsForm>
+  );
+}
+
+/**
+ * How OctaP verified the organization, for its Owner: the status and date, how (eKYC, and for a
+ * company the certificate or authorization papers a System Admin checked), the newest eKYC try and
+ * the documents sent. Photos and the full CCCD stay with OctaP's System Admins.
+ */
+function VerificationSummary({
+  organizationId,
+  company,
+}: {
+  organizationId: string;
+  company: boolean;
+}) {
+  const state = useVerification(organizationId);
+  if (!state.data) return null;
+  const { verificationStatus, verifiedAt, latest, certificate, authorization } = state.data;
+  const none = <span className="opacity-65">{t('settings.settingsForms.notOnFile')}</span>;
+  const method = !company
+    ? t('settings.verification.byEkyc')
+    : authorization?.status === 'ACCEPTED'
+      ? t('settings.verification.byAuthorization')
+      : t('settings.verification.byCertificate');
+  return (
+    <section className="grid gap-5 border-t border-base-300 pt-5">
+      <h3 className="font-semibold">{t('settings.verification.title')}</h3>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <ReadOnlyField label={t('settings.verification.status')}>
+          <span
+            className={`badge badge-soft badge-sm ${
+              verificationStatus === 'VERIFIED'
+                ? 'badge-success'
+                : verificationStatus === 'IN_REVIEW'
+                  ? 'badge-warning'
+                  : verificationStatus === 'REJECTED'
+                    ? 'badge-error'
+                    : 'badge-neutral'
+            }`}
+          >
+            {t(`settings.verification.statusLabel.${verificationStatus}`)}
+          </span>
+        </ReadOnlyField>
+        <ReadOnlyField label={t('settings.verification.verifiedAt')}>
+          {verifiedAt ? fmtDate(verifiedAt) : none}
+        </ReadOnlyField>
+        <ReadOnlyField label={t('settings.verification.method')}>
+          {verificationStatus === 'VERIFIED' ? method : none}
+        </ReadOnlyField>
+        <ReadOnlyField label={t('settings.verification.latestEkyc')}>
+          {latest
+            ? t('settings.verification.ekycOn', {
+                outcome: t(`settings.verification.outcome.${latest.outcome}`),
+                date: fmtDate(latest.createdAt),
+              })
+            : none}
+        </ReadOnlyField>
+        {company && (
+          <ReadOnlyField label={t('settings.verification.certificate')}>
+            {certificate
+              ? t('settings.verification.documentOn', {
+                  status: t(`settings.verification.document.${certificate.status}`),
+                  date: fmtDate(certificate.uploadedAt),
+                })
+              : none}
+          </ReadOnlyField>
+        )}
+        {company && authorization && (
+          <ReadOnlyField label={t('settings.verification.authorization')}>
+            {t('settings.verification.documentOn', {
+              status: t(`settings.verification.document.${authorization.status}`),
+              date: fmtDate(authorization.sentAt),
+            })}
+          </ReadOnlyField>
+        )}
+      </div>
+    </section>
   );
 }

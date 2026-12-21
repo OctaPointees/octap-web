@@ -470,6 +470,36 @@
     "saved": "Đã lưu cảnh báo ngân sách",
     "couldNotSave": "Không lưu được cảnh báo ngân sách"
   },
+  "verification": {
+    "title": "Xác minh danh tính (eKYC/eKYB)",
+    "status": "Trạng thái",
+    "verifiedAt": "Ngày xác minh",
+    "method": "Cách xác minh",
+    "byEkyc": "eKYC (CCCD và kiểm tra khuôn mặt)",
+    "byCertificate": "eKYC và giấy chứng nhận đăng ký doanh nghiệp do OctaP kiểm tra",
+    "byAuthorization": "eKYC và giấy uỷ quyền do OctaP kiểm tra",
+    "latestEkyc": "Lần eKYC gần nhất",
+    "ekycOn": "{{outcome}}, {{date}}",
+    "outcome": {
+      "PASSED": "Đạt",
+      "FAILED": "Chưa đạt",
+      "REVIEW": "Chưa đạt"
+    },
+    "certificate": "Giấy chứng nhận đăng ký doanh nghiệp",
+    "authorization": "Giấy uỷ quyền",
+    "documentOn": "{{status}}, gửi ngày {{date}}",
+    "document": {
+      "PENDING": "Đang chờ OctaP kiểm tra",
+      "ACCEPTED": "OctaP đã chấp nhận",
+      "REJECTED": "OctaP đã trả lại"
+    },
+    "statusLabel": {
+      "VERIFIED": "Đã xác minh",
+      "IN_REVIEW": "OctaP đang xét duyệt",
+      "NOT_VERIFIED": "Chưa xác minh",
+      "REJECTED": "Không được xác minh"
+    }
+  },
   "identityChange": {
     "title": "Đổi thông tin pháp lý",
     "description": "Chỉ điền phần cần đổi. Quản trị hệ thống sẽ xem xét.",

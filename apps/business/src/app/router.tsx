@@ -12,6 +12,7 @@ import { UnverifiedOrganizationRoute } from './organization/context/UnverifiedOr
 import OrganizationsPage from './organization/pages/OrganizationsPage';
 import OnboardingPage from './organization/pages/OnboardingPage';
 import VerificationPage from './organization/pages/VerificationPage';
+import ApplicationResultPage from './organization/pages/ApplicationResultPage';
 
 import WorkspaceLayout from './workspace';
 import { LegacyPanelRedirect } from './workspace/LegacyPanelRedirect';
@@ -133,6 +134,8 @@ const routes: RouteObject[] = [
           { path: '/organizations', element: <OrganizationsPage /> },
           { path: '/onboarding', element: <OnboardingPage /> },
           { path: '/verify/:organizationId', element: <VerificationPage /> },
+          // How an application ended: opened from its notification or the applications list.
+          { path: '/applications/:requestId', element: <ApplicationResultPage /> },
           // The new founder's own eKYC, reached from the founder card on that page.
           {
             path: '/verify/:organizationId/verify-identity',

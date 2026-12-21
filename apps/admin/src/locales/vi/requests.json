@@ -258,7 +258,7 @@
     "waitingInReview": "Đang chờ Quản trị hệ thống ở mục Kiểm tra danh tính.",
     "notPassedYet": "Chưa đạt: người đăng ký có thể thử lại.",
     "notStarted": "Chưa bắt đầu: người đăng ký chưa gửi giấy chứng nhận hoặc chưa làm eKYC.",
-    "openIdentityChecks": "Mở Kiểm tra danh tính",
+    "openIdentityChecks": "Mở tab Xác minh lại",
     "attempts_one": "{{count}} lượt eKYC",
     "attempts_other": "{{count}} lượt eKYC",
     "when": "Thời gian",
@@ -295,5 +295,51 @@
     "document": "Giấy tờ {{number}}",
     "show": "Xem",
     "deleted": "Đã xoá"
+  },
+  "identityViews": {
+    "all": "Tất cả đang chờ",
+    "passed": "eKYC đạt",
+    "documents": "Cần xem giấy tờ"
+  },
+  "priorRejection": {
+    "title": "Từng bị từ chối",
+    "byNationalId": "CCCD này",
+    "byTaxId": "MST này",
+    "byBoth": "CCCD và MST này",
+    "summary_one": "{{what}} đã có trong {{count}} đơn OctaP từng từ chối. Xem lý do trước khi quyết định.",
+    "summary_other": "{{what}} đã có trong {{count}} đơn OctaP từng từ chối. Xem lý do trước khi quyết định.",
+    "label_one": "Từng bị từ chối: {{count}} đơn",
+    "label_other": "Từng bị từ chối: {{count}} đơn",
+    "matched": {
+      "NATIONAL_ID": "cùng CCCD",
+      "TAX_ID": "cùng MST"
+    },
+    "rejectedOn": "từ chối ngày {{date}}",
+    "reason": "Lý do: {{reason}}",
+    "noReason": "không ghi",
+    "open": "Xem đơn",
+    "more_one": "và {{count}} đơn khác",
+    "more_other": "và {{count}} đơn khác"
+  },
+  "reasons": {
+    "valid": "Hồ sơ hợp lệ: eKYC đạt, thông tin khớp với giấy tờ",
+    "detailsMismatch": "Thông tin đăng ký không khớp với giấy tờ (tên, MST hoặc CCCD)",
+    "invalidCertificate": "Giấy chứng nhận đăng ký doanh nghiệp không hợp lệ",
+    "notRepresentative": "Người nộp không phải người đại diện theo pháp luật và không có giấy uỷ quyền hợp lệ",
+    "unsuitableSite": "Website hoặc điều khoản sử dụng không phù hợp với hoạt động kinh doanh",
+    "unsupportedBusiness": "Ngành nghề kinh doanh không được hỗ trợ trên OctaP",
+    "suspectedFraud": "Nghi ngờ giả mạo hoặc gửi đơn rác",
+    "unreadable": "Ảnh hoặc bản scan bị mờ, bị cắt, không đọc được",
+    "taxIdMismatch": "Giấy chứng nhận không khớp với MST đã đăng ký",
+    "representativeMismatch": "Người đại diện trên giấy không khớp với người đã xác minh eKYC",
+    "letterIncomplete": "Giấy uỷ quyền thiếu chữ ký, con dấu hoặc ngày tháng",
+    "expired": "Giấy tờ đã hết hiệu lực",
+    "other": "Khác",
+    "otherPlaceholder": "Ghi lý do"
+  },
+  "tabs": {
+    "requests": "Yêu cầu",
+    "verifications": "Xác minh lại",
+    "verificationsDescription": "Tổ chức đang hoạt động gửi giấy uỷ quyền hoặc giấy chứng nhận cần kiểm tra bằng tay. Console của họ bị chặn tới khi bạn quyết định."
   }
 }
