@@ -137,6 +137,7 @@
     "momentCancelled": "Cancelled, given back",
     "momentCancelledCustomer": "Cancelled by the customer, given back",
     "momentCancelledBusiness": "Cancelled by the business, given back",
+    "momentCancelledEarn": "Cancelled",
     "momentFailed": "Failed",
     "timelineOlder": "Recorded before every step was kept, so some steps are missing."
   },

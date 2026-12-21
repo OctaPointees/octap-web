@@ -62,6 +62,7 @@
     "theCustomerDidntApproveItIn": "The customer didn't approve it in time, so the held points went back to their balance.",
     "cancelled": "Cancelled",
     "cancelledBeforeTheCustomerApproved": "It was cancelled before the customer approved it, so what was held went back to them.",
+    "cancelledWhileWaitingForBudget": "Cancelled while it waited for budget. No points were given.",
     "reasonNotRecorded": "Reason not recorded",
     "octapHasNoReasonRecordedFor": "OctaP has no reason recorded for this one.",
     "verified2": "Verified.",

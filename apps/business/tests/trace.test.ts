@@ -837,6 +837,7 @@ describe("a write's timeline (Core #298)", () => {
       momentLabel('CANCELLED', 'use', 'BUSINESS'),
       'Cancelled by the business, given back',
     );
+    assert.equal(momentLabel('CANCELLED', 'earn', 'BUSINESS'), 'Cancelled');
     // A kind a newer Core adds is left out, not shown raw.
     assert.equal(momentLabel('LATER', 'redeem'), null);
   });
