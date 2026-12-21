@@ -289,7 +289,9 @@
     "octapIsCheckingYourCheck": "An OctaP administrator is reviewing your verification.",
     "tryAgainLater": "Try again in a while",
     "tryAgainLaterBody": "Several tries in a row didn't pass. Read the tips above, then try again once the wait is over.",
-    "tryAgainAt": "You can try again at {{time}}."
+    "tryAgainAt": "You can try again at {{time}}.",
+    "noReasonGiven": "eKYC couldn't verify this for sure. Try again in good light, with a sharp, glare-free photo of the CCCD.",
+    "fixTheDetails": "If what you typed is wrong, choose \"Change the application\" above, fix it, then try again."
   },
   "verificationReasons": {
     "challenge_invalid": "The camera check expired or was already used. Start it again.",
@@ -380,7 +382,7 @@
     "spoof_suspected": "Use the camera on yourself, live: not a photo, a screen or a video.",
     "face_mismatch": "Only the card holder can verify. Use your own CCCD, and face the camera without glasses, a hat or a mask.",
     "national_id_mismatch": "Check that the CCCD number you typed is the one on the card.",
-    "face_match_uncertain": "A System Admin will compare the photos. You can also try again in bright, even light.",
+    "face_match_uncertain": "Try again in bright, even light, looking straight at the camera, with no glasses or mask.",
     "portrait_not_found": "Photograph the whole front of the card, flat and in focus, with no glare on the portrait.",
     "id_unreadable": "Lay the card flat on a dark surface and fill the frame with it, with no glare, so the QR code is sharp. Do both sides.",
     "id_read_by_ocr_only": "Make sure the QR code on the front and the code lines on the back are sharp and whole in the photos.",

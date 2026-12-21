@@ -102,7 +102,11 @@ export default function VerificationPage() {
         ) : state.isError ? (
           <ErrorState error={state.error} onRetry={() => void state.refetch()} />
         ) : (
-          <Verification organizationId={organizationId!} state={state.data} />
+          <Verification
+            organizationId={organizationId!}
+            state={state.data}
+            editable={!developer && !!request?.editable}
+          />
         )}
         {blocked && (
           <UnverifiedOrganization organizationId={organizationId!}>
@@ -117,9 +121,12 @@ export default function VerificationPage() {
 function Verification({
   organizationId,
   state,
+  editable = false,
 }: {
   organizationId: string;
   state: OrganizationVerification;
+  /** The application still waits and its details can change ("Sửa thông tin đơn" above). */
+  editable?: boolean;
 }) {
   const { api, apiBaseUrl, getAccessToken, refresh } = useAuth();
   const queryClient = useQueryClient();
@@ -368,13 +375,24 @@ function Verification({
       />
     );
 
-  const failed = state.latest?.outcome === 'FAILED';
+  // eKYC's unsure outcome (`REVIEW`) is a failed try too (2026-12-19): the person sees why, as for
+  // `FAILED`, and nothing goes to a System Admin.
+  const failed = state.latest?.outcome === 'FAILED' || state.latest?.outcome === 'REVIEW';
+  // What was typed may be what's wrong: the details can be changed while the application waits.
+  const typedWrong = reasons.some((reason) => DETAIL_REASONS.has(reason));
   const lastTry = failed && (
     <div role="alert" className="alert alert-error items-start">
       <WarningCircle size={20} />
       <div>
         <p className="font-medium">{t('organization.verificationPage.theLastTryDidNotPass')}</p>
-        <Reasons reasons={reasons} />
+        {reasons.length ? (
+          <Reasons reasons={reasons} />
+        ) : (
+          <p className="mt-1 text-sm">{t('organization.verificationPage.noReasonGiven')}</p>
+        )}
+        {typedWrong && editable && (
+          <p className="mt-2 text-sm">{t('organization.verificationPage.fixTheDetails')}</p>
+        )}
       </div>
     </div>
   );
@@ -594,6 +612,13 @@ export function RetryWait({ retryAt, onOver }: { retryAt: string; onOver: () => 
     </Outcome>
   );
 }
+
+/** Reasons that can come from what was typed in the application, not from the photos. */
+const DETAIL_REASONS = new Set([
+  'national_id_mismatch',
+  'name_mismatch',
+  'not_legal_representative',
+]);
 
 export function Reasons({ reasons }: { reasons: string[] }) {
   if (reasons.length === 0) return null;

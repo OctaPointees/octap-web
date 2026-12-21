@@ -289,7 +289,9 @@
     "octapIsCheckingYourCheck": "Quản trị viên OctaP đang xem xét kết quả xác minh của bạn.",
     "tryAgainLater": "Thử lại sau ít phút",
     "tryAgainLaterBody": "Bạn đã thử chưa đạt nhiều lần liên tiếp. Hãy xem lại hướng dẫn bên trên, rồi thử lại khi hết thời gian chờ.",
-    "tryAgainAt": "Có thể thử lại lúc {{time}}."
+    "tryAgainAt": "Có thể thử lại lúc {{time}}.",
+    "noReasonGiven": "eKYC chưa xác minh được chắc chắn. Hãy thử lại ở nơi đủ sáng, chụp CCCD rõ nét, không lóa.",
+    "fixTheDetails": "Nếu thông tin đã nhập bị sai, bấm \"Sửa thông tin đơn\" ở trên để sửa rồi thử lại."
   },
   "verificationReasons": {
     "challenge_invalid": "Phiên kiểm tra camera đã hết hạn hoặc đã dùng. Hãy bắt đầu lại.",
@@ -380,7 +382,7 @@
     "spoof_suspected": "Dùng camera trực tiếp với chính bạn, không dùng ảnh, màn hình hay video.",
     "face_mismatch": "Chỉ chủ thẻ mới xác minh được. Dùng CCCD của chính bạn, nhìn thẳng camera, không đeo kính, mũ hay khẩu trang.",
     "national_id_mismatch": "Kiểm tra số CCCD đã nhập đúng với số trên thẻ.",
-    "face_match_uncertain": "System Admin sẽ so sánh ảnh. Bạn cũng có thể thử lại ở nơi sáng đều.",
+    "face_match_uncertain": "Thử lại ở nơi sáng đều, nhìn thẳng vào camera, không đeo kính hay khẩu trang.",
     "portrait_not_found": "Chụp toàn bộ mặt trước thẻ, đặt phẳng, rõ nét, không lóa ở ảnh chân dung.",
     "id_unreadable": "Đặt thẻ phẳng trên nền tối, chụp kín khung, không lóa, để mã QR rõ nét. Chụp cả hai mặt.",
     "id_read_by_ocr_only": "Đảm bảo mã QR mặt trước và các dòng mã mặt sau rõ nét và nằm trọn trong ảnh.",
