@@ -57,5 +57,11 @@
     "showFilters": "Hiện bộ lọc",
     "removeFilterLabel": "Bỏ lọc: {{label}}",
     "hiddenMoreFilters": "{{hidden}} bộ lọc khác"
+  },
+  "reasonPicker": {
+    "reason": "Lý do",
+    "note": "Ghi chú (bắt buộc khi chọn Khác)",
+    "noteOptional": "Ghi chú (không bắt buộc)",
+    "noteCount": "{{n}}/{{max}}"
   }
 }

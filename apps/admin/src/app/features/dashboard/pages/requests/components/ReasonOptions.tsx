@@ -8,7 +8,7 @@ import { REASONS, type ReasonList } from './reasonLists';
  * picked reason's words, in the console's language, or the text written. `onChange` gets '' until
  * one is chosen (or while "Khác" is empty).
  */
-export function ReasonPicker({
+export function ReasonOptions({
   list,
   label,
   onChange,

@@ -80,7 +80,8 @@
     "reviewedBy": "Reviewed by",
     "requestId": "Request ID",
     "yourDecision": "Your decision",
-    "rejectedCannotBeReopened": "A rejected request can't be reopened."
+    "rejectedCannotBeReopened": "A rejected request can't be reopened.",
+    "rejectReasonHint": "The Owner reads the reason and the note. For Suspected fraud, they read one general sentence instead."
   },
   "labels": {
     "newOrganization": "New organization",

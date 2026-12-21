@@ -124,7 +124,22 @@
     "verified": "Verified.",
     "notVerifiedYetThisUpdatesBy": "Not verified yet. This updates by itself.",
     "itWasNotRecordedNothingChanged": "It was not recorded. Nothing changed for the member.",
-    "verifiedOnConfirmedat": "Verified on {{confirmedAt}}."
+    "verifiedOnConfirmedat": "Verified on {{confirmedAt}}.",
+    "timeline": "What happened",
+    "momentHeldPoints": "Points held for it",
+    "momentHeldVoucher": "Voucher held for it",
+    "momentAccepted": "Accepted",
+    "momentAsked": "Shown to the customer",
+    "momentSigned": "Customer approved",
+    "momentSent": "Sent by OctaP",
+    "momentConfirmed": "Verified",
+    "momentReleased": "Not approved in time, given back",
+    "momentCancelled": "Cancelled, given back",
+    "momentCancelledCustomer": "Cancelled by the customer, given back",
+    "momentCancelledBusiness": "Cancelled by the business, given back",
+    "momentCancelledEarn": "Cancelled",
+    "momentFailed": "Failed",
+    "timelineOlder": "Recorded before every step was kept, so some steps are missing."
   },
   "traceButton": {
     "traceThis": "Trace this"

@@ -20,7 +20,8 @@
     "systemAdmin": "Quản trị hệ thống",
     "typeOrg": "tổ chức",
     "onboarding": "Đăng ký",
-    "onboardingDescription": "Người dùng dừng ở đâu trên đường tới tổ chức được xác minh, và tình hình eKYC, giấy chứng nhận và duyệt."
+    "onboardingDescription": "Người dùng dừng ở đâu trên đường tới tổ chức được xác minh, và tình hình eKYC, giấy chứng nhận và duyệt.",
+    "adminActions": "Thao tác quản trị"
   },
   "verifications": {
     "cccdFront": "CCCD mặt trước",

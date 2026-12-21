@@ -32,19 +32,18 @@ export const auditKeys = {
     ['console', 'organization', organizationId, 'evidence-drive'] as const,
 };
 
-/** Who did what, newest first, a page at a time. Core lets only the Owner read it. */
+/** Who did what, newest first, a page at a time. The Owner and Business Developers read all of it. */
 export function useActionHistory(filters: HistoryFilters) {
   const { api } = useAuth();
-  const { organizationId, owner } = useAuditScope();
+  const { organizationId } = useAuditScope();
   return useInfiniteQuery({
-    queryKey: [...auditKeys.history(organizationId, filters), owner],
+    queryKey: auditKeys.history(organizationId, filters),
     initialPageParam: undefined as string | undefined,
-    // A Business Developer reads the integration's part: Core filters it to that.
     queryFn: ({ pageParam }) =>
       unwrap(
         api.console.listAuditLog({
           organizationId,
-          ...historyParams(filters, owner),
+          ...historyParams(filters),
           cursor: pageParam,
           limit: PAGE_SIZE,
         }),

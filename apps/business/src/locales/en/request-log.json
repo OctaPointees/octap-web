@@ -85,7 +85,9 @@
     "error": "Error",
     "whatToDo": "What to do",
     "apiCall": "API call",
-    "requestIdRequestid": "Request ID {{requestId}}"
+    "requestIdRequestid": "Request ID {{requestId}}",
+    "whatThisCallMade": "What this call made, as it stands now",
+    "traceIt": "Trace it"
   },
   "calls": {
     "valueValue2OfTotal": "{{value}}–{{value2}} of {{total}}",

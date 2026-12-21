@@ -134,5 +134,11 @@
     "showFilters": "Show filters",
     "none": "None",
     "removeFilterLabel": "Remove filter: {{label}}"
+  },
+  "reasonPicker": {
+    "reason": "Reason",
+    "note": "Note",
+    "noteOptional": "Note (optional)",
+    "noteCount": "{{n}}/{{max}}"
   }
 }

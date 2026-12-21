@@ -3,6 +3,8 @@ import { Clock, Ticket } from 'phosphor-react';
 import type { MemberPortalVoucher } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
 import { formatShortDay, isSoon, lastUseDay } from '../portal-words';
+import { usePrograms } from '@/queries/portal';
+import { ReportAction } from './ReportAction';
 import { t } from '@octap/shared/i18n';
 
 /** The card's last line: until when it can be used, or what became of it. */
@@ -42,7 +44,15 @@ export function VoucherCard({
 }) {
   const soon = voucher.status === 'AVAILABLE' && isSoon(voucher.expiresAt);
   const over = voucher.status === 'EXPIRED' || voucher.status === 'CANCELLED';
-  return (
+  // The voucher doesn't carry its shop's status: a shop that left OctaP can't answer a report, and
+  // until the programs list arrives the card can't tell, so it offers none.
+  const programs = usePrograms();
+  const shop = programs.data?.programs.find(
+    (program) => program.membershipId === voucher.membershipId,
+  )?.shop;
+  const reportable =
+    voucher.disputable && voucher.voucherOwnershipId && shop && shop.status !== 'CLOSED';
+  const card = (
     <Link
       to={`/vouchers/${encodeURIComponent(voucher.serialCode)}`}
       className={cn(
@@ -63,5 +73,16 @@ export function VoucherCard({
         {statusLine(voucher)}
       </span>
     </Link>
+  );
+  if (!reportable) return card;
+  // A used copy that can be disputed: the report sits under the card, outside its link.
+  return (
+    <div className="flex flex-col gap-1">
+      {card}
+      <ReportAction
+        membershipId={voucher.membershipId}
+        subject={{ voucherOwnershipId: voucher.voucherOwnershipId! }}
+      />
+    </div>
   );
 }

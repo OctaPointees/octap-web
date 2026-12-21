@@ -14,6 +14,7 @@ import {
   actionTone,
   actorLabel,
   changeLines,
+  ACTION_FILTERS,
   TARGET_TYPE_LABELS,
   targetName,
 } from '@octap/shared/audit-log';
@@ -31,16 +32,15 @@ import { useTeam } from '@/app/team/hooks/useTeam';
 import { cn } from '@/utils/cn';
 import { fmtDateTime } from '@/utils/format';
 import {
-  actionFiltersFor,
   foldMcpCalls,
   mcpCallsSearch,
   NO_HISTORY_FILTERS,
-  readsHistoryOf,
   traceKeyOfAudit,
   type HistoryFilters,
   type McpVia,
 } from '../domain/audit';
 import { TraceButton } from '@/app/trace/components/TraceButton';
+import { transactionNowReason } from '@octap/shared/evidence';
 import { useActionHistory } from '../hooks/useAudit';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
@@ -151,6 +151,24 @@ function AuditItem({ target }: { target: AuditLogEntry['target'] }) {
 }
 
 /**
+ * How the row's points transaction stands now, read live by Core (`transactionNow`): a redemption
+ * still waiting for the customer says so here, though the row itself is what was recorded then.
+ * Nothing once it is confirmed.
+ */
+function TransactionNowLine({ now }: { now: AuditLogEntry['transactionNow'] | undefined }) {
+  const reason = transactionNowReason(now);
+  if (!reason) return null;
+  return (
+    <span
+      className={cn('block truncate text-xs', reason.failed ? 'text-error' : 'opacity-70')}
+      title={reason.detail}
+    >
+      {t('audit.actionHistory.nowLabel', { label: reason.label })}
+    </span>
+  );
+}
+
+/**
  * Built per language: tanstack copies each column when it is made, so a header read once at load
  * would stay in the language (or the empty text) of that moment.
  */
@@ -196,7 +214,12 @@ const buildColumns = () => [
       return t('audit.actionHistory.item');
     },
     size: 200,
-    cell: ({ row }) => <AuditItem target={row.original.target} />,
+    cell: ({ row }) => (
+      <span className="block min-w-0">
+        <AuditItem target={row.original.target} />
+        <TransactionNowLine now={row.original.transactionNow} />
+      </span>
+    ),
   }),
   column.accessor('changes', {
     get header() {
@@ -272,8 +295,7 @@ function Filters({
   value: HistoryFilters;
   onChange: (filters: HistoryFilters) => void;
 }) {
-  const { owner } = useOrganization();
-  const actions = actionFiltersFor(owner);
+  const actions = ACTION_FILTERS;
   const who = useWhoOptions();
   const whoValue = value.actorType ? `${value.actorType}:${value.actorId}` : '';
   return (
@@ -329,7 +351,6 @@ export function ActionHistory({
   filters: HistoryFilters;
   onChange: (filters: HistoryFilters) => void;
 }) {
-  const { owner } = useOrganization();
   const columns = useColumns();
   const history = useActionHistory(filters);
   // An MCP tool call's own row reads as a "via …" line under who made the changes.
@@ -341,12 +362,11 @@ export function ActionHistory({
   const filtered = Object.values(filters).some(Boolean);
   // The item's name where the console knows it, like the rows: an ID says little to the Owner.
   const itemName = useItemName({ type: filters.targetType, id: filters.targetId || null });
-  const item =
-    !filters.targetType || !readsHistoryOf(owner, filters.targetType)
-      ? null
-      : itemName
-        ? `${TARGET_TYPE_LABELS[filters.targetType] ?? filters.targetType} “${itemName}”`
-        : targetName({ type: filters.targetType, id: filters.targetId || null });
+  const item = !filters.targetType
+    ? null
+    : itemName
+      ? `${TARGET_TYPE_LABELS[filters.targetType] ?? filters.targetType} “${itemName}”`
+      : targetName({ type: filters.targetType, id: filters.targetId || null });
 
   return (
     <div className="flex flex-col gap-4">
@@ -391,9 +411,7 @@ export function ActionHistory({
             description={
               filtered
                 ? t('audit.actionHistory.nothingMatchesTheseFiltersWidenThe')
-                : owner
-                  ? t('audit.actionHistory.actionsShowHereAsYourTeam')
-                  : t('audit.actionHistory.integrationChangesShowHere')
+                : t('audit.actionHistory.actionsShowHereAsYourTeam')
             }
           />
         </Card>

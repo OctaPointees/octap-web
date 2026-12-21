@@ -20,7 +20,8 @@
     "systemAdmin": "System admin",
     "typeOrg": "org",
     "onboarding": "Onboarding",
-    "onboardingDescription": "Where people stop on the way to a verified organization, and how eKYC, the certificates and reviews are doing."
+    "onboardingDescription": "Where people stop on the way to a verified organization, and how eKYC, the certificates and reviews are doing.",
+    "adminActions": "Admin actions"
   },
   "verifications": {
     "cccdFront": "CCCD front",

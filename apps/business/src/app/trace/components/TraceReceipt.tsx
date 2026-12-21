@@ -23,11 +23,12 @@ import {
   type Trace,
   type TraceViewStep,
 } from '../domain/trace';
-import { pageLinks, VERIFY_BADGE, verifyText } from '../domain/steps';
-import { StepLink, VerifyDetails, WordBadge } from './TraceParts';
+import { pageLinks, VERIFY_BADGE, verifyText, waitingLabel } from '../domain/steps';
+import { StepLink, VerifyDetails, WordBadge, WriteTimeline } from './TraceParts';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 import { DELIVERY_STATE, MAX_ATTEMPTS } from '@/app/webhooks/domain/webhooks';
+import { ReverseButton } from '@/app/transactions/components/ReverseButton';
 
 type NodeIcon = ComponentType<{ size?: number; weight?: 'bold' | 'fill'; 'aria-hidden'?: boolean }>;
 
@@ -122,7 +123,20 @@ function Head({ trace }: { trace: Trace }) {
     <div className="border-b border-dashed border-base-300 px-5 pt-4 pb-4">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm opacity-60">{head.title}</p>
-        <CopyButton value={window.location.href} label={t('trace.tracePanel.copyLink')} />
+        <span className="flex items-center gap-1">
+          {/* The Owner reverses a confirmed earn or redemption from here. */}
+          {trace.transaction && (
+            <ReverseButton
+              transaction={trace.transaction}
+              summary={
+                'figure' in head.amount
+                  ? `${head.title}: ${head.amount.figure} ${head.amount.unit}`
+                  : head.title
+              }
+            />
+          )}
+          <CopyButton value={window.location.href} label={t('trace.tracePanel.copyLink')} />
+        </span>
       </div>
       {'figure' in head.amount ? (
         <p
@@ -265,14 +279,21 @@ export function TraceReceipt({ trace }: { trace: Trace }) {
         time={stepClock(source.record?.confirmedAt, start)}
         step={write.verify}
         badge={
-          VERIFY_BADGE[write.verify.state] && (
-            <EvidenceStateBadge state={VERIFY_BADGE[write.verify.state]!} className="badge-sm" />
+          // A pending write says what it waits for (the customer, its turn, budget…), not "Verifying…":
+          // nothing is being verified while the customer hasn't approved.
+          waitingLabel(source) ? (
+            <span className="badge badge-soft badge-warning badge-sm whitespace-nowrap">
+              {waitingLabel(source)}
+            </span>
+          ) : (
+            VERIFY_BADGE[write.verify.state] && (
+              <EvidenceStateBadge state={VERIFY_BADGE[write.verify.state]!} className="badge-sm" />
+            )
           )
         }
       >
-        {verifyText(write.verify.state, source.record) && (
-          <p>{verifyText(write.verify.state, source.record)}</p>
-        )}
+        {verifyText(write.verify.state, source) && <p>{verifyText(write.verify.state, source)}</p>}
+        <WriteTimeline moments={source.timeline} step={source.step} start={start} />
         {write.signedBy && (
           <p>
             {write.signedBy === 'customer'

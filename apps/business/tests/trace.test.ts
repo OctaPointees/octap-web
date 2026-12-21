@@ -1,5 +1,11 @@
 import { strict as assert } from 'node:assert';
-import { pageLinks } from '../src/app/trace/domain/steps.ts';
+import {
+  momentLabel,
+  pageLinks,
+  timelineIsPartial,
+  verifyText,
+  waitingLabel,
+} from '../src/app/trace/domain/steps.ts';
 import { describe, it } from 'node:test';
 import {
   fmtDuration,
@@ -697,8 +703,9 @@ describe('exits from a trace', () => {
     assert.deepEqual(write.request.links, [{ type: 'mcpActivity', id: 'u-1' }]);
     assert.deepEqual(pageLinks(write.request, false), []);
     assert.deepEqual(
+      // The audit history is a Business Developer's too (role gaps).
       pageLinks(traceView(earn).recorded, false).map((link) => link.type),
-      ['member', 'memberTransactions'],
+      ['member', 'memberTransactions', 'auditRows'],
     );
   });
 });
@@ -758,6 +765,106 @@ describe('a voucher given from the console', () => {
     } as Trace);
     assert.equal(
       claimed.recorded.links.some((link) => link.type === 'voucherGives'),
+      false,
+    );
+  });
+});
+
+describe('verifyText', () => {
+  const pending = (waiting: unknown) => ({
+    step: 'redeem',
+    record: {
+      status: 'PENDING' as const,
+      digest: null,
+      confirmedAt: null,
+      waiting: waiting as never,
+    },
+  });
+
+  it('says why a write is pending, so the trace alone explains it', () => {
+    const at = Date.parse('2026-12-20T11:40:00Z');
+    const text = verifyText(
+      'pending',
+      pending({
+        reason: 'CUSTOMER',
+        since: '2026-12-20T11:36:57.000Z',
+        confirmBy: '2026-12-20T11:46:57.000Z',
+        releasableFrom: '2026-12-20T12:06:57.000Z',
+      }),
+      at,
+    );
+    assert.match(text!, /hasn't approved it in OctaP's box yet/);
+    // An older Core: the general words.
+    assert.equal(
+      verifyText('pending', pending(undefined)),
+      'Not verified yet. This updates by itself.',
+    );
+    // The step's badge names the wait instead of "Verifying…", and is left alone when Core doesn't say.
+    assert.equal(
+      waitingLabel(pending({ reason: 'QUEUED', since: '2026-12-20T11:36:57.000Z' })),
+      'Waiting to be sent',
+    );
+    assert.equal(waitingLabel(pending(undefined)), null);
+  });
+
+  it('says why a write failed when Core kept the reason', () => {
+    const failed = {
+      step: 'redeem',
+      record: { status: 'FAILED' as const, digest: null, confirmedAt: null },
+    };
+    assert.match(
+      verifyText('failed', { ...failed, failureCode: 'NOT_SIGNED' })!,
+      /didn't approve it in time/,
+    );
+    assert.match(verifyText('failed', { ...failed, failureCode: null })!, /not recorded/i);
+  });
+});
+
+describe("a write's timeline (Core #298)", () => {
+  it('names each moment, a voucher use holding a voucher and anything else points', () => {
+    assert.equal(momentLabel('HELD', 'redeem'), 'Points held for it');
+    assert.equal(momentLabel('HELD', 'use'), 'Voucher held for it');
+    assert.equal(momentLabel('ASKED', 'redeem'), 'Shown to the customer');
+    assert.equal(momentLabel('SIGNED', 'redeem'), 'Customer approved');
+    assert.equal(momentLabel('CONFIRMED', 'earn'), 'Verified');
+    assert.equal(momentLabel('RELEASED', 'redeem'), 'Not approved in time, given back');
+    assert.equal(momentLabel('CANCELLED', 'redeem'), 'Cancelled, given back');
+    assert.equal(
+      momentLabel('CANCELLED', 'redeem', 'CUSTOMER'),
+      'Cancelled by the customer, given back',
+    );
+    assert.equal(
+      momentLabel('CANCELLED', 'use', 'BUSINESS'),
+      'Cancelled by the business, given back',
+    );
+    assert.equal(momentLabel('CANCELLED', 'earn', 'BUSINESS'), 'Cancelled');
+    // A kind a newer Core adds is left out, not shown raw.
+    assert.equal(momentLabel('LATER', 'redeem'), null);
+  });
+
+  it('says a verified write with no approve or send time was kept before every step was', () => {
+    const at = '2026-12-21T10:00:00.000Z';
+    assert.equal(
+      timelineIsPartial([
+        { kind: 'ACCEPTED', at },
+        { kind: 'CONFIRMED', at },
+      ]),
+      true,
+    );
+    assert.equal(
+      timelineIsPartial([
+        { kind: 'ACCEPTED', at },
+        { kind: 'SENT', at },
+        { kind: 'CONFIRMED', at },
+      ]),
+      false,
+    );
+    // Still waiting: nothing is missing yet.
+    assert.equal(
+      timelineIsPartial([
+        { kind: 'HELD', at },
+        { kind: 'ASKED', at },
+      ]),
       false,
     );
   });

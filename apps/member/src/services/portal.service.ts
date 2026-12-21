@@ -1,5 +1,8 @@
 import type {
   MemberPortalActivityResponse,
+  MemberPortalDispute,
+  MemberPortalListDisputesResponse,
+  MemberPortalFileDisputeInput,
   MemberPortalProfileResponse,
   MemberPortalProgramsResponse,
   MemberPortalSignInCompleteResponse,
@@ -8,16 +11,33 @@ import type {
 } from '@octap/internal-sdk';
 import { t } from '@octap/shared/i18n';
 
-/** Why the portal couldn't answer, in the words the pages use. */
-export type PortalProblem = 'signed-out' | 'not-found' | 'unavailable';
+/**
+ * Why the portal couldn't answer, in the words the pages use. `refused` is Core turning a request
+ * down (409) and `invalid` a body it doesn't accept (400).
+ */
+export type PortalProblem = 'signed-out' | 'not-found' | 'refused' | 'invalid' | 'unavailable';
 
 export class PortalError extends Error {
   readonly problem: PortalProblem;
+  /** Core's `code` for a refusal, such as `DISPUTE_LIMIT`; empty when it sends none. */
+  readonly code: string;
 
-  constructor(problem: PortalProblem) {
+  constructor(problem: PortalProblem, code = '') {
     super(problem);
     this.problem = problem;
+    this.code = code;
   }
+}
+
+/** The `code` in Core's error body, when it sends one. */
+async function codeOf(response: Response): Promise<string> {
+  try {
+    const body = (await response.json()) as { code?: unknown };
+    if (typeof body.code === 'string') return body.code;
+  } catch {
+    // No JSON body: the status alone says enough.
+  }
+  return '';
 }
 
 const base = import.meta.env.VITE_CORE_API_URL ?? '';
@@ -35,13 +55,19 @@ async function request<T>(token: string, path: string, init: RequestInit = {}): 
     response = await fetch(`${base}${path}`, {
       ...init,
       credentials: 'omit',
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+      },
     });
   } catch {
     throw new PortalError('unavailable');
   }
   if (response.status === 401) throw new PortalError('signed-out');
   if (response.status === 404) throw new PortalError('not-found');
+  if (response.status === 409) throw new PortalError('refused', await codeOf(response));
+  if (response.status === 400) throw new PortalError('invalid');
   if (!response.ok) throw new PortalError('unavailable');
   return (await response.json()) as T;
 }
@@ -62,6 +88,18 @@ export const portalService = {
       token,
       `/v1/me/programs/${encodeURIComponent(membershipId)}/phone-sharing`,
       { method: 'DELETE' },
+    ),
+  /** The customer's reports at this shop, newest first. */
+  disputes: (token: string, membershipId: string) =>
+    request<MemberPortalListDisputesResponse>(
+      token,
+      `/v1/me/programs/${encodeURIComponent(membershipId)}/disputes`,
+    ),
+  fileDispute: (token: string, membershipId: string, body: MemberPortalFileDisputeInput) =>
+    request<MemberPortalDispute>(
+      token,
+      `/v1/me/programs/${encodeURIComponent(membershipId)}/disputes`,
+      { method: 'POST', body: JSON.stringify(body) },
     ),
 };
 

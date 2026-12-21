@@ -58,7 +58,10 @@
     "apiKey": "API key",
     "showEveryKeysTransactions": "Show every key's transactions",
     "everyPointsChangeForYourMembers": "Every points change for your members, from any source. Kept for good and sealed daily.",
-    "awaitingBudget": "Awaiting budget"
+    "awaitingBudget": "Awaiting budget",
+    "orderNumber": "Order number",
+    "exactOrderNumber": "Exact order number",
+    "oneOrder": "order {{order}}"
   },
   "activityHeatmap": {
     "lastDaysDays": ", last {{DAYS}} days",
@@ -72,5 +75,13 @@
     "pointsMoved": "Points moved",
     "timeEarnedValueRedeemedValue2": "{{time}}: earned {{value}}, redeemed {{value2}}",
     "summaryShowThisDaysTransactions": "{{summary}}. Show this day's transactions"
+  },
+  "reverse": {
+    "title": "Reverse this transaction?",
+    "description": "Undoes the whole earn or redemption, once. Points the member already spent aren't taken back.",
+    "whoReads": "The member sees the reason, except Other. The note stays with you.",
+    "cancel": "Cancel",
+    "reverse": "Reverse",
+    "reversed": "Transaction reversed"
   }
 }

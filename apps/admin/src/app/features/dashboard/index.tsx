@@ -9,6 +9,7 @@ import {
   IdentificationCard,
   Layout,
   ListChecks,
+  ShieldCheck,
   Tag,
   Users,
   Funnel,
@@ -132,6 +133,11 @@ export default function AdminDashboard() {
       label: t('dashboard.dashboard.auditLog'),
       path: scoped('/observability/audit-log'),
       icon: ClockCounterClockwise,
+    },
+    {
+      label: t('dashboard.dashboard.adminActions'),
+      path: '/observability/admin-actions',
+      icon: ShieldCheck,
     },
     {
       label: t('dashboard.dashboard.requestLog'),

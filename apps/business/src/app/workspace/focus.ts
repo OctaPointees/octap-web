@@ -38,6 +38,7 @@ export const NAV_GROUPS: Array<{
       'members',
       'membership',
       'transactions',
+      'disputes',
       'vouchers',
       'campaigns',
     ],
@@ -61,5 +62,5 @@ export const NAV_GROUPS: Array<{
 ];
 
 /** Pages only the Owner can open, left out of everyone else's menu. */
-// Audit is not one: a Business Developer reads its integration part (API keys, webhooks, sandbox).
+// Audit is not one: a Business Developer reads the whole history, but not the sealed days.
 export const OWNER_PAGES: ReadonlySet<OrganizationPage | ''> = new Set(['team']);

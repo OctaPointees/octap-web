@@ -24,6 +24,7 @@ import { maskPhone } from '@octap/shared/utils';
 import {
   EvidenceMarker,
   failureReason,
+  pendingReason,
   transactionState,
   useEvidenceLink,
   voucherOwnershipState,
@@ -32,7 +33,7 @@ import type { LoyaltyTransactionDto, VoucherOwnershipDto } from '@octap/internal
 import { CopyButton } from '@/components/shared/Controls';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { TraceButton } from '@/app/trace/components/TraceButton';
-import { ErrorState, StatusBadge } from '@/components/shared/Display';
+import { ErrorState } from '@/components/shared/Display';
 import { COPY_FILTER_LABELS, STATUS_TONE } from '@/app/rewards/domain/copies';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { cn } from '@/utils/cn';
@@ -170,13 +171,13 @@ function RowAction({
 type MemberStatus = 'ACTIVE' | 'BLOCKED';
 
 /**
- * The member's status. The Owner changes it here: activating saves at once, blocking asks first,
- * since a blocked member can't earn or redeem. Anyone else sees the badge.
+ * The member's status. The Owner and Business Developers change it here, each with a code from
+ * their email: activating saves at once, blocking asks first, since a blocked member can't earn or
+ * redeem.
  */
-export function StatusControl({ member, owner }: { member: Member; owner: boolean }) {
+export function StatusControl({ member }: { member: Member }) {
   const update = useUpdateMember(member);
   const [confirmBlock, setConfirmBlock] = useState(false);
-  if (!owner) return <StatusBadge status={member.status.toLowerCase()} />;
 
   const change = (status: MemberStatus) => {
     if (status === member.status) return;
@@ -348,7 +349,7 @@ function MemberDetails({ member }: { member: Member }) {
             </h3>
             {contact && <p className="max-w-full truncate text-sm opacity-70">{contact}</p>}
             <div className="flex flex-wrap items-center gap-2">
-              <StatusControl member={member} owner={owner} />
+              <StatusControl member={member} />
               <span className="text-xs opacity-60">
                 {t('members.memberPanel.joinedJoinedat', {
                   joinedAt: fmtDate(member.joinedAt),
@@ -618,6 +619,7 @@ function RecentTransactions({ items }: { items: LoyaltyTransactionDto[] }) {
         const state = transactionState(tx);
         const amount = tx.pointsAmount ?? tx.estimatedPoints;
         const failure = failureReason(tx);
+        const waiting = pendingReason(tx);
         return (
           <li key={tx.id} className="flex items-center gap-3 px-3 py-2 text-sm">
             <div className="min-w-0 flex-1">
@@ -637,6 +639,11 @@ function RecentTransactions({ items }: { items: LoyaltyTransactionDto[] }) {
                   {t('members.memberPanel.failedLabel', {
                     label: failure.label,
                   })}
+                </p>
+              )}
+              {waiting && (
+                <p className="truncate text-xs opacity-70" title={waiting.detail}>
+                  {waiting.label}
                 </p>
               )}
             </div>

@@ -22,6 +22,8 @@ export type AnnouncementSeverity = 'INFO' | 'WARNING';
 
 export type ApiCredentialEnvironment = 'LIVE' | 'SANDBOX';
 
+export type ApiKeyBlockReason = 'KEY_EXPOSED' | 'OTHER' | 'TERMS_VIOLATION' | 'UNUSUAL_TRAFFIC';
+
 export type AssistantPageName =
   | 'api-keys'
   | 'campaigns'
@@ -263,6 +265,10 @@ export interface ConsoleApiCredentialsIssueResponse {
   environment: ApiCredentialEnvironment;
   createdAt: string;
   lastUsedAt: null | string;
+  blocked: {
+    at: string;
+    reasonCode: 'KEY_EXPOSED' | 'OTHER' | 'TERMS_VIOLATION' | 'UNUSUAL_TRAFFIC' | null;
+  } | null;
 }
 
 export type ConsoleApiCredentialsListResponse = Array<ConsoleCredential>;
@@ -579,6 +585,8 @@ export interface ConsoleChangeRequestsProposeResponse {
     | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
+  reviewReasonCode: null | string;
+  reviewNote: null | string;
   reviewedAt: string | null;
 }
 
@@ -605,6 +613,49 @@ export interface ConsoleClosureClosureResponse {
   refundsPending: number;
   impact: OrganizationClosureImpact;
 }
+
+export interface ConsoleDisputesCreditInput {
+  purchaseAmount: number;
+  idempotencyKey: string;
+}
+
+export type ConsoleDisputesCreditResponse = ConsoleDispute;
+
+export interface ConsoleDisputesListParams {
+  status?: 'CLOSED' | 'OPEN';
+}
+
+export interface ConsoleDisputesListResponse {
+  items: Array<ConsoleDispute>;
+}
+
+export interface ConsoleDisputesReissueInput {
+  idempotencyKey: string;
+}
+
+export type ConsoleDisputesReissueResponse = ConsoleDispute;
+
+export interface ConsoleDisputesRejectInput {
+  reasonCode:
+    'AGAINST_TERMS' | 'ALREADY_CREDITED' | 'ORDER_NOT_FOUND' | 'OTHER' | 'SUSPECTED_FRAUD';
+  note?: string;
+}
+
+export type ConsoleDisputesRejectResponse = ConsoleDispute;
+
+export interface ConsoleDisputesResolveInput {
+  note?: string;
+}
+
+export type ConsoleDisputesResolveResponse = ConsoleDispute;
+
+export interface ConsoleDisputesReverseInput {
+  idempotencyKey: string;
+  reasonCode: 'CUSTOMER_RETURN' | 'ORDER_CANCELLED' | 'OTHER' | 'WRONG_ORDER';
+  note?: string;
+}
+
+export type ConsoleDisputesReverseResponse = ConsoleDispute;
 
 export interface ConsoleEmailCodeSendEmailCodeResponse {
   sentTo: string;
@@ -1011,6 +1062,22 @@ export interface ConsoleLedgerReconciliationResponse {
   checkedAt: string;
 }
 
+export interface ConsoleLedgerReverseInput {
+  idempotencyKey: string;
+  reasonCode: 'CUSTOMER_RETURN' | 'ORDER_CANCELLED' | 'OTHER' | 'WRONG_ORDER';
+  note?: string;
+}
+
+export interface ConsoleLedgerReverseResponse {
+  isSandbox?: boolean;
+  reversalTransactionId: string;
+  reversedTransactionId: string;
+  organizationEndUserId: string;
+  pointsAmount: number;
+  newBalance: number;
+  idempotencyKey: string;
+}
+
 export type ConsoleLedgerTransactionResponse = LoyaltyTransactionDto;
 
 export interface ConsoleLedgerTransactionsParams {
@@ -1021,6 +1088,7 @@ export interface ConsoleLedgerTransactionsParams {
   memberId?: string;
   campaignId?: string;
   credentialId?: string;
+  receiptReference?: string;
   from?: string;
   to?: string;
 }
@@ -1877,6 +1945,7 @@ export type ConsoleRefundPolicyPublishResponse = VoucherRefundPolicyDto;
 
 export interface ConsoleRequestLogsDetailResponse {
   errorBody: unknown;
+  transactions: Array<TransactionNow>;
   requestId: string;
   method: string;
   route: string;
@@ -2051,6 +2120,7 @@ export interface ConsoleRewardsGiveInput {
 }
 
 export interface ConsoleRewardsGiveResponse {
+  isSandbox?: boolean;
   refundPolicy?: VoucherRefundPolicySnapshot;
   voucherOwnershipId: string;
   voucherId: string;
@@ -2082,6 +2152,7 @@ export interface ConsoleRewardsUpdateInput {
   code?: string;
   metadata?: Record_string_unknown;
   title?: string;
+  status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
   description?: string;
   pointsCost?: number;
   discountType?: 'FIXED_AMOUNT' | 'FREE_ITEM' | 'PERCENTAGE';
@@ -2092,7 +2163,6 @@ export interface ConsoleRewardsUpdateInput {
   startsAt?: null | string;
   expiresAt?: null | string;
   validForDays?: null | number;
-  status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
   expectedUpdatedAt?: string;
 }
 
@@ -2158,6 +2228,7 @@ export interface ConsoleSandboxResetResponse {
   isSandbox: boolean;
   balancesCleared: number;
   transactionsCleared: number;
+  vouchersCleared: number;
 }
 
 export interface ConsoleSandboxTransactionsParams {
@@ -2167,6 +2238,7 @@ export interface ConsoleSandboxTransactionsParams {
   status?: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
   memberId?: string;
   credentialId?: string;
+  receiptReference?: string;
   from?: string;
   to?: string;
 }
@@ -2396,6 +2468,14 @@ export interface ConsoleWebhooksUpdateEndpointResponse {
   updatedAt: string;
 }
 
+export interface CreditsCancelRedemptionResponse {
+  isSandbox?: boolean;
+  transactionId: string;
+  idempotencyKey: string;
+  status: string;
+  failureCode: string;
+}
+
 export interface CreditsEarnInput {
   organizationEndUserId: string;
   purchaseAmount: number;
@@ -2475,6 +2555,7 @@ export interface CreditsGetOrganizationTransactionsParams {
   memberId?: string;
   campaignId?: string;
   credentialId?: string;
+  receiptReference?: string;
   from?: string;
   to?: string;
 }
@@ -2552,6 +2633,7 @@ export interface CreditsReverseTransactionInput {
 }
 
 export interface CreditsReverseTransactionResponse {
+  isSandbox?: boolean;
   reversalTransactionId: string;
   reversedTransactionId: string;
   organizationEndUserId: string;
@@ -2593,6 +2675,10 @@ export interface CustomerVerificationVerifyResponse {
   memberId: null | string;
   active: boolean;
 }
+
+export type DisputeKind = 'NOT_CREDITED' | 'NOT_ME' | 'RETURNED' | 'VOUCHER_BROKEN';
+
+export type DisputeStatus = 'OPEN' | 'REJECTED' | 'RESOLVED';
 
 export interface EventsListParams {
   after?: string;
@@ -2839,6 +2925,22 @@ export interface MemberPortalActivityResponse {
   nextCursor: null | string;
 }
 
+export interface MemberPortalFileDisputeInput {
+  kind: 'NOT_CREDITED' | 'NOT_ME' | 'RETURNED' | 'VOUCHER_BROKEN';
+  transactionId?: string;
+  voucherOwnershipId?: string;
+  orderReference?: string;
+  purchasedOn?: string;
+  purchaseAmount?: number;
+  note?: string;
+}
+
+export type MemberPortalFileDisputeResponse = MemberPortalDispute;
+
+export interface MemberPortalListDisputesResponse {
+  disputes: Array<MemberPortalDispute>;
+}
+
 export interface MemberPortalProfileResponse {
   displayName: null | string;
   email: null | string;
@@ -3083,6 +3185,8 @@ export type OrganizationEventType =
   | 'license.upgraded'
   | 'license.usage_threshold'
   | 'member.created'
+  | 'member.dispute.opened'
+  | 'member.dispute.resolved'
   | 'membership.level.changed'
   | 'membership.settings.changed'
   | 'organization.change_request.decided'
@@ -3222,6 +3326,21 @@ export interface PlatformAnnouncementsSendAnnouncementResponse {
   sentAt: string;
 }
 
+export interface PlatformApiCredentialsBlockInput {
+  reasonCode: ReasonInput_C;
+  note?: string;
+}
+
+export type PlatformApiCredentialsBlockResponse = PlatformApiCredential;
+
+export type PlatformApiCredentialsListResponse = Array<PlatformApiCredential>;
+
+export interface PlatformApiCredentialsUnblockInput {
+  note?: string;
+}
+
+export type PlatformApiCredentialsUnblockResponse = PlatformApiCredential;
+
 export interface PlatformChangeRequestsApproveInput {
   reason: string;
 }
@@ -3276,6 +3395,8 @@ export interface PlatformChangeRequestsListResponse {
       status: 'APPROVED' | 'CANCELLED' | 'PENDING' | 'REJECTED';
       payload: unknown;
       reason: null | string;
+      reviewReasonCode: null | string;
+      reviewNote: null | string;
       reviewedAt: string | null;
       createdAt: string;
       updatedAt: string;
@@ -3340,6 +3461,8 @@ export interface PlatformChangeRequestsProposeResponse {
     | 'UPDATE_POINT_VALUE'
     | 'UPDATE_PROFILE';
   payload: unknown;
+  reviewReasonCode: null | string;
+  reviewNote: null | string;
   reviewedAt: string | null;
 }
 
@@ -3355,7 +3478,9 @@ export interface PlatformChangeRequestsReinstateResponse {
 }
 
 export interface PlatformChangeRequestsRejectInput {
-  reason: string;
+  reasonCode?: 'AGAINST_RULES' | 'DOCUMENTS_MISMATCH' | 'INCOMPLETE' | 'OTHER' | 'SUSPECTED_FRAUD';
+  note?: string;
+  reason?: string;
 }
 
 export interface PlatformChangeRequestsRejectResponse {
@@ -3537,6 +3662,57 @@ export interface PlatformLicensesListResponse {
   offset: number;
 }
 
+export interface PlatformMembersDetailResponse {
+  balance: CreditBalanceSnapshot;
+  id: string;
+  endUserId: string;
+  displayName: null | string;
+  email: null | string;
+  phoneNumber: null | string;
+  phoneVerifiedAt: null | string;
+  dateOfBirth: null | string;
+  gender: 'FEMALE' | 'MALE' | 'OTHER' | null;
+  address: null | string;
+  occupation: null | string;
+  monthlyIncome:
+    'FROM_10M_TO_20M' | 'FROM_20M_TO_50M' | 'FROM_5M_TO_10M' | 'OVER_50M' | 'UNDER_5M' | null;
+  maritalStatus: 'DIVORCED' | 'MARRIED' | 'SINGLE' | 'WIDOWED' | null;
+  marketingConsent: {
+    email: null | string;
+    sms: null | string;
+    zalo: null | string;
+  };
+  status: string;
+  metadata: unknown;
+  joinedAt: string;
+  level: MembershipCustomerLevel | null;
+}
+
+export interface PlatformMembersListParams {
+  limit?: number;
+  cursor?: string;
+  q?: string;
+  status?: 'ACTIVE' | 'BLOCKED';
+  levelId?: string;
+}
+
+export interface PlatformMembersListResponse {
+  items: Array<MemberProfile>;
+  nextCursor: null | string;
+}
+
+export interface PlatformMembersTransactionsParams {
+  limit?: number;
+  cursor?: string;
+  from?: string;
+  to?: string;
+}
+
+export interface PlatformMembersTransactionsResponse {
+  items: Array<LoyaltyTransactionDto>;
+  nextCursor: null | string;
+}
+
 export interface PlatformNotificationsListParams {
   organizationId?: string;
   severity?: 'ACTION' | 'INFO' | 'WARNING';
@@ -3624,6 +3800,23 @@ export interface PlatformObservabilityOrganizationSummaryResponse {
   engagement: ProgramEngagement;
   vouchers: VoucherPerformance;
   dailyTrend: Array<ProgramAnalyticsDay>;
+}
+
+export interface PlatformObservabilityPlatformAuditLogParams {
+  limit?: number;
+  cursor?: string;
+  from?: string;
+  to?: string;
+  actorType?: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
+  actorId?: string;
+  action?: string;
+  targetType?: string;
+  targetId?: string;
+}
+
+export interface PlatformObservabilityPlatformAuditLogResponse {
+  items: Array<AuditLogEntry>;
+  nextCursor: null | string;
 }
 
 export interface PlatformObservabilityPlatformSummaryParams {
@@ -4229,6 +4422,8 @@ export interface PublicReceiptsVoucherResponse {
   steps: Array<ReceiptStep>;
 }
 
+export type ReasonInput_C = 'KEY_EXPOSED' | 'OTHER' | 'TERMS_VIOLATION' | 'UNUSUAL_TRAFFIC';
+
 export type ReceiptStepKind =
   | 'POINTS_ADJUSTED'
   | 'POINTS_EARNED'
@@ -4255,12 +4450,23 @@ export type RequestLogCategory =
 
 export type RequestLogInterval = '15m' | '1d' | '1h' | '1m' | '5m';
 
+export interface RewardsCancelVoucherUseInput {
+  idempotencyKey: string;
+}
+
+export interface RewardsCancelVoucherUseResponse {
+  isSandbox?: boolean;
+  idempotencyKey: string;
+  status: string;
+}
+
 export interface RewardsClaimVoucherInput {
   organizationEndUserId: string;
   idempotencyKey: string;
 }
 
 export interface RewardsClaimVoucherResponse {
+  isSandbox?: boolean;
   refundPolicy?: VoucherRefundPolicySnapshot;
   voucherOwnershipId: string;
   voucherId: string;
@@ -4305,6 +4511,7 @@ export interface RewardsFinalizeVoucherUseInput {
 export type RewardsFinalizeVoucherUseResponse = RedeemVouchersResponse | RedeemVoucherResponse;
 
 export interface RewardsGetClaimResponse {
+  isSandbox?: boolean;
   refundPolicy?: VoucherRefundPolicySnapshot;
   voucherOwnershipId: string;
   voucherId: string;
@@ -4356,6 +4563,7 @@ export interface RewardsGrantVoucherInput {
 }
 
 export interface RewardsGrantVoucherResponse {
+  isSandbox?: boolean;
   refundPolicy?: VoucherRefundPolicySnapshot;
   voucherOwnershipId: string;
   voucherId: string;
@@ -4399,6 +4607,7 @@ export interface RewardsReissueVoucherInput {
 }
 
 export interface RewardsReissueVoucherResponse {
+  isSandbox?: boolean;
   refundPolicy?: VoucherRefundPolicySnapshot;
   voucherOwnershipId: string;
   voucherId: string;
@@ -4419,6 +4628,7 @@ export interface RewardsUpdateVoucherInput {
   code?: string;
   metadata?: Record_string_unknown;
   title?: string;
+  status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
   description?: string;
   pointsCost?: number;
   discountType?: 'FIXED_AMOUNT' | 'FREE_ITEM' | 'PERCENTAGE';
@@ -4429,7 +4639,6 @@ export interface RewardsUpdateVoucherInput {
   startsAt?: null | string;
   expiresAt?: null | string;
   validForDays?: null | number;
-  status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
 }
 
 export type RewardsUpdateVoucherResponse = VoucherDto;
@@ -4451,6 +4660,15 @@ export interface SignerApproveResponse {
   summary: SignerSummary;
 }
 
+export interface SignerDeclineInput {
+  organizationId?: unknown;
+  transactionBytes?: unknown;
+}
+
+export interface SignerDeclineResponse {
+  status: string;
+}
+
 export interface SignerPageParams {
   organizationId: unknown;
 }
@@ -4465,6 +4683,17 @@ export type TopMembersMetric = 'balance' | 'earned' | 'redeemed' | 'transactions
 
 export type TraceKeyKind =
   'digest' | 'orderReference' | 'requestId' | 'serial' | 'transactionId' | 'voucherCopyId';
+
+export type TraceMomentKind =
+  | 'ACCEPTED'
+  | 'ASKED'
+  | 'CANCELLED'
+  | 'CONFIRMED'
+  | 'FAILED'
+  | 'HELD'
+  | 'RELEASED'
+  | 'SENT'
+  | 'SIGNED';
 
 export type TraceStep =
   | 'adjustment'
@@ -4813,6 +5042,7 @@ export interface AuditLogEntry {
   };
   requestId: null | string;
   changes: Record_string_unknown | null;
+  transactionNow: TransactionNow | null;
 }
 
 export interface CampaignDto {
@@ -4842,6 +5072,10 @@ export interface ConsoleCredential {
   environment: ApiCredentialEnvironment;
   createdAt: string;
   lastUsedAt: null | string;
+  blocked: {
+    at: string;
+    reasonCode: 'KEY_EXPOSED' | 'OTHER' | 'TERMS_VIOLATION' | 'UNUSUAL_TRAFFIC' | null;
+  } | null;
 }
 
 export interface ConsoleInvitation {
@@ -4873,6 +5107,47 @@ export interface VoucherEndNotRefunded {
   voucherOwnershipId: string;
   serialCode: string;
   reason: string;
+}
+
+export interface ConsoleDispute {
+  organizationEndUserId: string;
+  memberName: null | string;
+  rejectReason:
+    'AGAINST_TERMS' | 'ALREADY_CREDITED' | 'ORDER_NOT_FOUND' | 'OTHER' | 'SUSPECTED_FRAUD' | null;
+  rejectNote: null | string;
+  resolveNote: null | string;
+  resultTransactionId: null | string;
+  resultVoucherOwnershipId: null | string;
+  closedBy: null | string;
+  resolution: 'CREDITED' | 'HANDLED' | 'REISSUED' | 'REVERSED' | null;
+  id: string;
+  kind: DisputeKind;
+  status: DisputeStatus;
+  transactionId: null | string;
+  voucherOwnershipId: null | string;
+  orderReference: null | string;
+  purchasedOn: null | string;
+  purchaseAmount: null | number;
+  note: null | string;
+  createdAt: string;
+  closedAt: null | string;
+}
+
+export interface MemberPortalDispute {
+  id: string;
+  kind: DisputeKind;
+  status: DisputeStatus;
+  transactionId: null | string;
+  voucherOwnershipId: null | string;
+  orderReference: null | string;
+  purchasedOn: null | string;
+  purchaseAmount: null | number;
+  note: null | string;
+  resolution: 'CREDITED' | 'HANDLED' | 'REISSUED' | 'REVERSED' | null;
+  rejectReason:
+    'AGAINST_TERMS' | 'ALREADY_CREDITED' | 'ORDER_NOT_FOUND' | 'OTHER' | 'SUSPECTED_FRAUD' | null;
+  createdAt: string;
+  closedAt: null | string;
 }
 
 export interface EvidenceArchiveAnchor {
@@ -5096,6 +5371,8 @@ export interface ConsoleChangeRequest {
   requestedById: string;
   requestReason: null | string;
   reviewReason: null | string;
+  reviewReasonCode?:
+    'AGAINST_RULES' | 'DOCUMENTS_MISMATCH' | 'INCOMPLETE' | 'OTHER' | 'SUSPECTED_FRAUD' | null;
   reviewedAt: null | string;
   appliedWithoutReview: boolean;
   createdAt: string;
@@ -5191,6 +5468,23 @@ export interface LedgerRecord {
   status: LedgerRecordStatus;
   digest: null | string;
   confirmedAt: null | string;
+  waiting?:
+    | {
+        reason: string;
+        since: string;
+        confirmBy: null | string;
+        releasableFrom: string;
+      }
+    | {
+        reason: string;
+        since: string;
+      }
+    | {
+        reason: string;
+        since: string;
+        until: string;
+      }
+    | null;
 }
 
 export interface LicenseDto {
@@ -5461,6 +5755,30 @@ export interface ProgramPolicyEvidence {
   publishedAt: null | string;
 }
 
+export interface TransactionNow {
+  transactionId: string;
+  transactionType: LoyaltyTxType;
+  status: LoyaltyTxStatus;
+  failureCode: 'BUDGET_EXHAUSTED' | 'CANCELLED' | 'NOT_SIGNED' | 'REJECTED' | null;
+  waiting:
+    | {
+        reason: string;
+        since: string;
+        confirmBy: null | string;
+        releasableFrom: string;
+      }
+    | {
+        reason: string;
+        since: string;
+      }
+    | {
+        reason: string;
+        since: string;
+        until: string;
+      }
+    | null;
+}
+
 export interface McpConnection {
   id: string;
   clientName: string;
@@ -5489,8 +5807,8 @@ export interface McpTeamConnection {
     id: string;
     label: null | string;
   };
-  expiresAt: string;
   id: string;
+  expiresAt: string;
   clientName: string;
   persona: OrganizationPersona;
   canMakeChanges: boolean;
@@ -5547,6 +5865,8 @@ export interface TopMember {
 }
 
 export interface MemberPortalActivity {
+  transactionId?: string;
+  disputable?: boolean;
   kind: ReceiptStepKind;
   points: null | number;
   at: string;
@@ -5556,6 +5876,7 @@ export interface MemberPortalActivity {
     levelName: string;
     points: number;
   } | null;
+  reversalReason?: 'CUSTOMER_RETURN' | 'ORDER_CANCELLED' | 'OTHER' | 'WRONG_ORDER' | null;
   ledger: LedgerRecord | null;
   awaitingBudget?: boolean;
   receiptPath: null | string;
@@ -5583,6 +5904,23 @@ export interface MemberPortalProgram {
   };
   lastActivityAt: string;
   chain: ReceiptChain;
+  rules?: MemberPortalProgramRules | null;
+}
+
+export interface MemberPortalProgramRules {
+  current: MemberPortalRules;
+  upcoming: Array<
+    MemberPortalRules & {
+      effectiveAt: string;
+    }
+  >;
+}
+
+export interface MemberPortalRules {
+  earnBps: number;
+  pointValueVnd: number;
+  expiryMonths: null | number;
+  expiryDays: null | number;
 }
 
 export interface MemberPortalShop {
@@ -5595,6 +5933,8 @@ export interface MemberPortalShop {
 }
 
 export interface MemberPortalVoucher {
+  voucherOwnershipId?: string;
+  disputable?: boolean;
   membershipId: string;
   shopName: string;
   title: string;
@@ -5962,6 +6302,21 @@ export interface ProgramTerms {
   policyVersion: number;
 }
 
+export interface PlatformApiCredential {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  status: string;
+  environment: ApiCredentialEnvironment;
+  createdAt: string;
+  lastUsedAt: null | string;
+  blocked: {
+    at: string;
+    reasonCode: ApiKeyBlockReason;
+    note: null | string;
+  } | null;
+}
+
 export interface PlatformOrganizationAnalytics {
   organizationId: string;
   name: string;
@@ -6046,6 +6401,7 @@ export interface RequestLogCredentialRef {
 
 export interface RequestLogDetail {
   errorBody: unknown;
+  transactions: Array<TransactionNow>;
   requestId: string;
   method: string;
   route: string;
@@ -6110,6 +6466,7 @@ export interface PrepareVoucherUseResponse {
   voucherTitle: string;
   discountType?: null | string;
   discountValue?: null | string;
+  isSandbox?: boolean;
   vouchers: Array<VoucherUseItem>;
   digest: null | string;
   transactionBytes: null | string;
@@ -6123,6 +6480,7 @@ export interface PrepareVoucherUsesRequest {
 }
 
 export interface PrepareVoucherUsesResponse {
+  isSandbox?: boolean;
   vouchers: Array<VoucherUseItem>;
   digest: null | string;
   transactionBytes: null | string;
@@ -6139,11 +6497,13 @@ export interface RedeemVoucherResponse {
   discountType?: null | string;
   discountValue?: null | string;
   blockchainDigest: string;
+  isSandbox?: boolean;
   vouchers: Array<RedeemedVoucher>;
   orderReference: null | string;
 }
 
 export interface RedeemVouchersResponse {
+  isSandbox?: boolean;
   vouchers: Array<RedeemedVoucher>;
   blockchainDigest: string;
   orderReference: null | string;
@@ -6360,6 +6720,7 @@ export interface VoucherFieldDifference {
 }
 
 export interface VoucherOwnershipDto {
+  isSandbox?: boolean;
   refundPolicy?: VoucherRefundPolicySnapshot;
   id: string;
   voucherId: string;
@@ -6457,6 +6818,12 @@ export interface TraceExpiredRequest {
   occurredAt: string;
 }
 
+export interface TraceMoment {
+  kind: TraceMomentKind;
+  at: string;
+  by?: 'BUSINESS' | 'CUSTOMER';
+}
+
 export interface TraceRequest {
   requestId: string;
   method: string;
@@ -6517,7 +6884,9 @@ export interface TraceVoucherCopy {
 
 export interface TraceWrite {
   step: TraceStep;
+  timeline: Array<TraceMoment>;
   record: LedgerRecord | null;
+  failureCode: 'BUDGET_EXHAUSTED' | 'CANCELLED' | 'NOT_SIGNED' | 'REJECTED' | null;
   request: TraceRequest | null;
   requestAbsent: 'CONSOLE' | 'EXPIRED' | 'MCP' | 'NOT_LOGGED' | 'PORTAL' | 'WORKER' | null;
   expiredRequest: TraceExpiredRequest | null;

@@ -10,6 +10,8 @@ import { BalanceStatus } from '../components/BalanceCheck';
 import { PortalShell } from '../components/PortalShell';
 import { PortalProblem, PortalSkeleton } from '../components/PortalStates';
 import { GoToShop, ShopLogo, VerifiedBusiness } from '../components/ShopParts';
+import { ShopReports } from '../components/ShopReports';
+import { ShopRules } from '../components/ShopRules';
 import { VoucherCard } from '../components/VoucherCard';
 import { arrivingLine, formatShortDay, pointValueLine } from '../portal-words';
 import { ShopClosingNote } from './HomePage';
@@ -123,6 +125,8 @@ function Shop({ program }: { program: MemberPortalProgram }) {
             )}
           </Card>
 
+          <ShopRules rules={program.rules} />
+
           {open && program.expiring.length > 0 && (
             <Card>
               <h2 className="flex items-center gap-2 font-semibold">
@@ -168,6 +172,12 @@ function Shop({ program }: { program: MemberPortalProgram }) {
         </div>
 
         <History program={program} />
+
+        <ShopReports
+          membershipId={program.membershipId}
+          shopName={shop.name}
+          canReport={shop.status !== 'CLOSED'}
+        />
       </div>
 
       {open && shop.websiteUrl && (
@@ -208,7 +218,13 @@ function History({ program }: { program: MemberPortalProgram }) {
       ) : (
         <ul className="-my-2">
           {lines.map((line, index) => (
-            <ActivityRow key={`${line.at}-${index}`} line={line} shop={program.shop.name} />
+            <ActivityRow
+              key={`${line.at}-${index}`}
+              line={line}
+              shop={program.shop.name}
+              membershipId={program.membershipId}
+              canReport={program.shop.status !== 'CLOSED'}
+            />
           ))}
         </ul>
       )}

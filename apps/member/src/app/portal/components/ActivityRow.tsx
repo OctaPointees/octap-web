@@ -3,6 +3,8 @@ import { CaretRight, HourglassMedium, XCircle } from 'phosphor-react';
 import type { MemberPortalActivity } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
 import { formatWhen, points } from '@/app/receipts/receipt-words';
+import { reversalReasonLabel } from '../dispute-words';
+import { ReportAction } from './ReportAction';
 import { activityLine, lineState, lineStateLabel } from '../portal-words';
 import { t } from '@octap/shared/i18n';
 
@@ -11,11 +13,23 @@ import { t } from '@octap/shared/i18n';
  * on the right. A label appears only when something is unusual (still verifying, slow, or didn't go
  * through). The whole line opens its receipt.
  */
-export function ActivityRow({ line, shop }: { line: MemberPortalActivity; shop: string }) {
+export function ActivityRow({
+  line,
+  shop,
+  membershipId,
+  canReport = false,
+}: {
+  line: MemberPortalActivity;
+  shop: string;
+  membershipId: string;
+  /** Off once the shop left OctaP: it can't answer a report. */
+  canReport?: boolean;
+}) {
   const state = lineState(line);
   const expired = line.kind === 'POINTS_EXPIRED';
   const text = activityLine(line, shop);
   const incoming = text.amount?.startsWith('+');
+  const reason = reversalReasonLabel(line);
   const body = (
     <>
       <div className="min-w-0 flex-1">
@@ -23,6 +37,11 @@ export function ActivityRow({ line, shop }: { line: MemberPortalActivity; shop: 
         <p className="text-sm text-base-content/70">
           {[text.detail, formatWhen(line.at)].filter(Boolean).join(' · ')}
         </p>
+        {reason && (
+          <p className="text-sm text-base-content/70">
+            {t('portal.activityRow.reason', { reason })}
+          </p>
+        )}
         {line.levelBonus && (
           <p className="text-sm text-base-content/70">
             {t('portal.activityRow.includesPointsLevelnameMemberBonus', {
@@ -81,13 +100,20 @@ export function ActivityRow({ line, shop }: { line: MemberPortalActivity; shop: 
   );
   const row = 'flex min-h-11 items-center gap-4 px-2 py-3';
   return (
-    <li className="border-b border-base-300 last:border-b-0">
+    <li className="flex flex-col border-b border-base-300 last:border-b-0">
       {line.receiptPath ? (
         <Link to={line.receiptPath} className={cn(row, 'rounded-field hover:bg-base-200/60')}>
           {body}
         </Link>
       ) : (
         <div className={row}>{body}</div>
+      )}
+      {canReport && line.disputable && line.transactionId && (
+        <ReportAction
+          membershipId={membershipId}
+          subject={{ transactionId: line.transactionId }}
+          className="mx-2 mb-2"
+        />
       )}
     </li>
   );

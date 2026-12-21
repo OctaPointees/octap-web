@@ -124,7 +124,22 @@
     "verified": "Đã xác minh.",
     "notVerifiedYetThisUpdatesBy": "Chưa xác minh. Mục này sẽ tự cập nhật.",
     "itWasNotRecordedNothingChanged": "Không được ghi nhận. Thành viên không có thay đổi gì.",
-    "verifiedOnConfirmedat": "Xác minh lúc {{confirmedAt}}."
+    "verifiedOnConfirmedat": "Xác minh lúc {{confirmedAt}}.",
+    "timeline": "Diễn biến",
+    "momentHeldPoints": "Đã giữ điểm cho giao dịch",
+    "momentHeldVoucher": "Đã giữ voucher cho giao dịch",
+    "momentAccepted": "Đã nhận",
+    "momentAsked": "Đã hiện cho khách xác nhận",
+    "momentSigned": "Khách đã xác nhận",
+    "momentSent": "OctaP đã gửi",
+    "momentConfirmed": "Đã xác minh",
+    "momentReleased": "Khách không xác nhận kịp, đã trả lại",
+    "momentCancelled": "Đã huỷ, đã trả lại",
+    "momentCancelledCustomer": "Khách đã huỷ, đã trả lại",
+    "momentCancelledBusiness": "Cửa hàng đã huỷ, đã trả lại",
+    "momentCancelledEarn": "Đã huỷ",
+    "momentFailed": "Thất bại",
+    "timelineOlder": "Được ghi trước khi OctaP lưu đủ các bước, nên thiếu vài bước."
   },
   "traceButton": {
     "traceThis": "Truy vết việc này"

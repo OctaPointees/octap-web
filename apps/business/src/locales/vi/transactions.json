@@ -58,7 +58,10 @@
     "apiKey": "API key",
     "showEveryKeysTransactions": "Hiện giao dịch của mọi key",
     "everyPointsChangeForYourMembers": "Mọi thay đổi điểm của thành viên, từ mọi nguồn. Giữ vĩnh viễn, niêm phong mỗi ngày.",
-    "awaitingBudget": "Chờ ngân sách"
+    "awaitingBudget": "Chờ ngân sách",
+    "orderNumber": "Mã đơn hàng",
+    "exactOrderNumber": "Nhập đúng mã đơn",
+    "oneOrder": "đơn {{order}}"
   },
   "activityHeatmap": {
     "lastDaysDays": ", {{DAYS}} ngày qua",
@@ -72,5 +75,13 @@
     "pointsMoved": "Biến động điểm",
     "timeEarnedValueRedeemedValue2": "{{time}}: tích {{value}}, đổi {{value2}}",
     "summaryShowThisDaysTransactions": "{{summary}}. Xem giao dịch của ngày này"
+  },
+  "reverse": {
+    "title": "Hoàn tác giao dịch này?",
+    "description": "Hoàn tác toàn bộ lần cộng hoặc dùng điểm, chỉ một lần. Điểm thành viên đã tiêu sẽ không bị thu lại.",
+    "whoReads": "Thành viên thấy lý do, trừ khi chọn Khác. Ghi chú chỉ bạn xem được.",
+    "cancel": "Hủy",
+    "reverse": "Hoàn tác",
+    "reversed": "Đã hoàn tác giao dịch"
   }
 }

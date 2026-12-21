@@ -1,0 +1,87 @@
+{
+  "kinds": {
+    "NOT_CREDITED": "Didn't earn points",
+    "RETURNED": "Order returned",
+    "VOUCHER_BROKEN": "Voucher didn't work",
+    "NOT_ME": "Not made by the member"
+  },
+  "state": {
+    "open": "Open",
+    "pointsSent": "Points sent, waiting for confirmation",
+    "rejected": "Rejected",
+    "reversed": "Reversed",
+    "reissued": "Voucher reissued",
+    "credited": "Points added",
+    "handled": "Handled"
+  },
+  "page": {
+    "title": "Disputes",
+    "description": "What members reported about their points and vouchers.",
+    "open": "Open",
+    "closed": "Closed",
+    "noOpen": "No open disputes",
+    "noClosed": "No closed disputes",
+    "emptyHint": "Members report a problem from the member portal. It shows here."
+  },
+  "card": {
+    "reported": "Reported {{at}}",
+    "member": "Member",
+    "order": "Order number",
+    "purchasedOn": "Bought on",
+    "amount": "Amount",
+    "transaction": "Transaction",
+    "voucher": "Voucher",
+    "memberNote": "Member's note",
+    "openInTrace": "Open in Trace",
+    "pointsSent": "Points sent, waiting for confirmation. It closes once they are confirmed. If they fail, reject it or mark it handled.",
+    "rejectedBecause": "Rejected: {{reason}}",
+    "internalNote": "Note (only your team sees it): {{note}}",
+    "openTheFix": "Open the fix in Trace",
+    "closed": "Closed {{at}}"
+  },
+  "actions": {
+    "reverse": "Reverse",
+    "reissue": "Reissue voucher",
+    "addPoints": "Add points for this order",
+    "markHandled": "Mark handled",
+    "reject": "Reject"
+  },
+  "dialogs": {
+    "cancel": "Cancel"
+  },
+  "reject": {
+    "title": "Reject this dispute?",
+    "description": "The member sees it as rejected.",
+    "reject": "Reject",
+    "whoReads": "The member sees the first three reasons. For the others they read one general sentence. The note stays with your team.",
+    "notShown": "{{reason}} (the member reads a general sentence)"
+  },
+  "resolve": {
+    "title": "Mark as handled?",
+    "description": "For a fix made outside OctaP, such as at the counter.",
+    "markHandled": "Mark handled",
+    "note": "Note (optional)",
+    "noteHint": "Only your team sees it."
+  },
+  "reissue": {
+    "title": "Reissue this voucher?",
+    "description": "The member gets a new copy of the voucher, and the dispute closes.",
+    "reissue": "Reissue"
+  },
+  "credit": {
+    "title": "Add points for this order",
+    "description": "Order {{order}} earns points at today's rules, as if your store had sent it.",
+    "addPoints": "Add points",
+    "purchaseAmount": "Purchase amount",
+    "memberSaid": "The member said {{amount}}.",
+    "enterAnAmount": "Enter the amount paid, in whole ₫.",
+    "closesWhenConfirmed": "The dispute closes once the points are confirmed."
+  },
+  "done": {
+    "rejected": "Dispute rejected",
+    "handled": "Marked handled",
+    "reversed": "Transaction reversed",
+    "reissued": "Voucher reissued",
+    "pointsSent": "Points sent, waiting for confirmation"
+  }
+}

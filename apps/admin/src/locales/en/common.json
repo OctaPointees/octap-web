@@ -21,5 +21,23 @@
     "organization_other": "{{n}} organizations"
   },
   "range": "{{from}}–{{to}} of {{total}}",
-  "pts": "{{n}} pts"
+  "pts": "{{n}} pts",
+  "reasons": {
+    "apiKey": {
+      "KEY_EXPOSED": "Key exposed",
+      "UNUSUAL_TRAFFIC": "Unusual traffic",
+      "TERMS_VIOLATION": "Terms violation",
+      "OTHER": "Other"
+    },
+    "reject": {
+      "DOCUMENTS_MISMATCH": "Documents don't match",
+      "INCOMPLETE": "Missing details",
+      "AGAINST_RULES": "Not allowed by the rules",
+      "SUSPECTED_FRAUD": "Suspected fraud",
+      "OTHER": "Other"
+    },
+    "pickAReason": "Pick a reason.",
+    "noteTooLong": "Keep the note to {{max}} characters.",
+    "otherNeedsNote": "Other needs a note."
+  }
 }

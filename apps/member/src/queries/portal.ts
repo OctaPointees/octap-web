@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { WAITING_REFRESH_MS } from '@octap/shared/evidence';
-import type { MemberPortalActivity } from '@octap/internal-sdk';
+import type { MemberPortalActivity, MemberPortalFileDisputeInput } from '@octap/internal-sdk';
 import { usePortalSession } from '@/app/portal/session';
 import { PortalError, portalService } from '@/services/portal.service';
 
@@ -79,5 +79,26 @@ export function useStopSharingPhone() {
     mutationFn: (membershipId: string) =>
       call((token) => portalService.stopSharingPhone(token, membershipId)),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['portal'] }),
+  });
+}
+
+/** The customer's reports at one shop, newest first. No email goes out: this page is where they check. */
+export function useDisputes(membershipId: string) {
+  const { token, enabled, call } = useCall();
+  return useQuery({
+    queryKey: ['portal', token, 'disputes', membershipId],
+    queryFn: () => call((t) => portalService.disputes(t, membershipId)),
+    enabled,
+  });
+}
+
+export function useFileDispute(membershipId: string) {
+  const { token, call } = useCall();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: MemberPortalFileDisputeInput) =>
+      call((t) => portalService.fileDispute(t, membershipId, body)),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: ['portal', token, 'disputes', membershipId] }),
   });
 }

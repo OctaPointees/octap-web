@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Info, Prohibit, Warning, XCircle } from 'phosphor-react';
 import { IdentityCheck } from './IdentityCheck';
 import { PriorRejectionMark } from './PriorRejectionMark';
-import { ReasonPicker } from './ReasonPicker';
+import { ReasonOptions } from './ReasonOptions';
 import { usePlatformApplications } from '../hooks';
 import { FounderChangeDocuments } from './FounderChangeDocuments';
 import { RegisterFill } from './RegisterFill';
@@ -25,6 +25,14 @@ import {
 import { BURN_WINDOW_DAYS } from '../program';
 import { usePartnerBudget } from '../../partners/usePartnerBudget';
 import { verificationKeys } from '../../verifications/hooks';
+import { ReasonPicker } from '@/components/shared/ReasonPicker';
+import {
+  CHANGE_REQUEST_REJECT_REASONS,
+  reasonBody,
+  reasonProblem,
+  rejectReasonLabel,
+  type ChangeRequestRejectReason,
+} from '@/utils/reasons';
 import { dateFormat, t } from '@octap/shared/i18n';
 
 type Decision = 'APPROVE' | 'REJECT';
@@ -336,8 +344,11 @@ export function ChangeRequestReview({
   const queryClient = useQueryClient();
   const [message, setMessage] = useState('');
   const [decision, setDecision] = useState<Decision | null>(null);
+  // A reject takes a reason from the list and a note; an approval keeps its free-text reason.
+  const [rejectReason, setRejectReason] = useState<ChangeRequestRejectReason | null>(null);
+  const [rejectNote, setRejectNote] = useState('');
   const pending = request.status === 'PENDING';
-  // An application's reason is picked from a list (or written under "Khác").
+  // Approving an application picks its reason from a short list (or writes it under "Khác").
   const application = request.requestType === 'CREATE_ORGANIZATION';
   // Earlier rejected applications with the same CCCD or tax ID (nothing on a first application).
   const applications = usePlatformApplications();
@@ -372,14 +383,27 @@ export function ChangeRequestReview({
   );
 
   const reviewMutation = useMutation({
-    mutationFn: async (input: { decision: Decision; reason: string }) => {
-      if (!input.reason)
-        throw new Error(t('requests.changeRequestActions.pleaseEnterAReasonForThis'));
-
-      const response =
-        input.decision === 'APPROVE'
-          ? await client.platform.approve({ id: request.id, body: { reason: input.reason } })
-          : await client.platform.reject({ id: request.id, body: { reason: input.reason } });
+    mutationFn: async (
+      input:
+        | { decision: 'APPROVE'; reason: string }
+        | { decision: 'REJECT'; reasonCode: ChangeRequestRejectReason | null; note: string },
+    ) => {
+      let response;
+      if (input.decision === 'APPROVE') {
+        if (!input.reason)
+          throw new Error(t('requests.changeRequestActions.pleaseEnterAReasonForThis'));
+        response = await client.platform.approve({
+          id: request.id,
+          body: { reason: input.reason },
+        });
+      } else {
+        const problem = reasonProblem(input.reasonCode, input.note);
+        if (problem || !input.reasonCode) throw new Error(problem ?? '');
+        response = await client.platform.reject({
+          id: request.id,
+          body: reasonBody(input.reasonCode, input.note),
+        });
+      }
 
       if (response.error) throw response.error;
       return response.data;
@@ -387,6 +411,8 @@ export function ChangeRequestReview({
     onSuccess: async () => {
       setMessage('');
       setDecision(null);
+      setRejectReason(null);
+      setRejectNote('');
 
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['requests', 'change-requests'] }),
@@ -562,11 +588,24 @@ export function ChangeRequestReview({
                   />
                 </div>
 
-                {application ? (
+                {/* A reject takes a reason from OctaP's list (role gaps); approving an application
+                    picks from its own short list; any other approval keeps the free text. */}
+                {decision === 'REJECT' ? (
+                  <ReasonPicker
+                    reasons={CHANGE_REQUEST_REJECT_REASONS}
+                    label={rejectReasonLabel}
+                    value={rejectReason}
+                    onChange={setRejectReason}
+                    note={rejectNote}
+                    onNoteChange={setRejectNote}
+                    hint={t('requests.changeRequestActions.rejectReasonHint')}
+                    disabled={reviewMutation.isPending}
+                  />
+                ) : application ? (
                   decision && (
-                    <ReasonPicker
+                    <ReasonOptions
                       key={decision}
-                      list={decision === 'APPROVE' ? 'approveApplication' : 'rejectApplication'}
+                      list="approveApplication"
                       label={t('requests.changeRequestActions.messageReason')}
                       onChange={setMessage}
                       disabled={reviewMutation.isPending}
@@ -628,10 +667,20 @@ export function ChangeRequestReview({
                       'btn-primary': decision === 'APPROVE',
                       'btn-error': decision === 'REJECT',
                     })}
-                    disabled={!decision}
+                    disabled={
+                      !decision ||
+                      (decision === 'REJECT' && !!reasonProblem(rejectReason, rejectNote))
+                    }
                     loading={reviewMutation.isPending}
                     onClick={() =>
-                      decision && reviewMutation.mutate({ decision, reason: message.trim() })
+                      decision === 'APPROVE'
+                        ? reviewMutation.mutate({ decision, reason: message.trim() })
+                        : decision === 'REJECT' &&
+                          reviewMutation.mutate({
+                            decision,
+                            reasonCode: rejectReason,
+                            note: rejectNote,
+                          })
                     }
                   >
                     {decision === 'APPROVE'

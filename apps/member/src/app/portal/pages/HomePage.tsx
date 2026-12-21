@@ -179,7 +179,12 @@ function RecentLines({ program }: { program: MemberPortalProgram }) {
       <h3 className="font-semibold">{t('portal.homePage.history')}</h3>
       <ul className="-my-2">
         {lines.map((line, index) => (
-          <ActivityRow key={`${line.at}-${index}`} line={line} shop={program.shop.name} />
+          <ActivityRow
+            key={`${line.at}-${index}`}
+            line={line}
+            shop={program.shop.name}
+            membershipId={program.membershipId}
+          />
         ))}
       </ul>
       <Link

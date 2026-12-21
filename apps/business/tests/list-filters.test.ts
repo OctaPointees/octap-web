@@ -27,8 +27,19 @@ describe('transaction filters in the URL', () => {
       range: { preset: 'all' },
       campaignId: '',
       credentialId: '',
+      receiptReference: '',
       sandbox: false,
     });
+  });
+
+  it('reads one order number from ?order=, trimmed, and round-trips it', () => {
+    const filters = readTransactionFilters({ order: '  ORDER-1042 ' });
+    assert.equal(filters.receiptReference, 'ORDER-1042');
+    assert.equal(transactionParams(filters).order, 'ORDER-1042');
+    assert.deepEqual(readTransactionFilters(transactionParams(filters)), filters);
+    assert.equal(hasTransactionFilters(filters), true);
+    // Longer than Core takes: ignored rather than sent.
+    assert.equal(readTransactionFilters({ order: 'x'.repeat(201) }).receiptReference, '');
   });
 
   it('ignores values the page does not offer, rather than sending them to Core', () => {
@@ -50,6 +61,7 @@ describe('transaction filters in the URL', () => {
         member: '',
         campaign: '',
         key: '',
+        order: '',
         type: '',
         status: 'failed',
         range: '30d',

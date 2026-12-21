@@ -1,4 +1,6 @@
 import { dateFormat, numberFormat, t } from '@octap/shared/i18n';
+import type { LoyaltyTransactionDto } from '@octap/internal-sdk';
+import type { LedgerWaiting } from '@octap/shared/evidence/model';
 /**
  * Trace by one key (trust T-W4): one business fact followed from the API call that made it to the
  * chain and its webhooks, each step linked to its object. Core finds the fact
@@ -45,13 +47,27 @@ export interface TraceLedgerRecord {
   status: 'PENDING' | 'CONFIRMED' | 'FAILED';
   digest: string | null;
   confirmedAt: string | null;
+  /** What a pending write waits for (Core #295). Absent from an older Core. */
+  waiting?: LedgerWaiting | null;
+}
+
+/** One moment in a write's life (Core #298); `kind` is one of `TraceMomentKind`. */
+export interface TraceMoment {
+  kind: string;
+  at: string;
+  /** On `CANCELLED`: who cancelled it, `BUSINESS` or `CUSTOMER` (Core #299). */
+  by?: string;
 }
 
 /** One write to the chain (an earn, a claim, a use…) and the API call that asked for it. */
 export interface TraceWrite {
   step: string;
+  /** What happened to it and when, oldest first (Core #298). Absent from an older Core. */
+  timeline?: TraceMoment[];
   /** Null when there is nothing to verify for it (an expiry, a grant not queued yet). */
   record: TraceLedgerRecord | null;
+  /** Why a failed points write failed (Core #295): `NOT_SIGNED` when the hold ran out. */
+  failureCode?: LoyaltyTransactionDto['failureCode'];
   request: TraceRequest | null;
   requestAbsent: TraceRequestAbsent | null;
   /** Who did a console write (Core 0.6.9). Absent from an older Core. */
@@ -227,22 +243,23 @@ export type TraceLink =
   | { type: 'sealedDay'; id: string }
   /** What one API key wrote, on Transactions, past 30 days too. */
   | { type: 'keyTransactions'; id: string }
-  /** This fact's rows in the audit history (Owner only). */
+  /** This fact's rows in the audit history. */
   | { type: 'auditRows'; id: string; targetType: 'loyalty_transaction' | 'voucher_ownership' }
   /** One person's MCP tool calls, in MCP → Activity (Owner only); `id` is the user's. */
   | { type: 'mcpActivity'; id: string }
   /**
-   * The console gives of one voucher (`id`) on a UTC day, by one person when Core names them
-   * (Owner only). Core files a give under the voucher, so the copy's own rows don't hold it.
+   * The console gives of one voucher (`id`) on a UTC day, by one person when Core names them.
+   * Core files a give under the voucher, so the copy's own rows don't hold it.
    */
   | { type: 'voucherGives'; id: string; actorId: string | null; day: string };
 
-/** Links to Owner-only pages: a Business Developer reads the step in words without them. */
+/**
+ * Links to Owner-only pages: a Business Developer reads the step in words without them. The audit
+ * history is theirs too (role gaps), so its links stay.
+ */
 export const OWNER_ONLY_LINKS: ReadonlySet<TraceLink['type']> = new Set([
   'sealedDay',
-  'auditRows',
   'mcpActivity',
-  'voucherGives',
 ]);
 
 export interface TraceViewStep {

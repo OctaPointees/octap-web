@@ -9,7 +9,7 @@ import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { useVerificationQueue, verificationKeys } from './hooks';
 import { CheckDetails } from './CheckDetails';
 import { LetterChecklist } from './Papers';
-import { ReasonPicker } from '../requests/components/ReasonPicker';
+import { ReasonOptions } from '../requests/components/ReasonOptions';
 
 const OUTCOME: Record<string, string> = {
   PASSED: 'badge-success',
@@ -198,7 +198,7 @@ function Decision({
 
   return (
     <section className="grid gap-3 rounded-box border border-base-300 p-4 text-sm">
-      <ReasonPicker
+      <ReasonOptions
         key={round}
         list={sendsBack ? 'sendBack' : 'rejectApplication'}
         extra={['approveApplication']}

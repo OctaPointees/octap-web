@@ -212,5 +212,35 @@
     "thisRequest": "this call",
     "theErrors": "the errors",
     "theRequestLog": "the request log"
+  },
+  "adminActions": {
+    "title": "Admin actions",
+    "description": "What System Admins changed on the platform: license plans and API key blocks.",
+    "readsElsewhere": "Views of an organization's members, keys and logs are recorded in that organization's audit log.",
+    "when": "When",
+    "admin": "Admin",
+    "organization": "Organization",
+    "target": "Target",
+    "details": "Details",
+    "reason": "Reason",
+    "action": {
+      "label": "Action",
+      "license_plan_created": "License plan created",
+      "license_plan_updated": "License plan updated",
+      "api_key_blocked": "API key blocked",
+      "api_key_unblocked": "API key unblocked"
+    },
+    "everyAdmin": "Every admin",
+    "onlyMe": "Only me",
+    "onlyLabel": "Only {{label}}",
+    "showEveryAdmin": "Show every admin",
+    "everyAction": "Every action",
+    "what": "the admin actions",
+    "loading": "Loading admin actions",
+    "empty": "Nothing recorded",
+    "emptyHint": "No admin action matches these filters in this period.",
+    "shown_one": "{{count}} shown, newest first",
+    "shown_other": "{{count}} shown, newest first",
+    "loadOlder": "Load older"
   }
 }

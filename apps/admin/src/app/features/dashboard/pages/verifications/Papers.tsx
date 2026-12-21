@@ -4,7 +4,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
 import { verificationKeys } from './hooks';
-import { ReasonPicker } from '../requests/components/ReasonPicker';
+import { ReasonOptions } from '../requests/components/ReasonOptions';
 
 /** What to check in an uploaded authorization letter, before approving. */
 export function LetterChecklist() {
@@ -53,7 +53,7 @@ export function SendPapersBack({
   });
   return (
     <section className="grid gap-2 rounded-box border border-base-300 p-3 text-sm">
-      <ReasonPicker
+      <ReasonOptions
         key={round}
         list="sendBack"
         label={t('dashboard.verifications.papers.sendBackHint')}

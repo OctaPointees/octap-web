@@ -4,6 +4,7 @@ import {
   ArrowsLeftRight,
   ChartLineUp,
   ChatCircleDots,
+  ChatCircleText,
   CreditCard,
   FileCsv,
   ShieldCheck,
@@ -134,6 +135,14 @@ export const PAGES: Record<
 
     icon: ArrowsLeftRight,
     animation: repeatAnimation,
+  },
+  disputes: {
+    get label() {
+      return t('workspace.pages.disputes');
+    },
+
+    icon: ChatCircleText,
+    animation: messageAnimation,
   },
   'api-keys': {
     get label() {

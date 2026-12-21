@@ -105,6 +105,7 @@ export function transactionQuery(filters: TransactionFilters, now = Date.now()) 
     ...(filters.memberId && { memberId: filters.memberId }),
     ...(filters.campaignId && !filters.sandbox && { campaignId: filters.campaignId }),
     ...(filters.credentialId && { credentialId: filters.credentialId }),
+    ...(filters.receiptReference && { receiptReference: filters.receiptReference }),
     ...rangeBounds(filters.range, now),
   };
 }
@@ -150,6 +151,8 @@ export interface TransactionFilters {
    * voucher claims took and its reversals. Read from the audit log, so it reaches past 30 days.
    */
   credentialId: string;
+  /** One order number: the transactions whose receipt reference is exactly this (its earn). */
+  receiptReference: string;
   /**
    * The sandbox history instead of the live one: what sandbox keys and the console's test buttons
    * did. Not a filter: Clear keeps it.
@@ -164,6 +167,7 @@ export const NO_TRANSACTION_FILTERS: TransactionFilters = {
   memberId: '',
   campaignId: '',
   credentialId: '',
+  receiptReference: '',
   sandbox: false,
 };
 
@@ -179,11 +183,21 @@ export const TRANSACTION_PARAMS = [
   'env',
   'campaign',
   'key',
+  'order',
 ] as const;
 export type TransactionParam = (typeof TRANSACTION_PARAMS)[number];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The longest order number Core filters by. */
+export const MAX_ORDER_NUMBER = 200;
+
+/** An order number from a link: trimmed, empty when blank or longer than Core takes. */
+export const readOrderNumber = (value: string | undefined) => {
+  const trimmed = value?.trim() ?? '';
+  return trimmed.length <= MAX_ORDER_NUMBER ? trimmed : '';
+};
 
 /** A `yyyy-mm-dd` day as midnight UTC, or NaN. */
 const readDay = (value: string | undefined) =>
@@ -229,6 +243,7 @@ export function readTransactionFilters(
     memberId: values.member && UUID.test(values.member) ? values.member : '',
     campaignId: values.campaign && UUID.test(values.campaign) ? values.campaign : '',
     credentialId: values.key && UUID.test(values.key) ? values.key : '',
+    receiptReference: readOrderNumber(values.order),
     sandbox: values.env?.toLowerCase() === 'sandbox',
   };
 }
@@ -240,6 +255,7 @@ export function transactionParams(filters: TransactionFilters): Record<Transacti
     member: filters.memberId,
     campaign: filters.campaignId,
     key: filters.credentialId,
+    order: filters.receiptReference,
     type: filters.type.toLowerCase(),
     status: filters.status.toLowerCase(),
     range: 'preset' in range && range.preset !== 'all' ? range.preset : '',

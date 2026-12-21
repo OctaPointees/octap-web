@@ -1,25 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  createApiCredentialsApi,
-  type ApiCredentialEnvironment,
-  type ConsoleCredential,
-} from '@octap/services';
-import { useAuth } from '@octap/shared/authentication';
+import { createApiCredentialsApi, type ApiCredentialEnvironment } from '@octap/services';
+import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { t } from '@octap/shared/i18n';
+import { readApiKey, type ApiKey } from '../domain/keys';
 
 export const apiKeyKeys = {
   list: (organizationId: string) => ['console-api-credentials', organizationId] as const,
 };
 
-/** The organization's API keys: safe metadata only, never the secret. */
+/** The organization's API keys: safe metadata only, never the secret, with OctaP's block if any. */
 export function useApiKeys() {
   const { api } = useAuth();
   const { organizationId } = useOrganization();
   return useQuery({
     queryKey: apiKeyKeys.list(organizationId),
-    queryFn: () => createApiCredentialsApi(api).list(organizationId),
+    queryFn: async (): Promise<ApiKey[]> =>
+      (await unwrap(api.console.listApiCredentials({ organizationId }))).map(readApiKey),
   });
 }
 
@@ -51,7 +49,7 @@ export function useRenameApiKey() {
     mutationFn: ({ id, name }: { id: string; name: string }) =>
       createApiCredentialsApi(api).rename(organizationId, id, name),
     onSuccess: (renamed) => {
-      cache.setQueryData<ConsoleCredential[]>(apiKeyKeys.list(organizationId), (keys) =>
+      cache.setQueryData<ApiKey[]>(apiKeyKeys.list(organizationId), (keys) =>
         keys?.map((key) => (key.id === renamed.id ? { ...key, name: renamed.name } : key)),
       );
     },
@@ -67,7 +65,7 @@ export function useRevokeApiKey() {
     meta: { invalidates: [] },
     mutationFn: (id: string) => createApiCredentialsApi(api).revoke(organizationId, id),
     onSuccess: (_result, id) => {
-      cache.setQueryData<ConsoleCredential[]>(apiKeyKeys.list(organizationId), (keys) =>
+      cache.setQueryData<ApiKey[]>(apiKeyKeys.list(organizationId), (keys) =>
         keys?.map((key) => (key.id === id ? { ...key, status: 'REVOKED' } : key)),
       );
       notify.success(t('api-keys.useApiKeys.apiKeyRevoked'));
