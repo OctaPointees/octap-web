@@ -134,5 +134,11 @@
     "showFilters": "Hiện bộ lọc",
     "none": "Không có",
     "removeFilterLabel": "Bỏ lọc: {{label}}"
+  },
+  "reasonPicker": {
+    "reason": "Lý do",
+    "note": "Ghi chú",
+    "noteOptional": "Ghi chú (không bắt buộc)",
+    "noteCount": "{{n}}/{{max}}"
   }
 }

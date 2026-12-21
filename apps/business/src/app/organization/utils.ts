@@ -12,6 +12,7 @@ export type OrganizationPage =
   | 'members'
   | 'membership'
   | 'transactions'
+  | 'disputes'
   | 'api-keys'
   | 'webhooks'
   | 'request-log'

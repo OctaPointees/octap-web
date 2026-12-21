@@ -108,6 +108,21 @@ export function useProposeProgramChange({
 }
 
 /**
+ * The program's rules as versions: the one in force, those announced for a later date (a change
+ * that gives members less waits the notice period), and every one before, newest first. Owners and
+ * Business Developers read it.
+ */
+export function useProgramRules({ enabled }: { enabled: boolean }) {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  return useQuery({
+    queryKey: [...programRequestKeys.list(organizationId), 'rules'] as const,
+    queryFn: () => unwrap(api.console.programRulesRead({ organizationId })),
+    enabled,
+  });
+}
+
+/**
  * Points members earned a day over the last `PACE_DAYS`, from the program analytics: the pace the
  * cap suggestions and "days until the cap" use. Null when it can't be read (no program yet, or the
  * plan lacks analytics), so the screens fall back to plain figures.

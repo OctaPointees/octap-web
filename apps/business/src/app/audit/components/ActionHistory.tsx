@@ -14,6 +14,7 @@ import {
   actionTone,
   actorLabel,
   changeLines,
+  ACTION_FILTERS,
   TARGET_TYPE_LABELS,
   targetName,
 } from '@octap/shared/audit-log';
@@ -31,11 +32,9 @@ import { useTeam } from '@/app/team/hooks/useTeam';
 import { cn } from '@/utils/cn';
 import { fmtDateTime } from '@/utils/format';
 import {
-  actionFiltersFor,
   foldMcpCalls,
   mcpCallsSearch,
   NO_HISTORY_FILTERS,
-  readsHistoryOf,
   traceKeyOfAudit,
   type HistoryFilters,
   type McpVia,
@@ -296,8 +295,7 @@ function Filters({
   value: HistoryFilters;
   onChange: (filters: HistoryFilters) => void;
 }) {
-  const { owner } = useOrganization();
-  const actions = actionFiltersFor(owner);
+  const actions = ACTION_FILTERS;
   const who = useWhoOptions();
   const whoValue = value.actorType ? `${value.actorType}:${value.actorId}` : '';
   return (
@@ -353,7 +351,6 @@ export function ActionHistory({
   filters: HistoryFilters;
   onChange: (filters: HistoryFilters) => void;
 }) {
-  const { owner } = useOrganization();
   const columns = useColumns();
   const history = useActionHistory(filters);
   // An MCP tool call's own row reads as a "via …" line under who made the changes.
@@ -365,12 +362,11 @@ export function ActionHistory({
   const filtered = Object.values(filters).some(Boolean);
   // The item's name where the console knows it, like the rows: an ID says little to the Owner.
   const itemName = useItemName({ type: filters.targetType, id: filters.targetId || null });
-  const item =
-    !filters.targetType || !readsHistoryOf(owner, filters.targetType)
-      ? null
-      : itemName
-        ? `${TARGET_TYPE_LABELS[filters.targetType] ?? filters.targetType} “${itemName}”`
-        : targetName({ type: filters.targetType, id: filters.targetId || null });
+  const item = !filters.targetType
+    ? null
+    : itemName
+      ? `${TARGET_TYPE_LABELS[filters.targetType] ?? filters.targetType} “${itemName}”`
+      : targetName({ type: filters.targetType, id: filters.targetId || null });
 
   return (
     <div className="flex flex-col gap-4">
@@ -415,9 +411,7 @@ export function ActionHistory({
             description={
               filtered
                 ? t('audit.actionHistory.nothingMatchesTheseFiltersWidenThe')
-                : owner
-                  ? t('audit.actionHistory.actionsShowHereAsYourTeam')
-                  : t('audit.actionHistory.integrationChangesShowHere')
+                : t('audit.actionHistory.actionsShowHereAsYourTeam')
             }
           />
         </Card>

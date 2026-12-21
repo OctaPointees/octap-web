@@ -22,7 +22,6 @@
     "viaApp": "via {{app}}",
     "viaAppTool": "Made through {{app}} (MCP), tool {{tool}}",
     "openItsSealedDay": "Open its sealed day",
-    "integrationChangesShowHere": "Changes to API keys, webhooks and the sandbox show here.",
     "dates": "Dates",
     "nowLabel": "Now: {{label}}"
   },
@@ -83,7 +82,7 @@
     "waitingToBeSealed": "Waiting to be sealed",
     "noActivity": "No activity",
     "sealed": "Sealed",
-    "whoChangedYourApiKeysWebhooks": "Who changed your API keys, webhooks and sandbox, and when.",
+    "whoDidWhatDeveloper": "Who did what: your team, your API keys and AI apps.",
     "whoDidWhatYourTeamApiKeys": "Who did what: your team, your API keys and AI apps. Each day is sealed for your auditor.",
     "theDaysBackupCopiesChangedAfter": "Part of this day's sealed record changed after sealing.",
     "changedAfterSealing": "Changed after sealing"

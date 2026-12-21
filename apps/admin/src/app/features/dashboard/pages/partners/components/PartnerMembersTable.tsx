@@ -1,187 +1,212 @@
-import { useState } from 'react';
-import { useParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
-import { ArrowClockwise, UsersThree, Warning } from 'phosphor-react';
-
-import { Button } from '@octap/shared/components';
-import { TableCard } from '@/components/shared/TableCard';
-import { useAuth } from '@octap/shared/authentication';
-import type { OctapClient } from '@octap/internal-sdk';
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { ArrowClockwise, Info, MagnifyingGlass, UsersThree, Warning } from 'phosphor-react';
+import type { MemberProfile } from '@octap/internal-sdk';
+import { Button, createColumnHelper } from '@octap/shared/components';
+import { fmt } from '@octap/shared/i18n';
 import { maskPhone } from '@octap/shared/utils';
-import { dateFormat, t } from '@octap/shared/i18n';
+import { useTranslation } from 'react-i18next';
 
-type MembersListResponse = Awaited<ReturnType<OctapClient['console']['listMembers']>>;
-type MembersListSuccess = Extract<MembersListResponse, { error: null }>;
-type OrganizationMember = MembersListSuccess['data']['items'][number];
+import { Select } from '@/components/shared/Select';
+import { TableCard } from '@/components/shared/TableCard';
+import { openRow } from '../../billing/components/rows';
+import { memberFilters, memberStatusLabel } from '../members';
+import { usePartnerMembers } from '../usePartnerMembers';
 
-/** What each member status reads as. */
-const MEMBER_STATUS_LABELS: Record<string, string> = {
-  get ACTIVE() {
-    return t('partners.partnerMembersTable.active');
-  },
-  get BLOCKED() {
-    return t('partners.partnerMembersTable.blocked');
-  },
-};
+const column = createColumnHelper<MemberProfile>();
 
-export function PartnerMembersTable() {
-  const { id: organizationId } = useParams<{ id: string }>();
-  const { api: client } = useAuth();
-  const [searchQuery, setSearchQuery] = useState('');
+/** "Each view is recorded in the organization's audit log", above every members view. */
+export function MembersRecordedNotice() {
+  const { t } = useTranslation();
+  return (
+    <p className="flex items-center gap-2 text-sm opacity-70">
+      <Info size={16} aria-hidden className="shrink-0" />
+      {t('partners.members.recorded')}
+    </p>
+  );
+}
 
-  const membersQuery = useQuery({
-    queryKey: ['partners', 'members', organizationId],
-    queryFn: async () => {
-      if (!organizationId)
-        throw new Error(t('partners.partnerMembersTable.organizationIdIsMissing'));
+/**
+ * The organization's members, read only (`/partners/:id/members`): searched by Core, a page at a
+ * time, a row opening the member and their points history. Each read is recorded in the
+ * organization's audit log, so the search runs on Enter, not on every key.
+ */
+export function PartnerMembersTable({ organizationId }: { organizationId: string }) {
+  // Rebuilds the memoized columns when the language changes.
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [text, setText] = useState('');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('');
+  const filters = useMemo(() => memberFilters(search, status), [search, status]);
+  const members = usePartnerMembers(organizationId, filters);
+  const rows = useMemo(
+    () => members.data?.pages.flatMap((page) => page.items) ?? [],
+    [members.data],
+  );
 
-      const members: OrganizationMember[] = [];
-      let cursor: string | undefined;
-
-      do {
-        const response = await client.console.listMembers({
-          organizationId,
-          limit: 100,
-          cursor,
-        });
-        if (response.error) throw response.error;
-
-        members.push(...(response.data.items ?? []));
-        cursor = response.data.nextCursor ?? undefined;
-      } while (cursor);
-
-      return members;
-    },
-    enabled: Boolean(organizationId),
-    staleTime: 5 * 60 * 1000,
-  });
-  const normalizedSearchQuery = searchQuery.trim().toLocaleLowerCase();
-  const members = (membersQuery.data ?? []).filter((member) =>
-    [
-      member.displayName,
-      member.id,
-      member.endUserId,
-      member.email,
-      member.phoneNumber,
-      member.status,
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .toLocaleLowerCase()
-      .includes(normalizedSearchQuery),
+  const columns = useMemo(
+    () => [
+      column.accessor((member) => member.displayName ?? '', {
+        id: 'member',
+        header: t('partners.members.member'),
+        size: 240,
+        cell: ({ row }) => (
+          <div className="flex min-w-0 flex-col py-1">
+            <span className="truncate font-medium">
+              {row.original.displayName || t('partners.members.unnamed')}
+            </span>
+            <span className="font-mono text-xs opacity-60">{row.original.id.slice(0, 8)}</span>
+          </div>
+        ),
+      }),
+      column.accessor((member) => member.email ?? '', {
+        id: 'contact',
+        header: t('partners.members.contact'),
+        size: 240,
+        cell: ({ row }) => (
+          <div className="flex min-w-0 flex-col py-1">
+            <span className="truncate">{row.original.email || t('partners.members.noEmail')}</span>
+            <span className="text-xs opacity-60">
+              {maskPhone(row.original.phoneNumber) ?? t('partners.members.noPhone')}
+            </span>
+          </div>
+        ),
+      }),
+      column.accessor((member) => member.level?.name ?? '', {
+        id: 'level',
+        header: t('partners.members.level'),
+        size: 140,
+        cell: ({ getValue }) => getValue() || <span className="opacity-50">—</span>,
+      }),
+      column.accessor('status', {
+        header: t('partners.members.status'),
+        size: 120,
+        cell: ({ getValue }) => (
+          <span
+            className={
+              getValue() === 'ACTIVE'
+                ? 'badge badge-success badge-soft badge-sm'
+                : 'badge badge-warning badge-soft badge-sm'
+            }
+          >
+            {memberStatusLabel(getValue())}
+          </span>
+        ),
+      }),
+      column.accessor('joinedAt', {
+        header: t('partners.members.joined'),
+        size: 140,
+        cell: ({ getValue }) => <span className="tabular-nums">{fmt.date(getValue())}</span>,
+      }),
+    ],
+    [t],
   );
 
   return (
-    <section className="rounded-box border border-base-300 bg-base-100 p-4">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <UsersThree size={22} />
-        <h2 className="text-base font-semibold">{t('partners.partnerMembersTable.members')}</h2>
-        <div className="ml-auto flex flex-1 flex-wrap items-center justify-end gap-2">
-          <input
-            className="input input-bordered input-sm w-full max-w-xs"
-            type="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder={t('partners.partnerMembersTable.searchMembers')}
-            aria-label={t('partners.partnerMembersTable.searchPartnerMembers')}
-          />
-          <Button
-            icon={ArrowClockwise}
-            className="btn-outline btn-sm"
-            loading={membersQuery.isFetching}
-            disabled={!organizationId}
-            onClick={() => void membersQuery.refetch()}
-          >
-            {t('partners.partnerMembersTable.reload')}
+    <section className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <UsersThree size={22} aria-hidden />
+        <h2 className="text-base font-semibold">{t('partners.members.title')}</h2>
+        <Button
+          icon={ArrowClockwise}
+          className="btn-outline btn-sm ml-auto"
+          loading={members.isFetching && !members.isFetchingNextPage}
+          onClick={() => void members.refetch()}
+        >
+          {t('partners.members.reload')}
+        </Button>
+      </div>
+      <MembersRecordedNotice />
+
+      <div className="flex flex-wrap items-end gap-3">
+        <form
+          className="flex min-w-64 flex-1 items-end gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSearch(text);
+          }}
+        >
+          <label className="flex min-w-0 flex-1 flex-col gap-1">
+            <span className="text-xs font-medium opacity-70">{t('partners.members.search')}</span>
+            <input
+              className="input input-sm w-full"
+              type="search"
+              value={text}
+              onChange={(event) => {
+                setText(event.target.value);
+                // Clearing the box shows everyone again.
+                if (!event.target.value) setSearch('');
+              }}
+              placeholder={t('partners.members.searchPlaceholder')}
+            />
+          </label>
+          <Button type="submit" icon={MagnifyingGlass} className="btn-sm btn-soft">
+            {t('partners.members.find')}
           </Button>
-        </div>
+        </form>
+        <Select
+          className="w-44"
+          label={t('partners.members.status')}
+          value={status}
+          options={[
+            { value: '', label: t('partners.members.anyStatus') },
+            { value: 'ACTIVE', label: memberStatusLabel('ACTIVE') },
+            { value: 'BLOCKED', label: memberStatusLabel('BLOCKED') },
+          ]}
+          onChange={setStatus}
+        />
       </div>
 
-      {!organizationId ? (
-        <div className="flex items-center gap-2 py-4 text-sm text-error">
-          <Warning size={20} />
-          {t('partners.partnerMembersTable.organizationIdIsMissingFromThe')}
-        </div>
-      ) : membersQuery.isPending ? (
-        <div className="flex items-center gap-3 py-6 text-sm text-base-content/70">
+      {members.isPending ? (
+        <div className="flex items-center gap-3 py-6 text-sm opacity-70">
           <span className="loading loading-spinner" />
-          {t('partners.partnerMembersTable.loadingPartnerMembers')}
+          {t('partners.members.loading')}
         </div>
-      ) : membersQuery.isError ? (
+      ) : members.isError ? (
         <div className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <p className="text-sm text-error">
-            {membersQuery.error instanceof Error
-              ? membersQuery.error.message
-              : t('partners.partnerMembersTable.couldNotLoadPartnerMembers')}
+          <p className="flex items-center gap-2 text-sm text-error">
+            <Warning size={18} aria-hidden />
+            {members.error instanceof Error && members.error.message
+              ? members.error.message
+              : t('partners.members.loadFailed')}
           </p>
           <Button
             icon={ArrowClockwise}
-            className="btn-outline"
-            onClick={() => void membersQuery.refetch()}
+            className="btn-outline btn-sm"
+            onClick={() => void members.refetch()}
           >
-            {t('partners.partnerMembersTable.retry')}
+            {t('partners.members.retry')}
           </Button>
         </div>
       ) : (
-        <TableCard<OrganizationMember>
-          data={members}
-          emptyMessage={t('partners.partnerMembersTable.noMembersFoundForThisOrganization')}
-          columns={[
-            {
-              accessorKey: 'id',
-              header: () => t('partners.partnerMembersTable.member'),
-              cell: ({ row }) => (
-                <div className="space-y-1 py-1">
-                  <div className="font-semibold">
-                    {row.original.displayName || t('partners.partnerMembersTable.unnamedMember')}
-                  </div>
-                  <div className="text-xs text-base-content/60">
-                    {t('partners.partnerMembersTable.memberIdId', {
-                      id: row.original.id,
-                    })}
-                  </div>
-                </div>
-              ),
-            },
-            {
-              accessorKey: 'email',
-              header: () => t('partners.partnerMembersTable.contact'),
-              cell: ({ row }) => (
-                <div className="space-y-1 py-1">
-                  <div>{row.original.email || t('partners.partnerMembersTable.noEmail')}</div>
-                  <div className="text-xs text-base-content/60">
-                    {maskPhone(row.original.phoneNumber) ??
-                      t('partners.partnerMembersTable.noPhoneNumber')}
-                  </div>
-                </div>
-              ),
-            },
-            {
-              accessorKey: 'status',
-              header: () => t('partners.partnerMembersTable.status'),
-              cell: ({ getValue }) => {
-                const status = getValue<string>();
-                const badgeClass = status === 'ACTIVE' ? 'badge-success' : 'badge-warning';
-                return (
-                  <span className={`badge ${badgeClass}`}>
-                    {MEMBER_STATUS_LABELS[status] ?? status.toLowerCase().replaceAll('_', ' ')}
-                  </span>
-                );
-              },
-            },
-            {
-              accessorKey: 'joinedAt',
-              header: () => t('partners.partnerMembersTable.joined'),
-              cell: ({ getValue }) =>
-                dateFormat({
-                  day: 'numeric',
-                  month: 'short',
-                  year: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                }).format(new Date(getValue<string>())),
-            },
-          ]}
+        <TableCard
+          data={rows}
+          columns={columns}
+          emptyMessage={
+            filters.q || filters.status
+              ? t('partners.members.noMatch')
+              : t('partners.members.empty')
+          }
+          rowProps={(member) => openRow(() => navigate(member.id))}
+          footer={
+            rows.length > 0 && (
+              <div className="flex items-center justify-between text-sm">
+                <span className="opacity-60">
+                  {t('partners.members.shown', { count: rows.length, n: fmt.number(rows.length) })}
+                </span>
+                {members.hasNextPage && (
+                  <Button
+                    className="btn-sm"
+                    loading={members.isFetchingNextPage}
+                    onClick={() => void members.fetchNextPage()}
+                  >
+                    {t('partners.members.loadMore')}
+                  </Button>
+                )}
+              </div>
+            )
+          }
         />
       )}
     </section>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { CloseOrganizationCard } from './components/CloseOrganizationCard';
+import { IdentityChange } from './components/IdentityChange';
 import { ProgramSettings } from './components/ProgramSettings';
 import { RefundPolicySection } from './components/RefundPolicyForm';
 import {
@@ -96,7 +97,10 @@ export function GeneralSettings() {
   );
 }
 
-/** The legal identity OctaP holds, from the identity verification; read-only (`#legal-identity`). */
+/**
+ * The legal identity OctaP holds, from the identity verification (`#legal-identity`). The Owner asks
+ * for a change, which a System Admin reviews.
+ */
 function IdentitySettings() {
   const { organization, owner } = useOrganization();
   const key = [
@@ -126,6 +130,7 @@ function IdentitySettings() {
         </div>
       )}
       <OrganizationIdentityForm key={key} organization={organization} owner={owner} />
+      <IdentityChange />
     </SingleSection>
   );
 }

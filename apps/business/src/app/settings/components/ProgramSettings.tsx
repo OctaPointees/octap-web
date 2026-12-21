@@ -20,8 +20,12 @@ import { fmtDate, fmtNumber, fmtVnd } from '@/utils/format';
 import { BudgetAlertsCard } from './BudgetAlertsCard';
 import { useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import {
+  announcedChanges,
   appliedWithoutReview,
   bpsFromPercent,
+  earnRateProblem,
+  rateInForce,
+  valueInForce,
   capDirection,
   capFigures,
   daysUntilCap,
@@ -44,12 +48,19 @@ import {
   type ChangeRequest,
   type ProgramRequestType,
   type RequestTone,
+  type RuleKindRequest,
+  type RuleRequestType,
 } from '../domain/program';
+import { CancelsNotice, RuleChangeDialog } from './RuleChangeDialog';
+import { RulesVersions } from './RulesVersions';
+import { ReviewReason } from './ReviewReason';
 import { ProgramSetupWizard } from './ProgramSetupWizard';
 import { ConfirmSlugField } from './ConfirmSlugField';
+import { ReasonField } from './ReasonField';
 import {
   useEarnPace,
   useProgramRequests,
+  useProgramRules,
   useProposeProgramChange,
 } from '../hooks/useProgramRequests';
 import { t } from '@octap/shared/i18n';
@@ -90,27 +101,6 @@ function EarnExample({ bps, pointValueVnd }: { bps: number | null; pointValueVnd
         worth: fmtVnd(points * pointValueVnd),
       })}
     </>
-  );
-}
-
-/**
- * The reason every program request carries: for the System Admin who reviews it, or, for a change
- * that applies without review, for the organization's audit log.
- */
-function ReasonField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  return (
-    <label className="flex flex-col gap-1 text-sm font-medium">
-      {t('settings.programSettings.reasonKeptInTheAuditLog')}
-      <textarea
-        className="textarea w-full font-normal"
-        rows={2}
-        maxLength={1000}
-        required
-        placeholder={t('settings.programSettings.forExampleLaunchingTheProgramAt')}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </label>
   );
 }
 
@@ -156,11 +146,14 @@ type Dialog = 'EARN_RATE' | 'TOP_UP' | 'RAISE_CAP' | 'LOWER_CAP';
 /**
  * One program change in a dialog: a new earn rate (applies once confirmed), a top-up (applies within
  * the cap), or a higher or lower cap (applies at once; Core asks for a code from the Owner's email,
- * through the shared email code dialog).
+ * through the shared email code dialog). While an earn-rate change is announced, the rate in force
+ * cancels it; `cancelling` opens the dialog with that rate already in.
  */
 function ChangeDialog({
   dialog,
   slug,
+  announced,
+  cancelling,
   currentBps,
   pointValueVnd,
   figures,
@@ -170,6 +163,9 @@ function ChangeDialog({
 }: {
   dialog: Dialog | null;
   slug: string;
+  /** When the announced earn-rate change applies, if one is. */
+  announced: string | undefined;
+  cancelling: boolean;
   currentBps: number;
   /** What one point is worth now, in ₫: points and sales convert through it. */
   pointValueVnd: number;
@@ -195,12 +191,14 @@ function ChangeDialog({
       : kind === 'TOP_UP' && figures
         ? suggestedTopUp(figures.headroom, pace)
         : null;
-  const value = typed ?? (suggestion ? fmtNumber(suggestion) : '');
   const rate = kind === 'EARN_RATE';
+  const inForce = rate && cancelling ? rateInForce(currentBps) : null;
+  const value = typed ?? inForce ?? (suggestion ? fmtNumber(suggestion) : '');
   const confirmed = kind === 'EARN_RATE';
   const capChange = kind === 'RAISE_CAP' || kind === 'LOWER_CAP';
   const bps = rate ? bpsFromPercent(value) : null;
   const number = rate ? null : wholeNumber(value);
+  const cancels = rate && !!announced && bps === currentBps;
 
   const copy: Record<
     Dialog,
@@ -252,11 +250,8 @@ function ChangeDialog({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (rate) {
-      // Core takes more than 0% and at most 50% (`EARN_BPS_RANGE`, 1 to 5000 basis points).
-      if (bps === null || bps < 1 || bps > 5000)
-        return setError(t('settings.programSettings.enterAnEarnRateFrom0'));
-      if (bps === currentBps)
-        return setError(t('settings.programSettings.thatsTheCurrentEarnRate'));
+      const problem = earnRateProblem(bps, currentBps, !!announced);
+      if (problem) return setError(problem);
     } else if (number === null)
       return setError(t('settings.programSettings.enterAWholeNumberOfPoints'));
     if (kind === 'TOP_UP' && figures && number! > figures.headroom)
@@ -394,7 +389,7 @@ function ChangeDialog({
             disabled={confirmed && confirmation !== slug}
             loading={propose.isPending}
           >
-            {text.submit}
+            {cancels ? t('settings.ruleChange.cancelTheChange') : text.submit}
           </Button>
         </>
       }
@@ -415,6 +410,7 @@ function ChangeDialog({
         {capChange && (
           <p className="text-xs opacity-70">{t('settings.programSettings.capCodeHint')}</p>
         )}
+        {cancels && <CancelsNotice date={announced!} />}
         <ReasonField value={reason} onChange={setReason} />
         {confirmed && (
           <ConfirmSlugField slug={slug} value={confirmation} onChange={setConfirmation} />
@@ -448,7 +444,12 @@ function Terms({
   open: (type: ProgramRequestType) => ChangeRequest | undefined;
 }) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [ruleDialog, setRuleDialog] = useState<RuleRequestType | null>(null);
+  // Whether the open dialog cancels an announced change. Kept after it closes, so it doesn't flicker.
+  const [cancelling, setCancelling] = useState(false);
   const settingUp = program.status !== 'ACTIVE';
+  const rules = useProgramRules({ enabled: !settingUp });
+  const announced = announcedChanges(rules.data?.upcoming ?? []);
   const budget = useIssuanceBudget({ enabled: !settingUp });
   const figures = budget.data ? capFigures(budget.data) : null;
   const pace = useEarnPace({ enabled: !settingUp });
@@ -463,147 +464,211 @@ function Terms({
   // A cap change still being applied blocks another (409 on Core).
   const capOpen = open('PROGRAM_CAP_CHANGE');
   const { open: openEvidence } = useEvidenceLink();
+  const change = (next: Dialog) => {
+    setCancelling(false);
+    setDialog(next);
+  };
+  const changeRule = (next: RuleRequestType) => {
+    setCancelling(false);
+    setRuleDialog(next);
+  };
+  const cancelChange = (type: RuleKindRequest) => {
+    setCancelling(true);
+    if (type === 'UPDATE_EARN_RATE') setDialog('EARN_RATE');
+    else setRuleDialog(type);
+  };
+  // An earn-rate request still open blocks another; a rule set in days can't be sent back.
+  const canCancel = (type: RuleKindRequest) =>
+    valueInForce(type, program) !== null && !(type === 'UPDATE_EARN_RATE' && rateOpen);
 
   return (
-    <Card>
-      {settingUp && (
-        <p role="status" className="alert alert-info alert-soft mb-4 text-sm">
-          <Loader size="sm" label={t('settings.programSettings.settingUp')} className="text-info" />
-          {t('settings.programSettings.settingTheProgramUpMembersCan')}
-        </p>
-      )}
-      <dl className="grid gap-5 sm:grid-cols-2">
-        <Term
-          label={t('settings.programSettings.earnRate2')}
-          value={percentFromBps(program.earnBps)}
-          hint={<EarnExample bps={program.earnBps} pointValueVnd={program.pointValueVnd} />}
-        />
-        <Term
-          label={t('settings.programSettings.s1PointIsWorth')}
-          value={fmtVnd(program.pointValueVnd)}
-          hint={t('settings.programSettings.offALaterPurchase')}
-        />
-        <Term
-          label={t('settings.programSettings.pointsLast')}
-          // Both null: points never expire. Days only for a program set up before months.
-          value={
-            program.expiryMonths !== null
-              ? countOf(program.expiryMonths, 'month')
-              : program.expiryDays !== null
-                ? countOf(program.expiryDays, 'day')
-                : t('settings.programSetupWizard.neverExpire')
-          }
-          hint={t('settings.programSettings.pointsAlreadyEarnedKeepTheExpiry')}
-        />
-        <Term
-          label={t('settings.programSettings.startingBudget')}
-          value={countOf(program.initialBudget, 'point')}
-          hint={t('settings.programSettings.beforeAnyTopUpTheLive')}
-        />
-        <Term
-          label={t('settings.programSettings.budgetCap')}
-          value={countOf(program.budgetCap, 'point')}
-          hint={
-            figures ? (
-              <>
-                {figures.headroom > 0
-                  ? t('settings.programSettings.headroomPointsLeftToTopUp', {
-                      headroom: fmtNumber(figures.headroom),
-
-                      value:
-                        headroomSales !== null
-                          ? t('settings.programSettings.ofMemberPurchases', {
-                              sales: fmtVnd(headroomSales),
-                            })
-                          : '',
-                    })
-                  : t('settings.programSettings.fullyFundedRaiseTheCapTo')}
-                {daysLeft !== null &&
-                  ` ${t('settings.programSettings.reachCapIn', { days: PACE_DAYS, left: fmtNumber(daysLeft) })}`}
-              </>
-            ) : (
-              t('settings.programSettings.theMostTheBudgetCanGrow')
-            )
-          }
-        />
-      </dl>
-      {/* Top-ups and cap changes need the budget's figures: say when they could not be read. */}
-      {!settingUp && budget.isError && (
-        <div className="mt-4">
-          <ErrorState error={budget.error} onRetry={() => void budget.refetch()} />
-        </div>
-      )}
-      <p className="mt-4 text-xs opacity-60">
-        {t('settings.programSettings.earnsWaitWhenTheBudgetRunsOut')}
-      </p>
-      {!settingUp && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box bg-base-200 px-3 py-2 text-xs">
-          <p className="flex items-center gap-2">
-            <Scales size={16} className="shrink-0" aria-hidden />
-            {t('settings.programSettings.rulesAndBudgetAreVerified')}
+    <>
+      <Card>
+        {settingUp && (
+          <p role="status" className="alert alert-info alert-soft mb-4 text-sm">
+            <Loader
+              size="sm"
+              label={t('settings.programSettings.settingUp')}
+              className="text-info"
+            />
+            {t('settings.programSettings.settingTheProgramUpMembersCan')}
           </p>
-          <div className="flex gap-1">
-            <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'program' })}>
-              {t('settings.programSettings.checkTheRules')}
-            </Button>
-            <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'budget' })}>
-              {t('settings.programSettings.checkTheBudget')}
-            </Button>
+        )}
+        <dl className="grid gap-5 sm:grid-cols-2">
+          <Term
+            label={t('settings.programSettings.earnRate2')}
+            value={percentFromBps(program.earnBps)}
+            hint={<EarnExample bps={program.earnBps} pointValueVnd={program.pointValueVnd} />}
+          />
+          <Term
+            label={t('settings.programSettings.s1PointIsWorth')}
+            value={fmtVnd(program.pointValueVnd)}
+            hint={t('settings.programSettings.offALaterPurchase')}
+          />
+          <Term
+            label={t('settings.programSettings.pointsLast')}
+            // Both null: points never expire. Days only for a program set up before months.
+            value={
+              program.expiryMonths !== null
+                ? countOf(program.expiryMonths, 'month')
+                : program.expiryDays !== null
+                  ? countOf(program.expiryDays, 'day')
+                  : t('settings.programSetupWizard.neverExpire')
+            }
+            hint={t('settings.programSettings.pointsAlreadyEarnedKeepTheExpiry')}
+          />
+          <Term
+            label={t('settings.rulesVersions.noticePeriod')}
+            value={countOf(program.noticeDays, 'day')}
+            hint={t('settings.ruleChange.noticeHint')}
+          />
+          <Term
+            label={t('settings.programSettings.startingBudget')}
+            value={countOf(program.initialBudget, 'point')}
+            hint={t('settings.programSettings.beforeAnyTopUpTheLive')}
+          />
+          <Term
+            label={t('settings.programSettings.budgetCap')}
+            value={countOf(program.budgetCap, 'point')}
+            hint={
+              figures ? (
+                <>
+                  {figures.headroom > 0
+                    ? t('settings.programSettings.headroomPointsLeftToTopUp', {
+                        headroom: fmtNumber(figures.headroom),
+
+                        value:
+                          headroomSales !== null
+                            ? t('settings.programSettings.ofMemberPurchases', {
+                                sales: fmtVnd(headroomSales),
+                              })
+                            : '',
+                      })
+                    : t('settings.programSettings.fullyFundedRaiseTheCapTo')}
+                  {daysLeft !== null &&
+                    ` ${t('settings.programSettings.reachCapIn', { days: PACE_DAYS, left: fmtNumber(daysLeft) })}`}
+                </>
+              ) : (
+                t('settings.programSettings.theMostTheBudgetCanGrow')
+              )
+            }
+          />
+        </dl>
+        {/* Top-ups and cap changes need the budget's figures: say when they could not be read. */}
+        {!settingUp && budget.isError && (
+          <div className="mt-4">
+            <ErrorState error={budget.error} onRetry={() => void budget.refetch()} />
           </div>
-        </div>
+        )}
+        <p className="mt-4 text-xs opacity-60">
+          {t('settings.programSettings.earnsWaitWhenTheBudgetRunsOut')}
+        </p>
+        {!settingUp && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box bg-base-200 px-3 py-2 text-xs">
+            <p className="flex items-center gap-2">
+              <Scales size={16} className="shrink-0" aria-hidden />
+              {t('settings.programSettings.rulesAndBudgetAreVerified')}
+            </p>
+            <div className="flex gap-1">
+              <Button
+                className="btn-ghost btn-xs"
+                onClick={() => openEvidence({ kind: 'program' })}
+              >
+                {t('settings.programSettings.checkTheRules')}
+              </Button>
+              <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'budget' })}>
+                {t('settings.programSettings.checkTheBudget')}
+              </Button>
+            </div>
+          </div>
+        )}
+        {owner && !settingUp && (
+          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
+            <Button
+              className="btn-sm"
+              icon={PencilSimple}
+              disabled={!!rateOpen}
+              onClick={() => change('EARN_RATE')}
+            >
+              {t('settings.programSettings.changeEarnRate')}
+            </Button>
+            <Button
+              className="btn-sm"
+              icon={PencilSimple}
+              onClick={() => changeRule('UPDATE_POINT_VALUE')}
+            >
+              {t('settings.ruleChange.changePointValue')}
+            </Button>
+            <Button
+              className="btn-sm"
+              icon={PencilSimple}
+              onClick={() => changeRule('UPDATE_POINT_EXPIRY')}
+            >
+              {t('settings.ruleChange.changeExpiry')}
+            </Button>
+            <Button
+              className="btn-sm"
+              icon={PencilSimple}
+              onClick={() => changeRule('UPDATE_NOTICE_PERIOD')}
+            >
+              {t('settings.ruleChange.changeNoticePeriod')}
+            </Button>
+            <Button
+              className="btn-sm"
+              icon={Plus}
+              disabled={!!topUpOpen || !figures || figures.headroom === 0}
+              onClick={() => change('TOP_UP')}
+            >
+              {t('settings.programSettings.topUpBudget')}
+            </Button>
+            <Button
+              className="btn-sm"
+              icon={ArrowUp}
+              disabled={!!capOpen || !figures}
+              onClick={() => change('RAISE_CAP')}
+            >
+              {t('settings.programSettings.raiseCap')}
+            </Button>
+            <Button
+              className="btn-sm"
+              icon={ArrowDown}
+              disabled={!!capOpen || !figures || figures.headroom === 0}
+              onClick={() => change('LOWER_CAP')}
+            >
+              {t('settings.programSettings.lowerCap')}
+            </Button>
+            {(rateOpen || topUpOpen || capOpen) && (
+              <span className="text-xs opacity-60">
+                {t('settings.programSettings.oneChangeOfEachKindAt')}
+              </span>
+            )}
+          </div>
+        )}
+        <ChangeDialog
+          dialog={dialog}
+          slug={slug}
+          announced={announced.UPDATE_EARN_RATE}
+          cancelling={cancelling}
+          currentBps={program.earnBps}
+          pointValueVnd={program.pointValueVnd}
+          figures={figures}
+          remaining={budget.data?.remaining ?? null}
+          pace={pace}
+          onClose={() => setDialog(null)}
+        />
+        <RuleChangeDialog
+          type={ruleDialog}
+          slug={slug}
+          program={program}
+          announced={announced}
+          cancelling={cancelling}
+          onClose={() => setRuleDialog(null)}
+        />
+      </Card>
+      {!settingUp && (
+        <RulesVersions onCancel={owner ? cancelChange : undefined} canCancel={canCancel} />
       )}
-      {owner && !settingUp && (
-        <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
-          <Button
-            className="btn-sm"
-            icon={PencilSimple}
-            disabled={!!rateOpen}
-            onClick={() => setDialog('EARN_RATE')}
-          >
-            {t('settings.programSettings.changeEarnRate')}
-          </Button>
-          <Button
-            className="btn-sm"
-            icon={Plus}
-            disabled={!!topUpOpen || !figures || figures.headroom === 0}
-            onClick={() => setDialog('TOP_UP')}
-          >
-            {t('settings.programSettings.topUpBudget')}
-          </Button>
-          <Button
-            className="btn-sm"
-            icon={ArrowUp}
-            disabled={!!capOpen || !figures}
-            onClick={() => setDialog('RAISE_CAP')}
-          >
-            {t('settings.programSettings.raiseCap')}
-          </Button>
-          <Button
-            className="btn-sm"
-            icon={ArrowDown}
-            disabled={!!capOpen || !figures || figures.headroom === 0}
-            onClick={() => setDialog('LOWER_CAP')}
-          >
-            {t('settings.programSettings.lowerCap')}
-          </Button>
-          {(rateOpen || topUpOpen || capOpen) && (
-            <span className="text-xs opacity-60">
-              {t('settings.programSettings.oneChangeOfEachKindAt')}
-            </span>
-          )}
-        </div>
-      )}
-      <ChangeDialog
-        dialog={dialog}
-        slug={slug}
-        currentBps={program.earnBps}
-        pointValueVnd={program.pointValueVnd}
-        figures={figures}
-        remaining={budget.data?.remaining ?? null}
-        pace={pace}
-        onClose={() => setDialog(null)}
-      />
-    </Card>
+    </>
   );
 }
 
@@ -661,11 +726,7 @@ function RequestHistory({
                 (appliedWithoutReview(request) ? (
                   <p className="text-xs opacity-70">{request.reviewReason}</p>
                 ) : (
-                  <p className="text-xs opacity-70">
-                    {t('settings.programSettings.systemAdminReviewreason', {
-                      reviewReason: request.reviewReason,
-                    })}
-                  </p>
+                  <ReviewReason request={request} />
                 ))}
               {request.command?.errorMessage && request.command.status !== 'SUBMITTED' && (
                 <p className="flex items-start gap-1.5 text-xs text-error mt-4">

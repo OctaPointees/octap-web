@@ -1,5 +1,27 @@
 import type { ApiCredentialEnvironment, ConsoleCredential } from '@octap/services';
+import type { ConsoleCredential as CoreCredential } from '@octap/internal-sdk';
 import { t } from '@octap/shared/i18n';
+
+/** OctaP blocked the key: it is refused until a System Admin unblocks it. */
+export type KeyBlock = NonNullable<CoreCredential['blocked']>;
+
+/** A key as the API keys page lists it: with OctaP's block, when there is one. */
+export type ApiKey = ConsoleCredential & { blocked: KeyBlock | null };
+
+/** Core's key as the page lists it; an older Core with no block field reads as not blocked. */
+export const readApiKey = (key: CoreCredential): ApiKey => ({
+  ...key,
+  blocked: key.blocked ?? null,
+});
+
+/**
+ * What to do about a blocked key: an exposed one is replaced (create a new key, then revoke this
+ * one); for any other reason only OctaP support can say more.
+ */
+export const blockedHint = (block: KeyBlock) =>
+  block.reasonCode === 'KEY_EXPOSED'
+    ? t('api-keys.keys.blockedExposed')
+    : t('api-keys.keys.blockedContactSupport');
 
 const DAY_MS = 86_400_000;
 /** A key unused for this long is worth a second look. */

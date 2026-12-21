@@ -2,7 +2,8 @@
   "activityRow": {
     "includesPointsLevelnameMemberBonus": "Includes {{points}} {{levelName}} member bonus",
     "ifYouExpectedPointsHereContact": "Expected points here? Contact {{shop}}.",
-    "pointsPendingDetail": "{{shop}} will add these points soon. If they don't arrive within 3 days, contact {{shop}}."
+    "pointsPendingDetail": "{{shop}} will add these points soon. If they don't arrive within 3 days, contact {{shop}}.",
+    "reason": "Reason: {{reason}}"
   },
   "portalStates": {
     "weCantLoadYourRewardsRight": "Can't load your rewards.",
@@ -203,5 +204,102 @@
   "shopClosing": {
     "closesOn": "{{name}} closes its rewards on {{date}}",
     "useFirst": "From today you don't earn points here. Use your points and vouchers before then: what's left on that date is lost."
+  },
+  "rules": {
+    "title": "How points work here",
+    "earn": "{{percent}} back on purchases",
+    "pointValue": "1 point = {{value}} off",
+    "expiresAfterMonths_one": "Points expire after {{count}} month",
+    "expiresAfterMonths_other": "Points expire after {{count}} months",
+    "expiresAfterDays_one": "Points expire after {{count}} day",
+    "expiresAfterDays_other": "Points expire after {{count}} days",
+    "neverExpire": "Points never expire",
+    "from": {
+      "earn": "From {{day}}, purchases earn {{percent}} back instead of {{now}}.",
+      "pointValue": "From {{day}}, 1 point is worth {{value}} off instead of {{now}}.",
+      "expiresAfterMonths_one": "From {{day}}, points expire after {{count}} month.",
+      "expiresAfterMonths_other": "From {{day}}, points expire after {{count}} months.",
+      "expiresAfterDays_one": "From {{day}}, points expire after {{count}} day.",
+      "expiresAfterDays_other": "From {{day}}, points expire after {{count}} days.",
+      "neverExpire": "From {{day}}, points never expire."
+    }
+  },
+  "disputes": {
+    "title": "Report a problem",
+    "intro": "{{shop}} reads your report and answers here. No email is sent, so check back on this page.",
+    "notCreditedButton": "A purchase didn't earn points",
+    "sent": "Report sent. {{shop}} will answer here.",
+    "cantLoad": "Can't load your reports. Try again in a moment.",
+    "loading": "Loading your reports",
+    "none": "No reports yet.",
+    "yours": "Your reports",
+    "sentOn": "Sent {{day}}",
+    "boughtOn": "bought {{day}}",
+    "yourNote": "Your note: {{note}}",
+    "couldNotAccept": "The shop could not accept this report.",
+    "kind": {
+      "NOT_CREDITED": "A purchase didn't earn points",
+      "RETURNED": "Order returned",
+      "VOUCHER_BROKEN": "Voucher didn't work",
+      "NOT_ME": "I didn't make this"
+    },
+    "status": {
+      "OPEN": "Waiting for the shop",
+      "RESOLVED": "Fixed",
+      "REJECTED": "Not accepted"
+    },
+    "resolution": {
+      "REVERSED": "Reversed",
+      "REISSUED": "New voucher given",
+      "CREDITED": "Points added",
+      "HANDLED": "Handled by the shop"
+    },
+    "rejectReason": {
+      "ORDER_NOT_FOUND": "Order not found",
+      "ALREADY_CREDITED": "Already earned",
+      "AGAINST_TERMS": "Not covered by the shop's rules"
+    },
+    "reversalReason": {
+      "CUSTOMER_RETURN": "Order returned",
+      "ORDER_CANCELLED": "Order cancelled",
+      "WRONG_ORDER": "Wrong order"
+    },
+    "form": {
+      "help": "Enter the order number from your receipt, the day you bought, and what you paid.",
+      "order": "Order number",
+      "date": "Purchase date",
+      "amount": "Amount paid (₫)",
+      "note": "Note (optional)",
+      "noteCount": "{{count}}/{{max}}",
+      "send": "Send report",
+      "sending": "Sending…",
+      "cancel": "Cancel",
+      "orderRequired": "Enter the order number.",
+      "orderTooLong": "Use at most {{max}} characters.",
+      "dateRequired": "Pick the purchase date.",
+      "dateInFuture": "The date can't be in the future.",
+      "amountInvalid": "Enter a whole amount in ₫, above 0.",
+      "noteTooLong": "Use at most {{max}} characters."
+    },
+    "problem": {
+      "alreadyOpen": "You already have an open report about this.",
+      "alreadyReturned": "This was already given back.",
+      "alreadyCredited": "This order already earned points.",
+      "limit_one": "You have {{count}} open report at this shop. Wait for an answer first.",
+      "limit_other": "You have {{count}} open reports at this shop. Wait for an answer first.",
+      "notDisputable": "This can't be reported.",
+      "notFound": "We couldn't find this at the shop. Reload the page and try again.",
+      "invalid": "Check the details and try again.",
+      "unavailable": "Couldn't send your report. Try again in a moment."
+    },
+    "reportOpen": "Report open",
+    "whatHappened": "What happened?",
+    "choice": {
+      "RETURNED": "Order returned",
+      "NOT_ME_LINE": "I didn't make this",
+      "VOUCHER_BROKEN": "Voucher didn't work",
+      "NOT_ME_VOUCHER": "I didn't use this"
+    },
+    "cantLoadShort": "Couldn't load reports."
   }
 }

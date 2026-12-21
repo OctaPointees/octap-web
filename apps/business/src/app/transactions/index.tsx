@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { CaretRight, Flask, X } from 'phosphor-react';
+import { CaretRight, Flask, MagnifyingGlass, X } from 'phosphor-react';
 import type { LoyaltyTxStatus, LoyaltyTxType } from '@octap/internal-sdk';
 import { Button, ConfirmDialog, createColumnHelper, Table, Select } from '@octap/shared/components';
 import {
@@ -29,6 +29,7 @@ import { ActivityHeatmap } from './components/ActivityHeatmap';
 import {
   ALL_TIME,
   hasTransactionFilters,
+  MAX_ORDER_NUMBER,
   NO_TRANSACTION_FILTERS,
   RANGE_PRESETS,
   rangeDayLabel,
@@ -113,6 +114,7 @@ function describeFilters({
   memberId,
   campaignId,
   credentialId,
+  receiptReference,
   sandbox,
 }: TransactionFilters): string {
   return [
@@ -127,6 +129,7 @@ function describeFilters({
         campaignId: campaignId,
       }),
     credentialId && t('transactions.transactions.writtenByOneKey', { credentialId }),
+    receiptReference && t('transactions.transactions.oneOrder', { order: receiptReference }),
     type
       ? t('transactions.transactions.typeType', {
           type: TX_LABEL[type],
@@ -160,6 +163,52 @@ function Points({ tx }: { tx: Transaction }) {
 }
 
 /** The member the list is narrowed to, by name once known, with a way back to everyone. */
+/** One order number, exact: applied on Enter or when the field loses focus; empty shows every order. */
+function OrderNumberFilter({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  const [draft, setDraft] = useState(value);
+  const [shown, setShown] = useState(value);
+  // A filter changed from elsewhere (Clear, a link) shows in the field.
+  if (value !== shown) {
+    setShown(value);
+    setDraft(value);
+  }
+  const apply = () => {
+    const next = draft.trim().slice(0, MAX_ORDER_NUMBER);
+    if (next !== value) onChange(next);
+  };
+  return (
+    <form
+      className="flex flex-col gap-1 text-sm"
+      onSubmit={(event) => {
+        event.preventDefault();
+        apply();
+      }}
+    >
+      <label htmlFor="transactions-order-number">
+        {t('transactions.transactions.orderNumber')}
+      </label>
+      <span className="input w-56 font-normal">
+        <MagnifyingGlass size={16} className="opacity-50" aria-hidden />
+        <input
+          id="transactions-order-number"
+          type="search"
+          maxLength={MAX_ORDER_NUMBER}
+          placeholder={t('transactions.transactions.exactOrderNumber')}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={apply}
+        />
+      </span>
+    </form>
+  );
+}
+
 function MemberFilter({ memberId, onClear }: { memberId: string; onClear: () => void }) {
   const { slug } = useOrganization();
   const cameFrom = useCameFrom();
@@ -416,6 +465,10 @@ export default function TransactionsPage() {
             ]}
           />
         </div>
+        <OrderNumberFilter
+          value={filters.receiptReference}
+          onChange={(receiptReference) => filter({ ...filters, receiptReference })}
+        />
         <label className="flex flex-col gap-1 text-sm">
           {t('transactions.transactions.type')}
           <Select

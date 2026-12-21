@@ -22,7 +22,6 @@
     "viaApp": "qua {{app}}",
     "viaAppTool": "Thực hiện qua {{app}} (MCP), công cụ {{tool}}",
     "openItsSealedDay": "Mở ngày niêm phong",
-    "integrationChangesShowHere": "Các thay đổi về API key, webhook và sandbox sẽ hiện ở đây.",
     "dates": "Khoảng ngày",
     "nowLabel": "Hiện tại: {{label}}"
   },
@@ -83,7 +82,7 @@
     "waitingToBeSealed": "Đang chờ niêm phong",
     "noActivity": "Không có hoạt động",
     "sealed": "Đã niêm phong",
-    "whoChangedYourApiKeysWebhooks": "Ai đã thay đổi API key, webhook và sandbox, vào lúc nào.",
+    "whoDidWhatDeveloper": "Ai đã làm gì: nhân viên, API key và ứng dụng AI.",
     "whoDidWhatYourTeamApiKeys": "Ai đã làm gì: nhân viên, API key và ứng dụng AI. Mỗi ngày được niêm phong cho kiểm toán viên.",
     "theDaysBackupCopiesChangedAfter": "Một phần bản ghi đã niêm phong của ngày này đã thay đổi sau khi niêm phong.",
     "changedAfterSealing": "Đã bị sửa sau niêm phong"

@@ -21,5 +21,23 @@
     "organization_other": "{{n}} tổ chức"
   },
   "range": "{{from}}–{{to}} trên {{total}}",
-  "pts": "{{n}} điểm"
+  "pts": "{{n}} điểm",
+  "reasons": {
+    "apiKey": {
+      "KEY_EXPOSED": "Lộ khóa",
+      "UNUSUAL_TRAFFIC": "Lưu lượng bất thường",
+      "TERMS_VIOLATION": "Vi phạm điều khoản",
+      "OTHER": "Khác"
+    },
+    "reject": {
+      "DOCUMENTS_MISMATCH": "Giấy tờ không khớp",
+      "INCOMPLETE": "Thiếu thông tin",
+      "AGAINST_RULES": "Quy định không cho phép",
+      "SUSPECTED_FRAUD": "Nghi gian lận",
+      "OTHER": "Khác"
+    },
+    "pickAReason": "Chọn một lý do.",
+    "noteTooLong": "Ghi chú tối đa {{max}} ký tự.",
+    "otherNeedsNote": "Chọn Khác thì cần ghi chú."
+  }
 }

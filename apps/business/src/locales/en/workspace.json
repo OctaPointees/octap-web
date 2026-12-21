@@ -44,7 +44,8 @@
     "membership": "Membership levels",
     "program": "Loyalty program",
     "signIn": "Customer sign-in",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "disputes": "Disputes"
   },
   "cameFrom": {
     "back": "Back"

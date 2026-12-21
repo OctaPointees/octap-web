@@ -28,7 +28,8 @@
     "access": "Access",
     "created": "Created",
     "transactions": "Transactions",
-    "actionForName": "{{action}}: {{name}}"
+    "actionForName": "{{action}}: {{name}}",
+    "blockedByOctap": "Blocked by OctaP"
   },
   "sandboxBadge": {
     "sandbox": "Sandbox",
@@ -93,6 +94,8 @@
   },
   "keys": {
     "readAndWrite": "Read and write",
-    "readOnly": "Read only"
+    "readOnly": "Read only",
+    "blockedExposed": "Key exposed: create a new key and revoke this one",
+    "blockedContactSupport": "Contact OctaP support"
   }
 }

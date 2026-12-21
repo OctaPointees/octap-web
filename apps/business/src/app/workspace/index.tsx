@@ -7,6 +7,7 @@ import type { NavOption } from '@octap/shared/frame';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { organizationPath, type OrganizationPage } from '@/app/organization/utils';
 import { useRewardsNeedingMe } from '@/app/rewards/hooks/useRewards';
+import { useOpenDisputeCount } from '@/app/disputes/hooks/useDisputes';
 import { useLiveUpdates } from '@/app/live/useLiveUpdates';
 import { AssistantBubble } from '@/app/assistant/components/AssistantBubble';
 import { AnsweringDot } from '@/app/assistant/components/AnsweringDot';
@@ -71,8 +72,11 @@ export default function WorkspaceLayout() {
   const vouchersWaiting = useRewardsNeedingMe();
   const glow = useCurrentPageGlow();
   const unread = useNotificationSummary().data?.unread;
+  // Disputes open only once the program is live, like the page itself.
+  const openDisputes = useOpenDisputeCount(stage === 'live');
   const badges: Partial<Record<OrganizationPage, number>> = {
     vouchers: vouchersWaiting,
+    disputes: openDisputes,
     notifications: unread || undefined,
   };
 

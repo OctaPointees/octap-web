@@ -1,13 +1,11 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import {
-  actionFiltersFor,
   CHANGED_PART,
   dayHistoryFilters,
   dayStatus,
   driveOutcomeOf,
   mcpCallsSearch,
-  readsHistoryOf,
   foldMcpCalls,
   historyParams,
   MCP_TOOL_CALL_ACTION,
@@ -172,33 +170,9 @@ describe('Trace and MCP in the action history', () => {
 });
 
 describe("a Business Developer's action history", () => {
-  it('reads only the integration: API keys, webhooks and the sandbox', () => {
-    for (const type of ['api_key', 'webhook_endpoint', 'webhook_delivery', 'sandbox'])
-      assert.equal(readsHistoryOf(false, type), true, type);
-    for (const type of ['member', 'voucher', 'loyalty_transaction', 'organization'])
-      assert.equal(readsHistoryOf(false, type), false, type);
-    assert.equal(readsHistoryOf(true, 'member'), true);
-  });
-
-  it('offers only the integration actions to filter by', () => {
-    assert.deepEqual(
-      actionFiltersFor(false).map((option) => option.value),
-      ['', 'api_key.', 'webhook_endpoint.', 'webhook_delivery.'],
-    );
-    assert.deepEqual(
-      actionFiltersFor(true).map((option) => option.value),
-      ACTION_FILTERS.map((option) => option.value),
-    );
-  });
-
-  it("asks Core for nothing it would refuse: a link to an Owner's item reads as no item", () => {
+  it('asks Core for any item, as the Owner does: both read the whole history', () => {
     const filters = { ...NO_HISTORY_FILTERS, targetType: 'member', targetId: 'm-1' };
-    assert.deepEqual(historyParams(filters, false), {});
-    assert.deepEqual(historyParams(filters, true), { targetType: 'member', targetId: 'm-1' });
-    assert.deepEqual(historyParams({ ...filters, targetType: 'api_key', targetId: 'k-1' }, false), {
-      targetType: 'api_key',
-      targetId: 'k-1',
-    });
+    assert.deepEqual(historyParams(filters), { targetType: 'member', targetId: 'm-1' });
   });
 });
 

@@ -28,7 +28,8 @@
     "access": "Quyền truy cập",
     "created": "Ngày tạo",
     "transactions": "Giao dịch",
-    "actionForName": "{{action}}: {{name}}"
+    "actionForName": "{{action}}: {{name}}",
+    "blockedByOctap": "Bị OctaP chặn"
   },
   "sandboxBadge": {
     "sandbox": "Sandbox",
@@ -93,6 +94,8 @@
   },
   "keys": {
     "readAndWrite": "Đọc và ghi",
-    "readOnly": "Chỉ đọc"
+    "readOnly": "Chỉ đọc",
+    "blockedExposed": "Key bị lộ: hãy tạo key mới và thu hồi key này",
+    "blockedContactSupport": "Liên hệ hỗ trợ OctaP"
   }
 }

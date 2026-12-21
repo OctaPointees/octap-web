@@ -22,7 +22,8 @@
     "identityChecks": "Identity checks",
     "identityChecksDescription": "Organizations to decide by hand: open one by the ID in an emailed set of documents. Checks sent to review before 19 Dec 2026 wait below.",
     "onboarding": "Onboarding",
-    "onboardingDescription": "Where people stop on the way to a verified organization, and how eKYC, the certificates and reviews are doing."
+    "onboardingDescription": "Where people stop on the way to a verified organization, and how eKYC, the certificates and reviews are doing.",
+    "adminActions": "Admin actions"
   },
   "verifications": {
     "cccdFront": "CCCD front",

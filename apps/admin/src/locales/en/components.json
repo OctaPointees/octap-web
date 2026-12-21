@@ -57,5 +57,11 @@
     "showFilters": "Show filters",
     "removeFilterLabel": "Remove filter: {{label}}",
     "hiddenMoreFilters": "{{hidden}} more filters"
+  },
+  "reasonPicker": {
+    "reason": "Reason",
+    "note": "Note (needed for Other)",
+    "noteOptional": "Note (optional)",
+    "noteCount": "{{n}}/{{max}}"
   }
 }

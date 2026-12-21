@@ -27,6 +27,8 @@ import {
 } from '../usePartnerDetails';
 import { PartnerActionsPanel } from './PartnerActionsPanel';
 import { PartnerMembersTable } from './PartnerMembersTable';
+import { PartnerMemberDetail } from './PartnerMemberDetail';
+import { PartnerApiKeysTab } from './PartnerApiKeysTab';
 import { PartnerOverview } from './PartnerOverview';
 import { PartnerRequestsTab } from './PartnerRequestsTab';
 import { dateFormat, t } from '@octap/shared/i18n';
@@ -99,7 +101,15 @@ export function PartnerDetailsPage() {
         <OrganizationBanner org={organization} />
         <Routes>
           <Route index element={<PartnerOverview org={organization} period={period} />} />
-          <Route path="members" element={<PartnerMembersTable />} />
+          <Route
+            path="members"
+            element={<PartnerMembersTable organizationId={organization.id} />}
+          />
+          <Route
+            path="members/:memberId"
+            element={<PartnerMemberDetail organizationId={organization.id} />}
+          />
+          <Route path="api-keys" element={<PartnerApiKeysTab organizationId={organization.id} />} />
           <Route
             path="requests"
             element={<PartnerRequestsTab organizationId={organization.id} />}
@@ -119,7 +129,7 @@ function CountBadge({ count, tone, label }: { count: number; tone?: string; labe
   );
 }
 
-/** The partner's tabs, with its members and the requests waiting for a decision. */
+/** The partner's tabs: overview, members, API keys, and the requests waiting for a decision. */
 function PartnerTabs({ organizationId, period }: { organizationId: string; period: Period }) {
   const summary = useOrganizationSummary(organizationId, period);
   const changeRequests = usePartnerChangeRequests(organizationId);
@@ -144,6 +154,7 @@ function PartnerTabs({ organizationId, period }: { organizationId: string; perio
             <CountBadge count={members} label={countOf(members, 'member')} />
           ),
         },
+        { to: `${base}/api-keys`, label: t('partners.partnerDetailsPanel.apiKeys') },
         {
           to: `${base}/requests`,
           label: t('partners.partnerDetailsPanel.requests'),

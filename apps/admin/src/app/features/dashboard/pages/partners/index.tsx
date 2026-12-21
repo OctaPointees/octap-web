@@ -11,7 +11,7 @@ export function PartnersPages() {
   return (
     <PartnersDataProvider>
       <Routes>
-        {/* The page lays out its own tabs: Overview, Members and Requests. */}
+        {/* The page lays out its own tabs: Overview, Members, API keys and Requests. */}
         <Route path="/:id/*" element={<PartnerDetailsPage />} />
         <Route path="/" element={<PartnerListPage />} />
       </Routes>

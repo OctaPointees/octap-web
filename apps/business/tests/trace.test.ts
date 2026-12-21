@@ -697,8 +697,9 @@ describe('exits from a trace', () => {
     assert.deepEqual(write.request.links, [{ type: 'mcpActivity', id: 'u-1' }]);
     assert.deepEqual(pageLinks(write.request, false), []);
     assert.deepEqual(
+      // The audit history is a Business Developer's too (role gaps).
       pageLinks(traceView(earn).recorded, false).map((link) => link.type),
-      ['member', 'memberTransactions'],
+      ['member', 'memberTransactions', 'auditRows'],
     );
   });
 });

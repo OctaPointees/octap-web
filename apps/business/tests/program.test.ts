@@ -2,8 +2,10 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import { QueryClient } from '@tanstack/react-query';
 import {
+  announcedChanges,
   appliedWithoutReview,
   bpsFromPercent,
+  earnRateProblem,
   capDirection,
   capFigures,
   canResend,
@@ -16,6 +18,10 @@ import {
   requestState,
   setupStage,
   requestSummary,
+  ruleChange,
+  ruleEffectiveAt,
+  ruleVersionSummary,
+  valueInForce,
   wholeNumber,
   type ChangeRequest,
 } from '../src/app/settings/domain/program.ts';
@@ -352,5 +358,192 @@ describe('a program request closing', () => {
     assert.equal(stale(keys.budget), true);
     assert.equal(stale(keys.requests), false);
     assert.equal(stale(keys.vouchers), false);
+  });
+});
+
+describe('changing the point value, the point expiry and the notice period', () => {
+  const rules = { pointValueVnd: 10, expiryMonths: 12, expiryDays: null, noticeDays: 30 };
+
+  it('applies a change good for members at once, and one that gives them less after the notice', () => {
+    assert.deepEqual(ruleChange('UPDATE_POINT_VALUE', { value: '100' }, rules), {
+      payload: { pointValueVnd: 100 },
+      favourable: true,
+    });
+    assert.deepEqual(ruleChange('UPDATE_POINT_VALUE', { value: '5' }, rules), {
+      payload: { pointValueVnd: 5 },
+      favourable: false,
+    });
+    assert.deepEqual(ruleChange('UPDATE_NOTICE_PERIOD', { value: '60' }, rules), {
+      payload: { noticeDays: 60 },
+      favourable: true,
+    });
+    assert.deepEqual(ruleChange('UPDATE_POINT_EXPIRY', { value: '', never: true }, rules), {
+      payload: { expiryMonths: null },
+      favourable: true,
+    });
+    assert.deepEqual(ruleChange('UPDATE_POINT_EXPIRY', { value: '24' }, rules), {
+      payload: { expiryMonths: 24 },
+      favourable: true,
+    });
+  });
+
+  it('refuses what Core would: out of its bands, or the value in force', () => {
+    assert.ok('problem' in ruleChange('UPDATE_POINT_VALUE', { value: '0' }, rules));
+    assert.ok('problem' in ruleChange('UPDATE_POINT_VALUE', { value: '1000001' }, rules));
+    assert.ok('problem' in ruleChange('UPDATE_POINT_VALUE', { value: '10' }, rules));
+    assert.ok('problem' in ruleChange('UPDATE_NOTICE_PERIOD', { value: '29' }, rules));
+    assert.ok('problem' in ruleChange('UPDATE_NOTICE_PERIOD', { value: '91' }, rules));
+    assert.ok('problem' in ruleChange('UPDATE_POINT_EXPIRY', { value: '5' }, rules));
+    assert.ok('problem' in ruleChange('UPDATE_POINT_EXPIRY', { value: '12' }, rules));
+    const never = { ...rules, expiryMonths: null };
+    assert.ok('problem' in ruleChange('UPDATE_POINT_EXPIRY', { value: '', never: true }, never));
+  });
+
+  it('asks why points last under 12 months, and sends it as the flag reason', () => {
+    assert.ok('problem' in ruleChange('UPDATE_POINT_EXPIRY', { value: '6' }, rules));
+    assert.deepEqual(
+      ruleChange('UPDATE_POINT_EXPIRY', { value: '6', flagReason: ' Seasonal shop ' }, rules),
+      {
+        payload: { expiryMonths: 6, flagReasons: { POINT_EXPIRY_SHORT: 'Seasonal shop' } },
+        favourable: false,
+      },
+    );
+  });
+
+  it('weighs a program set up in days, and one whose points never expire', () => {
+    const days = { ...rules, expiryMonths: null, expiryDays: 400 };
+    assert.equal(
+      (ruleChange('UPDATE_POINT_EXPIRY', { value: '12' }, days) as { favourable: boolean })
+        .favourable,
+      false,
+    );
+    assert.equal(
+      (ruleChange('UPDATE_POINT_EXPIRY', { value: '24' }, days) as { favourable: boolean })
+        .favourable,
+      true,
+    );
+    const never = { ...rules, expiryMonths: null };
+    assert.equal(
+      (ruleChange('UPDATE_POINT_EXPIRY', { value: '36' }, never) as { favourable: boolean })
+        .favourable,
+      false,
+    );
+  });
+
+  it('dates a change that gives members less exactly the notice period later', () => {
+    const now = Date.parse('2026-12-21T00:00:00.000Z');
+    assert.equal(ruleEffectiveAt(true, 30, now).toISOString(), '2026-12-21T00:00:00.000Z');
+    assert.equal(ruleEffectiveAt(false, 30, now).toISOString(), '2027-01-20T00:00:00.000Z');
+  });
+
+  it('lists the rule changes, and never offers to send one again unconfirmed', () => {
+    const value = request({
+      requestType: 'UPDATE_POINT_VALUE',
+      status: 'APPROVED',
+      payload: { pointValueVnd: 100 },
+      appliedWithoutReview: true,
+    });
+    assert.match(requestSummary('UPDATE_POINT_VALUE', value.payload), /1 point = 100/);
+    assert.match(requestSummary('UPDATE_NOTICE_PERIOD', { noticeDays: 45 }), /45-day/);
+    assert.equal(requestState(value).label, 'Confirmed');
+    assert.equal(canResend(value, [value], 'ACTIVE'), false);
+  });
+
+  it('says what each version of the rules changed', () => {
+    const version = {
+      version: 2,
+      change: 'NOTICE_PERIOD' as const,
+      earnBps: 300,
+      pointValueVnd: 1,
+      expiryMonths: 12,
+      expiryDays: null,
+      noticeDays: 60,
+      announcedAt: '2026-12-21T00:00:00.000Z',
+      effectiveAt: '2026-12-21T00:00:00.000Z',
+      favourable: true,
+    };
+    assert.match(ruleVersionSummary(version), /60-day notice/);
+    assert.match(
+      ruleVersionSummary({ ...version, change: 'POINT_EXPIRY', expiryMonths: null }),
+      /never expire/i,
+    );
+  });
+});
+
+describe('cancelling an announced rule change', () => {
+  const rules = {
+    earnBps: 150,
+    pointValueVnd: 80,
+    expiryMonths: 12,
+    expiryDays: null,
+    noticeDays: 30,
+  };
+
+  it('finds the announced change of each rule, with its date', () => {
+    assert.deepEqual(
+      announcedChanges([
+        { change: 'POINT_VALUE', effectiveAt: '2027-01-04T00:00:00.000Z' },
+        { change: 'EARN_RATE', effectiveAt: '2027-01-10T00:00:00.000Z' },
+      ]),
+      {
+        UPDATE_POINT_VALUE: '2027-01-04T00:00:00.000Z',
+        UPDATE_EARN_RATE: '2027-01-10T00:00:00.000Z',
+      },
+    );
+    assert.deepEqual(announcedChanges([]), {});
+  });
+
+  it('takes the value in force back when a change of that rule is announced', () => {
+    assert.deepEqual(ruleChange('UPDATE_POINT_VALUE', { value: '80' }, rules, true), {
+      payload: { pointValueVnd: 80 },
+      favourable: true,
+      cancels: true,
+    });
+    assert.deepEqual(ruleChange('UPDATE_NOTICE_PERIOD', { value: '30' }, rules, true), {
+      payload: { noticeDays: 30 },
+      favourable: true,
+      cancels: true,
+    });
+    assert.deepEqual(ruleChange('UPDATE_POINT_EXPIRY', { value: '12' }, rules, true), {
+      payload: { expiryMonths: 12 },
+      favourable: true,
+      cancels: true,
+    });
+    const never = { ...rules, expiryMonths: null };
+    assert.deepEqual(ruleChange('UPDATE_POINT_EXPIRY', { value: '', never: true }, never, true), {
+      payload: { expiryMonths: null },
+      favourable: true,
+      cancels: true,
+    });
+    assert.equal(earnRateProblem(150, 150, true), null);
+  });
+
+  it('still refuses the value in force when nothing of that rule is announced', () => {
+    assert.ok('problem' in ruleChange('UPDATE_POINT_VALUE', { value: '80' }, rules, false));
+    assert.ok('problem' in ruleChange('UPDATE_NOTICE_PERIOD', { value: '30' }, rules));
+    assert.ok('problem' in ruleChange('UPDATE_POINT_EXPIRY', { value: '12' }, rules));
+    assert.equal(earnRateProblem(150, 150), "That's the current earn rate.");
+    assert.ok(earnRateProblem(0, 150, true));
+    assert.equal(earnRateProblem(200, 150), null);
+  });
+
+  it('marks only the value in force as a cancel', () => {
+    const other = ruleChange('UPDATE_POINT_VALUE', { value: '100' }, rules, true);
+    assert.deepEqual(other, { payload: { pointValueVnd: 100 }, favourable: true });
+  });
+
+  it('prefills the value in force, but not points set to last in days', () => {
+    assert.deepEqual(valueInForce('UPDATE_EARN_RATE', rules), { value: '1.5' });
+    assert.deepEqual(valueInForce('UPDATE_POINT_VALUE', rules), { value: '80' });
+    assert.deepEqual(valueInForce('UPDATE_NOTICE_PERIOD', rules), { value: '30' });
+    assert.deepEqual(valueInForce('UPDATE_POINT_EXPIRY', rules), { value: '12' });
+    assert.deepEqual(valueInForce('UPDATE_POINT_EXPIRY', { ...rules, expiryMonths: null }), {
+      value: '',
+      never: true,
+    });
+    assert.equal(
+      valueInForce('UPDATE_POINT_EXPIRY', { ...rules, expiryMonths: null, expiryDays: 400 }),
+      null,
+    );
   });
 });
