@@ -19,7 +19,6 @@
     "groupPlatform": "Platform",
     "systemAdmin": "System admin",
     "typeOrg": "org",
-    "identityChecks": "Identity checks",
     "onboarding": "Onboarding",
     "onboardingDescription": "Where people stop on the way to a verified organization, and how eKYC, the certificates and reviews are doing."
   },
@@ -29,7 +28,7 @@
     "cameraN": "Camera {{n}}",
     "loading": "Loading identity checks…",
     "couldNotBeLoaded": "Identity checks could not be loaded.",
-    "noneWaiting": "No identity checks are waiting. An application is checked with its request, in Requests.",
+    "noneWaiting": "No re-verification is waiting. New organizations’ applications are decided in the Requests tab.",
     "outOfTries": "Out of tries",
     "notTheRepresentative": "Not the representative",
     "unclear": "Unclear",
@@ -90,17 +89,6 @@
     "taxIdTakenExplained": "Another account's approved or verified organization holds this tax ID, so approving is refused. Reject it, or find out which account it really belongs to.",
     "cccdTakenExplained": "Another account's approved or verified organization, or another verified person, holds this CCCD, so approving is refused. Reject it, or find out which account it really belongs to.",
     "checkTheRegister": "Look the tax ID up and check that the legal representative is the one listed on",
-    "byId": {
-      "label": "Open an organization by its ID",
-      "hint": "Any organization: read its identity check, eKYC and eKYB.",
-      "notAnId": "That is not an organization ID.",
-      "open": "Open",
-      "title": "Organization",
-      "backToQueue": "Back to the queue",
-      "notFound": "No organization has that ID.",
-      "decidedAlready": "Its verification is decided already.",
-      "notPassed": "Its eKYC hasn't passed: there is nothing to decide. The person tries again from their console; a failed check never comes to a System Admin."
-    },
     "papers": {
       "title": "Authorization papers",
       "badge": "Authorization papers",
@@ -123,7 +111,9 @@
     "certificatePending": "Sent by its legal representative, whose identity eKYC verified (the photos below). Nothing read it automatically: check that it is genuine, carries this company's tax ID, and lists this person (CCCD and name) as its legal representative, against the national register.",
     "showNationalId": "Show the full number",
     "hideNationalId": "Hide",
-    "nationalIdAudited": "Each look is recorded in the audit log."
+    "nationalIdAudited": "Each look is recorded in the audit log.",
+    "waitingFor": "waiting {{time}}",
+    "openPartner": "Open the partner page"
   },
   "onboarding": {
     "period": "Period",
@@ -151,7 +141,7 @@
     "approvedRejected": "{{approved}} approved · {{rejected}} rejected",
     "certificates": "Company certificates",
     "certificateStates": "{{pending}} waiting · {{accepted}} accepted · {{rejected}} rejected · {{replaced}} replaced",
-    "openTheQueue": "Open the Organization checks tab",
+    "openTheQueue": "Open the Re-verification tab",
     "funnel": "Where people stop",
     "funnelDescription": "Accounts that signed in during the period, and how many reached each step since. The orange step lost the most.",
     "noSignIns": "No one signed in during this period.",

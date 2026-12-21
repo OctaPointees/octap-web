@@ -19,7 +19,6 @@
     "groupPlatform": "Nền tảng",
     "systemAdmin": "Quản trị hệ thống",
     "typeOrg": "tổ chức",
-    "identityChecks": "Kiểm tra danh tính",
     "onboarding": "Đăng ký",
     "onboardingDescription": "Người dùng dừng ở đâu trên đường tới tổ chức được xác minh, và tình hình eKYC, giấy chứng nhận và duyệt."
   },
@@ -29,7 +28,7 @@
     "cameraN": "Camera {{n}}",
     "loading": "Đang tải các lượt kiểm tra danh tính…",
     "couldNotBeLoaded": "Không tải được các lượt kiểm tra danh tính.",
-    "noneWaiting": "Không có lượt kiểm tra danh tính nào đang chờ. Đơn đăng ký được kiểm tra cùng yêu cầu của nó, trong mục Yêu cầu.",
+    "noneWaiting": "Không có hồ sơ xác minh lại nào đang chờ. Đơn đăng ký tổ chức mới được duyệt ở tab Yêu cầu.",
     "outOfTries": "Hết lượt thử",
     "notTheRepresentative": "Không phải người đại diện",
     "unclear": "Chưa rõ",
@@ -90,17 +89,6 @@
     "taxIdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác đang giữ mã số thuế này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào.",
     "cccdTakenExplained": "Một tổ chức đã được duyệt hoặc đã xác minh của tài khoản khác, hoặc một người khác đã xác minh, đang giữ CCCD này, nên không duyệt được. Hãy từ chối, hoặc tìm hiểu xem nó thực sự thuộc tài khoản nào.",
     "checkTheRegister": "Tra mã số thuế và kiểm tra người đại diện theo pháp luật đúng như trên",
-    "byId": {
-      "label": "Mở tổ chức theo mã",
-      "hint": "Bất kỳ tổ chức nào: xem kết quả xác minh danh tính, eKYC và eKYB.",
-      "notAnId": "Đây không phải mã tổ chức.",
-      "open": "Mở",
-      "title": "Tổ chức",
-      "backToQueue": "Quay lại hàng chờ",
-      "notFound": "Không có tổ chức nào có mã này.",
-      "decidedAlready": "Việc xác minh của tổ chức này đã được quyết định.",
-      "notPassed": "eKYC của tổ chức này chưa đạt: không có gì để quyết định. Người đăng ký tự thử lại trong console; một lần kiểm tra chưa đạt không bao giờ chuyển cho System Admin."
-    },
     "papers": {
       "title": "Giấy tờ uỷ quyền",
       "badge": "Giấy tờ uỷ quyền",
@@ -123,7 +111,9 @@
     "certificatePending": "Do người đại diện theo pháp luật gửi, danh tính đã xác minh bằng eKYC (ảnh bên dưới). Giấy không được đọc tự động: hãy kiểm tra giấy là thật, đúng mã số thuế của công ty này, và ghi người này (CCCD và họ tên) là người đại diện theo pháp luật, đối chiếu với cổng đăng ký doanh nghiệp quốc gia.",
     "showNationalId": "Xem số đầy đủ",
     "hideNationalId": "Ẩn",
-    "nationalIdAudited": "Mỗi lần xem đều được ghi vào nhật ký kiểm toán."
+    "nationalIdAudited": "Mỗi lần xem đều được ghi vào nhật ký kiểm toán.",
+    "waitingFor": "chờ {{time}}",
+    "openPartner": "Xem trang đối tác"
   },
   "onboarding": {
     "period": "Khoảng thời gian",
@@ -151,7 +141,7 @@
     "approvedRejected": "{{approved}} duyệt · {{rejected}} từ chối",
     "certificates": "Giấy chứng nhận công ty",
     "certificateStates": "{{pending}} chờ · {{accepted}} chấp nhận · {{rejected}} từ chối · {{replaced}} thay thế",
-    "openTheQueue": "Mở tab Xác minh tổ chức",
+    "openTheQueue": "Mở tab Xác minh lại",
     "funnel": "Người dùng dừng ở đâu",
     "funnelDescription": "Tài khoản đăng nhập trong khoảng thời gian, và bao nhiêu người đã tới từng bước. Bước màu cam mất nhiều người nhất.",
     "noSignIns": "Không có ai đăng nhập trong khoảng thời gian này.",

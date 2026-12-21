@@ -257,7 +257,7 @@
     "waitingInReview": "Waiting for a System Admin in Identity checks.",
     "notPassedYet": "Not passed yet: the applicant can try again.",
     "notStarted": "Not started: the applicant hasn't sent a certificate or done eKYC yet.",
-    "openIdentityChecks": "Open the Organization checks tab",
+    "openIdentityChecks": "Open the Re-verification tab",
     "attempts_one": "{{count}} eKYC attempt",
     "attempts_other": "{{count}} eKYC attempts",
     "when": "When",
@@ -338,7 +338,7 @@
   },
   "tabs": {
     "requests": "Requests",
-    "verifications": "Organization checks",
-    "verificationsDescription": "Active organizations' certificates and authorization papers waiting to be checked. Open any organization by its ID to read its check."
+    "verifications": "Re-verification",
+    "verificationsDescription": "Active organizations' authorization papers or certificates to check by hand. Their console stays blocked until you decide."
   }
 }

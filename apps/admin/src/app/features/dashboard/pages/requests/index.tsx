@@ -55,8 +55,8 @@ const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 8)}…` : id);
 
 /**
  * `/requests`: two tabs. Requests (the default) is the queue of applications and change requests;
- * `?tab=verifications` holds active organizations' identity checks and opens any organization's
- * check by its ID (the former Identity checks page, merged here 2026-12-21).
+ * `?tab=verifications` holds active organizations' identity checks waiting for a decision (the
+ * former Identity checks page, merged here 2026-12-21), shown only while one waits.
  */
 export function RequestsPage() {
   const [params, setParams] = useSearchParams();
@@ -67,25 +67,28 @@ export function RequestsPage() {
     setParams(next === 'verifications' ? { tab: next } : {}, { replace: true });
   return (
     <div className="flex flex-col gap-4">
-      <div role="tablist" className="tabs tabs-border w-fit">
-        {(['requests', 'verifications'] as const).map((of) => (
-          <button
-            key={of}
-            type="button"
-            role="tab"
-            aria-selected={tab === of}
-            className={cn('tab gap-2', tab === of && 'tab-active')}
-            onClick={() => open(of)}
-          >
-            {t(`requests.tabs.${of}`)}
-            {of === 'verifications' && waiting > 0 && (
-              <span className="badge badge-warning badge-xs tabular-nums">
-                {fmt.number(waiting)}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      {/* The second tab shows only while something waits there, or once opened by its link. */}
+      {(waiting > 0 || tab === 'verifications') && (
+        <div role="tablist" className="tabs tabs-border w-fit">
+          {(['requests', 'verifications'] as const).map((of) => (
+            <button
+              key={of}
+              type="button"
+              role="tab"
+              aria-selected={tab === of}
+              className={cn('tab gap-2', tab === of && 'tab-active')}
+              onClick={() => open(of)}
+            >
+              {t(`requests.tabs.${of}`)}
+              {of === 'verifications' && waiting > 0 && (
+                <span className="badge badge-warning badge-xs tabular-nums">
+                  {fmt.number(waiting)}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
       {tab === 'verifications' ? (
         <>
           <p className="text-sm opacity-70">{t('requests.tabs.verificationsDescription')}</p>

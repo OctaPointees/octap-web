@@ -257,7 +257,7 @@
     "waitingInReview": "Đang chờ Quản trị hệ thống ở mục Kiểm tra danh tính.",
     "notPassedYet": "Chưa đạt: người đăng ký có thể thử lại.",
     "notStarted": "Chưa bắt đầu: người đăng ký chưa gửi giấy chứng nhận hoặc chưa làm eKYC.",
-    "openIdentityChecks": "Mở tab Xác minh tổ chức",
+    "openIdentityChecks": "Mở tab Xác minh lại",
     "attempts_one": "{{count}} lượt eKYC",
     "attempts_other": "{{count}} lượt eKYC",
     "when": "Thời gian",
@@ -338,7 +338,7 @@
   },
   "tabs": {
     "requests": "Yêu cầu",
-    "verifications": "Xác minh tổ chức",
-    "verificationsDescription": "Giấy chứng nhận và giấy uỷ quyền của các tổ chức đang hoạt động chờ kiểm tra. Mở bất kỳ tổ chức nào theo mã để xem kết quả xác minh."
+    "verifications": "Xác minh lại",
+    "verificationsDescription": "Tổ chức đang hoạt động gửi giấy uỷ quyền hoặc giấy chứng nhận cần kiểm tra bằng tay. Console của họ bị chặn tới khi bạn quyết định."
   }
 }
