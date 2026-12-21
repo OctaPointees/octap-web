@@ -4,6 +4,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import type {
   OctapClient,
   PlatformObservabilityOrganizationAuditLogParams,
+  PlatformObservabilityPlatformAuditLogParams,
   PlatformObservabilityRequestLogResponse,
   PlatformObservabilityRequestLogSummaryResponse,
   PlatformRequestLogEntry,
@@ -31,6 +32,11 @@ type AuditLogFilters = Omit<
   'limit' | 'cursor' | 'from' | 'to'
 >;
 
+type PlatformAuditLogFilters = Omit<
+  PlatformObservabilityPlatformAuditLogParams,
+  'limit' | 'cursor' | 'from' | 'to'
+>;
+
 export const observabilityKeys = {
   all: ['platform', 'observability'] as const,
   organizations: () => [...observabilityKeys.all, 'organizations'] as const,
@@ -42,6 +48,8 @@ export const observabilityKeys = {
     [...observabilityKeys.all, 'analytics', 'organization', organizationId, period] as const,
   auditLog: (organizationId: string, period: Period | null, filters: AuditLogFilters) =>
     [...observabilityKeys.all, 'audit-log', organizationId, period, filters] as const,
+  platformAuditLog: (period: Period | null, filters: PlatformAuditLogFilters) =>
+    [...observabilityKeys.all, 'platform-audit-log', period, filters] as const,
 };
 
 /* ------------------------------------------------------------------- Scope */
@@ -167,6 +175,29 @@ export function useAuditLog(
     // Every read is recorded in the organization's log: don't read it again behind the admin's back.
     staleTime: Infinity,
     refetchOnWindowFocus: false,
+  });
+}
+
+/**
+ * The platform's own audit log, newest first, a page at a time: what System Admins did to the
+ * platform itself (license plans, API key blocks). Reading it is not recorded anywhere.
+ */
+export function usePlatformAuditLog(period: Period | null, filters: PlatformAuditLogFilters) {
+  const { api } = useAuth();
+  return useInfiniteQuery({
+    queryKey: observabilityKeys.platformAuditLog(period, filters),
+    initialPageParam: undefined as string | undefined,
+    retry,
+    queryFn: ({ pageParam }) =>
+      unwrap(
+        api.platform.platformAuditLog({
+          ...filters,
+          ...(period ?? {}),
+          cursor: pageParam,
+          limit: PAGE_SIZE,
+        }),
+      ),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
   });
 }
 

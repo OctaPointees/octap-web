@@ -80,7 +80,8 @@
     "reviewedBy": "Người duyệt",
     "requestId": "ID yêu cầu",
     "yourDecision": "Quyết định của bạn",
-    "rejectedCannotBeReopened": "Yêu cầu đã từ chối không mở lại được."
+    "rejectedCannotBeReopened": "Yêu cầu đã từ chối không mở lại được.",
+    "rejectReasonHint": "Owner đọc được lý do và ghi chú. Riêng Nghi gian lận, họ chỉ đọc một câu chung."
   },
   "labels": {
     "newOrganization": "Tổ chức mới",

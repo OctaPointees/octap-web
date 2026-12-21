@@ -212,5 +212,35 @@
     "thisRequest": "lệnh gọi này",
     "theErrors": "các lỗi",
     "theRequestLog": "nhật ký request"
+  },
+  "adminActions": {
+    "title": "Thao tác quản trị",
+    "description": "Những gì System Admin đã thay đổi trên nền tảng: các gói và việc chặn khóa API.",
+    "readsElsewhere": "Việc xem thành viên, khóa và nhật ký của một tổ chức được ghi vào nhật ký kiểm toán của chính tổ chức đó.",
+    "when": "Thời gian",
+    "admin": "Quản trị viên",
+    "organization": "Tổ chức",
+    "target": "Đối tượng",
+    "details": "Chi tiết",
+    "reason": "Lý do",
+    "action": {
+      "label": "Thao tác",
+      "license_plan_created": "Tạo gói",
+      "license_plan_updated": "Sửa gói",
+      "api_key_blocked": "Chặn khóa API",
+      "api_key_unblocked": "Bỏ chặn khóa API"
+    },
+    "everyAdmin": "Mọi quản trị viên",
+    "onlyMe": "Chỉ tôi",
+    "onlyLabel": "Chỉ {{label}}",
+    "showEveryAdmin": "Hiện mọi quản trị viên",
+    "everyAction": "Mọi thao tác",
+    "what": "thao tác quản trị",
+    "loading": "Đang tải thao tác quản trị",
+    "empty": "Chưa có gì được ghi",
+    "emptyHint": "Không có thao tác nào khớp bộ lọc trong khoảng thời gian này.",
+    "shown_one": "Đang hiện {{count}}, mới nhất trước",
+    "shown_other": "Đang hiện {{count}}, mới nhất trước",
+    "loadOlder": "Tải cũ hơn"
   }
 }

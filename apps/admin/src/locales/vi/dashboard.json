@@ -22,7 +22,8 @@
     "identityChecks": "Kiểm tra danh tính",
     "identityChecksDescription": "Tổ chức cần quyết định thủ công: mở theo mã tổ chức trong email gửi kèm giấy tờ. Các lượt kiểm tra gửi xem xét trước ngày 19/12/2026 nằm bên dưới.",
     "onboarding": "Đăng ký",
-    "onboardingDescription": "Người dùng dừng ở đâu trên đường tới tổ chức được xác minh, và tình hình eKYC, giấy chứng nhận và duyệt."
+    "onboardingDescription": "Người dùng dừng ở đâu trên đường tới tổ chức được xác minh, và tình hình eKYC, giấy chứng nhận và duyệt.",
+    "adminActions": "Thao tác quản trị"
   },
   "verifications": {
     "cccdFront": "CCCD mặt trước",
