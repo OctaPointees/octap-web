@@ -9,6 +9,7 @@ import { cn } from '@/utils/cn';
 import { ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
+import { applicationPath } from '../utils';
 
 type Application = ConsoleOrganizationsApplicationsResponse[number];
 
@@ -22,7 +23,7 @@ const STATUS_BADGE: Record<Application['status'], string> = {
 /**
  * "Đơn đăng ký", before "New organization" on the organization list: every application the account
  * sent, newest first, with its status and how many still wait. One still waiting opens on its
- * verification.
+ * verification, any other on its result page (`/applications/:id`).
  */
 export function ApplicationsButton() {
   const requests = useOrganizationRequests();
@@ -102,19 +103,16 @@ function ApplicationRow({
       </span>
     </>
   );
+  // A waiting one opens its verification; a decided or withdrawn one, its result page.
   return (
     <li>
-      {item.status === 'PENDING' ? (
-        <Link
-          to={`/verify/${item.organizationId}`}
-          onClick={onOpen}
-          className="flex items-start gap-3 px-5 py-3 hover:bg-base-200"
-        >
-          {body}
-        </Link>
-      ) : (
-        <div className="flex items-start gap-3 px-5 py-3">{body}</div>
-      )}
+      <Link
+        to={item.status === 'PENDING' ? `/verify/${item.organizationId}` : applicationPath(item.id)}
+        onClick={onOpen}
+        className="flex items-start gap-3 px-5 py-3 hover:bg-base-200"
+      >
+        {body}
+      </Link>
     </li>
   );
 }

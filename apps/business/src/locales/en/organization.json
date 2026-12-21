@@ -496,5 +496,40 @@
     "withdrawBody": "The application is cancelled, its slug and organization place are freed. Its eKYC tries that didn’t pass still count if you apply again.",
     "withdrawn": "Application withdrawn.",
     "notWithdrawn": "Couldn’t withdraw the application"
+  },
+  "applicationResult": {
+    "title": "Application result",
+    "notFound": "Application not found",
+    "notFoundHint": "It isn’t this account’s, or the link is wrong. Your applications are under \"Applications\" on the organization list.",
+    "openVerification": "Continue verification",
+    "openOrganization": "Open the organization",
+    "organization": "Organization",
+    "type": "Type",
+    "legalName": "Legal name",
+    "taxId": "Tax ID",
+    "representative": "Representative",
+    "householdOwner": "Household owner",
+    "sent": "Sent",
+    "decided": "Decided",
+    "withdrawnAt": "Withdrawn",
+    "rejectedNoPlace": "The organization wasn’t created and takes none of the account’s organization places.",
+    "viewResult": "View the result",
+    "status": {
+      "PENDING": {
+        "title": "Waiting",
+        "body": "No result yet. Finish the verification, then OctaP decides."
+      },
+      "APPROVED": {
+        "title": "Approved",
+        "body": "The organization was created and you are its Owner."
+      },
+      "REJECTED": {
+        "title": "Not approved"
+      },
+      "CANCELLED": {
+        "title": "Withdrawn",
+        "body": "You withdrew this application. Its slug and organization place were freed."
+      }
+    }
   }
 }

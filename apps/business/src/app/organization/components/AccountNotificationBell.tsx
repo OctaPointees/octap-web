@@ -20,7 +20,7 @@ import {
   useMarkAccountNotificationsRead,
 } from '../hooks/useAccountNotifications';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
-import { organizationPath } from '../utils';
+import { applicationPath, organizationPath } from '../utils';
 
 type AccountNotification = ConsoleOnboardingNotificationsResponse['items'][number];
 type Tone = 'success' | 'warning' | 'error' | 'neutral';
@@ -56,14 +56,23 @@ const TONES: Record<Tone, string> = {
 /**
  * Where a notification leads: the organization while the account is its member (a closed one on
  * its sealed records), the verification while its application waits, nowhere once it was decided
- * against.
+ * against: there, its result page.
  */
-function hrefOf(item: AccountNotification, pending: Set<string>): string | null {
+function hrefOf(
+  item: AccountNotification,
+  pending: Set<string>,
+  requestOf: Map<string, string>,
+): string | null {
+  // A rejected or withdrawn application opens its result page.
+  const request = requestOf.get(item.organizationId);
+  if ((item.kind === 'APPLICATION_REJECTED' || item.kind === 'APPLICATION_CANCELLED') && request)
+    return applicationPath(request);
   if (item.organizationSlug)
     return item.kind === 'ORGANIZATION_CLOSED'
       ? archivedAuditPath(item.organizationSlug)
       : organizationPath(item.organizationSlug);
-  return pending.has(item.organizationId) ? `/verify/${item.organizationId}` : null;
+  if (pending.has(item.organizationId)) return `/verify/${item.organizationId}`;
+  return request ? applicationPath(request) : null;
 }
 
 /**
@@ -106,6 +115,7 @@ function Panel({ onClose }: { onClose: () => void }) {
   const pending = new Set(
     applications.filter((item) => item.status === 'PENDING').map((item) => item.organizationId),
   );
+  const requestOf = new Map(applications.map((item) => [item.organizationId, item.id]));
 
   return (
     <>
@@ -140,7 +150,7 @@ function Panel({ onClose }: { onClose: () => void }) {
                 key={item.id}
                 item={item}
                 unread={new Date(item.occurredAt).getTime() > readAt}
-                href={hrefOf(item, pending)}
+                href={hrefOf(item, pending, requestOf)}
                 now={now}
                 onOpen={onClose}
               />

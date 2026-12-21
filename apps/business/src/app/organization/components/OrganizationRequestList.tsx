@@ -5,6 +5,7 @@ import {
   Buildings,
   Copy,
   DotsThreeCircle,
+  FileText,
   IdentificationCard,
   PencilSimple,
   Prohibit,
@@ -13,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { cn } from '@/utils/cn';
 import { useAuth } from '@octap/shared/authentication';
 import { Link, useNavigate } from 'react-router';
-import { dashboardPath, editApplicationPath } from '../utils';
+import { applicationPath, dashboardPath, editApplicationPath } from '../utils';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import { WithdrawApplicationDialog } from './ApplicationActions';
 import type { ConsoleOrganizationsApplicationsResponse } from '@octap/internal-sdk';
@@ -210,6 +211,15 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
                   >
                     <ArrowSquareOut size={16} className="opacity-70" />{' '}
                     {t('organization.organizationRequestList.openOrganization')}
+                  </Menu.Item>
+                )}
+                {request.status !== 'PENDING' && (
+                  <Menu.Item
+                    className={menuItem}
+                    onClick={() => navigate(applicationPath(request.id))}
+                  >
+                    <FileText size={16} className="opacity-70" />{' '}
+                    {t('organization.applicationResult.viewResult')}
                   </Menu.Item>
                 )}
                 {request.status === 'PENDING' && (

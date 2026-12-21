@@ -496,5 +496,40 @@
     "withdrawBody": "Đơn sẽ bị huỷ, slug và suất tổ chức được trả lại. Các lần eKYC chưa đạt của đơn này vẫn được tính nếu bạn gửi đơn mới.",
     "withdrawn": "Đã rút đơn.",
     "notWithdrawn": "Không rút được đơn"
+  },
+  "applicationResult": {
+    "title": "Kết quả đơn đăng ký",
+    "notFound": "Không tìm thấy đơn này",
+    "notFoundHint": "Đơn không thuộc tài khoản này, hoặc đường dẫn đã sai. Xem các đơn của bạn trong nút \"Đơn đăng ký\" ở danh sách tổ chức.",
+    "openVerification": "Tiếp tục xác minh",
+    "openOrganization": "Mở tổ chức",
+    "organization": "Tổ chức",
+    "type": "Loại",
+    "legalName": "Tên pháp lý",
+    "taxId": "Mã số thuế",
+    "representative": "Người đại diện",
+    "householdOwner": "Chủ hộ",
+    "sent": "Ngày gửi",
+    "decided": "Ngày quyết định",
+    "withdrawnAt": "Ngày rút",
+    "rejectedNoPlace": "Tổ chức này không được tạo và không chiếm suất tổ chức của tài khoản.",
+    "viewResult": "Xem kết quả",
+    "status": {
+      "PENDING": {
+        "title": "Đơn đang chờ",
+        "body": "Đơn chưa có kết quả. Hãy hoàn tất xác minh, sau đó OctaP sẽ duyệt."
+      },
+      "APPROVED": {
+        "title": "Đơn đã được duyệt",
+        "body": "Tổ chức đã được tạo và bạn là Owner."
+      },
+      "REJECTED": {
+        "title": "Đơn chưa được duyệt"
+      },
+      "CANCELLED": {
+        "title": "Đơn đã rút",
+        "body": "Bạn đã rút đơn này. Slug và suất tổ chức đã được trả lại."
+      }
+    }
   }
 }
