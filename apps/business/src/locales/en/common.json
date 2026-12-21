@@ -63,7 +63,7 @@
   },
   "emailCode": {
     "title": "Enter the code from your email",
-    "description": "This change affects your customers, so OctaP checks it's you. We sent a 6-digit code to your sign-in email. One code covers your changes in this business for 10 minutes.",
+    "description": "This is a sensitive change, so OctaP checks it's you. We sent a 6-digit code to your sign-in email. One code covers your changes in this business for 30 minutes.",
     "sending": "Sending a code to your sign-in email…",
     "sentTo": "Code sent to {{email}}",
     "sendAgain": "Send a new code",

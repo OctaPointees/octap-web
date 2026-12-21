@@ -63,7 +63,7 @@
   },
   "emailCode": {
     "title": "Nhập mã trong email của bạn",
-    "description": "Thay đổi này ảnh hưởng đến khách hàng của bạn, nên OctaP kiểm tra đúng là bạn. Chúng tôi đã gửi mã 6 chữ số đến email đăng nhập của bạn. Một mã dùng được cho các thay đổi của bạn trong doanh nghiệp này trong 10 phút.",
+    "description": "Đây là thay đổi quan trọng, nên OctaP kiểm tra đúng là bạn. Chúng tôi đã gửi mã 6 chữ số đến email đăng nhập của bạn. Một mã dùng được cho các thay đổi của bạn trong doanh nghiệp này trong 30 phút.",
     "sending": "Đang gửi mã đến email đăng nhập của bạn…",
     "sentTo": "Đã gửi mã đến {{email}}",
     "sendAgain": "Gửi mã mới",
