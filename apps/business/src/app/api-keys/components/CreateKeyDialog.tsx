@@ -17,6 +17,7 @@ import { DOCS } from '@/components/layout/docs';
 import { useLicenseFeature } from '@/app/billing/hooks/useLicense';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { cn } from '@/utils/cn';
+import { OrganizationIdRow } from '@/app/organization/components/OrganizationIdRow';
 import { API_BASE_URL, defaultKeyChoice, type KeyScope as Scope } from '../domain/keys';
 import { useCreateApiKey } from '../hooks/useApiKeys';
 import { t } from '@octap/shared/i18n';
@@ -257,6 +258,7 @@ export function CreateKeyDialog({
             <Warning size={16} className="mt-0.5 shrink-0" aria-hidden />
             {t('api-keys.createKeyDialog.keepItOnYourServerNever')}
           </p>
+          <OrganizationIdRow hint={t('api-keys.createKeyDialog.organizationIdHint')} />
           {issued.environment === 'SANDBOX' && (
             <p className="flex items-start gap-2 text-sm opacity-75">
               <Flask size={16} className="mt-0.5 shrink-0" aria-hidden />

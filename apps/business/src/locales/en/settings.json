@@ -168,7 +168,8 @@
     "signInOrigins": "Sign-in origins",
     "addASite": "Add a site",
     "removeOrigin": "Remove {{origin}}",
-    "hint": "Address only, no path. http:// works only for localhost and 127.0.0.1. {{used}} of {{max}} sites used."
+    "hint": "Address only, no path. http:// works only for localhost and 127.0.0.1. {{used}} of {{max}} sites used.",
+    "firstSiteInPortal": "The first website here also shows as your store's link in the member portal. localhost never does."
   },
   "refundPolicyHistory": {
     "versionVersion": "Version {{version}}",
@@ -573,5 +574,11 @@
     "history_one": "Earlier version ({{count}})",
     "history_other": "Earlier versions ({{count}})",
     "cancelTheAnnouncedChange": "Cancel the announced change"
+  },
+  "connectWebsite": {
+    "title": "Connect your website",
+    "description": "Add customer sign-in to your store with @octap/browser-sdk and this organization's ID.",
+    "csp": "If your site sends a Content Security Policy, allow OctaP in it:",
+    "guide": "Frontend quickstart"
   }
 }
