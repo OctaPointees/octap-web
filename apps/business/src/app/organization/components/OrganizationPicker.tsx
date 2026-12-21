@@ -64,12 +64,12 @@ const typeLabel: Record<OrganizationType, string> = {
 const ORDER: Status[] = ['ACTIVE', 'PENDING_REVIEW'];
 
 /**
- * Only active organizations, from the sign-in identity (Core lists only active memberships of
- * active organizations), since 2026-12-21. Applications, and suspended or closed organizations, are
- * followed in the account's notifications (`AccountNotificationBell`), whose Applications tab opens
- * one still waiting on its verification; a closed one's notification opens its sealed records.
+ * Active organizations, from the sign-in identity (Core lists only active memberships of active
+ * organizations), then the organizations made for applications still waiting for a System Admin,
+ * which open on their verification. Decided applications (rejected, withdrawn) and suspended or
+ * closed organizations stay out: they are in the "Đơn đăng ký" list and the notifications.
  */
-function entries(identity: ConsoleIdentity): Entry[] {
+function entries(identity: ConsoleIdentity, applications: OrganizationApplication[] = []): Entry[] {
   // An active organization Core says must be verified (made before eKYC, or its identity changed)
   // opens only on its verification, like a new one: Core refuses the rest (`VERIFICATION_REQUIRED`).
   const active: Entry[] = identity.organizations.map((org) => ({
@@ -93,7 +93,23 @@ function entries(identity: ConsoleIdentity): Entry[] {
                 : t('organization.organizationPicker.theOwnerMustVerifyIt'),
         }),
   }));
-  return active.sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
+  const known = new Set(identity.organizations.map((org) => org.organizationId));
+  const waiting: Entry[] = applications
+    .filter((request) => request.status === 'PENDING' && !known.has(request.organizationId))
+    .map((request) => ({
+      key: `request-${request.id}`,
+      organizationId: request.organizationId,
+      name: request.name,
+      slug: request.slug,
+      organizationType: request.organizationType,
+      representativeName: request.representativeName,
+      status: 'PENDING_REVIEW' as const,
+      note:
+        request.verificationStatus === 'NOT_VERIFIED'
+          ? t('organization.organizationPicker.verifyItToStartUsingIt')
+          : t('organization.verificationPage.waitingForOctap'),
+    }));
+  return [...active, ...waiting].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status));
 }
 
 /**
@@ -159,7 +175,7 @@ export function OrganizationPicker() {
   const requests = useOrganizationRequests();
   useDecidedApplications(identity, requests.data);
   if (!identity) return null;
-  const list = entries(identity);
+  const list = entries(identity, requests.data);
   const active = list.filter((entry) => entry.status === 'ACTIVE').length;
   const pending = list.filter((entry) => entry.status === 'PENDING_REVIEW').length;
 
