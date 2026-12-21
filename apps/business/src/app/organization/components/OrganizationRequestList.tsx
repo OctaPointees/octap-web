@@ -14,7 +14,6 @@ import { Link, useNavigate } from 'react-router';
 import { dashboardPath } from '../utils';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import type { ConsoleOrganizationsApplicationsResponse } from '@octap/internal-sdk';
-import { Loader } from '@/components/shared/Loader';
 import { fmtDateTime } from '@/utils/format';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 
@@ -60,10 +59,14 @@ const VERIFICATION: Record<OrganizationApplication['verificationStatus'], () => 
 const menuItem =
   'flex cursor-pointer items-center gap-2.5 rounded-field px-3 py-2 text-sm outline-none data-highlighted:bg-base-200';
 
-/** Your organization requests as compact rows, newest first (Core already sorts them). */
+/**
+ * Your organization requests as compact rows, newest first (Core already sorts them). Nothing at all
+ * while they load or when there are none, so a first organization's form stands alone.
+ */
 export function OrganizationRequestList() {
   const requests = useOrganizationRequests();
   const items = requests.data ?? [];
+  if (requests.isPending || (requests.isSuccess && items.length === 0)) return null;
 
   return (
     <section
@@ -76,9 +79,7 @@ export function OrganizationRequestList() {
         {items.length > 0 && <span className="badge badge-ghost badge-sm">{items.length}</span>}
       </h2>
 
-      {requests.isPending ? (
-        <Loader label={t('organization.organizationRequestList.loadingYourRequests')} block />
-      ) : requests.isError ? (
+      {requests.isError ? (
         <div role="alert" className="flex flex-col items-start gap-2 text-sm">
           <p className="opacity-80">
             {t('organization.organizationRequestList.yourRequestsCouldNotBeLoaded')}
@@ -91,10 +92,6 @@ export function OrganizationRequestList() {
             {t('organization.organizationRequestList.tryAgain')}
           </button>
         </div>
-      ) : items.length === 0 ? (
-        <p className="rounded-box border border-dashed border-base-300 px-4 py-6 text-center text-sm opacity-65">
-          {t('organization.organizationRequestList.noRequestsYetSubmittedRequestsShow')}
-        </p>
       ) : (
         <ul
           aria-label={t('organization.organizationRequestList.organizationRequests')}
