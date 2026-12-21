@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ConfirmDialog, notify } from '@octap/shared/components';
+import { Button, ConfirmDialog, notify } from '@octap/shared/components';
 import type { MemberPortalProgram } from '@octap/internal-sdk';
 import { Card } from '@/app/layout/MemberShell';
 import { useProfile, usePrograms, useStopSharingPhone } from '@/queries/portal';
@@ -91,9 +91,9 @@ export default function AccountPage() {
               </div>
             </div>
           </Card>
-          <button type="button" className="btn btn-ghost min-h-11 self-start" onClick={signOut}>
+          <Button type="button" className="btn-ghost min-h-11 self-start" onClick={signOut}>
             {t('portal.accountPage.signOut')}
-          </button>
+          </Button>
         </div>
 
         <Card className="lg:col-span-2">
@@ -118,13 +118,13 @@ export default function AccountPage() {
                   >
                     <ShopLogo shop={program.shop} size="sm" />
                     <span className="min-w-0 flex-1 truncate">{program.shop.name}</span>
-                    <button
+                    <Button
                       type="button"
-                      className="btn btn-outline btn-sm min-h-11"
+                      className="btn-outline btn-sm min-h-11"
                       onClick={() => setAsking(program)}
                     >
                       {t('portal.accountPage.stopSharing')}
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>

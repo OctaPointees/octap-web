@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button, Modal, notify } from '@octap/shared/components';
+import { Button, Modal, notify, Select } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
-import { FormField } from '@/components/shared/Controls';
+import { FormField, TextArea } from '@/components/shared/Controls';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { useFounderChangeActions } from '../hooks/useFounderChange';
 import {
@@ -113,25 +113,21 @@ export function FounderChangeDialog({
           label={t('team.founderChange.newFounder')}
           hint={t('team.founderChange.newFounderHint')}
         >
-          <select
-            className="select w-full"
+          <Select
+            className="w-full"
+            label={t('team.founderChange.newFounder')}
             required
             value={targetUserId}
-            onChange={(event) => setTargetUserId(event.target.value)}
-          >
-            <option value="" disabled>
-              {t('team.founderChange.chooseAnOwner')}
-            </option>
-            {candidates.map((member) => (
-              <option key={member.id} value={member.id}>
-                {member.fullName} ({member.email})
-              </option>
-            ))}
-          </select>
+            onValueChange={setTargetUserId}
+            placeholder={t('team.founderChange.chooseAnOwner')}
+            options={candidates.map((member) => ({
+              value: member.id,
+              label: `${member.fullName} (${member.email})`,
+            }))}
+          />
         </FormField>
         <FormField label={t('team.founderChange.why')}>
-          <textarea
-            className="textarea w-full"
+          <TextArea
             required
             maxLength={1000}
             rows={3}

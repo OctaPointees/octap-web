@@ -5,7 +5,7 @@ import type {
   PlatformChangeRequestsSuspensionImpactResponse,
 } from '@octap/internal-sdk';
 import { useAuth } from '@octap/shared/authentication';
-import { Button, Modal } from '@octap/shared/components';
+import { Button, FormField, Modal, Select, TextArea, TextInput } from '@octap/shared/components';
 import { fmt, t } from '@octap/shared/i18n';
 
 import { IMMEDIATE, REASONS } from './suspensionReasons';
@@ -236,69 +236,65 @@ export function SuspendDialog({
         )}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-2">
-            <span className="font-medium">{t('partners.suspendDialog.reasonCode')}</span>
-            <select
-              className="select select-bordered w-full"
+          <FormField label={t('partners.suspendDialog.reasonCode')}>
+            <Select
+              className="w-full"
+              label={t('partners.suspendDialog.reasonCode')}
               value={reasonCode}
               disabled={pending}
-              onChange={(event) =>
-                setReasonCode(event.target.value as OrganizationSuspensionReason)
-              }
-            >
-              <option value="" disabled>
-                {t('partners.suspendDialog.chooseAReason')}
-              </option>
-              {REASONS.map((code) => (
-                <option key={code} value={code}>
-                  {t(`partners.suspendDialog.reasons.${code}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-2">
-            <span className="font-medium">{t('partners.suspendDialog.noticeDays')}</span>
-            <input
+              onValueChange={(code) => setReasonCode(code)}
+              placeholder={t('partners.suspendDialog.chooseAReason')}
+              options={REASONS.map((code) => ({
+                value: code,
+                label: t(`partners.suspendDialog.reasons.${code}`),
+              }))}
+            />
+          </FormField>
+          <FormField
+            label={t('partners.suspendDialog.noticeDays')}
+            error={daysProblem || undefined}
+            hint={t('partners.suspendDialog.noticeDaysHint')}
+          >
+            <TextInput
               type="number"
               inputMode="numeric"
               min={0}
               max={MAX_NOTICE_DAYS}
-              className="input input-bordered w-full"
+              invalid={!!daysProblem}
               value={noticeDays}
               disabled={pending}
               onChange={(event) => setNoticeDays(event.target.value)}
             />
-            <span className={daysProblem ? 'text-xs text-error' : 'text-xs opacity-70'}>
-              {daysProblem || t('partners.suspendDialog.noticeDaysHint')}
-            </span>
-          </label>
+          </FormField>
         </div>
 
-        <label className="flex flex-col gap-2">
-          <span className="font-medium">{t('partners.suspendDialog.reason')}</span>
-          <textarea
-            className="textarea textarea-bordered min-h-20 w-full"
+        <FormField
+          label={t('partners.suspendDialog.reason')}
+          hint={t('partners.suspendDialog.reasonHint')}
+        >
+          <TextArea
+            className="min-h-20"
             value={reason}
             maxLength={1000}
             disabled={pending}
             onChange={(event) => setReason(event.target.value)}
             placeholder={t('partners.suspendDialog.reasonPlaceholder')}
           />
-          <span className="text-xs opacity-70">{t('partners.suspendDialog.reasonHint')}</span>
-        </label>
+        </FormField>
 
-        <label className="flex flex-col gap-2">
-          <span className="font-medium">{t('partners.suspendDialog.notice')}</span>
-          <textarea
-            className="textarea textarea-bordered min-h-20 w-full"
+        <FormField
+          label={t('partners.suspendDialog.notice')}
+          hint={t('partners.suspendDialog.noticeHint')}
+        >
+          <TextArea
+            className="min-h-20"
             value={notice}
             maxLength={1000}
             disabled={pending}
             onChange={(event) => setNotice(event.target.value)}
             placeholder={t('partners.suspendDialog.noticePlaceholder')}
           />
-          <span className="text-xs opacity-70">{t('partners.suspendDialog.noticeHint')}</span>
-        </label>
+        </FormField>
 
         {failure && (
           <div className="alert alert-error" role="alert">

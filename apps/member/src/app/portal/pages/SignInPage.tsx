@@ -3,6 +3,7 @@ import { Gift } from 'phosphor-react';
 import { Card, MemberShell } from '@/app/layout/MemberShell';
 import { usePortalSession } from '../session';
 import { t } from '@octap/shared/i18n';
+import { Button } from '@octap/shared/components';
 
 /** M0: the portal's front door. Read-only, and only the customer sees it. */
 export default function SignInPage() {
@@ -83,14 +84,9 @@ function NoRewards({
           <p className="text-sm text-base-content/70">
             {t('portal.signInPage.whenYouJoinAShopsRewards')}
           </p>
-          <button
-            type="button"
-            className="btn btn-outline min-h-11"
-            onClick={onSwitch}
-            disabled={busy}
-          >
+          <Button type="button" className="btn-outline min-h-11" onClick={onSwitch} disabled={busy}>
             {t('portal.signInPage.useADifferentGoogleAccount')}
-          </button>
+          </Button>
           {problem && (
             <p className="text-sm text-error" role="alert">
               {problem}

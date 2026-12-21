@@ -12,5 +12,6 @@ export { createColumnHelper } from '@tanstack/react-table';
 export type { ColumnDef } from '@tanstack/react-table';
 export { useTheme, type Theme } from './useTheme';
 export { Select, type SelectOption } from './Select';
+export { FormField, TextArea, TextInput } from './FormField';
 export { FigureCard } from './FigureCard';
 export { STAT_TONES, type StatTone } from './statTones';

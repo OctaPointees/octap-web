@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Info, MagnifyingGlass, PaperPlaneRight, Warning } from 'phosphor-react';
-import { Button, ConfirmDialog, Modal } from '@octap/shared/components';
+import {
+  Button,
+  ConfirmDialog,
+  FormField,
+  Modal,
+  TextArea,
+  TextInput,
+} from '@octap/shared/components';
 import {
   ANNOUNCEMENT_LIMITS,
   announcementPreview,
@@ -97,8 +104,8 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
             error={shown.title}
             count={[draft.title.trim().length, ANNOUNCEMENT_LIMITS.title]}
           >
-            <input
-              className={cn('input w-full', shown.title && 'input-error')}
+            <TextInput
+              invalid={!!shown.title}
               value={draft.title}
               maxLength={ANNOUNCEMENT_LIMITS.title + 20}
               placeholder={t('notifications.announcementForm.stagingMaintenanceTonightAt2200')}
@@ -111,8 +118,9 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
             error={shown.body}
             count={[draft.body.trim().length, ANNOUNCEMENT_LIMITS.body]}
           >
-            <textarea
-              className={cn('textarea block min-h-20 w-full', shown.body && 'textarea-error')}
+            <TextArea
+              className="block min-h-20"
+              invalid={!!shown.body}
               value={draft.body}
               placeholder={t('notifications.announcementForm.shareWhatsChangingExpectedDowntimeOr')}
               onChange={(e) => set({ body: e.target.value })}
@@ -121,8 +129,8 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
 
           <div className="grid gap-4 sm:grid-cols-[1fr_15rem]">
             <Field label={t('notifications.announcementForm.link')} optional error={shown.link}>
-              <input
-                className={cn('input w-full', shown.link && 'input-error')}
+              <TextInput
+                invalid={!!shown.link}
                 value={draft.link}
                 type="url"
                 placeholder="https://octap.biz/status"
@@ -130,7 +138,7 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
               />
             </Field>
             <fieldset className="flex flex-col gap-1.5">
-              <legend className="mb-1.5 text-sm font-semibold">
+              <legend className="mb-1.5 text-sm font-medium">
                 {t('notifications.announcementForm.urgency')}
               </legend>
               <div className="grid grid-cols-2 gap-1 rounded-field border border-base-300 bg-base-200 p-1">
@@ -159,7 +167,7 @@ export function AnnouncementForm({ open, onClose }: { open: boolean; onClose: ()
           </div>
 
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1.5 text-sm font-semibold">
+            <legend className="mb-1.5 text-sm font-medium">
               {t('notifications.announcementForm.sendTo')}
             </legend>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -311,6 +319,7 @@ function TargetCard({
   );
 }
 
+/** A shared FormField with an "(optional)" mark and the characters used and allowed. */
 function Field({
   label,
   optional = false,
@@ -326,29 +335,32 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="flex items-baseline justify-between text-sm font-semibold">
-        <span>
+    <FormField
+      label={
+        <>
           {label}
           {optional && (
             <span className="ml-1 font-normal text-base-content/60">
               {t('notifications.announcementForm.optional')}
             </span>
           )}
-        </span>
-        {count && (
+        </>
+      }
+      error={error}
+      aside={
+        count && (
           <span
             className={cn(
-              'text-xs font-normal tabular-nums',
+              'text-xs tabular-nums',
               count[0] > count[1] ? 'text-error' : 'text-base-content/50',
             )}
           >
             {count[0]} / {count[1]}
           </span>
-        )}
-      </span>
+        )
+      }
+    >
       {children}
-      {error && <span className="text-xs text-error">{error}</span>}
-    </label>
+    </FormField>
   );
 }
