@@ -22,14 +22,17 @@ import { UnverifiedOrganization } from '../context/UnverifiedOrganization';
 import { ConsentCheck, ConsentList } from '../components/IdentityConsents';
 import { useConsents } from '../hooks/useConsents';
 import { LivenessCapture } from '../components/LivenessCapture';
-import { PhotoInput } from '../components/PhotoInput';
+import { CardPhotos } from '../components/CardPhotos';
 import { onboardingKey, useVerification } from '../hooks/useOnboarding';
 import { useOnboardingStep } from '../hooks/useOnboardingStep';
 import { organizationRequestsKey, useOrganizationRequests } from '../hooks/useOrganizationRequests';
 import {
+  checkCardPhotos,
+  organizationCardCheckPath,
   reasonFix,
   reasonText,
   submitVerification,
+  type CardCheck,
   type OrganizationVerification,
 } from '../data/verification';
 
@@ -131,6 +134,8 @@ function Verification({
   const [confirmed, setConfirmed] = useState(false);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
+  // The card check of the photos as they are now; a new photo clears it.
+  const [cardCheck, setCardCheck] = useState<CardCheck | null>(null);
   const saveConsents = useConsents(organizationId);
   const [biometric, setBiometric] = useState(!!state.consents.BIOMETRIC_CHECK);
 
@@ -143,10 +148,26 @@ function Verification({
     [queryClient],
   );
 
-  const start = async () => {
+  /**
+   * Starts the camera check. The CCCD photos are checked alone first, so photos that would send the
+   * attempt to review are taken again before a try is used; `anyway` goes on past what it found. A
+   * check that can't run (Core busy, the hourly limit) doesn't hold the person up.
+   */
+  const start = async (anyway = false) => {
     setBusy(true);
     try {
       if (!state.consents.BIOMETRIC_CHECK) await saveConsents({ BIOMETRIC_CHECK: true });
+      if (!anyway && front && back) {
+        const check = await checkCardPhotos({
+          apiBaseUrl,
+          token: getAccessToken(),
+          path: organizationCardCheckPath(organizationId),
+          front,
+          back,
+        }).catch(() => null);
+        setCardCheck(check);
+        if (check && !check.readable) return;
+      }
       setChallenge(await unwrap(api.console.verificationChallenge({ organizationId })));
     } catch (cause) {
       notify.error(cause, t('organization.verificationPage.theCameraCheckCouldNotStart'));
@@ -434,7 +455,7 @@ function Verification({
         actions={challenge.actions}
         onDone={(frames) => void send(frames)}
         onCancel={() => setChallenge(null)}
-        onRetry={() => void start()}
+        onRetry={() => void start(true)}
       />
     );
 
@@ -490,19 +511,18 @@ function Verification({
         <legend className="flex items-center gap-2 px-1 font-semibold">
           <IdentificationCard size={18} /> {t('organization.verificationPage.step2YourCccd')}
         </legend>
-        <p className="text-sm opacity-70">{t('organization.verificationPage.photosOfBothSides')}</p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <PhotoInput
-            label={t('organization.verificationPage.front')}
-            file={front}
-            onChange={setFront}
-          />
-          <PhotoInput
-            label={t('organization.verificationPage.back')}
-            file={back}
-            onChange={setBack}
-          />
-        </div>
+        <CardPhotos
+          front={front}
+          back={back}
+          onChange={(photos) => {
+            if (photos.front !== undefined) setFront(photos.front);
+            if (photos.back !== undefined) setBack(photos.back);
+            setCardCheck(null);
+          }}
+          cardCheck={cardCheck}
+          busy={busy}
+          onContinue={() => void start(true)}
+        />
       </fieldset>
 
       <section className="grid gap-3 rounded-box border border-base-300 p-5">
