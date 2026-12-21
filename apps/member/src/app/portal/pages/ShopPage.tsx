@@ -17,6 +17,7 @@ import { arrivingLine, formatShortDay, pointValueLine } from '../portal-words';
 import { ShopClosingNote } from './HomePage';
 import { NotFound } from './NotFound';
 import { t } from '@octap/shared/i18n';
+import { Button } from '@octap/shared/components';
 
 /**
  * M2: one shop. On a desktop the balance and what to do with it sit on the left, the history on the
@@ -199,13 +200,9 @@ function History({ program }: { program: MemberPortalProgram }) {
       {activity.isError ? (
         <div className="flex flex-col items-start gap-2 text-sm" role="alert">
           <p>{t('portal.shopPage.weCantLoadYourHistoryRight')}</p>
-          <button
-            type="button"
-            className="btn btn-sm min-h-11"
-            onClick={() => void activity.refetch()}
-          >
+          <Button type="button" className="btn-sm min-h-11" onClick={() => void activity.refetch()}>
             {t('portal.shopPage.tryAgain')}
-          </button>
+          </Button>
         </div>
       ) : !activity.data ? (
         <div
@@ -229,14 +226,14 @@ function History({ program }: { program: MemberPortalProgram }) {
         </ul>
       )}
       {activity.hasNextPage && (
-        <button
+        <Button
           type="button"
-          className="btn btn-ghost btn-sm min-h-11 self-start"
+          className="btn-ghost btn-sm min-h-11 self-start"
           onClick={() => void activity.fetchNextPage()}
           disabled={activity.isFetchingNextPage}
         >
           {t('portal.shopPage.showEarlier')}
-        </button>
+        </Button>
       )}
     </Card>
   );

@@ -24,6 +24,7 @@ import {
   stepsOf,
 } from '../receipt-words';
 import { t } from '@octap/shared/i18n';
+import { Button } from '@octap/shared/components';
 
 /** Who issued the points or voucher: the shop's promise, not OctaP's. */
 export function IssuerHeader({ issuer }: { issuer: ReceiptIssuer }) {
@@ -153,9 +154,9 @@ export function DoubleCheck({ receipt }: { receipt: Receipt }) {
   return (
     <section className="flex flex-col gap-3">
       {(check.state === 'idle' || check.state === 'unavailable' || check.state === 'mismatch') && (
-        <button type="button" className="btn btn-outline min-h-11" onClick={run}>
+        <Button type="button" className="btn-outline min-h-11" onClick={run}>
           {t('receipts.receiptParts.doubleCheck')}
-        </button>
+        </Button>
       )}
       {(check.state === 'checking' || check.state === 'rechecking') && (
         <p className="flex items-center gap-2 text-sm" role="status">

@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Card } from '@/app/layout/MemberShell';
 import { formatClock } from '../portal-words';
 import { t } from '@octap/shared/i18n';
+import { Button } from '@octap/shared/components';
 
 /** Core didn't answer: say so plainly, and offer to ask again. */
 export function PortalProblem({ onRetry }: { onRetry: () => void }) {
@@ -17,9 +18,9 @@ export function PortalProblem({ onRetry }: { onRetry: () => void }) {
         <p className="text-sm text-base-content/70">
           {t('portal.portalStates.pleaseTryAgainInAMoment')}
         </p>
-        <button type="button" className="btn btn-primary min-h-11" onClick={onRetry}>
+        <Button type="button" className="btn-primary min-h-11" onClick={onRetry}>
           {t('portal.portalStates.tryAgain')}
-        </button>
+        </Button>
       </div>
     </Card>
   );

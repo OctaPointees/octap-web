@@ -2,6 +2,7 @@ import { CloudSlash, MagnifyingGlass, Timer } from 'phosphor-react';
 import { ReceiptError, type ReceiptProblem } from '@/services/receipts.service';
 import { Card } from '@/app/layout/MemberShell';
 import { t } from '@octap/shared/i18n';
+import { Button } from '@octap/shared/components';
 
 const PROBLEMS: Record<
   ReceiptProblem,
@@ -54,9 +55,9 @@ export function ReceiptProblemView({ error, onRetry }: { error: unknown; onRetry
         <p className="text-lg font-semibold">{info.title}</p>
         <p className="text-sm text-base-content/70">{info.detail}</p>
         {info.retry && (
-          <button type="button" className="btn btn-primary min-h-11" onClick={onRetry}>
+          <Button type="button" className="btn-primary min-h-11" onClick={onRetry}>
             {t('receipts.receiptStates.tryAgain')}
-          </button>
+          </Button>
         )}
       </div>
     </Card>

@@ -19,6 +19,7 @@ import {
   type NotCreditedForm,
 } from '../dispute-words';
 import { t } from '@octap/shared/i18n';
+import { Button } from '@octap/shared/components';
 
 const EMPTY: NotCreditedForm = {
   orderReference: '',
@@ -59,16 +60,16 @@ export function ShopReports({
           </p>
         </div>
         {canReport && !open && (
-          <button
+          <Button
             type="button"
-            className="btn btn-outline min-h-11"
+            className="btn-outline min-h-11"
             onClick={() => {
               setOpen(true);
               setSent(false);
             }}
           >
             {t('portal.disputes.notCreditedButton')}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -92,13 +93,9 @@ export function ShopReports({
       {disputes.isError ? (
         <div className="flex flex-col items-start gap-2 text-sm" role="alert">
           <p>{t('portal.disputes.cantLoad')}</p>
-          <button
-            type="button"
-            className="btn btn-sm min-h-11"
-            onClick={() => void disputes.refetch()}
-          >
+          <Button type="button" className="btn-sm min-h-11" onClick={() => void disputes.refetch()}>
             {t('portal.shopPage.tryAgain')}
-          </button>
+          </Button>
         </div>
       ) : !disputes.data ? (
         <div
@@ -261,12 +258,12 @@ function NotCreditedFormCard({
         </p>
       )}
       <div className="flex flex-wrap gap-3">
-        <button type="submit" className="btn btn-primary min-h-11" disabled={file.isPending}>
+        <Button type="submit" className="btn-primary min-h-11" disabled={file.isPending}>
           {file.isPending ? t('portal.disputes.form.sending') : t('portal.disputes.form.send')}
-        </button>
-        <button type="button" className="btn btn-ghost min-h-11" onClick={onCancel}>
+        </Button>
+        <Button type="button" className="btn-ghost min-h-11" onClick={onCancel}>
           {t('portal.disputes.form.cancel')}
-        </button>
+        </Button>
       </div>
     </form>
   );

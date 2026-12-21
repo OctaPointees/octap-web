@@ -13,6 +13,7 @@ import {
   type ReportSubject,
 } from '../dispute-words';
 import { t } from '@octap/shared/i18n';
+import { Button } from '@octap/shared/components';
 
 /**
  * "Report a problem" on one spend or claim line, or one used voucher, when Core says it can be
@@ -156,12 +157,12 @@ function ReportForm({
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className="btn btn-primary btn-sm min-h-11" disabled={file.isPending}>
+        <Button type="submit" className="btn-primary btn-sm min-h-11" disabled={file.isPending}>
           {file.isPending ? t('portal.disputes.form.sending') : t('portal.disputes.form.send')}
-        </button>
-        <button type="button" className="btn btn-ghost btn-sm min-h-11" onClick={onClose}>
+        </Button>
+        <Button type="button" className="btn-ghost btn-sm min-h-11" onClick={onClose}>
           {t('portal.disputes.form.cancel')}
-        </button>
+        </Button>
       </div>
     </form>
   );
