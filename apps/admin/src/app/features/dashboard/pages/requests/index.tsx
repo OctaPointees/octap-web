@@ -21,6 +21,8 @@ import { TableCard } from '@/components/shared/TableCard';
 
 import type { ChangeRequest } from './types';
 import { useChangeRequests, usePlatformApplications } from './hooks';
+import { VerificationsPage } from '../verifications';
+import { useVerificationQueue } from '../verifications/hooks';
 import { PriorRejectionMark } from './components/PriorRejectionMark';
 import {
   inRequestView,
@@ -52,11 +54,56 @@ const IDENTITY_STATUS: Record<Exclude<IdentityView, 'all'>, string> = {
 const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 8)}…` : id);
 
 /**
+ * `/requests`: two tabs. Requests (the default) is the queue of applications and change requests;
+ * `?tab=verifications` holds active organizations' identity checks and opens any organization's
+ * check by its ID (the former Identity checks page, merged here 2026-12-21).
+ */
+export function RequestsPage() {
+  const [params, setParams] = useSearchParams();
+  const verifications = useVerificationQueue();
+  const tab = params.get('tab') === 'verifications' ? 'verifications' : 'requests';
+  const waiting = verifications.data?.length ?? 0;
+  const open = (next: 'requests' | 'verifications') =>
+    setParams(next === 'verifications' ? { tab: next } : {}, { replace: true });
+  return (
+    <div className="flex flex-col gap-4">
+      <div role="tablist" className="tabs tabs-border w-fit">
+        {(['requests', 'verifications'] as const).map((of) => (
+          <button
+            key={of}
+            type="button"
+            role="tab"
+            aria-selected={tab === of}
+            className={cn('tab gap-2', tab === of && 'tab-active')}
+            onClick={() => open(of)}
+          >
+            {t(`requests.tabs.${of}`)}
+            {of === 'verifications' && waiting > 0 && (
+              <span className="badge badge-warning badge-xs tabular-nums">
+                {fmt.number(waiting)}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      {tab === 'verifications' ? (
+        <>
+          <p className="text-sm opacity-70">{t('requests.tabs.verificationsDescription')}</p>
+          <VerificationsPage />
+        </>
+      ) : (
+        <ChangeRequestsList />
+      )}
+    </div>
+  );
+}
+
+/**
  * The review queue: every change request across organizations. It opens on Pending, oldest first.
  * The view (`?status=pending|approved|rejected|auto|all`) lives in the URL; a row opens the
  * request's own page (`/requests/:id`), which the dashboard and notifications link to as well.
  */
-export function RequestsPage() {
+function ChangeRequestsList() {
   const requestsQuery = useChangeRequests();
   const [params, setParams] = useSearchParams();
   const view = readRequestView(params.get('status'));

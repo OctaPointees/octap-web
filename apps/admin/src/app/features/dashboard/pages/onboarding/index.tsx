@@ -10,6 +10,7 @@ import { useOnboardingMetrics } from './hooks';
 import { AccountLimits } from './AccountLimits';
 import { IdentityAccess } from './IdentityAccess';
 import { isEkycReason, reasonCheck, reasonLabel } from '../verifications/reasons';
+import { VERIFICATIONS_PATH } from '../requests/queue';
 
 type Metrics = PlatformOnboardingMetricsResponse;
 
@@ -173,7 +174,7 @@ function Monitor({ data }: { data: Metrics }) {
             note={t('dashboard.onboarding.certificateStates', certificates)}
           />
           {reviews.waiting > 0 && (
-            <Link to="/verifications" className="link link-primary col-span-2 text-sm">
+            <Link to={VERIFICATIONS_PATH} className="link link-primary col-span-2 text-sm">
               {t('dashboard.onboarding.openTheQueue')}
             </Link>
           )}

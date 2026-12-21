@@ -257,7 +257,7 @@
     "waitingInReview": "Đang chờ Quản trị hệ thống ở mục Kiểm tra danh tính.",
     "notPassedYet": "Chưa đạt: người đăng ký có thể thử lại.",
     "notStarted": "Chưa bắt đầu: người đăng ký chưa gửi giấy chứng nhận hoặc chưa làm eKYC.",
-    "openIdentityChecks": "Mở Kiểm tra danh tính",
+    "openIdentityChecks": "Mở tab Xác minh tổ chức",
     "attempts_one": "{{count}} lượt eKYC",
     "attempts_other": "{{count}} lượt eKYC",
     "when": "Thời gian",
@@ -335,5 +335,10 @@
     "expired": "Giấy tờ đã hết hiệu lực",
     "other": "Khác",
     "otherPlaceholder": "Ghi lý do"
+  },
+  "tabs": {
+    "requests": "Yêu cầu",
+    "verifications": "Xác minh tổ chức",
+    "verificationsDescription": "Giấy chứng nhận và giấy uỷ quyền của các tổ chức đang hoạt động chờ kiểm tra. Mở bất kỳ tổ chức nào theo mã để xem kết quả xác minh."
   }
 }

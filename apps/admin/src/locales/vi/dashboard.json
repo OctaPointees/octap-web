@@ -20,7 +20,6 @@
     "systemAdmin": "Quản trị hệ thống",
     "typeOrg": "tổ chức",
     "identityChecks": "Kiểm tra danh tính",
-    "identityChecksDescription": "Giấy chứng nhận và giấy uỷ quyền của các tổ chức đang hoạt động chờ kiểm tra. Mở bất kỳ tổ chức nào theo mã để xem kết quả xác minh.",
     "onboarding": "Đăng ký",
     "onboardingDescription": "Người dùng dừng ở đâu trên đường tới tổ chức được xác minh, và tình hình eKYC, giấy chứng nhận và duyệt."
   },
@@ -152,7 +151,7 @@
     "approvedRejected": "{{approved}} duyệt · {{rejected}} từ chối",
     "certificates": "Giấy chứng nhận công ty",
     "certificateStates": "{{pending}} chờ · {{accepted}} chấp nhận · {{rejected}} từ chối · {{replaced}} thay thế",
-    "openTheQueue": "Mở Kiểm tra danh tính",
+    "openTheQueue": "Mở tab Xác minh tổ chức",
     "funnel": "Người dùng dừng ở đâu",
     "funnelDescription": "Tài khoản đăng nhập trong khoảng thời gian, và bao nhiêu người đã tới từng bước. Bước màu cam mất nhiều người nhất.",
     "noSignIns": "Không có ai đăng nhập trong khoảng thời gian này.",

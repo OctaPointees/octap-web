@@ -10,7 +10,6 @@ import {
   Layout,
   ListChecks,
   Tag,
-  UserFocus,
   Users,
   Funnel,
 } from 'phosphor-react';
@@ -35,9 +34,9 @@ import { BillingPages } from './pages/billing';
 import { useUnmatchedCount } from './pages/billing/hooks';
 import { NotificationsPage } from './pages/notifications';
 import { usePlatformNotificationSummary } from './pages/notifications/hooks';
-import { VerificationsPage } from './pages/verifications';
 import { OnboardingPage } from './pages/onboarding';
 import { useVerificationQueue } from './pages/verifications/hooks';
+import { VERIFICATIONS_PATH } from './pages/requests/queue';
 import { StatusBar } from '@/components/layout/StatusBar';
 import { t } from '@octap/shared/i18n';
 import { LanguageToggle } from '@octap/shared/language';
@@ -87,15 +86,11 @@ export default function AdminDashboard() {
       icon: ListChecks,
       group: t('dashboard.dashboard.groupReview'),
       // Applications and change requests waiting for a System Admin, from the notifications poll.
+      // Its second tab holds active organizations' identity checks waiting too.
       badge:
         (notifications.data?.openItems.byKind.organizationApplication ?? 0) +
-          (notifications.data?.openItems.byKind.changeRequest ?? 0) || undefined,
-    },
-    {
-      label: t('dashboard.dashboard.identityChecks'),
-      path: '/verifications',
-      icon: UserFocus,
-      badge: verifications.data?.length || undefined,
+          (notifications.data?.openItems.byKind.changeRequest ?? 0) +
+          (verifications.data?.length ?? 0) || undefined,
     },
     { label: t('dashboard.dashboard.onboarding'), path: '/onboarding', icon: Funnel },
     {
@@ -206,18 +201,8 @@ export default function AdminDashboard() {
             </>
           }
         />
-        <Route
-          path="/verifications"
-          element={
-            <>
-              <PageHeading
-                title={t('dashboard.dashboard.identityChecks')}
-                description={t('dashboard.dashboard.identityChecksDescription')}
-              />
-              <VerificationsPage />
-            </>
-          }
-        />
+        {/* Identity checks moved into Requests' second tab. */}
+        <Route path="/verifications" element={<Navigate to={VERIFICATIONS_PATH} replace />} />
         <Route
           path="/onboarding"
           element={

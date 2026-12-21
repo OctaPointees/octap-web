@@ -24,7 +24,8 @@ const sentAt = (item: PlatformVerification) =>
 const ORGANIZATION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * `/verifications`: identity checks a System Admin decides. The queue holds active organizations'
+ * Requests' second tab (`/requests?tab=verifications`, formerly `/verifications`): identity checks a
+ * System Admin decides. The queue holds active organizations'
  * checks waiting for review: a certificate or papers an authorized person uploaded. A new
  * organization's check isn't queued here: it is decided with its application, in Requests. Any
  * organization can be opened by its ID to read its check. One whose eKYC hasn't passed is never

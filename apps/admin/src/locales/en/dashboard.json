@@ -20,7 +20,6 @@
     "systemAdmin": "System admin",
     "typeOrg": "org",
     "identityChecks": "Identity checks",
-    "identityChecksDescription": "Active organizations' certificates and authorization papers waiting to be checked. Open any organization by its ID to read its check.",
     "onboarding": "Onboarding",
     "onboardingDescription": "Where people stop on the way to a verified organization, and how eKYC, the certificates and reviews are doing."
   },
@@ -152,7 +151,7 @@
     "approvedRejected": "{{approved}} approved · {{rejected}} rejected",
     "certificates": "Company certificates",
     "certificateStates": "{{pending}} waiting · {{accepted}} accepted · {{rejected}} rejected · {{replaced}} replaced",
-    "openTheQueue": "Open Identity checks",
+    "openTheQueue": "Open the Organization checks tab",
     "funnel": "Where people stop",
     "funnelDescription": "Accounts that signed in during the period, and how many reached each step since. The orange step lost the most.",
     "noSignIns": "No one signed in during this period.",

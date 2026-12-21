@@ -257,7 +257,7 @@
     "waitingInReview": "Waiting for a System Admin in Identity checks.",
     "notPassedYet": "Not passed yet: the applicant can try again.",
     "notStarted": "Not started: the applicant hasn't sent a certificate or done eKYC yet.",
-    "openIdentityChecks": "Open Identity checks",
+    "openIdentityChecks": "Open the Organization checks tab",
     "attempts_one": "{{count}} eKYC attempt",
     "attempts_other": "{{count}} eKYC attempts",
     "when": "When",
@@ -335,5 +335,10 @@
     "expired": "The documents have expired",
     "other": "Other",
     "otherPlaceholder": "Write the reason"
+  },
+  "tabs": {
+    "requests": "Requests",
+    "verifications": "Organization checks",
+    "verificationsDescription": "Active organizations' certificates and authorization papers waiting to be checked. Open any organization by its ID to read its check."
   }
 }
