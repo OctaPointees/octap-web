@@ -3,6 +3,7 @@ import { Clock, Ticket } from 'phosphor-react';
 import type { MemberPortalVoucher } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
 import { formatShortDay, isSoon, lastUseDay } from '../portal-words';
+import { ReportAction } from './ReportAction';
 import { t } from '@octap/shared/i18n';
 
 /** The card's last line: until when it can be used, or what became of it. */
@@ -42,7 +43,8 @@ export function VoucherCard({
 }) {
   const soon = voucher.status === 'AVAILABLE' && isSoon(voucher.expiresAt);
   const over = voucher.status === 'EXPIRED' || voucher.status === 'CANCELLED';
-  return (
+  const reportable = voucher.disputable && voucher.voucherOwnershipId;
+  const card = (
     <Link
       to={`/vouchers/${encodeURIComponent(voucher.serialCode)}`}
       className={cn(
@@ -63,5 +65,16 @@ export function VoucherCard({
         {statusLine(voucher)}
       </span>
     </Link>
+  );
+  if (!reportable) return card;
+  // A used copy that can be disputed: the report sits under the card, outside its link.
+  return (
+    <div className="flex flex-col gap-1">
+      {card}
+      <ReportAction
+        membershipId={voucher.membershipId}
+        subject={{ voucherOwnershipId: voucher.voucherOwnershipId! }}
+      />
+    </div>
   );
 }
