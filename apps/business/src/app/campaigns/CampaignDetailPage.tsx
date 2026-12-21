@@ -327,7 +327,9 @@ export default function CampaignDetailPage() {
           )}
           {campaign.multiplierBps !== null && (
             <p className="mt-1 text-xs opacity-80">
-              {t('campaigns.campaignDetailPage.appliesWhenNamed')}
+              {campaign.autoApply
+                ? t('campaigns.campaignDetailPage.appliesToEveryEarn')
+                : t('campaigns.campaignDetailPage.appliesWhenNamed')}
             </p>
           )}
         </div>

@@ -58,7 +58,8 @@
     "activateToactivate": "Activate {{toActivate}}",
     "confirmedActivityLast12Months": "Confirmed activity in the last 12 months.",
     "confirmedActivitySinceStart": "Confirmed activity since the campaign started.",
-    "appliesWhenNamed": "Applies only to purchases your store sends with this campaign's ID. A purchase sent without it gets no campaign boost.",
+    "appliesToEveryEarn": "Applies to every earn that names no other campaign.",
+    "appliesWhenNamed": "Applies only to earns that name this campaign.",
     "addExisting": "Add existing",
     "remove": "Take out",
     "removeCode": "Take {{code}} out of the campaign",
@@ -117,6 +118,8 @@
     "save": "Save",
     "endsAt": "Ends",
     "startedAt": "Started {{startsAt}}; that stays.",
+    "applyOnItsOwn": "Apply to every earn",
+    "applyOnItsOwnHint": "Earns that name no campaign get this boost too while it runs. If several apply, the highest boost wins. An earn that names another campaign gets that one instead.",
     "addVouchersTo": "Add vouchers to “{{name}}”",
     "addVouchersHint": "Pick vouchers in no campaign or in another one: they move here. Their dates, points and status stay as they are.",
     "addPicked_one": "Add {{n}} voucher",
@@ -125,8 +128,7 @@
     "noVouchersToAdd": "No vouchers to add: every voucher is in this campaign already, expired or archived.",
     "movesFrom": "In {{name}}",
     "someMove_one": "{{n}} of them leaves its campaign for this one.",
-    "someMove_other": "{{n}} of them leave their campaigns for this one.",
-    "boostWhenNamedHint": "Your store sends this campaign's ID with each purchase it should boost. Purchases sent without it get no campaign boost; a customer's level still adds its own."
+    "someMove_other": "{{n}} of them leave their campaigns for this one."
   },
   "campaigns": {
     "draft": "Draft",

@@ -72,7 +72,7 @@ const toLocalInput = (iso: string) => {
 
 /**
  * Creates a campaign as a draft, or edits one (`campaign`): name, description, window, an optional
- * earn boost, which applies only to earns that name the campaign. An edit offers what Core allows for the campaign's
+ * earn boost and whether it applies on its own. An edit offers what Core allows for the campaign's
  * status and the user (`editableFields`): an approved one keeps its start and boost. Stays mounted,
  * so it animates in and out; give it a `key` per campaign so it starts from that campaign.
  */
@@ -103,6 +103,7 @@ export function CampaignDialog({
     // What the campaign is for. A boosting one can hold vouchers too; a grouping one boosts nothing.
     kind: (campaign?.multiplierBps ? 'boost' : 'group') as 'group' | 'boost',
     boost: campaign?.multiplierBps ? String(campaign.multiplierBps / 10_000) : '2',
+    autoApply: campaign?.autoApply ?? false,
   });
   const [form, setForm] = useState(initial);
   const set = <K extends keyof ReturnType<typeof initial>>(
@@ -151,6 +152,7 @@ export function CampaignDialog({
       startsAt: startKept ? campaign.startsAt : start.toISOString(),
       endsAt: endKept ? campaign.endsAt : end.toISOString(),
       multiplierBps: bps ?? null,
+      autoApply: bps ? form.autoApply : false,
     };
     if (!campaign) return create.mutate(values, { onSuccess: (created) => onCreated?.(created) });
     const changes = campaignChanges(campaign, values);
@@ -288,7 +290,21 @@ export function CampaignDialog({
                 onChange={(event) => set('boost', event.target.value)}
               />
             </FormField>
-            <p className="text-xs opacity-60">{t('campaigns.campaignParts.boostWhenNamedHint')}</p>
+            <label className="flex cursor-pointer items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="checkbox checkbox-primary checkbox-sm mt-0.5"
+                checked={form.autoApply}
+                disabled={!can('autoApply')}
+                onChange={(event) => set('autoApply', event.target.checked)}
+              />
+              <span>
+                <span className="font-medium">{t('campaigns.campaignParts.applyOnItsOwn')}</span>
+                <span className="block text-xs opacity-60">
+                  {t('campaigns.campaignParts.applyOnItsOwnHint')}
+                </span>
+              </span>
+            </label>
           </div>
         )}
         {(error || save.error) && (

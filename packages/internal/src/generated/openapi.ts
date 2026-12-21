@@ -380,6 +380,7 @@ export interface ConsoleCampaignsAddVouchersResponse {
   startsAt: string;
   endsAt: string;
   multiplierBps: null | number;
+  autoApply: boolean;
   earnBoostLive: boolean;
   createdByUserId: null | string;
   approvedByUserId: null | string;
@@ -401,6 +402,7 @@ export interface ConsoleCampaignsCreateInput {
   startsAt: string;
   endsAt: string;
   multiplierBps?: number | null;
+  autoApply?: boolean;
 }
 
 export type ConsoleCampaignsCreateResponse = CampaignDto;
@@ -415,6 +417,7 @@ export interface ConsoleCampaignsDetailResponse {
   startsAt: string;
   endsAt: string;
   multiplierBps: null | number;
+  autoApply: boolean;
   earnBoostLive: boolean;
   createdByUserId: null | string;
   approvedByUserId: null | string;
@@ -452,6 +455,7 @@ export interface ConsoleCampaignsRemoveVouchersResponse {
   startsAt: string;
   endsAt: string;
   multiplierBps: null | number;
+  autoApply: boolean;
   earnBoostLive: boolean;
   createdByUserId: null | string;
   approvedByUserId: null | string;
@@ -473,6 +477,7 @@ export interface ConsoleCampaignsUpdateInput {
   startsAt?: string;
   endsAt?: string;
   multiplierBps?: number | null;
+  autoApply?: boolean;
 }
 
 export type ConsoleCampaignsUpdateResponse = CampaignDto;
@@ -4125,8 +4130,6 @@ export type ProgramSignalCode =
   | 'REVERSALS_HIGH'
   | 'VOUCHERS_EXPIRING';
 
-export type PublicLicensePlansListResponse = Array<PublicLicensePlanDto>;
-
 export interface PublicReceiptsTransactionResponse {
   kind: string;
   issuer: ReceiptIssuer;
@@ -4746,6 +4749,7 @@ export interface CampaignDto {
   startsAt: string;
   endsAt: string;
   multiplierBps: null | number;
+  autoApply: boolean;
   earnBoostLive: boolean;
   createdByUserId: null | string;
   approvedByUserId: null | string;
@@ -5284,16 +5288,6 @@ export interface PlatformLicenseUsage {
   apiKeys: LicenseLimitUsage;
   teamMembers: LicenseLimitUsage;
   assistantTokensMonthly: LicenseLimitUsage;
-}
-
-export interface PublicLicensePlanDto {
-  tier: LicenseTier;
-  name: string;
-  monthlyPriceVnd: number;
-  termMonthsAllowed: Array<number>;
-  durationDays: null | number;
-  entitlements: LicenseEntitlements;
-  purchasable: boolean;
 }
 
 export interface CreditBalanceSnapshot {
