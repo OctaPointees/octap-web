@@ -1,4 +1,4 @@
-import { WarningOctagon } from 'phosphor-react';
+import { EnvelopeSimple, WarningOctagon } from 'phosphor-react';
 import { t } from '@octap/shared/i18n';
 import { fmtDateTime } from '@/utils/format';
 import { useOrganization } from '../hooks/useOrganization';
@@ -6,12 +6,20 @@ import { useOrganization } from '../hooks/useOrganization';
 /**
  * OctaP scheduled a suspension of this organization: the date, OctaP's notice and whom to
  * write if it is a mistake, above every page until it takes effect or is cancelled. Never why: Core
- * keeps the reason to itself. Not dismissible, as the date matters to the whole team.
+ * keeps the reason to itself. Not dismissible, as the date matters to the whole team. The one next
+ * step is writing to OctaP before the date, as the console closes with the suspension; the email
+ * names the organization so OctaP finds it.
  */
 export function SuspensionNoticeBanner() {
   const { membership } = useOrganization();
   const scheduled = membership.scheduledSuspension;
   if (!scheduled) return null;
+  const subject = encodeURIComponent(
+    t('organization.suspensionNotice.emailSubject', {
+      name: membership.name,
+      id: membership.organizationId,
+    }),
+  );
   return (
     <div role="alert" className="alert alert-soft alert-error mt-4 text-sm">
       <WarningOctagon size={20} aria-hidden />
@@ -28,6 +36,12 @@ export function SuspensionNoticeBanner() {
             : t('organization.suspensionNotice.contactOctap')}
         </span>
       </div>
+      {scheduled.contactEmail && (
+        <a href={`mailto:${scheduled.contactEmail}?subject=${subject}`} className="btn btn-sm">
+          <EnvelopeSimple size={16} aria-hidden />
+          {t('organization.suspensionNotice.writeToOctap')}
+        </a>
+      )}
     </div>
   );
 }

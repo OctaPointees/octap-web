@@ -421,7 +421,9 @@
   },
   "suspensionNotice": {
     "title": "OctaP sẽ tạm ngưng tổ chức này vào {{date}}",
+    "writeToOctap": "Viết cho OctaP",
     "whatStops": "Đến lúc đó mọi thứ vẫn hoạt động bình thường. Khi bị tạm ngưng, API key của bạn ngừng hoạt động và khách hàng không tích hay đổi điểm với bạn được.",
+    "emailSubject": "Tạm ngưng tổ chức {{name}} ({{id}})",
     "contact": "Nếu bạn nghĩ đây là nhầm lẫn, hãy viết cho {{email}}.",
     "contactOctap": "Nếu bạn nghĩ đây là nhầm lẫn, hãy liên hệ OctaP.",
     "customers": "Khách hàng vẫn giữ điểm và thấy cửa hàng của bạn đang tạm dừng. OctaP không thông báo cho họ; thông báo thế nào là do bạn quyết định."
