@@ -8,6 +8,7 @@ import type { PlatformVerification } from '@octap/internal-sdk';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { useVerificationQueue, verificationKeys } from './hooks';
 import { CheckDetails } from './CheckDetails';
+import { MachineCheck } from './MachineCheck';
 import { LetterChecklist } from './Papers';
 import { ReasonOptions } from '../requests/components/ReasonOptions';
 
@@ -142,6 +143,7 @@ function Review({ item }: { item: PlatformVerification }) {
         </div>
       )}
 
+      <MachineCheck item={item} />
       <CheckDetails item={item} />
       {item.authorization?.status === 'PENDING' && <LetterChecklist />}
       <Decision
