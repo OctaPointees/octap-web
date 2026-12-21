@@ -40,8 +40,7 @@ const TABS: { value: AuditTab; label: string }[] = [
 /**
  * The organization's records for an auditor (OCT-349): who did what, and each day sealed on a
  * public ledger that an auditor checks with their own tool. The Owner reads both; a Business
- * Developer reads only who changed the integration (API keys, webhooks, sandbox), as Core filters
- * it. The tab, the history filters and the open day live in the URL, so other pages link straight in.
+ * Developer reads the whole history, with no staff email, but not the sealed days. The tab, the history filters and the open day live in the URL, so other pages link straight in.
  */
 export default function AuditPage() {
   const { owner } = useOrganization();
@@ -99,13 +98,13 @@ export default function AuditPage() {
       else next.delete(SEALED_DAY_PARAM);
     });
 
-  // A Business Developer reads the integration's part of the history; the sealed days are the Owner's.
+  // A Business Developer reads the whole history; the sealed days are the Owner's.
   if (!owner)
     return (
       <>
         <PageHeader
           title={t('audit.audit.audit')}
-          description={t('audit.audit.whoChangedYourApiKeysWebhooks')}
+          description={t('audit.audit.whoDidWhatDeveloper')}
         />
         <div className="animate-reveal">
           <ActionHistory filters={filters} onChange={setFilters} />

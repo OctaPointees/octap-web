@@ -233,22 +233,23 @@ export type TraceLink =
   | { type: 'sealedDay'; id: string }
   /** What one API key wrote, on Transactions, past 30 days too. */
   | { type: 'keyTransactions'; id: string }
-  /** This fact's rows in the audit history (Owner only). */
+  /** This fact's rows in the audit history. */
   | { type: 'auditRows'; id: string; targetType: 'loyalty_transaction' | 'voucher_ownership' }
   /** One person's MCP tool calls, in MCP → Activity (Owner only); `id` is the user's. */
   | { type: 'mcpActivity'; id: string }
   /**
-   * The console gives of one voucher (`id`) on a UTC day, by one person when Core names them
-   * (Owner only). Core files a give under the voucher, so the copy's own rows don't hold it.
+   * The console gives of one voucher (`id`) on a UTC day, by one person when Core names them.
+   * Core files a give under the voucher, so the copy's own rows don't hold it.
    */
   | { type: 'voucherGives'; id: string; actorId: string | null; day: string };
 
-/** Links to Owner-only pages: a Business Developer reads the step in words without them. */
+/**
+ * Links to Owner-only pages: a Business Developer reads the step in words without them. The audit
+ * history is theirs too (role gaps), so its links stay.
+ */
 export const OWNER_ONLY_LINKS: ReadonlySet<TraceLink['type']> = new Set([
   'sealedDay',
-  'auditRows',
   'mcpActivity',
-  'voucherGives',
 ]);
 
 export interface TraceViewStep {

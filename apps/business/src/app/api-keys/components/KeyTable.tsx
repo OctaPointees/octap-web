@@ -10,16 +10,16 @@ import {
   PencilSimpleLine,
   Prohibit,
 } from 'phosphor-react';
-import type { ConsoleCredential } from '@octap/services';
 import { Button, createColumnHelper, Table, type MenuAction } from '@octap/shared/components';
 import { cn } from '@/utils/cn';
-import { readsHistoryOf } from '@/app/audit/domain/audit';
 import { historyPath, requestLogPath, transactionsPath } from '@/app/organization/utils';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { fmtDate, fmtRelative } from '@/utils/format';
 import {
   accessLabel,
+  blockedHint,
   canManageKey,
+  type ApiKey,
   hasWriteAccess,
   isActiveKey,
   isSandboxKey,
@@ -29,7 +29,7 @@ import {
 import { SandboxBadge } from './SandboxBadge';
 import { useTranslation } from 'react-i18next';
 
-const column = createColumnHelper<ConsoleCredential>();
+const column = createColumnHelper<ApiKey>();
 
 const timeOf = (iso: string | null) => (iso ? Date.parse(iso) : 0);
 
@@ -42,12 +42,12 @@ export function KeyTable({
   onRename,
   onRevoke,
 }: {
-  keys: ConsoleCredential[];
+  keys: ApiKey[];
   owner: boolean;
   emptyMessage: string;
   isHighlighted: (id: string) => boolean;
-  onRename: (key: ConsoleCredential) => void;
-  onRevoke: (key: ConsoleCredential) => void;
+  onRename: (key: ApiKey) => void;
+  onRevoke: (key: ApiKey) => void;
 }) {
   const { slug } = useOrganization();
   const navigate = useNavigate();
@@ -55,7 +55,7 @@ export function KeyTable({
    * A key's actions, the same on right-click and as the row's icon buttons: where to read what it did, then
    * renaming and revoking it for whoever may manage it. A revoked key keeps the first part.
    */
-  const actionsFor = (key: ConsoleCredential): MenuAction[] => {
+  const actionsFor = (key: ApiKey): MenuAction[] => {
     const manage = isActiveKey(key) && canManageKey(key, owner);
     return [
       {
@@ -77,17 +77,13 @@ export function KeyTable({
               onSelect: () => void navigate(transactionsPath(slug, { key: key.id })),
             },
           ]),
-      ...(readsHistoryOf(owner, 'api_key')
-        ? [
-            {
-              id: 'history',
-              label: t('audit.historyLink.viewHistory'),
-              icon: ClockCounterClockwise,
-              group: 'read',
-              onSelect: () => void navigate(historyPath(slug, 'api_key', key.id)),
-            },
-          ]
-        : []),
+      {
+        id: 'history',
+        label: t('audit.historyLink.viewHistory'),
+        icon: ClockCounterClockwise,
+        group: 'read',
+        onSelect: () => void navigate(historyPath(slug, 'api_key', key.id)),
+      },
       ...(manage
         ? [
             {
@@ -121,10 +117,18 @@ export function KeyTable({
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate font-medium">{row.original.name}</span>
               {isSandboxKey(row.original) && <SandboxBadge />}
+              {row.original.blocked && isActiveKey(row.original) && (
+                <span className="badge badge-soft badge-error badge-sm shrink-0">
+                  {t('api-keys.keyTable.blockedByOctap')}
+                </span>
+              )}
             </span>
             <span className="block truncate font-mono text-xs opacity-60">
               {row.original.keyPrefix}••••
             </span>
+            {row.original.blocked && isActiveKey(row.original) && (
+              <span className="block text-xs text-error">{blockedHint(row.original.blocked)}</span>
+            )}
           </span>
         ),
       }),

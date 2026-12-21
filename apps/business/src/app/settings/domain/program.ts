@@ -1,11 +1,13 @@
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
-import type { ConsoleChangeRequest } from '@octap/internal-sdk';
+import type { ConsoleChangeRequest, ProgramRulesVersion, ProgramTerms } from '@octap/internal-sdk';
 import {
   checkProgramTerms,
   daysCovered,
   monthlyPointsFor,
   NOTICE_DAYS,
   POINT_EXPIRY_MONTHS,
+  POINT_EXPIRY_USUAL_MIN_MONTHS,
+  POINT_VALUE_VND_RANGE,
   pointsForPurchaseAmount,
   programSummaryLines,
   type ProgramFlagReasons,
@@ -26,13 +28,28 @@ import { numberFormat, t } from '@octap/shared/i18n';
 
 export type ChangeRequest = ConsoleChangeRequest;
 
+/**
+ * Changes to a live program's rules besides the earn rate. Each is confirmed with the slug and needs
+ * no review: one good for members applies at once, one that gives them less after the notice period.
+ */
+export const RULE_REQUEST_TYPES = [
+  'UPDATE_POINT_VALUE',
+  'UPDATE_POINT_EXPIRY',
+  'UPDATE_NOTICE_PERIOD',
+] as const;
+export type RuleRequestType = (typeof RULE_REQUEST_TYPES)[number];
+
 export const PROGRAM_REQUEST_TYPES = [
   'PROVISION_PROGRAM',
   'UPDATE_EARN_RATE',
   'BUDGET_TOP_UP',
   'PROGRAM_CAP_CHANGE',
+  ...RULE_REQUEST_TYPES,
 ] as const;
 export type ProgramRequestType = (typeof PROGRAM_REQUEST_TYPES)[number];
+
+const isRuleRequest = (type: string): type is RuleRequestType =>
+  (RULE_REQUEST_TYPES as readonly string[]).includes(type);
 
 export const isProgramRequest = (
   request: ChangeRequest,
@@ -51,6 +68,15 @@ export const REQUEST_TITLES: Record<ProgramRequestType, string> = {
   },
   get PROGRAM_CAP_CHANGE() {
     return t('settings.program.changeTheBudgetCap');
+  },
+  get UPDATE_POINT_VALUE() {
+    return t('settings.program.changeThePointValue');
+  },
+  get UPDATE_POINT_EXPIRY() {
+    return t('settings.program.changeThePointExpiry');
+  },
+  get UPDATE_NOTICE_PERIOD() {
+    return t('settings.program.changeTheNoticePeriod');
   },
 };
 
@@ -126,6 +152,24 @@ export function requestSummary(type: ProgramRequestType, payload: unknown): stri
       cap: points().format(cap),
     });
   }
+  if (type === 'UPDATE_POINT_VALUE') {
+    const vnd = number('pointValueVnd');
+    return vnd === null
+      ? t('settings.program.newPointValue')
+      : t('settings.program.onePointEquals', { value: points().format(vnd) });
+  }
+  if (type === 'UPDATE_POINT_EXPIRY')
+    return value.expiryMonths === null
+      ? t('settings.program.pointsNeverExpire')
+      : number('expiryMonths') === null
+        ? t('settings.program.newPointExpiry')
+        : t('settings.program.pointsLastMonthsMonths', { months: number('expiryMonths')! });
+  if (type === 'UPDATE_NOTICE_PERIOD') {
+    const days = number('noticeDays');
+    return days === null
+      ? t('settings.program.newNoticePeriod')
+      : t('settings.program.noticePeriodDays', { days });
+  }
   const earnBps = number('earnBps');
   const rate =
     earnBps === null
@@ -193,6 +237,9 @@ export function requestState(request: ChangeRequest): RequestState {
   if (request.status === 'CANCELLED')
     return { label: t('settings.program.cancelled'), tone: 'muted' };
   const command = request.command;
+  // A rule change is in force, or announced for its date: the rules' versions say which.
+  if (!command && isRuleRequest(request.requestType))
+    return { label: t('settings.program.confirmed'), tone: 'done' };
   // A cap change has no chain step: approved (or confirmed by the Owner) means it is in force.
   if (!command)
     return {
@@ -248,6 +295,9 @@ const PROPOSAL_FIELDS: Record<ProgramRequestType, readonly string[]> = {
   UPDATE_EARN_RATE: ['earnBps'],
   BUDGET_TOP_UP: ['amount'],
   PROGRAM_CAP_CHANGE: ['budgetCap'],
+  UPDATE_POINT_VALUE: ['pointValueVnd'],
+  UPDATE_POINT_EXPIRY: ['expiryMonths', 'flagReasons'],
+  UPDATE_NOTICE_PERIOD: ['noticeDays'],
 };
 
 /** What a program request sends as its payload. */
@@ -291,7 +341,11 @@ export function canResend(
   requests: ChangeRequest[],
   programStatus: string | null,
 ): boolean {
-  if (request.requestType === 'UPDATE_EARN_RATE' || request.requestType === 'PROVISION_PROGRAM')
+  if (
+    request.requestType === 'UPDATE_EARN_RATE' ||
+    request.requestType === 'PROVISION_PROGRAM' ||
+    isRuleRequest(request.requestType)
+  )
     return false;
   if (request.status !== 'APPROVED' || request.command?.status !== 'FAILED') return false;
   const latest = requests.find((other) => other.requestType === request.requestType);
@@ -797,4 +851,124 @@ export function draftFromRequest(payload: unknown): SetupDraft {
     cap: text('budgetCap', ''),
     reasons: { ...reasons },
   };
+}
+
+/* ------------------------------------------------------------------ Rule changes */
+
+/** The program's terms a rule change is weighed against. */
+export type CurrentRules = Pick<
+  ProgramTerms,
+  'pointValueVnd' | 'expiryMonths' | 'expiryDays' | 'noticeDays'
+>;
+
+/** What the Owner typed for a rule change: a number, or Never for the expiry. */
+export interface RuleDraft {
+  value: string;
+  /** The expiry only: points never expire. */
+  never?: boolean;
+  /** The expiry only: why points last under 12 months (`POINT_EXPIRY_SHORT`). */
+  flagReason?: string;
+}
+
+/** A rule change ready to send, and whether it is good for members (so applies at once). */
+export interface RuleChange {
+  payload: ProgramPayload;
+  favourable: boolean;
+}
+
+/** Days in an OctaP month (365.25 / 12), to weigh a program set up in days against months. */
+const EXPIRY_MONTH_DAYS = 365.25 / 12;
+
+/** How long points last now, in days; `Infinity` when they never expire. */
+function expiryInDays(rules: CurrentRules): number {
+  if (rules.expiryMonths !== null) return rules.expiryMonths * EXPIRY_MONTH_DAYS;
+  if (rules.expiryDays !== null) return rules.expiryDays;
+  return Infinity;
+}
+
+/**
+ * Whether a point expiry below the usual 12 months needs the Owner's reason: Core flags it
+ * (`POINT_EXPIRY_SHORT`), and refuses it without one.
+ */
+export const expiryNeedsReason = (months: number | null) =>
+  months !== null && months < POINT_EXPIRY_USUAL_MIN_MONTHS;
+
+/**
+ * A rule change as Core takes it, or what to fix first. Core's bands: a point worth 1 to
+ * 1,000,000 ₫, points lasting 6 to 36 months or never, a notice period of 30 to 90 days. The value
+ * in force is refused: there is nothing to change. More for members (a higher point value, a longer
+ * expiry, a longer notice) applies at once; less waits the notice period.
+ */
+export function ruleChange(
+  type: RuleRequestType,
+  draft: RuleDraft,
+  rules: CurrentRules,
+): RuleChange | { problem: string } {
+  if (type === 'UPDATE_POINT_VALUE') {
+    const vnd = wholeNumber(draft.value, POINT_VALUE_VND_RANGE.min, POINT_VALUE_VND_RANGE.max);
+    if (vnd === null) return { problem: t('settings.ruleChange.enterAPointValue') };
+    if (vnd === rules.pointValueVnd)
+      return { problem: t('settings.ruleChange.thatsTheCurrentPointValue') };
+    return { payload: { pointValueVnd: vnd }, favourable: vnd > rules.pointValueVnd };
+  }
+  if (type === 'UPDATE_NOTICE_PERIOD') {
+    const days = wholeNumber(draft.value, NOTICE_DAYS.min, NOTICE_DAYS.max);
+    if (days === null) return { problem: t('settings.ruleChange.enterANoticePeriod') };
+    if (days === rules.noticeDays)
+      return { problem: t('settings.ruleChange.thatsTheCurrentNoticePeriod') };
+    return { payload: { noticeDays: days }, favourable: days > rules.noticeDays };
+  }
+  const months = draft.never
+    ? null
+    : wholeNumber(draft.value, POINT_EXPIRY_MONTHS.min, POINT_EXPIRY_MONTHS.max);
+  if (months === null && !draft.never) return { problem: t('settings.ruleChange.enterAnExpiry') };
+  const next = months === null ? Infinity : months * EXPIRY_MONTH_DAYS;
+  const now = expiryInDays(rules);
+  if (months === null ? now === Infinity : rules.expiryMonths === months)
+    return { problem: t('settings.ruleChange.thatsTheCurrentExpiry') };
+  const reason = draft.flagReason?.trim() ?? '';
+  if (expiryNeedsReason(months)) {
+    if (!reason) return { problem: t('settings.ruleChange.sayWhyPointsLastLess') };
+    if (reason.length > FLAG_REASON_MAX)
+      return { problem: t('settings.ruleChange.reasonTooLong', { max: FLAG_REASON_MAX }) };
+  }
+  return {
+    payload: {
+      expiryMonths: months,
+      ...(expiryNeedsReason(months) ? { flagReasons: { POINT_EXPIRY_SHORT: reason } } : {}),
+    },
+    favourable: next >= now,
+  };
+}
+
+/** When a change made `now` takes effect: at once when good for members, else after the notice. */
+export const ruleEffectiveAt = (favourable: boolean, noticeDays: number, now = Date.now()) =>
+  new Date(favourable ? now : now + noticeDays * 86_400_000);
+
+/** One version of the rules in a line, by what it changed. */
+export function ruleVersionSummary(version: ProgramRulesVersion): string {
+  switch (version.change) {
+    case 'SET_UP':
+      return t('settings.ruleChange.programSetUp');
+    case 'EARN_RATE':
+      return t('settings.program.newRate', {
+        rate: t('settings.program.earnbpsEarnRate', { earnBps: percentFromBps(version.earnBps) }),
+      });
+    case 'POINT_VALUE':
+      return t('settings.program.onePointEquals', {
+        value: points().format(version.pointValueVnd),
+      });
+    case 'POINT_EXPIRY':
+      return version.expiryMonths !== null
+        ? t('settings.program.pointsLastMonthsMonths', { months: version.expiryMonths })
+        : version.expiryDays !== null
+          ? t('settings.program.pointsLastValueDays', {
+              value: points().format(version.expiryDays),
+            })
+          : t('settings.program.pointsNeverExpire');
+    case 'NOTICE_PERIOD':
+      return t('settings.program.noticePeriodDays', { days: version.noticeDays });
+    default:
+      return t('settings.program.programTerms');
+  }
 }

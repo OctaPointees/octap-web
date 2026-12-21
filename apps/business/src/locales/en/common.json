@@ -72,5 +72,30 @@
     "typeSixDigits": "Type the 6 digits from the email.",
     "wrongCode": "That code is wrong or has expired. Check it, or send a new code.",
     "notSent": "The code could not be sent. Try again in a moment."
+  },
+  "reasons": {
+    "reversal": {
+      "CUSTOMER_RETURN": "Order returned",
+      "ORDER_CANCELLED": "Order cancelled",
+      "WRONG_ORDER": "Wrong order",
+      "OTHER": "Other"
+    },
+    "disputeReject": {
+      "ORDER_NOT_FOUND": "Order not found",
+      "ALREADY_CREDITED": "Already earned",
+      "AGAINST_TERMS": "Not covered by the rules",
+      "SUSPECTED_FRAUD": "Suspected fraud",
+      "OTHER": "Other"
+    },
+    "review": {
+      "DOCUMENTS_MISMATCH": "Documents don't match",
+      "INCOMPLETE": "Missing details",
+      "AGAINST_RULES": "Not allowed by the rules",
+      "SUSPECTED_FRAUD": "Doesn't meet OctaP's requirements",
+      "OTHER": "Other"
+    },
+    "pickAReason": "Pick a reason.",
+    "noteTooLong": "Keep the note under {{max}} characters.",
+    "otherNeedsNote": "Add a note for Other."
   }
 }

@@ -27,6 +27,7 @@ import NotificationsPage from './notifications/NotificationsPage';
 import MembersPage from './members';
 import MemberDetailPage from './members/MemberDetailPage';
 import TransactionsPage from './transactions';
+import DisputesPage from './disputes';
 import ChatPage from './assistant';
 import InsightsPage from './insights';
 import MembershipPage from './membership';
@@ -69,6 +70,7 @@ const organizationRoutes: RouteObject[] = [
       { path: 'program', element: <ProgramPage /> },
       { path: 'membership', element: <MembershipPage /> },
       { path: 'transactions', element: <TransactionsPage /> },
+      { path: 'disputes', element: <DisputesPage /> },
       { path: 'insights', element: <InsightsPage /> },
       { path: 'api-keys', element: <ApiKeysPage /> },
       { path: 'webhooks', element: <WebhooksPage /> },

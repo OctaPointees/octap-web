@@ -117,7 +117,7 @@ function MemberPage({ member }: { member: Member }) {
         }
         actions={
           <>
-            <StatusControl member={member} owner={owner} />
+            <StatusControl member={member} />
             <HistoryLink targetType="member" targetId={member.id} />
           </>
         }

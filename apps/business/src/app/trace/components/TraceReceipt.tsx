@@ -28,6 +28,7 @@ import { StepLink, VerifyDetails, WordBadge } from './TraceParts';
 import { t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 import { DELIVERY_STATE, MAX_ATTEMPTS } from '@/app/webhooks/domain/webhooks';
+import { ReverseButton } from '@/app/transactions/components/ReverseButton';
 
 type NodeIcon = ComponentType<{ size?: number; weight?: 'bold' | 'fill'; 'aria-hidden'?: boolean }>;
 
@@ -122,7 +123,20 @@ function Head({ trace }: { trace: Trace }) {
     <div className="border-b border-dashed border-base-300 px-5 pt-4 pb-4">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm opacity-60">{head.title}</p>
-        <CopyButton value={window.location.href} label={t('trace.tracePanel.copyLink')} />
+        <span className="flex items-center gap-1">
+          {/* The Owner reverses a confirmed earn or redemption from here. */}
+          {trace.transaction && (
+            <ReverseButton
+              transaction={trace.transaction}
+              summary={
+                'figure' in head.amount
+                  ? `${head.title}: ${head.amount.figure} ${head.amount.unit}`
+                  : head.title
+              }
+            />
+          )}
+          <CopyButton value={window.location.href} label={t('trace.tracePanel.copyLink')} />
+        </span>
       </div>
       {'figure' in head.amount ? (
         <p

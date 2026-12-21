@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Key, Plus } from 'phosphor-react';
-import type { ConsoleCredential } from '@octap/services';
+import type { ApiKey } from './domain/keys';
 import { Button, useRowFlash } from '@octap/shared/components';
 import { Segmented } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
@@ -30,9 +30,9 @@ export default function ApiKeysPage() {
   const view: View = url.values.view === 'revoked' ? 'revoked' : 'active';
   const setView = (next: View) => url.set({ view: next === 'revoked' ? next : '' });
   const [creating, setCreating] = useState(false);
-  const [renaming, setRenaming] = useState<ConsoleCredential | null>(null);
-  const [revoking, setRevoking] = useState<ConsoleCredential | null>(null);
-  const groups: Record<View, ConsoleCredential[]> = {
+  const [renaming, setRenaming] = useState<ApiKey | null>(null);
+  const [revoking, setRevoking] = useState<ApiKey | null>(null);
+  const groups: Record<View, ApiKey[]> = {
     active: keys.data?.filter(isActiveKey) ?? [],
     revoked: keys.data?.filter((key) => !isActiveKey(key)) ?? [],
   };

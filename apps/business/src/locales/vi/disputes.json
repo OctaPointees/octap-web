@@ -1,0 +1,87 @@
+{
+  "kinds": {
+    "NOT_CREDITED": "Không được cộng điểm",
+    "RETURNED": "Đơn bị trả lại",
+    "VOUCHER_BROKEN": "Voucher không dùng được",
+    "NOT_ME": "Không phải thành viên thực hiện"
+  },
+  "state": {
+    "open": "Đang mở",
+    "pointsSent": "Đã gửi điểm, chờ xác nhận",
+    "rejected": "Đã từ chối",
+    "reversed": "Đã hoàn tác",
+    "reissued": "Đã cấp lại voucher",
+    "credited": "Đã cộng điểm",
+    "handled": "Đã xử lý"
+  },
+  "page": {
+    "title": "Khiếu nại",
+    "description": "Những gì thành viên báo về điểm và voucher của họ.",
+    "open": "Đang mở",
+    "closed": "Đã đóng",
+    "noOpen": "Không có khiếu nại đang mở",
+    "noClosed": "Chưa có khiếu nại đã đóng",
+    "emptyHint": "Thành viên báo sự cố từ cổng thành viên. Khiếu nại sẽ hiện ở đây."
+  },
+  "card": {
+    "reported": "Gửi lúc {{at}}",
+    "member": "Thành viên",
+    "order": "Mã đơn hàng",
+    "purchasedOn": "Ngày mua",
+    "amount": "Số tiền",
+    "transaction": "Giao dịch",
+    "voucher": "Voucher",
+    "memberNote": "Ghi chú của thành viên",
+    "openInTrace": "Mở trong Trace",
+    "pointsSent": "Đã gửi điểm, đang chờ xác nhận. Khiếu nại tự đóng khi điểm được xác nhận.",
+    "rejectedBecause": "Từ chối: {{reason}}",
+    "internalNote": "Ghi chú (chỉ nhóm bạn thấy): {{note}}",
+    "openTheFix": "Mở cách xử lý trong Trace",
+    "closed": "Đóng lúc {{at}}"
+  },
+  "actions": {
+    "reverse": "Hoàn tác",
+    "reissue": "Cấp lại voucher",
+    "addPoints": "Cộng điểm cho đơn này",
+    "markHandled": "Đánh dấu đã xử lý",
+    "reject": "Từ chối"
+  },
+  "dialogs": {
+    "cancel": "Hủy"
+  },
+  "reject": {
+    "title": "Từ chối khiếu nại này?",
+    "description": "Thành viên sẽ thấy khiếu nại bị từ chối.",
+    "reject": "Từ chối",
+    "whoReads": "Thành viên thấy ba lý do đầu. Với các lý do còn lại, họ chỉ thấy một câu chung. Ghi chú chỉ nhóm bạn xem được.",
+    "notShown": "{{reason}} (thành viên chỉ thấy một câu chung)"
+  },
+  "resolve": {
+    "title": "Đánh dấu đã xử lý?",
+    "description": "Dành cho cách xử lý ngoài OctaP, ví dụ tại quầy.",
+    "markHandled": "Đánh dấu đã xử lý",
+    "note": "Ghi chú (không bắt buộc)",
+    "noteHint": "Chỉ nhóm bạn xem được."
+  },
+  "reissue": {
+    "title": "Cấp lại voucher này?",
+    "description": "Thành viên nhận một bản voucher mới và khiếu nại được đóng.",
+    "reissue": "Cấp lại"
+  },
+  "credit": {
+    "title": "Cộng điểm cho đơn này",
+    "description": "Đơn {{order}} được cộng điểm theo quy định hiện tại, như khi cửa hàng gửi lên.",
+    "addPoints": "Cộng điểm",
+    "purchaseAmount": "Số tiền mua",
+    "memberSaid": "Thành viên khai {{amount}}.",
+    "enterAnAmount": "Hãy nhập số tiền đã trả, tính bằng ₫.",
+    "closesWhenConfirmed": "Khiếu nại sẽ đóng khi điểm được xác nhận."
+  },
+  "done": {
+    "rejected": "Đã từ chối khiếu nại",
+    "handled": "Đã đánh dấu xử lý",
+    "reversed": "Đã hoàn tác giao dịch",
+    "reissued": "Đã cấp lại voucher",
+    "pointsSent": "Đã gửi điểm, chờ xác nhận"
+  }
+}

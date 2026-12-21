@@ -44,9 +44,14 @@ import {
   type ChangeRequest,
   type ProgramRequestType,
   type RequestTone,
+  type RuleRequestType,
 } from '../domain/program';
+import { RuleChangeDialog } from './RuleChangeDialog';
+import { RulesVersions } from './RulesVersions';
+import { ReviewReason } from './ReviewReason';
 import { ProgramSetupWizard } from './ProgramSetupWizard';
 import { ConfirmSlugField } from './ConfirmSlugField';
+import { ReasonField } from './ReasonField';
 import {
   useEarnPace,
   useProgramRequests,
@@ -90,27 +95,6 @@ function EarnExample({ bps, pointValueVnd }: { bps: number | null; pointValueVnd
         worth: fmtVnd(points * pointValueVnd),
       })}
     </>
-  );
-}
-
-/**
- * The reason every program request carries: for the System Admin who reviews it, or, for a change
- * that applies without review, for the organization's audit log.
- */
-function ReasonField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  return (
-    <label className="flex flex-col gap-1 text-sm font-medium">
-      {t('settings.programSettings.reasonKeptInTheAuditLog')}
-      <textarea
-        className="textarea w-full font-normal"
-        rows={2}
-        maxLength={1000}
-        required
-        placeholder={t('settings.programSettings.forExampleLaunchingTheProgramAt')}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </label>
   );
 }
 
@@ -448,6 +432,7 @@ function Terms({
   open: (type: ProgramRequestType) => ChangeRequest | undefined;
 }) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [ruleDialog, setRuleDialog] = useState<RuleRequestType | null>(null);
   const settingUp = program.status !== 'ACTIVE';
   const budget = useIssuanceBudget({ enabled: !settingUp });
   const figures = budget.data ? capFigures(budget.data) : null;
@@ -494,6 +479,11 @@ function Terms({
                 : t('settings.programSetupWizard.neverExpire')
           }
           hint={t('settings.programSettings.pointsAlreadyEarnedKeepTheExpiry')}
+        />
+        <Term
+          label={t('settings.rulesVersions.noticePeriod')}
+          value={countOf(program.noticeDays, 'day')}
+          hint={t('settings.ruleChange.noticeHint')}
         />
         <Term
           label={t('settings.programSettings.startingBudget')}
@@ -564,6 +554,27 @@ function Terms({
           </Button>
           <Button
             className="btn-sm"
+            icon={PencilSimple}
+            onClick={() => setRuleDialog('UPDATE_POINT_VALUE')}
+          >
+            {t('settings.ruleChange.changePointValue')}
+          </Button>
+          <Button
+            className="btn-sm"
+            icon={PencilSimple}
+            onClick={() => setRuleDialog('UPDATE_POINT_EXPIRY')}
+          >
+            {t('settings.ruleChange.changeExpiry')}
+          </Button>
+          <Button
+            className="btn-sm"
+            icon={PencilSimple}
+            onClick={() => setRuleDialog('UPDATE_NOTICE_PERIOD')}
+          >
+            {t('settings.ruleChange.changeNoticePeriod')}
+          </Button>
+          <Button
+            className="btn-sm"
             icon={Plus}
             disabled={!!topUpOpen || !figures || figures.headroom === 0}
             onClick={() => setDialog('TOP_UP')}
@@ -602,6 +613,12 @@ function Terms({
         remaining={budget.data?.remaining ?? null}
         pace={pace}
         onClose={() => setDialog(null)}
+      />
+      <RuleChangeDialog
+        type={ruleDialog}
+        slug={slug}
+        program={program}
+        onClose={() => setRuleDialog(null)}
       />
     </Card>
   );
@@ -661,11 +678,7 @@ function RequestHistory({
                 (appliedWithoutReview(request) ? (
                   <p className="text-xs opacity-70">{request.reviewReason}</p>
                 ) : (
-                  <p className="text-xs opacity-70">
-                    {t('settings.programSettings.systemAdminReviewreason', {
-                      reviewReason: request.reviewReason,
-                    })}
-                  </p>
+                  <ReviewReason request={request} />
                 ))}
               {request.command?.errorMessage && request.command.status !== 'SUBMITTED' && (
                 <p className="flex items-start gap-1.5 text-xs text-error mt-4">
@@ -724,6 +737,7 @@ export function ProgramSettings({
       {program ? (
         <>
           <Terms program={program} slug={organization.slug} owner={owner} open={open} />
+          {program.status === 'ACTIVE' && <RulesVersions />}
           {program.status === 'ACTIVE' && <BudgetAlertsCard owner={owner} />}
         </>
       ) : setupOpen ? (

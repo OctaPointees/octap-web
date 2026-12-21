@@ -72,5 +72,30 @@
     "typeSixDigits": "Nhập 6 chữ số trong email.",
     "wrongCode": "Mã sai hoặc đã hết hạn. Kiểm tra lại, hoặc gửi mã mới.",
     "notSent": "Không gửi được mã. Thử lại sau giây lát."
+  },
+  "reasons": {
+    "reversal": {
+      "CUSTOMER_RETURN": "Đơn bị trả lại",
+      "ORDER_CANCELLED": "Đơn bị hủy",
+      "WRONG_ORDER": "Nhầm đơn",
+      "OTHER": "Khác"
+    },
+    "disputeReject": {
+      "ORDER_NOT_FOUND": "Không tìm thấy đơn",
+      "ALREADY_CREDITED": "Đã cộng điểm rồi",
+      "AGAINST_TERMS": "Không nằm trong quy định",
+      "SUSPECTED_FRAUD": "Nghi ngờ gian lận",
+      "OTHER": "Khác"
+    },
+    "review": {
+      "DOCUMENTS_MISMATCH": "Giấy tờ không khớp",
+      "INCOMPLETE": "Thiếu thông tin",
+      "AGAINST_RULES": "Quy định không cho phép",
+      "SUSPECTED_FRAUD": "Chưa đáp ứng yêu cầu của OctaP",
+      "OTHER": "Khác"
+    },
+    "pickAReason": "Hãy chọn một lý do.",
+    "noteTooLong": "Ghi chú tối đa {{max}} ký tự.",
+    "otherNeedsNote": "Chọn Khác thì cần thêm ghi chú."
   }
 }

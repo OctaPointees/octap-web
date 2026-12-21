@@ -75,5 +75,13 @@
     "pointsMoved": "Biến động điểm",
     "timeEarnedValueRedeemedValue2": "{{time}}: tích {{value}}, đổi {{value2}}",
     "summaryShowThisDaysTransactions": "{{summary}}. Xem giao dịch của ngày này"
+  },
+  "reverse": {
+    "title": "Hoàn tác giao dịch này?",
+    "description": "Hoàn tác toàn bộ lần cộng hoặc dùng điểm, chỉ một lần. Điểm thành viên đã tiêu sẽ không bị thu lại.",
+    "whoReads": "Thành viên thấy lý do, trừ khi chọn Khác. Ghi chú chỉ bạn xem được.",
+    "cancel": "Hủy",
+    "reverse": "Hoàn tác",
+    "reversed": "Đã hoàn tác giao dịch"
   }
 }
