@@ -480,7 +480,6 @@ export function ChangeRequestReview({
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-4">
-          <Details request={request} layout={layout} settled={!pending} />
           {/* Applied while the register was down: its name and address come from it before approval. */}
           {pending &&
             request.organizationId &&
@@ -489,7 +488,7 @@ export function ChangeRequestReview({
             !organization.data.legalName && (
               <RegisterFill organizationId={request.organizationId} />
             )}
-          {/* An application or a change of legal details: what eKYC and eKYB found. */}
+          {/* An application or a change of legal details: what OctaP checked, and the evidence, before the details. */}
           {request.organizationId &&
             (request.requestType === 'CREATE_ORGANIZATION' ||
               request.requestType === 'UPDATE_IDENTITY') && (
@@ -499,6 +498,7 @@ export function ChangeRequestReview({
                 onSentBack={onDone}
               />
             )}
+          <Details request={request} layout={layout} settled={!pending} />
           {/* A founder change: the documents that show it, each opened on request (audited). */}
           {request.requestType === 'TRANSFER_OWNERSHIP' && (
             <FounderChangeDocuments request={request} />

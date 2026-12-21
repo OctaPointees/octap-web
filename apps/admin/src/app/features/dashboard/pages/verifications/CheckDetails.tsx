@@ -39,7 +39,10 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
     <>
       {item.authorization && <AuthorizationPapers item={item} />}
       {item.certificate && (
-        <section className="grid gap-2 rounded-box border border-primary/30 bg-primary/5 p-4 text-sm">
+        <section
+          id="evidence-certificate"
+          className="grid scroll-mt-24 gap-2 rounded-box border border-primary/30 bg-primary/5 p-4 text-sm"
+        >
           <h3 className="font-semibold">{t('dashboard.verifications.certificate')}</h3>
           <p>
             {t('dashboard.verifications.certificateSays', {
@@ -149,8 +152,9 @@ export function CheckDetails({ item }: { item: PlatformVerification }) {
 
       {item.photos.length > 0 ? (
         <section
+          id="evidence-photos"
           aria-label={t('dashboard.verifications.photos')}
-          className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
+          className="grid scroll-mt-24 gap-3 sm:grid-cols-2 xl:grid-cols-3"
         >
           {item.photos.map((name) => (
             <Photo
@@ -239,7 +243,10 @@ function AuthorizationPapers({ item }: { item: PlatformVerification }) {
   const read = papers.certificateRead;
   const sender = papers.authorizedPerson;
   return (
-    <section className="grid gap-3 rounded-box border border-warning/40 bg-warning/5 p-4 text-sm">
+    <section
+      id="evidence-letter"
+      className="grid scroll-mt-24 gap-3 rounded-box border border-warning/40 bg-warning/5 p-4 text-sm"
+    >
       <h3 className="font-semibold">{t('dashboard.verifications.papers.title')}</h3>
       <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-[12rem_1fr]">
         <dt className="opacity-65">{t('dashboard.verifications.papers.sentBy')}</dt>

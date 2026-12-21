@@ -114,7 +114,106 @@
     "hideNationalId": "Hide",
     "nationalIdAudited": "Each look is recorded in the audit log.",
     "waitingFor": "waiting {{time}}",
-    "openPartner": "Open the partner page"
+    "openPartner": "Open the partner page",
+    "machine": {
+      "verdict": {
+        "clear": "OctaP found nothing against this",
+        "look": "OctaP found things to look at",
+        "against": "OctaP found things that don't match"
+      },
+      "counts": "{{total}} checks: {{pass}} match, {{look}} to look at, {{fail}} don't match.",
+      "groups": {
+        "person": "The person (eKYC)",
+        "company": "The company (certificate)",
+        "account": "The account"
+      },
+      "state": {
+        "pass": "Matches",
+        "warn": "Look at it",
+        "fail": "Doesn't match",
+        "unknown": "Couldn't check"
+      },
+      "expected": "On file",
+      "read": "Read",
+      "scoreLabel": "Score, passes from {{pass}}",
+      "checks": {
+        "cardRead": "The CCCD could be read",
+        "name": "Name on the CCCD",
+        "cccd": "CCCD number",
+        "face": "Face matches the CCCD portrait",
+        "live": "A real person in front of the camera",
+        "expiry": "CCCD still valid",
+        "age": "18 or older",
+        "certTaxId": "Tax ID on the certificate",
+        "certRepresentative": "Legal representative on the certificate",
+        "certCccd": "Representative's CCCD on the certificate",
+        "certCccdPapers": "Representative's CCCD sent with the letter",
+        "ocr": "OCR of the certificate",
+        "ocrTaxId": "Tax ID read by OCR",
+        "ocrCompany": "Company name read by OCR",
+        "ocrRepresentative": "Representative listed on the certificate",
+        "claim": "Not already held by another organization",
+        "tries": "Earlier tries"
+      },
+      "found": {
+        "cardNothing": "Nothing could be read from it.",
+        "cardConflicts": "The QR code and the MRZ disagree on: {{fields}}.",
+        "cardOcrOnly": "Read by OCR only, without the QR code or MRZ.",
+        "cardReadFrom": "Read from {{sources}}.",
+        "nameSame": "Same as the representative typed.",
+        "nameDifferent": "Not the representative typed.",
+        "cccdSame": "Same as the one on file.",
+        "cccdDifferent": "Not the one on file.",
+        "unread": "One side couldn't be read.",
+        "same": "Same as typed.",
+        "different": "Not what was typed.",
+        "faceNone": "No face to compare.",
+        "faceMatch": "Above the match threshold.",
+        "faceUncertain": "Between the review and match thresholds: compare the photos.",
+        "faceMismatch": "Below the review threshold: likely someone else.",
+        "liveNone": "No photo facing the camera.",
+        "liveReal": "Above the anti-spoofing threshold.",
+        "liveSpoof": "Below the anti-spoofing threshold: possibly a photo, a screen or a mask.",
+        "expiryValid": "Valid until {{date}}.",
+        "expiryPast": "Expired on {{date}}.",
+        "ageAdult": "{{years}} years old.",
+        "ageMinor": "{{years}} years old: under 18.",
+        "ocrNothing": "OCR couldn't read the certificate: compare it by hand.",
+        "companyDifferent": "Not quite the legal name typed.",
+        "listed": "The representative who signed the letter is on the certificate.",
+        "notListed": "The representative who signed the letter isn't on the certificate.",
+        "claimNone": "No other organization holds this tax ID or CCCD.",
+        "claimTaxId": "Another organization already holds this tax ID. Approving is refused.",
+        "claimCccd": "Another organization already holds this CCCD. Approving is refused.",
+        "triesFirst": "Passed or sent to review on the first try.",
+        "triesFailed_one": "{{count}} try failed before this one.",
+        "triesFailed_other": "{{count}} tries failed before this one."
+      },
+      "byHand": "Then check by hand",
+      "byHandClear": "Left for you to check by hand",
+      "steps": {
+        "photos": {
+          "title": "Compare the photos",
+          "what": "The selfie and the camera photos show the person on the CCCD.",
+          "go": "See the photos"
+        },
+        "certificate": {
+          "title": "Open the certificate",
+          "what": "It looks genuine and says what was typed.",
+          "go": "See the certificate"
+        },
+        "register": {
+          "title": "Look up the national register",
+          "what": "The tax ID lists this legal representative.",
+          "go": "Open dangkykinhdoanh.gov.vn"
+        },
+        "letter": {
+          "title": "Read the authorization letter",
+          "what": "Signed by the representative, and names the sender.",
+          "go": "See the letter"
+        }
+      }
+    }
   },
   "onboarding": {
     "period": "Period",

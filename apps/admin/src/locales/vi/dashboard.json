@@ -114,7 +114,106 @@
     "hideNationalId": "Ẩn",
     "nationalIdAudited": "Mỗi lần xem đều được ghi vào nhật ký kiểm toán.",
     "waitingFor": "chờ {{time}}",
-    "openPartner": "Xem trang đối tác"
+    "openPartner": "Xem trang đối tác",
+    "machine": {
+      "verdict": {
+        "clear": "OctaP không thấy điểm nào bất thường",
+        "look": "OctaP thấy vài điểm cần xem",
+        "against": "OctaP thấy có điểm không khớp"
+      },
+      "counts": "{{total}} mục kiểm: {{pass}} khớp, {{look}} cần xem, {{fail}} không khớp.",
+      "groups": {
+        "person": "Người đăng ký (eKYC)",
+        "company": "Công ty (giấy chứng nhận)",
+        "account": "Tài khoản"
+      },
+      "state": {
+        "pass": "Khớp",
+        "warn": "Cần xem",
+        "fail": "Không khớp",
+        "unknown": "Không kiểm được"
+      },
+      "expected": "Đã khai",
+      "read": "Đọc được",
+      "scoreLabel": "Điểm, đạt từ {{pass}}",
+      "checks": {
+        "cardRead": "Đọc được CCCD",
+        "name": "Tên trên CCCD",
+        "cccd": "Số CCCD",
+        "face": "Khuôn mặt khớp ảnh trên CCCD",
+        "live": "Người thật trước camera",
+        "expiry": "CCCD còn hạn",
+        "age": "Từ 18 tuổi trở lên",
+        "certTaxId": "Mã số thuế trên giấy chứng nhận",
+        "certRepresentative": "Người đại diện trên giấy chứng nhận",
+        "certCccd": "CCCD người đại diện trên giấy chứng nhận",
+        "certCccdPapers": "CCCD người đại diện gửi kèm giấy uỷ quyền",
+        "ocr": "OCR giấy chứng nhận",
+        "ocrTaxId": "Mã số thuế OCR đọc được",
+        "ocrCompany": "Tên công ty OCR đọc được",
+        "ocrRepresentative": "Người đại diện có tên trên giấy chứng nhận",
+        "claim": "Chưa có tổ chức khác dùng",
+        "tries": "Các lần thử trước"
+      },
+      "found": {
+        "cardNothing": "Không đọc được gì.",
+        "cardConflicts": "Mã QR và MRZ lệch nhau ở: {{fields}}.",
+        "cardOcrOnly": "Chỉ đọc bằng OCR, không có mã QR hay MRZ.",
+        "cardReadFrom": "Đọc từ {{sources}}.",
+        "nameSame": "Trùng với tên người đại diện đã khai.",
+        "nameDifferent": "Không phải tên người đại diện đã khai.",
+        "cccdSame": "Trùng với số đang lưu.",
+        "cccdDifferent": "Không phải số đang lưu.",
+        "unread": "Một bên không đọc được.",
+        "same": "Trùng với thông tin đã khai.",
+        "different": "Khác với thông tin đã khai.",
+        "faceNone": "Không có khuôn mặt để so.",
+        "faceMatch": "Trên ngưỡng khớp.",
+        "faceUncertain": "Nằm giữa ngưỡng xem lại và ngưỡng khớp: hãy so ảnh.",
+        "faceMismatch": "Dưới ngưỡng xem lại: có thể là người khác.",
+        "liveNone": "Không có ảnh nhìn thẳng camera.",
+        "liveReal": "Trên ngưỡng chống giả mạo.",
+        "liveSpoof": "Dưới ngưỡng chống giả mạo: có thể là ảnh in, màn hình hoặc mặt nạ.",
+        "expiryValid": "Còn hạn đến {{date}}.",
+        "expiryPast": "Hết hạn từ {{date}}.",
+        "ageAdult": "{{years}} tuổi.",
+        "ageMinor": "{{years}} tuổi: chưa đủ 18.",
+        "ocrNothing": "OCR không đọc được giấy chứng nhận: hãy so bằng tay.",
+        "companyDifferent": "Không hoàn toàn giống tên pháp lý đã khai.",
+        "listed": "Người đại diện ký giấy uỷ quyền có tên trên giấy chứng nhận.",
+        "notListed": "Người đại diện ký giấy uỷ quyền không có tên trên giấy chứng nhận.",
+        "claimNone": "Không tổ chức nào khác đang dùng mã số thuế hay CCCD này.",
+        "claimTaxId": "Một tổ chức khác đã dùng mã số thuế này. Không thể duyệt.",
+        "claimCccd": "Một tổ chức khác đã dùng CCCD này. Không thể duyệt.",
+        "triesFirst": "Đạt hoặc được chuyển xem xét ngay lần đầu.",
+        "triesFailed_one": "Đã có {{count}} lần thử không đạt trước lần này.",
+        "triesFailed_other": "Đã có {{count}} lần thử không đạt trước lần này."
+      },
+      "byHand": "Sau đó kiểm bằng tay",
+      "byHandClear": "Phần còn lại bạn tự kiểm",
+      "steps": {
+        "photos": {
+          "title": "So các ảnh",
+          "what": "Ảnh selfie và ảnh camera đúng là người trên CCCD.",
+          "go": "Xem ảnh"
+        },
+        "certificate": {
+          "title": "Mở giấy chứng nhận",
+          "what": "Trông là giấy thật và ghi đúng thông tin đã khai.",
+          "go": "Xem giấy chứng nhận"
+        },
+        "register": {
+          "title": "Tra cổng đăng ký quốc gia",
+          "what": "Mã số thuế ghi đúng người đại diện này.",
+          "go": "Mở dangkykinhdoanh.gov.vn"
+        },
+        "letter": {
+          "title": "Đọc giấy uỷ quyền",
+          "what": "Do người đại diện ký và ghi tên người gửi.",
+          "go": "Xem giấy uỷ quyền"
+        }
+      }
+    }
   },
   "onboarding": {
     "period": "Khoảng thời gian",

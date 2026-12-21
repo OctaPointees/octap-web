@@ -275,7 +275,9 @@
     "approved": "Approved",
     "rejected": "Rejected",
     "byOn": "by {{who}}, {{when}}",
-    "decidedWithTheApplication": "Decided with this application: approving it also verifies the organization; rejecting it rejects both."
+    "decidedWithTheApplication": "Decided with this application: approving it also verifies the organization; rejecting it rejects both.",
+    "evidence": "Evidence",
+    "historySummary": "Earlier tries ({{attempts}}) and decisions ({{decisions}})"
   },
   "requestPage": {
     "backToRequests": "Back to requests",
