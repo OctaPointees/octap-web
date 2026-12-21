@@ -539,5 +539,9 @@
         "body": "You withdrew this application. Its slug and organization place were freed."
       }
     }
+  },
+  "organizationId": {
+    "label": "Organization ID",
+    "copy": "Copy"
   }
 }

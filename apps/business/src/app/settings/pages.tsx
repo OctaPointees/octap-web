@@ -10,6 +10,7 @@ import {
   OrganizationIdentityForm,
   VoucherApprovalForm,
 } from './components/SettingsForms';
+import { ConnectWebsite } from './components/ConnectWebsite';
 import { SignInOriginsSection } from './components/SignInOriginsForm';
 import { SignInProfileFieldsSection } from './components/SignInProfileFieldsForm';
 import { PageHeader } from '@/components/shared/Display';
@@ -196,6 +197,13 @@ export function SignInPage() {
         title={t('settings.groups.customerSignIn')}
         description={t('settings.groups.theSitesWhereYourCustomersCan')}
       />
+      <SettingsSection
+        id="connect-website"
+        title={t('settings.connectWebsite.title')}
+        description={t('settings.connectWebsite.description')}
+      >
+        <ConnectWebsite />
+      </SettingsSection>
       <SettingsSection
         id="sign-in-origins"
         title={t('settings.pages.signInSites')}

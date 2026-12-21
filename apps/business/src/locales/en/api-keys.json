@@ -71,7 +71,8 @@
     "alsoEarnAndRedeemPointsAnd": "Also earn and redeem points, and reverse transactions.",
     "couldNotCopyTheNounSelect": "Could not copy the {{noun}}. Select it and copy it by hand.",
     "nameIsReadyThisIsThe": "“{{name}}” is ready. This is the only time the full key is shown.",
-    "keyNoun": "key"
+    "keyNoun": "key",
+    "organizationIdHint": "Your website's customer sign-in uses it, in createOctapAuth. It isn't secret, and this key doesn't need it."
   },
   "apiKeys": {
     "keysAndScopes": "Keys and scopes",
@@ -84,7 +85,8 @@
     "noActiveKeysCreateOneTo": "No active keys. Create one to connect your server.",
     "noRevokedKeys": "No revoked keys.",
     "active": "Active",
-    "revoked": "Revoked"
+    "revoked": "Revoked",
+    "organizationIdHint": "Your website's customer sign-in uses it. Your server doesn't: a key already belongs to this organization."
   },
   "useApiKeys": {
     "couldNotCreateTheKey": "Could not create the key",

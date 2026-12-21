@@ -168,7 +168,8 @@
     "signInOrigins": "Nguồn đăng nhập",
     "addASite": "Thêm website",
     "removeOrigin": "Xóa {{origin}}",
-    "hint": "Chỉ địa chỉ, không kèm đường dẫn. http:// chỉ dùng cho localhost và 127.0.0.1. Đã dùng {{used}}/{{max}} website."
+    "hint": "Chỉ địa chỉ, không kèm đường dẫn. http:// chỉ dùng cho localhost và 127.0.0.1. Đã dùng {{used}}/{{max}} website.",
+    "firstSiteInPortal": "Website đầu tiên trong danh sách cũng là đường dẫn tới cửa hàng của bạn trên cổng thành viên. localhost thì không bao giờ."
   },
   "refundPolicyHistory": {
     "versionVersion": "Phiên bản {{version}}",
@@ -573,5 +574,11 @@
     "history_one": "Phiên bản trước ({{count}})",
     "history_other": "Phiên bản trước ({{count}})",
     "cancelTheAnnouncedChange": "Huỷ thay đổi đã thông báo"
+  },
+  "connectWebsite": {
+    "title": "Kết nối website",
+    "description": "Thêm đăng nhập cho khách vào cửa hàng của bạn bằng @octap/browser-sdk và mã tổ chức này.",
+    "csp": "Nếu website có Content Security Policy, hãy cho phép OctaP:",
+    "guide": "Hướng dẫn nhanh cho frontend"
   }
 }

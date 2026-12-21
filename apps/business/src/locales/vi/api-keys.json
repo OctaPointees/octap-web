@@ -71,7 +71,8 @@
     "alsoEarnAndRedeemPointsAnd": "Thêm quyền tích, đổi điểm và đảo giao dịch.",
     "couldNotCopyTheNounSelect": "Không sao chép được {{noun}}. Hãy chọn và sao chép thủ công.",
     "nameIsReadyThisIsThe": "“{{name}}” đã sẵn sàng. Đây là lần duy nhất key đầy đủ được hiển thị.",
-    "keyNoun": "key"
+    "keyNoun": "key",
+    "organizationIdHint": "Phần đăng nhập cho khách trên website của bạn dùng mã này, trong createOctapAuth. Mã này không bí mật, và khoá này không cần đến nó."
   },
   "apiKeys": {
     "keysAndScopes": "Key và phạm vi quyền",
@@ -84,7 +85,8 @@
     "noActiveKeysCreateOneTo": "Chưa có key đang hoạt động. Tạo một key để kết nối máy chủ.",
     "noRevokedKeys": "Không có key đã thu hồi.",
     "active": "Đang hoạt động",
-    "revoked": "Đã thu hồi"
+    "revoked": "Đã thu hồi",
+    "organizationIdHint": "Phần đăng nhập cho khách trên website của bạn dùng mã này. Máy chủ của bạn thì không cần: mỗi khoá đã gắn với tổ chức này."
   },
   "useApiKeys": {
     "couldNotCreateTheKey": "Không tạo được key",

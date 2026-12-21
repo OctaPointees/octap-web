@@ -5,6 +5,7 @@ import { Button, useRowFlash } from '@octap/shared/components';
 import { Segmented } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { OrganizationIdRow } from '@/app/organization/components/OrganizationIdRow';
 import { CreateKeyDialog } from './components/CreateKeyDialog';
 import { KeyTable } from './components/KeyTable';
 import { RenameKeyDialog } from './components/RenameKeyDialog';
@@ -65,6 +66,10 @@ export default function ApiKeysPage() {
           </>
         }
       />
+
+      <div className="mb-6 max-w-2xl">
+        <OrganizationIdRow hint={t('api-keys.apiKeys.organizationIdHint')} />
+      </div>
 
       {keys.error ? (
         <ErrorState error={keys.error} onRetry={() => void keys.refetch()} />

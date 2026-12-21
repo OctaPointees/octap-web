@@ -81,6 +81,8 @@ function SignInOriginsForm({ saved }: { saved: string[] }) {
         <Info size={18} className="mt-0.5 shrink-0" aria-hidden />
         <span>{t('settings.signInOriginsForm.customersCanOnlySignInFrom')}</span>
       </p>
+      {/* Core shows the first website (never a local one) as the store's link in the member portal. */}
+      <p className="text-sm opacity-65">{t('settings.signInOriginsForm.firstSiteInPortal')}</p>
       {origins.length === 0 ? (
         <p className="rounded-field border border-dashed border-base-300 px-4 py-6 text-center text-sm opacity-70">
           {t('settings.signInOriginsForm.noSitesYetSoCustomersCant')}

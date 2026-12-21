@@ -539,5 +539,9 @@
         "body": "Bạn đã rút đơn này. Slug và suất tổ chức đã được trả lại."
       }
     }
+  },
+  "organizationId": {
+    "label": "Mã tổ chức",
+    "copy": "Sao chép"
   }
 }
