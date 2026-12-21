@@ -81,7 +81,8 @@ export function AccountNotificationBell() {
         aria-label={t('organization.accountNotifications.bellLabel', { count: unread })}
         className="btn btn-ghost btn-square btn-sm"
       >
-        <NotificationBellIcon unread={unread} openItems={unread} />
+        {/* A dot for unread ones, no count. */}
+        <NotificationBellIcon unread={unread} openItems={0} />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="end" sideOffset={8} className="z-40">
