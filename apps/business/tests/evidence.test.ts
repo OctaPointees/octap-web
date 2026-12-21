@@ -149,7 +149,7 @@ describe('evidence words (OCT-328)', () => {
     assert.equal(waitingReason(customer, before)!.label, 'Waiting for the customer to approve');
     assert.match(
       waitingReason(customer, before)!.detail,
-      /They can approve until .*can go back to their balance from/,
+      /They can approve until .*can be given back from/,
     );
     // Past the time to approve: the store has to start again.
     assert.match(
