@@ -1,4 +1,6 @@
 import { dateFormat, numberFormat, t } from '@octap/shared/i18n';
+import type { LoyaltyTransactionDto } from '@octap/internal-sdk';
+import type { LedgerWaiting } from '@octap/shared/evidence/model';
 /**
  * Trace by one key (trust T-W4): one business fact followed from the API call that made it to the
  * chain and its webhooks, each step linked to its object. Core finds the fact
@@ -45,6 +47,8 @@ export interface TraceLedgerRecord {
   status: 'PENDING' | 'CONFIRMED' | 'FAILED';
   digest: string | null;
   confirmedAt: string | null;
+  /** What a pending write waits for (Core #295). Absent from an older Core. */
+  waiting?: LedgerWaiting | null;
 }
 
 /** One write to the chain (an earn, a claim, a use…) and the API call that asked for it. */
@@ -52,6 +56,8 @@ export interface TraceWrite {
   step: string;
   /** Null when there is nothing to verify for it (an expiry, a grant not queued yet). */
   record: TraceLedgerRecord | null;
+  /** Why a failed points write failed (Core #295): `NOT_SIGNED` when the hold ran out. */
+  failureCode?: LoyaltyTransactionDto['failureCode'];
   request: TraceRequest | null;
   requestAbsent: TraceRequestAbsent | null;
   /** Who did a console write (Core 0.6.9). Absent from an older Core. */

@@ -202,7 +202,7 @@ function SpanDetails({ trace, span }: { trace: Trace; span: TraceSpan }) {
         {span.kind === 'verify' && (
           <>
             <dt className="opacity-60">{t('trace.traceWaterfall.status')}</dt>
-            <dd>{verifyText(span.state, write?.record ?? null)}</dd>
+            <dd>{verifyText(span.state, write ?? null)}</dd>
             {steps?.signedBy && (
               <>
                 <dt className="opacity-60">{t('trace.traceWaterfall.signedBy')}</dt>

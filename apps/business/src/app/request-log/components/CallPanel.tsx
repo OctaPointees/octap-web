@@ -13,6 +13,9 @@ import {
 } from '@octap/shared/request-log';
 import { cn } from '@/utils/cn';
 import { Loader } from '@/components/shared/Loader';
+import { StatusBadge } from '@/components/shared/Display';
+import { TX_LABEL } from '@/app/transactions/domain/transactions';
+import { transactionNowReason } from '@octap/shared/evidence';
 import { DOCS } from '@/components/layout/docs';
 import { fmtMoment } from '../domain/requestLog';
 import { LogError } from './LogError';
@@ -110,6 +113,41 @@ export function CallPanel({
               </Row>
             )}
           </dl>
+          {/* The transactions the call made, read live: a reserve still waiting for the customer says so here. */}
+          {data.transactions?.length ? (
+            <div>
+              <h3 className="mb-1 text-sm font-semibold">
+                {t('request-log.callPanel.whatThisCallMade')}
+              </h3>
+              <ul className="divide-y divide-base-300 rounded-box border border-base-300">
+                {data.transactions.map((tx) => {
+                  const reason = transactionNowReason(tx);
+                  return (
+                    <li key={tx.transactionId} className="flex items-start gap-3 px-3 py-2 text-sm">
+                      <div className="min-w-0 flex-1">
+                        <p className="flex items-center gap-2 font-medium">
+                          {TX_LABEL[tx.transactionType] ?? tx.transactionType}
+                          <StatusBadge status={tx.status.toLowerCase()} />
+                        </p>
+                        {reason && (
+                          <p className={cn('text-xs', reason.failed ? 'text-error' : 'opacity-70')}>
+                            {reason.detail}
+                          </p>
+                        )}
+                      </div>
+                      <Link
+                        className="btn btn-ghost btn-xs"
+                        to={traceTo(tx.transactionId)}
+                        state={trailState}
+                      >
+                        <Path size={14} aria-hidden /> {t('request-log.callPanel.traceIt')}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ) : null}
           {data.errorBody !== null && data.errorBody !== undefined && (
             <div>
               <h3 className="mb-1 text-sm font-semibold">

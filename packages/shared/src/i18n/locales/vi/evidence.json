@@ -199,6 +199,18 @@
     "nMinutes_one": "{{n}} phút",
     "nMinutes_other": "{{n}} phút",
     "nHours_one": "{{n}} giờ",
-    "nHours_other": "{{n}} giờ"
+    "nHours_other": "{{n}} giờ",
+    "waitingForTheCustomer": "Đang chờ khách xác nhận",
+    "theCustomerHasntApprovedYet": "Khách chưa xác nhận trong hộp của OctaP. Khách có thể xác nhận đến {{confirmBy}}. Nếu không, phần đang giữ (điểm hoặc voucher) có thể được trả lại từ {{releasableFrom}}.",
+    "theCustomerCanNoLongerApprove": "Khách không xác nhận trong hộp của OctaP kịp thời, nên cửa hàng phải làm lại từ đầu. Phần đang giữ (điểm hoặc voucher) có thể được trả lại từ {{releasableFrom}}.",
+    "theCustomerHasntApprovedNoTime": "Khách chưa xác nhận trong hộp của OctaP. Nếu không, phần đang giữ (điểm hoặc voucher) có thể được trả lại từ {{releasableFrom}}.",
+    "waitingToBeSent": "Đang chờ gửi",
+    "acceptedAndSentWithinSeconds": "Đã nhận lúc {{since}}. OctaP sẽ gửi trong vài giây.",
+    "sentWaitingForConfirmation": "Đã gửi, đang chờ xác nhận",
+    "sentUsuallyConfirmedWithinSeconds": "Đã gửi lúc {{since}}. Thường được xác nhận trong vài giây.",
+    "checkingTheResult": "Đang kiểm tra kết quả",
+    "theAnswerWasLostOctapChecks": "Kết quả bị mất sau khi gửi. OctaP kiểm tra mỗi phút và chốt là đã xác minh hay không. Giao dịch không bao giờ bị gửi hai lần.",
+    "waitingForBudget": "Đang chờ ngân sách",
+    "theBudgetCantCoverItYet": "Ngân sách điểm của chương trình chưa đủ. Giao dịch được gửi khi ngân sách được nạp thêm, hoặc thất bại vào {{until}}."
   }
 }

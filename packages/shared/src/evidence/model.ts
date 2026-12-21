@@ -18,12 +18,22 @@ import type {
   IssuanceBudgetTopUp,
   LedgerRecord,
   LoyaltyTransactionDto,
+  TransactionNow,
   VoucherOwnershipStatus,
   VoucherPublishStatus,
 } from '@octap/internal-sdk';
 import { dateFormat, fmt, numberFormat, t } from '../i18n';
 
-export type { LedgerRecord };
+export type { LedgerRecord, TransactionNow };
+
+/**
+ * What a pending write waits for (`LedgerRecord.waiting`, Core #295). Spelled out here: the
+ * generated SDK types each `reason` as a plain string.
+ */
+export type LedgerWaiting =
+  | { reason: 'CUSTOMER'; since: string; confirmBy: string | null; releasableFrom: string }
+  | { reason: 'QUEUED' | 'SENT' | 'CHECKING'; since: string }
+  | { reason: 'BUDGET'; since: string; until: string };
 
 /**
  * - `confirmed`: a write the ledger has accepted. Only this and `matches` prove anything.
@@ -304,6 +314,88 @@ export function failureReason(tx: FailedTransaction): { label: string; detail: s
         detail: t('evidence.model.octapHasNoReasonRecordedFor'),
       };
   }
+}
+
+/**
+ * What a pending write waits for, from Core (`LedgerRecord.waiting`): a short label for a list and
+ * a sentence that says what happens next and when. Null when Core doesn't say (it isn't pending, or
+ * it was recorded before Core kept its command). Trace, Transactions, the member page, the request
+ * log and the audit log all use these words.
+ */
+export function waitingReason(
+  record: LedgerRecord['waiting'] | LedgerWaiting | null | undefined,
+  now = Date.now(),
+): { label: string; detail: string } | null {
+  if (!record) return null;
+  // Core sends one of these shapes; anything else (a newer reason) says nothing rather than guess.
+  const waiting = record as LedgerWaiting;
+  switch (waiting.reason) {
+    case 'CUSTOMER': {
+      const releasableFrom = formatWhen(waiting.releasableFrom);
+      const detail = !waiting.confirmBy
+        ? t('evidence.model.theCustomerHasntApprovedNoTime', { releasableFrom })
+        : Date.parse(waiting.confirmBy) > now
+          ? t('evidence.model.theCustomerHasntApprovedYet', {
+              confirmBy: formatWhen(waiting.confirmBy),
+              releasableFrom,
+            })
+          : t('evidence.model.theCustomerCanNoLongerApprove', { releasableFrom });
+      return { label: t('evidence.model.waitingForTheCustomer'), detail };
+    }
+    case 'QUEUED':
+      return {
+        label: t('evidence.model.waitingToBeSent'),
+        detail: t('evidence.model.acceptedAndSentWithinSeconds', {
+          since: formatWhen(waiting.since),
+        }),
+      };
+    case 'SENT':
+      return {
+        label: t('evidence.model.sentWaitingForConfirmation'),
+        detail: t('evidence.model.sentUsuallyConfirmedWithinSeconds', {
+          since: formatWhen(waiting.since),
+        }),
+      };
+    case 'CHECKING':
+      return {
+        label: t('evidence.model.checkingTheResult'),
+        detail: t('evidence.model.theAnswerWasLostOctapChecks'),
+      };
+    case 'BUDGET':
+      return {
+        label: t('evidence.model.waitingForBudget'),
+        detail: t('evidence.model.theBudgetCantCoverItYet', { until: formatWhen(waiting.until) }),
+      };
+    default:
+      return null;
+  }
+}
+
+/**
+ * What a pending transaction in a list waits for. Left out while it waits for budget: its status
+ * badge ("Awaiting budget") already says so.
+ */
+export function pendingReason(
+  tx: Pick<LoyaltyTransactionDto, 'status' | 'ledger'>,
+  now = Date.now(),
+): { label: string; detail: string } | null {
+  if (tx.status === 'AWAITING_BUDGET' || tx.ledger?.status !== 'PENDING') return null;
+  return waitingReason(tx.ledger.waiting, now);
+}
+
+/**
+ * A points transaction as it stands now, next to the request or the audit row that made it: why it
+ * failed, or what it waits for. Null once it is settled without a story to tell (confirmed).
+ */
+export function transactionNowReason(
+  now: TransactionNow | null | undefined,
+  at = Date.now(),
+): { label: string; detail: string; failed: boolean } | null {
+  if (!now) return null;
+  const failure = failureReason(now);
+  if (failure) return { ...failure, failed: true };
+  const waiting = waitingReason(now.waiting, at);
+  return waiting && { ...waiting, failed: false };
 }
 
 /** A voucher's terms marker, from its publish status; null for one never taken live. */

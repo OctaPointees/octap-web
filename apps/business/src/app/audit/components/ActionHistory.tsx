@@ -41,6 +41,7 @@ import {
   type McpVia,
 } from '../domain/audit';
 import { TraceButton } from '@/app/trace/components/TraceButton';
+import { transactionNowReason } from '@octap/shared/evidence';
 import { useActionHistory } from '../hooks/useAudit';
 import { t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
@@ -151,6 +152,24 @@ function AuditItem({ target }: { target: AuditLogEntry['target'] }) {
 }
 
 /**
+ * How the row's points transaction stands now, read live by Core (`transactionNow`): a redemption
+ * still waiting for the customer says so here, though the row itself is what was recorded then.
+ * Nothing once it is confirmed.
+ */
+function TransactionNowLine({ now }: { now: AuditLogEntry['transactionNow'] | undefined }) {
+  const reason = transactionNowReason(now);
+  if (!reason) return null;
+  return (
+    <span
+      className={cn('block truncate text-xs', reason.failed ? 'text-error' : 'opacity-70')}
+      title={reason.detail}
+    >
+      {t('audit.actionHistory.nowLabel', { label: reason.label })}
+    </span>
+  );
+}
+
+/**
  * Built per language: tanstack copies each column when it is made, so a header read once at load
  * would stay in the language (or the empty text) of that moment.
  */
@@ -196,7 +215,12 @@ const buildColumns = () => [
       return t('audit.actionHistory.item');
     },
     size: 200,
-    cell: ({ row }) => <AuditItem target={row.original.target} />,
+    cell: ({ row }) => (
+      <span className="block min-w-0">
+        <AuditItem target={row.original.target} />
+        <TransactionNowLine now={row.original.transactionNow} />
+      </span>
+    ),
   }),
   column.accessor('changes', {
     get header() {

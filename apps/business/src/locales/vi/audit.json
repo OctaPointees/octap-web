@@ -23,7 +23,8 @@
     "viaAppTool": "Thực hiện qua {{app}} (MCP), công cụ {{tool}}",
     "openItsSealedDay": "Mở ngày niêm phong",
     "integrationChangesShowHere": "Các thay đổi về API key, webhook và sandbox sẽ hiện ở đây.",
-    "dates": "Khoảng ngày"
+    "dates": "Khoảng ngày",
+    "nowLabel": "Hiện tại: {{label}}"
   },
   "dayPanel": {
     "checkedInYourBrowserAtCheckedat": "Đã kiểm tra trong trình duyệt của bạn lúc {{checkedAt}}.",
