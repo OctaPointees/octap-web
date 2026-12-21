@@ -176,11 +176,32 @@ describe('the "A purchase didn\'t earn points" form', () => {
     assert.equal(todayInVietnam(now), '2026-12-22');
   });
 
-  it('reads amounts typed with grouping, and refuses anything but a whole amount', () => {
+  it('reads plain digits and amounts grouped in threes with one separator', () => {
+    assert.equal(parseAmount('400000'), 400000);
     assert.equal(parseAmount('400.000'), 400000);
     assert.equal(parseAmount('400,000 ₫'), 400000);
-    assert.equal(parseAmount('12.5x'), null);
-    assert.equal(parseAmount(''), null);
+    assert.equal(parseAmount('1 250 000'), 1250000);
+    assert.equal(parseAmount(' 1.250.000₫ '), 1250000);
+    assert.equal(parseAmount('1\u00a0250\u00a0000'), 1250000);
+    assert.equal(parseAmount('999'), 999);
+  });
+
+  it('refuses decimals, broken groups, mixed separators and anything else', () => {
+    for (const typed of [
+      '150.5',
+      '150,50',
+      '1.50.000',
+      '1.250,000',
+      '1 250.000',
+      '1234.567',
+      '.500',
+      '500.',
+      '1  000',
+      '12.5x',
+      '-500',
+      '',
+    ])
+      assert.equal(parseAmount(typed), null, typed);
   });
 
   it('sends the body Core takes, trimmed, without an empty note', () => {

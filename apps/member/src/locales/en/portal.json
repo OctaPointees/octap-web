@@ -299,6 +299,7 @@
       "NOT_ME_LINE": "I didn't make this",
       "VOUCHER_BROKEN": "Voucher didn't work",
       "NOT_ME_VOUCHER": "I didn't use this"
-    }
+    },
+    "cantLoadShort": "Couldn't load reports."
   }
 }

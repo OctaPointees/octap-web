@@ -3,6 +3,7 @@ import { Clock, Ticket } from 'phosphor-react';
 import type { MemberPortalVoucher } from '@octap/internal-sdk';
 import { cn } from '@octap/shared/utils';
 import { formatShortDay, isSoon, lastUseDay } from '../portal-words';
+import { usePrograms } from '@/queries/portal';
 import { ReportAction } from './ReportAction';
 import { t } from '@octap/shared/i18n';
 
@@ -43,7 +44,14 @@ export function VoucherCard({
 }) {
   const soon = voucher.status === 'AVAILABLE' && isSoon(voucher.expiresAt);
   const over = voucher.status === 'EXPIRED' || voucher.status === 'CANCELLED';
-  const reportable = voucher.disputable && voucher.voucherOwnershipId;
+  // The voucher doesn't carry its shop's status: a shop that left OctaP can't answer a report, and
+  // until the programs list arrives the card can't tell, so it offers none.
+  const programs = usePrograms();
+  const shop = programs.data?.programs.find(
+    (program) => program.membershipId === voucher.membershipId,
+  )?.shop;
+  const reportable =
+    voucher.disputable && voucher.voucherOwnershipId && shop && shop.status !== 'CLOSED';
   const card = (
     <Link
       to={`/vouchers/${encodeURIComponent(voucher.serialCode)}`}

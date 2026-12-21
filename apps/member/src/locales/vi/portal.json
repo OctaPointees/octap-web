@@ -299,6 +299,7 @@
       "NOT_ME_LINE": "Không phải tôi thực hiện",
       "VOUCHER_BROKEN": "Voucher không dùng được",
       "NOT_ME_VOUCHER": "Không phải tôi sử dụng"
-    }
+    },
+    "cantLoadShort": "Chưa tải được các báo lỗi."
   }
 }

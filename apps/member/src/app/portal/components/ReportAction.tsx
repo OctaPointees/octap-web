@@ -32,7 +32,21 @@ export function ReportAction({
   const [open, setOpen] = useState(false);
   const id = subject.transactionId ?? subject.voucherOwnershipId;
 
-  // Until the list arrives the row can't tell whether a report is already open: offer nothing yet.
+  // Without the list the row can't tell whether a report is already open: offer a retry, not the form.
+  if (disputes.isError)
+    return (
+      <p className={cn('flex flex-wrap items-center gap-2 text-xs', className)} role="alert">
+        {t('portal.disputes.cantLoadShort')}
+        <button
+          type="button"
+          className="btn btn-ghost btn-xs min-h-11 px-2"
+          onClick={() => void disputes.refetch()}
+        >
+          {t('portal.shopPage.tryAgain')}
+        </button>
+      </p>
+    );
+  // Until the list arrives, offer nothing yet.
   if (!disputes.data) return null;
   if (openSubjects(disputes.data.disputes).has(id))
     return (

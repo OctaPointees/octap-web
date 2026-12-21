@@ -91,11 +91,18 @@ export interface NotCreditedForm {
 
 export type NotCreditedField = keyof NotCreditedForm;
 
-/** The amount as typed: digits, with the dots or commas or spaces people group thousands with. */
+/**
+ * The amount as typed, in whole ₫: plain digits, or digits in groups of three with one separator
+ * throughout, "." or "," or a space ("150.000", "150,000", "150 000"), with an optional "₫" after.
+ * Anything else, such as "150.5" or "1.50.000", is refused rather than guessed at.
+ */
 export const parseAmount = (typed: string): number | null => {
-  const digits = typed.replace(/[\s.,₫]/g, '');
-  if (!/^\d+$/.test(digits)) return null;
-  const value = Number(digits);
+  const text = typed
+    .trim()
+    .replace(/\s*₫$/, '')
+    .replace(/\u00a0/g, ' ');
+  if (!/^(\d+|\d{1,3}([., ])\d{3}(\2\d{3})*)$/.test(text)) return null;
+  const value = Number(text.replace(/[., ]/g, ''));
   return Number.isSafeInteger(value) ? value : null;
 };
 
