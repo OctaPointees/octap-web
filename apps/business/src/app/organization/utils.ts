@@ -188,3 +188,7 @@ export const organizationTypeLabel = (type?: OrganizationType | null) =>
     : type === 'INDIVIDUAL_HOUSEHOLD'
       ? t('organization.utils.individualHouseholdBusiness')
       : t('organization.utils.typeNotSet');
+
+/** Where the application form opens to change one of your waiting applications. */
+export const editApplicationPath = (requestId: string) =>
+  `/onboarding?edit=${encodeURIComponent(requestId)}`;

@@ -108,7 +108,11 @@
     "backToOrganizations": "Về danh sách tổ chức",
     "loading": "Đang tải",
     "organizationLimitReached": "Bạn đã có {{count}}/{{limit}} tổ chức, tính cả những tổ chức đang chờ duyệt: mức tối đa của tài khoản này. Để tạo thêm, hãy đề nghị OctaP lưu trữ một tổ chức bạn không còn dùng, hoặc nâng giới hạn cho bạn.",
-    "organizationsLeft": "Bạn đang có {{held}}/{{limit}} tổ chức: có thể tạo thêm {{count}}."
+    "organizationsLeft": "Bạn đang có {{held}}/{{limit}} tổ chức: có thể tạo thêm {{count}}.",
+    "editApplication": "Sửa đơn đăng ký",
+    "backToVerification": "Quay lại bước xác minh",
+    "applicationNotFound": "Không tìm thấy đơn này.",
+    "applicationLocked": "Đơn này không sửa được nữa: danh tính đã được xác minh, hoặc đơn đã được quyết định."
   },
   "organizationSetup": {
     "continue": "Tiếp tục",
@@ -182,7 +186,12 @@
     "filledFromTheRegister": "Tự điền từ cơ sở dữ liệu đăng ký doanh nghiệp khi bạn nhập MST",
     "registerHasNoAddress": "Cơ sở dữ liệu không có địa chỉ của công ty này",
     "registerDown": "Hiện không kết nối được với cơ sở dữ liệu đăng ký doanh nghiệp quốc gia. Bạn vẫn có thể tiếp tục: OctaP sẽ điền tên pháp lý và địa chỉ công ty từ đó trước khi duyệt hồ sơ.",
-    "filledBeforeApproval": "Sẽ được điền từ cơ sở dữ liệu đăng ký trước khi duyệt"
+    "filledBeforeApproval": "Sẽ được điền từ cơ sở dữ liệu đăng ký trước khi duyệt",
+    "typeCannotChange": "{{type}} (không đổi được)",
+    "leaveEmptyToKeepCccd": "Để trống nếu giữ CCCD đã nhập. eKYC sẽ đối chiếu với CCCD này.",
+    "applicationSaved": "Đã lưu thay đổi. Tiếp tục xác minh danh tính.",
+    "saveChanges": "Lưu thay đổi",
+    "afterSave": "Lưu xong, bạn quay lại bước xác minh. Đơn vẫn là đơn cũ: không tạo tổ chức mới."
   },
   "useOrganizationAction": {
     "thatDidNotWork": "Không thực hiện được"
@@ -482,5 +491,14 @@
       "ORGANIZATION_CLOSURE_CANCELLED": "Đã huỷ lịch đóng {{name}}",
       "ORGANIZATION_CLOSED": "{{name}} đã đóng"
     }
+  },
+  "applicationActions": {
+    "edit": "Sửa thông tin đơn",
+    "withdraw": "Rút đơn",
+    "lockedOnceVerified": "Thông tin đã được xác minh nên không sửa được nữa.",
+    "withdrawTitle": "Rút đơn \"{{name}}\"?",
+    "withdrawBody": "Đơn sẽ bị huỷ, slug và suất tổ chức được trả lại. Các lần eKYC chưa đạt của đơn này vẫn được tính nếu bạn gửi đơn mới.",
+    "withdrawn": "Đã rút đơn.",
+    "notWithdrawn": "Không rút được đơn"
   }
 }

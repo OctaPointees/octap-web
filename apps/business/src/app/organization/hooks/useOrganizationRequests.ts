@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@octap/shared/authentication';
 import { unwrap } from '@octap/shared/authentication';
 
@@ -22,5 +22,27 @@ export function useOrganizationRequests() {
     enabled: !!userId,
     refetchInterval: (query) =>
       query.state.data?.some((request) => request.status === 'PENDING') ? PENDING_POLL_MS : false,
+  });
+}
+
+/** One of the signed-in user's own applications, as `GET /v1/console/organization-requests` gives it. */
+export type OwnApplication = NonNullable<
+  ReturnType<typeof useOrganizationRequests>['data']
+>[number];
+
+/**
+ * Withdraws a waiting application (`POST …/organization-requests/:id/withdraw`): its slug and its
+ * place under the limit are free again; its failed eKYC tries still count.
+ */
+export function useWithdrawApplication() {
+  const { api } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => unwrap(api.console.withdrawApplication({ id })),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: organizationRequestsKey });
+      // The onboarding answer counts waiting applications under the limit.
+      void queryClient.invalidateQueries({ queryKey: ['console', 'onboarding'] });
+    },
   });
 }

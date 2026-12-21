@@ -108,7 +108,11 @@
     "backToOrganizations": "Back to organizations",
     "loading": "Loading",
     "organizationLimitReached": "You already have {{count}} of {{limit}} organizations, counting those waiting for approval: the most this account can hold. To create another, ask OctaP to archive one you no longer use, or to raise your limit.",
-    "organizationsLeft": "You hold {{held}} of {{limit}} organizations: you can create {{count}} more."
+    "organizationsLeft": "You hold {{held}} of {{limit}} organizations: you can create {{count}} more.",
+    "editApplication": "Change your application",
+    "backToVerification": "Back to the identity check",
+    "applicationNotFound": "This application wasn’t found.",
+    "applicationLocked": "This application can’t be changed any more: the identity was verified, or the application was decided."
   },
   "organizationSetup": {
     "continue": "Continue",
@@ -182,7 +186,12 @@
     "filledFromTheRegister": "Filled in from the national business register once you enter the MST",
     "registerHasNoAddress": "The register has no address for this company",
     "registerDown": "The national business register can't be reached right now. You can go on: OctaP fills in your company's legal name and address from it before approving your application.",
-    "filledBeforeApproval": "Filled in from the register before approval"
+    "filledBeforeApproval": "Filled in from the register before approval",
+    "typeCannotChange": "{{type}} (can’t be changed)",
+    "leaveEmptyToKeepCccd": "Leave empty to keep the CCCD you sent. eKYC checks against it.",
+    "applicationSaved": "Changes saved. Go on with the identity check.",
+    "saveChanges": "Save changes",
+    "afterSave": "Once saved, you go back to the identity check. It stays the same application: no new organization is made."
   },
   "useOrganizationAction": {
     "thatDidNotWork": "That did not work"
@@ -482,5 +491,14 @@
       "ORGANIZATION_CLOSURE_CANCELLED": "Closure of {{name}} cancelled",
       "ORGANIZATION_CLOSED": "{{name}} is closed"
     }
+  },
+  "applicationActions": {
+    "edit": "Change the application",
+    "withdraw": "Withdraw",
+    "lockedOnceVerified": "The details were verified, so they can’t be changed any more.",
+    "withdrawTitle": "Withdraw \"{{name}}\"?",
+    "withdrawBody": "The application is cancelled, its slug and organization place are freed. Its eKYC tries that didn’t pass still count if you apply again.",
+    "withdrawn": "Application withdrawn.",
+    "notWithdrawn": "Couldn’t withdraw the application"
   }
 }

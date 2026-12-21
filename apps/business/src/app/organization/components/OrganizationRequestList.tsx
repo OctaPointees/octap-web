@@ -6,13 +6,16 @@ import {
   Copy,
   DotsThreeCircle,
   IdentificationCard,
+  PencilSimple,
+  Prohibit,
 } from 'phosphor-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/utils/cn';
 import { useAuth } from '@octap/shared/authentication';
 import { Link, useNavigate } from 'react-router';
-import { dashboardPath } from '../utils';
+import { dashboardPath, editApplicationPath } from '../utils';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
+import { WithdrawApplicationDialog } from './ApplicationActions';
 import type { ConsoleOrganizationsApplicationsResponse } from '@octap/internal-sdk';
 import { fmtDateTime } from '@/utils/format';
 import { dateFnsLocale, t } from '@octap/shared/i18n';
@@ -113,6 +116,7 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
   const { identity } = useAuth();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
+  const [withdrawing, setWithdrawing] = useState<OrganizationApplication | null>(null);
   useEffect(() => {
     if (!copied) return;
     const timer = window.setTimeout(() => setCopied(false), 2000);
@@ -217,6 +221,24 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
                     {t('organization.organizationRequestList.identityVerification')}
                   </Menu.Item>
                 )}
+                {request.editable && (
+                  <Menu.Item
+                    className={menuItem}
+                    onClick={() => navigate(editApplicationPath(request.id))}
+                  >
+                    <PencilSimple size={16} className="opacity-70" />{' '}
+                    {t('organization.applicationActions.edit')}
+                  </Menu.Item>
+                )}
+                {request.status === 'PENDING' && (
+                  <Menu.Item
+                    className={cn(menuItem, 'text-error')}
+                    onClick={() => setWithdrawing(request)}
+                  >
+                    <Prohibit size={16} className="opacity-70" />{' '}
+                    {t('organization.applicationActions.withdraw')}
+                  </Menu.Item>
+                )}
                 <Menu.Item
                   className={menuItem}
                   onClick={() =>
@@ -234,6 +256,7 @@ function RequestRow({ request }: { request: OrganizationApplication }) {
           </Menu.Portal>
         </Menu.Root>
       )}
+      <WithdrawApplicationDialog application={withdrawing} onClose={() => setWithdrawing(null)} />
     </article>
   );
 }

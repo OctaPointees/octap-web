@@ -1983,6 +1983,26 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organization-requests`,
     });
   }
+  /** Sends a PUT request to /v1/console/organization-requests/{id}. */
+  editApplication(input: {
+    id: string;
+    body: OpenApi.ConsoleOrganizationsEditApplicationInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsEditApplicationResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsEditApplicationResponse>({
+      method: 'put',
+      url: `/v1/console/organization-requests/${encodeURIComponent(input.id)}`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organization-requests/{id}/withdraw. */
+  withdrawApplication(input: {
+    id: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsWithdrawApplicationResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsWithdrawApplicationResponse>({
+      method: 'post',
+      url: `/v1/console/organization-requests/${encodeURIComponent(input.id)}/withdraw`,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}. */
   organization(input: {
     organizationId: string;

@@ -1617,6 +1617,7 @@ export interface ConsoleOrganizationsAcceptResponse {
 export type ConsoleOrganizationsApplicationsResponse = Array<{
   reason: null | string;
   slug: string;
+  editable?: boolean;
   priorRejections?: Array<PriorRejection>;
   requestedById: string;
   id: string;
@@ -1667,6 +1668,26 @@ export interface ConsoleOrganizationsChangeSlugResponse {
   slug: string;
   previousSlug: string;
   redirectUntil: string;
+}
+
+export interface ConsoleOrganizationsEditApplicationInput {
+  name: string;
+  slug: string;
+  organizationType: OrganizationType;
+  termsUrl: string;
+  description: string;
+  website: string;
+  address?: string;
+  legalName?: string;
+  taxId?: string;
+  representativeName?: string;
+  nationalId?: string;
+}
+
+export interface ConsoleOrganizationsEditApplicationResponse {
+  id: string;
+  organizationId: string;
+  verificationStatus: 'NOT_VERIFIED' | 'VERIFIED';
 }
 
 export type ConsoleOrganizationsInvitationsResponse = Array<ConsoleInvitation>;
@@ -1816,6 +1837,12 @@ export type ConsoleOrganizationsStaffResponse = Array<{
   email: string;
   status: string;
 }>;
+
+export interface ConsoleOrganizationsWithdrawApplicationResponse {
+  id: string;
+  organizationId: string;
+  status: string;
+}
 
 export interface ConsoleRefundPolicyCurrentResponse {
   reason: string;
@@ -3834,6 +3861,7 @@ export interface PlatformOrganizationRequestsListParams {
 export type PlatformOrganizationRequestsListResponse = Array<{
   reason: null | string;
   slug: string;
+  editable?: boolean;
   priorRejections?: Array<PriorRejection>;
   requestedById: string;
   id: string;

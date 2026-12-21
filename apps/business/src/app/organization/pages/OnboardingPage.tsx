@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'phosphor-react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useAuth } from '@octap/shared/authentication';
 import { InvitationForm } from '../components/InvitationForm';
 import { OrganizationRequestList } from '../components/OrganizationRequestList';
@@ -16,7 +16,8 @@ import { t } from '@octap/shared/i18n';
  * on in router state (an `?invitation=` here is moved out of the URL the same way). Both sit in the
  * same page frame as the organization list: the invitation is centered in it, with the way back
  * above it, and its card keeps a readable width. The form is centered alone until you have sent a
- * request; then your requests sit beside it.
+ * request; then your requests sit beside it. `?edit=<request id>` opens the same form on one of
+ * your waiting applications, to change it while its eKYC hasn't passed.
  */
 export default function OnboardingPage() {
   const { identity } = useAuth();
@@ -24,7 +25,10 @@ export default function OnboardingPage() {
   const onboarding = useOnboarding();
   const requests = useOrganizationRequests();
   const hasRequests = (requests.data?.length ?? 0) > 0 || requests.isError;
+  const [search] = useSearchParams();
+  const editId = search.get('edit');
   if (!identity) return null;
+  if (editId) return <EditApplication requestId={editId} />;
 
   if (invitation)
     return (
@@ -82,6 +86,42 @@ export default function OnboardingPage() {
           )}
         </div>
         <OrganizationRequestList />
+      </div>
+    </section>
+  );
+}
+
+/** `?edit=`: the form on one of your waiting applications, or why it can't be changed. */
+function EditApplication({ requestId }: { requestId: string }) {
+  const requests = useOrganizationRequests();
+  const application = requests.data?.find((item) => item.id === requestId);
+  return (
+    <section className="mx-auto w-full max-w-(--size-article) pt-4">
+      <div className="mx-auto flex w-full max-w-225 flex-col gap-5">
+        {application ? (
+          <Link
+            to={`/verify/${application.organizationId}`}
+            className="inline-flex w-fit items-center gap-1.5 text-sm opacity-70 hover:opacity-100 hover:underline"
+          >
+            <ArrowLeft size={14} /> {t('organization.onboardingPage.backToVerification')}
+          </Link>
+        ) : (
+          <BackToOrganizations />
+        )}
+        <h1 className="text-2xl font-bold">{t('organization.onboardingPage.editApplication')}</h1>
+        {requests.isPending ? (
+          <Loader label={t('organization.onboardingPage.loading')} block />
+        ) : !application ? (
+          <p role="status" className="rounded-box border border-base-300 p-5 text-sm">
+            {t('organization.onboardingPage.applicationNotFound')}
+          </p>
+        ) : !application.editable ? (
+          <p role="status" className="rounded-box border border-base-300 p-5 text-sm">
+            {t('organization.onboardingPage.applicationLocked')}
+          </p>
+        ) : (
+          <OrganizationSetup key={application.id} editing={application} />
+        )}
       </div>
     </section>
   );

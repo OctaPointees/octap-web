@@ -24,6 +24,7 @@ import { ConsentCheck, ConsentList } from '../components/IdentityConsents';
 import { useConsents } from '../hooks/useConsents';
 import { LivenessCapture } from '../components/LivenessCapture';
 import { CardPhotos } from '../components/CardPhotos';
+import { ApplicationActions } from '../components/ApplicationActions';
 import { onboardingKey, useVerification } from '../hooks/useOnboarding';
 import { useOnboardingStep } from '../hooks/useOnboardingStep';
 import { organizationRequestsKey, useOrganizationRequests } from '../hooks/useOrganizationRequests';
@@ -81,6 +82,7 @@ export default function VerificationPage() {
         {name && (
           <p className="-mt-3 opacity-70">{t('organization.verificationPage.forName', { name })}</p>
         )}
+        {request && !developer && <ApplicationActions application={request} />}
 
         {developer ? (
           <Outcome
