@@ -311,7 +311,7 @@ function companyChecks(item: PlatformVerification): MachineCheck[] {
 function accountChecks(
   item: PlatformVerification,
   history: Attempt[],
-  attemptsUsedUp: boolean,
+  priorRejections: { matchedBy: string[] }[] | undefined,
 ): MachineCheck[] {
   const checks: MachineCheck[] = [
     {
@@ -332,24 +332,47 @@ function accountChecks(
   checks.push({
     id: 'tries',
     group: 'account',
-    state: attemptsUsedUp || failed.length >= 2 ? 'warn' : 'pass',
+    state: failed.length >= 2 ? 'warn' : 'pass',
     title: 'tries',
     found: failed.length === 0 ? 'triesFirst' : 'triesFailed',
     values: { count: failed.length, total: Math.max(item.attempts, history.length) },
   });
+  // Only an application carries them; elsewhere the check is left out rather than guessed.
+  if (priorRejections) {
+    const by = new Set(priorRejections.flatMap((rejection) => rejection.matchedBy));
+    checks.push({
+      id: 'priorRejection',
+      group: 'account',
+      state: priorRejections.length > 0 ? 'warn' : 'pass',
+      title: 'priorRejection',
+      found:
+        priorRejections.length === 0
+          ? 'priorNone'
+          : by.has('NATIONAL_ID') && by.has('TAX_ID')
+            ? 'priorBoth'
+            : by.has('TAX_ID')
+              ? 'priorTaxId'
+              : 'priorCccd',
+      values: { count: priorRejections.length },
+    });
+  }
   return checks;
 }
 
 /** Every check the machine could run on this identity check, person first. */
 export function machineChecks(
   item: PlatformVerification,
-  options: { history?: Attempt[]; attemptsUsedUp?: boolean; now?: number } = {},
+  options: {
+    history?: Attempt[];
+    priorRejections?: { matchedBy: string[] }[];
+    now?: number;
+  } = {},
 ): MachineCheck[] {
   const now = options.now ?? Date.now();
   return [
     ...(item.attempt ? personChecks(item, item.attempt, now) : []),
     ...companyChecks(item),
-    ...accountChecks(item, options.history ?? [], options.attemptsUsedUp ?? false),
+    ...accountChecks(item, options.history ?? [], options.priorRejections),
   ];
 }
 

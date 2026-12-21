@@ -153,7 +153,8 @@
         "ocrCompany": "Company name read by OCR",
         "ocrRepresentative": "Representative listed on the certificate",
         "claim": "Not already held by another organization",
-        "tries": "Earlier tries"
+        "tries": "Earlier tries",
+        "priorRejection": "Not rejected before"
       },
       "found": {
         "cardNothing": "Nothing could be read from it.",
@@ -187,7 +188,14 @@
         "claimCccd": "Another organization already holds this CCCD. Approving is refused.",
         "triesFirst": "Passed or sent to review on the first try.",
         "triesFailed_one": "{{count}} try failed before this one.",
-        "triesFailed_other": "{{count}} tries failed before this one."
+        "triesFailed_other": "{{count}} tries failed before this one.",
+        "priorNone": "No earlier application with this CCCD or tax ID was rejected.",
+        "priorCccd_one": "This CCCD was on {{count}} application OctaP rejected before: read why.",
+        "priorCccd_other": "This CCCD was on {{count}} applications OctaP rejected before: read why.",
+        "priorTaxId_one": "This tax ID was on {{count}} application OctaP rejected before: read why.",
+        "priorTaxId_other": "This tax ID was on {{count}} applications OctaP rejected before: read why.",
+        "priorBoth_one": "This CCCD and tax ID were on {{count}} application OctaP rejected before: read why.",
+        "priorBoth_other": "This CCCD and tax ID were on {{count}} applications OctaP rejected before: read why."
       },
       "byHand": "Then check by hand",
       "byHandClear": "Left for you to check by hand",

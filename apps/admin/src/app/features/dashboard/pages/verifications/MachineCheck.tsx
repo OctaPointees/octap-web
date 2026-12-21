@@ -41,13 +41,14 @@ const GROUPS: CheckGroup[] = ['person', 'company', 'account'];
 export function MachineCheck({
   item,
   history,
-  attemptsUsedUp,
+  priorRejections,
 }: {
   item: PlatformVerification;
   history?: NonNullable<PlatformVerification['attempt']>[];
-  attemptsUsedUp?: boolean;
+  /** On an application: earlier rejected ones with the same CCCD or tax ID. */
+  priorRejections?: { matchedBy: string[] }[];
 }) {
-  const checks = machineChecks(item, { history, attemptsUsedUp });
+  const checks = machineChecks(item, { history, priorRejections });
   const summary = summarize(checks);
   const steps = manualSteps(item);
   const clear = summary.verdict === 'clear';

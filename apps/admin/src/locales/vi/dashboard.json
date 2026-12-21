@@ -153,7 +153,8 @@
         "ocrCompany": "Tên công ty OCR đọc được",
         "ocrRepresentative": "Người đại diện có tên trên giấy chứng nhận",
         "claim": "Chưa có tổ chức khác dùng",
-        "tries": "Các lần thử trước"
+        "tries": "Các lần thử trước",
+        "priorRejection": "Chưa từng bị từ chối"
       },
       "found": {
         "cardNothing": "Không đọc được gì.",
@@ -187,7 +188,14 @@
         "claimCccd": "Một tổ chức khác đã dùng CCCD này. Không thể duyệt.",
         "triesFirst": "Đạt hoặc được chuyển xem xét ngay lần đầu.",
         "triesFailed_one": "Đã có {{count}} lần thử không đạt trước lần này.",
-        "triesFailed_other": "Đã có {{count}} lần thử không đạt trước lần này."
+        "triesFailed_other": "Đã có {{count}} lần thử không đạt trước lần này.",
+        "priorNone": "Chưa có đơn nào với CCCD hay mã số thuế này bị từ chối.",
+        "priorCccd_one": "CCCD này đã có trong {{count}} đơn OctaP từng từ chối: hãy đọc lý do.",
+        "priorCccd_other": "CCCD này đã có trong {{count}} đơn OctaP từng từ chối: hãy đọc lý do.",
+        "priorTaxId_one": "Mã số thuế này đã có trong {{count}} đơn OctaP từng từ chối: hãy đọc lý do.",
+        "priorTaxId_other": "Mã số thuế này đã có trong {{count}} đơn OctaP từng từ chối: hãy đọc lý do.",
+        "priorBoth_one": "CCCD và mã số thuế này đã có trong {{count}} đơn OctaP từng từ chối: hãy đọc lý do.",
+        "priorBoth_other": "CCCD và mã số thuế này đã có trong {{count}} đơn OctaP từng từ chối: hãy đọc lý do."
       },
       "byHand": "Sau đó kiểm bằng tay",
       "byHandClear": "Phần còn lại bạn tự kiểm",

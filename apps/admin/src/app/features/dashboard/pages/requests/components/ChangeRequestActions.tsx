@@ -496,6 +496,9 @@ export function ChangeRequestReview({
                 organizationId={request.organizationId}
                 application={pending && request.requestType === 'CREATE_ORGANIZATION'}
                 onSentBack={onDone}
+                priorRejections={
+                  request.requestType === 'CREATE_ORGANIZATION' ? priorRejections : undefined
+                }
               />
             )}
           <Details request={request} layout={layout} settled={!pending} />

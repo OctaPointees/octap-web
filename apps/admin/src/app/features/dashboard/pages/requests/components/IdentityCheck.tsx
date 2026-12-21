@@ -9,6 +9,7 @@ import { reasonCheck, reasonLabel } from '../../verifications/reasons';
 import { LetterChecklist, SendPapersBack } from '../../verifications/Papers';
 import { MachineCheck } from '../../verifications/MachineCheck';
 import { VERIFICATIONS_PATH } from '../queue';
+import type { PriorRejection } from './PriorRejectionMark';
 
 const STATUS_TONE: Record<string, string> = {
   NOT_VERIFIED: 'badge-neutral',
@@ -35,12 +36,15 @@ export function IdentityCheck({
   organizationId,
   application = false,
   onSentBack,
+  priorRejections,
 }: {
   organizationId: string;
   /** Shown on an application still waiting for its decision. */
   application?: boolean;
   /** Runs once its papers are sent back. */
   onSentBack?: () => void;
+  /** Earlier rejected applications with the same CCCD or tax ID; undefined when not known. */
+  priorRejections?: PriorRejection[];
 }) {
   const { api } = useAuth();
   const detail = useQuery({
@@ -68,7 +72,7 @@ export function IdentityCheck({
             <MachineCheck
               item={detail.data.check}
               history={detail.data.history}
-              attemptsUsedUp={detail.data.attemptsUsedUp}
+              priorRejections={priorRejections}
             />
           )}
 

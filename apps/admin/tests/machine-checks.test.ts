@@ -164,4 +164,21 @@ describe('the machine checks of an application', () => {
       'fail',
     );
   });
+
+  it('warns when the CCCD or tax ID was on an application rejected before', () => {
+    const prior = (matchedBy: string[][]) =>
+      machineChecks(company(), {
+        now: NOW,
+        priorRejections: matchedBy.map((by) => ({ matchedBy: by })),
+      }).find((check) => check.id === 'priorRejection');
+    assert.equal(prior([])?.state, 'pass');
+    assert.equal(prior([['TAX_ID']])?.found, 'priorTaxId');
+    assert.equal(prior([['NATIONAL_ID'], ['TAX_ID']])?.found, 'priorBoth');
+    assert.equal(prior([['NATIONAL_ID']])?.state, 'warn');
+    // Not an application: nothing known, nothing shown.
+    assert.equal(
+      machineChecks(company(), { now: NOW }).some((check) => check.id === 'priorRejection'),
+      false,
+    );
+  });
 });
