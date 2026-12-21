@@ -18,7 +18,6 @@ const COLUMNS: { header: string; field: keyof RewardDraft }[] = [
   { header: 'get_quantity', field: 'getQuantity' },
   { header: 'price_vnd', field: 'priceVnd' },
   { header: 'benefit', field: 'benefit' },
-  { header: 'applies_to', field: 'appliesTo' },
   { header: 'total_supply', field: 'totalSupply' },
   { header: 'per_member_limit', field: 'perMemberLimit' },
   { header: 'claims_open_on', field: 'startsOn' },
@@ -69,13 +68,13 @@ export const CSV_TYPES = [
  */
 export const CSV_TEMPLATE = [
   COLUMNS.map((c) => c.header).join(','),
-  'percent_off,20% off drinks,DRINKS-20,300,20,50000,200000,,,,,,Drinks only,100,1,,2027-12-31,14,',
-  'amount_off,30000 off,SAVE-30K,400,30000,,150000,,,,,,,,3,,2027-12-31,30,',
-  'free_item,A free latte,FREE-LATTE,500,,,,"Latte, size M",,,,,,50,,,2027-12-31,30,',
-  'buy_x_get_y,Buy 1 get 1 tea,B1G1-TEA,600,,,,Milk tea,1,1,,,,,1,,2027-12-31,,',
-  'free_shipping,Free delivery,FREE-SHIP,200,,20000,100000,,,,,,,,,,2027-12-31,,',
-  'fixed_price,Combo 99k,COMBO-99K,350,,,,Burger and drink,,,99000,,,,,,2027-12-31,7,',
-  'custom,Spa afternoon,SPA-PASS,2000,,,,,,,,One 60-minute treatment,,10,1,,2027-12-31,,Book 2 days ahead',
+  'percent_off,20% off drinks,DRINKS-20,300,20,50000,200000,,,,,,100,1,,2027-12-31,14,Drinks only',
+  'amount_off,30000 off,SAVE-30K,400,30000,,150000,,,,,,,3,,2027-12-31,30,',
+  'free_item,A free latte,FREE-LATTE,500,,,,"Latte, size M",,,,,50,,,2027-12-31,30,',
+  'buy_x_get_y,Buy 1 get 1 tea,B1G1-TEA,600,,,,Milk tea,1,1,,,,1,,2027-12-31,,',
+  'free_shipping,Free delivery,FREE-SHIP,200,,20000,100000,,,,,,,,,2027-12-31,,',
+  'fixed_price,Combo 99k,COMBO-99K,350,,,,Burger and drink,,,99000,,,,,2027-12-31,7,',
+  'custom,Spa afternoon,SPA-PASS,2000,,,,,,,,One 60-minute treatment,10,1,,2027-12-31,,Book 2 days ahead',
 ].join('\n');
 
 /**

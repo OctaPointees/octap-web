@@ -134,7 +134,7 @@ const GUIDE: string[][] = [
   [
     '',
     '',
-    'min_order_vnd, applies_to, total_supply, per_member_limit, claims_open_on, claims_close_on, valid_for_days and description are optional.',
+    'min_order_vnd, total_supply, per_member_limit, claims_open_on, claims_close_on, valid_for_days and description are optional.',
   ],
 ];
 

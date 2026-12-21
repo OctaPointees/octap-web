@@ -546,13 +546,6 @@ export function RewardPanel({
                     hint={vndEcho(draft.minOrderVnd)}
                     {...input('minOrderVnd')}
                   />
-                  <Input
-                    label={t('rewards.rewardPanel.appliesTo')}
-                    optional
-                    placeholder={t('rewards.rewardPanel.eGDrinksOnly')}
-                    hint={t('rewards.rewardPanel.shownToMembersAsWrittenYour')}
-                    {...input('appliesTo')}
-                  />
                 </div>
 
                 <Input
