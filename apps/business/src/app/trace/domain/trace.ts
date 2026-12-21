@@ -51,13 +51,13 @@ export interface TraceLedgerRecord {
   waiting?: LedgerWaiting | null;
 }
 
-/** One write to the chain (an earn, a claim, a use…) and the API call that asked for it. */
 /** One moment in a write's life (Core #298); `kind` is one of `TraceMomentKind`. */
 export interface TraceMoment {
   kind: string;
   at: string;
 }
 
+/** One write to the chain (an earn, a claim, a use…) and the API call that asked for it. */
 export interface TraceWrite {
   step: string;
   /** What happened to it and when, oldest first (Core #298). Absent from an older Core. */
