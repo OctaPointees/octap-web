@@ -24,6 +24,7 @@
     "busiestEndpoints": "Endpoint được gọi nhiều nhất",
     "busiestApiKeys": "API key được dùng nhiều nhất",
     "requests": "Request",
+    "inThisPeriodAndFilter": "Trong khoảng thời gian và bộ lọc này",
     "succeeded": "Thành công",
     "errorRate": "Tỷ lệ lỗi",
     "latencyP95": "Độ trễ p95",

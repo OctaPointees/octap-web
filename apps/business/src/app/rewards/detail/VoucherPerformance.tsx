@@ -9,6 +9,8 @@ import {
   Ticket,
 } from 'phosphor-react';
 import { EmptyState, StatCard, UsageBar } from '@/components/shared/Display';
+import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { voucherPath } from '@/app/organization/utils';
 import { fmtNumber, fmtPercent } from '@/utils/format';
 import { performanceOf } from '../domain/copies';
 import type { Reward } from '../domain/draft';
@@ -16,6 +18,7 @@ import { t } from '@octap/shared/i18n';
 
 /** Lifetime figures from the voucher's copy counts: how much was taken, used and paid for. */
 export function VoucherPerformance({ reward }: { reward: Reward }) {
+  const { slug } = useOrganization();
   const counts = reward.copyCounts;
   if (!counts)
     return (
@@ -73,6 +76,8 @@ export function VoucherPerformance({ reward }: { reward: Reward }) {
           tone="blue"
           icon={Ticket}
           value={fmtNumber(figures.held)}
+          hint={t('rewards.voucherPerformance.membersCanStillUseThese')}
+          to={`${voucherPath(slug, reward.id, 'copies')}&status=AVAILABLE`}
         />
         <StatCard
           label={t('rewards.voucherPerformance.expiringWithin7Days')}

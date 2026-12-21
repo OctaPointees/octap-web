@@ -55,6 +55,7 @@ export function Totals({ totals }: { totals: Totals }) {
         tone="blue"
         value={fmtNumber(totals.requests)}
         icon={Lightning}
+        hint={t('request-log.overview.inThisPeriodAndFilter')}
       />
       <StatCard
         label={t('request-log.overview.succeeded')}

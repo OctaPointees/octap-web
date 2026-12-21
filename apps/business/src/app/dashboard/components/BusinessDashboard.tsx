@@ -302,18 +302,9 @@ export function BusinessDashboard() {
             label={t('dashboard.businessDashboard.liveVouchers')}
             tone="green"
             icon={Lightning}
-            value={
-              summary ? (
-                <Link
-                  className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
-                  to={vouchersPath(slug, { status: 'live' })}
-                >
-                  <AnimatedNumber value={summary.live} />
-                </Link>
-              ) : (
-                <Loader size="sm" />
-              )
-            }
+            to={vouchersPath(slug, { status: 'live' })}
+            explanation={t('dashboard.businessDashboard.liveVouchersExplanation')}
+            value={summary ? <AnimatedNumber value={summary.live} /> : <Loader size="sm" />}
             hint={
               summary &&
               t('dashboard.businessDashboard.scheduledOfThemStartingLater', {
@@ -325,36 +316,18 @@ export function BusinessDashboard() {
             label={t('dashboard.businessDashboard.vouchersClaimed')}
             tone="blue"
             icon={Ticket}
-            value={
-              summary ? (
-                <Link
-                  className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
-                  to={rewardsPath}
-                >
-                  <AnimatedNumber value={summary.claimed} />
-                </Link>
-              ) : (
-                <Loader size="sm" />
-              )
-            }
+            to={rewardsPath}
+            explanation={t('dashboard.businessDashboard.vouchersClaimedExplanation')}
+            value={summary ? <AnimatedNumber value={summary.claimed} /> : <Loader size="sm" />}
             hint={t('dashboard.businessDashboard.acrossAllVouchers')}
           />
           <StatCard
             label={t('dashboard.businessDashboard.drafts')}
             tone="slate"
             icon={NotePencil}
-            value={
-              summary ? (
-                <Link
-                  className="underline decoration-dotted underline-offset-4 hover:decoration-solid"
-                  to={vouchersPath(slug, { status: 'draft,rejected' })}
-                >
-                  <AnimatedNumber value={summary.drafts} />
-                </Link>
-              ) : (
-                <Loader size="sm" />
-              )
-            }
+            to={vouchersPath(slug, { status: 'draft,rejected' })}
+            explanation={t('dashboard.businessDashboard.draftsExplanation')}
+            value={summary ? <AnimatedNumber value={summary.drafts} /> : <Loader size="sm" />}
             hint={
               summary &&
               t('dashboard.businessDashboard.pendingApprovalAwaitingApproval', {

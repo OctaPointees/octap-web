@@ -166,6 +166,11 @@
   },
   "memberPage": {
     "profile": "Hồ sơ",
-    "vouchersHeld": "Voucher đã nhận"
+    "vouchersHeld": "Voucher đã nhận",
+    "pointsAvailableExplanation": "Điểm đã xác nhận trong số dư của thành viên. Điểm đang giữ cho voucher hoặc giao dịch vẫn được tính cho đến khi lượt tiêu được xác nhận.",
+    "pendingEarnExplanation": "Điểm đã tích nhưng chưa xác nhận. Điểm được cộng vào số dư khi xác nhận xong, hoặc bị bỏ nếu lượt tích thất bại.",
+    "pendingRedemptionExplanation": "Điểm đang giữ cho voucher hoặc giao dịch. Điểm bị trừ khỏi số dư khi xác nhận xong, hoặc được trả lại nếu thất bại.",
+    "vouchersHeldExplanation": "Mọi bản voucher thành viên này đã nhận hoặc được tặng, ở mọi trạng thái.",
+    "readyToUse": "{{n}} bản sẵn sàng dùng"
   }
 }
