@@ -212,11 +212,6 @@ export function VoucherOverview({
                 {fmtVnd(Number(draft.minOrderVnd))}
               </SummaryRow>
             )}
-            {draft.appliesTo && (
-              <SummaryRow label={t('rewards.voucherOverview.appliesTo')}>
-                {draft.appliesTo}
-              </SummaryRow>
-            )}
             {draft.description && (
               <SummaryRow label={t('rewards.voucherOverview.description')}>
                 {draft.description}

@@ -256,9 +256,6 @@ function ActivationSummary({ reward }: { reward: Reward }) {
               {fmtVnd(Number(draft.minOrderVnd))}
             </SummaryRow>
           )}
-          {draft.appliesTo && (
-            <SummaryRow label={t('rewards.rewardDialogs.appliesTo')}>{draft.appliesTo}</SummaryRow>
-          )}
           {draft.description && (
             <SummaryRow label={t('rewards.rewardDialogs.description')}>
               <span className="line-clamp-3">{draft.description}</span>

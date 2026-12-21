@@ -346,9 +346,9 @@ describe('what a confirmation card shows (OCT-422)', () => {
       offer({
         discountType: 'PERCENTAGE',
         discountValue: '20',
-        terms: terms({ kind: 'PERCENT_OFF', maxDiscountVnd: 50000, appliesTo: 'Drinks only' }),
+        terms: terms({ kind: 'PERCENT_OFF', maxDiscountVnd: 50000 }),
       }),
-      /^20% off, up to 50\.000\s?₫, Drinks only$/,
+      /^20% off, up to 50\.000\s?₫$/,
     );
     assert.equal(
       offer({
