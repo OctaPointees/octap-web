@@ -5777,6 +5777,8 @@ export interface TopMember {
 }
 
 export interface MemberPortalActivity {
+  transactionId?: string;
+  disputable?: boolean;
   kind: ReceiptStepKind;
   points: null | number;
   at: string;
@@ -5843,6 +5845,8 @@ export interface MemberPortalShop {
 }
 
 export interface MemberPortalVoucher {
+  voucherOwnershipId?: string;
+  disputable?: boolean;
   membershipId: string;
   shopName: string;
   title: string;
