@@ -6,6 +6,8 @@ import { OrganizationRequestList } from '../components/OrganizationRequestList';
 import { OrganizationSetup } from '../components/OrganizationSetup';
 import { useInvitationToken } from '../hooks/useInvitationToken';
 import { useOnboarding } from '../hooks/useOnboarding';
+import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
+import { cn } from '@octap/shared/utils';
 import { Loader } from '@/components/shared/Loader';
 import { t } from '@octap/shared/i18n';
 
@@ -13,12 +15,15 @@ import { t } from '@octap/shared/i18n';
  * `/onboarding`: create an organization, or accept the invitation that the login page passed
  * on in router state (an `?invitation=` here is moved out of the URL the same way). Both sit in the
  * same page frame as the organization list: the invitation is centered in it, with the way back
- * above it, and its card keeps a readable width.
+ * above it, and its card keeps a readable width. The form is centered alone until you have sent a
+ * request; then your requests sit beside it.
  */
 export default function OnboardingPage() {
   const { identity } = useAuth();
   const invitation = useInvitationToken();
   const onboarding = useOnboarding();
+  const requests = useOrganizationRequests();
+  const hasRequests = (requests.data?.length ?? 0) > 0 || requests.isError;
   if (!identity) return null;
 
   if (invitation)
@@ -33,7 +38,14 @@ export default function OnboardingPage() {
 
   return (
     <section className="mx-auto w-full max-w-(--size-article) pt-4 space-y-5">
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,900px)_minmax(18rem,1fr)]">
+      <div
+        className={cn(
+          'grid gap-8',
+          hasRequests
+            ? 'xl:grid-cols-[minmax(0,900px)_minmax(18rem,1fr)]'
+            : 'mx-auto w-full max-w-225',
+        )}
+      >
         <div className="flex min-w-0 flex-col gap-5">
           <BackToOrganizations />
           <h1 className="text-2xl font-bold">
