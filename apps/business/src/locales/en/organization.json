@@ -28,7 +28,7 @@
     "verifyBeforeUsingIt": "Verify it to keep using it. OctaP now checks who is behind every organization.",
     "theOwnerMustVerifyIt": "Its Owner must verify it before the team can use it again.",
     "loadingRequests": "Loading your organizations",
-    "applicationRejected": "The application did not meet OctaP's verification requirements. You can send a new application.",
+    "applicationRejected": "The application did not meet OctaP's verification requirements.",
     "applicationApprovedToast": "{{name}} is approved by OctaP",
     "applicationRejectedToast": "{{name}} was not approved by OctaP",
     "chooseOneToOpen": "Choose an organization to open."

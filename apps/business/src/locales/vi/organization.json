@@ -28,7 +28,7 @@
     "verifyBeforeUsingIt": "Hãy xác minh để tiếp tục sử dụng. OctaP nay kiểm tra người đứng sau mọi tổ chức.",
     "theOwnerMustVerifyIt": "Chủ sở hữu cần xác minh tổ chức trước khi cả nhóm dùng lại được.",
     "loadingRequests": "Đang tải các tổ chức của bạn",
-    "applicationRejected": "Hồ sơ chưa đáp ứng yêu cầu xác minh của OctaP. Bạn có thể gửi đơn mới.",
+    "applicationRejected": "Hồ sơ chưa đáp ứng yêu cầu xác minh của OctaP.",
     "applicationApprovedToast": "{{name}} đã được OctaP duyệt",
     "applicationRejectedToast": "{{name}} chưa được OctaP duyệt",
     "chooseOneToOpen": "Chọn một tổ chức để mở."
