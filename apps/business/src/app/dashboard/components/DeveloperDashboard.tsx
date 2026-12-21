@@ -82,6 +82,7 @@ export function DeveloperDashboard() {
   const delivery = deliveries.data ? summarizeDeliveries(deliveries.data) : undefined;
   const activeEndpoints = endpoints.data?.filter((endpoint) => endpoint.status === 'ACTIVE').length;
   const webhooksPath = organizationPath(slug, 'webhooks');
+  const requestLogPath = organizationPath(slug, 'request-log');
   const originsPath = organizationPath(slug, 'sign-in');
   const loadingValue = <Loader size="sm" />;
   // The key figures when the keys could not be read: the API keys card says why, with a retry.
@@ -162,6 +163,8 @@ export function DeveloperDashboard() {
         <div className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-5">
           <StatCard
             label={t('dashboard.developerDashboard.activeApiKeys')}
+            to={apiKeysPath}
+            explanation={t('dashboard.developerDashboard.activeApiKeysExplanation')}
             tone="green"
             icon={Key}
             value={
@@ -182,6 +185,8 @@ export function DeveloperDashboard() {
           />
           <StatCard
             label={t('dashboard.developerDashboard.lastApiActivity')}
+            to={requestLogPath}
+            explanation={t('dashboard.developerDashboard.lastApiActivityExplanation')}
             tone="amber"
             icon={Clock}
             value={
@@ -200,6 +205,8 @@ export function DeveloperDashboard() {
           />
           <StatCard
             label={t('dashboard.developerDashboard.liveWriteKeys')}
+            to={apiKeysPath}
+            explanation={t('dashboard.developerDashboard.liveWriteKeysExplanation')}
             tone="violet"
             icon={PencilSimpleLine}
             value={
@@ -215,6 +222,8 @@ export function DeveloperDashboard() {
           />
           <StatCard
             label={t('dashboard.developerDashboard.failedCalls24h')}
+            to={`${requestLogPath}?status=failed`}
+            explanation={t('dashboard.developerDashboard.failedCalls24hExplanation')}
             tone="red"
             icon={WarningCircle}
             value={
@@ -227,17 +236,16 @@ export function DeveloperDashboard() {
               )
             }
             hint={
-              dayOfCalls.data && (
-                <Link className="link" to={organizationPath(slug, 'request-log')}>
-                  {t('dashboard.developerDashboard.ofRequestsCallsOpenRequestLog', {
-                    requests: fmtNumber(dayOfCalls.data.totals.requests),
-                  })}
-                </Link>
-              )
+              dayOfCalls.data &&
+              t('dashboard.developerDashboard.ofRequestsCalls', {
+                requests: fmtNumber(dayOfCalls.data.totals.requests),
+              })
             }
           />
           <StatCard
             label={t('dashboard.developerDashboard.webhookDelivery')}
+            to={webhooksPath}
+            explanation={t('dashboard.developerDashboard.webhookDeliveryExplanation')}
             tone="blue"
             icon={ShareNetwork}
             value={

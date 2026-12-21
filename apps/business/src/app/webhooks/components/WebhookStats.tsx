@@ -8,6 +8,7 @@ import {
 import { StatCard } from '@/components/shared/Display';
 import { fmtNumber, fmtPercent, fmtRelative } from '@/utils/format';
 import { DELIVERY_PAGE } from '../domain/deliveries';
+import { DELIVERY_STATE } from '../domain/webhooks';
 import type { WebhookDeliveryRecord, WebhookEndpoint } from '../hooks/useWebhooks';
 import { t } from '@octap/shared/i18n';
 
@@ -35,8 +36,8 @@ export function WebhookStats({
   endpoints?: WebhookEndpoint[];
 }) {
   const { delivered, failed, retrying, rate } = figures(deliveries);
-  const latest = deliveries.reduce<string | null>(
-    (last, delivery) => (!last || delivery.createdAt > last ? delivery.createdAt : last),
+  const latest = deliveries.reduce<WebhookDeliveryRecord | null>(
+    (last, delivery) => (!last || delivery.createdAt > last.createdAt ? delivery : last),
     null,
   );
   const on = endpoints?.filter((endpoint) => endpoint.status === 'ACTIVE').length ?? 0;
@@ -58,8 +59,9 @@ export function WebhookStats({
         <StatCard
           label={t('webhooks.webhookStats.lastDelivery')}
           tone="amber"
-          value={latest ? fmtRelative(latest) : t('webhooks.webhookStats.none')}
+          value={latest ? fmtRelative(latest.createdAt) : t('webhooks.webhookStats.none')}
           icon={ClockCounterClockwise}
+          hint={latest && DELIVERY_STATE[latest.status].label}
         />
       )}
       <StatCard

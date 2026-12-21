@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { AnimatedNumber } from '@/components/shared/AnimatedNumber';
+import { FigureExplanation } from '@/components/shared/Display';
 import { cn } from '@/utils/cn';
 import { t } from '@octap/shared/i18n';
 
@@ -59,7 +60,7 @@ export function Figure({
         )}
       </dd>
       {note && <dd className="text-xs tabular-nums opacity-70">{note}</dd>}
-      <dd className="mt-1 text-xs leading-relaxed opacity-55">{explanation}</dd>
+      <FigureExplanation as="dd">{explanation}</FigureExplanation>
     </div>
   );
 }

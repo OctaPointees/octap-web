@@ -166,6 +166,11 @@
   },
   "memberPage": {
     "profile": "Profile",
-    "vouchersHeld": "Vouchers claimed"
+    "vouchersHeld": "Vouchers claimed",
+    "pointsAvailableExplanation": "Confirmed points in the member's balance. Points on hold for a voucher or purchase still count until the spend is confirmed.",
+    "pendingEarnExplanation": "Points earned but not confirmed yet. They join the balance once confirmed, or drop if the earn fails.",
+    "pendingRedemptionExplanation": "Points on hold for a voucher or purchase. They leave the balance once confirmed, or come back if it fails.",
+    "vouchersHeldExplanation": "Every voucher copy this member claimed or was given, in any state.",
+    "readyToUse": "{{n}} ready to use"
   }
 }

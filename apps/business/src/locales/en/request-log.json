@@ -24,6 +24,7 @@
     "busiestEndpoints": "Busiest endpoints",
     "busiestApiKeys": "Busiest API keys",
     "requests": "Requests",
+    "inThisPeriodAndFilter": "In this period, with these filters",
     "succeeded": "Succeeded",
     "errorRate": "Error rate",
     "latencyP95": "Latency p95",

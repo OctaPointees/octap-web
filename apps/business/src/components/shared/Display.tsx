@@ -1,6 +1,7 @@
 import { STAT_TONES, type StatTone } from '@octap/shared/components';
 import { ArrowDownRight, ArrowUpRight, Warning, type Icon } from 'phosphor-react';
 import type { ReactNode, CSSProperties } from 'react';
+import { Link } from 'react-router';
 import { cn } from '../../utils/cn';
 import { fmtPercent, toTitle } from '../../utils/format';
 import { Sparkline } from '../charts/Sparkline';
@@ -88,6 +89,17 @@ export function Card({
 
 /* ----------------------------------------------------------------- StatCard */
 
+/** What a figure counts, in a line under it: the same on a stat card as on an Insights figure. */
+export function FigureExplanation({
+  children,
+  as: Tag = 'p',
+}: {
+  children: ReactNode;
+  as?: 'p' | 'dd';
+}) {
+  return <Tag className="mt-1 text-xs leading-relaxed opacity-55">{children}</Tag>;
+}
+
 type StatCardProps = {
   label: string;
   /** Its colour, by what the figure is about. Without one it takes the brand's, or its part's. */
@@ -98,6 +110,13 @@ type StatCardProps = {
   spark?: number[];
   hint?: ReactNode;
   invertDelta?: boolean;
+  /** What the number counts, in a plain line under it. */
+  explanation?: ReactNode;
+  /**
+   * The list behind the number. The whole card becomes the link, so nothing inside it (the value,
+   * the hint) may be a link of its own.
+   */
+  to?: string;
 };
 
 export function StatCard({
@@ -109,20 +128,29 @@ export function StatCard({
   spark,
   hint,
   invertDelta,
+  explanation,
+  to,
 }: StatCardProps) {
   const good = delta === undefined ? undefined : invertDelta ? delta <= 0 : delta >= 0;
-  return (
-    // Its icon sits large and faint in the bottom-right corner, over a soft brand-tinted wash from
-    // that corner; inside a dashboard part the part's own tone and strength take over.
-    <div
-      className={cn(
-        'relative flex flex-col gap-2 overflow-hidden rounded-box border border-base-300 bg-base-100 part-wash p-4 [--wash-strength:8%] [--wash-tone:var(--color-primary)]',
-        // Clear of the icon: its 4rem and the 1rem beside it.
-        { 'pr-24': IconCmp },
-      )}
-      style={tone ? ({ '--card-tone': STAT_TONES[tone] } as CSSProperties) : undefined}
-    >
-      <div className="text-sm opacity-70">{label}</div>
+  // Its icon sits large and faint in the bottom-right corner, over a soft brand-tinted wash from
+  // that corner; inside a dashboard part the part's own tone and strength take over.
+  const className = cn(
+    'relative flex flex-col gap-2 overflow-hidden rounded-box border border-base-300 bg-base-100 part-wash p-4 [--wash-strength:8%] [--wash-tone:var(--color-primary)]',
+    // Clear of the icon: its 4rem and the 1rem beside it.
+    { 'pr-24': IconCmp },
+    to &&
+      'group transition-[border-color,box-shadow] hover:border-primary/60 hover:shadow-md focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+  );
+  const style = tone ? ({ '--card-tone': STAT_TONES[tone] } as CSSProperties) : undefined;
+  const content = (
+    <>
+      <div
+        className={cn('text-sm opacity-70', {
+          'underline-offset-4 group-hover:underline group-focus-visible:underline': to,
+        })}
+      >
+        {label}
+      </div>
       {IconCmp && (
         <IconCmp
           size="4rem"
@@ -151,6 +179,16 @@ export function StatCard({
         )}
         {hint && <span className="opacity-60">{hint}</span>}
       </div>
+      {explanation && <FigureExplanation>{explanation}</FigureExplanation>}
+    </>
+  );
+  return to ? (
+    <Link to={to} className={className} style={style}>
+      {content}
+    </Link>
+  ) : (
+    <div className={className} style={style}>
+      {content}
     </div>
   );
 }

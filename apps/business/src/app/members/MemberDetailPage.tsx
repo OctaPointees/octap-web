@@ -16,6 +16,7 @@ import { t } from '@octap/shared/i18n';
 import { HistoryLink } from '@/app/audit/components/HistoryLink';
 import { useMembershipSettings } from '@/app/membership/hooks/useMembership';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
+import { transactionsPath } from '@/app/organization/utils';
 import { CopyButton } from '@/components/shared/Controls';
 import { Card, ErrorState, PageHeader, StatCard } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
@@ -152,7 +153,9 @@ function MemberPage({ member }: { member: Member }) {
 /** The balance as four figures, with the lifetime totals under the first. */
 function BalanceFigures({ member }: { member: Member }) {
   const { balance } = member;
+  const { slug } = useOrganization();
   const vouchers = useMemberVouchers(member.id);
+  const ready = vouchers.data?.filter((copy) => copy.status === 'AVAILABLE').length;
   return (
     <section
       aria-label={t('members.memberPanel.balance')}
@@ -162,6 +165,8 @@ function BalanceFigures({ member }: { member: Member }) {
         label={t('members.memberPanel.pointsAvailable')}
         tone="teal"
         icon={Coins}
+        to={transactionsPath(slug, { member: member.id })}
+        explanation={t('members.memberPage.pointsAvailableExplanation')}
         value={fmtNumber(balance.confirmedBalance)}
         hint={
           balance.stale
@@ -176,18 +181,24 @@ function BalanceFigures({ member }: { member: Member }) {
         label={t('members.memberPanel.pendingEarn')}
         tone="amber"
         icon={ArrowCircleUp}
+        to={transactionsPath(slug, { member: member.id, type: 'earn', status: 'pending' })}
+        explanation={t('members.memberPage.pendingEarnExplanation')}
         value={fmtNumber(balance.pendingEarn)}
       />
       <StatCard
         label={t('members.memberPanel.pendingRedemption')}
         tone="amber"
         icon={ArrowCircleDown}
+        to={transactionsPath(slug, { member: member.id, type: 'redeem', status: 'pending' })}
+        explanation={t('members.memberPage.pendingRedemptionExplanation')}
         value={fmtNumber(balance.pendingRedemption)}
       />
       <StatCard
         label={t('members.memberPage.vouchersHeld')}
         tone="blue"
         icon={Ticket}
+        hint={ready !== undefined && t('members.memberPage.readyToUse', { n: fmtNumber(ready) })}
+        explanation={t('members.memberPage.vouchersHeldExplanation')}
         value={vouchers.data ? fmtNumber(vouchers.data.length) : '–'}
       />
     </section>
