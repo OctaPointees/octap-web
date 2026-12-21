@@ -45,7 +45,7 @@ export function SettingsForm({
   note?: ReactNode;
   children: ReactNode;
 }) {
-  // Leaving the settings page with this form changed asks first.
+  // Leaving the page with this form changed asks first.
   useReportUnsaved(dirty && !readOnly);
   return (
     <form
