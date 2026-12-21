@@ -485,6 +485,18 @@ export class ConsoleApi extends ApiGroup {
       url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/transactions/${encodeURIComponent(input.transactionId)}`,
     });
   }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/transactions/{transactionId}/reverse. */
+  reverse(input: {
+    organizationId: string;
+    transactionId: string;
+    body: OpenApi.ConsoleLedgerReverseInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleLedgerReverseResponse>> {
+    return this.request<OpenApi.ConsoleLedgerReverseResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/transactions/${encodeURIComponent(input.transactionId)}/reverse`,
+      data: input.body,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/program. */
   program(input: {
     organizationId: string;
@@ -1656,6 +1668,79 @@ export class ConsoleApi extends ApiGroup {
       params: {
         key: input.key,
       },
+    });
+  }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/disputes. */
+  listDisputes(input: {
+    organizationId: string;
+    status?: 'CLOSED' | 'OPEN';
+  }): Promise<OctapResponse<OpenApi.ConsoleDisputesListResponse>> {
+    return this.request<OpenApi.ConsoleDisputesListResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/disputes`,
+      params: {
+        status: input.status,
+      },
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/disputes/{disputeId}/reject. */
+  rejectDisputes(input: {
+    organizationId: string;
+    disputeId: string;
+    body: OpenApi.ConsoleDisputesRejectInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleDisputesRejectResponse>> {
+    return this.request<OpenApi.ConsoleDisputesRejectResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/disputes/${encodeURIComponent(input.disputeId)}/reject`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/disputes/{disputeId}/resolve. */
+  resolve(input: {
+    organizationId: string;
+    disputeId: string;
+    body: OpenApi.ConsoleDisputesResolveInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleDisputesResolveResponse>> {
+    return this.request<OpenApi.ConsoleDisputesResolveResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/disputes/${encodeURIComponent(input.disputeId)}/resolve`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/disputes/{disputeId}/reverse. */
+  reverseDisputes(input: {
+    organizationId: string;
+    disputeId: string;
+    body: OpenApi.ConsoleDisputesReverseInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleDisputesReverseResponse>> {
+    return this.request<OpenApi.ConsoleDisputesReverseResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/disputes/${encodeURIComponent(input.disputeId)}/reverse`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/disputes/{disputeId}/reissue. */
+  reissue(input: {
+    organizationId: string;
+    disputeId: string;
+    body: OpenApi.ConsoleDisputesReissueInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleDisputesReissueResponse>> {
+    return this.request<OpenApi.ConsoleDisputesReissueResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/disputes/${encodeURIComponent(input.disputeId)}/reissue`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/console/organizations/{organizationId}/disputes/{disputeId}/credit. */
+  credit(input: {
+    organizationId: string;
+    disputeId: string;
+    body: OpenApi.ConsoleDisputesCreditInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleDisputesCreditResponse>> {
+    return this.request<OpenApi.ConsoleDisputesCreditResponse>({
+      method: 'post',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/disputes/${encodeURIComponent(input.disputeId)}/credit`,
+      data: input.body,
     });
   }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/notifications/summary. */

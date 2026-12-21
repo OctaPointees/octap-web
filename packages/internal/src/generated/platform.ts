@@ -375,6 +375,34 @@ export class PlatformApi extends ApiGroup {
       },
     });
   }
+  /** Sends a GET request to /v1/platform/audit-log. */
+  platformAuditLog(input: {
+    limit?: number;
+    cursor?: string;
+    from?: string;
+    to?: string;
+    actorType?: 'CREDENTIAL' | 'MEMBER' | 'SYSTEM' | 'USER';
+    actorId?: string;
+    action?: string;
+    targetType?: string;
+    targetId?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformObservabilityPlatformAuditLogResponse>> {
+    return this.request<OpenApi.PlatformObservabilityPlatformAuditLogResponse>({
+      method: 'get',
+      url: `/v1/platform/audit-log`,
+      params: {
+        limit: input.limit,
+        cursor: input.cursor,
+        from: input.from,
+        to: input.to,
+        actorType: input.actorType,
+        actorId: input.actorId,
+        action: input.action,
+        targetType: input.targetType,
+        targetId: input.targetId,
+      },
+    });
+  }
   /** Sends a GET request to /v1/platform/organizations/{organizationId}/audit-log. */
   organizationAuditLog(input: {
     organizationId: string;
@@ -555,6 +583,90 @@ export class PlatformApi extends ApiGroup {
     return this.request<OpenApi.PlatformObservabilityRequestLogResponse>({
       method: 'get',
       url: `/v1/platform/request-logs/${encodeURIComponent(input.requestId)}`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/members. */
+  listMembers(input: {
+    organizationId: string;
+    limit?: number;
+    cursor?: string;
+    q?: string;
+    status?: 'ACTIVE' | 'BLOCKED';
+    levelId?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformMembersListResponse>> {
+    return this.request<OpenApi.PlatformMembersListResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/members`,
+      params: {
+        limit: input.limit,
+        cursor: input.cursor,
+        q: input.q,
+        status: input.status,
+        levelId: input.levelId,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/members/{memberId}. */
+  detailMembers(input: {
+    organizationId: string;
+    memberId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformMembersDetailResponse>> {
+    return this.request<OpenApi.PlatformMembersDetailResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/members/${encodeURIComponent(input.memberId)}`,
+    });
+  }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/members/{memberId}/transactions. */
+  transactions(input: {
+    organizationId: string;
+    memberId: string;
+    limit?: number;
+    cursor?: string;
+    from?: string;
+    to?: string;
+  }): Promise<OctapResponse<OpenApi.PlatformMembersTransactionsResponse>> {
+    return this.request<OpenApi.PlatformMembersTransactionsResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/members/${encodeURIComponent(input.memberId)}/transactions`,
+      params: {
+        limit: input.limit,
+        cursor: input.cursor,
+        from: input.from,
+        to: input.to,
+      },
+    });
+  }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/api-credentials. */
+  listApiCredentials(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.PlatformApiCredentialsListResponse>> {
+    return this.request<OpenApi.PlatformApiCredentialsListResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/api-credentials`,
+    });
+  }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/api-credentials/{credentialId}/block. */
+  block(input: {
+    organizationId: string;
+    credentialId: string;
+    body: OpenApi.PlatformApiCredentialsBlockInput;
+  }): Promise<OctapResponse<OpenApi.PlatformApiCredentialsBlockResponse>> {
+    return this.request<OpenApi.PlatformApiCredentialsBlockResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/api-credentials/${encodeURIComponent(input.credentialId)}/block`,
+      data: input.body,
+    });
+  }
+  /** Sends a POST request to /v1/platform/organizations/{organizationId}/api-credentials/{credentialId}/unblock. */
+  unblock(input: {
+    organizationId: string;
+    credentialId: string;
+    body: OpenApi.PlatformApiCredentialsUnblockInput;
+  }): Promise<OctapResponse<OpenApi.PlatformApiCredentialsUnblockResponse>> {
+    return this.request<OpenApi.PlatformApiCredentialsUnblockResponse>({
+      method: 'post',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/api-credentials/${encodeURIComponent(input.credentialId)}/unblock`,
+      data: input.body,
     });
   }
   /** Sends a GET request to /v1/platform/test-messages/status. */
