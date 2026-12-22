@@ -2,6 +2,8 @@ import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
 import type { MemberPortalDispute, MemberPortalRules } from '@octap/internal-sdk';
 import {
+  atOpenLimit,
+  disputeSubject,
   disputeDetail,
   disputeStanding,
   disputeTitle,
@@ -316,5 +318,27 @@ describe('reporting a line or a used voucher', () => {
     ]);
     assert.deepEqual([...ids].sort(), ['t1', 'v2']);
     assert.equal(openSubjects(undefined).size, 0);
+  });
+
+  it('names the line or voucher a report is about, so two alike read apart', () => {
+    const lines = [{ transactionId: 't1', points: -300, at: '2026-12-20T03:00:00.000Z' }];
+    const vouchers = [{ voucherOwnershipId: 'v2', title: 'Free coffee', serialCode: 'AB12' }];
+    assert.match(
+      disputeSubject({ transactionId: 't1', voucherOwnershipId: null }, lines, vouchers)!,
+      /^300 /,
+    );
+    assert.equal(
+      disputeSubject({ transactionId: null, voucherOwnershipId: 'v2' }, lines, vouchers),
+      'Free coffee · AB12',
+    );
+    assert.equal(disputeSubject({ transactionId: 'gone', voucherOwnershipId: null }, lines), null);
+  });
+
+  it('stops offering a report once five are open at the shop', () => {
+    const open = { status: 'OPEN' as const };
+    assert.equal(atOpenLimit([open, open, open, open]), false);
+    assert.equal(atOpenLimit([open, open, open, open, open]), true);
+    assert.equal(atOpenLimit([open, open, open, open, { status: 'REJECTED' }]), false);
+    assert.equal(atOpenLimit(undefined), false);
   });
 });

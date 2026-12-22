@@ -1,4 +1,8 @@
-import type { MemberPortalActivity, MemberPortalDispute } from '@octap/internal-sdk';
+import type {
+  MemberPortalActivity,
+  MemberPortalDispute,
+  MemberPortalVoucher,
+} from '@octap/internal-sdk';
 import { formatDay } from '@/app/receipts/receipt-words';
 import type { PortalError } from '@/services/portal.service';
 import { fmt, t } from '@octap/shared/i18n';
@@ -38,6 +42,38 @@ export function disputeDetail(dispute: MemberPortalDispute): string | null {
       .join(' · ') || null
   );
 }
+
+/**
+ * What a report on a line or a voucher is about, so two "Order returned" reports read apart: the
+ * line's points and day from the shop's activity, or the voucher's title and serial. Null when
+ * neither is loaded (or for a purchase that earned nothing, which `disputeDetail` describes).
+ */
+export function disputeSubject(
+  dispute: Pick<MemberPortalDispute, 'transactionId' | 'voucherOwnershipId'>,
+  lines: readonly Pick<MemberPortalActivity, 'transactionId' | 'points' | 'at'>[] = [],
+  vouchers: readonly Pick<
+    MemberPortalVoucher,
+    'voucherOwnershipId' | 'title' | 'serialCode'
+  >[] = [],
+): string | null {
+  if (dispute.transactionId) {
+    const line = lines.find((item) => item.transactionId === dispute.transactionId);
+    if (!line) return null;
+    return t('portal.disputes.aboutLine', {
+      points: fmt.number(Math.abs(line.points ?? 0)),
+      day: formatDay(line.at),
+    });
+  }
+  if (dispute.voucherOwnershipId) {
+    const voucher = vouchers.find((item) => item.voucherOwnershipId === dispute.voucherOwnershipId);
+    return voucher ? `${voucher.title} · ${voucher.serialCode}` : null;
+  }
+  return null;
+}
+
+/** Whether the member reached `OPEN_LIMIT` open reports at this shop, so no new one is offered. */
+export const atOpenLimit = (disputes: readonly Pick<MemberPortalDispute, 'status'>[] | undefined) =>
+  (disputes ?? []).filter((dispute) => dispute.status === 'OPEN').length >= OPEN_LIMIT;
 
 export type DisputeTone = 'waiting' | 'fixed' | 'refused';
 

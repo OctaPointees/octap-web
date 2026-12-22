@@ -3,12 +3,15 @@ import { CheckCircle, Flag, HourglassMedium, XCircle } from 'phosphor-react';
 import type { MemberPortalDispute } from '@octap/internal-sdk';
 import { Card } from '@/app/layout/MemberShell';
 import { formatDay } from '@/app/receipts/receipt-words';
-import { useDisputes, useFileDispute } from '@/queries/portal';
+import { useActivity, useDisputes, useFileDispute, useVouchers } from '@/queries/portal';
 import { cn } from '@octap/shared/utils';
 import {
   NOTE_MAX,
+  OPEN_LIMIT,
   ORDER_REFERENCE_MAX,
+  atOpenLimit,
   disputeDetail,
+  disputeSubject,
   disputeStanding,
   disputeTitle,
   filingProblem,
@@ -46,6 +49,10 @@ export function ShopReports({
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const list = disputes.data?.disputes ?? [];
+  // Already loaded by the page's history and vouchers: names the line or voucher each report is about.
+  const lines = useActivity(membershipId).data?.pages.flatMap((page) => page.items) ?? [];
+  const vouchers = useVouchers().data?.vouchers ?? [];
+  const full = atOpenLimit(list);
 
   return (
     <Card className="lg:col-span-3">
@@ -59,7 +66,7 @@ export function ShopReports({
             {t('portal.disputes.intro', { shop: shopName })}
           </p>
         </div>
-        {canReport && !open && (
+        {canReport && !open && !full && (
           <Button
             type="button"
             className="btn-outline min-h-11"
@@ -72,6 +79,12 @@ export function ShopReports({
           </Button>
         )}
       </div>
+
+      {canReport && full && (
+        <p className="text-sm text-base-content/70">
+          {t('portal.disputes.problem.limit', { count: OPEN_LIMIT })}
+        </p>
+      )}
 
       {sent && (
         <p className="text-sm text-success" role="status">
@@ -110,7 +123,11 @@ export function ShopReports({
           <h3 className="text-sm font-medium">{t('portal.disputes.yours')}</h3>
           <ul>
             {list.map((dispute) => (
-              <DisputeRow key={dispute.id} dispute={dispute} />
+              <DisputeRow
+                key={dispute.id}
+                dispute={dispute}
+                subject={disputeSubject(dispute, lines, vouchers)}
+              />
             ))}
           </ul>
         </div>
@@ -125,9 +142,15 @@ const TONE: Record<DisputeTone, { className: string; icon: typeof CheckCircle }>
   refused: { className: 'text-error', icon: XCircle },
 };
 
-function DisputeRow({ dispute }: { dispute: MemberPortalDispute }) {
+function DisputeRow({
+  dispute,
+  subject,
+}: {
+  dispute: MemberPortalDispute;
+  subject: string | null;
+}) {
   const standing = disputeStanding(dispute);
-  const detail = disputeDetail(dispute);
+  const detail = disputeDetail(dispute) ?? subject;
   const tone = TONE[standing.tone];
   const Icon = tone.icon;
   return (

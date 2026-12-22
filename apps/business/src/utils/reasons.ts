@@ -27,6 +27,23 @@ export const DISPUTE_REJECT_REASONS = [
 ] as const;
 export type DisputeRejectReason = (typeof DISPUTE_REJECT_REASONS)[number];
 
+/**
+ * The reject reasons that fit each kind (`DISPUTE_REJECT_REASONS_BY_KIND`): "order not found" only for
+ * a purchase, "already earned" only for one that earned nothing. Core refuses another.
+ */
+export const DISPUTE_REJECT_REASONS_BY_KIND: Record<string, readonly DisputeRejectReason[]> = {
+  NOT_CREDITED: [
+    'ORDER_NOT_FOUND',
+    'ALREADY_CREDITED',
+    'AGAINST_TERMS',
+    'SUSPECTED_FRAUD',
+    'OTHER',
+  ],
+  RETURNED: ['ORDER_NOT_FOUND', 'AGAINST_TERMS', 'SUSPECTED_FRAUD', 'OTHER'],
+  VOUCHER_BROKEN: ['AGAINST_TERMS', 'SUSPECTED_FRAUD', 'OTHER'],
+  NOT_ME: ['AGAINST_TERMS', 'SUSPECTED_FRAUD', 'OTHER'],
+};
+
 /** The reject reasons the member reads (`DISPUTE_REJECT_REASONS_SHOWN`); the rest read as one sentence. */
 export const DISPUTE_REJECT_REASONS_SHOWN: readonly DisputeRejectReason[] = [
   'ORDER_NOT_FOUND',

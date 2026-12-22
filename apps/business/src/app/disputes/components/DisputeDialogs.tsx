@@ -7,7 +7,6 @@ import { ReasonPicker } from '@/components/shared/ReasonPicker';
 import { coreMessage } from '@/app/rewards/domain/errors';
 import { fmtNumber, fmtVnd } from '@/utils/format';
 import {
-  DISPUTE_REJECT_REASONS,
   disputeRejectReasonLabel,
   newIdempotencyKey,
   REASON_NOTE_MAX_LENGTH,
@@ -15,7 +14,7 @@ import {
   reasonProblem,
   type DisputeRejectReason,
 } from '@/utils/reasons';
-import { readPurchaseAmount, type Dispute } from '../domain/disputes';
+import { readPurchaseAmount, rejectReasonsFor, type Dispute } from '../domain/disputes';
 
 /** Core's refusal under a form, once nothing is being sent. */
 function Refusal({ error, pending }: { error: unknown; pending: boolean }) {
@@ -93,13 +92,15 @@ interface ActionDialogProps {
 }
 
 /**
- * Reject: a reason from the list and an internal note. The member reads the first three reasons;
- * for Suspected fraud and Other they read one general sentence. Notes stay with the business.
+ * Reject: a reason that fits the dispute's kind, and an internal note. The member reads the reason,
+ * except Suspected fraud and Other, for which they read one general sentence. Notes stay with the business.
  */
 export function RejectDialog({
   onReject,
+  kind,
   ...props
 }: ActionDialogProps & {
+  kind: string;
   onReject: (body: { reasonCode: DisputeRejectReason; note?: string }) => Promise<unknown>;
 }) {
   const [reason, setReason] = useState<DisputeRejectReason | null>(null);
@@ -126,7 +127,7 @@ export function RejectDialog({
       }}
     >
       <ReasonPicker
-        reasons={DISPUTE_REJECT_REASONS}
+        reasons={rejectReasonsFor(kind)}
         label={disputeRejectReasonLabel}
         value={reason}
         onChange={setReason}

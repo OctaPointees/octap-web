@@ -12,7 +12,8 @@
     "reversed": "Đã hoàn tác",
     "reissued": "Đã cấp lại voucher",
     "credited": "Đã cộng điểm",
-    "handled": "Đã xử lý"
+    "handled": "Đã xử lý",
+    "pointsFailed": "Cộng điểm thất bại"
   },
   "page": {
     "title": "Khiếu nại",
@@ -33,11 +34,14 @@
     "voucher": "Voucher",
     "memberNote": "Ghi chú của thành viên",
     "openInTrace": "Xem truy vết",
-    "pointsSent": "Đã gửi điểm, đang chờ xác nhận. Khiếu nại tự đóng khi điểm được xác nhận. Nếu cộng điểm thất bại, hãy từ chối hoặc đánh dấu đã xử lý.",
+    "pointsSent": "Đã gửi điểm, đang chờ xác nhận. Khiếu nại tự đóng khi điểm được xác nhận.",
     "rejectedBecause": "Từ chối: {{reason}}",
     "internalNote": "Ghi chú (chỉ nhóm bạn thấy): {{note}}",
     "openTheFix": "Xem cách xử lý trong truy vết",
-    "closed": "Đóng lúc {{at}}"
+    "pointsFailed": "Cộng điểm thất bại: chưa có điểm nào được cộng. Hãy thử lại, từ chối hoặc đánh dấu đã xử lý.",
+    "closedBy": "{{name}} đã đóng lúc {{at}}",
+    "someone": "một thành viên trong nhóm",
+    "closedOnItsOwn": "Tự đóng lúc {{at}}: việc sửa đã được làm ngoài khiếu nại"
   },
   "actions": {
     "reverse": "Hoàn tác",
@@ -53,12 +57,12 @@
     "title": "Từ chối khiếu nại này?",
     "description": "Thành viên sẽ thấy khiếu nại bị từ chối.",
     "reject": "Từ chối",
-    "whoReads": "Thành viên thấy ba lý do đầu. Với các lý do còn lại, họ chỉ thấy một câu chung. Ghi chú chỉ nhóm bạn xem được.",
+    "whoReads": "Thành viên thấy lý do, trừ Nghi ngờ gian lận và Khác: với hai lý do này họ chỉ thấy một câu chung. Ghi chú chỉ nhóm bạn xem được.",
     "notShown": "{{reason}} (thành viên chỉ thấy một câu chung)"
   },
   "resolve": {
     "title": "Đánh dấu đã xử lý?",
-    "description": "Dành cho cách xử lý ngoài OctaP, ví dụ tại quầy.",
+    "description": "Không thay đổi gì trong OctaP. Dùng khi đã xử lý ngoài OctaP, ví dụ tại quầy. Thành viên thấy khiếu nại đã được xử lý.",
     "markHandled": "Đánh dấu đã xử lý",
     "note": "Ghi chú (không bắt buộc)",
     "noteHint": "Chỉ nhóm bạn xem được."
@@ -83,5 +87,46 @@
     "reversed": "Đã hoàn tác giao dịch",
     "reissued": "Đã cấp lại voucher",
     "pointsSent": "Đã gửi điểm, chờ xác nhận"
+  },
+  "checks": {
+    "title": "OctaP ghi nhận",
+    "transaction": "{{points}} điểm · {{status}} · {{at}}",
+    "boughtVoucher": "đổi {{title}}",
+    "voucher": "{{title}} · {{serial}} · {{status}}",
+    "usedAt": "dùng lúc {{at}}",
+    "alreadyReissued": "đã được cấp lại",
+    "noOrderEarn": "Cửa hàng chưa cộng điểm cho đơn {{order}}.",
+    "ownOrderEarn": "Thành viên này đã được cộng điểm cho đơn {{order}}: {{points}} điểm, {{status}}.",
+    "otherOrderEarn": "Đơn {{order}} đã cộng {{points}} điểm cho thành viên khác:",
+    "anotherMember": "thành viên khác",
+    "oneEarnPerOrder": "Mỗi đơn chỉ được cộng điểm một lần, nên không thể cộng điểm ở đây.",
+    "lineStatus": {
+      "PENDING": "đang xử lý",
+      "CONFIRMED": "đã xác nhận",
+      "FAILED": "thất bại",
+      "REVERSED": "đã hoàn tác",
+      "AWAITING_BUDGET": "chờ ngân sách"
+    },
+    "copyStatus": {
+      "AVAILABLE": "chưa dùng",
+      "RESERVED": "đang dùng",
+      "REDEEMED": "đã dùng",
+      "EXPIRED": "hết hạn",
+      "CANCELLED": "đã hủy"
+    }
+  },
+  "consequence": {
+    "reverse": "Hoàn tác: hủy giao dịch này và trả điểm lại theo quy định hoàn tiền của bạn. Khiếu nại được đóng.",
+    "reissue": "Cấp lại voucher: thành viên nhận một bản mới. Khiếu nại được đóng.",
+    "credit": "Cộng điểm: đơn này được cộng điểm theo quy định hiện tại. Khiếu nại đóng khi điểm được xác nhận.",
+    "resolve": "Đánh dấu đã xử lý: đóng khiếu nại, không thay đổi gì trong OctaP. Thành viên thấy khiếu nại đã được xử lý.",
+    "reject": "Từ chối: đóng khiếu nại, không thay đổi gì. Thành viên thấy lý do và có thể gửi lại.",
+    "code": "Khi sửa, OctaP sẽ hỏi mã gửi về email của bạn trước.",
+    "ownerCanFix": "Chỉ Owner mới có thể {{fix}} trong OctaP. Hãy hỏi Owner trước khi đánh dấu đã xử lý.",
+    "fixWords": {
+      "reverse": "hoàn tác giao dịch này",
+      "reissue": "cấp lại voucher này",
+      "credit": "cộng điểm cho đơn này"
+    }
   }
 }

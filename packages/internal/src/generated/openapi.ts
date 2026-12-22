@@ -5168,7 +5168,13 @@ export interface ConsoleDispute {
   resolveNote: null | string;
   resultTransactionId: null | string;
   resultVoucherOwnershipId: null | string;
+  resultTransactionStatus:
+    'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED' | null;
   closedBy: null | string;
+  closedByName: null | string;
+  transaction: ConsoleDisputeTransaction | null;
+  voucher: ConsoleDisputeVoucher | null;
+  orderEarn: ConsoleDisputeOrderEarn | null;
   resolution: 'CREDITED' | 'HANDLED' | 'REISSUED' | 'REVERSED' | null;
   id: string;
   kind: DisputeKind;
@@ -5181,6 +5187,35 @@ export interface ConsoleDispute {
   note: null | string;
   createdAt: string;
   closedAt: null | string;
+}
+
+export interface ConsoleDisputeOrderEarn {
+  transactionId: string;
+  organizationEndUserId: string;
+  memberName: null | string;
+  sameMember: boolean;
+  status: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+  pointsAmount: number;
+  receiptReference: string;
+  createdAt: string;
+}
+
+export interface ConsoleDisputeTransaction {
+  id: string;
+  pointsAmount: number;
+  status: 'AWAITING_BUDGET' | 'CONFIRMED' | 'FAILED' | 'PENDING' | 'REVERSED';
+  receiptReference: null | string;
+  voucherTitle: null | string;
+  createdAt: string;
+}
+
+export interface ConsoleDisputeVoucher {
+  id: string;
+  title: string;
+  serialCode: string;
+  status: 'AVAILABLE' | 'CANCELLED' | 'EXPIRED' | 'REDEEMED' | 'RESERVED';
+  redeemedAt: null | string;
+  reissuedOwnershipId: null | string;
 }
 
 export interface MemberPortalDispute {

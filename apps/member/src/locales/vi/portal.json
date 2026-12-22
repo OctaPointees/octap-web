@@ -53,7 +53,9 @@
       "reference": "Mã tham chiếu: {{reference}}",
       "receipt": "Biên nhận: {{url}}"
     },
-    "theShop": "cửa hàng"
+    "theShop": "cửa hàng",
+    "reportFromShop": "Điểm hoặc voucher có gì sai? Hãy gửi khiếu nại trên trang của {{shopName}}, cửa hàng sẽ trả lời bạn tại đó.",
+    "reportAProblem": "Gửi khiếu nại"
   },
   "accountPage": {
     "account": "Tài khoản",
@@ -225,18 +227,18 @@
     }
   },
   "disputes": {
-    "title": "Báo lỗi",
-    "intro": "{{shop}} sẽ đọc báo lỗi của bạn và trả lời tại đây. Không có email gửi về, nên hãy quay lại trang này để xem.",
+    "title": "Khiếu nại",
+    "intro": "{{shop}} sẽ đọc khiếu nại của bạn và trả lời tại đây. Không có email gửi về, nên hãy quay lại trang này để xem.",
     "notCreditedButton": "Đơn hàng chưa được cộng điểm",
-    "sent": "Đã gửi báo lỗi. {{shop}} sẽ trả lời tại đây.",
-    "cantLoad": "Chưa tải được các báo lỗi của bạn. Thử lại sau ít phút.",
-    "loading": "Đang tải các báo lỗi của bạn",
-    "none": "Chưa có báo lỗi nào.",
-    "yours": "Báo lỗi của bạn",
+    "sent": "Đã gửi khiếu nại. {{shop}} sẽ trả lời tại đây.",
+    "cantLoad": "Chưa tải được các khiếu nại của bạn. Thử lại sau ít phút.",
+    "loading": "Đang tải các khiếu nại của bạn",
+    "none": "Chưa có khiếu nại nào.",
+    "yours": "Khiếu nại của bạn",
     "sentOn": "Gửi ngày {{day}}",
     "boughtOn": "mua ngày {{day}}",
     "yourNote": "Ghi chú của bạn: {{note}}",
-    "couldNotAccept": "Cửa hàng không thể chấp nhận báo lỗi này.",
+    "couldNotAccept": "Cửa hàng không thể chấp nhận khiếu nại này.",
     "kind": {
       "NOT_CREDITED": "Đơn hàng chưa được cộng điểm",
       "RETURNED": "Đã trả hàng",
@@ -271,7 +273,7 @@
       "amount": "Số tiền đã trả (₫)",
       "note": "Ghi chú (không bắt buộc)",
       "noteCount": "{{count}}/{{max}}",
-      "send": "Gửi báo lỗi",
+      "send": "Gửi khiếu nại",
       "sending": "Đang gửi…",
       "cancel": "Hủy",
       "orderRequired": "Hãy nhập mã đơn hàng.",
@@ -282,17 +284,17 @@
       "noteTooLong": "Tối đa {{max}} ký tự."
     },
     "problem": {
-      "alreadyOpen": "Bạn đã có một báo lỗi đang chờ về việc này.",
+      "alreadyOpen": "Bạn đã có một khiếu nại đang chờ về việc này.",
       "alreadyReturned": "Việc này đã được hoàn lại.",
       "alreadyCredited": "Đơn hàng này đã được cộng điểm.",
-      "limit_one": "Bạn có {{count}} báo lỗi đang chờ tại cửa hàng này. Hãy chờ trả lời trước.",
-      "limit_other": "Bạn có {{count}} báo lỗi đang chờ tại cửa hàng này. Hãy chờ trả lời trước.",
-      "notDisputable": "Không thể báo lỗi việc này.",
+      "limit_one": "Bạn có {{count}} khiếu nại đang chờ tại cửa hàng này. Hãy chờ trả lời trước.",
+      "limit_other": "Bạn có {{count}} khiếu nại đang chờ tại cửa hàng này. Hãy chờ trả lời trước.",
+      "notDisputable": "Không thể khiếu nại việc này.",
       "notFound": "Không tìm thấy mục này tại cửa hàng. Tải lại trang rồi thử lại.",
       "invalid": "Kiểm tra lại thông tin rồi thử lại.",
-      "unavailable": "Chưa gửi được báo lỗi. Thử lại sau ít phút."
+      "unavailable": "Chưa gửi được khiếu nại. Thử lại sau ít phút."
     },
-    "reportOpen": "Báo lỗi đang chờ xử lý",
+    "reportOpen": "Khiếu nại đang chờ xử lý",
     "whatHappened": "Chuyện gì đã xảy ra?",
     "choice": {
       "RETURNED": "Đã trả hàng",
@@ -300,6 +302,7 @@
       "VOUCHER_BROKEN": "Voucher không dùng được",
       "NOT_ME_VOUCHER": "Không phải tôi sử dụng"
     },
-    "cantLoadShort": "Chưa tải được các báo lỗi."
+    "cantLoadShort": "Chưa tải được các khiếu nại.",
+    "aboutLine": "{{points}} điểm · {{day}}"
   }
 }

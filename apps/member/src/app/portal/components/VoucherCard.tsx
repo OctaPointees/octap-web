@@ -51,7 +51,7 @@ export function VoucherCard({
     (program) => program.membershipId === voucher.membershipId,
   )?.shop;
   const reportable =
-    voucher.disputable && voucher.voucherOwnershipId && shop && shop.status !== 'CLOSED';
+    voucher.disputable && voucher.voucherOwnershipId && shop && shop.status === 'ACTIVE';
   const card = (
     <Link
       to={`/vouchers/${encodeURIComponent(voucher.serialCode)}`}

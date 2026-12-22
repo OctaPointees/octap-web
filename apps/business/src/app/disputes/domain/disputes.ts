@@ -8,6 +8,8 @@
 import type { ConsoleDispute, DisputeKind } from '@octap/internal-sdk';
 import { t } from '@octap/shared/i18n';
 import {
+  DISPUTE_REJECT_REASONS,
+  DISPUTE_REJECT_REASONS_BY_KIND,
   DISPUTE_REJECT_REASONS_SHOWN,
   disputeRejectReasonLabel,
   type DisputeRejectReason,
@@ -57,32 +59,64 @@ export function disputeFix(
   }
 }
 
+type Waiting = Pick<Dispute, 'status' | 'resultTransactionId' | 'resultTransactionStatus'> &
+  Partial<Pick<Dispute, 'kind' | 'orderEarn'>>;
+
+const onItsWay = (status: string | null | undefined) =>
+  status === 'PENDING' || status === 'AWAITING_BUDGET';
+
 /**
- * An add-points dispute whose earn was sent and isn't confirmed yet: it stays open until the points
- * are confirmed, then closes as Points added. If that earn fails, Core keeps it linked and the
- * dispute stays open, so Reject and Mark handled stay offered; only another Add points is held back
- * (Core takes one earn per dispute).
+ * A not-credited dispute whose points are on their way (pending, or waiting for budget), sent from
+ * the dispute or by the store for this member: it closes itself once they are confirmed, and Core
+ * refuses a reject or a resolve meanwhile.
  */
-export const waitingForPoints = (dispute: Pick<Dispute, 'status' | 'resultTransactionId'>) =>
-  dispute.status === 'OPEN' && !!dispute.resultTransactionId;
+export const waitingForPoints = (dispute: Waiting) =>
+  dispute.status === 'OPEN' &&
+  ((!!dispute.resultTransactionId && onItsWay(dispute.resultTransactionStatus)) ||
+    (dispute.kind === 'NOT_CREDITED' &&
+      !!dispute.orderEarn?.sameMember &&
+      onItsWay(dispute.orderEarn.status)));
+
+/** An add-points dispute whose earn failed: nothing was added, and it can be answered again. */
+export const pointsFailed = (dispute: Waiting) =>
+  dispute.status === 'OPEN' &&
+  !!dispute.resultTransactionId &&
+  dispute.resultTransactionStatus === 'FAILED';
+
+/**
+ * A not-credited dispute whose order number already earned for another member (the cashier scanned
+ * the wrong one): one earn per order, so Add points can't help.
+ */
+export const orderHeldByOther = (dispute: Pick<Dispute, 'kind' | 'orderEarn'>) =>
+  dispute.kind === 'NOT_CREDITED' && !!dispute.orderEarn && !dispute.orderEarn.sameMember;
 
 /** The actions a dispute offers to the signed-in person. */
 export interface DisputeActions {
   reject: boolean;
   resolve: boolean;
   fix: DisputeFix | null;
+  /** A Business Developer looking at one only an Owner can fix in OctaP. */
+  ownerCanFix: DisputeFix | null;
 }
 
 export function disputeActions(dispute: Dispute, owner: boolean): DisputeActions {
-  if (dispute.status !== 'OPEN') return { reject: false, resolve: false, fix: null };
-  const waiting = waitingForPoints(dispute);
-  return { reject: true, resolve: true, fix: owner && !waiting ? disputeFix(dispute) : null };
+  if (dispute.status !== 'OPEN' || waitingForPoints(dispute))
+    return { reject: false, resolve: false, fix: null, ownerCanFix: null };
+  // An order that already earned (for anyone; Core sends only earns that didn't fail) earns once.
+  const fix = dispute.kind === 'NOT_CREDITED' && dispute.orderEarn ? null : disputeFix(dispute);
+  return { reject: true, resolve: true, fix: owner ? fix : null, ownerCanFix: owner ? null : fix };
 }
+
+/** The reject reasons that fit the dispute's kind; all of them for a kind a newer Core adds. */
+export const rejectReasonsFor = (kind: string): readonly DisputeRejectReason[] =>
+  DISPUTE_REJECT_REASONS_BY_KIND[kind] ?? DISPUTE_REJECT_REASONS;
 
 /** Where a dispute stands, in a word or two, with the badge tone. */
 export function disputeState(dispute: Dispute): { label: string; tone: string } {
   if (waitingForPoints(dispute))
     return { label: t('disputes.state.pointsSent'), tone: 'badge-info' };
+  if (pointsFailed(dispute))
+    return { label: t('disputes.state.pointsFailed'), tone: 'badge-error' };
   if (dispute.status === 'OPEN') return { label: t('disputes.state.open'), tone: 'badge-warning' };
   if (dispute.status === 'REJECTED')
     return { label: t('disputes.state.rejected'), tone: 'badge-error' };
