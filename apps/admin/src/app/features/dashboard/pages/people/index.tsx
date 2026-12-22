@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link } from 'react-router';
 import { Info, MagnifyingGlass } from 'phosphor-react';
 import { fmt, t } from '@octap/shared/i18n';
 import { useTranslation } from 'react-i18next';
@@ -29,15 +29,15 @@ const failureText = (error: unknown, fallback: string) =>
 export function PeoplePage() {
   // Draws again when the language changes.
   useTranslation();
-  const [params, setParams] = useSearchParams();
-  const q = params.get('q') ?? '';
-  const [draft, setDraft] = useState(q);
+  // Kept in the page, never in the URL: an email or phone number stays out of the browser's history,
+  // and a reload doesn't search (and record) again.
+  const [q, setQ] = useState('');
+  const [draft, setDraft] = useState('');
   const people = usePeople(q);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const next = draft.trim();
-    setParams(next ? { q: next } : {});
+    setQ(draft.trim());
   };
 
   return (
