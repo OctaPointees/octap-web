@@ -22,7 +22,7 @@ import { useAuth } from '@octap/shared/authentication';
 import { initials } from '@/app/members/components/initials';
 import { ApplicationsButton } from './ApplicationsButton';
 import { useOrganizationRequests } from '../hooks/useOrganizationRequests';
-import { organizationPath } from '../utils';
+import { organizationPath, suspensionNotice } from '../utils';
 import type { ConsoleIdentity } from '@octap/shared/authentication';
 import type {
   ConsoleOrganizationsApplicationsResponse,
@@ -110,7 +110,7 @@ function entries(identity: ConsoleIdentity, applications: OrganizationApplicatio
     persona: org.persona,
     note: [
       t('organization.organizationPicker.suspendedByOctapOn', { date: fmtDate(org.suspendedAt) }),
-      org.notice,
+      suspensionNotice(org.notice),
       org.scheduledClosure ? t('organization.closureNotice.paused') : null,
       org.contactEmail
         ? t('organization.organizationPicker.suspendedContact', { email: org.contactEmail })

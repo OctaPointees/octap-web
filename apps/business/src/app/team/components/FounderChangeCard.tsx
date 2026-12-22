@@ -8,6 +8,7 @@ import { dateFnsLocale, t } from '@octap/shared/i18n';
 import { FormField } from '@/components/shared/Controls';
 import { useFounderChange, useFounderChangeActions } from '../hooks/useFounderChange';
 import { founderCandidates, founderChangeActions, isOpen } from '../domain/founderChange';
+import { reviewReasonText } from '@/app/settings/domain/reviewReason';
 import type { TeamMember } from '../hooks/useTeam';
 import { FounderChangeDialog } from './FounderChangeDialog';
 import { TeamCard } from './TeamCard';
@@ -106,7 +107,11 @@ export function FounderChangeCard({ members }: { members?: TeamMember[] }) {
             )}
             {current?.state === 'REJECTED' && (
               <p className="opacity-75">
-                {t('team.founderChange.lastRejected', { reason: current.reviewReason ?? '' })}
+                {t('team.founderChange.lastRejected', {
+                  reason:
+                    reviewReasonText({ status: 'REJECTED', reviewReason: current.reviewReason }) ??
+                    '',
+                })}
               </p>
             )}
             <div className="flex flex-wrap items-center gap-3">

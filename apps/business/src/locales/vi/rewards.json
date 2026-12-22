@@ -258,7 +258,8 @@
     "oneTo": "Từ 1 đến {{max}}.",
     "pointsWorthOff": "{{points}} điểm = giảm {{worth}}",
     "upToApprox": "tối đa ≈",
-    "windowUntil": "{{window}} đến"
+    "windowUntil": "{{window}} đến",
+    "eG4000": "vd. 4000"
   },
   "giveDialog": {
     "noMemberMatchesQuery": "Không có thành viên nào khớp “{{query}}”.",
@@ -746,5 +747,33 @@
     "refundDescription": "Hoàn điểm cho các bản đổi điểm chưa dùng mà chưa được hoàn. Bản được tặng và bản đã dùng giữ nguyên.",
     "refund": "Hoàn điểm",
     "nothingLeftToRefund": "Không còn bản nào để hoàn."
+  },
+  "xlsxGuide": {
+    "vouchersSheet": "Voucher",
+    "guideSheet": "Hướng dẫn",
+    "unknownType": "Loại không hợp lệ",
+    "pickAType": "Chọn một loại trong danh sách.",
+    "typePrompt": "Chọn loại voucher. Trang Hướng dẫn ghi rõ mỗi loại cần những cột nào.",
+    "notADate": "Ngày không hợp lệ",
+    "enterADate": "Nhập ngày hôm nay hoặc một ngày sau đó, ví dụ 2027-12-31.",
+    "title": "Cách dùng mẫu này",
+    "step1": "1. Ở trang Voucher, điền mỗi voucher một dòng (tối đa 100 dòng). Xóa các dòng ví dụ và thay bằng voucher của bạn.",
+    "step2": "2. Chọn loại trong danh sách thả xuống. Ngày ghi theo dạng YYYY-MM-DD; trên Google Sheets, nhấp đúp vào ô ngày để chọn.",
+    "step3": "3. Lưu thành CSV: Excel › File › Save as › CSV UTF-8. Google Sheets › File › Download › CSV.",
+    "step4": "4. Trong OctaP, vào Voucher › Nhập CSV và chọn tệp CSV vừa lưu.",
+    "voucher": "Voucher",
+    "columnsItNeeds": "Cột cần điền",
+    "percentOff": "Giảm theo phần trăm",
+    "percentOffColumns": "value (1–100); max_discount_vnd không bắt buộc",
+    "amountOff": "Giảm một số tiền (VND)",
+    "freeItem": "Tặng một món",
+    "buyXGetY": "Mua X tặng Y",
+    "freeShipping": "Miễn phí giao hàng",
+    "freeShippingColumns": "max_discount_vnd không bắt buộc",
+    "fixedPrice": "Giá ưu đãi",
+    "custom": "Quà khác",
+    "everyType": "Mọi loại",
+    "required": "Bắt buộc có title và points_cost; để trống code thì mã được tạo từ title.",
+    "optional": "Không bắt buộc: min_order_vnd, total_supply, per_member_limit, claims_open_on, claims_close_on, valid_for_days và description."
   }
 }

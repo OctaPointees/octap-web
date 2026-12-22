@@ -32,11 +32,11 @@
     "transaction": "Giao dịch",
     "voucher": "Voucher",
     "memberNote": "Ghi chú của thành viên",
-    "openInTrace": "Mở trong Trace",
+    "openInTrace": "Xem truy vết",
     "pointsSent": "Đã gửi điểm, đang chờ xác nhận. Khiếu nại tự đóng khi điểm được xác nhận. Nếu cộng điểm thất bại, hãy từ chối hoặc đánh dấu đã xử lý.",
     "rejectedBecause": "Từ chối: {{reason}}",
     "internalNote": "Ghi chú (chỉ nhóm bạn thấy): {{note}}",
-    "openTheFix": "Mở cách xử lý trong Trace",
+    "openTheFix": "Xem cách xử lý trong truy vết",
     "closed": "Đóng lúc {{at}}"
   },
   "actions": {

@@ -215,7 +215,7 @@
   },
   "adminActions": {
     "title": "Thao tác quản trị",
-    "description": "Những gì System Admin đã thay đổi trên nền tảng: các gói và việc chặn khóa API.",
+    "description": "Những gì Quản trị hệ thống đã thay đổi trên nền tảng: các gói và việc chặn khóa API.",
     "readsElsewhere": "Việc xem thành viên, khóa và nhật ký của một tổ chức được ghi vào nhật ký kiểm toán của chính tổ chức đó.",
     "when": "Thời gian",
     "admin": "Quản trị viên",

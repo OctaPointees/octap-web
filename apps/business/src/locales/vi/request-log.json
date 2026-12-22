@@ -94,7 +94,7 @@
     "apiCall": "Lệnh gọi API",
     "requestIdRequestid": "Request ID {{requestId}}",
     "whatThisCallMade": "Những gì lệnh gọi này tạo ra, trạng thái hiện tại",
-    "traceIt": "Xem trace"
+    "traceIt": "Xem truy vết"
   },
   "calls": {
     "valueValue2OfTotal": "{{value}}–{{value2}} trên {{total}}",

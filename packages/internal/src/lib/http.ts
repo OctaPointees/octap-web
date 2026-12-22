@@ -136,7 +136,7 @@ export class HttpClient {
       const message =
         typeof body === 'object' && body !== null && 'message' in body
           ? String(body.message)
-          : `Core request failed (${response.status}).`;
+          : `Request failed (${response.status}).`;
       return { data: null, error: new OctapError(message, 'HTTP_ERROR', response.status, body) };
     }
     return { data: body as T, error: null };

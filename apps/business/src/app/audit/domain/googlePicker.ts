@@ -4,6 +4,8 @@
  * Drive access stays `drive.file`, so OctaP sees nothing else.
  */
 
+import { t } from '@octap/shared/i18n';
+
 const SCRIPT = 'https://apis.google.com/js/api.js';
 const FOLDER = 'application/vnd.google-apps.folder';
 
@@ -52,14 +54,14 @@ function loadPicker(): Promise<PickerNamespace> {
       window.gapi?.load('picker', () => {
         const picker = window.google?.picker;
         if (picker) resolve(picker);
-        else reject(new Error('Google Picker did not load'));
+        else reject(new Error(t('audit.driveCopy.pickerDidNotLoad')));
       });
     if (window.gapi) return ready();
     const script = document.createElement('script');
     script.src = SCRIPT;
     script.async = true;
     script.onload = ready;
-    script.onerror = () => reject(new Error('Google Picker could not be loaded'));
+    script.onerror = () => reject(new Error(t('audit.driveCopy.pickerDidNotLoad')));
     document.head.appendChild(script);
   }).catch((error: unknown) => {
     loading = null;

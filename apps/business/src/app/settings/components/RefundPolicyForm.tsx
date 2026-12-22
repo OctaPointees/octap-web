@@ -181,7 +181,7 @@ function RefundPolicyForm({ policy }: { policy: VoucherRefundPolicyDto }) {
               <TextInput
                 value={draft.windowDays}
                 inputMode="numeric"
-                placeholder="e.g. 30"
+                placeholder={t('settings.refundPolicyForm.eG30')}
                 invalid={!!windowError && (showErrors || !!draft.windowDays.trim())}
                 onChange={(event) => set({ windowDays: event.target.value })}
               />

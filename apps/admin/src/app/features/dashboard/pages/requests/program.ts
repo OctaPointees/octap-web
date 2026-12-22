@@ -1,10 +1,10 @@
 import {
   checkProgramTerms,
-  programSummaryLines,
   type ProgramFlagReasons,
   type ProgramTermsDraft,
 } from '@octap/contracts';
 import { numberFormat, t } from '@octap/shared/i18n';
+import { programSummaryText, programTermText } from '@octap/shared/program-terms';
 import { countOf } from '@/utils/count';
 
 /**
@@ -282,14 +282,14 @@ export function programSetupReview(payload: unknown): {
     summary:
       expiryMonths === undefined
         ? []
-        : programSummaryLines({
+        : programSummaryText({
             ...draft,
             earnBps,
             pointValueVnd: draft.pointValueVnd!,
             expiryMonths,
           }),
     flags: checkProgramTerms(draft).warnings.map((warning) => ({
-      message: warning.message,
+      message: programTermText(warning, draft),
       reason: reasons[warning.code] ?? null,
     })),
     estimate: draft.expectedMonthlySales ?? null,

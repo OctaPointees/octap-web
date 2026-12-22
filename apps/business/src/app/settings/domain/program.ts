@@ -9,7 +9,6 @@ import {
   POINT_EXPIRY_USUAL_MIN_MONTHS,
   POINT_VALUE_VND_RANGE,
   pointsForPurchaseAmount,
-  programSummaryLines,
   type ProgramFlagReasons,
   type ProgramTerm,
   type ProgramTermsDraft,
@@ -17,6 +16,7 @@ import {
   type ProgramTermWarningCode,
 } from '@octap/contracts';
 import { numberFormat, t } from '@octap/shared/i18n';
+import { programSummaryText, programTermText } from '@octap/shared/program-terms';
 
 /**
  * The loyalty program's terms and the requests that change them. The Owner proposes them. A set-up
@@ -689,10 +689,9 @@ export function stepProblems(step: SetupStep, numbers: SetupNumbers): string[] {
     else if (numbers.budgetCap === undefined)
       missing.push(t('settings.program.enterABudgetCapOfAt'));
   }
-  const blocks = checkProgramTerms(termsDraft(numbers)).blocks.filter(
-    (block) => STEP_OF[block.term] === step,
-  );
-  return [...missing, ...blocks.map((block) => `${block.message}.`)];
+  const draft = termsDraft(numbers);
+  const blocks = checkProgramTerms(draft).blocks.filter((block) => STEP_OF[block.term] === step);
+  return [...missing, ...blocks.map((block) => `${programTermText(block, draft)}.`)];
 }
 
 /** The numbers Core checks, leaving out what isn't filled in yet. */
@@ -704,8 +703,11 @@ export function termsDraft(numbers: SetupNumbers): ProgramTermsDraft {
 
 /** The flags raised so far, each with the step that asks for its number. */
 export function setupFlags(numbers: SetupNumbers): (ProgramTermWarning & { step: SetupStep })[] {
-  return checkProgramTerms(termsDraft(numbers)).warnings.map((warning) => ({
+  const draft = termsDraft(numbers);
+  return checkProgramTerms(draft).warnings.map((warning) => ({
     ...warning,
+    // In the page's language: contracts write `message` in English only.
+    message: programTermText(warning, draft),
     step: STEP_OF[warning.term],
   }));
 }
@@ -764,7 +766,7 @@ export function setupSummary(numbers: SetupNumbers): string[] {
     numbers.expiryMonths === undefined
   )
     return [];
-  return programSummaryLines({
+  return programSummaryText({
     earnBps: numbers.earnBps,
     pointValueVnd: numbers.pointValueVnd,
     expiryMonths: numbers.expiryMonths,

@@ -66,28 +66,28 @@
       "console": {
         "label": "Console",
         "title": "Xem trên console",
-        "body": "Lần tích điểm hiện trong Transactions, kèm Trace riêng: ai yêu cầu, ghi lại gì và đã báo cho ai."
+        "body": "Lần tích điểm hiện trong Giao dịch, kèm truy vết riêng: ai yêu cầu, ghi lại gì và đã báo cho ai."
       },
       "seal": {
         "label": "Niêm phong",
         "title": "Ngày được niêm phong",
-        "body": "Hết ngày, dữ liệu của ngày đó được niêm phong. Owner có thể lưu một bản trong Google Drive, và OctaP kiểm tra lại mọi ngày đã niêm phong mỗi ngày."
+        "body": "Hết ngày, dữ liệu của ngày đó được niêm phong. Chủ sở hữu có thể lưu một bản trong Google Drive, và OctaP kiểm tra lại mọi ngày đã niêm phong mỗi ngày."
       },
       "verify": {
         "label": "Kiểm tra",
         "title": "Ai cũng kiểm tra được",
-        "body": "Kiểm toán viên chạy @octap/verify trên file của ngày đó. Chỉ cần một dữ liệu bị sửa là kết quả báo sai."
+        "body": "Kiểm toán viên chạy @octap/verify trên tệp của ngày đó. Chỉ cần một dữ liệu bị sửa là kết quả báo sai."
       }
     },
     "ui": {
-      "transactions": "Transactions",
+      "transactions": "Giao dịch",
       "search": "Tìm giao dịch",
-      "earn": "Earn",
-      "redeem": "Redeem",
-      "claim": "Voucher claim",
+      "earn": "Tích điểm",
+      "redeem": "Dùng điểm",
+      "claim": "Nhận voucher",
       "points": "điểm",
-      "verified": "Verified",
-      "verifying": "Verifying…",
+      "verified": "Đã xác minh",
+      "verifying": "Đang xác minh…",
       "today": "Hôm nay",
       "yesterday": "Hôm qua",
       "sealedDay": "Ngày đã niêm phong",
@@ -105,7 +105,7 @@
   "platform": {
     "kicker": "Nền tảng",
     "title": "Mọi thứ một chương trình khách hàng thân thiết cần",
-    "lead": "Mỗi phần đều có API, webhook và màn hình riêng trên console. Dùng phần nào tuỳ bạn.",
+    "lead": "Mỗi phần đều có API, webhook và màn hình riêng trên console. Dùng phần nào tùy bạn.",
     "points": {
       "title": "Điểm thưởng",
       "body": "Thành viên được hoàn một phần giá trị đơn hàng và dùng khi thanh toán. Bạn đặt giá trị điểm, tỉ lệ và hạn mức ngân sách.",
@@ -151,11 +151,11 @@
       },
       "team": {
         "title": "Phân quyền nhóm",
-        "body": "Một Owner và các Business Developer, kèm mã email trước thay đổi quan trọng."
+        "body": "Một Chủ sở hữu và các Business Developer, kèm mã email trước thay đổi quan trọng."
       },
       "ai": {
         "title": "AI luôn hỏi trước",
-        "body": "Claude qua MCP và Assistant trong console. Mỗi thay đổi đều do một người xác nhận."
+        "body": "Claude qua MCP và Trợ lý trong console. Mỗi thay đổi đều do một người xác nhận."
       }
     }
   },
@@ -193,20 +193,20 @@
   "console": {
     "kicker": "Console",
     "title": "Vận hành chương trình mà không cần viết code",
-    "lead": "Owner và nhóm quản lý thành viên, voucher, chiến dịch, và mở bất kỳ giao dịch nào để xem biên nhận.",
+    "lead": "Chủ sở hữu và nhóm quản lý thành viên, voucher, chiến dịch, và mở bất kỳ giao dịch nào để xem biên nhận.",
     "tabs": {
-      "dashboard": "Dashboard",
-      "transactions": "Transactions",
-      "trace": "Trace",
-      "vouchers": "Vouchers",
-      "audit": "Audit"
+      "dashboard": "Tổng quan",
+      "transactions": "Giao dịch",
+      "trace": "Truy vết",
+      "vouchers": "Voucher",
+      "audit": "Kiểm toán"
     },
     "alt": {
-      "dashboard": "Dashboard của console với một cửa hàng mẫu",
-      "transactions": "Màn hình Transactions với các dòng đã xác minh",
-      "trace": "Biên nhận Trace của một lần tích điểm",
-      "vouchers": "Màn hình Vouchers",
-      "audit": "Audit với các ngày đã niêm phong"
+      "dashboard": "Trang Tổng quan của console với một cửa hàng mẫu",
+      "transactions": "Màn hình Giao dịch với các dòng đã xác minh",
+      "trace": "Truy vết của một lần tích điểm",
+      "vouchers": "Màn hình Voucher",
+      "audit": "Kiểm toán với các ngày đã niêm phong"
     },
     "sample": "Cửa hàng và dữ liệu mẫu",
     "guide": "Hướng dẫn dùng console"
@@ -214,15 +214,15 @@
   "proof": {
     "kicker": "Kiểm chứng",
     "title": "Không cần tin lời chúng tôi về các con số",
-    "lead": "OctaP niêm phong dữ liệu mỗi ngày. Ai có file đều kiểm tra được bằng một công cụ mã nguồn mở, không cần tài khoản OctaP.",
+    "lead": "OctaP niêm phong dữ liệu mỗi ngày. Ai có tệp đều kiểm tra được bằng một công cụ mã nguồn mở, không cần tài khoản OctaP.",
     "steps": {
       "record": {
         "title": "Được ghi lại",
-        "body": "Mỗi lần tích điểm, dùng điểm, hoàn tiền hay phát voucher đều có Trace từ đầu đến cuối."
+        "body": "Mỗi lần tích điểm, dùng điểm, hoàn tiền hay phát voucher đều được truy vết từ đầu đến cuối."
       },
       "seal": {
         "title": "Được niêm phong",
-        "body": "Cuối mỗi ngày, dữ liệu của ngày đó được niêm phong. Owner có thể lưu một bản trong Google Drive, và OctaP kiểm tra lại mọi ngày đã niêm phong mỗi ngày."
+        "body": "Cuối mỗi ngày, dữ liệu của ngày đó được niêm phong. Chủ sở hữu có thể lưu một bản trong Google Drive, và OctaP kiểm tra lại mọi ngày đã niêm phong mỗi ngày."
       },
       "check": {
         "title": "Được kiểm tra",
@@ -271,15 +271,15 @@
       "a": "Bằng API key và SDK TypeScript. Bắt đầu với key sandbox, sau đó chuyển sang key thật và thêm webhook. Tài liệu có hướng dẫn bắt đầu nhanh cho máy chủ và website."
     },
     "verified": {
-      "q": "\"Verified\" nghĩa là gì?",
-      "a": "Là dữ liệu đó nằm trong một ngày đã niêm phong và khớp với niêm phong. Dữ liệu của hôm nay hiện Verifying… cho đến khi ngày đó được niêm phong."
+      "q": "“Đã xác minh” nghĩa là gì?",
+      "a": "Là dữ liệu đó nằm trong một ngày đã niêm phong và khớp với niêm phong. Dữ liệu hôm nay hiện “Đang xác minh…” cho đến khi ngày đó được niêm phong."
     },
     "ai": {
       "q": "AI có thay đổi điểm của tôi được không?",
-      "a": "Ứng dụng AI và Assistant đọc được chương trình và chuẩn bị thay đổi, nhưng mỗi thay đổi đều do một người xác nhận, và AI không bao giờ làm thay đổi điểm thật."
+      "a": "Ứng dụng AI và Trợ lý đọc được chương trình và chuẩn bị thay đổi, nhưng mỗi thay đổi đều do một người xác nhận, và AI không bao giờ làm thay đổi điểm thật."
     },
     "wallet": {
-      "q": "Khách hàng có cần ví tiền mã hoá không?",
+      "q": "Khách hàng có cần ví tiền mã hóa không?",
       "a": "Không. Khách đăng nhập bằng Google trên trang đăng nhập của OctaP và xác nhận số điện thoại ở lần đầu."
     },
     "shared": {

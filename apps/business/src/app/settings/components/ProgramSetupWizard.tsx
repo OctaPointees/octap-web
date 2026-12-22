@@ -51,6 +51,7 @@ import {
 import { useProposeProgramChange } from '../hooks/useProgramRequests';
 import { ConfirmSlugField } from './ConfirmSlugField';
 import { t } from '@octap/shared/i18n';
+import { reviewReasonText } from '../domain/reviewReason';
 import { Trans } from '@octap/shared/language';
 
 /** A text field with its unit after it. */
@@ -260,6 +261,7 @@ function Example({ children }: { children: ReactNode }) {
  * starts from the rejected request, with their message on top.
  */
 export function ProgramSetupWizard({ rejected, slug }: { rejected?: ChangeRequest; slug: string }) {
+  const rejectedReason = rejected ? reviewReasonText(rejected) : null;
   const propose = useProposeProgramChange();
   const [draft, setDraft] = useState<SetupDraft>(() =>
     rejected ? draftFromRequest(rejected.payload) : EMPTY_DRAFT,
@@ -335,7 +337,7 @@ export function ProgramSetupWizard({ rejected, slug }: { rejected?: ChangeReques
               <Warning size={16} className="shrink-0" aria-hidden />
               <span>
                 {t('settings.programSetupWizard.octapAskedForChanges')}
-                {rejected.reviewReason ? <>: &ldquo;{rejected.reviewReason}&rdquo;</> : '.'}{' '}
+                {rejectedReason ? <>: &ldquo;{rejectedReason}&rdquo;</> : '.'}{' '}
                 {t('settings.programSetupWizard.changeWhatWasAskedAndSend')}
               </span>
             </p>

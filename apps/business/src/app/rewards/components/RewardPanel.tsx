@@ -620,7 +620,7 @@ export function RewardPanel({
                   <Input
                     label={t('rewards.rewardPanel.pointsToExchange')}
                     inputMode="numeric"
-                    placeholder="e.g. 4000"
+                    placeholder={t('rewards.rewardPanel.eG4000')}
                     hint={pointsHint(draft, organization.program)}
                     className="sm:max-w-md"
                     {...input('pointsCost')}

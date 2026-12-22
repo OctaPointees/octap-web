@@ -258,7 +258,8 @@
     "oneTo": "1 to {{max}}.",
     "pointsWorthOff": "{{points}} points = {{worth}} off",
     "upToApprox": "up to ≈",
-    "windowUntil": "{{window}} until"
+    "windowUntil": "{{window}} until",
+    "eG4000": "e.g. 4000"
   },
   "giveDialog": {
     "noMemberMatchesQuery": "No member matches “{{query}}”.",
@@ -746,5 +747,33 @@
     "refundDescription": "Refunds the unused copies bought with points that weren't refunded yet. Given and used copies stay as they are.",
     "refund": "Refund",
     "nothingLeftToRefund": "Nothing left to refund."
+  },
+  "xlsxGuide": {
+    "vouchersSheet": "Vouchers",
+    "guideSheet": "Guide",
+    "unknownType": "Unknown type",
+    "pickAType": "Pick a type from the list.",
+    "typePrompt": "Pick the kind of voucher; the Guide sheet says which columns it needs.",
+    "notADate": "Not a date from today",
+    "enterADate": "Enter today or a later date, e.g. 2027-12-31.",
+    "title": "How to use this template",
+    "step1": "1. Fill one row per voucher on the Vouchers sheet (at most 100). Replace the example rows.",
+    "step2": "2. Pick a type from the drop-down. Dates are YYYY-MM-DD; in Google Sheets, double-click a date cell to pick one.",
+    "step3": "3. Save as CSV: Excel › File › Save as › CSV UTF-8. Google Sheets › File › Download › CSV.",
+    "step4": "4. In OctaP, Vouchers › Import CSV, and choose that CSV file.",
+    "voucher": "Voucher",
+    "columnsItNeeds": "Columns it needs",
+    "percentOff": "A percentage off",
+    "percentOffColumns": "value (1–100); max_discount_vnd optional",
+    "amountOff": "An amount off, in VND",
+    "freeItem": "A free item",
+    "buyXGetY": "Buy X get Y free",
+    "freeShipping": "Free delivery",
+    "freeShippingColumns": "max_discount_vnd optional",
+    "fixedPrice": "A special price",
+    "custom": "Any other gift",
+    "everyType": "Every type",
+    "required": "title and points_cost are required; code is made from the title when empty.",
+    "optional": "min_order_vnd, total_supply, per_member_limit, claims_open_on, claims_close_on, valid_for_days and description are optional."
   }
 }

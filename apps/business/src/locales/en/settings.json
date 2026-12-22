@@ -146,7 +146,8 @@
     "noLimit": "No limit",
     "limited": "Limited",
     "refundsAreMadeByYourServer": "Refunds aren't made in the console. When an order is cancelled, your server refunds it with a read-and-write API key, within these rules. A refund always returns the points paid. Each voucher keeps the version it was activated with.",
-    "reissueInstead": "For a booking cancelled in time, your server can reissue a used voucher instead: the customer gets a new one of the same kind. A voucher is refunded or reissued, never both."
+    "reissueInstead": "For a booking cancelled in time, your server can reissue a used voucher instead: the customer gets a new one of the same kind. A voucher is refunded or reissued, never both.",
+    "eG30": "e.g. 30"
   },
   "publishRefundPolicyDialog": {
     "customersCanGetTheirPointsBack": "Customers can get their points back and keep the benefit they already received.",
@@ -404,7 +405,7 @@
     "couldNotSend": "Couldn't send the request",
     "couldNotCancel": "Couldn't cancel",
     "couldNotLoad": "Couldn't load the closing status",
-    "drive": "Before the closing date, connect the Google Drive copy in Audit › Sealed records to keep a copy outside OctaP.",
+    "drive": "Before the closing date, connect Google Drive in Audit › Sealed records to keep a copy outside OctaP.",
     "factVouchersEnd": "Live vouchers end when OctaP approves.",
     "factRefunds": "Every unused voucher bought with points is refunded as points, whatever its refund policy.",
     "factCapped": "A voucher claimed during the notice expires on the closing date at the latest.",
@@ -438,7 +439,7 @@
     "pointsLeft": "{{points}} points left",
     "budgetUsed": "Points budget used",
     "alertAt": "Alert at {{percent}}%",
-    "marksAre": "Marks: your alerts at {{marks}}. Judged on the fullest shard.",
+    "marksAre": "The marks are your alerts: {{marks}}.",
     "earnsWaiting_one": "{{n}} earn ({{points}} points) waits for a top-up",
     "earnsWaiting_other": "{{n}} earns ({{points}} points) wait for a top-up",
     "topUpAtLeast": "Top up at least {{topUp}} points to send them all, oldest first.",

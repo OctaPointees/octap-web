@@ -14,15 +14,15 @@
     "startedAt": "Bắt đầu lúc {{at}}"
   },
   "assistantBubble": {
-    "assistant": "Assistant",
+    "assistant": "Trợ lý",
     "newChat": "Cuộc trò chuyện mới",
     "chatHistory": "Lịch sử trò chuyện",
     "openAsAPage": "Mở dạng trang",
-    "closeTheAssistant": "Đóng Assistant",
+    "closeTheAssistant": "Đóng Trợ lý",
     "close": "Đóng",
-    "askTheAssistant": "Hỏi Assistant",
-    "askTheAssistantCtrlI": "Hỏi Assistant (Ctrl+I)",
-    "theAssistantIsAnswering": "Assistant đang trả lời"
+    "askTheAssistant": "Hỏi Trợ lý",
+    "askTheAssistantCtrlI": "Hỏi Trợ lý (Ctrl+I)",
+    "theAssistantIsAnswering": "Trợ lý đang trả lời"
   },
   "chatMenu": {
     "newChat": "Cuộc trò chuyện mới",
@@ -38,7 +38,7 @@
   },
   "assistantChat": {
     "aboutValue": "Về {{value}}",
-    "octapAssistantPoweredByOpenaiThe": "OctaP Assistant | Sử dụng OpenAI. Câu trả lời có thể sai, hãy kiểm tra lại dữ liệu.",
+    "octapAssistantPoweredByOpenaiThe": "Trợ lý OctaP | Sử dụng OpenAI. Câu trả lời có thể sai, hãy kiểm tra lại dữ liệu.",
     "askWithoutThisPage": "Hỏi không kèm trang này",
     "newTextBelow": "Có nội dung mới bên dưới",
     "jumpToLatest": "Tới tin mới nhất",
@@ -74,7 +74,7 @@
   },
   "welcome": {
     "connectedToNameAs": "Đã kết nối {{name}} với vai trò",
-    "answersComeFromOpenaiWhatThe": "Câu trả lời đến từ OpenAI. Những gì Assistant đọc, kể cả thông tin thành viên, đều được gửi tới OpenAI.",
+    "answersComeFromOpenaiWhatThe": "Câu trả lời đến từ OpenAI. Những gì Trợ lý đọc, kể cả thông tin thành viên, đều được gửi tới OpenAI.",
     "welcomeBack": "Chào mừng trở lại",
     "owner": "Chủ sở hữu",
     "developer": "Nhà phát triển",
@@ -98,7 +98,7 @@
     "openTheVoucher": "Mở voucher",
     "expiresWithinAMinute": "Hết hạn trong vòng một phút",
     "theChangeWasMade": "Đã thực hiện thay đổi.",
-    "nothingWasChangedAskTheAssistant": "Chưa có gì thay đổi. Hãy hỏi Assistant để chuẩn bị lại.",
+    "nothingWasChangedAskTheAssistant": "Chưa có gì thay đổi. Hãy hỏi Trợ lý để chuẩn bị lại.",
     "nothingWasChanged": "Chưa có gì thay đổi.",
     "notLiveYetMembersCanClaim": "Chưa phát hành. Thành viên nhận được khi voucher phát hành.",
     "openCampaigns": "Mở Chiến dịch",
@@ -123,7 +123,7 @@
   "assistantProvider": {
     "thisNeededMoreLookupsThanOne": "Câu hỏi này cần tra cứu quá nhiều cho một câu trả lời. Hãy hỏi cụ thể hơn.",
     "theAnswerWasCutOffAt": "Câu trả lời bị cắt vì chạm giới hạn độ dài.",
-    "theAssistantDeclinedToAnswerThat": "Assistant từ chối trả lời câu này.",
+    "theAssistantDeclinedToAnswerThat": "Trợ lý từ chối trả lời câu này.",
     "stopped": "Đã dừng.",
     "thisChatIsBeingAnsweredIn": "Cuộc trò chuyện này đang được trả lời ở tab khác.",
     "yourSignInExpiredPressConfirm": "Phiên đăng nhập đã hết hạn. Hãy bấm Xác nhận lần nữa.",
@@ -150,10 +150,10 @@
   },
   "confirmations": {
     "octapMayHaveMadeThisChange": "Thay đổi này có thể đã được thực hiện. Hãy kiểm tra trước khi hỏi lại.",
-    "thisChangeExpiredOrWasAlready": "Thay đổi này đã hết hạn hoặc đã được thực hiện. Hãy hỏi lại Assistant.",
+    "thisChangeExpiredOrWasAlready": "Thay đổi này đã hết hạn hoặc đã được thực hiện. Hãy hỏi lại Trợ lý.",
     "notInYourPlanSeePlan": "Gói của bạn không có. Xem Gói & Thanh toán.",
     "youCantMakeThisChange": "Bạn không thực hiện được thay đổi này.",
-    "theChangeCouldNotBeMade": "Không thực hiện được thay đổi. Hãy hỏi lại Assistant.",
+    "theChangeCouldNotBeMade": "Không thực hiện được thay đổi. Hãy hỏi lại Trợ lý.",
     "noAnswerFromOctapCheckYour": "OctaP không phản hồi. Hãy kiểm tra kết nối và bấm Xác nhận lần nữa."
   },
   "conversation": {
@@ -216,10 +216,10 @@
     "itemForPrice": "{{item}} giá {{price}}"
   },
   "stream": {
-    "theAssistantIsNotAvailableRight": "Assistant hiện không khả dụng. Hãy thử lại sau.",
-    "youDontHaveAccessToThe": "Bạn không có quyền dùng Assistant trong tổ chức này. Nếu quyền vừa thay đổi, hãy đăng nhập lại.",
-    "theAssistantCouldNotAnswerCheck": "Assistant không trả lời được. Hãy kiểm tra kết nối và thử lại.",
-    "theAssistantCouldNotAnswerRight": "Assistant hiện không trả lời được.",
+    "theAssistantIsNotAvailableRight": "Trợ lý hiện không khả dụng. Hãy thử lại sau.",
+    "youDontHaveAccessToThe": "Bạn không có quyền dùng Trợ lý trong tổ chức này. Nếu quyền vừa thay đổi, hãy đăng nhập lại.",
+    "theAssistantCouldNotAnswerCheck": "Trợ lý không trả lời được. Hãy kiểm tra kết nối và thử lại.",
+    "theAssistantCouldNotAnswerRight": "Trợ lý hiện không trả lời được.",
     "notInYourPlan": "Gói của bạn không có: {{message}} Xem Gói & Thanh toán."
   },
   "followUps": {
@@ -286,6 +286,6 @@
     "couldntLoadThisChat": "Không tải được cuộc trò chuyện này. Mở lại để thử lần nữa."
   },
   "answeringDot": {
-    "theAssistantIsWritingAnAnswer": "Assistant đang viết câu trả lời"
+    "theAssistantIsWritingAnAnswer": "Trợ lý đang viết câu trả lời"
   }
 }

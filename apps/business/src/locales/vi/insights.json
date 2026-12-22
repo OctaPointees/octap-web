@@ -79,7 +79,7 @@
     "expiredUnusedExplanation": "Số điểm tới hạn trong 30 ngày qua mà chưa được tiêu. Lượt tích điểm đã hoàn tác không tính.",
     "expiringIn30Days": "Hết hạn trong 30 ngày",
     "ofThemIn7Days": "{{value}} điểm trong 7 ngày",
-    "expiringExplanation": "Khách được nhắc qua webhook ở mốc 30 và 7 ngày. Một campaign hoặc voucher lúc này cho họ lý do quay lại.",
+    "expiringExplanation": "Khách được nhắc qua webhook ở mốc 30 và 7 ngày. Một chiến dịch hoặc voucher lúc này cho họ lý do quay lại.",
     "unusedAtExpiry": "Chưa dùng khi hết hạn",
     "unusedAtExpiryExplanation": "Trong số điểm tới hạn 30 ngày qua, phần không ai tiêu.",
     "neverExpires": "Điểm trong chương trình này không bao giờ hết hạn, nên không mất điểm nào vì hết hạn.",

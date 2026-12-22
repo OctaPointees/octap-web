@@ -41,3 +41,29 @@ export function reviewReasonParts(request: {
         : text;
   return { reason: reviewReasonLabel(code), note };
 }
+
+/**
+ * A reviewed request's reason as one line in the page's language: the picked reason, then the note.
+ * With no code (a founder change, or a request from before codes), Core's English words for a
+ * reason are still recognized and translated; any other text stays as the System Admin wrote it.
+ */
+export function reviewReasonText(request: {
+  status: string;
+  reviewReason: string | null;
+  reviewReasonCode?: string | null;
+}): string | null {
+  const text = request.reviewReason?.trim() || null;
+  const guessed =
+    request.reviewReasonCode ??
+    (text
+      ? (Object.entries(CORE_WORDS) as [ReviewReason, string][]).find(
+          ([code, words]) => code !== 'OTHER' && (text === words || text.startsWith(`${words}: `)),
+        )?.[0]
+      : undefined);
+  const { reason, note } = reviewReasonParts({
+    status: 'REJECTED',
+    reviewReason: text,
+    reviewReasonCode: guessed,
+  });
+  return reason && note ? `${reason}: ${note}` : (reason ?? note);
+}

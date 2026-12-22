@@ -1,0 +1,40 @@
+{
+  "terms": {
+    "NOTICE_DAYS_OUT_OF_RANGE": "Thời gian báo trước phải là số ngày tròn, từ {{min}} đến {{max}} ngày",
+    "EARN_RATE_OUT_OF_RANGE": "% hoàn điểm phải lớn hơn 0% và không quá 50%, lẻ tới 0,01%",
+    "EARN_RATE_HIGH": "Hoàn {{rate}} là trên 10%, cao hơn nhiều so với các chương trình khách hàng thân thiết thường gặp",
+    "TOP_LEVEL_EARN_RATE_HIGH": "Cộng thêm ưu đãi của hạng cao nhất, thành viên được hoàn tới {{rate}}, trên 50%",
+    "POINT_VALUE_OUT_OF_RANGE": "Một điểm phải có giá trị là số ₫ tròn, từ 1 đến 1.000.000",
+    "POINT_EXPIRY_OUT_OF_RANGE": "Điểm phải không hết hạn, hoặc hết hạn sau 6 đến 36 tháng kể từ khi tích",
+    "POINT_EXPIRY_SHORT": "Điểm hết hạn sau {{months}} tháng là ngắn hơn đa số chương trình (thường từ 12 tháng trở lên)",
+    "BUDGET_OUT_OF_RANGE": "Ngân sách phải là số điểm tròn, lớn hơn 0",
+    "BUDGET_CAP_OUT_OF_RANGE": "Mức trần ngân sách phải là số điểm tròn, lớn hơn 0",
+    "BUDGET_CAP_BELOW_BUDGET": "Mức trần ngân sách không được thấp hơn ngân sách",
+    "EXPECTED_SALES_OUT_OF_RANGE": "Doanh số dự kiến mỗi tháng của thành viên phải là số ₫ tròn, lớn hơn 0",
+    "BUDGET_UNDER_A_WEEK": "Với doanh số bạn ước tính, ngân sách chỉ đủ khoảng {{days}} ngày. Hết ngân sách thì thành viên không tích được điểm cho tới khi bạn nạp thêm",
+    "BUDGET_OVER_3_MONTHS": "Với doanh số bạn ước tính, ngân sách đủ khoảng {{days}} ngày, hơn 3 tháng. Nếu có sai sót, nhiều điểm có thể bị phát ra trước khi ai đó nhận thấy",
+    "BUDGET_CAP_OVER_24_MONTHS": "Với doanh số bạn ước tính, mức trần đủ khoảng {{months}} tháng, hơn 24 tháng. Suốt thời gian đó OctaP sẽ không xem lại các con số của bạn"
+  },
+  "appliedWithoutReview": {
+    "withinBudgetCap": "Đã áp dụng, không cần duyệt: nằm trong mức trần ngân sách",
+    "confirmedByOwner": "Đã áp dụng, không cần duyệt: Chủ sở hữu đã xác nhận",
+    "verifiedByOwner": "Đã áp dụng, không cần duyệt: Chủ sở hữu đã đổi sau khi xác minh qua email"
+  },
+  "summary": {
+    "example": "Thành viên chi {{purchase}} được {{points}} điểm, trị giá {{worth}} cho lần mua sau (hoàn {{rate}}; 1 điểm = {{pointValue}}).",
+    "higherThanUsual": "Hoàn {{rate}} là cao hơn đa số chương trình khách hàng thân thiết (thường 1%–5%).",
+    "topLevel": "Hạng cao nhất được hoàn tới {{rate}}.",
+    "expiresMonths_one": "Điểm hết hạn sau {{count}} tháng kể từ khi tích.",
+    "expiresMonths_other": "Điểm hết hạn sau {{count}} tháng kể từ khi tích.",
+    "expiresDays_one": "Điểm hết hạn sau {{count}} ngày kể từ khi tích.",
+    "expiresDays_other": "Điểm hết hạn sau {{count}} ngày kể từ khi tích.",
+    "neverExpires": "Điểm không bao giờ hết hạn.",
+    "notice_one": "Thay đổi bất lợi cho thành viên có hiệu lực {{count}} ngày sau khi thông báo.",
+    "notice_other": "Thay đổi bất lợi cho thành viên có hiệu lực {{count}} ngày sau khi thông báo.",
+    "budget": "Ngân sách ban đầu {{points}} điểm",
+    "budgetLasts": "Ngân sách ban đầu {{points}} điểm, đủ khoảng {{days}} ngày với doanh số dự kiến",
+    "cap": "; mức trần {{points}} điểm",
+    "capLasts": "; mức trần {{points}} điểm, đủ khoảng {{days}} ngày với doanh số dự kiến",
+    "expectedSales": "Doanh số dự kiến: thành viên chi {{sales}} mỗi tháng. Nếu mọi điểm đều được dùng, chi phí điểm tối đa khoảng {{most}} mỗi tháng."
+  }
+}

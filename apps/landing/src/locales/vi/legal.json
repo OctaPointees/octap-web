@@ -46,11 +46,11 @@
       "title": "Dữ liệu người dùng Google",
       "p1": "OctaP chỉ dùng dữ liệu Google ở hai chỗ:",
       "li1": "Đăng nhập: tên, email và ảnh đại diện, để tạo và nhận diện tài khoản.",
-      "li2": "Google Drive, chỉ khi Chủ sở hữu kết nối trên trang Audit. OctaP xin quyền drive.file, quyền này chỉ cho OctaP thấy các tệp do OctaP tạo.",
+      "li2": "Google Drive, chỉ khi Chủ sở hữu kết nối trên trang Kiểm toán. OctaP xin quyền drive.file, quyền này chỉ cho OctaP thấy các tệp do OctaP tạo.",
       "li3": "Khi Drive được kết nối, OctaP tạo một thư mục \"OctaP records\" và lưu vào đó bản sao của từng ngày dữ liệu đã niêm phong của doanh nghiệp. OctaP không thể xem hay sửa bất kỳ tệp nào khác.",
       "li4": "Quyền truy cập Drive được lưu dưới dạng mã hóa và chỉ dùng để lưu các bản ghi đó.",
       "li5": "Chúng tôi không dùng dữ liệu Google cho quảng cáo, không bán, không dùng để huấn luyện mô hình AI, và không ai đọc dữ liệu này trừ khi cần cho bảo mật hoặc khi pháp luật yêu cầu.",
-      "li6": "Bạn có thể ngắt kết nối Drive trên trang Audit hoặc tại myaccount.google.com/permissions. Các tệp đã lưu vẫn ở trong Drive của bạn.",
+      "li6": "Bạn có thể ngắt kết nối Drive trên trang Kiểm toán hoặc tại myaccount.google.com/permissions. Các tệp đã lưu vẫn ở trong Drive của bạn.",
       "a1": "Việc OctaP sử dụng và chuyển giao thông tin nhận được từ Google API tuân thủ Chính sách dữ liệu người dùng của Google API Services (Google API Services User Data Policy), bao gồm các yêu cầu về Sử dụng giới hạn (Limited Use)."
     },
     "use": {

@@ -1,0 +1,40 @@
+{
+  "terms": {
+    "NOTICE_DAYS_OUT_OF_RANGE": "The notice period must be a whole number of days from {{min}} to {{max}}",
+    "EARN_RATE_OUT_OF_RANGE": "The % back must be more than 0% and at most 50%, in steps of 0.01%",
+    "EARN_RATE_HIGH": "{{rate}} back is above 10%, well beyond what loyalty programs usually give",
+    "TOP_LEVEL_EARN_RATE_HIGH": "With the top membership level's boost, members get up to {{rate}} back, above 50%",
+    "POINT_VALUE_OUT_OF_RANGE": "A point must be worth a whole number of ₫ from 1 to 1,000,000",
+    "POINT_EXPIRY_OUT_OF_RANGE": "Points must never expire, or expire 6 to 36 whole months after they are earned",
+    "POINT_EXPIRY_SHORT": "Points that expire after {{months}} months give members less time than most programs (12 months or more)",
+    "BUDGET_OUT_OF_RANGE": "A budget must be a positive whole number of points",
+    "BUDGET_CAP_OUT_OF_RANGE": "A budget cap must be a positive whole number of points",
+    "BUDGET_CAP_BELOW_BUDGET": "A budget cap cannot be below the budget",
+    "EXPECTED_SALES_OUT_OF_RANGE": "Members' expected sales a month must be a positive whole number of ₫",
+    "BUDGET_UNDER_A_WEEK": "The budget lasts about {{days}} days at your estimated sales; when it runs out, members stop earning until you top up",
+    "BUDGET_OVER_3_MONTHS": "The budget lasts about {{days}} days at your estimated sales, more than 3 months: a mistake could issue many points before anyone notices",
+    "BUDGET_CAP_OVER_24_MONTHS": "The cap lasts about {{months}} months at your estimated sales, more than 24: OctaP would not review your numbers again for that long"
+  },
+  "appliedWithoutReview": {
+    "withinBudgetCap": "Applied without review: within the budget cap",
+    "confirmedByOwner": "Applied without review: confirmed by the Owner",
+    "verifiedByOwner": "Applied without review: changed by the Owner after email verification"
+  },
+  "summary": {
+    "example": "A member who spends {{purchase}} earns {{points}} points, worth {{worth}} off a later purchase ({{rate}} back; 1 point = {{pointValue}}).",
+    "higherThanUsual": "{{rate}} back is higher than most loyalty programs give (1%–5%).",
+    "topLevel": "Up to {{rate}} back at the top membership level.",
+    "expiresMonths_one": "Points expire {{count}} month after they are earned.",
+    "expiresMonths_other": "Points expire {{count}} months after they are earned.",
+    "expiresDays_one": "Points expire {{count}} day after they are earned.",
+    "expiresDays_other": "Points expire {{count}} days after they are earned.",
+    "neverExpires": "Points never expire.",
+    "notice_one": "A change that gives members less takes effect {{count}} day after it is announced.",
+    "notice_other": "A change that gives members less takes effect {{count}} days after it is announced.",
+    "budget": "Starting budget {{points}} points",
+    "budgetLasts": "Starting budget {{points}} points ≈ {{days}} days at the expected monthly sales",
+    "cap": "; cap {{points}} points",
+    "capLasts": "; cap {{points}} points ≈ {{days}} days at the expected monthly sales",
+    "expectedSales": "Expected monthly sales: members spend {{sales}} a month, so at most ≈ {{most}} a month in points if every point is used."
+  }
+}
