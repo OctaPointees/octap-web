@@ -220,6 +220,9 @@
     "pointsIssuedTodayAboveLimitDetail": "More than the {{value}} a day you set. If you didn't expect it, check recent transactions and API keys.",
     "valueOfValue2PointsLeftWaiting": "{{value}} of {{value2}} points left. {{waiting}} points wait for a top-up.",
     "thresholdOfThisMonthsAiTokensUsed": "{{threshold}}% of this month’s AI tokens used",
-    "valueOfValue2AiTokensThisLicense": "{{value}} of {{value2}} AI tokens this license month. At 100% the Assistant pauses until the next license month."
+    "valueOfValue2AiTokensThisLicense": "{{value}} of {{value2}} AI tokens this license month. At 100% the Assistant pauses until the next license month.",
+    "membernameReportedAProblem": "{{memberName}} reported a problem",
+    "aMemberReportedAProblem": "A member reported a problem",
+    "answerDispute": "Answer it"
   }
 }

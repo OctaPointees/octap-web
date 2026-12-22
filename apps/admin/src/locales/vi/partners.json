@@ -216,7 +216,13 @@
     "nMonths": "{{n}} tháng",
     "noExpiry": "Không hết hạn",
     "budgetInitialbudget": "Ngân sách {{initialBudget}}",
-    "budgetInitialbudgetUpdated": "Ngân sách {{initialBudget}} · Cập nhật {{updatedAt}}"
+    "budgetInitialbudgetUpdated": "Ngân sách {{initialBudget}} · Cập nhật {{updatedAt}}",
+    "openDisputes": "Khiếu nại đang mở",
+    "noOpenDisputes": "Không có",
+    "openDisputeCount_one": "{{count}} đang mở",
+    "openDisputeCount_other": "{{count}} đang mở",
+    "oldestOpenFor_one": "Lâu nhất: {{count}} ngày",
+    "oldestOpenFor_other": "Lâu nhất: {{count}} ngày"
   },
   "usePartnerEvidence": {
     "thisTopUpIsNotAmong": "Lần nạp này không nằm trong các lần gần đây."

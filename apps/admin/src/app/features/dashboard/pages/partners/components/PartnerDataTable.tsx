@@ -16,6 +16,8 @@ import {
   TONE_BADGES,
   type OrganizationList,
   type Tone,
+  daysSince,
+  STALLED_DISPUTE_DAYS,
 } from '../types';
 import { dateFormat, fmt, numberFormat, t } from '@octap/shared/i18n';
 
@@ -152,6 +154,13 @@ export function PartnerDataTable() {
       header: () => t('partners.partnerDataTable.programProvisioning'),
       size: 340,
       cell: ({ row }) => <ProgramCell organization={row.original} compact={isCompact} />,
+    },
+    {
+      id: 'openDisputes',
+      name: t('partners.partnerDataTable.openDisputes'),
+      header: () => t('partners.partnerDataTable.openDisputes'),
+      size: 150,
+      cell: ({ row }) => <DisputesCell organization={row.original} />,
     },
     {
       accessorKey: 'status',
@@ -456,5 +465,29 @@ function StatusBadge({ status }: { status: Organization['status'] }) {
     <span className={cn('badge badge-sm font-semibold', TONE_BADGES[badge.tone])}>
       {badge.label}
     </span>
+  );
+}
+
+/**
+ * The business's members' disputes still open, and how long the oldest has waited, so a System Admin
+ * sees one that leaves them unanswered. Read-only: OctaP never answers a dispute for a business.
+ */
+function DisputesCell({ organization }: { organization: Organization }) {
+  const open = (organization as { openDisputes?: { count: number; oldestOpenedAt: string | null } })
+    .openDisputes;
+  if (!open || open.count === 0)
+    return (
+      <span className="text-sm opacity-60">{t('partners.partnerDataTable.noOpenDisputes')}</span>
+    );
+  const days = open.oldestOpenedAt ? daysSince(open.oldestOpenedAt) : 0;
+  return (
+    <div className="flex flex-col gap-0.5 text-sm">
+      <span className="font-medium">
+        {t('partners.partnerDataTable.openDisputeCount', { count: open.count })}
+      </span>
+      <span className={days >= STALLED_DISPUTE_DAYS ? 'text-warning' : 'opacity-60'}>
+        {t('partners.partnerDataTable.oldestOpenFor', { count: days })}
+      </span>
+    </div>
   );
 }

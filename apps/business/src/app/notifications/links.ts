@@ -81,6 +81,8 @@ export function openItemHref(slug: string, item: OpenItem): string | null {
       return checkoutPath(slug, { renew: true });
     case 'paymentUnderpaid':
       return organizationPath(slug, 'billing');
+    case 'memberDispute':
+      return organizationPath(slug, 'disputes');
     default:
       return null;
   }

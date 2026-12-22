@@ -6,6 +6,8 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core #309 (open, 2026-12-22): `memberPortal` dispute evidence (`GET /v1/me/programs/{membershipId}/disputes/{disputeId}/evidence`, `MemberPortalDisputeEvidenceResponse`, `MemberDisputeEvidenceStep`), and `PlatformOrganization.openDisputes` (`PlatformOpenDisputes`).
+
 - Regenerated from Core #308 (open, 2026-12-22): `ConsoleDispute` gains `transaction`, `voucher`, `orderEarn`, `resultTransactionStatus` and `closedByName` (`ConsoleDisputeTransaction`, `ConsoleDisputeVoucher`, `ConsoleDisputeOrderEarn`).
 
 - Regenerated from Core #306 (open, 2026-12-22): `platform.findPeople` (`GET /v1/platform/people`), `PlatformPersonLookup`, `PlatformPerson`, `PlatformPersonMembership`. Also brings in what Core `dev` added since the last regeneration.

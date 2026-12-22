@@ -41,7 +41,10 @@
     "pointsFailed": "Adding points failed: nothing was added. Try again, reject it or mark it handled.",
     "closedBy": "Closed {{at}} by {{name}}",
     "someone": "a team member",
-    "closedOnItsOwn": "Closed {{at}}, on its own: the fix was made outside the dispute"
+    "closedOnItsOwn": "Closed {{at}}, on its own: the fix was made outside the dispute",
+    "openToday": "Open today",
+    "openForDays_one": "Open for {{count}} day",
+    "openForDays_other": "Open for {{count}} days"
   },
   "actions": {
     "reverse": "Reverse",

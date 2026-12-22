@@ -2157,7 +2157,6 @@ export interface ConsoleRewardsUpdateInput {
   code?: string;
   metadata?: Record_string_unknown;
   title?: string;
-  status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
   description?: string;
   pointsCost?: number;
   discountType?: 'FIXED_AMOUNT' | 'FREE_ITEM' | 'PERCENTAGE';
@@ -2168,6 +2167,7 @@ export interface ConsoleRewardsUpdateInput {
   startsAt?: null | string;
   expiresAt?: null | string;
   validForDays?: null | number;
+  status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
   expectedUpdatedAt?: string;
 }
 
@@ -2928,6 +2928,11 @@ export interface MemberPortalActivityParams {
 export interface MemberPortalActivityResponse {
   items: Array<MemberPortalActivity>;
   nextCursor: null | string;
+}
+
+export interface MemberPortalDisputeEvidenceResponse {
+  disputeId: string;
+  steps: Array<MemberDisputeEvidenceStep>;
 }
 
 export interface MemberPortalFileDisputeInput {
@@ -4155,6 +4160,10 @@ export interface PlatformOrganizationsDetailResponse {
     errorMessage: null | string;
     updatedAt: string;
   };
+  openDisputes: {
+    count: number;
+    oldestOpenedAt: null | string;
+  };
   id: string;
   name: string;
   slug: string;
@@ -4193,6 +4202,10 @@ export interface PlatformOrganizationsListResponse {
       errorMessage: null | string;
       updatedAt: string;
     } | null;
+    openDisputes: {
+      count: number;
+      oldestOpenedAt: null | string;
+    };
     id: string;
     name: string;
     slug: string;
@@ -4677,7 +4690,6 @@ export interface RewardsUpdateVoucherInput {
   code?: string;
   metadata?: Record_string_unknown;
   title?: string;
-  status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
   description?: string;
   pointsCost?: number;
   discountType?: 'FIXED_AMOUNT' | 'FREE_ITEM' | 'PERCENTAGE';
@@ -4688,6 +4700,7 @@ export interface RewardsUpdateVoucherInput {
   startsAt?: null | string;
   expiresAt?: null | string;
   validForDays?: null | number;
+  status?: 'ACTIVE' | 'DRAFT' | 'PAUSED';
 }
 
 export type RewardsUpdateVoucherResponse = VoucherDto;
@@ -5176,12 +5189,12 @@ export interface ConsoleDispute {
   voucher: ConsoleDisputeVoucher | null;
   orderEarn: ConsoleDisputeOrderEarn | null;
   resolution: 'CREDITED' | 'HANDLED' | 'REISSUED' | 'REVERSED' | null;
-  id: string;
-  kind: DisputeKind;
   status: DisputeStatus;
   transactionId: null | string;
-  voucherOwnershipId: null | string;
   orderReference: null | string;
+  id: string;
+  kind: DisputeKind;
+  voucherOwnershipId: null | string;
   purchasedOn: null | string;
   purchaseAmount: null | number;
   note: null | string;
@@ -5216,6 +5229,13 @@ export interface ConsoleDisputeVoucher {
   status: 'AVAILABLE' | 'CANCELLED' | 'EXPIRED' | 'REDEEMED' | 'RESERVED';
   redeemedAt: null | string;
   reissuedOwnershipId: null | string;
+}
+
+export interface MemberDisputeEvidenceStep {
+  step: TraceStep;
+  timeline: Array<TraceMoment>;
+  channel: 'AI_APP' | 'OCTAP' | 'SHOP_TEAM' | 'STORE_SYSTEM' | 'YOU' | null;
+  verified: boolean;
 }
 
 export interface MemberPortalDispute {
@@ -5274,9 +5294,9 @@ export interface EvidenceBundleV2 {
 export interface EvidenceBundleV3 {
   format: string;
   manifest: EvidenceManifestV3;
-  vouchers: Array<EvidenceVoucherFact>;
   ledger: Array<EvidenceLedgerFact>;
   audit: Array<EvidenceAuditFact>;
+  vouchers: Array<EvidenceVoucherFact>;
   manifestHash: string;
   seal: EvidenceSealReference;
 }
@@ -5330,12 +5350,12 @@ export interface EvidenceManifestV3 {
   format: string;
   archives: Array<EvidenceArchiveAnchor>;
   organizationId: string;
-  vouchers: EvidenceSection;
   periodStart: string;
   periodEnd: string;
   ledger: EvidenceSection;
   audit: EvidenceSection;
   previousManifestHash: null | string;
+  vouchers: EvidenceSection;
 }
 
 export interface EvidencePeriodSummary {
@@ -5474,8 +5494,12 @@ export interface IdentityChangePayload {
 
 export interface OrganizationClosureImpact {
   name: string;
-  status: string;
   organizationId: string;
+  vouchers: {
+    live: number;
+    heldUnused: number;
+  };
+  status: string;
   customers: {
     total: number;
     activeLast30Days: number;
@@ -5483,10 +5507,6 @@ export interface OrganizationClosureImpact {
   points: {
     held: number;
     valueVnd: number;
-  };
-  vouchers: {
-    live: number;
-    heldUnused: number;
   };
   campaigns: {
     active: number;
@@ -5892,8 +5912,8 @@ export interface McpTeamConnection {
     id: string;
     label: null | string;
   };
-  id: string;
   expiresAt: string;
+  id: string;
   clientName: string;
   persona: OrganizationPersona;
   canMakeChanges: boolean;
@@ -6196,6 +6216,14 @@ export type OpenItem =
       id: string;
       organizationId: string;
       createdAt: string;
+      disputeKind: DisputeKind;
+      memberName: null | string;
+    }
+  | {
+      kind: string;
+      id: string;
+      organizationId: string;
+      createdAt: string;
       organizationName: string;
     }
   | {
@@ -6243,6 +6271,7 @@ export interface OpenItemCountsByKind {
   voucherPublishFailed?: number;
   licenseRenewal?: number;
   paymentUnderpaid?: number;
+  memberDispute?: number;
   organizationApplication?: number;
   changeRequest?: number;
   paymentTransfer?: number;
