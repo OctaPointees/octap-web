@@ -140,5 +140,22 @@
     "note": "Note",
     "noteOptional": "Note (optional)",
     "noteCount": "{{n}}/{{max}}"
+  },
+  "metadata": {
+    "title": "Metadata",
+    "optional": "optional",
+    "count_one": "{{count}} label",
+    "count_other": "{{count}} labels",
+    "hint": "Labels for your own systems, such as which customers or orders this is for. OctaP doesn't act on them, and members never see them.",
+    "key": "Key",
+    "value": "Value",
+    "keyPlaceholder": "segment",
+    "valuePlaceholder": "gold",
+    "add": "Add a label",
+    "remove": "Remove {{key}}",
+    "tooManyKeys": "At most {{max}} labels.",
+    "badKey": "Key \"{{key}}\": up to {{max}} letters, digits, _, - or ., no spaces.",
+    "sameKeyTwice": "Key \"{{key}}\" is there twice.",
+    "valueTooLong": "\"{{key}}\": at most {{max}} characters."
   }
 }

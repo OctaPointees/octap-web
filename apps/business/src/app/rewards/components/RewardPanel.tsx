@@ -1,3 +1,10 @@
+import { MetadataEditor } from '@/app/metadata/MetadataEditor';
+import {
+  metadataFrom,
+  metadataProblem,
+  rowsFrom,
+  VOUCHER_HIDDEN_METADATA,
+} from '@/app/metadata/metadata';
 import { useState, type ReactNode } from 'react';
 import {
   EvidenceMarker,
@@ -176,6 +183,12 @@ export function RewardPanel({
     mode.type === 'create' ? (mode.campaignId ?? '') : '',
   );
   const save = useSaveReward(mode.type === 'edit' ? reward : undefined, onSaved);
+  // The store's own labels, beside the form's draft: they are no part of the voucher's terms.
+  const [metaRows, setMetaRows] = useState(() =>
+    rowsFrom(reward?.metadata, VOUCHER_HIDDEN_METADATA),
+  );
+  const [metaError, setMetaError] = useState<string | null>(null);
+  const metadata = metadataFrom(metaRows, reward?.metadata, VOUCHER_HIDDEN_METADATA);
 
   // A new session (another reward, or New reward again): start the form from it.
   const [session, setSession] = useState(mode);
@@ -189,6 +202,8 @@ export function RewardPanel({
     setTitleTouched(!!reward || (mode.type === 'create' && !!mode.from));
     setLocalErrors({});
     setCampaignId(mode.type === 'create' ? (mode.campaignId ?? '') : '');
+    setMetaRows(rowsFrom(reward?.metadata, VOUCHER_HIDDEN_METADATA));
+    setMetaError(null);
   }
   const close = () => {
     save.reset();
@@ -263,7 +278,7 @@ export function RewardPanel({
           : t('rewards.rewardPanel.savedAsADraftUntilIt');
 
   const useCase = draft.useCase ? USE_CASES[draft.useCase] : undefined;
-  const checked = toRewardInput(draft, { metadata: reward?.metadata, saved: reward });
+  const checked = toRewardInput(draft, { metadata, saved: reward });
   const plan = useVoucherPlan(
     readOnly ? undefined : planInput(checked.input),
     campaignId || undefined,
@@ -318,10 +333,13 @@ export function RewardPanel({
         onSubmit={(event) => {
           event.preventDefault();
           const { input: body, errors: found } = toRewardInput(draft, {
-            metadata: reward?.metadata,
+            metadata,
             saved: reward,
           });
           setLocalErrors(found);
+          const metaProblem = metadataProblem(metaRows);
+          setMetaError(metaProblem);
+          if (metaProblem) return;
           save.reset();
           if (body)
             save.mutate(mode.type === 'create' && campaignId ? { ...body, campaignId } : body, {
@@ -712,6 +730,15 @@ export function RewardPanel({
                   </p>
                 )}
               </Section>
+              <MetadataEditor
+                rows={metaRows}
+                error={metaError}
+                disabled={readOnly}
+                onChange={(rows) => {
+                  setMetaRows(rows);
+                  setMetaError(null);
+                }}
+              />
 
               {!readOnly && plan.data && <PlanBox plan={plan.data} />}
             </>

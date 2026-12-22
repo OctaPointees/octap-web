@@ -8,6 +8,7 @@ import {
 } from '@octap/internal-sdk';
 import { dateFormat, fmt, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
+import { sameMetadata } from '@/app/metadata/metadata';
 
 /**
  * Campaigns: a named promotion with a start and an end that can boost earned points,
@@ -315,6 +316,7 @@ const ALL_FIELDS: CampaignField[] = [
   'endsAt',
   'multiplierBps',
   'autoApply',
+  'metadata',
 ];
 
 /**
@@ -330,7 +332,7 @@ export function editableFields(
   const view = campaignView(campaign, now);
   if (view === 'DRAFT' || view === 'EXPIRED') return ALL_FIELDS;
   if ((view === 'ACTIVE' || view === 'PAUSED') && owner)
-    return ['name', 'description', 'endsAt', 'autoApply'];
+    return ['name', 'description', 'endsAt', 'autoApply', 'metadata'];
   return [];
 }
 
@@ -341,9 +343,11 @@ export function campaignChanges(
 ): ConsoleCampaignsUpdateInput {
   const changes: ConsoleCampaignsUpdateInput = {};
   const same = (a: unknown, b: unknown) =>
-    typeof a === 'string' && typeof b === 'string' && !Number.isNaN(Date.parse(a))
-      ? Date.parse(a) === Date.parse(b)
-      : a === b;
+    a && b && typeof a === 'object' && typeof b === 'object'
+      ? sameMetadata(a as Record<string, unknown>, b as Record<string, unknown>)
+      : typeof a === 'string' && typeof b === 'string' && !Number.isNaN(Date.parse(a))
+        ? Date.parse(a) === Date.parse(b)
+        : a === b;
   for (const field of ALL_FIELDS)
     if (!same(campaign[field], next[field])) Object.assign(changes, { [field]: next[field] });
   return changes;

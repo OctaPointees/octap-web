@@ -1,3 +1,5 @@
+import { MetadataList } from '@/app/metadata/MetadataEditor';
+import { rowsFrom } from '@/app/metadata/metadata';
 import { useState } from 'react';
 import {
   ArrowLeft,
@@ -368,6 +370,7 @@ export default function CampaignDetailPage() {
           </code>
           <CopyButton value={campaign.id} label={t('campaigns.campaignDetailPage.copyId')} />
         </div>
+        <MetadataList rows={rowsFrom(campaign.metadata)} />
       </section>
 
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

@@ -406,6 +406,7 @@ export interface ConsoleCampaignsAddVouchersResponse {
   endsAt: string;
   multiplierBps: null | number;
   autoApply: boolean;
+  metadata: Record_string_string;
   earnBoostLive: boolean;
   createdByUserId: null | string;
   approvedByUserId: null | string;
@@ -428,6 +429,7 @@ export interface ConsoleCampaignsCreateInput {
   endsAt: string;
   multiplierBps?: number | null;
   autoApply?: boolean;
+  metadata?: Record_string_string;
 }
 
 export type ConsoleCampaignsCreateResponse = CampaignDto;
@@ -443,6 +445,7 @@ export interface ConsoleCampaignsDetailResponse {
   endsAt: string;
   multiplierBps: null | number;
   autoApply: boolean;
+  metadata: Record_string_string;
   earnBoostLive: boolean;
   createdByUserId: null | string;
   approvedByUserId: null | string;
@@ -481,6 +484,7 @@ export interface ConsoleCampaignsRemoveVouchersResponse {
   endsAt: string;
   multiplierBps: null | number;
   autoApply: boolean;
+  metadata: Record_string_string;
   earnBoostLive: boolean;
   createdByUserId: null | string;
   approvedByUserId: null | string;
@@ -503,6 +507,7 @@ export interface ConsoleCampaignsUpdateInput {
   endsAt?: string;
   multiplierBps?: number | null;
   autoApply?: boolean;
+  metadata?: Record_string_string;
 }
 
 export type ConsoleCampaignsUpdateResponse = CampaignDto;
@@ -5091,6 +5096,7 @@ export interface CampaignDto {
   endsAt: string;
   multiplierBps: null | number;
   autoApply: boolean;
+  metadata: Record_string_string;
   earnBoostLive: boolean;
   createdByUserId: null | string;
   approvedByUserId: null | string;

@@ -155,13 +155,14 @@ describe('campaign edits and vouchers', () => {
   const past = { startsAt: '2026-11-01T00:00:00.000Z', endsAt: '2026-11-07T00:00:00.000Z' };
 
   it('lets anyone edit a draft, only the Owner an approved one, and never its start or boost', () => {
-    assert.equal(editableFields({ status: 'DRAFT', ...window }, false, now).length, 6);
-    assert.equal(editableFields({ status: 'DRAFT', ...past }, false, now).length, 6);
+    assert.equal(editableFields({ status: 'DRAFT', ...window }, false, now).length, 7);
+    assert.equal(editableFields({ status: 'DRAFT', ...past }, false, now).length, 7);
     assert.deepEqual(editableFields({ status: 'ACTIVE', ...window }, true, now), [
       'name',
       'description',
       'endsAt',
       'autoApply',
+      'metadata',
     ]);
     assert.deepEqual(editableFields({ status: 'PAUSED', ...window }, false, now), []);
     assert.deepEqual(editableFields({ status: 'ACTIVE', ...past }, true, now), []);
@@ -175,6 +176,7 @@ describe('campaign edits and vouchers', () => {
       ...window,
       multiplierBps: 20_000,
       autoApply: false,
+      metadata: { segment: 'gold', min_order: '200000' },
     };
     assert.deepEqual(
       campaignChanges(campaign, {
@@ -186,6 +188,17 @@ describe('campaign edits and vouchers', () => {
       { endsAt: '2026-12-09T12:00:00.000Z', autoApply: true },
     );
     assert.deepEqual(campaignChanges(campaign, campaign), {});
+    // The same labels in another order are no change; another label is.
+    assert.deepEqual(
+      campaignChanges(campaign, {
+        ...campaign,
+        metadata: { min_order: '200000', segment: 'gold' },
+      }),
+      {},
+    );
+    assert.deepEqual(campaignChanges(campaign, { ...campaign, metadata: { segment: 'gold' } }), {
+      metadata: { segment: 'gold' },
+    });
   });
 
   it('offers to add vouchers from no campaign or another, never expired or archived ones', () => {

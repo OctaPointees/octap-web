@@ -1,3 +1,5 @@
+import { MetadataList } from '@/app/metadata/MetadataEditor';
+import { rowsFrom, VOUCHER_HIDDEN_METADATA } from '@/app/metadata/metadata';
 import type { ReactNode } from 'react';
 import { Tooltip } from '@base-ui/react/tooltip';
 import { Copy, Info, LockSimple, PencilSimple, SlidersHorizontal } from 'phosphor-react';
@@ -236,6 +238,8 @@ export function VoucherOverview({
             </TermGroup>
           )}
         </TermsPanel>
+        {/* Not part of the terms: the store's own labels, never on-chain. */}
+        <MetadataList rows={rowsFrom(reward.metadata, VOUCHER_HIDDEN_METADATA)} />
       </div>
     </div>
   );
