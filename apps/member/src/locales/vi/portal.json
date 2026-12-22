@@ -330,7 +330,7 @@
         "SIGNED": "Bạn đã xác nhận",
         "SENT": "Đã gửi",
         "CONFIRMED": "Đã xác nhận",
-        "RELEASED": "Đã nhả: không xác nhận kịp",
+        "RELEASED": "Hết hạn xác nhận, điểm được trả lại",
         "CANCELLED": "Đã huỷ",
         "CANCELLED_CUSTOMER": "Bạn đã huỷ",
         "CANCELLED_BUSINESS": "Cửa hàng đã huỷ",

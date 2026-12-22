@@ -475,7 +475,9 @@ function StatusBadge({ status }: { status: Organization['status'] }) {
 function DisputesCell({ organization }: { organization: Organization }) {
   const open = (organization as { openDisputes?: { count: number; oldestOpenedAt: string | null } })
     .openDisputes;
-  if (!open || open.count === 0)
+  // Unknown (a Core without the count) is not zero.
+  if (!open) return <span className="text-sm opacity-60">—</span>;
+  if (open.count === 0)
     return (
       <span className="text-sm opacity-60">{t('partners.partnerDataTable.noOpenDisputes')}</span>
     );

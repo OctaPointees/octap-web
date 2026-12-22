@@ -30,7 +30,7 @@ import {
   type NotCreditedField,
   type NotCreditedForm,
 } from '../dispute-words';
-import { t } from '@octap/shared/i18n';
+import { dateFormat, t } from '@octap/shared/i18n';
 import { Button } from '@octap/shared/components';
 
 const EMPTY: NotCreditedForm = {
@@ -261,15 +261,15 @@ function DisputeRecord({ membershipId, disputeId }: { membershipId: string; disp
   );
 }
 
-/** A moment's day and time, in Vietnam's clock, as the receipt pages show them. */
+/** A moment's day and time, in Vietnam's clock and the app's language, as the receipt pages show them. */
 const formatMoment = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, {
+  dateFormat({
     timeZone: 'Asia/Ho_Chi_Minh',
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
     minute: '2-digit',
-  });
+  }).format(new Date(iso));
 
 function NotCreditedFormCard({
   membershipId,
