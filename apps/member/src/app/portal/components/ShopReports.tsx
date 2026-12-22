@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { CheckCircle, Flag, HourglassMedium, SealCheck, XCircle } from 'phosphor-react';
+import { CheckCircle, Flag, HourglassMedium, XCircle } from 'phosphor-react';
+import { SealCheck } from '@octap/shared/evidence';
 import type { MemberPortalDispute } from '@octap/internal-sdk';
 import { Card } from '@/app/layout/MemberShell';
 import { formatDay } from '@/app/receipts/receipt-words';
