@@ -147,16 +147,16 @@
     "count_one": "{{count}} nhãn",
     "count_other": "{{count}} nhãn",
     "hint": "Nhãn cho hệ thống của bạn, ví dụ dành cho khách nào hay đơn nào. OctaP không dựa vào chúng, và khách không bao giờ thấy.",
-    "key": "Khoá",
+    "key": "Khóa",
     "value": "Giá trị",
     "keyPlaceholder": "segment",
     "valuePlaceholder": "gold",
     "add": "Thêm nhãn",
-    "remove": "Xoá {{key}}",
+    "remove": "Xóa {{key}}",
     "tooManyKeys": "Tối đa {{max}} nhãn.",
-    "badKey": "Khoá \"{{key}}\": tối đa {{max}} ký tự gồm chữ, số, _, - hoặc ., không có dấu cách.",
-    "sameKeyTwice": "Khoá \"{{key}}\" bị lặp.",
+    "badKey": "Khóa \"{{key}}\": tối đa {{max}} ký tự gồm chữ, số, _, - hoặc ., không có dấu cách.",
+    "sameKeyTwice": "Khóa \"{{key}}\" bị lặp.",
     "valueTooLong": "\"{{key}}\": tối đa {{max}} ký tự.",
-    "reservedKey": "Khoá \"{{key}}\" là từ dành riêng: hãy chọn khoá khác."
+    "reservedKey": "Khóa \"{{key}}\" là từ dành riêng: hãy chọn khóa khác."
   }
 }
