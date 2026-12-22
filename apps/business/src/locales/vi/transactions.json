@@ -18,7 +18,7 @@
     "next": "Sau",
     "resetTheSandbox": "Đặt lại sandbox?",
     "everySandboxBalanceAndTransactionIs": "Mọi số dư và giao dịch sandbox của mọi thành viên đều bị xóa. Điểm thật không bị ảnh hưởng. Việc đặt lại được ghi vào nhật ký kiểm toán.",
-    "estimatedUntilTheChainConfirmsIt": "Ước tính cho đến khi blockchain xác nhận",
+    "estimatedUntilTheChainConfirmsIt": "Thời gian ước tính đến khi được xác minh",
     "showEveryMember": "Hiện mọi thành viên",
     "extraPointsFromTheMembersLevel": "Điểm thưởng thêm từ hạng thành viên hoặc chiến dịch",
     "transactions": "Giao dịch",

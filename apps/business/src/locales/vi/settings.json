@@ -146,7 +146,8 @@
     "noLimit": "Không giới hạn",
     "limited": "Có giới hạn",
     "refundsAreMadeByYourServer": "Không hoàn điểm trong console. Khi đơn bị hủy, máy chủ của bạn hoàn điểm bằng API key đọc và ghi, theo các quy tắc này. Hoàn điểm luôn trả lại số điểm khách đã dùng. Mỗi voucher giữ phiên bản lúc được kích hoạt.",
-    "reissueInstead": "Với lịch hẹn hủy kịp thời, máy chủ của bạn có thể cấp lại voucher đã dùng: khách hàng nhận voucher mới cùng loại. Mỗi voucher chỉ được hoàn điểm hoặc cấp lại, không cả hai."
+    "reissueInstead": "Với lịch hẹn hủy kịp thời, máy chủ của bạn có thể cấp lại voucher đã dùng: khách hàng nhận voucher mới cùng loại. Mỗi voucher chỉ được hoàn điểm hoặc cấp lại, không cả hai.",
+    "eG30": "vd. 30"
   },
   "publishRefundPolicyDialog": {
     "customersCanGetTheirPointsBack": "Khách hàng được nhận lại điểm và giữ ưu đãi đã nhận.",
@@ -347,7 +348,7 @@
   "signInProfileFields": {
     "loading": "Đang tải thông tin đăng ký",
     "save": "Lưu",
-    "intro": "Chỉ khách mới với cửa hàng của bạn được hỏi, một lần, trên trang đăng nhập. Bạn xem những gì khách điền trong trang thành viên và file xuất danh sách thành viên.",
+    "intro": "Chỉ khách mới với cửa hàng của bạn được hỏi, một lần, trên trang đăng nhập. Bạn xem những gì khách điền trong trang thành viên và tệp xuất danh sách thành viên.",
     "label": {
       "DATE_OF_BIRTH": "Hỏi ngày sinh",
       "GENDER": "Hỏi giới tính",
@@ -376,7 +377,7 @@
   },
   "closeOrganization": {
     "title": "Đóng tổ chức",
-    "description": "Ngừng chương trình khách hàng thân thiết này vĩnh viễn. Owner nào cũng được yêu cầu; OctaP xét duyệt, rồi khách hàng của bạn được báo trước.",
+    "description": "Ngừng chương trình khách hàng thân thiết này vĩnh viễn. Chủ sở hữu nào cũng được yêu cầu; OctaP xét duyệt, rồi khách hàng của bạn được báo trước.",
     "intro": "Đóng tổ chức sẽ kết thúc chương trình vĩnh viễn, {{days}} ngày sau khi OctaP duyệt.",
     "whatItEnds": "Những gì sẽ kết thúc nếu đóng hôm nay",
     "customers": "Khách hàng",
@@ -391,7 +392,7 @@
     "pending": "Đã yêu cầu đóng vào {{date}}, đang chờ OctaP xét duyệt.",
     "scheduled": "Tổ chức này sẽ đóng vào {{date}}.",
     "withdraw": "Rút yêu cầu",
-    "cancel": "Huỷ việc đóng",
+    "cancel": "Hủy việc đóng",
     "dialogTitle": "Đóng {{name}}?",
     "reason": "Lý do đóng?",
     "reasonPlaceholder": "Để OctaP xét duyệt, ví dụ: cửa hàng ngừng kinh doanh",
@@ -400,19 +401,19 @@
     "confirm": "Yêu cầu đóng",
     "sent": "Đã gửi OctaP xét duyệt",
     "withdrawn": "Đã rút yêu cầu",
-    "cancelled": "Đã huỷ việc đóng",
+    "cancelled": "Đã hủy việc đóng",
     "couldNotSend": "Không gửi được yêu cầu",
-    "couldNotCancel": "Không huỷ được",
+    "couldNotCancel": "Không hủy được",
     "couldNotLoad": "Không tải được trạng thái đóng",
-    "drive": "Trước ngày đóng, hãy kết nối bản sao Google Drive trong Audit › Sealed records để giữ một bản sao bên ngoài OctaP.",
+    "drive": "Trước ngày đóng, hãy kết nối Google Drive trong Kiểm toán › Bản ghi đã niêm phong để giữ một bản sao bên ngoài OctaP.",
     "factVouchersEnd": "Các voucher đang chạy kết thúc khi OctaP duyệt.",
     "factRefunds": "Mọi voucher đã mua bằng điểm mà chưa dùng được hoàn lại thành điểm, bất kể chính sách hoàn của voucher đó.",
     "factCapped": "Voucher nhận trong thời gian báo trước hết hạn muộn nhất vào ngày đóng.",
     "factNoEarn": "Trong thời gian báo trước không ai tích thêm điểm và không chiến dịch nào bắt đầu. Voucher được tặng và voucher miễn phí dùng được đến ngày đóng.",
     "factLost": "Điểm còn lại vào ngày đóng sẽ mất.",
-    "factLicense": "Giấy phép không được gia hạn hay tính phí sau ngày đóng. Thời gian đã trả trước không được hoàn.",
-    "factCancel": "Owner nào cũng huỷ được trước ngày đóng. Voucher đã kết thúc vẫn giữ nguyên là đã kết thúc.",
-    "factAfter": "Sau đó tổ chức được lưu trữ: thu hồi API key, tắt webhook, thu hồi lời mời. Owner vẫn xem được Audit.",
+    "factLicense": "Sau ngày đóng, license không được gia hạn và không bị tính phí. Thời gian đã trả trước không được hoàn lại.",
+    "factCancel": "Chủ sở hữu nào cũng hủy được trước ngày đóng. Voucher đã kết thúc vẫn giữ nguyên là đã kết thúc.",
+    "factAfter": "Sau đó tổ chức được lưu trữ: thu hồi API key, tắt webhook, thu hồi lời mời. Chủ sở hữu vẫn xem được Kiểm toán.",
     "activeCustomers_one": "{{n}} hoạt động trong 30 ngày qua",
     "activeCustomers_other": "{{n}} hoạt động trong 30 ngày qua",
     "heldVouchers_one": "{{n}} đang giữ, chưa dùng",
@@ -422,23 +423,23 @@
     "refundsPending_other": "Còn {{n}} khoản hoàn đang xử lý.",
     "dialogReview": "OctaP sẽ xét duyệt yêu cầu.",
     "dialogEnds": "Khi được duyệt, các voucher đang chạy kết thúc, voucher đã mua bằng điểm mà chưa dùng được hoàn lại, và tổ chức đóng sau {{days}} ngày.",
-    "dialogCancel": "Owner nào cũng huỷ được trước ngày đó. Voucher đã kết thúc vẫn kết thúc.",
+    "dialogCancel": "Chủ sở hữu nào cũng hủy được trước ngày đó. Voucher đã kết thúc vẫn kết thúc.",
     "dialogCode": "Trước tiên chúng tôi sẽ hỏi mã gửi tới email đăng nhập của bạn.",
     "withdrawTitle": "Rút yêu cầu?",
     "withdrawBody": "OctaP sẽ không xét duyệt nữa. Khách hàng của bạn không bị ảnh hưởng gì.",
-    "cancelTitle": "Huỷ việc đóng?",
+    "cancelTitle": "Hủy việc đóng?",
     "cancelBody": "Tổ chức tiếp tục hoạt động. Voucher đã kết thúc lúc duyệt vẫn giữ nguyên, và các khoản đã hoàn vẫn giữ nguyên."
   },
   "budgetAlerts": {
     "title": "Cảnh báo ngân sách",
-    "intro": "Khi nào OctaP cảnh báo bạn về ngân sách điểm: trong thông báo, qua email cho mọi Owner, và tới webhook. Kiểm tra 5 phút một lần; không gửi gì trước lượt tích điểm đầu tiên.",
-    "introReadOnly": "Khi nào OctaP cảnh báo các Owner về ngân sách điểm. Chỉ Owner được thay đổi.",
+    "intro": "Khi nào OctaP cảnh báo bạn về ngân sách điểm: trong thông báo, qua email cho mọi Chủ sở hữu, và tới webhook. Kiểm tra 5 phút một lần; không gửi gì trước lượt tích điểm đầu tiên.",
+    "introReadOnly": "Khi nào OctaP cảnh báo các Chủ sở hữu về ngân sách điểm. Chỉ Chủ sở hữu được thay đổi.",
     "loading": "Đang tải cảnh báo ngân sách",
     "usedPercent": "Đã dùng {{percent}}%",
     "pointsLeft": "Còn {{points}} điểm",
     "budgetUsed": "Ngân sách điểm đã dùng",
     "alertAt": "Cảnh báo ở {{percent}}%",
-    "marksAre": "Vạch: cảnh báo của bạn ở {{marks}}. Tính theo shard đầy nhất.",
+    "marksAre": "Các vạch là mức cảnh báo của bạn: {{marks}}.",
     "earnsWaiting_one": "{{n}} lượt tích điểm ({{points}} điểm) đang chờ nạp thêm",
     "earnsWaiting_other": "{{n}} lượt tích điểm ({{points}} điểm) đang chờ nạp thêm",
     "topUpAtLeast": "Nạp thêm ít nhất {{topUp}} điểm để gửi hết, lượt cũ trước.",
@@ -464,8 +465,8 @@
     "quietDescription": "Cảnh báo khi không có lượt tích điểm nào trong bấy nhiêu giờ, một lần mỗi khoảng yên lặng: cửa hàng có thể đã ngừng gửi.",
     "quietField": "Cảnh báo sau",
     "hours": "giờ",
-    "emailLabel": "Gửi email cho mọi Owner",
-    "emailDescription": "Mỗi cảnh báo cũng được gửi email cho mọi Owner, kèm đường dẫn nạp thêm. Thông báo và webhook luôn nhận được.",
+    "emailLabel": "Gửi email cho mọi Chủ sở hữu",
+    "emailDescription": "Mỗi cảnh báo cũng được gửi email cho mọi Chủ sở hữu, kèm đường dẫn nạp thêm. Thông báo và webhook luôn nhận được.",
     "save": "Lưu cảnh báo",
     "auditedNote": "Áp dụng ngay và được ghi vào nhật ký kiểm toán.",
     "saved": "Đã lưu cảnh báo ngân sách",
@@ -478,7 +479,7 @@
     "method": "Cách xác minh",
     "byEkyc": "eKYC (CCCD và kiểm tra khuôn mặt)",
     "byCertificate": "eKYC và giấy chứng nhận đăng ký doanh nghiệp do OctaP kiểm tra",
-    "byAuthorization": "eKYC và giấy uỷ quyền do OctaP kiểm tra",
+    "byAuthorization": "eKYC và giấy ủy quyền do OctaP kiểm tra",
     "latestEkyc": "Lần eKYC gần nhất",
     "ekycOn": "{{outcome}}, {{date}}",
     "outcome": {
@@ -487,7 +488,7 @@
       "REVIEW": "Chưa đạt"
     },
     "certificate": "Giấy chứng nhận đăng ký doanh nghiệp",
-    "authorization": "Giấy uỷ quyền",
+    "authorization": "Giấy ủy quyền",
     "documentOn": "{{status}}, gửi ngày {{date}}",
     "document": {
       "PENDING": "Đang chờ OctaP kiểm tra",
@@ -559,8 +560,8 @@
     "changePointValue": "Đổi giá trị điểm",
     "changeExpiry": "Đổi thời hạn điểm",
     "changeNoticePeriod": "Đổi thời gian báo trước",
-    "cancelsTheAnnouncedChange": "Thao tác này huỷ thay đổi đã thông báo cho ngày {{date}}. Quy định giữ nguyên như hiện tại.",
-    "cancelTheChange": "Huỷ thay đổi"
+    "cancelsTheAnnouncedChange": "Thao tác này hủy thay đổi đã thông báo cho ngày {{date}}. Quy định giữ nguyên như hiện tại.",
+    "cancelTheChange": "Hủy thay đổi"
   },
   "rulesVersions": {
     "title": "Các phiên bản quy định",
@@ -573,7 +574,7 @@
     "afterNotice": "sau thời gian báo trước",
     "history_one": "Phiên bản trước ({{count}})",
     "history_other": "Phiên bản trước ({{count}})",
-    "cancelTheAnnouncedChange": "Huỷ thay đổi đã thông báo"
+    "cancelTheAnnouncedChange": "Hủy thay đổi đã thông báo"
   },
   "connectWebsite": {
     "title": "Kết nối website",

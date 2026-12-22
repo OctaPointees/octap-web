@@ -247,7 +247,7 @@
     "reasonHint": "Also the reason when you cancel a scheduled suspension.",
     "notice": "Message to the team (optional)",
     "noticePlaceholder": "For example: your license is unpaid; pay it under Plan & Billing.",
-    "noticeHint": "Without one, the team reads \"Suspended by OctaP\".",
+    "noticeHint": "Leave it empty and the team sees only the date.",
     "failed": "The suspension could not be saved. Try again.",
     "reasons": {
       "UNPAID_LICENSE": "Unpaid license",

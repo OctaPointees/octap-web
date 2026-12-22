@@ -67,7 +67,7 @@
     "removeNote": "Voucher giữ nguyên, không thuộc chiến dịch nào. Các thao tác hàng loạt của chiến dịch không còn áp dụng cho nó."
   },
   "campaignsPage": {
-    "suggestWithAssistant": "Gợi ý bằng Assistant",
+    "suggestWithAssistant": "Gợi ý bằng Trợ lý",
     "newCampaign": "Chiến dịch mới",
     "campaigns": "Chiến dịch",
     "timeBoxedPromotionsBoostThePoints": "Khuyến mãi có thời hạn: tăng điểm thành viên tích được, gom voucher, hoặc cả hai.",

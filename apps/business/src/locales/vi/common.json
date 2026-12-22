@@ -68,7 +68,7 @@
     "sentTo": "Đã gửi mã đến {{email}}",
     "sendAgain": "Gửi mã mới",
     "confirm": "Xác nhận",
-    "cancel": "Huỷ",
+    "cancel": "Hủy",
     "typeSixDigits": "Nhập 6 chữ số trong email.",
     "wrongCode": "Mã sai hoặc đã hết hạn. Kiểm tra lại, hoặc gửi mã mới.",
     "notSent": "Không gửi được mã. Thử lại sau giây lát."

@@ -1,3 +1,4 @@
+import { t } from '@octap/shared/i18n';
 import { localDay } from '@octap/shared/utils';
 import { MAX_VALID_FOR_DAYS } from './kinds';
 import { CSV_TEMPLATE, CSV_TYPES, MAX_IMPORT_ROWS, parseCsv } from './csv';
@@ -15,7 +16,7 @@ export function buildXlsxTemplate(): Uint8Array {
   return zip([
     ['[Content_Types].xml', CONTENT_TYPES],
     ['_rels/.rels', ROOT_RELS],
-    ['xl/workbook.xml', WORKBOOK],
+    ['xl/workbook.xml', workbook()],
     ['xl/_rels/workbook.xml.rels', WORKBOOK_RELS],
     ['xl/styles.xml', STYLES],
     ['xl/worksheets/sheet1.xml', sheet],
@@ -85,10 +86,10 @@ function templateSheet(header: string[], rows: string[][]): string {
     return `${at}2:${at}${LAST_ROW}`;
   };
   const validations = [
-    `<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="Unknown type" error="Pick a type from the list." promptTitle="type" prompt="Pick the kind of voucher; the Guide sheet says which columns it needs." showInputMessage="1" sqref="${range('type')}"><formula1>"${CSV_TYPES.join(',')}"</formula1></dataValidation>`,
+    `<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="${escape(t('rewards.xlsxGuide.unknownType'))}" error="${escape(t('rewards.xlsxGuide.pickAType'))}" promptTitle="type" prompt="${escape(t('rewards.xlsxGuide.typePrompt'))}" showInputMessage="1" sqref="${range('type')}"><formula1>"${CSV_TYPES.join(',')}"</formula1></dataValidation>`,
     ...[...DATES].map(
       (column) =>
-        `<dataValidation type="date" operator="greaterThanOrEqual" allowBlank="1" showErrorMessage="1" errorTitle="Not a date from today" error="Enter today or a later date, e.g. 2027-12-31." sqref="${range(column)}"><formula1>${serialOf(localDay())}</formula1></dataValidation>`,
+        `<dataValidation type="date" operator="greaterThanOrEqual" allowBlank="1" showErrorMessage="1" errorTitle="${escape(t('rewards.xlsxGuide.notADate'))}" error="${escape(t('rewards.xlsxGuide.enterADate'))}" sqref="${range(column)}"><formula1>${serialOf(localDay())}</formula1></dataValidation>`,
     ),
     ...Object.entries(WHOLE_NUMBERS).map(
       ([column, [min, max]]) =>
@@ -111,42 +112,42 @@ function templateSheet(header: string[], rows: string[][]): string {
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${sheetRows}</sheetData><dataValidations count="${validations.length}">${validations.join('')}</dataValidations></worksheet>`;
 }
 
-/** What each type needs, and how to turn the workbook into a CSV to import. */
-const GUIDE: string[][] = [
-  ['How to use this template'],
-  ['1. Fill one row per voucher on the Vouchers sheet (at most 100). Replace the example rows.'],
-  [
-    '2. Pick a type from the drop-down. Dates are YYYY-MM-DD; in Google Sheets, double-click a date cell to pick one.',
-  ],
-  ['3. Save as CSV: Excel › File › Save as › CSV UTF-8. Google Sheets › File › Download › CSV.'],
-  ['4. In OctaP, Vouchers › Import CSV, and choose that CSV file.'],
+/** What each type needs, and how to turn the workbook into a CSV to import, in the page's language. */
+const guide = (): string[][] => [
+  [t('rewards.xlsxGuide.title')],
+  [t('rewards.xlsxGuide.step1')],
+  [t('rewards.xlsxGuide.step2')],
+  [t('rewards.xlsxGuide.step3')],
+  [t('rewards.xlsxGuide.step4')],
   [''],
-  ['type', 'Voucher', 'Columns it needs'],
-  ['percent_off', 'A percentage off', 'value (1–100); max_discount_vnd optional'],
-  ['amount_off', 'An amount off, in VND', 'value'],
-  ['free_item', 'A free item', 'item'],
-  ['buy_x_get_y', 'Buy X get Y free', 'buy_quantity, get_quantity, item'],
-  ['free_shipping', 'Free delivery', 'max_discount_vnd optional'],
-  ['fixed_price', 'A special price', 'price_vnd, item'],
-  ['custom', 'Any other gift', 'benefit'],
-  [''],
-  ['Every type', '', 'title and points_cost are required; code is made from the title when empty.'],
+  ['type', t('rewards.xlsxGuide.voucher'), t('rewards.xlsxGuide.columnsItNeeds')],
+  ['percent_off', t('rewards.xlsxGuide.percentOff'), t('rewards.xlsxGuide.percentOffColumns')],
+  ['amount_off', t('rewards.xlsxGuide.amountOff'), 'value'],
+  ['free_item', t('rewards.xlsxGuide.freeItem'), 'item'],
+  ['buy_x_get_y', t('rewards.xlsxGuide.buyXGetY'), 'buy_quantity, get_quantity, item'],
   [
-    '',
-    '',
-    'min_order_vnd, total_supply, per_member_limit, claims_open_on, claims_close_on, valid_for_days and description are optional.',
+    'free_shipping',
+    t('rewards.xlsxGuide.freeShipping'),
+    t('rewards.xlsxGuide.freeShippingColumns'),
   ],
+  ['fixed_price', t('rewards.xlsxGuide.fixedPrice'), 'price_vnd, item'],
+  ['custom', t('rewards.xlsxGuide.custom'), 'benefit'],
+  [''],
+  [t('rewards.xlsxGuide.everyType'), '', t('rewards.xlsxGuide.required')],
+  ['', '', t('rewards.xlsxGuide.optional')],
 ];
 
 function guideSheet(): string {
-  const rows = GUIDE.map(
-    (cells, r) =>
-      `<row r="${r + 1}">${cells
-        .map((text, c) =>
-          text ? textCell(`${letter(c)}${r + 1}`, text, r === 0 || r === 6 ? BOLD : 0) : '',
-        )
-        .join('')}</row>`,
-  ).join('');
+  const rows = guide()
+    .map(
+      (cells, r) =>
+        `<row r="${r + 1}">${cells
+          .map((text, c) =>
+            text ? textCell(`${letter(c)}${r + 1}`, text, r === 0 || r === 6 ? BOLD : 0) : '',
+          )
+          .join('')}</row>`,
+    )
+    .join('');
   return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="24" customWidth="1"/><col min="3" max="3" width="70" customWidth="1"/></cols><sheetData>${rows}</sheetData></worksheet>`;
 }
@@ -157,8 +158,8 @@ const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 const ROOT_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
 
-const WORKBOOK = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Vouchers" sheetId="1" r:id="rId1"/><sheet name="Guide" sheetId="2" r:id="rId2"/></sheets></workbook>`;
+const workbook = () => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${escape(t('rewards.xlsxGuide.vouchersSheet'))}" sheetId="1" r:id="rId1"/><sheet name="${escape(t('rewards.xlsxGuide.guideSheet'))}" sheetId="2" r:id="rId2"/></sheets></workbook>`;
 
 const WORKBOOK_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;

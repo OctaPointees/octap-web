@@ -64,6 +64,7 @@ import {
   useProposeProgramChange,
 } from '../hooks/useProgramRequests';
 import { t } from '@octap/shared/i18n';
+import { appliedWithoutReviewText } from '@octap/shared/program-terms';
 import { countOf } from '@/utils/count';
 
 type Organization = ConsoleOrganizationsOrganizationResponse;
@@ -724,7 +725,9 @@ function RequestHistory({
               </p>
               {request.reviewReason &&
                 (appliedWithoutReview(request) ? (
-                  <p className="text-xs opacity-70">{request.reviewReason}</p>
+                  <p className="text-xs opacity-70">
+                    {appliedWithoutReviewText(request.reviewReason)}
+                  </p>
                 ) : (
                   <ReviewReason request={request} />
                 ))}

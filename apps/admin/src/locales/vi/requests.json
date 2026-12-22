@@ -81,7 +81,7 @@
     "requestId": "ID yêu cầu",
     "yourDecision": "Quyết định của bạn",
     "rejectedCannotBeReopened": "Yêu cầu đã từ chối không mở lại được.",
-    "rejectReasonHint": "Owner đọc được lý do và ghi chú. Riêng Nghi gian lận, họ chỉ đọc một câu chung."
+    "rejectReasonHint": "Chủ sở hữu đọc được lý do và ghi chú. Riêng Nghi gian lận, họ chỉ đọc một câu chung."
   },
   "labels": {
     "newOrganization": "Tổ chức mới",
@@ -227,7 +227,7 @@
       "IN_REVIEW": "Đang chờ ở Kiểm tra danh tính",
       "VERIFIED": "Đã xác minh"
     },
-    "founderChangeHintCompany": "Đối chiếu giấy tờ với cơ sở dữ liệu đăng ký: giấy đăng ký kinh doanh ghi tên người đại diện theo pháp luật mới, hoặc giấy uỷ quyền do người đại diện ký kèm CCCD của họ. Chỉ khi cùng mã số thuế.",
+    "founderChangeHintCompany": "Đối chiếu giấy tờ với cơ sở dữ liệu đăng ký: giấy đăng ký kinh doanh ghi tên người đại diện theo pháp luật mới, hoặc giấy ủy quyền do người đại diện ký kèm CCCD của họ. Chỉ khi cùng mã số thuế.",
     "founderChangeHintHousehold": "Kiểm tra giấy tờ: giấy đăng ký kinh doanh ghi tên chủ hộ mới.",
     "newFounder": "Người tạo mới",
     "newFounderEmail": "Email người tạo mới",
@@ -238,7 +238,7 @@
     "founderObjects": "Người tạo phản đối",
     "founderChangeEffect": "Đặt Chủ sở hữu này làm người tạo, Chủ sở hữu duy nhất được thay đổi quyền của các Chủ sở hữu khác. Người tạo hiện tại vẫn là Chủ sở hữu. Không gửi email cho ai.",
     "founderChangeApproveNote": "Áp dụng ngay nếu người tạo mới đã qua eKYC, nếu chưa thì áp dụng khi họ qua.",
-    "closesAfterNotice": "Một Owner xin đóng tổ chức. Duyệt sẽ kết thúc các voucher đang chạy và hoàn lại mọi voucher đã mua bằng điểm mà chưa dùng, dù chính sách hoàn là gì, rồi đóng sau thời gian báo trước: {{days}} ngày tính lúc xin, được tính lại khi duyệt. Trong thời gian đó không ai tích thêm điểm và không chiến dịch nào bắt đầu; voucher được tặng và miễn phí dùng được đến ngày đóng. Owner nào cũng huỷ được, nhưng voucher đã kết thúc vẫn kết thúc. Sau đó tổ chức bị lưu trữ: thu hồi API key, tắt webhook.",
+    "closesAfterNotice": "Một Chủ sở hữu xin đóng tổ chức. Duyệt sẽ kết thúc các voucher đang chạy và hoàn lại mọi voucher đã mua bằng điểm mà chưa dùng, dù chính sách hoàn là gì, rồi đóng sau thời gian báo trước: {{days}} ngày tính lúc xin, được tính lại khi duyệt. Trong thời gian đó không ai tích thêm điểm và không chiến dịch nào bắt đầu; voucher được tặng và miễn phí dùng được đến ngày đóng. Chủ sở hữu nào cũng hủy được, nhưng voucher đã kết thúc vẫn kết thúc. Sau đó tổ chức bị lưu trữ: thu hồi API key, tắt webhook.",
     "octapClosesAfterNotice": "OctaP đóng tổ chức sau thời gian báo trước. Duyệt sẽ kết thúc các voucher đang chạy và hoàn lại mọi voucher đã mua bằng điểm mà chưa dùng; tổ chức đóng sau thời gian báo trước của chương trình, tính khi duyệt. Tổ chức đang bị đình chỉ thì thời gian báo trước chờ đến khi được khôi phục.",
     "closesAtOnce": "OctaP đóng tổ chức ngay ({{reason}}). Duyệt sẽ hoàn lại mọi voucher đã mua bằng điểm mà chưa dùng, rồi lưu trữ tổ chức: thu hồi API key, tắt webhook. Không khôi phục được."
   },
@@ -293,10 +293,10 @@
   },
   "founderChangeDocuments": {
     "title": "Giấy tờ",
-    "hint": "Mỗi lần mở đều được ghi vào nhật ký kiểm tra của tổ chức. File bị xoá khi yêu cầu kết thúc.",
+    "hint": "Mỗi lần mở đều được ghi vào nhật ký kiểm tra của tổ chức. Tệp bị xóa khi yêu cầu kết thúc.",
     "document": "Giấy tờ {{number}}",
     "show": "Xem",
-    "deleted": "Đã xoá"
+    "deleted": "Đã xóa"
   },
   "identityViews": {
     "all": "Tất cả đang chờ",
@@ -327,14 +327,14 @@
     "valid": "Hồ sơ hợp lệ: eKYC đạt, thông tin khớp với giấy tờ",
     "detailsMismatch": "Thông tin đăng ký không khớp với giấy tờ (tên, MST hoặc CCCD)",
     "invalidCertificate": "Giấy chứng nhận đăng ký doanh nghiệp không hợp lệ",
-    "notRepresentative": "Người nộp không phải người đại diện theo pháp luật và không có giấy uỷ quyền hợp lệ",
+    "notRepresentative": "Người nộp không phải người đại diện theo pháp luật và không có giấy ủy quyền hợp lệ",
     "unsuitableSite": "Website hoặc điều khoản sử dụng không phù hợp với hoạt động kinh doanh",
     "unsupportedBusiness": "Ngành nghề kinh doanh không được hỗ trợ trên OctaP",
     "suspectedFraud": "Nghi ngờ giả mạo hoặc gửi đơn rác",
     "unreadable": "Ảnh hoặc bản scan bị mờ, bị cắt, không đọc được",
     "taxIdMismatch": "Giấy chứng nhận không khớp với MST đã đăng ký",
     "representativeMismatch": "Người đại diện trên giấy không khớp với người đã xác minh eKYC",
-    "letterIncomplete": "Giấy uỷ quyền thiếu chữ ký, con dấu hoặc ngày tháng",
+    "letterIncomplete": "Giấy ủy quyền thiếu chữ ký, con dấu hoặc ngày tháng",
     "expired": "Giấy tờ đã hết hiệu lực",
     "other": "Khác",
     "otherPlaceholder": "Ghi lý do"
@@ -342,6 +342,6 @@
   "tabs": {
     "requests": "Yêu cầu",
     "verifications": "Xác minh lại",
-    "verificationsDescription": "Tổ chức đang hoạt động gửi giấy uỷ quyền hoặc giấy chứng nhận cần kiểm tra bằng tay. Console của họ bị chặn tới khi bạn quyết định."
+    "verificationsDescription": "Tổ chức đang hoạt động gửi giấy ủy quyền hoặc giấy chứng nhận cần kiểm tra bằng tay. Console của họ bị chặn tới khi bạn quyết định."
   }
 }

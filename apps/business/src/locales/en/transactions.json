@@ -18,7 +18,7 @@
     "next": "Next",
     "resetTheSandbox": "Reset the sandbox?",
     "everySandboxBalanceAndTransactionIs": "Every sandbox balance and transaction is deleted, for every member. Live points are not touched. The reset is recorded in your audit log.",
-    "estimatedUntilTheChainConfirmsIt": "Estimated until the chain confirms it",
+    "estimatedUntilTheChainConfirmsIt": "Estimated time until it is verified",
     "showEveryMember": "Show every member",
     "extraPointsFromTheMembersLevel": "Extra points from the member's level or a campaign",
     "transactions": "Transactions",

@@ -197,3 +197,11 @@ export const editApplicationPath = (requestId: string) =>
 /** How one of the account's applications ended (or stands): `ApplicationResultPage`. */
 export const applicationPath = (requestId: string) =>
   `/applications/${encodeURIComponent(requestId)}`;
+
+/**
+ * The notice a System Admin wrote for a suspension, or null. Core fills in "Suspended by OctaP" when
+ * they wrote none (`SUSPENDED_BY_OCTAP`); the console already says the organization is suspended, in
+ * the page's language, so that English default adds nothing.
+ */
+export const suspensionNotice = (notice: string | null | undefined): string | null =>
+  notice && notice !== 'Suspended by OctaP' ? notice : null;

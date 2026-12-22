@@ -2,6 +2,7 @@ import { EnvelopeSimple, WarningOctagon } from 'phosphor-react';
 import { t } from '@octap/shared/i18n';
 import { fmtDateTime } from '@/utils/format';
 import { useOrganization } from '../hooks/useOrganization';
+import { suspensionNotice } from '../utils';
 
 /**
  * OctaP scheduled a suspension of this organization: the date, OctaP's notice and whom to
@@ -14,6 +15,7 @@ export function SuspensionNoticeBanner() {
   const { membership } = useOrganization();
   const scheduled = membership.scheduledSuspension;
   if (!scheduled) return null;
+  const notice = suspensionNotice(scheduled.notice);
   const subject = encodeURIComponent(
     t('organization.suspensionNotice.emailSubject', {
       name: membership.name,
@@ -29,7 +31,7 @@ export function SuspensionNoticeBanner() {
         </span>
         <span className="opacity-80">{t('organization.suspensionNotice.whatStops')}</span>
         <span className="opacity-80">{t('organization.suspensionNotice.customers')}</span>
-        {scheduled.notice && <span>{scheduled.notice}</span>}
+        {notice && <span>{notice}</span>}
         <span className="opacity-80">
           {scheduled.contactEmail
             ? t('organization.suspensionNotice.contact', { email: scheduled.contactEmail })

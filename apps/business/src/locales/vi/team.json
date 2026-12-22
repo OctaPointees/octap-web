@@ -23,8 +23,8 @@
     "chooseTheirRole": "Chọn vai trò khi họ tham gia.",
     "role": "Vai trò",
     "developer": "Business Developer",
-    "owner": "Owner",
-    "ownerHint": "Đủ quyền Owner: nhóm, thanh toán, mức trần ngân sách và luật chương trình. Cần mã từ email của bạn."
+    "owner": "Chủ sở hữu",
+    "ownerHint": "Đủ quyền Chủ sở hữu: nhóm, thanh toán, mức trần ngân sách và luật chương trình. Cần mã từ email của bạn."
   },
   "membersCard": {
     "you": "Bạn",
@@ -71,7 +71,7 @@
     "resendTitle": "Gửi một liên kết mới qua email; liên kết đã gửi trước đó sẽ hết hiệu lực",
     "resend": "Gửi lại",
     "expiredOn": "Hết hạn {{date}}",
-    "ownerExpiresValue": "Owner, hết hạn {{value}}"
+    "ownerExpiresValue": "Chủ sở hữu, hết hạn {{value}}"
   },
   "useTeam": {
     "couldNotCreateTheInvitation": "Không tạo được lời mời",
@@ -100,7 +100,7 @@
     "verifyYourIdentity": "Xác minh danh tính",
     "object": "Phản đối",
     "changeObjection": "Sửa phản đối",
-    "cancelChange": "Huỷ yêu cầu",
+    "cancelChange": "Hủy yêu cầu",
     "lastApplied": "{{name}} trở thành người tạo ngày {{date}}.",
     "lastRejected": "OctaP không chấp nhận yêu cầu gần nhất: {{reason}}",
     "dialogIntroFounder": "Chọn Chủ sở hữu tiếp quản và gửi giấy tờ chứng minh. OctaP kiểm tra thủ công.",
@@ -111,24 +111,24 @@
     "why": "Lý do",
     "whyPlaceholder": "Ví dụ: công ty đã được chuyển nhượng và người đại diện theo pháp luật mới tiếp quản.",
     "documents": "Giấy tờ",
-    "documentsCompany": "Giấy đăng ký kinh doanh ghi tên người đại diện theo pháp luật mới, hoặc giấy uỷ quyền do người đại diện ký kèm CCCD của họ. PDF hoặc ảnh, tối đa 5 file, mỗi file 10 MB.",
-    "documentsHousehold": "Giấy đăng ký kinh doanh ghi tên chủ hộ mới. PDF hoặc ảnh, tối đa 5 file, mỗi file 10 MB.",
+    "documentsCompany": "Giấy đăng ký kinh doanh ghi tên người đại diện theo pháp luật mới, hoặc giấy ủy quyền do người đại diện ký kèm CCCD của họ. PDF hoặc ảnh, tối đa 5 tệp, mỗi tệp 10 MB.",
+    "documentsHousehold": "Giấy đăng ký kinh doanh ghi tên chủ hộ mới. PDF hoặc ảnh, tối đa 5 tệp, mỗi tệp 10 MB.",
     "afterApproval": "Sau khi OctaP duyệt, thay đổi áp dụng khi người tạo mới đã qua eKYC. Người tạo hiện tại vẫn là Chủ sở hữu. Không gửi email cho ai.",
     "sendToOctap": "Gửi cho OctaP",
-    "cancel": "Huỷ",
-    "upToFiles": "Gửi tối đa {{count}} file.",
-    "tooManyFiles": "Quá nhiều file",
-    "usePdfOrPhoto": "Dùng file PDF, JPEG, PNG hoặc WebP.",
-    "useFilesOf10MbOrLess": "Dùng file từ 10 MB trở xuống.",
-    "aFileIsTooLarge": "Có file quá lớn: dùng file từ 10 MB trở xuống.",
+    "cancel": "Hủy",
+    "upToFiles": "Gửi tối đa {{count}} tệp.",
+    "tooManyFiles": "Quá nhiều tệp",
+    "usePdfOrPhoto": "Dùng tệp PDF, JPEG, PNG hoặc WebP.",
+    "useFilesOf10MbOrLess": "Dùng tệp từ 10 MB trở xuống.",
+    "aFileIsTooLarge": "Có tệp quá lớn: dùng tệp từ 10 MB trở xuống.",
     "couldNotSendTheRequest": "Không gửi được yêu cầu",
     "couldNotObject": "Không gửi được phản đối",
-    "couldNotCancel": "Không huỷ được yêu cầu",
+    "couldNotCancel": "Không hủy được yêu cầu",
     "objectTitle": "Phản đối thay đổi này?",
     "objectBody": "OctaP sẽ đọc lý do của bạn trước khi quyết định. Thay đổi không áp dụng khi OctaP chưa quyết định.",
     "sendObjection": "Gửi phản đối",
-    "cancelTitle": "Huỷ yêu cầu đổi người tạo?",
-    "cancelBody": "Yêu cầu kết thúc và giấy tờ bị xoá. Bạn có thể gửi lại sau."
+    "cancelTitle": "Hủy yêu cầu đổi người tạo?",
+    "cancelBody": "Yêu cầu kết thúc và giấy tờ bị xóa. Bạn có thể gửi lại sau."
   },
   "verifyIdentity": {
     "backToTeam": "Quay lại",

@@ -9,7 +9,7 @@
     "thatDidNotWork": "Không làm mới được quyền truy cập. Hãy thử lại."
   },
   "mainToolbar": {
-    "askAssistantValue": "Hỏi Assistant: “{{value}}”",
+    "askAssistantValue": "Hỏi Trợ lý: “{{value}}”",
     "search": "Tìm",
     "esc": "Esc",
     "inANewChat": "Trong cuộc trò chuyện mới",

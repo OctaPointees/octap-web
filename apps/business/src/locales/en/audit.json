@@ -169,7 +169,8 @@
     "outcomeCancelled": "Google Drive was not connected",
     "outcomeNoPermission": "Google Drive was not connected: allow OctaP to save files to your Drive, then try again.",
     "outcomeNotOwner": "Only the Owner can connect Google Drive.",
-    "outcomeFailed": "Google Drive could not be connected. Try again."
+    "outcomeFailed": "Google Drive could not be connected. Try again.",
+    "pickerDidNotLoad": "Google's file picker didn't open. Try again."
   },
   "archived": {
     "back": "← Organizations",
