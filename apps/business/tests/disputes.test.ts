@@ -130,6 +130,18 @@ describe('the disputes inbox', () => {
     assert.equal(orderHeldByOther(held), true);
     assert.equal(disputeActions(held, true).fix, null);
     assert.equal(orderHeldByOther(dispute({ orderEarn: { ...earn, sameMember: true } })), false);
+    // The member's own earn for the order: no second one, and while it is on its way, no answers.
+    const own = dispute({ orderEarn: { ...earn, sameMember: true, status: 'PENDING' } });
+    assert.equal(waitingForPoints(own), true);
+    assert.deepEqual(disputeActions(own, true), {
+      reject: false,
+      resolve: false,
+      fix: null,
+      ownerCanFix: null,
+    });
+    const confirmed = dispute({ orderEarn: { ...earn, sameMember: true } });
+    assert.equal(waitingForPoints(confirmed), false);
+    assert.equal(disputeActions(confirmed, true).fix, null);
   });
 
   it('offers only the reject reasons that fit the kind', () => {

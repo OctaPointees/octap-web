@@ -59,17 +59,23 @@ export function disputeFix(
   }
 }
 
-type Waiting = Pick<Dispute, 'status' | 'resultTransactionId' | 'resultTransactionStatus'>;
+type Waiting = Pick<Dispute, 'status' | 'resultTransactionId' | 'resultTransactionStatus'> &
+  Partial<Pick<Dispute, 'kind' | 'orderEarn'>>;
+
+const onItsWay = (status: string | null | undefined) =>
+  status === 'PENDING' || status === 'AWAITING_BUDGET';
 
 /**
- * An add-points dispute whose earn is on its way (pending, or waiting for budget): it closes itself
- * once the points are confirmed, and Core refuses a reject or a resolve meanwhile.
+ * A not-credited dispute whose points are on their way (pending, or waiting for budget), sent from
+ * the dispute or by the store for this member: it closes itself once they are confirmed, and Core
+ * refuses a reject or a resolve meanwhile.
  */
 export const waitingForPoints = (dispute: Waiting) =>
   dispute.status === 'OPEN' &&
-  !!dispute.resultTransactionId &&
-  (dispute.resultTransactionStatus === 'PENDING' ||
-    dispute.resultTransactionStatus === 'AWAITING_BUDGET');
+  ((!!dispute.resultTransactionId && onItsWay(dispute.resultTransactionStatus)) ||
+    (dispute.kind === 'NOT_CREDITED' &&
+      !!dispute.orderEarn?.sameMember &&
+      onItsWay(dispute.orderEarn.status)));
 
 /** An add-points dispute whose earn failed: nothing was added, and it can be answered again. */
 export const pointsFailed = (dispute: Waiting) =>
@@ -96,7 +102,8 @@ export interface DisputeActions {
 export function disputeActions(dispute: Dispute, owner: boolean): DisputeActions {
   if (dispute.status !== 'OPEN' || waitingForPoints(dispute))
     return { reject: false, resolve: false, fix: null, ownerCanFix: null };
-  const fix = orderHeldByOther(dispute) ? null : disputeFix(dispute);
+  // An order that already earned (for anyone; Core sends only earns that didn't fail) earns once.
+  const fix = dispute.kind === 'NOT_CREDITED' && dispute.orderEarn ? null : disputeFix(dispute);
   return { reject: true, resolve: true, fix: owner ? fix : null, ownerCanFix: owner ? null : fix };
 }
 

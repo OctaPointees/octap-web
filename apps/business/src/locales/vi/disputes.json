@@ -39,7 +39,7 @@
     "internalNote": "Ghi chú (chỉ nhóm bạn thấy): {{note}}",
     "openTheFix": "Xem cách xử lý trong truy vết",
     "pointsFailed": "Cộng điểm thất bại: chưa có điểm nào được cộng. Hãy thử lại, từ chối hoặc đánh dấu đã xử lý.",
-    "closedBy": "Đóng lúc {{at}} bởi {{name}}",
+    "closedBy": "{{name}} đã đóng lúc {{at}}",
     "someone": "một thành viên trong nhóm",
     "closedOnItsOwn": "Tự đóng lúc {{at}}: việc sửa đã được làm ngoài khiếu nại"
   },
@@ -62,7 +62,7 @@
   },
   "resolve": {
     "title": "Đánh dấu đã xử lý?",
-    "description": "Không có gì thay đổi trong OctaP: không có điểm hay voucher nào được chuyển. Dùng khi đã xử lý ngoài OctaP, ví dụ tại quầy. Thành viên thấy khiếu nại đã được xử lý.",
+    "description": "Không thay đổi gì trong OctaP. Dùng khi đã xử lý ngoài OctaP, ví dụ tại quầy. Thành viên thấy khiếu nại đã được xử lý.",
     "markHandled": "Đánh dấu đã xử lý",
     "note": "Ghi chú (không bắt buộc)",
     "noteHint": "Chỉ nhóm bạn xem được."
