@@ -1,3 +1,5 @@
+import { MetadataEditor } from '@/app/metadata/MetadataEditor';
+import { metadataFrom, metadataProblem, rowsFrom } from '@/app/metadata/metadata';
 import { useId, useState, type FormEvent } from 'react';
 import { Field } from '@base-ui/react/field';
 import {
@@ -104,6 +106,7 @@ export function CampaignDialog({
     kind: (campaign?.multiplierBps ? 'boost' : 'group') as 'group' | 'boost',
     boost: campaign?.multiplierBps ? String(campaign.multiplierBps / 10_000) : '2',
     autoApply: campaign?.autoApply ?? false,
+    metadata: rowsFrom(campaign?.metadata),
   });
   const [form, setForm] = useState(initial);
   const set = <K extends keyof ReturnType<typeof initial>>(
@@ -145,6 +148,8 @@ export function CampaignDialog({
           maxBoost: CAMPAIGN_LIMITS.maxBoost,
         }),
       );
+    const metadataError = metadataProblem(form.metadata);
+    if (metadataError) return setError(metadataError);
     setError('');
     const values = {
       name: form.name.trim(),
@@ -153,6 +158,7 @@ export function CampaignDialog({
       endsAt: endKept ? campaign.endsAt : end.toISOString(),
       multiplierBps: bps ?? null,
       autoApply: bps ? form.autoApply : false,
+      metadata: metadataFrom(form.metadata, campaign?.metadata) as Record<string, string>,
     };
     if (!campaign) return create.mutate(values, { onSuccess: (created) => onCreated?.(created) });
     const changes = campaignChanges(campaign, values);
@@ -246,6 +252,13 @@ export function CampaignDialog({
             onChange={(event) => set('description', event.target.value)}
           />
         </Field.Root>
+        <div className="sm:col-span-2">
+          <MetadataEditor
+            rows={form.metadata}
+            disabled={!can('metadata')}
+            onChange={(rows) => set('metadata', rows)}
+          />
+        </div>
         {/* Spaced like the form fields beside it, so the two line up. */}
         <div className="flex flex-col gap-1">
           <span className="text-sm font-medium">{t('campaigns.campaignParts.whatItDoes')}</span>
