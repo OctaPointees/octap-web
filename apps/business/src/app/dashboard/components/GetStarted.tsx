@@ -1,6 +1,6 @@
 import { CheckCircle, Circle, X } from 'phosphor-react';
 import { Link } from 'react-router';
-import type { ConsoleSetupItemKey, LicenseFeature } from '@octap/internal-sdk';
+import { OctapError, type ConsoleSetupItemKey, type LicenseFeature } from '@octap/internal-sdk';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { checkoutPath, organizationPath, type OrganizationPage } from '@/app/organization/utils';
 import { setupStage } from '@/app/settings/domain/program';
@@ -23,15 +23,17 @@ interface Item {
   page: OrganizationPage;
   /** Undefined while it loads: shown as not done yet, and it never hides the strip. */
   done: boolean | undefined;
-  /** The plan to choose for it, when the plan in force doesn't include it and it isn't done. */
+  /** The plan in force doesn't include it and it isn't done: no link to its page, a plan offer. */
+  locked?: boolean;
+  /** The lowest plan on sale that includes it, when Core names one. */
   upgradeTo?: string;
 }
 
 /**
  * What a new organization can try once its program is live, as one short strip above the
  * dashboard: each item is ticked once the organization has used that feature. None is required, so
- * it is not a progress bar. Items the plan doesn't include show the plan that has them, and the
- * Owner gets a link to choose a plan. Hidden from its × (per organization, in this browser; Arrange
+ * it is not a progress bar. Items the plan doesn't include show the plan that has them (when Core
+ * names one), and the Owner gets a link to choose a plan. Hidden from its × (per organization, in this browser; Arrange
  * brings it back), and by itself once every item is ticked. Before the program is live the setup
  * checklist shows instead.
  */
@@ -83,20 +85,24 @@ function GetStartedStrip({ onHide }: { onHide: () => void }) {
                   page: ITEMS[item.key].page,
                   done: item.done,
                   // Something already set up stays ticked even on a plan without it: no offer then.
-                  upgradeTo:
-                    !item.done && !item.included
-                      ? TIER_LABELS[item.upgradeTo ?? 'STARTER']
-                      : undefined,
+                  locked: !item.done && !item.included,
+                  // Null when no plan on sale includes it: no plan named then.
+                  upgradeTo: item.upgradeTo ? TIER_LABELS[item.upgradeTo] : undefined,
                 },
               ],
         )}
       />
     );
-  if (summary.error) return <FallbackStrip onHide={onHide} />;
+  // Only a Core without the read falls back; any other error shows nothing rather than guesses.
+  if (summary.error instanceof OctapError && summary.error.status === 404)
+    return <FallbackStrip onHide={onHide} />;
   return null;
 }
 
-/** The items from the feature lists, for a Core without the setup read. */
+/**
+ * The items from the feature lists, for a Core without the setup read. It can't tell which plan
+ * includes a feature, so a locked item names none.
+ */
 function FallbackStrip({ onHide }: { onHide: () => void }) {
   const { owner } = useOrganization();
   const rewards = useRewards();
@@ -108,8 +114,8 @@ function FallbackStrip({ onHide }: { onHide: () => void }) {
   const license = useLicense().data?.license;
 
   const has = (list: unknown[] | undefined) => (list ? list.length > 0 : undefined);
-  const offer = (done: boolean | undefined, feature: LicenseFeature) =>
-    !done && !hasFeature(license, feature) ? TIER_LABELS.STARTER : undefined;
+  const locked = (done: boolean | undefined, feature: LicenseFeature) =>
+    !done && !hasFeature(license, feature);
   const levelsDone = membership.data ? membership.data.mode !== 'OFF' : undefined;
   const webhookDone = has(endpoints.data);
   const items: Item[] = [
@@ -125,7 +131,7 @@ function FallbackStrip({ onHide }: { onHide: () => void }) {
       ...ITEMS.membershipLevels,
       label: ITEMS.membershipLevels.label(),
       done: levelsDone,
-      upgradeTo: offer(levelsDone, 'membership.levels'),
+      locked: locked(levelsDone, 'membership.levels'),
     },
     { id: 'apiKey', ...ITEMS.apiKey, label: ITEMS.apiKey.label(), done: has(keys.data) },
     {
@@ -133,7 +139,7 @@ function FallbackStrip({ onHide }: { onHide: () => void }) {
       ...ITEMS.webhook,
       label: ITEMS.webhook.label(),
       done: webhookDone,
-      upgradeTo: offer(webhookDone, 'webhooks'),
+      locked: locked(webhookDone, 'webhooks'),
     },
     // Core lets only Owners read the team.
     ...(owner
@@ -168,7 +174,6 @@ function Strip({ items, onHide }: { items: Item[]; onHide: () => void }) {
       </div>
       <ul className="flex flex-1 flex-wrap items-center gap-2">
         {items.map((item) => {
-          const locked = !!item.upgradeTo;
           const mark = item.done ? (
             <CheckCircle size={16} weight="fill" className="text-success" aria-hidden />
           ) : (
@@ -181,13 +186,15 @@ function Strip({ items, onHide }: { items: Item[]; onHide: () => void }) {
           );
           return (
             <li key={item.id}>
-              {locked ? (
+              {item.locked ? (
                 <span className="inline-flex items-center gap-1.5 rounded-field border border-base-300 bg-base-100 px-2.5 py-1 text-sm">
                   {mark}
                   <span className="opacity-70">{item.label}</span>
-                  <span className="badge badge-xs badge-primary badge-outline">
-                    {item.upgradeTo}
-                  </span>
+                  {item.upgradeTo && (
+                    <span className="badge badge-xs badge-primary badge-outline">
+                      {item.upgradeTo}
+                    </span>
+                  )}
                   {owner && (
                     <Link className="link text-xs font-medium" to={checkoutPath(slug)}>
                       {t('dashboard.getStarted.chooseAPlan')}
