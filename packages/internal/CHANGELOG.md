@@ -6,6 +6,7 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core #310 (merged, 2026-12-22): `console.setupSummary` (`GET /v1/console/organizations/{organizationId}/setup`, `ConsoleOrganizationsSetupSummaryResponse`, `ConsoleSetupItem`, `ConsoleSetupItemKey`), for the dashboard's Get started strip.
 - Regenerated from Core #309 (open, 2026-12-22): `memberPortal` dispute evidence (`GET /v1/me/programs/{membershipId}/disputes/{disputeId}/evidence`, `MemberPortalDisputeEvidenceResponse`, `MemberDisputeEvidenceStep`), and `PlatformOrganization.openDisputes` (`PlatformOpenDisputes`).
 
 - Regenerated from Core #308 (open, 2026-12-22): `ConsoleDispute` gains `transaction`, `voucher`, `orderEarn`, `resultTransactionStatus` and `closedByName` (`ConsoleDisputeTransaction`, `ConsoleDisputeVoucher`, `ConsoleDisputeOrderEarn`).

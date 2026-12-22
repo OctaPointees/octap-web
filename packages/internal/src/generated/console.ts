@@ -2134,6 +2134,15 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a GET request to /v1/console/organizations/{organizationId}/setup. */
+  setupSummary(input: {
+    organizationId: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleOrganizationsSetupSummaryResponse>> {
+    return this.request<OpenApi.ConsoleOrganizationsSetupSummaryResponse>({
+      method: 'get',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/setup`,
+    });
+  }
   /** Sends a GET request to /v1/console/organizations/{organizationId}/sign-in-origins. */
   signInOrigins(input: {
     organizationId: string;

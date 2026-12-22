@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import {
   ArrowLeft,
   CheckCircle,
@@ -27,7 +27,12 @@ import { CardPhotos } from '../components/CardPhotos';
 import { ApplicationActions } from '../components/ApplicationActions';
 import { onboardingKey, useVerification } from '../hooks/useOnboarding';
 import { useOnboardingStep } from '../hooks/useOnboardingStep';
-import { organizationRequestsKey, useOrganizationRequests } from '../hooks/useOrganizationRequests';
+import {
+  organizationRequestsKey,
+  useOrganizationRequests,
+  type OwnApplication,
+} from '../hooks/useOrganizationRequests';
+import { organizationPath } from '../utils';
 import {
   checkCardPhotos,
   organizationCardCheckPath,
@@ -53,6 +58,39 @@ const isUnknownOrganization = (error: unknown) =>
  * application then waits for a System Admin. After 5 failed tries the person waits 30 minutes (at
  * most 3 rounds a day): the page shows the wait, never the tries left (2026-12-21).
  */
+/**
+ * Opens the organization's Dashboard as soon as OctaP approves the application this page waits on.
+ * The requests list is read again every few seconds while it waits; once it says APPROVED, the
+ * sign-in identity is read again (the new organization isn't in it yet) and the Dashboard opens.
+ * Only a change seen here moves the page: one approved before it opened shows its outcome instead.
+ */
+function useOpenWhenApproved(application: OwnApplication | undefined) {
+  const { refresh } = useAuth();
+  const navigate = useNavigate();
+  const waited = useRef(false);
+  const status = application?.status;
+  useEffect(() => {
+    if (!application) return;
+    if (status === 'PENDING') {
+      waited.current = true;
+      return;
+    }
+    if (status !== 'APPROVED' || !waited.current) return;
+    waited.current = false;
+    notify.success(
+      t('organization.organizationPicker.applicationApprovedToast', { name: application.name }),
+    );
+    void refresh()
+      .then((identity) => {
+        const org = identity.organizations.find(
+          (each) => each.organizationId === application.organizationId,
+        );
+        void navigate(org ? organizationPath(org.slug) : '/organizations', { replace: true });
+      })
+      .catch(() => void navigate('/organizations', { replace: true }));
+  }, [application, status, refresh, navigate]);
+}
+
 export default function VerificationPage() {
   const { organizationId } = useParams();
   const { identity } = useAuth();
@@ -66,6 +104,7 @@ export default function VerificationPage() {
   useOnboardingStep(organizationId && !developer ? 'VERIFY' : undefined, organizationId);
   const request = requests.data?.find((item) => item.organizationId === organizationId);
   const name = request?.name ?? membership?.name;
+  useOpenWhenApproved(request);
 
   return (
     <section className="mx-auto w-full max-w-(--size-article) pt-4 pb-8">
@@ -107,6 +146,7 @@ export default function VerificationPage() {
             state={state.data}
             editable={!developer && !!request?.editable}
             application={!!request}
+            slug={membership?.slug}
           />
         )}
         {blocked && (
@@ -124,6 +164,7 @@ function Verification({
   state,
   editable = false,
   application = false,
+  slug,
 }: {
   organizationId: string;
   state: OrganizationVerification;
@@ -131,6 +172,8 @@ function Verification({
   editable?: boolean;
   /** Made for an application of the person's, not an organization that was active already. */
   application?: boolean;
+  /** Its Dashboard's slug, once the organization is in the sign-in identity (approved and active). */
+  slug?: string;
 }) {
   const { api, apiBaseUrl, getAccessToken, refresh } = useAuth();
   const queryClient = useQueryClient();
@@ -291,6 +334,21 @@ function Verification({
   };
 
   const reasons = state.latest?.reasons ?? [];
+  // A rejected application is archived; its verification can still read VERIFIED (the check passed,
+  // OctaP said no), so the organization's status decides here.
+  if (state.organizationStatus === 'ARCHIVED')
+    return (
+      <Outcome
+        icon={<WarningCircle size={28} className="text-error" />}
+        title={t('organization.verificationPage.notVerified')}
+      >
+        <p>
+          {application
+            ? t('organization.organizationPicker.applicationRejected')
+            : t('organization.verificationPage.organizationRejected')}
+        </p>
+      </Outcome>
+    );
   // Verified, and the application waits for a System Admin: nothing more to do here.
   if (state.verificationStatus === 'VERIFIED' && state.organizationStatus === 'PENDING_APPROVAL')
     return (
@@ -315,8 +373,13 @@ function Verification({
         title={t('organization.verificationPage.organizationVerified')}
       >
         <p>{t('organization.verificationPage.yourOrganizationIsReady')}</p>
-        <Link to="/organizations" className="btn btn-primary btn-sm mt-3 w-fit">
-          {t('organization.verificationPage.goToYourOrganizations')}
+        <Link
+          to={slug ? organizationPath(slug) : '/organizations'}
+          className="btn btn-primary btn-sm mt-3 w-fit"
+        >
+          {slug
+            ? t('organization.verificationPage.openTheDashboard')
+            : t('organization.verificationPage.goToYourOrganizations')}
         </Link>
       </Outcome>
     );

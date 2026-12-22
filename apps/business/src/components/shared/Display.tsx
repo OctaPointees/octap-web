@@ -67,22 +67,30 @@ export function Card({
   children,
   className,
   bodyClassName,
+  dense,
 }: {
   title?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
+  /** Tighter padding and a smaller title, for a dashboard part that should be read at a glance. */
+  dense?: boolean;
 }) {
   return (
     <section className={cn('rounded-box border border-base-300 bg-base-100 part-wash', className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 pt-4">
-          <h2 className="font-semibold">{title}</h2>
+        <header
+          className={cn(
+            'flex flex-wrap items-center justify-between gap-x-4 gap-y-2',
+            dense ? 'px-4 pt-3' : 'px-5 pt-4',
+          )}
+        >
+          <h2 className={cn('font-semibold', dense && 'text-sm')}>{title}</h2>
           {actions}
         </header>
       )}
-      <div className={cn('p-5', bodyClassName)}>{children}</div>
+      <div className={cn(dense ? 'px-4 pt-3 pb-4' : 'p-5', bodyClassName)}>{children}</div>
     </section>
   );
 }
@@ -113,6 +121,11 @@ type StatCardProps = {
   /** What the number counts, in a plain line under it. */
   explanation?: ReactNode;
   /**
+   * A number and one line, for a dashboard: the icon shrinks to the corner by the label, and the
+   * explanation shows on hover (and to screen readers) instead of as a line.
+   */
+  compact?: boolean;
+  /**
    * The list behind the number. The whole card becomes the link, so nothing inside it (the value,
    * the hint) may be a link of its own.
    */
@@ -130,28 +143,48 @@ export function StatCard({
   invertDelta,
   explanation,
   to,
+  compact,
 }: StatCardProps) {
   const good = delta === undefined ? undefined : invertDelta ? delta <= 0 : delta >= 0;
   // Its icon sits large and faint in the bottom-right corner, over a soft brand-tinted wash from
   // that corner; inside a dashboard part the part's own tone and strength take over.
   const className = cn(
-    'relative flex flex-col gap-2 overflow-hidden rounded-box border border-base-300 bg-base-100 part-wash p-4 [--wash-strength:8%] [--wash-tone:var(--color-primary)]',
+    'relative flex flex-col overflow-hidden rounded-box border border-base-300 bg-base-100 part-wash [--wash-strength:8%] [--wash-tone:var(--color-primary)]',
+    compact ? 'gap-1 px-4 py-3' : 'gap-2 p-4',
     // Clear of the icon: its 4rem and the 1rem beside it.
-    { 'pr-24': IconCmp },
+    { 'pr-24': IconCmp && !compact },
     to &&
       'group transition-[border-color,box-shadow] hover:border-primary/60 hover:shadow-md focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
   );
   const style = tone ? ({ '--card-tone': STAT_TONES[tone] } as CSSProperties) : undefined;
+  // In compact mode the explanation is the card's tooltip, and its description for screen readers.
+  const hover = compact && typeof explanation === 'string' ? { title: explanation } : {};
+  const labelLine = (
+    <div
+      className={cn('text-sm opacity-70', {
+        'underline-offset-4 group-hover:underline group-focus-visible:underline': to,
+      })}
+    >
+      {label}
+    </div>
+  );
   const content = (
     <>
-      <div
-        className={cn('text-sm opacity-70', {
-          'underline-offset-4 group-hover:underline group-focus-visible:underline': to,
-        })}
-      >
-        {label}
-      </div>
-      {IconCmp && (
+      {compact ? (
+        <div className="flex items-center justify-between gap-2">
+          {labelLine}
+          {IconCmp && (
+            <IconCmp
+              size={18}
+              className={cn('shrink-0', tone ? 'text-(--card-tone)' : 'opacity-50')}
+              aria-hidden
+            />
+          )}
+        </div>
+      ) : (
+        labelLine
+      )}
+      {IconCmp && !compact && (
         <IconCmp
           size="4rem"
           className={cn('pointer-events-none absolute right-4 bottom-4', {
@@ -179,15 +212,15 @@ export function StatCard({
         )}
         {hint && <span className="opacity-60">{hint}</span>}
       </div>
-      {explanation && <FigureExplanation>{explanation}</FigureExplanation>}
+      {explanation && !compact && <FigureExplanation>{explanation}</FigureExplanation>}
     </>
   );
   return to ? (
-    <Link to={to} className={className} style={style}>
+    <Link to={to} className={className} style={style} {...hover}>
       {content}
     </Link>
   ) : (
-    <div className={className} style={style}>
+    <div className={className} style={style} {...hover}>
       {content}
     </div>
   );

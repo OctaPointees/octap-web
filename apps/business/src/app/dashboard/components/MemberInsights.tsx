@@ -20,9 +20,9 @@ function share(part: number, whole: number) {
 
 function Figure({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-0.5">
       <dt className="text-sm opacity-70">{label}</dt>
-      <dd className="text-2xl font-bold tracking-tight tabular-nums">{value}</dd>
+      <dd className="text-xl font-bold tracking-tight tabular-nums">{value}</dd>
       <dd className="text-xs opacity-60">{hint}</dd>
     </div>
   );
@@ -31,7 +31,7 @@ function Figure({ label, value, hint }: { label: string; value: string; hint: st
 /** How many members joined in each recent seven-day period. */
 function JoinsChart({ weeks, capped }: Pick<MemberStats, 'weeks' | 'capped'>) {
   return (
-    <figure className="flex min-w-0 flex-col gap-4 @4xl:col-span-3">
+    <figure className="flex min-w-0 flex-col gap-2 @4xl:col-span-3">
       <figcaption>
         <h3 className="text-sm font-semibold">{t('dashboard.memberInsights.newMembersPerWeek')}</h3>
         <p className="text-xs opacity-60">
@@ -55,6 +55,7 @@ function JoinsChart({ weeks, capped }: Pick<MemberStats, 'weeks' | 'capped'>) {
             : t('dashboard.memberInsights.newMembers')
         }
         formatValue={fmtNumber}
+        height={132}
         data={weeks.map((week) => ({
           label: week.from,
           detail: t('dashboard.memberInsights.weekRange', { from: week.from, to: week.to }),
@@ -94,7 +95,7 @@ function MemberFigures({ stats }: { stats: MemberStats }) {
         });
 
   return (
-    <div className="animate-reveal flex flex-col gap-6">
+    <div className="animate-reveal flex flex-col gap-3">
       {capped && (
         <p className="flex items-start gap-2 text-sm opacity-70">
           <Info size={16} className="mt-0.5 shrink-0" aria-hidden />
@@ -105,7 +106,7 @@ function MemberFigures({ stats }: { stats: MemberStats }) {
         </p>
       )}
 
-      <dl className="grid grid-cols-2 gap-4 @2xl:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
         <Figure
           label={t('dashboard.memberInsights.totalMembers')}
           value={capped ? `${fmtNumber(counted)}+` : fmtNumber(counted)}
@@ -130,9 +131,9 @@ function MemberFigures({ stats }: { stats: MemberStats }) {
         />
       </dl>
 
-      <div className="grid gap-6 border-t border-base-300 pt-5 @4xl:grid-cols-5">
+      <div className="grid gap-6 border-t border-base-300 pt-3 @4xl:grid-cols-5">
         <JoinsChart weeks={stats.weeks} capped={capped} />
-        <div className="flex flex-col gap-4 @4xl:col-span-2">
+        <div className="flex flex-col gap-3 @4xl:col-span-2">
           <div>
             <h3 className="text-sm font-semibold">
               {t('dashboard.memberInsights.memberProfiles')}
@@ -164,6 +165,7 @@ export function MemberInsights() {
 
   return (
     <Card
+      dense
       title={t('dashboard.memberInsights.members')}
       actions={
         <Link className="link text-sm font-normal" to={organizationPath(slug, 'members')}>

@@ -37,6 +37,8 @@ import { DEVELOPER_PARTS, sizing } from '../grid';
 import { ArrangeableParts, ArrangeControls, type DashboardPart } from './ArrangeableParts';
 import { AttentionCard } from './AttentionCard';
 import { SetupChecklist } from './SetupChecklist';
+import { GetStarted } from './GetStarted';
+import { useGetStartedHidden } from '../hooks/useGetStartedHidden';
 import { Step, type StepState } from './SetupStep';
 import { Loader } from '@/components/shared/Loader';
 import { NO_REQUEST_FILTERS, useRequestLogSummary } from '@octap/shared/request-log';
@@ -164,6 +166,7 @@ export function DeveloperDashboard() {
           <StatCard
             label={t('dashboard.developerDashboard.activeApiKeys')}
             to={apiKeysPath}
+            compact
             explanation={t('dashboard.developerDashboard.activeApiKeysExplanation')}
             tone="green"
             icon={Key}
@@ -186,6 +189,7 @@ export function DeveloperDashboard() {
           <StatCard
             label={t('dashboard.developerDashboard.lastApiActivity')}
             to={requestLogPath}
+            compact
             explanation={t('dashboard.developerDashboard.lastApiActivityExplanation')}
             tone="amber"
             icon={Clock}
@@ -206,6 +210,7 @@ export function DeveloperDashboard() {
           <StatCard
             label={t('dashboard.developerDashboard.liveWriteKeys')}
             to={apiKeysPath}
+            compact
             explanation={t('dashboard.developerDashboard.liveWriteKeysExplanation')}
             tone="violet"
             icon={PencilSimpleLine}
@@ -223,6 +228,7 @@ export function DeveloperDashboard() {
           <StatCard
             label={t('dashboard.developerDashboard.failedCalls24h')}
             to={`${requestLogPath}?status=failed`}
+            compact
             explanation={t('dashboard.developerDashboard.failedCalls24hExplanation')}
             tone="red"
             icon={WarningCircle}
@@ -245,6 +251,7 @@ export function DeveloperDashboard() {
           <StatCard
             label={t('dashboard.developerDashboard.webhookDelivery')}
             to={webhooksPath}
+            compact
             explanation={t('dashboard.developerDashboard.webhookDeliveryExplanation')}
             tone="blue"
             icon={ShareNetwork}
@@ -463,6 +470,16 @@ export function DeveloperDashboard() {
   ];
   const layout = useDashboardLayout('developer', parts);
   const [arranging, setArranging] = useState(false);
+  const getStarted = useGetStartedHidden();
+  const getStartedExtras = getStarted.hidden
+    ? [
+        {
+          id: 'get-started',
+          title: t('dashboard.getStarted.getStarted'),
+          onShow: getStarted.show,
+        },
+      ]
+    : [];
 
   return (
     <>
@@ -477,9 +494,15 @@ export function DeveloperDashboard() {
       <div className="flex flex-col gap-4">
         {/* Always first: it only shows when something needs someone. */}
         <SetupChecklist />
+        <GetStarted hidden={getStarted.hidden} onHide={getStarted.hide} />
         <AttentionCard items={attention} />
         {keys.error && <ErrorState error={keys.error} onRetry={() => void keys.refetch()} />}
-        <ArrangeableParts parts={parts} layout={layout} arranging={arranging} />
+        <ArrangeableParts
+          parts={parts}
+          layout={layout}
+          arranging={arranging}
+          hiddenExtras={getStartedExtras}
+        />
       </div>
     </>
   );

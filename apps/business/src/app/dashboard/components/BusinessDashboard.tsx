@@ -44,6 +44,8 @@ import { AssistantUsagePart } from './AssistantUsagePart';
 import { ExportMenu } from '@/app/exports/ExportControls';
 import { AttentionCard } from './AttentionCard';
 import { SetupChecklist } from './SetupChecklist';
+import { GetStarted } from './GetStarted';
+import { useGetStartedHidden } from '../hooks/useGetStartedHidden';
 import { MemberInsights } from './MemberInsights';
 import { ActivityPart, FlowPart } from './PointsActivity';
 import { Loader } from '@/components/shared/Loader';
@@ -58,7 +60,7 @@ function BudgetCard() {
   const { open: openEvidence } = useEvidenceLink();
 
   return (
-    <div className="flex h-full flex-col gap-2 rounded-box border border-base-300 bg-base-100 part-wash p-4">
+    <div className="flex h-full flex-col gap-1.5 rounded-box border border-base-300 bg-base-100 part-wash px-4 py-3">
       <div className="flex items-center justify-between text-sm opacity-70">
         <span>{t('dashboard.businessDashboard.pointsBudget')}</span>
         <span className="flex items-center gap-2">
@@ -70,30 +72,31 @@ function BudgetCard() {
               onOpen={() => openEvidence({ kind: 'budget' })}
             />
           )}
-          <Coins size={18} />
+          {data && owner ? (
+            <Link className="link text-xs" to={programSettingsPath(slug)}>
+              {budgetAction(data.topUpHeadroom).label}
+            </Link>
+          ) : (
+            <Coins size={18} />
+          )}
         </span>
       </div>
       {budget.isPending ? (
         <Loader size="md" label={t('dashboard.businessDashboard.loadingBudget')} />
       ) : data ? (
         <>
-          <div className="text-2xl font-bold tracking-tight tabular-nums">
-            <AnimatedNumber value={data.remaining} />
-          </div>
-          <UsageBar value={data.capacity - data.remaining} max={data.capacity} className="w-full" />
-          {/* One line under the bar, so the card fits its two-row slot like the others. */}
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs">
-            <span className="opacity-60">
+          {/* The number with what it is left of beside it, then the bar: two rows, like the other cards. */}
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <span className="text-2xl font-bold tracking-tight tabular-nums">
+              <AnimatedNumber value={data.remaining} />
+            </span>
+            <span className="text-xs opacity-60">
               {t('dashboard.businessDashboard.leftOfCapacity', {
                 capacity: fmtNumber(data.capacity),
               })}
             </span>
-            {owner && (
-              <Link className="link w-fit" to={programSettingsPath(slug)}>
-                {budgetAction(data.topUpHeadroom).label}
-              </Link>
-            )}
           </div>
+          <UsageBar value={data.capacity - data.remaining} max={data.capacity} className="w-full" />
         </>
       ) : isNoProgram(budget.error) ? (
         <>
@@ -140,12 +143,12 @@ function RewardLine({
   const { icon: KindIcon } = KINDS[fromReward(reward).kind];
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary">
-        <KindIcon size={18} aria-hidden />
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary">
+        <KindIcon size={16} aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
         <Link
-          className="link link-hover block truncate font-medium"
+          className="link link-hover block truncate text-sm font-medium"
           title={reward.title}
           to={voucherPath(slug, reward.id)}
         >
@@ -180,7 +183,7 @@ function ClaimBar({ claimed, total }: { claimed: number; total: number }) {
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={claimed}
-      className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-primary/15"
+      className="mt-1 block h-1 overflow-hidden rounded-full bg-primary/15"
     >
       <span
         className="block h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-500"
@@ -202,7 +205,7 @@ function ClaimPercent({ claimed, total }: { claimed: number; total: number }) {
         : `${claimed < total ? Math.min(99, Math.round(percent)) : 100}%`;
   return (
     // The bar already tells screen readers the claimed count.
-    <span aria-hidden className="shrink-0 text-xl font-bold text-primary tabular-nums">
+    <span aria-hidden className="shrink-0 text-base font-bold text-primary tabular-nums">
       {label}
     </span>
   );
@@ -219,6 +222,7 @@ function ActiveCampaigns() {
   );
   return (
     <Card
+      dense
       title={t('dashboard.businessDashboard.activeCampaigns')}
       actions={
         <Link className="link text-sm font-normal" to={organizationPath(slug, 'campaigns')}>
@@ -235,15 +239,15 @@ function ActiveCampaigns() {
           className="min-h-24"
         />
       ) : active.length ? (
-        <ul className="flex flex-col gap-3">
+        <ul className="flex flex-col gap-2.5">
           {active.map((campaign) => (
             <li key={campaign.id} className="flex min-w-0 items-center gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary">
-                <Flag size={18} aria-hidden />
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-field bg-primary/10 text-primary">
+                <Flag size={16} aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
                 <Link
-                  className="link link-hover block truncate font-medium"
+                  className="link link-hover block truncate text-sm font-medium"
                   title={campaign.name}
                   to={campaignPath(slug, campaign.id)}
                 >
@@ -296,13 +300,14 @@ export function BusinessDashboard() {
       title: t('dashboard.businessDashboard.keyFigures'),
       ...sizing(BUSINESS_PARTS.stats),
       node: (
-        <div className="grid gap-4 @lg:grid-cols-2 @4xl:grid-cols-4">
+        <div className="grid gap-3 @lg:grid-cols-2 @4xl:grid-cols-4">
           <BudgetCard />
           <StatCard
             label={t('dashboard.businessDashboard.liveVouchers')}
             tone="green"
             icon={Lightning}
             to={vouchersPath(slug, { status: 'live' })}
+            compact
             explanation={t('dashboard.businessDashboard.liveVouchersExplanation')}
             value={summary ? <AnimatedNumber value={summary.live} /> : <Loader size="sm" />}
             hint={
@@ -317,6 +322,7 @@ export function BusinessDashboard() {
             tone="blue"
             icon={Ticket}
             to={rewardsPath}
+            compact
             explanation={t('dashboard.businessDashboard.vouchersClaimedExplanation')}
             value={summary ? <AnimatedNumber value={summary.claimed} /> : <Loader size="sm" />}
             hint={t('dashboard.businessDashboard.acrossAllVouchers')}
@@ -326,6 +332,7 @@ export function BusinessDashboard() {
             tone="slate"
             icon={NotePencil}
             to={vouchersPath(slug, { status: 'draft,rejected' })}
+            compact
             explanation={t('dashboard.businessDashboard.draftsExplanation')}
             value={summary ? <AnimatedNumber value={summary.drafts} /> : <Loader size="sm" />}
             hint={
@@ -349,7 +356,7 @@ export function BusinessDashboard() {
       title: t('dashboard.businessDashboard.topVouchers'),
       ...sizing(BUSINESS_PARTS.top),
       node: (
-        <Card title={t('dashboard.businessDashboard.topVouchers')} actions={allRewards}>
+        <Card dense title={t('dashboard.businessDashboard.topVouchers')} actions={allRewards}>
           {rewardsFallback ??
             (pipelineTotal === 0 ? (
               <EmptyState
@@ -363,7 +370,7 @@ export function BusinessDashboard() {
                 }
               />
             ) : summary!.top.length ? (
-              <ol className="flex flex-col gap-4">
+              <ol className="flex flex-col gap-2.5">
                 {summary!.top.map((reward) => (
                   <li key={reward.id}>
                     <RewardLine
@@ -405,13 +412,13 @@ export function BusinessDashboard() {
       title: t('dashboard.businessDashboard.voucherPipeline'),
       ...sizing(BUSINESS_PARTS.pipeline),
       node: (
-        <Card title={t('dashboard.businessDashboard.voucherPipeline')}>
+        <Card dense title={t('dashboard.businessDashboard.voucherPipeline')}>
           {rewardsFallback ??
             (pipelineTotal === 0 ? (
               <p className="text-sm opacity-60">{t('dashboard.businessDashboard.noVouchersYet')}</p>
             ) : (
               <>
-                <div className="mb-4 flex h-2 overflow-hidden rounded-full bg-base-200" aria-hidden>
+                <div className="mb-3 flex h-2 overflow-hidden rounded-full bg-base-200" aria-hidden>
                   {summary!.pipeline.map(
                     (stage) =>
                       stage.count > 0 && (
@@ -423,7 +430,7 @@ export function BusinessDashboard() {
                       ),
                   )}
                 </div>
-                <dl className="flex flex-col gap-2 text-sm">
+                <dl className="flex flex-col gap-1.5 text-sm">
                   {summary!.pipeline
                     .filter((stage) => stage.id !== 'publishing' || stage.count > 0)
                     .map((stage) => (
@@ -456,6 +463,7 @@ export function BusinessDashboard() {
       ...sizing(BUSINESS_PARTS.closing),
       node: (
         <Card
+          dense
           title={t('dashboard.businessDashboard.closingSoon')}
           actions={
             summary && (
@@ -470,7 +478,7 @@ export function BusinessDashboard() {
         >
           {rewardsFallback ??
             (summary!.closingSoon.length ? (
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-2.5">
                 {summary!.closingSoon.slice(0, 4).map((reward) => (
                   <li key={reward.id}>
                     <RewardLine
@@ -490,6 +498,12 @@ export function BusinessDashboard() {
         </Card>
       ),
     },
+    {
+      id: 'campaigns',
+      title: t('dashboard.businessDashboard.activeCampaigns'),
+      ...sizing(BUSINESS_PARTS.campaigns),
+      node: <ActiveCampaigns />,
+    },
     // Points activity. Each is its own part, so it can be hidden or shown from Arrange. Both share
     // one request for the organization's daily totals.
     {
@@ -497,12 +511,6 @@ export function BusinessDashboard() {
       title: t('dashboard.businessDashboard.recentActivity'),
       ...sizing(BUSINESS_PARTS.activity),
       node: <ActivityPart />,
-    },
-    {
-      id: 'campaigns',
-      title: t('dashboard.businessDashboard.activeCampaigns'),
-      ...sizing(BUSINESS_PARTS.campaigns),
-      node: <ActiveCampaigns />,
     },
     {
       id: 'flow',
@@ -524,6 +532,16 @@ export function BusinessDashboard() {
   ];
   const layout = useDashboardLayout('business', parts);
   const [arranging, setArranging] = useState(false);
+  const getStarted = useGetStartedHidden();
+  const getStartedExtras = getStarted.hidden
+    ? [
+        {
+          id: 'get-started',
+          title: t('dashboard.getStarted.getStarted'),
+          onShow: getStarted.show,
+        },
+      ]
+    : [];
 
   return (
     <>
@@ -545,8 +563,14 @@ export function BusinessDashboard() {
       <div className="flex flex-col gap-4">
         {/* Always first: it only shows when something needs someone. */}
         <SetupChecklist />
+        <GetStarted hidden={getStarted.hidden} onHide={getStarted.hide} />
         <AttentionCard items={attention} />
-        <ArrangeableParts parts={parts} layout={layout} arranging={arranging} />
+        <ArrangeableParts
+          parts={parts}
+          layout={layout}
+          arranging={arranging}
+          hiddenExtras={getStartedExtras}
+        />
       </div>
     </>
   );

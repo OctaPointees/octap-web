@@ -307,10 +307,13 @@ export function ArrangeableParts({
   parts,
   layout,
   arranging,
+  hiddenExtras = [],
 }: {
   parts: DashboardPart[];
   layout: DashboardLayoutControls;
   arranging: boolean;
+  /** Hidden things outside the grid (the Get started strip), listed with the hidden parts. */
+  hiddenExtras?: { id: string; title: string; onShow: () => void }[];
 }) {
   const columns = useGridColumns();
   const grid = useRef<HTMLDivElement>(null);
@@ -403,7 +406,7 @@ export function ArrangeableParts({
         </DragOverlay>
       </DndContext>
 
-      {arranging && hidden.length > 0 && (
+      {arranging && hidden.length + hiddenExtras.length > 0 && (
         <section
           aria-label={t('dashboard.arrangeableParts.hiddenParts')}
           className="flex flex-wrap items-center gap-2 rounded-box border border-dashed border-base-300 p-4"
@@ -416,6 +419,15 @@ export function ArrangeableParts({
               onClick={() => layout.show(part.id)}
             >
               <Plus size={14} className="mr-1" /> {part.title}
+            </Button>
+          ))}
+          {hiddenExtras.map((extra) => (
+            <Button
+              key={extra.id}
+              className="btn-sm btn-outline font-normal"
+              onClick={extra.onShow}
+            >
+              <Plus size={14} className="mr-1" /> {extra.title}
             </Button>
           ))}
         </section>

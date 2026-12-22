@@ -145,6 +145,7 @@ export function ActivityPart() {
   const { ref, landscape, roomForShare } = useLandscape();
   return (
     <Card
+      dense
       title={t('dashboard.pointsActivity.recentActivity')}
       actions={<TransactionsLink />}
       className="flex h-full flex-col"
@@ -179,9 +180,9 @@ function OverviewFigure({
   tileClassName?: string;
 }) {
   return (
-    <div className={cn('min-w-0 rounded-box px-3 py-2', tileClassName)}>
+    <div className={cn('min-w-0 rounded-box px-3 py-1.5', tileClassName)}>
       <dt className="text-xs font-medium opacity-70">{label}</dt>
-      <dd className={cn('truncate text-2xl font-bold tracking-tight tabular-nums', className)}>
+      <dd className={cn('truncate text-xl font-bold tracking-tight tabular-nums', className)}>
         <AnimatedNumber value={value} signed />
       </dd>
     </div>
@@ -201,12 +202,13 @@ export function FlowPart() {
   const redeemed = day ? day.redeemed : (days?.reduce((sum, each) => sum + each.redeemed, 0) ?? 0);
   return (
     <Card
+      dense
       title={t('dashboard.pointsActivity.earnedAndRedeemed')}
       actions={<TransactionsLink />}
       className="flex h-full flex-col"
       bodyClassName="@container flex min-h-0 flex-1 flex-col"
     >
-      <p className="-mt-2 mb-3 text-xs opacity-60">
+      <p className="-mt-2 mb-2 text-xs opacity-60">
         {t('dashboard.pointsActivity.changeInPointsOutstandingLastChart', {
           CHART_DAYS: CHART_DAYS,
         })}
@@ -228,7 +230,7 @@ export function FlowPart() {
           />
         </div>
         {days && (
-          <div className="flex shrink-0 flex-col gap-3 @lg:w-36">
+          <div className="flex shrink-0 flex-col gap-2 @lg:w-36">
             <p className="text-xs font-medium opacity-60">
               {day
                 ? fullDay().format(day.time)
@@ -236,7 +238,7 @@ export function FlowPart() {
                     CHART_DAYS: CHART_DAYS,
                   })}
             </p>
-            <dl className="grid grid-cols-3 gap-3 @lg:grid-cols-1">
+            <dl className="grid grid-cols-3 gap-2 @lg:grid-cols-1">
               <OverviewFigure
                 label={t('dashboard.pointsActivity.earned')}
                 value={earned}

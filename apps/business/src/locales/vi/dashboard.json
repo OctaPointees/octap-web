@@ -233,5 +233,19 @@
     "partOfTheBudgetIsRunning": "Một phần ngân sách sắp hết.",
     "anOwnerCanTopItUp": "Chủ sở hữu có thể nạp thêm trong Cài đặt, tối đa đến mức trần.",
     "theCapIsReachedAnOwner": "Đã chạm mức trần. Chủ sở hữu có thể đề nghị OctaP nâng mức trần."
+  },
+  "getStarted": {
+    "getStarted": "Bắt đầu",
+    "anyOfThese": "Không bắt buộc, làm theo thứ tự nào cũng được",
+    "createAVoucher": "Tạo voucher",
+    "runACampaign": "Chạy chiến dịch",
+    "setMembershipLevels": "Đặt hạng thành viên",
+    "createAnApiKey": "Tạo API key",
+    "addAWebhook": "Thêm webhook",
+    "inviteYourTeam": "Mời đồng đội",
+    "chooseAPlan": "Chọn gói",
+    "done": "{{item}}: đã xong",
+    "hide": "Ẩn",
+    "addASignInOrigin": "Thêm nguồn đăng nhập"
   }
 }

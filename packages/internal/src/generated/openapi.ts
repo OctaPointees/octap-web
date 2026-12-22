@@ -1875,6 +1875,10 @@ export interface ConsoleOrganizationsSettingsResponse {
   updated: boolean;
 }
 
+export interface ConsoleOrganizationsSetupSummaryResponse {
+  items: Array<ConsoleSetupItem>;
+}
+
 export interface ConsoleOrganizationsSignInOriginsResponse {
   origins: Array<string>;
 }
@@ -2252,6 +2256,16 @@ export interface ConsoleSandboxTransactionsResponse {
   items: Array<LoyaltyTransactionDto>;
   nextCursor: null | string;
 }
+
+export type ConsoleSetupItemKey =
+  | 'apiKey'
+  | 'campaign'
+  | 'membershipLevels'
+  | 'pointsRules'
+  | 'signInOrigin'
+  | 'team'
+  | 'voucher'
+  | 'webhook';
 
 export interface ConsoleTraceTraceParams {
   key: string;
@@ -6301,6 +6315,13 @@ export interface AuthorizationPapers {
   representativeNationalIdLast4: string;
   sentAt: string;
   reason: null | string;
+}
+
+export interface ConsoleSetupItem {
+  key: ConsoleSetupItemKey;
+  done: boolean;
+  included: boolean;
+  upgradeTo: 'ENTERPRISE' | 'GROWTH' | 'STARTER' | 'TRIAL' | null;
 }
 
 export interface IdentityConsent {
