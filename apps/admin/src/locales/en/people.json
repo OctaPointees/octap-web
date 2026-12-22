@@ -1,0 +1,21 @@
+{
+  "title": "People",
+  "intro": "Find one person across OctaP by their exact email or phone number, and see every organization they are a member of.",
+  "recorded": "A search that finds someone is recorded in the audit log of each organization it shows. What you searched for is never stored.",
+  "searchLabel": "Email or phone number",
+  "searchPlaceholder": "lan@example.com or 0912 345 678",
+  "search": "Search",
+  "searching": "Searching",
+  "failed": "The search failed. Try again.",
+  "noOne": "No one has this exact email or phone number. Parts of an email or number don't match.",
+  "noEmail": "No email",
+  "accountSince": "OctaP account since {{date}}",
+  "noMemberships": "Not a member of any organization.",
+  "organization": "Organization",
+  "nameGiven": "Name given",
+  "status": "Status",
+  "joined": "Joined",
+  "suspended": "Suspended",
+  "archived": "Closed",
+  "pendingApproval": "Waiting for approval"
+}

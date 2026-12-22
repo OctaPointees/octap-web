@@ -636,6 +636,18 @@ export class PlatformApi extends ApiGroup {
       },
     });
   }
+  /** Sends a GET request to /v1/platform/people. */
+  findPeople(input: {
+    q: string;
+  }): Promise<OctapResponse<OpenApi.PlatformPeopleFindPeopleResponse>> {
+    return this.request<OpenApi.PlatformPeopleFindPeopleResponse>({
+      method: 'get',
+      url: `/v1/platform/people`,
+      params: {
+        q: input.q,
+      },
+    });
+  }
   /** Sends a GET request to /v1/platform/organizations/{organizationId}/api-credentials. */
   listApiCredentials(input: {
     organizationId: string;

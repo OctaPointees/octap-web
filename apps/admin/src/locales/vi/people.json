@@ -1,0 +1,21 @@
+{
+  "title": "Người dùng",
+  "intro": "Tìm một người trên OctaP theo đúng email hoặc số điện thoại, và xem họ là thành viên của những tổ chức nào.",
+  "recorded": "Mỗi lần tìm thấy ai đó, lượt tìm được ghi vào nhật ký kiểm tra của từng tổ chức hiện ra. Nội dung bạn gõ không được lưu.",
+  "searchLabel": "Email hoặc số điện thoại",
+  "searchPlaceholder": "lan@example.com hoặc 0912 345 678",
+  "search": "Tìm",
+  "searching": "Đang tìm",
+  "failed": "Không tìm được. Hãy thử lại.",
+  "noOne": "Không ai có đúng email hoặc số điện thoại này. Chỉ khớp khi gõ đủ, không khớp một phần.",
+  "noEmail": "Không có email",
+  "accountSince": "Tài khoản OctaP từ {{date}}",
+  "noMemberships": "Chưa là thành viên của tổ chức nào.",
+  "organization": "Tổ chức",
+  "nameGiven": "Tên đã cung cấp",
+  "status": "Trạng thái",
+  "joined": "Tham gia",
+  "suspended": "Bị đình chỉ",
+  "archived": "Đã đóng",
+  "pendingApproval": "Đang chờ duyệt"
+}

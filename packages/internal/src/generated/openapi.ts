@@ -4341,6 +4341,14 @@ export interface PlatformPaymentTransfersRefundResponse {
   processedAt: null | string;
 }
 
+export interface PlatformPeopleFindPeopleParams {
+  q: unknown;
+}
+
+export interface PlatformPeopleFindPeopleResponse {
+  people: Array<PlatformPerson>;
+}
+
 export interface PlatformTestMessagesListParams {
   channel?: 'EMAIL' | 'SMS';
   destination?: string;
@@ -6004,6 +6012,24 @@ export interface MemberProfile {
   metadata: unknown;
   joinedAt: string;
   level: MembershipCustomerLevel | null;
+}
+
+export interface PlatformPerson {
+  customerId: string;
+  email: null | string;
+  status: string;
+  createdAt: string;
+  memberships: Array<PlatformPersonMembership>;
+}
+
+export interface PlatformPersonMembership {
+  organizationId: string;
+  organizationName: string;
+  organizationStatus: string;
+  memberId: string;
+  displayName: null | string;
+  status: string;
+  joinedAt: string;
 }
 
 export interface MembershipCustomerLevel {
