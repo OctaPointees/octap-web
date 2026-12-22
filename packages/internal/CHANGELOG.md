@@ -6,6 +6,8 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core #306 (open, 2026-12-22): `platform.findPeople` (`GET /v1/platform/people`), `PlatformPersonLookup`, `PlatformPerson`, `PlatformPersonMembership`. Also brings in what Core `dev` added since the last regeneration.
+
 - Regenerated from Core dev after #299: `TraceMoment.by` (`BUSINESS` | `CUSTOMER`) and the signer decline route's types.
 
 - Regenerated from Core #298 (open, 2026-12-21): `TraceWrite.timeline` (`TraceMoment`, `TraceMomentKind`), each write's moments oldest first.

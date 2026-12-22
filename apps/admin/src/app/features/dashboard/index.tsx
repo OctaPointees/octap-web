@@ -11,6 +11,7 @@ import {
   ListChecks,
   ShieldCheck,
   Tag,
+  UserCircle,
   Users,
   Funnel,
 } from 'phosphor-react';
@@ -27,6 +28,7 @@ import {
 
 import { NotFoundTemplate } from '@/components/pages/NotFoundTemplate';
 import { RequestsPage } from './pages/requests';
+import { PeoplePage } from './pages/people';
 import { RequestPage } from './pages/requests/RequestPage';
 import { ObservabilityPages } from './pages/observability';
 import { IndexPages } from './pages/index/index';
@@ -109,6 +111,8 @@ export default function AdminDashboard() {
       icon: Users,
       group: t('dashboard.dashboard.groupOrganizations'),
     },
+    // One person across organizations, by exact email or phone.
+    { label: t('dashboard.dashboard.people'), path: '/people', icon: UserCircle },
     {
       label: t('dashboard.dashboard.licenses'),
       path: '/billing/licenses',
@@ -225,6 +229,7 @@ export default function AdminDashboard() {
         {/* The old System Audit page's address. */}
         <Route path="/audit/*" element={<Navigate to="/observability/audit-log" replace />} />
         <Route path="/partners/*" element={<PartnersPages />} />
+        <Route path="/people" element={<PeoplePage />} />
         <Route path="/billing/*" element={<BillingPages />} />
         <Route path="/notifications" element={<NotificationsPage />} />
 
