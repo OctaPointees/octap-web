@@ -40,7 +40,11 @@ export function fitSize(size: PartSize, spec: PartSpec): PartSize {
   };
 }
 
-const storageKey = (dashboard: string) => `octap.business.dashboardLayout.${dashboard}`;
+/**
+ * Sizes are counted in rows, so a layout saved before rows became 3rem tall (v1, 4rem rows) would
+ * come back shorter than it was arranged. A new key starts everyone on the new default instead.
+ */
+const storageKey = (dashboard: string) => `octap.business.dashboardLayout.v2.${dashboard}`;
 
 const defaults = (specs: PartSpec[]): DashboardLayout => ({
   order: specs.map((spec) => spec.id),

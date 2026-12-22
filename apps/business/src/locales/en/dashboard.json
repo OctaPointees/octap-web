@@ -233,5 +233,19 @@
     "partOfTheBudgetIsRunning": "Part of the budget is running low.",
     "anOwnerCanTopItUp": "An Owner can top it up in Settings, up to the cap.",
     "theCapIsReachedAnOwner": "Cap reached. An Owner can ask OctaP to raise it."
+  },
+  "getStarted": {
+    "getStarted": "Get started",
+    "anyOfThese": "Optional, in any order",
+    "createAVoucher": "Create a voucher",
+    "runACampaign": "Run a campaign",
+    "setMembershipLevels": "Set membership levels",
+    "createAnApiKey": "Create an API key",
+    "addAWebhook": "Add a webhook",
+    "inviteYourTeam": "Invite your team",
+    "chooseAPlan": "Choose a plan",
+    "done": "{{item}}: done",
+    "hide": "Hide",
+    "addASignInOrigin": "Add a sign-in origin"
   }
 }
