@@ -4,6 +4,8 @@ import { useDisputes, useFileDispute } from '@/queries/portal';
 import { cn } from '@octap/shared/utils';
 import {
   NOTE_MAX,
+  OPEN_LIMIT,
+  atOpenLimit,
   filingProblem,
   kindChoice,
   kindsFor,
@@ -57,6 +59,13 @@ export function ReportAction({
       >
         <HourglassMedium size={14} weight="bold" aria-hidden />
         {t('portal.disputes.reportOpen')}
+      </p>
+    );
+  // At the open limit Core refuses a new one: say so instead of a form it would turn down.
+  if (!open && atOpenLimit(disputes.data.disputes))
+    return (
+      <p className={cn('text-xs text-base-content/70', className)}>
+        {t('portal.disputes.problem.limit', { count: OPEN_LIMIT })}
       </p>
     );
   if (!open)

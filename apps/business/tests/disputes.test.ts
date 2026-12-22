@@ -5,8 +5,11 @@ import {
   disputeFix,
   disputeKindLabel,
   disputeState,
+  orderHeldByOther,
+  pointsFailed,
   readDisputeList,
   readPurchaseAmount,
+  rejectReasonsFor,
   rejectedLine,
   waitingForPoints,
   type Dispute,
@@ -31,7 +34,12 @@ function dispute(parts: Partial<Dispute> = {}): Dispute {
     resolveNote: null,
     resultTransactionId: null,
     resultVoucherOwnershipId: null,
+    resultTransactionStatus: null,
     closedBy: null,
+    closedByName: null,
+    transaction: null,
+    voucher: null,
+    orderEarn: null,
     createdAt: '2026-12-21T01:00:00.000Z',
     closedAt: null,
     ...parts,
@@ -64,25 +72,75 @@ describe('the disputes inbox', () => {
 
   it('lets a Business Developer reject or mark handled, and keeps the fixes for the Owner', () => {
     const open = dispute({ kind: 'RETURNED', transactionId: 't-1' });
-    assert.deepEqual(disputeActions(open, false), { reject: true, resolve: true, fix: null });
-    assert.deepEqual(disputeActions(open, true), { reject: true, resolve: true, fix: 'reverse' });
+    // The Developer is told an Owner can fix it, so they don't mark it handled instead.
+    assert.deepEqual(disputeActions(open, false), {
+      reject: true,
+      resolve: true,
+      fix: null,
+      ownerCanFix: 'reverse',
+    });
+    assert.deepEqual(disputeActions(open, true), {
+      reject: true,
+      resolve: true,
+      fix: 'reverse',
+      ownerCanFix: null,
+    });
     assert.deepEqual(disputeActions(dispute({ status: 'REJECTED' }), true), {
       reject: false,
       resolve: false,
       fix: null,
+      ownerCanFix: null,
     });
   });
 
-  it('waits for the points once an earn was sent, still offering reject and mark handled', () => {
-    const sent = dispute({ resultTransactionId: 't-9' });
+  it('offers nothing while the points are on their way, and everything again once they failed', () => {
+    const sent = dispute({ resultTransactionId: 't-9', resultTransactionStatus: 'PENDING' });
     assert.equal(waitingForPoints(sent), true);
     assert.equal(disputeState(sent).label, 'Points sent, waiting for confirmation');
-    assert.deepEqual(disputeActions(sent, true), { reject: true, resolve: true, fix: null });
-    assert.deepEqual(disputeActions(sent, false), { reject: true, resolve: true, fix: null });
+    assert.deepEqual(disputeActions(sent, true), {
+      reject: false,
+      resolve: false,
+      fix: null,
+      ownerCanFix: null,
+    });
+    assert.equal(waitingForPoints({ ...sent, resultTransactionStatus: 'AWAITING_BUDGET' }), true);
+    const failed = { ...sent, resultTransactionStatus: 'FAILED' as const };
+    assert.equal(waitingForPoints(failed), false);
+    assert.equal(pointsFailed(failed), true);
+    assert.equal(disputeState(failed).label, 'Adding points failed');
+    assert.equal(disputeActions(failed, true).fix, 'credit');
     assert.equal(
       waitingForPoints(dispute({ status: 'RESOLVED', resultTransactionId: 't-9' })),
       false,
     );
+  });
+
+  it('offers no Add points when the order earned for another member', () => {
+    const earn = {
+      transactionId: 't-2',
+      organizationEndUserId: 'm-2',
+      memberName: 'Bình',
+      sameMember: false,
+      status: 'CONFIRMED' as const,
+      pointsAmount: 25,
+      receiptReference: 'TC-1',
+      createdAt: '2026-12-20T03:00:00.000Z',
+    };
+    const held = dispute({ orderEarn: earn });
+    assert.equal(orderHeldByOther(held), true);
+    assert.equal(disputeActions(held, true).fix, null);
+    assert.equal(orderHeldByOther(dispute({ orderEarn: { ...earn, sameMember: true } })), false);
+  });
+
+  it('offers only the reject reasons that fit the kind', () => {
+    assert.deepEqual(rejectReasonsFor('VOUCHER_BROKEN'), [
+      'AGAINST_TERMS',
+      'SUSPECTED_FRAUD',
+      'OTHER',
+    ]);
+    assert.ok(rejectReasonsFor('NOT_CREDITED').includes('ALREADY_CREDITED'));
+    assert.ok(!rejectReasonsFor('RETURNED').includes('ALREADY_CREDITED'));
+    assert.equal(rejectReasonsFor('NEW_KIND').length, 5);
   });
 
   it('says how a closed one ended', () => {

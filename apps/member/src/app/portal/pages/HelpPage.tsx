@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
-import { ShareNetwork } from 'phosphor-react';
+import { Link, useSearchParams } from 'react-router';
+import { Flag, ShareNetwork } from 'phosphor-react';
 import { Card } from '@/app/layout/MemberShell';
 import { atSentenceEnd, points } from '@/app/receipts/receipt-words';
 import { usePrograms, useVouchers } from '@/queries/portal';
@@ -91,6 +91,20 @@ export default function HelpPage() {
             <p className="text-sm">{t('portal.helpPage.pointsFromAPurchaseUsuallyAppear')}</p>
           )}
         </Card>
+        {program && program.shop.status === 'ACTIVE' && (
+          <Card>
+            <p className="text-sm">
+              {t('portal.helpPage.reportFromShop', { shopName: program.shop.name })}
+            </p>
+            <Link
+              to={`/shops/${program.membershipId}#reports`}
+              className="btn btn-primary min-h-11 self-start"
+            >
+              <Flag size={16} aria-hidden />
+              {t('portal.helpPage.reportAProblem')}
+            </Link>
+          </Card>
+        )}
         <Card>
           <p className="text-sm">
             {t('portal.helpPage.pointsAreGivenAndTakenBack', {

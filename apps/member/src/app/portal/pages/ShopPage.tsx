@@ -177,7 +177,7 @@ function Shop({ program }: { program: MemberPortalProgram }) {
         <ShopReports
           membershipId={program.membershipId}
           shopName={shop.name}
-          canReport={shop.status !== 'CLOSED'}
+          canReport={shop.status === 'ACTIVE'}
         />
       </div>
 
@@ -220,7 +220,7 @@ function History({ program }: { program: MemberPortalProgram }) {
               line={line}
               shop={program.shop.name}
               membershipId={program.membershipId}
-              canReport={program.shop.status !== 'CLOSED'}
+              canReport={program.shop.status === 'ACTIVE'}
             />
           ))}
         </ul>

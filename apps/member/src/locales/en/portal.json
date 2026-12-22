@@ -53,7 +53,9 @@
       "reference": "Reference: {{reference}}",
       "receipt": "Receipt: {{url}}"
     },
-    "theShop": "the shop"
+    "theShop": "the shop",
+    "reportFromShop": "Points or a voucher look wrong? Report it on {{shopName}}'s page, and they answer you there.",
+    "reportAProblem": "Report a problem"
   },
   "accountPage": {
     "account": "Account",
@@ -300,6 +302,7 @@
       "VOUCHER_BROKEN": "Voucher didn't work",
       "NOT_ME_VOUCHER": "I didn't use this"
     },
-    "cantLoadShort": "Couldn't load reports."
+    "cantLoadShort": "Couldn't load reports.",
+    "aboutLine": "{{points}} points · {{day}}"
   }
 }

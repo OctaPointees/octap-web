@@ -12,7 +12,8 @@
     "reversed": "Reversed",
     "reissued": "Voucher reissued",
     "credited": "Points added",
-    "handled": "Handled"
+    "handled": "Handled",
+    "pointsFailed": "Adding points failed"
   },
   "page": {
     "title": "Disputes",
@@ -33,11 +34,14 @@
     "voucher": "Voucher",
     "memberNote": "Member's note",
     "openInTrace": "Open in Trace",
-    "pointsSent": "Points sent, waiting for confirmation. It closes once they are confirmed. If they fail, reject it or mark it handled.",
+    "pointsSent": "Points sent, waiting for confirmation. It closes itself once they are confirmed.",
     "rejectedBecause": "Rejected: {{reason}}",
     "internalNote": "Note (only your team sees it): {{note}}",
     "openTheFix": "Open the fix in Trace",
-    "closed": "Closed {{at}}"
+    "pointsFailed": "Adding points failed: nothing was added. Try again, reject it or mark it handled.",
+    "closedBy": "Closed {{at}} by {{name}}",
+    "someone": "a team member",
+    "closedOnItsOwn": "Closed {{at}}, on its own: the fix was made outside the dispute"
   },
   "actions": {
     "reverse": "Reverse",
@@ -53,12 +57,12 @@
     "title": "Reject this dispute?",
     "description": "The member sees it as rejected.",
     "reject": "Reject",
-    "whoReads": "The member sees the first three reasons. For the others they read one general sentence. The note stays with your team.",
+    "whoReads": "The member sees the reason, except Suspected fraud and Other: for those they read one general sentence. The note stays with your team.",
     "notShown": "{{reason}} (the member reads a general sentence)"
   },
   "resolve": {
     "title": "Mark as handled?",
-    "description": "For a fix made outside OctaP, such as at the counter.",
+    "description": "Nothing changes in OctaP: no points or vouchers move. Use it for a fix made outside OctaP, such as at the counter. The member sees it as resolved.",
     "markHandled": "Mark handled",
     "note": "Note (optional)",
     "noteHint": "Only your team sees it."
@@ -83,5 +87,46 @@
     "reversed": "Transaction reversed",
     "reissued": "Voucher reissued",
     "pointsSent": "Points sent, waiting for confirmation"
+  },
+  "checks": {
+    "title": "What OctaP shows",
+    "transaction": "{{points}} points · {{status}} · {{at}}",
+    "boughtVoucher": "bought {{title}}",
+    "voucher": "{{title}} · {{serial}} · {{status}}",
+    "usedAt": "used {{at}}",
+    "alreadyReissued": "already reissued",
+    "noOrderEarn": "No earn for order {{order}} at your shop yet.",
+    "ownOrderEarn": "This member's earn for order {{order}}: {{points}} points, {{status}}.",
+    "otherOrderEarn": "Order {{order}} already earned {{points}} points for another member:",
+    "anotherMember": "another member",
+    "oneEarnPerOrder": "One order earns once, so Add points can't help here.",
+    "lineStatus": {
+      "PENDING": "pending",
+      "CONFIRMED": "confirmed",
+      "FAILED": "failed",
+      "REVERSED": "reversed",
+      "AWAITING_BUDGET": "waiting for budget"
+    },
+    "copyStatus": {
+      "AVAILABLE": "not used",
+      "RESERVED": "being used",
+      "REDEEMED": "used",
+      "EXPIRED": "expired",
+      "CANCELLED": "cancelled"
+    }
+  },
+  "consequence": {
+    "reverse": "Reverse: undoes this line and gives the points back, as your refund rules allow. The dispute closes.",
+    "reissue": "Reissue voucher: the member gets a new copy. The dispute closes.",
+    "credit": "Add points: this order earns points at today's rules. The dispute closes once they are confirmed.",
+    "resolve": "Mark handled: closes it and changes nothing in OctaP. The member sees it as resolved.",
+    "reject": "Reject: closes it and changes nothing. The member sees the reason and can report again.",
+    "code": "A fix asks for a code from your email first.",
+    "ownerCanFix": "Only an Owner can {{fix}} in OctaP. Ask one before you mark it handled.",
+    "fixWords": {
+      "reverse": "reverse this line",
+      "reissue": "reissue this voucher",
+      "credit": "add points for this order"
+    }
   }
 }
