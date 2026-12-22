@@ -92,6 +92,16 @@ export function useDisputes(membershipId: string) {
   });
 }
 
+/** The record behind one report, read when the customer opens it. */
+export function useDisputeEvidence(membershipId: string, disputeId: string, open: boolean) {
+  const { token, enabled, call } = useCall();
+  return useQuery({
+    queryKey: ['portal', token, 'disputes', membershipId, disputeId, 'evidence'],
+    queryFn: () => call((t) => portalService.disputeEvidence(t, membershipId, disputeId)),
+    enabled: enabled && open,
+  });
+}
+
 export function useFileDispute(membershipId: string) {
   const { token, call } = useCall();
   const queryClient = useQueryClient();

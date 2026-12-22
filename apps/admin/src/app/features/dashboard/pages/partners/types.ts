@@ -9,8 +9,18 @@ export const partnerColumns = () => [
   t('partners.partnerDataTable.companyInformation'),
   t('partners.partnerDataTable.created'),
   t('partners.partnerDataTable.programProvisioning'),
+  t('partners.partnerDataTable.openDisputes'),
   t('partners.partnerDataTable.status'),
 ];
+
+const DAY_MS = 86_400_000;
+
+/** Whole days since `iso`, never below 0: how long a member's dispute has waited. */
+export const daysSince = (iso: string, now = Date.now()) =>
+  Math.max(0, Math.floor((now - Date.parse(iso)) / DAY_MS));
+
+/** An oldest open dispute this many days old reads as a business leaving its members waiting. */
+export const STALLED_DISPUTE_DAYS = 7;
 
 /** What each organization type reads as. */
 export const ORGANIZATION_TYPE_LABELS: Record<string, string> = {

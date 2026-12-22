@@ -5,6 +5,7 @@ import {
   disputeFix,
   disputeKindLabel,
   disputeState,
+  openFor,
   orderHeldByOther,
   pointsFailed,
   readDisputeList,
@@ -180,5 +181,18 @@ describe('the disputes inbox', () => {
     assert.equal(readPurchaseAmount('1.5'), null);
     assert.equal(readPurchaseAmount('0'), null);
     assert.equal(readPurchaseAmount(''), null);
+  });
+});
+
+describe('how long an open dispute waited', () => {
+  const now = Date.parse('2026-12-22T12:00:00.000Z');
+  it('says today, then whole days, and nothing once closed', () => {
+    const open = (createdAt: string) => ({ status: 'OPEN' as const, createdAt });
+    assert.equal(openFor(open('2026-12-22T01:00:00.000Z'), now)?.label, 'Open today');
+    assert.deepEqual(openFor(open('2026-12-19T11:00:00.000Z'), now), {
+      days: 3,
+      label: 'Open for 3 days',
+    });
+    assert.equal(openFor({ status: 'REJECTED', createdAt: '2026-12-01T00:00:00.000Z' }, now), null);
   });
 });

@@ -1,6 +1,7 @@
 import type {
   MemberPortalActivityResponse,
   MemberPortalDispute,
+  MemberPortalDisputeEvidenceResponse,
   MemberPortalListDisputesResponse,
   MemberPortalFileDisputeInput,
   MemberPortalProfileResponse,
@@ -94,6 +95,12 @@ export const portalService = {
     request<MemberPortalListDisputesResponse>(
       token,
       `/v1/me/programs/${encodeURIComponent(membershipId)}/disputes`,
+    ),
+  /** The timeline of what one report is about, as the shop's Owner reads it. */
+  disputeEvidence: (token: string, membershipId: string, disputeId: string) =>
+    request<MemberPortalDisputeEvidenceResponse>(
+      token,
+      `/v1/me/programs/${encodeURIComponent(membershipId)}/disputes/${encodeURIComponent(disputeId)}/evidence`,
     ),
   fileDispute: (token: string, membershipId: string, body: MemberPortalFileDisputeInput) =>
     request<MemberPortalDispute>(

@@ -216,7 +216,13 @@
     "nMonths": "{{n}}mo",
     "noExpiry": "No expiry",
     "budgetInitialbudget": "Budget {{initialBudget}}",
-    "budgetInitialbudgetUpdated": "Budget {{initialBudget}} · Updated {{updatedAt}}"
+    "budgetInitialbudgetUpdated": "Budget {{initialBudget}} · Updated {{updatedAt}}",
+    "openDisputes": "Open disputes",
+    "noOpenDisputes": "None",
+    "openDisputeCount_one": "{{count}} open",
+    "openDisputeCount_other": "{{count}} open",
+    "oldestOpenFor_one": "Oldest: {{count}} day",
+    "oldestOpenFor_other": "Oldest: {{count}} days"
   },
   "usePartnerEvidence": {
     "thisTopUpIsNotAmong": "This top-up is not among the recent ones."

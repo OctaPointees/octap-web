@@ -303,6 +303,46 @@
       "NOT_ME_VOUCHER": "I didn't use this"
     },
     "cantLoadShort": "Couldn't load reports.",
-    "aboutLine": "{{points}} points · {{day}}"
+    "aboutLine": "{{points}} points · {{day}}",
+    "evidence": {
+      "show": "See the record",
+      "hide": "Hide the record",
+      "loading": "Loading the record",
+      "cantLoad": "Can't load the record. Try again in a moment.",
+      "none": "Nothing to follow yet: there is no transaction for this purchase.",
+      "sameAsShop": "The shop sees this same record.",
+      "verified": "Verified",
+      "notVerifiedYet": "Not verified yet",
+      "step": {
+        "earn": "Points earned",
+        "redeem": "Points spent",
+        "reversal": "Reversed",
+        "claim": "Voucher bought with points",
+        "grant": "Voucher given",
+        "use": "Voucher used",
+        "refund": "Points given back",
+        "other": "Change to your points"
+      },
+      "moment": {
+        "ACCEPTED": "Received",
+        "HELD": "Points held",
+        "ASKED": "You were asked to confirm",
+        "SIGNED": "You confirmed",
+        "SENT": "Sent",
+        "CONFIRMED": "Confirmed",
+        "RELEASED": "Released: not confirmed in time",
+        "CANCELLED": "Cancelled",
+        "CANCELLED_CUSTOMER": "Cancelled by you",
+        "CANCELLED_BUSINESS": "Cancelled by the shop",
+        "FAILED": "Didn't go through"
+      },
+      "channel": {
+        "STORE_SYSTEM": "From the shop's website or system",
+        "AI_APP": "By the shop's team, through an AI app",
+        "SHOP_TEAM": "By the shop's team",
+        "YOU": "By you",
+        "OCTAP": "By OctaP, on its own"
+      }
+    }
   }
 }

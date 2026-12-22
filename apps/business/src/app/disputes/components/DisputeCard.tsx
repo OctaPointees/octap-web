@@ -14,6 +14,8 @@ import {
   disputeActions,
   disputeKindLabel,
   disputeState,
+  openFor,
+  OVERDUE_DISPUTE_DAYS,
   pointsFailed,
   rejectedLine,
   waitingForPoints,
@@ -172,6 +174,7 @@ export function DisputeCard({ dispute }: { dispute: Dispute }) {
   const [open, setOpen] = useState<Open>(null);
   const actions = disputeActions(dispute, owner);
   const state = disputeState(dispute);
+  const age = openFor(dispute);
   const rejected = rejectedLine(dispute);
   const show = (next: Open) => {
     action.reset();
@@ -187,6 +190,16 @@ export function DisputeCard({ dispute }: { dispute: Dispute }) {
           <h3 className="font-semibold">{disputeKindLabel(dispute.kind)}</h3>
           <p className="text-xs opacity-60">
             {t('disputes.card.reported', { at: fmtDateTime(dispute.createdAt) })}
+            {age && (
+              <span
+                className={cn(
+                  'ml-2 font-medium',
+                  age.days >= OVERDUE_DISPUTE_DAYS ? 'text-warning opacity-100' : '',
+                )}
+              >
+                · {age.label}
+              </span>
+            )}
           </p>
         </div>
         <span className={cn('badge badge-soft badge-sm shrink-0', state.tone)}>{state.label}</span>

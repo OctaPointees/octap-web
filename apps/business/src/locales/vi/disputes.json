@@ -41,7 +41,10 @@
     "pointsFailed": "Cộng điểm thất bại: chưa có điểm nào được cộng. Hãy thử lại, từ chối hoặc đánh dấu đã xử lý.",
     "closedBy": "{{name}} đã đóng lúc {{at}}",
     "someone": "một thành viên trong nhóm",
-    "closedOnItsOwn": "Tự đóng lúc {{at}}: việc sửa đã được làm ngoài khiếu nại"
+    "closedOnItsOwn": "Tự đóng lúc {{at}}: việc sửa đã được làm ngoài khiếu nại",
+    "openToday": "Mở hôm nay",
+    "openForDays_one": "Đã mở {{count}} ngày",
+    "openForDays_other": "Đã mở {{count}} ngày"
   },
   "actions": {
     "reverse": "Hoàn tác",

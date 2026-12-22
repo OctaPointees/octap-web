@@ -4,6 +4,9 @@ import type { MemberPortalDispute, MemberPortalRules } from '@octap/internal-sdk
 import {
   atOpenLimit,
   disputeSubject,
+  evidenceChannelLabel,
+  evidenceMomentLabel,
+  evidenceStepLabel,
   disputeDetail,
   disputeStanding,
   disputeTitle,
@@ -340,5 +343,19 @@ describe('reporting a line or a used voucher', () => {
     assert.equal(atOpenLimit([open, open, open, open, open]), true);
     assert.equal(atOpenLimit([open, open, open, open, { status: 'REJECTED' }]), false);
     assert.equal(atOpenLimit(undefined), false);
+  });
+});
+
+describe('the record behind a report', () => {
+  it('names steps, moments and channels plainly, and who cancelled', () => {
+    assert.equal(evidenceStepLabel('redeem'), 'Points spent');
+    assert.equal(evidenceStepLabel('transfer'), 'Change to your points');
+    assert.equal(evidenceMomentLabel({ kind: 'SIGNED' }), 'You confirmed');
+    assert.equal(
+      evidenceMomentLabel({ kind: 'CANCELLED', by: 'BUSINESS' }),
+      'Cancelled by the shop',
+    );
+    assert.equal(evidenceChannelLabel('AI_APP'), "By the shop's team, through an AI app");
+    assert.equal(evidenceChannelLabel(null), null);
   });
 });

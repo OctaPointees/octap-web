@@ -420,3 +420,19 @@ describe('openItemTitle', () => {
     assert.equal(OPEN_ITEM_ACTIONS.campaignApproval, 'Review campaign');
   });
 });
+
+describe('a member dispute waiting in the bell', () => {
+  it('names the member, says what to do, and links to the inbox', () => {
+    const item = {
+      kind: 'memberDispute' as const,
+      id: 'd-1',
+      organizationId: 'o-1',
+      createdAt: '2026-12-22T01:00:00.000Z',
+      disputeKind: 'NOT_CREDITED',
+      memberName: 'An',
+    };
+    assert.equal(openItemTitle(item), 'An reported a problem');
+    assert.equal(openItemTitle({ ...item, memberName: null }), 'A member reported a problem');
+    assert.equal(OPEN_ITEM_ACTIONS.memberDispute, 'Answer it');
+  });
+});

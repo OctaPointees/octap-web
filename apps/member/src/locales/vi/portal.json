@@ -303,6 +303,46 @@
       "NOT_ME_VOUCHER": "Không phải tôi sử dụng"
     },
     "cantLoadShort": "Chưa tải được các khiếu nại.",
-    "aboutLine": "{{points}} điểm · {{day}}"
+    "aboutLine": "{{points}} điểm · {{day}}",
+    "evidence": {
+      "show": "Xem bản ghi",
+      "hide": "Ẩn bản ghi",
+      "loading": "Đang tải bản ghi",
+      "cantLoad": "Chưa tải được bản ghi. Thử lại sau ít phút.",
+      "none": "Chưa có gì để theo dõi: đơn này chưa có giao dịch nào.",
+      "sameAsShop": "Cửa hàng xem cùng bản ghi này.",
+      "verified": "Đã xác minh",
+      "notVerifiedYet": "Chưa xác minh",
+      "step": {
+        "earn": "Cộng điểm",
+        "redeem": "Tiêu điểm",
+        "reversal": "Hoàn tác",
+        "claim": "Đổi voucher bằng điểm",
+        "grant": "Được tặng voucher",
+        "use": "Dùng voucher",
+        "refund": "Trả lại điểm",
+        "other": "Thay đổi điểm"
+      },
+      "moment": {
+        "ACCEPTED": "Đã nhận",
+        "HELD": "Giữ điểm",
+        "ASKED": "Bạn được hỏi xác nhận",
+        "SIGNED": "Bạn đã xác nhận",
+        "SENT": "Đã gửi",
+        "CONFIRMED": "Đã xác nhận",
+        "RELEASED": "Hết hạn xác nhận, điểm được trả lại",
+        "CANCELLED": "Đã huỷ",
+        "CANCELLED_CUSTOMER": "Bạn đã huỷ",
+        "CANCELLED_BUSINESS": "Cửa hàng đã huỷ",
+        "FAILED": "Không thành công"
+      },
+      "channel": {
+        "STORE_SYSTEM": "Từ website hoặc hệ thống của cửa hàng",
+        "AI_APP": "Nhân viên cửa hàng, qua ứng dụng AI",
+        "SHOP_TEAM": "Nhân viên cửa hàng",
+        "YOU": "Bạn",
+        "OCTAP": "OctaP tự thực hiện"
+      }
+    }
   }
 }

@@ -75,6 +75,44 @@ export function disputeSubject(
 export const atOpenLimit = (disputes: readonly Pick<MemberPortalDispute, 'status'>[] | undefined) =>
   (disputes ?? []).filter((dispute) => dispute.status === 'OPEN').length >= OPEN_LIMIT;
 
+const KNOWN_STEPS = ['earn', 'redeem', 'reversal', 'claim', 'grant', 'use', 'refund'];
+const KNOWN_MOMENTS = [
+  'ACCEPTED',
+  'HELD',
+  'ASKED',
+  'SIGNED',
+  'SENT',
+  'CONFIRMED',
+  'RELEASED',
+  'CANCELLED',
+  'FAILED',
+];
+const KNOWN_CHANNELS = ['STORE_SYSTEM', 'AI_APP', 'SHOP_TEAM', 'YOU', 'OCTAP'];
+
+/** "Points spent", "Voucher used": one step of what the report is about. */
+export const evidenceStepLabel = (step: string) =>
+  KNOWN_STEPS.includes(step)
+    ? t(`portal.disputes.evidence.step.${step}`)
+    : t('portal.disputes.evidence.step.other');
+
+/** "You confirmed", "Cancelled by the shop": one moment of a step, as the shop's Owner sees it too. */
+export function evidenceMomentLabel(moment: {
+  kind: string;
+  by?: 'BUSINESS' | 'CUSTOMER';
+}): string {
+  if (moment.kind === 'CANCELLED' && moment.by)
+    return t(`portal.disputes.evidence.moment.CANCELLED_${moment.by}`);
+  return KNOWN_MOMENTS.includes(moment.kind)
+    ? t(`portal.disputes.evidence.moment.${moment.kind}`)
+    : moment.kind.toLowerCase();
+}
+
+/** Where a step came from, at the level a customer may know; null when nothing recorded it. */
+export const evidenceChannelLabel = (channel: string | null) =>
+  channel && KNOWN_CHANNELS.includes(channel)
+    ? t(`portal.disputes.evidence.channel.${channel}`)
+    : null;
+
 export type DisputeTone = 'waiting' | 'fixed' | 'refused';
 
 /** How a report stands: a short label, its tone, and a line saying how or why when Core tells. */

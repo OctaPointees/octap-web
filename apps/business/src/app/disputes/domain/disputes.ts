@@ -111,6 +111,28 @@ export function disputeActions(dispute: Dispute, owner: boolean): DisputeActions
 export const rejectReasonsFor = (kind: string): readonly DisputeRejectReason[] =>
   DISPUTE_REJECT_REASONS_BY_KIND[kind] ?? DISPUTE_REJECT_REASONS;
 
+const DAY_MS = 86_400_000;
+
+/**
+ * How long an open dispute has waited, in words ("Open today", "Open for 3 days"), so none sits
+ * unanswered unnoticed; null once it is closed. Whole days since it was filed.
+ */
+export function openFor(
+  dispute: Pick<Dispute, 'status' | 'createdAt'>,
+  now = Date.now(),
+): { label: string; days: number } | null {
+  if (dispute.status !== 'OPEN') return null;
+  const days = Math.max(0, Math.floor((now - Date.parse(dispute.createdAt)) / DAY_MS));
+  return {
+    days,
+    label:
+      days === 0 ? t('disputes.card.openToday') : t('disputes.card.openForDays', { count: days }),
+  };
+}
+
+/** An open dispute waiting this many days reads as overdue. */
+export const OVERDUE_DISPUTE_DAYS = 7;
+
 /** Where a dispute stands, in a word or two, with the badge tone. */
 export function disputeState(dispute: Dispute): { label: string; tone: string } {
   if (waitingForPoints(dispute))

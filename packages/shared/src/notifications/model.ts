@@ -12,13 +12,28 @@ import {
   type GovernanceRequestType,
   type Notification,
   type NotificationSeverity,
-  type OpenItem,
-  type OpenItemKind,
+  type OpenItem as ContractOpenItem,
+  type OpenItemKind as ContractOpenItemKind,
 } from '@octap/contracts';
 import { featureLabel, listOf } from '@octap/shared/license';
 import { dateFormat, fmt, numberFormat, t } from '../i18n';
 
-export type { Notification, NotificationSeverity, OpenItem, OpenItemKind };
+/**
+ * A member's dispute nobody answered yet (Core `memberDispute`), newer than the `@octap/contracts`
+ * this app is built with: declared here until it is bumped. It stays until the dispute is answered.
+ */
+export interface MemberDisputeOpenItem {
+  kind: 'memberDispute';
+  id: string;
+  organizationId: string;
+  createdAt: string;
+  disputeKind: string;
+  memberName: string | null;
+}
+export type OpenItem = ContractOpenItem | MemberDisputeOpenItem;
+export type OpenItemKind = ContractOpenItemKind | 'memberDispute';
+
+export type { Notification, NotificationSeverity };
 
 /* ------------------------------------------------------------- Categories */
 
@@ -615,6 +630,10 @@ export function openItemTitle(item: OpenItem, voice: NotificationVoice = 'organi
         : t('notifications.model.plannameHasExpired', {
             planName: item.planName,
           });
+    case 'memberDispute':
+      return item.memberName
+        ? t('notifications.model.membernameReportedAProblem', { memberName: item.memberName })
+        : t('notifications.model.aMemberReportedAProblem');
     case 'paymentUnderpaid':
       return t('notifications.model.transferForPaymentcodeIsValueShort', {
         paymentCode: item.paymentCode,
@@ -700,6 +719,9 @@ export const OPEN_ITEM_ACTIONS: Record<OpenItemKind, string> = {
   get paymentTransfer() {
     return t('notifications.model.settleTransfer');
   },
+  get memberDispute() {
+    return t('notifications.model.answerDispute');
+  },
 };
 
 /** A count for a badge: "99+" past 99, and past Core's unread cap. */
@@ -771,8 +793,11 @@ export function agoLabel(iso: string, now = Date.now()) {
  * as Core's `NOTIFICATION_RULES` entry, trimmed to what the console uses. Remove an entry once a
  * release carries it.
  */
-const LOCAL_RULES: Record<string, { console: true; groupBy?: string; resolves?: OpenItemKind[] }> =
+const LOCAL_RULES: Record<string, { console?: true; groupBy?: string; resolves?: OpenItemKind[] }> =
   {
+    // Members' disputes: an open one waits in the bell until it is answered (Core: next release).
+    'member.dispute.opened': { console: true, resolves: ['memberDispute'] },
+    'member.dispute.resolved': { resolves: ['memberDispute'] },
     // A System Admin's announcement, for every member.
     'platform.announcement': { console: true },
     // Budget alerts and earns waiting for budget (Core: next @octap/contracts release).
