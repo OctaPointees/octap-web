@@ -148,6 +148,7 @@ export function PartnerMembersTable({ organizationId }: { organizationId: string
         <Select
           className="w-44"
           label={t('partners.members.status')}
+          filterDefault=""
           value={status}
           options={[
             { value: '', label: t('partners.members.anyStatus') },

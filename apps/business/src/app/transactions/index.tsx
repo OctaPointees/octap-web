@@ -474,6 +474,7 @@ export default function TransactionsPage() {
           <Select
             className="w-48 font-normal"
             label={t('transactions.transactions.type')}
+            filterDefault=""
             value={filters.type}
             onValueChange={(type) => filter({ ...filters, type })}
             options={[
@@ -490,6 +491,7 @@ export default function TransactionsPage() {
           <Select
             className="w-48 font-normal"
             label={t('transactions.transactions.status')}
+            filterDefault=""
             value={filters.status}
             onValueChange={(status) => filter({ ...filters, status })}
             options={[

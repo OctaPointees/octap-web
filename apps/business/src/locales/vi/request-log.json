@@ -19,7 +19,6 @@
   },
   "overview": {
     "lastLastseenat": "Gần nhất {{lastSeenAt}}",
-    "failedCallsByEndpointAndError": "Lệnh gọi thất bại theo endpoint và lỗi, nhiều nhất trước. Mở một mục để xem lệnh gọi gần nhất.",
     "noFailedCallsInThisPeriod": "Không có lệnh gọi thất bại trong khoảng thời gian này.",
     "busiestEndpoints": "Endpoint được gọi nhiều nhất",
     "busiestApiKeys": "API key được dùng nhiều nhất",
@@ -30,7 +29,6 @@
     "latencyP95": "Độ trễ p95",
     "callsOverTime": "Lệnh gọi theo thời gian",
     "noCallsInThisPeriod": "Không có lệnh gọi trong khoảng thời gian này.",
-    "errors": "Lỗi",
     "noCalls": "Không có lệnh gọi.",
     "noErrorCode": "Không có mã lỗi",
     "apiKey": "API key",
@@ -42,7 +40,15 @@
     "barEvery5Minutes": "Mỗi cột là 5 phút, theo múi giờ của bạn.",
     "barEvery15Minutes": "Mỗi cột là 15 phút, theo múi giờ của bạn.",
     "barEveryHour": "Mỗi cột là 1 giờ, theo múi giờ của bạn.",
-    "barEveryDay": "Mỗi cột là 1 ngày, theo múi giờ của bạn."
+    "barEveryDay": "Mỗi cột là 1 ngày, theo múi giờ của bạn.",
+    "showEveryCall": "Hiện mọi lượt gọi",
+    "showTheseCalls": "Chỉ hiện các lượt gọi này",
+    "errorGroups_one": "{{count}} loại lỗi",
+    "errorGroups_other": "{{count}} loại lỗi",
+    "showFewer": "Thu gọn",
+    "showAllErrors_one": "Xem cả {{count}}",
+    "showAllErrors_other": "Xem cả {{count}}",
+    "openTheLastOne": "Mở lượt gọi gần nhất bị lỗi này"
   },
   "logError": {
     "youCantReadWhat": "Bạn không đọc được {{what}}",

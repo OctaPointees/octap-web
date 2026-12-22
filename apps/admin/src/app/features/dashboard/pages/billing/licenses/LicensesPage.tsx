@@ -295,6 +295,7 @@ export function LicensesPage() {
           <Select<LicenseTier | ''>
             className="w-48"
             label={t('billing.licensesPage.tier')}
+            filterDefault=""
             value={tier ?? ''}
             options={[
               { value: '', label: t('billing.licensesPage.everyTier') },

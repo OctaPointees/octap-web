@@ -258,3 +258,125 @@ test('business dashboard at 1920x1080, 110% zoom', async ({ page }) => {
   await page.screenshot({ path: `${OUT}/dashboard-1920x1080-110.png` });
   await page.screenshot({ path: `${OUT}/dashboard-1920x1080-110-full.png`, fullPage: true });
 });
+
+/** The Request log with a day of fake calls: the summary card above the list of calls. */
+test('request log at 1920x1080, 110% zoom', async ({ page }) => {
+  await signIn(page);
+  const org = (path: string) => `**/v1/console/organizations/${ORG}${path}`;
+  const credential = {
+    id: 'key-1',
+    name: 'Checkout',
+    keyPrefix: 'octap_live_ab12',
+    scopes: ['write'],
+    status: 'ACTIVE',
+    environment: 'LIVE',
+    createdAt: at(now - 30 * DAY),
+    lastUsedAt: at(now - 60_000),
+    blocked: false,
+  };
+  await page.route(org('/api-credentials'), (route) => route.fulfill({ json: [credential] }));
+  const routes = [
+    '/v1/credits/earn',
+    '/v1/rewards/vouchers/use',
+    '/v1/members',
+    '/v1/credits/redeem/reserve',
+  ];
+  await page.route(org('/request-logs/summary*'), (route) =>
+    route.fulfill({
+      json: {
+        from: at(now - DAY),
+        to: at(now),
+        totals: {
+          requests: 1284,
+          succeeded: 1219,
+          clientErrors: 58,
+          serverErrors: 7,
+          errorRate: 65 / 1284,
+          latencyMs: { p50: 84, p95: 312, p99: 840 },
+        },
+        byCategory: [],
+        byRoute: [],
+        byCredential: [],
+      },
+    }),
+  );
+  await page.route(org('/request-logs/timeseries*'), (route) =>
+    route.fulfill({
+      json: {
+        from: at(now - DAY),
+        to: at(now),
+        interval: '1h',
+        buckets: Array.from({ length: 24 }, (_, i) => {
+          const requests = Math.round(40 + 30 * wave(i, 2) + (i > 8 && i < 21 ? 25 : 0));
+          return {
+            start: at(now - (24 - i) * 3_600_000),
+            requests,
+            succeeded: requests - (i % 5) - (i % 7 === 0 ? 2 : 0),
+            clientErrors: i % 5,
+            serverErrors: i % 7 === 0 ? 2 : 0,
+            p95LatencyMs: 300,
+          };
+        }),
+      },
+    }),
+  );
+  await page.route(org('/request-logs/errors*'), (route) =>
+    route.fulfill({
+      json: [
+        ['POST', '/v1/credits/earn', 409, 'ORDER_ALREADY_EARNED', 31],
+        ['POST', '/v1/rewards/vouchers/use', 422, 'VOUCHER_EXPIRED', 14],
+        ['GET', '/v1/members/:id', 404, 'MEMBER_NOT_FOUND', 9],
+        ['POST', '/v1/credits/redeem/reserve', 503, 'CHAIN_UNAVAILABLE', 7],
+        ['POST', '/v1/credits/earn', 400, 'VALIDATION_FAILED', 4],
+      ].map(([method, route, statusCode, errorCode, count], i) => ({
+        method,
+        route,
+        statusCode,
+        errorCode,
+        errorMessage: null,
+        count,
+        firstSeenAt: at(now - DAY),
+        lastSeenAt: at(now - (i + 1) * 600_000),
+        lastRequestId: `req-err-${i}`,
+      })),
+    }),
+  );
+  await page.route(org('/request-logs?*'), (route) =>
+    route.fulfill({
+      json: {
+        items: Array.from({ length: 20 }, (_, i) => ({
+          requestId: `req-${i}`,
+          method: i % 3 ? 'POST' : 'GET',
+          route: routes[i % 4],
+          path: routes[i % 4],
+          statusCode: i % 6 === 2 ? 409 : 200,
+          latencyMs: 60 + ((i * 37) % 300),
+          category: 'CREDITS',
+          errorCode: i % 6 === 2 ? 'ORDER_ALREADY_EARNED' : null,
+          errorMessage: null,
+          credential: {
+            id: 'key-1',
+            name: 'Checkout',
+            keyPrefix: 'octap_live_ab12',
+            environment: 'LIVE',
+          },
+          userAgent: 'octap-sdk/0.10.1',
+          createdAt: at(now - i * 180_000),
+        })),
+        page: 1,
+        limit: 20,
+        total: 1284,
+      },
+    }),
+  );
+  await page.goto(`${BUSINESS}/organizations/coffee/request-log`);
+  await expect(page.getByText('Error rate').first()).toBeVisible();
+  await page.waitForTimeout(2000);
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: `${OUT}/request-log-1920x1080-110.png` });
+  // A figure filters the list, and shows it does; a chosen filter is marked, the rest faint.
+  await page.getByRole('button', { name: /Error rate/ }).click();
+  await page.waitForTimeout(800);
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: `${OUT}/request-log-filtered-1920x1080-110.png` });
+});

@@ -21,7 +21,7 @@ import { Calls } from './components/Calls';
 import { CallPanel } from './components/CallPanel';
 import { Filters } from './components/Filters';
 import { LogError } from './components/LogError';
-import { Busiest, Overview, Totals } from './components/Overview';
+import { Busiest, Summary } from './components/Overview';
 import { PERIODS, periodOf, type PeriodValue } from './domain/requestLog';
 import { useRequestLogSource } from './hooks/useRequestLogSource';
 import { useUrlFilters } from '@/utils/useUrlFilters';
@@ -142,7 +142,6 @@ export default function RequestLogPage() {
             <Loader variant="loading2" size="lg" block className="min-h-64" />
           ) : (
             <>
-              <Totals totals={summary.data.totals} />
               {summary.data.totals.requests === 0 && !hasRequestFilters(filters) ? (
                 <Card>
                   <EmptyState
@@ -152,7 +151,14 @@ export default function RequestLogPage() {
                   />
                 </Card>
               ) : (
-                <Overview source={source} scope={scope} onOpen={setOpened} />
+                <Summary
+                  totals={summary.data.totals}
+                  source={source}
+                  scope={scope}
+                  status={filters.status}
+                  onStatus={(status) => setFilters({ ...filters, status })}
+                  onOpen={setOpened}
+                />
               )}
             </>
           )}

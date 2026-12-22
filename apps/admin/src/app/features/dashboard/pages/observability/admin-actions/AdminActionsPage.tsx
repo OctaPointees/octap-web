@@ -183,6 +183,7 @@ export function AdminActionsPage() {
           />
           <Select
             label={t('observability.adminActions.admin')}
+            filterDefault=""
             value={actor ? (actor.id === me ? 'me' : 'one') : ''}
             options={[
               { value: '', label: t('observability.adminActions.everyAdmin') },
@@ -213,6 +214,7 @@ export function AdminActionsPage() {
           )}
           <Select
             label={t('observability.adminActions.action.label')}
+            filterDefault=""
             value={action}
             options={[
               { value: '', label: t('observability.adminActions.everyAction') },

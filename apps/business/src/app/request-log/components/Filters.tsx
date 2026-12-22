@@ -34,6 +34,7 @@ function Choice({
         value={value}
         options={options}
         onValueChange={onChange}
+        filterDefault=""
       />
     </label>
   );

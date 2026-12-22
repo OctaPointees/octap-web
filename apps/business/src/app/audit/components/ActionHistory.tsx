@@ -314,6 +314,7 @@ function Filters({
           size="sm"
           className="w-full font-normal"
           label={t('audit.actionHistory.who')}
+          filterDefault=""
           value={whoValue}
           options={who}
           onValueChange={(next) => {
@@ -328,6 +329,7 @@ function Filters({
           size="sm"
           className="w-full font-normal"
           label={t('audit.actionHistory.action')}
+          filterDefault=""
           value={value.action}
           onValueChange={(action) => onChange({ ...value, action })}
           options={[

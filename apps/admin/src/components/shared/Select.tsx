@@ -23,6 +23,7 @@ export function Select<T extends string>({
   placeholder = t('components.select.choose'),
   disabled,
   className,
+  filterDefault,
 }: {
   /** Shown above the trigger, and its accessible name. */
   label: string;
@@ -35,6 +36,11 @@ export function Select<T extends string>({
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  /**
+   * For a filter: the value that filters nothing, such as `''` for "Every tier". At it, the box
+   * reads faint; on any other value it is marked, so a page shows at a glance which filters are on.
+   */
+  filterDefault?: T;
 }) {
   const labelId = useId();
   const chosen = options.find((option) => option.value === value);
@@ -48,7 +54,13 @@ export function Select<T extends string>({
         <Menu.Trigger
           aria-labelledby={labelId}
           disabled={disabled}
-          className="input input-sm w-full cursor-pointer justify-between gap-2 text-left disabled:cursor-not-allowed data-popup-open:border-primary"
+          className={cn(
+            'input input-sm w-full cursor-pointer justify-between gap-2 text-left disabled:cursor-not-allowed data-popup-open:border-primary',
+            filterDefault !== undefined &&
+              (value === filterDefault
+                ? 'text-base-content/60'
+                : 'border-primary/70 bg-primary/5 font-medium'),
+          )}
         >
           <span className={cn('min-w-0 flex-1 truncate', !chosen && 'opacity-50')}>
             {chosen?.label ?? placeholder}
