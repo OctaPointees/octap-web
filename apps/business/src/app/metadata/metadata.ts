@@ -7,6 +7,8 @@ import { t } from '@octap/shared/i18n';
  */
 export const METADATA_LIMITS = { keys: 20, keyLength: 40, valueLength: 500 };
 const KEY = /^[A-Za-z0-9_.-]{1,40}$/;
+/** Core refuses these: a client spreading the labels into an object would set its prototype. */
+const RESERVED = ['__proto__', 'constructor', 'prototype'];
 
 /** A voucher's metadata keys the console keeps for itself: how members get it (`useCase`). */
 export const VOUCHER_HIDDEN_METADATA = ['useCase'] as const;
@@ -60,6 +62,7 @@ export function metadataProblem(rows: readonly MetadataRow[]): string | null {
   const seen = new Set<string>();
   for (const row of typed) {
     const key = row.key.trim();
+    if (RESERVED.includes(key)) return t('components.metadata.reservedKey', { key });
     if (!KEY.test(key))
       return t('components.metadata.badKey', { key: key || '…', max: METADATA_LIMITS.keyLength });
     if (seen.has(key)) return t('components.metadata.sameKeyTwice', { key });

@@ -156,6 +156,7 @@
     "tooManyKeys": "At most {{max}} labels.",
     "badKey": "Key \"{{key}}\": up to {{max}} letters, digits, _, - or ., no spaces.",
     "sameKeyTwice": "Key \"{{key}}\" is there twice.",
-    "valueTooLong": "\"{{key}}\": at most {{max}} characters."
+    "valueTooLong": "\"{{key}}\": at most {{max}} characters.",
+    "reservedKey": "Key \"{{key}}\" is reserved: pick another."
   }
 }

@@ -35,6 +35,7 @@ describe("metadata: the store's own labels", () => {
     assert.match(metadataProblem([newRow('', 'orphan value')]) ?? '', /…/);
     assert.match(metadataProblem([newRow('a', '1'), newRow('a', '2')]) ?? '', /"a"/);
     assert.ok(metadataProblem([newRow('a', 'x'.repeat(501))]));
+    assert.match(metadataProblem([newRow('constructor', 'x')]) ?? '', /constructor/);
     assert.ok(metadataProblem(Array.from({ length: 21 }, (_, i) => newRow(`k${i}`, 'x'))));
     assert.equal(metadataProblem(Array.from({ length: 20 }, (_, i) => newRow(`k${i}`, 'x'))), null);
   });

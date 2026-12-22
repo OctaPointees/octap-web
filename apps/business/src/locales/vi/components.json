@@ -156,6 +156,7 @@
     "tooManyKeys": "Tối đa {{max}} nhãn.",
     "badKey": "Khoá \"{{key}}\": tối đa {{max}} ký tự gồm chữ, số, _, - hoặc ., không có dấu cách.",
     "sameKeyTwice": "Khoá \"{{key}}\" bị lặp.",
-    "valueTooLong": "\"{{key}}\": tối đa {{max}} ký tự."
+    "valueTooLong": "\"{{key}}\": tối đa {{max}} ký tự.",
+    "reservedKey": "Khoá \"{{key}}\" là từ dành riêng: hãy chọn khoá khác."
   }
 }
