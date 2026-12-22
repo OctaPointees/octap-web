@@ -63,7 +63,8 @@ export function Select<V extends string>({
   disabled,
   required,
   name,
-  className,
+  className: ownClassName,
+  filterDefault,
 }: {
   value: V;
   onValueChange: (value: V) => void;
@@ -78,7 +79,20 @@ export function Select<V extends string>({
   required?: boolean;
   name?: string;
   className?: string;
+  /**
+   * For a filter: the value that filters nothing, such as `''` for "Every status". At it, the box
+   * reads faint; on any other value it is marked, so a page shows at a glance which filters are on.
+   */
+  filterDefault?: V;
 }) {
+  // After the caller's classes, so a filter's look wins over its usual `font-normal`.
+  const className = cn(
+    ownClassName,
+    filterDefault !== undefined &&
+      (value === filterDefault
+        ? 'text-base-content/60'
+        : 'border-primary/70 bg-primary/5 font-medium text-base-content'),
+  );
   const labelOf = (current: V | null) =>
     options.find((option) => option.value === current)?.label ?? placeholder;
   if (options.length >= SEARCH_FROM)

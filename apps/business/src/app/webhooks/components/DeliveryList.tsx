@@ -345,6 +345,7 @@ export function DeliveryList({
       size="sm"
       className="w-60"
       label={t('webhooks.deliveryList.event')}
+      filterDefault=""
       value={filters.eventType}
       onValueChange={(eventType) => onFilter({ ...filters, eventType, deliveryId: '' })}
       options={[
@@ -383,6 +384,7 @@ export function DeliveryList({
                 size="sm"
                 className="w-64"
                 label={t('webhooks.deliveryList.endpoint')}
+                filterDefault=""
                 value={filters.endpointId}
                 onValueChange={(endpointId) => onFilter({ ...filters, endpointId, deliveryId: '' })}
                 options={[

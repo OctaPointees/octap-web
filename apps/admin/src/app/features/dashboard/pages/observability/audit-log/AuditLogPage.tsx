@@ -242,6 +242,7 @@ export function AuditLogPage() {
           />
           <Select<AuditActorType | ''>
             label={t('observability.auditLogPage.who')}
+            filterDefault=""
             value={actorType}
             disabled={!!actor}
             options={[
@@ -273,6 +274,7 @@ export function AuditLogPage() {
           )}
           <Select
             label={t('observability.auditLogPage.action')}
+            filterDefault=""
             value={actionChoice}
             options={ACTION_FILTERS}
             onChange={(next) => {

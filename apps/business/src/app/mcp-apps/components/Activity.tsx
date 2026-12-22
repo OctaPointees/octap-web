@@ -351,6 +351,7 @@ function Filters({
           size="sm"
           className="w-full font-normal"
           label={t('mcp-apps.activity.who')}
+          filterDefault=""
           value={value.userId}
           options={people}
           onValueChange={(userId) => onChange({ ...value, userId })}
@@ -362,6 +363,7 @@ function Filters({
           size="sm"
           className="w-full font-normal"
           label={t('mcp-apps.activity.tool')}
+          filterDefault=""
           value={value.tool}
           onValueChange={(tool) => onChange({ ...value, tool })}
           options={[
@@ -376,6 +378,7 @@ function Filters({
           size="sm"
           className="w-full font-normal"
           label={t('mcp-apps.activity.result')}
+          filterDefault=""
           value={value.outcome}
           onValueChange={(outcome) => onChange({ ...value, outcome })}
           options={[

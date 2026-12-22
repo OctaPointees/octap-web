@@ -249,6 +249,7 @@ function MemberList() {
         {levels && levels.length > 0 && (
           <Select
             label={t('members.members.level')}
+            filterDefault=""
             className="w-44"
             value={draft.levelId}
             onValueChange={(levelId) => {

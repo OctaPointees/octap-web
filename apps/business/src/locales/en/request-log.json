@@ -19,7 +19,6 @@
   },
   "overview": {
     "lastLastseenat": "Last {{lastSeenAt}}",
-    "failedCallsByEndpointAndError": "Failed calls by endpoint and error, most frequent first. Open one for its latest call.",
     "noFailedCallsInThisPeriod": "No failed calls in this period.",
     "busiestEndpoints": "Busiest endpoints",
     "busiestApiKeys": "Busiest API keys",
@@ -30,7 +29,6 @@
     "latencyP95": "Latency p95",
     "callsOverTime": "Calls over time",
     "noCallsInThisPeriod": "No calls in this period.",
-    "errors": "Errors",
     "noCalls": "No calls.",
     "noErrorCode": "No error code",
     "apiKey": "API key",
@@ -42,7 +40,15 @@
     "barEvery5Minutes": "One bar every 5 minutes, in your time zone.",
     "barEvery15Minutes": "One bar every 15 minutes, in your time zone.",
     "barEveryHour": "One bar an hour, in your time zone.",
-    "barEveryDay": "One bar a day, in your time zone."
+    "barEveryDay": "One bar a day, in your time zone.",
+    "showEveryCall": "Show every call",
+    "showTheseCalls": "Show only these calls",
+    "errorGroups_one": "{{count}} kind of error",
+    "errorGroups_other": "{{count}} kinds of error",
+    "showFewer": "Show fewer",
+    "showAllErrors_one": "Show all {{count}}",
+    "showAllErrors_other": "Show all {{count}}",
+    "openTheLastOne": "Open the last call with this error"
   },
   "logError": {
     "youCantReadWhat": "You can't read {{what}}",

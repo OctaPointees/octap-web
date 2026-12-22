@@ -32,7 +32,8 @@ export interface PartSizeSetting {
 
 /** The Business dashboard, in its default order. */
 export const BUSINESS_PARTS = {
-  stats: { w: 5, h: 2, minW: 2, minH: 2 },
+  /** Tall enough for each card's explanation line, so nothing inside it scrolls. */
+  stats: { w: 5, h: 3, minW: 2, minH: 3 },
   members: { w: 5, h: 6, minW: 2, minH: 4 },
   top: { w: 2, h: 6, minH: 3 },
   pipeline: { w: 2, h: 6, minH: 3 },
@@ -46,7 +47,8 @@ export const BUSINESS_PARTS = {
 
 /** The Developer dashboard, in its default order. */
 export const DEVELOPER_PARTS = {
-  stats: { w: 5, h: 2, minW: 2, minH: 2 },
+  /** Tall enough for each card's explanation line, so nothing inside it scrolls. */
+  stats: { w: 5, h: 3, minW: 2, minH: 3 },
   setup: { w: 3, h: 6, minH: 3 },
   keys: { w: 2, h: 3 },
   webhooks: { w: 2, h: 3 },
