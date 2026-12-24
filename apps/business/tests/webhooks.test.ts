@@ -9,8 +9,11 @@ import {
   SUBSCRIBABLE_EVENT_TYPES,
 } from '../src/app/webhooks/domain/webhooks.ts';
 import {
+  DELIVERY_POLL_MAX_MS,
+  DELIVERY_POLL_MIN_MS,
   deliveryParams,
   deliveryQuery,
+  nextDeliveryPoll,
   NO_DELIVERY_FILTERS,
   readDeliveryFilters,
   relatedTo,
@@ -135,5 +138,53 @@ describe('what a delivery is about (D-14)', () => {
     assert.deepEqual(relatedTo(null), none);
     assert.deepEqual(relatedTo('text'), none);
     assert.deepEqual(relatedTo({ data: { organizationEndUserId: 42 } }), none);
+  });
+});
+
+describe('reading the delivery list again until each outcome shows', () => {
+  const now = Date.parse('2026-12-24T10:00:00Z');
+  const at = (seconds: number) => new Date(now + seconds * 1000).toISOString();
+
+  it('stops once nothing is pending', () => {
+    assert.equal(nextDeliveryPoll(undefined, now), false);
+    assert.equal(nextDeliveryPoll([], now), false);
+    assert.equal(
+      nextDeliveryPoll(
+        [{ status: 'DELIVERED', nextAttemptAt: at(-5) }, { status: 'DEAD_LETTER' }],
+        now,
+      ),
+      false,
+    );
+  });
+
+  it('reads again within seconds while a delivery is due, not after 15', () => {
+    assert.equal(nextDeliveryPoll([{ status: 'PENDING', nextAttemptAt: at(0) }], now), 3_000);
+    assert.equal(
+      nextDeliveryPoll([{ status: 'PENDING', nextAttemptAt: at(-30) }], now),
+      DELIVERY_POLL_MIN_MS,
+    );
+    assert.equal(nextDeliveryPoll([{ status: 'PENDING' }], now), 3_000);
+  });
+
+  it('waits for a retry’s next try, but never longer than 15 seconds', () => {
+    assert.equal(nextDeliveryPoll([{ status: 'PENDING', nextAttemptAt: at(5) }], now), 8_000);
+    assert.equal(
+      nextDeliveryPoll([{ status: 'PENDING', nextAttemptAt: at(600) }], now),
+      DELIVERY_POLL_MAX_MS,
+    );
+  });
+
+  it('follows the soonest of several pending deliveries', () => {
+    assert.equal(
+      nextDeliveryPoll(
+        [
+          { status: 'PENDING', nextAttemptAt: at(600) },
+          { status: 'PENDING', nextAttemptAt: at(1) },
+          { status: 'DELIVERED', nextAttemptAt: at(-60) },
+        ],
+        now,
+      ),
+      4_000,
+    );
   });
 });

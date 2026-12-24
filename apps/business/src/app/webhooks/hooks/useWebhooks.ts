@@ -7,7 +7,12 @@ import type {
 import { unwrap, useAuth } from '@octap/shared/authentication';
 import { notify } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
-import { deliveryQuery, NO_DELIVERY_FILTERS, type DeliveryFilters } from '../domain/deliveries';
+import {
+  deliveryQuery,
+  nextDeliveryPoll,
+  NO_DELIVERY_FILTERS,
+  type DeliveryFilters,
+} from '../domain/deliveries';
 import { t } from '@octap/shared/i18n';
 
 export type WebhookEndpoint = ConsoleWebhooksListEndpointsResponse[number];
@@ -30,9 +35,6 @@ export const webhookKeys = {
     [...webhookKeys.deliveries(organizationId), 'attempts', deliveryId] as const,
 };
 
-/** How often the delivery list reloads while some delivery is still being retried. */
-const RETRY_POLL_MS = 15_000;
-
 /** The organization's webhook endpoints. The Owner and Developers can read them. */
 export function useWebhookEndpoints() {
   const { api } = useAuth();
@@ -46,7 +48,8 @@ export function useWebhookEndpoints() {
 /**
  * The latest deliveries (100), newest first, with their payloads: every one, or only one
  * endpoint's or one event type's (D-14). Without filters it is the same request as the endpoints'
- * figures. Reloads by itself while any is still pending, so retries show up as they happen.
+ * figures. Reloads by itself while any is still pending, so each outcome shows within seconds
+ * (`nextDeliveryPoll`).
  */
 export function useWebhookDeliveries(
   filters: DeliveryFilters = NO_DELIVERY_FILTERS,
@@ -61,8 +64,7 @@ export function useWebhookDeliveries(
     enabled,
     // Changing a filter keeps the last list on screen until the next one arrives.
     placeholderData: keepPreviousData,
-    refetchInterval: (query) =>
-      query.state.data?.some((delivery) => delivery.status === 'PENDING') ? RETRY_POLL_MS : false,
+    refetchInterval: (query) => nextDeliveryPoll(query.state.data),
   });
 }
 

@@ -333,6 +333,7 @@ export interface WebhookDelivery {
   status: 'DEAD_LETTER' | 'DELIVERED' | 'PENDING';
   eventType: string;
   attemptCount: number;
+  nextAttemptAt: string;
   lastResponseStatus: number | null;
   lastError: string | null;
   updatedAt: string;

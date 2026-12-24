@@ -96,3 +96,33 @@ export function relatedTo(payload: unknown): DeliverySubject {
     transactionId: text('transactionId'),
   };
 }
+
+/** Core's delivery worker looks for due deliveries this often (`WEBHOOK_DELIVERY_POLL_INTERVAL_MS`). */
+const WORKER_POLL_MS = 3_000;
+/** The soonest the list reloads while a delivery is due: about when the worker has sent it. */
+export const DELIVERY_POLL_MIN_MS = 2_000;
+/** The longest it waits while some delivery is still pending, however far off its next try. */
+export const DELIVERY_POLL_MAX_MS = 15_000;
+
+/**
+ * When to read the delivery list again, or `false` while none is pending. A new delivery is due at
+ * once and the worker sends it within a few seconds, so the list reloads every 2 seconds until its
+ * outcome shows, instead of 15. A retry waits for its `nextAttemptAt`: the list reloads just after
+ * the worker's next look past it, and at least every 15 seconds. Core sends no event when a delivery
+ * settles, so without this the outcome only showed on a reload of the page.
+ */
+export function nextDeliveryPoll(
+  deliveries: readonly { status: string; nextAttemptAt?: string }[] | undefined,
+  now = Date.now(),
+): number | false {
+  const pending = deliveries?.filter((delivery) => delivery.status === 'PENDING') ?? [];
+  if (pending.length === 0) return false;
+  const due = Math.min(
+    ...pending.map((delivery) => {
+      const at = delivery.nextAttemptAt ? Date.parse(delivery.nextAttemptAt) : Number.NaN;
+      return Number.isNaN(at) ? now : at;
+    }),
+  );
+  const wait = due + WORKER_POLL_MS - now;
+  return Math.min(Math.max(wait, DELIVERY_POLL_MIN_MS), DELIVERY_POLL_MAX_MS);
+}
