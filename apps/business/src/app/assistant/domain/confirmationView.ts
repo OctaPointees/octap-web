@@ -396,6 +396,12 @@ export function changeRows(card: AssistantConfirmation): ChangeRow[] {
       label: t('assistant.confirmationView.quantity'),
       value: t('assistant.confirmationView.unlimited'),
     });
+  // A campaign with no start starts when Core creates it: when the user confirms.
+  if (card.method === 'POST' && /\/campaigns$/.test(card.path))
+    rows.set('startsAt', {
+      label: t('assistant.confirmationView.starts'),
+      value: rows.get('startsAt')?.value ?? t('assistant.confirmationView.whenConfirmed'),
+    });
   const known = ORDER.filter((key) => rows.has(key)).map((key) => rows.get(key) as ChangeRow);
   const rest = [...rows.entries()].filter(([key]) => !ORDER.includes(key)).map(([, row]) => row);
   return [...known, ...rest];

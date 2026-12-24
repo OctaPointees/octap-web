@@ -425,7 +425,7 @@ export type ConsoleCampaignsArchiveResponse = CampaignDto;
 export interface ConsoleCampaignsCreateInput {
   name: string;
   description?: null | string;
-  startsAt: string;
+  startsAt?: string;
   endsAt: string;
   multiplierBps?: number | null;
   autoApply?: boolean;

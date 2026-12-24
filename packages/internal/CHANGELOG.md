@@ -6,6 +6,7 @@ All notable changes to this package are documented in this file.
 
 ### Added
 
+- Regenerated from Core #311 (open, 2026-12-24): `startsAt` is optional when creating a campaign; left out, it starts when Core creates it.
 - Regenerated from Core #310 (merged, 2026-12-22): `console.setupSummary` (`GET /v1/console/organizations/{organizationId}/setup`, `ConsoleOrganizationsSetupSummaryResponse`, `ConsoleSetupItem`, `ConsoleSetupItemKey`), for the dashboard's Get started strip.
 - Regenerated from Core #309 (open, 2026-12-22): `memberPortal` dispute evidence (`GET /v1/me/programs/{membershipId}/disputes/{disputeId}/evidence`, `MemberPortalDisputeEvidenceResponse`, `MemberDisputeEvidenceStep`), and `PlatformOrganization.openDisputes` (`PlatformOpenDisputes`).
 

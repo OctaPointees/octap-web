@@ -201,6 +201,8 @@
     "freeValue": "Miễn phí {{value}}",
     "code": "Mã",
     "quantity": "Số lượng",
+    "starts": "Bắt đầu",
+    "whenConfirmed": "Khi xác nhận",
     "opens": "Mở nhận",
     "ends": "Kết thúc",
     "campaign": "Chiến dịch",
