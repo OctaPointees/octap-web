@@ -21,7 +21,7 @@
     "sendATestEvent": "Send a test event",
     "octapSignsItLikeAReal": "Signed like a real event and tried once. Nothing changes in your organization.",
     "editEndpoint": "Edit endpoint",
-    "whichEventsOctapSendsToThis": "Which events OctaP sends to this URL, and what it is for.",
+    "whichEventsOctapSendsToThis": "Where OctaP sends events, which ones, and what this endpoint is for.",
     "sendFailedDeliveriesAgain": "Send failed deliveries again",
     "everyDeliveryToThisEndpointThat": "Every delivery to this endpoint that failed all its tries since the time below is queued again, with the same event ID.",
     "failedSince": "Failed since",
@@ -40,7 +40,8 @@
     "queuedAgain_other": "{{n}} deliveries queued again.",
     "moreAreLeft": "More are left: up to {{limit}} are queued at a time.",
     "chooseATimeInThePast": "Choose a time in the past.",
-    "secretNoun": "secret"
+    "secretNoun": "secret",
+    "theSecretStaysAndPending": "The signing secret stays. Deliveries still waiting go to the new URL on their next try."
   },
   "eventTypePicker": {
     "events": "Events",
@@ -203,10 +204,15 @@
     "couldNotSendTheTestEvent": "Could not send the test event",
     "deliveryQueuedAgain": "Delivery queued again",
     "couldNotSendTheDeliveryAgain": "Could not send the delivery again",
-    "couldNotSendTheDeliveriesAgain": "Could not send the deliveries again"
+    "couldNotSendTheDeliveriesAgain": "Could not send the deliveries again",
+    "endpointDeleted": "Endpoint deleted",
+    "couldNotDeleteTheEndpoint": "Could not delete the endpoint"
   },
   "endpointActions": {
-    "open": "Open"
+    "open": "Open",
+    "delete": "Delete",
+    "deleteThisEndpoint": "Delete this endpoint?",
+    "octapStopsSendingItEventsAnd": "OctaP stops sending it events, and its delivery history is deleted with it. This can't be undone."
   },
   "webhookDetailPage": {
     "noSuchEndpoint": "No such endpoint",

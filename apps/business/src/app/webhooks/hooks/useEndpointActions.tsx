@@ -8,6 +8,7 @@ import {
   PaperPlaneTilt,
   PencilSimple,
   Power,
+  Trash,
 } from 'phosphor-react';
 import { ConfirmDialog, type MenuAction } from '@octap/shared/components';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
@@ -18,18 +19,21 @@ import {
   RotateSecretDialog,
   SendTestDialog,
 } from '../components/EndpointDialogs';
-import { useSetEndpointActive, type WebhookEndpoint } from './useWebhooks';
+import { useDeleteEndpoint, useSetEndpointActive, type WebhookEndpoint } from './useWebhooks';
 import { t } from '@octap/shared/i18n';
 
 /**
  * What can be done to an endpoint, the same on the list and its own page: a test event and sending
  * failed deliveries again while it is on, its history, and for the Owner editing, a new signing
- * secret and turning it off or on. Holds the dialogs those open; render `dialogs` once.
+ * secret, turning it off or on, and deleting it. Holds the dialogs those open; render `dialogs` once.
+ * `onDeleted` runs after a delete, such as to leave the endpoint's own page.
  */
-export function useEndpointActions() {
+export function useEndpointActions({ onDeleted }: { onDeleted?: () => void } = {}) {
   const { owner, slug } = useOrganization();
   const navigate = useNavigate();
   const setActive = useSetEndpointActive();
+  const remove = useDeleteEndpoint();
+  const [deleting, setDeleting] = useState<WebhookEndpoint | null>(null);
   const [rotating, setRotating] = useState<WebhookEndpoint | null>(null);
   const [turningOff, setTurningOff] = useState<WebhookEndpoint | null>(null);
   const [testing, setTesting] = useState<WebhookEndpoint | null>(null);
@@ -99,6 +103,14 @@ export function useEndpointActions() {
         group: 'power',
         onSelect: () => toggle(endpoint),
       },
+      owner && {
+        id: 'delete',
+        label: t('webhooks.endpointActions.delete'),
+        icon: Trash,
+        tone: 'text-error',
+        group: 'delete',
+        onSelect: () => setDeleting(endpoint),
+      },
     ];
     return all.filter((action): action is MenuAction => !!action);
   };
@@ -130,6 +142,26 @@ export function useEndpointActions() {
         }
       >
         {turningOff && <code className="font-mono text-sm break-all">{turningOff.url}</code>}
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={!!deleting}
+        onOpenChange={(open) => !open && !remove.isPending && setDeleting(null)}
+        title={t('webhooks.endpointActions.deleteThisEndpoint')}
+        description={t('webhooks.endpointActions.octapStopsSendingItEventsAnd')}
+        confirmLabel={t('webhooks.endpointActions.delete')}
+        tone="error"
+        loading={remove.isPending}
+        onConfirm={() =>
+          deleting &&
+          remove.mutate(deleting.id, {
+            onSuccess: () => {
+              setDeleting(null);
+              onDeleted?.();
+            },
+          })
+        }
+      >
+        {deleting && <code className="font-mono text-sm break-all">{deleting.url}</code>}
       </ConfirmDialog>
     </>
   );

@@ -74,6 +74,8 @@
     "verbConnected": "đã kết nối",
     "verbDisconnected": "đã ngắt kết nối",
     "verbStopped": "đã dừng",
-    "verbFolderChanged": "đã đổi thư mục"
+    "verbFolderChanged": "đã đổi thư mục",
+    "verbUrlChanged": "đã đổi URL",
+    "verbDeleted": "đã xoá"
   }
 }

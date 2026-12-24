@@ -372,8 +372,8 @@ export function SendTestDialog({
 }
 
 /**
- * Changes an endpoint's description and which events it receives. Owner only. Its URL can't change:
- * a new URL is a new endpoint, with its own secret.
+ * Changes an endpoint's URL, description and which events it receives. Owner only. A new URL keeps
+ * the endpoint's signing secret, and deliveries still pending go there on their next try.
  */
 export function EditEndpointDialog({
   endpoint,
@@ -384,6 +384,7 @@ export function EditEndpointDialog({
 }) {
   const update = useUpdateEndpoint();
   const formId = useId();
+  const [url, setUrl] = useState('');
   const [description, setDescription] = useState('');
   const [events, setEvents] = useState<EventChoice>(choiceOf(null));
   const [touched, setTouched] = useState(false);
@@ -391,11 +392,14 @@ export function EditEndpointDialog({
   // Starts from the endpoint each time the dialog opens for one.
   if (endpoint && loadedFor !== endpoint.id) {
     setLoadedFor(endpoint.id);
+    setUrl(endpoint.url);
     setDescription(endpoint.description ?? '');
     setEvents(choiceOf(endpoint.eventTypes));
     setTouched(false);
   }
   const eventsError = choiceError(events);
+  const check = checkUrl(url);
+  const urlChanged = !!endpoint && url.trim() !== endpoint.url;
 
   return (
     <Modal
@@ -425,10 +429,11 @@ export function EditEndpointDialog({
         onSubmit={(event) => {
           event.preventDefault();
           setTouched(true);
-          if (!endpoint || eventsError || update.isPending) return;
+          if (!endpoint || check.error || eventsError || update.isPending) return;
           update.mutate(
             {
               id: endpoint.id,
+              ...(urlChanged && { url: url.trim() }),
               description: description.trim() || null,
               eventTypes: eventTypesFor(events.all, events.chosen),
             },
@@ -436,7 +441,23 @@ export function EditEndpointDialog({
           );
         }}
       >
-        {endpoint && <code className="font-mono text-sm break-all opacity-70">{endpoint.url}</code>}
+        <FormField
+          label={t('webhooks.endpointDialogs.endpointUrl')}
+          hint={
+            check.warning ??
+            (urlChanged ? t('webhooks.endpointDialogs.theSecretStaysAndPending') : undefined)
+          }
+          error={touched ? check.error : undefined}
+        >
+          <TextInput
+            value={url}
+            invalid={touched && !!check.error}
+            onChange={(event) => setUrl(event.target.value)}
+            placeholder="https://api.example.com/octap/webhooks"
+            inputMode="url"
+            autoComplete="off"
+          />
+        </FormField>
         <FormField
           label={t('webhooks.endpointDialogs.description')}
           hint={t('webhooks.endpointDialogs.optionalWhatThisEndpointIsFor')}

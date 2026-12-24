@@ -264,6 +264,8 @@ const ACTION_VERBS: Record<string, () => string> = {
   disconnected: () => t('audit-log.model.verbDisconnected'),
   stopped: () => t('audit-log.model.verbStopped'),
   folder_changed: () => t('audit-log.model.verbFolderChanged'),
+  url_changed: () => t('audit-log.model.verbUrlChanged'),
+  deleted: () => t('audit-log.model.verbDeleted'),
 };
 
 /**
