@@ -544,5 +544,9 @@
   "organizationId": {
     "label": "Organization ID",
     "copy": "Copy"
+  },
+  "checkingOverlay": {
+    "checking": "Checking your photos…",
+    "keepOpen": "This can take a little while. Keep this page open."
   }
 }
