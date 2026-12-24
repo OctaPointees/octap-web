@@ -72,7 +72,8 @@
     "raiseTheCap": "Raise the cap",
     "nowCapFundedWithCode": "Now {{cap}} points, and the program is funded with {{funded}}. Applies at once with a code from your email, and can't go below what is funded.",
     "lowerCapWithCode": "Applies at once with a code from your email, and can't go below what is funded.",
-    "earnsWaitWhenTheBudgetRunsOut": "When the budget can't cover an earn, the earn waits up to 72 hours for a top-up instead of being refused. Customers see its points as pending."
+    "earnsWaitWhenTheBudgetRunsOut": "When the budget can't cover an earn, the earn waits up to 72 hours for a top-up instead of being refused. Customers see its points as pending.",
+    "pointsBudget": "Points budget"
   },
   "programSetupWizard": {
     "reasonRequiredOctapReadsIt": "Reason (required, OctaP reads it)",
@@ -123,7 +124,8 @@
     "useTheseNumbers": "Use these",
     "suggestionInUse": "In use",
     "yourBudget": "Your budget",
-    "yourBudgetHelp": "What OctaP sets up. Top-ups under the cap need no review."
+    "yourBudgetHelp": "What OctaP sets up. Top-ups under the cap need no review.",
+    "yourRulesSoFar": "Your rules so far"
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Which vouchers can be refunded",
@@ -470,7 +472,16 @@
     "save": "Save alerts",
     "auditedNote": "Applies at once and is recorded in the audit log.",
     "saved": "Budget alerts saved",
-    "couldNotSave": "Couldn't save the budget alerts"
+    "couldNotSave": "Couldn't save the budget alerts",
+    "editAlerts": "Edit alerts",
+    "viewAlerts": "View alerts",
+    "closeAlerts": "Close",
+    "summaryPercents": "At {{marks}} of the budget used",
+    "summaryDays": "When {{days}} days or fewer are left",
+    "summaryDaily": "Over {{points}} points in a day",
+    "summaryQuiet": "No earns for {{hours}} hours",
+    "summaryEmail": "Email to every Owner",
+    "summaryNone": "No alerts are on."
   },
   "verification": {
     "title": "Identity verification (eKYC/eKYB)",

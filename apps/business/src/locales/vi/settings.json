@@ -72,7 +72,8 @@
     "raiseTheCap": "Nâng mức trần",
     "nowCapFundedWithCode": "Hiện là {{cap}} điểm, và chương trình đã được nạp {{funded}}. Áp dụng ngay với mã từ email của bạn, và không thể thấp hơn mức đã nạp.",
     "lowerCapWithCode": "Áp dụng ngay với mã từ email của bạn, và không thể thấp hơn mức đã nạp.",
-    "earnsWaitWhenTheBudgetRunsOut": "Khi ngân sách không đủ cho một lượt tích điểm, lượt đó sẽ chờ nạp thêm tối đa 72 giờ thay vì bị từ chối. Khách thấy số điểm ở trạng thái đang chờ."
+    "earnsWaitWhenTheBudgetRunsOut": "Khi ngân sách không đủ cho một lượt tích điểm, lượt đó sẽ chờ nạp thêm tối đa 72 giờ thay vì bị từ chối. Khách thấy số điểm ở trạng thái đang chờ.",
+    "pointsBudget": "Ngân sách điểm"
   },
   "programSetupWizard": {
     "reasonRequiredOctapReadsIt": "Lý do (bắt buộc, OctaP sẽ đọc)",
@@ -123,7 +124,8 @@
     "useTheseNumbers": "Dùng gợi ý",
     "suggestionInUse": "Đang dùng",
     "yourBudget": "Ngân sách của bạn",
-    "yourBudgetHelp": "Những gì OctaP thiết lập. Nạp thêm trong mức trần không cần duyệt."
+    "yourBudgetHelp": "Những gì OctaP thiết lập. Nạp thêm trong mức trần không cần duyệt.",
+    "yourRulesSoFar": "Quy định đã chọn"
   },
   "refundPolicyForm": {
     "whichVouchersCanBeRefunded": "Voucher nào được hoàn điểm",
@@ -470,7 +472,16 @@
     "save": "Lưu cảnh báo",
     "auditedNote": "Áp dụng ngay và được ghi vào nhật ký kiểm toán.",
     "saved": "Đã lưu cảnh báo ngân sách",
-    "couldNotSave": "Không lưu được cảnh báo ngân sách"
+    "couldNotSave": "Không lưu được cảnh báo ngân sách",
+    "editAlerts": "Sửa cảnh báo",
+    "viewAlerts": "Xem cảnh báo",
+    "closeAlerts": "Đóng",
+    "summaryPercents": "Khi đã dùng {{marks}} ngân sách",
+    "summaryDays": "Khi chỉ còn {{days}} ngày trở xuống",
+    "summaryDaily": "Hơn {{points}} điểm trong một ngày",
+    "summaryQuiet": "Không có lượt tích điểm trong {{hours}} giờ",
+    "summaryEmail": "Gửi email cho mọi Chủ sở hữu",
+    "summaryNone": "Chưa bật cảnh báo nào."
   },
   "verification": {
     "title": "Xác minh danh tính (eKYC/eKYB)",

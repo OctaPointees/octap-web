@@ -65,11 +65,13 @@ export function BudgetMeter({ budget, percents }: { budget: Budget; percents: nu
           />
         ))}
       </div>
-      <p className="text-xs opacity-60">
-        {t('settings.budgetAlerts.marksAre', {
-          marks: percents.map((percent) => `${percent}%`).join(', '),
-        })}
-      </p>
+      {percents.length > 0 && (
+        <p className="text-xs opacity-60">
+          {t('settings.budgetAlerts.marksAre', {
+            marks: percents.map((percent) => `${percent}%`).join(', '),
+          })}
+        </p>
+      )}
     </div>
   );
 }
@@ -150,7 +152,14 @@ function NumberField({
  * console's notifications, by email to every Owner, and to webhooks. Owners change them; Business
  * Developers see them read-only. Every change goes to the audit log.
  */
-export function BudgetAlertsCard({ owner }: { owner: boolean }) {
+export function BudgetAlertsCard({
+  owner,
+  withMeter = true,
+}: {
+  owner: boolean;
+  /** Off where the page already shows the budget's meter and waiting earns above the form. */
+  withMeter?: boolean;
+}) {
   const alerts = useBudgetAlerts();
   const budget = useIssuanceBudget();
   if (alerts.isPending)
@@ -161,7 +170,7 @@ export function BudgetAlertsCard({ owner }: { owner: boolean }) {
       key={alerts.data.updatedAt ?? 'defaults'}
       saved={alerts.data}
       owner={owner}
-      budget={budget.data}
+      budget={withMeter ? budget.data : undefined}
     />
   );
 }

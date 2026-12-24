@@ -152,15 +152,18 @@ async function signIn(page: Page, persona: 'BUSINESS_OWNER' | 'BUSINESS_DEVELOPE
         slug: 'coffee',
         status: 'ACTIVE',
         persona,
-        program: {
-          status: 'ACTIVE',
-          earnBps: 100,
-          pointValueVnd: 1,
-          expiryMonths: 12,
-          initialBudget: 1_000_000,
-          budgetCap: 12_000_000,
-          policyVersion: 1,
-        },
+        program: process.env.NO_PROGRAM
+          ? null
+          : {
+              status: 'ACTIVE',
+              earnBps: 100,
+              pointValueVnd: 1,
+              expiryMonths: 12,
+              noticeDays: 7,
+              initialBudget: 1_000_000,
+              budgetCap: 12_000_000,
+              policyVersion: 1,
+            },
         legalName: 'Highland Bean Co., Ltd',
         taxId: null,
         organizationType: 'COMPANY',
@@ -191,8 +194,61 @@ async function signIn(page: Page, persona: 'BUSINESS_OWNER' | 'BUSINESS_DEVELOPE
     }),
   );
   await page.route(org('/api-credentials'), (route) => route.fulfill({ json: [] }));
+  const request = (id: string, requestType: string, payload: unknown, days: number) => ({
+    id,
+    requestType,
+    status: 'APPLIED',
+    payload,
+    requestedById: 'u1',
+    requestReason: null,
+    reviewReason: null,
+    reviewReasonCode: null,
+    reviewedAt: at(now - days * DAY),
+    appliedWithoutReview: true,
+    createdAt: at(now - days * DAY),
+    command: null,
+  });
   await page.route(org('/change-requests*'), (route) =>
-    route.fulfill({ json: { items: [], nextCursor: null } }),
+    route.fulfill({
+      json: {
+        items: process.env.NO_PROGRAM
+          ? []
+          : [
+              request('r3', 'BUDGET_TOP_UP', { amount: 500_000 }, 3),
+              request('r2', 'UPDATE_EARN_RATE', { earnBps: 100 }, 20),
+              request('r1', 'PROVISION_PROGRAM', { earnBps: 150, pointValueVnd: 1 }, 60),
+            ],
+        nextCursor: null,
+      },
+    }),
+  );
+  const version = (v: number, change: string, earnBps: number, days: number) => ({
+    version: v,
+    change,
+    earnBps,
+    pointValueVnd: 1,
+    expiryMonths: 12,
+    expiryDays: null,
+    noticeDays: 7,
+    announcedAt: at(now - days * DAY),
+    effectiveAt: at(now - days * DAY),
+    favourable: true,
+  });
+  await page.route(org('/program/rules'), (route) =>
+    route.fulfill({
+      json: {
+        current: version(2, 'EARN_RATE', 100, 13),
+        upcoming: [
+          {
+            ...version(3, 'POINT_EXPIRY', 100, -5),
+            expiryMonths: 6,
+            announcedAt: at(now - 2 * DAY),
+            favourable: false,
+          },
+        ],
+        history: [version(1, 'SET_UP', 150, 60)],
+      },
+    }),
   );
   await page.route(org('/vouchers*'), (route) => route.fulfill({ json: [] }));
   await page.route(org('/analytics/summary*'), (route) =>
@@ -273,11 +329,13 @@ for (const [persona, name] of [
 ] as const) {
   test(`program settings: budget alerts, as ${name}`, async ({ page }) => {
     const unmocked = await signIn(page, persona);
-    await page.goto(`${BUSINESS}/organizations/coffee/settings/program`);
-    await expect(page.getByText('Earn rate').first()).toBeVisible();
+    await page.goto(`${BUSINESS}/organizations/coffee/program`);
+    if (!process.env.NO_PROGRAM) await expect(page.getByText('Earn rate').first()).toBeVisible();
     await settle(page);
     await page.screenshot({ path: `${OUT}/${TAG}-program-${name}.png` });
-    const alerts = page.getByRole('heading', { name: 'Budget alerts' });
+    const toggle = page.getByRole('button', { name: /^(Edit|View) alerts$/ });
+    if (await toggle.count()) await toggle.click();
+    const alerts = page.getByRole('heading', { name: 'Budget alerts' }).last();
     if (await alerts.count()) {
       // The card's top under the header, so the meter, waiting earns and alerts all show.
       await alerts.evaluate((el) => el.scrollIntoView({ block: 'start' }));

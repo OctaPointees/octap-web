@@ -64,39 +64,44 @@ function VersionRow({
 export function RulesVersions({
   onCancel,
   canCancel,
+  showCurrent = true,
 }: {
   onCancel?: (type: RuleKindRequest) => void;
   canCancel?: (type: RuleKindRequest) => boolean;
+  /** Off where the rules in force already show above, as figures: only their date stays. */
+  showCurrent?: boolean;
 } = {}) {
   const rules = useProgramRules({ enabled: true });
   if (rules.error) return <ErrorState error={rules.error} onRetry={() => void rules.refetch()} />;
   if (!rules.data) return <Loader label={t('settings.rulesVersions.loading')} block />;
   const { current, upcoming, history } = rules.data;
   return (
-    <Card title={t('settings.rulesVersions.title')}>
+    <Card dense title={t('settings.rulesVersions.title')}>
       <div className="flex flex-col gap-5">
         <section>
           <h3 className="text-sm font-semibold">
             {t('settings.rulesVersions.inForce', { date: fmtDate(current.effectiveAt) })}
           </h3>
-          <dl className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 xl:grid-cols-4">
-            <div>
-              <dt className="opacity-60">{t('settings.programSettings.earnRate2')}</dt>
-              <dd className="font-medium">{percentFromBps(current.earnBps)}</dd>
-            </div>
-            <div>
-              <dt className="opacity-60">{t('settings.programSettings.s1PointIsWorth')}</dt>
-              <dd className="font-medium">{fmtVnd(current.pointValueVnd)}</dd>
-            </div>
-            <div>
-              <dt className="opacity-60">{t('settings.programSettings.pointsLast')}</dt>
-              <dd className="font-medium">{expiryOf(current)}</dd>
-            </div>
-            <div>
-              <dt className="opacity-60">{t('settings.rulesVersions.noticePeriod')}</dt>
-              <dd className="font-medium">{countOf(current.noticeDays, 'day')}</dd>
-            </div>
-          </dl>
+          {showCurrent && (
+            <dl className="mt-2 grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 xl:grid-cols-4">
+              <div>
+                <dt className="opacity-60">{t('settings.programSettings.earnRate2')}</dt>
+                <dd className="font-medium">{percentFromBps(current.earnBps)}</dd>
+              </div>
+              <div>
+                <dt className="opacity-60">{t('settings.programSettings.s1PointIsWorth')}</dt>
+                <dd className="font-medium">{fmtVnd(current.pointValueVnd)}</dd>
+              </div>
+              <div>
+                <dt className="opacity-60">{t('settings.programSettings.pointsLast')}</dt>
+                <dd className="font-medium">{expiryOf(current)}</dd>
+              </div>
+              <div>
+                <dt className="opacity-60">{t('settings.rulesVersions.noticePeriod')}</dt>
+                <dd className="font-medium">{countOf(current.noticeDays, 'day')}</dd>
+              </div>
+            </dl>
+          )}
         </section>
         <section>
           <h3 className="text-sm font-semibold">{t('settings.rulesVersions.comingUp')}</h3>

@@ -3,6 +3,8 @@ import {
   ArrowClockwise,
   ArrowDown,
   ArrowUp,
+  Bell,
+  Check,
   Coins,
   PencilSimple,
   Plus,
@@ -17,7 +19,8 @@ import { Card, EmptyState, ErrorState } from '@/components/shared/Display';
 import { Loader } from '@/components/shared/Loader';
 import { cn } from '@/utils/cn';
 import { fmtDate, fmtNumber, fmtVnd } from '@/utils/format';
-import { BudgetAlertsCard } from './BudgetAlertsCard';
+import { AwaitingEarns, BudgetAlertsCard, BudgetMeter } from './BudgetAlertsCard';
+import { useBudgetAlerts } from '../hooks/useBudgetAlerts';
 import { useIssuanceBudget } from '@/app/dashboard/hooks/useDashboardData';
 import {
   announcedChanges,
@@ -438,17 +441,22 @@ function Terms({
   slug,
   owner,
   open,
+  history,
 }: {
   program: NonNullable<Organization['program']>;
   slug: string;
   owner: boolean;
   open: (type: ProgramRequestType) => ChangeRequest | undefined;
+  /** The program's requests, beside the rules over time once the program is live. */
+  history: ReactNode;
 }) {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [ruleDialog, setRuleDialog] = useState<RuleRequestType | null>(null);
   // Whether the open dialog cancels an announced change. Kept after it closes, so it doesn't flicker.
   const [cancelling, setCancelling] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const settingUp = program.status !== 'ACTIVE';
+  const alerts = useBudgetAlerts({ enabled: !settingUp });
   const rules = useProgramRules({ enabled: !settingUp });
   const announced = announcedChanges(rules.data?.upcoming ?? []);
   const budget = useIssuanceBudget({ enabled: !settingUp });
@@ -482,194 +490,316 @@ function Terms({
   const canCancel = (type: RuleKindRequest) =>
     valueInForce(type, program) !== null && !(type === 'UPDATE_EARN_RATE' && rateOpen);
 
+  const changeButton = (label: string, onClick: () => void, disabled = false) =>
+    owner && !settingUp ? (
+      <Button
+        className="btn-ghost btn-xs -ml-2"
+        icon={PencilSimple}
+        disabled={disabled}
+        onClick={onClick}
+      >
+        {label}
+      </Button>
+    ) : undefined;
+
   return (
     <>
-      <Card>
-        {settingUp && (
-          <p role="status" className="alert alert-info alert-soft mb-4 text-sm">
-            <Loader
-              size="sm"
-              label={t('settings.programSettings.settingUp')}
-              className="text-info"
-            />
-            {t('settings.programSettings.settingTheProgramUpMembersCan')}
-          </p>
-        )}
-        <dl className="grid gap-5 sm:grid-cols-2">
-          <Term
-            label={t('settings.programSettings.earnRate2')}
-            value={percentFromBps(program.earnBps)}
-            hint={<EarnExample bps={program.earnBps} pointValueVnd={program.pointValueVnd} />}
-          />
-          <Term
-            label={t('settings.programSettings.s1PointIsWorth')}
-            value={fmtVnd(program.pointValueVnd)}
-            hint={t('settings.programSettings.offALaterPurchase')}
-          />
-          <Term
-            label={t('settings.programSettings.pointsLast')}
-            // Both null: points never expire. Days only for a program set up before months.
-            value={
-              program.expiryMonths !== null
-                ? countOf(program.expiryMonths, 'month')
-                : program.expiryDays !== null
-                  ? countOf(program.expiryDays, 'day')
-                  : t('settings.programSetupWizard.neverExpire')
-            }
-            hint={t('settings.programSettings.pointsAlreadyEarnedKeepTheExpiry')}
-          />
-          <Term
-            label={t('settings.rulesVersions.noticePeriod')}
-            value={countOf(program.noticeDays, 'day')}
-            hint={t('settings.ruleChange.noticeHint')}
-          />
-          <Term
-            label={t('settings.programSettings.startingBudget')}
-            value={countOf(program.initialBudget, 'point')}
-            hint={t('settings.programSettings.beforeAnyTopUpTheLive')}
-          />
-          <Term
-            label={t('settings.programSettings.budgetCap')}
-            value={countOf(program.budgetCap, 'point')}
-            hint={
-              figures ? (
-                <>
-                  {figures.headroom > 0
-                    ? t('settings.programSettings.headroomPointsLeftToTopUp', {
-                        headroom: fmtNumber(figures.headroom),
-
-                        value:
-                          headroomSales !== null
-                            ? t('settings.programSettings.ofMemberPurchases', {
-                                sales: fmtVnd(headroomSales),
-                              })
-                            : '',
-                      })
-                    : t('settings.programSettings.fullyFundedRaiseTheCapTo')}
-                  {daysLeft !== null &&
-                    ` ${t('settings.programSettings.reachCapIn', { days: PACE_DAYS, left: fmtNumber(daysLeft) })}`}
-                </>
-              ) : (
-                t('settings.programSettings.theMostTheBudgetCanGrow')
-              )
-            }
-          />
-        </dl>
-        {/* Top-ups and cap changes need the budget's figures: say when they could not be read. */}
-        {!settingUp && budget.isError && (
-          <div className="mt-4">
-            <ErrorState error={budget.error} onRetry={() => void budget.refetch()} />
-          </div>
-        )}
-        <p className="mt-4 text-xs opacity-60">
-          {t('settings.programSettings.earnsWaitWhenTheBudgetRunsOut')}
+      {settingUp && (
+        <p role="status" className="alert alert-info alert-soft text-sm">
+          <Loader size="sm" label={t('settings.programSettings.settingUp')} className="text-info" />
+          {t('settings.programSettings.settingTheProgramUpMembersCan')}
         </p>
-        {!settingUp && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box bg-base-200 px-3 py-2 text-xs">
-            <p className="flex items-center gap-2">
-              <Scales size={16} className="shrink-0" aria-hidden />
-              {t('settings.programSettings.rulesAndBudgetAreVerified')}
-            </p>
-            <div className="flex gap-1">
-              <Button
-                className="btn-ghost btn-xs"
-                onClick={() => openEvidence({ kind: 'program' })}
-              >
-                {t('settings.programSettings.checkTheRules')}
-              </Button>
-              <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'budget' })}>
-                {t('settings.programSettings.checkTheBudget')}
-              </Button>
-            </div>
+      )}
+      <dl className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <RuleTile
+          label={t('settings.programSettings.earnRate2')}
+          value={percentFromBps(program.earnBps)}
+          hint={<EarnExample bps={program.earnBps} pointValueVnd={program.pointValueVnd} />}
+          action={changeButton(
+            t('settings.programSettings.changeEarnRate'),
+            () => change('EARN_RATE'),
+            !!rateOpen,
+          )}
+        />
+        <RuleTile
+          label={t('settings.programSettings.s1PointIsWorth')}
+          value={fmtVnd(program.pointValueVnd)}
+          hint={t('settings.programSettings.offALaterPurchase')}
+          action={changeButton(t('settings.ruleChange.changePointValue'), () =>
+            changeRule('UPDATE_POINT_VALUE'),
+          )}
+        />
+        <RuleTile
+          label={t('settings.programSettings.pointsLast')}
+          // Both null: points never expire. Days only for a program set up before months.
+          value={
+            program.expiryMonths !== null
+              ? countOf(program.expiryMonths, 'month')
+              : program.expiryDays !== null
+                ? countOf(program.expiryDays, 'day')
+                : t('settings.programSetupWizard.neverExpire')
+          }
+          hint={t('settings.programSettings.pointsAlreadyEarnedKeepTheExpiry')}
+          action={changeButton(t('settings.ruleChange.changeExpiry'), () =>
+            changeRule('UPDATE_POINT_EXPIRY'),
+          )}
+        />
+        <RuleTile
+          label={t('settings.rulesVersions.noticePeriod')}
+          value={countOf(program.noticeDays, 'day')}
+          hint={t('settings.ruleChange.noticeHint')}
+          action={changeButton(t('settings.ruleChange.changeNoticePeriod'), () =>
+            changeRule('UPDATE_NOTICE_PERIOD'),
+          )}
+        />
+      </dl>
+
+      {!settingUp && (
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-box bg-base-200 px-3 py-2 text-xs">
+          <p className="flex items-center gap-2">
+            <Scales size={16} className="shrink-0" aria-hidden />
+            {t('settings.programSettings.rulesAndBudgetAreVerified')}
+          </p>
+          <div className="flex gap-1">
+            <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'program' })}>
+              {t('settings.programSettings.checkTheRules')}
+            </Button>
+            <Button className="btn-ghost btn-xs" onClick={() => openEvidence({ kind: 'budget' })}>
+              {t('settings.programSettings.checkTheBudget')}
+            </Button>
           </div>
-        )}
-        {owner && !settingUp && (
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
-            <Button
-              className="btn-sm"
-              icon={PencilSimple}
-              disabled={!!rateOpen}
-              onClick={() => change('EARN_RATE')}
-            >
-              {t('settings.programSettings.changeEarnRate')}
-            </Button>
-            <Button
-              className="btn-sm"
-              icon={PencilSimple}
-              onClick={() => changeRule('UPDATE_POINT_VALUE')}
-            >
-              {t('settings.ruleChange.changePointValue')}
-            </Button>
-            <Button
-              className="btn-sm"
-              icon={PencilSimple}
-              onClick={() => changeRule('UPDATE_POINT_EXPIRY')}
-            >
-              {t('settings.ruleChange.changeExpiry')}
-            </Button>
-            <Button
-              className="btn-sm"
-              icon={PencilSimple}
-              onClick={() => changeRule('UPDATE_NOTICE_PERIOD')}
-            >
-              {t('settings.ruleChange.changeNoticePeriod')}
-            </Button>
-            <Button
-              className="btn-sm"
-              icon={Plus}
-              disabled={!!topUpOpen || !figures || figures.headroom === 0}
-              onClick={() => change('TOP_UP')}
-            >
-              {t('settings.programSettings.topUpBudget')}
-            </Button>
-            <Button
-              className="btn-sm"
-              icon={ArrowUp}
-              disabled={!!capOpen || !figures}
-              onClick={() => change('RAISE_CAP')}
-            >
-              {t('settings.programSettings.raiseCap')}
-            </Button>
-            <Button
-              className="btn-sm"
-              icon={ArrowDown}
-              disabled={!!capOpen || !figures || figures.headroom === 0}
-              onClick={() => change('LOWER_CAP')}
-            >
-              {t('settings.programSettings.lowerCap')}
-            </Button>
-            {(rateOpen || topUpOpen || capOpen) && (
-              <span className="text-xs opacity-60">
+        </div>
+      )}
+
+      <div className="grid items-start gap-4 xl:grid-cols-3">
+        <Card
+          dense
+          title={t('settings.programSettings.pointsBudget')}
+          className="xl:col-span-2"
+          actions={
+            owner && !settingUp ? (
+              <div className="flex flex-wrap gap-1">
+                <Button
+                  className="btn-primary btn-xs"
+                  icon={Plus}
+                  disabled={!!topUpOpen || !figures || figures.headroom === 0}
+                  onClick={() => change('TOP_UP')}
+                >
+                  {t('settings.programSettings.topUpBudget')}
+                </Button>
+                <Button
+                  className="btn-xs"
+                  icon={ArrowUp}
+                  disabled={!!capOpen || !figures}
+                  onClick={() => change('RAISE_CAP')}
+                >
+                  {t('settings.programSettings.raiseCap')}
+                </Button>
+                <Button
+                  className="btn-xs"
+                  icon={ArrowDown}
+                  disabled={!!capOpen || !figures || figures.headroom === 0}
+                  onClick={() => change('LOWER_CAP')}
+                >
+                  {t('settings.programSettings.lowerCap')}
+                </Button>
+              </div>
+            ) : undefined
+          }
+        >
+          <div className="flex flex-col gap-4">
+            {budget.data && (
+              <>
+                <BudgetMeter budget={budget.data} percents={alerts.data?.usedPercents ?? []} />
+                <AwaitingEarns budget={budget.data} />
+              </>
+            )}
+            {/* Top-ups and cap changes need the budget's figures: say when they could not be read. */}
+            {!settingUp && budget.isError && (
+              <ErrorState error={budget.error} onRetry={() => void budget.refetch()} />
+            )}
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <Term
+                label={t('settings.programSettings.startingBudget')}
+                value={countOf(program.initialBudget, 'point')}
+                hint={t('settings.programSettings.beforeAnyTopUpTheLive')}
+              />
+              <Term
+                label={t('settings.programSettings.budgetCap')}
+                value={countOf(program.budgetCap, 'point')}
+                hint={
+                  figures ? (
+                    <>
+                      {figures.headroom > 0
+                        ? t('settings.programSettings.headroomPointsLeftToTopUp', {
+                            headroom: fmtNumber(figures.headroom),
+
+                            value:
+                              headroomSales !== null
+                                ? t('settings.programSettings.ofMemberPurchases', {
+                                    sales: fmtVnd(headroomSales),
+                                  })
+                                : '',
+                          })
+                        : t('settings.programSettings.fullyFundedRaiseTheCapTo')}
+                      {daysLeft !== null &&
+                        ` ${t('settings.programSettings.reachCapIn', { days: PACE_DAYS, left: fmtNumber(daysLeft) })}`}
+                    </>
+                  ) : (
+                    t('settings.programSettings.theMostTheBudgetCanGrow')
+                  )
+                }
+              />
+            </dl>
+            <p className="text-xs opacity-60">
+              {t('settings.programSettings.earnsWaitWhenTheBudgetRunsOut')}
+            </p>
+            {owner && (rateOpen || topUpOpen || capOpen) && (
+              <p className="text-xs opacity-60">
                 {t('settings.programSettings.oneChangeOfEachKindAt')}
-              </span>
+              </p>
             )}
           </div>
+        </Card>
+        {!settingUp && (
+          <AlertsSummary
+            owner={owner}
+            open={alertsOpen}
+            onToggle={() => setAlertsOpen((now) => !now)}
+          />
         )}
-        <ChangeDialog
-          dialog={dialog}
-          slug={slug}
-          announced={announced.UPDATE_EARN_RATE}
-          cancelling={cancelling}
-          currentBps={program.earnBps}
-          pointValueVnd={program.pointValueVnd}
-          figures={figures}
-          remaining={budget.data?.remaining ?? null}
-          pace={pace}
-          onClose={() => setDialog(null)}
-        />
-        <RuleChangeDialog
-          type={ruleDialog}
-          slug={slug}
-          program={program}
-          announced={announced}
-          cancelling={cancelling}
-          onClose={() => setRuleDialog(null)}
-        />
-      </Card>
+      </div>
+      {/* Kept mounted while closed, so closing it doesn't drop changes not yet saved. */}
       {!settingUp && (
-        <RulesVersions onCancel={owner ? cancelChange : undefined} canCancel={canCancel} />
+        <div hidden={!alertsOpen}>
+          <BudgetAlertsCard owner={owner} withMeter={false} />
+        </div>
       )}
+
+      {!settingUp ? (
+        <div className="grid items-start gap-4 xl:grid-cols-2">
+          <RulesVersions
+            onCancel={owner ? cancelChange : undefined}
+            canCancel={canCancel}
+            showCurrent={false}
+          />
+          {history}
+        </div>
+      ) : (
+        history
+      )}
+
+      <ChangeDialog
+        dialog={dialog}
+        slug={slug}
+        announced={announced.UPDATE_EARN_RATE}
+        cancelling={cancelling}
+        currentBps={program.earnBps}
+        pointValueVnd={program.pointValueVnd}
+        figures={figures}
+        remaining={budget.data?.remaining ?? null}
+        pace={pace}
+        onClose={() => setDialog(null)}
+      />
+      <RuleChangeDialog
+        type={ruleDialog}
+        slug={slug}
+        program={program}
+        announced={announced}
+        cancelling={cancelling}
+        onClose={() => setRuleDialog(null)}
+      />
     </>
+  );
+}
+
+/** One rule as a figure: its name, its value, what it means and, for the Owner, what changes it. */
+function RuleTile({
+  label,
+  value,
+  hint,
+  action,
+}: {
+  label: string;
+  value: ReactNode;
+  hint?: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-box border border-base-300 bg-base-100 px-4 py-3 part-wash [--wash-strength:8%] [--wash-tone:var(--color-primary)]">
+      <dt className="text-sm opacity-70">{label}</dt>
+      <dd className="text-2xl font-bold tabular-nums">{value}</dd>
+      {hint && <dd className="text-xs opacity-60">{hint}</dd>}
+      {action && <dd className="mt-auto pt-2">{action}</dd>}
+    </div>
+  );
+}
+
+/**
+ * The budget alerts in a few lines, beside the budget: the full form opens below on demand, as the
+ * alerts are set once and read far more often than changed.
+ */
+function AlertsSummary({
+  owner,
+  open,
+  onToggle,
+}: {
+  owner: boolean;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const alerts = useBudgetAlerts();
+  const lines = alerts.data
+    ? [
+        alerts.data.usedPercents.length > 0 &&
+          t('settings.budgetAlerts.summaryPercents', {
+            marks: alerts.data.usedPercents.map((percent) => `${percent}%`).join(', '),
+          }),
+        alerts.data.daysLeft !== null &&
+          t('settings.budgetAlerts.summaryDays', { days: fmtNumber(alerts.data.daysLeft) }),
+        alerts.data.dailyPoints !== null &&
+          t('settings.budgetAlerts.summaryDaily', { points: fmtNumber(alerts.data.dailyPoints) }),
+        alerts.data.quietHours !== null &&
+          t('settings.budgetAlerts.summaryQuiet', { hours: fmtNumber(alerts.data.quietHours) }),
+        alerts.data.email && t('settings.budgetAlerts.summaryEmail'),
+      ].filter((line): line is string => typeof line === 'string')
+    : [];
+  return (
+    <Card
+      dense
+      title={t('settings.budgetAlerts.title')}
+      actions={
+        <Button
+          className="btn-xs"
+          icon={open ? undefined : Bell}
+          aria-expanded={open}
+          onClick={onToggle}
+        >
+          {open
+            ? t('settings.budgetAlerts.closeAlerts')
+            : owner
+              ? t('settings.budgetAlerts.editAlerts')
+              : t('settings.budgetAlerts.viewAlerts')}
+        </Button>
+      }
+    >
+      {alerts.isPending ? (
+        <Loader label={t('settings.budgetAlerts.loading')} block />
+      ) : alerts.isError ? (
+        <ErrorState error={alerts.error} onRetry={() => void alerts.refetch()} />
+      ) : lines.length ? (
+        <ul className="flex flex-col gap-2 text-sm">
+          {lines.map((line) => (
+            <li key={line} className="flex items-start gap-2">
+              <Check size={16} className="mt-0.5 shrink-0 text-success" aria-hidden />
+              {line}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm opacity-60">{t('settings.budgetAlerts.summaryNone')}</p>
+      )}
+    </Card>
   );
 }
 
@@ -696,7 +826,7 @@ function RequestHistory({
     });
   if (!requests.length) return null;
   return (
-    <Card title={t('settings.programSettings.programRequests')}>
+    <Card dense title={t('settings.programSettings.programRequests')}>
       <ol className="-my-2 divide-y divide-base-300">
         {requests.map((request) => {
           const state = requestState(request);
@@ -783,13 +913,23 @@ export function ProgramSettings({
   // The latest set-up, when OctaP rejected it: the wizard starts from it, with the reason on top.
   const lastSetup = requests.data.find((request) => request.requestType === 'PROVISION_PROGRAM');
   const rejected = lastSetup?.status === 'REJECTED' ? lastSetup : undefined;
+  const history = (
+    <RequestHistory
+      requests={requests.data}
+      owner={owner}
+      programStatus={program?.status ?? null}
+    />
+  );
   return (
     <div className="flex flex-col gap-4">
       {program ? (
-        <>
-          <Terms program={program} slug={organization.slug} owner={owner} open={open} />
-          {program.status === 'ACTIVE' && <BudgetAlertsCard owner={owner} />}
-        </>
+        <Terms
+          program={program}
+          slug={organization.slug}
+          owner={owner}
+          open={open}
+          history={history}
+        />
       ) : setupOpen ? (
         <Card>
           <EmptyState
@@ -816,11 +956,7 @@ export function ProgramSettings({
           />
         </Card>
       )}
-      <RequestHistory
-        requests={requests.data}
-        owner={owner}
-        programStatus={program?.status ?? null}
-      />
+      {!program && history}
     </div>
   );
 }

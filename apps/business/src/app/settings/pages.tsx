@@ -148,7 +148,7 @@ export function ProgramPage() {
         title={t('settings.groups.loyaltyProgram')}
         description={t('settings.groups.howMembersEarnPointsHowLong')}
       />
-      <div className="max-w-5xl">
+      <div>
         <ProgramSettings organization={organization} owner={owner} />
       </div>
     </>
