@@ -76,6 +76,8 @@
     "verbStopped": "stopped",
     "verbFolderChanged": "folder changed",
     "verbUrlChanged": "URL changed",
-    "verbDeleted": "deleted"
+    "verbDeleted": "deleted",
+    "verbTraceRead": "viewed a trace",
+    "verbDisputesRead": "viewed the disputes"
   }
 }

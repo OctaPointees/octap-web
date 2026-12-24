@@ -51,7 +51,9 @@
     "requests": "Requests",
     "nWaiting": "{{n}} waiting",
     "legal": "Legal (eKYC/eKYB)",
-    "apiKeys": "API keys"
+    "apiKeys": "API keys",
+    "disputes": "Disputes",
+    "trace": "Trace"
   },
   "partnerFiltersPanel": {
     "updatedUpdatedat": "Updated {{updatedAt}}",
@@ -391,5 +393,116 @@
     "unblockNote": "Note (optional)",
     "unblockNoteHint": "Only OctaP sees this note.",
     "unblockFailed": "Couldn't unblock the key. Try again."
+  },
+  "trace": {
+    "recorded": "Each trace you read is recorded in this organization's audit log as",
+    "keyLabel": "Key",
+    "keyPlaceholder": "Request ID, transaction ID, serial, digest or order reference",
+    "trace": "Trace",
+    "reload": "Reload",
+    "pasteAKey": "Trace a key",
+    "pasteAKeyHint": "Paste an API call's request ID, a transaction ID, a voucher serial, a record digest or an order reference.",
+    "thisTrace": "this trace",
+    "tracing": "Tracing…",
+    "nothingMatches": "Nothing in this organization matches this key.",
+    "severalMatch": "It matches more than one thing. Pick one:",
+    "points": "{{points}} points",
+    "reversed": "Reversed",
+    "member": "Member",
+    "order": "Order",
+    "serial": "Serial",
+    "id": "ID",
+    "at": "At",
+    "webhooks": "Webhooks",
+    "noWebhook": "No webhook was sent for this.",
+    "attempts": "attempt {{n}}",
+    "request": "Asked by",
+    "via": "{{name}} through {{app}} (AI app)",
+    "byConsole": "{{name}} on the console",
+    "verification": "Verification",
+    "nothingToVerify": "Nothing to verify for this step.",
+    "kept": "Daily record",
+    "keptInDay": "Kept in the daily record of {{day}}",
+    "keepingInDay": "Going into the daily record of {{day}}",
+    "steps": {
+      "earn": "Points earned",
+      "redeem": "Points redeemed",
+      "reversal": "Points reversed",
+      "transfer": "Points transferred",
+      "expiry": "Points expired",
+      "adjustment": "Points adjusted",
+      "claim": "Voucher claimed",
+      "grant": "Voucher given",
+      "use": "Voucher used",
+      "refund": "Points refunded"
+    },
+    "noCall": {
+      "CONSOLE": "No API call: done from the console.",
+      "MCP": "No API call: done through an AI app (MCP).",
+      "PORTAL": "No API call: the member did it in the member portal.",
+      "WORKER": "No API call: OctaP's background worker did it.",
+      "EXPIRED": "No API call shown: it is older than the request log keeps.",
+      "NOT_LOGGED": "No API call is linked to this step."
+    },
+    "notKept": {
+      "NOT_CONFIRMED": "Kept once it is verified.",
+      "NOT_IN_LEDGER": "Not part of the daily record.",
+      "NOT_SEALED_YET": "Goes into the next daily record."
+    },
+    "delivery": {
+      "DELIVERED": "Delivered",
+      "PENDING": "Pending",
+      "DEAD_LETTER": "Failed"
+    },
+    "auditAction": "platform.trace.read",
+    "requestLine": "· HTTP {{statusCode}} · {{latencyMs}} ms · key “{{name}}” · {{createdAt}}"
+  },
+  "disputes": {
+    "recorded": "Reading this list is recorded in this organization's audit log as",
+    "open": "Open",
+    "closed": "Closed",
+    "reload": "Reload",
+    "theDisputes": "the disputes",
+    "loading": "Loading disputes",
+    "noOpen": "No open disputes",
+    "noClosed": "No closed disputes",
+    "statusHeader": "Status",
+    "opened": "Opened",
+    "kind": "About",
+    "member": "Member",
+    "outcome": "How it ended",
+    "openToday": "Open today",
+    "openForDays_one": "Open for {{count}} day",
+    "openForDays_other": "Open for {{count}} days",
+    "closedOn": "Closed {{date}}",
+    "by": "By {{name}}",
+    "openInTrace": "Trace",
+    "rejected": "Rejected",
+    "resolved": "Resolved",
+    "status": {
+      "OPEN": "Open",
+      "REJECTED": "Rejected",
+      "RESOLVED": "Resolved"
+    },
+    "kinds": {
+      "NOT_CREDITED": "Didn't earn points",
+      "RETURNED": "Order returned",
+      "VOUCHER_BROKEN": "Voucher didn't work",
+      "NOT_ME": "Not made by the member"
+    },
+    "resolutions": {
+      "CREDITED": "Points added",
+      "HANDLED": "Handled outside OctaP",
+      "REISSUED": "Voucher reissued",
+      "REVERSED": "Reversed"
+    },
+    "rejectReasons": {
+      "ORDER_NOT_FOUND": "Rejected: order not found",
+      "ALREADY_CREDITED": "Rejected: already earned",
+      "AGAINST_TERMS": "Rejected: not covered by the rules",
+      "SUSPECTED_FRAUD": "Rejected: suspected fraud",
+      "OTHER": "Rejected: other"
+    },
+    "auditAction": "platform.disputes.read"
   }
 }

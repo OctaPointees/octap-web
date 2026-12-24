@@ -32,6 +32,8 @@ import { PartnerApiKeysTab } from './PartnerApiKeysTab';
 import { PartnerOverview } from './PartnerOverview';
 import { PartnerRequestsTab } from './PartnerRequestsTab';
 import { PartnerLegalTab } from './PartnerLegalTab';
+import { PartnerTraceTab } from './PartnerTraceTab';
+import { PartnerDisputesTab } from './PartnerDisputesTab';
 import { dateFormat, t } from '@octap/shared/i18n';
 import { countOf } from '@/utils/count';
 import { ORGANIZATION_STATUS_BADGES, ORGANIZATION_TYPE_LABELS, type Tone } from '../types';
@@ -116,6 +118,11 @@ export function PartnerDetailsPage() {
             element={<PartnerRequestsTab organizationId={organization.id} />}
           />
           <Route path="legal" element={<PartnerLegalTab organizationId={organization.id} />} />
+          <Route
+            path="disputes"
+            element={<PartnerDisputesTab organizationId={organization.id} />}
+          />
+          <Route path="trace" element={<PartnerTraceTab organizationId={organization.id} />} />
           <Route path="*" element={<NotFoundTemplate />} />
         </Routes>
       </div>
@@ -131,7 +138,10 @@ function CountBadge({ count, tone, label }: { count: number; tone?: string; labe
   );
 }
 
-/** The partner's tabs: overview, members, API keys, and the requests waiting for a decision. */
+/**
+ * The partner's tabs: overview, members, legal, disputes, Trace, API keys, and the requests waiting
+ * for a decision.
+ */
 function PartnerTabs({ organizationId, period }: { organizationId: string; period: Period }) {
   const summary = useOrganizationSummary(organizationId, period);
   const changeRequests = usePartnerChangeRequests(organizationId);
@@ -157,6 +167,8 @@ function PartnerTabs({ organizationId, period }: { organizationId: string; perio
           ),
         },
         { to: `${base}/legal`, label: t('partners.partnerDetailsPanel.legal') },
+        { to: `${base}/disputes`, label: t('partners.partnerDetailsPanel.disputes') },
+        { to: `${base}/trace`, label: t('partners.partnerDetailsPanel.trace') },
         { to: `${base}/api-keys`, label: t('partners.partnerDetailsPanel.apiKeys') },
         {
           to: `${base}/requests`,

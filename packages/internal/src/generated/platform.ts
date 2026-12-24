@@ -326,6 +326,19 @@ export class PlatformApi extends ApiGroup {
       url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/program`,
     });
   }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/trace. */
+  trace(input: {
+    organizationId: string;
+    key: string;
+  }): Promise<OctapResponse<OpenApi.PlatformTraceTraceResponse>> {
+    return this.request<OpenApi.PlatformTraceTraceResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/trace`,
+      params: {
+        key: input.key,
+      },
+    });
+  }
   /** Sends a GET request to /v1/platform/analytics/summary. */
   platformSummary(input: {
     from?: string;
@@ -679,6 +692,19 @@ export class PlatformApi extends ApiGroup {
       method: 'post',
       url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/api-credentials/${encodeURIComponent(input.credentialId)}/unblock`,
       data: input.body,
+    });
+  }
+  /** Sends a GET request to /v1/platform/organizations/{organizationId}/disputes. */
+  listDisputes(input: {
+    organizationId: string;
+    status?: 'CLOSED' | 'OPEN';
+  }): Promise<OctapResponse<OpenApi.PlatformDisputesListResponse>> {
+    return this.request<OpenApi.PlatformDisputesListResponse>({
+      method: 'get',
+      url: `/v1/platform/organizations/${encodeURIComponent(input.organizationId)}/disputes`,
+      params: {
+        status: input.status,
+      },
     });
   }
   /** Sends a GET request to /v1/platform/test-messages/status. */

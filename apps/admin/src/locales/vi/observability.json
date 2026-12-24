@@ -121,7 +121,8 @@
     "errorCode": "Mã lỗi",
     "error": "Lỗi",
     "request": "Lệnh gọi",
-    "requestLog": "Nhật ký request"
+    "requestLog": "Nhật ký request",
+    "openInTrace": "Xem truy vết"
   },
   "auditLogPage": {
     "onlyLabel": "Chỉ {{label}}",
@@ -152,7 +153,8 @@
     "when": "Thời điểm",
     "target": "Đối tượng",
     "changes": "Thay đổi",
-    "anyone": "Bất kỳ ai"
+    "anyone": "Bất kỳ ai",
+    "openInTrace": "Truy vết"
   },
   "requestOverview": {
     "lastLastseenat": "Gần nhất {{lastSeenAt}}",

@@ -51,7 +51,9 @@
     "requests": "Yêu cầu",
     "nWaiting": "{{n}} đang chờ",
     "legal": "Pháp lý (eKYC/eKYB)",
-    "apiKeys": "Khóa API"
+    "apiKeys": "Khóa API",
+    "disputes": "Khiếu nại",
+    "trace": "Truy vết"
   },
   "partnerFiltersPanel": {
     "updatedUpdatedat": "Cập nhật {{updatedAt}}",
@@ -391,5 +393,116 @@
     "unblockNote": "Ghi chú (không bắt buộc)",
     "unblockNoteHint": "Chỉ OctaP thấy ghi chú này.",
     "unblockFailed": "Không bỏ chặn được khóa. Hãy thử lại."
+  },
+  "trace": {
+    "recorded": "Mỗi lần bạn xem truy vết đều được ghi vào nhật ký kiểm tra của tổ chức này dưới tên",
+    "keyLabel": "Mã",
+    "keyPlaceholder": "Request ID, ID giao dịch, số seri, mã bản ghi hoặc mã đơn",
+    "trace": "Truy vết",
+    "reload": "Tải lại",
+    "pasteAKey": "Truy vết một mã",
+    "pasteAKeyHint": "Dán request ID của một lệnh gọi API, ID giao dịch, số seri voucher, mã bản ghi hoặc mã đơn hàng.",
+    "thisTrace": "truy vết này",
+    "tracing": "Đang truy vết…",
+    "nothingMatches": "Không có gì trong tổ chức này khớp với mã này.",
+    "severalMatch": "Có nhiều kết quả khớp. Chọn một:",
+    "points": "{{points}} điểm",
+    "reversed": "Đã hoàn tác",
+    "member": "Thành viên",
+    "order": "Đơn hàng",
+    "serial": "Số seri",
+    "id": "ID",
+    "at": "Lúc",
+    "webhooks": "Webhook",
+    "noWebhook": "Không có webhook nào được gửi cho việc này.",
+    "attempts": "lần thử {{n}}",
+    "request": "Ai yêu cầu",
+    "via": "{{name}} qua {{app}} (ứng dụng AI)",
+    "byConsole": "{{name}} trên console",
+    "verification": "Xác minh",
+    "nothingToVerify": "Bước này không có gì cần xác minh.",
+    "kept": "Bản ghi ngày",
+    "keptInDay": "Đã lưu trong bản ghi ngày {{day}}",
+    "keepingInDay": "Đang đưa vào bản ghi ngày {{day}}",
+    "steps": {
+      "earn": "Tích điểm",
+      "redeem": "Đổi điểm",
+      "reversal": "Hoàn tác điểm",
+      "transfer": "Chuyển điểm",
+      "expiry": "Điểm hết hạn",
+      "adjustment": "Điều chỉnh điểm",
+      "claim": "Nhận voucher",
+      "grant": "Tặng voucher",
+      "use": "Dùng voucher",
+      "refund": "Hoàn điểm"
+    },
+    "noCall": {
+      "CONSOLE": "Không có lệnh gọi API: thao tác này thực hiện từ console.",
+      "MCP": "Không có lệnh gọi API: thực hiện qua một ứng dụng AI (MCP).",
+      "PORTAL": "Không có lệnh gọi API: thành viên thực hiện trong cổng thành viên.",
+      "WORKER": "Không có lệnh gọi API: tiến trình nền của OctaP thực hiện.",
+      "EXPIRED": "Không hiển thị lệnh gọi API: đã cũ hơn thời gian lưu của nhật ký request.",
+      "NOT_LOGGED": "Không có lệnh gọi API nào gắn với bước này."
+    },
+    "notKept": {
+      "NOT_CONFIRMED": "Sẽ được lưu khi đã xác minh.",
+      "NOT_IN_LEDGER": "Không nằm trong bản ghi ngày.",
+      "NOT_SEALED_YET": "Sẽ vào bản ghi ngày tiếp theo."
+    },
+    "delivery": {
+      "DELIVERED": "Đã gửi",
+      "PENDING": "Đang chờ",
+      "DEAD_LETTER": "Thất bại"
+    },
+    "auditAction": "platform.trace.read",
+    "requestLine": "· HTTP {{statusCode}} · {{latencyMs}} ms · key “{{name}}” · {{createdAt}}"
+  },
+  "disputes": {
+    "recorded": "Mỗi lần xem danh sách này đều được ghi vào nhật ký kiểm tra của tổ chức này dưới tên",
+    "open": "Đang mở",
+    "closed": "Đã đóng",
+    "reload": "Tải lại",
+    "theDisputes": "danh sách khiếu nại",
+    "loading": "Đang tải khiếu nại",
+    "noOpen": "Không có khiếu nại đang mở",
+    "noClosed": "Không có khiếu nại đã đóng",
+    "statusHeader": "Trạng thái",
+    "opened": "Ngày mở",
+    "kind": "Về việc",
+    "member": "Thành viên",
+    "outcome": "Kết quả",
+    "openToday": "Mở hôm nay",
+    "openForDays_one": "Đã mở {{count}} ngày",
+    "openForDays_other": "Đã mở {{count}} ngày",
+    "closedOn": "Đóng {{date}}",
+    "by": "Bởi {{name}}",
+    "openInTrace": "Truy vết",
+    "rejected": "Đã từ chối",
+    "resolved": "Đã giải quyết",
+    "status": {
+      "OPEN": "Đang mở",
+      "REJECTED": "Đã từ chối",
+      "RESOLVED": "Đã giải quyết"
+    },
+    "kinds": {
+      "NOT_CREDITED": "Không được cộng điểm",
+      "RETURNED": "Đơn bị trả lại",
+      "VOUCHER_BROKEN": "Voucher không dùng được",
+      "NOT_ME": "Không phải thành viên thực hiện"
+    },
+    "resolutions": {
+      "CREDITED": "Đã cộng điểm",
+      "HANDLED": "Đã xử lý ngoài OctaP",
+      "REISSUED": "Đã cấp lại voucher",
+      "REVERSED": "Đã hoàn tác"
+    },
+    "rejectReasons": {
+      "ORDER_NOT_FOUND": "Từ chối: không tìm thấy đơn",
+      "ALREADY_CREDITED": "Từ chối: đã cộng điểm rồi",
+      "AGAINST_TERMS": "Từ chối: không nằm trong quy định",
+      "SUSPECTED_FRAUD": "Từ chối: nghi ngờ gian lận",
+      "OTHER": "Từ chối: lý do khác"
+    },
+    "auditAction": "platform.disputes.read"
   }
 }
