@@ -274,6 +274,16 @@ describe('what a confirmation card shows (OCT-422)', () => {
     );
   });
 
+  it('says a campaign with no start starts when confirmed, and its start otherwise', () => {
+    const starts = (body: Record<string, unknown>) =>
+      changeRows({ ...TAY, path: `/v1/console/organizations/${ORG}/campaigns`, body }).find(
+        ({ label }) => label === 'Starts',
+      )?.value;
+    const campaign = { name: 'Tet', endsAt: '2027-02-10T00:00:00+07:00' };
+    assert.equal(starts(campaign), 'When confirmed');
+    assert.match(starts({ ...campaign, startsAt: '2027-01-20T12:00:00+07:00' }) ?? '', /2027/);
+  });
+
   it('lists the fields readably: money, points, limits and dates, nothing left unset', () => {
     const rows = Object.fromEntries(changeRows(TAY).map(({ label, value }) => [label, value]));
     assert.deepEqual(Object.keys(rows), [

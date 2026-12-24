@@ -201,6 +201,8 @@
     "freeValue": "Free {{value}}",
     "code": "Code",
     "quantity": "Quantity",
+    "starts": "Starts",
+    "whenConfirmed": "When confirmed",
     "opens": "Opens",
     "ends": "Ends",
     "campaign": "Campaign",
