@@ -11,7 +11,8 @@ import { formatShortDay } from '../portal-words';
 import { t } from '@octap/shared/i18n';
 
 /** OctaP support's address, set per deployment; the line is left out until there is one. */
-const SUPPORT_EMAIL = import.meta.env.VITE_SUPPORT_EMAIL as string | undefined;
+const SUPPORT_EMAIL =
+  (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined) || 'support@octap.biz';
 
 /**
  * M5 "Something wrong?". The shop gives and takes back points, so it is the first to ask; "Share
