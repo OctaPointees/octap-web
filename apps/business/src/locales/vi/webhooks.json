@@ -21,7 +21,7 @@
     "sendATestEvent": "Gửi sự kiện thử",
     "octapSignsItLikeAReal": "Được ký như sự kiện thật và gửi một lần. Tổ chức của bạn không có gì thay đổi.",
     "editEndpoint": "Sửa endpoint",
-    "whichEventsOctapSendsToThis": "Những sự kiện OctaP gửi tới URL này, và endpoint dùng để làm gì.",
+    "whichEventsOctapSendsToThis": "OctaP gửi sự kiện tới đâu, những sự kiện nào, và endpoint dùng để làm gì.",
     "sendFailedDeliveriesAgain": "Gửi lại các lần gửi thất bại",
     "everyDeliveryToThisEndpointThat": "Mọi lần gửi tới endpoint này đã thất bại sau tất cả các lần thử, kể từ thời điểm bên dưới, được xếp hàng gửi lại với cùng ID sự kiện.",
     "failedSince": "Thất bại kể từ",
@@ -40,7 +40,8 @@
     "queuedAgain_other": "Đã xếp hàng gửi lại {{n}} lần gửi.",
     "moreAreLeft": "Vẫn còn: mỗi lượt xếp hàng tối đa {{limit}} lần gửi.",
     "chooseATimeInThePast": "Hãy chọn một thời điểm trong quá khứ.",
-    "secretNoun": "secret"
+    "secretNoun": "secret",
+    "theSecretStaysAndPending": "Khoá ký giữ nguyên. Các lần gửi đang chờ sẽ đi tới URL mới ở lần thử kế tiếp."
   },
   "eventTypePicker": {
     "events": "Sự kiện",
@@ -203,10 +204,15 @@
     "couldNotSendTheTestEvent": "Không gửi được sự kiện thử",
     "deliveryQueuedAgain": "Đã xếp hàng gửi lại",
     "couldNotSendTheDeliveryAgain": "Không gửi lại được",
-    "couldNotSendTheDeliveriesAgain": "Không gửi lại được các lần gửi"
+    "couldNotSendTheDeliveriesAgain": "Không gửi lại được các lần gửi",
+    "endpointDeleted": "Đã xoá endpoint",
+    "couldNotDeleteTheEndpoint": "Không xoá được endpoint"
   },
   "endpointActions": {
-    "open": "Mở"
+    "open": "Mở",
+    "delete": "Xoá",
+    "deleteThisEndpoint": "Xoá endpoint này?",
+    "octapStopsSendingItEventsAnd": "OctaP ngừng gửi sự kiện tới endpoint này, và lịch sử gửi của nó bị xoá theo. Không hoàn tác được."
   },
   "webhookDetailPage": {
     "noSuchEndpoint": "Không tìm thấy endpoint",

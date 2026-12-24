@@ -2347,6 +2347,29 @@ export interface ConsoleVoucherBatchesResumeResponse {
   vouchers: Array<VoucherBatchActionResult>;
 }
 
+export interface ConsoleWebhooksChangeEndpointUrlInput {
+  url: string;
+}
+
+export interface ConsoleWebhooksChangeEndpointUrlResponse {
+  id: string;
+  organizationId: string;
+  url: string;
+  description: null | string;
+  status: 'ACTIVE' | 'DISABLED';
+  eventTypes: Array<string> | null;
+  disabledReason: string | null;
+  failingSince: string | null;
+  previousSecretExpiresAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ConsoleWebhooksDeleteEndpointResponse {
+  id: string;
+  deleted: boolean;
+}
+
 export interface ConsoleWebhooksDisableEndpointResponse {
   id: string;
   organizationId: string;

@@ -1291,6 +1291,28 @@ export class ConsoleApi extends ApiGroup {
       data: input.body,
     });
   }
+  /** Sends a DELETE request to /v1/console/organizations/{organizationId}/webhooks/endpoints/{id}. */
+  deleteEndpoint(input: {
+    organizationId: string;
+    id: string;
+  }): Promise<OctapResponse<OpenApi.ConsoleWebhooksDeleteEndpointResponse>> {
+    return this.request<OpenApi.ConsoleWebhooksDeleteEndpointResponse>({
+      method: 'delete',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/webhooks/endpoints/${encodeURIComponent(input.id)}`,
+    });
+  }
+  /** Sends a PUT request to /v1/console/organizations/{organizationId}/webhooks/endpoints/{id}/url. */
+  changeEndpointUrl(input: {
+    organizationId: string;
+    id: string;
+    body: OpenApi.ConsoleWebhooksChangeEndpointUrlInput;
+  }): Promise<OctapResponse<OpenApi.ConsoleWebhooksChangeEndpointUrlResponse>> {
+    return this.request<OpenApi.ConsoleWebhooksChangeEndpointUrlResponse>({
+      method: 'put',
+      url: `/v1/console/organizations/${encodeURIComponent(input.organizationId)}/webhooks/endpoints/${encodeURIComponent(input.id)}/url`,
+      data: input.body,
+    });
+  }
   /** Sends a POST request to /v1/console/organizations/{organizationId}/webhooks/endpoints/{id}/replay. */
   replayDeliveries(input: {
     organizationId: string;

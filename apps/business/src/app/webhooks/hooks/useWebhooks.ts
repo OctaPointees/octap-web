@@ -116,8 +116,9 @@ export function useRegisterEndpoint() {
 }
 
 /**
- * Changes which events an endpoint receives, and its description. Owner only. Core refuses an empty
- * list; `null` means every event.
+ * Changes an endpoint's URL, which events it receives, and its description. Owner only. Core refuses
+ * an empty list; `null` means every event. A new URL goes first, on its own route (console only,
+ * never through MCP); its secret stays, and deliveries still pending go to the new URL.
  */
 export function useUpdateEndpoint() {
   const { api } = useAuth();
@@ -125,14 +126,21 @@ export function useUpdateEndpoint() {
   const store = useStoreEndpoint();
   return useMutation({
     meta: { invalidates: [] },
-    mutationFn: ({
+    mutationFn: async ({
       id,
+      url,
       ...body
     }: {
       id: string;
+      /** Only when it changed. */
+      url?: string;
       eventTypes?: string[] | null;
       description?: string | null;
-    }) => unwrap(api.console.updateEndpoint({ organizationId, id, body })),
+    }) => {
+      if (url !== undefined)
+        store(await unwrap(api.console.changeEndpointUrl({ organizationId, id, body: { url } })));
+      return unwrap(api.console.updateEndpoint({ organizationId, id, body }));
+    },
     onSuccess: (endpoint) => {
       store(endpoint);
       notify.success(t('webhooks.useWebhooks.endpointSaved'));
@@ -155,6 +163,27 @@ export function useRotateSecret() {
     mutationFn: (id: string) => unwrap(api.console.rotateSecret({ organizationId, id })),
     onSuccess: (answer) => store(answer),
     onError: (cause) => notify.error(cause, t('webhooks.useWebhooks.couldNotCreateANewSecret')),
+  });
+}
+
+/**
+ * Deletes an endpoint, with its deliveries. Owner only, from the console. The list drops it at once;
+ * the delivery lists reload without its deliveries.
+ */
+export function useDeleteEndpoint() {
+  const { api } = useAuth();
+  const { organizationId } = useOrganization();
+  const cache = useQueryClient();
+  return useMutation({
+    meta: { invalidates: [webhookKeys.deliveries(organizationId)] },
+    mutationFn: (id: string) => unwrap(api.console.deleteEndpoint({ organizationId, id })),
+    onSuccess: (_answer, id) => {
+      cache.setQueryData<WebhookEndpoint[]>(webhookKeys.endpoints(organizationId), (list) =>
+        list?.filter((item) => item.id !== id),
+      );
+      notify.success(t('webhooks.useWebhooks.endpointDeleted'));
+    },
+    onError: (cause) => notify.error(cause, t('webhooks.useWebhooks.couldNotDeleteTheEndpoint')),
   });
 }
 

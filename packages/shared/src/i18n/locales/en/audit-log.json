@@ -74,6 +74,8 @@
     "verbConnected": "connected",
     "verbDisconnected": "disconnected",
     "verbStopped": "stopped",
-    "verbFolderChanged": "folder changed"
+    "verbFolderChanged": "folder changed",
+    "verbUrlChanged": "URL changed",
+    "verbDeleted": "deleted"
   }
 }

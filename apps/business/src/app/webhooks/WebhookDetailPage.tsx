@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, PaperPlaneTilt, PencilSimple, Power, Warning } from 'phosphor-react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Button, MoreMenu } from '@octap/shared/components';
 import { CopyButton } from '@/components/shared/Controls';
 import { Card, EmptyState, ErrorState, PageHeader } from '@/components/shared/Display';
@@ -48,7 +48,11 @@ export default function WebhookDetailPage() {
   const shown = useWebhookDeliveries(filters, { enabled });
   // Every one of its latest deliveries, whatever the list below is narrowed to, for the figures.
   const all = useWebhookDeliveries({ ...NO_DELIVERY_FILTERS, endpointId }, { enabled });
-  const { actionsFor, dialogs, busyId } = useEndpointActions();
+  const navigate = useNavigate();
+  // A deleted endpoint has no page left: back to the list.
+  const { actionsFor, dialogs, busyId } = useEndpointActions({
+    onDeleted: () => void navigate('..', { relative: 'path' }),
+  });
 
   const back = (
     <Link to=".." relative="path" className="link mt-6 inline-flex items-center gap-1 text-sm">
