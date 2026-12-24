@@ -60,7 +60,7 @@ function LockedRedirect({ to, page, why }: { to: string; page: string; why: stri
  * The shell around an organization's pages. The sidebar is one menu for every role, in fixed groups
  * (Run program, Build, Organization); a Developer just doesn't see the Owner-only pages. Until the
  * points rules are live, only the dashboard, Settings, the plan and the inbox open, for everyone:
- * the other pages show locked, and their addresses lead back to the dashboard.
+ * the other pages are left out of the menu, and their addresses lead back to the dashboard.
  */
 export default function WorkspaceLayout() {
   const { slug, membership, owner } = useOrganization();
@@ -83,12 +83,13 @@ export default function WorkspaceLayout() {
   const nav: NavOption[] = NAV_GROUPS.flatMap(({ label, pages }) =>
     pages
       .filter((page) => owner || !OWNER_PAGES.has(page))
+      // Until the program is live, a closed page isn't shown at all, rather than shown locked.
+      .filter((page) => !lockedReason(stage, page || 'dashboard', owner))
       .map((page, index) => ({
         ...PAGES[page],
         path: organizationPath(slug, page || undefined),
         end: !page,
         badge: page ? badges[page] : undefined,
-        locked: lockedReason(stage, page || 'dashboard', owner) ?? undefined,
         // The Assistant shows when an answer is being written.
         ...(page === 'chat' && { adornment: <AnsweringDot /> }),
         // The group's heading goes above its first page.

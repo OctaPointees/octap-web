@@ -1,6 +1,6 @@
 import { Menu } from '@base-ui/react/menu';
 import { ArrowSquareOut, BookOpen, Question } from 'phosphor-react';
-import { DOCS } from './docs';
+import { DOCS, TERMS_URL } from './docs';
 import { item, popup, separator } from '@octap/shared/frame';
 import { t } from '@octap/shared/i18n';
 
@@ -47,7 +47,7 @@ export function HelpMenu() {
             <div className={separator} />
             <Menu.Item
               className={item}
-              render={<a href="/terms" target="_blank" rel="noreferrer" />}
+              render={<a href={TERMS_URL} target="_blank" rel="noreferrer" />}
             >
               <span className="flex-1">{t('components.helpMenu.octapTerms')}</span>
               <ArrowSquareOut size={14} className="opacity-50" />

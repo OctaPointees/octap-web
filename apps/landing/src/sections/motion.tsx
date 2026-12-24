@@ -125,6 +125,8 @@ export function LiquidField({ className = '' }: { className?: string }) {
 /** Grid pitch in CSS px, and how much slower than the page it scrolls. */
 const CELL = 48;
 const PARALLAX = 0.45;
+/** How strongly the moving points and their rings show: faint, so they stay behind the text. */
+const TRAVELLER_ALPHA = 0.35;
 
 interface Traveller {
   /** Last grid node, in grid units (page space). */
@@ -295,6 +297,7 @@ export function AmbientGrid() {
       }
 
       if (!still) {
+        ctx.globalAlpha = TRAVELLER_ALPHA;
         while (travellers.length < target()) travellers.push(spawn());
         const topRow = off / CELL - 2;
         const bottomRow = (off + h) / CELL + 2;
@@ -357,6 +360,7 @@ export function AmbientGrid() {
           octagon(ctx, x, y, 5 + age * 16);
           ctx.stroke();
         }
+        ctx.globalAlpha = 1;
         frame = requestAnimationFrame(draw);
       }
     };

@@ -4,6 +4,9 @@ export const DOCS_URL = (import.meta.env.VITE_DOCS_URL || 'https://docs.octap.bi
   '',
 );
 
+/** OctaP's terms, on the public site: the one copy every app links to. */
+export const TERMS_URL = 'https://octap.biz/terms';
+
 /** The docs pages the console links to, by where a person needs them. */
 export const DOCS = {
   home: `${DOCS_URL}/`,

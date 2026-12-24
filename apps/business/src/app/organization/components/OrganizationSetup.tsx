@@ -1,7 +1,7 @@
 import { Check, MagnifyingGlass } from 'phosphor-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { cn } from '@/utils/cn';
 import { organizationRequestsKey, type OwnApplication } from '../hooks/useOrganizationRequests';
 import { useAuth } from '@octap/shared/authentication';
@@ -22,6 +22,7 @@ import {
   type SlugHint,
 } from '../slug';
 import { SlugHintLine } from './SlugHintLine';
+import { TERMS_URL } from '@/components/layout/docs';
 import { PhoneVerification } from './PhoneVerification';
 import { Button, FormField, notify, TextArea, TextInput } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
@@ -811,9 +812,9 @@ export function OrganizationSetup({ editing }: { editing?: OwnApplication } = {}
                   />
                   <span>
                     {t('organization.organizationSetup.iAgreeToThe')}{' '}
-                    <Link to="/terms" target="_blank" className="link">
+                    <a href={TERMS_URL} target="_blank" rel="noreferrer" className="link">
                       {t('organization.organizationSetup.octapTerms')}
-                    </Link>
+                    </a>
                   </span>
                 </label>
                 <Actions>

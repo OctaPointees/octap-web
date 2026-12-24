@@ -1,8 +1,9 @@
-import { Link, Navigate, useLocation } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { Fingerprint, Moon, ShieldCheck, Stack, Sun } from 'phosphor-react';
 import { GoogleSignInForm, useAuth } from '@octap/shared/authentication';
 import { useTheme } from '@octap/shared/components';
 import LineWaves from '@/components/shared/LineWaves';
+import { TERMS_URL } from '@/components/layout/docs';
 import {
   useInvitationToken,
   type InvitationState,
@@ -133,9 +134,9 @@ export default function AuthenticationEntryPoint() {
 
             <p className="text-xs opacity-60">
               {t('auth.auth.bySigningInYouAgreeTo')}{' '}
-              <Link to="/terms" target="_blank" className="link">
+              <a href={TERMS_URL} target="_blank" rel="noreferrer" className="link">
                 {t('auth.auth.octapTerms')}
-              </Link>
+              </a>
               .
             </p>
           </div>
