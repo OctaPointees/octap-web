@@ -4,6 +4,7 @@ import { unwrap, useAuth } from '@octap/shared/authentication';
 import { memberKeys } from '@/app/members/hooks/useMembers';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { webhookKeys } from '@/app/webhooks/hooks/useWebhooks';
+import { nextDeliveryPoll } from '@/app/webhooks/domain/deliveries';
 import { countMember, emptyMemberStats, type WebhookDelivery } from '../domain/insights';
 
 /** Core returns at most 100 members a page, so this reads up to 1,000. */
@@ -82,10 +83,13 @@ export function useWebhookHealth() {
         status: delivery.status,
         eventType: delivery.eventType,
         attemptCount: delivery.attemptCount,
+        nextAttemptAt: delivery.nextAttemptAt,
         lastResponseStatus: delivery.lastResponseStatus,
         lastError: delivery.lastError,
         updatedAt: delivery.updatedAt,
       })),
+    // Core sends no event when a delivery settles: read again until the pending ones have.
+    refetchInterval: (query) => nextDeliveryPoll(query.state.data),
   });
   return { endpoints, deliveries };
 }
