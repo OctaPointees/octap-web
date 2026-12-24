@@ -3618,6 +3618,14 @@ export interface PlatformChangeRequestsSuspensionImpactResponse {
   } | null;
 }
 
+export interface PlatformDisputesListParams {
+  status?: 'CLOSED' | 'OPEN';
+}
+
+export interface PlatformDisputesListResponse {
+  items: Array<ConsoleDispute>;
+}
+
 export interface PlatformHealthReportResponse {
   workerLag: WorkerLag | null;
   status: HealthStatus;
@@ -4442,6 +4450,28 @@ export interface PlatformTestMessagesVerifyTestCodeInput {
 export interface PlatformTestMessagesVerifyTestCodeResponse {
   valid: boolean;
 }
+
+export interface PlatformTraceTraceParams {
+  key: string;
+}
+
+export type PlatformTraceTraceResponse =
+  | {
+      status: string;
+      key: string;
+    }
+  | {
+      status: string;
+      key: string;
+      matchedAs: TraceKeyKind;
+      choices: Array<TraceChoice>;
+    }
+  | {
+      status: string;
+      key: string;
+      matchedAs: TraceKeyKind;
+      trace: Trace;
+    };
 
 export interface PlatformVerificationsApproveInput {
   reason: string;

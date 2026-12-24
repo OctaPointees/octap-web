@@ -121,7 +121,8 @@
     "errorCode": "Error code",
     "error": "Error",
     "request": "Call",
-    "requestLog": "Request log"
+    "requestLog": "Request log",
+    "openInTrace": "Open in Trace"
   },
   "auditLogPage": {
     "onlyLabel": "Only {{label}}",
@@ -152,7 +153,8 @@
     "when": "When",
     "target": "Target",
     "changes": "Changes",
-    "anyone": "Anyone"
+    "anyone": "Anyone",
+    "openInTrace": "Trace"
   },
   "requestOverview": {
     "lastLastseenat": "Last {{lastSeenAt}}",

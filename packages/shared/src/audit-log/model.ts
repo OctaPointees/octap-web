@@ -266,6 +266,9 @@ const ACTION_VERBS: Record<string, () => string> = {
   folder_changed: () => t('audit-log.model.verbFolderChanged'),
   url_changed: () => t('audit-log.model.verbUrlChanged'),
   deleted: () => t('audit-log.model.verbDeleted'),
+  // A System Admin's reads (`platform.trace.read`, `platform.disputes.read`).
+  'trace.read': () => t('audit-log.model.verbTraceRead'),
+  'disputes.read': () => t('audit-log.model.verbDisputesRead'),
 };
 
 /**

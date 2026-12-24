@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { ArrowLeft } from 'phosphor-react';
+import { ArrowLeft, Path } from 'phosphor-react';
 import { cn } from '@octap/shared/utils';
 import { CATEGORY_LABELS, fmtLatency, fmtMoment, statusTone } from '../domain';
 import { useRequestLog } from '../hooks';
 import { ErrorState, Loading, PageTitle, RecordedNotice } from '../components/Bits';
 import { t } from '@octap/shared/i18n';
+import { partnerTracePath } from '../../partners/trace';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -59,6 +60,12 @@ export function RequestDetailPage() {
               organizationName: data.organizationName,
             })}
           </RecordedNotice>
+          <Link
+            className="btn btn-sm btn-soft w-fit"
+            to={partnerTracePath(data.organizationId, requestId)}
+          >
+            <Path size={16} aria-hidden /> {t('observability.requestDetailPanel.openInTrace')}
+          </Link>
           <dl className="rounded-box border border-base-300 bg-base-100 px-4">
             <Row label={t('observability.requestDetailPanel.organization')}>
               {data.organizationName}

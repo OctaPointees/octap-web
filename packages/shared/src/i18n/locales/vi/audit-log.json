@@ -76,6 +76,8 @@
     "verbStopped": "đã dừng",
     "verbFolderChanged": "đã đổi thư mục",
     "verbUrlChanged": "đã đổi URL",
-    "verbDeleted": "đã xoá"
+    "verbDeleted": "đã xoá",
+    "verbTraceRead": "đã xem truy vết",
+    "verbDisputesRead": "đã xem danh sách khiếu nại"
   }
 }

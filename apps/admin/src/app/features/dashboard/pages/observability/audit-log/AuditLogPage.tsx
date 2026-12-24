@@ -33,6 +33,13 @@ import {
 } from '../components/Bits';
 import { TableCard } from '@/components/shared/TableCard';
 import { useTranslation } from 'react-i18next';
+import { partnerTracePath } from '../../partners/trace';
+
+/** A row about a points transaction or a voucher copy traces by its ID. */
+const traceKeyOfTarget = (target: { type: string; id: string | null }) =>
+  target.id && (target.type === 'loyalty_transaction' || target.type === 'voucher_ownership')
+    ? target.id
+    : null;
 
 const ACTOR_ICONS = { USER: User, CREDENTIAL: Key, MEMBER: UserCircle, SYSTEM: Cpu } as const;
 
@@ -204,17 +211,30 @@ export function AuditLogPage() {
       }),
       column.display({
         id: 'call',
-        size: 130,
+        size: 200,
         enableSorting: false,
         cell: ({ row }) => {
           const search = apiCallSearch(row.original);
-          if (!search) return null;
-          const scope = new URLSearchParams(search);
-          if (organizationId) scope.set('organization', organizationId);
+          const scope = search ? new URLSearchParams(search) : null;
+          if (scope && organizationId) scope.set('organization', organizationId);
+          const traceKey = traceKeyOfTarget(row.original.target);
+          if (!scope && !(traceKey && organizationId)) return null;
           return (
-            <Link className="btn btn-ghost btn-xs" to={`/observability/requests?${scope}`}>
-              {t('observability.auditLogPage.viewApiCall')}
-            </Link>
+            <span className="flex flex-wrap gap-1">
+              {scope && (
+                <Link className="btn btn-ghost btn-xs" to={`/observability/requests?${scope}`}>
+                  {t('observability.auditLogPage.viewApiCall')}
+                </Link>
+              )}
+              {traceKey && organizationId && (
+                <Link
+                  className="btn btn-ghost btn-xs"
+                  to={partnerTracePath(organizationId, traceKey)}
+                >
+                  {t('observability.auditLogPage.openInTrace')}
+                </Link>
+              )}
+            </span>
           );
         },
       }),
