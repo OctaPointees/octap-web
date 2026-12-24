@@ -14,6 +14,7 @@ import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
 import { useNow } from '@octap/shared/notifications';
 import { Loader } from '@/components/shared/Loader';
+import { CheckingOverlay } from '@/app/organization/components/CheckingOverlay';
 import { EmptyState, ErrorState } from '@/components/shared/Display';
 import { OctapError } from '@octap/internal-sdk';
 import { BeforeVerification } from '../components/BeforeVerification';
@@ -190,6 +191,8 @@ function Verification({
   const [confirmed, setConfirmed] = useState(false);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
+  // From the last camera frame until Core answers: the whole screen waits.
+  const [sending, setSending] = useState(false);
   // The card check of the photos as they are now; a new photo clears it.
   const [cardCheck, setCardCheck] = useState<CardCheck | null>(null);
   const saveConsents = useConsents(organizationId);
@@ -239,6 +242,7 @@ function Verification({
       if (!challenge || !front || !back) return;
       setChallenge(null);
       setBusy(true);
+      setSending(true);
       try {
         const result = await submitVerification({
           apiBaseUrl,
@@ -276,6 +280,7 @@ function Verification({
         notify.error(cause, t('organization.verificationPage.theVerificationCouldNotBeSent'));
       } finally {
         setBusy(false);
+        setSending(false);
       }
     },
     [
@@ -552,6 +557,7 @@ function Verification({
   const detailsReady = (!askNationalId || nationalId.length === 12) && confirmed;
   return (
     <div className="grid gap-5">
+      {sending && <CheckingOverlay />}
       {notVerifiedYet}
       {lastTry}
       {company && (

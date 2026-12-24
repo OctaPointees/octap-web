@@ -7,6 +7,7 @@ import { Button, notify } from '@octap/shared/components';
 import { t } from '@octap/shared/i18n';
 import { useNow } from '@octap/shared/notifications';
 import { Loader } from '@/components/shared/Loader';
+import { CheckingOverlay } from '@/app/organization/components/CheckingOverlay';
 import { useOrganization } from '@/app/organization/hooks/useOrganization';
 import { ConsentCheck } from '@/app/organization/components/IdentityConsents';
 import { LivenessCapture } from '@/app/organization/components/LivenessCapture';
@@ -79,6 +80,8 @@ function Verify({ state }: { state: PersonVerification }) {
   const [consent, setConsent] = useState(false);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [busy, setBusy] = useState(false);
+  // From the last camera frame until Core answers: the whole screen waits.
+  const [sending, setSending] = useState(false);
   // The card check of the photos as they are now; a new photo clears it.
   const [cardCheck, setCardCheck] = useState<CardCheck | null>(null);
 
@@ -116,6 +119,7 @@ function Verify({ state }: { state: PersonVerification }) {
       if (!challenge || !front || !back) return;
       setChallenge(null);
       setBusy(true);
+      setSending(true);
       try {
         const result = await submitPersonVerification({
           apiBaseUrl,
@@ -144,6 +148,7 @@ function Verify({ state }: { state: PersonVerification }) {
         notify.error(cause, t('organization.verificationPage.theVerificationCouldNotBeSent'));
       } finally {
         setBusy(false);
+        setSending(false);
       }
     },
     [
@@ -216,6 +221,7 @@ function Verify({ state }: { state: PersonVerification }) {
   const detailsReady = nationalId.length === 12 && fullName.trim().length >= 2;
   return (
     <div className="grid gap-5">
+      {sending && <CheckingOverlay />}
       {state.lastAttempt && state.lastAttempt.outcome !== 'PASSED' && (
         <div role="alert" className="alert alert-error items-start">
           <WarningCircle size={20} />

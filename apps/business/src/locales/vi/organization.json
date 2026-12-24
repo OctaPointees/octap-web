@@ -544,5 +544,9 @@
   "organizationId": {
     "label": "Mã tổ chức",
     "copy": "Sao chép"
+  },
+  "checkingOverlay": {
+    "checking": "Đang kiểm tra ảnh…",
+    "keepOpen": "Việc này có thể mất một lúc. Đừng đóng trang này."
   }
 }
