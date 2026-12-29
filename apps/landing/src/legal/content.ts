@@ -8,7 +8,7 @@
 export type LegalPageId = 'privacy' | 'terms';
 
 /** The address on the legal pages and in the footer (the support email on the Google consent screen). */
-export const CONTACT_EMAIL = 'support@octap.biz';
+export const CONTACT_EMAIL = 'mndkhanh@gmail.com';
 
 /** The date both pages were last changed, shown under the title. */
 export const LEGAL_UPDATED = '2026-12-13';
